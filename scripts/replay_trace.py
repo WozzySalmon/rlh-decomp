@@ -8,6 +8,9 @@ with the PS2 trace's row of the same state tick. The proof that the
 interpreter is the PS2 for game code (2026-11-06: from the owner's C1D02A
 robot-lure state, all 1,800 updates, all 79 actors, equal; 26 s).
 
+When the trace's rows carry the controller input (`pad`), the replay
+presses it (`Input`); without it, the savestate's last pad reading stays.
+
 RAM is grown past the PS2's 32 MB so the interpreter's stack (and later the
 swapped-in code) sit outside the game's memory. Never pass a held-out
 savestate (the port's scripts/expected.toml, [holdout]).
@@ -30,6 +33,9 @@ r5900.STACK_TOP = 0x021F0000
 LEVEL_UPDATE = 0x1ADC70          # level_change: one update of the level
 TICK = 0x410490                  # the state tick (rlh_state.TICK)
 DEBUG_WRITE = 0x296BE0           # deci2_tty_write: the debug console, under printf
+UPDATES = 0x410454               # the update counter (frame_draw_world adds one after each update)
+PAD, PAD_BYTES = 0x350518, 20    # scePadRead's buffer for controller 1 (rlh_trace.PAD)
+PAD_READ = 0x1AB9C8 + 0x114      # pad_update_ports, just after scePadRead returns
 
 
 class Mem:
@@ -51,6 +57,32 @@ def prepare(e, vu_r):
     e.vu_r = vu_r
     e.stubs[DEBUG_WRITE] = lambda m: m.s(2, m.r[5] & 0xFFFFFFFF)
     return e
+
+
+class Input:
+    """The player's controller input, from a trace's rows (`pad`, the port's
+    rlh_trace.py since 2026-11-06), pressed again in a replay: after the
+    game's scePadRead fills its buffer from the savestate's stale pad data,
+    the bytes the PS2 read for that update replace them. An update the
+    trace missed keeps the last bytes. Call `next` before each update: the
+    replay doesn't run frame_draw_world, which counts updates on the PS2.
+    Checked against PCSX2 (c0d06a-19, walking): 1 transient row of 70 off,
+    against Nick drifting from update 34 without it."""
+    def __init__(self, e, rows):
+        self.pads = {r["u"]: bytes.fromhex(r["pad"]) for r in rows if "pad" in r}
+        self.u, self.last = e.r32(UPDATES), None
+        e.watch[PAD_READ] = self.feed
+
+    def __bool__(self):
+        return bool(self.pads)
+
+    def next(self):
+        self.u += 1
+        self.last = self.pads.get(self.u, self.last)
+
+    def feed(self, m):
+        if m.r[22] == 0 and self.last is not None:    # s6: the port, controller 1 only
+            m.mem[PAD:PAD + PAD_BYTES] = self.last
 
 
 def machine(state):
@@ -83,12 +115,18 @@ def differences(port, ps2):
 
 def main():
     state, trace = sys.argv[1], sys.argv[2]
-    rows = {r["tick"]: r for r in map(json.loads, open(trace))}
+    with open(trace) as f:
+        listed = [json.loads(line) for line in f]
+    rows = {r["tick"]: r for r in listed}
     count = int(sys.argv[3]) if len(sys.argv) > 3 else len(rows)
     e = machine(state)
+    pressed = Input(e, listed)
+    if pressed:
+        print("pressing the trace's recorded input")
     mem = Mem(e)
     compared = differ = 0
     for n in range(count):
+        pressed.next()
         update(e)
         ps2 = rows.get(e.r32(TICK))
         if ps2 is None:

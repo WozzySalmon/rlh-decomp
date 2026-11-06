@@ -113,6 +113,33 @@ states, 600 updates each, 23 s).
   the branches both ways, cited by the port): 43 under 256 B, 21 from 256 B
   to 1 KB, 2 over 1 KB (`body_collide_walls`, `camera_follow_probe`).
 
+### 2b. Recorded input (2026-11-06)
+
+The owner will record chapters 0 to 2 again with the port's
+`rlh_trace.py --watch OUT.jsonl.gz --snapshots SSTATES 30` (a trace, and a
+savestate every 30 s, as their prologue run in `../RLH work/playthrough
+traces/`). Before that, at their request:
+
+- **The port's trace rows now carry the controller input** (`pad`, port
+  `d07478b2`): the 20 bytes `scePadRead` gave controller 1 that update
+  (buffer 0x350518, read by `pad_update_ports` 0x1ab9c8 at the start of
+  `level_change`). It doesn't slow the tracer (the owner's condition): the
+  batch read is 35-55 us with or without it, a row about 2.8 ms either way.
+- **`replay_trace.Input` presses it again** in a replay. Checked in PCSX2
+  (c0d06a-19, walking; the trace is `../RLH work/input-test/`): 1 transient
+  5 cm row in 66, where without it Nick drifts from update 34.
+- **To do when the recordings arrive:** take the snapshots
+  (`u<update>-<level>.p2s`) as replay cases with their trace's rows as
+  input, in `swap_check.py` and `coverage_map.py` (both still read only
+  `../RLH work/savestates/`). The prologue run's 42 snapshots can join too
+  (no input in that trace: it predates `pad`).
+- **What replays still can't do:** a message box or menu (front-end mode 2)
+  freezes the world and only the front-end, outside `level_change`, closes
+  it, so a replay stops being useful at the first box. Effects
+  (`effects_update`) run in the draw pass (`frame_draw_world` 0x1ad7f8), so
+  the replays never run them. Running the front-end and the effects in the
+  replay would cover both; not started.
+
 ### 3. The pilot (about 20 functions)
 
 - **Pick:** a mix of sizes (under 256 B, 256 B to 1 KB, one or two over
