@@ -1,0 +1,195 @@
+"""Tests of swap_check.py: the checker itself.
+
+    RLH_DATA=... python3 -m unittest discover -s scripts/tests
+
+The proofs the handoff asks for (2026-11-06), on synthetic cases from the
+executable's boot RAM: a correct function is SAME, one with a deliberate
+mistake DIFFERS at a named address, and one the replay never runs is
+UNREACHED. `RealPlay` repeats the first two from a savestate; it is skipped
+when the savestates aren't there. Needs the toolchain (`compilers/`).
+"""
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.dirname(HERE)
+ROOT = os.path.dirname(SCRIPTS)
+sys.path.insert(0, SCRIPTS)
+if not (os.environ.get("RLH_ELF") or os.environ.get("RLH_DATA")):
+    raise unittest.SkipTest("set RLH_DATA (or RLH_ELF) to run the swap checker's tests")
+
+import elf_fix  # noqa: E402
+import swap_check as sc  # noqa: E402
+
+MATRIX = os.path.join(ROOT, "src", "matrix_identity.c")
+CLIP = os.path.join(HERE, "fixtures", "anim_clip_length.c")
+MATRIX_AT, CLIP_AT = 0x1B7888, 0x19DEB8
+SIN_TABLE = 0x35E740           # include/maths.h
+SCRATCH = 0x01000000           # zeros in the boot RAM
+QUIET = dict(say=lambda *_: None)
+
+
+def mutated(path, old, new, work):
+    """A copy of `path` with one change."""
+    with open(path) as f:
+        text = f.read()
+    if old not in text:
+        raise AssertionError(f"{old!r} not in {path}")
+    out = os.path.join(work, os.path.basename(path))
+    with open(out, "w") as f:
+        f.write(text.replace(old, new, 1))
+    return out
+
+
+class Headers(unittest.TestCase):
+    def addresses(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.h"), "w") as f:
+                f.write(text)
+            return sc.header_addresses(d)
+
+    def test_forms(self):
+        found = self.addresses(
+            "#define AT(address)\n"
+            "extern int count AT(0x10);\n"
+            "extern float table[2048] AT(0x20);   /* a note */\n"
+            "extern struct Thing *things AT(0x30);\n"
+            "extern void (*hook)(int, int) AT(0x40);\n"
+            "extern char grid[4][8] AT(0x50);\n"
+            "/* extern int commented AT(0x60); */\n")
+        self.assertEqual(found, {"count": 0x10, "table": 0x20, "things": 0x30, "hook": 0x40, "grid": 0x50})
+
+    def test_twice_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.addresses("extern int a AT(0x10);\nextern int a AT(0x14);\n")
+
+    def test_repository_headers(self):
+        found = sc.header_addresses()
+        self.assertEqual(found["sin_table"], SIN_TABLE)
+
+
+class Branches(unittest.TestCase):
+    def test_conditional(self):
+        def i(op, rs, rt, low=0): return op << 26 | rs << 21 | rt << 16 | low
+        self.assertTrue(sc.conditional(i(4, 4, 5)))        # beq a0,a1
+        self.assertFalse(sc.conditional(i(4, 0, 0)))       # b (beq zero,zero)
+        self.assertTrue(sc.conditional(i(21, 2, 0)))       # bnel v0,zero
+        self.assertTrue(sc.conditional(i(1, 4, 0)))        # bltz a0
+        self.assertFalse(sc.conditional(i(1, 0, 17)))      # bal (bgezal zero)
+        self.assertTrue(sc.conditional(i(7, 4, 0)))        # bgtz a0
+        self.assertTrue(sc.conditional(i(17, 8, 1)))       # bc1t
+        self.assertFalse(sc.conditional(i(17, 0, 0)))      # mfc1
+        self.assertFalse(sc.conditional(2 << 26))          # j
+        self.assertFalse(sc.conditional(sc.JR_RA))
+
+
+class Building(unittest.TestCase):
+    def test_elf_fix(self):
+        with tempfile.TemporaryDirectory() as d:
+            obj = os.path.join(d, "m.o")
+            subprocess.run([os.path.join(SCRIPTS, "build.sh"), MATRIX, obj], check=True)
+            out = os.path.join(d, "r.o")
+            r = subprocess.run(["mips-linux-gnu-ld", "-EL", "-r", "-o", out, obj], capture_output=True, text=True)
+            self.assertIn("local symbol", r.stderr, "the old assembler's object should need the fix")
+            self.assertTrue(elf_fix.fix(obj))
+            self.assertFalse(elf_fix.fix(obj))
+            subprocess.run(["mips-linux-gnu-ld", "-EL", "-r", "-o", out, obj], check=True)
+
+    def test_link(self):
+        with tempfile.TemporaryDirectory() as d:
+            table, code = sc.link(MATRIX, sc.Symbols(), d)
+        self.assertEqual(table, {"matrix_identity": (sc.CODE_AT, MATRIX_AT)})
+        self.assertEqual(code[0][0], sc.CODE_AT)
+
+    def test_ghidra_names_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = mutated(MATRIX, "int i, j;", "int i, j; extern int DAT_00410978;", d)
+            with self.assertRaises(SystemExit) as e:
+                sc.link(src, sc.Symbols(), d)
+            self.assertIn("FUN_/DAT_", str(e.exception))
+
+    def test_unknown_name_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = mutated(MATRIX, "row[i][j] = ", "row[i][j] = (float)no_such_global + ", d)
+            src = mutated(src, "int i, j;", "int i, j; extern int no_such_global;", d)
+            with self.assertRaises(SystemExit) as e:
+                sc.link(src, sc.Symbols(), d)
+            self.assertIn("no_such_global", str(e.exception))
+
+
+class HeldOut(unittest.TestCase):
+    def test_refused_by_name(self):
+        held = sorted(sc.expected.load()["holdout"])
+        self.assertTrue(held)
+        with self.assertRaises(SystemExit) as e:
+            sc.check_states([held[0]])
+        self.assertIn("held-out", str(e.exception))
+        with self.assertRaises(SystemExit):
+            sc.check(MATRIX, states=[held[0] + ".p2s"], **QUIET)
+        self.assertFalse(set(held) & set(sc.usable_states()))
+
+
+class Synthetic(unittest.TestCase):
+    """The three proofs on the boot RAM: matrix_identity called directly on
+    the sine table, and a call that never reaches it."""
+    CASE = [{"name": "identity on sin_table", "entry": MATRIX_AT, "regs": {"a0": SIN_TABLE}, "v0": False}]
+
+    def test_correct_is_same(self):
+        r = sc.check(MATRIX, updates=2, cases=self.CASE, **QUIET)
+        self.assertEqual(r["verdict"], "SAME")
+        c = r["functions"]["matrix_identity"]
+        self.assertTrue(c["reached"])
+        self.assertEqual((c["ran"], c["instructions"], c["never"]), (20, 20, []))
+        self.assertEqual(c["tail"], [0x50, 0x54])
+
+    def test_mistake_differs_at_named_address(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = mutated(MATRIX, "i == j ?", "i == j && i != 3 ?", d)
+            r = sc.check(src, updates=2, cases=self.CASE, **QUIET)
+        self.assertEqual(r["verdict"], "DIFFERS")
+        detail = "\n".join(r["states"][0]["detail"])
+        self.assertIn("update 0 differs", detail)
+        self.assertRegex(detail, r"0x35e77c sin_table\+0x3c \(4 bytes\): original 00 00 80 3f, swapped 00 00 00 00")
+
+    def test_unreached_is_not_a_pass(self):
+        case = [{"name": "clip length of nothing", "entry": CLIP_AT, "regs": {"a0": SCRATCH}, "v0": False}]
+        r = sc.check(MATRIX, updates=2, cases=case, **QUIET)
+        self.assertEqual(r["verdict"], "UNREACHED")
+        self.assertFalse(r["functions"]["matrix_identity"]["reached"])
+
+    def test_one_way_branches(self):
+        case = [{"name": "clip length of nothing", "entry": CLIP_AT, "regs": {"a0": SCRATCH}}]
+        r = sc.check(CLIP, updates=1, cases=case, **QUIET)
+        self.assertEqual(r["verdict"], "SAME")
+        c = r["functions"]["anim_clip_length"]
+        self.assertEqual(c["one_way"], [(0x8, "only taken")])
+        self.assertEqual(c["never"], [0x10, 0x14, 0x18])   # +0xc: beq's delay slot
+
+
+STATE = "c1d02a-35-robot-lure"
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(sc.STATES, STATE + ".p2s")), "no savestates")
+class RealPlay(unittest.TestCase):
+    """anim_clip_length, reached by the level update from the robot-lure
+    state, swapped in for 30 updates."""
+    def test_correct_is_same(self):
+        r = sc.check(CLIP, states=[STATE], updates=30, **QUIET)
+        self.assertEqual(r["verdict"], "SAME")
+        self.assertEqual(r["states"][0]["updates"], 30)
+
+    def test_mistake_differs(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = mutated(CLIP, "return play->clip->length;", "return play->clip->length * 0.5f;", d)
+            r = sc.check(src, states=[STATE], updates=30, **QUIET)
+        self.assertEqual(r["verdict"], "DIFFERS")
+        self.assertTrue(re.search(r"update \d+ differs", "\n".join(r["states"][0]["detail"])))
+
+
+if __name__ == "__main__":
+    unittest.main()

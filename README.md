@@ -21,7 +21,9 @@ The state of the work and what comes next: `HANDOFF.md`.
 
 | Path | What |
 |---|---|
-| `scripts/` | Build and research scripts (below) |
+| `src/` | Decompiled functions, one per file, named after the function |
+| `include/` | The shared structures and globals; `AT(address)` gives a global the export leaves unnamed its address (`rlh.h`) |
+| `scripts/` | Build, checking and research scripts (below); their tests in `scripts/tests/` |
 | `research/` | The feasibility study's notes and logs (2026-11-05): the toolchain search, the samples, the candidates |
 | `pilot/feasibility/` | The feasibility samples and the first two matched functions (`creature_reaction_update`, `collision_trace_ray_surface`) |
 | `pilot/match-checks/` | The reconstructions behind the port's `docs/research/match-checks.md` |
@@ -46,9 +48,14 @@ The findings themselves are written up in the port, in
 
 ## Scripts
 
+The tests: `RLH_DATA=... python3 -m unittest discover -s scripts/tests`.
+Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
+
 | Script | What |
 |---|---|
-| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111, `cc1 -O2 -G8`, `as -G0` |
+| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0` |
+| `swap_check.py SRC [--state NAME ...] [--updates N]` | **The check of a decompiled function**: links it past 32 MB, jumps the original to it, replays savestates (default: every one not held out, 300 updates) beside an untouched replay and compares the RAM after each update; reports the first difference by name, and the original's instructions and branches the replays never reached. Verdict SAME, DIFFERS or UNREACHED |
+| `elf_fix.py OBJ` | Reorders the old assembler's symbol table so modern `ld` reads the object (`swap_check.py` runs it) |
 | `cc.sh COMPILER FLAGS SRC OBJ` | Any of the downloaded compilers |
 | `cmp.py ELF OBJ SYMBOL ADDR --len N [--diff\|--show]` | Compares a compiled function with the original's, relocated fields masked |
 | `fn.py ADDR\|NAME` | A function's disassembly with calls and globals named, and the port's citations of it |

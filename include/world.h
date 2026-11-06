@@ -1,0 +1,34 @@
+/* world.h: the level's world sections. Layout from the port's
+ * docs/research/script-rules.md, "World sections". */
+#ifndef WORLD_H
+#define WORLD_H
+#include "rlh.h"
+
+#define WORLD_SECTIONS 30        /* sections 0..29 (verified) */
+#define WORLD_BASE 31            /* the base world (verified) */
+
+/* Section flags (+0x94, verified unless marked). */
+#define SECTION_UNNEEDED 0x1     /* not needed this frame */
+#define SECTION_NEEDED   0x2     /* needed (visible) */
+#define SECTION_KEEP     0x4     /* keep loaded: a neighbour seen last frame */
+#define SECTION_DRAWN    0x8     /* drawn this frame */
+#define SECTION_SWAPPED  0x10    /* hidden by a portal swap */
+
+typedef struct WorldSection {    /* 0xb0 bytes (verified) */
+    char name[0x64];             /* +0x00 empty: an empty world, box +-500 */
+    void *world;                 /* +0x64 the RenderWare world (BSP) when loaded */
+    RwV3d box_min, box_max;      /* +0x68 bounding box (order inferred) */
+    RwV3d centre;                /* +0x80 */
+    int unknown_8c;              /* +0x8c open */
+    float radius;                /* +0x90 radius x 1.1 */
+    unsigned short flags;        /* +0x94 SECTION_*; read as a halfword by collision_trace_ray_surface */
+    unsigned short unknown_96;   /* +0x96 open */
+    int loaded;                  /* +0x98 */
+    void *pool;                  /* +0x9c its memory pool */
+    char unknown_a0[0x10];       /* +0xa0 open */
+} WorldSection;
+
+/* The 32 sections, indexed by section number (verified). */
+extern WorldSection *world_sections AT(0x410978);
+
+#endif

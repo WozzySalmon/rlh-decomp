@@ -1,5 +1,11 @@
 #!/bin/bash
-# build.sh SRC OBJ : the configuration that matches SLUS-20037 game code (EE GCC 2.9-991111, cc1 -O2 -G8, as -G0)
+# build.sh SRC OBJ : the configuration that matches SLUS-20037 game code (EE GCC 2.9-991111, cc1 -O2 -G8, as -G0).
+# The source is preprocessed first by the same release's cpp, with include/ on the path.
 D=$(cd "$(dirname "$0")/.." && pwd)
-"$D/scripts/cc.sh" ee-gcc2.9-991111 "-O2 -G8 ${CFLAGS_EXTRA}" "$1" "$2" 2>/dev/null || exit 1
-"$D/compilers/ee-gcc2.9-991111/ee/bin/as" -G0 -EL -mabi=eabi -o "$2" "${2%.o}.s" 2>/dev/null
+CPP=$(ls "$D"/compilers/ee-gcc2.9-991111/lib/gcc-lib/ee/*/cpp)
+tmp=$(mktemp -d --suffix=.build)
+trap 'rm -rf "$tmp"' EXIT
+base=$(basename "${1%.*}")
+"$CPP" -lang-c -I"$D/include" -D__GNUC__=2 -D__GNUC_MINOR__=9 -D__mips__ -D__R5900__ "$1" -o "$tmp/$base.i" || exit 1
+"$D/scripts/cc.sh" ee-gcc2.9-991111 "-O2 -G8 ${CFLAGS_EXTRA}" "$tmp/$base.i" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
+"$D/compilers/ee-gcc2.9-991111/ee/bin/as" -G0 -EL -mabi=eabi -o "$2" "${2%.o}.s" 2>"$tmp/as.err" || { cat "$tmp/as.err" >&2; exit 1; }

@@ -1,0 +1,525 @@
+"""swap_check.py SRC.c [--state NAME ...] [--updates N]: checks decompiled
+functions by replaying real play with them in place of the original's.
+
+1. Builds SRC with the game's compiler settings (`build.sh`) and links it at
+   0x02000000, past the PS2's 32 MB (`link`). Every name the object leaves
+   undefined gets its address from the headers' `AT(...)` (`include/`), or
+   from the Ghidra export (the port's local-reference/ghidra-symbols.json).
+2. Every function SRC defines that the export names is swapped: a `j` to the
+   new code and a `nop` over the original's first two instructions, so every
+   caller, through a function pointer too, lands in the new code.
+3. Each savestate is loaded into two interpreters, the original and the
+   swapped one, and both run the game's level update (`level_change`
+   0x1adc70) once per update. After each update the RAM below 32 MB (the
+   8 patched bytes aside) and `v0` must be equal; the first difference is
+   reported by update and by what holds the differing bytes.
+4. The original machine keeps coverage marks over the original functions:
+   the instructions no replay ran and the conditional branches that went
+   only one way are listed, merged over the savestates.
+
+Verdict: SAME (equal everywhere, and reached), DIFFERS (a difference, or the
+new code stopped where the original didn't), UNREACHED (equal, but no replay
+ran the function: nothing was checked). Exit status 0, 1, 2.
+
+Never runs a held-out savestate (the port's scripts/expected.toml,
+[holdout]): it refuses one by name.
+"""
+import argparse
+import bisect
+import glob
+import json
+import multiprocessing
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+import numpy as np
+
+from paths import REPO, ELF, HERE
+import elf_fix
+
+sys.path.insert(0, os.path.join(REPO, "scripts", "r5900"))
+sys.path.insert(0, os.path.join(REPO, "scripts"))
+import r5900  # noqa: E402
+import ps2_reference  # noqa: E402
+import rlh_trace  # noqa: E402
+import expected  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
+INCLUDE = os.path.join(ROOT, "include")
+STATES = os.path.join(os.path.dirname(ROOT), "RLH work", "savestates")
+SYMBOLS = os.path.join(REPO, "local-reference", "ghidra-symbols.json")
+
+PS2_RAM = 0x02000000
+CODE_AT, CODE_END = 0x02000000, 0x02100000   # the swapped-in code
+r5900.RAM = 0x02200000                       # the PS2's 32 MB, then the new code and the stack
+r5900.STACK_TOP = 0x021F0000
+GP = 0x416F70                                # gp, set by the entry point at 0x10005c
+LEVEL_UPDATE = 0x1ADC70                      # level_change: one update of the level
+MAX_STEPS = 50_000_000
+CODE = (0x100000, 0x29C1AC)                  # game code to 0x1eb748, then the libraries
+BSS_END = 0x5236A4                           # the executable's last section; the heap follows
+DISCARD = (".reginfo", ".mdebug", ".pdr", ".comment", ".MIPS.abiflags", ".gnu.attributes")
+J, NOP = 0x08000000, 0
+
+
+# ---- names
+
+def slurp(path, binary=False):
+    with open(path, "rb" if binary else "r") as f:
+        return f.read()
+
+
+AT_RE = re.compile(r"([^;{}]*?)\bAT\(\s*(0x[0-9A-Fa-f]+)\s*\)")
+
+
+def declared_name(decl):
+    """The name a declaration declares: `(*name)` for a function pointer,
+    else the last identifier once array sizes are dropped."""
+    m = re.search(r"\(\s*\*\s*([A-Za-z_]\w*)\s*\)", decl)
+    if m:
+        return m.group(1)
+    m = re.search(r"([A-Za-z_]\w*)\s*$", re.sub(r"\[[^\]]*\]", " ", decl))
+    return m.group(1) if m else None
+
+
+def header_addresses(include=INCLUDE):
+    """{name: address} of every `AT(...)` in the headers; one each."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(include, "**", "*.h"), recursive=True)):
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", slurp(path), flags=re.S)
+        text = re.sub(r"^\s*#.*$", " ", text, flags=re.M)   # rlh.h's own #define AT
+        for decl, addr in AT_RE.findall(text):
+            name = declared_name(decl)
+            if not name:
+                raise SystemExit(f"{path}: no name before AT({addr})")
+            if name in found:
+                raise SystemExit(f"{name} has AT twice: {found[name][1]} and {path}")
+            found[name] = (int(addr, 16), path)
+    return {n: a for n, (a, _) in found.items()}
+
+
+class Symbols:
+    """The export's functions and data, and the headers' addresses."""
+    def __init__(self, path=SYMBOLS, include=INCLUDE):
+        sym = json.loads(slurp(path))
+        self.functions = sorted((a, n) for a, n in sym["functions"])
+        self.starts = [a for a, _ in self.functions]
+        self.function = {}
+        for a, n in self.functions:
+            self.function.setdefault(n, a)
+        self.data = {}
+        for a, s, n in sym["data"]:
+            if a >= 0x100000 and not n.startswith("DAT_"):
+                self.data.setdefault(n, a)
+        self.ours = header_addresses(include)
+        spots = {a: (s, "unnamed data" if n.startswith("DAT_") else n)
+                 for a, s, n in sorted(sym["data"]) if a >= 0x100000}
+        for n, a in self.ours.items():
+            spots[a] = (None, n)       # its size: up to the next known spot
+        self.spots = sorted((a, s, n) for a, (s, n) in spots.items())
+        self.spot_at = [a for a, _, _ in self.spots]
+        self.spots = [(a, s if s is not None else (self.spot_at[k + 1] - a if k + 1 < len(self.spots) else 1), n)
+                      for k, (a, s, n) in enumerate(self.spots)]
+
+    def address(self, name):
+        for table in (self.ours, self.function, self.data):
+            if name in table:
+                return table[name]
+        return None
+
+    def end(self, start):
+        """Where the function at `start` ends: the next one's start."""
+        k = bisect.bisect_right(self.starts, start)
+        return self.starts[k] if k < len(self.starts) else CODE[1]
+
+    def code_name(self, addr):
+        k = bisect.bisect_right(self.starts, addr) - 1
+        a, n = self.functions[k]
+        return n + (f"+{addr - a:#x}" if addr != a else "")
+
+    def data_name(self, addr):
+        k = bisect.bisect_right(self.spot_at, addr) - 1
+        if k < 0:
+            return None
+        a, s, n = self.spots[k]
+        off = f"+{addr - a:#x}" if addr != a else ""
+        inside = addr < a + max(s, 1)
+        if n == "unnamed data":
+            return f"unnamed data {a:#x}{off}" if inside else n
+        return n + off if inside else f"unnamed data (after {n})"
+
+
+class Heap:
+    """Names heap addresses by the actor whose record holds them (inferred:
+    the nearest actor, or animation record, at or below the address)."""
+    ACTOR_SPAN, ANIM_SPAN = 0x600, 0x80
+
+    def __init__(self, e):
+        class Mem:
+            def read32_many(_, xs): return [e.r32(a) for a in xs]
+        bases = []
+        for kind, a in rlh_trace.listed(Mem()):
+            bases.append((a, self.ACTOR_SPAN, f"actor {a:#x} (kind {kind})"))
+            anim = e.r32(a + 0xD0)
+            if rlh_trace.pointer(anim):
+                bases.append((anim, self.ANIM_SPAN, f"animation record of actor {a:#x} (kind {kind})"))
+        self.bases = sorted(bases)
+        self.at = [b[0] for b in self.bases]
+
+    def name(self, addr):
+        k = bisect.bisect_right(self.at, addr) - 1
+        if k >= 0:
+            a, span, n = self.bases[k]
+            if addr - a < span:
+                return f"{n} +{addr - a:#x}"
+        return "heap"
+
+
+def place(addr, symbols, heap):
+    if addr < CODE[0]:
+        return "low memory (kernel)"
+    if addr < CODE[1]:
+        return "code " + symbols.code_name(addr)
+    if addr < BSS_END:
+        return symbols.data_name(addr)
+    return heap.name(addr)
+
+
+# ---- building and linking
+
+def nm(obj):
+    """[(name, kind)] of the object's symbols: kind U undefined, else defined."""
+    out = subprocess.run(["mips-linux-gnu-nm", obj], capture_output=True, text=True, check=True).stdout
+    return [(p[-1], p[-2]) for p in (line.split() for line in out.splitlines()) if len(p) >= 2]
+
+
+def link(src, symbols, work):
+    """Builds and links SRC; returns ({name: (new, original)}, [(addr, bytes)])."""
+    if re.search(r"\b(FUN|DAT)_[0-9a-fA-F]{6,8}\b", slurp(src)):
+        raise SystemExit(f"{src}: Ghidra's FUN_/DAT_ names (AGENTS.md): name the thing")
+    obj = os.path.join(work, "new.o")
+    if subprocess.run([os.path.join(HERE, "build.sh"), src, obj]).returncode:
+        raise SystemExit(f"{src}: does not build")
+    elf_fix.fix(obj)
+    syms = nm(obj)
+    undefined = sorted({n for n, k in syms if k == "U"})
+    defined = {n: k for n, k in syms if k != "U"}
+    missing = [n for n in undefined if symbols.address(n) is None]
+    if missing:
+        raise SystemExit("no address for: " + ", ".join(missing)
+                         + "\n(declare it in include/ with AT(...), or use the export's name)")
+    swapped = [n for n, k in defined.items() if k == "T" and n in symbols.function]
+    clash = [n for n, k in defined.items() if k in "DBCRGS" and symbols.address(n) is not None]
+    if clash:
+        raise SystemExit("defines the game's own data (declare it extern): " + ", ".join(clash))
+    if not swapped:
+        raise SystemExit(f"{src}: defines none of the export's functions")
+    script = os.path.join(work, "new.ld")
+    with open(script, "w") as f:
+        f.write(f"SECTIONS {{\n  . = {CODE_AT:#x};\n"
+                "  .text : { *(.text) *(.text.*) }\n"
+                "  .rodata : { *(.rodata) *(.rodata.*) *(.rdata) *(.lit4) *(.lit8) }\n"
+                "  .data : { *(.data) *(.sdata) }\n"
+                "  .bss : { *(.bss) *(.sbss) *(.scommon) *(COMMON) }\n"
+                "  /DISCARD/ : { " + " ".join(f"*({s})" for s in DISCARD) + " }\n}\n"
+                f"_gp = {GP:#x};\n")
+        for n in undefined:
+            f.write(f"{n} = {symbols.address(n):#x};\n")
+    out = os.path.join(work, "new.elf")
+    r = subprocess.run(["mips-linux-gnu-ld", "-EL", "-T", script, "-o", out, obj], capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit("link failed (a gp-relative reference to the file's own data?):\n" + r.stderr)
+    table = {}
+    for line in subprocess.run(["mips-linux-gnu-nm", out], capture_output=True, text=True, check=True).stdout.splitlines():
+        a, _, n = line.split()
+        if n in swapped:
+            table[n] = (int(a, 16), symbols.function[n])
+    return table, segments(out)
+
+
+def segments(path):
+    """[(address, bytes)] of the linked file's loaded segments (bss as zeros)."""
+    elf = slurp(path, True)
+    phoff, = struct.unpack_from("<I", elf, 0x1C)
+    phentsize, phnum = struct.unpack_from("<HH", elf, 0x2A)
+    out = []
+    for k in range(phnum):
+        p_type, off, vaddr, _, filesz, memsz, _, _ = struct.unpack_from("<8I", elf, phoff + k * phentsize)
+        if p_type == 1 and memsz:
+            if not (CODE_AT <= vaddr and vaddr + memsz <= CODE_END):
+                raise SystemExit(f"segment at {vaddr:#x}+{memsz:#x} outside {CODE_AT:#x}-{CODE_END:#x}")
+            out.append((vaddr, elf[off:off + filesz] + bytes(memsz - filesz)))
+    return out
+
+
+# ---- replaying
+
+def machine(ram):
+    e = r5900.R5900(ELF, boot=False)
+    e.mem[:PS2_RAM] = ram
+    return e
+
+
+def state_case(state):
+    """A savestate replayed through the level update. `v0`: whether the
+    entry's result is compared (a synthetic case of a void function sets
+    it false)."""
+    return {"name": state, "state": state, "entry": LEVEL_UPDATE, "regs": {}, "v0": True}
+
+
+def case_ram(case):
+    """A case's starting RAM: its savestate's, or for a synthetic case (no
+    `state`) the executable's after the boot tables."""
+    if case.get("state"):
+        return ps2_reference.read_entry(os.path.join(STATES, case["state"] + ".p2s"), "eeMemory.bin")
+    return bytes(r5900.R5900(ELF, boot=True).mem[:PS2_RAM])
+
+
+def update(e, case):
+    """One call of the case's entry; None, or the message it stopped on."""
+    e.reset()
+    try:
+        e.call(case["entry"], regs=case["regs"], max_steps=MAX_STEPS)
+    except r5900.Unsupported as x:
+        return str(x) or "stopped"
+    return None
+
+
+def ranges(idx, gap=4):
+    """Byte indices grouped into word-aligned [lo, hi) ranges, joined across
+    small gaps."""
+    out = []
+    for i in idx.tolist():
+        lo, hi = i & ~3, (i & ~3) + 4
+        if out and lo - out[-1][1] <= gap:
+            out[-1][1] = max(out[-1][1], hi)
+        else:
+            out.append([lo, hi])
+    return out
+
+
+def describe(orig, swap, symbols, limit=16):
+    a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
+    b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
+    rs = ranges(np.flatnonzero(a != b))
+    heap = Heap(orig)
+    lines = []
+    for lo, hi in rs[:limit]:
+        n = min(hi - lo, 16)
+        more = "..." if hi - lo > n else ""
+        lines.append(f"{lo:#x} {place(lo, symbols, heap)} ({hi - lo} bytes): "
+                     f"original {bytes(orig.mem[lo:lo + n]).hex(' ')}{more}, "
+                     f"swapped {bytes(swap.mem[lo:lo + n]).hex(' ')}{more}")
+    if len(rs) > limit:
+        lines.append(f"... {len(rs) - limit} more ranges, {int((a != b).sum())} bytes in all")
+    return lines
+
+
+def replay(job):
+    """One case: the two machines side by side for `updates` updates. The
+    coverage kept is that of the updates compared."""
+    case, updates, code, table, cover = job
+    t0 = time.time()
+    symbols = Symbols()
+    ram = case_ram(case)
+    orig, swap = machine(ram), machine(ram)
+    for addr, data in code:
+        swap.mem[addr:addr + len(data)] = data
+    patches = []
+    for new, old in table.values():
+        patches.append((old, bytes(swap.mem[old:old + 8])))
+        swap.w32(old, J | (new >> 2) & 0x03FFFFFF)
+        swap.w32(old + 4, NOP)
+    jumps = [(old, bytes(swap.mem[old:old + 8])) for old, _ in patches]
+    orig.cover(*cover)
+    a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
+    b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
+    result = {"state": case["name"], "status": "same", "detail": [], "updates": 0}
+    marks = bytes(orig.marks)
+    for n in range(updates):
+        so, ss = update(orig, case), update(swap, case)
+        if so:
+            result.update(status="stopped", detail=[f"the original stopped in update {n}: {so}"])
+            break
+        if ss:
+            result.update(status="differs", detail=[f"update {n}: the swapped machine stopped: {ss}"])
+            break
+        result["updates"] = n + 1
+        for old, data in patches:
+            swap.mem[old:old + 8] = data
+        same = np.array_equal(a, b)
+        detail = [] if same else describe(orig, swap, symbols)
+        for old, data in jumps:
+            swap.mem[old:old + 8] = data
+        v0o, v0s = orig.r[2], swap.r[2]
+        if case.get("v0", True) and v0o != v0s:
+            detail.insert(0, f"v0: original {v0o:#x}, swapped {v0s:#x}")
+        if detail:
+            result.update(status="differs", detail=[f"update {n} differs:"] + detail)
+            break
+        marks = bytes(orig.marks)
+    result["marks"] = marks
+    result["seconds"] = round(time.time() - t0, 1)
+    return result
+
+
+# ---- coverage
+
+def conditional(w):
+    """Whether the instruction word is a branch that can go either way."""
+    op, rs, rt = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+    if op in (4, 5, 20, 21):                  # BEQ BNE BEQL BNEL
+        return rs != rt
+    if op in (6, 7, 22, 23):                  # BLEZ BGTZ and their likely forms
+        return rs != 0
+    if op == 1 and rt in (0, 1, 2, 3, 16, 17, 18, 19):   # REGIMM: BLTZ BGEZ ... BGEZALL
+        return rs != 0
+    if op in (16, 17, 18) and rs == 8:        # BC0 BC1 BC2
+        return True
+    return False
+
+
+def spans(offsets):
+    out = []
+    for o in offsets:
+        if out and o == out[-1][1] + 4:
+            out[-1][1] = o
+        else:
+            out.append([o, o])
+    return ", ".join(f"+{a:#x}" if a == b else f"+{a:#x}-+{b:#x}" for a, b in out)
+
+
+def elf_words(start, end):
+    """The executable's instruction words from `start` to `end`."""
+    elf = slurp(ELF, True)
+    phoff, = struct.unpack_from("<I", elf, 0x1C)
+    phentsize, phnum = struct.unpack_from("<HH", elf, 0x2A)
+    for k in range(phnum):
+        p_type, off, vaddr, _, filesz, _, _, _ = struct.unpack_from("<8I", elf, phoff + k * phentsize)
+        if p_type == 1 and vaddr <= start and end <= vaddr + filesz:
+            return list(struct.unpack_from(f"<{(end - start) // 4}I", elf, off + start - vaddr))
+    raise ValueError(f"{start:#x}-{end:#x} not in the executable")
+
+
+JR_RA = 0x03E00008
+
+
+def coverage(marks, lo, start, end, words):
+    """A function's coverage from the merged marks (`cover` from `lo`).
+    Words after its last `jr ra` and delay slot (padding, or code Ghidra
+    gave the wrong function) are counted apart, in `tail`."""
+    last = max((k for k, w in enumerate(words) if w == JR_RA), default=len(words) - 2)
+    end_body = start + 4 * min(len(words), last + 2)
+    ran, never, one_way, both, branches = 0, [], [], 0, 0
+    tail = [addr - start for addr in range(end_body, end, 4)]
+    for k, addr in enumerate(range(start, end_body, 4)):
+        m = marks[(addr - lo) // 4]
+        if m & r5900.RAN:
+            ran += 1
+        else:
+            never.append(addr - start)
+        if conditional(words[k]):
+            branches += 1
+            taken, on = m & r5900.BRANCHED, m & r5900.WENT_ON
+            if taken and on:
+                both += 1
+            elif taken or on:
+                one_way.append((addr - start, "only taken" if taken else "only fell through"))
+    return {"instructions": (end_body - start) // 4, "ran": ran, "never": never, "tail": tail,
+            "branches": branches, "both_ways": both, "one_way": one_way,
+            "reached": bool(marks[(start - lo) // 4] & r5900.RAN)}
+
+
+# ---- the check
+
+def usable_states():
+    held = set(expected.load()["holdout"])
+    names = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(STATES, "*.p2s")))
+    return [n for n in names if n not in held]
+
+
+def check_states(states):
+    """The savestates' names, refusing a held-out one before reading it."""
+    held = set(expected.load()["holdout"])
+    states = [os.path.basename(s)[:-4] if s.endswith(".p2s") else s for s in states]
+    refused = [s for s in states if s in held]
+    if refused:
+        raise SystemExit("held-out savestates, never used: " + ", ".join(refused))
+    absent = [s for s in states if not os.path.exists(os.path.join(STATES, s + ".p2s"))]
+    if absent:
+        raise SystemExit("no such savestate: " + ", ".join(absent))
+    return states
+
+
+def check(src, states=None, updates=300, jobs=None, say=print, cases=None):
+    """Runs the whole check; returns the report as a dict. `cases` replaces
+    the savestates with synthetic cases ({name, entry, regs}, on the boot
+    RAM), for the checker's own tests."""
+    if cases is None:
+        cases = [state_case(s) for s in check_states(states or usable_states())]
+    symbols = Symbols()
+    with tempfile.TemporaryDirectory(suffix=".swap") as work:
+        table, code = link(src, symbols, work)
+    olds = sorted((old, symbols.end(old), n) for n, (_, old) in table.items())
+    cover = (olds[0][0], olds[-1][1])
+    shown = os.path.relpath(src) if not os.path.relpath(src).startswith("..") else os.path.abspath(src)
+    say(f"swap_check {shown}: " + ", ".join(
+        f"{n} {old:#x} ({end - old} bytes, new at {table[n][0]:#x})" for old, end, n in olds))
+    jobs = jobs or min(len(cases), os.cpu_count() or 1)
+    work = [(c, updates, code, table, cover) for c in cases]
+    with multiprocessing.get_context("fork").Pool(jobs) as pool:
+        results = list(pool.imap(replay, work))
+    marks = np.zeros(len(results[0]["marks"]), np.uint8)
+    for r in results:
+        marks |= np.frombuffer(r["marks"], np.uint8)
+        say(f"  {r['state']}: {r['updates']} updates, {r['status']} ({r['seconds']} s)")
+        for line in r["detail"]:
+            say("      " + line)
+    funcs = {}
+    for old, end, n in olds:
+        words = elf_words(old, end)
+        c = coverage(marks, cover[0], old, end, words)
+        funcs[n] = c
+        say(f"  {n}: " + (f"{c['ran']} of {c['instructions']} instructions ran; branches: "
+                          f"{c['both_ways']} of {c['branches']} both ways"
+                          if c["reached"] else "never reached by these replays"))
+        if c["reached"] and c["never"]:
+            say(f"      never ran: {spans(c['never'])}")
+        for off, how in c["one_way"]:
+            say(f"      branch +{off:#x}: {how}")
+        if c["tail"]:
+            say(f"      after its last return, not counted: {spans(c['tail'])}")
+    if any(r["status"] == "differs" for r in results):
+        verdict = "DIFFERS"
+    elif all(c["reached"] for c in funcs.values()):
+        verdict = "SAME"
+    else:
+        verdict = "UNREACHED"
+    say(f"verdict: {verdict}" + ("" if verdict != "SAME" or all(
+        not c["never"] and not c["one_way"] for c in funcs.values()) else " (on the paths the replays reached)"))
+    return {"verdict": verdict, "functions": funcs,
+            "states": [{k: v for k, v in r.items() if k != "marks"} for r in results]}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("src")
+    ap.add_argument("--state", action="append", help="a savestate's name (repeat); default: every usable one")
+    ap.add_argument("--updates", type=int, default=300, help="updates per savestate (default 300)")
+    ap.add_argument("--jobs", type=int)
+    ap.add_argument("--json", help="also write the report here")
+    a = ap.parse_args()
+    report = check(a.src, a.state, a.updates, a.jobs)
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump(report, f, indent=1)
+    sys.exit({"SAME": 0, "DIFFERS": 1}.get(report["verdict"], 2))
+
+
+if __name__ == "__main__":
+    main()

@@ -46,61 +46,44 @@ who reads code but isn't a Rust expert. Run Like Hell is a passion project.
 
 The owner said yes to building the checker, then to the pilot after it.
 
-### 1. The swap checker (`scripts/swap_check.py`, here)
+### 1. The swap checker: done (2026-11-06)
 
-Checks one decompiled function by replaying real play with it in place of
-the original's.
+`scripts/swap_check.py`, with its tests in `scripts/tests/` (15, about 3 s;
+README.md). What it does is in its docstring. Decisions on the way:
 
-- **Build:** `scripts/build.sh SRC OBJ` (the game's compiler settings).
-- **Link** the object at the free memory past the PS2's 32 MB:
-  - use `mips-linux-gnu-ld -EL` with a generated linker script;
-  - put `.text`, `.rodata`, `.data` and `.bss` from 0x02000000; discard
-    `.reginfo`, `.mdebug`, `.pdr`, `.comment`;
-  - set `_gp = 0x416F70`;
-  - give every undefined symbol its address from the port's
-    `local-reference/ghidra-symbols.json` (`functions`: [addr, name];
-    `data`: [addr, size, name], with `DAT_xxxxxxxx` for unnamed data,
-    which AGENTS.md says not to write in code, so name it in a header with
-    its address).
-  - With `as -G0`, references to globals declared elsewhere assemble to
-    absolute `lui` pairs, so the game's globals work at any address. The
-    `-G8` gp-relative form is only for a file's own small statics, which
-    a decomp shouldn't have.
-  - The linker may object to the old object's ABI flags; untested.
-- **Swap:** write `j <new address>` and a `nop` over the original
-  function's first two instructions. Every caller, including calls
-  through function pointers, then lands in the new code.
-- **Replay:**
-  - Load the savestate into two interpreters, the original and the
-    swapped one, the same way `replay_trace.py` does (`r5900.RAM` grown to
-    0x02200000 before constructing, `STACK_TOP` 0x021F0000, `boot=False`).
-  - Call `level_change` 0x1adc70 once per update on both.
-  - After each update, compare RAM `[0, 0x02000000)`, skipping the 8
-    patched bytes.
-  - Stop at the first difference. Report the update and the differing
-    ranges, named by the nearest data symbol, or for heap memory by the
-    actor whose record holds it and its offset (the port's
-    `scripts/rlh_trace.py` lists actors: kinds table 0x33d9e4, next
-    +0x34).
-  - Also compare `v0` after each update.
-- **Coverage:** `R5900.cover(lo, hi)` on the original machine, over the
-  original function's range (the next function's address in the export
-  ends it). `marks` holds one byte per instruction: `RAN`, `BRANCHED`,
-  `WENT_ON`. Report the instructions never run, and the conditional
-  branches that went only one way (decode the opcode: REGIMM, BEQ...BGTZ
-  and their likely forms, BC1). Merge the coverage across the savestates
-  used.
-- **Inputs:** any of the 32 savestates in `../RLH work/savestates/` that
-  isn't held out. **Refuse a held-out one** (keys of `[holdout]` in the
-  port's `scripts/expected.toml`; read them with its `scripts/expected.py`
-  `load()`). Default to a list of states and N updates each (300 updates
-  take about 6 s per machine).
-- **Prove the checker itself:**
-  - a correct decompiled function passes;
-  - a copy with one deliberate mistake fails at a named address;
-  - a function the replay never reaches is reported as unreached, not as
-    a pass.
-  - Keep these as tests (`unittest`, synthetic where possible).
+- **The old assembler's objects** have a symbol table modern `ld` refuses;
+  `scripts/elf_fix.py` reorders it (code untouched: the linked words equal
+  the object's but for the relocated ones).
+- **`build.sh` now preprocesses** with the release's own `cpp` and
+  `-I include`, and shows compile errors (it used to hide them). The code
+  it makes is unchanged.
+- **Unnamed globals** get a name in a header with `AT(0x...)` after it
+  (`include/rlh.h`); the checker links that name to that address. First
+  ones: `world_sections` (`include/world.h`), the trig tables
+  (`include/maths.h`).
+- **Coverage counts only compared updates**: an update the original
+  stopped in adds none. Words after a function's last `jr ra` and delay
+  slot are listed apart, not counted (Ghidra's boundaries leave padding,
+  or another function's code, there).
+- **v0** is compared for the level update; a synthetic case of a void
+  function turns it off.
+- **First runs:** `src/matrix_identity.c` and `src/collision_trace_ray_surface.c`
+  are UNREACHED by the level update in every usable state. The fixture
+  `anim_clip_length` is SAME over all 12 states that run 300 updates
+  (23 s for 32 states on 24 threads), and a copy that halves the clip
+  length DIFFERS at update 20 of the robot-lure state.
+
+**What blocks it now: two instructions the interpreter lacks.** 20 of the
+32 usable states stop early (most within 50 updates):
+
+- `psubb` (MMI) at 0x28e310, in libc's `strlen`: 13
+  states, the c0d06a tutorial ones.
+- `vrnext` (VU0's random numbers) at 0x17d790, in `effect_create`: 7 states. It
+  needs VU0's R register carried over from the savestate as well, or the
+  replay's random numbers won't be the PS2's.
+
+Adding them is port work (Facts and traps). The owner hasn't yet said yes
+to that.
 
 ### 2. The coverage map (`scripts/coverage_map.py`)
 
