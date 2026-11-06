@@ -1,0 +1,99 @@
+/* anim.h: an actor's animation record and the level's clip registry. */
+#ifndef ANIM_H
+#define ANIM_H
+#include "rlh.h"
+
+/* The animation record, actor +0xd0: 0x80 bytes, made on the actor's
+ * first model change (the port's docs/research/animation-rules.md). Two
+ * layers: the lower (whole body) and the upper (spine up, the clips
+ * 0x110-0x12c). */
+typedef struct AnimState {
+    int group;                   /* +0x00 model group (verified) */
+    void *clump;                 /* +0x04 the model's clump; 0 none (inferred: anim_update) */
+    void *instance;              /* +0x08 the model instance; 0 none (inferred: anim_clip_bind) */
+    void *interp;                /* +0x0c the interpolator used without an instance (inferred) */
+    int clip;                    /* +0x10 lower clip id (verified) */
+    int playing;                 /* +0x14 lower clip playing: 0 once done (verified) */
+    unsigned int mode;           /* +0x18 the start mode, ANIM_* (verified: anim_clip_bind) */
+    unsigned int frame;          /* +0x1c lower frame counter, one step per update (verified) */
+    struct ClipRecord *record;   /* +0x20 the clip's record (verified: anim_clip_find fills it) */
+    void *root_frame;            /* +0x24 the root frame, for root motion (verified) */
+    char unknown_28[0x08];
+    RwV3d root_pos;              /* +0x30 the root frame's last sampled position (anim_root_sample; verified) */
+    char unknown_3c[0x0c];
+    float rate;                  /* +0x48 time-step scale, 1.0 by default (verified) */
+    float root_scale;            /* +0x4c root-motion scale (verified) */
+    int upper_clip;              /* +0x50 (verified) */
+    int upper_playing;           /* +0x54 (verified) */
+    unsigned int upper_mode;     /* +0x58 (verified) */
+    unsigned int upper_frame;    /* +0x5c (verified) */
+    void *upper_record;          /* +0x60 the upper clip's record (verified) */
+    int state;                   /* +0x64 (rlh_trace's `state`; meaning open) */
+    char unknown_68[0x18];
+} AnimState;
+
+/* Start modes (+0x18), as anim_clip_bind reads them (verified for what
+ * each does to the start time; names inferred). */
+#define ANIM_LOOP_FLAG      0x001   /* anim_update reports flag 4 (meaning open) */
+#define ANIM_FRAME_LIMIT    0x002   /* frame animations: don't step past the end (inferred) */
+#define ANIM_FROM_END       0x004   /* start at the clip's end; also: count frames down */
+#define ANIM_CROSSFADE      0x010   /* blend from the playing clip */
+#define ANIM_CROSSFADE_BIND 0x020
+#define ANIM_FROM_LOOP      0x040   /* start at the record's loop frame */
+#define ANIM_UPPER          0x080
+#define ANIM_BOUND          0x200   /* cleared on every bind (meaning open) */
+#define ANIM_FROM_FRAME     0x400   /* start at the frame counter */
+#define ANIM_FROM_LAST      0x800   /* start one frame before the end */
+#define ANIM_STOP_AT_LOOP  0x1000   /* end when the counter reaches the loop frame (verified) */
+#define ANIM_UPPER_BLEND   0x110    /* upper_mode: an upper layer is on (inferred) */
+
+#define FRAME_TIME (1.0f / 30.0f)   /* a frame, seconds (verified: 0x3d088889) */
+
+/* A clip's record (0x3c bytes; the port's animation-rules.md). */
+typedef struct ClipRecord {
+    char unknown_00[0x20];
+    unsigned int loop_frame;     /* +0x20 where a looping clip restarts (verified) */
+    char unknown_24[0x18];
+} ClipRecord;
+
+/* The clip registry, filled per level by anim_clip_register: up to 512
+ * entries (verified). */
+typedef struct ClipEntry {
+    void *animation;             /* +0x00 */
+    int key;                     /* +0x04 set + clip x 0x10000 (verified) */
+    int size;                    /* +0x08 */
+    void *memory;                /* +0x0c */
+    void *record;                /* +0x10 the clip's 0x3c-byte record */
+} ClipEntry;
+
+extern ClipEntry anim_clip_registry[512] AT(0x4323a0);
+
+/* A model group's record: 0xc0 bytes (the port's animation-rules.md,
+ * "the 0xc0-byte record at 0x365100 + group x 0xc0"). */
+typedef struct ModelGroup {
+    char unknown_00[0x04];
+    int frame_anims;             /* +0x04 the clump has frame animations (inferred: anim_update) */
+    int interp;                  /* +0x08 it has an interpolator (inferred) */
+    char unknown_0c[0x08];
+    int root_motion;             /* +0x14 the root-motion flag (verified) */
+    char unknown_18[0x0c];
+    float scale;                 /* +0x24 (verified) */
+    char unknown_28[0x18];
+    float frame[3][4];           /* +0x40 the model frame's rows: root motion is turned by it (verified) */
+    char unknown_70[0x50];
+} ModelGroup;
+
+extern ModelGroup model_groups[] AT(0x365100);
+
+/* The instance anim_clip_bind is binding (written there; readers open). */
+extern void *anim_bind_instance AT(0x411294);
+
+/* rw_frameanim_for_each_animation's callback that keeps the first
+ * animation and stops the walk (verified: its two instructions). */
+extern char frameanim_take_first[] AT(0x1c0ac8);
+extern int clip_table_last;      /* the last used entry's index, -1 when none (inferred) */
+
+int model_group_anim_set(int group);
+void anim_set_clip(AnimState *anim, int clip, int mode);
+
+#endif

@@ -18,7 +18,56 @@ typedef struct RwMatrix {
 extern float sin_table[2048] AT(0x35e740);
 extern float cos_table[2048] AT(0x360748);
 extern float tan_table[2048] AT(0x362750);
+#define TURN_MASK 0x7ff   /* angles are table steps, 2048 to a turn (verified) */
+
+/* Where the matrix_turn_ functions copy their input when it is also the
+ * output (verified: matrix_turn_x, matrix_turn_y). */
+extern RwMatrix matrix_turn_scratch AT(0x364760);
+
+/* The square root the game takes on VU0 (vsqrt, then Q from vi22), as its
+ * vector functions do, rather than the FPU's sqrt.s (verified in
+ * vec3_distance 0x1e1f60 and vec3_normalize_unguarded 0x1e1ef8). */
+static __inline__ float vu0_sqrt(float x)
+{
+    float r;
+    __asm__ __volatile__(
+        "mfc1 $8, %1\n\t"
+        "qmtc2 $8, $vf1\n\t"
+        "vsqrt Q, $vf1x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $8, $vi22\n\t"
+        "mtc1 $8, %0"
+        : "=f"(r) : "f"(x) : "$8");
+    return r;
+}
+
+/* The distance from a to b taken on VU0, as trigger_test 0x19e2c0 does
+ * (verified): both in 16-byte blocks, vsub / vmul over xyz, the sum by
+ * vaddy.x then vaddz.x, the root by vsqrt. */
+static __inline__ float vu0_distance(RwV3d *a, RwV3d *b)
+{
+    float va[4] __attribute__((aligned(16)));
+    float vb[4] __attribute__((aligned(16)));
+    float r;
+
+    va[0] = a->x; va[1] = a->y; va[2] = a->z;
+    vb[0] = b->x; vb[1] = b->y; vb[2] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, %1\n\t"
+        "lqc2 $vf5, %2\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $8, $vi22\n\t"
+        "mtc1 $8, %0"
+        : "=f"(r) : "m"(*va), "m"(*vb) : "$8");
+    return r;
+}
 
 void matrix_identity(RwMatrix *m);
+void matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);
 
 #endif

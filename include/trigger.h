@@ -1,0 +1,47 @@
+/* trigger.h: the level's trigger flags. */
+#ifndef TRIGGER_H
+#define TRIGGER_H
+#include "rlh.h"
+
+/* One byte per trigger number, 0 or 1 (verified: trigger_set). Number 0
+ * always reads set and 255 always clear; neither can be written. */
+extern unsigned char trigger_flags[256] AT(0x341860);
+
+#define TRIGGER_ALWAYS 0
+#define TRIGGER_NEVER  255
+
+struct Actor;
+
+/* A level trigger: 0xa4 bytes and more, the layout as the port's
+ * docs/research/script-rules.md ("Fields"; known unless marked). */
+typedef struct Trigger {
+    RwV3d pos;                   /* +0x00 */
+    char unknown_0c[0x04];       /* unused */
+    RwV3d search_centre;         /* +0x10 runtime: centre of the actor search */
+    char unknown_1c[0x04];
+    float search_radius;         /* +0x20 runtime */
+    char unknown_24[0x14];
+    int flag_set;                /* +0x38 a flag that must be set (255: none) */
+    int flag_set2;               /* +0x3c a second one (255: none) */
+    int output;                  /* +0x40 output flag */
+    int entry_clear;             /* +0x44 flag cleared on entering */
+    int flag_clear;              /* +0x48 a flag that must be clear */
+    int mode;                    /* +0x4c 0, 1 or 2 */
+    float radius;                /* +0x50 sphere radius; 0 none */
+    int path_point;              /* +0x54 path point for the tests' position (-1: its own) */
+    float facing;                /* +0x58 the watched actor's view cone, degrees; 0 none */
+    int dest_state;              /* +0x5c */
+    int fresh_start;             /* +0x60 */
+    int region;                  /* +0x64 region index; 0 none (verified: trigger_test) */
+    float teleport_height;       /* +0x68 */
+    int actor_type;              /* +0x6c watch every actor of this type; 0 none */
+    int actor;                   /* +0x70 the watched actor (declaration index; -1 the player) */
+    int each_actor;              /* +0x74 nonzero: test every nearby actor separately */
+    char unknown_78[0x20];       /* +0x78..+0x94: the entry message, delay, fire request */
+    int inside;                  /* +0x98 */
+} Trigger;
+
+int trigger_get(int n);
+void trigger_set(int n, int value);
+
+#endif
