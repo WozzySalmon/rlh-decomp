@@ -55,6 +55,7 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 |---|---|
 | `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0` |
 | `swap_check.py SRC [--state NAME ...] [--updates N]` | **The check of a decompiled function**: links it past 32 MB, jumps the original to it, replays savestates (default: every one not held out, 300 updates) beside an untouched replay and compares the RAM after each update; reports the first difference by name, and the original's instructions and branches the replays never reached. Verdict SAME, DIFFERS or UNREACHED |
+| `coverage_map.py [--updates N]` | Replays every usable savestate once with coverage over the game code; writes `research/coverage-map.md` (summary) and `.tsv` (per function: instructions and branches reached, which savestates reach it, whether the port cites it) |
 | `elf_fix.py OBJ` | Reorders the old assembler's symbol table so modern `ld` reads the object (`swap_check.py` runs it) |
 | `cc.sh COMPILER FLAGS SRC OBJ` | Any of the downloaded compilers |
 | `cmp.py ELF OBJ SYMBOL ADDR --len N [--diff\|--show]` | Compares a compiled function with the original's, relocated fields masked |

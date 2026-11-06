@@ -92,14 +92,26 @@ updates** (91 s for the set).
   matter there. Rendering (`pexew`, `ppacw`) and MPEG MMI ops are still
   missing, outside the level update.
 
-### 2. The coverage map (`scripts/coverage_map.py`)
+### 2. The coverage map: done (2026-11-06)
 
-Replay the usable savestates once, with `cover()` over the whole game code
-(0x100008 to 0x1eb748). Tabulate, for each game function, the share of
-its instructions and branches the replays reach. This chooses the pilot
-and shows what the savestates can't test (anything outside
-`level_change`'s calls: the main loop, the camera, rendering, menus,
-loading). Write it to `research/`.
+`scripts/coverage_map.py` wrote `research/coverage-map.md` and `.tsv` (32
+states, 600 updates each, 23 s).
+
+- **522 of 2,701 game functions are reached** (25% of the game code's
+  bytes; 107 completely). Small ones are reached best: 80% of their
+  instructions run, against 31% for the 52 reached functions over 1 KB.
+- **9 of the 32 savestates were taken with a menu, help box or thought up**
+  (front-end mode 0x41045c = 2): `level_change` skips the world then, and
+  only the front-end, outside the level update, closes it. They reach
+  42-51 functions each. Retaking them just after the box closes would make
+  them useful (the owner's call).
+- **Never reached:** combat (shooting, projectiles, ammo, hits, gibs, lock-on),
+  creatures' sight, rendering, loading, menus. Combat is likely missing
+  because the replays keep the last pad reading (inferred), and in these
+  states Nick isn't firing.
+- **Pilot pool** (reached, at least 90% of the instructions run and half
+  the branches both ways, cited by the port): 43 under 256 B, 21 from 256 B
+  to 1 KB, 2 over 1 KB (`body_collide_walls`, `camera_follow_probe`).
 
 ### 3. The pilot (about 20 functions)
 
