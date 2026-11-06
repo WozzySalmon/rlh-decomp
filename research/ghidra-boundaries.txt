@@ -1,0 +1,1 @@
+- 0x1cfcf0: a 4x4 copy of an RwMatrix (w = 1, pads 0) is its own function but Ghidra folds it into frame_world_position (0x1cfcb0, which returns at 0x1cfce8); matrix_copy_rows 0x1cfd90 is a 2-instruction tail jump into it with a0 + 16

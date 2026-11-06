@@ -1,0 +1,12 @@
+# The toolchain: downloaded, not committed (README.md, "Setup").
+/compilers/
+/compilers-dl/
+/wineprefix32/
+# Build output.
+*.o
+*.s
+/build/
+__pycache__/
+# Whole-executable disassemblies (objdump makes them again).
+/pilot/feasibility/game.dis
+/pilot/feasibility/lib.dis
