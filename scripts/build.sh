@@ -9,3 +9,6 @@ base=$(basename "${1%.*}")
 "$CPP" -lang-c -I"$D/include" -D__GNUC__=2 -D__GNUC_MINOR__=9 -D__mips__ -D__R5900__ "$1" -o "$tmp/$base.i" || exit 1
 "$D/scripts/cc.sh" ee-gcc2.9-991111 "-O2 -G8 ${CFLAGS_EXTRA}" "$tmp/$base.i" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
 "$D/compilers/ee-gcc2.9-991111/ee/bin/as" -G0 -EL -mabi=eabi -o "$2" "${2%.o}.s" 2>"$tmp/as.err" || { cat "$tmp/as.err" >&2; exit 1; }
+# A warning is an error: "macro used after .set nomacro" is a load the
+# compiler put in a delay slot as one instruction and the assembler made two.
+if [ -s "$tmp/as.err" ]; then cat "$tmp/as.err" >&2; rm -f "$2"; exit 1; fi

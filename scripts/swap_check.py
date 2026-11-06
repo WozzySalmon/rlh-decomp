@@ -405,6 +405,54 @@ def describe(orig, swap, symbols, limit=16):
     return lines
 
 
+DEAD_STACK = 0x10000   # bytes below sp cleared when a checked function returns
+
+
+class StackScrub:
+    """Clears the dead stack (below sp) each time one of the checked
+    functions returns, on both machines alike. The game reads stack it
+    never wrote: `sound_listener_from_camera` 0x1adb98 copies the three pad
+    words `camera_rotation` 0x1a0538 leaves unwritten into the listener's
+    matrix (verified, 2026-11-06). What they hold is whatever the last
+    deeper call left, so a swapped function with another frame layout
+    changes them though it behaves the same. Cleared, both machines read
+    zeros there; correct code never reads below sp, so nothing else
+    changes."""
+
+    def __init__(self, e, entries):
+        self.e, self.pending, self.chained = e, {}, {}
+        for addr in entries:
+            self.hook(addr, self.enter)
+
+    def hook(self, addr, fn):
+        prior = self.e.watch.get(addr)
+        if prior:
+            self.chained[addr] = prior
+            self.e.watch[addr] = lambda m, fn=fn, prior=prior: (fn(m), prior(m))
+        else:
+            self.e.watch[addr] = fn
+
+    def enter(self, m):
+        ra = m.r[31] & 0xFFFFFFFF
+        if ra in self.pending:
+            self.pending[ra] += 1
+            return
+        self.pending[ra] = 1
+        self.hook(ra, lambda m, ra=ra: self.leave(m, ra))
+
+    def leave(self, m, ra):
+        sp = m.r[29] & 0xFFFFFFFF
+        m.mem[sp - DEAD_STACK:sp] = bytes(DEAD_STACK)
+        self.pending[ra] -= 1
+        if not self.pending[ra]:
+            del self.pending[ra]
+            prior = self.chained.pop(ra, None)
+            if prior:
+                m.watch[ra] = prior
+            else:
+                del m.watch[ra]
+
+
 def replay(job):
     """One case: the two machines side by side for `updates` updates. The
     coverage kept is that of the updates compared."""
@@ -413,6 +461,9 @@ def replay(job):
     symbols = Symbols()
     ram, vu_r = case_start(case)
     orig, swap = machine(ram, vu_r), machine(ram, vu_r)
+    for addr, word in case.get("mem", {}).items():   # a synthetic case's words
+        orig.w32(addr, word)
+        swap.w32(addr, word)
     recorded = run_input(case["run"]) if case.get("run") else None
     pressed = case_input(orig, case, recorded), case_input(swap, case, recorded)
     for addr, data in code:
@@ -423,6 +474,8 @@ def replay(job):
         swap.w32(old, J | (new >> 2) & 0x03FFFFFF)
         swap.w32(old + 4, NOP)
     jumps = [(old, bytes(swap.mem[old:old + 8])) for old, _ in patches]
+    for e in (orig, swap):
+        StackScrub(e, [old for _, old in table.values()])
     orig.cover(*cover)
     a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
@@ -573,8 +626,9 @@ def check_states(states):
 
 def check(src, states=None, updates=300, jobs=None, say=print, cases=None):
     """Runs the whole check; returns the report as a dict. `cases` replaces
-    the savestates with synthetic cases ({name, entry, regs}, on the boot
-    RAM), for the checker's own tests."""
+    the savestates with synthetic cases ({name, entry, regs}, optionally
+    `mem` {address: word} written first, on the boot RAM): the checker's
+    own tests, and inputs for branches the replays miss."""
     if cases is None:
         cases = [state_case(s) for s in check_states(states or usable_states())]
     symbols = Symbols()
