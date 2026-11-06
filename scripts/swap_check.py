@@ -89,8 +89,12 @@ AT_RE = re.compile(r"([^;{}]*?)\bAT\(\s*(0x[0-9A-Fa-f]+)\s*\)")
 
 def declared_name(decl):
     """The name a declaration declares: `(*name)` for a function pointer,
-    else the last identifier once array sizes are dropped."""
+    `name(...)` for a function, else the last identifier once array sizes
+    are dropped."""
     m = re.search(r"\(\s*\*\s*([A-Za-z_]\w*)\s*\)", decl)
+    if m:
+        return m.group(1)
+    m = re.search(r"([A-Za-z_]\w*)\s*\([^()]*\)\s*$", decl)
     if m:
         return m.group(1)
     m = re.search(r"([A-Za-z_]\w*)\s*$", re.sub(r"\[[^\]]*\]", " ", decl))

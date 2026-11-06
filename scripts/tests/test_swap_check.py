@@ -61,8 +61,10 @@ class Headers(unittest.TestCase):
             "extern struct Thing *things AT(0x30);\n"
             "extern void (*hook)(int, int) AT(0x40);\n"
             "extern char grid[4][8] AT(0x50);\n"
+            "double convert(float x) AT(0x70);\n"
             "/* extern int commented AT(0x60); */\n")
-        self.assertEqual(found, {"count": 0x10, "table": 0x20, "things": 0x30, "hook": 0x40, "grid": 0x50})
+        self.assertEqual(found, {"count": 0x10, "table": 0x20, "things": 0x30, "hook": 0x40, "grid": 0x50,
+                                 "convert": 0x70})
 
     def test_twice_is_refused(self):
         with self.assertRaises(SystemExit):
