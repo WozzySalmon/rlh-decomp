@@ -167,21 +167,26 @@ traces/`). Before that, at their request:
   49 of 99, lock-on 11 of 16, hits 17 of 26 (by name). Pilot pool by the
   same rule as before: 138 under 256 B, 69 to 1 KB, 11 over 1 KB.
 
-### 3. The pilot (about 20 functions)
+### 3. The pilot: done (2026-11-06)
 
-- **Pick:** a mix of sizes (under 256 B, 256 B to 1 KB, one or two over
-  1 KB), well reached by the replays, preferring functions the port cites
-  or will need next. The port's `docs/spec.md` gives its order of work.
-- **Put the shared structures** (actor, creature, animation record...) in
-  `include/`, with the offsets the port already knows. Its
-  `docs/research/`, `scripts/rlh_trace.py` and `scripts/rlh_state.py`
-  name many of them.
-- **Time every function:** writing, checking, and building inputs for
-  branches the replays miss. Write it all up in `research/pilot.md`.
-- **Then report to the owner** in plain words: time per function by size,
-  what was slow, and an estimate for the roughly 2,000 game functions.
-  Recommend whether parallel Sonnet helpers suit the rest. The owner
-  decides on helpers case by case; workflows need the owner to ask.
+`research/pilot.md`: 20 functions (12 B to 1.7 KB), all SAME over the
+109 cases; writing took 12 min, a check 2.5 min of the whole machine.
+Fixed on the way (details there): the dead stack is cleared when a
+checked function returns (the game reads stack it never wrote),
+`AT(...)` keeps small globals out of gp-relative access and `build.sh`
+fails on assembler warnings (a miscompiled delay slot), the soft-float
+helpers' names are mapped, VU0 maths is reproduced with inline assembly,
+synthetic cases can set memory (`research/inputs/`).
+
+### 4. Next (the owner decides)
+
+- **Batched checks:** one check over a file of many functions costs the
+  same as one function; split a DIFFERS batch to find the culprit. That
+  takes 2,000 functions from about 85 h of machine time to about 5 h.
+- **Helpers:** the pilot recommends Sonnet helpers for small and mid
+  functions, a part of the game each, in batches; at most two or three
+  at once, since the checker uses the whole machine.
+- **More recordings** for what the replays miss (60% of the functions).
 
 ## Facts and traps
 

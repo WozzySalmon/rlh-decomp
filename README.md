@@ -24,7 +24,7 @@ The state of the work and what comes next: `HANDOFF.md`.
 | `src/` | Decompiled functions, one per file, named after the function |
 | `include/` | The shared structures and globals; `AT(address)` gives a global the export leaves unnamed its address (`rlh.h`) |
 | `scripts/` | Build, checking and research scripts (below); their tests in `scripts/tests/` |
-| `research/` | The feasibility study's notes and logs (2026-11-05): the toolchain search, the samples, the candidates |
+| `research/` | The feasibility study's notes and logs (2026-11-05); the coverage map; the pilot (`pilot.md`) and its inputs for missed branches (`inputs/`) |
 | `pilot/feasibility/` | The feasibility samples and the first two matched functions (`creature_reaction_update`, `collision_trace_ray_surface`) |
 | `pilot/match-checks/` | The reconstructions behind the port's `docs/research/match-checks.md` |
 
@@ -53,7 +53,7 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 
 | Script | What |
 |---|---|
-| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0` |
+| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0`; an assembler warning fails the build |
 | `swap_check.py SRC [--state NAME ...] [--updates N]` | **The check of a decompiled function**: links it past 32 MB, jumps the original to it, replays savestates (default: every one not held out and every playthrough snapshot, `RUN/NAME`, with the player's recorded input; 300 updates) beside an untouched replay and compares the RAM after each update; reports the first difference by name, and the original's instructions and branches the replays never reached. Verdict SAME, DIFFERS or UNREACHED |
 | `coverage_map.py [--updates N]` | Replays every usable savestate and playthrough snapshot once with coverage over the game code; writes `research/coverage-map.md` (summary) and `.tsv` (per function: instructions and branches reached, which savestates reach it, whether the port cites it) |
 | `elf_fix.py OBJ` | Reorders the old assembler's symbol table so modern `ld` reads the object (`swap_check.py` runs it) |
