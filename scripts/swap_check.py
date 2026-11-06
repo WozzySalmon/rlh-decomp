@@ -10,7 +10,10 @@ functions by replaying real play with them in place of the original's.
    caller, through a function pointer too, lands in the new code.
 3. Each savestate is loaded into two interpreters, the original and the
    swapped one, and both run the game's level update (`level_change`
-   0x1adc70) once per update. After each update the RAM below 32 MB (the
+   0x1adc70) once per update. The savestates are the owner's (`NAME`, in
+   ../RLH work/savestates/) and the snapshots of recorded playthroughs
+   (`RUN/NAME`, in ../RLH work/playthrough traces/RUN.states/), which press
+   the player's input from the run's trace (`replay_trace.Input`). After each update the RAM below 32 MB (the
    8 patched bytes aside) and `v0` must be equal; the first difference is
    reported by update and by what holds the differing bytes. VU0's random
    register R (loaded from the savestate) must be equal too. The game's
@@ -29,6 +32,7 @@ Never runs a held-out savestate (the port's scripts/expected.toml,
 import argparse
 import bisect
 import glob
+import gzip
 import json
 import multiprocessing
 import os
@@ -55,6 +59,8 @@ import replay_trace  # noqa: E402
 ROOT = os.path.dirname(HERE)
 INCLUDE = os.path.join(ROOT, "include")
 STATES = os.path.join(os.path.dirname(ROOT), "RLH work", "savestates")
+RUNS = os.path.join(os.path.dirname(ROOT), "RLH work", "playthrough traces")
+PADS = os.path.join(ROOT, "build", "pads")    # each run's input, cached from its trace
 SYMBOLS = os.path.join(REPO, "local-reference", "ghidra-symbols.json")
 
 PS2_RAM = 0x02000000
@@ -64,6 +70,7 @@ r5900.STACK_TOP = 0x021F0000
 GP = 0x416F70                                # gp, set by the entry point at 0x10005c
 LEVEL_UPDATE = 0x1ADC70                      # level_change: one update of the level
 MAX_STEPS = 50_000_000
+MODE = 0x41045C                              # the front-end mode: 0 play, 2 a menu is up and the world waits
 CODE = (0x100000, 0x29C1AC)                  # game code to 0x1eb748, then the libraries
 BSS_END = 0x5236A4                           # the executable's last section; the heap follows
 DISCARD = (".reginfo", ".mdebug", ".pdr", ".comment", ".MIPS.abiflags", ".gnu.attributes")
@@ -268,11 +275,57 @@ def machine(ram, vu_r):
     return replay_trace.prepare(e, vu_r)
 
 
+def state_path(state):
+    """A savestate's file: NAME is one of the owner's savestates (STATES),
+    RUN/NAME a snapshot of a recorded playthrough (RUNS/RUN.states/NAME)."""
+    run, _, name = state.rpartition("/")
+    if run:
+        return os.path.join(RUNS, run + ".states", name + ".p2s")
+    return os.path.join(STATES, state + ".p2s")
+
+
+def run_trace(run):
+    return next((p for p in (os.path.join(RUNS, run + ext) for ext in (".jsonl.gz", ".jsonl"))
+                 if os.path.exists(p)), None)
+
+
+def run_input(run):
+    """A playthrough's recorded input and menus (`replay_trace.Input`):
+    ({update: pad hex}, {update: screen stack}), empty when its trace has
+    none; cached in build/pads/ by the trace's size and time, as the whole
+    trace takes about 10 s to read."""
+    trace = run_trace(run)
+    if not trace:
+        return {}, {}
+    st = os.stat(trace)
+    key = f"{st.st_size}-{int(st.st_mtime)}"
+    cache = os.path.join(PADS, run + ".json")
+    try:
+        with open(cache) as f:
+            got = json.load(f)
+        if got["key"] == key:
+            return ({int(u): h for u, h in got["pads"].items()},
+                    {int(u): s for u, s in got["menus"].items()})
+    except (OSError, ValueError, KeyError):
+        pass
+    opener = gzip.open if trace.endswith(".gz") else open
+    with opener(trace, "rt") as f:
+        rows = [{k: r[k] for k in ("u", "pad", "screens") if k in r} for r in map(json.loads, f)]
+    pads, menus = replay_trace.pads_of(rows), replay_trace.menus_of(rows)
+    os.makedirs(PADS, exist_ok=True)
+    tmp = f"{cache}.{os.getpid()}.tmp"
+    with open(tmp, "w") as f:
+        json.dump({"key": key, "pads": pads, "menus": menus}, f)
+    os.replace(tmp, cache)
+    return pads, menus
+
+
 def state_case(state):
     """A savestate replayed through the level update. `v0`: whether the
     entry's result is compared (a synthetic case of a void function sets
-    it false)."""
-    return {"name": state, "state": state, "entry": LEVEL_UPDATE, "regs": {}, "v0": True}
+    it false). `run`: the playthrough whose input it presses."""
+    return {"name": state, "state": state, "run": state.rpartition("/")[0] or None,
+            "entry": LEVEL_UPDATE, "regs": {}, "v0": True}
 
 
 def case_start(case):
@@ -280,13 +333,36 @@ def case_start(case):
     for a synthetic case (no `state`) the executable's after the boot
     tables, with R at 1.0."""
     if case.get("state"):
-        path = os.path.join(STATES, case["state"] + ".p2s")
+        path = state_path(case["state"])
         return ps2_reference.read_entry(path, "eeMemory.bin"), ps2_reference.vu0_random(path)
     return bytes(r5900.R5900(ELF, boot=True).mem[:PS2_RAM]), 0x3F800000
 
 
-def update(e, case):
+def case_input(e, case, recorded=None):
+    """The recorded input pressed on `e` for a playthrough's snapshot
+    (`replay_trace.Input`, from the snapshot's own update on, menus
+    followed), or None. `recorded`: `run_input`'s, when already read."""
+    if not case.get("run"):
+        return None
+    pads, menus = recorded or run_input(case["run"])
+    pressed = replay_trace.Input(e, {}, menus)
+    pressed.pads = {u: bytes.fromhex(h) for u, h in pads.items() if pressed.u < u <= pressed.u + 100_000}
+    return pressed
+
+
+def paused(e, mode0, pressed=None):
+    """Whether the game paused during a replay without recorded input: the
+    front-end mode went to 2 (a menu up) from something else. Nothing then
+    closes it (the input that would is the player's), and the world waits,
+    so the replay ends there. With recorded input the replay goes on, the
+    menu closed where the PS2 closed it (`replay_trace.Input.follow`)."""
+    return pressed is None and mode0 != 2 and e.r32(MODE) == 2
+
+
+def update(e, case, pressed=None):
     """One call of the case's entry; None, or the message it stopped on."""
+    if pressed:
+        pressed.next()
     e.reset()
     try:
         e.call(case["entry"], regs=case["regs"], max_steps=MAX_STEPS)
@@ -333,6 +409,8 @@ def replay(job):
     symbols = Symbols()
     ram, vu_r = case_start(case)
     orig, swap = machine(ram, vu_r), machine(ram, vu_r)
+    recorded = run_input(case["run"]) if case.get("run") else None
+    pressed = case_input(orig, case, recorded), case_input(swap, case, recorded)
     for addr, data in code:
         swap.mem[addr:addr + len(data)] = data
     patches = []
@@ -344,10 +422,11 @@ def replay(job):
     orig.cover(*cover)
     a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
+    mode0 = orig.r32(MODE)
     result = {"state": case["name"], "status": "same", "detail": [], "updates": 0}
     marks = bytes(orig.marks)
     for n in range(updates):
-        so, ss = update(orig, case), update(swap, case)
+        so, ss = update(orig, case, pressed[0]), update(swap, case, pressed[1])
         if so:
             result.update(status="stopped", detail=[f"the original stopped in update {n}: {so}"])
             break
@@ -370,6 +449,12 @@ def replay(job):
             result.update(status="differs", detail=[f"update {n} differs:"] + detail)
             break
         marks = bytes(orig.marks)
+        if paused(orig, mode0, pressed[0]):
+            result["detail"] = [f"the game paused in update {n}: the replay ends there"]
+            break
+        for e, p in zip((orig, swap), pressed):
+            if p:
+                p.follow(e)
     result["marks"] = marks
     result["seconds"] = round(time.time() - t0, 1)
     return result
@@ -444,20 +529,39 @@ def coverage(marks, lo, start, end, words):
 
 # ---- the check
 
-def usable_states():
+def run_states():
+    """Every playthrough snapshot, as RUN/NAME."""
+    return sorted(state_name(p) for p in glob.glob(os.path.join(RUNS, "*.states", "*.p2s")))
+
+
+def usable_states(runs=True):
+    """The owner's savestates but the held-out ones, then (`runs`) every
+    playthrough snapshot."""
     held = set(expected.load()["holdout"])
     names = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(STATES, "*.p2s")))
-    return [n for n in names if n not in held]
+    return [n for n in names if n not in held] + (run_states() if runs else [])
+
+
+def state_name(s):
+    """NAME or RUN/NAME from a name or a savestate's path."""
+    s = s[:-4] if s.endswith(".p2s") else s
+    parent = os.path.basename(os.path.dirname(s))
+    if parent.endswith(".states"):
+        return parent[:-len(".states")] + "/" + os.path.basename(s)
+    if s.count("/") == 1 and not os.path.isabs(s):
+        return s
+    return os.path.basename(s)
 
 
 def check_states(states):
-    """The savestates' names, refusing a held-out one before reading it."""
+    """The savestates' names (NAME or RUN/NAME, `state_path`), refusing a
+    held-out one before reading it."""
     held = set(expected.load()["holdout"])
-    states = [os.path.basename(s)[:-4] if s.endswith(".p2s") else s for s in states]
-    refused = [s for s in states if s in held]
+    states = [state_name(s) for s in states]
+    refused = [s for s in states if s.rpartition("/")[2] in held]
     if refused:
         raise SystemExit("held-out savestates, never used: " + ", ".join(refused))
-    absent = [s for s in states if not os.path.exists(os.path.join(STATES, s + ".p2s"))]
+    absent = [s for s in states if not os.path.exists(state_path(s))]
     if absent:
         raise SystemExit("no such savestate: " + ", ".join(absent))
     return states
@@ -478,6 +582,8 @@ def check(src, states=None, updates=300, jobs=None, say=print, cases=None):
     say(f"swap_check {shown}: " + ", ".join(
         f"{n} {old:#x} ({end - old} bytes, new at {table[n][0]:#x})" for old, end, n in olds))
     jobs = jobs or min(len(cases), os.cpu_count() or 1)
+    for run in {c["run"] for c in cases if c.get("run")}:
+        run_input(run)   # the cache, made once before the workers read it
     work = [(c, updates, code, table, cover) for c in cases]
     with multiprocessing.get_context("fork").Pool(jobs) as pool:
         results = list(pool.imap(replay, work))
@@ -516,7 +622,8 @@ def check(src, states=None, updates=300, jobs=None, say=print, cases=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("src")
-    ap.add_argument("--state", action="append", help="a savestate's name (repeat); default: every usable one")
+    ap.add_argument("--state", action="append",
+                    help="a savestate: NAME, RUN/NAME or a path (repeat); default: every usable one")
     ap.add_argument("--updates", type=int, default=300, help="updates per savestate (default 300)")
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--json", help="also write the report here")

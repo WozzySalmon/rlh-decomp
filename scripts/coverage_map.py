@@ -1,7 +1,8 @@
 """coverage_map.py [--updates N] [--out research/coverage-map]: how much of
 each game function the savestate replays reach.
 
-Replays every usable savestate (none held out) through the level update
+Replays every usable savestate (none held out) and every playthrough
+snapshot (pressing the player's recorded input) through the level update
 (`level_change` 0x1adc70), as `swap_check.py` does, keeping coverage marks
 over the game code (0x100008 to 0x1eb748), and tabulates per function: the
 instructions run, the conditional branches seen going both ways, and the
@@ -23,7 +24,7 @@ import swap_check as sc
 from paths import REPO
 
 GAME = (0x100008, 0x1EB748)
-MODE = 0x41045C   # the front-end mode: 0 play, 2 a menu is up and the world waits (the port's frontend-rules.md, verified)
+MODE = sc.MODE    # the front-end mode: 0 play, 2 a menu is up (the port's frontend-rules.md, verified)
 NOTES = os.path.join(REPO, "docs", "research", "function-notes.tsv")
 SIZES = ((256, "under 256 B"), (1024, "256 B to 1 KB"), (1 << 30, "over 1 KB"))
 
@@ -35,17 +36,24 @@ def replay(job):
     case = sc.state_case(state)
     ram, vu_r = sc.case_start(case)
     e = sc.machine(ram, vu_r)
+    pressed = sc.case_input(e, case)
     mode = e.r32(MODE)
     e.cover(*GAME)
-    marks, stop, n = bytes(e.marks), None, 0
+    marks, stop, n, closed = bytes(e.marks), None, 0, 0
     for n in range(updates):
-        stop = sc.update(e, case)
+        stop = sc.update(e, case, pressed)
         if stop:
             break
         marks = bytes(e.marks)   # only whole updates count
+        if sc.paused(e, mode, pressed):
+            n, stop = n + 1, "paused"
+            break
+        if pressed:
+            closed += pressed.follow(e)
     else:
         n = updates
-    return {"state": state, "updates": n, "stop": stop, "paused": mode == 2, "marks": marks, "seconds": round(time.time() - t0, 1)}
+    return {"state": state, "updates": n, "stop": stop, "paused": mode == 2, "marks": marks, "closed": closed,
+            "seconds": round(time.time() - t0, 1)}
 
 
 def port_citations():
@@ -120,7 +128,8 @@ def write_md(rows, results, updates, seconds, path, tsv):
     instr = sum(r["instructions"] for r in rows)
     ran = sum(r["ran"] for r in rows)
     out = [f"# Coverage map ({time.strftime('%Y-%m-%d')})", "",
-           f"Made by `scripts/coverage_map.py`: every usable savestate (none held out) replayed "
+           f"Made by `scripts/coverage_map.py`: every usable savestate (none held out) and every "
+           f"playthrough snapshot (`RUN/NAME`, pressing the player's recorded input) replayed "
            f"for {updates} updates through the level update (`level_change` 0x1adc70), in "
            f"{seconds:.0f} s. Per function: `{os.path.basename(tsv)}`. A function counts as reached "
            f"when its first instruction ran in a whole update; the words after its last `jr ra` "
@@ -154,14 +163,17 @@ def write_md(rows, results, updates, seconds, path, tsv):
     out += ["", "## The savestates", "",
             "A savestate taken with a menu, help box or thought up (the front-end mode 0x41045c = 2) "
             "replays nearly nothing: `level_change` skips the world while it is 2, and only the "
-            "front-end, outside the level update, closes it.", "",
-            "| Savestate | Updates | Functions reached | Only this one reaches | Menu up | Stopped |",
-            "|---|---|---|---|---|---|"]
+            "front-end, outside the level update, closes it. A playthrough's replay closes a "
+            "menu its update opened where the PS2's trace shows it closed (Menus closed: "
+            "`replay_trace.Input.follow`); a savestate's replay without recorded input ends where "
+            "a menu opens (Stopped: paused).", "",
+            "| Savestate | Updates | Functions reached | Only this one reaches | Menu up | Menus closed | Stopped |",
+            "|---|---|---|---|---|---|---|"]
     only = collections.Counter(r["reached_by"][0] for r in rows if r["states"] == 1)
     for res in results:
         n = sum(1 for r in rows if res["state"] in r["reached_by"])
         out.append(f"| {res['state']} | {res['updates']} | {n} | {only[res['state']]} | "
-                   f"{'yes' if res['paused'] else ''} | {res['stop'] or ''} |")
+                   f"{'yes' if res['paused'] else ''} | {res['closed'] or ''} | {res['stop'] or ''} |")
     big = sorted((r for r in reached if r["ran"] < r["instructions"]),
                  key=lambda r: r["instructions"] - r["ran"], reverse=True)[:25]
     out += ["", "## Reached, with the most left unrun", "",
@@ -189,6 +201,8 @@ def main():
     a = ap.parse_args()
     states = sc.check_states(a.state or sc.usable_states())
     t0 = time.time()
+    for run in {s.rpartition("/")[0] for s in states} - {""}:
+        sc.run_input(run)   # the cache, made once before the workers read it
     with multiprocessing.get_context("fork").Pool(a.jobs or min(len(states), os.cpu_count() or 1)) as pool:
         results = pool.map(replay, [(s, a.updates) for s in states])
     seconds = time.time() - t0

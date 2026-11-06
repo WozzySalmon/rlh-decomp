@@ -36,6 +36,13 @@ DEBUG_WRITE = 0x296BE0           # deci2_tty_write: the debug console, under pri
 UPDATES = 0x410454               # the update counter (frame_draw_world adds one after each update)
 PAD, PAD_BYTES = 0x350518, 20    # scePadRead's buffer for controller 1 (rlh_trace.PAD)
 PAD_READ = 0x1AB9C8 + 0x114      # pad_update_ports, just after scePadRead returns
+WAIT_VBLANK = 0x15C210           # wait_vblank: spins until the vblank interrupt moves VBLANKS
+VBLANKS = 0x41066C               # the vblank count (the interrupt handler's; inferred)
+MODE = 0x41045C                  # the front-end mode: 0 play, 2 a menu is up (the update count then waits)
+SCREEN_COUNT, SCREENS = 0x40FC7C, 0x41DFE0   # the screen stack (rlh_state)
+VBLANK_SEEN = 0x416F70 - 0x7430  # where wait_vblank keeps the count it started from
+WAIT_SOUND = 0x15E838            # sound_wait_for_sync_flag: spins until SOUND_SYNC is set
+SOUND_SYNC = 0x416F70 - 0x7434   # set by sound_iop_report_handler when the IOP reports back
 
 
 class Mem:
@@ -53,10 +60,25 @@ def prepare(e, vu_r):
     `deci2_tty_write`, which waits for the IOP to take the text and so never
     returns in the interpreter; the stub returns the byte count, as the
     original's does when the write goes through (inferred: it returns the
-    length it was given), and writes nothing."""
+    length it was given), and writes nothing. `wait_vblank` (pausing the
+    game calls it, through sound_pause_except_ambience) waits for an
+    interrupt the interpreter has none of; its stub is one vblank passing.
+    `sound_wait_for_sync_flag` (pausing, resuming, sound_sync) waits for the
+    IOP's sound report, which never comes; its stub sets the flag as the
+    report's handler does, without the handler's voice bookkeeping (which
+    no replay has: the IOP never reports).
+    """
     e.vu_r = vu_r
     e.stubs[DEBUG_WRITE] = lambda m: m.s(2, m.r[5] & 0xFFFFFFFF)
+    e.stubs[WAIT_VBLANK] = vblank
+    e.stubs[WAIT_SOUND] = lambda m: m.w32(SOUND_SYNC, 1)
     return e
+
+
+def vblank(m):
+    count = m.r32(VBLANKS)
+    m.w32(VBLANK_SEEN, count)
+    m.w32(VBLANKS, count + 1)
 
 
 class Input:
@@ -67,9 +89,23 @@ class Input:
     trace missed keeps the last bytes. Call `next` before each update: the
     replay doesn't run frame_draw_world, which counts updates on the PS2.
     Checked against PCSX2 (c0d06a-19, walking): 1 transient row of 70 off,
-    against Nick drifting from update 34 without it."""
-    def __init__(self, e, rows):
-        self.pads = {r["u"]: bytes.fromhex(r["pad"]) for r in rows if "pad" in r}
+    against Nick drifting from update 34 without it. `pads`: {update: the
+    20 bytes as hex}, `pads_of` a trace's rows.
+
+    Menus (`follow`, with `menus`: {update: the screen stack} for the rows
+    whose stack holds more than the game's screen 0): frame_draw_world
+    counts an update only while the front-end mode is 0 (verified,
+    0x1ad974), so while a receipt or a message box is up the PS2 runs the
+    level update frame after frame with no trace row, and the input that
+    closed it is never recorded. Nor can a replay close one itself: the
+    tint fade that ends the close runs in the draw pass. So where the
+    replay's update leaves a menu up and the trace's next row is back in
+    play, `follow` closes it as the PS2 did: the mode to 0 and the screen
+    stack to the trace's. What closing does besides (sounds, the tint, a
+    yes/no answer) is not replayed."""
+    def __init__(self, e, pads, menus=None):
+        self.pads = {u: bytes.fromhex(h) for u, h in pads.items()}
+        self.menus = menus or {}
         self.u, self.last = e.r32(UPDATES), None
         e.watch[PAD_READ] = self.feed
 
@@ -83,6 +119,27 @@ class Input:
     def feed(self, m):
         if m.r[22] == 0 and self.last is not None:    # s6: the port, controller 1 only
             m.mem[PAD:PAD + PAD_BYTES] = self.last
+
+    def follow(self, m):
+        """After an update: closes a menu the PS2 had closed by the next
+        row (see the class). True when it did."""
+        u = self.u + 1
+        if m.r32(MODE) != 2 or u not in self.pads or u in self.menus:
+            return False
+        m.w32(MODE, 0)
+        m.mem[SCREEN_COUNT] = 1
+        m.w32(SCREENS, 0)
+        return True
+
+
+def pads_of(rows):
+    """{update: pad hex} from trace rows that carry it."""
+    return {r["u"]: r["pad"] for r in rows if "pad" in r}
+
+
+def menus_of(rows):
+    """{update: screen stack} from the trace rows with a menu up."""
+    return {r["u"]: r["screens"] for r in rows if r.get("screens", [0]) != [0]}
 
 
 def machine(state):
@@ -120,7 +177,7 @@ def main():
     rows = {r["tick"]: r for r in listed}
     count = int(sys.argv[3]) if len(sys.argv) > 3 else len(rows)
     e = machine(state)
-    pressed = Input(e, listed)
+    pressed = Input(e, pads_of(listed), menus_of(listed))
     if pressed:
         print("pressing the trace's recorded input")
     mem = Mem(e)
@@ -128,6 +185,7 @@ def main():
     for n in range(count):
         pressed.next()
         update(e)
+        pressed.follow(e)
         ps2 = rows.get(e.r32(TICK))
         if ps2 is None:
             continue   # the PS2 tracer skips a row now and then

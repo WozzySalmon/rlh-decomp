@@ -128,17 +128,44 @@ traces/`). Before that, at their request:
 - **`replay_trace.Input` presses it again** in a replay. Checked in PCSX2
   (c0d06a-19, walking; the trace is `../RLH work/input-test/`): 1 transient
   5 cm row in 66, where without it Nick drifts from update 34.
-- **To do when the recordings arrive:** take the snapshots
-  (`u<update>-<level>.p2s`) as replay cases with their trace's rows as
-  input, in `swap_check.py` and `coverage_map.py` (both still read only
-  `../RLH work/savestates/`). The prologue run's 42 snapshots can join too
-  (no input in that trace: it predates `pad`).
-- **What replays still can't do:** a message box or menu (front-end mode 2)
-  freezes the world and only the front-end, outside `level_change`, closes
-  it, so a replay stops being useful at the first box. Effects
-  (`effects_update`) run in the draw pass (`frame_draw_world` 0x1ad7f8), so
-  the replays never run them. Running the front-end and the effects in the
-  replay would cover both; not started.
+- **The recording arrived (2026-11-06):** `../RLH work/playthrough
+  traces/playthrough-20261106-093447.jsonl.gz` (53,366 updates, every row
+  with `pad`) and its `.states/` (77 snapshots: the front end, C0D04A,
+  C0D06A, C0D01A, C1D01A, C1D02A, the start of C2D03A). The older
+  prologue run (no input) is no longer in `../RLH work/`.
+- **Snapshots are replay cases** in `swap_check.py` and `coverage_map.py`,
+  named `RUN/NAME` (`state_path`), pressing the run's input
+  (`case_input`; pads and menus cached in `build/pads/`, as the trace
+  takes 10 s to read). Default: every usable savestate and every snapshot,
+  109 in all; a full swap check takes about 2.5 min.
+- **Against the PS2:** with ID'd actors only (actors without an ID can't
+  be paired), most snapshots match their trace for the first tens to
+  hundreds of updates, then drift by animation frames (a frame ahead or
+  behind). Inferred: the replay reuses the snapshot's frame time, the PS2's
+  varies (saving a snapshot stalls PCSX2). It doesn't matter to the check,
+  where both machines replay the same play.
+- **Menus** (verified): `frame_draw_world` counts an update only while the
+  front-end mode is 0 (0x1ad974), so while a receipt ("You Received:",
+  a pickup) or a message box is up the PS2 runs `level_change` with no
+  trace row, and the Cross that closed it is never recorded. In the trace
+  every box lasts exactly one row. `Input.follow` closes a menu the replay
+  opened where the trace's next row is back in play: the mode to 0, the
+  screen stack to [0]. The close's own effects (tint, sounds, a yes/no
+  answer) are not replayed. The Select menu's close leaves a state that
+  sets mode 2 again every update (its fade runs in the draw pass); `follow`
+  clears it each time and the world runs, as on the PS2.
+- **New stubs** (`replay_trace.prepare`): `wait_vblank` 0x15c210 (one
+  vblank passes) and `sound_wait_for_sync_flag` 0x15e838 (the flag set, as
+  `sound_iop_report_handler` would), both reached when the game pauses.
+  Replays of savestates without input still end where a menu opens.
+- **Still stopping:** 2 replays on an IOP call (`sceSifCallRpc`), 3 in a
+  prompt's exit (`screen46_exit`, a timed loop on a clock that never
+  moves), 1 on the GS (front end). Effects still run in the draw pass and
+  are never replayed.
+- **Coverage now** (`research/coverage-map.md`): 1,092 of 2,701 functions
+  reached (44% of the bytes), 333 completely; weapons 34 of 66, creatures
+  49 of 99, lock-on 11 of 16, hits 17 of 26 (by name). Pilot pool by the
+  same rule as before: 138 under 256 B, 69 to 1 KB, 11 over 1 KB.
 
 ### 3. The pilot (about 20 functions)
 

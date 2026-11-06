@@ -122,6 +122,17 @@ class Building(unittest.TestCase):
             self.assertIn("no_such_global", str(e.exception))
 
 
+class Names(unittest.TestCase):
+    def test_state_names(self):
+        self.assertEqual(sc.state_name("c1d02a-35-robot-lure"), "c1d02a-35-robot-lure")
+        self.assertEqual(sc.state_name("/x/savestates/c1d02a-35-robot-lure.p2s"), "c1d02a-35-robot-lure")
+        self.assertEqual(sc.state_name("run/u0000001-C1D01a"), "run/u0000001-C1D01a")
+        self.assertEqual(sc.state_name("/x/playthrough traces/run.states/u0000001-C1D01a.p2s"), "run/u0000001-C1D01a")
+        self.assertEqual(sc.state_path("run/u1-L"), os.path.join(sc.RUNS, "run.states", "u1-L.p2s"))
+        self.assertEqual(sc.state_case("run/u1-L")["run"], "run")
+        self.assertIsNone(sc.state_case("c1d02a-35-robot-lure")["run"])
+
+
 class HeldOut(unittest.TestCase):
     def test_refused_by_name(self):
         held = sorted(sc.expected.load()["holdout"])
@@ -189,6 +200,31 @@ class RealPlay(unittest.TestCase):
             r = sc.check(src, states=[STATE], updates=30, **QUIET)
         self.assertEqual(r["verdict"], "DIFFERS")
         self.assertTrue(re.search(r"update \d+ differs", "\n".join(r["states"][0]["detail"])))
+
+
+RUN, RECEIPT = "playthrough-20261106-093447", "u0043326-C1D02a"
+
+
+@unittest.skipUnless(os.path.exists(sc.state_path(f"{RUN}/{RECEIPT}")), "no playthrough")
+class Playthrough(unittest.TestCase):
+    """The owner's first recorded playthrough: a snapshot replayed with the
+    player's input. Five updates in, the player picks something up (Cross):
+    the receipt opens, and the PS2's next row is back in play, so the
+    replay closes it there and the world goes on."""
+    def test_receipt_closed_where_the_ps2_closed_it(self):
+        case = sc.state_case(f"{RUN}/{RECEIPT}")
+        e = sc.machine(*sc.case_start(case))
+        pressed = sc.case_input(e, case)
+        self.assertTrue(pressed)
+        closed = []
+        for n in range(8):
+            self.assertIsNone(sc.update(e, case, pressed))
+            if e.r32(sc.MODE) == 2:
+                self.assertEqual(e.mem[0x40FC7C], 2, "the receipt (screen 0xe) on the stack")
+            if pressed.follow(e):
+                closed.append(n)
+        self.assertEqual(closed, [4])
+        self.assertEqual(e.r32(sc.MODE), 0)
 
 
 if __name__ == "__main__":
