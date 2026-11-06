@@ -16,6 +16,9 @@ goes into the port's repository or anywhere public.
 
 ## Layout
 
+The state of the work and what comes next: `HANDOFF.md`.
+
+
 | Path | What |
 |---|---|
 | `scripts/` | Build and research scripts (below) |
@@ -52,3 +55,4 @@ The findings themselves are written up in the port, in
 | `callers.py ADDR` | Calls to an address, and pointers to it in the executable |
 | `gpref.py ADDR` | Game-code loads and stores of a gp-relative global |
 | `field.py OFFSET [ops]` | Game-code instructions with that offset, by function |
+| `replay_trace.py STATE TRACE [N]` | Replays the original's level update from a savestate in the port's interpreter and compares the actors with the PS2's trace |
