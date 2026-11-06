@@ -29,6 +29,7 @@ r5900.RAM = 0x02200000           # the PS2's 32 MB, then room for the stack and 
 r5900.STACK_TOP = 0x021F0000
 LEVEL_UPDATE = 0x1ADC70          # level_change: one update of the level
 TICK = 0x410490                  # the state tick (rlh_state.TICK)
+DEBUG_WRITE = 0x296BE0           # deci2_tty_write: the debug console, under printf
 
 
 class Mem:
@@ -39,11 +40,24 @@ class Mem:
     def read_bytes(self, a, n): return bytes(self.e.mem[a & 0x1FFFFFFF:(a & 0x1FFFFFFF) + n])
 
 
+def prepare(e, vu_r):
+    """What a replay needs beyond the RAM: VU0's random register R (the
+    savestate's, `ps2_reference.vu0_random`), and the debug console made a
+    sink. The game's printf (from RenderWare's frame code, for one) ends in
+    `deci2_tty_write`, which waits for the IOP to take the text and so never
+    returns in the interpreter; the stub returns the byte count, as the
+    original's does when the write goes through (inferred: it returns the
+    length it was given), and writes nothing."""
+    e.vu_r = vu_r
+    e.stubs[DEBUG_WRITE] = lambda m: m.s(2, m.r[5] & 0xFFFFFFFF)
+    return e
+
+
 def machine(state):
     """The interpreter holding a savestate's RAM (no boot: the RAM has it)."""
     e = r5900.R5900(ELF, boot=False)
     e.mem[:PS2_RAM] = ps2_reference.read_entry(state, "eeMemory.bin")
-    return e
+    return prepare(e, ps2_reference.vu0_random(state))
 
 
 def update(e):

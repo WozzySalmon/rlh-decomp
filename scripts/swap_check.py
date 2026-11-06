@@ -12,7 +12,9 @@ functions by replaying real play with them in place of the original's.
    swapped one, and both run the game's level update (`level_change`
    0x1adc70) once per update. After each update the RAM below 32 MB (the
    8 patched bytes aside) and `v0` must be equal; the first difference is
-   reported by update and by what holds the differing bytes.
+   reported by update and by what holds the differing bytes. VU0's random
+   register R (loaded from the savestate) must be equal too. The game's
+   debug printf is a sink (`replay_trace.prepare`).
 4. The original machine keeps coverage marks over the original functions:
    the instructions no replay ran and the conditional branches that went
    only one way are listed, merged over the savestates.
@@ -48,6 +50,7 @@ import r5900  # noqa: E402
 import ps2_reference  # noqa: E402
 import rlh_trace  # noqa: E402
 import expected  # noqa: E402
+import replay_trace  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 INCLUDE = os.path.join(ROOT, "include")
@@ -259,10 +262,10 @@ def segments(path):
 
 # ---- replaying
 
-def machine(ram):
+def machine(ram, vu_r):
     e = r5900.R5900(ELF, boot=False)
     e.mem[:PS2_RAM] = ram
-    return e
+    return replay_trace.prepare(e, vu_r)
 
 
 def state_case(state):
@@ -272,12 +275,14 @@ def state_case(state):
     return {"name": state, "state": state, "entry": LEVEL_UPDATE, "regs": {}, "v0": True}
 
 
-def case_ram(case):
-    """A case's starting RAM: its savestate's, or for a synthetic case (no
-    `state`) the executable's after the boot tables."""
+def case_start(case):
+    """A case's starting RAM and VU0 random register: its savestate's, or
+    for a synthetic case (no `state`) the executable's after the boot
+    tables, with R at 1.0."""
     if case.get("state"):
-        return ps2_reference.read_entry(os.path.join(STATES, case["state"] + ".p2s"), "eeMemory.bin")
-    return bytes(r5900.R5900(ELF, boot=True).mem[:PS2_RAM])
+        path = os.path.join(STATES, case["state"] + ".p2s")
+        return ps2_reference.read_entry(path, "eeMemory.bin"), ps2_reference.vu0_random(path)
+    return bytes(r5900.R5900(ELF, boot=True).mem[:PS2_RAM]), 0x3F800000
 
 
 def update(e, case):
@@ -326,8 +331,8 @@ def replay(job):
     case, updates, code, table, cover = job
     t0 = time.time()
     symbols = Symbols()
-    ram = case_ram(case)
-    orig, swap = machine(ram), machine(ram)
+    ram, vu_r = case_start(case)
+    orig, swap = machine(ram, vu_r), machine(ram, vu_r)
     for addr, data in code:
         swap.mem[addr:addr + len(data)] = data
     patches = []
@@ -359,6 +364,8 @@ def replay(job):
         v0o, v0s = orig.r[2], swap.r[2]
         if case.get("v0", True) and v0o != v0s:
             detail.insert(0, f"v0: original {v0o:#x}, swapped {v0s:#x}")
+        if orig.vu_r != swap.vu_r:
+            detail.insert(0, f"VU0's random register: original {orig.vu_r:#x}, swapped {swap.vu_r:#x}")
         if detail:
             result.update(status="differs", detail=[f"update {n} differs:"] + detail)
             break

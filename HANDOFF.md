@@ -73,17 +73,24 @@ README.md). What it does is in its docstring. Decisions on the way:
   (23 s for 32 states on 24 threads), and a copy that halves the clip
   length DIFFERS at update 20 of the robot-lure state.
 
-**What blocks it now: two instructions the interpreter lacks.** 20 of the
-32 usable states stop early (most within 50 updates):
+**The interpreter's gaps, fixed (the owner's yes, 2026-11-06).** 20 of the
+32 states used to stop early, on `psubb` in libc's `strlen` and `vrnext`
+in `effect_create`. The port's `c94c31cb` added VU0's random register R
+(`vu_r`; `ps2_reference.vu0_random` reads a savestate's) and the byte-lane
+MMI ops of libc's string routines. The replays here also load R and make
+the game's debug `printf` a sink (`replay_trace.prepare`: its DECI2 write
+waits on the IOP forever otherwise). **All 32 usable states now run 600
+updates** (91 s for the set).
 
-- `psubb` (MMI) at 0x28e310, in libc's `strlen`: 13
-  states, the c0d06a tutorial ones.
-- `vrnext` (VU0's random numbers) at 0x17d790, in `effect_create`: 7 states. It
-  needs VU0's R register carried over from the savestate as well, or the
-  replay's random numbers won't be the PS2's.
-
-Adding them is port work (Facts and traps). The owner hasn't yet said yes
-to that.
+- R's rule is PCSX2's, and checked: from each savestate's R the rule
+  reaches the next one's of the same play session in 14k-85k steps, of a
+  2^23 - 1 cycle; with other tap bits it mostly doesn't reach it at all.
+- Known, not this tool's problem: replays drift from the PS2 traces in
+  many states from the first updates (Nick walks where the PS2's idles:
+  the replay keeps the last pad reading, read outside `level_change`;
+  inferred). Both machines of a swap check see the same, so it doesn't
+  matter there. Rendering (`pexew`, `ppacw`) and MPEG MMI ops are still
+  missing, outside the level update.
 
 ### 2. The coverage map (`scripts/coverage_map.py`)
 
