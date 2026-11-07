@@ -28,7 +28,7 @@ typedef struct CndTermsRaw {
     int w[11];
 } CndTermsRaw;
 
-int cnd_combine(CndTermsRaw terms) AT(0x1c77c0);
+int cnd_combine(CndTermsRaw terms);   /* 0x1c77c0 */
 int script_get_actor(int decl_index, Actor **actor);      /* 0x1c76f8 */
 int script_resolve_label(int fallback, int label, ScriptAction *actions, int count);   /* 0x1c7760 */
 int cnd_eval_actor_state(Actor *actor, int decl_index, int state);   /* 0x1c7fb8 */

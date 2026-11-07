@@ -10,9 +10,30 @@
 
 /* A burst emitter: 0xa0 bytes, 256 of them (the particle burst table). */
 typedef struct BurstEmitter {
-    char unknown_00[0x3c];
+    RwV3d accel;                 /* +0x00 added to each particle's velocity every update (verified: fx_emitters_update) */
+    float unknown_0c;
+    float unknown_10;
+    float colour_step[4];        /* +0x14 added to each particle's colour key (red, green, blue, alpha) every update, clamped 0..255 (verified) */
+    int count;                   /* +0x24 particles it owns (verified) */
+    int unknown_28;
+    void *particles;             /* +0x2c its run of BurstParticle in the ring (verified) */
+    char unknown_30[0x0c];
     int active;                  /* +0x3c cleared by fx_emitter_disable (verified) */
-    char unknown_40[0x60];
+    char unknown_40[4];
+    int per_update;              /* +0x44 particles spawned each update while ticks_left > 0 (verified) */
+    int ticks_left;              /* +0x48 updates it still spawns for (verified) */
+    char unknown_4c[4];
+    RwV3d position;              /* +0x50 where spawned particles start (verified) */
+    float unknown_5c;
+    RwV3d velocity;              /* +0x60 the base velocity of a spawned particle, per second (verified) */
+    float unknown_6c;
+    float spread;                /* +0x70 degrees: each velocity component is scaled by 1 + a random in +-spread/180 (verified) */
+    float spawn_f12;             /* +0x74 the first float argument handed to particle_burst_add (verified; role open) */
+    char unknown_78[4];
+    float colour[4];             /* +0x7c the vec4 handed to particle_burst_add (verified; role open) */
+    char unknown_8c[4];
+    float drag;                  /* +0x90 each update the velocity is scaled by 1 - drag (verified) */
+    char unknown_94[0x0c];
 } BurstEmitter;
 extern BurstEmitter fx_emitters[256] AT(0x462f80);
 void fx_emitter_disable(unsigned int index);               /* 0x1bdad8 */
@@ -37,17 +58,29 @@ typedef struct SparkSegment {
     char unknown_30[0x18];
 } SparkSegment;
 
+/* A vertex of a spark's trail or quad: 0x24 bytes (the RenderWare immediate
+ * vertex; only the used fields are named; verified: sparks_update). */
+typedef struct SparkVertex {
+    RwV3d position;              /* +0x00 */
+    unsigned char colour[4];     /* +0x0c red, green, blue, alpha bytes */
+    char unknown_10[0x0c];
+    float u;                     /* +0x1c set for a mote's quad: 0 or 0.25 (inferred as texture coordinates) */
+    float v;                     /* +0x20 likewise */
+} SparkVertex;
+
 /* A spark burst: 0x90 bytes, 32 of them, one per impact_spark_streak_add. */
 typedef struct SparkBurst {
     int active;                  /* +0x00 1 while it lives (verified) */
     SparkParticle *particle;     /* +0x04 (verified) */
     float colour[5][4];          /* +0x08 five colour keys, red green blue alpha, from the streak's head to its tail (verified) */
-    int life_total;              /* +0x58 updates it lives for: seconds x 30 truncated (verified) */
-    int life;                    /* +0x5c updates left, the same at the start (verified) */
+    int life_total;              /* +0x58 NB: this is the countdown: sparks_update decrements it each update, 0 = dead (verified) */
+    int life;                    /* +0x5c NB: the start value, kept; sparks_update fades by life_total / life (verified) */
     int mote;                    /* +0x60 the argument that picks a mote (1) over a streak (0) (inferred); non-zero also skips the segment set-up (verified) */
-    char unknown_64[0x10];
-    float gravity;               /* +0x74 -gravity / 900 added to the velocity each update (verified) */
-    char unknown_78[0x08];
+    char unknown_64[0x0c];
+    float accel_x;               /* +0x70 added to the velocity x each update; 0 for impact_spark_streak_add / impact_sparks (verified: sparks_update) */
+    float gravity;               /* +0x74 -gravity / 900 added to the velocity y each update (verified) */
+    float accel_z;               /* +0x78 added to the velocity z each update; 0 (verified) */
+    char unknown_7c[0x04];
     void *texture;               /* +0x80 the particle texture pointer, set for a mote when the texture exists (verified) */
     void *raster;                /* +0x84 its first word (verified) */
     char unknown_88[0x08];
@@ -70,6 +103,9 @@ void impact_random_perpendicular_pair(RwV3d *axis, RwV3d *a, RwV3d *b);    /* 0x
 void impact_spread_vectors(RwV3d *axis, RwV3d *a, RwV3d *b, float degrees);   /* 0x1c2fd0 */
 void impact_player_hit_hook(void);                                         /* 0x1c36f0: empty */
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity);   /* 0x1c4a30 */
+void impact_sparks(RwV3d *position, int count, int life, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote, float speed, float gravity);   /* 0x1c43f0: a burst of count particles (verified); incoming / surface: reflected about when both given (inferred) */
+void sparks_update(void);        /* 0x1c4df0 */
+void fx_emitters_update(void);   /* 0x1bd6a0 */
 
 /* A beam: 800 bytes, 32 of them in a ring (beam_create). */
 typedef struct Beam {

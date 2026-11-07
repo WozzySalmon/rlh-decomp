@@ -55,6 +55,29 @@ void spline_halley_nearest(SplineWalker *w, float tolerance);   /* 0x1d7e40 */
 void spline_bisect_outside(SplineWalker *w, float param, float tolerance);  /* 0x1d80f0 */
 float spline_polyline_nearest(SplineWalker *w);              /* 0x1d8688 */                                         /* 0x1d8e10 */
 
+void spline_step_to_crossing(SplineWalker *w);               /* 0x1d7488: steps the walker along the spline in shrinking steps to where its distance to the target crosses the radius (sets reached when it is inside) */
+
+/* The walker's point at its t, by the spline's kind: a straight blend for two points. */
+static __inline__ void spline_walker_point(SplineWalker *w, RwV3d *out)
+{
+    if (w->spline->count == 2) {
+        float u = 1.0f - w->t;
+        RwV3d a, b;
+
+        a.x = u * w->control[1].pos.x;
+        a.y = u * w->control[1].pos.y;
+        a.z = u * w->control[1].pos.z;
+        b.x = w->t * w->control[2].pos.x;
+        b.y = w->t * w->control[2].pos.y;
+        b.z = w->t * w->control[2].pos.z;
+        out->x = a.x + b.x;
+        out->y = a.y + b.y;
+        out->z = a.z + b.z;
+    } else {
+        spline_point(out, &w->control[0].pos, &w->control[1].pos, &w->control[2].pos, &w->control[3].pos, w->t);
+    }
+}
+
 /* abs.s, as the game uses it. */
 static __inline__ float fpu_abs(float x)
 {

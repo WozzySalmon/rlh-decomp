@@ -7,6 +7,7 @@
 #include "system.h"
 #include "actor.h"
 #include "camera.h"
+#include "body.h"
 
 #define KIND_WATER 0x18          /* the Water actor's kind (verified) */
 #define WATER_GRID_SLOTS 64      /* ripple grids: 64 slots of 0xc0 bytes at 0x514040 (the port's world-rules.md; verified) */
@@ -43,10 +44,27 @@ typedef struct WaterGrid {
     float *heights;              /* +0x70 (inferred) */
     int layer_count;             /* +0x74 (verified) */
     WaterLayer *layers;          /* +0x78 (verified) */
-    char unknown_7c[0x1c];
+    /* water_ripple_step / water_add_ripple / water_surface_rebuild */
+    float amplitude_limit;       /* +0x7c heights are clamped to +-this to find the amplitude, which is then divided by it when over 1e-6 (verified: water_ripple_step) */
+    float coupling;              /* +0x80 how strongly a point pulls its neighbours (verified) */
+    float damping;               /* +0x84 heights are scaled by 1 - this each step (verified) */
+    float velocity_gain;         /* +0x88 share of the acceleration added to the height directly (verified) */
+    float *accel;                /* +0x8c one float per point, rebuilt each step (verified) */
+    float *velocity;             /* +0x90 one float per point (verified) */
+    float step;                 /* +0x94 added to / taken from the level each update while it moves (verified: water_update) */
     int visible;                 /* +0x98 cleared by water_serialize when a down water loads (inferred role) */
-    char unknown_9c[0x24];
+    int at_rest;                 /* +0x9c 1 when every height is near zero (cleared by water_add_ripple, set by water_ripple_step) (verified) */
+    int mesh_ready;              /* +0xa0 set once water_ripple_mesh has run (verified: water_ripple_step) */
+    int sound_a;                 /* +0xa4 handle of the looping sound while not going down (verified: water_update) */
+    int sound_b;                 /* +0xa8 handle of a second sound, stopped when the water is hidden (verified) */
+    int sound_c;                 /* +0xac handle of the sound played when the water starts going down (verified) */
+    float amplitude;             /* +0xb0 the largest clamped height of the last step, over amplitude_limit, at most 1 (verified: water_ripple_step) */
+    Actor *owner;                /* +0xb4 the water actor (verified: water_surface_rebuild) */
+    char unknown_b8[0x08];
 } WaterGrid;
+
+/* +0x98 holds a float, the water's level 1.0 up to 0.0 down (verified: water_update); the field above is typed int. */
+#define WATER_GRID_LEVEL(g) (*(float *)&(g)->visible)
 
 extern WaterGrid water_grids[WATER_GRID_SLOTS] AT(0x514040);
 
@@ -54,11 +72,22 @@ extern WaterGrid water_grids[WATER_GRID_SLOTS] AT(0x514040);
 typedef struct WaterData {
     char unknown_00[0x0c];
     int type;                    /* +0x0c word 3: 0x5f..0x62 (verified) */
-    char unknown_10[0x54];
+    char unknown_10[0x2c];
+    int mode;                    /* +0x3c word 15: 3 uses the vertex-alpha fade (verified: water_update) */
+    char unknown_40[0x08];
+    float fade_width;            /* +0x48 word 18: width of the alpha fade (verified) */
+    char unknown_4c[0x08];
+    int trigger_a;               /* +0x54 word 21: down needs this set (verified) */
+    int trigger_b;               /* +0x58 word 22: and this set (verified) */
+    int trigger_c;               /* +0x5c word 23: and this clear (verified) */
+    int trigger_out;             /* +0x60 word 24: set while the water is not up (verified) */
     int state;                   /* +0x64 word 25: 0 up, 1 going down, 2 down, 4 coming up (verified) */
-    char unknown_68[0x0c];
+    char unknown_68[0x04];
+    int contact_flag;            /* +0x6c word 27: when 0, kind 7 actors do not touch the water (verified: water_contact) */
+    int idle_sound;              /* +0x70 word 28: looped while the water is up (verified) */
     int hit_sound;               /* +0x74 word 29 (verified) */
-    char unknown_78[0x08];
+    int contact_sound;           /* +0x78 word 30: played when something ripples the water (verified: water_contact) */
+    int down_sound;              /* +0x7c word 31: played when it starts going down (verified) */
     int grid;                    /* +0x80 word 32: 1-based grid slot (verified) */
 } WaterData;
 
@@ -85,5 +114,28 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode);
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
 RwV3d *actor_target_position(void *target);
 void actor_delete(Actor *actor);
+
+/* water_update / water_contact */
+void water_update(Actor *actor);                                        /* 0x1e57d8 */
+void water_ripple_step(int grid_index, void *model, int flag, int mode);   /* 0x1e46d0 (args inferred from water_update) */
+float RwV3dLength(RwV3d *v);                                           /* 0x23f438 */
+void actor_sound_stop(int handle, float fade);                         /* 0x195138 */
+float rand_float_range(float low, float high);                         /* 0x1cf700 */
+int trigger_get(int n);                                                /* 0x192fd0 */
+void trigger_set(int n, int value);                                    /* 0x193000 */
+RwV3d *path_point_position(void *attach);                              /* 0x192970 */
+void body_place_from_matrix(Body *b);                                  /* 0x1a5c28 */
+void collision_sheet_walls(Body *b);                                   /* 0x1a60d8 */
+
+void water_contact(Actor *water, Actor *other);                       /* 0x1e5f88 */
+void body_offset_position(RwV3d *out, Actor *actor);                   /* 0x194198 */
+void actor_move_body(Actor *actor, RwV3d *to);                         /* 0x1941e0 */
+RwV3d *actor_target_position(void *target);
+float body_radius(Actor *actor);                                       /* 0x1a2a18 */
+int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
+RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k);   /* 0x1b9778 */
+
+/* water_surface_rebuild / water_ripple_step / water_add_ripple (helper big24) */
+void water_surface_rebuild(int grid_index, void *model);              /* 0x1e2a70: rebuilds a grid model's vertex normals and texture coordinates from the heights (verified) */
 
 #endif

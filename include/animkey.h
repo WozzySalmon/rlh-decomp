@@ -17,4 +17,17 @@ typedef struct KeyMatrix {
     float row[4][4];
 } KeyMatrix;
 
+/* RenderWare's standard hierarchical-animation key (RpHAnimStdKeyFrame),
+ * 0x30 bytes (verified from the stack layout in anim_compressed_key_add). */
+typedef struct StdKeyFrame {
+    void *prev;                  /* +0x00 not read here (inferred) */
+    float time;                  /* +0x04 */
+    float quat[4];               /* +0x08 x y z w */
+    float trans[3];              /* +0x18 */
+    char pad_24[0x0c];           /* +0x24 open */
+} StdKeyFrame;
+void RpHAnimStdKeyFrameAdd(StdKeyFrame *out, StdKeyFrame *a, StdKeyFrame *b) AT(0x214878);
+
+void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey *b);   /* 0x1d2048 */
+
 #endif

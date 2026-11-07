@@ -8,18 +8,26 @@
 #include "actor.h"
 
 typedef struct PlatformData {
-    char unknown_00[0x18];
+    char unknown_00[0x14];
+    float speed;                 /* +0x14 (actor +0x17c) travel speed, per second (verified use: platform_update) */
     int travel_sound;            /* +0x18 (actor +0x180) sound played when it sets off (verified use) */
     char unknown_1c[0x04];
     int sound_handle;            /* +0x20 (actor +0x188) handle of that sound (verified) */
     int first_stop;              /* +0x24 (actor +0x18c) declaration index of the first stop, -1 none (verified: platform_can_go_back) */
     float reach;                 /* +0x28 (actor +0x190) how far a rider's use reaches the panel (word 10; verified use) */
-    char unknown_2c[0x20];
+    int turntable;               /* +0x2c (actor +0x194) nonzero: it turns in place instead of travelling (verified use: platform_update) */
+    char unknown_30[0x08];
+    int trigger_flag;            /* +0x38 (actor +0x1a0) trigger flag that raises it / lowers it when clear (verified use) */
+    int done_flag;               /* +0x3c (actor +0x1a4) trigger flag set when raised, cleared when lowered (verified use) */
+    int state;                   /* +0x40 (actor +0x1a8) 0 down, 1 raising, 2 up, 4 lowering (verified use) */
+    char unknown_44[0x08];
     int moving;                  /* +0x4c (actor +0x1b4) nonzero while it travels between stops (inferred) */
     Actor *previous_stop;        /* +0x50 (actor +0x1b8) (the port's notes; open here) */
     Actor *target_stop;          /* +0x54 (actor +0x1bc) the stop it is heading to, 0 none (verified use) */
     Actor *current_stop;         /* +0x58 (actor +0x1c0) the stop it is at (verified use) */
-    char unknown_5c[0x0c];
+    float rate;                  /* +0x5c (actor +0x1c4) the most it moves or turns per update (verified use) */
+    float remaining;             /* +0x60 (actor +0x1c8) distance left on the segment, or the turntable's angle in degrees (verified use) */
+    float target_angle;          /* +0x64 (actor +0x1cc) the turntable's angle to reach (verified use) */
     int enabled;                 /* +0x68 (actor +0x1d0) 0 until a first message 1 enables it (verified) */
 } PlatformData;
 #define PLATFORM(a) ((PlatformData *)((char *)(a) + 0x168))
@@ -46,6 +54,12 @@ int platform_summoner_message(Actor *actor, Actor *sender, int message, int data
 void platform_route_to(Actor *target, Actor *platform);                         /* 0x1cd460 */
 void platform_step_stop(Actor *platform, int back);                             /* 0x1cd558 */
 void platform_start_segment(Actor *platform, Actor *target);                    /* 0x1cdb80 */
+void platform_update(Actor *actor);                                             /* 0x1ce150 */
+void platform_setup(Actor *actor) AT(0x1cd7e0);
+void platform_stop_position(RwV3d *out, Actor *stop) AT(0x1cda48);
+void platform_raise(Actor *actor) AT(0x1ce030);
+void platform_lower(Actor *actor) AT(0x1ce0c0);
+extern float platform_rider_lift AT(0x410608);       /* added to a standing player's height by platform_update (verified use; value open) */
 
 void *anim_find_frame_by_id(AnimState *anim, int id);                           /* 0x19cf88 */
 void frame_world_position(void *frame, RwV3d *out);                             /* 0x1cfcb0 */

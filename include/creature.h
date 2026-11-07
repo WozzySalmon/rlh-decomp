@@ -379,8 +379,8 @@ int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow,
 /* The blast the creature leaves: explosion_spawn 0x1d6870 (args from the
  * one call here: radius, two floats, the position, 4, three vectors, two
  * packed colours, a zero; the roles are open). */
-void explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
-                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, int t3, int s0) AT(0x1d6870);
+Actor *explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
+                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
 /* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
  * creature_self_destruct). Unlisted words stay 0. */
 typedef struct BlastData {
