@@ -1,0 +1,17 @@
+/* impact_spread_vectors 0x1c2fd0: two random unit vectors a and b across `axis` (impact_random_perpendicular_pair), both scaled by the sine of `degrees`. */
+#include "fx.h"
+
+void impact_spread_vectors(RwV3d *axis, RwV3d *a, RwV3d *b, float degrees)
+{
+    float scale;
+
+    impact_random_perpendicular_pair(axis, a, b);
+    /* degrees x 2048 / 360 as a table step (verified) */
+    scale = sin_table[(int)(degrees * 2048.0f / 360.0f) & TURN_MASK];
+    a->x *= scale;
+    a->y *= scale;
+    a->z *= scale;
+    b->x *= scale;
+    b->y *= scale;
+    b->z *= scale;
+}
