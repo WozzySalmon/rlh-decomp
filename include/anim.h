@@ -33,7 +33,7 @@ typedef struct AnimState {
     void *upper_record;          /* +0x60 the upper clip's record (verified) */
     int state;                   /* +0x64 (rlh_trace's `state`; meaning open) */
     int fire_mode;               /* +0x68 set to 3 by player_aim_input when the upper machine starts firing (verified use; meaning open) */
-    char unknown_6c[0x04];
+    float upper_weight;          /* +0x6c the upper layer's blend weight, 0..1 (anim_upper_weight writes, anim_upper_blend reads; verified) */
     int has_model_flag;          /* +0x70 set to 1 when actor_change_model makes the record (verified; meaning open) */
     char unknown_74[0x0c];
 } AnimState;
@@ -86,7 +86,9 @@ typedef struct ModelGroup {
     int root_motion;             /* +0x14 the root-motion flag (verified) */
     char unknown_18[0x0c];
     float scale;                 /* +0x24 (verified) */
-    char unknown_28[0x18];
+    char unknown_28[0x0c];
+    void *start_record;          /* +0x34 copied into AnimState.record when anim_bind_clip_hierarchy finishes (verified use; meaning open) */
+    char unknown_38[0x08];
     float frame[3][4];           /* +0x40 the model frame's rows: root motion is turned by it (verified) */
     char unknown_70[0x50];
 } ModelGroup;

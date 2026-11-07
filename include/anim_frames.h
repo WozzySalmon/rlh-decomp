@@ -1,0 +1,49 @@
+/* anim_frames.h: the globals the frame-animation helpers share (the end-callback setup, the frame search). */
+#ifndef ANIM_FRAMES_H
+#define ANIM_FRAMES_H
+#include "anim.h"
+
+/* The frame animation anim_set_end_callback attaches its callbacks to
+ * (read as the first argument of rw_frameanim_attach_animation; who sets
+ * it is open; inferred role). */
+extern void *anim_end_callback_target AT(0x411280);
+/* Set to 1 by anim_set_end_callback after each attach (verified store; meaning open). */
+extern int anim_end_callback_set AT(0x411284);
+/* The frame search's stop flag: set once the wanted frame (or tagged atomic) has been found; every frame callback returns 0 while it is set (verified: anim_find_frame_cb). */
+extern int anim_find_done AT(0x411288);
+/* The frame the search last visited, so the found one when the flag is set (verified: stored on every visit). */
+extern void *anim_find_current AT(0x411290);
+/* The frame names ids 0-15 stand for: anchor, pivot, muzzle, ejector, laser, Nickgrip, Droidgrip, Droidback, muzzle2, ejector2, controller, seat1, seat2, muzzle3, ejector3, tail (the port's findings.md; verified). */
+extern const char *anim_frame_names[16] AT(0x341bf0);
+/* The 4 bytes at 0x410220: the 3-character material tag anim_find_frame_by_id's atomic search (id 0x12) looks for (inferred). */
+extern const char anim_atomic_tag[4] AT(0x410220);
+/* RenderWare's string compare, called through a pointer (RwEngineInstance's string functions; inferred). Returns 0 on equal. */
+extern int (*rw_string_compare)(const char *a, const char *b) AT(0x3dd118);
+/* "blend": the track name whose end callback is the upper layer's (verified: strcasecmp in anim_set_end_callback). */
+extern const char anim_upper_track_name[] AT(0x410218);
+
+/* The lip-sync state anim_lip_sync steps: the speaking line's jaw levels.
+ * The game keeps one at 0x2b7978 (npc.h's TalkLine is the same record,
+ * with the speaker at +0x10 and a flag at +0x14; verified: the port's
+ * findings.md says anim_lip_sync reads only +0, +4, +8, +0xc and +0x18). */
+typedef struct LipSync {
+    unsigned char *levels;       /* +0x00 4-bit jaw levels, two per byte, high nibble first; 0 when none (verified) */
+    unsigned int step;           /* +0x04 the next step; each level lasts two steps, odd ones averaged with the next (verified) */
+    unsigned int length;         /* +0x08 the step count (verified) */
+    int handle;                  /* +0x0c the voice line's sound handle (verified) */
+    char unknown_10[0x08];
+    float scale;                 /* +0x18 the line's jaw scale (verified) */
+} LipSync;
+
+/* Two routines of the animation code no export entry names (callbacks/helpers
+ * the frame-animation code calls): */
+/* The frame-animation walk's callback that stops the named animation
+ * (obj, flag, target) on `target` when both are non-zero (verified: its 12 instructions). */
+void *anim_frame_stop_named_cb(void *obj, void *flag, void *target) AT(0x19c7c8);
+/* Writes the clump's current pose into the first two keys of the "blend"
+ * track (to) from the animation `from`: a walk of the clump's frames with
+ * anim_frame_pose_to_keys_cb, whose data is {from, to, root_frame}
+ * (verified from the call; anim_clip_special_rate returns the animation
+ * name pointer that is passed as `from`). */
+void anim_clump_pose_to_keys(void *clump, const char *from, const char *to, void *root_frame) AT(0x19cc30);
+#endif

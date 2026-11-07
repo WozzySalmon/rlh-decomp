@@ -149,6 +149,8 @@ extern int screen_stack[] AT(0x41dfe0);              /* the stacked screens' num
 typedef struct ScreenEntry {
     char unknown_00[0x04];
     void (*input)(void);         /* +0x04 run every update while the screen is on top; 0 none (verified: death_push) */
+    void (*enter)(void);         /* +0x08 run when the screen becomes the top; 0 none (verified: screen_run_enter) */
+    void (*exit)(void);          /* +0x0c run when it stops being the top; 0 none (verified: screen_run_exit) */
 } ScreenEntry;
 extern ScreenEntry *screen_table[] AT(0x30fa80);
 extern int game_over_flag AT(0x40fc84);              /* set by game_over_set (verified) */
@@ -174,6 +176,22 @@ extern int hud_last_ammo AT(0x40fe98);               /* loaded + reserve ammo la
 int pad_status(int port);                     /* 0x1abfa0: 1 = connected and ready (inferred from screen63_input) */
 void pad_clear_button_state(int port);        /* 0x1ab520 */
 void pad_clear_analog_state(int port);        /* 0x1ab550 */
+/* The screen tint game_over_set_state starts (0x41e030; verified offsets from the stores). */
+typedef struct ScreenTint {
+    unsigned char red;           /* +0x00 (verified) */
+    unsigned char green;         /* +0x01 */
+    unsigned char blue;          /* +0x02 */
+    unsigned char alpha;         /* +0x03 the tint's present alpha (open: written by the tint's draw code) */
+    unsigned short frames;       /* +0x04 game_over_set_state's 4th argument (verified) */
+    unsigned short alpha_max;    /* +0x06 its 5th argument, low byte (verified) */
+    unsigned short frames_left;  /* +0x08 the same 4th argument; fade_active tests it (verified) */
+    char unknown_0a[0x02];
+    int hold;                    /* +0x0c 6th argument (verified; role open) */
+    int seventh;                 /* +0x10 7th argument (verified; role open) */
+} ScreenTint;
+extern ScreenTint screen_tint AT(0x41e030);
+void screen_run_enter(void);                  /* 0x16ee88 */
+void screen_run_exit(void);                   /* 0x16ee48 */
 int fade_active(void);                        /* 0x16ec20: nonzero while the banner/tint fade runs (inferred) */
 int fade_idle(void);                          /* 0x1d1768 */
 void screen_fade(float seconds);              /* 0x1d1708 */

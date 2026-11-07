@@ -83,9 +83,11 @@ typedef struct AutomapNode {
     struct AutomapNode *next;    /* +0x04 */
 } AutomapNode;
 typedef struct AutomapList {
-    int count;                   /* +0x00 */
-    char unknown_04[0x08];
+    int count;                   /* +0x00 nodes (verified: list_add, list_free_all) */
+    int (*compare)(void *, void *);   /* +0x04 list_find's test: nonzero when a node's data matches the key; set by list_init's 3rd argument (verified) */
+    void (*free_cb)(void *);     /* +0x08 called on each node's data by list_free_all; 0 none; list_init's 2nd argument (verified) */
     AutomapNode *head;           /* +0x0c */
+    AutomapNode *tail;           /* +0x10 last node (verified: list_add) */
 } AutomapList;
 extern AutomapList automap_states AT(0x2e03a8);   /* one node per game state; data is its AutomapSection array */
 
@@ -126,7 +128,8 @@ void automap_add_lock(RwV3d *position);           /* 0x165398 */
 /* The sorted lists the automap keeps (list.c, 0x17ae60-): the arguments are inferred from the calls. */
 void list_free_all(AutomapList *list);            /* 0x17ae60 */
 void list_init(AutomapList *list, void (*free_cb)(void *), int (*compare_cb)(void *, void *));   /* 0x17af48 */
-void *list_add(AutomapList *list, int a1, void *item);   /* 0x17af60 (a1 is 0 at every call here; open) */
+int list_add(AutomapList *list, AutomapNode *after, void *item);   /* 0x17af60: links a new node after `after` (0: at the head); returns 0, or -1 when the allocation fails (verified) */
+int list_remove(AutomapList *list, AutomapNode *prev, void **data_out);   /* 0x17b020: unlinks the node after `prev` (0: the head), gives its data in *data_out and frees it; 0 done, -1 nothing to remove (verified) */
 void *list_find(AutomapList *list, void *key);    /* 0x17aed0: nonzero when an item compares equal to key (inferred) */
 extern char automap_label_names[] AT(0x3bd120);   /* the offset table string_lookup reads label names from (open) */
 extern char automap_legend_names[] AT(0x3bcfa0);  /* likewise the legend texts (open) */
