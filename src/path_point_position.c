@@ -1,0 +1,14 @@
+/* path_point_position 0x192970: the matrix of an attached actor in the
+ * world: its own when it follows directly (mode 4), else the worked-out
+ * one (the caller's `attach` is the attachment record). */
+#include "attach.h"
+
+RwV3d *path_point_position(void *record)
+{
+    Attach *attach = record;
+
+    if (attach->flags & ATTACH_FOLLOW)
+        return &attach->child->right;
+    attach_world_matrix(attach);
+    return &attach->world.right;
+}
