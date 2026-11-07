@@ -1,0 +1,13 @@
+/* actors_update_all 0x18e338: updates the actors of every kind but 0xb, then ticks the animations. */
+#include "actor_update.h"
+
+void actors_update_all(void)
+{
+    int kind;
+
+    for (kind = 0; kind <= 0x50; kind++) {
+        if (kind != 0xb)
+            actors_update_kind(kind);
+    }
+    anim_tick();
+}
