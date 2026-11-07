@@ -61,7 +61,8 @@ typedef struct Actor {
     void (*pre_update)(struct Actor *);   /* +0xb8 hook run before update when flags & 0x800000 (actor_tick; verified) */
     void (*update)(struct Actor *);      /* +0xbc the kind's update function; 0 none (actor_tick; verified) */
     int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0xc0 the kind's message handler; 0 none (actor_send_message; verified) */
-    char unknown_c4[0x08];
+    char unknown_c4[0x04];
+    void (*free_hook)(struct Actor *);   /* +0xc8 a kind's hook, run by actor_free first; copied from the kind record's +0x28 (verified) */
     void (*destroy)(struct Actor *);     /* +0xcc a kind's teardown hook: npc_init stores npc_delete_with_weapon here for some types (verified store; use inferred) */
     AnimState *anim;             /* +0xd0 animation record (verified) */
     int model;                   /* +0xd4 model group, 0 draws nothing (verified) */
@@ -69,9 +70,12 @@ typedef struct Actor {
     RwV3d last_pos;              /* +0xe0 position a light last moved to / compared against (light_update; verified use, role inferred) */
     char unknown_ec[0x04];
     RwV3d velocity;              /* +0xf0 per-update move actor_integrate adds to pos (x 1/30 when flags & 0x40000000); components under 1e-6 are zeroed (verified) */
-    char unknown_fc[0x08];
+    char unknown_fc[0x04];
+    unsigned int field_100;      /* +0x100 bit 0x20: actor_create_body gives the body the wall-collision callback (verified; copied from the kind record's +0x38; role inferred) */
     unsigned int class_flags;    /* +0x104 class bits: 1 player, 2 NPC, 4 creature, 0x80 vermin (door_someone_near; the port's notes, inferred) */
-    char unknown_108[0x18];
+    char unknown_108[0x08];
+    int field_110;               /* +0x110 copied from the kind record's +0x40 by actor_create_body (verified; role open) */
+    char unknown_114[0x0c];
     float box_centre_x;          /* +0x120 the model box's centre x; with field_124 (y) and box_centre_z, copied from the model group's record by actor_size_from_model (verified); y is not scaled */
     float field_124;             /* +0x124 a float added to the height by examine_update's region test (verified use; role open) */
     float box_centre_z;          /* +0x128 centre z (verified) */
@@ -93,8 +97,16 @@ typedef struct Actor {
 
 /* The record Actor.kind_record points at (only the hook is named). */
 typedef struct ActorKindRecord {
-    char unknown_00[0x30];
+    char unknown_00[0x18];
+    void (*init)(struct Actor *actor);   /* +0x18 run by actor_init (verified) */
+    char unknown_1c[0x04];
+    int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0x20 becomes Actor.message; actor_create_body calls it with message 0x74 (verified) */
+    char unknown_24[0x0c];
     int (*serialize)(struct Actor *actor, int mode, char *buffer);   /* +0x30 saves / loads the kind's own data; returns bytes used, 0 none (verified: actor_serialize) */
+    char unknown_34[0x0c];
+    int field_40;                /* +0x40 copied to Actor.field_110 (verified) */
+    char unknown_44[0x04];
+    struct ActorArmor *armor;    /* +0x48 the armour template actor_init copies; 0 none (verified) */
 } ActorKindRecord;
 
 /* Fields past +0x168, where each kind's record goes on (`Player`, `Npc`,
@@ -115,9 +127,10 @@ typedef struct ActorKindRecord {
 /* The actors of each kind: 16 bytes a kind, the first actor at +4 and the
  * rest through Actor.next_of_kind (verified: actor_of_kind_type). */
 typedef struct KindList {
-    char unknown_00[0x04];
+    int count;                   /* +0x00 actors of the kind (verified: actor_create) */
     struct Actor *first;
-    char unknown_08[0x08];
+    struct Actor *last;          /* +0x08 the oldest (actor_create frees it when the kind is full in mode 2; verified) */
+    char unknown_0c[0x04];
 } KindList;
 extern KindList kind_lists[] AT(0x33d9e0);
 

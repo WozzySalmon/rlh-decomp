@@ -70,4 +70,58 @@ int collision_line_hit_point(void *world, RwV3d *from, RwV3d *to, LineHit *hit);
 struct Actor;
 float collision_segment_box_entry(struct Actor *box, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1a81e8: the entry parameter of the segment into the actor's box, 0 when it misses (inferred) */
 
+/* Wall geometry in the x/z plane (verified layouts: collision_circle_vs_wall). */
+typedef struct XzPoint { float x, z; } XzPoint;
+typedef struct XzCircle { float x, z, r; } XzCircle;   /* centre and radius */
+
+/* The wall segments the collision callbacks add each frame (300 of each
+ * array; collision_add_wall_segment appends, collision_frame_reset empties;
+ * verified). */
+#define FRAME_WALLS_MAX 300
+typedef struct FrameWalls {
+    XzPoint a[FRAME_WALLS_MAX];      /* +0x0000 first end (x, z) */
+    XzPoint b[FRAME_WALLS_MAX];      /* +0x0960 second end */
+    float low[FRAME_WALLS_MAX];      /* +0x12c0 lowest height the wall covers */
+    float high[FRAME_WALLS_MAX];     /* +0x1770 highest */
+    int kind[FRAME_WALLS_MAX];       /* +0x1c20 kind mask: collision_gather_wall_segments tests bits 0x40000000 (kind 6 actors skip), 0x20000000 (kind 5), 0x10000000 (kind 7), the sign bit (kind 0x13) */
+    int count;                       /* +0x20d0 */
+} FrameWalls;
+extern FrameWalls frame_walls AT(0x342150);
+
+/* The sphere RpIntersection collision_sweep_world builds (type 3; layout
+ * verified, the type's name inferred). */
+typedef struct SphereIntersection {
+    RwV3d centre;
+    float radius;                    /* +0x0c */
+    float unknown_10[2];
+    int type;                        /* +0x18: 3 */
+} SphereIntersection;
+
+/* The query record the sweep's triangle callback (0x1a2ea8) reads and fills. */
+typedef struct SweepQuery {
+    float low, high;                 /* +0x00 the height band, ordered (verified) */
+    float radius;                    /* +0x08 the sphere's radius (verified) */
+    float best;                      /* +0x0c the nearest hit's fraction; 1e37 before (verified) */
+    RwV3d hit; float pad_hit;        /* +0x10 where the nearest hit was (verified) */
+    RwV3d from; float pad_from;      /* +0x20 the sweep's start (verified) */
+    char unknown_30[0x10];           /* +0x30 open */
+    int flag;                        /* +0x40 the caller's flag (verified, meaning open) */
+    WallList *walls;                 /* +0x44 the wall list (verified) */
+} SweepQuery;
+void *sweep_world_triangle_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a2ea8);   /* separate routine the export merged into collision_circle_crosses_segment */
+
+int collision_sweep_world(RwV3d *from, WallList *walls, RwV3d *out, int flag, float radius, float y0, float y1);   /* 0x1a31e0 */
+float collision_segment_closest(XzPoint *a, XzPoint *b, XzPoint *p, XzPoint *out);   /* 0x1a32f8: the nearest point of a-b to p into *out; returns the fraction along a-b, unclamped (verified) */
+int collision_circle_vs_wall(WallSegment *wall, XzCircle *c, XzPoint *push, int end_caps);   /* 0x1a3498 */
+int collision_push_out_of_walls(XzCircle *c, WallList *walls);   /* 0x1a35f8 */
+void *collision_min_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data);   /* 0x1a37b0 */
+int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   /* 0x1a37d0 */
+int collision_kind_special(Actor *actor);            /* 0x1a3c48 */
+void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach);   /* 0x1a3d28 */
+void body_place_from_actor(Body *b);                 /* 0x1a59e8 */
+void wall_list_init(WallList *walls);                /* 0x1a2998 */
+void wall_list_clear(WallList *walls);               /* 0x1a29c8 */
+void wall_list_add(WallList *walls, XzPoint *a, XzPoint *b);   /* 0x1a29d0 (arguments inferred from the call in collision_gather_wall_segments) */
+int collision_segment_in_circle(XzPoint *a, XzPoint *b, XzPoint *c, float radius);   /* 0x1aa2e8 (arguments inferred) */
+
 #endif

@@ -25,7 +25,8 @@ typedef struct Body {
     int in_contact_list;         /* +0x14 bodies_resolve_contacts pairs only bodies with this set; body_set_collision_param writes it (verified) */
     int sweep_enabled;           /* +0x18 bodies_sweep_all runs body_sweep_world only when set (verified) */
     int sweep_flag;              /* +0x1c passed on to collision_sweep_world (meaning open); bodies_run_contact_cb calls it as a callback taking the body when the actor moved (verified use as BODY_CONTACT_CB) */
-    char unknown_20[0x10];
+    void (*bounds_cb)(struct Body *);   /* +0x20 collision_prop_bounds for kind 0x15, else collision_cylinder_bounds; set by actor_create_body (verified; use open) */
+    char unknown_24[0x0c];
     float box_half_x;            /* +0x30 collision_box_walls: half length along the frame's right axis (inferred) */
     float step;                  /* +0x34 height step (inferred); actor_body_shape sets it from the box height (verified) */
     float box_half_z;            /* +0x38 collision_box_walls: half length along the frame's at axis (inferred) */
@@ -33,7 +34,9 @@ typedef struct Body {
     RwV3d centre;                /* +0x40 the actor's box centre, adjusted by actor_body_shape (verified) */
     char unknown_4c[0x04];
     float radius;                /* +0x50 horizontal reach: actor_body_shape sets it from the box size (verified; role inferred) */
-    char unknown_54[0x2c];
+    char unknown_54[0x1c];
+    RwV3d size;                  /* +0x70 the actor's box size (x, height, z), copied by body_place_from_actor (verified) */
+    char unknown_7c[0x04];
     float travel_start;          /* +0x80 the travel before this update (inferred) */
     char unknown_84[0x0c];
     RwV3d offset;                /* +0x90 the sweep start, from its frame's position */
@@ -49,7 +52,10 @@ typedef struct Body {
     RwV3d start;                 /* +0xe0 where the update started (verified) */
     char unknown_ec[0x04];
     RwV3d from_actor;            /* +0xf0 the body's offset from the actor's position (inferred: actor_move_body) */
-    char unknown_fc[0x18];
+    char unknown_fc[0x04];
+    RwV3d motion;                /* +0x100 cleared by body_place_from_actor (verified; role open) */
+    char unknown_10c[0x04];
+    float field_110;             /* +0x110 1.0 at creation; passed to the kind's message 0x74 (verified; role open) */
     float travel;                /* +0x114 distance moved across the floor, summed (inferred) */
     char unknown_118[0x08];
     RwV3d slide;                 /* +0x120 slide direction (verified) */

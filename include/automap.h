@@ -23,16 +23,48 @@ typedef struct AutomapRoom {
 
 /* The floor being shown: 0x1dc bytes each, from 0x2e03c0 (verified:
  * automap_floor_sync). Only the fields some function uses are named. */
+/* A cell of the floor's 10 x 10 grid of triangles: the range of entries it
+ * owns in the floor's triangle index list (verified: automap_room_at_player). */
+typedef struct AutomapCell {
+    unsigned short first;        /* +0x00 */
+    unsigned short end;          /* +0x02 */
+} AutomapCell;
+
+/* The floor's RenderWare geometry; only what the automap reads. */
+typedef struct AutomapTriangle {
+    unsigned short vertex[3];    /* +0x00 indices into the floor's vertices (verified) */
+    short material;              /* +0x06 index into the geometry's materials (verified) */
+} AutomapTriangle;
+typedef struct AutomapGeometry {
+    char unknown_00[0x20];
+    void **materials;            /* +0x20 (verified) */
+    char unknown_24[0x08];
+    AutomapTriangle *triangles;  /* +0x2c (verified) */
+    unsigned char (*colours)[4]; /* +0x30 the vertex colours, RGBA bytes (verified: automap_paint) */
+} AutomapGeometry;
+
 typedef struct AutomapFloor {
-    char unknown_00[0x1bc];
-    int geometry;                /* +0x1bc nonzero when the floor has geometry (inferred: automap_explore only tests it) */
+    AutomapCell cells[10][10];   /* +0x00 the triangle grid, row = x cell (verified) */
+    float origin_x;              /* +0x190 the grid's corner (verified) */
+    float origin_z;              /* +0x194 (the map's second axis; verified) */
+    float cell_width;            /* +0x198 (verified) */
+    float cell_height;           /* +0x19c (verified) */
+    unsigned short *cell_triangles;   /* +0x1a0 triangle indices the cells point into (verified) */
+    float min_x;                 /* +0x1a4 the floor's bounds (verified) */
+    float max_x;                 /* +0x1a8 */
+    float min_z;                 /* +0x1ac */
+    float max_z;                 /* +0x1b0 */
+    unsigned short vertex_count; /* +0x1b4 (verified) */
+    char unknown_1b6[0x06];
+    AutomapGeometry *geometry;   /* +0x1bc the floor's geometry; 0 when none (verified) */
     RwV3d *vertices;             /* +0x1c0 raw geometry vertices, 12 bytes each (verified) */
     char unknown_1c4[0x04];      /* the original vertex colours (open) */
     unsigned int *explored;      /* +0x1c8 explored bit set, one bit per vertex (verified) */
     AutomapRoom *rooms;          /* +0x1cc (verified) */
     AutomapPart **parts;         /* +0x1d0 (verified) */
     unsigned short room_count;   /* +0x1d4 (verified) */
-    char unknown_1d6[0x06];
+    char unknown_1d6[0x02];
+    struct AutomapSection *section;   /* +0x1d8 the floor's saved record: legend +0x0c, labels +0x10, locks +0x14 (verified) */
 } AutomapFloor;
 
 extern AutomapFloor automap_floors[] AT(0x2e03c0);
@@ -75,10 +107,38 @@ typedef struct AutomapSection {
 } AutomapSection;
 
 
+extern int automap_loaded AT(0x40fbb0);          /* set when the automap's floors are loaded; cleared by automap_free_room_buffers (inferred) */
+
+/* Helpers the export merged into its neighbours: the list callbacks. */
+void automap_free_sections(void *sections);       /* 0x1650e0: the free callback of automap_states (verified: install in automap_reset_cache) */
+int automap_state_compare(void *a, void *b) AT(0x1651e0);   /* unnamed: 1 when the two records' first words (the game state) are equal (verified: disassembly; installed by automap_reset_cache) */
+int automap_lock_compare(void *a, void *b) AT(0x165218);    /* unnamed, merged into automap_name_empty's export: 1 when two lock records' x and z are equal (verified: disassembly) */
+
 int automap_floor_for_player(void);               /* 0x164358 */
 AutomapRoom *automap_find_room_by_id(int id);     /* 0x165658 */
 void automap_room_at_player(void);                /* 0x1656a0 */
 void automap_paint(void);                         /* 0x165440 */
+void automap_reset_cache(void);                   /* 0x1648b8 */
+int automap_name_empty(char **record, const char *name);   /* 0x1651f8 */
+void automap_label(int id, int kind, RwV3d *position);     /* 0x165250 */
+void automap_add_lock(RwV3d *position);           /* 0x165398 */
+
+/* The sorted lists the automap keeps (list.c, 0x17ae60-): the arguments are inferred from the calls. */
+void list_free_all(AutomapList *list);            /* 0x17ae60 */
+void list_init(AutomapList *list, void (*free_cb)(void *), int (*compare_cb)(void *, void *));   /* 0x17af48 */
+void *list_add(AutomapList *list, int a1, void *item);   /* 0x17af60 (a1 is 0 at every call here; open) */
+void *list_find(AutomapList *list, void *key);    /* 0x17aed0: nonzero when an item compares equal to key (inferred) */
+extern char automap_label_names[] AT(0x3bd120);   /* the offset table string_lookup reads label names from (open) */
+extern char automap_legend_names[] AT(0x3bcfa0);  /* likewise the legend texts (open) */
+char *string_lookup(void *table, int id);          /* 0x1de578 */
+void *mem_alloc_tracked(int size);                /* 0x1bb7c8 */
+void mem_layer_push(int layer, int a1);           /* 0x1bc7f0 */
+void mem_layer_pop(int layer);                    /* 0x1bc848 */
+void *memset(void *dst, int value, unsigned int size);
+int strcmp(const char *a, const char *b);         /* 0x28e068 */
+int debug_printf(const char *format, ...);
+void *RpGeometryLock(AutomapGeometry *geometry, int mode);   /* 0x21ef40 */
+void RpGeometryUnlock(AutomapGeometry *geometry);            /* 0x21dec0 */
 void automap_reveal(void);
 void automap_explore(void);
 void automap_open(void);

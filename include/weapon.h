@@ -23,19 +23,28 @@ typedef struct Weapon {
     int stack_count;             /* +0x17c an item held more than once: inventory_add_item adds 1; inventory_remove refuses to remove it while nonzero (verified; role inferred) */
     float pickup_size;           /* +0x180 an item's pickup size: the largest of its model group's three extents (item_init; verified) */
     unsigned int mode_flags;     /* +0x184 bit 0: the raised hold pose (player_walk_clip picks 0x34 / 0x35); for an ammo item: the amount it adds (verified) */
-    char unknown_188[0x04];
+    unsigned int tint;           /* +0x188 packed colour (low three bytes) of the muzzle flash light and smoke trail (weapon_muzzle_fx; verified use, role inferred) */
     int ammo;                    /* +0x18c rounds loaded (inferred: reload sends capacity - ammo); an ammo pickup's weapon adds it to the reserve */
-    char unknown_190[0x04];
+    int cost;                    /* +0x190 rounds one shot spends (weapon_spend_rounds; verified use, role inferred) */
     int damage;                  /* +0x194 damage of a shot (word 11 of the BFG notes; saved by weapon_serialize; verified read in weapon_fire_feedback as the rumble's base, role inferred) */
     int hit_kind;                /* +0x198 9 = the hit leaves a dark decal from fixed colours (verified branch in weapon_world_impact; role inferred) */
     float lock_range;            /* +0x19c the range the player's lock-on search uses (player_find_lock_target; verified use, role inferred) */
-    char unknown_1a0[0x0c];
+    char unknown_1a0[0x08];
+    float fire_rate;             /* +0x1a8 shots per second: wait = 1 / fire_rate after a shot (weapon_spend_rounds; verified use, role inferred) */
     int capacity;                /* +0x1ac magazine size (inferred) */
     char unknown_1b0[0x04];
     float fire_range;            /* +0x1b4 how far a shot goes when above 0, else 30 (player_fire; verified use, role inferred) */
-    char unknown_1b8[0x0c];
+    int shell_kind;              /* +0x1b8 0x71 picks the shell model 0x77 in weapon_eject_shell (verified use, role inferred) */
+    char unknown_1bc[0x04];
+    int alt_cost;                /* +0x1c0 rounds one alternate shot spends (weapon_spend_rounds; verified use, role inferred) */
     int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
-    char unknown_1c8[0x40];
+    char unknown_1c8[0x10];
+    float alt_fire_rate;         /* +0x1d8 the same for the alternate fire (weapon_spend_rounds; verified use, role inferred) */
+    char unknown_1dc[0x0c];
+    int shell_kind_alt;          /* +0x1e8 the same test for a mode_flags 0x40 weapon (weapon_eject_shell; verified use, role inferred) */
+    char unknown_1ec[0x14];
+    int fire_effect;             /* +0x200 effect id started at the muzzle by a shot (weapon_muzzle_fx; verified use) */
+    int alt_fire_effect;         /* +0x204 the same for an alternate shot (verified use) */
     int fire_sound;              /* +0x208 sound of a shot (verified: weapon_fire_feedback) */
     int alt_fire_sound;          /* +0x20c sound of an alternate shot (verified) */
     int reload_sound;            /* +0x210 sound of the reload refill (verified: weapon_play_reload_sound) */
@@ -43,7 +52,8 @@ typedef struct Weapon {
     int alt_hit_sound;           /* +0x218 used instead when mode_flags is negative and it is set (verified) */
     char unknown_21c[0x08];
     int field_224;               /* +0x224 read by player_add_inventory_item (open) */
-    char unknown_228[0x08];
+    float lock_duration;         /* +0x228 seconds the lock reticle takes to close (weapon_lock_reticle; verified use, role inferred) */
+    char unknown_22c[0x04];
     float wait;                  /* +0x230 seconds until the next shot; 1/30 off each update while above 0 (verified: weapon_update) */
     float alt_wait;              /* +0x234 the same for the alternate fire (verified) */
     int field_238;               /* +0x238 cleared by player_upper_update unless firing (open) */
@@ -54,9 +64,12 @@ typedef struct Weapon {
     unsigned char slot;          /* +0x24c inventory slot of the weapon's class (inventory_weapon_count at pickup; verified) */
     char unknown_24d[0x03];
     int beam;                    /* +0x250 a beam's handle plus one; 0 none (verified: weapon_update) */
-    char unknown_254[0x0c];
+    char unknown_254[0x08];
+    float lock_timer;            /* +0x25c seconds left of the lock reticle closing (weapon_lock_reticle; verified use, role inferred) */
     int reload_pending;          /* +0x260 set to -1 each update the holder does not answer message 0x5a (open meaning) */
     unsigned int state_flags;    /* +0x264 bit 0 effect_handle running, bit 1 (verified: weapon_update for type 0x129; roles open) */
+    char unknown_268[0x14];
+    Actor *lock_target;          /* +0x27c the actor the weapon is locked on to (weapon_lock_reticle; verified use) */
 } Weapon;
 
 /* The per-type weapon rows, 0x20 bytes from 0x2b82a0 for type - 0x11f
@@ -132,6 +145,13 @@ extern int weapon_beam_suspended AT(0x40f738);
 /* Two 4-byte colours (RGBA) weapon_world_impact uses for hit kind 9 (verified addresses). */
 extern unsigned char impact_colour_a[4] AT(0x40f898);
 extern unsigned char impact_colour_b[4] AT(0x40f8a0);
+
+/* The lock reticle's memory (weapon_lock_reticle): the weapon and target it
+ * is tracking and the update_counter of the last call (verified addresses). */
+extern Weapon *reticle_weapon AT(0x40f8a8);
+extern Actor *reticle_target AT(0x40f8a4);
+extern unsigned int reticle_tick AT(0x40f8ac);
+void hud_reticle_set(float closed, float f13, RwV3d *position);   /* 0x1724c8: the reticle's world position, closed fraction f12 (inferred) */
 
 void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88: a model frame, 0 none */
 void frame_world_position(void *frame, RwV3d *out);     /* 0x1cfcb0 */
