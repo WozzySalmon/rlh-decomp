@@ -1,0 +1,32 @@
+/* actor_face_point_full 0x18c460: fills `out` with the orientation looking along `dir` for a full-3D turn. The up hint depends on turn_mode: bit 0 first runs actor_face_direction on a copy of dir (the result is overwritten), bit 1 runs actor_matrix_look_along twice (the first rewrites dir and up), bit 4 takes the up hint from the actor's path point or body_pos; then actor_matrix_look_along. Returns its result (verified from the disassembly; roles inferred). */
+#include "actor.h"
+#include "camera_actor.h"
+#include "chase.h"
+
+int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *dir)
+{
+    RwV3d up;
+    RwV3d copy;
+    RwV3d up2;
+    RwV3d *p;
+
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    if (actor->turn_mode & 1) {
+        copy = *dir;
+        up2.x = 0.0f;
+        up2.y = 1.0f;
+        up2.z = 0.0f;
+        actor_face_direction(out, &copy, &up2);
+    } else if (actor->turn_mode & 2) {
+        actor_matrix_look_along(out, dir, &up);
+    } else if (actor->turn_mode & 4) {
+        if (actor->attach)
+            p = (RwV3d *)((char *)path_point_position(actor->attach) + 0x10);
+        else
+            p = &actor->body_pos;
+        up = *p;
+    }
+    return actor_matrix_look_along(out, dir, &up);
+}
