@@ -31,7 +31,7 @@ typedef struct Creature {
     char unknown_164[0x04];
     int template_model;          /* +0x168 the model group, given to actor_change_model by creature_init (verified); the data block the type record is applied to starts here */
     int field_16c;               /* +0x16c -1 with field_184 over 1000: creature_on_hit ignores every hit (verified use; role open) */
-    char unknown_170[0x04];
+    unsigned int life_flags;     /* +0x170 bit 0x10000000: creature_timeout_delete runs each update (creature_update; verified use, role inferred) */
     int template_type;           /* +0x174 the type word creature_init switches on (copy of the template's word 12; verified use, role inferred) */
     void *spawner;               /* +0x178 the spawn that made it; 0 none (verified: ch1-rules.md) */
     int field_17c;               /* +0x17c saved by creature_serialize (open) */
@@ -47,7 +47,9 @@ typedef struct Creature {
     int field_1ac;               /* +0x1ac an effect id creature_on_hit starts when a type-4 death swaps the model (verified use; role open) */
     int swap_model;              /* +0x1b0 the model group a type-4 death swaps to; 0 gibs it instead (verified use; role inferred) */
     int override_state;          /* +0x1b4 nonzero: creature_set_state always sets state 0x11 (verified; role open) */
-    char unknown_1b8[0x0c];
+    int actions_count;           /* +0x1b8 actions in the script list at +0x1b4 (script_run_actions' count; creature_update, verified) */
+    int actions_cursor;          /* +0x1bc the cursor script_run_actions advances (verified) */
+    unsigned int actions_mask;   /* +0x1c0 script_run_actions' mask; bit 0 also runs the route goal's actions when the list ends (verified use) */
     int attack_cache;            /* +0x1c4 cleared by creature_start_death_clip (verified); meaning open */
     float field_1c8;             /* +0x1c8 creature_init sets 1.0 (open) */
     int field_1cc;               /* +0x1cc creature_init sets 0 (open) */
@@ -55,18 +57,22 @@ typedef struct Creature {
     int weapon_type;             /* +0x1d4 the held gun-fire actor's type (+0x24), set by creature_first_update_gun_alt (verified; role open) */
     Actor *watched;              /* +0x1d8 the actor a state command (14) names, 0 if none or it has no health (verified; role open) */
     Actor *weapon;               /* +0x1dc the weapon it holds; creature_delete deletes it (verified) */
-    char unknown_1e0[0x08];
+    char unknown_1e0[0x04];
+    Actor *held_item;            /* +0x1e4 the weapon/prop a pick-up state (0x1d, 0x1e, 0x18000020) acts on (creature_update; verified use, role inferred) */
     float field_1e8;             /* +0x1e8 set by state command 10 (open) */
-    char unknown_1ec[0x08];
+    int hold_trigger;            /* +0x1ec nonzero: state 0x1b also waits on this trigger (creature_update; verified use, role inferred) */
+    char unknown_1f0[0x04];
     int field_1f4;               /* +0x1f4 saved (open) */
     int last_hit_type;           /* +0x1f8 the hit type of the latest creature_on_hit (verified) */
-    char unknown_1fc[0x10];
+    char unknown_1fc[0x08];
+    int voice_handle;            /* +0x204 the voice-over state 0x19 waits on (verified use) */
+    int enable_flag;             /* +0x208 trigger that must be set or the creature is held in clip 1 (creature_update; verified use) */
     float gun_damage_scale;      /* +0x20c multiplies a gun's attack damage in creature_first_update_gun_alt (verified use; role open) */
     int field_210;               /* +0x210 saved (open) */
     int field_214;               /* +0x214 saved (open) */
     int field_218;               /* +0x218 saved (open) */
     int field_21c;               /* +0x21c percentage creature_init applies to field_180 (open) */
-    char unknown_220[0x04];
+    int regen_amount;            /* +0x220 added to field_240 every 30 updates (creature_update; verified use, role inferred) */
     int field_224;               /* +0x224 creature_on_hit converts it to a float into field_244 on a knock-down (verified use; role open) */
     int field_228;               /* +0x228 the same into field_248 (verified use; role open) */
     char unknown_22c[0x04];
@@ -415,5 +421,17 @@ typedef struct CreatureHit {
     int joint;                   /* +0x08 the joint struck; 0 means 0x447 (verified) */
 } CreatureHit;
 void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit);   /* 0x11f6a8 */
+
+void creature_set_state(Creature *creature, int state);   /* 0x122e78 */
+int creature_get_up_clip(Creature *creature);             /* 0x116300 */
+void creature_call_for_help(Creature *creature, Actor *blame);   /* 0x11ee28 (args inferred) */
+void creature_reaction_update(Creature *creature, int knocked, int get_up);   /* 0x122f50 */
+
+extern int boss_stage AT(0x411188);   /* the boss fight's stage, set by creature message 0x8c and passed as the phase to the boss behaviours (verified: the port's gaps.md) */
+
+/* Stand-in AI rows message 0x54 / 0x56 point Creature.link at (creature_message; contents open). */
+extern AiRecord creature_ai_alt_a AT(0x2b3d40);
+extern AiRecord creature_ai_alt_b AT(0x2b3d50);
+extern AiRecord creature_ai_alt_c AT(0x2b3d70);
 
 #endif

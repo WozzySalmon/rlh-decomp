@@ -26,13 +26,17 @@ void actor_delete(Actor *actor);                    /* 0x18bdc8 */
 /* The sound actor's data block, which starts at actor +0x168 (the port's
  * notes: sound_actor_init). Offsets here are from that start. */
 typedef struct SoundActorData {
-    char unknown_00[0x1c];
+    char unknown_00[0x14];
+    int near_trigger_a;          /* +0x14 sound_actor_active: a trigger that must be set; 255 none (verified) */
+    int near_trigger_b;          /* +0x18 a second one; both count only when neither is 255 (verified) */
     int start_trigger;           /* +0x1c set while it plays (verified) */
     int stop_trigger;            /* +0x20 cleared when it starts (verified) */
     char unknown_24[0x04];
     float play_arg_b;            /* +0x28 passed to actor_play_sound as f13 (verified); also read by sound_actor_active */
     int play_arg;                /* +0x2c passed as a3 (verified) */
-    char unknown_30[0x0c];
+    int region;                  /* +0x30 region id the listener must be inside (region_contains_point); 0 none (verified) */
+    int range_mode;              /* +0x34 sound_actor_active: 0 judged at the controlled actor, 1 at the camera, else both (verified use; meaning inferred) */
+    int range_mode2;             /* +0x38 second selector read with it (verified use; meaning open) */
     int sound;                   /* +0x3c the first sound (verified) */
     float play_arg_a;            /* +0x40 passed as f12 (verified) */
     float fade;                  /* +0x44 stop fade (verified) */
@@ -47,16 +51,29 @@ typedef struct SoundActorData {
     int handle2;                 /* +0x8c the repeat's (verified) */
     int slot;                    /* +0x90 last slot used (verified) */
     int repeat;                  /* +0x94 repeat mode: 2 or more picks at random (verified) */
+    int was_near_actor;          /* +0x98 sound_actor_active: the last test at the controlled actor (verified) */
+    int was_near_camera;         /* +0x9c the last test at the camera (verified) */
+    int active_result;           /* +0xa0 the last result (verified) */
 } SoundActorData;
 
 int sound_actor_active(Actor *actor);               /* 0x12af58 */
 
 /* A prop's data block, which starts at actor +0x168. */
 typedef struct PropData {
-    char unknown_00[0x14];
+    int model_now;               /* +0x00 the model group last set by prop_update (verified use; role inferred) */
+    char unknown_04[0x10];
     float message_74_value;      /* +0x14 answered to message 0x74 (inferred) */
-    char unknown_18[0x38];
-    int has_sound;               /* +0x50 message 1 toggles only when set (inferred) */
+    char unknown_18[0x0c];
+    int clear_body_flag;         /* +0x24 zero: prop_update clears the body's +0x10 (verified; meaning open) */
+    int alt_clip;                /* +0x28 nonzero: the active clip is clip_b's, else clip_a's (verified use; meaning inferred) */
+    char unknown_2c[0x0c];
+    int active_trigger;          /* +0x38 the trigger that makes the prop act (verified) */
+    int spline;                  /* +0x3c nonzero: a camera-spline index the prop travels along (verified use; inferred) */
+    float spline_speed;          /* +0x40 units a second along it (verified use) */
+    char unknown_44[0x04];
+    int swap_model;              /* +0x48 the model group the swap trigger switches to; 0 none (verified use) */
+    int swap_trigger;            /* +0x4c (verified use) */
+    int has_sound;               /* +0x50 message 1 toggles only when set (inferred); prop_update runs prop_beam_update when set */
     char unknown_54[0x18];
     int toggle_sound;            /* +0x6c sound id the toggle plays (inferred) */
     char unknown_70[0x10];
@@ -64,8 +81,13 @@ typedef struct PropData {
     int handle_b;                /* +0x84 sound handle of the toggle (inferred) */
     int clip_a;                  /* +0x88 clip set by message 0x8b/0x68 (inferred) */
     int clip_b;                  /* +0x8c clip set by message 0x8b/1 (inferred) */
-    char unknown_90[0x08];
+    float spline_pos;            /* +0x90 where on the spline it is (verified use) */
+    int turning;                 /* +0x94 nonzero while turning toward turn_target (verified use) */
     int sound_on;                /* +0x98 toggled by message 1 (inferred) */
+    char unknown_9c[0x04];
+    float turn_target;           /* +0xa0 degrees (verified use) */
+    float turn_rate;             /* +0xa4 degrees a second (verified use) */
+    float turn_angle;            /* +0xa8 degrees now (verified use) */
 } PropData;
 
 #define ACTOR_BODY(actor) (*(void **)((char *)(actor) + 0x160))   /* body record, open */

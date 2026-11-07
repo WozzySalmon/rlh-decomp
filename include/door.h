@@ -26,7 +26,8 @@ typedef struct DoorData {
     int flag_a;                  /* +0x14 word 5: trigger that must be set to open (verified) */
     int flag_b;                  /* +0x18 word 6 (verified) */
     int open_flag;               /* +0x1c word 7: trigger set while open (verified) */
-    char unknown_20[0x08];
+    int lock_flag;               /* +0x20 word 8: trigger that must be set for the player to open it by hand, message 5 (door_message; verified use, role inferred) */
+    float value_24;              /* +0x24 word 9: a float message 0x74 hands out (verified use; role open) */
     int requested;               /* +0x28 word 10: the requested state (verified) */
     float reach;                 /* +0x2c word 11: radius of the someone-near test (verified) */
     int open_sound;              /* +0x30 word 12 (verified) */
@@ -35,7 +36,9 @@ typedef struct DoorData {
     int linked_door;             /* +0x3c word 15: declaration index sent message 1 when opening; -1 none (verified) */
     int automatic;               /* +0x40 word 16: opens for anyone but the player (verified) */
     int player_opens;            /* +0x44 word 17: opens for the player (verified) */
-    char unknown_48[0x18];
+    int key_item;                /* +0x48 word 18: an inventory item or weapon type that unlocks a locked door (message 5; verified use, role inferred) */
+    int keypad_code;             /* +0x4c word 19: nonzero: a keypad door; passed to keypad_open (verified use, role inferred) */
+    char unknown_50[0x10];
     int solid_body;              /* +0x60 word 24: while open the body's flag bits 0x70000000 are set (verified; role open) */
     char unknown_64[0x0c];
     RwV3d spawn_pos;             /* +0x70 word 28..30: the centre of the someone-near test, actor +0x1d8 (verified) */
@@ -50,6 +53,9 @@ int door_someone_near(Actor *actor);     /* 0x12a398 */
 void door_start_open(Actor *actor);      /* 0x12a490 */
 int door_blocked_check(Actor *actor);    /* 0x12a598 */
 void door_start_close(Actor *actor);     /* 0x12a660 */
+void door_change_state(Actor *actor, int *data);   /* 0x12aa00: message 0x47 from a sender of kind 0x23 clears flag_a and sets the state 2 (verified) */
+void door_keypad_open(Actor *actor, int code) AT(0x16a390);   /* keypad_open (screen.h): it never reads its arguments; the door passes itself and its code */
+int door_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x12aa28 */
 
 void *model_first_atomic(void *clump);   /* 0x1c1e08 */
 float *rw_bounding_sphere_world(void *atomic);   /* 0x21c218: centre then radius at +0xc (inferred) */

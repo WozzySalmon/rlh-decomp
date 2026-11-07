@@ -37,16 +37,19 @@ typedef struct LightData {
     float radius;                /* +0x30 word 12 (verified) */
     int cone;                    /* +0x34 word 13: cone angle in degrees, an int (verified) */
     int anim;                    /* +0x38 word 14: animation start phase, 0 steady (verified) */
-    char unknown_3c[0x04];
+    int flicker;                 /* +0x3c word 15: nonzero: each phase end repeats the phase only 4 times in 100 by chance (light_animate; verified use, role inferred) */
     float phase_length[4];       /* +0x40 seconds of animation phases 1..4 (light_phase_duration; verified) */
     float phase_time;            /* +0x50 seconds into the current phase (light_phase_intensity; verified use, role inferred) */
     char unknown_54[0x04];
     int refresh_only_global;     /* +0x58 word 22: when set the world light's colour is refreshed only while light_refresh_flag is (inferred) */
-    char unknown_5c[0x04];
+    int one_shot;                /* +0x5c word 23: nonzero: when a phase ends while on, the light plays its off sound, switches itself off and wakes its linked light (light_animate; verified use, role inferred) */
     int link;                    /* +0x60 declaration index of a light that takes over when this ambient goes off; -1 none (verified use, role inferred) */
-    char unknown_64[0x18];
+    int start_effect;            /* +0x64 word 25: nonzero: entering the lit phase starts effect-container effect (light_animate; verified use, role inferred) */
+    char unknown_68[0x14];
     int mono;                    /* +0x7c nonzero: matanim_rgb_update's mode 3 takes the brightest channel for all three (verified use; role inferred) */
-    char unknown_80[0x14];
+    int on_sound;                /* +0x80 word 32: the looping sound started when the lit phase begins (light_animate; verified use, role inferred) */
+    int off_sound;               /* +0x84 word 33: played when the lit phase ends (verified use, role inferred) */
+    char unknown_88[0x0c];
     int exclude_word37;          /* +0x94 word 37; 0x30 skips the room-ambient multiply (verified) */
     char unknown_98[0x20];
     int packed_colour;           /* +0xb8 colour last given to the world light, bytes 0xBBGGRR (verified) */

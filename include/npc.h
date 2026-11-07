@@ -28,6 +28,12 @@ typedef struct NpcStats {
     char unknown_20[0x04];
 } NpcStats;
 
+/* A shot's row (npc_state_shoot): the clip to play, then the two frames that fire (low byte, next byte). */
+typedef struct NpcShootRow {
+    int clip;                    /* +0x00 (verified) */
+    unsigned int frames;         /* +0x04 byte 0 and byte 1: the frames a shot is fired on (verified) */
+} NpcShootRow;
+
 typedef struct Npc {
     Actor actor;
     char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
@@ -43,25 +49,29 @@ typedef struct Npc {
     int pending_item;            /* +0x190 declared item index to take; -1 none (verified: npc_update) */
     int field_194;               /* +0x194 saved; goes to the stat block's near range (verified; meaning open) */
     int field_198;               /* +0x198 saved; goes to the stat block's far range (verified; meaning open) */
-    char unknown_19c[0x18];
+    unsigned int hit_colour;     /* +0x19c packed 0x00RRGGBB: npc_message's hit sparks (verified use; role inferred) */
+    char unknown_1a0[0x04];
+    float answer_74;             /* +0x1a4 answered to message 0x74 (verified) */
+    char unknown_1a8[0x0c];
     void *script;                /* +0x1b4 script action list; 0 none (verified) */
     int script_count;            /* +0x1b8 (verified: script_run_actions arg) */
     int script_cursor;           /* +0x1bc (verified: passed by address) */
     int script_mask;             /* +0x1c0 (verified) */
-    char unknown_1c4[0x04];
+    struct NpcShootRow *shoot_row; /* +0x1c4 the current shot's row: clip and the frames it fires on; 0 none (verified use: npc_state_shoot) */
     float field_1c8;             /* +0x1c8 npc_init sets 1.0 (open) */
     char unknown_1cc[0x04];
     float step_radius;           /* +0x1d0 the radius or distance the move states pass (verified use) */
     int held_type;               /* +0x1d4 the held item's type (+0x24), set by npc_hold_item (verified) */
     int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use). A state command (14) stores an actor here, 0 if it has no health, so it is an Actor pointer (verified store; npc_change_state) */
     Actor *weapon;               /* +0x1dc held gun actor; 0 none (verified use) */
-    char unknown_1e0[0x04];
+    Actor *forward_to;           /* +0x1e0 message 0x33 is passed on to it; set by message 0x32 (verified use) */
     Actor *notify;               /* +0x1e4 actor told (message 1) when a scripted clip ends (inferred) */
     float timer;                 /* +0x1e8 seconds (counts down by FRAME_TIME; negative counts up by 1) (verified) */
     int wait_trigger;            /* +0x1ec trigger that ends the wait step; 0 none (verified) */
-    char unknown_1f0[0x04];
+    int wait_arg;                /* +0x1f0 set by messages 0x38 and 0x3c; its bit 2 stops message 0x89 (verified use; meaning open) */
     int goal_node;               /* +0x1f4 path node index for path_follow_step (verified use) */
-    char unknown_1f8[0x10];
+    int last_damage_type;        /* +0x1f8 the type (second word) of the last hit, message 10; message 0x83 compares it (verified) */
+    char unknown_1fc[0x0c];
     int update_trigger;          /* +0x208 trigger that must be set for it to update (verified: trigger_get) */
     int field_20c;               /* +0x20c saved by npc_serialize (open) */
     int field_210;               /* +0x210 saved (open) */
@@ -71,7 +81,9 @@ typedef struct Npc {
     int hold_idle;               /* +0x220 nonzero turns idle (4) into 0x21 (open) */
     char unknown_224[0x04];
     int voice;                   /* +0x228 sound / voice handle; -1 none (verified use) */
-    char unknown_22c[0x3c];
+    int field_22c;               /* +0x22c message 0x44 stores its data here; set, a 0 sends state 4 (verified use; meaning open) */
+    float stuck_timer;           /* +0x230 seconds stuck against a wall (flags2 0x100000) while engaging; counts down by FRAME_TIME otherwise (verified use: npc_engage_armed) */
+    char unknown_234[0x34];
     NpcStats *stats;             /* +0x268 (verified: npc_init_stats) */
     short health;                /* +0x26c (verified) */
     short unknown_26e;
@@ -80,7 +92,8 @@ typedef struct Npc {
     char unknown_278[0x04];
     Actor *target;               /* +0x27c (verified) */
     RwV3d move_target;           /* +0x280 point a move state walks to (verified) */
-    char unknown_28c[0x08];
+    char unknown_28c[0x04];
+    int field_290;               /* +0x290 cleared by npc_engage_armed when it has line of sight (open) */
     int patrol_target;           /* +0x294 index of the node a patrol moves to (verified: path_node_run_actions) */
 } Npc;
 
@@ -90,9 +103,11 @@ typedef struct TalkLine {
     char unknown_04[0x0c];
     Actor *speaker;              /* +0x10 (verified) */
     int active;                  /* +0x14 nonzero while the speaker plays it (verified use) */
-    char unknown_18[0x08];
+    float volume;                /* +0x18 set from a talk message's data (verified use; meaning inferred) */
+    char unknown_1c[0x04];
 } TalkLine;
 extern TalkLine talk_line AT(0x2b7978);
+extern int npc_alert_flag AT(0x4111d0);   /* message 0x18 stores its first data word here (verified store; meaning open) */
 extern int npc_dying_step AT(0x40f708);   /* 0 then 1 then game_over_set (verified use in npc_update state 0x1d; meaning open) */
 
 /* The character type records: (type, record) pairs ended by a zero type
@@ -180,11 +195,15 @@ int actor_strafe_around(Actor *actor, Actor *target, float radius, int a3);   /*
 int path_follow_step(Actor *actor, int node);                      /* 0x198dd8 */
 int npc_state_shoot(Actor *actor);                                 /* 0x1343c8 */
 int npc_engage_unarmed(Actor *actor);                              /* 0x1352a8 */
-int npc_engage_armed(Actor *actor);                                /* 0x134be8 */
+void npc_engage_armed(Actor *actor);                                /* 0x134be8 */
 int npc_state_reload(Actor *actor);                                /* 0x1357a0 */
 int npc_state_keep_away(Actor *actor);                             /* 0x135540 */
 int npc_state_crouch(Actor *actor);                                /* 0x1356d0 */
 int npc_state_melee(Actor *actor);                                 /* 0x135008 */
+
+int npc_muzzle_position(Actor *actor, int which, RwV3d *out);     /* 0x134310: the gun's muzzle (0 or 1); 0 when it has none (args inferred from npc_state_shoot) */
+
+void get_follow_distance(float *a, float *b, float *c, float *d);   /* 0x19a7a8: reads back four stored follow distances (verified: the third is the one npc_engage_armed compares) */
 
 /* This batch. */
 int npc_held_item_offset(Actor *actor, Actor *item, float *position, float *rotation);   /* 0x1310d8 */
@@ -200,6 +219,10 @@ void npc_remote_input(Actor *actor, unsigned int bits);            /* 0x131fb8 *
 int npc_posed_state_clip(int state);                               /* 0x132398 */
 void npc_change_state(Actor *actor, NpcCommand *command);          /* 0x1323e0 */
 int npc_step_aside_clear(Actor *actor, RwV3d *point);              /* 0x1326f0 */
+int npc_choose_step_aside(Actor *actor, Actor *other);          /* 0x1327a8 */
+int npc_hit_clip(Actor *actor, Actor *attacker);                /* 0x132320: the clip to play when hit by attacker */
+int npc_take_item(Actor *actor, Actor *giver);                   /* 0x131630 */
+int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x132c78 */
 int npc_set_target(Actor *actor, Actor *target);                   /* 0x134180 */
 void npc_idle(Actor *actor);                                       /* 0x134848 */
 int npc_target_in_range(Actor *actor, Actor *target);              /* 0x134970 */

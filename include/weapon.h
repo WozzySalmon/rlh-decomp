@@ -32,7 +32,7 @@ typedef struct Weapon {
     char unknown_1a0[0x08];
     float fire_rate;             /* +0x1a8 shots per second: wait = 1 / fire_rate after a shot (weapon_spend_rounds; verified use, role inferred) */
     int capacity;                /* +0x1ac magazine size (inferred) */
-    char unknown_1b0[0x04];
+    int burst_limit;             /* +0x1b0 with mode_flags bit 3: shots allowed before field_238 stops npc_state_shoot; 0 or less: no limit (verified use, role inferred) */
     float fire_range;            /* +0x1b4 how far a shot goes when above 0, else 30 (player_fire; verified use, role inferred) */
     int shell_kind;              /* +0x1b8 0x71 picks the shell model 0x77 in weapon_eject_shell (verified use, role inferred) */
     char unknown_1bc[0x04];
@@ -40,7 +40,9 @@ typedef struct Weapon {
     int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
     char unknown_1c8[0x10];
     float alt_fire_rate;         /* +0x1d8 the same for the alternate fire (weapon_spend_rounds; verified use, role inferred) */
-    char unknown_1dc[0x0c];
+    char unknown_1dc[0x04];
+    int alt_burst_limit;         /* +0x1e0 the alternate fire's limit, as burst_limit (verified use: player_try_fire) */
+    char unknown_1e4[0x04];
     int shell_kind_alt;          /* +0x1e8 the same test for a mode_flags 0x40 weapon (weapon_eject_shell; verified use, role inferred) */
     char unknown_1ec[0x14];
     int fire_effect;             /* +0x200 effect id started at the muzzle by a shot (weapon_muzzle_fx; verified use) */
@@ -57,7 +59,7 @@ typedef struct Weapon {
     float wait;                  /* +0x230 seconds until the next shot; 1/30 off each update while above 0 (verified: weapon_update) */
     float alt_wait;              /* +0x234 the same for the alternate fire (verified) */
     int field_238;               /* +0x238 cleared by player_upper_update unless firing (open) */
-    char unknown_23c[0x04];
+    int alt_counter;             /* +0x23c the alternate fire's counter, as field_238 (verified use: player_try_fire) */
     Actor *effect_actor;         /* +0x240 an effect actor it made; deleted when effect_timer runs out (verified: weapon_update, weapon_delete) */
     float effect_timer;          /* +0x244 seconds left of it (verified) */
     int effect_handle;           /* +0x248 a running particle effect, stopped when the weapon is deleted (verified) */

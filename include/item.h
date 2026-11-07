@@ -22,7 +22,7 @@ typedef struct SpecialItemData {
 
 /* The global effect actor (the Particle Container; the port's weapon-rules-2.md),
  * whose word at +0x188 is the effect special_item_message starts. */
-typedef struct EffectContainer { char unknown_00[0x188]; int effect; char unknown_18c[0x2c]; int blood_effect; /* +0x1b8 the effect creature_on_hit starts on a wounded creature (verified use; role inferred) */ } EffectContainer;
+typedef struct EffectContainer { char unknown_00[0x188]; int effect; char unknown_18c[0x24]; int breath_effect; /* +0x1b0 the effect player_state_machine starts at joint 3000 for Nick's breath (verified use; role inferred) */ int hit_effect; /* +0x1b4 the effect npc_message starts on a wounded character (verified use; role inferred) */ int blood_effect; /* +0x1b8 the effect creature_on_hit starts on a wounded creature (verified use; role inferred) */ } EffectContainer;
 extern EffectContainer *effect_container AT(0x40f6fc);
 
 /* The text screen special_item_message pushes (screen 0x2a), chosen by the

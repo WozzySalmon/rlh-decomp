@@ -27,15 +27,19 @@ typedef struct Player {
     int script_count;            /* +0x1b8 actions in the list (verified: script_run_actions argument) */
     int script_cursor;           /* +0x1bc the cursor script_run_actions advances (verified) */
     unsigned int script_flags;   /* +0x1c0 bit 0: run the path node's actions when the list ends (verified use) */
-    char unknown_1c4[0x10];
+    char unknown_1c4[0x0c];
+    float step_radius;           /* +0x1d0 the radius / speed the path-walk and path-run states pass (path_step_walk, path_step_run; verified use) */
     int weapon_type;             /* +0x1d4 the held weapon's type (verified) */
-    char unknown_1d8[0x04];
+    Actor *follow_actor;         /* +0x1d8 the actor state command 14 names (alive, radius above 0); 0 none (verified store: player_change_state; use open) */
     Weapon *weapon;              /* +0x1dc the held weapon actor, 0 none (verified) */
-    char unknown_1e0[0x08];
+    char unknown_1e0[0x04];
+    Actor *item;                 /* +0x1e4 the item being picked up, used or put down by states 6, 7, 0x20-0x25 (verified use; role inferred) */
     float ladder_timer;          /* +0x1e8 counts down 1 per update while the ladder clip 0xd0 plays; gravity returns at 0 (verified use; unit open) */
-    char unknown_1ec[0x08];
+    int wait_trigger;            /* +0x1ec trigger that ends the wait state 0x13; 0 none (verified: trigger_get) */
+    char unknown_1f0[0x04];
     int saved_1f4;               /* +0x1f4 saved by player_serialize (open) */
-    char unknown_1f8[0x10];
+    char unknown_1f8[0x0c];
+    int voice_over;              /* +0x204 the voice-over handle state 0x14 waits on (voice_over_is_playing; verified) */
     int armed;                   /* +0x208 nonzero: armed clips are used (player_clip_armed; inferred meaning) */
     int upper_request;           /* +0x20c upper-body draw (1) / holster (2) request; 3 after a holster (verified) */
     char unknown_210[0x14];
@@ -163,7 +167,7 @@ void path_node_run_actions(Actor *actor, int node);     /* 0x1c7598 */
 Actor *actor_find_target(Player *p, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
 int player_scope_camera(float fov, int zoom, int a1);   /* 0x13bea0 */
 int player_fire_shot(Player *p, int a1, RwV3d *segment, float range);   /* 0x13c6b0: segment is {from, to} */
-void player_lockon_move(Player *p, int flags);          /* 0x13b368 */
+int player_lockon_move(Player *p, int flags);          /* 0x13b368 */
 int actor_turn(Player *p, int flags);                   /* 0x13d570 */
 void actor_rotate_y(Actor *actor, int steps);           /* 0x110040 */
 void player_fine_move(Player *p, int flags);            /* 0x13d320 */
@@ -173,5 +177,62 @@ void player_scope_camera_end(void);                     /* 0x13cf80 */
 float heading_step_down(float from, float to, float rate);   /* 0x13d408 */
 float heading_step_up(float from, float to, float rate);     /* 0x13d4b0 */
 float fmodf(float x, float y) AT(0x282ac0);
+float atan2f(float y, float x);   /* libm 0x282820 */
+extern int player_dodge_direction AT(0x40f7f4);   /* which way the dodge rolls: 1 right, 2 left, 3 forward, 4 back (written by player_lockon_move with clips 0xe6 / 0xe7 / 0xe9 / 0xe8; verified writes, readers open) */
+
+/* Nick's idle variants (player_choose_idle_clip): 0x18-byte records in three
+ * tables (verified from the disassembly; the port's findings.md has the values). */
+typedef struct PlayerIdleVariant {
+    int clip;                    /* +0x00 the variant's clip (verified) */
+    float chance;                /* +0x04 a rand() / 2^31 under it starts the clip (verified) */
+    float gap;                   /* +0x08 seconds since last_start before it may start again (verified) */
+    float last_start;            /* +0x0c seconds (update_counter / 30) it last started; written (verified) */
+    int from_a;                  /* +0x10 it may start when the clip to return to is this one... (verified) */
+    int from_b;                  /* +0x14 ...or this one (verified) */
+} PlayerIdleVariant;
+extern PlayerIdleVariant player_idle_unarmed[1] AT(0x2b8548);   /* nothing held */
+extern PlayerIdleVariant player_idle_armed[3] AT(0x2b8560);     /* a weapon held, not drawn (+0x208 clear) */
+extern PlayerIdleVariant player_idle_aiming[1] AT(0x2b85a8);    /* +0x208 set */
+extern int player_idle_frozen AT(0x410598);   /* set by the script action ToggleRandomIdle: only the table's first clip is looped (verified) */
+void player_choose_idle_clip(Player *p);   /* 0x1375b8 */
+
+/* ---- player_state_machine 0x139e10 ---- */
+extern float player_cooldown AT(0x40f754);      /* Nick's reaction cooldown, seconds: loses 1/30 an update while at or above 0 (verified: player_state_machine; the port's findings.md) */
+extern float player_timer_764 AT(0x40f764);     /* a countdown in seconds that loses 1/30 an update while nonzero (verified use; role open) */
+extern float player_stun_timer AT(0x40f74c);    /* state 0x1c (stunned): seconds left before the get-up clip 0x19 (verified use; set elsewhere) */
+extern int talk_active AT(0x2b8940);            /* the talk record's active word: idle state talks while it and talk_voice are set (verified use; the port's player-rules.md) */
+extern int talk_voice AT(0x2b8954);             /* the talk record's word +0x14, the voice line's argument 3 (verified use) */
+extern int breath_on AT(0x2b85c0);              /* player_set_breathing's switch: while set a breath effect plays at joint 3000 (verified: the port's player-rules.md) */
+extern int breath_interval AT(0x2b85c4);        /* updates between breaths (verified) */
+extern int breath_jitter AT(0x2b85c8);          /* random spread of the interval, updates (verified) */
+extern int breath_next AT(0x2b85cc);            /* the update_counter value of the next breath (verified) */
+extern int sidestep_direction AT(0x411200);     /* player_sidestep's direction (state 0x2e); nothing sets it (the port's gaps.md) */
+
+void player_ladder_step(Player *p);                      /* 0x139c40 */
+void player_run_pending_actions(Player *p);              /* 0x139d48 */
+void player_state_machine(Player *p);                    /* 0x139e10 */
+int player_quick_turn_clip(Player *p);                   /* 0x138f78 */
+int player_turn_0d_clip(Player *p);                      /* 0x138f38 */
+int player_turn_0e_clip(Player *p);                      /* 0x138f58 */
+int actor_clip_on_event_frame(Actor *actor);             /* 0x192140 */
+void actor_detach_stub(Actor *item);                     /* 0x192cb0 */
+void player_sidestep(Player *p, int direction, float speed);   /* 0x198968 */
+int collision_player_probe(Player *p, float distance);   /* 0x1a2bc0 */
+
+extern int player_fire_cycle_done AT(0x40f76c);   /* player_try_fire: the fire clip's cycle is over (set from actor_upper_done; verified use, role inferred) */
+extern int player_fire_started AT(0x40f770);      /* player_try_fire: the shot's message 1 has been sent and message 0x61 is due at the clip's end frame (verified use, role inferred) */
+extern char weapon_disabled_texts[] AT(0x3bdc00);   /* the table string_lookup reads the "this weapon is disabled" texts from (verified use: player_try_fire) */
+
+/* A state command (player_change_state's second argument), as npc.h's
+ * NpcCommand; only the words read. */
+typedef struct PlayerCommand {
+    char unknown_00[0x0c];
+    int state;                   /* +0x0c the state wanted (verified) */
+    int weapon_type;             /* +0x10 state 0xf and 0x26: the weapon type to draw; 0 puts it away (verified) */
+    int actor_index;             /* +0x14 state 0xe: declared actor index; -1 none (verified) */
+    float radius;                /* +0x18 state 0xe: the distance to keep; must be above 0 (verified) */
+    unsigned int count;          /* +0x1c states 3, 10, 0x13: the wait / pull count, stored as a float in Player.ladder_timer (verified) */
+} PlayerCommand;
+void player_change_state(Player *p, PlayerCommand *command);   /* 0x139250 */
 
 #endif
