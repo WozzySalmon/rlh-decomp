@@ -31,7 +31,7 @@ typedef struct ScriptEntData {
 #define SCRIPTENT(a) ((ScriptEntData *)ACTOR_DATA(a))
 #define SCRIPTENT_READY 1        /* actor +0x270 state: armed (verified) */
 
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int unused);   /* 0x1966b8; the last argument is 0 at every caller here (open) */
+int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8; behind (may be 0) gets 0, or 1 when the target is outside the cone but in front of the viewer's side (dot >= 0; inferred) */
 /* scriptent_use_message 0x102460 is declared in gameplay.h: (actor, sender (a1), message, data, data2 (open)). */
 void scriptent_update_common(Actor *actor);          /* 0x102748 */
 void movie_player_fire(Actor *actor);                /* 0x102280 */

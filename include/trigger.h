@@ -20,7 +20,9 @@ typedef struct Trigger {
     RwV3d search_centre;         /* +0x10 runtime: centre of the actor search */
     char unknown_1c[0x04];
     float search_radius;         /* +0x20 runtime */
-    char unknown_24[0x14];
+    char unknown_24[0x0c];
+    int type;                    /* +0x30 0x4c volume, 0x4d level exit / use-teleport, 0x4e and 0x4f use-only, 0x50 waits for an item (the port's script-rules.md; verified: trigger_tick) */
+    char unknown_34[0x04];
     int flag_set;                /* +0x38 a flag that must be set (255: none) */
     int flag_set2;               /* +0x3c a second one (255: none) */
     int output;                  /* +0x40 output flag */
@@ -37,11 +39,42 @@ typedef struct Trigger {
     int actor_type;              /* +0x6c watch every actor of this type; 0 none */
     int actor;                   /* +0x70 the watched actor (declaration index; -1 the player) */
     int each_actor;              /* +0x74 nonzero: test every nearby actor separately */
-    char unknown_78[0x20];       /* +0x78..+0x94: the entry message, delay, fire request */
+    int message_actor;           /* +0x78 actor (declaration index; -1 none) sent `message` on entering (verified: trigger_fire) */
+    int message;                 /* +0x7c (verified) */
+    char message_data[4];        /* +0x80 the message's data: its address is passed (verified: trigger_fire) */
+    float delay;                 /* +0x84 seconds to wait after entering; 0 none (verified: trigger_tick) */
+    int zone_actor;              /* +0x88 declaration index; while inside, trigger_zone_actor is it (verified: trigger_tick) */
+    int item;                    /* +0x8c type 0x50: the item type it waits for (verified: item_use_on_world) */
+    int rearm;                   /* +0x90 restore re-arms it (the port's notes; inferred) */
+    int fire_request;            /* +0x94 type 0x50: the item type used, set by item_use_on_world; taken by trigger_tick (verified) */
     int inside;                  /* +0x98 */
+    int delay_counter;           /* +0x9c updates left of the delay (verified: trigger_tick) */
+    int pulse;                   /* +0xa0 mode 1: 1 after entering, -1 spent (verified: trigger_tick, triggers_update_all) */
+    int action_count;            /* +0xa4 (verified: trigger_fire) */
+    char actions[1];             /* +0xa8 the script actions (script_run_actions' list; verified) */
 } Trigger;
+
+/* The level's triggers: a count, then that many pointers (verified:
+ * triggers_update_all). */
+typedef struct TriggerList {
+    unsigned int count;
+    Trigger *items[1];
+} TriggerList;
+extern TriggerList *trigger_list AT(0x410238);
+
+/* The actor of the trigger +0x88 whose zone the watched actor is inside;
+ * 0 none (the port's script-rules.md; verified: trigger_tick). */
+extern struct Actor *trigger_zone_actor AT(0x41023c);
 
 int trigger_get(int n);
 void trigger_set(int n, int value);
+void trigger_update(Trigger *trigger);
+int trigger_test(Trigger *trigger, struct Actor *actor, RwV3d *at);
+int trigger_tick(Trigger *trigger, struct Actor *actor);
+void trigger_fire(Trigger *trigger, struct Actor *actor);
+void trigger_actor_edge(Trigger *trigger, struct Actor *actor);
+void trigger_use(Trigger *trigger, struct Actor *sender, int message, int data, void *reply);
+void triggers_update_all(void);
+int item_use_on_world(struct Actor *item);
 
 #endif

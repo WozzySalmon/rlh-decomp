@@ -67,6 +67,7 @@ static __inline__ float vu0_distance(RwV3d *a, RwV3d *b)
     return r;
 }
 
+void vec3_normalize_unguarded(RwV3d *v);   /* 0x1e1ef8 */
 void matrix_identity(RwMatrix *m);
 void matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);
 

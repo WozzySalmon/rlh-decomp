@@ -11,10 +11,13 @@ int debug_printf(const char *format, ...);    /* 0x1b3868: the debug console (a 
  * for every relation, gcc_fp_cmp_d (verified: the game calls it for <
  * and >). */
 double fptodp(float x) AT(0x1ed218);
+float dptofp(double x) AT(0x1ecf28);      /* the game's __truncdfsf2 (verified: camera_set_view_window) */
+double tan(double x);                      /* 0x281cc8 */
 unsigned int fptoui(float x) AT(0x1ed150);   /* the game's __fixunssfsi */
 int dpcmp(double a, double b) AT(0x1eccb8);
 double dpsub(double a, double b) AT(0x1ec728);   /* the game's __subdf3 (verified: spline_newton_crossing) */
 float sqrtf(float x);
+float acosf(float x);                         /* libm 0x282620 */
 
 /* The FPU's square root as the game's compiler inlined it: sqrt.s, and
  * libm's sqrtf only for a NaN (verified: body_collide_walls). */

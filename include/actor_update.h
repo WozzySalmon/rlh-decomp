@@ -37,7 +37,7 @@ RwV3d *path_point_position(void *attach);           /* 0x192970 */
 RwV3d *actor_target_position(void *target);         /* 0x1929b8 */
 
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: 1 when the joint was found */
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int unused);   /* 0x1966b8 */
+int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8: see scriptent.h */
 
 /* 0x196de8: a query around an actor's position; f12 radius, f13 cone angle. */
 ActorQuery *actor_query_around(ActorQuery *query, Actor *actor, float radius, float cone);

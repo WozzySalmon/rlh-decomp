@@ -112,8 +112,7 @@ void catmull_rom_point(RwV3d *out, SplinePoint *p0, SplinePoint *p1, SplinePoint
 void path_spline_segment_points(Spline *spline, int i, SplinePoint **prev, SplinePoint **cur, SplinePoint **next, SplinePoint **after);
 
 int world_section_at_fn(RwV3d *point, int hint);   /* 0x1e9188 */
-extern char actor_grid AT(0x33def0);   /* the actors' grid (actor_grid_move's first argument; open) */
-void actor_grid_move(void *grid, Actor *actor);    /* 0x1958c0 */
+#include "grid.h"   /* actor_grid and actor_grid_move */
 int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1e6bc0 */
 void matrix_translate_local(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b9238 */
 void matrix_turn_z(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8d08 */

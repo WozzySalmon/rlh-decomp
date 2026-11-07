@@ -47,6 +47,13 @@ void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int fram
 void clip_event_sound(int sound, int id, float volume);   /* volume scaled (f12, verified) */
 int sound_slot_count(int slot);
 void sound_duck_release(int slot);
+/* The next serial of a queued track; actor_play_sound stamps SoundTrack.sound with it (verified). */
+extern int sound_serial AT(0x410108);
+int sound_descriptor_priority(void *track);          /* 0x155fe8: the channel group of a track (inferred) */
+void sound_duck_apply(int slot);                      /* 0x156008: ducks the group's other sounds from a track's start (inferred) */
+/* 0x155e28: stops the sounds of `owner` (a track serial) whose category is
+ * `category` (0x265 matches any), fading over `seconds` (x 1000 ms; verified). */
+void sound_stop_matching(int owner, int category, float seconds);
 int sound_actor_playing(int sound);
 void voice_over_tick(void);
 void sound_reap_finished(void);

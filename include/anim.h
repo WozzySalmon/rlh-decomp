@@ -21,7 +21,9 @@ typedef struct AnimState {
     void *root_frame;            /* +0x24 the root frame, for root motion (verified) */
     char unknown_28[0x08];
     RwV3d root_pos;              /* +0x30 the root frame's last sampled position (anim_root_sample; verified) */
-    char unknown_3c[0x0c];
+    char unknown_3c[0x04];
+    float blend_weight;          /* +0x40 move_blend's weight t (verified store; meaning inferred) */
+    int blend_arg;               /* +0x44 move_blend's integer argument (verified store; meaning open) */
     float rate;                  /* +0x48 time-step scale, 1.0 by default (verified) */
     float root_scale;            /* +0x4c root-motion scale (verified) */
     int upper_clip;              /* +0x50 (verified) */

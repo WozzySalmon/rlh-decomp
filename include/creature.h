@@ -116,7 +116,8 @@ typedef struct SegmentQuery {
     float fraction;              /* +0x48 where along the segment the hit is, 0..1 (inferred) */
     char unknown_4c[0x04];
     RwV3d hit;                   /* +0x50 the hit point (verified) */
-    char unknown_5c[0x08];       /* +0x5c open */
+    char unknown_5c[0x04];       /* +0x5c open */
+    int field_60;                /* +0x60 segment_query_set_field_60 (verified store; meaning open) */
     Actor *ignore;               /* +0x64 (verified: segment_query_set_ignore) */
     unsigned int mode;           /* +0x68 bit 1: skip an actor whose body +0x154 is negative; bit 3: the first hit ends the walk (inferred) */
     int done;                    /* +0x6c (verified) */
@@ -126,6 +127,10 @@ void segment_query_init(SegmentQuery *query, RwV3d *from, RwV3d *to);
 void segment_query_set_categories(SegmentQuery *query, int categories);
 void segment_query_set_ignore(SegmentQuery *query, void *actor);
 void *actor_segment_iterate(SegmentQuery *query);
+void segment_query_reset(SegmentQuery *query);   /* 0x1974a8: clears the filters, mode and result */
+void segment_query_set_field_60(SegmentQuery *query, int value);   /* 0x1974f8 */
+float segment_closest_param_xz(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x197500: where p projects onto a -> b in x and z, 0 when a and b coincide */
+int actor_segment_test(SegmentQuery *query);   /* 0x1975c8: whether the current actor meets the segment */
 int collision_line_clear(RwV3d *from, RwV3d *to);  /* 0x1a7a30 */
 void actor_start_clip(Actor *actor, int clip, int mode);
 int rand_int_range(int lo, int hi);

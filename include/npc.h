@@ -103,12 +103,21 @@ float anim_clip_length(AnimState *anim);                         /* 0x19deb8: th
 int voice_over_is_playing(int handle);                             /* 0x155d50 */
 int path_node_run_actions(Actor *actor, int node);                 /* 0x1c7598 */
 void body_use_cylinder(Actor *actor);                              /* 0x1a78d0 */
-int actor_step_walk_clip(Actor *actor, int clip, float speed);     /* 0x1988d8 */
-int actor_step_run_clip(Actor *actor, int clip, float speed);      /* 0x1989c8 */
+void actor_step_walk_clip(Actor *actor, int clip, float speed);    /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
+void actor_step_run_clip(Actor *actor, int clip, float speed);     /* 0x1989c8 */
 int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
 int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
 int actor_play_and_turn(Actor *actor, int clip, float rate);       /* 0x198d20 */
-int actor_play_and_back_step(Actor *actor, int clip, float speed); /* 0x198b08 */
+void actor_play_and_back_step(Actor *actor, int clip, float speed); /* 0x198b08 */
+void move_forward_step(Actor *actor, float step);                  /* 0x198748: adds step x the facing axis to the per-update velocity (+0xf0) */
+void actor_slide_step(Actor *actor, float step);                   /* 0x198800: the same along the negated right axis */
+void actor_play_and_slide(Actor *actor, int clip, float step);     /* 0x198920 */
+void move_blend(Actor *actor, float from, float to, float t, int clip, int arg);   /* 0x198a38 */
+int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /* 0x198d88: 1 when the turn reaches the point (actor_turn_flat's result; args verified from the callee) */
+int actor_turn_dispatch(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18cb00: actor_turn_flat (turn_mode bit 0) or actor_turn_full; takes actor_turn_flat's arguments */
+void actor_aim_at_target(Actor *actor, Actor *target, int upper);  /* 0x196ae8 */
+int anim_aim_pose(AnimState *anim, RwV3d *from, RwV3d *forward, RwV3d *to);   /* 0x19d088: 0 when the aim is out of reach (flags2 bit 0x4000000 set then; args inferred from actor_aim_at_target) */
+void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */
 int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
 int path_step_walk(Actor *actor, RwV3d *point, float radius);      /* 0x199500 */
 int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance);   /* 0x199710 */

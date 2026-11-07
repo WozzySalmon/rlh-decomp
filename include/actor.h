@@ -17,12 +17,15 @@
 
 /* A list head: actor_list_push / actor_list_unlink take its address. */
 typedef struct ActorList {
-    int unknown_00;              /* open */
+    int count;                   /* +0x00 elements (actor_list_push / actor_list_unlink; verified) */
     struct Actor *first;         /* +0x04 the first actor (actor_release_children; verified) */
+    struct Actor *last;          /* +0x08 the last (verified) */
+    int link_offset;             /* +0x0c added to an element's address to reach its links: the previous at -1 and the next at +3 from the sum (0x41 for actor children: the next is Actor.next_child at +0x44; verified) */
 } ActorList;
 
 typedef struct Actor {
-    char unknown_00[0x08];
+    int unknown_00;              /* +0x00 open */
+    int turn_mode;               /* +0x04 bit 0: actor_turn_dispatch turns flat (yaw only), else full 3D; actor_turn_at_rate sets 4 if flags & 0x60000, else 1 (verified) */
     unsigned int flags;          /* +0x08 bits 1 and 0xc hide it (verified) */
     unsigned int flags2;         /* +0x0c ACTOR2_* */
     unsigned int tint;           /* +0x10 packed colour: actor_tick_timers writes 0x00ffffff or 0xff0000 + (g << 8) + b during its fade (verified; role inferred) */
@@ -35,7 +38,8 @@ typedef struct Actor {
     struct Actor *next_of_kind;  /* +0x34 next actor of the same kind (actor_of_kind_type walks it; verified) */
     char unknown_38[0x0c];
     struct Actor *next_child;    /* +0x44 next actor attached to the same parent (actor_release_children; verified) */
-    char unknown_48[0x08];
+    struct Actor *grid_next;  /* +0x48 next actor in the same actor-grid cell (actor_segment_iterate, actor_grid_remove's notes; verified) */
+    int grid_cell;               /* +0x4c the grid cell index (the port's notes on actor_grid_link; inferred) */
     float speed;                 /* +0x50 cleared by player_aim_input when there is no lock target (verified use; role inferred) */
     char unknown_54[0x0c];
     RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
@@ -102,11 +106,30 @@ typedef struct ActorArmor {
     short armor;                 /* +0x02 damage taken off each hit (verified: actor_take_damage) */
 } ActorArmor;
 
-/* An actor search (actor_query_*): 0x60 bytes on the caller's stack
- * (inferred from trigger_update's frame); its fields are open but
- * +0x28 (actor_query_set_field_28: a type) and +0x30 (the filter). */
-typedef struct ActorQuery { char unknown_00[0x60]; } ActorQuery;
+/* An actor search (actor_query_init ... actor_query_iterate): 0x60 bytes
+ * on the caller's stack (inferred from trigger_update's frame). Fields
+ * read from actor_query_init, the setters and actor_query_iterate. */
+typedef struct ActorQuery {
+    Actor *viewer;               /* +0x00 the actor searching: skipped itself; its forward axis is the cone's axis (verified: iterate) */
+    Actor *current;              /* +0x04 the actor last returned; 0 before the first (verified) */
+    char unknown_08[0x08];       /* +0x08 not written by init (open) */
+    RwV3d centre;                /* +0x10 search centre (verified) */
+    float unknown_1c;            /* +0x1c open */
+    int kind;                    /* +0x20 only actors of this kind, 0 any (actor_query_set_kind; verified) */
+    int kind_excluded;           /* +0x24 skip actors of this kind (actor_query_set_field_24; verified) */
+    int type;                    /* +0x28 only actors of this type, 0 any (actor_query_set_field_28; verified) */
+    int type_excluded;           /* +0x2c skip actors of this type (verified use in iterate) */
+    unsigned int class_any;      /* +0x30 the actor's class_flags must share a bit (actor_query_set_filter; verified) */
+    unsigned int class_none;     /* +0x34 skip actors sharing a class bit (verified use in iterate) */
+    float radius;                /* +0x38 (verified) */
+    float cone;                  /* +0x3c cone angle in degrees, init wraps it into 0..360 (verified) */
+    unsigned int options;        /* +0x40 actor_query_set_options; bit 0 flattens the height, bit 2 keeps only actors with no world section (verified use in iterate) */
+    Actor *skip;                 /* +0x44 one more actor to skip (actor_query_set_field_44; verified use) */
+    char grid_state[0x18];       /* +0x48 the actor-grid walk's state (actor_grid_query_box / actor_grid_next; inferred) */
+} ActorQuery;
 
+void actor_query_init(ActorQuery *query, int a1, RwV3d *centre, float radius, float cone);   /* 0x196e90 */
+void actor_query_set_options(ActorQuery *query, unsigned int options);   /* 0x197438 */
 ActorQuery *actor_query_init_ret(ActorQuery *query, int a1, RwV3d *centre, float radius, float cone);
 void actor_query_set_field_28(ActorQuery *query, int type);
 void actor_query_set_filter(ActorQuery *query, int filter);

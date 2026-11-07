@@ -1,0 +1,15 @@
+/* rand.h: the game's random helpers (0x1cf628-0x1cf778), over libc's rand(). */
+#ifndef RAND_H
+#define RAND_H
+#include "rlh.h"
+
+int rand_short(void);                          /* 0x1cf628: 0 to 0xffff */
+int rand_index(int count);                     /* 0x1cf648 */
+float rand_float_range(float low, float high); /* 0x1cf700 */
+int rand_angle(void);                          /* 0x1cf758: 0 to 2047, a full turn */
+float rand_bell(void);                         /* 0x1cf778 */
+
+extern int rand_bell_index AT(0x41060c);       /* next index into the bell table; negative until first use (verified) */
+extern float rand_bell_table[4096] AT(0x3b7c08);   /* bell-shaped numbers in -1..1 (verified: function-notes) */
+
+#endif

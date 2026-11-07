@@ -1,0 +1,35 @@
+/* sway.h: the vertex-sway table (props and biogrowth wobble their mesh). */
+#ifndef SWAY_H
+#define SWAY_H
+#include "rlh.h"
+#include "actor.h"
+
+/* One slot of the ten-entry table at 0x341e58: 0x34 bytes (the port's
+ * world-rules.md "Word 11"; fields verified from sway_apply_to_mesh,
+ * sway_find and sway_update_actor). */
+typedef struct SwayRecord {
+    int used;                    /* +0x00 nonzero: the slot is in use (verified: sway_find) */
+    char unknown_04[0x04];
+    int tick;                    /* +0x08 updates run, counted by sway_update_actor (verified) */
+    float amplitude;             /* +0x0c (verified) */
+    float rate_a;                /* +0x10 the first phase's step per tick (verified) */
+    float rate_b;                /* +0x14 the second phase's (verified) */
+    Actor *actor;                /* +0x18 the actor whose mesh sways (verified: sway_find) */
+    void (*hook)(Actor *);       /* +0x1c the actor's previous update hook; 0 none (verified use) */
+    char unknown_20[0x08];
+    int *weld;                   /* +0x28 per vertex: the vertex it is welded to (itself when free) (verified) */
+    float *last;                 /* +0x2c per vertex: the last displacement (verified) */
+    void *mesh;                  /* +0x30 an object whose +0x18 is the geometry; 0: use the actor's clump (verified) */
+} SwayRecord;
+
+extern SwayRecord sway_table[10] AT(0x341e58);
+/* The phase of each vertex, a byte (512 of them), and a sine table of
+ * 1024 floats (verified: sway_apply_to_mesh). */
+extern unsigned char sway_phase_table[512] AT(0x341c50);
+extern float sway_sine_table[1024] AT(0x4355a0);
+
+SwayRecord *sway_find(Actor *actor);                       /* 0x19f508 */
+void sway_apply_to_mesh(void *clump, SwayRecord *sway);    /* 0x19f268 */
+void sway_update_actor(Actor *actor);                      /* 0x19f590 */
+
+#endif
