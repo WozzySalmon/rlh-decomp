@@ -455,18 +455,25 @@ class StackScrub:
             self.e.watch[addr] = fn
 
     def enter(self, m):
-        ra = m.r[31] & 0xFFFFFFFF
+        """A call: its return is watched, once per (return address, sp).
+        A tail call from one checked function to another (`j`, the same
+        return and the same frame: holo_target_update to holo_target_lower)
+        and the original's entry jumping to the new code are the same call,
+        so they count once, on both machines alike."""
+        ra, sp = m.r[31] & 0xFFFFFFFF, m.r[29] & 0xFFFFFFFF
         if ra in self.pending:
-            self.pending[ra] += 1
+            if sp not in self.pending[ra]:
+                self.pending[ra].append(sp)
             return
-        self.pending[ra] = 1
+        self.pending[ra] = [sp]
         self.hook(ra, lambda m, ra=ra: self.leave(m, ra))
 
     def leave(self, m, ra):
         sp = m.r[29] & 0xFFFFFFFF
         m.mem[sp - DEAD_STACK:sp] = bytes(DEAD_STACK)
-        self.pending[ra] -= 1
-        if not self.pending[ra]:
+        frames = self.pending[ra]
+        frames.remove(sp) if sp in frames else frames.pop()
+        if not frames:
             del self.pending[ra]
             prior = self.chained.pop(ra, None)
             if prior:
@@ -496,8 +503,8 @@ def replay(job):
         swap.w32(old, J | (new >> 2) & 0x03FFFFFF)
         swap.w32(old + 4, NOP)
     jumps = [(old, bytes(swap.mem[old:old + 8])) for old, _ in patches]
-    for e in (orig, swap):
-        StackScrub(e, [old for _, old in table.values()])
+    StackScrub(orig, [old for _, old in table.values()])
+    StackScrub(swap, [a for pair in table.values() for a in pair])   # new code calls new code directly
     orig.cover(*cover)
     a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
