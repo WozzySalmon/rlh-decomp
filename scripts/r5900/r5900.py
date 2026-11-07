@@ -336,10 +336,17 @@ class R5900:
         tracks what it wrote so it zeroes only that."""
         if self._scrub:
             _LIB.r5900_scrub_free(self._scrub)
+        self._scrub_args = (entries, readers, dead, window)
         self._scrub = _LIB.r5900_scrub_new(dead, *window)
         entries, readers = sorted(entries), sorted(readers)
         _LIB.r5900_scrub_set(self._scrub, (ctypes.c_uint32 * len(entries))(*entries), len(entries),
                              (ctypes.c_uint32 * len(readers))(*readers), len(readers))
+
+    def rescrub(self):
+        """The scrub as `scrub` left it: no returns pending (after the RAM
+        was put back to before calls that left some)."""
+        if self._scrub:
+            self.scrub(*self._scrub_args)
 
     def scrub_pending(self):
         return _LIB.r5900_scrub_pending(self._scrub) if self._scrub else 0
@@ -381,7 +388,10 @@ class R5900:
             self.s(29, stack)
             self.s(31, RETURN)
             self.s(4, a0)
+            self._st.steps = 0      # its own step budget; the run's count comes back after
             self._go(addr, max_steps)
+        except Unsupported as x:
+            raise Unsupported(f"{x} at {self._st.pc:#x}, in the handler at {addr:#x}") from None
         finally:
             ctypes.memmove(ctypes.byref(self._st), ctypes.byref(saved), ctypes.sizeof(saved))
 
