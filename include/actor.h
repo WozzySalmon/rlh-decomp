@@ -213,6 +213,7 @@ int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float re
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: args inferred from camera_look_point's tail call; returns 1 when the joint was found, else 0 (verified: actor_send_message tests it) */
 int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
 int actor_route_to_node(Actor *actor, int index);   /* 0x194000 */
+void actor_rotate_z(Actor *actor, int angle);   /* 0x125f40: rotates its matrix (+0x60) in place about Z; the angle in table steps, 2048 to a turn (the port's notes) */
 void actor_start_idle(Actor *actor);   /* 0x198f00 */
 void actor_step_run_clip(Actor *actor, int clip, float speed);   /* 0x1989c8 */
 int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */

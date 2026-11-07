@@ -96,6 +96,7 @@ extern Actor *controlled_actor AT(0x410124);
  * argument roles are inferred from armor_charger_message. */
 void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
 int scriptent_use_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x102460 */
+int armor_charger_serialize(Actor *actor, int mode, char *buffer);   /* 0x12fa98 */
 
 #define ACTOR_OWNER(actor) (*(Actor **)((char *)(actor) + 0xa0))   /* an actor it reports to (inferred) */
 
@@ -140,6 +141,8 @@ int serialize_u32(void *field, char *buffer, int mode);   /* 0x1cc170: one align
 void holo_target_lower(Actor *actor, int hit);
 void prop_start_turn(Actor *actor, float a, float b);   /* 0x12d2b8 */
 void prop_beam_update(Actor *actor);   /* 0x12c6a8 */
+void prop_release(Actor *actor);   /* 0x12d270: empty */
+int beam_trace_hit(Actor *ignore, RwV3d *from, RwV3d *to, Actor **hit_actor, RwV3d *hit_point, RwV3d *hit_normal);   /* 0x12a048: 0 nothing, 1 an actor, 2 to 4 a wall by surface type (see the file) */
 
 /* The shooting range's data block (actor +0x168; shooting_range_update, shooting_range_message). */
 typedef struct ShootingRangeData {

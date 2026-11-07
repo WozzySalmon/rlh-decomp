@@ -176,12 +176,12 @@ void actor_speed_scale_add(Actor *actor, float speed);              /* 0x198f98:
 int actor_back_away_step(Actor *actor, RwV3d *point, float distance);   /* 0x199808: backs away from the point with the backstep clip (0x2b) until `distance`; 1 when far enough */
 int actor_strafe_around(Actor *actor, Actor *target, float radius, int a3);   /* 0x19a110 */
 int npc_state_shoot(Actor *actor);                                 /* 0x1343c8 */
-int npc_engage_unarmed(Actor *actor);                              /* 0x1352a8 */
+void npc_engage_unarmed(Actor *actor);                              /* 0x1352a8 */
 void npc_engage_armed(Actor *actor);                                /* 0x134be8 */
 int npc_state_reload(Actor *actor);                                /* 0x1357a0 */
 int npc_state_keep_away(Actor *actor);                             /* 0x135540 */
 int npc_state_crouch(Actor *actor);                                /* 0x1356d0 */
-int npc_state_melee(Actor *actor);                                 /* 0x135008 */
+void npc_state_melee(Actor *actor);                                 /* 0x135008 */
 
 int npc_muzzle_position(Actor *actor, int which, RwV3d *out);     /* 0x134310: the gun's muzzle (0 or 1); 0 when it has none (args inferred from npc_state_shoot) */
 
@@ -202,6 +202,7 @@ int npc_posed_state_clip(int state);                               /* 0x132398 *
 void npc_change_state(Actor *actor, NpcCommand *command);          /* 0x1323e0 */
 int npc_step_aside_clear(Actor *actor, RwV3d *point);              /* 0x1326f0 */
 int npc_choose_step_aside(Actor *actor, Actor *other);          /* 0x1327a8 */
+extern int npc_hit_clips[4] AT(0x2b8288);   /* the hit clip for each side the attacker is on (npc_hit_clip; verified use, values open) */
 int npc_hit_clip(Actor *actor, Actor *attacker);                /* 0x132320: the clip to play when hit by attacker */
 int npc_take_item(Actor *actor, Actor *giver);                   /* 0x131630 */
 int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x132c78 */

@@ -12,6 +12,7 @@ int rand(void);                               /* libc: 0 to 0x7fffffff (RAND_MAX
 double fptodp(float x) AT(0x1ed218);
 float dptofp(double x) AT(0x1ecf28);      /* the game's __truncdfsf2 (verified: camera_set_view_window) */
 double tan(double x);                      /* 0x281cc8 */
+double atan2(double y, double x);        /* 0x281fb8 */
 unsigned int fptoui(float x) AT(0x1ed150);   /* the game's __fixunssfsi */
 int dpcmp(double a, double b) AT(0x1eccb8);
 double litodp(int x) AT(0x1ecd08);                   /* the game's __floatsidf (verified: creature_sight) */

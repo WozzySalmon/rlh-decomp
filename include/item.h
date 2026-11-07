@@ -35,10 +35,10 @@ extern char item_screen_records[] AT(0x2b8b50);
 int item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x127180 */
 int item_init(Actor *actor);                                      /* 0x127508 */
 int item_use(Actor *item);                                        /* 0x127068: 1 when the item was given to a droid or used in the world */
-void attach_to_actor(Actor *item, Actor *parent);                  /* 0x192c68: attaches the item to the sender (args inferred) */
+void attach_to_actor(Actor *item, Actor *parent);                  /* 0x192c68: attaches the item to the parent (verified: the first is the attached actor, the second the one it hangs on) */
 void item_highlight(Actor *item);                                 /* 0x127158: state 1 */
 void item_unhighlight(Actor *item);                               /* 0x127168: state 2 */
-void item_draw_viewer(float scale, Actor *item, RwV3d *position, int a3);   /* 0x126c48: message 0x24's viewer display (args inferred) */
+void item_draw_viewer(float scale, Actor *item, RwV3d *position, int a3);   /* 0x126c48: message 0x24's viewer display (verified: the first is the attached actor, the second the one it hangs on) */
 int item_serialize(Actor *actor, int mode, char *buffer);         /* 0x1275f8 */
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x126bd0 */
 void health_item_update(Actor *actor);                            /* 0x126bc8 */

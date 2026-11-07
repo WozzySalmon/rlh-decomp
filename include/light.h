@@ -95,6 +95,7 @@ typedef struct AmbienceQuery {
 extern RoomAmbient default_room_ambient AT(0x412520);
 extern float room_ambient_colour[3] AT(0x2cecb0);   /* the global ambient colour set_ambient_colour writes (the port's notes) */
 extern int light_refresh_flag AT(0x40f960);         /* gp-0x7610; read by light_update, writer unknown (open) */
+extern int ambient_colour_locked AT(0x40f964);      /* gp-0x760c; while nonzero set_ambient_colour changes nothing (verified; who sets it open) */
 
 /* A RenderWare object header: type, subtype, flags, private flags, parent. */
 typedef struct RwObject {

@@ -44,7 +44,7 @@ typedef struct Creature {
     int field_184;               /* +0x184 saved (open) */
     char unknown_188[0x04];
     int field_18c;               /* +0x18c saved (open) */
-    char unknown_190[0x04];
+    int weapon_decl;             /* +0x190 declaration index of the actor it holds as its weapon; -1 none (creature_first_update_vermin, _armed_decl; verified use) */
     int field_194;               /* +0x194 saved; copied to the armour record's +0x14 (open) */
     int field_198;               /* +0x198 saved; copied to the armour record's +0x1c (open) */
     char unknown_19c[0x0c];
@@ -90,7 +90,8 @@ typedef struct Creature {
     float field_248;             /* +0x248 set from field_228 / 0.5 by creature_on_hit (verified use; role open) */
     struct CreatureLink *link;   /* +0x24c creature_delete spawns a death effect when link->actor has CREATURE2_SHAKE_QUEUED; creature_init clears it (verified; role open) */
     int field_250;               /* +0x250 creature_init clears it (open) */
-    char unknown_254[0x08];
+    Actor *ambush_target;        /* +0x254 creature_ambush_run stores its target here before walking (verified store; role open) */
+    int boss_phase;              /* +0x258 boss 0x57's melee / gun phase state (boss57_update sets 15 on a stage change; verified use) */
     float lost_sight_timer;      /* +0x25c seconds a chase has gone without sight of the target, counted in 1/30 steps (verified use in creature_chase_check; role inferred) */
     float field_260;             /* +0x260 creature_sight: a timer counted in 1/30 steps while an upper clip plays (verified use; role inferred) */
     char unknown_264[0x04];
@@ -105,6 +106,8 @@ typedef struct Creature {
     char unknown_28c[0x04];
     void *route_node;            /* +0x290 the path node it runs to; creature_idle_update clears it (verified) */
     RwV3d *route_goal;           /* +0x294 the goal node of its route (a PathNode: position first); 0 none (verified use) */
+    char unknown_298[0x04];
+    unsigned int route_flags;    /* +0x29c route flags (path.h's ACTOR_ROUTE_FLAGS); creature_ambush_run clears 0x20000000 and tests 0x40000000 (verified use; roles open) */
 } Creature;
 
 /* The record at Creature.link: only the actor at +8 is known. */
@@ -172,6 +175,7 @@ extern DamageFactor creature_damage_factors[] AT(0x2b55f8);
 extern ShakeSlot creature_shake_slots[4] AT(0x412310);
 extern AttackRow creature_death_clips[] AT(0x2b4f70);      /* death clips */
 extern AttackRow creature_light_hit_clips[] AT(0x2b5230);  /* light-hit reactions */
+extern AttackRow creature_hit_clips[] AT(0x2b5330);        /* hit reactions (creature_start_hit_clip; verified use) */
 extern AttackRow creature_side_hit_clips[] AT(0x2b54a0);   /* hit reactions by side */
 extern AttackRow creature_get_up_clips[] AT(0x2b5510);
 /* The eight-slot burning-effect table, 52 bytes a slot (creature_burn_find; verified). */
@@ -184,6 +188,15 @@ extern TypeEntry creature_type_records[] AT(0x2b36e0);   /* (type, record pointe
 extern char creature_default_type_record[] AT(0x411ed0);   /* the record for an unlisted type (verified) */
 extern AttackRow creature_gun_alt_attacks[] AT(0x2b4960);   /* attack records of the alternate gun creatures (verified: creature_first_update_gun_alt) */
 extern AttackRow creature_idle_fidget_clips[] AT(0x2b4e18);   /* idle fidgets (creature_idle_update) */
+
+/* The squad formations, 32 rows of 16 bytes at 0x2b5830 (formation_set_data,
+ * formation_offsets, formation_limit_speed; verified). */
+typedef struct FormationRow {
+    int squad;                   /* +0x00 the squad index a script gave it (formation_set_data; verified) */
+    float spacing;               /* +0x04 spacing scale / speed factor (verified; role inferred) */
+    char unknown_08[0x08];       /* +0x08 open (a member list pointer is at +0x0c: formation_limit_speed) */
+} FormationRow;
+extern FormationRow formation_rows[32] AT(0x2b5830);
 
 extern int creature_spawned_count AT(0x40f53c);   /* live spawned creatures (inferred; readers not traced) */
 
@@ -220,9 +233,28 @@ int creature_table_clip_or_default(Creature *creature, AttackRow *table, int def
 int creature_start_death_clip(Creature *creature);
 void creature_enter_dead_state(Creature *creature);     /* 0x116820 */
 void creature_set_clip(Creature *creature, int clip, int mode);   /* 0x1167d0 */
+/* A creature's jump in flight: 32 records of 0x30 bytes at 0x4118d0, taken
+ * in turn (creature_jump_next); Creature.partner points at its record while
+ * it jumps. Used by creature_jump_start, creature_leap_attack,
+ * creature_jump_update and creature_jump_land. */
+typedef struct JumpRecord {
+    Creature *creature;          /* +0x00 the jumping creature; 0 free (verified) */
+    int clip;                    /* +0x04 anim_clip_lookup's answer for clip 187 (jump start) or the pod attack's clip; 0 none (verified) */
+    float start_y;               /* +0x08 its height at take-off (verified) */
+    float floor_y;               /* +0x0c the floor below it (collision_floor_height_below), refreshed while it is above it (verified) */
+    float roll;                  /* +0x10 a roll in degrees: 180 when it started upside down, else 0; creature_jump_update turns it back (verified use; role inferred) */
+    float gravity;               /* +0x14 19.6132 = 2 x 9.8066 (verified) */
+    char unknown_18[0x08];
+    RwV3d velocity;              /* +0x20 per-update move; gravity pulls its y (verified) */
+    char unknown_2c[0x04];
+} JumpRecord;
+extern JumpRecord creature_jumps[32] AT(0x4118d0);
+extern int creature_jump_next AT(0x40f660);   /* the next record to take, round the 32 (verified) */
+void creature_jump_land(Creature *creature);            /* 0x116a10 */
 void creature_jump_start(Creature *creature, RwV3d *velocity);    /* 0x116c70 (args inferred) */
 void creature_release_vermin(Creature *creature);       /* 0x11e178 */
 void formation_leave(Creature *creature);               /* 0x126760 */
+float formation_speed(Creature *creature);              /* 0x1269c0: the animation rate its formation asks of it */
 void creature_death_spawn(Creature *creature);          /* 0x11e560 */
 int creature_burn_find(Creature *creature, void **entry);   /* 0x11c950: 1 and the entry, or 0 */
 void creature_extinguish(void *entry);                  /* 0x11c9a0 */
@@ -316,6 +348,7 @@ typedef struct GunFireData {
     int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
     char unknown_54[0xac];
 } GunFireData;
+RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
 void creature_update(Actor *actor);                 /* 0x123938 */
 float creature_damage_factor(int key);
 int creature_look_around(Creature *creature);       /* 0x11a110 */
@@ -329,7 +362,7 @@ int creature_fully_alert(Creature *creature);     /* 0x117a40 */
 
 AiRecord *creature_ai_record(int type, int group);   /* 0x115ee0 */
 extern AttackRow creature_attacks_upper_body[] AT(0x2b45f8);   /* chosen when the target answers message 0x49 in view (inferred) */
-float jump_speed_for_distance(float y0, float y1, float speed) AT(0x1168e8);   /* (args inferred from creature_sight) */
+float jump_speed_for_distance(float y0, float y1, float speed);   /* 0x1168e8 */   /* (args inferred from creature_sight) */
 extern AttackRow creature_attacks_low_health[] AT(0x2b4900);   /* target health under 2 (inferred) */
 extern AttackRow creature_attacks_msg71[] AT(0x2b49d0);        /* the target answered message 0x71 (inferred) */
 extern AttackRow creature_attacks_ranged[] AT(0x2b47b8);       /* flag bit 1 (inferred) */
@@ -353,6 +386,8 @@ int creature_melee_hit(Creature *creature);   /* 0x119b80 */
 extern DeadFade creature_blast_slots[16] AT(0x412360);
 extern int creature_blast_next AT(0x40f67c);
 void creature_self_destruct(Creature *creature);   /* 0x11cba0 */
+extern Actor *boss_bar_actor AT(0x40fd94);   /* the boss whose health bar is drawn; 0 none (verified: boss_health_bar_set) */
+extern int boss_bar_max AT(0x40fd98);   /* the bar's full value (stored by boss_health_bar_set_max; role inferred) */
 void boss_health_bar_set(Actor *boss);               /* 0x16fc78: stores a0 in the boss-bar actor global; 0 clears it (verified: disassembly) */
 void boss_health_bar_set_max(int max);               /* 0x16fc80 */
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
@@ -404,7 +439,18 @@ extern int boss_stage AT(0x411188);   /* the boss fight's stage, set by creature
 extern AiRecord creature_ai_alt_a AT(0x2b3d40);
 extern AiRecord creature_ai_alt_b AT(0x2b3d50);
 extern AiRecord creature_ai_alt_c AT(0x2b3d70);
-void creature_go_to_ambush(Creature *creature, int mode);   /* 0x11a4b8 */
+/* An ambush point (kind 0x38): its data from +0x168 (creature_ambush_pose, creature_go_to_ambush). */
+typedef struct AmbushPointData {
+    char unknown_00[0x14];
+    int pose;                    /* +0x14 which pose the creature takes: 1 state 0x22, 2 state 0x21, 3 state 0x23, 0 one of them at random (verified) */
+    char unknown_18[0x0c];
+    int node_index;              /* +0x24 the path node it sends the creature to, -1 for the nearest one (verified) */
+    char unknown_28[0x04];
+    RwV3d *spot;                 /* +0x2c the path node (position first) the creature walks to; set by creature_go_to_ambush (verified) */
+} AmbushPointData;
+#define AMBUSH_POINT_DATA(actor) ((AmbushPointData *)((char *)(actor) + 0x168))
+int creature_go_to_ambush(Creature *creature, Actor *point);   /* 0x11a4b8: 0 when none was found, else 1; point 0 looks for the nearest by route */
+void creature_ambush_pose(Creature *creature, Actor *point);   /* 0x11a2c8 */
 void creature_ignite(float f12, Creature *creature, int a1, int a2);   /* 0x11ca18 (args from the one call) */
 int creature_is_down(Creature *creature);   /* 0x116790 */
 int creature_light_hit_clip(Creature *creature);   /* 0x1161c8 */

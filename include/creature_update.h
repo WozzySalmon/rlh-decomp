@@ -5,13 +5,24 @@
 #ifndef CREATURE_UPDATE_H
 #define CREATURE_UPDATE_H
 #include "creature.h"
+#include "boss.h"
 
 int boss57_update(Creature *creature, int stage);          /* 0x1094b8: the boss behaviours return nonzero when they have handled the update (verified) */
 int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x109678 */
+void boss57_charge(Creature *creature);                    /* 0x107de0 */
+void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius, float damage, float shake, float falloff);   /* 0x108138 */
+int boss57_muzzle_position(Creature *creature, int alt, RwV3d *out);   /* 0x107708 */
+int boss_find_ambush(void);                                /* 0x107450 */
+RwV3d *boss_far_point_from_target(RwV3d *out, Actor *target);   /* 0x1074f0 */
+void boss57_run_attack(Creature *creature);                /* 0x1082f0 */
+void boss57_arm(Creature *creature);                       /* 0x108030 */
+void boss57_gun_phase(Creature *creature);                 /* 0x109040 */
+void boss57_melee_phase(Creature *creature);               /* 0x108558 */
 int boss58_update(Creature *creature, int stage);          /* 0x10ad98 */
 int boss5a_update(Creature *creature, int stage);          /* 0x10ae68 */
 int boss_bfg_behaviour(Creature *creature, int stage);     /* 0x10f058 (model group 0x5b) */
 int boss5c_update(Creature *creature, int stage);          /* 0x10fa50 */
+int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away);   /* 0x10bdc0: actor_turn_at_rate's result */
 int boss5e_update(Creature *creature, int stage);          /* 0x10bfd8 */
 
 int creature_join_formation(Creature *creature);           /* 0x126280: 0 when it could not join */

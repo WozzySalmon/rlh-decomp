@@ -8,7 +8,9 @@
 #include "scriptent.h"
 
 typedef struct CctData {
-    char unknown_00[0x38];
+    char unknown_00[0x14];
+    int flag_use;                /* +0x14 the entity's use trigger (ScriptEntData.flag_a); cct_setup keeps it, screen13_exit clears that flag (verified) */
+    char unknown_18[0x20];
     int flag_a;                  /* +0x38 menu row 1's trigger flag (Ventilation; set by message 0xc from payload word 3; inferred role) */
     int actor_decl;              /* +0x3c menu row 2's actor, the robot (payload word 4; inferred role) */
     int flag_b;                  /* +0x40 menu row 3's trigger flag (Security Field; payload word 5; inferred role) */
@@ -18,6 +20,35 @@ typedef struct CctData {
 
 #define CCT_DATA(a) ((CctData *)ACTOR_DATA(a))
 
+/* The menu screen's state (0x41ded0, 0x70 bytes), made by cct_setup from the
+ * CCT's data; the four rows are Ventilation, Robot, Security Field, Exit. */
+typedef struct CctScreen {
+    Actor *cct;                  /* +0x00 the terminal (verified) */
+    int flag_a;                  /* +0x04 row 0's trigger flag; 0 or 255 none (verified) */
+    int row_4;                   /* +0x08 CctData.row_4 (role open) */
+    int actor_decl;              /* +0x0c row 1's actor declaration; -1 none (verified) */
+    int flag_b;                  /* +0x10 row 2's trigger flag (verified) */
+    unsigned char slot;          /* +0x14 the row picked, 0 to 3; starts at 3, Exit (verified) */
+    char unknown_15[0x03];
+    Actor **robot;               /* +0x18 where the robot actor is cached: &CctData.robot (verified) */
+    char unknown_1c[0x44];
+    int active;                  /* +0x60 1 while the screen is up (screen13_enter / exit; verified) */
+    int flag_use;                /* +0x64 CctData.flag_use; cleared on exit (verified) */
+    char unknown_68[0x08];
+} CctScreen;
+extern CctScreen cct_screen AT(0x41ded0);
+extern unsigned char cct_row_valid[4] AT(0x40fc00);   /* each row selectable; Exit always (verified) */
+extern RwMatrix cct_menu_matrix AT(0x41df40);         /* the frame's draw matrix, depth -0.44 (verified) */
+extern RwMatrix cct_cursor_matrix AT(0x41df80);       /* the cursor's: a copy, 0.01 nearer (verified) */
+extern float cct_row_y[4] AT(0x2e1898);               /* each row's height: 0.066, 0.0225, -0.021, -0.0645 (verified) */
+
+void cct_setup(Actor *cct);                 /* 0x169098 */
+void cct_menu_flags(void);                  /* 0x168b40 */
+int cct_next_valid_slot(void);              /* 0x168ab0 */
+int cct_previous_valid_slot(void);          /* 0x168af8 */
+void screen13_input(void);                  /* 0x168de8 */
+void screen13_enter(void);                  /* 0x168ff0 */
+void screen13_exit(void);                   /* 0x169030 */
 void cct_open(Actor *cct);                  /* 0x16a318 (argument inferred) */
 int cct_message(Actor *actor, Actor *sender, int message, int *data, void *reply);   /* 0x100658 */
 void cct_update(Actor *actor);              /* 0x100740 */

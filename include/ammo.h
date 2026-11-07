@@ -132,8 +132,28 @@ typedef struct Cartridge {
 } Cartridge;
 
 void ammo_cartridge_update(Cartridge *cartridge);   /* 0x14f850 */
-void ammo_lob_at_target(Actor *actor);                               /* 0x14e830 */
+void ammo_lob_at_target(Actor *actor, Actor *target);   /* 0x14e830: aims the lobbed shot at the point `target` answers message 0x7e with (verified: ammo_message passes AMMO_TARGET) */
 int particle_trail_alloc(int a0, float f12, float f13);   /* 0x1c3d78 (args inferred) */
 void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
+
+/* The data block weapon_detonation_effects hands actor_create for the kind 0x35 actor it
+ * makes at a blast (0x5c bytes; only the written words are named; roles open). */
+typedef struct DetonationMarkData {
+    char unknown_00[0x1c];
+    int word_1c;                 /* +0x1c 0xff (verified) */
+    char unknown_20[0x04];
+    float radius;                /* +0x24 the shot's blast radius f2c (verified) */
+    char unknown_28[0x04];
+    int life;                    /* +0x2c w1c / 5 x 2 rounded (verified) */
+    int word_30;                 /* +0x30 11 (verified) */
+    float word_34;               /* +0x34 1.0 (verified) */
+    char unknown_38[0x08];
+    int word_40;                 /* +0x40 15 (verified) */
+    char unknown_44[0x04];
+    float word_48;               /* +0x48 4.0 (verified) */
+    char unknown_4c[0x10];
+} DetonationMarkData;
+
+float ammo_ballistic_speed(float max_speed, float range, float angle, float height);   /* 0x14e618: the launch speed that covers `range` with the target `height` below the shooter at `angle` degrees under gravity 9.8, by bisection below max_speed (verified) */
 
 #endif

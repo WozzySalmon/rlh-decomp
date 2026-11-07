@@ -57,8 +57,10 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
 int path_actions_serialize(int mode, char *buffer);                             /* 0x1cbd30 */
 void triangle_normal(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2);             /* 0x1b73b8 */
 
+RwV3d *path_farthest_clear_point(RwV3d *from, int group);   /* 0x1cbf98: a path point of the group that is clear and farthest from `from`, 0 if none (inferred from boss_far_point_from_target) */
 PathNode *path_node_by_index(int index);                                        /* 0x1cb6e0 */
 PathNode *actor_nearest_path_node_toward(Actor *from, Actor *to);               /* 0x196638 */
+Actor *actor_find_by_route(Actor *actor, int kind, int type, float *distance);  /* 0x197ce8: the actor of that kind (and type unless negative) nearest by route, or 0; the route length goes to distance unless it is 0 (inferred) */
 int path_node_run_actions(Actor *actor, PathNode *target);   /* 0x1c7598: steps along the route toward `target` (0: none); 1 when the actor may carry on, 0 when it was just given a node (verified: its definition). Callers holding the node as an int cast it */
 PathNode *path_node_run_actions2(RwV3d *from, RwV3d *to, int group, float radius);   /* 0x1caef8: the node to walk to from a point toward another (group -2 creatures, -1 any) */
 int path_node_actions_finished(Actor *actor, PathNode *node, int mode);   /* 0x1c7688: runs the node's actions (mode 1 arriving, 2 leaving); 1 when the actor may carry on */

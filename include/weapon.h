@@ -41,7 +41,7 @@ typedef struct Weapon {
     int alt_cost;                /* +0x1c0 rounds one alternate shot spends (weapon_spend_rounds; verified use, role inferred) */
     int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
     int alt_hit_kind;            /* +0x1c8 the alternate fire's hit_kind, copied when nonzero (weapon_spawn_projectile; verified) */
-    char unknown_1cc[0x04];
+    float alt_lock_range;        /* +0x1cc the alternate fire's lock_range, the range creature_weapon_lob_range returns for a non-lobbing alternate (verified use, role inferred) */
     float alt_field_1d0;         /* +0x1d0 the alternate fire's field_1a0 (verified) */
     float alt_field_1d4;         /* +0x1d4 the alternate fire's field_1a4 (verified) */
     float alt_fire_rate;         /* +0x1d8 the same for the alternate fire (weapon_spend_rounds; verified use, role inferred) */

@@ -32,7 +32,7 @@ void actor_anim_tick(Actor *actor);                  /* 0x191b90 */
 void anim_tick(void);                                /* 0x195230 */
 void actor_query_state(Actor *actor, int *question); /* 0x18fa28: the question number in, the answer out */
 int actor_attacked_by_type(Actor *actor, int type);  /* 0x18f8c0 */
-int persist_slot_query(Actor *actor, int kind);      /* 0x18f9a8: the export's name; it is not a persistence query, it sends message 0x5b to one kind of actor and returns the answer (per research/helpers.md; not rechecked here, open) */
+int persist_slot_query(Actor *actor, int kind);      /* 0x18f9a8: the export's name; it is not a persistence query: it sends message 0x5b to each actor of `kind` in turn (sender `actor`, data a pointer to a word set to 0) until one leaves the word nonzero, and returns it (verified: disassembly) */
 
 
 

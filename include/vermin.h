@@ -1,0 +1,56 @@
+/* vermin.h: the vermin (the small flying swarm creatures, kind 0x80 in
+ * class_flags). Offsets from the disassembly (verified) unless marked. */
+#ifndef VERMIN_H
+#define VERMIN_H
+#include "rlh.h"
+#include "actor.h"
+#include "gameplay.h"
+
+/* A vermin: an Actor, then its data block from +0x168. Other fields are
+ * open until a function names them: split unknown_16c. */
+typedef struct Vermin {
+    Actor actor;
+    int model_swap;              /* +0x168 a model group vermin_update switches to on the first update; 0 none (verified use) */
+    char unknown_16c[0x14];
+    unsigned int max_health;     /* +0x180 the health it grows to; vermin_spawn stores 25; also the size argument vermin_explode gets (verified use) */
+    char unknown_184[0x04];
+    float timer;                 /* +0x188 seconds: counts up while orbiting or growing (grown at 5), down while diving; the group release picks the oldest by it (verified use) */
+    Actor *owner_creature;       /* +0x18c the creature whose swarm it is (verified) */
+    float orbit_angle;           /* +0x190 degrees, 0 to 360 (vermin_spawn: random; vermin_orbit_offset steps it; verified) */
+    float orbit_step;            /* +0x194 the last step of the angle, 25 or -25 (verified) */
+    float speed;                 /* +0x198 units a update it flies when diving (vermin_group_start_dive sets it; verified use) */
+    float scale;                 /* +0x19c the creature's model scale or 1; multiplies the offsets from the creature (verified) */
+    char unknown_1a0[0xd0];      /* open (health +0x26c is ACTOR_HEALTH) */
+} Vermin;
+
+/* A swarm of two vermin owned by a creature: four groups from 0x412cf0, 0x1c bytes each (verified). */
+typedef struct VerminGroup {
+    Actor *owner;                /* +0x00 the creature, 0 the group is free (verified) */
+    float spawn_time;            /* +0x04 seconds (update count / 30) when the last vermin was made; 0 none yet (verified) */
+    int count;                   /* +0x08 vermin made and not yet dead (verified) */
+    Actor *slot0;                /* +0x0c the first vermin, 0 empty (verified) */
+    int slot0_extra;             /* +0x10 open */
+    Actor *slot1;                /* +0x14 the second (verified) */
+    int slot1_extra;             /* +0x18 open */
+} VerminGroup;
+#define VERMIN_GROUP_COUNT 4
+extern VerminGroup vermin_groups[VERMIN_GROUP_COUNT] AT(0x412cf0);
+
+int vermin_group_find(Actor *creature);                          /* 0x1425f0: the index of the group the creature owns, 4 for none (verified) */
+void vermin_state_orbit(Actor *vermin);                          /* 0x142800 */
+void vermin_state_grow(Actor *vermin);                           /* 0x142c78: its health and size grow over 5 s while it flies to a spot ahead of its creature; tells the creature (0x4f) on arrival */
+void vermin_state_dive(Actor *vermin);                           /* 0x143018: flies at the player at `speed` while in sight; gone when its timer runs out */
+void vermin_state_dying(Actor *vermin);                          /* 0x1432b8: explodes (unless it is a harmless young orbiter) and leaves its group */
+int vermin_orbit_message(Actor *vermin, Actor *sender, int message, void *data, void *reply);   /* 0x143420 */
+void vermin_spawn(Actor *creature);                              /* 0x1435a8: makes one more vermin of the creature's swarm (at most 2 per group, 10 s apart) */
+void vermin_release_one(Actor *creature);                        /* 0x143998: sets the oldest orbiting vermin (over 5 s) of the creature's group growing, red; nothing if one is growing already */
+void vermin_explode(float scale, Actor *vermin, int damage);     /* 0x141f08 (args from vermin_state_dying) */
+
+void vermin_init(Actor *vermin);                                 /* 0x1424c0: empty */
+int vermin_message(Actor *vermin, Actor *sender, int message, void *data, void *reply);   /* 0x1424f0 */
+void vermin_update(Actor *vermin);                               /* 0x1425a0 */
+void vermin_group_start_dive(Actor *creature);                   /* 0x143a70: puts the swarm group into the dive state; reads the calling creature's +0x234 and armour record (called by creature_release_vermin) */
+
+RwV3d *vermin_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale);   /* 0x142628 (verified) */
+
+#endif
