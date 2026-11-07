@@ -1,6 +1,7 @@
 /* weapon_play_impact_variant 0x145618: plays one of the three sounds
  * starting at `sound`, chosen at random, on the actor. */
 #include "weapon.h"
+#include "rand.h"
 
 
 int weapon_play_impact_variant(Actor *actor, int sound)

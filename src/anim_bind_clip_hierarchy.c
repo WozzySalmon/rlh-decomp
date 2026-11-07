@@ -1,9 +1,9 @@
-/* anim_bind_clip_hierarchy 0x19cc70: starts the lower clip on the model's frame animation: stops the playing one (blending its pose into the "blend" track first when mode 0x10 is set), picks the start time (loop frame 0x40, frame counter 0x400, one frame 0x800) and starts the clip's animation by its name (anim_clip_special_rate's word) with the record's rate; on success marks it playing and samples the root (or, for modes 0x808, restarts at once). Ends by clearing the frame counter and loading the group's start record. */
+/* anim_bind_clip_hierarchy 0x19cc70: starts the lower clip on the model's frame animation: stops the playing one (blending its pose into the "blend" track first when mode 0x10 is set), picks the start time (loop frame 0x40, frame counter 0x400, one frame 0x800) and starts the clip's animation by its name (anim_clip_special_rate's name) with the record's rate; on success marks it playing and samples the root (or, for modes 0x808, restarts at once). Ends by clearing the frame counter and loading the group's start record. */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
 #include "anim.h"
+#include "renderware.h"
 
-int rw_frameanim_start_named(void *clump, const char *name, float time, int loop, int a3);   /* 0x219708: returns success (inferred) */
 
 void anim_bind_clip_hierarchy(AnimState *anim)
 {
@@ -14,7 +14,7 @@ void anim_bind_clip_hierarchy(AnimState *anim)
     if (anim->playing) {
         anim_clip_start(anim, 0);
         if (anim->mode & ANIM_CROSSFADE) {
-            const char *name = (const char *)anim_clip_special_rate(anim->clip);
+            const char *name = anim_clip_special_rate(anim->clip);
 
             anim_clump_pose_to_keys(clump, name, anim_upper_track_name, anim->root_frame);
             rw_frameanim_start_named(clump, anim_upper_track_name, anim->rate * FRAME_TIME, 1, 0);
@@ -33,7 +33,7 @@ void anim_bind_clip_hierarchy(AnimState *anim)
             t = (float)anim->frame * FRAME_TIME;
         if (mode & ANIM_FROM_LAST)
             t = FRAME_TIME;
-        if (rw_frameanim_start_named(clump, (const char *)anim_clip_special_rate(anim->clip), t,
+        if (rw_frameanim_start_named(clump, anim_clip_special_rate(anim->clip), t,
                                      ((int)anim->mode >> 2 ^ 1) & 1, 0)) {
             mode = anim->mode;
             if (mode & 0x808) {

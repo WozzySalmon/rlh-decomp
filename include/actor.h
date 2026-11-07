@@ -49,7 +49,7 @@ typedef struct Actor {
     char unknown_58[0x08];
     RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
     char unknown_6c[0x04];
-    RwV3d body_pos;              /* +0x70 a position body_collide_walls sweeps to (inferred) */
+    RwV3d up;                    /* +0x70 second matrix row, the up axis (verified: actor_turn_flat copies the new facing's three rows into +0x60/0x70/0x80; was named body_pos) */
     char unknown_7c[0x04];
     RwV3d forward;               /* +0x80 forward axis (verified) */
     char unknown_8c[0x04];
@@ -208,5 +208,23 @@ Actor *actor_spawn_attached(Actor *parent, void *record);            /* 0x1933d8
 void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
 void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
 int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
+int actor_clip_done(Actor *actor);   /* 0x1920e0 */
+int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode);   /* 0x199b58 */
+int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: args inferred from camera_look_point's tail call; returns 1 when the joint was found, else 0 (verified: actor_send_message tests it) */
+int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
+int actor_route_to_node(Actor *actor, int index);   /* 0x194000 */
+void actor_start_idle(Actor *actor);   /* 0x198f00 */
+void actor_step_run_clip(Actor *actor, int clip, float speed);   /* 0x1989c8 */
+int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
+int actor_upper_done(Actor *actor);   /* 0x192130 */
+int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance);   /* 0x199710 */
+int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /* 0x198d88: 1 when the turn reaches the point (actor_turn_flat's result; args verified from the callee) */
+RwV3d *actor_target_position(void *target);   /* 0x1929b8 */
+void actor_delete(Actor *actor);   /* 0x18bdc8 */
+Actor *actor_spawn_item_at(Actor *item);   /* 0x18bb80: a copy of the item (inferred; used by item_use) */
+int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
+int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
+void actor_step_walk_clip(Actor *actor, int clip, float speed);   /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
+int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 
 #endif

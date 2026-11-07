@@ -3,6 +3,7 @@
  * `backwards`); with 0 it steps to the next weapon class that has a weapon.
  * Holsters the old one (hidden flag), takes the new one, returns 1 if it
  * changed. */
+#include "inventory_menu.h"
 #include "player.h"
 
 int player_cycle_weapon(Player *p, int backwards, int type)

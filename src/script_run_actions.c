@@ -36,6 +36,8 @@
 #include "camera_actor.h"
 #include "creature.h"
 #include "model.h"
+#include "camera_scene.h"
+#include "system.h"
 
 /* argument n of the action as a word / as a float (the action is 30 words from +0xc; verified) */
 #define PF(n) (((float *)act)[n])
@@ -471,7 +473,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     up.z = 0.0f;
                     actor_face_direction(&m, &dir, &up);
                     t->right = m.right;
-                    t->body_pos = m.up;
+                    t->up = m.up;
                     t->forward = m.at;
                     break;
                 }
@@ -748,7 +750,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                         dir = d;
                         matrix_from_direction(&m, &dir);
                         e0->right = m.right;
-                        e0->body_pos = m.up;
+                        e0->up = m.up;
                         e0->forward = m.at;
                         goto skipped;
                     }
@@ -802,11 +804,11 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     owner_model = owner->anim->group;
                 if (e0 != 0 && e0->anim != 0)
                     cur_model = e0->anim->group;
-                debug_printf("%s sent %s to %s\n", &model_records[owner_model * 0xc0], script_action_names[id],
-                             &model_records[cur_model * 0xc0]);
+                debug_printf("%s sent %s to %s\n", model_records[owner_model].name, script_action_names[id],
+                             model_records[cur_model].name);
                 idx = next;
                 if (stop != 0 && owner_model != cur_model)
-                    debug_printf("ACTIONS TAKEN OVER BY %s\n", &model_records[cur_model * 0xc0]);
+                    debug_printf("ACTIONS TAKEN OVER BY %s\n", model_records[cur_model].name);
             }
             goto check;
         skipped:

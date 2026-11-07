@@ -3,10 +3,8 @@
 #include "burst.h"
 #include "rand.h"
 #include "creature.h"
+#include "actor.h"
 
-void actor_delete(Actor *actor);   /* 0x18bdc8 */
-void particle_burst_move(int index, RwV3d *delta);   /* 0x1bd190: moves the burst's particles by delta (inferred) */
-void particle_burst_set_colour(int index, Vec4f *colour);   /* 0x1bd108: sets the burst's colour (inferred) */
 
 #define DT 0.033333335f      /* 0x3d088889: one update (1/30 s) */
 

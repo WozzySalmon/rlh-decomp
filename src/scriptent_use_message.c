@@ -5,6 +5,7 @@
  * sets its output flag and clears the other. 0x2e sets its position, 0x2f
  * its matrix rows, 0x12 deletes it. Returns 1 when handled, 0 otherwise. */
 #include "scriptent.h"
+#include "cone.h"
 
 int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data, void *data2)
 {
@@ -43,9 +44,9 @@ int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data,
         actor->right.x = v[0];
         actor->right.y = v[1];
         actor->right.z = v[2];
-        actor->body_pos.x = v[4];
-        actor->body_pos.y = v[5];
-        actor->body_pos.z = v[6];
+        actor->up.x = v[4];
+        actor->up.y = v[5];
+        actor->up.z = v[6];
         actor->forward.x = v[8];
         actor->forward.y = v[9];
         actor->forward.z = v[10];

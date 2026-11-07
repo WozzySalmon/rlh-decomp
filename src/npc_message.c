@@ -16,8 +16,8 @@
 #include "fx.h"
 #include "system.h"
 #include "actor.h"
+#include "rand.h"
 
-void anim_lip_sync(AnimState *anim, TalkLine *line);              /* 0x19d4f0: also reads the line (a1) (verified: the caller leaves &talk_line there) */
 
 static RwV3d *position_of(Actor *a)
 {
@@ -143,7 +143,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
         if (!actor_joint_world_position(actor, d[2] ? d[2] : 0x447, &at)) {
             RwV3d *p = position_of(actor);
             float h = actor->height * 0.5f;
-            float *up = actor->attach ? (float *)path_point_position(actor->attach) + 4 : &actor->body_pos.x;
+            float *up = actor->attach ? (float *)path_point_position(actor->attach) + 4 : &actor->up.x;
 
             at.x = p->x + h * up[0];
             at.y = p->y + h * up[1];
@@ -253,7 +253,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         return 1;
     case 0x2f:
         actor->right = *(RwV3d *)&fd[0];
-        actor->body_pos = *(RwV3d *)&fd[4];
+        actor->up = *(RwV3d *)&fd[4];
         actor->forward = *(RwV3d *)&fd[8];
         return 1;
     case 0x2b: {

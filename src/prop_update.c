@@ -5,7 +5,6 @@
 #include "camera_track.h"
 #include "anim.h"
 
-void prop_beam_update(Actor *actor);                       /* 0x12c6a8 */
 
 void prop_update(Actor *actor)
 {
@@ -73,7 +72,7 @@ void prop_update(Actor *actor)
         matrix_from_direction(&m, &dir);
         actor->right = m.right;
         actor->flags |= ACTOR_MOVED;
-        actor->body_pos = m.up;
+        actor->up = m.up;
         actor->forward = m.at;
         actor->pos = pos;
     }
@@ -96,7 +95,7 @@ void prop_update(Actor *actor)
         dir.z = cos_table[idx];
         matrix_from_direction(&m, &dir);
         actor->right = m.right;
-        actor->body_pos = m.up;
+        actor->up = m.up;
         actor->forward = m.at;
     }
     if (p->has_sound)

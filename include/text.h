@@ -46,5 +46,7 @@ typedef struct TextLine {
 } TextLine;
 extern TextLine *text_lines AT(0x4109ac);        /* text_line_count of them; 0 until loaded (verified) */
 extern int text_line_count AT(0x4109dc);
+int language_get(void);                          /* 0x1eb5e8: the export's name; it returns the number of text lines (text_line_count), not a language (verified: src/language_get.c) */
+char *inner_thought_find(int id);                /* 0x1eb5a0: the export's name; it returns the text of the line with that id, 0 if none (verified: src/inner_thought_find.c) */
 
 #endif

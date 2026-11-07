@@ -4,6 +4,7 @@
  * near actor) is in the region. */
 #include "container.h"
 #include "maths.h"
+#include "burst.h"
 
 void examine_update(Actor *actor)
 {

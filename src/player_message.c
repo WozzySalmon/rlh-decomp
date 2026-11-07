@@ -13,9 +13,6 @@
 #include "camera_track.h"
 #include "npc.h"
 
-int player_aim_and_fire(Player *p, int flags);   /* 0x13e650 */
-int voice_over_is_playing(int handle);   /* 0x155d50 */
-void anim_lip_sync(AnimState *anim, LipSync *lip);   /* 0x19d4f0 */
 
 /* The data block (+0x168 on) is reached through its own pointer, as the original does (it keeps p + 0x168 in a register); this also gives the frame the original's layout, which the shell ejection's stack copy sees. */
 #define PF(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
@@ -189,7 +186,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         break;
     case 0x2b:
         PF(path_state) = (int)data;
-        debug_printf("Changing patrol id for %s to %d.\n", model_records + p->actor.anim->group * 0xc0, (int)data);
+        debug_printf("Changing patrol id for %s to %d.\n", model_records[p->actor.anim->group].name, (int)data);
         if (actor_route_to_node(&p->actor, PF(path_state))) {
             RwV3d *pos;
 
@@ -220,9 +217,9 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         p->actor.right.x = f[0];
         p->actor.right.y = f[1];
         p->actor.right.z = f[2];
-        p->actor.body_pos.x = f[4];
-        p->actor.body_pos.y = f[5];
-        p->actor.body_pos.z = f[6];
+        p->actor.up.x = f[4];
+        p->actor.up.y = f[5];
+        p->actor.up.z = f[6];
         p->actor.forward.x = f[8];
         p->actor.forward.y = f[9];
         p->actor.forward.z = f[10];

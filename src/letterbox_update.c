@@ -1,5 +1,6 @@
 /* letterbox_update 0x1d0768: slides the letterbox amount by 1/30 per update (up to 0.5 while cinematic mode is 1, down to 0 while it is 2); at 0 it ends the mode. */
 #include "screenfx.h"
+#include "camera_actor.h"
 
 void letterbox_update(void)
 {

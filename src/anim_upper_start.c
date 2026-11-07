@@ -2,9 +2,6 @@
 #include "anim_hierarchy_types.h"
 #include "anim.h"
 
-int rw_hanim_id_to_index(void *interp, int id);                       /* 0x2169c0 */
-void *rw_interp_sub_create(void *interp, int index, int a2, int a3);  /* 0x2150b8: args inferred */
-void anim_upper_loop_cb(void);                 /* 0x19ad88 */
 
 void anim_upper_start(AnimState *anim)
 {

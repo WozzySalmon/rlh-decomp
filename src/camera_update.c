@@ -32,7 +32,7 @@ void camera_update(CameraActor *camera)
         scene_camera_current = 0;
         w->state = 0;
     }
-    if (camera_swap_pending && camera_swap_target == camera && !player_scope_pending_end && !weapon_beam_suspended) {
+    if (camera_swap_pending && camera_swap_target == camera && !player_scope_pending_end && !scope_view_active) {
         w->state = 1;
         scene_camera_current = camera_queued_current;
         scene_camera_release = camera_queued_release;

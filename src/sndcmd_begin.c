@@ -1,6 +1,7 @@
 /* sndcmd_begin 0x15a660: starts a sound-driver command; complains (printf)
  * if the previous one was never sent; clears the argument count (verified). */
 #include "sound.h"
+#include "system.h"
 
 
 void sndcmd_begin(int id)

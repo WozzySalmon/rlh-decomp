@@ -4,6 +4,7 @@
 #ifndef SHIELD_H
 #define SHIELD_H
 #include "rlh.h"
+#include "actor.h"
 
 typedef struct ShieldFlash {
     float timer;                 /* +0x00 seconds, +1/30 each update (verified) */
@@ -22,5 +23,6 @@ typedef struct ShieldEffect {
 extern ShieldEffect shield_effects[4] AT(0x3647b0);
 
 void shield_flash_timers_update(void);   /* 0x1b9ad8 */
+void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c) AT(0x1b9d18);
 
 #endif

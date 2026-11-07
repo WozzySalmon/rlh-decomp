@@ -4,6 +4,7 @@
 #define WATER_H
 #include "attach.h"   /* path_point_position */
 #include "rlh.h"
+#include "gameplay.h"
 #include "maths.h"
 #include "renderware.h"
 #include "system.h"
@@ -54,7 +55,7 @@ typedef struct WaterGrid {
     float *accel;                /* +0x8c one float per point, rebuilt each step (verified) */
     float *velocity;             /* +0x90 one float per point (verified) */
     float step;                 /* +0x94 added to / taken from the level each update while it moves (verified: water_update) */
-    int visible;                 /* +0x98 cleared by water_serialize when a down water loads (inferred role) */
+    float level;                 /* +0x98 the water level, 1.0 up to 0.0 down (verified: water_update); water_serialize clears it when a down water loads */
     int at_rest;                 /* +0x9c 1 when every height is near zero (cleared by water_add_ripple, set by water_ripple_step) (verified) */
     int mesh_ready;              /* +0xa0 set once water_ripple_mesh has run (verified: water_ripple_step) */
     int sound_a;                 /* +0xa4 handle of the looping sound while not going down (verified: water_update) */
@@ -65,8 +66,6 @@ typedef struct WaterGrid {
     char unknown_b8[0x08];
 } WaterGrid;
 
-/* +0x98 holds a float, the water's level 1.0 up to 0.0 down (verified: water_update); the field above is typed int. */
-#define WATER_GRID_LEVEL(g) (*(float *)&(g)->visible)
 
 extern WaterGrid water_grids[WATER_GRID_SLOTS] AT(0x514040);
 
@@ -96,7 +95,6 @@ typedef struct WaterData {
 #define WATER_DATA(actor) ((WaterData *)((char *)(actor) + 0x168))
 
 float vec2_rotate_toward(RwV3d *v, RwV3d *target, float max_angle);   /* 0x1e1fb8: turns v about y toward target's direction by at most max_angle (radians), both flattened to xz and unit; returns the signed angle turned (sign of the cross product's y) (inferred) */
-void vec_rotate_y_table(RwV3d *v, float angle);                        /* 0x1e2220: rotates v about y by an angle in radians through the sin/cos tables; y becomes 0 (verified) */
 float water_plane_distance(RwV3d *normal, RwV3d *point, float offset); /* 0x1e22f8: normal . point + offset (verified) */
 int water_plane_segment_hit(RwV3d *start, RwV3d *end, RwV3d *normal, RwV3d *hit, float offset);   /* 0x1e2330: 1 and the crossing in *hit when start->end crosses the plane; else FLT_MAX in *hit (verified) */
 float segment_param(RwV3d *a, RwV3d *b, RwV3d *p);                     /* 0x1e2680: where p projects along a -> b, 0 for a segment shorter than 1e-3 (verified) */
@@ -108,27 +106,16 @@ int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0
 void water_shot_ripple(Actor *water, RwV3d *point, float strength);    /* 0x1e6dc0 */
 int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset);   /* 0x1e2510 */
 int water_add_ripple(int grid_index, RwV3d *relative_position, float strength);   /* 0x1e4150 */
-int serialize_u32(void *field, char *buffer, int mode);
-int serialize_actor_base(Actor *actor, char *buffer, int mode);
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
-RwV3d *actor_target_position(void *target);
-void actor_delete(Actor *actor);
 
 /* water_update / water_contact */
 void water_update(Actor *actor);                                        /* 0x1e57d8 */
 void water_ripple_step(int grid_index, void *model, int flag, int mode);   /* 0x1e46d0 (args inferred from water_update) */
 float RwV3dLength(RwV3d *v);                                           /* 0x23f438 */
-void actor_sound_stop(int handle, float fade);                         /* 0x195138 */
-void body_place_from_matrix(Body *b);                                  /* 0x1a5c28 */
 void collision_sheet_walls(Body *b);                                   /* 0x1a60d8 */
 
 void water_contact(Actor *water, Actor *other);                       /* 0x1e5f88 */
 void body_offset_position(RwV3d *out, Actor *actor);                   /* 0x194198 */
 void actor_move_body(Actor *actor, RwV3d *to);                         /* 0x1941e0 */
-RwV3d *actor_target_position(void *target);
-float body_radius(Actor *actor);                                       /* 0x1a2a18 */
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
-RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k);   /* 0x1b9778 */
 
 /* water_surface_rebuild / water_ripple_step / water_add_ripple (helper big24) */
 void water_surface_rebuild(int grid_index, void *model);              /* 0x1e2a70: rebuilds a grid model's vertex normals and texture coordinates from the heights (verified) */

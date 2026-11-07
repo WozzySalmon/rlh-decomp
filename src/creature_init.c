@@ -78,7 +78,7 @@ void creature_init(Creature *creature)
         RwV3d *spot;
 
         if (!actor->attach)
-            spot = &actor->body_pos;
+            spot = &actor->up;
         else
             spot = (RwV3d *)((char *)path_point_position(actor->attach) + 0x10);   /* a point at +0x10 of the point record (verified) */
         if (__builtin_fabsf(spot->y) < 0.1f)

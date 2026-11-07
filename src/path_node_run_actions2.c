@@ -8,6 +8,7 @@
  * comparisons below replaces the last near one. A farther node is the
  * fallback when it is the nearest seen. Returns the near node if any,
  * else the fallback, else 0 (verified). */
+#include "script.h"
 #include "path.h"
 #include "collision.h"
 

@@ -19,7 +19,6 @@ int actor_can_target(float max_distance, Actor *self, Actor *target, float *dist
 /* The cone tests: `angle` is the full angle in degrees, 360 or more always
  * passes. *behind (may be 0) is cleared, then set to 1 when the point is
  * outside the cone but not behind the viewer (dot >= 0; inferred). */
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8 */
 int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *behind);   /* 0x1968c0 */
 
 /* Picks a target for `self` among the actors of the classes in `cls` (see
@@ -27,5 +26,6 @@ int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *be
  * holding a Player, Creature or Npc pass the record as an Actor *
  * (verified: its definition and the disassembly). */
 Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
+int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8; behind (may be 0) gets 0, or 1 when the target is outside the cone but in front of the viewer's side (dot >= 0; inferred) */
 
 #endif

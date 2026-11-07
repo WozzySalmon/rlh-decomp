@@ -4,24 +4,12 @@
  * collision_box_walls on its body. */
 #include "collision.h"
 #include "gameplay.h"
-
-typedef struct InvisibleDoorData {
-    char unknown_00[0x14];
-    int flag_a;                  /* +0x14 trigger that must be set (verified) */
-    int flag_b;                  /* +0x18 second trigger that must be set (verified) */
-    int output;                  /* +0x1c trigger set while open (verified) */
-    int state;                   /* +0x20 (verified) */
-} InvisibleDoorData;
-
-typedef struct DoorBody {
-    char unknown_00[0x0c];
-    void *wall_callback;         /* +0x0c (inferred) */
-} DoorBody;
+#include "door.h"
 
 void invisible_door_update(Actor *actor)
 {
-    InvisibleDoorData *d = (InvisibleDoorData *)((char *)actor + 0x168);
-    DoorBody *body;
+    InvisibleDoorData *d = INVISIBLE_DOOR_DATA(actor);
+    Body *body;
 
     switch (d->state) {
     case 1:
@@ -34,9 +22,9 @@ void invisible_door_update(Actor *actor)
             trigger_set(d->output, 0);
             return;
         }
-        body = (DoorBody *)ACTOR_BODY(actor);
-        if (body->wall_callback) {
-            body->wall_callback = 0;
+        body = (Body *)ACTOR_BODY(actor);
+        if (body->pre_cb) {
+            body->pre_cb = 0;
             *(int *)((char *)actor + 0x104) = 0;
         }
         return;
@@ -52,10 +40,10 @@ void invisible_door_update(Actor *actor)
             trigger_set(d->output, 1);
             return;
         }
-        body = (DoorBody *)ACTOR_BODY(actor);
-        if (body->wall_callback == 0) {
+        body = (Body *)ACTOR_BODY(actor);
+        if (body->pre_cb == 0) {
             *(int *)((char *)actor + 0x104) = 0x20;
-            body->wall_callback = (void *)collision_box_walls;
+            body->pre_cb = collision_box_walls;
         }
         return;
     }

@@ -5,8 +5,8 @@
  * number has as many digits as the code, starts the 0.5 s timer. Then the controller check (verified). */
 #include "screen.h"
 #include "keypad.h"
+#include "actor.h"
 
-int actor_send_message(struct Actor *target, struct Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 
 void screen43_input(void)
 {

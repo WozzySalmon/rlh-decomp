@@ -4,7 +4,6 @@
 #include "rlh.h"
 
 int rand(void);                               /* libc: 0 to 0x7fffffff (RAND_MAX, verified by rand_int_range) */
-int debug_printf(const char *format, ...);    /* 0x1b3868: the debug console (a sink in replays) */
 
 /* The soft-float routines this compiler calls for doubles, by the names
  * it uses: the game's libgcc has them as __extendsfdf2, __fixunssfsi and one compare
@@ -37,8 +36,6 @@ static __inline__ float fpu_sqrt(float x)
 }
 
 /* libc string routines (named in the export; same prototypes as save.h). */
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
 char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);
 char *strupr(char *s);
@@ -53,5 +50,14 @@ void debug_print_at(int x, int y, const char *format, ...);   /* 0x1b01c8 */
 void view_start_frame(int a0);                                /* 0x1d0398 */
 void brightness_apply(int a0, int a1);                        /* 0x1d09d0 (argument types open) */
 int vsprintf(char *buffer, const char *format, void *args);   /* 0x292e48: args points at 8-byte argument slots (verified: debug_printf) */
+int strcmp(const char *a, const char *b);   /* 0x28e068 */
+char *strcpy(char *dst, const char *src);
+void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
+int printf(const char *format, ...);   /* 0x28c5a0 */
+char *strcat(char *dst, const char *src);
+int strcasecmp(const char *a, const char *b);   /* 0x28dcf8 */
+int debug_printf(const char *format, ...);   /* 0x1b3868: the debug console (a sink in replays) */
+double fmod(double x, double y);   /* 0x2820d0 */
+float powf(float x, float y);   /* libm 0x282c00 */
 
 #endif

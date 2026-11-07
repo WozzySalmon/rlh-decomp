@@ -68,12 +68,24 @@ void RpHAnimHierarchyDestroy(Hierarchy *hierarchy);               /* 0x216718 */
 Hierarchy *RpHAnimHierarchyCreateFromHierarchy(Hierarchy *source, unsigned int flags, int max_key_size);   /* 0x216680 */
 void rw_hanim_hierarchy_bind_frames(Hierarchy *hierarchy);        /* 0x2167d0 */
 void RpHAnimFrameSetHierarchy(void *frame, Hierarchy *hierarchy); /* 0x216880 */
+void RtAnimInterpolatorSubAnimTime(Hierarchy *interp, float time);   /* 0x2152a8: args inferred */
+void rw_interp_copy_keyframe_data(Hierarchy *to, Hierarchy *from);   /* 0x216cd8: args inferred */
+void *rw_interp_sub_create(Hierarchy *interp, int index, int a2, int a3);   /* 0x2150b8: args inferred */
+int rw_hanim_id_to_index(Hierarchy *hierarchy, int id);           /* 0x2169c0: the node index of an HAnim node id (inferred) */
+void anim_attach_skin(AnimState *anim, Hierarchy *hierarchy, void *frame, int from_atomic);   /* 0x19b9b8 */
+void anim_attach_skin_to_hierarchy(void *atomic, Hierarchy *hierarchy, void *frame, int from_atomic);   /* 0x19ba20 */
+void *anim_find_hierarchy_cb(void *atomic, Hierarchy **out);      /* 0x19afe8 */
+void anim_hierarchy_detach(AnimState *anim);                      /* 0x19b478 */
+void anim_step_interp(Hierarchy *interp, AnimState *anim, int flag, float dt);   /* 0x19ae40 */
+void anim_step_run_rate(Hierarchy *interp, AnimState *anim, int flag);           /* 0x19af48 */
+int anim_step_locomotion(AnimState *anim);                        /* 0x19bc28: the locomotion rates, then the crossfade blend (verified: definition) */
 
 /* The loop callbacks the crossfade binds. anim_step_walk_cb 0x19af88 is
  * not in the export: anim_walk_cb.h has its AT (kept apart because a file
  * that defines it must not see the AT). */
 void *anim_step_run_cb(void *interp, AnimState *anim);
 void *anim_clip_end(void *interp, AnimState *anim);
+void *anim_upper_loop_cb(void *interp, AnimState *anim);   /* 0x19ad88 (verified: definition) */
 void *anim_find_skin_global_cb(void *atomic, void *data);          /* 0x19a8d8: RpClumpForAllAtomics callback; keeps the first atomic with a skin in anim_bind_instance (verified: definition) */
 
 #endif

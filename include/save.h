@@ -4,10 +4,10 @@
 #ifndef SAVE_H
 #define SAVE_H
 #include "rlh.h"
+#include "mem.h"
 #include "actor.h"
 #include "path.h"
 
-int serialize_u32(void *field, char *buffer, int mode);     /* 0x1cc170: one aligned word; returns bytes used (verified) */
 int save_word(void *field, char *buffer, int mode);   /* 0x1cc1b0: the same through the float registers (verified) */
 int save_vec3(void *vector, char *buffer, int mode);        /* 0x1cc1f0: three words (verified) */
 int serialize_block(Actor **field, char *buffer, int mode); /* 0x1cc268: an actor reference, saved as its id (+0x28) (verified) */
@@ -55,13 +55,6 @@ typedef struct PersistSlot {
 extern PersistSlot persist_slots[6] AT(0x393bd8);
 
 int stream_read_is_active(void);                  /* 0x1d93d0 */
-void *mem_alloc_tracked(int size);                /* 0x1bb7c8 */
 void mem_free_tracked(void *block);               /* 0x1bb888 */
-void mem_layer_push(int layer, int a1);           /* 0x1bc7f0 */
-void mem_layer_pop(int layer);                    /* 0x1bc848 */
-void *memset(void *dst, int value, unsigned int size);
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
-int strcmp(const char *a, const char *b);
 
 #endif

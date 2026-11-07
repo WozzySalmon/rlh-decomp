@@ -18,7 +18,6 @@ typedef struct PadRecord {
 } PadRecord;
 extern PadRecord pad_actuators[2] AT(0x3501c0);   /* one actuator record per port (verified) */
 extern int pad_state AT(0x34ff1c);   /* the pad's mode; 4 and 7 take actuator commands (inferred role) */
-extern int pad_words[] AT(0x34fdc0); /* the live pad record as words (pad_state_snapshot_save) */
 extern int pad_saved[21] AT(0x2db7d0);   /* what pad_state_snapshot_save keeps (verified) */
 int scePadSetActDirect(int port, int slot, unsigned char *data);   /* Sony's */
 void pad_set_small_motor_actuator(PadRecord *pad, int level);     /* 0x157cb0 */
@@ -61,6 +60,8 @@ typedef struct PadPort {
 } PadPort;
 typedef char pad_port_size_check[sizeof(PadPort) == 0x200 ? 1 : -1];
 extern PadPort pad_ports[2] AT(0x34fdc0);
+/* pad_ports as plain words (pad_state_snapshot_save copies words of port 0; verified). Read through a pointer to this view, not through a second name for the address: the built bytes depend on it. */
+typedef union PadPortsView { PadPort port[2]; int words[0x100]; } PadPortsView;
 
 /* The one-shot large-motor cue rumble_set_level leaves for the pad manager (0x3504c0, 8 bytes per port; verified). */
 typedef struct RumbleCue {
@@ -99,7 +100,7 @@ void pad_clear_connection_state(int port);   /* 0x1ab5b8 */
 int pad_wait_request_done(int port);         /* 0x1ab738 */
 void pad_stick_dead_zone(int *out, int raw); /* 0x1ab938 */
 void pad_store_word(int *p, int value);      /* 0x1ab9a8 */
-int pad_status(int port);                    /* 0x1abfa0 */
+int pad_status(int port);                    /* 0x1abfa0: 1 = connected and ready (inferred from screen63_input; see src/pad_status.c) */
 int pad_query_mode_changed(int port, int *a, int *b);   /* 0x1ac750 */
 void pad_set_vibration_small(int port, int on);    /* 0x1ac860 */
 void pad_set_vibration_large(int port, int level); /* 0x1ac8a8 */

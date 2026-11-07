@@ -32,7 +32,7 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode)
     p += save_vec3(&m.up, p, mode);
     p += save_vec3(&m.at, p, mode);
     actor->right = m.right;
-    actor->body_pos = m.up;
+    actor->up = m.up;
     actor->forward = m.at;
 
     pos = *(actor->attach ? actor_target_position(actor->attach) : &actor->pos);

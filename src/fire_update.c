@@ -118,7 +118,7 @@ void fire_update(Actor *actor)
         matrix_from_direction(&m, &dir);
         actor->right = m.right;
         actor->flags |= ACTOR_MOVED;
-        actor->body_pos = m.up;
+        actor->up = m.up;
         actor->forward = m.at;
         actor->pos = pos;
     }

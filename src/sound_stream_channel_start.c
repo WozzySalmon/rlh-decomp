@@ -1,5 +1,6 @@
 /* sound_stream_channel_start 0x15a8b0: claims a stream channel (128 = any free one) and a voice, marks them, and sends the start command (1); returns the channel or -1. */
 #include "sound.h"
+#include "system.h"
 
 int sound_stream_channel_start(int a0, int channel, int voice, int voice2, int a4, int a5, int a6, int a7,
                                unsigned int mode, int a9, int a10, unsigned int a11)

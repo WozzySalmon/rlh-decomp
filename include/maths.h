@@ -72,7 +72,7 @@ void random_cross_axes(RwV3d *dir, RwV3d *a, RwV3d *b);   /* 0x1de968: two rando
 void vec3_lerp(RwV3d *out, RwV3d *a, RwV3d *b, float t);   /* 0x1b7368: out = a + (b - a) t */
 void vec3_normalize_unguarded(RwV3d *v);   /* 0x1e1ef8 */
 float vec3_normalize(RwV3d *v);            /* 0x1e1e70: normalizes in place on VU0 and returns the length; a zero vector becomes (0,1,0), length 0 (the port's notes: verified) */
-void matrix_identity(RwMatrix *m);
+void matrix_identity(RwMatrix *m);   /* 0x1b7888 */
 void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b);   /* 0x1b8238 (args verified from npc_hold_item; the product's order open) */
 int matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);   /* returns 1 always (verified) */
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458: v rotated by the rows and moved by the position */
@@ -91,7 +91,9 @@ void vec3_reflect(RwV3d *out, RwV3d *v, RwV3d *n);                     /* 0x1b96
 /* The next axis of three after i, a table of ints {1, 2, 0} (inferred; read by matrix_to_quat). */
 extern int quat_next_axis[3] AT(0x35e730);
 
-RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k);   /* 0x1b9778 */
 int segment_cross_2d(RwV3d *a0, RwV3d *a1, RwV3d *b0, RwV3d *b1, float *out);   /* 0x1b99d0: the crossing's x, y */
+RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k);   /* 0x1b9778 */
+float vec3_distance(RwV3d *a, RwV3d *b);   /* 0x1e1f60 */
+void vec_rotate_y_table(RwV3d *v, float angle);   /* 0x1e2220: rotates v about y by an angle in radians through the sin/cos tables; y becomes 0 (verified) */
 
 #endif

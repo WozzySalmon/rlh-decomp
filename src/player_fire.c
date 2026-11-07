@@ -17,8 +17,8 @@ int player_fire(Player *p, int a1)
             && anim->upper_frame < ((ClipRecord *)anim->upper_record)->loop_frame)
             return 0;
         if (!(weapon->mode_flags & WEAPON_MODE_SHOOTS)) {
-            if (player_scope_zoom)
-                return player_scope_camera(90.0f, player_scope_zoom, a1);
+            if (guided_projectile)
+                return player_scope_camera(90.0f, guided_projectile, a1);
         } else if (p->health > 0 && p->armed && p->upper_request == 0 && p->state != PLAYER_LADDER_STATE) {
             pos = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
             seg[0] = *pos;

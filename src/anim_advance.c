@@ -2,7 +2,6 @@
 #include "anim_hierarchy_types.h"
 #include "renderware.h"
 
-void RtAnimInterpolatorSubAnimTime(Hierarchy *interp, float time);
 
 void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
 {

@@ -17,9 +17,6 @@
 
 #define TICK 0.03333333507180214f   /* 1/30 (0x3d088889) */
 
-int beam_active(int handle);                                   /* 0x1c6d70 */
-void beam_release(int handle);                                 /* 0x1c6d48 */
-void effect_stop(int handle, int a1);                          /* 0x17d840 */
 
 void weapon_update(Weapon *weapon)
 {
@@ -68,7 +65,7 @@ void weapon_update(Weapon *weapon)
     }
 
     if (weapon->beam) {
-        if (!weapon_beam_suspended) {
+        if (!scope_view_active) {
             if (beam_active(weapon->beam - 1)) {
                 RwV3d end, point, normal_out, forward, scaled, *f;
                 int hit_actor;

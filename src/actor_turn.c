@@ -152,7 +152,7 @@ int actor_turn(Player *p, int flags)
     up.x = 0.0f; up.y = 1.0f; up.z = 0.0f;
     actor_face_direction(&face, &dir, &up);
     actor->right = face.right;
-    actor->body_pos = face.up;
+    actor->up = face.up;
     actor->forward = face.at;
     if (current != target) {
         if (target < current)

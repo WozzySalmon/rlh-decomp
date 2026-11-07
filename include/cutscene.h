@@ -12,10 +12,6 @@ void cutscene_load_subtitles(void);                  /* 0x161248 */
 void cutscene_set_audio_index(int index);            /* 0x161860 */
 void cutscene_set_current_actor(void *actor);        /* 0x161898 */
 
-int language_get(void);                              /* 0x1eb5e8: the export's name; here it is the number of text lines (inferred from its use) */
-char *inner_thought_find(int id);                    /* 0x1eb5a0: the export's name; here the text line `id` (inferred from its use) */
 int sscanf(const char *s, const char *format, ...);  /* 0x28db00 */
-void *memset(void *dst, int value, unsigned int size);
-int debug_printf(const char *format, ...);
 
 #endif

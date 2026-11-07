@@ -1,9 +1,8 @@
 /* anim_pose_bounds 0x19dc90: writes the minimum and maximum corner of the world positions of the hierarchy nodes with ids 1000 to 1104 (a pose's extent). Finds the hierarchy through the instance, or through the clump's skin when there is none. */
 #include "anim_hierarchy_types.h"
 #include "maths.h"
+#include "anim.h"
 
-int rw_hanim_id_to_index(Hierarchy *hierarchy, int id);
-void frame_world_position(void *frame, RwV3d *out);
 
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max)
 {

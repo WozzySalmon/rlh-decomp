@@ -2,6 +2,7 @@
 #ifndef TRIGGER_H
 #define TRIGGER_H
 #include "rlh.h"
+#include "actor.h"
 
 /* One byte per trigger number, 0 or 1 (verified: trigger_set). Number 0
  * always reads set and 255 always clear; neither can be written. */
@@ -76,5 +77,6 @@ void trigger_actor_edge(Trigger *trigger, struct Actor *actor);
 void trigger_use(Trigger *trigger, struct Actor *sender, int message, int data, void *reply);
 void triggers_update_all(void);
 int item_use_on_world(struct Actor *item);
+void actions_mention_line(void *actions, int count, Actor *sender, int message, int data) AT(0x1cbe18);   /* args inferred */
 
 #endif

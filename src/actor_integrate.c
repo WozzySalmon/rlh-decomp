@@ -38,7 +38,7 @@ void actor_integrate(Actor *actor)
     if (actor->attach)
         vy = ((float *)path_point_position(actor->attach))[5];
     else
-        vy = actor->body_pos.y;
+        vy = actor->up.y;
     probe.y = probe.y + (vy >= 0.0f ? 1.0f : -1.0f);
 
     kind = actor->kind;

@@ -16,7 +16,7 @@
 
 #define TICK 0.03333333507180214f   /* 1/30 */
 
-/* The local frame of the original, in one record because actor_create
+/* (Stays here: the function's own stack frame, not game data.) The local frame of the original, in one record because actor_create
  * copies 0xcc bytes from `template` and so reads past it (verified: the
  * words after the cleared 0x34 are the forward axis at +0x40, the negated
  * right axis at +0x50 and the floor probe's copy of the position at +0x60,

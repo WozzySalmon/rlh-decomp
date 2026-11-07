@@ -42,12 +42,12 @@ int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_ra
     scaled.v[2] = rates->v[2] * 0.033333335f;
     scaled.v[3] = rates->v[3] * 0.033333335f;
     burst->stamp = update_counter;
-    burst->position.x = position->x * 0.0011111113f;
-    burst->position.y = position->y * 0.0011111113f;
-    burst->position.z = position->z * 0.0011111113f;
+    burst->accel.x = position->x * 0.0011111113f;
+    burst->accel.y = position->y * 0.0011111113f;
+    burst->accel.z = position->z * 0.0011111113f;
     burst->count = count;
-    burst->rates = scaled;
-    burst->arg_e = arg_e;
+    burst->colour_step = scaled;
+    burst->drag = arg_e;
     burst->size_rate = size_rate * 0.033333335f;
     burst->life = (short)(int)(life * 30.0f + 0.5f);
     burst->cursor = 0;

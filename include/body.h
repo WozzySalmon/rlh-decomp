@@ -75,4 +75,9 @@ typedef struct Body {
 #define BODY_POOL_DATA() (*(Body ***)((char *)&body_pool + 0x18))
 #define BODY_POOL_COUNT() (*(int *)((char *)&body_pool + 0x20))
 
+void body_place_from_matrix(Body *b);                /* 0x1a5c28: places a body from its frame (src/body_place_from_matrix.c; verified) */
+void body_enable_collision(Actor *actor);   /* 0x1a9428 */
+void body_place_from_actor(Body *body);   /* 0x1a59e8 */
+float body_radius(Actor *actor);   /* 0x1a2a18 */
+
 #endif

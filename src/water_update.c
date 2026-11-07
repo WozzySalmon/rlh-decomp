@@ -85,18 +85,18 @@ void water_update(Actor *actor)
     }
 
     if (lvl_step > 0) {
-        float lv = WATER_GRID_LEVEL(g) + g->step;
-        WATER_GRID_LEVEL(g) = lv;
+        float lv = g->level + g->step;
+        g->level = lv;
         if (1.0f <= lv) {
             w->state = 0;
-            WATER_GRID_LEVEL(g) = 1.0f;
+            g->level = 1.0f;
             trigger_set(w->trigger_out, 0);
         }
     } else if (lvl_step < 0) {
-        float lv = WATER_GRID_LEVEL(g) - g->step;
-        WATER_GRID_LEVEL(g) = lv;
+        float lv = g->level - g->step;
+        g->level = lv;
         if (lv <= 0.0f) {
-            WATER_GRID_LEVEL(g) = 0.0f;
+            g->level = 0.0f;
             w->state = 2;
         }
     }
@@ -128,7 +128,7 @@ void water_update(Actor *actor)
         d.x = g->corner_b.x - g->corner_a.x;
         d.y = g->corner_b.y - g->corner_a.y;
         d.z = g->corner_b.z - g->corner_a.z;
-        level_len = vu0_sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * (1.0f - WATER_GRID_LEVEL(g));
+        level_len = vu0_sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * (1.0f - g->level);
         fade_start = level_len - w->fade_width;
         if (!(0.0f < fade_start))
             fade_start = 0.0f;
@@ -149,7 +149,7 @@ void water_update(Actor *actor)
         }
         RpGeometryUnlock(geom);
     } else {
-        if (rand_float_range(0.0f, 1.0f) < WATER_GRID_LEVEL(g) && w->type != 0x62)
+        if (rand_float_range(0.0f, 1.0f) < g->level && w->type != 0x62)
             actor->flags &= ~8;
         else
             actor->flags |= 8;

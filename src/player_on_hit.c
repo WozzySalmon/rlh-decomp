@@ -12,9 +12,9 @@
 #include "renderware.h"
 #include "actor.h"
 #include "rand.h"
+#include "ammo.h"
+#include "shield.h"
 
-void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c) AT(0x1b9d18);
-void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 */
 
 /* Normalises xyz of a 16-byte vector with VU0's vrsqrt, no guard (verified: the inline expansion at 0x13f1d0 and 0x13f2ec). */
 static void normalize_rsqrt(float *v)
@@ -197,7 +197,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
     }
 
     if (p->health > 0) {
-        if (weapon_beam_suspended)
+        if (scope_view_active)
             return;
         if (damage <= 0 && type != 5)
             return;
@@ -239,7 +239,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
         return;
     }
 
-    if (weapon_beam_suspended || player_scope_pending_end)
+    if (scope_view_active || player_scope_pending_end)
         player_scope_camera_end();
     cinematic_mode_set(2);
     if (p->weapon) {

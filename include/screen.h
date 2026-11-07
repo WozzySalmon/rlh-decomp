@@ -5,6 +5,8 @@
 #ifndef SCREEN_H
 #define SCREEN_H
 #include "rlh.h"
+#include "input.h"
+#include "mem.h"
 #include "timer_clock.h"   /* clock_accumulate_elapsed */
 #include "anim.h"
 #include "maths.h"
@@ -107,8 +109,6 @@ void screen33_exit(void);
 extern void *automap_camera AT(0x40fcb8);
 void *automap_camera_init(void *camera);       /* 0x16a3d8 */
 void *game_alloc(int size);                    /* 0x1ae3b8 */
-void mem_layer_push(int layer, int a1);        /* 0x1bc7f0 */
-void mem_layer_pop(int layer);                 /* 0x1bc848 */
 void *automap_show(void);
 void automap_close_reset(void);
 void automap_clear_flag(void);                 /* 0x165648 */
@@ -173,9 +173,6 @@ extern struct Actor *hud_last_weapon AT(0x40fe8c);   /* the weapon last seen (ve
 extern int hud_last_health AT(0x40fe90);             /* the hit points last seen (verified) */
 extern int hud_last_ammo AT(0x40fe98);               /* loaded + reserve ammo last seen (verified) */
 
-int pad_status(int port);                     /* 0x1abfa0: 1 = connected and ready (inferred from screen63_input) */
-void pad_clear_button_state(int port);        /* 0x1ab520 */
-void pad_clear_analog_state(int port);        /* 0x1ab550 */
 /* The screen tint game_over_set_state starts (0x41e030; verified offsets from the stores). */
 typedef struct ScreenTint {
     unsigned char red;           /* +0x00 (verified) */
@@ -200,7 +197,6 @@ int sound_pause_all(int a0);                  /* 0x15eef8 */
 void wait_vblank(void);                       /* 0x15c210 */
 void death_push_hook(void);                   /* 0x16ee40: empty */
 void hud_death_hide_objects(void);            /* 0x170738 */
-void death_push(void);                        /* 0x170840 */
 void screen00_input(void);                    /* 0x1727e8 */
 void ingame_menu_open(void);                  /* 0x172a18 */
 void ingame_menu_close(void);                 /* 0x172a90 */
@@ -212,6 +208,5 @@ void ingame_menu_set_mode(struct Actor *weapon);       /* 0x175de8: remembers th
 void ingame_menu_set_mode_alt(struct Actor *weapon);   /* 0x175e28: the same store */
 void screen10_input(void);                    /* 0x178278 */
 void screen14_input(void);                    /* 0x1790c0 */
-extern float receipt_matrix[0x18] AT(0x41e1e0);   /* the receipt model's matrix block (offsets 0x10 0x24 0x38 0x40 0x44 0x48 set by receipt_matrix_init; rest open) */
 
 #endif

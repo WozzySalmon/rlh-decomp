@@ -1,5 +1,6 @@
 /* automap_paint 0x165440: when the floor has geometry whose vertex colours can be locked, colours every explored vertex blue (0, 0, 200, 255), prints how many, and unlocks. */
 #include "automap.h"
+#include "system.h"
 
 void automap_paint(void)
 {

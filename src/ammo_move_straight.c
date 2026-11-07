@@ -11,6 +11,7 @@
 #include "decal.h"
 
 
+/* Stays here: only lays out this function's 16-byte stack slots (a vector and a word each). */
 typedef struct Slot { RwV3d v; float pad; } Slot;
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
@@ -46,7 +47,7 @@ void ammo_move_straight(Actor *a)
     if (flags & 0x1000) {
         ammo_homing_move(&S[2].v, a);
         S[0].v = S[2].v;
-    } else if (AMMO_TARGET(a) && (flags & 0x400) && a != (Actor *)player_scope_zoom) {
+    } else if (AMMO_TARGET(a) && (flags & 0x400) && a != (Actor *)guided_projectile) {
         ammo_steer_to_target(&S[2].v, a);
         S[0].v = S[2].v;
     } else {

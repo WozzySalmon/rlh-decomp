@@ -4,6 +4,7 @@
 #define CREATURE_H
 #include "attach.h"   /* path_point_position */
 #include "rlh.h"
+#include "gameplay.h"
 #include "actor.h"
 #include "explosion.h"   /* explosion_spawn */
 #include "effect_start.h"
@@ -237,11 +238,7 @@ void creature_first_update_gun_checked(Actor *actor);   /* 0x11da20 */
 void creature_gun_shoot(Actor *actor);                  /* 0x11d8e8 */
 void body_disable_collision(Actor *actor);              /* 0x1a9410 */
 void actor_disable_gravity(Actor *actor);               /* 0x18d0e8 */
-int printf(const char *format, ...);                    /* 0x28c5a0 */
-int anim_clip_lookup(int clip, int group);
-int cinematic_mode_get(void);
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way);
-RwV3d *actor_target_position(void *target);
 
 /* A segment search (segment_query_init ... actor_segment_iterate): at least
  * 0x70 bytes (inferred from the offsets those use). */
@@ -273,7 +270,6 @@ void segment_query_reset(SegmentQuery *query);   /* 0x1974a8: clears the filters
 void segment_query_set_field_60(SegmentQuery *query, int value);   /* 0x1974f8 */
 float segment_closest_param_xz(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x197500: where p projects onto a -> b in x and z, 0 when a and b coincide */
 int actor_segment_test(SegmentQuery *query);   /* 0x1975c8: whether the current actor meets the segment */
-int rand_int_range(int lo, int hi);
 
 int creature_choose_attack(Creature *creature, Actor *target);   /* 0x116368 (args inferred) */
 int creature_attack_target(Creature *creature, Actor *target);   /* 0x117558 */
@@ -282,10 +278,7 @@ int creature_dodge_space(Creature *creature, RwV3d *base, float distance);   /* 
 int creature_dodge(Creature *creature, Actor *attacker);         /* 0x117430 */
 void creature_idle_update(Creature *creature);                   /* 0x117768 */
 int formation_is_leader(Creature *creature);                     /* 0x126450 */
-int actor_route_to_node(Actor *actor, int index);                /* 0x194000 */
 int actor_follow_route_to_point(Actor *actor, RwV3d *point);     /* 0x193e48 (args inferred) */
-int actor_clip_done(Actor *actor);                               /* 0x1920e0 */
-int actor_clip_frame(Actor *actor);                              /* 0x192110 */
 int creature_pick_idle_fidget(Creature *creature, AttackRow *table);   /* 0x116128 */
 void cts_change_actor_state(Creature *creature, StateCommand *command);   /* 0x121298 */
 /* The record creature_dead_fade_step advances: Creature.partner (verified use). */
@@ -298,7 +291,6 @@ typedef struct DeadFade {
     struct Actor *actor;         /* +0x14 the actor creature_self_destruct made for the blast (verified) */
     int sound;                   /* +0x18 sound handle stopped at the end; 0 none (verified) */
 } DeadFade;
-void actor_sound_stop(int handle, float fade);      /* 0x195138 */
 void creature_dead_fade_step(Creature *creature);   /* 0x11d040 */
 
 /* The creation data for a gun-fire actor (kind 12, 256 bytes zeroed first;
@@ -324,16 +316,13 @@ typedef struct GunFireData {
     int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
     char unknown_54[0xac];
 } GunFireData;
-void *memset(void *dst, int value, unsigned int size);
 void creature_update(Actor *actor);                 /* 0x123938 */
 float creature_damage_factor(int key);
 int creature_look_around(Creature *creature);       /* 0x11a110 */
-float vec3_distance(RwV3d *a, RwV3d *b);            /* 0x1e1f60 */
 int actor_look_at_actor(Actor *actor, Actor *other, float tolerance);   /* 0x19a518 (args inferred) */
 int creature_muzzle_position(Creature *creature, int alt, RwV3d *out);   /* 0x1195e8 */
 float creature_weapon_lob_range(Actor *weapon, int slot);   /* 0x14fad0 (args inferred) */
 void creature_fire(Creature *creature, int primary, int secondary);   /* 0x119798 */
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 int creature_target_valid(Creature *creature, Actor *target);   /* 0x117a88 */
 float creature_alert_level(Creature *creature);   /* 0x1179e0 */
 int creature_fully_alert(Creature *creature);     /* 0x117a40 */
@@ -357,11 +346,6 @@ int creature_chase_check(Creature *creature);   /* 0x117c88 */
 int creature_type_table_find(Creature *creature, TypeEntry *table);   /* 0x116328 */
 void actor_closest_body_points(Actor *a, RwV3d *out_a, Actor *b, RwV3d *out_b);   /* 0x194400 */
 int creature_melee_hit(Creature *creature);   /* 0x119b80 */
-int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /* 0x198d88 */
-int actor_upper_clip_frame(Actor *actor);   /* 0x192120 */
-int actor_upper_done(Actor *actor);         /* 0x192130 */
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8 */
 
 
 /* creature_self_destruct 0x11cba0. The 16-slot table of DeadFade records
@@ -372,7 +356,6 @@ void creature_self_destruct(Creature *creature);   /* 0x11cba0 */
 void boss_health_bar_set(Actor *boss);               /* 0x16fc78: stores a0 in the boss-bar actor global; 0 clears it (verified: disassembly) */
 void boss_health_bar_set_max(int max);               /* 0x16fc80 */
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
-int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8 */
 /* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
  * creature_self_destruct). Unlisted words stay 0. */
 typedef struct BlastData {
@@ -394,11 +377,7 @@ typedef struct BlastData {
 RwV3d *actor_body_point_at_height(RwV3d *out, Actor *actor, RwV3d *point);   /* 0x194350 */
 int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int mode, float radius);   /* 0x199eb8 */
 int body_collides(Actor *actor);   /* 0x1a94f0 */
-void actor_start_idle(Actor *actor);   /* 0x198f00 */
 int actor_follow_route_to_actor(Actor *actor, Actor *target);   /* 0x193da0 */
-int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode);   /* 0x199b58 */
-int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
-void actor_step_run_clip(Actor *actor, int clip, float speed);     /* 0x1989c8 */
 
 
 /* creature_death_spawn 0x11e560. */
@@ -433,5 +412,8 @@ void creature_message_turn(Creature *creature, int direction);   /* 0x11ed38 */
 void creature_shake_slot_add(Creature *creature, float a, float b, float c, float d);   /* 0x115a10 */
 int creature_side_hit_clip(Creature *creature, Actor *attacker);   /* 0x116218 */
 int creature_start_hit_clip(Creature *creature);   /* 0x1161f0 */
+int boss_message_hook(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10f178 */
+int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10c5d0 */
+void weapon_lob_for_creature(float f12, float f13, float f14, Creature *creature, RwV3d *direction, int a2, int a3, int t0);   /* 0x14b888 */
 
 #endif

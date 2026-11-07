@@ -6,24 +6,9 @@
 #include "gameplay.h"
 #include "rand.h"
 
-typedef struct RangeData {
-    char unknown_00[0x14];
-    float duration;              /* +0x14 total seconds (inferred) */
-    float delay_start_min;       /* +0x18 raise delay range at the start (inferred) */
-    float delay_start_max;       /* +0x1c (inferred) */
-    float delay_end_min;         /* +0x20 ... and at the end (inferred) */
-    float delay_end_max;         /* +0x24 (inferred) */
-    float pass_ratio;            /* +0x28 hit ratio that earns the reward (inferred) */
-    char unknown_2c[0x0c];
-    float time_left;             /* +0x38 (inferred) */
-    float raise_timer;           /* +0x3c (inferred) */
-    int raised;                  /* +0x40 targets raised (inferred) */
-    int hits;                    /* +0x44 targets hit (inferred) */
-} RangeData;
-
 void shooting_range_update(Actor *actor)
 {
-    RangeData *d = (RangeData *)((char *)actor + 0x168);
+    ShootingRangeData *d = SHOOTING_RANGE_DATA(actor);
     float t;
 
     if (ACTOR_STATE(actor) != 1)

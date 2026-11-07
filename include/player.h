@@ -99,7 +99,6 @@ extern Actor *talk_next AT(0x40f760);           /* the actor waiting to talk (ve
 extern int talk_next_tick AT(0x40f7f0);         /* update_counter when the waiting actor first asked; dropped after 2 updates of silence (verified use) */
 extern int player_last_heal AT(0x40feb4);       /* hit points the last health item gave (message 0x21; verified write, role inferred) */
 extern int player_last_ammo AT(0x40feb8);       /* the ammo/second-meter amount last given (message 0x8e writes the old value, then the amount; verified) */
-extern char model_records[] AT(0x3650c0);       /* 0xc0 bytes a model group; the name string is at +0 (verified: message 0x2b prints it) */
 extern int player_switch_lock AT(0x40f7cc);   /* saved by player_serialize: "the switch lock" of the port's notes (open) */
 
 /* Globals the player code reads (small ones: AT). */
@@ -138,13 +137,9 @@ int player_serialize(Player *p, int mode, char *buffer);   /* 0x137218 */
 void player_start_aim_clip(Player *p);                   /* 0x137b28 */
 int player_try_fire(Player *p, int alt_fire);            /* 0x137be8 */
 void player_weapon_grip_fallback(Weapon *weapon, void *a1, void *a2);   /* 0x138218 */
-int actor_upper_clip_frame(Actor *actor);                /* 0x192120 */
-int actor_upper_done(Actor *actor);                      /* 0x192130 */
 int actor_upper_event(Actor *actor);                     /* 0x192190 */
-void vec_rotate_y_table(RwV3d *v, float angle);          /* 0x1e2220 */
 int hit_side(RwV3d *pos, RwV3d *a, RwV3d *b, RwV3d *other_pos, int arg);   /* 0x1a3a38 */
 void matrix_copy_rows(void *frame, float *out);          /* 0x1cfd90 */
-void *anim_find_frame_by_id(AnimState *anim, int id);    /* 0x19cf88 */
 
 
 /* ---- ladder, pending actions, aiming, scope, fire (0x139c40-0x13e2a8) ---- */
@@ -163,7 +158,7 @@ extern float lockon_move_vector[3] AT(0x2b8970);   /* cleared by player_aim_inpu
 extern float scope_forward[3] AT(0x2b8990);     /* x and z used as the player's facing when the scope view ends (verified use; y ignored) */
 extern int player_scope_pending_end AT(0x40f73c);   /* player_scope_camera_end restores the camera when set (open) */
 extern int player_scope_view_flag AT(0x40f740); /* cleared by the scope end and by player_aim_input (open) */
-extern int player_scope_zoom AT(0x40f784);      /* nonzero: a scoped weapon enters the scope view, passed as the first int to player_scope_camera (open) */
+extern int guided_projectile AT(0x40f784);      /* the guided projectile (an Actor *) the scope view follows; nonzero makes a scoped weapon enter the scope view, passed as the first int to player_scope_camera (inferred; was named player_scope_zoom) */
 extern int player_aim_flag_730 AT(0x40f730);    /* cleared by player_aim_input (open) */
 extern int player_aim_flag_774 AT(0x40f774);    /* cleared by player_aim_input (open) */
 extern int player_fire_held AT(0x40f71c);       /* set while a fire button is down, cleared otherwise (open) */
@@ -177,7 +172,6 @@ extern float default_view_window AT(0x411204);  /* the window camera_set_view_wi
 extern RwV3d scope_saved_eye AT(0x412c60);      /* the camera position saved when the scope view began (inferred) */
 extern float scope_saved_view[4][4] AT(0x412cb0);   /* the view matrix saved then (inferred) */
 
-void matrix_copy(void *to, void *from);                 /* 0x1b79f8 */
 void actor_place_oriented(Actor *actor, RwV3d *pos, RwV3d *forward, RwV3d *up);   /* 0x18d1a8 */
 void light_clear_shot_flag(void);                       /* 0x152170 */
 void actor_enable_gravity(Actor *actor);                /* 0x18d100 */
@@ -232,7 +226,6 @@ void player_state_machine(Player *p);                    /* 0x139e10 */
 int player_quick_turn_clip(Player *p);                   /* 0x138f78 */
 int player_turn_0d_clip(Player *p);                      /* 0x138f38 */
 int player_turn_0e_clip(Player *p);                      /* 0x138f58 */
-int actor_clip_on_event_frame(Actor *actor);             /* 0x192140 */
 void actor_detach_stub(Actor *item);                     /* 0x192cb0 */
 void player_sidestep(Player *p, int direction, float speed);   /* 0x198968 */
 int collision_player_probe(Player *p, float distance);   /* 0x1a2bc0 */
@@ -272,5 +265,6 @@ extern float armour_flash_c AT(0x40f7e0);       /* its third (verified use; role
 extern float hit_rumble_scale AT(0x40f7e8);     /* the damage taken x this, plus a random spread, is the hit's rumble strength (verified use; role inferred) */
 extern float hit_rumble_seconds AT(0x40f7ec);   /* the rumble's length (verified use; role inferred) */
 void player_on_hit(Player *p, Actor *attacker, int *hit, int *side);   /* 0x13ecc8: message 10: hit = {damage, type, joint}; side = {0..3} to force a hit clip */
+void player_aim_and_fire(Player *p, int flags);   /* 0x13e650: void in its definition (verified); nobody uses a result */
 
 #endif

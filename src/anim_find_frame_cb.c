@@ -2,14 +2,8 @@
 #include "anim_frames.h"
 #include "renderware.h"
 
-typedef struct FrameSearch { int id; } FrameSearch;   /* the callback's data: the id wanted (verified) */
 
-int rw_userdata_count_arrays_with_data(void *frame);                    /* 0x1f6ad8 */
-const char *rw_userdata_array_get_word(void *array, int index);         /* 0x1f6b38: the string element (inferred) */
-int rw_frameanim_frame_get_id(void *frame);                             /* 0x219f78 */
-void *RwFrameForAllChildren(void *frame, void *callback, void *data);  /* 0x2433f8 */
-void anim_find_atomic_by_tag_cb(void);                                  /* 0x19c868 */
-
+/* A local helper type: the 4-byte tag copied to the stack for the atomic search. */
 typedef struct Tag4 { char c[4]; } Tag4;
 
 void *anim_find_frame_cb(void *frame, FrameSearch *info)

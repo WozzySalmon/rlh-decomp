@@ -2,7 +2,7 @@
  * axis (the attachment's, else the actor's), loads the type's defaults, sets
  * class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke
  * trail of types 119, 127 and 129, then sets the velocity: speed times the
- * forward axis (flag 1: when weapon_beam_suspended is clear, a lob at 15
+ * forward axis (flag 1: when scope_view_active is clear, a lob at 15
  * degrees up, or 45 +- a bell-curve spread with flag 8, along the flat
  * forward; flag 2 or type 124: none), the life in updates (range / speed *
  * 30, -1 without one or with flag 0x80) and calls item_init. */
@@ -12,8 +12,6 @@
 #include "item.h"
 #include "rand.h"
 
-int particle_trail_alloc(int a0, float f12, float f13);               /* 0x1c3d78 (args inferred) */
-int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned char *b);   /* 0x1c6da0 (args inferred) */
 
 static __inline__ void normalize_vu0(float v[4])
 {
@@ -69,7 +67,7 @@ void ammo_init(Ammo *ammo)
 
     flags = r->flags;
     if ((flags & 1) && r->type != 124) {
-        if (weapon_beam_suspended == 0) {
+        if (scope_view_active == 0) {
             float degrees, angle, sine, cosine;
             int index;
 

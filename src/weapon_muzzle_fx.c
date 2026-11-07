@@ -3,14 +3,13 @@
  * every shot). Other weapons whose mode_flags have 0x200 (and not 0x40 on an
  * alternate shot): optionally a smoke streak (0x800), a flash light actor
  * (made once, then moved and re-fired), and the muzzle effect. */
+#include "effect.h"
 #include "actor_create.h"
 #include "attach.h"
 #include "ammo.h"
 #include "effect_start.h"
 #include "weapon.h"
 
-void effect_stop(int handle, int a1);                                  /* 0x17d840 */
-void muzzle_light_template(int word8, float word10, float word12);   /* 0x145280 */
 
 void weapon_muzzle_fx(Weapon *weapon, int alt)
 {

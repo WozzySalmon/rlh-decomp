@@ -5,8 +5,8 @@
  * position when attached) and returns 0. A weapon without actor flag
  * 0x400 gets that own position even with a frame (but still returns 1). */
 #include "weapon.h"
+#include "actor.h"
 
-RwV3d *actor_target_position(void *target);   /* 0x1929b8 */
 
 static void own_position(Weapon *weapon, RwV3d *out)
 {

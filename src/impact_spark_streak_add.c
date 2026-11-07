@@ -16,10 +16,10 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
     life = (int)(seconds * 30.0f);
     gravity = gravity * (1.0f / 30.0f);
     burst->active = 1;
-    burst->life = life;
+    burst->life_total = life;
     burst->gravity = gravity;
     burst->particle = &spark_particles[particle_index];
-    burst->life_total = life;
+    burst->life = life;
     burst->mote = mote;
     if (mote && particle_texture) {
         burst->texture = particle_texture;

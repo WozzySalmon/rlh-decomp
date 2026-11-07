@@ -4,6 +4,7 @@
  * "use item here" triggers are tried; with none (and the item not of type 0x79/0x7a) Nick says
  * line 0x49d or 0x49e. Returns 0 unless the droid took it or a trigger fired. */
 #include "item.h"
+#include "rand.h"
 
 int item_use(Actor *item)
 {

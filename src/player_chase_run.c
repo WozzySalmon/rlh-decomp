@@ -27,7 +27,7 @@ int player_chase_run(Actor *actor)
     up.z = frame->direction.y;
     actor_face_direction(&m, &dir, &up);
     actor->right = m.right;
-    actor->body_pos = m.up;   /* +0x70, the second row (the Actor field named for its other use) */
+    actor->up = m.up;   /* +0x70, the second row (the Actor field named for its other use) */
     actor->forward = m.at;
     if (!chase_stick_steering)
         return 1;

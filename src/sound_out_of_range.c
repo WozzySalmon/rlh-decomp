@@ -2,7 +2,6 @@
 #include "sound.h"
 #include "system.h"
 
-float powf(float x, float y);                       /* libm 0x282c00 */
 
 int sound_out_of_range(SoundVoice *v)
 {

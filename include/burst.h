@@ -1,7 +1,7 @@
 /* burst.h: the particle bursts (256 records at 0x462f80, particles in a
  * 1024-entry ring at 0x46ef80) and the 16 flash records at 0x462a80
  * (src/particle_burst_*, flash_add). Offsets from the disassembly (verified);
- * roles inferred. The burst table is also fx_emitters (fx.h). */
+ * roles inferred. The emitter code reads the same records. */
 #ifndef BURST_H
 #define BURST_H
 #include "rlh.h"
@@ -26,29 +26,45 @@ typedef struct BurstParticle {
 } BurstParticle;
 extern BurstParticle burst_particles[1024] AT(0x46ef80);
 
-/* A burst: 0xa0 bytes. */
+/* A burst: 0xa0 bytes, 256 of them at 0x462f80. The one record the emitter
+ * code (fx_emitters_update, fx_emitter_disable) and the particle_burst_*
+ * routines both use: they read the same words under two names, merged here.
+ * The emitter words at +0x44..+0x8c are read by fx_emitters_update; nothing
+ * decompiled writes them (open). */
 typedef struct ParticleBurst {
-    RwV3d position;              /* +0x00 (verified) */
+    RwV3d accel;                 /* +0x00 particle_burst_alloc stores its position argument x 1/900 (a per-second^2 scale, so likely an acceleration; inferred; particle_burst_set stores its argument unscaled); fx_emitters_update adds it to each particle's velocity every update (verified) */
     float unknown_0c;
     float size_rate;             /* +0x10 the argument / 30 (verified) */
-    Vec4f rates;                 /* +0x14 four per-second values / 30 (verified; roles open) */
+    Vec4f colour_step;           /* +0x14 four per-second values / 30 (particle_burst_alloc, verified); fx_emitters_update adds them to each particle's colour key (red, green, blue, alpha) every update, clamped 0..255 (verified) */
     int count;                   /* +0x24 particles it owns (verified) */
     int cursor;                  /* +0x28 the next particle particle_burst_add fills (verified) */
     BurstParticle *particles;    /* +0x2c its run in the ring (verified) */
     void *raster;                /* +0x30 the particle texture's first word, if loaded (verified) */
     float arg_b;                 /* +0x34 float argument 3 (verified; role open) */
     float arg_c;                 /* +0x38 float argument 4 (verified; role open) */
-    unsigned int stamp;          /* +0x3c update_counter when last used; 0 = free (verified) */
+    unsigned int stamp;          /* +0x3c update_counter when last used; 0 = free (verified); fx_emitter_disable clears it and fx_emitters_update skips a burst with 0 (the same word) */
     short life;                  /* +0x40 seconds x 30 + 0.5 (verified) */
-    char unknown_42[0x36];
-    float unknown_78;            /* +0x78 (verified use in particle_burst_add; role open) */
-    char unknown_7c[0x14];
-    float arg_e;                 /* +0x90 float argument 5 (verified; role open) */
+    char unknown_42[0x02];
+    int per_update;              /* +0x44 emitter: particles spawned each update while ticks_left > 0 (verified use) */
+    int ticks_left;              /* +0x48 emitter: updates it still spawns for (verified use) */
+    char unknown_4c[4];
+    RwV3d spawn_position;        /* +0x50 emitter: where spawned particles start (verified use) */
+    float unknown_5c;
+    RwV3d spawn_velocity;        /* +0x60 emitter: the base velocity of a spawned particle, per second (verified use) */
+    float unknown_6c;
+    float spread;                /* +0x70 emitter: degrees; each velocity component is scaled by 1 + a random in +-spread/180 (verified use) */
+    float spawn_f12;             /* +0x74 emitter: the first float argument handed to particle_burst_add (verified use; role open) */
+    float unknown_78;            /* +0x78 particle_burst_add's size when no size_rate is given (verified use; role open) */
+    float spawn_colour[4];       /* +0x7c emitter: the vec4 handed to particle_burst_add (verified use; role open) */
+    char unknown_8c[4];
+    float drag;                  /* +0x90 particle_burst_alloc's last argument (arg_e there); fx_emitters_update scales each velocity by 1 - drag every update (verified use) */
     char unknown_94;
-    signed char locked;             /* +0x95 nonzero: the slot is never reused (inferred) */
+    signed char locked;          /* +0x95 nonzero: the slot is never reused (inferred) */
     char unknown_96[0x0a];
 } ParticleBurst;
 extern ParticleBurst particle_bursts[256] AT(0x462f80);
+void particle_burst_move(int index, RwV3d *delta);   /* 0x1bd190: moves the burst's particles by delta (inferred) */
+void particle_burst_set_colour(int index, Vec4f *colour);   /* 0x1bd108: sets the burst's colour (inferred) */
 extern int particle_system_ready AT(0x4104f4);     /* 1 once particle_burst_reset has run (verified) */
 extern int burst_ring_next AT(0x4104f8);           /* the ring's next free particle (verified) */
 extern int flash_next AT(0x4104fc);                /* the next flash slot to take (verified) */
@@ -77,6 +93,6 @@ void particle_burst_reset(void);   /* 0x1bcb30 */
 int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_rate, float life, float arg_b, float arg_c, float arg_e);   /* 0x1bcb98: the slot */
 void particle_burst_set(unsigned int index, RwV3d *position, float *size, Vec4f *rates, RwV3d *velocity, float *life);   /* 0x1bcfb8 */
 void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, Vec4f *vec4, int keep_size, float f12, float size_rate, float life_spread, float f15, float f16);   /* 0x1bd210 */
-void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520 */
+void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */
 
 #endif

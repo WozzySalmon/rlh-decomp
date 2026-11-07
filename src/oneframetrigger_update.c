@@ -8,16 +8,6 @@
  * condition fails). */
 #include "scriptent.h"
 
-typedef struct OneFrameTriggerData {
-    char unknown_00[0x14];
-    int flag_a;                  /* +0x14 must be set; cleared on firing (verified) */
-    int flag_b;                  /* +0x18 must be set; cleared on firing (verified) */
-    int output;                  /* +0x1c set for one update (verified) */
-    int flag_blocked;            /* +0x20 must be clear; cleared on firing (verified) */
-    int watched_decl;            /* +0x24 declaration index of the watched actor (verified) */
-    int mode;                    /* +0x28 0 none, 0xb: watched actor's health, 0x1d/0x1e: the global flag (verified) */
-} OneFrameTriggerData;
-
 void oneframetrigger_update(Actor *actor)
 {
     OneFrameTriggerData *d = (OneFrameTriggerData *)ACTOR_DATA(actor);

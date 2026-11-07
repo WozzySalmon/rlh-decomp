@@ -60,8 +60,5 @@ void scene_mgr_bars_reset(SceneMgr *mgr);          /* 0x141338 */
 void scene_mgr_struggle_step(SceneMgr *mgr, int a1);   /* 0x141208 */
 void scene_mgr_start(SceneMgr *mgr);               /* 0x1413f8 */
 int scene_mgr_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x141a90 */
-int actor_clip_frame(Actor *actor);                /* 0x192110 */
-int actor_clip_done(Actor *actor);                 /* 0x1920e0 */
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 
 #endif

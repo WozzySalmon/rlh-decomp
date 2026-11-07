@@ -3,10 +3,10 @@
 #include "automap.h"
 #include "anim.h"
 #include "gameplay.h"
+#include "actor.h"
 
 #define AUTOMAP_GROUP 522   /* the floor models are groups 522 + floor (verified) */
 
-RwV3d *actor_target_position(void *target);           /* 0x1929b8 */
 
 void automap_open(void)
 {

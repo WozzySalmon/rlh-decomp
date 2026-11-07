@@ -4,6 +4,7 @@
  * reply word, and so on. Returns 1 when handled, 0 for an unknown message (and for some queries that
  * cannot answer). Before the switch a boss model's own hook sees the message first. Written from the
  * disassembly; the roles of the messages are inferred from the port's notes. */
+#include "creature_update.h"
 #include "attach.h"
 #include "path.h"
 #include "creature.h"
@@ -17,18 +18,10 @@
 #include "player.h"
 #include "system.h"
 #include "rand.h"
+#include "anim.h"
 
 /* Callees without a shared prototype. */
-int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x109678 */
-int boss_message_hook(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10f178 */
-int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10c5d0 */
 
-int debug_printf(const char *format, ...);
-int voice_over_is_playing(int handle);   /* 0x155d50 */
-void anim_lip_sync(AnimState *anim);   /* 0x19d4f0 */
-void weapon_lob_for_creature(float f12, float f13, float f14, Creature *creature, RwV3d *direction, int a2, int a3, int t0);   /* 0x14b888 */
-void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88 */
-void frame_world_position(void *frame, RwV3d *out);   /* 0x1cfcb0 */
 extern Actor *controlled_actor AT(0x410124);
 
 /* Fields of the creature record past what Creature names. */
@@ -155,7 +148,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         return 1;
     case 0x2b:
         creature->field_18c = (int)data;
-        debug_printf("Changing patrol id for %s to %d.\n", (char *)MODEL_RECORD(creature->anim->group), data);
+        debug_printf("Changing patrol id for %s to %d.\n", model_records[creature->anim->group].name, data);
         if (actor_route_to_node(self, creature->field_18c)) {
             RwV3d *route;
 
@@ -188,9 +181,9 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         self->right.x = fd[0];
         self->right.y = fd[1];
         self->right.z = fd[2];
-        self->body_pos.x = fd[4];
-        self->body_pos.y = fd[5];
-        self->body_pos.z = fd[6];
+        self->up.x = fd[4];
+        self->up.y = fd[5];
+        self->up.z = fd[6];
         self->forward.x = fd[8];
         self->forward.y = fd[9];
         self->forward.z = fd[10];
@@ -321,7 +314,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (creature_track.active) {
             if (creature_track.creature != creature)
                 return 1;
-            anim_lip_sync(creature->anim);
+            ((void (*)(AnimState *))anim_lip_sync)(creature->anim);   /* the original passes no line: a1 is left as it is (open) */
             return 1;
         }
         return 1;
@@ -538,7 +531,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (creature->attach)
             up_y = ((float *)path_point_position(creature->attach))[5];
         else
-            up_y = self->body_pos.y;
+            up_y = self->up.y;
         v.y = v.y + (0.0f <= up_y ? 1.0f : -1.0f);
         ACTOR_WORLD_SECTION(self) = world_section_at_fn(&v, ACTOR_WORLD_SECTION(self));
         r = camera_section(&game_camera);

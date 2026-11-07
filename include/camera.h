@@ -2,6 +2,7 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 #include "maths.h"
+#include "actor.h"
 
 typedef struct Camera {
     RwV3d eye;                   /* +0x00 (verified: rlh_trace's camera eye) */
@@ -56,5 +57,6 @@ typedef struct WindowRect { int x, y, width, height; } WindowRect;
 /* 0x19fdf0: sets the view window from two angles in degrees and an aspect ratio, or from `rect` (null: the raster's)
  * (verified: its definition; callers pass 0, the angle twice and the aspect). */
 void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float fov_y, float aspect);
+void camera_store_follow_target(Actor *actor);
 
 #endif

@@ -9,7 +9,7 @@ void attach_release(Actor *parent, Actor *child)
     RwMatrix *m = (RwMatrix *)path_point_position(attach);
 
     child->right = m->right;
-    child->body_pos = m->up;
+    child->up = m->up;
     child->forward = m->at;
     actor_list_unlink((ActorList *)&parent->children_head, child);
     attach = child->attach;

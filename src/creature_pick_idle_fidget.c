@@ -1,6 +1,8 @@
 /* creature_pick_idle_fidget 0x116128: outside cinematic mode, above 80 on a
  * draw of 0..100, a fidget clip from the table for the creature; else 0. */
 #include "creature.h"
+#include "rand.h"
+#include "camera_actor.h"
 
 int creature_pick_idle_fidget(Creature *creature, AttackRow *table)
 {

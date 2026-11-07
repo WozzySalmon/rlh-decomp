@@ -2,8 +2,8 @@
  * radius to every actor of the type-4 filter within `radius` of the
  * weapon's holder position (360 degree cone). */
 #include "weapon.h"
+#include "actor.h"
 
-RwV3d *actor_target_position(void *target);   /* 0x1929b8 */
 
 void weapon_alert_noise(Weapon *weapon, float radius)
 {

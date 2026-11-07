@@ -94,16 +94,10 @@ void camera_track(CameraActor *camera);              /* 0x111908 */
 void camera_apply(CameraActor *camera, RwV3d *look, RwMatrix *matrix, int lag);   /* 0x1100c8: eases the game camera to the scene camera's place, look point (or view matrix; either may be 0) and field of view; lag nonzero eases the eye 0.2 of the way a call, at most 0.4 (verified) */
 void camera_reselect(void);                          /* 0x19ec70 */
 int camera_set_focus_actor(Actor *actor);             /* 0x193158: 0 when it already was the focus (verified: its definition); callers holding a CameraActor pass &camera->actor */
-void cinematic_mode_set(int mode);                   /* 0x1d0838 */
-int cinematic_mode_get(void);                        /* 0x1d0960 */
-int serialize_u32(void *field, char *buffer, int mode);      /* 0x1cc170 */
 int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *clear);   /* 0x110ee0: how many probes hit */
 Actor *camera_follow_target(void);                  /* 0x193150: the actor the camera follows */
 Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode);   /* 0x1944f8: the nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of its length), or 0; the hit point goes to `out` (verified: its definition) */
 int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up);  /* 0x18c0a0 */
-void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458 */
-RwV3d *actor_target_position(void *target);         /* 0x1929b8 */
-void matrix_identity(RwMatrix *m);                  /* 0x1b7888 */
 
 /* The unit vector of *v on VU0 (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq),
  * as the camera functions do (verified). */
@@ -134,5 +128,7 @@ extern CameraActor *camera_queued_release AT(0x40f614);   /* likewise scene_came
 extern int camera_swap_pending AT(0x40f618);              /* nonzero: waiting for camera_swap_target to be updated */
 extern CameraActor *camera_swap_target AT(0x40f61c);      /* the camera whose update performs the swap */
 extern int camera_jitter_frames AT(0x40f5ec);             /* camera_update jitters the view and counts this down */
+void cinematic_mode_set(int mode);   /* 0x1d0838 */
+int cinematic_mode_get(void);   /* 0x1d0960 */
 
 #endif

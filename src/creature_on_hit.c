@@ -11,6 +11,7 @@
 #include "actor.h"
 #include "collision.h"
 #include "rand.h"
+#include "ammo.h"
 
 #define STATE_KNOCKED      0x8000008
 #define STATE_SIDE_HIT     0x8000027
@@ -24,7 +25,6 @@
 /* Creature fields the header keeps as ints, used as floats here. */
 #define FLOAT_FIELD(x) (*(float *)&(x))
 
-void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
 
 /* The unit vector of *v on VU0 (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq);
  * the original inlines it (verified). */

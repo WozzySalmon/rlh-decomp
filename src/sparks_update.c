@@ -20,9 +20,9 @@ void sparks_update(void)
         RwV3d c0, c1, c2, c3;
         int n;
 
-        if (burst->life_total <= 0)
+        if (burst->life <= 0)
             continue;
-        fade = (float)burst->life_total / (float)burst->life;
+        fade = (float)burst->life / (float)burst->life_total;
         if (burst->mote) {
             float *view = &game_camera.view[0][0];
             float rx = view[0] * 0.02f, ry = view[4] * 0.02f, rz = view[8] * 0.02f;
@@ -87,6 +87,6 @@ void sparks_update(void)
                 }
             }
         }
-        burst->life_total--;
+        burst->life--;
     }
 }

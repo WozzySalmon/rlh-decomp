@@ -5,6 +5,7 @@
  * clips; 26 clip 0x13; 46 state 0x29 (only for type 0x19). Other ids do nothing. */
 #include "creature.h"
 #include "actor_update.h"
+#include "system.h"
 
 void cts_change_actor_state(Creature *creature, StateCommand *command)
 {

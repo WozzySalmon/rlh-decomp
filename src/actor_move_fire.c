@@ -30,7 +30,7 @@ void actor_move_fire(Actor *actor)
     } else if (ACTOR_KIND(actor) != 0xb) {
         p = target->attach ? actor_target_position(target->attach) : &target->pos;
         probe = *p;
-        up = target->attach ? ((float *)path_point_position(target->attach))[5] : target->body_pos.y;
+        up = target->attach ? ((float *)path_point_position(target->attach))[5] : target->up.y;
         probe.y += (up >= 0.0f) ? 1.0f : -1.0f;   /* a point one unit along the target's up axis */
         if (!((ACTOR_KIND(target) == 9 || ACTOR_KIND(target) == 0x36) && OFS(target, int, 0x1a0) != -1))
             ACTOR_SECTION(target) = world_section_at_fn(&probe, ACTOR_SECTION(target));

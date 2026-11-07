@@ -5,6 +5,7 @@
 #ifndef CONTAINER_H
 #define CONTAINER_H
 #include "rlh.h"
+#include "strings.h"
 #include "sound.h"
 #include "screen.h"
 #include "gameplay.h"
@@ -93,7 +94,5 @@ int examine_serialize(Actor *actor, int mode, char *buffer);    /* 0x101e78 */
 
 extern char *strings_res __attribute__((section(".data")));   /* the string table (screen.h declares it too) */
 int sprintf(char *buffer, const char *format, ...);
-char *string_lookup(void *table, int id);                  /* 0x1de578 */
-void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520 */
 
 #endif

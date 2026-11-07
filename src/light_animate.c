@@ -5,6 +5,7 @@
  * for an ambient light set as the room ambient. */
 #include "light.h"
 #include "item.h"
+#include "rand.h"
 
 #define EFFECT_CONTAINER_ID() (*(int *)((char *)effect_container + 0x168 + 0x2c))
 

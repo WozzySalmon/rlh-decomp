@@ -11,6 +11,7 @@
 #include "creature.h"
 #include "maths.h"
 #include "system.h"
+#include "cone.h"
 
 int creature_melee_hit(Creature *creature)
 {

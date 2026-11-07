@@ -7,12 +7,8 @@
  * 4 (open). */
 #include "anim_hierarchy_types.h"
 #include "anim.h"
+#include "renderware.h"
 
-typedef struct FrameAnim { char unknown_00[0x04]; float duration, time; } FrameAnim;  /* inferred */
-
-void rw_frameanim_for_each_animation(void *clump, void *callback, FrameAnim **data);
-void rw_frameanim_update_clump(void *clump, float dt);
-unsigned int anim_step_locomotion(AnimState *anim);
 
 /* The root's move since the last sample, in the group's model frame. */
 static void root_move(AnimState *anim, RwV3d *out)

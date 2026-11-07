@@ -212,13 +212,13 @@ void camera_track(CameraActor *camera)
     }
     if (self->type != 'C')
         camera_free_look_state = 0;
-    if (camera_scene_suspended || weapon_beam_suspended || player_scope_pending_end) {
+    if (camera_scene_suspended || scope_view_active || player_scope_pending_end) {
         /* a scope or guided view is up: release every scene camera */
         camera_saved_current = scene_camera_current;
         camera_saved_release = scene_camera_release;
         scene_camera_current = 0;
         scene_camera_release = 0;
-        if (!camera_saved_valid && (weapon_beam_suspended || player_scope_pending_end)) {
+        if (!camera_saved_valid && (scope_view_active || player_scope_pending_end)) {
             camera_saved_by = camera;
             camera_saved_valid = 1;
         }

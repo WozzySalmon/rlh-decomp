@@ -12,6 +12,7 @@
 #include "scriptent.h"
 #include "actor.h"
 #include "anim.h"
+#include "cone.h"
 
 
 static RwV3d *door_position(Actor *actor)

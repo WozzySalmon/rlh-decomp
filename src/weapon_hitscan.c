@@ -7,7 +7,6 @@
 #include "weapon.h"
 #include "fx.h"
 
-int weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *from, RwV3d *direction, int a4);   /* 0x148558 (args inferred) */
 
 int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4)
 {

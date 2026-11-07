@@ -1,4 +1,5 @@
 /* path_node_run_actions 0x1c7598: steps an actor along its route toward `target` (0 for none): arriving clears the route node, otherwise it routes to the target (flag 0x40000000 when there is no route, 0x80000000 when one was found) or takes the next node and runs that node's actions (mode 8); returns 1 when the actor may carry on, 0 when it was just given a node. */
+#include "script.h"
 #include "path.h"
 
 int path_node_run_actions(Actor *actor, PathNode *target)

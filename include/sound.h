@@ -41,6 +41,7 @@ extern int oneshot_handles[8] AT(0x341840);
 void oneshot_prefetch(int id, int volume, int slot);   /* 0x1913e8 (verified: src/oneshot_prefetch.c) */
 extern SoundRecord *sound_records AT(0x4109b8);      /* sound_record_count of them, 0x3c bytes each (verified) */
 extern int sound_record_count AT(0x4109ec);
+int voice_over_is_playing(int handle);   /* 0x155d50: the sound handle's status, nonzero while playing (inferred) */
 int sound_handle_status(int handle);   /* 0x160ae0: nonzero while the handle is valid (inferred) */
 int sound_handle_stop(int handle);                   /* 0x1604c8 */
 int sound_handle_start(int handle);                  /* 0x160428 */
@@ -334,8 +335,6 @@ int sound_voice_get_channel(int stream);                   /* 0x15ba70 */
 int sndcmd_check_disc_ready(void);                         /* 0x15c008 */
 void sndcmd_cd_error_retry(void);                          /* 0x15bfe8 */
 int sceSifCheckStatRpc(void *client);                      /* library 0x2987c8 */
-int printf(const char *format, ...);                       /* 0x28c5a0 */
-void *memset(void *dst, int value, unsigned int size);     /* 0x28c468 */
 
 int sound_stream_channel_start(int a0, int channel, int voice, int voice2, int a4, int a5, int a6, int a7,
                                unsigned int mode, int a9, int a10, unsigned int a11);   /* 0x15a8b0: the channel (128 = any free one) or -1 */

@@ -5,8 +5,8 @@
 #include "gameplay.h"
 #include "renderware.h"
 #include "model.h"
+#include "actor.h"
 
-RwV3d *actor_target_position(void *target);           /* 0x1929b8 */
 
 static RwV3d *player_position(void)
 {

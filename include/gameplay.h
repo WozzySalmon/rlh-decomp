@@ -10,16 +10,13 @@
 
 /* Save/load of one field or block: `mode` bit 2 means loading; they return
  * the bytes used (4 for a field; verified: door_serialize). */
-int serialize_u32(void *field, char *buffer, int mode);
-int serialize_actor_base(Actor *actor, char *buffer, int mode);
 
 /* Plays a sound on an actor and returns its handle (0 if none). The two
  * floats are a volume and a pitch or range (inferred). */
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
+int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
 void actor_sound_stop(int handle, float fade);      /* 0x195138 */
 
 
-void actor_delete(Actor *actor);                    /* 0x18bdc8 */
 
 /* The sound actor's data block, which starts at actor +0x168 (the port's
  * notes: sound_actor_init). Offsets here are from that start. */
@@ -97,17 +94,13 @@ extern Actor *controlled_actor AT(0x410124);
 
 /* actor_send_message(target, sender, message, data, reply) 0x18fc40: the
  * argument roles are inferred from armor_charger_message. */
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
 int scriptent_use_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x102460 */
 
-int actor_clip_done(Actor *actor);                  /* 0x1920e0 */
 #define ACTOR_OWNER(actor) (*(Actor **)((char *)(actor) + 0xa0))   /* an actor it reports to (inferred) */
 
-/* The growth effect's table (0x3c1060): textures by index (inferred). */
-extern int growth_table[] AT(0x3c1060);
 /* model_apply_growth 0x1c2838 hands a clump its growth parameters. */
-void model_apply_growth(void *clump, void *parameters, int texture);
+void model_apply_growth(void *clump, void *parameters, void *texture);   /* the texture is a bitmap_slots entry (inferred) */
 
 /* The shooting range's targets: a list of (actor, open) pairs. */
 typedef struct RangeTarget { Actor *actor; int unknown_04; } RangeTarget;
@@ -136,10 +129,44 @@ typedef struct NpcClipRow {
 extern NpcClipRow npc_clip_table[] AT(0x2b80e8);
 extern int npc_talk_clips[4] AT(0x2b8278);   /* {1, 160, 161, 163} (verified: prologue-rules.md) */
 
-int anim_clip_lookup(int clip, int group);          /* 0x19de48 */
-int rand_int_range(int lo, int hi);                 /* 0x1cf6a0 */
-int cinematic_mode_get(void);                       /* 0x1d0960 */
 NpcClipEntry *npc_pick_idle_variant(Actor *actor, int type, NpcClipRow *table, int group);   /* 0x130c60 */
 
 /* Game messages the generic actor handlers see (open: only those used). */
+
+/* 0x12c4c8: a prop's message-driven state change (message 1 data; role inferred from prop_message). */
+void prop_change_state(Actor *actor, void *data);   /* 0x12c4c8 */
+int serialize_actor_base(Actor *actor, char *buffer, int mode);
+int serialize_u32(void *field, char *buffer, int mode);   /* 0x1cc170: one aligned word; returns bytes used (verified) */
+void holo_target_lower(Actor *actor, int hit);
+void prop_start_turn(Actor *actor, float a, float b);   /* 0x12d2b8 */
+void prop_beam_update(Actor *actor);   /* 0x12c6a8 */
+
+/* The shooting range's data block (actor +0x168; shooting_range_update, shooting_range_message). */
+typedef struct ShootingRangeData {
+    char unknown_00[0x14];
+    float duration;              /* +0x14 total seconds (inferred) */
+    float delay_start_min;       /* +0x18 raise delay range at the start (inferred) */
+    float delay_start_max;       /* +0x1c (inferred) */
+    float delay_end_min;         /* +0x20 ... and at the end (inferred) */
+    float delay_end_max;         /* +0x24 (inferred) */
+    float pass_ratio;            /* +0x28 hit ratio that earns the reward (inferred) */
+    char unknown_2c[0x0c];
+    float time_left;             /* +0x38 (inferred) */
+    float raise_timer;           /* +0x3c (inferred) */
+    int raised;                  /* +0x40 targets raised (inferred) */
+    int hits;                    /* +0x44 targets hit (inferred) */
+} ShootingRangeData;
+#define SHOOTING_RANGE_DATA(actor) ((ShootingRangeData *)((char *)(actor) + 0x168))
+
+/* The holo target's data block (actor +0x168; holo_target_update, holo_target_message). */
+typedef struct HoloTargetData {
+    char unknown_00[0x14];
+    int hits;                    /* +0x14 hits to lower it (inferred) */
+    float time;                  /* +0x18 seconds it stays up (inferred) */
+    char unknown_1c[0x10];
+    int hits_left;               /* +0x2c (inferred) */
+    float timer;                 /* +0x30 (inferred) */
+} HoloTargetData;
+#define HOLO_TARGET_DATA(actor) ((HoloTargetData *)((char *)(actor) + 0x168))
+
 #endif

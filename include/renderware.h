@@ -28,6 +28,38 @@ typedef struct RwBBox {
     RwV3d inf;                   /* +0x0c */
 } RwBBox;
 
+/* The fields of a RenderWare atomic and its geometry the game reads
+ * (offsets verified from the loads in anim_find_atomic_by_tag_cb; model.h's
+ * ATOMIC_* macros and water_mesh.h's WaterMeshAtomic read more of the same
+ * records). */
+typedef struct RpGeometry {
+    char unknown_00[0x20];
+    unsigned char ***materials;  /* +0x20 the material list (inferred) */
+} RpGeometry;
+typedef struct RpAtomic {
+    unsigned char type;          /* +0x00 RwObject type: 1 = atomic (verified) */
+    unsigned char sub_type;      /* +0x01 */
+    unsigned char flags;         /* +0x02 render flags (verified use) */
+    unsigned char private_flags; /* +0x03 */
+    char unknown_04[0x14];
+    RpGeometry *geometry;        /* +0x18 (verified use) */
+} RpAtomic;
+
+/* A frame animation as anim_update reads it (inferred). */
+typedef struct FrameAnim {
+    char unknown_00[0x04];
+    float duration;              /* +0x04 */
+    float time;                  /* +0x08 */
+} FrameAnim;
+
+/* RenderWare's RwVideoMode: 0x18 bytes, which the library fills whole
+ * (verified: camera_set_view_window reads the width, height and flags from +0, +4, +0xc). */
+typedef struct RwVideoMode { int width, height, depth, flags, refresh_rate, format; } RwVideoMode;
+/* A raster's size (verified use: +0xc and +0x10 in camera_set_view_window). */
+typedef struct RwRaster { char unknown_00[0x0c]; int width, height; } RwRaster;
+/* A camera's view window: half-width and half-height tangents (inferred). */
+typedef struct RwV2d { float x, y; } RwV2d;
+
 /* RenderWare functions the model code calls (names from the export). */
 RwMatrix *RwFrameGetLTM(void *frame);                                      /* 0x243668: the frame's world matrix */
 RwMatrix *RwMatrixUpdate(RwMatrix *m);                                     /* 0x23d1a8: clears bits 16 and 17 of the flags word at m+0xc and returns m (verified: disassembly) */
@@ -54,6 +86,29 @@ int RwBBoxContainsPoint(void *box, RwV3d *point) AT(0x23fb68);
 void RwCameraSetFarClipPlane(void *camera, float distance) AT(0x2420d0);
 void RwCameraSetNearClipPlane(void *camera, float distance) AT(0x241ff8);
 int RwEngineGetCurrentVideoMode(void);
+void RwEngineGetVideoModeInfo(RwVideoMode *info, int mode);           /* fills *info for the mode (verified use: camera_set_view_window) */
+void RwCameraSetViewWindow(void *camera, RwV2d *window);              /* args verified from the call */
+void *RwFrameForAllChildren(void *frame, void *callback, void *data);  /* 0x2433f8: calls callback(child, data) for each child frame (verified use) */
+/* The frame-animation and user-data functions (names from the export;
+ * argument lists inferred from the calls unless noted). */
+int rw_userdata_count_arrays_with_data(void *frame);                  /* 0x1f6ad8 */
+const char *rw_userdata_array_get_word(void *array, int index);       /* 0x1f6b38: the string element (inferred) */
+int rw_frameanim_frame_get_id(void *frame);                           /* 0x219f78 */
+const char *rw_frameanim_get_name(void *frame);                       /* 0x219a40 */
+const char *rw_frameanim_track_get_name(void *obj);                   /* 0x219e18 */
+int rw_frameanim_start_named(void *clump, const char *name, float time, int loop, int a3);   /* 0x219708: returns success (inferred; anim_bind_clip_hierarchy uses it, anim_clip_end_cb drops it) */
+void rw_frameanim_stop_named(void *obj, const char *name);            /* 0x2198a8 */
+void rw_frameanim_update_clump(void *clump, float dt);                /* 0x219a48 */
+void rw_frameanim_for_each_animation(void *clump, void *callback, void *data);   /* 0x219970 */
+void rw_frameanim_frame_for_each_track(void *frame, void *callback, void *data);   /* 0x219c18 */
+void rw_frameanim_attach_animation(void *target, const char *name, void *callback, void *data);   /* 0x218fc8 */
+void rw_frameanim_detach_animation(void *obj, const char *name);      /* 0x219268 */
+void *rw_frameanim_frame_find_rotation_track(void *frame, const char *name);      /* 0x219b90 */
+void *rw_frameanim_frame_find_translation_track(void *frame, const char *name);   /* 0x219b00 */
+void rw_frameanim_track_set_rotation_key(void *track, int index, void *quat);     /* 0x219e80 */
+void *rw_frameanim_track_get_rotation_key(void *track, int index);                /* 0x219f20 */
+void rw_frameanim_track_set_translation_key(void *track, int index, void *position);   /* 0x219e20 */
+void *rw_frameanim_track_get_translation_key(void *track, int index);             /* 0x219ee0 */
 void RwFrameForAllObjects(void *frame, void *callback, void *data);     /* 0x2430e8 */
 void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix) AT(0x23c788);
 void RwMatrixMultiply(RwMatrix *dst, void *a, void *b);      /* 0x23d018: args inferred */

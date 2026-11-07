@@ -4,8 +4,6 @@
  * (0x74). Returns 1 when handled, 0 for any other message. */
 #include "gameplay.h"
 
-void prop_change_state(Actor *actor, void *data);   /* 0x12c4c8 */
-void prop_start_turn(Actor *actor, float a, float b);   /* 0x12d2b8 */
 
 int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
 {

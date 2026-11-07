@@ -1,8 +1,8 @@
 /* weapon_delete 0x145ed0: deletes the effect actor it made and stops its
  * running effect. */
+#include "effect.h"
 #include "weapon.h"
 
-void effect_stop(int handle, int a1);   /* 0x17d840 */
 
 void weapon_delete(Weapon *weapon)
 {

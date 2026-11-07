@@ -7,8 +7,8 @@
 #include "player.h"
 #include "screen.h"
 #include "system.h"
+#include "anim.h"
 
-int actor_clip_frame(Actor *actor);
 
 void player_choose_idle_clip(Player *p)
 {

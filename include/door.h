@@ -47,6 +47,16 @@ typedef struct DoorData {
     int blocked;                 /* +0x80 word 32: door_blocked_check found something in the doorway (verified) */
 } DoorData;
 
+/* The invisible door's data block (actor +0x168; invisible_door_update, invisible_door_message): the first words are the door's (DoorData), with the state in word 8. */
+typedef struct InvisibleDoorData {
+    char unknown_00[0x14];
+    int flag_a;                  /* +0x14 trigger that must be set (verified) */
+    int flag_b;                  /* +0x18 second trigger that must be set (verified) */
+    int output;                  /* +0x1c trigger set while open (verified) */
+    int state;                   /* +0x20 (verified) */
+} InvisibleDoorData;
+#define INVISIBLE_DOOR_DATA(actor) ((InvisibleDoorData *)((char *)(actor) + 0x168))
+
 #define DOOR_DATA(actor) ((DoorData *)((char *)(actor) + 0x168))
 #define BODY_FLAGS(body) (*(unsigned int *)((char *)(body) + 0x154))   /* the body's flag word (open) */
 

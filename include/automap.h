@@ -4,6 +4,8 @@
 #ifndef AUTOMAP_H
 #define AUTOMAP_H
 #include "rlh.h"
+#include "strings.h"
+#include "mem.h"
 #include "maths.h"
 #include "renderware.h"
 
@@ -134,13 +136,6 @@ int list_remove(AutomapList *list, AutomapNode *prev, void **data_out);   /* 0x1
 void *list_find(AutomapList *list, void *key);    /* 0x17aed0: nonzero when an item compares equal to key (inferred) */
 extern char automap_label_names[] AT(0x3bd120);   /* the offset table string_lookup reads label names from (open) */
 extern char automap_legend_names[] AT(0x3bcfa0);  /* likewise the legend texts (open) */
-char *string_lookup(void *table, int id);          /* 0x1de578 */
-void *mem_alloc_tracked(int size);                /* 0x1bb7c8 */
-void mem_layer_push(int layer, int a1);           /* 0x1bc7f0 */
-void mem_layer_pop(int layer);                    /* 0x1bc848 */
-void *memset(void *dst, int value, unsigned int size);
-int strcmp(const char *a, const char *b);         /* 0x28e068 */
-int debug_printf(const char *format, ...);
 void automap_reveal(void);
 void automap_explore(void);
 void automap_open(void);

@@ -151,7 +151,7 @@ void ammo_update(Actor *a)
         if (life == 0)
             AMMO_TARGET(a) = 0;
     }
-    if (a == (Actor *)player_scope_zoom) {
+    if (a == (Actor *)guided_projectile) {
         float length = a->box_size_z;
 
         M = (RwMatrix *)&L;   /* as above: right = position, up = camera point, at = offset, pos = forward */

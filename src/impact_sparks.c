@@ -43,11 +43,11 @@ void impact_sparks(RwV3d *position, int count, int life, unsigned char *colour, 
     seg_units = first * 8;   /* spark_segments offset in 36-byte units (verified) */
     gravity = -gravity * (1.0f / 30.0f);
     gravity = gravity * (1.0f / 30.0f);
-    burst->life = life;
+    burst->life_total = life;
     burst->gravity = gravity;
     burst->particle = &spark_particles[first];
     burst->active = count;
-    burst->life_total = life;
+    burst->life = life;
     burst->mote = mote;
     if (mote && particle_texture) {
         burst->texture = particle_texture;

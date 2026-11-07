@@ -5,6 +5,7 @@
  * from the shot's damage plus a random -20..20, capped to 0..255, with a
  * duration from the damage too; doubled for the types 0x12c-0x12d. */
 #include "weapon.h"
+#include "rand.h"
 
 
 void weapon_fire_feedback(Weapon *weapon, int rumble, int alt)

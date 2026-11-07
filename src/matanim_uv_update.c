@@ -6,7 +6,6 @@
 #include "screen.h"
 #include "system.h"
 
-double fmod(double x, double y);   /* 0x2820d0 */
 
 static float wrap8(float x)
 {

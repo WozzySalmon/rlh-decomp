@@ -1,4 +1,5 @@
 /* player_state_machine 0x139e10: Nick's state machine, run each update: picks up a carried item, counts his timers, runs the upper body, then does the current state (idle, talk, wait, stun, use, melee, walks, turns, ladder, script); at the end plays the breath effect on its timer. */
+#include "sound.h"
 #include "player.h"
 #include "path.h"
 #include "item.h"
@@ -9,16 +10,11 @@
 #include "screen.h"
 #include "camera_actor.h"
 #include "npc.h"
+#include "actor.h"
 
 #define FRAME_STEP 0.033333335f
 
 /* Movement helpers shared with the NPCs (prototypes as in npc.h, which cannot be included here). */
-int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);          /* 0x198c50 */
-int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);  /* 0x198cb8 */
-void actor_step_walk_clip(Actor *actor, int clip, float speed);                /* 0x1988d8 */
-int path_follow_step(Actor *actor, int node);                                  /* 0x198dd8 */
-int path_step_walk(Actor *actor, RwV3d *point, float radius);                  /* 0x199500 */
-int voice_over_is_playing(int handle);
 
 void player_state_machine(Player *p)
 {

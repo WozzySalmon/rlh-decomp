@@ -3,6 +3,7 @@
  * is indexed by the side the attacker hit from (actor_hit_side, two-way for
  * 2), any other row at random; 0 when the type has no row. */
 #include "creature.h"
+#include "rand.h"
 
 int creature_side_hit_clip(Creature *creature, Actor *attacker)
 {

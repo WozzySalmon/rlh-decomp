@@ -5,6 +5,8 @@
  * script, ending by setting the next state. Every case returns; the ones
  * that finish a walk set state 0xd (idle). Labels: verified from the
  * disassembly unless marked. */
+#include "script.h"
+#include "sound.h"
 #include "creature_update.h"
 #include "anim.h"
 #include "screen.h"
@@ -12,6 +14,7 @@
 #include "trigger.h"
 #include "path.h"
 #include "gameplay.h"
+#include "weapon.h"
 
 #define CREATURE_TIMER(c) (*(float *)&(c)->field_250)    /* seconds, counted down in 1/30 steps (creature_init clears it) */
 #define CREATURE_REACH(c) (*(float *)&(c)->field_1d0)    /* the radius / speed a walk state is given (cts_change_actor_state command 14) */

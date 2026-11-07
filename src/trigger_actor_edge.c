@@ -1,4 +1,5 @@
 /* trigger_actor_edge 0x19e748: for a trigger that tests every nearby character, runs its actions (mask 1 entering, 2 leaving) with that actor as owner when the actor moved and its test now differs from the test at its previous body position (+0xe0). */
+#include "script.h"
 #include "actor.h"
 #include "trigger.h"
 #include "path.h"

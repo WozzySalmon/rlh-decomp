@@ -1,4 +1,5 @@
 /* player_run_pending_actions 0x139d48: runs the player's pending script action list; when it ends, leaves state 0xc for 1 or 0x29 and runs the path node's actions. */
+#include "script.h"
 #include "player.h"
 #include "path.h"
 

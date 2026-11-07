@@ -1,8 +1,8 @@
 /* actor_upper_event 0x192190: like actor_clip_on_event_frame for the
  * upper clip. */
 #include "actor.h"
+#include "anim.h"
 
-int actor_upper_clip_frame(Actor *actor);   /* 0x192120 */
 
 int actor_upper_event(Actor *actor)
 {

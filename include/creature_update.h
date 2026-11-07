@@ -7,6 +7,7 @@
 #include "creature.h"
 
 int boss57_update(Creature *creature, int stage);          /* 0x1094b8: the boss behaviours return nonzero when they have handled the update (verified) */
+int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x109678 */
 int boss58_update(Creature *creature, int stage);          /* 0x10ad98 */
 int boss5a_update(Creature *creature, int stage);          /* 0x10ae68 */
 int boss_bfg_behaviour(Creature *creature, int stage);     /* 0x10f058 (model group 0x5b) */
@@ -33,18 +34,6 @@ int actor_move_direct(Actor *actor, RwV3d *point, float speed);   /* 0x199ab8 (a
 int creature_gun_ready(Creature *creature);                /* 0x122ec8 */
 void creature_play_alert_clip(Creature *creature, int clip);   /* 0x117290 */
 void creature_queued_shake(Creature *creature);            /* 0x115ab0 */
-void body_enable_collision(Actor *actor);                  /* 0x1a9428 */
-int actor_clip_on_event_frame(Actor *actor);               /* 0x192140 */
-int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
-int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
-int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
-int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance);   /* 0x199710 */
-int voice_over_is_playing(int handle);                     /* 0x155d50 */
-void actor_step_walk_clip(Actor *actor, int clip, float speed);    /* 0x1988d8 */
-int path_follow_step(Actor *actor, int node);              /* 0x198dd8 */
-int path_step_walk(Actor *actor, RwV3d *point, float radius);      /* 0x199500 */
-int actor_is_weapon(void *actor);                          /* 0x1b3eb8 */
-int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
 extern AiRecord creature_default_ai_record AT(0x2b3d70);   /* the AI record a creature has before it is first updated (verified: creature_update compares with it) */
 extern AttackRow creature_pod_attacks[] AT(0x2b5580);      /* attack table of the 0x40 AI flag's hunt (inferred) */
 

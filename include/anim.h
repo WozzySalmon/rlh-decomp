@@ -76,43 +76,74 @@ typedef struct ClipEntry {
 
 extern ClipEntry anim_clip_registry[512] AT(0x4323a0);
 
-/* A model group's record: 0xc0 bytes (the port's animation-rules.md,
- * "the 0xc0-byte record at 0x365100 + group x 0xc0"). */
-typedef struct ModelGroup {
-    void *clump;                 /* +0x00 the group's loaded clump; 0 when none (verified: automap_explore, automap_open test it) */
-    int frame_anims;             /* +0x04 the clump has frame animations (inferred: anim_update) */
-    int interp;                  /* +0x08 it has an interpolator (inferred) */
-    char unknown_0c[0x08];
-    int root_motion;             /* +0x14 the root-motion flag (verified) */
-    char unknown_18[0x04];
-    int user_count;              /* +0x1c instances alive: anim_model_instance adds 1, model_instance_free takes 1 (verified) */
-    char unknown_20[0x04];
-    float scale;                 /* +0x24 (verified) */
-    char unknown_28[0x0c];
-    void *start_record;          /* +0x34 copied into AnimState.record when anim_bind_clip_hierarchy finishes (verified use; meaning open) */
-    char unknown_38[0x08];
-    float frame[3][4];           /* +0x40 the model frame's rows: root motion is turned by it (verified) */
-    char unknown_70[0x50];
-} ModelGroup;
+/* A model group's record: 0xc0 bytes, one per group at 0x3650c0 + group x
+ * 0xc0 (the port's animation-rules.md and match-log.md: model_group_load
+ * copies the name to its start, builds the axis matrix at +0x80, measures
+ * the box and copies the archive record's scale in). The notes counted the
+ * group part from 0x365100 (+0x40 here) and the box part from 0x3650e0
+ * (+0x20): this is the one definition of the fields (verified: the offsets
+ * are those of ModelGroup and ModelBox moved by 0x40 and 0x20; the words
+ * they shared are one field each). */
+typedef struct ModelRecord {
+    char name[0x20];             /* +0x00 the model's name, copied by model_group_load; the length is open (inferred: the box starts at +0x20) */
+    RwV3d size;                  /* +0x20 box size (verified: actor_size_from_model) */
+    char unknown_2c[0x04];
+    RwV3d centre;                /* +0x30 box centre (verified) */
+    char unknown_3c[0x04];
+    void *clump;                 /* +0x40 the group's loaded clump; 0 when none (verified: automap_explore, automap_open test it) */
+    int frame_anims;             /* +0x44 the clump has frame animations (inferred: anim_update) */
+    int interp;                  /* +0x48 it has an interpolator (inferred) */
+    char unknown_4c[0x08];
+    int root_motion;             /* +0x54 the root-motion flag (verified: anim_update); the same word actor_joint_world_matrix / _position test as "the joint's world pose is the frame's LTM" (verified branch, role inferred) */
+    char unknown_58[0x04];
+    int user_count;              /* +0x5c instances alive: anim_model_instance adds 1, model_instance_free takes 1 (verified) */
+    char unknown_60[0x04];
+    float scale;                 /* +0x64 the group's scale (verified: actor_size_from_model, actor_change_model) */
+    char unknown_68[0x0c];
+    void *start_record;          /* +0x74 copied into AnimState.record when anim_bind_clip_hierarchy finishes (verified use; meaning open) */
+    char unknown_78[0x08];
+    float frame[4][4];           /* +0x80 the model's axis matrix (rows of 4 floats, position row at +0xb0): root motion is turned by its first three rows (verified: anim_update) and actor_joint_world_* multiply the pose by it (verified use) */
+} ModelRecord;
 
+extern ModelRecord model_records[] AT(0x3650c0);
+
+/* Two views of the same record for the code that was compiled against them.
+ * The game addresses a group's words from 0x365100 (+0x40 in the record)
+ * and the box words from 0x3650e0 (+0x20); a field read through the record
+ * base builds different address constants, so the files that read these
+ * words keep these views (verified: the linked bytes differ otherwise).
+ * Each field below is the ModelRecord field at the offset noted; new code
+ * should use model_records. */
+typedef struct ModelGroup {
+    void *clump;                 /* record +0x40 clump */
+    int frame_anims;             /* +0x04 = record +0x44 */
+    int interp;                  /* +0x08 = record +0x48 */
+    char unknown_0c[0x08];
+    int root_motion;             /* +0x14 = record +0x54 root_motion */
+    char unknown_18[0x04];
+    int user_count;              /* +0x1c = record +0x5c */
+    char unknown_20[0x04];
+    float scale;                 /* +0x24 = record +0x64 */
+    char unknown_28[0x0c];
+    void *start_record;          /* +0x34 = record +0x74 */
+    char unknown_38[0x08];
+    float frame[3][4];           /* +0x40 = record +0x80 frame (its first three rows) */
+    char unknown_70[0x50];       /* runs on into the next record: only the stride matters */
+} ModelGroup;
 extern ModelGroup model_groups[] AT(0x365100);
 
-/* The box part of a model group's record, indexed by group: the same
- * 0xc0 stride, but starting 0x20 before model_groups' records (verified:
- * actor_size_from_model reads 0x3650e0 + group x 0xc0, and +0x44 there is
- * ModelGroup.scale). */
 typedef struct ModelBox {
-    RwV3d size;                  /* +0x00 box size (verified) */
+    RwV3d size;                  /* +0x00 = record +0x20 size */
     char unknown_0c[0x04];
-    RwV3d centre;                /* +0x10 box centre (verified) */
+    RwV3d centre;                /* +0x10 = record +0x30 centre */
     char unknown_1c[0x04];
     char unknown_20[0x14];
-    int use_frame_ltm;           /* +0x34 nonzero: the joint's world pose is the frame's LTM (actor_joint_world_matrix / _position; verified branch, role inferred) */
+    int use_frame_ltm;           /* +0x34 = record +0x54 root_motion (actor_joint_world_matrix / _position test it; verified branch, role inferred) */
     char unknown_38[0x0c];
-    float scale;                 /* +0x44 the group's scale (verified: the same word as ModelGroup.scale) */
+    float scale;                 /* +0x44 = record +0x64 */
     char unknown_48[0x18];
-    float joint_matrix[16];      /* +0x60 the model's 4x4 (rows of 4 floats, position row at +0x90) that actor_joint_world_* multiply the pose by (verified use) */
-    char unknown_a0[0x20];
+    float joint_matrix[16];      /* +0x60 = record +0x80 frame (all four rows; position row at +0x90) that actor_joint_world_* multiply the pose by (verified use) */
+    char unknown_a0[0x20];       /* runs on into the next record: only the stride matters */
 } ModelBox;
 extern ModelBox model_boxes[] AT(0x3650e0);
 
@@ -130,12 +161,17 @@ int model_group_anim_set(int group);   /* 0x19a918 */
  * (verified: anim_pool_alloc). */
 extern AnimState anim_pool[] AT(0x41f7a0);
 extern int anim_pool_count AT(0x4101a4);
-/* anim_clip_special_rate's three stored words (read as ints; the caller
- * passes them on as a rate argument; values are floats' bits, inferred). */
-extern int anim_rate_clip_104 AT(0x410180);   /* for clip 0x68 */
-extern int anim_rate_clip_1 AT(0x410190);     /* for clip 1 */
-extern int anim_rate_default AT(0x4101a0);    /* for any other clip */
-int anim_clip_special_rate(int clip);                      /* 0x19a7d0 */
+/* The three animation names anim_clip_special_rate chooses from: pointers to
+ * the strings "Open" (0x410178), "Idle" (0x410188) and "default" (0x410198)
+ * (verified: the words in the image). The frame animation they name is
+ * started by name in anim_bind_clip_hierarchy. */
+extern const char *anim_name_clip_104 AT(0x410180);   /* for clip 0x68: "Open" */
+extern const char *anim_name_clip_1 AT(0x410190);     /* for clip 1: "Idle" */
+extern const char *anim_name_default AT(0x4101a0);    /* for any other clip: "default" */
+/* The export's name says "rate" but it returns the frame animation's name
+ * (verified: anim_bind_clip_hierarchy passes the result as the name to
+ * rw_frameanim_start_named; the export name is kept). */
+const char *anim_clip_special_rate(int clip);              /* 0x19a7d0 */
 /* The hierarchy-record table: 128 records of 5 words (0x434ba0). */
 extern int anim_hierarchy_records[128][5] AT(0x434ba0);
 void *anim_clip_find(int group, int clip, ClipRecord **record);   /* 0x19abc0 */
@@ -168,5 +204,15 @@ void anim_upper_reset(AnimState *anim);        /* 0x19b5c8 */
 void anim_upper_start(AnimState *anim);           /* 0x19c170 */
 void anim_upper_update(AnimState *anim);
 void anim_upper_weight(AnimState *anim);
+
+/* The actor's clip counters (Actor.anim; verified: the definitions). Actor is
+ * only named here, since actor.h includes this header. */
+struct Actor;
+int actor_clip_frame(struct Actor *actor);                 /* 0x192110: the lower clip's frame counter */
+int actor_upper_clip_frame(struct Actor *actor);           /* 0x192120: the upper clip's frame counter */
+int actor_clip_on_event_frame(struct Actor *actor);        /* 0x192140: 1 when the lower clip is playing and on its record's event frame */
+int anim_clip_lookup(int clip, int group);                 /* 0x19de48: whether the level registered `clip` for the group's animation set */
+void *anim_find_frame_by_id(AnimState *anim, int id);      /* 0x19cf88: a joint's frame (a model frame) of the animation's clump, 0 none (verified use) */
+void frame_world_position(void *frame, RwV3d *out);        /* 0x1cfcb0: the world position of a RenderWare frame (verified: definition) */
 
 #endif

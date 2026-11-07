@@ -8,6 +8,7 @@
  * the first that reaches `to`. *distance receives the best length (the
  * "far" constant when none). Returns the node to go to next, 0 if no
  * route (verified). */
+#include "script.h"
 #include "path.h"
 
 PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned int flags, int want_distance, float *distance)

@@ -5,8 +5,6 @@
 #include "renderware.h"
 #include "anim.h"
 
-int voice_over_is_playing(int handle);                      /* 0x155d50 */
-int rw_hanim_id_to_index(void *hierarchy, int id);          /* 0x2169c0 */
 
 static unsigned int level_at(const unsigned char *levels, unsigned int i)
 {

@@ -10,7 +10,7 @@ void attach_world_matrix(Attach *attach)
     attach_matrix(attach);
     child = attach->child;
     attach_transform(&attach->world.right, &child->right, &attach->parent_matrix, 0);
-    attach_transform(&attach->world.up, &child->body_pos, &attach->parent_matrix, 0);
+    attach_transform(&attach->world.up, &child->up, &attach->parent_matrix, 0);
     attach_transform(&attach->world.at, &child->forward, &attach->parent_matrix, 0);
     attach_transform(&attach->world.pos, &child->pos, &attach->parent_matrix, 1);
 }

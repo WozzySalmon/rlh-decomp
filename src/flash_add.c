@@ -2,6 +2,7 @@
 #include "burst.h"
 #include "screen.h"
 
+/* Stays here: a four-byte copy of the colour (a helper type; the compiler copies it as a word). */
 typedef struct Rgba { unsigned char c[4]; } Rgba;
 
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour)

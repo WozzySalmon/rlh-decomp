@@ -54,7 +54,6 @@ extern float path_distance_far AT(0x4105a4);   /* the "no route yet" distance pa
 
 PathNode *path_first_link(PathNode *node, PathNode *excluded);                  /* 0x1cb6f8 */
 PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned int flags, int want_distance, float *distance);   /* 0x1cb1d8 */
-int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
 int path_actions_serialize(int mode, char *buffer);                             /* 0x1cbd30 */
 void triangle_normal(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2);             /* 0x1b73b8 */
 
@@ -118,10 +117,10 @@ int world_section_at_fn(RwV3d *point, int hint);   /* 0x1e9188 */
 #include "grid.h"   /* actor_grid and actor_grid_move */
 void matrix_translate_local(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b9238 */
 void matrix_turn_z(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8d08 */
-void matrix_turn_y(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8ba0 */
 void actor_model_center(Actor *actor, RwV3d *out);   /* 0x194a18 */
-float vec3_distance(RwV3d *a, RwV3d *b);
 void segment_query_set_field_44(SegmentQuery *query, unsigned int excluded);   /* 0x1974f0 */
 void path_spline_nearest_on_segment(SplineWalker *w);   /* 0x1937e0 */
+int path_follow_step(Actor *actor, int node);   /* 0x198dd8 */
+int path_step_walk(Actor *actor, RwV3d *point, float radius);   /* 0x199500 */
 
 #endif

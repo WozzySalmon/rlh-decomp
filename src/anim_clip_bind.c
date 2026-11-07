@@ -6,7 +6,6 @@
 #include "anim_hierarchy_types.h"
 #include "anim.h"
 
-void rw_interp_copy_keyframe_data(Hierarchy *to, Hierarchy *from);
 
 void anim_clip_bind(AnimState *anim)
 {

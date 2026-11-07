@@ -4,20 +4,10 @@
  * lowered (when its clip is done: state 0). */
 #include "gameplay.h"
 
-typedef struct HoloData {
-    char unknown_00[0x14];
-    int hits;                    /* +0x14 hits to lower it (inferred) */
-    float time;                  /* +0x18 seconds it stays up (inferred) */
-    char unknown_1c[0x10];
-    int hits_left;               /* +0x2c (inferred) */
-    float timer;                 /* +0x30 (inferred) */
-} HoloData;
-
-void holo_target_lower(Actor *actor, int hit);
 
 void holo_target_update(Actor *actor)
 {
-    HoloData *d = (HoloData *)((char *)actor + 0x168);
+    HoloTargetData *d = HOLO_TARGET_DATA(actor);
     unsigned int *body_word;
 
     switch (ACTOR_STATE(actor)) {

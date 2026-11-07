@@ -72,9 +72,9 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         actor->right.x = v[0];
         actor->right.y = v[1];
         actor->right.z = v[2];
-        actor->body_pos.x = v[4];
-        actor->body_pos.y = v[5];
-        actor->body_pos.z = v[6];
+        actor->up.x = v[4];
+        actor->up.y = v[5];
+        actor->up.z = v[6];
         actor->forward.x = v[8];
         actor->forward.y = v[9];
         actor->forward.z = v[10];

@@ -4,7 +4,6 @@
  * the request's word). Returns 1 when handled. */
 #include "gameplay.h"
 
-void holo_target_lower(Actor *actor, int hit);
 
 int holo_target_message(Actor *actor, int a1, int message, int *data)
 {

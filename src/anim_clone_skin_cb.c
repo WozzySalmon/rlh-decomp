@@ -1,11 +1,10 @@
 /* anim_clone_skin_cb 0x1c1968: atomic callback while a model is cloned (anim->playing holds the class flags then): sets or clears the atomic's collision flag, and for a skinned atomic keeps its skin in anim->instance, gives it the animation's hierarchy when it has none and attaches the skin; returns the atomic. */
+#include "mem.h"
 #include "model.h"
 #include "anim_hierarchy.h"
+#include "anim.h"
+#include "anim_hierarchy_types.h"
 
-void mem_layer_push(int layer, int a1);   /* 0x1bc7f0 */
-void mem_layer_pop(int layer);            /* 0x1bc848 */
-void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88 */
-void anim_attach_skin_to_hierarchy(void *atomic, Hierarchy *hierarchy, void *frame, int from_atomic);   /* 0x19ba20 */
 
 void *anim_clone_skin_cb(void *atomic, AnimState *anim)
 {

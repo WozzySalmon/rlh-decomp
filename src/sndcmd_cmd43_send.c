@@ -1,5 +1,6 @@
 /* sndcmd_cmd43_send 0x15baa8: command 43 (channel, a, u32 b); complains if the channel is not below the stream limit. */
 #include "sound.h"
+#include "system.h"
 
 void sndcmd_cmd43_send(int channel, int a, unsigned int b)
 {

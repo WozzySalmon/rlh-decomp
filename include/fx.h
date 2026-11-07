@@ -8,34 +8,7 @@
 #include "rlh.h"
 #include "maths.h"
 
-/* A burst emitter: 0xa0 bytes, 256 of them (the particle burst table). */
-typedef struct BurstEmitter {
-    RwV3d accel;                 /* +0x00 added to each particle's velocity every update (verified: fx_emitters_update) */
-    float unknown_0c;
-    float unknown_10;
-    float colour_step[4];        /* +0x14 added to each particle's colour key (red, green, blue, alpha) every update, clamped 0..255 (verified) */
-    int count;                   /* +0x24 particles it owns (verified) */
-    int unknown_28;
-    void *particles;             /* +0x2c its run of BurstParticle in the ring (verified) */
-    char unknown_30[0x0c];
-    int active;                  /* +0x3c cleared by fx_emitter_disable (verified) */
-    char unknown_40[4];
-    int per_update;              /* +0x44 particles spawned each update while ticks_left > 0 (verified) */
-    int ticks_left;              /* +0x48 updates it still spawns for (verified) */
-    char unknown_4c[4];
-    RwV3d position;              /* +0x50 where spawned particles start (verified) */
-    float unknown_5c;
-    RwV3d velocity;              /* +0x60 the base velocity of a spawned particle, per second (verified) */
-    float unknown_6c;
-    float spread;                /* +0x70 degrees: each velocity component is scaled by 1 + a random in +-spread/180 (verified) */
-    float spawn_f12;             /* +0x74 the first float argument handed to particle_burst_add (verified; role open) */
-    char unknown_78[4];
-    float colour[4];             /* +0x7c the vec4 handed to particle_burst_add (verified; role open) */
-    char unknown_8c[4];
-    float drag;                  /* +0x90 each update the velocity is scaled by 1 - drag (verified) */
-    char unknown_94[0x0c];
-} BurstEmitter;
-extern BurstEmitter fx_emitters[256] AT(0x462f80);
+/* The burst emitters are the particle bursts (burst.h, particle_bursts at 0x462f80). */
 void fx_emitter_disable(unsigned int index);               /* 0x1bdad8 */
 
 /* One of the 256 spark particles (0x30 bytes at 0x481a30). A burst's
@@ -73,8 +46,8 @@ typedef struct SparkBurst {
     int active;                  /* +0x00 1 while it lives (verified) */
     SparkParticle *particle;     /* +0x04 (verified) */
     float colour[5][4];          /* +0x08 five colour keys, red green blue alpha, from the streak's head to its tail (verified) */
-    int life_total;              /* +0x58 NB: this is the countdown: sparks_update decrements it each update, 0 = dead (verified) */
-    int life;                    /* +0x5c NB: the start value, kept; sparks_update fades by life_total / life (verified) */
+    int life;                    /* +0x58 the countdown: sparks_update decrements it each update, 0 = dead (verified) */
+    int life_total;              /* +0x5c the start value, kept; sparks_update fades by life / life_total (verified) */
     int mote;                    /* +0x60 the argument that picks a mote (1) over a streak (0) (inferred); non-zero also skips the segment set-up (verified) */
     char unknown_64[0x0c];
     float accel_x;               /* +0x70 added to the velocity x each update; 0 for impact_spark_streak_add / impact_sparks (verified: sparks_update) */
@@ -142,6 +115,7 @@ extern int beam_next AT(0x410584);                     /* the next beam slot (gp
 
 int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width, float repeat, float seconds, float fade);   /* 0x1c56d0: the slot index */
 int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh);   /* 0x1c5978 */
-void beam_release(int handle);                                             /* 0x1c6d48 */
+int beam_active(int handle);   /* 0x1c6d70 */
+void beam_release(int handle);   /* 0x1c6d48 */
 
 #endif

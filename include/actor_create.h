@@ -35,7 +35,6 @@ extern int attach_pool_count AT(0x410120);  /* gp-0x6e50 (verified) */
 
 ActorArmor *actor_pool_alloc(void);                          /* 0x18af30: the first free armour slot, 0 if none */
 Actor *actor_create(int kind, int type, RwV3d *pos, RwMatrix *matrix, void *data, int owner, int a6);   /* 0x18b988: owner (-> Actor.owner) is the 6th argument; the 7th is not read (verified) */
-Actor *actor_spawn_item_at(Actor *item);                     /* 0x18bb80 */
 void actor_destroy(Actor *actor, int flags);                 /* 0x18b130 */
 void actor_free_model(Actor *actor);                         /* 0x18b180 */
 void actor_create_body(Actor *actor);                        /* 0x18b1f8 */
@@ -47,7 +46,6 @@ extern ActorKindRecord *actor_kinds[] AT(0x2b7710);
 /* The serial the next actor gets (gp-0x6e68; verified: actor_init stores and increments it). */
 extern int actor_next_serial AT(0x410108);
 
-void body_place_from_actor(Body *body);                      /* 0x1a59e8 */
 void body_ground_probe(Body *body);                          /* 0x1a6a58 */
 void collision_prop_bounds(Body *body);                      /* 0x1a7260 (signature open) */
 void collision_cylinder_bounds(Body *body);                  /* 0x1a7230 (signature open) */

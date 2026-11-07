@@ -2,6 +2,7 @@
  * row of `table` that has no flag and whose clip the model group has;
  * returns its address, or 0. */
 #include "gameplay.h"
+#include "rand.h"
 
 NpcClipEntry *npc_pick_idle_variant(Actor *actor, int type, NpcClipRow *table, int group)
 {

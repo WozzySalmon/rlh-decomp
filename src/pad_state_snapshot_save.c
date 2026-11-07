@@ -1,9 +1,9 @@
 /* pad_state_snapshot_save 0x157e78: runs a pad update, then copies words of the
- * live pad record (0x34fdc0 +0x100..+0x154, +0x18c) into pad_saved. The export
+ * live pad record (pad_ports[0] at 0x34fdc0, +0x100..+0x154, +0x18c) into pad_saved. The export
  * merges 0x157e98 (the copy, a jump from the first routine) into this one. */
 #include "input.h"
 
-#define SAVE(dst, src) pad_saved[dst] = pad_words[(src) / 4]
+#define SAVE(dst, src) pad_saved[dst] = ((PadPortsView *)pad_ports)->words[(src) / 4]
 
 void pad_state_snapshot_save(void)
 {

@@ -50,13 +50,10 @@ int collision_line_hits_world(void *world, RwV3d *from, RwV3d *to);   /* 0x1a2af
 /* The callback collision_line_hits_world passes (a separate routine the export merged; verified): sets *data to 1 and returns 0. */
 void *line_any_hit_cb(void *intersection, void *sector, void *triangle, float distance, int *data) AT(0x1a2ae0);
 int collision_circle_crosses_segment(RwV3d *a, RwV3d *b, RwV3d *centre, float radius);   /* 0x1a2df8: whether the line a-b meets the circle (x and z) at centre: the discriminant 4AC < B*B (verified) */
-float body_radius(Actor *actor);                     /* 0x1a2a18 */
 int collision_probe_down(RwV3d *from, float *out, float distance);   /* 0x1a3928 (arguments inferred) */
 void collision_add_wall_segment(RwV3d *a, RwV3d *b, int kind, float low, float high);   /* 0x1a3c88 */
-void body_place_from_matrix(Body *b);                /* 0x1a5c28 */
 void body_resolve_contact(Body *a, Body *b);         /* 0x1a49f0 */
 void collision_frame_reset(void);                    /* 0x1a3c78 */
-RwV3d *actor_target_position(void *attach);          /* 0x1929b8 */
 
 int *collision_body_list(void);                      /* 0x1a9700: the body vector's count (the address 0x523680) */
 void body_collide_walls(Body *b);                    /* 0x1a63b0 */
@@ -136,7 +133,6 @@ void *collision_min_hit_cb(void *intersection, void *sector, void *triangle, flo
 int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   /* 0x1a37d0 */
 int collision_kind_special(Actor *actor);   /* 0x1a3c48: 1 for kinds 9, 0x13 and 0x44 (verified) */
 void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach);   /* 0x1a3d28 */
-void body_place_from_actor(Body *b);                 /* 0x1a59e8 */
 void collision_box_walls(Body *b);                    /* 0x1a5d60: a body callback (pre_cb / wall_callback; verified: its definition) */
 int body_pair_push_vector(Body *a, Body *b, float *out_push, float *out_depth);   /* 0x1a3f60: nonzero when the two bodies overlap; *out_push gets the push direction (x, z) and *out_depth the penetration depth (verified: its definition) */
 void wall_list_init(WallList *walls);                /* 0x1a2998 */
@@ -147,5 +143,12 @@ int collision_clip_polygon_band(float (*vertices)[4], int count, float (*out)[4]
 int collision_clip_polygon_band_alt(float *vertices, int count, float low, float high, float *a, float *b);   /* 0x1a9cd0: the band clip's other form, for a near-vertical triangle: the two points of the clipped edge (inferred from collision_world_triangle_walls) */
 int collision_circle_rect_push(XzPoint *rect_centre, XzPoint *circle_centre, XzPoint *half, float radius, XzPoint *push, float *depth);   /* 0x1aa8f0: circle against an axis-aligned rectangle; the push direction and depth when they overlap (verified) */
 int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_centre, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, XzPoint *push, float *depth, float radius);   /* 0x1aaaf8: as above for a rectangle turned to the axes (verified) */
+
+/* A world triangle as the sweep's triangle callback receives it (collision_world_triangle_walls; layout open beyond these fields). */
+typedef struct WorldTriangle {
+    RwV3d normal;                /* +0x00 the triangle's vector (verified: the callback copies it as the hit) */
+    char unknown_0c[0x10];       /* open */
+    RwV3d *vertex[3];            /* +0x1c pointers to the three corners (verified) */
+} WorldTriangle;
 
 #endif

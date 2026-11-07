@@ -14,10 +14,10 @@ void player_weapon_attach(Player *p, Weapon *weapon)
         weapon->actor.right.x = m[0];
         weapon->actor.right.y = m[1];
         weapon->actor.right.z = m[2];
-        weapon->actor.body_pos.x = m[4];
-        weapon->actor.body_pos.y = m[5];
+        weapon->actor.up.x = m[4];
+        weapon->actor.up.y = m[5];
         weapon->actor.flags |= ACTOR_MOVED;
-        weapon->actor.body_pos.z = m[6];
+        weapon->actor.up.z = m[6];
         weapon->actor.forward.x = m[8];
         weapon->actor.forward.y = m[9];
         weapon->actor.forward.z = m[10];

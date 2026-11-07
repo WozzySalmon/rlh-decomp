@@ -15,6 +15,7 @@
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
+/* Stays here: only lays out this function's 16-byte stack slots (a vector and a word each). */
 typedef struct Slot { RwV3d v; float pad; } Slot;
 
 /* normalise a slot in place on VU0 (as ammo_init does) */

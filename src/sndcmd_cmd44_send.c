@@ -1,5 +1,6 @@
 /* sndcmd_cmd44_send 0x15bb58: command 44 (stream channel << 8 | parent, SPU channel, three values, a u32); complains about a channel, parent or SPU channel out of range. */
 #include "sound.h"
+#include "system.h"
 
 void sndcmd_cmd44_send(unsigned int channel, unsigned int parent, unsigned int spu, int a, int b, int c, unsigned int d)
 {

@@ -7,8 +7,9 @@
 #include "anim.h"
 #include "renderware.h"
 
-/* The 0xc0-byte model record of group n starts 0x40 before model_groups[n]
- * (verified: anim_model_instance addresses it from 0x3650c0). */
+/* The 0xc0-byte model record of group n (anim.h: ModelRecord, model_records[n]),
+ * written from model_groups, which sits 0x40 into it: this form is what the
+ * code was compiled from (verified: &model_records[n] builds a different address constant). */
 #define MODEL_RECORD(n) ((void *)((char *)model_groups + (n) * 0xc0 - 0x40))
 
 /* RenderWare atomic field offsets used here (verified from the loads):

@@ -1,13 +1,11 @@
 /* anim_model_instance 0x1c1a48: makes an actor's model instance from model group `model`: gives the group its own clump the first time, clones it, counts the user, sets up the frame-animation callbacks, adds it to the collision world, finds the animation hierarchy and clones the skins (anim_clone_skin_cb, with class_flags in anim->playing meanwhile); returns the clump. */
+#include "mem.h"
 #include "model.h"
 #include "anim_hierarchy.h"
 #include "collision.h"
 #include "anim.h"
+#include "anim_hierarchy_types.h"
 
-void mem_layer_push(int layer, int a1);   /* 0x1bc7f0 */
-void mem_layer_pop(int layer);            /* 0x1bc848 */
-void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88 */
-void anim_attach_skin(AnimState *anim, Hierarchy *hierarchy, void *frame, int from_atomic);   /* 0x19b9b8 */
 
 void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags)
 {

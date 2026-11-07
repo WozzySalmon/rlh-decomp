@@ -6,7 +6,6 @@
 #include "path.h"
 #include "save.h"
 
-void actions_mention_line(void *actions, int count, Actor *sender, int message, int data) AT(0x1cbe18);   /* args inferred */
 
 void trigger_use(Trigger *trigger, Actor *sender, int message, int data, void *reply)
 {

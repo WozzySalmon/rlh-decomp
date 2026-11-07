@@ -32,12 +32,9 @@ void actor_anim_tick(Actor *actor);                  /* 0x191b90 */
 void anim_tick(void);                                /* 0x195230 */
 void actor_query_state(Actor *actor, int *question); /* 0x18fa28: the question number in, the answer out */
 int actor_attacked_by_type(Actor *actor, int type);  /* 0x18f8c0 */
-int persist_slot_query(Actor *actor, int kind);      /* 0x18f9a8 (the export's name) */
+int persist_slot_query(Actor *actor, int kind);      /* 0x18f9a8: the export's name; it is not a persistence query, it sends message 0x5b to one kind of actor and returns the answer (per research/helpers.md; not rechecked here, open) */
 
-RwV3d *actor_target_position(void *target);         /* 0x1929b8 */
 
-int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: 1 when the joint was found */
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8: see scriptent.h */
 
 /* 0x196de8: a query around an actor's position; f12 radius, f13 cone angle. */
 ActorQuery *actor_query_around(ActorQuery *query, Actor *actor, float radius, float cone);

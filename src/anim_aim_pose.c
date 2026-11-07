@@ -7,9 +7,8 @@
 #include "water.h"
 #include "renderware.h"
 #include "anim.h"
+#include "anim_hierarchy_types.h"
 
-int rw_hanim_id_to_index(void *hierarchy, int id);               /* 0x2169c0 */
-void *rw_interp_sub_create(void *interp, int index, int a2, int a3);   /* 0x2150b8: args inferred */
 
 int anim_aim_pose(AnimState *anim, RwV3d *origin, RwV3d *facing, RwV3d *target)
 {

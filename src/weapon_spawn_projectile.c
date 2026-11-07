@@ -17,9 +17,8 @@
 #include "player.h"
 #include "rand.h"
 #include "renderware.h"
+#include "bolt.h"
 
-void wave_add_near(RwMatrix *m);       /* 0x186810 */
-void wave_add_near_alt(RwMatrix *m);   /* 0x186918 */
 
 
 static void normalize_vu0(RwV3d *v)
@@ -178,7 +177,7 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
             if (mode & 0x2000) {
                 r->life_frames = -1;
                 r->speed = 8.0f;
-                player_scope_zoom = (int)shot;
+                guided_projectile = (int)shot;
             }
         }
     } else {
@@ -212,7 +211,7 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
         r->tint = (r->flags & 0x34) ? w->tint : 0xffffff;
     }
 
-    if (w->lock_target && (mode & 0x400) && wa != (Actor *)player_scope_zoom) {
+    if (w->lock_target && (mode & 0x400) && wa != (Actor *)guided_projectile) {
         if (w->lock_duration == 0.0f || w->lock_timer == 0.0f)
             ACTOR_FIELD(shot, Actor *, 0x27c) = target;
         else

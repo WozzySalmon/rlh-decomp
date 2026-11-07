@@ -20,6 +20,7 @@
 #include "collision.h"
 
 /* the block of locals: sp+16 .. sp+400 of the original, in 16-byte slots */
+/* Stays here: only lays out this function's 16-byte stack slots (the frame the explosion call reads). */
 typedef struct Slot16 { float f[4]; } Slot16;
 #define VEC(off)  ((RwV3d *)((char *)F + (off) - 16))
 #define FL(off)   (*(float *)((char *)F + (off) - 16))

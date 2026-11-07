@@ -5,6 +5,7 @@
  * candidates; if it is a neighbour it is returned with probability
  * governed by `chance` (a random 0..count+1 below it), and when no other
  * neighbour exists. Otherwise a random candidate; 0 if none (verified). */
+#include "script.h"
 #include "path.h"
 #include "rand.h"
 

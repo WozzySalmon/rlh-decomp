@@ -1,10 +1,10 @@
 /* anim_find_frame_by_id 0x19cf88: looks up the model's frame with `id`: ids below 1000 by walking the clump's frames with anim_find_frame_cb (the result is the last frame visited when the search finished, else 0), ids of 1000 and up by the skin hierarchy's node index. Returns the frame or 0. */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
+#include "renderware.h"
 
-int rw_hanim_id_to_index(void *hierarchy, int id);                            /* 0x2169c0 */
-void RwFrameForAllChildren(void *frame, void *callback, void *data);         /* 0x2433f8 */
-void anim_find_frame_cb(void);                                                /* 0x19c8e8 */
+/* The original drops the walk's result: called through a void type for the same register choice (verified: keeping the result changes one register). */
+#define frame_walk_dropped ((void (*)(void *, void *, void *))RwFrameForAllChildren)
 
 void *anim_find_frame_by_id(AnimState *anim, int id)
 {
@@ -16,7 +16,7 @@ void *anim_find_frame_by_id(AnimState *anim, int id)
     if (!anim || !anim->clump)
         return 0;
     if (id < 1000) {
-        RwFrameForAllChildren(*(void **)((char *)anim->clump + 4), (void *)anim_find_frame_cb, &search);
+        frame_walk_dropped(*(void **)((char *)anim->clump + 4), (void *)anim_find_frame_cb, &search);
         if (!anim_find_done)
             anim_find_current = 0;
     } else {

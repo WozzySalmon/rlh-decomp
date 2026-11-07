@@ -38,10 +38,8 @@ void set_follow_distance(float a, float b, float c, float d);   /* 0x19a790 */
 void shield_effect_attach(float a, float b, Actor *actor, void *atomic, unsigned int colour, int c);   /* 0x1b9e28 */
 void static_set(int id, float *a, float *b, int c, float f);   /* 0x1ba050 */
 void body_set_collision_param(Actor *actor, int flag);  /* 0x1a93f8 */
-void body_enable_collision(Actor *actor);               /* 0x1a9428 */
 void player_set_weapon_enabled(int weapon, int a1, int a2);   /* 0x140818 */
 void journal_add_email(int a0, int a1, int a2);         /* 0x17a3c0 */
 void player_set_breathing(int a0, int a1, int a2);      /* 0x137078 */
 void oneshot_play_prefetched(int slot);                 /* 0x1914c8 */
-void camera_set_shake_enabled(Camera *camera, int flag);   /* 0x1a0718 */
 #endif

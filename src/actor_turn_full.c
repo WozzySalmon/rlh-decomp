@@ -39,7 +39,7 @@ int actor_turn_full(Actor *actor, RwV3d *point, int away, float step)
         quat_to_matrix(&out, q_out);
     }
     actor->right = out.right;
-    actor->body_pos = out.up;
+    actor->up = out.up;
     actor->forward = out.at;
     return reached;
 }

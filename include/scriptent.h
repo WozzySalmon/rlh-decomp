@@ -29,10 +29,21 @@ typedef struct ScriptEntData {
     unsigned int cone;           /* +0x34 view-cone angle passed to actor_in_view_cone (inferred) */
 } ScriptEntData;
 
+/* The one-frame trigger's data block (actor +0x168): the same first fields as
+ * ScriptEntData, then the watched actor and a mode. */
+typedef struct OneFrameTriggerData {
+    char unknown_00[0x14];
+    int flag_a;                  /* +0x14 must be set; cleared on firing (verified) */
+    int flag_b;                  /* +0x18 must be set; cleared on firing (verified) */
+    int output;                  /* +0x1c set for one update (verified) */
+    int flag_blocked;            /* +0x20 must be clear; cleared on firing (verified) */
+    int watched_decl;            /* +0x24 declaration index of the watched actor (verified) */
+    int mode;                    /* +0x28 0 none, 0xb: watched actor's health, 0x1d/0x1e: the global flag (verified) */
+} OneFrameTriggerData;
+
 #define SCRIPTENT(a) ((ScriptEntData *)ACTOR_DATA(a))
 #define SCRIPTENT_READY 1        /* actor +0x270 state: armed (verified) */
 
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8; behind (may be 0) gets 0, or 1 when the target is outside the cone but in front of the viewer's side (dot >= 0; inferred) */
 /* scriptent_use_message 0x102460 is declared in gameplay.h: (actor, sender (a1), message, data, data2 (open)). */
 void scriptent_update_common(Actor *actor);   /* 0x102748 */
 void movie_player_fire(Actor *actor);                /* 0x102280 */

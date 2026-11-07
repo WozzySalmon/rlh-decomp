@@ -2,12 +2,11 @@
 #include "camera_actor.h"
 #include "camera.h"
 #include "collision.h"
-
-typedef struct ViewWindowSize { float x, y; } ViewWindowSize;
+#include "renderware.h"
 
 int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *no_minimum)
 {
-    ViewWindowSize *window = (ViewWindowSize *)((char *)game_view + 0x68);   /* RwCamera's view window (verified) */
+    RwV2d *window = (RwV2d *)((char *)game_view + 0x68);   /* RwCamera's view window (verified) */
     RwMatrix *view = (RwMatrix *)&game_camera.view[0][0];
     RwV3d corner[5];
     RwV3d p;

@@ -38,4 +38,6 @@ int cnd_test_inventory(int *args);                                   /* 0x1c8410
 int cnd_test_item_in_hand(Actor *actor, int *args);                  /* 0x1c8538 */
 int cnd_test_actor_state(Actor *actor, int *args);                   /* 0x1c88f8 */
 
+int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 (verified: src/script_run_actions.c) */
+
 #endif

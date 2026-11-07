@@ -1,12 +1,6 @@
 /* collision_world_triangle_walls 0x1a2ea8: the sweep's triangle callback (collision_sweep_world's query in `data`). A vertical triangle (|normal.y| < 0.001) adds the wall segment where it meets the query's height band. A steeper-than-walkable one (|normal.y| < 0.6, or 0.5 when the query's flag is set) is clipped to the band and each of its edges whose line crosses the sweep's circle adds a wall segment. Either way, when it counted, the nearest hit so far (fraction, normal) is updated. Always returns the triangle. */
 #include "collision.h"
 
-typedef struct WorldTriangle {
-    RwV3d normal;                /* +0x00 the triangle's vector (verified: the callback copies it as the hit) */
-    char unknown_0c[0x10];
-    RwV3d *vertex[3];            /* +0x1c pointers to the three corners (verified) */
-} WorldTriangle;
-
 void *collision_world_triangle_walls(void *intersection, void *sector, void *triangle, float distance, void *data)
 {
     WorldTriangle *tri = triangle;

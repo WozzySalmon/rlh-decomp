@@ -21,7 +21,7 @@ void actor_set_body_position(Actor *actor, RwV3d *to)
     if (actor->attach)
         up = (RwV3d *)((char *)path_point_position(actor->attach) + 0x10);
     else
-        up = &actor->body_pos;
+        up = &actor->up;
     axis = *up;
     offset.x = half * axis.x;
     offset.y = half * axis.y;

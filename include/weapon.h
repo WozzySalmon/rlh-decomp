@@ -7,6 +7,7 @@
 #include "rlh.h"
 #include "actor.h"
 #include "gameplay.h"
+#include "ammo.h"   /* AmmoRecord (weapon_spawn_projectile) */
 
 #define WEAPON_FIRST_TYPE 0x11f   /* weapon types run 0x11f.. (pistol 0x11f, rifle 0x120; the port's player-rules.md) */
 #define WEAPON_TYPE_COUNT 20      /* slots of the tables below (verified: 0x14 bound in player_cycle_weapon) */
@@ -107,10 +108,8 @@ extern int ammo_reserve[WEAPON_TYPE_COUNT] AT(0x2b8af0);
  * (verified: player_add_inventory_item, player_cycle_weapon). */
 extern int weapon_class_slots[3] AT(0x2b8b40);
 
-int actor_is_weapon(void *actor);                      /* 0x1b3eb8: non-null and class (+0x20) 0xc */
 Weapon *inventory_take_into_slot(Weapon *item, int slot);   /* 0x1b3b98 */
 int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4);   /* 0x148f10 (verified: its definition; callers holding the weapon as an Actor * cast it) */
-void inventory_set_weapon_cursor(int slot);            /* 0x175dd8 */
 int attach_to_joint(Actor *owner, Actor *item, int joint);   /* 0x192bd0: 1 attached, 0 when the owner has no such joint (verified: definition) */
 
 /* ---- muzzle, trace, impacts and feedback (batch 0x141c08-0x1468a8) ---- */
@@ -140,6 +139,7 @@ typedef struct MuzzleLightRecord {
     int word47, word48;          /* +0xbc +0xc0 cleared */
     char unknown_c4[0x0c];
 } MuzzleLightRecord;
+void muzzle_light_template(int word8, float word10, float word12);   /* 0x145280 (verified: src/muzzle_light_template.c) */
 extern MuzzleLightRecord muzzle_light_record AT(0x412e80);
 
 /* Rumble tuning floats read by weapon_fire_feedback (values at boot: 1.5, 0, 0.4, 0.0023; verified addresses). */
@@ -149,8 +149,8 @@ extern float rumble_duration_cap AT(0x40f874);
 extern float rumble_duration_scale AT(0x40f878);
 /* The sound handle of the loop type 0x129 plays (stopped by weapon_update; inferred). */
 extern int weapon_loop_sound AT(0x40f850);
-/* Nonzero: weapon_update leaves a beam alone (meaning open). */
-extern int weapon_beam_suspended AT(0x40f738);
+/* Nonzero while the scope view is on: weapon_update leaves a beam alone (inferred; was named weapon_beam_suspended). */
+extern int scope_view_active AT(0x40f738);
 /* Two 4-byte colours (RGBA) weapon_world_impact uses for hit kind 9 (verified addresses). */
 extern unsigned char impact_colour_a[4] AT(0x40f898);
 extern unsigned char impact_colour_b[4] AT(0x40f8a0);
@@ -162,8 +162,6 @@ extern Actor *reticle_target AT(0x40f8a4);
 extern unsigned int reticle_tick AT(0x40f8ac);
 void hud_reticle_set(float closed, float f13, RwV3d *position);   /* 0x1724c8: the reticle's world position, closed fraction f12 (inferred) */
 
-void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88: a model frame, 0 none */
-void frame_world_position(void *frame, RwV3d *out);     /* 0x1cfcb0 */
 int weapon_muzzle_position(Weapon *weapon, RwV3d *out);   /* 0x1452f0: 1 if a frame gave it */
 int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *actor_point, RwV3d *point, int flag, int flag2);   /* 0x145430 */
 void weapon_play_impact(RwV3d *position, int sound);    /* 0x145660 */
@@ -192,5 +190,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point)
 void weapon_spend_rounds(Weapon *weapon);                         /* 0x148408 */
 void weapon_throw(Weapon *weapon);                         /* 0x1460b8 */
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind);   /* 0x1468a8 */
+int actor_is_weapon(void *actor);   /* 0x1b3eb8: non-null and class (+0x20) 0xc */
+Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl);   /* 0x148558 (args inferred) */
 
 #endif

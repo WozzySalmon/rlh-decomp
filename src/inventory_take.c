@@ -4,8 +4,8 @@
  * (flags bit 27; inferred). */
 #include "inventory.h"
 #include "gameplay.h"
+#include "actor.h"
 
-Actor *actor_spawn_item_at(Actor *actor);
 
 Weapon *inventory_take(Weapon *item)
 {

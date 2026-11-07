@@ -5,6 +5,7 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 #include "rlh.h"
+#include "gameplay.h"
 #include "actor.h"
 #include "cone.h"
 
@@ -62,11 +63,5 @@ void platform_raise(Actor *actor) AT(0x1ce030);
 void platform_lower(Actor *actor) AT(0x1ce0c0);
 extern float platform_rider_lift AT(0x410608);       /* added to a standing player's height by platform_update (verified use; value open) */
 
-void *anim_find_frame_by_id(AnimState *anim, int id);                           /* 0x19cf88 */
-void frame_world_position(void *frame, RwV3d *out);                             /* 0x1cfcb0 */
-RwV3d *actor_target_position(void *attach);                                     /* 0x1929b8 */
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
-void actor_delete(Actor *actor);                                                /* 0x18bdc8 */
 
 #endif

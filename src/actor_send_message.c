@@ -7,6 +7,7 @@
 #include "actor_update.h"
 #include "system.h"
 #include "timer.h"
+#include "cone.h"
 
 #define MSG_VOICE_OVER     0x30   /* data = voice-over id */
 #define MSG_PLAY_SOUND     0x31   /* *data = sound id */
@@ -63,7 +64,7 @@ int actor_send_message(Actor *actor, Actor *sender, int message, int data, void 
         if (actor->attach)
             axis = (float *)((char *)path_point_position(actor->attach) + 0x10);
         else
-            axis = &actor->body_pos.x;
+            axis = &actor->up.x;
         ((RwV3d *)out)->x = base->x + half * axis[0];
         ((RwV3d *)out)->y = base->y + half * axis[1];
         ((RwV3d *)out)->z = base->z + half * axis[2];

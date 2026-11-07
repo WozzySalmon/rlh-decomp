@@ -95,7 +95,7 @@ int actor_segment_test(SegmentQuery *query)
         }
         a = query->current;
         if (a->attach == 0)
-            bp = &a->body_pos;
+            bp = &a->up;
         else
             bp = (RwV3d *)((char *)path_point_position(a->attach) + 0x10);
         a = query->current;

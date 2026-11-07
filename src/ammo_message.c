@@ -9,7 +9,6 @@
 #include "weapon.h"
 #include "actor.h"
 
-void muzzle_light_template(int word8, float word10, float word12);   /* 0x145280 */
 
 /* A word of the effect container's record (the effect ids; at +0x168 + offset; verified offsets). */
 #define CONTAINER_WORD(off) (*(int *)((char *)effect_container + 0x168 + (off)))
@@ -86,9 +85,9 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         actor->right.x = m[0];
         actor->right.y = m[1];
         actor->right.z = m[2];
-        actor->body_pos.x = m[4];
-        actor->body_pos.y = m[5];
-        actor->body_pos.z = m[6];
+        actor->up.x = m[4];
+        actor->up.y = m[5];
+        actor->up.z = m[6];
         actor->forward.x = m[8];
         actor->forward.y = m[9];
         actor->forward.z = m[10];
@@ -232,7 +231,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         return 1;
     if (!weapon_muzzle_position((Weapon *)sender, &muzzle))
         return 1;
-    if (weapon_beam_suspended != 0)
+    if (scope_view_active != 0)
         return 1;
     muzzle.x += offset[0];
     muzzle.y += offset[1];

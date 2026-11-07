@@ -39,7 +39,6 @@ extern RingFx ring_fx_slots[4] AT(0x3bbd30);
 extern int ring_fx_mask AT(0x410678);
 void ring_fx_advance(RingFx *slot);    /* 0x1d1ab8 */
 
-void cinematic_mode_set(int mode);
 void ring_fx_update(void);
 
 #endif

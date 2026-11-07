@@ -3,19 +3,11 @@
 #include "system.h"
 #include "renderware.h"
 
-/* RenderWare's RwVideoMode: 0x18 bytes, which the library fills whole (verified: the width, height and flags are read from +0, +4, +0xc). */
-typedef struct VideoModeInfo { int width, height, depth, flags, refresh_rate, format; } VideoModeInfo;
-typedef struct RasterSize { char unknown_00[0x0c]; int width, height; } RasterSize;
-typedef struct ViewWindow { float x, y; } ViewWindow;
-
-void RwEngineGetVideoModeInfo(VideoModeInfo *info, int mode);
-void RwCameraSetViewWindow(void *camera, ViewWindow *window);
-
 void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float fov_y, float aspect)
 {
-    VideoModeInfo info;
+    RwVideoMode info;
     WindowRect local;
-    ViewWindow window;
+    RwV2d window;
     float tan_x, tan_y, divisor;
 
     /* The first tangent is divided by f30, which the original never sets:
@@ -35,7 +27,7 @@ void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float
             local.width = info.width;
             local.height = info.height;
         } else {
-            RasterSize *raster = *(RasterSize **)((char *)game_view + 0x60);
+            RwRaster *raster = *(RwRaster **)((char *)game_view + 0x60);
 
             local.width = raster->width;
             local.height = raster->height;

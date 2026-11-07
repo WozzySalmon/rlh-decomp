@@ -4,6 +4,7 @@
 #ifndef BOLT_H
 #define BOLT_H
 #include "rlh.h"
+#include "renderware.h"
 
 typedef struct BoltColour { unsigned char rgba[4]; } BoltColour;
 
@@ -63,5 +64,7 @@ typedef struct WaveSystem {
     WaveRing *active;            /* +0x504 active list (verified) */
 } WaveSystem;
 extern WaveSystem wave_system AT(0x3140f0);
+void wave_add_near(RwMatrix *m);   /* 0x186810 */
+void wave_add_near_alt(RwMatrix *m);   /* 0x186918 */
 
 #endif

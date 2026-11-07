@@ -3,6 +3,7 @@
  * 1 if the model has none of them, else a random one it has that is not the
  * current clip. */
 #include "gameplay.h"
+#include "rand.h"
 
 int npc_talk_clip(Actor *actor)
 {

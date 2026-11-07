@@ -40,7 +40,6 @@ void item_highlight(Actor *item);                                 /* 0x127158: s
 void item_unhighlight(Actor *item);                               /* 0x127168: state 2 */
 void item_draw_viewer(float scale, Actor *item, RwV3d *position, int a3);   /* 0x126c48: message 0x24's viewer display (args inferred) */
 int item_serialize(Actor *actor, int mode, char *buffer);         /* 0x1275f8 */
-Actor *actor_spawn_item_at(Actor *item);                          /* 0x18bb80: a copy of the item (inferred; used by item_use) */
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x126bd0 */
 void health_item_update(Actor *actor);                            /* 0x126bc8 */
 int health_item_init(Actor *actor);                               /* 0x126c40 */

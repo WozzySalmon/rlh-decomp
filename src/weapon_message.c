@@ -24,7 +24,6 @@
 #include "player.h"
 #include "rand.h"
 
-Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl);   /* 0x148558 */
 
 /* The huge radius the unaimed shot's first segment query gets (0x7cf0bdc2
  * as a float; verified from the lui / ori, its meaning open). */
@@ -66,7 +65,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
             if (holder->attach)
                 m = (RwMatrix *)path_point_position(holder->attach);
             self->right = m->right;
-            self->body_pos = m->up;
+            self->up = m->up;
             self->forward = m->at;
             actor_rotate_y(self, 0x200);
             weapon_throw(w);
@@ -239,7 +238,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         return 1;
     case 0x2f:
         self->right.x = fdata[0]; self->right.y = fdata[1]; self->right.z = fdata[2];
-        self->body_pos.x = fdata[4]; self->body_pos.y = fdata[5]; self->body_pos.z = fdata[6];
+        self->up.x = fdata[4]; self->up.y = fdata[5]; self->up.z = fdata[6];
         self->forward.x = fdata[8]; self->forward.y = fdata[9]; self->forward.z = fdata[10];
         return 1;
     case 0x49:

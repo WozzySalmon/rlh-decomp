@@ -2,6 +2,7 @@
 #ifndef ANIM_FRAMES_H
 #define ANIM_FRAMES_H
 #include "anim.h"
+#include "renderware.h"
 
 /* The frame animation anim_set_end_callback attaches its callbacks to
  * (read as the first argument of rw_frameanim_attach_animation; who sets
@@ -48,6 +49,27 @@ extern LipRecord *lip_records AT(0x4109a8);    /* lip_record_count of them (veri
 extern int lip_record_count AT(0x4109e0);
 /* 0x1eb518: starts lip sync for a voice line: fills *out from its record, pauses the voice (verified); 1 when the line has a record, else 0 with out->levels cleared. */
 int voice_lip_data(int line, int handle, LipSync *out);
+
+/* The frame-search callback's data: the id wanted (verified). */
+typedef struct FrameSearch { int id; } FrameSearch;
+/* The frame walk's data, built by anim_clump_pose_to_keys (verified from its caller). */
+typedef struct PoseKeysInfo {
+    const char *from;            /* +0x00 the animation whose key 0 becomes key 1 (anim_clip_special_rate's name) */
+    const char *to;              /* +0x04 the animation written ("blend") */
+    void *root_frame;            /* +0x08 the root frame, which uses its own pose for both keys */
+} PoseKeysInfo;
+
+/* Frame-walk callbacks (RwFrameForAllChildren / rw_frameanim_*; signatures verified from the definitions). */
+void *anim_find_frame_cb(void *frame, FrameSearch *info);                      /* 0x19c8e8 */
+RpAtomic *anim_find_atomic_by_tag_cb(RpAtomic *atomic, const unsigned char *tag);   /* 0x19c868 */
+void *anim_clip_end_cb(void *obj, void *frame, AnimState *anim, float time);   /* 0x19c360 */
+void *anim_frame_detach_named_cb(void *frame, void *unused, void *obj);        /* 0x19c820 */
+void *anim_set_end_callback(void *obj, AnimState *anim);                       /* 0x19c548 */
+void *anim_set_end_callbacks_frame(void *frame, void *anim);                   /* 0x19c5e8 */
+/* anim_lip_sync 0x19d4f0: also reads the line (a1) (verified). npc.h's TalkLine
+ * is the same record as LipSync; creature_message calls it without a second
+ * argument, as the original does (a1 is whatever it holds then; open). */
+void anim_lip_sync(AnimState *anim, LipSync *lip);
 
 /* Two routines of the animation code no export entry names (callbacks/helpers
  * the frame-animation code calls): */

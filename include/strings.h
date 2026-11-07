@@ -12,5 +12,6 @@ extern int string_offset_from_105 AT(0x4112d8);   /* ids 0x105 to 0x109 */
 extern int string_offset_from_10a AT(0x4112dc);   /* ids 0x10a to 0x11e */
 extern int string_offset_from_11f AT(0x4112e0);   /* ids 0x11f to 0x134 */
 extern int string_offset_from_135 AT(0x4112e4);   /* ids 0x135 up */
+char *string_lookup(void *table, int id);          /* 0x1de578 */
 
 #endif

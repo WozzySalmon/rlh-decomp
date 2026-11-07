@@ -78,7 +78,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
         col_a[2] = col_b[2] = col[2];
         col_a[3] = 0xff;
         col_b[3] = 0;
-        if (weapon_beam_suspended) {
+        if (scope_view_active) {
             RwV3d eye;
 
             camera_eye_position(&eye, &game_camera);
@@ -94,7 +94,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
         step.x = dir.x * 0.1f;
         step.y = dir.y * 0.1f;
         step.z = dir.z * 0.1f;
-        if (weapon->beam == 0 || weapon_beam_suspended != 0) {
+        if (weapon->beam == 0 || scope_view_active != 0) {
             beam_start = muzzle;
             beam_end = hit_copy;
             weapon->beam = beam_create(&beam_start, &beam_end, *(unsigned int *)col_a, 1,

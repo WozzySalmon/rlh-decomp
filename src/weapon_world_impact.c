@@ -4,13 +4,13 @@
  * 3 sparks thrown along the holder's forward; hit_kind 9 leaves a decal of
  * two fixed colours instead. Then plays one of three hit sounds there (the
  * alternate when mode_flags is negative and it is set). */
+#include "decal.h"
 #include "attach.h"
 #include "weapon.h"
 #include "fx.h"
+#include "rand.h"
 
-float rand_bell(void);   /* 0x1cf778 */
 
-void decal_add(RwV3d *position, int type, RwV3d *normal, unsigned char *colour, unsigned char *colour2, float size);   /* 0x1deb98 */
 
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind)
 {

@@ -1,4 +1,5 @@
 /* trigger_fire 0x19e168: a trigger changed state: writes its output flag by type and mode, on entering clears its entry flag and sends its message, then runs its actions (mask 1 entering, 2 leaving) with `actor` as owner. */
+#include "script.h"
 #include "actor.h"
 #include "trigger.h"
 #include "path.h"

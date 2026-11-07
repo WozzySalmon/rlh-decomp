@@ -2,6 +2,7 @@
  * to sndcmd_buffer, counts it in word 0 and closes it. Prints an error when none
  * is open, or when the buffer (1024 words) would overflow (verified). */
 #include "sound.h"
+#include "system.h"
 
 
 void sndcmd_send(void)

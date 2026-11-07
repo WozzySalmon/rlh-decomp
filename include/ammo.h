@@ -103,6 +103,7 @@ extern unsigned char ammo_colour_impact[4] AT(0x40f8d0);   /* the decal colour o
 extern unsigned char ammo_colour_default_a[4] AT(0x40f8e8);
 extern unsigned char ammo_colour_default_b[4] AT(0x40f8f0);
 void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8 */
+int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned char *b);   /* 0x1c6da0 (args inferred) */
 void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14);   /* 0x1c3e80 (args inferred) */
 void smoke_trail_emit(int handle, RwV3d *position, int count, float f12, float f13, float f14);   /* 0x1c6fd0 (args inferred) */
 void ammo_homing_move(RwV3d *out, Actor *ammo);        /* 0x14c760: the step of a homing projectile (args inferred) */
@@ -112,7 +113,6 @@ void shot_smoke_streak(float size, float life, float delay, float growth, float 
 int weapon_any_actor_near(RwV3d *position, int owner_is_kind7, float radius);   /* 0x14b548 (args inferred) */
 /* special_fx_spawn 0x1d4928: spawns a special-fx actor (ammo_release's after-effect); the integer arguments are AmmoRecord.fx_b and fx_a, then a position, a matrix and the projectile; the float is AmmoRecord.fx_scale (roles open). */
 void special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source);
-void beam_release(int handle);             /* 0x1c6d48 */
 
 /* A spent cartridge (kind 0x1b actor; made by weapon_eject_shell), the
  * record at +0x168; ammo_cartridge_update bounces it on its floor. */
@@ -133,5 +133,7 @@ typedef struct Cartridge {
 
 void ammo_cartridge_update(Cartridge *cartridge);   /* 0x14f850 */
 void ammo_lob_at_target(Actor *actor);                               /* 0x14e830 */
+int particle_trail_alloc(int a0, float f12, float f13);   /* 0x1c3d78 (args inferred) */
+void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
 
 #endif

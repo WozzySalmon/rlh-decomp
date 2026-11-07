@@ -2,9 +2,6 @@
 #include "water.h"
 #include "water_mesh.h"
 
-/* The model record reaches its geometry through a pointer at +8, 0x28 before which the geometry pointer sits (verified). */
-typedef struct WaterModel { char unknown_00[0x08]; char *inner; } WaterModel;
-
 /* The length of the first three floats of the game camera, by vsqrt on VU0 (verified). */
 static float vu0_length3(void *p)
 {

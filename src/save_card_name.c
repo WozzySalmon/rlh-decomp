@@ -4,6 +4,7 @@
 #include "save.h"
 #include "card.h"
 #include "screen.h"
+#include "system.h"
 
 void save_card_name(int unused, char *name)
 {

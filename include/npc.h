@@ -7,6 +7,7 @@
 #ifndef NPC_H
 #define NPC_H
 #include "rlh.h"
+#include "sound.h"
 #include "actor.h"
 #include "anim.h"
 #include "path.h"
@@ -23,9 +24,9 @@ typedef struct NpcStats {
     char unknown_0c[0x04];
     float turn_rate;             /* +0x10 the turn functions' rate (verified use) */
     unsigned int near_range;     /* +0x14 npc_target_in_range's reach, as a float (inferred) */
-    char unknown_18[0x04];
+    int field_18;                /* +0x18 npc_init_stats copies the type record's word +0x18 here (verified copy; meaning open) */
     unsigned int far_range;      /* +0x1c scaled by the target's answer to message 0x39 (inferred) */
-    char unknown_20[0x04];
+    float field_20;              /* +0x20 npc_init_stats copies the spawn record's float +0x20 here (verified copy; meaning open) */
 } NpcStats;
 
 /* A shot's row (npc_state_shoot): the clip to play, then the two frames that fire (low byte, next byte). */
@@ -157,40 +158,23 @@ void npc_start_clip_unless_playing(Actor *actor, int clip, int mode);   /* 0x130
 int npc_roll_idle_variant(Actor *actor);                           /* 0x130e20 */
 int npc_idle_clip(Actor *actor);                                   /* 0x134108 */
 int npc_look_for_target(Actor *actor, int a1);                     /* 0x134298 */
-int actor_route_to_node(Actor *actor, int index);                  /* 0x194000 */
-int actor_clip_frame(Actor *actor);                                /* 0x192110 */
-int actor_clip_done(Actor *actor);                                 /* 0x1920e0 */
 int actor_follow_step(Actor *actor, int a1);                       /* 0x19a2c0 */
-int voice_over_is_playing(int handle);                             /* 0x155d50 */
 void body_use_cylinder(Actor *actor);                              /* 0x1a78d0 */
-void actor_step_walk_clip(Actor *actor, int clip, float speed);    /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
-void actor_step_run_clip(Actor *actor, int clip, float speed);     /* 0x1989c8 */
-int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
-int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
 int actor_play_and_turn(Actor *actor, int clip, float rate);       /* 0x198d20 */
 void actor_play_and_back_step(Actor *actor, int clip, float speed); /* 0x198b08 */
 void move_forward_step(Actor *actor, float step);                  /* 0x198748: adds step x the facing axis to the per-update velocity (+0xf0) */
 void actor_slide_step(Actor *actor, float step);                   /* 0x198800: the same along the negated right axis */
 void actor_play_and_slide(Actor *actor, int clip, float step);     /* 0x198920 */
 void move_blend(Actor *actor, float from, float to, float t, int clip, int arg);   /* 0x198a38 */
-int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /* 0x198d88: 1 when the turn reaches the point (actor_turn_flat's result; args verified from the callee) */
 int actor_turn_flat(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18c580: yaw-only turn by up to `radians` toward the point (away: the opposite way); 1 when it reaches it (verified) */
 int actor_turn_full(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18c8c0: full 3D turn by slerp; 1 when it reaches it (verified) */
 int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *direction);   /* 0x18c460 */
 int actor_turn_dispatch(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18cb00: actor_turn_flat (turn_mode bit 0) or actor_turn_full; takes actor_turn_flat's arguments */
 void actor_aim_at_target(Actor *actor, Actor *target, int upper);  /* 0x196ae8 */
 int anim_aim_pose(AnimState *anim, RwV3d *from, RwV3d *forward, RwV3d *to);   /* 0x19d088: 0 when the aim is out of reach (flags2 bit 0x4000000 set then; args inferred from actor_aim_at_target) */
-void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */
 void actor_speed_scale_add(Actor *actor, float speed);              /* 0x198f98: raises the speed ramp (+0x2a0) */
-void actor_start_idle(Actor *actor);                               /* 0x198f00 */
-int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
-int path_step_walk(Actor *actor, RwV3d *point, float radius);      /* 0x199500 */
-int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance);   /* 0x199710 */
-int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
 int actor_back_away_step(Actor *actor, RwV3d *point, float distance);   /* 0x199808: backs away from the point with the backstep clip (0x2b) until `distance`; 1 when far enough */
-int actor_close_in_on_target(Actor *actor, Actor *target, float a2, float a3, int a4);   /* 0x199b58 */
 int actor_strafe_around(Actor *actor, Actor *target, float radius, int a3);   /* 0x19a110 */
-int path_follow_step(Actor *actor, int node);                      /* 0x198dd8 */
 int npc_state_shoot(Actor *actor);                                 /* 0x1343c8 */
 int npc_engage_unarmed(Actor *actor);                              /* 0x1352a8 */
 void npc_engage_armed(Actor *actor);                                /* 0x134be8 */

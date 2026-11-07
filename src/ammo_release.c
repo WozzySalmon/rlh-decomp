@@ -10,6 +10,7 @@
 #include "player.h"
 #include "system.h"
 #include "effect.h"
+#include "fx.h"
 
 /* A word of the effect container's record (the effect ids ammo_release
  * starts; the container actor at +0x168 + offset; verified offsets). */
@@ -74,7 +75,7 @@ void ammo_release(Actor *actor)
                     if (attach)
                         path_point_position(attach);
                     actor->right.x = 1.0f; actor->right.y = 0.0f; actor->right.z = 0.0f;
-                    actor->body_pos.x = 0.0f; actor->body_pos.y = 1.0f; actor->body_pos.z = 0.0f;
+                    actor->up.x = 0.0f; actor->up.y = 1.0f; actor->up.z = 0.0f;
                     actor->forward.x = 0.0f; actor->forward.y = 0.0f; actor->forward.z = 1.0f;
                     attach = actor->attach;
                 }
@@ -91,8 +92,8 @@ void ammo_release(Actor *actor)
         at = attach ? path_point_position(attach) : &actor->right;
         special_fx_spawn(r->fx_scale, r->fx_b, r->fx_a, pos, at, actor);
     }
-    if ((int)actor == player_scope_zoom)
-        player_scope_zoom = 0;
+    if ((int)actor == guided_projectile)
+        guided_projectile = 0;
     if (r->beam)
         beam_release(r->beam - 1);
     {

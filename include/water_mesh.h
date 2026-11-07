@@ -20,4 +20,9 @@ typedef struct WaterMeshGeometry {
 
 typedef struct WaterMeshAtomic { char unknown_00[0x18]; WaterMeshGeometry *geometry; } WaterMeshAtomic;
 
+/* A water grid's model record, as water_ripple_step reaches the geometry:
+ * the pointer at +8 sits 0x28 after the geometry pointer (verified: the
+ * loads; the record's own type is open). */
+typedef struct WaterModel { char unknown_00[0x08]; char *inner; } WaterModel;
+
 #endif

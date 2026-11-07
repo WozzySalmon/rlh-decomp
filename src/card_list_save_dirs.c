@@ -1,6 +1,7 @@
 /* card_list_save_dirs 0x1af178: lists the game's save directories on a card port ("BASLUS-20037*", skipping the "RLHSet" one) into card->saves[port]: for each, reads its contents (sceMcGetDir again) and records its attribute, size, name and save time (converted from JST to local), or marks it "CORRUPT" (status 3) when the contents are not the expected 7 entries. Sets the port's good and corrupt counts; returns the good count, or a negative / zero listing result (verified from the disassembly). */
 #include "card.h"
 #include "save.h"
+#include "system.h"
 
 /* 0..99 to packed BCD, and back (the card's clock) */
 static unsigned char to_bcd(int v)

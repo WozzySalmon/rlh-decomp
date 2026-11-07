@@ -2,6 +2,7 @@
 #include "npc.h"
 #include "gameplay.h"
 #include "actor_update.h"
+#include "burst.h"
 
 void actor_aim_at_target(Actor *actor, Actor *target, int upper)
 {

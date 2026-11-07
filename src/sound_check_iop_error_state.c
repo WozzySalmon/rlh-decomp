@@ -1,5 +1,6 @@
 /* sound_check_iop_error_state 0x15c038: reacts to the IOP's CD error and stall flags (prints, acks, retries); returns -1 on a CD error, -2 while stalled, else 0. */
 #include "sound.h"
+#include "system.h"
 
 int sound_check_iop_error_state(void)
 {

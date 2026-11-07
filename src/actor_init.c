@@ -25,9 +25,9 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
         actor->right.x = matrix->right.x;
         actor->right.y = matrix->right.y;
         actor->right.z = matrix->right.z;
-        actor->body_pos.x = matrix->up.x;
-        actor->body_pos.y = matrix->up.y;
-        actor->body_pos.z = matrix->up.z;
+        actor->up.x = matrix->up.x;
+        actor->up.y = matrix->up.y;
+        actor->up.z = matrix->up.z;
         actor->forward.x = matrix->at.x;
         actor->forward.y = matrix->at.y;
         actor->forward.z = matrix->at.z;

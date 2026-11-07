@@ -4,6 +4,8 @@
  * playing clip when it is not interruptible, else 1. */
 #include "gameplay.h"
 #include "npc.h"
+#include "rand.h"
+#include "camera_actor.h"
 
 int npc_roll_idle_variant(Actor *actor)
 {

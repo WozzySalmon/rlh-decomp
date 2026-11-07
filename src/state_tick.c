@@ -4,6 +4,7 @@
  * counts the update. */
 #include "state.h"
 #include "actor.h"
+#include "camera_actor.h"
 
 void state_tick(void)
 {

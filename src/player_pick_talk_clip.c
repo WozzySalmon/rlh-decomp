@@ -3,6 +3,7 @@
  * bound), 1 when his model has none of them, else a random one the model
  * has that is not the current clip. */
 #include "player.h"
+#include "rand.h"
 
 int player_pick_talk_clip(Player *p)
 {
