@@ -8,7 +8,7 @@
 #include "weapon.h"
 
 
-static void unit_vector(RwV3d *v)
+static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
 {
     float t[4] __attribute__((aligned(16)));
 
@@ -27,7 +27,7 @@ static void unit_vector(RwV3d *v)
     v->x = t[0]; v->y = t[1]; v->z = t[2];
 }
 
-static void fire_from_muzzle(Npc *npc, int which, RwV3d *aim)
+static __inline__ __attribute__((always_inline)) void fire_from_muzzle(Npc *npc, int which, RwV3d *aim)
 {
     RwV3d muzzle, d, dir;
 
@@ -51,7 +51,7 @@ int npc_state_shoot(Actor *actor)
     Weapon *weapon;
     NpcShootRow *row;
     RwV3d *point;
-    RwV3d aim;
+    RwV3d centre;   /* the 0x7e reply (also the other branch's, which only discards it) */
     char reply[16];
     unsigned int frame, first = 0, second = 0;
     int ready, turned;
@@ -103,8 +103,6 @@ int npc_state_shoot(Actor *actor)
     frame = actor_clip_frame(actor);
     if (frame == first || frame == second) {
         if (weapon->kind == 0x132) {
-            RwV3d centre;
-
             actor_send_message(target, actor, 0x7e, (int)&centre, reply);
             if (frame == first && npc->weapon)
                 fire_from_muzzle(npc, 0, &centre);
@@ -113,9 +111,9 @@ int npc_state_shoot(Actor *actor)
         } else {
             RwV3d *wp;
 
-            actor_send_message(npc->weapon, actor, 0x7e, (int)&aim, 0);
+            actor_send_message(npc->weapon, actor, 0x7e, (int)&centre, 0);
             wp = npc->weapon->attach ? actor_target_position(npc->weapon->attach) : &npc->weapon->pos;
-            aim = *wp;
+            centre = *wp;
             actor_send_message(npc->weapon, actor, 1, (int)target, 0);
         }
     }
