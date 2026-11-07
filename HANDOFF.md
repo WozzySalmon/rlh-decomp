@@ -193,8 +193,10 @@ synthetic cases can set memory (`research/inputs/`).
   `src/`); the checker gained five fixes on the way. Then the 88 reached
   functions over 1 KB (5 rounds, 4 hours): all written, none DIFFERS, one
   never reached; three more checker fixes. Every function the replays
-  reach now has its C (1,090 files). Left: a tidy pass over the headers
-  (listed there), and the 1,606 functions the replays never reach.
+  reach now has its C (1,090 files). The tidy pass followed: every
+  function declared once, in a header, all headers usable together,
+  built code unchanged (`scripts/linkhash.py`). Left: the 1,606
+  functions the replays never reach.
 - **More recordings** for what the replays miss (60% of the functions):
   now the main limit.
 
