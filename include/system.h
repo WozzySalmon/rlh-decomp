@@ -16,6 +16,10 @@ double tan(double x);                      /* 0x281cc8 */
 unsigned int fptoui(float x) AT(0x1ed150);   /* the game's __fixunssfsi */
 int dpcmp(double a, double b) AT(0x1eccb8);
 double dpsub(double a, double b) AT(0x1ec728);   /* the game's __subdf3 (verified: spline_newton_crossing) */
+double dpmul(double a, double b) AT(0x1ec790);   /* the game's soft_muldf3 (verified: quat_slerp) */
+double dpdiv(double a, double b) AT(0x1eca38);   /* the game's __divdf3 (verified: quat_slerp) */
+double dpadd(double a, double b) AT(0x1ec6d0);   /* the game's __adddf3 (verified: quat_slerp) */
+int dptoli(double x) AT(0x1ecdc0);               /* the game's __fixdfsi (verified: quat_slerp) */
 float sqrtf(float x);
 float acosf(float x);                         /* libm 0x282620 */
 
@@ -29,5 +33,23 @@ static __inline__ float fpu_sqrt(float x)
         r = sqrtf(x);
     return r;
 }
+
+/* libc string routines (named in the export; same prototypes as save.h). */
+char *strcpy(char *dst, const char *src);
+char *strcat(char *dst, const char *src);
+char *strchr(const char *s, int c);
+char *strrchr(const char *s, int c);
+char *strupr(char *s);
+
+/* The debug console (0x1b3868 debug_printf formats into debug_text, 0x451ce0;
+ * verified). When debug_draw_enabled (0x342124) and debug_draw_ready (gp-0x6b18
+ * = 0x410458) are both nonzero it also draws the text (inferred roles). */
+extern char debug_text[] AT(0x451ce0);
+extern int debug_draw_enabled AT(0x342124);
+extern int debug_draw_ready AT(0x410458);
+void debug_print_at(int x, int y, const char *format, ...);   /* 0x1b01c8 */
+void view_start_frame(int a0);                                /* 0x1d0398 */
+void brightness_apply(int a0, int a1);                        /* 0x1d09d0 (argument types open) */
+int vsprintf(char *buffer, const char *format, void *args);   /* 0x292e48: args points at 8-byte argument slots (verified: debug_printf) */
 
 #endif

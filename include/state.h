@@ -1,0 +1,31 @@
+/* state.h: the game states (levels and front-end modes) and their table. */
+#ifndef STATE_H
+#define STATE_H
+#include "rlh.h"
+#include "gameplay.h"
+#include "screen.h"
+
+/* One row (0x28 bytes) of the table of game states, indexed by state
+ * number (verified: state_tick, state_can_load). */
+typedef struct GameStateRow {
+    int id;                      /* +0x00 the state's own number; a row is used only if it equals its index (verified: state_can_load) */
+    char unknown_04[0x04];
+    char *file_name;             /* +0x08 the level file, e.g. "lvl/Front_0?.psx"; 0 none (verified use) */
+    char unknown_0c[0x10];
+    void (*tick)(void);          /* +0x1c run every update by state_tick (verified; the export's gamestateNN_cb0) */
+    void (*cb1)(void);           /* +0x20 the second callback (verified: called at 0x1b6f94) */
+    char unknown_24[0x04];
+} GameStateRow;
+extern GameStateRow game_state_table[] AT(0x2b2580);
+
+/* Counts the updates run by state_tick (verified; role inferred). */
+extern int state_frame_counter AT(0x410490);
+
+void letterbox_update(void);                  /* 0x1d0768 */
+int pause_poll(void);                         /* 0x172b30: nonzero when the game paused (inferred) */
+int ingame_menu_poll(void);                   /* 0x172af0 */
+int file_size(const char *name);              /* 0x157a60: bytes, 0 if it cannot be opened */
+void level_choice(void);                      /* 0x1b68e8 */
+int state_can_load(int state);                /* 0x1b6fa8 */
+
+#endif

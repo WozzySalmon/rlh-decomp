@@ -19,7 +19,9 @@ typedef struct Weapon {
     int model;                   /* +0x168 the weapon's model, handed to actor_change_model by weapon_init (verified) */
     char unknown_16c[0x08];
     int kind;                    /* +0x174 weapon type, indexes the tables below like actor.type (verified use in player_reload) */
-    char unknown_178[0x0c];
+    char unknown_178[0x04];
+    int stack_count;             /* +0x17c an item held more than once: inventory_add_item adds 1; inventory_remove refuses to remove it while nonzero (verified; role inferred) */
+    float pickup_size;           /* +0x180 an item's pickup size: the largest of its model group's three extents (item_init; verified) */
     unsigned int mode_flags;     /* +0x184 bit 0: the raised hold pose (player_walk_clip picks 0x34 / 0x35); for an ammo item: the amount it adds (verified) */
     char unknown_188[0x04];
     int ammo;                    /* +0x18c rounds loaded (inferred: reload sends capacity - ammo); an ammo pickup's weapon adds it to the reserve */

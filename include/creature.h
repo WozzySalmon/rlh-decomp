@@ -24,13 +24,59 @@ typedef struct Creature {
     AnimState *anim;             /* +0xd0 (verified) */
     char unknown_d4[0x8c];
     int *held;                   /* +0x160 a record whose word +0x14 death clears (verified); meaning open */
-    char unknown_164[0x14];
+    char unknown_164[0x04];
+    int template_model;          /* +0x168 the model group, given to actor_change_model by creature_init (verified); the data block the type record is applied to starts here */
+    char unknown_16c[0x08];
+    int template_type;           /* +0x174 the type word creature_init switches on (copy of the template's word 12; verified use, role inferred) */
     void *spawner;               /* +0x178 the spawn that made it; 0 none (verified: ch1-rules.md) */
-    char unknown_17c[0x48];
+    int field_17c;               /* +0x17c saved by creature_serialize (open) */
+    unsigned int field_180;      /* +0x180 saved; creature_init scales it by field_21c (open) */
+    int field_184;               /* +0x184 saved (open) */
+    char unknown_188[0x04];
+    int field_18c;               /* +0x18c saved (open) */
+    char unknown_190[0x04];
+    int field_194;               /* +0x194 saved; copied to the armour record's +0x14 (open) */
+    int field_198;               /* +0x198 saved; copied to the armour record's +0x1c (open) */
+    char unknown_19c[0x18];
+    int override_state;          /* +0x1b4 nonzero: creature_set_state always sets state 0x11 (verified; role open) */
+    char unknown_1b8[0x0c];
     int attack_cache;            /* +0x1c4 cleared by creature_start_death_clip (verified); meaning open */
-    char unknown_1c8[0xa8];
+    float field_1c8;             /* +0x1c8 creature_init sets 1.0 (open) */
+    int field_1cc;               /* +0x1cc creature_init sets 0 (open) */
+    int field_1d0;               /* +0x1d0 a float copied from a state command (cts_change_actor_state command 14; open) */
+    char unknown_1d4[0x04];
+    Actor *watched;              /* +0x1d8 the actor a state command (14) names, 0 if none or it has no health (verified; role open) */
+    Actor *weapon;               /* +0x1dc the weapon it holds; creature_delete deletes it (verified) */
+    char unknown_1e0[0x08];
+    float field_1e8;             /* +0x1e8 set by state command 10 (open) */
+    char unknown_1ec[0x08];
+    int field_1f4;               /* +0x1f4 saved (open) */
+    char unknown_1f8[0x18];
+    int field_210;               /* +0x210 saved (open) */
+    int field_214;               /* +0x214 saved (open) */
+    int field_218;               /* +0x218 saved (open) */
+    int field_21c;               /* +0x21c percentage creature_init applies to field_180 (open) */
+    char unknown_220[0x10];
+    int formation_index;         /* +0x230 index in its formation; negative when in none (creature_delete; verified) */
+    char unknown_234[0x08];
+    int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in state 0x4000007; creature_init clears it (verified; role open) */
+    int field_240;               /* +0x240 creature_init: field_180 * field_21c / 100 (open) */
+    char unknown_244[0x08];
+    struct CreatureLink *link;   /* +0x24c creature_delete spawns a death effect when link->actor has CREATURE2_SHAKE_QUEUED; creature_init clears it (verified; role open) */
+    int field_250;               /* +0x250 creature_init clears it (open) */
+    char unknown_254[0x14];
+    ActorArmor *armor;           /* +0x268 the armour / type record (verified: creature_apply_type_record, creature_serialize) */
+    short health;                /* +0x26c (verified) */
+    char unknown_26e[0x02];
     int state;                   /* +0x270 AI state (verified: creature_is_down) */
+    int prev_state;              /* +0x274 the state to return to (cts_change_actor_state; verified use, role inferred) */
 } Creature;
+
+/* The record at Creature.link: only the actor at +8 is known. */
+typedef struct CreatureLink {
+    char unknown_00[0x08];
+    Actor *actor;                /* +0x08 (verified) */
+} CreatureLink;
 
 #define CREATURE2_NOT_COUNTED 0x10000000   /* flags2: not in the live-creature count (inferred) */
 #define CREATURE2_SHAKE_QUEUED 0x1000000   /* a queued camera shake waits (verified) */
@@ -88,12 +134,58 @@ extern AttackRow creature_get_up_clips[] AT(0x2b5510);
 
 extern int creature_spawned_count AT(0x40f53c);   /* live spawned creatures (inferred; readers not traced) */
 
+/* The command record cts_change_actor_state takes (a script's change-state step). */
+typedef struct StateCommand {
+    char unknown_00[0x0c];
+    int command;                 /* +0x0c which change (2..46; verified) */
+    char unknown_10[0x04];
+    int decl_index;              /* +0x14 command 14: the declaration index of the actor to watch, -1 none (verified) */
+    float value;                 /* +0x18 command 14: copied to Creature.field_1d0; must be above 0 (verified) */
+    unsigned int amount;         /* +0x1c command 10: stored as a float in Creature.field_1e8 (verified) */
+} StateCommand;
+
+/* The actor type names, 8 bytes each: name, id (0x3c3f48; verified: cts_change_actor_state indexes it by type). */
+typedef struct ActorTypeName { const char *name; int id; } ActorTypeName;
+extern ActorTypeName actor_type_names[] AT(0x3c3f48);
+
+typedef struct CreatureTrack {
+    int active;                  /* +0x00 (open) */
+    char unknown_04[0x0c];
+    Creature *creature;          /* +0x10 (verified) */
+} CreatureTrack;
+
+extern CreatureTrack creature_track AT(0x2b36c0);
+
+extern int creature_live_count AT(0x41118c);   /* creature_delete sets it to creature_spawned_count - 1 (verified; role open) */
+extern float creature_vermin_value AT(0x2b4780);   /* a type 0x1f creature_init stores its type record's word +0x14 here (verified; role open) */
+
 #define CLIP_DIE 108   /* default death clip (verified: ch1-rules.md) */
 
 AttackRecord *creature_pick_attack(int type, AttackRow *table, int group);
 AttackRecord *creature_attack_by_index(int type, AttackRow *table, int group, unsigned int index);
 int creature_table_clip_or_default(Creature *creature, AttackRow *table, int default_clip);
 int creature_start_death_clip(Creature *creature);
+void creature_enter_dead_state(Creature *creature);     /* 0x116820 */
+void creature_set_clip(Creature *creature, int clip, int mode);   /* 0x1167d0 */
+void creature_jump_start(Creature *creature, RwV3d *velocity);    /* 0x116c70 (args inferred) */
+void creature_release_vermin(Creature *creature);       /* 0x11e178 */
+void formation_leave(Creature *creature);               /* 0x126760 */
+void creature_death_spawn(Creature *creature);          /* 0x11e560 */
+int creature_burn_find(Creature *creature, void **entry);   /* 0x11c950: 1 and the entry, or 0 */
+void creature_extinguish(void *entry);                  /* 0x11c9a0 */
+char *creature_type_record(int type);                   /* 0x11e1f8 */
+void creature_apply_type_record(Creature *creature, char *record, void *data);   /* 0x11e180 (args inferred) */
+void creature_first_update_gun(Actor *actor);           /* 0x11d608 */
+void creature_first_update_gun_alt(Actor *actor);       /* 0x11d778 */
+void creature_first_update_armed_decl(Actor *actor);    /* 0x11dde8 */
+void creature_first_update_vermin(Actor *actor);        /* 0x11dbb0 */
+void creature_first_update_weapon(Actor *actor);        /* 0x11e048 */
+void creature_first_update_held(Actor *actor);          /* 0x11dfc0 */
+void creature_first_update_gun_checked(Actor *actor);   /* 0x11da20 */
+void creature_gun_shoot(Actor *actor);                  /* 0x11d8e8 */
+void body_disable_collision(Actor *actor);              /* 0x1a9410 */
+void actor_disable_gravity(Actor *actor);               /* 0x18d0e8 */
+int printf(const char *format, ...);                    /* 0x28c5a0 */
 int anim_clip_lookup(int clip, int group);
 int rand_short(void);   /* rand() & 0xffff (the port's notes) */
 int cinematic_mode_get(void);

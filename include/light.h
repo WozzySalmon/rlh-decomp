@@ -37,7 +37,10 @@ typedef struct LightData {
     float radius;                /* +0x30 word 12 (verified) */
     int cone;                    /* +0x34 word 13: cone angle in degrees, an int (verified) */
     int anim;                    /* +0x38 word 14: animation start phase, 0 steady (verified) */
-    char unknown_3c[0x1c];
+    char unknown_3c[0x04];
+    float phase_length[4];       /* +0x40 seconds of animation phases 1..4 (light_phase_duration; verified) */
+    float phase_time;            /* +0x50 seconds into the current phase (light_phase_intensity; verified use, role inferred) */
+    char unknown_54[0x04];
     int refresh_only_global;     /* +0x58 word 22: when set the world light's colour is refreshed only while light_refresh_flag is (inferred) */
     char unknown_5c[0x04];
     int link;                    /* +0x60 declaration index of a light that takes over when this ambient goes off; -1 none (verified use, role inferred) */
@@ -110,6 +113,10 @@ void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 void light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e86a0: packed colour x intensity / 255 (inferred) */
 void set_ambient_colour(int refresh, float red, float green, float blue);   /* 0x152178 */
 void set_room_ambient(RoomAmbient *record);                  /* 0x1e9fd8 */
+float light_phase_duration(int phase, LightData *data);      /* 0x127698 */
+int light_next_phase(Actor *actor);                          /* 0x1276e0 */
+float light_phase_intensity(Actor *actor, float seconds);    /* 0x1277a0 */
+void light_mix_colour(RwV3d *a, RwV3d *b, RwV3d *out, int ambient, float t, float unused, float u);   /* f13 is passed (the light's intensity) and never read (verified) */   /* 0x127850 */
 void light_animate(Actor *actor);                            /* 0x127910 */
 
 int light_make_world_light(Actor *actor);                    /* 0x127d50 */

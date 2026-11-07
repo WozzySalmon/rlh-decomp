@@ -25,6 +25,7 @@ typedef struct CardObject {
 
 extern CardObject *card_object AT(0x410258);
 CardObject *card_create(void);                                    /* 0x1ae9e0 */
+int card_saved_progress(CardObject *card);                        /* 0x1afee8: the highest save progress found (word at +0xc00; verified by the notes) */
 char *card_dir_entry_name(CardObject *card, int index, int a2);   /* 0x1a1c20: a save's name in the card directory */
 
 /* The card object, made on first use. */

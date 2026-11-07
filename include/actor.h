@@ -23,6 +23,8 @@ typedef struct ActorList {
     int link_offset;             /* +0x0c added to an element's address to reach its links: the previous at -1 and the next at +3 from the sum (0x41 for actor children: the next is Actor.next_child at +0x44; verified) */
 } ActorList;
 
+struct ActorKindRecord;
+
 typedef struct Actor {
     int unknown_00;              /* +0x00 open */
     int turn_mode;               /* +0x04 bit 0: actor_turn_dispatch turns flat (yaw only), else full 3D; actor_turn_at_rate sets 4 if flags & 0x60000, else 1 (verified) */
@@ -34,7 +36,8 @@ typedef struct Actor {
     int kind;                    /* +0x20 the actor's kind: 5 player, 9 door, 0xc weapon (verified: door_someone_near, merge_item_message) */
     int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
     int serial;                  /* +0x28 changes when the record is reused (scriptent.h); actor_clip_events passes it to sound_track_frame (verified use) */
-    char unknown_2c[0x08];
+    int field_2c;                /* +0x2c -1 for an object that is already an inventory copy: inventory_take copies the actor unless it is -1 (verified branch; role inferred) */
+    char unknown_30[0x04];
     struct Actor *next_of_kind;  /* +0x34 next actor of the same kind (actor_of_kind_type walks it; verified) */
     char unknown_38[0x0c];
     struct Actor *next_child;    /* +0x44 next actor attached to the same parent (actor_release_children; verified) */
@@ -73,11 +76,17 @@ typedef struct Actor {
     RwV3d wall_point;            /* +0x150 where the wall sweep ended (inferred: body_collide_walls) */
     char unknown_15c[0x04];
     void *body;                  /* +0x160 collision body; 0 none (verified: actor_change_model) */
-    char unknown_164[0x04];
+    struct ActorKindRecord *kind_record;   /* +0x164 the kind's record; its +0x30 is the serialise hook actor_serialize calls (verified; the rest open) */
     /* +0x168 on: each kind's own record (player.h, npc.h, weapon.h, ...),
      * so it ends here; the fields past it that any kind's code reads are
      * the ACTOR_ accessors below. */
 } Actor;
+
+/* The record Actor.kind_record points at (only the hook is named). */
+typedef struct ActorKindRecord {
+    char unknown_00[0x30];
+    int (*serialize)(struct Actor *actor, int mode, char *buffer);   /* +0x30 saves / loads the kind's own data; returns bytes used, 0 none (verified: actor_serialize) */
+} ActorKindRecord;
 
 /* Fields past +0x168, where each kind's record goes on (`Player`, `Npc`,
  * `Weapon`... embed an Actor, then their own words), read by code for
@@ -104,6 +113,10 @@ extern KindList kind_lists[] AT(0x33d9e0);
 typedef struct ActorArmor {
     short max_health;            /* +0x00 the health the percentage of message 0x81 is taken of (actor_send_message; verified use, role inferred) */
     short armor;                 /* +0x02 damage taken off each hit (verified: actor_take_damage) */
+    char unknown_04[0x10];
+    int field_14;                /* +0x14 creature_serialize stores Creature.field_194 here (open) */
+    char unknown_18[0x04];
+    int field_1c;                /* +0x1c creature_serialize stores Creature.field_198 here (open) */
 } ActorArmor;
 
 /* An actor search (actor_query_init ... actor_query_iterate): 0x60 bytes

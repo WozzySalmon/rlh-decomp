@@ -26,6 +26,7 @@ void *memcpy(void *dst, const void *src, unsigned int size);   /* 0x28c2b4 */
 int actors_serialize(int mode, char *buffer);               /* 0x193220 */
 int triggers_serialize(int mode, char *buffer);             /* 0x19ed58 */
 int trigger_flags_serialize(int mode, unsigned char *buffer);   /* 0x193048 */
+int actor_serialize(Actor *actor, char *buffer, int mode);  /* 0x1b45e8 */
 int inventory_serialize(char *buffer, int mode);            /* 0x1b4790 */
 int persist_data_size(char *buffer, int size, int mode);    /* 0x1cc6a8: the size argument is unused (verified) */
 void save_set_load_mode(int mode);                          /* 0x1cc758 */

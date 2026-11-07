@@ -69,6 +69,20 @@ static __inline__ float vu0_distance(RwV3d *a, RwV3d *b)
 
 void vec3_normalize_unguarded(RwV3d *v);   /* 0x1e1ef8 */
 void matrix_identity(RwMatrix *m);
-void matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);
+int matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);   /* returns 1 always (verified) */
+void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458: v rotated by the rows and moved by the position */
+void matrix_from_direction(RwMatrix *out, RwV3d *direction);           /* 0x1b7508 */
+void vec3_components_mul_matrix_transposed(float *x, float *y, float *z, RwMatrix *m);   /* 0x1b7978 */
+void matrix_copy(void *to, void *from);                                /* 0x1b79f8 */
+void quat_to_matrix(RwMatrix *out, float *quat);                       /* 0x1b7a88 */
+void matrix_to_quat(RwMatrix *m, float *quat);                         /* 0x1b7b70 */
+void quat_slerp(float *a, float *b, float *out, float t);              /* 0x1b7e10 */
+void matrix_from_axes(RwMatrix *out, RwV3d *x_axis, RwV3d *y_axis, RwV3d *z_axis);   /* 0x1b89a0 */
+void matrix_turn_x(RwMatrix *out, RwMatrix *in, int angle);            /* 0x1b8a38 */
+void matrix_translate(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b91a0 */
+void vec3_transform_many(RwMatrix *m, float *out, float *in, unsigned int count);   /* 0x1b94e8: vectors 16 bytes apart */
+void vec3_reflect(RwV3d *out, RwV3d *v, RwV3d *n);                     /* 0x1b96e8 */
+/* The next axis of three after i, a table of ints {1, 2, 0} (inferred; read by matrix_to_quat). */
+extern int quat_next_axis[3] AT(0x35e730);
 
 #endif
