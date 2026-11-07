@@ -1,0 +1,14 @@
+/* holo_target_lower 0x1304e0: lowers a holo target: state 3, bit 31 set in
+ * its body's word +0x154 (hidden, inferred) and a play-once clip: 0x68, or
+ * 0x3f when `hit` is non-zero. */
+#include "gameplay.h"
+
+void holo_target_lower(Actor *actor, int hit)
+{
+    ACTOR_STATE(actor) = 3;
+    *(unsigned int *)((char *)ACTOR_BODY(actor) + 0x154) |= 0x80000000;
+    if (hit == 0)
+        actor_start_clip(actor, 0x68, 2);
+    else
+        actor_start_clip(actor, 0x3f, 2);
+}
