@@ -187,10 +187,14 @@ synthetic cases can set memory (`research/inputs/`).
   that differed soonest, each to the update it differed in, then the rest
   over every case that differed, in full). For 2,000 functions, about
   100 batches: about 7 h of machine time.
-- **Helpers:** the pilot recommends Sonnet helpers for small and mid
-  functions, a part of the game each, in batches; at most two or three
-  at once, since the checker uses the whole machine.
-- **More recordings** for what the replays miss (60% of the functions).
+- **Helpers: done (2026-11-07).** `research/helpers.md`: Sonnet helpers
+  wrote 980 more functions in 12 rounds (9 hours), none DIFFERS, 24 never
+  reached. Every reached game function up to 1 KB is done (1,002 in
+  `src/`); the checker gained five fixes on the way. Left: the 89 reached
+  functions over 1 KB, a tidy pass over the headers (listed there), and
+  the 1,606 functions the replays never reach.
+- **More recordings** for what the replays miss (60% of the functions):
+  now the main limit.
 
 ## Facts and traps
 
