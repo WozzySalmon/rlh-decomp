@@ -4,12 +4,12 @@
  * 1.0 the boss stops (idle) when its clip is 41 or 42 and the player is
  * inside 0.9 of it; the move mode is 0 (turn) there, 2 (run) when the
  * state is 2.0, when clip 42 is on and the player is beyond the range, or
- * when the player is beyond 1.2x it, else 1 (walk). Then it closes in. */
+ * when the player is beyond 1.2x it, else 1 (walk). Then it closes in and returns that call's result. */
 #include "creature.h"
 #include "gameplay.h"
 #include "creature_update.h"
 
-void boss57_charge(Creature *creature)
+int boss57_charge(Creature *creature)
 {
     Actor *player = controlled_actor;
     RwV3d boss_pos, player_pos, *p;
@@ -42,5 +42,5 @@ void boss57_charge(Creature *creature)
     } else {
         mode = 1;
     }
-    actor_close_in_on_target((Actor *)creature, player, range, 0.0f, mode);
+    return actor_close_in_on_target((Actor *)creature, player, range, 0.0f, mode);
 }
