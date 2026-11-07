@@ -1,0 +1,7 @@
+/* screen44_enter 0x17adf0: starts the black screen tint in over 10 updates (verified). */
+#include "screen.h"
+
+void screen44_enter(void)
+{
+    game_over_set_state(black_tint[0], black_tint[1], black_tint[2], 10, black_tint[3], 0, 1);
+}
