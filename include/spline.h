@@ -32,6 +32,7 @@ typedef struct SplineWalker {
     int reached;                 /* +0x7c cleared on init (verified) */
 } SplineWalker;
 
+void spline_walker_init(SplineWalker *w, Spline *spline, RwV3d *target, float from, float radius);   /* 0x1d73b8 */
 void spline_seek(SplineWalker *w, float param);          /* 0x1d6e00 */
 void spline_seek_wrapped(SplineWalker *w, float param);
 void spline_seek_clamped(SplineWalker *w, float param);

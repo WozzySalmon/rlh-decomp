@@ -12,7 +12,11 @@ typedef struct Creature {
     char unknown_00[0x08];
     unsigned int flags;          /* +0x08 actor flags (verified) */
     unsigned int flags2;         /* +0x0c actor flags2; CREATURE2_SHAKE_QUEUED (verified) */
-    char unknown_10[0x14];
+    char unknown_10[0x04];
+    float model_scale;           /* +0x14 the Actor's model_scale (verified: creature_choose_attack scales a reach by it when above 1e-6) */
+    float field_18;              /* +0x18 with field_1c: summed and clamped to 0..1 as the blood-spray tint of creature_on_hit (verified use; role open) */
+    float field_1c;              /* +0x1c see field_18 (verified use; role open) */
+    char unknown_20[0x04];
     int type;                    /* +0x24 creature type; keys every table below (verified) */
     char unknown_28[0x38];
     RwV3d back_axis;             /* +0x60 an axis creature_dodge_space steps along, negated (verified use; meaning open) */
@@ -26,7 +30,8 @@ typedef struct Creature {
     int *held;                   /* +0x160 a record whose word +0x14 death clears (verified); meaning open */
     char unknown_164[0x04];
     int template_model;          /* +0x168 the model group, given to actor_change_model by creature_init (verified); the data block the type record is applied to starts here */
-    char unknown_16c[0x08];
+    int field_16c;               /* +0x16c -1 with field_184 over 1000: creature_on_hit ignores every hit (verified use; role open) */
+    char unknown_170[0x04];
     int template_type;           /* +0x174 the type word creature_init switches on (copy of the template's word 12; verified use, role inferred) */
     void *spawner;               /* +0x178 the spawn that made it; 0 none (verified: ch1-rules.md) */
     int field_17c;               /* +0x17c saved by creature_serialize (open) */
@@ -37,7 +42,10 @@ typedef struct Creature {
     char unknown_190[0x04];
     int field_194;               /* +0x194 saved; copied to the armour record's +0x14 (open) */
     int field_198;               /* +0x198 saved; copied to the armour record's +0x1c (open) */
-    char unknown_19c[0x18];
+    char unknown_19c[0x0c];
+    int death_effect;            /* +0x1a8 an effect id creature_self_destruct starts instead of its explosion when nonzero (verified use; role inferred) */
+    int field_1ac;               /* +0x1ac an effect id creature_on_hit starts when a type-4 death swaps the model (verified use; role open) */
+    int swap_model;              /* +0x1b0 the model group a type-4 death swaps to; 0 gibs it instead (verified use; role inferred) */
     int override_state;          /* +0x1b4 nonzero: creature_set_state always sets state 0x11 (verified; role open) */
     char unknown_1b8[0x0c];
     int attack_cache;            /* +0x1c4 cleared by creature_start_death_clip (verified); meaning open */
@@ -51,22 +59,30 @@ typedef struct Creature {
     float field_1e8;             /* +0x1e8 set by state command 10 (open) */
     char unknown_1ec[0x08];
     int field_1f4;               /* +0x1f4 saved (open) */
-    char unknown_1f8[0x14];
+    int last_hit_type;           /* +0x1f8 the hit type of the latest creature_on_hit (verified) */
+    char unknown_1fc[0x10];
     float gun_damage_scale;      /* +0x20c multiplies a gun's attack damage in creature_first_update_gun_alt (verified use; role open) */
     int field_210;               /* +0x210 saved (open) */
     int field_214;               /* +0x214 saved (open) */
     int field_218;               /* +0x218 saved (open) */
     int field_21c;               /* +0x21c percentage creature_init applies to field_180 (open) */
-    char unknown_220[0x10];
+    char unknown_220[0x04];
+    int field_224;               /* +0x224 creature_on_hit converts it to a float into field_244 on a knock-down (verified use; role open) */
+    int field_228;               /* +0x228 the same into field_248 (verified use; role open) */
+    char unknown_22c[0x04];
     int formation_index;         /* +0x230 index in its formation; negative when in none (creature_delete; verified) */
     unsigned int field_234;      /* +0x234 open */
     unsigned int ai_flags;       /* +0x238 bits 0x11: creature_target_valid accepts any target (verified use; role open) */
     int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in state 0x4000007; creature_init clears it (verified; role open) */
     int field_240;               /* +0x240 creature_init: field_180 * field_21c / 100 (open) */
-    char unknown_244[0x08];
+    float field_244;             /* +0x244 set from field_224 by creature_on_hit's knock-down (verified use; role open) */
+    float field_248;             /* +0x248 set from field_228 / 0.5 by creature_on_hit (verified use; role open) */
     struct CreatureLink *link;   /* +0x24c creature_delete spawns a death effect when link->actor has CREATURE2_SHAKE_QUEUED; creature_init clears it (verified; role open) */
     int field_250;               /* +0x250 creature_init clears it (open) */
-    char unknown_254[0x14];
+    char unknown_254[0x08];
+    float lost_sight_timer;      /* +0x25c seconds a chase has gone without sight of the target, counted in 1/30 steps (verified use in creature_chase_check; role inferred) */
+    float field_260;             /* +0x260 creature_sight: a timer counted in 1/30 steps while an upper clip plays (verified use; role inferred) */
+    char unknown_264[0x04];
     ActorArmor *armor;           /* +0x268 the armour / type record (verified: creature_apply_type_record, creature_serialize) */
     short health;                /* +0x26c (verified) */
     char unknown_26e[0x02];
@@ -110,8 +126,15 @@ typedef struct AttackRecord {
 typedef struct AiRecord {
     int type;                    /* +0x00; 0 ends the table */
     int group;                   /* +0x04 */
-    char unknown_08[0x08];
+    struct AiInfo *info;         /* +0x08 the type's behaviour record (verified: creature_choose_attack) */
+    int word_0c;                 /* +0x0c tested against -1 and 0 by creature_sight (verified use; role open) */
 } AiRecord;
+/* The record at AiRecord.info: only the flags are known. */
+typedef struct AiInfo {
+    char unknown_00[0x0c];
+    unsigned int flags;          /* +0x0c bit 0 melee-ish fallback attack table, bit 1 ranged, bit 2 approach attack, bit 3 uses the 0x2b4578 table; bit 31 widens the range (verified use in creature_choose_attack; roles inferred) */
+} AiInfo;
+#define AIINFO_FIELD_14(info) (*(int *)((char *)(info) + 0x14))   /* creature_sight passes it to actor_find_target (verified use; role open) */
 
 /* Type-keyed 8-byte tables (type, value); a type of 0 ends it and its
  * value is the default. */
@@ -267,7 +290,7 @@ typedef struct DeadFade {
     float rate;                  /* +0x08 added to progress each step (verified) */
     int active;                  /* +0x0c cleared at the end (verified) */
     float depth;                 /* +0x10 how far down progress 1.0 sinks it (verified) */
-    char unknown_14[0x04];
+    struct Actor *actor;         /* +0x14 the actor creature_self_destruct made for the blast (verified) */
     int sound;                   /* +0x18 sound handle stopped at the end; 0 none (verified) */
 } DeadFade;
 void actor_sound_stop(int handle, float fade);      /* 0x195138 */
@@ -311,5 +334,86 @@ int actor_send_message(Actor *target, Actor *sender, int message, int data, void
 int creature_target_valid(Creature *creature, Actor *target);   /* 0x117a88 */
 float creature_alert_level(Creature *creature);   /* 0x1179e0 */
 int creature_fully_alert(Creature *creature);     /* 0x117a40 */
+
+AiRecord *creature_ai_record(int type, int group);   /* 0x115ee0 */
+extern AttackRow creature_attacks_upper_body[] AT(0x2b45f8);   /* chosen when the target answers message 0x49 in view (inferred) */
+float jump_speed_for_distance(float y0, float y1, float speed) AT(0x1168e8);   /* (args inferred from creature_sight) */
+extern AttackRow creature_attacks_low_health[] AT(0x2b4900);   /* target health under 2 (inferred) */
+extern AttackRow creature_attacks_msg71[] AT(0x2b49d0);        /* the target answered message 0x71 (inferred) */
+extern AttackRow creature_attacks_ranged[] AT(0x2b47b8);       /* flag bit 1 (inferred) */
+extern AttackRow creature_attacks_far[] AT(0x2b4578);          /* flag bit 3 and the creature flag 0x40000 (inferred) */
+extern AttackRow creature_attacks_approach[] AT(0x2b3e30);     /* flag bit 2 (inferred) */
+extern AttackRow creature_attacks_fallback[] AT(0x2b43e8);     /* flag bit 0 (inferred) */
+
+
+/* creature_melee_hit support (0x119b80). */
+extern TypeEntry creature_melee_sounds[] AT(0x2b55c8);   /* (type, sound) table for a melee swing that missed (verified use; sound ids open) */
+extern int creature_melee_cleared AT(0x40f664);   /* gp-0x790c: creature_melee_hit clears it when a swing ends; no reader found (open) */
+int creature_sight(Creature *creature);   /* 0x118228 */
+int creature_chase_check(Creature *creature);   /* 0x117c88 */
+int creature_type_table_find(Creature *creature, TypeEntry *table);   /* 0x116328 */
+void actor_closest_body_points(Actor *a, RwV3d *out_a, Actor *b, RwV3d *out_b);   /* 0x194400 */
+int creature_melee_hit(Creature *creature);   /* 0x119b80 */
+int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /* 0x198d88 */
+int actor_upper_clip_frame(Actor *actor);   /* 0x192120 */
+int actor_upper_done(Actor *actor);         /* 0x192130 */
+int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
+int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8 */
+
+
+/* creature_self_destruct 0x11cba0. The 16-slot table of DeadFade records
+ * (28 bytes each, 0x412360) and the next slot (gp-0x78f4). */
+extern DeadFade creature_blast_slots[16] AT(0x412360);
+extern int creature_blast_next AT(0x40f67c);
+void creature_self_destruct(Creature *creature);   /* 0x11cba0 */
+void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
+int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8 */
+float collision_floor_height_below(RwV3d *p, int *hit, float distance);
+int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint);   /* 0x17c480: returns a handle (verified: src/effect_start.c) */
+/* The blast the creature leaves: explosion_spawn 0x1d6870 (args from the
+ * one call here: radius, two floats, the position, 4, three vectors, two
+ * packed colours, a zero; the roles are open). */
+void explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
+                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, int t3, int s0) AT(0x1d6870);
+/* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
+ * creature_self_destruct). Unlisted words stay 0. */
+typedef struct BlastData {
+    int word_00;                 /* +0x00 0 */
+    int section;                 /* +0x04 the creature's world section (verified) */
+    char unknown_08[0x04];
+    int word_0c;                 /* +0x0c 99 (verified; role open) */
+    char unknown_10[0x04];
+    int word_14;                 /* +0x14 0x131234 (verified; role open) */
+    int word_18;                 /* +0x18 255 (verified; role open) */
+    float word_1c;               /* +0x1c 0.0 */
+    float word_20;               /* +0x20 0.1 (verified; role open) */
+    int word_24;                 /* +0x24 0 */
+    float word_28;               /* +0x28 1.0 (verified; role open) */
+    int word_2c;                 /* +0x2c 0x3ada740e, a float 0.00104 (verified; role open) */
+    float word_30;               /* +0x30 1.0 (verified; role open) */
+} BlastData;
+
+RwV3d *actor_body_point_at_height(RwV3d *out, Actor *actor, RwV3d *point);   /* 0x194350 */
+int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int mode, float radius);   /* 0x199eb8 */
+int body_collides(Actor *actor);   /* 0x1a94f0 */
+void actor_start_idle(Actor *actor);   /* 0x198f00 */
+int actor_follow_route_to_actor(Actor *actor, Actor *target);   /* 0x193da0 */
+int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode);   /* 0x199b58 */
+int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
+void actor_step_run_clip(Actor *actor, int clip, float speed);     /* 0x1989c8 */
+
+
+/* creature_death_spawn 0x11e560. */
+void creature_leap_attack(Actor *creature, RwV3d *to);   /* 0x116e90 (args from the one call; role inferred) */
+void actor_scale_to_size(float scale, Actor *actor, int a2);   /* 0x1912d0 (args from the one call here; roles inferred) */
+extern CreatureLink creature_split_link AT(0x2b3d60);   /* the link record a creature split off a dying one gets (verified use; contents open) */
+
+/* The record creature_on_hit is called with (a message 10 payload). */
+typedef struct CreatureHit {
+    int damage;                  /* +0x00 (verified) */
+    int type;                    /* +0x04 the kind of hit: 1 bullet-like, 4/7/8 knock, 9, 10, 0xb, 0xc, 0xd, 0xf have their own rules (verified use) */
+    int joint;                   /* +0x08 the joint struck; 0 means 0x447 (verified) */
+} CreatureHit;
+void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit);   /* 0x11f6a8 */
 
 #endif

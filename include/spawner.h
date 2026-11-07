@@ -55,7 +55,7 @@ typedef struct SpawnClosestData {
     char unknown_24[0x14];
     float period;                /* +0x38 seconds between spawns (inferred) */
     int max_spawns;              /* +0x3c spawns allowed; 0 or less: unlimited (inferred) */
-    char unknown_40[0x04];
+    int pick_random;             /* +0x40 nonzero: spawn_closest_spawn picks a listed actor at random, else one of the two nearest to the player (verified) */
     int mode;                    /* +0x44 sent as the message's data to the listed actors (inferred) */
     Actor **list;                /* +0x48 actors it spawns from (inferred) */
     int list_count;              /* +0x4c (inferred) */

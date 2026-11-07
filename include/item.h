@@ -22,7 +22,7 @@ typedef struct SpecialItemData {
 
 /* The global effect actor (the Particle Container; the port's weapon-rules-2.md),
  * whose word at +0x188 is the effect special_item_message starts. */
-typedef struct EffectContainer { char unknown_00[0x188]; int effect; } EffectContainer;
+typedef struct EffectContainer { char unknown_00[0x188]; int effect; char unknown_18c[0x2c]; int blood_effect; /* +0x1b8 the effect creature_on_hit starts on a wounded creature (verified use; role inferred) */ } EffectContainer;
 extern EffectContainer *effect_container AT(0x40f6fc);
 
 /* The text screen special_item_message pushes (screen 0x2a), chosen by the
@@ -46,7 +46,7 @@ void health_item_update(Actor *actor);                            /* 0x126bc8 */
 int health_item_init(Actor *actor);                               /* 0x126c40 */
 Actor *item_template_find(int type);                              /* 0x1b3f90 */
 void screen_push_enter(int screen, int a1);                       /* 0x16ef78 */
-int effect_start(Actor *actor, int effect, float f12, int a2, int a3, int a4);   /* 0x17c480: returns a handle (inferred); f12 is 0 in the one caller */
+int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint);   /* 0x17c480: returns a handle (verified: src/effect_start.c) */
 void effect_stop(int handle, int a1);                             /* 0x17d840 */
 
 /* The merge items (the port's weapon-merge pickups). */

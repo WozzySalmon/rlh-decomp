@@ -15,6 +15,7 @@ float dptofp(double x) AT(0x1ecf28);      /* the game's __truncdfsf2 (verified: 
 double tan(double x);                      /* 0x281cc8 */
 unsigned int fptoui(float x) AT(0x1ed150);   /* the game's __fixunssfsi */
 int dpcmp(double a, double b) AT(0x1eccb8);
+double litodp(int x) AT(0x1ecd08);                   /* the game's __floatsidf (verified: creature_sight) */
 double dpsub(double a, double b) AT(0x1ec728);   /* the game's __subdf3 (verified: spline_newton_crossing) */
 double dpmul(double a, double b) AT(0x1ec790);   /* the game's soft_muldf3 (verified: quat_slerp) */
 double dpdiv(double a, double b) AT(0x1eca38);   /* the game's __divdf3 (verified: quat_slerp) */

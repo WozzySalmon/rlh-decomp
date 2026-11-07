@@ -78,7 +78,7 @@ void ammo_release(Actor *actor)
                     attach = actor->attach;
                 }
                 pos = attach ? actor_target_position(attach) : &actor->pos;
-                effect_start(actor, effect, scale, (int)pos, 0, 0);
+                effect_start(actor, effect, scale, (RwV3d *)pos, 0, 0);
             }
         }
         flags = r->flags;

@@ -38,6 +38,7 @@ void camera_update_eye_offset(Camera *camera);       /* 0x1a0400 */
 void camera_set_view_rows(Camera *camera, RwMatrix *m);   /* 0x1a0208: the view's rows from m, transposed */
 int camera_place_at(Camera *camera, float x, float y, float z);   /* 0x1a0358: returns the section */
 int camera_place_at_point(Camera *camera, RwV3d *point);          /* 0x1a03a0 */
+void camera_look_at(Camera *camera, RwV3d *target);   /* 0x1a0280 */
 int camera_section(Camera *camera);                  /* 0x1a0690 */
 float camera_fov(Camera *camera);                    /* 0x1a0708 */
 RwV3d *camera_position(RwV3d *out, Camera *camera);    /* 0x1a05a8: the eye-offset target word at +0x10 (verified: copies +0x10..0x18) */

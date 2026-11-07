@@ -12,7 +12,9 @@
 /* The camera's property words, word N at +4N from actor +0x168. Only words
  * some function uses are named. */
 typedef struct CameraWords {
-    char unknown_00[0x0c];       /* words 0-2 */
+    char unknown_00[0x04];       /* word 0 */
+    int forced_section;          /* word 1: the world section to force, -1 none (verified: camera_apply, the port's sound-camera-rules.md) */
+    char unknown_08[0x04];       /* word 2 */
     int class_id;                /* word 3: 0x40-0x4a '@'-'J'; 0x48 'H' (verified) */
     char unknown_10[0x04];
     int flag_a;                  /* word 5: activation trigger flag (verified) */
@@ -23,29 +25,41 @@ typedef struct CameraWords {
     float view_window;           /* word 10: passed to camera_set_view_window (verified use; meaning inferred) */
     int spline;                  /* word 11: the camera spline index (verified: camera_setup passes it to the nearest-point search) */
     float distance;              /* word 12: distance parameter, 'C' follow distance (verified) */
-    char unknown_34[0x08];       /* words 13-14 */
+    float eye_height;            /* word 13: class 'C' puts the eye this high above the subject's position, before the follow probe (verified use; meaning inferred) */
+    float look_height;           /* word 14: class 'C' looks this far above the subject's position (verified use; meaning inferred) */
     unsigned int fog_colour;     /* word 15: packed fog colour; nonzero turns the fog on (verified: camera_setup) */
     float fog_far;               /* word 16: fog far distance (verified use; role inferred) */
     float fog_near;              /* word 17: fog near distance (verified use; role inferred) */
-    char unknown_48[0x04];       /* word 18 */
+    float activate_range;        /* word 18: an idle camera activates when the declared actor (word 19) is within this flat distance; 0 none (verified use in camera_update; role inferred) */
     int target_decl;             /* word 19: declaration index of the actor it follows; 0 the controlled one (verified use) */
-    char unknown_50[0x04];       /* word 20 */
+    int lock_decl;               /* word 20: class 'I': the declaration index of the actor it locks on to (verified use in camera_track) */
     float blend;                 /* word 21: blend seconds (verified) */
     int has_start;               /* word 22: nonzero: the camera actor starts at the position in words 46-48 (verified use) */
     int shake_enabled;           /* word 23: passed to camera_set_shake_enabled (verified use) */
     int cinematic;               /* word 24: nonzero: cinematic mode 1 on activation (verified) */
-    char unknown_64[0x04];       /* word 25 */
+    int look_mode;               /* word 25: classes 'E' / 'F' (and 'G' / 'H'): 2 uses the camera's own rows; 1 and 4 aim at the point beside the subject on the spline's side (4 turned toward the subject by up to 30 degrees); 3 aims along the offset from the tangent; else the look point (verified use in camera_track; meaning inferred) */
     int follow_mode;             /* word 26: 2 or 3 makes the controlled actor the follow target (verified use) */
-    char unknown_6c[0x14];       /* words 27-31 */
+    int stick_decl;              /* word 27: follow mode 1: the declaration index of the actor whose forward axis gives the stick frame (verified use in camera_update) */
+    int stick_spline;            /* word 28: follow modes 2 and 3: the camera spline the stick frame follows (verified use in camera_update) */
+    int joint;                   /* word 29: class 'J': the joint of the subject it hangs from (verified use) */
+    float joint_offset_y;        /* word 30: class 'J': added to the eye's y (verified use) */
+    float joint_offset_x;        /* word 31: class 'J': added to the eye's x (verified use) */
     int hud_flag;                /* word 32 (verified: camera_activate passes it to screen_set_camera_active) */
-    char unknown_84[0x1c];       /* words 33-39 */
+    int word33;                  /* word 33: nonzero stops class 'C' counting the subject standing still (verified use; meaning open) */
+    int fog_zone;                /* word 34: nonzero: camera_track blends the fog by the distance from the start position (verified use) */
+    float fog_zone_far;          /* word 35: beyond this distance the fog is the end fog (verified use) */
+    float fog_zone_near;         /* word 36: within this distance the fog is the camera's own (verified use) */
+    float fog_end_far;           /* word 37: the end fog's far distance (verified use) */
+    float fog_end_near;          /* word 38: the end fog's near distance (verified use) */
+    unsigned int fog_end_colour; /* word 39: the end fog's colour (verified use) */
     float free_look_factor;      /* word 40: clamped 0..1, scales the free look's pitch (verified use; meaning inferred) */
     int word41;                  /* word 41: saved (camera_serialize); meaning open */
     float word42;                /* word 42: saved; camera_free_look clears it (meaning open) */
-    char unknown_ac[0x04];       /* word 43 */
+    float walk_time;             /* word 43: class 'G': the seconds into the spline segment path_spline_walk is at (verified use in camera_track) */
     int word44;                  /* word 44: saved; meaning open */
     float blend_used;            /* word 45: free look sets it to 0.12 or word 21 (inferred: the blend camera_apply uses) */
     RwV3d start_pos;             /* words 46-48: where the camera actor starts (verified use: camera_setup) */
+    float spline_angle;          /* word 49: classes 'E' / 'F': an angle in degrees that turns the offset from the spline (verified use) */
 } CameraWords;
 
 typedef struct CameraActor {
@@ -73,9 +87,10 @@ extern unsigned int pad_buttons AT(0x34fec0);
 extern float pad_right_stick[2] AT(0x34ff60);
 
 void camera_setup(CameraActor *camera);              /* 0x110630 */
+void camera_update(CameraActor *camera);             /* 0x1151e0 */
 void camera_activate(CameraActor *camera);           /* 0x114f80 */
 void camera_track(CameraActor *camera);              /* 0x111908 */
-void camera_apply(CameraActor *camera, RwV3d *look, int a2, int a3);   /* 0x1100c8; a2, a3 open */
+void camera_apply(CameraActor *camera, RwV3d *look, RwMatrix *matrix, int lag);   /* 0x1100c8: eases the game camera to the scene camera's place, look point (or view matrix; either may be 0) and field of view; lag nonzero eases the eye 0.2 of the way a call, at most 0.4 (verified) */
 void camera_reselect(void);                          /* 0x19ec70 */
 int camera_set_focus_actor(CameraActor *camera);     /* 0x193158: 0 when it has none (verified use) */
 void screen_set_camera_active(int flag);             /* 0x172ed8 */
@@ -85,7 +100,7 @@ void trigger_set(int n, int value);                  /* 0x193000 */
 int serialize_u32(void *field, char *buffer, int mode);      /* 0x1cc170 */
 int save_word(void *field, char *buffer, int mode);          /* 0x1cc1b0: like serialize_u32 for a float */
 int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *clear);   /* 0x110ee0: how many probes hit */
-void camera_follow_target(void);                     /* 0x193150 */
+Actor *camera_follow_target(void);                  /* 0x193150: the actor the camera follows */
 void *actor_segment_query(int a0, RwV3d *from, RwV3d *to, RwV3d *out, int options, float radius);   /* 0x1944f8: the actor hit or 0 */
 int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   /* 0x1a37d0 */
 int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up);  /* 0x18c0a0 */
@@ -114,5 +129,14 @@ static __inline__ void camera_vu0_normalize(RwV3d *v)
         : "+m"(t));
     v->x = t[0]; v->y = t[1]; v->z = t[2];
 }
+
+float actor_distance_xz(Actor *a, Actor *b) AT(0x1922a0);   /* flat distance between two actors (the name is the export's) */
+void camera_jitter(float scale, int range) AT(0x19fbb0);   /* shakes the RenderWare view offset by a random x and y (the port's notes; args by register) */
+/* camera_update's swap: a camera queued to take over (verified use; roles inferred). */
+extern CameraActor *camera_queued_current AT(0x40f610);   /* the scene_camera_current to restore when the swap happens */
+extern CameraActor *camera_queued_release AT(0x40f614);   /* likewise scene_camera_release */
+extern int camera_swap_pending AT(0x40f618);              /* nonzero: waiting for camera_swap_target to be updated */
+extern CameraActor *camera_swap_target AT(0x40f61c);      /* the camera whose update performs the swap */
+extern int camera_jitter_frames AT(0x40f5ec);             /* camera_update jitters the view and counts this down */
 
 #endif
