@@ -9,6 +9,7 @@
  * fallback when it is the nearest seen. Returns the near node if any,
  * else the fallback, else 0 (verified). */
 #include "path.h"
+#include "collision.h"
 
 PathNode *path_node_run_actions2(RwV3d *from, RwV3d *to, int group, float radius)
 {

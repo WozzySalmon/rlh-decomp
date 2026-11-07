@@ -3,6 +3,7 @@
  * a camera loaded (mode bit 2) in state 1 comes back in state 3 (forced
  * re-activation). Returns the bytes used. */
 #include "camera_actor.h"
+#include "save.h"
 
 int camera_serialize(CameraActor *camera, int mode, char *buffer)
 {

@@ -239,7 +239,6 @@ void body_disable_collision(Actor *actor);              /* 0x1a9410 */
 void actor_disable_gravity(Actor *actor);               /* 0x18d0e8 */
 int printf(const char *format, ...);                    /* 0x28c5a0 */
 int anim_clip_lookup(int clip, int group);
-int rand_short(void);   /* rand() & 0xffff (the port's notes) */
 int cinematic_mode_get(void);
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way);
 RwV3d *actor_target_position(void *target);
@@ -274,8 +273,6 @@ void segment_query_reset(SegmentQuery *query);   /* 0x1974a8: clears the filters
 void segment_query_set_field_60(SegmentQuery *query, int value);   /* 0x1974f8 */
 float segment_closest_param_xz(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x197500: where p projects onto a -> b in x and z, 0 when a and b coincide */
 int actor_segment_test(SegmentQuery *query);   /* 0x1975c8: whether the current actor meets the segment */
-int collision_line_clear(RwV3d *from, RwV3d *to);  /* 0x1a7a30 */
-void actor_start_clip(Actor *actor, int clip, int mode);
 int rand_int_range(int lo, int hi);
 
 int creature_choose_attack(Creature *creature, Actor *target);   /* 0x116368 (args inferred) */
@@ -291,7 +288,6 @@ int actor_clip_done(Actor *actor);                               /* 0x1920e0 */
 int actor_clip_frame(Actor *actor);                              /* 0x192110 */
 int creature_pick_idle_fidget(Creature *creature, AttackRow *table);   /* 0x116128 */
 void cts_change_actor_state(Creature *creature, StateCommand *command);   /* 0x121298 */
-float rand_bell(void);                                           /* 0x1cf778 */
 /* The record creature_dead_fade_step advances: Creature.partner (verified use). */
 typedef struct DeadFade {
     float progress;              /* +0x00 0 to 1 (verified) */
@@ -377,7 +373,6 @@ void boss_health_bar_set(Actor *boss);               /* 0x16fc78: stores a0 in t
 void boss_health_bar_set_max(int max);               /* 0x16fc80 */
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8 */
-float collision_floor_height_below(RwV3d *p, int *hit, float distance);
 /* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
  * creature_self_destruct). Unlisted words stay 0. */
 typedef struct BlastData {

@@ -20,6 +20,7 @@
 #include "water.h"
 #include "weapon.h"
 #include "world.h"
+#include "collision.h"
 
 #define SUBJECT_POS(a)  ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 /* the rows of an actor's matrix (right, up, forward, position), or of its path point's */

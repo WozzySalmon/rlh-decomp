@@ -8,7 +8,7 @@
 #include "path.h"
 
 int serialize_u32(void *field, char *buffer, int mode);     /* 0x1cc170: one aligned word; returns bytes used (verified) */
-int save_word(void *field, char *buffer, int mode);         /* 0x1cc1b0: the same through the float registers (verified) */
+int save_word(void *field, char *buffer, int mode);   /* 0x1cc1b0: the same through the float registers (verified) */
 int save_vec3(void *vector, char *buffer, int mode);        /* 0x1cc1f0: three words (verified) */
 int serialize_block(Actor **field, char *buffer, int mode); /* 0x1cc268: an actor reference, saved as its id (+0x28) (verified) */
 int save_bytes(void *data, int size, char *buffer, int mode);   /* 0x1cc360: size bytes at the aligned buffer position; returns size (verified) */
@@ -29,7 +29,7 @@ int trigger_flags_serialize(int mode, unsigned char *buffer);   /* 0x193048 */
 int actor_serialize(Actor *actor, char *buffer, int mode);  /* 0x1b45e8 */
 int inventory_serialize(char *buffer, int mode);            /* 0x1b4790 */
 int persist_data_size(char *buffer, int size, int mode);    /* 0x1cc6a8: the size argument is unused (verified) */
-void save_set_load_mode(int mode);                          /* 0x1cc758 */
+void save_set_load_mode(int mode);   /* 0x1cc758 */
 void save_set_section_flag(int unused, int flag);           /* 0x1cccf0 */
 void save_card_name(int unused, char *name);                /* 0x1cc7e0 */
 char *save_buffer(int *size, int flags);                    /* 0x1cccf8: returns the buffer, its size in *size */

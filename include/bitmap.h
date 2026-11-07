@@ -9,6 +9,6 @@ extern void *bitmap_slots[0x49] AT(0x3c1060);   /* a texture (RenderWare) per sl
 void RwTextureDestroy(void *texture);           /* library 0x247d10 */
 void mem_layer_push(int layer, int a1);         /* 0x1bc7f0 */
 void mem_layer_pop(int layer);                  /* 0x1bc848 */
-void bitmap_slot_free(int slot, int layer);     /* 0x1e09c0 */
+void bitmap_slot_free(int slot, int layer);   /* 0x1e09c0 (args inferred) */
 
 #endif

@@ -13,6 +13,8 @@
 #include "npc.h"
 #include "trigger.h"
 #include "screen.h"
+#include "collision.h"
+#include "rand.h"
 
 static __inline__ void notify_end(Npc *npc, Actor *actor, int data)
 {

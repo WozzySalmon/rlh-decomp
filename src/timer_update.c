@@ -1,5 +1,6 @@
 /* timer_update 0x105000: goes idle unless its first two triggers are set and its third is clear, then the common scripted-entity update. */
 #include "timer.h"
+#include "scriptent.h"
 
 void timer_update(Actor *actor)
 {

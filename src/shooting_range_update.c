@@ -4,6 +4,7 @@
  * the total timer (+0x38) falls; when the total timer ends it sends itself
  * message 2 (stop). */
 #include "gameplay.h"
+#include "rand.h"
 
 typedef struct RangeData {
     char unknown_00[0x14];

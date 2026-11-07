@@ -5,6 +5,7 @@
  * *flag gets 1 when the side was worked out, *side the side (either may be
  * null). */
 #include "player.h"
+#include "rand.h"
 
 int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
 {

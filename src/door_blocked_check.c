@@ -2,6 +2,7 @@
  * door's model's bounding sphere is searched for actors, and any whose body
  * pushes the door's body apart (body_pair_push_vector) counts. */
 #include "door.h"
+#include "model.h"
 
 int door_blocked_check(Actor *actor)
 {

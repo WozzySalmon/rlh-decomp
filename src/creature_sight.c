@@ -11,6 +11,7 @@
 #include "maths.h"
 #include "system.h"
 #include "spline.h"
+#include "rand.h"
 
 
 static void unit_vector(RwV3d *v)

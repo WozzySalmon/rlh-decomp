@@ -3,6 +3,7 @@
  * the segment search meets. */
 #include "path.h"
 #include "cone.h"
+#include "collision.h"
 
 int line_of_sight(Actor *from, Actor *to, int a2, int a3)
 {

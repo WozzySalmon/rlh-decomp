@@ -49,7 +49,6 @@ typedef struct SceneMgr {
 extern int scene_struggle_flag AT(0x40f818);
 /* The bars scene manager running (verified: set by scene_mgr_update in mode 3). */
 extern SceneMgr *scene_bars_current AT(0x40f81c);
-int trigger_get(int n);                            /* 0x192fd0 */
 void scene_mgr_update(SceneMgr *mgr);              /* 0x141560 */
 
 /* The scene manager that started (verified: set by scene_mgr_start). */
@@ -63,7 +62,6 @@ void scene_mgr_start(SceneMgr *mgr);               /* 0x1413f8 */
 int scene_mgr_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x141a90 */
 int actor_clip_frame(Actor *actor);                /* 0x192110 */
 int actor_clip_done(Actor *actor);                 /* 0x1920e0 */
-void trigger_set(int n, int value);                /* 0x193000 */
 int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 
 #endif

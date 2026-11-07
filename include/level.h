@@ -44,7 +44,6 @@ extern const char level_opening_movie_name[] AT(0x3fa038);   /* "fmv/Ch0/ProA10B
 void level_change(void);                              /* 0x1adc70: one update of the level (the checker's entry) */
 void state_leave(void);                               /* 0x1b6c38 */
 void level_load(void);                                /* 0x1b69b8 */
-void bitmap_slot_free(int a0, int a1);                /* 0x1e09c0 (args inferred) */
 void pad_state_snapshot_save(void);                   /* 0x157e78 */
 int fade_done(void);                                  /* 0x1d1740 */
 void state_tick(void);                                /* 0x1b6ec0 */
@@ -54,11 +53,7 @@ void collision_update(void);                          /* 0x1a7960 */
 void ring_fx_update_jump(void);                       /* 0x1d1ef0 */
 void actors_delete_level(void);                       /* 0x18bed8 */
 void actors_free_deleted(void);                       /* 0x18bf90 */
-void shield_flash_timers_update(void);                /* 0x1b9ad8 */
 void wave_update(void);                               /* 0x186440 */
-void matanim_flip_update(void);                       /* 0x14fbe0 */
-void matanim_update(void);                            /* 0x1517f8 */
 void death_push(void);                                /* 0x170840 */
-void stream_read_range_finish(void);                  /* 0x1d9318 */
 
 #endif

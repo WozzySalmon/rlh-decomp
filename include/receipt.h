@@ -13,5 +13,5 @@ typedef struct ReceiptState {
 } ReceiptState;
 extern ReceiptState receipt_state AT(0x41e1e0);
 
-void receipt_matrix_init(void);               /* 0x178ea0 */
+void receipt_matrix_init(void);   /* 0x178ea0 */
 #endif

@@ -3,6 +3,7 @@
  * 0x98000000, targets `attacker` and plays clip 230 (the -3.5 side) or 231
  * (mode 18). Returns whether it dodged. */
 #include "creature.h"
+#include "rand.h"
 
 int creature_dodge(Creature *creature, Actor *attacker)
 {

@@ -31,7 +31,6 @@ int ui_sound_play(int sound);                 /* 0x1759f0: returns the sound's h
 int sound_stop_all(int a0);                   /* 0x15f090 */
 int sound_frame_update(void);                 /* 0x15f1c8 */
 int sound_sync(void);                         /* 0x15f208 */
-int sound_handle_status(int handle);          /* 0x160ae0: 0 once the sound is done (inferred) */
 void screen_push(int screen);                 /* 0x16eff0 */
 void screen_push_enter(int screen, int a1);   /* 0x16ef78 */
 void screen_pop(void);                        /* 0x16f018 */
@@ -41,7 +40,6 @@ void game_over_set(int flag, int reason, int frames);   /* 0x172ee0 */
 /* 0x16ebf0: starts the screen tint toward a colour (r, g, b, frames, alpha, hold, a6):
  * argument roles inferred from frontend-rules.md. */
 void game_over_set_state(int r, int g, int b, int frames, int alpha, int hold, int a6);
-void save_set_load_mode(int mode);            /* 0x1cc758 */
 void level_request(unsigned int level);       /* 0x1931f0 */
 void movie_play(const char *name, int a1);    /* 0x158b00 */
 void message_box_set(int first, int second, int third, int fourth, int fifth);   /* 0x17b3f8 (verified: src/message_box_set.c) */
@@ -196,12 +194,11 @@ void screen_run_enter(void);                  /* 0x16ee88 */
 void screen_run_exit(void);                   /* 0x16ee48 */
 int fade_active(void);                        /* 0x16ec20: nonzero while the banner/tint fade runs (inferred) */
 int fade_idle(void);                          /* 0x1d1768 */
-void screen_fade(float seconds);              /* 0x1d1708 */
+void screen_fade(float seconds);   /* 0x1d1708 */
 int sound_resume_all(int a0);                 /* 0x15efc0 */
 int sound_pause_all(int a0);                  /* 0x15eef8 */
 void wait_vblank(void);                       /* 0x15c210 */
 void death_push_hook(void);                   /* 0x16ee40: empty */
-int sound_play(void *descriptor, int a1);     /* 0x15fc50: returns the sound's handle (inferred) */
 void hud_death_hide_objects(void);            /* 0x170738 */
 void death_push(void);                        /* 0x170840 */
 void screen00_input(void);                    /* 0x1727e8 */
@@ -210,12 +207,11 @@ void ingame_menu_close(void);                 /* 0x172a90 */
 void ingame_menu_close_on_button(void);       /* 0x16fff8 */
 void screen_set_cinematic(int flag);          /* 0x172e68 */
 void screen_flag_aim_fired(void);             /* 0x172e70 */
-void screen_set_camera_active(int flag);      /* 0x172ed8 */
+void screen_set_camera_active(int flag);   /* 0x172ed8 */
 void ingame_menu_set_mode(struct Actor *weapon);       /* 0x175de8: remembers the weapon (menu_weapon) */
 void ingame_menu_set_mode_alt(struct Actor *weapon);   /* 0x175e28: the same store */
 void screen10_input(void);                    /* 0x178278 */
 void screen14_input(void);                    /* 0x1790c0 */
 extern float receipt_matrix[0x18] AT(0x41e1e0);   /* the receipt model's matrix block (offsets 0x10 0x24 0x38 0x40 0x44 0x48 set by receipt_matrix_init; rest open) */
-void receipt_matrix_init(void);               /* 0x178ea0 */
 
 #endif

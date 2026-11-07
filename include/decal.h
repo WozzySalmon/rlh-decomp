@@ -29,5 +29,5 @@ extern Decal decal_slots[256] AT(0x50d740);
 extern DecalVertex decal_vertices[256][6] AT(0x4fff40);
 extern int decal_next AT(0x4107a0);   /* the slot the next decal takes (verified) */
 
-void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 */
+void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 (args inferred) */
 #endif

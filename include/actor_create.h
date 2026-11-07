@@ -47,7 +47,6 @@ extern ActorKindRecord *actor_kinds[] AT(0x2b7710);
 /* The serial the next actor gets (gp-0x6e68; verified: actor_init stores and increments it). */
 extern int actor_next_serial AT(0x410108);
 
-int collision_kind_special(Actor *actor);                    /* 0x1a3c48: 1 for kinds 9, 0x13 and 0x44 (verified) */
 void body_place_from_actor(Body *body);                      /* 0x1a59e8 */
 void body_ground_probe(Body *body);                          /* 0x1a6a58 */
 void collision_prop_bounds(Body *body);                      /* 0x1a7260 (signature open) */

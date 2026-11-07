@@ -58,8 +58,8 @@ void journal_set_current(JournalNode *node, int chapter);   /* 0x179298 */
 void journal_goals_input(void);                             /* 0x179d58 */
 void journal_list_input(void);                              /* 0x179b38 */
 void journal_scroll_step(void);                             /* 0x179a78 */
-void journal_page_input(void);                              /* 0x179e40 */
+void journal_page_input(void);   /* 0x179e40 */
 void journal_add_record(JournalNode **list, int kind, int value_base, int id, int kind1_extra, int kind2_extra, int kind0_extra, int *rect);   /* 0x17a0f0 */
 void journal_add_entry(int kind, int value, int id, int kind1_extra, int kind2_extra, int kind0_extra);   /* 0x17a2d8 */
-int journal_serialize(char *buffer, int mode);              /* 0x17a498 */
+int journal_serialize(char *buffer, int mode);   /* 0x17a498 */
 #endif

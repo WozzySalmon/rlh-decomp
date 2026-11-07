@@ -4,6 +4,7 @@
  * returns the word at +0x34 if true, else +0x38 (verified). `args` is the
  * action record + 4. */
 #include "script.h"
+#include "inventory.h"
 
 int cnd_test_inventory(int *args)
 {

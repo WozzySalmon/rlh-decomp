@@ -16,6 +16,7 @@
 #include "npc.h"
 #include "player.h"
 #include "system.h"
+#include "rand.h"
 
 /* Callees without a shared prototype. */
 int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x109678 */

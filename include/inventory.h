@@ -23,19 +23,18 @@ extern unsigned short item_template_count AT(0x410a04);
  * 0x11e-0x133 (verified bounds; 0x11e is not a weapon type, role open). */
 
 Weapon *inventory_take(Weapon *item);                  /* 0x1b3b20 */
-Weapon *inventory_add_item(Weapon *item);              /* 0x1b3bd8 */
+Weapon *inventory_add_item(Weapon *item);   /* 0x1b3bd8 */
 void inventory_remove(Weapon *item);                   /* 0x1b3c80 */
 int inventory_is_storable(Actor *actor);               /* 0x1b3e60 */
 int item_class_for_type(int type);                     /* 0x1b3ed8 */
-Actor *item_template_find(int type);                   /* 0x1b3f90 */
 Actor *item_spawn(int type);                           /* 0x1b3fd8 */
 int inventory_count(void);                             /* 0x1b4080 */
-int inventory_weapon_count(void);                      /* 0x1b40d0 */
+int inventory_weapon_count(void);   /* 0x1b40d0 */
 Weapon *inventory_item_at(int slot);                   /* 0x1b4110 */
 Weapon *inventory_weapon_by_order(int order);          /* 0x1b4128 */
-int inventory_item_slot(Weapon *item);                 /* 0x1b4170 */
+int inventory_item_slot(Weapon *item);   /* 0x1b4170 */
 Weapon *inventory_find_item(int type);                 /* 0x1b41c8 */
 Weapon *inventory_find_weapon(int type);               /* 0x1b4230 */
-int inventory_find(int item);                          /* 0x1b4278 */
+int inventory_find(int item);   /* 0x1b4278 (script.h declares it too) */
 
 #endif

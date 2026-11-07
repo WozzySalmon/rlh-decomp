@@ -1,5 +1,6 @@
 /* water_ripple_mesh 0x1e2778: rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
 #include "water.h"
+#include "model.h"
 
 /* Geometry fields the code reads (verified): atomic +0x18 geometry; geometry +0x34 texture coordinates, +0x68 morph targets; morph target +0x14 vertices. */
 typedef struct MorphTarget { char unknown_00[0x14]; RwV3d *vertices; } MorphTarget;

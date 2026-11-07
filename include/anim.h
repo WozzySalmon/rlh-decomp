@@ -138,7 +138,6 @@ extern int anim_rate_default AT(0x4101a0);    /* for any other clip */
 int anim_clip_special_rate(int clip);                      /* 0x19a7d0 */
 /* The hierarchy-record table: 128 records of 5 words (0x434ba0). */
 extern int anim_hierarchy_records[128][5] AT(0x434ba0);
-void *RpSkinGeometryGetSkin(void *geometry);               /* 0x1f2d88 */
 void *anim_clip_find(int group, int clip, ClipRecord **record);   /* 0x19abc0 */
 
 AnimState *anim_pool_alloc(void);                         /* 0x19a800 */

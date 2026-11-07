@@ -6,6 +6,7 @@
  * governed by `chance` (a random 0..count+1 below it), and when no other
  * neighbour exists. Otherwise a random candidate; 0 if none (verified). */
 #include "path.h"
+#include "rand.h"
 
 PathNode *path_choose_successor(Actor *actor, PathNode *from, PathNode *at, unsigned int flags, float chance)
 {

@@ -9,6 +9,8 @@
 #include "player.h"
 #include "creature_update.h"
 #include "actor.h"
+#include "collision.h"
+#include "rand.h"
 
 #define STATE_KNOCKED      0x8000008
 #define STATE_SIDE_HIT     0x8000027

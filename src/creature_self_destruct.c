@@ -7,6 +7,7 @@
  * rate doubled), else spawns an explosion half a unit below it. */
 #include "creature.h"
 #include "maths.h"
+#include "collision.h"
 
 void creature_self_destruct(Creature *creature)
 {

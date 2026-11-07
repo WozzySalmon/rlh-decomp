@@ -68,8 +68,5 @@ RwV3d *actor_target_position(void *attach);                                     
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
 int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 void actor_delete(Actor *actor);                                                /* 0x18bdc8 */
-Actor *actor_by_decl_index(int index);                                          /* 0x18df48 */
-int trigger_get(int n);                                                         /* 0x192fd0 */
-void trigger_set(int n, int value);                                             /* 0x193000 */
 
 #endif

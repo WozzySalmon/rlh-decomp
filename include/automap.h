@@ -144,7 +144,7 @@ int debug_printf(const char *format, ...);
 void automap_reveal(void);
 void automap_explore(void);
 void automap_open(void);
-void automap_input(void);
+void automap_input(void);   /* 0x1676a0 */
 void automap_floor_sync(void);
 int automap_persist_save(char *buffer);
 int automap_persist_load(char *buffer);           /* 0x1681a8 */

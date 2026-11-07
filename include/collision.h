@@ -69,7 +69,7 @@ void body_sweep_world(Body *b);
 void body_update_bounds(Body *b);
 int segment_plane_intersect(RwV3d *start, RwV3d *dir, RwV3d *plane_point, RwV3d *normal, RwV3d *out_point, float *out_t);
 
-int collision_line_clear(RwV3d *a, RwV3d *b);
+int collision_line_clear(RwV3d *a, RwV3d *b);   /* 0x1a7a30 */
 int collision_line_nearest(void *world, RwV3d *from, RwV3d *to, float *out);
 float collision_floor_height_below(RwV3d *p, int *hit, float distance);
 void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data);
@@ -134,7 +134,7 @@ int collision_circle_vs_wall(WallSegment *wall, XzCircle *c, XzPoint *push, int 
 int collision_push_out_of_walls(XzCircle *c, WallList *walls);   /* 0x1a35f8 */
 void *collision_min_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data);   /* 0x1a37b0 */
 int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   /* 0x1a37d0 */
-int collision_kind_special(Actor *actor);            /* 0x1a3c48 */
+int collision_kind_special(Actor *actor);   /* 0x1a3c48: 1 for kinds 9, 0x13 and 0x44 (verified) */
 void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach);   /* 0x1a3d28 */
 void body_place_from_actor(Body *b);                 /* 0x1a59e8 */
 void collision_box_walls(Body *b);                    /* 0x1a5d60: a body callback (pre_cb / wall_callback; verified: its definition) */

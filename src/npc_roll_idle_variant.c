@@ -3,6 +3,7 @@
  * an idle variant (stored at +0x1c4) and returns its clip; returns the
  * playing clip when it is not interruptible, else 1. */
 #include "gameplay.h"
+#include "npc.h"
 
 int npc_roll_idle_variant(Actor *actor)
 {

@@ -1,5 +1,6 @@
 /* scene_mgr_start 0x1413f8: starts the scene by mode: 1 runs the instant hook and sets a trigger, 2 the struggle (finds its actors, tells them 0x47), 3 resets the bars; then marks it started. */
 #include "scene_mgr.h"
+#include "trigger.h"
 
 void scene_mgr_start(SceneMgr *mgr)
 {

@@ -19,6 +19,6 @@ extern StreamRead stream_read AT(0x3bcb28);
 extern int stream_read_length AT(0x410750);   /* bytes the read covers (inferred from its use as the flush length) */
 
 void SyncDCache(void *start, void *end);      /* library 0x2963d0 */
-void stream_read_range_finish(void);          /* 0x1d9318 */
+void stream_read_range_finish(void);   /* 0x1d9318 */
 
 #endif

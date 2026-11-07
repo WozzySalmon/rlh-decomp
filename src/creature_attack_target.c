@@ -5,6 +5,7 @@
  * a bell-shaped draw beyond -0.1 / 0.1). A type 31 with no weapon drops the
  * target. Returns whether it holds a target. */
 #include "creature.h"
+#include "rand.h"
 
 int creature_attack_target(Creature *creature, Actor *target)
 {

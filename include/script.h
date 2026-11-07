@@ -33,7 +33,6 @@ int script_get_actor(int decl_index, Actor **actor);      /* 0x1c76f8 */
 int script_resolve_label(int fallback, int label, ScriptAction *actions, int count);   /* 0x1c7760 */
 int cnd_eval_actor_state(Actor *actor, int decl_index, int state);   /* 0x1c7fb8 */
 int cnd_eval_item_in_hand(Actor *actor, int decl_index, int item);   /* 0x1c80d0 */
-int inventory_find(int item);                                       /* 0x1b4278 */
 int cnd_test_triggers(int *args);                                    /* 0x1c8170 */
 int cnd_test_inventory(int *args);                                   /* 0x1c8410 */
 int cnd_test_item_in_hand(Actor *actor, int *args);                  /* 0x1c8538 */

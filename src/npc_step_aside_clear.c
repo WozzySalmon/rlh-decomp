@@ -1,6 +1,7 @@
 /* npc_step_aside_clear 0x1326f0: whether the character can step to `point`: the world line from it is clear and no actor of the categories 0x27 (other than itself) is on the segment. */
 #include "npc.h"
 #include "creature.h"
+#include "collision.h"
 
 int npc_step_aside_clear(Actor *actor, RwV3d *point)
 {

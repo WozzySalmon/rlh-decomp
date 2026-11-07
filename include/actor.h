@@ -188,7 +188,7 @@ ActorQuery *actor_query_init_ret(ActorQuery *query, int a1, RwV3d *centre, float
 void actor_query_set_field_28(ActorQuery *query, int type);
 void actor_query_set_filter(ActorQuery *query, int filter);
 Actor *actor_query_iterate(ActorQuery *query);
-Actor *actor_by_decl_index(int index);
+Actor *actor_by_decl_index(int index);   /* 0x18df48 */
 
 void actor_free(Actor *actor);   /* 0x18bc10 */
 int actor_target_index(Actor *actor);   /* 0x18c428 */

@@ -4,6 +4,7 @@
 #include "trigger.h"
 #include "screen.h"
 #include "path.h"
+#include "save.h"
 
 void actions_mention_line(void *actions, int count, Actor *sender, int message, int data) AT(0x1cbe18);   /* args inferred */
 

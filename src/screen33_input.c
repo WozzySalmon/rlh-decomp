@@ -4,6 +4,7 @@
  * 30 s idle plays the attract movie (unless in state 5) (verified). */
 #include "screen.h"
 #include "gameplay.h"
+#include "sound.h"
 
 void screen33_input(void)
 {

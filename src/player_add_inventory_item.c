@@ -5,6 +5,8 @@
  * the inventory. A kept item is flagged hidden and attached to the hand.
  * Returns the item kept (or the weapon already held), 0 if consumed. */
 #include "player.h"
+#include "inventory.h"
+#include "item.h"
 
 Weapon *player_add_inventory_item(Player *p, Weapon *item)
 {

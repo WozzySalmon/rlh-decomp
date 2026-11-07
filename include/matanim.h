@@ -53,7 +53,7 @@ extern int matanim_update_marker AT(0x40f96c);
 void matanim_flip_update(void);   /* 0x14fbe0 */
 void matanim_uv_update(void);     /* 0x151278 */
 void matanim_rgb_update(void);    /* 0x1514b8 */
-void matanim_update(void);        /* 0x1517f8 */
+void matanim_update(void);   /* 0x1517f8 */
 
 void RwTextureSetRaster(void *texture, void *raster);   /* 0x247dc8 */
 

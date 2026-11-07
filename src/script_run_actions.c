@@ -35,6 +35,7 @@
 #include "screenfx.h"
 #include "camera_actor.h"
 #include "creature.h"
+#include "model.h"
 
 /* argument n of the action as a word / as a float (the action is 30 words from +0xc; verified) */
 #define PF(n) (((float *)act)[n])

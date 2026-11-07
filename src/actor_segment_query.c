@@ -7,6 +7,8 @@
  * state, not by line of sight (read from the disassembly; the meanings are
  * inferred). Actors with flags 0x100000d are skipped (verified). */
 #include "path.h"
+#include "collision.h"
+#include "water.h"
 
 Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode)
 {

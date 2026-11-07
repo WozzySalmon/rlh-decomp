@@ -7,6 +7,10 @@
  * 0x10 bytes. */
 #include "level.h"
 #include "system.h"
+#include "bitmap.h"
+#include "matanim.h"
+#include "shield.h"
+#include "stream.h"
 
 void level_change(void)
 {

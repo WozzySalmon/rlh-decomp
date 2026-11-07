@@ -4,6 +4,7 @@
 #include "ingame_menu.h"
 #include "path.h"
 #include "level.h"
+#include "save.h"
 
 void screen65_input(void)
 {

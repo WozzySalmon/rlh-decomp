@@ -4,6 +4,7 @@
  * one drawn with rand_short from those present (counted from the row's
  * last record); 0 for none. */
 #include "creature.h"
+#include "rand.h"
 
 AttackRecord *creature_pick_attack(int type, AttackRow *table, int group)
 {

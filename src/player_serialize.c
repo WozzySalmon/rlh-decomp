@@ -8,6 +8,8 @@
  * table is unpacked. Returns the bytes used. */
 #include "player.h"
 #include "save.h"
+#include "inventory.h"
+#include "journal.h"
 
 int player_serialize(Player *p, int mode, char *buffer)
 {

@@ -41,7 +41,7 @@ extern int oneshot_handles[8] AT(0x341840);
 void oneshot_prefetch(int id, int volume, int slot);   /* 0x1913e8 (verified: src/oneshot_prefetch.c) */
 extern SoundRecord *sound_records AT(0x4109b8);      /* sound_record_count of them, 0x3c bytes each (verified) */
 extern int sound_record_count AT(0x4109ec);
-int sound_handle_status(int handle);                 /* 0x160ae0: nonzero while the handle is valid (inferred) */
+int sound_handle_status(int handle);   /* 0x160ae0: nonzero while the handle is valid (inferred) */
 int sound_handle_stop(int handle);                   /* 0x1604c8 */
 int sound_handle_start(int handle);                  /* 0x160428 */
 int sound_descriptor_volume(void *descriptor, int user);   /* 0x15fca0: a handle for the track descriptor (inferred) */
@@ -277,7 +277,7 @@ typedef struct SoundDescriptor {
 } SoundDescriptor;
 int sound_play_descriptor(SoundDescriptor *descriptor, int a1, RwV3d *position, int owner);   /* 0x155858: the handle, 0 if refused; a1 goes to sound_play (open) */
 void sound_slot_link(ActiveSound *s, int group);     /* 0x1557a8 */
-int sound_play(void *descriptor, int a1);            /* 0x15fc50: returns the sound's handle, negative on failure (inferred) */
+int sound_play(void *descriptor, int a1);   /* 0x15fc50: returns the sound's handle, negative on failure (inferred) */
 
 extern ActiveSound *active_sounds[] AT(0x414688);    /* active_sound_count of them (max 75; verified) */
 extern int active_sound_count AT(0x40f9b8);

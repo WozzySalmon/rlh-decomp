@@ -8,6 +8,7 @@
 #include "gameplay.h"
 #include "player.h"
 #include "weapon.h"
+#include "decal.h"
 
 
 typedef struct Slot { RwV3d v; float pad; } Slot;

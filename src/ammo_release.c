@@ -9,6 +9,7 @@
 #include "item.h"
 #include "player.h"
 #include "system.h"
+#include "effect.h"
 
 /* A word of the effect container's record (the effect ids ammo_release
  * starts; the container actor at +0x168 + offset; verified offsets). */

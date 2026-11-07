@@ -4,6 +4,7 @@
  * its flags. Returns 0 when it has no way or is already within its radius
  * of a goal that is its own successor (verified; the port's match-checks). */
 #include "path.h"
+#include "collision.h"
 
 int actor_route_to_node(Actor *actor, int index)
 {

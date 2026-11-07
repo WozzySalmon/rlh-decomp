@@ -25,7 +25,6 @@ extern int state_frame_counter AT(0x410490);
 void letterbox_update(void);                  /* 0x1d0768 */
 int pause_poll(void);                         /* 0x172b30: nonzero when the game paused (inferred) */
 int ingame_menu_poll(void);                   /* 0x172af0 */
-int file_size(const char *name);              /* 0x157a60: bytes, 0 if it cannot be opened */
 void level_choice(void);                      /* 0x1b68e8 */
 int state_can_load(int state);                /* 0x1b6fa8 */
 

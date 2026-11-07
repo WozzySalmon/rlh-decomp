@@ -39,7 +39,7 @@ void *model_helper_atomic_add_to_box(void *atomic, HelperBoxData *data);   /* 0x
 int model_helper_box_from_clump(void *clump, RwBBox *box);              /* 0x1be720: 1 when a helper atomic was found; item.h declares it void with a float pointer */
 void *anim_clone_skin_cb(void *atomic, AnimState *anim);                /* 0x1c1968 */
 void *model_find_skin(void *clump);                                     /* 0x1c1da0 */
-void *model_first_atomic(void *clump);                                  /* 0x1c1e08 */
+void *model_first_atomic(void *clump);   /* 0x1c1e08 */
 int model_mesh_arrays(void *clump, void **geometry, int *vertex_count, void **vertices, void **normals,
                       int *triangle_count, void **triangles, void **tex_coords, void **matrix, int find_geometry);   /* 0x1c1ec8 */
 void *model_instance_copy(void *to, void *from);                       /* 0x1c2c38: a 0xc0-byte model record */

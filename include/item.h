@@ -44,9 +44,7 @@ Actor *actor_spawn_item_at(Actor *item);                          /* 0x18bb80: a
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x126bd0 */
 void health_item_update(Actor *actor);                            /* 0x126bc8 */
 int health_item_init(Actor *actor);                               /* 0x126c40 */
-Actor *item_template_find(int type);                              /* 0x1b3f90 */
-void screen_push_enter(int screen, int a1);                       /* 0x16ef78 */
-void effect_stop(int handle, int a1);                             /* 0x17d840 */
+Actor *item_template_find(int type);   /* 0x1b3f90 */
 
 /* The merge items (the port's weapon-merge pickups). */
 void item_update(Actor *actor);                                   /* 0x127178: the items' empty update */

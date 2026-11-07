@@ -3,6 +3,7 @@
 #include "screen.h"
 #include "camera_actor.h"
 #include "weapon.h"
+#include "inventory.h"
 
 int inv_quick_slots_active(void)
 {

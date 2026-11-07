@@ -108,7 +108,6 @@ int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0
 void water_shot_ripple(Actor *water, RwV3d *point, float strength);    /* 0x1e6dc0 */
 int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset);   /* 0x1e2510 */
 int water_add_ripple(int grid_index, RwV3d *relative_position, float strength);   /* 0x1e4150 */
-void *model_first_atomic(void *clump);                                 /* 0x1c1e08 */
 int serialize_u32(void *field, char *buffer, int mode);
 int serialize_actor_base(Actor *actor, char *buffer, int mode);
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
@@ -120,9 +119,6 @@ void water_update(Actor *actor);                                        /* 0x1e5
 void water_ripple_step(int grid_index, void *model, int flag, int mode);   /* 0x1e46d0 (args inferred from water_update) */
 float RwV3dLength(RwV3d *v);                                           /* 0x23f438 */
 void actor_sound_stop(int handle, float fade);                         /* 0x195138 */
-float rand_float_range(float low, float high);                         /* 0x1cf700 */
-int trigger_get(int n);                                                /* 0x192fd0 */
-void trigger_set(int n, int value);                                    /* 0x193000 */
 void body_place_from_matrix(Body *b);                                  /* 0x1a5c28 */
 void collision_sheet_walls(Body *b);                                   /* 0x1a60d8 */
 

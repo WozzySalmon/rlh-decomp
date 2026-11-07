@@ -34,7 +34,7 @@ typedef struct ScriptEntData {
 
 int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8; behind (may be 0) gets 0, or 1 when the target is outside the cone but in front of the viewer's side (dot >= 0; inferred) */
 /* scriptent_use_message 0x102460 is declared in gameplay.h: (actor, sender (a1), message, data, data2 (open)). */
-void scriptent_update_common(Actor *actor);          /* 0x102748 */
+void scriptent_update_common(Actor *actor);   /* 0x102748 */
 void movie_player_fire(Actor *actor);                /* 0x102280 */
 void actor_move_fire(Actor *actor);                  /* 0x102008 */
 
@@ -74,7 +74,6 @@ Actor *spawn_mode2(Actor *spawner);                        /* 0x1038d0 */
 Actor *spawn_mode0(Actor *spawner);                        /* 0x103ad8 */
 Actor *spawn_tick(Actor *spawner);                         /* 0x103b98 */
 int scriptent_make_room_under_cap(void);                   /* 0x1030a8 */
-void shadow_add_spawned(Actor *actor);                     /* 0x153190 */
 void body_sync_to_actor(Actor *actor);                     /* 0x1a9468 */
 
 typedef struct ActorListNode { char unknown_00[0x34]; struct ActorListNode *next; } ActorListNode;

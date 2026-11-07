@@ -109,7 +109,7 @@ int effect_handle_from_ptr(EffectInstance *instance);        /* 0x17cb68 */
 EffectInstance *effect_ptr_from_handle(int handle);          /* 0x17cbc0 */
 int effect_set_matrix(int handle, RwMatrix *matrix);         /* 0x17d910: 0, or 2 for a dead handle */
 int effect_set_scale(int handle, float scale);               /* 0x17dae0: 0, or 2 for a dead handle */
-void effect_stop(int handle, int particles_too);             /* 0x17d840 */
+void effect_stop(int handle, int particles_too);   /* 0x17d840 */
 int effect_zone_test(Actor *zone, Actor *player);            /* 0x17c700 */
 /* effect_start 0x17c480 is declared in effect_start.h. */
 #include "effect_start.h"

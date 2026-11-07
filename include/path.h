@@ -86,7 +86,6 @@ void camera_focus_reset(int hold_pending);       /* 0x194cb0 */
 /* Level change request: the number (up to 100) and the pending flag. */
 extern unsigned int level_requested AT(0x41048c);
 extern int level_request_pending AT(0x410494);
-void screen_fade(float seconds);                 /* 0x1d1708 */
 
 /* The level's declared actors (0x410150 of them). */
 extern unsigned int actor_decl_count AT(0x410150);
@@ -117,7 +116,6 @@ void path_spline_segment_points(Spline *spline, int i, SplinePoint **prev, Splin
 
 int world_section_at_fn(RwV3d *point, int hint);   /* 0x1e9188 */
 #include "grid.h"   /* actor_grid and actor_grid_move */
-int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1e6bc0 */
 void matrix_translate_local(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b9238 */
 void matrix_turn_z(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8d08 */
 void matrix_turn_y(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8ba0 */

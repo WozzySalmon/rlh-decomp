@@ -152,7 +152,7 @@ void npc_take_pending_item(Actor *actor);                          /* 0x1317c0 *
 Actor *actor_of_kind_type(int kind, int type);                     /* 0x192cc0 */
 void actor_give_control(Actor *actor, Actor *target);             /* 0x192398: takes control from `actor`, gives it to `target` (0: the first kind 5 type 1 actor) (verified: its definition) */
 int npc_talk_clip(Actor *actor);                                   /* 0x130fb0 */
-int npc_clip_interruptible(Actor *actor);                          /* 0x130bc8 */
+int npc_clip_interruptible(Actor *actor);   /* 0x130bc8 */
 void npc_start_clip_unless_playing(Actor *actor, int clip, int mode);   /* 0x130dd0 */
 int npc_roll_idle_variant(Actor *actor);                           /* 0x130e20 */
 int npc_idle_clip(Actor *actor);                                   /* 0x134108 */

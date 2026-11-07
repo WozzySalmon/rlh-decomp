@@ -108,7 +108,6 @@ void smoke_trail_emit(int handle, RwV3d *position, int count, float f12, float f
 void ammo_homing_move(RwV3d *out, Actor *ammo);        /* 0x14c760: the step of a homing projectile (args inferred) */
 void ammo_steer_to_target(RwV3d *out, Actor *ammo);    /* 0x14c538: the step steered at its target (args inferred) */
 void weapon_orient_to_direction(Actor *actor, RwV3d *direction);   /* 0x14bf20 (args inferred) */
-void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 (args inferred) */
 void shot_smoke_streak(float size, float life, float delay, float growth, float alpha_rate, float u, float v, RwV3d *position, RwV3d *direction, unsigned char *colour, int drift_address);   /* 0x1df3f8 (verified: src/shot_smoke_streak.c); drift_address is 0 or the address of an RwV3d added to every corner's velocity; declared int because the definition compiles differently with a pointer parameter (verified), so callers cast; the floats are listed first because the callers write them first and the order of the arguments in a call changes the instruction order */
 int weapon_any_actor_near(RwV3d *position, int owner_is_kind7, float radius);   /* 0x14b548 (args inferred) */
 /* special_fx_spawn 0x1d4928: spawns a special-fx actor (ammo_release's after-effect); the integer arguments are AmmoRecord.fx_b and fx_a, then a position, a matrix and the projectile; the float is AmmoRecord.fx_scale (roles open). */

@@ -1,6 +1,7 @@
 /* level_request 0x1931f0: asks for level `level` (up to 100): stored,
  * pending, and a half-second fade out (verified). */
 #include "path.h"
+#include "screen.h"
 
 void level_request(unsigned int level)
 {

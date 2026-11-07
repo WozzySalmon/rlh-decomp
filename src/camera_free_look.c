@@ -7,6 +7,7 @@
  * placed. Not held: the saved amount is cleared, the used blend follows
  * word 21 and the free look's state is cleared. */
 #include "camera_actor.h"
+#include "collision.h"
 
 void camera_free_look(CameraActor *camera, Actor *subject)
 {

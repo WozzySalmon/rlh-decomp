@@ -2,6 +2,7 @@
 #include "scene_mgr.h"
 #include "system.h"
 #include "screen.h"
+#include "trigger.h"
 
 void scene_mgr_update(SceneMgr *mgr)
 {

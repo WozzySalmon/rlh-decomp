@@ -3,6 +3,7 @@
  * among its slots (sequentially, or at random for repeat mode 2 or more
  * with the multi flag). */
 #include "gameplay.h"
+#include "rand.h"
 
 void sound_actor_update(Actor *actor)
 {

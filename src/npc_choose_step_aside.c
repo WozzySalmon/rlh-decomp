@@ -5,6 +5,7 @@
  * straight along that line. */
 #include "npc.h"
 #include "camera_actor.h"
+#include "rand.h"
 
 static RwV3d *position_of(Actor *a)
 {

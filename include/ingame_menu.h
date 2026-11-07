@@ -25,10 +25,8 @@ void ingame_menu_input(MenuView *view);       /* 0x16bb68 */
 void ingame_menu_input_goals_tab(MenuView *view);   /* 0x16bd78 */
 void ingame_menu_input_automap_tab(MenuView *view); /* 0x16bc40 */
 void ingame_menu_input_journal_tab(MenuView *view); /* 0x16bcc8 */
-void journal_page_input(void);                /* 0x179e40 */
 void ingame_menu_draw(MenuView *view);        /* 0x16a4e0 */
 int cinematic_mode_get(void);                 /* 0x1d0960 */
-void automap_input(void);                     /* 0x1676a0 */
 void automap_open_screen(MenuView *view);     /* 0x16bb60 */
 void automap_close_reset(void);
 

@@ -1,5 +1,6 @@
 /* platform_summoner_update 0x1cf3b8: when its call flag is set, sends the platform message 1 and clears the flag. */
 #include "platform.h"
+#include "trigger.h"
 
 void platform_summoner_update(Actor *actor)
 {

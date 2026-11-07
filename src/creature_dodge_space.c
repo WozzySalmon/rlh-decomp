@@ -3,6 +3,7 @@
  * the creature to that point is clear of walls and of actors in the
  * categories 39 (the creature ignored). */
 #include "creature.h"
+#include "collision.h"
 
 int creature_dodge_space(Creature *creature, RwV3d *base, float distance)
 {

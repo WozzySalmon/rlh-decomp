@@ -6,6 +6,7 @@
  * blend. 2 (clear) sets it idle, clears its flags 5 and 7, mode 2, and
  * reselects. Returns 1 when handled, 0 for other messages. */
 #include "camera_actor.h"
+#include "trigger.h"
 
 #define CAMERA_CLASS_H 72
 

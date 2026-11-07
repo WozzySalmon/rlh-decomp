@@ -5,6 +5,8 @@
  * opens a text screen. Type 0x117: message 0x8f switches an effect and a
  * sound on, 0x90 off. Everything else goes to item_message. */
 #include "item.h"
+#include "effect.h"
+#include "screen.h"
 
 int special_item_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {

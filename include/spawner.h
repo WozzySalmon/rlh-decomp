@@ -9,8 +9,6 @@
 #include "save.h"
 #include "scriptent.h"   /* spawn_tick, spawn_copy */
 
-int trigger_get(int n);
-void scriptent_update_common(Actor *actor);            /* 0x102748 */
 
 /* Data a spawned actor carries: the spawner that made it (actor +0x178) and,
  * for characters, a health-like halfword (actor +0x26c; the alive test the

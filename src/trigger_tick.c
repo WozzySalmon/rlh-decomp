@@ -2,6 +2,7 @@
 #include "actor.h"
 #include "trigger.h"
 #include "screen.h"
+#include "save.h"
 
 int trigger_tick(Trigger *trigger, Actor *actor)
 {

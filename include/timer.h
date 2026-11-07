@@ -42,9 +42,6 @@ typedef struct TimerData {
 extern const char *movie_names[] AT(0x2dbb48);   /* filled at run time (zero in the file; inferred) */
 int file_exists(const char *name);                     /* 0x157a10 */
 void movie_finish_trigger(int trigger);                /* 0x170980: args inferred */
-int trigger_get(int n);
-void trigger_set(int n, int value);
-void scriptent_update_common(Actor *actor);            /* 0x102748 */
 
 void timer_expire(Actor *actor);                       /* 0x104c98 */
 void timer_restart(Actor *actor);                      /* 0x104e18 */

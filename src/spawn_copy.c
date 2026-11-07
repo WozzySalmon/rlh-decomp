@@ -7,6 +7,7 @@
  * Returns the copy, or 0 when refused. */
 #include "scriptent.h"
 #include "screen.h"
+#include "shadow.h"
 
 #define KIND_CREATURE 7
 

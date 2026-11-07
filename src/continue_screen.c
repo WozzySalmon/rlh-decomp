@@ -4,6 +4,8 @@
  * mode 4 with a checkpoint, else 1) or state 0 with load mode 1 (No) (verified). */
 #include "screen.h"
 #include "gameplay.h"
+#include "save.h"
+#include "sound.h"
 
 void continue_screen(void)
 {

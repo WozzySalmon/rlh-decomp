@@ -10,6 +10,7 @@
 #include "grid.h"
 #include "path.h"
 #include "system.h"
+#include "water.h"
 
 /* unit vector on VU0 (vrsqrt), as the original does inline (verified) */
 static void unit_vector(RwV3d *v)

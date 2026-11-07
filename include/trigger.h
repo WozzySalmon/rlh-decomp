@@ -66,8 +66,8 @@ extern TriggerList *trigger_list AT(0x410238);
  * 0 none (the port's script-rules.md; verified: trigger_tick). */
 extern struct Actor *trigger_zone_actor AT(0x41023c);
 
-int trigger_get(int n);
-void trigger_set(int n, int value);
+int trigger_get(int n);   /* 0x192fd0 */
+void trigger_set(int n, int value);   /* 0x193000 */
 void trigger_update(Trigger *trigger);
 int trigger_test(Trigger *trigger, struct Actor *actor, RwV3d *at);
 int trigger_tick(Trigger *trigger, struct Actor *actor);

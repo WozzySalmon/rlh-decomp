@@ -1,6 +1,7 @@
 /* ingame_menu_input 0x16bb68: the in-game menu's input: the cheat-code entry
  * first, then the page's own input by the view's page (verified). */
 #include "ingame_menu.h"
+#include "journal.h"
 
 void ingame_menu_input(MenuView *view)
 {

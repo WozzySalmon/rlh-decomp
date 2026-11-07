@@ -6,6 +6,7 @@
 #include "gameplay.h"
 #include "attach.h"
 #include "scriptent.h"
+#include "item.h"
 
 Actor *item_spawn(int type)
 {

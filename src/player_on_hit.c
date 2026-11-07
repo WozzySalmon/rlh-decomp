@@ -11,6 +11,7 @@
 #include "script_actions.h"
 #include "renderware.h"
 #include "actor.h"
+#include "rand.h"
 
 void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c) AT(0x1b9d18);
 void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 */

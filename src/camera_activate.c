@@ -5,6 +5,8 @@
  * when it has one, and tracks once. A disabled camera (state 2) does
  * nothing. */
 #include "camera_actor.h"
+#include "screen.h"
+#include "trigger.h"
 
 #define CAMERA_CLASS_H 72   /* 'H': walks a spline once (verified) */
 

@@ -101,8 +101,6 @@ extern int player_last_heal AT(0x40feb4);       /* hit points the last health it
 extern int player_last_ammo AT(0x40feb8);       /* the ammo/second-meter amount last given (message 0x8e writes the old value, then the amount; verified) */
 extern char model_records[] AT(0x3650c0);       /* 0xc0 bytes a model group; the name string is at +0 (verified: message 0x2b prints it) */
 extern int player_switch_lock AT(0x40f7cc);   /* saved by player_serialize: "the switch lock" of the port's notes (open) */
-int journal_serialize(char *buffer, int mode);           /* 0x17a498 */
-int inventory_find(int item);                            /* 0x1b4278 (script.h declares it too) */
 
 /* Globals the player code reads (small ones: AT). */
 extern int player_run_disabled AT(0x40f734);   /* set by message 0x67 DisableRunning: no stick movement (verified use; setter from the port's notes) */
@@ -143,7 +141,6 @@ void player_weapon_grip_fallback(Weapon *weapon, void *a1, void *a2);   /* 0x138
 int actor_upper_clip_frame(Actor *actor);                /* 0x192120 */
 int actor_upper_done(Actor *actor);                      /* 0x192130 */
 int actor_upper_event(Actor *actor);                     /* 0x192190 */
-float rand_bell(void);                                   /* 0x1cf778: -1..1, bell-shaped */
 void vec_rotate_y_table(RwV3d *v, float angle);          /* 0x1e2220 */
 int hit_side(RwV3d *pos, RwV3d *a, RwV3d *b, RwV3d *other_pos, int arg);   /* 0x1a3a38 */
 void matrix_copy_rows(void *frame, float *out);          /* 0x1cfd90 */
@@ -180,7 +177,6 @@ extern float default_view_window AT(0x411204);  /* the window camera_set_view_wi
 extern RwV3d scope_saved_eye AT(0x412c60);      /* the camera position saved when the scope view began (inferred) */
 extern float scope_saved_view[4][4] AT(0x412cb0);   /* the view matrix saved then (inferred) */
 
-int camera_place_at_point(Camera *camera, RwV3d *point);   /* 0x1a03a0 */
 void matrix_copy(void *to, void *from);                 /* 0x1b79f8 */
 void actor_place_oriented(Actor *actor, RwV3d *pos, RwV3d *forward, RwV3d *up);   /* 0x18d1a8 */
 void light_clear_shot_flag(void);                       /* 0x152170 */

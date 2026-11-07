@@ -2,6 +2,7 @@
  * 75 and 80 always; state 0 first picks its level file by progress; others
  * (up to 100) need a table row of their own number whose level file exists. */
 #include "state.h"
+#include "file.h"
 
 int state_can_load(int state)
 {

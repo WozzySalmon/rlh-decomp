@@ -42,7 +42,7 @@ void *RpClumpClone(void *clump);                                           /* 0x
 void *RpClumpDestroy(void *clump);                                         /* 0x21d398 */
 void *RpWorldAddClump(void *world, void *clump);                           /* 0x225628 */
 void *RpWorldRemoveClump(void *world, void *clump);                        /* 0x2256f8 */
-void *RpSkinGeometryGetSkin(void *geometry);                               /* 0x1f2d88 */
+void *RpSkinGeometryGetSkin(void *geometry);   /* 0x1f2d88 */
 void *rw_skin_atomic_set_pipeline_wrapper(void *atomic, int a1);          /* 0x1f2e18 */
 void *rw_frame_hanim_hierarchy(void *frame);                               /* 0x2168b0: the frame's HAnim hierarchy, 0 none (inferred) */
 void *RpGeometryGetUserDataArray(void *frame, int index);               /* 0x1f6aa8: really the frame's user data (verified by use) */

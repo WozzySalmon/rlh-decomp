@@ -17,6 +17,7 @@
 #include "attach.h"
 #include "creature.h"
 #include "system.h"
+#include "collision.h"
 
 /* the block of locals: sp+16 .. sp+400 of the original, in 16-byte slots */
 typedef struct Slot16 { float f[4]; } Slot16;

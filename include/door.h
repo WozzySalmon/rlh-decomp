@@ -57,7 +57,6 @@ void door_start_close(Actor *actor);     /* 0x12a660 */
 void door_change_state(Actor *actor, int *data);   /* 0x12aa00: message 0x47 from a sender of kind 0x23 clears flag_a and sets the state 2 (verified) */
 int door_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x12aa28 */
 
-void *model_first_atomic(void *clump);   /* 0x1c1e08 */
 float *rw_bounding_sphere_world(void *atomic);   /* 0x21c218: centre then radius at +0xc (inferred) */
 
 #endif

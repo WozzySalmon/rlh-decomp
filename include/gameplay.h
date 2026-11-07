@@ -18,8 +18,6 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode);
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
 void actor_sound_stop(int handle, float fade);      /* 0x195138 */
 
-float rand_float_range(float low, float high);      /* 0x1cf700 */
-int rand_index(int count);                          /* 0x1cf648: 0 .. count-1 or 0..count (open) */
 
 void actor_delete(Actor *actor);                    /* 0x18bdc8 */
 
@@ -119,7 +117,6 @@ typedef struct RangeTarget { Actor *actor; int unknown_04; } RangeTarget;
  * frame sizes of shooting_range_message and range_raise_random). */
 #define range_target_count (*(int *)0x4111cc)
 extern RangeTarget range_targets[] AT(0x4128c0);
-int rand_short(void);                               /* 0x1cf628 */
 int range_raise_random(Actor *range);               /* 0x1307b8 */
 void range_reward(Actor *range);                    /* 0x1309b8 */
 
@@ -142,7 +139,6 @@ extern int npc_talk_clips[4] AT(0x2b8278);   /* {1, 160, 161, 163} (verified: pr
 int anim_clip_lookup(int clip, int group);          /* 0x19de48 */
 int rand_int_range(int lo, int hi);                 /* 0x1cf6a0 */
 int cinematic_mode_get(void);                       /* 0x1d0960 */
-int npc_clip_interruptible(Actor *actor);           /* 0x130bc8 */
 NpcClipEntry *npc_pick_idle_variant(Actor *actor, int type, NpcClipRow *table, int group);   /* 0x130c60 */
 
 /* Game messages the generic actor handlers see (open: only those used). */
