@@ -1,0 +1,30 @@
+/* letterbox_update 0x1d0768: slides the letterbox amount by 1/30 per update (up to 0.5 while cinematic mode is 1, down to 0 while it is 2); at 0 it ends the mode. */
+#include "screenfx.h"
+
+void letterbox_update(void)
+{
+    float t;
+
+    if (cinematic_mode == 1) {
+        t = letterbox_amount;
+        if (t < 0.5f) {
+            t += 0.033333335f;
+            letterbox_amount = t;
+        }
+        if (0.5f < t)
+            letterbox_amount = 0.5f;
+    }
+    if (cinematic_mode == 2) {
+        t = letterbox_amount;
+        if (0.0f < t) {
+            t -= 0.033333335f;
+            letterbox_amount = t;
+        }
+        if (t < 0.0f) {
+            letterbox_amount = 0.0f;
+            t = 0.0f;
+        }
+        if (t == 0.0f)
+            cinematic_mode_set(0);
+    }
+}
