@@ -1,0 +1,119 @@
+/* light.h: the Light actors (kind 17, types 0x54-0x59) and the Ambience
+ * volumes (kind 34): their data blocks, which start at actor +0x168, and the
+ * RenderWare light calls. Property word N is at block offset 4N (the port's
+ * world-rules.md, "Light and atmosphere"). Offsets are from the disassembly
+ * (verified) unless marked. */
+#ifndef LIGHT_H
+#define LIGHT_H
+#include "rlh.h"
+#include "actor.h"
+#include "gameplay.h"
+#include "trigger.h"
+#include "path.h"
+#include "camera_actor.h"
+#include "world.h"
+#include "system.h"
+
+#define LIGHT_TYPE_POINT     0x55   /* RenderWare point light (verified) */
+#define LIGHT_TYPE_SPOT      0x56   /* spot light, cone angle in degrees (verified) */
+#define LIGHT_TYPE_SOFT_SPOT 0x57   /* soft spot (verified) */
+#define LIGHT_TYPE_AMBIENT   0x59   /* the room ambient colour (verified) */
+
+#define LIGHT_FLAG_WORLD     0x2    /* word 7 bit 1: a RenderWare light in its world section (verified) */
+
+typedef struct LightData {
+    char unknown_00[0x04];
+    int section;                 /* +0x04 world section the light is in; -1 none yet (verified) */
+    char unknown_08[0x04];
+    int type;                    /* +0x0c LIGHT_TYPE_* (verified; same as actor.type) */
+    char unknown_10[0x04];
+    int flag_a;                  /* +0x14 trigger that must be set (verified) */
+    int flag_b;                  /* +0x18 second trigger that must be set (verified) */
+    unsigned int flags;          /* +0x1c word 7, LIGHT_FLAG_* (verified bit 2) */
+    int colour;                  /* +0x20 word 8: three packed bytes (verified) */
+    int colour2;                 /* +0x24 word 9: the dim colour; written by light_message (verified) */
+    float intensity;             /* +0x28 word 10 (verified) */
+    float min_brightness;        /* +0x2c word 11 (inferred) */
+    float radius;                /* +0x30 word 12 (verified) */
+    int cone;                    /* +0x34 word 13: cone angle in degrees, an int (verified) */
+    int anim;                    /* +0x38 word 14: animation start phase, 0 steady (verified) */
+    char unknown_3c[0x1c];
+    int refresh_only_global;     /* +0x58 word 22: when set the world light's colour is refreshed only while light_refresh_flag is (inferred) */
+    char unknown_5c[0x04];
+    int link;                    /* +0x60 declaration index of a light that takes over when this ambient goes off; -1 none (verified use, role inferred) */
+    char unknown_64[0x30];
+    int exclude_word37;          /* +0x94 word 37; 0x30 skips the room-ambient multiply (verified) */
+    char unknown_98[0x20];
+    int packed_colour;           /* +0xb8 colour last given to the world light, bytes 0xBBGGRR (verified) */
+    void *world_light;           /* +0xbc the RenderWare light; 0 none (verified) */
+    int on;                      /* +0xc0 (verified) */
+    int sound_handle;            /* +0xc4 the looping sound (verified) */
+} LightData;
+
+typedef struct AmbienceData {
+    char unknown_00[0x14];
+    int flag_a;                  /* +0x14 word 5 (verified) */
+    int flag_b;                  /* +0x18 word 6 (verified) */
+    int flags;                   /* +0x1c word 7: passed to the room ambient (verified) */
+    int target;                  /* +0x20 word 8: declaration index of the only actor it lights; -1 any (verified) */
+    int colour;                  /* +0x24 word 9 (verified) */
+    float intensity;             /* +0x28 word 10 (verified) */
+    float radius;                /* +0x2c word 11: 0 = the whole room (verified) */
+    float inner;                 /* +0x30 word 12: inner fraction (verified) */
+    char unknown_34[0x30];
+    int on;                      /* +0x64 (verified) */
+} AmbienceData;
+
+/* The room ambient record set_room_ambient takes (0x18 bytes; the field
+ * roles are the port's notes: colour, intensity, radius 20.0, flags, owner). */
+typedef struct RoomAmbient {
+    int colour;                  /* +0x00 (verified) */
+    float intensity;             /* +0x04 (verified) */
+    float radius;                /* +0x08 20.0 (verified) */
+    float intensity2;            /* +0x0c the intensity again (verified) */
+    int flags;                   /* +0x10 (verified) */
+    Actor *owner;                /* +0x14 (verified) */
+} RoomAmbient;
+
+/* The record message 0xc of an ambience fills in for the actor that asks
+ * (ambience_for_actor 0x128b28 sends it; verified from ambience_message). */
+typedef struct AmbienceQuery {
+    int colour;                  /* +0x00 out: the volume's colour (verified) */
+    float intensity;             /* +0x04 out: its intensity at the actor (verified) */
+    float radius;                /* +0x08 in: the best radius so far; out: this volume's (verified) */
+    float outside_intensity;     /* +0x0c in: the intensity to fade towards (verified) */
+} AmbienceQuery;
+
+extern RoomAmbient default_room_ambient AT(0x412520);
+extern float room_ambient_colour[3] AT(0x2cecb0);   /* the global ambient colour set_ambient_colour writes (the port's notes) */
+extern int light_refresh_flag AT(0x40f960);         /* gp-0x7610; read by light_update, writer unknown (open) */
+
+/* A RenderWare object header: type, subtype, flags, private flags, parent. */
+typedef struct RwObject {
+    unsigned char type, subtype, flags, private_flags;
+    void *parent;                /* +0x04 the frame (verified: light_release) */
+} RwObject;
+
+void *RwFrameCreate(void);                                   /* 0x243700 */
+void RwFrameDestroy(void *frame);                            /* 0x243758 */
+void *RwFrameTranslate(void *frame, RwV3d *translation, int combine);   /* 0x243160 */
+void frame_set_matrix(RwMatrix *source, void *frame_matrix); /* 0x1cfc18: copies a matrix into a frame's (inferred) */
+void *RpLightCreate(int type);                               /* 0x21f238 */
+void RpLightDestroy(void *light);                            /* 0x21f318 */
+void RpLightSetRadius(void *light, float radius);            /* 0x21f378 */
+void RpLightSetColor(void *light, RwV3d *colour);            /* 0x21f3b8 */
+void RpLightSetConeAngle(void *light, float degrees);        /* 0x21f418 */
+void rw_object_set_frame(void *light, void *frame);          /* 0x2481c0 */
+void *RpWorldAddLight(void *world, void *light);             /* 0x2257b0 */
+void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
+
+void light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e86a0: packed colour x intensity / 255 (inferred) */
+void set_ambient_colour(int refresh, float red, float green, float blue);   /* 0x152178 */
+void set_room_ambient(RoomAmbient *record);                  /* 0x1e9fd8 */
+void light_animate(Actor *actor);                            /* 0x127910 */
+
+int light_make_world_light(Actor *actor);                    /* 0x127d50 */
+void light_release(Actor *actor);                            /* 0x1285a0 */
+int light_message(Actor *actor, Actor *sender, int message, int *data, int data2);   /* 0x128350 */
+
+#endif

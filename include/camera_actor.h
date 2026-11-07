@@ -19,13 +19,24 @@ typedef struct CameraWords {
     int flag_b;                  /* word 6: activation trigger flag (verified) */
     int flag_out;                /* word 7: output trigger flag (verified) */
     int state;                   /* word 8: 0 idle, 1 active, 2 disabled, 3 forced (verified) */
-    char unknown_24[0x0c];       /* words 9-11 */
+    float far_distance;          /* word 9: the far clip distance camera_setup applies (verified) */
+    float view_window;           /* word 10: passed to camera_set_view_window (verified use; meaning inferred) */
+    int spline;                  /* word 11: the camera spline index (verified: camera_setup passes it to the nearest-point search) */
     float distance;              /* word 12: distance parameter, 'C' follow distance (verified) */
-    char unknown_34[0x20];       /* words 13-20 */
+    char unknown_34[0x08];       /* words 13-14 */
+    unsigned int fog_colour;     /* word 15: packed fog colour; nonzero turns the fog on (verified: camera_setup) */
+    float fog_far;               /* word 16: fog far distance (verified use; role inferred) */
+    float fog_near;              /* word 17: fog near distance (verified use; role inferred) */
+    char unknown_48[0x04];       /* word 18 */
+    int target_decl;             /* word 19: declaration index of the actor it follows; 0 the controlled one (verified use) */
+    char unknown_50[0x04];       /* word 20 */
     float blend;                 /* word 21: blend seconds (verified) */
-    char unknown_58[0x08];       /* words 22-23 */
+    int has_start;               /* word 22: nonzero: the camera actor starts at the position in words 46-48 (verified use) */
+    int shake_enabled;           /* word 23: passed to camera_set_shake_enabled (verified use) */
     int cinematic;               /* word 24: nonzero: cinematic mode 1 on activation (verified) */
-    char unknown_64[0x1c];       /* words 25-31 */
+    char unknown_64[0x04];       /* word 25 */
+    int follow_mode;             /* word 26: 2 or 3 makes the controlled actor the follow target (verified use) */
+    char unknown_6c[0x14];       /* words 27-31 */
     int hud_flag;                /* word 32 (verified: camera_activate passes it to screen_set_camera_active) */
     char unknown_84[0x1c];       /* words 33-39 */
     float free_look_factor;      /* word 40: clamped 0..1, scales the free look's pitch (verified use; meaning inferred) */
@@ -34,6 +45,7 @@ typedef struct CameraWords {
     char unknown_ac[0x04];       /* word 43 */
     int word44;                  /* word 44: saved; meaning open */
     float blend_used;            /* word 45: free look sets it to 0.12 or word 21 (inferred: the blend camera_apply uses) */
+    RwV3d start_pos;             /* words 46-48: where the camera actor starts (verified use: camera_setup) */
 } CameraWords;
 
 typedef struct CameraActor {

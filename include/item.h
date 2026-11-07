@@ -35,4 +35,9 @@ void screen_push_enter(int screen, int a1);                       /* 0x16ef78 */
 int effect_start(Actor *actor, int effect, float f12, int a2, int a3, int a4);   /* 0x17c480: returns a handle (inferred); f12 is 0 in the one caller */
 void effect_stop(int handle, int a1);                             /* 0x17d840 */
 
+/* The merge items (the port's weapon-merge pickups). */
+void item_update(Actor *actor);                                   /* 0x127178: the items' empty update */
+int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply);          /* 0x129c50 */
+int merge_upgrade_weapon(Actor *actor, Actor *sender, int message, int *data, void *reply); /* 0x129ea0 */
+
 #endif

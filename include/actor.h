@@ -19,7 +19,8 @@ typedef struct Actor {
     char unknown_00[0x08];
     unsigned int flags;          /* +0x08 bits 1 and 0xc hide it (verified) */
     unsigned int flags2;         /* +0x0c ACTOR2_* */
-    char unknown_10[0x14];
+    char unknown_10[0x10];
+    int kind;                    /* +0x20 the actor's kind: 5 player, 9 door, 0xc weapon (verified: door_someone_near, merge_item_message) */
     int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
     char unknown_28[0x38];
     RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
@@ -35,7 +36,11 @@ typedef struct Actor {
     char unknown_a8[0x28];
     AnimState *anim;             /* +0xd0 animation record (verified) */
     int model;                   /* +0xd4 model group, 0 draws nothing (verified) */
-    char unknown_d8[0x6c];
+    char unknown_d8[0x08];
+    RwV3d last_pos;              /* +0xe0 position a light last moved to / compared against (light_update; verified use, role inferred) */
+    char unknown_ec[0x18];
+    unsigned int class_flags;    /* +0x104 class bits: 1 player, 2 NPC, 4 creature, 0x80 vermin (door_someone_near; the port's notes, inferred) */
+    char unknown_108[0x3c];
     float height;                /* +0x144 its height, doubled for region tests (the port's script-rules.md) */
     char unknown_148[0x08];
     RwV3d wall_point;            /* +0x150 where the wall sweep ended (inferred: body_collide_walls) */
