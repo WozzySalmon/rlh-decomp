@@ -1,0 +1,117 @@
+/* inv_combine_input 0x1778c8: the combine page's input. Any press clears the two refusal flags. Pad bits 4 and 8 go to the map and
+ * journal pages (sound 0x158); Up (0x1000) and Down (0x4000) move the items carousel's centre, skipping the first part when it is an item
+ * (messages 0x27 / 0x28, slide +-1, sound 0x157; with 4 or more entries it wraps); with a choice made, 0x8000 / 0x2000 step the
+ * No / Yes choice; Cross accepts on Yes, returns to the weapons (first part a weapon) or items page on No; Square makes a kind 0x1c centre
+ * the second part (choice No); Triangle returns. Returns 0. Verified from the disassembly. */
+#include "inventory_menu.h"
+#include "gameplay.h"
+
+int inv_combine_input(void)
+{
+    Weapon *current = inventory_item_at(inventory_menu.item_index);
+    int count = inventory_count();
+    int n = inventory_menu.part_kind[0] == 0x1c ? count - 1 : count;   /* the entries a move can reach */
+
+    if (pad_pressed != 0 && (combine_limit_reached != 0 || combine_merge_failed != 0)) {
+        combine_limit_reached = 0;
+        combine_merge_failed = 0;
+    }
+    if (pad_pressed & 4) {
+        MENU_VIEW()->page = MENU_PAGE_MAP;
+        ui_sound_play(0x158);
+    }
+    if (pad_pressed & 8) {
+        MENU_VIEW()->page = MENU_PAGE_JOURNAL;
+        ui_sound_play(0x158);
+    }
+    if ((pad_pressed & 0x1000) && n >= 2) {
+        int next = inventory_menu.item_index + 1;
+
+        if (!(next < count) && n >= 4)
+            next = 0;
+        if (next == inventory_menu.part_index[0] && inventory_menu.part_kind[0] == 0x1c)
+            next++;
+        if (!(next < count) && n >= 4)
+            next = 0;
+        if (inventory_item_at(next)) {
+            if (current)
+                actor_send_message(&current->actor, 0, 0x27, 0, 0);
+            inventory_menu.item_index = next;
+            current = inventory_item_at(inventory_menu.item_index);
+            if (current)
+                actor_send_message(&current->actor, 0, 0x28, 0, 0);
+            inventory_menu.item_slide = 1.0f;
+            ui_sound_play(0x157);
+        }
+    }
+    if ((pad_pressed & 0x4000) && n >= 2) {
+        int next = inventory_menu.item_index - 1;
+
+        if (next < 0 && n >= 4)
+            next = count - 1;
+        if (next == inventory_menu.part_index[0] && inventory_menu.part_kind[0] == 0x1c)
+            next--;
+        if (next < 0 && n >= 4)
+            next = count - 1;
+        if (inventory_item_at(next)) {
+            if (current)
+                actor_send_message(&current->actor, 0, 0x27, 0, 0);
+            inventory_menu.item_index = next;
+            current = inventory_item_at(inventory_menu.item_index);
+            if (current)
+                actor_send_message(&current->actor, 0, 0x28, 0, 0);
+            inventory_menu.item_slide = -1.0f;
+            ui_sound_play(0x157);
+        }
+    }
+    if (MENU_VIEW()->choice >= 0) {
+        if (pad_pressed & 0x8000) {
+            MENU_VIEW()->choice--;
+            if (MENU_VIEW()->choice < 0)
+                MENU_VIEW()->choice = 1;
+            ui_sound_play(0x158);
+        }
+        if (pad_pressed & 0x2000) {
+            MENU_VIEW()->choice++;
+            if (MENU_VIEW()->choice > 1)
+                MENU_VIEW()->choice = 0;
+            ui_sound_play(0x158);
+        }
+    }
+    if (pad_pressed & 0x40) {
+        if (MENU_VIEW()->choice == 1) {
+            inv_combine_accept();
+        } else if (MENU_VIEW()->choice == 0) {
+            if (inventory_menu.part_kind[0] == 0xc) {
+                inventory_cursor_reset();
+                MENU_VIEW()->page = MENU_PAGE_WEAPONS;
+            } else {
+                inventory_cursor_reset();
+                MENU_VIEW()->page = MENU_PAGE_ITEMS;
+            }
+            ui_sound_play(0x158);
+        }
+    }
+    if (pad_pressed & 0x80) {
+        if (current->actor.kind == 0x1c) {
+            MenuView *view = MENU_VIEW();
+
+            inventory_menu.part_kind[1] = current->actor.kind;
+            inventory_menu.part_index[1] = inventory_menu.item_index;
+            inventory_menu.part_count = 2;
+            view->choice = 0;
+        }
+        ui_sound_play(0x157);
+    }
+    if (pad_pressed & 0x10) {
+        if (inventory_menu.part_kind[0] == 0xc) {
+            inventory_cursor_reset();
+            MENU_VIEW()->page = MENU_PAGE_WEAPONS;
+        } else {
+            inventory_cursor_reset();
+            MENU_VIEW()->page = MENU_PAGE_ITEMS;
+        }
+        ui_sound_play(0x158);
+    }
+    return 0;
+}
