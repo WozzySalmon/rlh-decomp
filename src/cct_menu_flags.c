@@ -1,0 +1,10 @@
+/* cct_menu_flags 0x168b40: marks which CCT menu rows can be picked: Exit always, the others unless their trigger, actor or flag is the unset value. */
+#include "cct.h"
+
+void cct_menu_flags(void)
+{
+    cct_row_valid[3] = 1;
+    cct_row_valid[0] = cct_screen.flag_a != 0xff;
+    cct_row_valid[1] = cct_screen.actor_decl != -1;
+    cct_row_valid[2] = cct_screen.flag_b != 0xff;
+}
