@@ -108,4 +108,13 @@ void cinematic_reset_pads(void);             /* 0x1acb20 */
 void rumble_set_level(int port, float level);      /* 0x1acb68 */
 void rumble_envelope(RumbleEnvelope *env, int state);   /* 0x1acb90 */
 
+/* Added for pad_update_ports (verified from its disassembly). */
+void pad_store_flag_byte(int *p, int flag);   /* 0x1ab9b0: stores 0xff (a word) when flag is nonzero, else 0 (verified) */
+int scePadPortOpen(int port, int slot, void *buffer);   /* Sony's: returns 1 on success */
+int scePadPortClose(int port, int slot);                /* Sony's */
+extern RumbleEnvelope pad_rumble_envelope AT(0x3504d0); /* the envelope pad_update_ports stops (state at +0x28) when it is running */
+extern unsigned char pad_read_buffer[32] AT(0x350518);  /* what scePadRead fills for the port being updated */
+/* The stick values pad_update_ports stores as floats at PadPort +0x198 (the words pad_clear_analog_state zeroes as extra[]). */
+#define PAD_STICK_FLOAT(p, i) (((float *)(p)->extra)[i])
+
 #endif

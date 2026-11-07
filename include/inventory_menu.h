@@ -51,6 +51,6 @@ void inventory_equip_selected_weapon(void);   /* 0x175df0 */
 int inventory_select_item(Actor *item);       /* 0x175e38 */
 int inv_items_input(void);                    /* 0x177590 */
 void inv_combine_input(void);                 /* 0x1778c8 */
-void inv_weapons_input(void);                 /* 0x177da8 */
+int inv_weapons_input(void);                     /* 0x177da8: what inventory_use_selected returned on Cross, else 0 (verified) */
 
 #endif

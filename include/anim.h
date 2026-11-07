@@ -106,9 +106,13 @@ typedef struct ModelBox {
     char unknown_0c[0x04];
     RwV3d centre;                /* +0x10 box centre (verified) */
     char unknown_1c[0x04];
-    char unknown_20[0x24];
+    char unknown_20[0x14];
+    int use_frame_ltm;           /* +0x34 nonzero: the joint's world pose is the frame's LTM (actor_joint_world_matrix / _position; verified branch, role inferred) */
+    char unknown_38[0x0c];
     float scale;                 /* +0x44 the group's scale (verified: the same word as ModelGroup.scale) */
-    char unknown_48[0x78];
+    char unknown_48[0x18];
+    float joint_matrix[16];      /* +0x60 the model's 4x4 (rows of 4 floats, position row at +0x90) that actor_joint_world_* multiply the pose by (verified use) */
+    char unknown_a0[0x20];
 } ModelBox;
 extern ModelBox model_boxes[] AT(0x3650e0);
 

@@ -71,6 +71,16 @@ float collision_floor_height_below(RwV3d *p, int *hit, float distance);
 void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data);
 int collision_line_hit_point(void *world, RwV3d *from, RwV3d *to, LineHit *hit);
 
+/* The scratch collision_segment_box_entry rebuilds on every call (verified from its stores): the actor's
+ * box as 4 vertical faces of 4 corners each, turned and moved into the world, the 4 face normals
+ * turned and normalised, and their negatives. Faces: +z, -z, +x, -x of the actor's frame. */
+extern RwV3d box_corners[16] AT(0x344228);
+extern RwV3d box_corners_saved[16] AT(0x3442e8);       /* a copy of box_corners, kept when the actor's word +0x170 has bit 8 (a debug draw; inferred) */
+extern RwV3d box_face_normals[4] AT(0x3443a8);
+extern RwV3d box_face_normals_neg[4] AT(0x3443d8);
+extern RwV3d box_segment_from AT(0x344408);            /* the segment tested, kept with the corners */
+extern RwV3d box_segment_to AT(0x344418);
+
 struct Actor;
 float collision_segment_box_entry(struct Actor *box, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1a81e8: the entry parameter of the segment into the actor's box, 0 when it misses (inferred) */
 

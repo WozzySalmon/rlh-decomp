@@ -45,6 +45,8 @@ int sound_handle_stop(int handle);                   /* 0x1604c8 */
 int sound_handle_start(int handle);                  /* 0x160428 */
 int sound_descriptor_volume(void *descriptor, int user);   /* 0x15fca0: a handle for the track descriptor (inferred) */
 void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int frame, int flag, float volume);
+extern int script_skip_switch AT(0x4102fc);   /* nonzero while a cutscene is being skipped: sound_track_frame plays nothing (verified use) */
+int world_surface_under_segment(RwV3d *from, RwV3d *to) AT(0x1b7180);   /* looks up the surface under a segment (called by sound_track_frame for footstep sounds; result unused there; role inferred) */
 void clip_event_sound(int sound, int id, float volume);   /* volume scaled (f12, verified) */
 int sound_slot_count(int slot);
 void sound_duck_release(int slot);

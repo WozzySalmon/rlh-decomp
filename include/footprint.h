@@ -7,6 +7,14 @@
 #include "rlh.h"
 #include "actor.h"
 
+/* One footprint's mesh: six vertices of 36 bytes, each with its RGBA colour bytes at +0x0c (verified: footprint_puddle_update; the rest open). */
+typedef struct FootprintVertex {
+    char unknown_00[12];
+    unsigned char r, g, b, a;    /* +0x0c the vertex colour (verified) */
+    char unknown_10[20];
+} FootprintVertex;
+typedef struct FootprintPrint { FootprintVertex vertex[6]; } FootprintPrint;   /* 216 bytes */
+
 typedef struct FootprintTrail {
     Actor *creature;             /* +0x00 who leaves the prints (verified) */
     Actor *puddle;               /* +0x04 the puddle actor (verified) */
@@ -18,7 +26,8 @@ typedef struct FootprintTrail {
     unsigned char colour_a;      /* +0x13 from puddle data +0x18 */
     int *print_effect;           /* +0x14 per creature kind / type: the word a footprint-effect global holds; 0 none (verified) */
     int print_effect_value;      /* +0x18 what that points at (verified) */
-    char unknown_1c[0x1b9c - 0x1c];   /* +0x1c the prints (open) */
+    float age[32];               /* +0x1c each print's remaining strength, 1.0 new; footprint_puddle_update takes field_0c off it each update and clears the print below 0.004 (verified) */
+    FootprintPrint prints[32];   /* +0x9c the prints' meshes (verified) */
     int field_1b9c;              /* +0x1b9c cleared when claimed (open) */
     int field_1ba0;              /* +0x1ba0 cleared when claimed (open) */
     unsigned int claimed_at;     /* +0x1ba4 the update counter when it was claimed; the oldest is taken first (verified) */
@@ -37,6 +46,9 @@ extern FootprintTrail footprint_trails[FOOTPRINT_TRAILS] AT(0x350908);
 #define PUDDLE_COLOUR_G(a)  ACTOR_FIELD(a, unsigned char, 0x168 + 0x15)
 #define PUDDLE_COLOUR_B(a)  ACTOR_FIELD(a, unsigned char, 0x168 + 0x16)
 #define PUDDLE_COLOUR_A(a)  ACTOR_FIELD(a, unsigned char, 0x168 + 0x18)
+#define PUDDLE_DECAY(a)     ACTOR_FIELD(a, float, 0x194)   /* wetness lost each update (verified) */
+#define PUDDLE_REGION(a)    ACTOR_FIELD(a, int, 0x18c)     /* a region id, else 0: creatures inside it step in the puddle (verified use) */
+#define PUDDLE_RANGE(a)     ACTOR_FIELD(a, float, 0x190)   /* creatures within this distance step in it (verified use) */
 #define PUDDLE_WETNESS(a)   ACTOR_FIELD(a, float, 0x198)   /* remaining wetness, 1.0 at init (verified) */
 
 /* The footprint-effect words per creature kind / type (0x3c111c...: data the
@@ -48,6 +60,7 @@ extern int *footprint_effect_type19 AT(0x3c1128);   /* type 0x19 */
 
 FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle);   /* 0x1b2520 */
 void footprint_add(Actor *creature, FootprintTrail *trail, int data);   /* 0x1b26e0 */
+void footprint_puddle_update(Actor *puddle);                             /* 0x1b2d48 */
 void footprint_puddle_delete(Actor *puddle);                           /* 0x1b2b60 */
 void footprint_puddle_init(Actor *puddle);                             /* 0x1b2c40 */
 void footprint_puddle_free(void);                                      /* 0x1b2c50 */
