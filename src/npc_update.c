@@ -99,6 +99,7 @@ void npc_update(Actor *actor)
         actor_start_clip(actor, 0x6c, 0x12);
         break;
     case 4:
+    idle_state:    /* case 33 falls into this (verified: 0x135abc sets state 4, then runs 0x135ac4) */
     {
         int clip;
 
@@ -360,11 +361,11 @@ void npc_update(Actor *actor)
                 break;
             if (2.0f <= reply)
                 break;
-            if (npc_look_for_target(actor, 0))
+            if (!npc_look_for_target(actor, 0))   /* verified: 0x135ab4 leaves when it returns 0 */
                 break;
         }
         npc->state = 4;
-        break;
+        goto idle_state;
     case 34:
         if (npc_distance_at_least(actor, controlled_actor, 3.0f)) {
             npc_set_state(actor, 4);
