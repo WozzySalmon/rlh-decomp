@@ -89,6 +89,10 @@ typedef struct FlashRecord {
 extern FlashRecord flash_records[16] AT(0x462a80);
 extern void **notes_texture AT(0x3c1170);          /* the notes texture; its first word is the raster (inferred) */
 
+/* A second, 128-entry ring of particles (64 bytes each) that particle_burst_create points a burst at instead of the main ring (verified: its stores). */
+extern BurstParticle burst_alt_particles[128] AT(0x46cf80);
+extern int burst_alt_next AT(0x410500);            /* the next free entry of that ring (verified) */
+extern void **particle_textures[] AT(0x3c1060);    /* particle textures by number; each points at a texture whose first word is the raster (inferred) */
 void particle_burst_reset(void);   /* 0x1bcb30 */
 int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_rate, float life, float arg_b, float arg_c, float arg_e);   /* 0x1bcb98: the slot */
 void particle_burst_set(unsigned int index, RwV3d *position, float *size, Vec4f *rates, RwV3d *velocity, float *life);   /* 0x1bcfb8 */

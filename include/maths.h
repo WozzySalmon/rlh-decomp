@@ -67,6 +67,26 @@ static __inline__ float vu0_distance(RwV3d *a, RwV3d *b)
     return r;
 }
 
+/* The length of v taken on VU0 (lqc2, vmul.xyz, vaddy.x, vaddz.x, vsqrt), as creature_clip_travel_length does (verified). */
+static __inline__ float vu0_vec3_length(RwV3d *v)
+{
+    float t[4] __attribute__((aligned(16)));
+    float r;
+
+    t[0] = v->x; t[1] = v->y; t[2] = v->z; t[3] = 0.0f;
+    __asm__ __volatile__(
+        "lqc2 $vf5, %1\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $8, $vi22\n\t"
+        "mtc1 $8, %0"
+        : "=f"(r) : "m"(*t) : "$8");
+    return r;
+}
+
 float vec3_angle_between(RwV3d *a, RwV3d *b);   /* 0x1b72d8: radians between two unit vectors (acos of the dot; pi below -1, 0 above 1; the port's notes, verified) */
 void random_cross_axes(RwV3d *dir, RwV3d *a, RwV3d *b);   /* 0x1de968: two random unit vectors perpendicular to dir and each other */
 void vec3_lerp(RwV3d *out, RwV3d *a, RwV3d *b, float t);   /* 0x1b7368: out = a + (b - a) t */
@@ -77,6 +97,8 @@ void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b);   /* 0x1b8238 (ar
 int matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);   /* returns 1 always (verified) */
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458: v rotated by the rows and moved by the position */
 void matrix_from_direction(RwMatrix *out, RwV3d *direction);           /* 0x1b7508 */
+float plane_distance(RwV3d *normal, RwV3d *point, float offset);   /* 0x1b5bf0: normal . point + offset (verified) */
+void vec3_mul_matrix_transposed(RwV3d *v, RwMatrix *m, RwV3d *out);   /* 0x1b78e0: out = (v . row0, v . row1, v . row2) of m, no translation (verified) */
 void vec3_components_mul_matrix_transposed(float *x, float *y, float *z, RwMatrix *m);   /* 0x1b7978 */
 void matrix_copy(void *to, void *from);                                /* 0x1b79f8 */
 void quat_to_matrix(RwMatrix *out, float *quat);                       /* 0x1b7a88 */

@@ -28,6 +28,24 @@ typedef struct LineHit {
 typedef void *(*LineHitCallback)(void *intersection, void *sector, void *triangle, float distance, void *data);
 void *rw_world_line_intersect(void *world, LineIntersection *line, LineHitCallback callback, void *data);   /* 0x2722b8 */
 void *rw_world_find_owner_of_sector(void *sector);   /* 0x224698 */
+/* What world_segment_hit_test collects (verified from its callback 0x1b7088). */
+typedef struct WorldSegmentHit {
+    void *world;                 /* +0x00 the world that was hit (set by world_segment_hit_test) */
+    struct WorldSector *sector;  /* +0x04 the sector of the nearest hit so far */
+    int triangle_index;          /* +0x08 word at +0x18 of the nearest triangle (the surface index; inferred) */
+    float distance;              /* +0x0c the nearest hit's distance; 32768 before */
+    int hit;                     /* +0x10 1 once a hit was recorded */
+} WorldSegmentHit;
+/* A RenderWare world sector's fields the surface lookup reads (inferred). */
+typedef struct WorldSector {
+    char unknown_00[4];
+    unsigned short (*surfaces)[4];   /* +0x04 table of 8-byte entries; the first halfword is the surface id */
+    char unknown_08[0x84];
+    unsigned short surface_base;     /* +0x8c added to the entry's surface id */
+} WorldSector;
+void *world_segment_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1b7088);   /* keeps the nearest hit in a WorldSegmentHit (a separate routine the export merged; verified) */
+int world_segment_hit_test(void *world, RwV3d *from, RwV3d *to, WorldSegmentHit *hit);   /* 0x1b70b8: traces from -> to through the world; 1 when something was hit, then hit->world is set */
+
 /* A ray against the loaded world sections (from `start` unless -1, then the rest) and the base world: the first hit's point
  * (+0x10 of the LineHit), the triangle's first vector, the fraction and the surface word. 1 when it hit. (verified: its definition) */
 int collision_trace_ray_surface(RwV3d *from, RwV3d *to, RwV3d *out_point, RwV3d *out_normal,
@@ -111,6 +129,17 @@ typedef struct SphereIntersection {
     float unknown_10[2];
     int type;                        /* +0x18: 3 */
 } SphereIntersection;
+
+/* The record collision_sphere_world hands its triangle callback: the sphere's centre, which the callback pushes out of the triangles it touches, and its radius (layout verified from the stores; the callback's use open). */
+typedef struct SpherePush {
+    RwV3d centre;                /* +0x00 */
+    float pad_0c;
+    float radius;                /* +0x10 */
+} SpherePush;
+void *collision_sphere_triangle_cb(void *intersection, void *sector, void *triangle, float distance, void *data);   /* 0x1a6b00: tests the sphere in `data` against a world triangle and pushes its centre out (the port's notes: inferred) */
+void collision_sphere_world(RwV3d *centre, RwV3d *out, float radius);   /* 0x1a6f20: pushes a sphere of `radius` (intersected at 1.5 x) out of the collision hull; *out is how far the centre moved */
+void body_head_world_test(Body *b);   /* 0x1a7008: the post callback of a joint-sphere body (body_use_joint_sphere) */
+void body_head_world_test_alt(Body *b);   /* 0x1a7140: its bounds callback; a debug draw of the head sphere (the port's notes) */
 
 /* The query record the sweep's triangle callback (0x1a2ea8) reads and fills. */
 typedef struct SweepQuery {

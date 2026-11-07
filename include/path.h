@@ -58,8 +58,13 @@ int path_actions_serialize(int mode, char *buffer);                             
 void triangle_normal(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2);             /* 0x1b73b8 */
 
 RwV3d *path_farthest_clear_point(RwV3d *from, int group);   /* 0x1cbf98: a path point of the group that is clear and farthest from `from`, 0 if none (inferred from boss_far_point_from_target) */
+int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidates, int *index, float *distance, int first, float limit);   /* 0x1cb8b8: searches outward along node links for the nearest of `candidates`; the index goes to *index (args verified from path_nearest_of_wrapper; roles inferred) */
+int path_nearest_of_wrapper(Actor *actor, PathNode *from, int count, PathNode **candidates, float *distance);   /* 0x1cbce8: the index path_nearest_of found among the `count` candidates, `count` if none (verified) */
 PathNode *path_node_by_index(int index);                                        /* 0x1cb6e0 */
 PathNode *actor_nearest_path_node_toward(Actor *from, Actor *to);               /* 0x196638 */
+#define ROUTE_CANDIDATES 16   /* inferred: the two tables are 0x40 bytes each and the original does not bound the count */
+extern PathNode *route_candidate_nodes[ROUTE_CANDIDATES] AT(0x41f500);   /* actor_find_by_route: each candidate's nearest path node (verified) */
+extern Actor *route_candidate_actors[ROUTE_CANDIDATES] AT(0x41f540);     /* the candidates (verified) */
 Actor *actor_find_by_route(Actor *actor, int kind, int type, float *distance);  /* 0x197ce8: the actor of that kind (and type unless negative) nearest by route, or 0; the route length goes to distance unless it is 0 (inferred) */
 int path_node_run_actions(Actor *actor, PathNode *target);   /* 0x1c7598: steps along the route toward `target` (0: none); 1 when the actor may carry on, 0 when it was just given a node (verified: its definition). Callers holding the node as an int cast it */
 PathNode *path_node_run_actions2(RwV3d *from, RwV3d *to, int group, float radius);   /* 0x1caef8: the node to walk to from a point toward another (group -2 creatures, -1 any) */

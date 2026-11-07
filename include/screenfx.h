@@ -41,4 +41,15 @@ void ring_fx_advance(RingFx *slot);    /* 0x1d1ab8 */
 
 void ring_fx_update(void);
 
+/* The screen static's settings (static_set 0x1ba050 stores them; the port's
+ * camera/screen_fx.rs). Fields verified from the stores, roles inferred. */
+typedef struct ScreenStatic {
+    int id;                      /* +0x00 the first argument */
+    float corner_a[2];           /* +0x04 first corner (x, y) */
+    float corner_b[2];           /* +0x0c second corner (x, y) */
+    int mode;                    /* +0x14 */
+    float strength;              /* +0x18 */
+} ScreenStatic;
+extern ScreenStatic screen_static AT(0x364d60);
+
 #endif

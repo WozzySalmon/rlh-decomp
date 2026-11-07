@@ -35,5 +35,7 @@ int fire_serialize(Actor *actor, int mode, char *buffer);   /* 0x1b0f58 */
 #define FIRE_REGION_RADIUS(a) ACTOR_FIELD(a, float, 0x1d8)
 
 void fire_update(Actor *actor);   /* 0x1b0718 */
+void fire_init(Actor *actor);   /* 0x1b0530 */
+void fire_release(Actor *actor);   /* 0x1b0f50: does nothing */
 
 #endif

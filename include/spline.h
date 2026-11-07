@@ -55,6 +55,9 @@ void spline_halley_nearest(SplineWalker *w, float tolerance);   /* 0x1d7e40 */
 void spline_bisect_outside(SplineWalker *w, float param, float tolerance);  /* 0x1d80f0 */
 float spline_polyline_nearest(SplineWalker *w);              /* 0x1d8688 */                                         /* 0x1d8e10 */
 
+float segment_nearest_point(SplineWalker *w, float *share);   /* 0x1d8378: the nearest point of the current segment to the target: its share along the segment (0 before the start, 1 past the end) goes to *share, the squared distance is returned (the port's notes; verified use) */
+int segment_radius_crossing(SplineWalker *w, float *share);   /* 0x1d84f8: 1 when the segment crosses the radius around the target, its share to *share (the port's notes; verified use) */
+
 void spline_step_to_crossing(SplineWalker *w);               /* 0x1d7488: steps the walker along the spline in shrinking steps to where its distance to the target crosses the radius (sets reached when it is inside) */
 
 /* The walker's point at its t, by the spline's kind: a straight blend for two points. */

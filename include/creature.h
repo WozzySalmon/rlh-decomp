@@ -106,7 +106,7 @@ typedef struct Creature {
     char unknown_28c[0x04];
     void *route_node;            /* +0x290 the path node it runs to; creature_idle_update clears it (verified) */
     RwV3d *route_goal;           /* +0x294 the goal node of its route (a PathNode: position first); 0 none (verified use) */
-    char unknown_298[0x04];
+    void *route_prev;            /* +0x298 the node it left; creature_patrol_attack stores the goal node here before choosing the next one (path.h's ACTOR_ROUTE_PREV; verified use) */
     unsigned int route_flags;    /* +0x29c route flags (path.h's ACTOR_ROUTE_FLAGS); creature_ambush_run clears 0x20000000 and tests 0x40000000 (verified use; roles open) */
 } Creature;
 
@@ -281,7 +281,7 @@ typedef struct SegmentQuery {
     char unknown_1c[0x04];
     RwV3d to;                    /* +0x20 (verified) */
     char unknown_2c[0x04];
-    char unknown_30[0x10];       /* +0x30 four type/class filters (inferred: 0x1975c8) */
+    char unknown_30[0x10];       /* +0x30 four type/class filters (inferred: 0x1975c8); segment_query_set_field_34 writes the word at +0x34 */
     unsigned int categories;     /* +0x40 actor categories (+0x104) it must share (verified) */
     unsigned int excluded;       /* +0x44 categories it must not share (verified; segment_query_set_field_44) */
     float fraction;              /* +0x48 where along the segment the hit is, 0..1 (inferred) */
@@ -299,8 +299,10 @@ void segment_query_set_categories(SegmentQuery *query, int categories);
 void segment_query_set_ignore(SegmentQuery *query, void *actor);
 void *actor_segment_iterate(SegmentQuery *query);
 void segment_query_reset(SegmentQuery *query);   /* 0x1974a8: clears the filters, mode and result */
+void segment_query_set_field_34(SegmentQuery *query, int value);   /* 0x1974e8 */
 void segment_query_set_field_60(SegmentQuery *query, int value);   /* 0x1974f8 */
 float segment_closest_param_xz(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x197500: where p projects onto a -> b in x and z, 0 when a and b coincide */
+int actor_segment_clear(Actor *ignore, RwV3d *from, RwV3d *to, int skip_props, int include_controlled, int skip_characters);   /* 0x1948e8: 1 when an actor blocks the segment (see its file) */
 int actor_segment_test(SegmentQuery *query);   /* 0x1975c8: whether the current actor meets the segment */
 
 int creature_choose_attack(Creature *creature, Actor *target);   /* 0x116368 (args inferred) */
@@ -349,6 +351,12 @@ typedef struct GunFireData {
     char unknown_54[0xac];
 } GunFireData;
 RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
+float creature_clip_travel_length(AnimState *anim, int clip);   /* 0x1c1428: the length of the tracked bone's displacement across the clip (the port's notes: inferred) */
+/* The tints of the blasts creature_death_blast spawns: 4 bytes each (verified: it copies them as words into explosion_spawn's colour arguments). */
+extern unsigned char creature_blast_colour_a[4] AT(0x40f688);   /* the big blast of types 41, 56, 57 */
+extern unsigned char creature_blast_colour_b[4] AT(0x40f690);
+extern unsigned char creature_blast_colour_c[4] AT(0x40f698);   /* the small blast of types 28, 35 */
+extern unsigned char creature_blast_colour_d[4] AT(0x40f6a0);
 void creature_update(Actor *actor);                 /* 0x123938 */
 float creature_damage_factor(int key);
 int creature_look_around(Creature *creature);       /* 0x11a110 */
@@ -443,7 +451,9 @@ extern AiRecord creature_ai_alt_c AT(0x2b3d70);
 typedef struct AmbushPointData {
     char unknown_00[0x14];
     int pose;                    /* +0x14 which pose the creature takes: 1 state 0x22, 2 state 0x21, 3 state 0x23, 0 one of them at random (verified) */
-    char unknown_18[0x0c];
+    float wait_min;              /* +0x18 low end of the random pause creature_cover_shoot takes between volleys (verified use; role inferred) */
+    float wait_max;              /* +0x1c high end of the pause (verified use) */
+    float sight_range;           /* +0x20 creature_ambush_wait: a creature in an ambush attacks when the target is nearer than this (verified use; role inferred) */
     int node_index;              /* +0x24 the path node it sends the creature to, -1 for the nearest one (verified) */
     char unknown_28[0x04];
     RwV3d *spot;                 /* +0x2c the path node (position first) the creature walks to; set by creature_go_to_ambush (verified) */

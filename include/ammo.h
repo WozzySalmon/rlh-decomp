@@ -102,7 +102,9 @@ void weapon_detonation_effects(Actor *ammo);            /* 0x14a7b0 */
 extern unsigned char ammo_colour_impact[4] AT(0x40f8d0);   /* the decal colour of a wall hit (verified use: ammo_move_straight) */
 extern unsigned char ammo_colour_default_a[4] AT(0x40f8e8);
 extern unsigned char ammo_colour_default_b[4] AT(0x40f8f0);
-void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8 */
+void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8: stores the two colours (r, g, b, a bytes) as floats in the particle colour range below, in b, g, r, a order (verified) */
+extern float particle_colour_range_a[4] AT(0x38b250);   /* the range's start, floats b, g, r, a (verified: particle_set_colour_range) */
+extern float particle_colour_range_b[4] AT(0x38b260);   /* the range's end (verified) */
 int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned char *b);   /* 0x1c6da0 (args inferred) */
 void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14);   /* 0x1c3e80 (args inferred) */
 void smoke_trail_emit(int handle, RwV3d *position, int count, float f12, float f13, float f14);   /* 0x1c6fd0 (args inferred) */
@@ -133,7 +135,7 @@ typedef struct Cartridge {
 
 void ammo_cartridge_update(Cartridge *cartridge);   /* 0x14f850 */
 void ammo_lob_at_target(Actor *actor, Actor *target);   /* 0x14e830: aims the lobbed shot at the point `target` answers message 0x7e with (verified: ammo_message passes AMMO_TARGET) */
-int particle_trail_alloc(int a0, float f12, float f13);   /* 0x1c3d78 (args inferred) */
+int particle_trail_alloc(int count, float life, float size_rate);   /* 0x1c3d78: a particle_burst_alloc slot of `count` particles whose colour steps go from the colour range's start to its end over `life` (verified: its definition) */
 void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
 
 /* The data block weapon_detonation_effects hands actor_create for the kind 0x35 actor it

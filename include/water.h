@@ -104,7 +104,8 @@ int water_serialize(Actor *actor, int mode, char *buffer);             /* 0x1e51
 int water_message(Actor *actor, Actor *sender, int message, int *data, int data2);   /* 0x1e69c0 */
 int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1e6bc0: 1 and the hit point when the segment meets the water */
 void water_shot_ripple(Actor *water, RwV3d *point, float strength);    /* 0x1e6dc0 */
-int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset);   /* 0x1e2510 */
+int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset);   /* 0x1e2510: the segment's first crossing of the upright cylinder of radius `offset` about centre (x, z only); the point goes to *hit; 1 when it lies within the segment, else 0 (verified) */
+extern float water_no_hit_value AT(0x410934);   /* written to all three of *hit by water_cylinder_segment_hit when the line misses the cylinder (verified use; value open) */
 int water_add_ripple(int grid_index, RwV3d *relative_position, float strength);   /* 0x1e4150 */
 
 /* water_update / water_contact */

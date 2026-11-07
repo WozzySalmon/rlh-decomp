@@ -186,6 +186,7 @@ void actor_query_init(ActorQuery *query, int a1, RwV3d *centre, float radius, fl
 void actor_query_set_options(ActorQuery *query, unsigned int options);   /* 0x197438 */
 ActorQuery *actor_query_init_ret(ActorQuery *query, int a1, RwV3d *centre, float radius, float cone);
 void actor_query_set_field_28(ActorQuery *query, int type);
+void actor_query_set_field_44(ActorQuery *query, Actor *skip);   /* 0x196f80 */
 void actor_query_set_filter(ActorQuery *query, int filter);
 Actor *actor_query_iterate(ActorQuery *query);
 Actor *actor_by_decl_index(int index);   /* 0x18df48 */

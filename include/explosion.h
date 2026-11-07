@@ -5,6 +5,7 @@
 #define EXPLOSION_H
 #include "rlh.h"
 #include "actor.h"
+#include "burst.h"
 
 typedef struct ExplosionData {
     int word_00;                 /* +0x00 0 (verified: explosion_spawn) */
@@ -32,14 +33,33 @@ typedef struct ExplosionData {
 void explosion_puff_cloud_start(float size, Actor *actor, int count);   /* 0x1d5228 */
 void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float size, float speed);   /* 0x1d5868 (args from explosion_spawn's one call; roles inferred) */
 void explosion_smoke_puffs(Actor *actor, float size, float lead);   /* 0x1d5d50 (args inferred) */
+extern Vec4f explosion_smoke_colour AT(0x3fb6a0);   /* the colour of the smoke puffs (16 bytes of the game's data; values open) */
+void random_perpendicular_basis(RwV3d *dir, RwV3d *a, RwV3d *b);   /* 0x1d5650: random_cross_axes's twin (verified: same code) */
 void explosion_flash_setup(unsigned int colour, float size, float scale);   /* 0x1d51b8: fills explosion_flash_record (colour in the integer slot; the floats' roles open) */
 
 /* The creation record for an explosion's flash actor (kind 0x11, type
  * 0x55), static at 0x4ce870, filled by explosion_flash_setup (verified). */
 typedef struct ExplosionFlashRecord {
-    char unknown_00[0x0c];
+    int word_00;                 /* +0x00 0 (verified: explosion_flash_setup) */
+    int word_04;                 /* +0x04 -1 (verified) */
+    int word_08;                 /* +0x08 0 (verified) */
     int type;                    /* +0x0c 85 (verified) */
-    char unknown_10[0xb8];
+    char unknown_10[0x04];
+    int word_14;                 /* +0x14 0 (verified) */
+    int word_18;                 /* +0x18 0 (verified) */
+    int word_1c;                 /* +0x1c 3 (verified; role open) */
+    unsigned int colour;         /* +0x20 the colour argument (verified) */
+    char unknown_24[0x04];
+    float size;                  /* +0x28 the first float argument (verified; role inferred) */
+    char unknown_2c[0x04];
+    float scale;                 /* +0x30 the second float argument (verified; role inferred) */
+    int word_34;                 /* +0x34 0 (verified) */
+    int word_38;                 /* +0x38 0 (verified) */
+    char unknown_3c[0x04];
+    int words_40[5];             /* +0x40 .. +0x50 all 0 (verified) */
+    char unknown_54[0x68];
+    int word_bc;                 /* +0xbc 0 (verified) */
+    int word_c0;                 /* +0xc0 0 (verified) */
 } ExplosionFlashRecord;
 extern ExplosionFlashRecord explosion_flash_record AT(0x4ce870);
 

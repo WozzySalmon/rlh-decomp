@@ -185,6 +185,11 @@ void npc_state_melee(Actor *actor);                                 /* 0x135008 
 
 int npc_muzzle_position(Actor *actor, int which, RwV3d *out);     /* 0x134310: the gun's muzzle (0 or 1); 0 when it has none (args inferred from npc_state_shoot) */
 
+/* The follow distances (gp-relative floats, read from the ELF: 3, 2, 6, 5; roles inferred from actor_follow_step). */
+extern float follow_move_on_distance AT(0x410168);   /* 3.0: nearer than this, the follower moves only while already moving */
+extern float follow_stand_distance AT(0x41016c);     /* 2.0: the least distance it stands from the leader (or the radii summed) */
+extern float follow_run_distance AT(0x410170);       /* 6.0: from this far it always runs (npc_engage_armed compares against it) */
+extern float follow_walk_distance AT(0x410174);      /* 5.0: nearer than this it walks; up to follow_run_distance it runs only if already running fast */
 void get_follow_distance(float *a, float *b, float *c, float *d);   /* 0x19a7a8: reads back four stored follow distances (verified: the third is the one npc_engage_armed compares) */
 
 /* This batch. */

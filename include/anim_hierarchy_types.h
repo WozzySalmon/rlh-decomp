@@ -16,7 +16,7 @@ typedef struct HierAnimation {
  * the interpolator functions on it). Only the words the code reads. */
 typedef struct Hierarchy {
     unsigned int flags;          /* +0x00 (verified: attach_skin_to_hierarchy sets 0x1000) */
-    char unknown_04[0x04];
+    int node_count;              /* +0x04 nodes (inferred: anim_random_bone picks an index below it - 1 .. count - 1) */
     HierAnimation *anim;         /* +0x08 the clip playing (inferred) */
     float time;                  /* +0x0c current time (inferred) */
     char unknown_10[0x18];
@@ -49,10 +49,12 @@ typedef struct HierarchyRecord {
  * anim_clip_end_cb.c ...) are separate objects and unaffected. */
 HierarchyRecord *anim_hierarchy_record_find(Hierarchy *handle);   /* 0x19a868 */
 Hierarchy *anim_hierarchy(AnimState *anim);                       /* 0x19b028 */
+void *anim_random_bone(AnimState *anim);                          /* 0x19cf20: the frame of a random node of the model's hierarchy, 0 when there is none */
 void anim_attach_upper_hierarchy(AnimState *anim, Hierarchy *hierarchy);   /* 0x19b0a0 */
 void anim_hierarchy_reset(AnimState *anim);                       /* 0x19b520 */
 void anim_clip_bind(AnimState *anim);                             /* 0x19be90 */
 void anim_crossfade_apply(AnimState *anim);                       /* 0x19b360 */
+RwV3d *anim_bone_position(RwV3d *out, AnimState *anim);               /* 0x1c13a0: updates the pose's matrices and writes the root frame's world position (its matrix times its parent's) to *out; returns out (verified) */
 void anim_root_sample(AnimState *anim);                           /* 0x19d7f8: sets no return value (verified from the disassembly) */
 
 /* RenderWare (names from the export). */

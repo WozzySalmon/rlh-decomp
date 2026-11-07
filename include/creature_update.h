@@ -9,7 +9,7 @@
 
 int boss57_update(Creature *creature, int stage);          /* 0x1094b8: the boss behaviours return nonzero when they have handled the update (verified) */
 int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x109678 */
-void boss57_charge(Creature *creature);                    /* 0x107de0 */
+int boss57_charge(Creature *creature);                     /* 0x107de0: actor_close_in_on_target's result, nonzero when it has closed in (verified: boss57_melee_phase tests it) */
 void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius, float damage, float shake, float falloff);   /* 0x108138 */
 int boss57_muzzle_position(Creature *creature, int alt, RwV3d *out);   /* 0x107708 */
 int boss_find_ambush(void);                                /* 0x107450 */
@@ -22,6 +22,8 @@ int boss58_update(Creature *creature, int stage);          /* 0x10ad98 */
 int boss5a_update(Creature *creature, int stage);          /* 0x10ae68 */
 int boss_bfg_behaviour(Creature *creature, int stage);     /* 0x10f058 (model group 0x5b) */
 int boss5c_update(Creature *creature, int stage);          /* 0x10fa50 */
+void boss5c_mark(Creature *creature);                      /* 0x10f2c0: sets bit 4 of the actor's flags2 (verified) */
+void boss5c_attack(Creature *creature);                    /* 0x10f2d0: the boss's strike: finds the direction to the player, asks his state (message 0x71), hits in state 3 (inferred; not written yet) */
 int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away);   /* 0x10bdc0: actor_turn_at_rate's result */
 int boss5e_update(Creature *creature, int stage);          /* 0x10bfd8 */
 

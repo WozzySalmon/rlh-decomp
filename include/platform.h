@@ -18,7 +18,8 @@ typedef struct PlatformData {
     int first_stop;              /* +0x24 (actor +0x18c) declaration index of the first stop, -1 none (verified: platform_can_go_back) */
     float reach;                 /* +0x28 (actor +0x190) how far a rider's use reaches the panel (word 10; verified use) */
     int turntable;               /* +0x2c (actor +0x194) nonzero: it turns in place instead of travelling (verified use: platform_update) */
-    char unknown_30[0x08];
+    float margin_x;              /* +0x30 (actor +0x198, word 12) margin kept from the footprint's sides, passed on by platform_contact (inferred) */
+    float margin_z;              /* +0x34 (actor +0x19c, word 13) margin kept at the ends (inferred) */
     int trigger_flag;            /* +0x38 (actor +0x1a0) trigger flag that raises it / lowers it when clear (verified use) */
     int done_flag;               /* +0x3c (actor +0x1a4) trigger flag set when raised, cleared when lowered (verified use) */
     int state;                   /* +0x40 (actor +0x1a8) 0 down, 1 raising, 2 up, 4 lowering (verified use) */
@@ -37,7 +38,7 @@ typedef struct PlatformData {
 typedef struct PlatformSummonerData {
     char unknown_00[0x14];
     int next_link;               /* +0x14 (actor +0x17c) the next stop's link; negative at the end (verified use: platform_can_go_back) */
-    char unknown_18[0x04];
+    int path_point;              /* +0x18 (actor +0x180) index of the stop's path point, negative none (verified: platform_stop_position) */
     float use_reach;             /* +0x1c (actor +0x184) distance a user can summon from (word 7; verified use) */
     char unknown_20[0x08];
     int call_flag;               /* +0x28 (actor +0x190) trigger flag that calls the platform (word 10; verified use) */
@@ -58,7 +59,12 @@ void platform_step_stop(Actor *platform, int back);                             
 void platform_start_segment(Actor *platform, Actor *target);                    /* 0x1cdb80 */
 void platform_update(Actor *actor);                                             /* 0x1ce150 */
 void platform_setup(Actor *actor) AT(0x1cd7e0);
-void platform_stop_position(RwV3d *out, Actor *stop) AT(0x1cda48);
+RwV3d *platform_stop_position(RwV3d *out, Actor *stop);   /* 0x1cda48: the stop's path point position, else its own position, copied to out (returns out; verified) */
+RwV3d *platform_stop_facing(RwV3d *out, Actor *stop);                   /* 0x1cdae0: the stop's forward axis (the path point's attached actor's, else its own), copied to out; returns out (verified) */
+void platform_contact(Actor *platform, Actor *rider);                   /* 0x1ceda8: a rider test and carry (verified) */
+int platform_serialize(Actor *actor, int mode, char *buffer);           /* 0x1cf270 */
+int platform_summoner_serialize(Actor *actor, int mode, char *buffer);  /* 0x1cf588 */
+int platform_keep_inside(Actor *rider, void *frame, RwV3d *centre, RwV3d *size, int was_rider, RwV3d *out, float margin_x, float margin_z);   /* 0x1ce978 (args from platform_contact's one call; nonzero: *out is where to move the rider) */
 void platform_raise(Actor *actor) AT(0x1ce030);
 void platform_lower(Actor *actor) AT(0x1ce0c0);
 extern float platform_rider_lift AT(0x410608);       /* added to a standing player's height by platform_update (verified use; value open) */
