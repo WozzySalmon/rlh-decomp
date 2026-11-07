@@ -50,7 +50,11 @@ void inventory_set_weapon_cursor(int order);  /* 0x175dd8 */
 void inventory_equip_selected_weapon(void);   /* 0x175df0 */
 int inventory_select_item(Actor *item);       /* 0x175e38 */
 int inv_items_input(void);                    /* 0x177590 */
-void inv_combine_input(void);                 /* 0x1778c8 */
+int inv_combine_input(void);                  /* 0x1778c8 */
+void inv_combine_accept(void);                /* 0x177490: the combine page's Yes (the port's notes) */
+/* The combine page's refusal flags, cleared by any press there (verified: inv_combine_input; the port's notes: combine-rules.md). */
+extern int combine_limit_reached AT(0x40ff2c);   /* set by inventory_combine_attempt when the chip refuses: "Modification limit reached." */
+extern int combine_merge_failed AT(0x40ff30);    /* set by inv_combine_accept when the recipe check fails: "Merge failed." */
 int inv_weapons_input(void);                     /* 0x177da8: what inventory_use_selected returned on Cross, else 0 (verified) */
 
 #endif

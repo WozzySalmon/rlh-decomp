@@ -66,5 +66,7 @@ typedef struct WaveSystem {
 extern WaveSystem wave_system AT(0x3140f0);
 void wave_add_near(RwMatrix *m);   /* 0x186810 */
 void wave_add_near_alt(RwMatrix *m);   /* 0x186918 */
+void wave_add_far(RwMatrix *m);   /* 0x186a20 (weapon_area_fire calls it for a range of 10 or more) */
+void wave_add_far_alt(RwMatrix *m);   /* 0x186b28 */
 
 #endif

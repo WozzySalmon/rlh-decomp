@@ -180,4 +180,16 @@ typedef struct WorldTriangle {
     RwV3d *vertex[3];            /* +0x1c pointers to the three corners (verified) */
 } WorldTriangle;
 
+/* A world triangle prepared for the sphere test (layout verified from collision_triangle_sphere_test's loads):
+ * each vector is 16 bytes (xyz and a pad word). */
+typedef struct PaddedV3 { RwV3d v; float pad; } PaddedV3;
+typedef struct SphereTestTriangle {
+    PaddedV3 corner[3];          /* +0x00 the three corners */
+    PaddedV3 normal;             /* +0x30 the face normal (unit; inferred) */
+    PaddedV3 edge_normal[3];     /* +0x40 per edge i (corner i-1 to corner i): the normal pointing out of the triangle in its plane (inferred) */
+} SphereTestTriangle;
+/* Sphere against a triangle: the sphere record has its centre at +0 and radius at +0x10 (a SpherePush). Writes the contact
+ * normal (unit, from the nearest point of the triangle to the centre) and the penetration depth; 1 when they touch. */
+int collision_triangle_sphere_test(SphereTestTriangle *tri, SpherePush *sphere, RwV3d *out_normal, float *out_depth);   /* 0x1aa418 (verified) */
+
 #endif

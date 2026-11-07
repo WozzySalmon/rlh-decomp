@@ -51,6 +51,13 @@ int vermin_message(Actor *vermin, Actor *sender, int message, void *data, void *
 void vermin_update(Actor *vermin);                               /* 0x1425a0 */
 void vermin_group_start_dive(Actor *creature);                   /* 0x143a70: puts the swarm group into the dive state; reads the calling creature's +0x234 and armour record (called by creature_release_vermin) */
 
+extern unsigned char vermin_blast_colour_a[4] AT(0x40f840);       /* the colours of vermin_explode's blast (verified use) */
+extern unsigned char vermin_blast_colour_b[4] AT(0x40f848);
+extern unsigned char vermin_big_blast_colour_a[4] AT(0x40f830);   /* the colours of a type 0x3d actor's blast (verified use) */
+extern unsigned char vermin_big_blast_colour_b[4] AT(0x40f838);
+
+extern int vermin_texture_shared AT(0x40f84c);   /* gp-0x7724: set once the first vermin has shared its creature's texture (verified: vermin_state_orbit) */
+
 RwV3d *vermin_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale);   /* 0x142628 (verified) */
 
 #endif

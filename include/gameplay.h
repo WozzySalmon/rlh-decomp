@@ -14,6 +14,7 @@
 /* Plays a sound on an actor and returns its handle (0 if none). The two
  * floats are a volume and a pitch or range (inferred). */
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
+void actor_sound_move(int handle, RwV3d *to);   /* 0x194f98 (args from prop_beam_update) */
 void actor_sound_stop(int handle, float fade);      /* 0x195138 */
 
 
@@ -69,9 +70,16 @@ typedef struct PropData {
     int swap_model;              /* +0x48 the model group the swap trigger switches to; 0 none (verified use) */
     int swap_trigger;            /* +0x4c (verified use) */
     int has_sound;               /* +0x50 message 1 toggles only when set (inferred); prop_update runs prop_beam_update when set */
-    char unknown_54[0x18];
+    float beam_width;            /* +0x54 prop_beam_update: the beam's width, halved (verified use) */
+    unsigned char beam_colour[4];   /* +0x58 prop_beam_update: blue, green, red bytes of the beam colour (alpha is 0x80); byte 3 unused (verified use) */
+    int beam_sparks;             /* +0x5c nonzero: sparks and decals where the beam ends (verified use; role inferred) */
+    int beam_damage;             /* +0x60 damage a creature or character hit by the beam takes each update; 0 none (verified use) */
+    int beam_second_hit;         /* +0x64 nonzero: a second hit record is sent after the damage (verified use; role open) */
+    int beam_second_amount;      /* +0x68 its amount (verified use) */
     int toggle_sound;            /* +0x6c sound id the toggle plays (inferred) */
-    char unknown_70[0x10];
+    char unknown_70[0x08];
+    int beam_end_sound;          /* +0x78 sound played where the beam ends (verified use) */
+    int beam_hit_sound;          /* +0x7c first of the two sounds a hit actor is given (verified use) */
     int handle_a;                /* +0x80 sound handle (inferred) */
     int handle_b;                /* +0x84 sound handle of the toggle (inferred) */
     int clip_a;                  /* +0x88 clip set by message 0x8b/0x68 (inferred) */
@@ -79,7 +87,7 @@ typedef struct PropData {
     float spline_pos;            /* +0x90 where on the spline it is (verified use) */
     int turning;                 /* +0x94 nonzero while turning toward turn_target (verified use) */
     int sound_on;                /* +0x98 toggled by message 1 (inferred) */
-    char unknown_9c[0x04];
+    int beam_handle;             /* +0x9c the beam (beam_create's result) prop_beam_update keeps (verified use) */
     float turn_target;           /* +0xa0 degrees (verified use) */
     float turn_rate;             /* +0xa4 degrees a second (verified use) */
     float turn_angle;            /* +0xa8 degrees now (verified use) */
@@ -141,6 +149,10 @@ int serialize_u32(void *field, char *buffer, int mode);   /* 0x1cc170: one align
 void holo_target_lower(Actor *actor, int hit);
 void prop_start_turn(Actor *actor, float a, float b);   /* 0x12d2b8 */
 void prop_beam_update(Actor *actor);   /* 0x12c6a8 */
+float beam_segment_param(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x12c5e0: where p falls along a -> b in x and z, 0 when it is shorter than 1e-3 */
+extern int prop_beam_ready AT(0x40f6c0);                  /* gp-0x78b0: set once prop_beam_update has cleared the last decal spot (verified) */
+extern unsigned char prop_beam_decal_colour[4] AT(0x40f6c8);   /* the first colour of the beam's decals (verified use) */
+extern RwV3d prop_beam_last_decal AT(0x412600);           /* where the last beam decal went (verified use) */
 void prop_release(Actor *actor);   /* 0x12d270: empty */
 int beam_trace_hit(Actor *ignore, RwV3d *from, RwV3d *to, Actor **hit_actor, RwV3d *hit_point, RwV3d *hit_normal);   /* 0x12a048: 0 nothing, 1 an actor, 2 to 4 a wall by surface type (see the file) */
 

@@ -25,7 +25,9 @@ typedef struct IrisDoorDeform {
     float opening_drawn;         /* +0x10 the opening copied after the last deform (inferred) */
     char unknown_14[0x0c];
     IrisBlade blades[IRIS_RING_POINTS];   /* +0x20 the unit directions of the ring's points in the door plane (y, z used); iris_door_deform scales them per ring (verified use) */
-    char unknown_200[0x10];
+    char unknown_200[4];
+    int contact_off;             /* +0x204 nonzero: iris_door_contact does nothing (verified use; role open) */
+    char unknown_208[8];
 } IrisDoorDeform;
 extern IrisDoorDeform iris_door_deforms[] AT(0x451de0);
 
@@ -36,6 +38,7 @@ int iris_door_someone_near(Actor *actor);    /* 0x1b5920 */
 void iris_door_update(Actor *actor);         /* 0x1b5a18 */
 int iris_door_serialize(Actor *actor, int mode, char *buffer);   /* 0x1b6160 */
 int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x1b6220 */
+void iris_door_contact(Actor *door, Actor *other);   /* 0x1b5c28: an actor touching the door: if it crossed the door's plane since its last position, moves it back along the bounce (the port's notes: inferred) */
 void iris_door_deform(IrisDoorDeform *deform, void *clump);   /* 0x1b5538: reshapes the door's clump for its opening (args inferred from iris_door_update) */
 
 #endif

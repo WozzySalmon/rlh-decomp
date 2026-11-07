@@ -11,10 +11,17 @@
 /* An egg sack actor: an Actor, then its data block from +0x168. */
 typedef struct EggSack {
     Actor actor;
-    char unknown_168[0x20];
+    char unknown_168[0x14];
+    int burst_effect;            /* +0x17c an effect id egg_sack_burst starts instead of its explosion when nonzero (verified use) */
+    float burst_radius;          /* +0x180 the blast's radius, and the reach of its damage (verified use) */
+    int burst_damage;            /* +0x184 the damage a burst does (hit type 4) to each actor within reach (verified use) */
     float scale;                 /* +0x188 egg_sack_init copies it to Actor.model_scale (verified; role inferred) */
     float gravity;               /* +0x18c multiplies 9.8 / 30 per update in egg_sack_fall; egg_sacks_drop divides by it (verified use) */
-    char unknown_190[0x1c];
+    char unknown_190[0x08];
+    int hatch_count;             /* +0x198 hatchlings a burst makes at most (verified use) */
+    int hatch_decl;              /* +0x19c declaration index of the creature the hatchlings are made from; negative none (verified use) */
+    int hatch_limit;             /* +0x1a0 egg_hatchling_count the burst keeps below (verified use) */
+    char unknown_1a4[0x08];
     int sound;                   /* +0x1ac the sound egg_sacks_drop starts (actor_play_sound's result; verified store, role inferred) */
     char unknown_1b0[0x04];
     float fall_speed;            /* +0x1b4 vertical speed, cleared when the drop starts and reduced by gravity each update (verified) */
@@ -38,6 +45,10 @@ extern float egg_player_y AT(0x4111b8);              /* the player's height when
 extern int egg_hatchling_count AT(0x4111bc);         /* live hatchlings (egg_hatchling_delete; verified use) */
 extern void (*egg_hatchling_callback)(Actor *) AT(0x4111c0);   /* run when a hatchling is removed (verified; argument open) */
 extern float egg_drop_timer AT(0x4111c8);            /* ticked down by 1/30 each update of the first sack (verified; role open) */
+
+extern unsigned char egg_burst_colour_a[4] AT(0x40f6e0);   /* the colours of a sack's burst explosion (verified use: egg_sack_burst) */
+extern unsigned char egg_burst_colour_b[4] AT(0x40f6e8);
+extern Actor *egg_last_hatchling AT(0x40f700);        /* the latest hatchling egg_sack_burst made (verified store; use open) */
 
 void egg_hatchling_delete(Actor *hatchling);          /* 0x12e578 */
 void egg_sack_fall(Actor *sack);                      /* 0x12e660 */

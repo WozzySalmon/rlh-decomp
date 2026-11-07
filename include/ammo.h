@@ -106,7 +106,7 @@ void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f
 extern float particle_colour_range_a[4] AT(0x38b250);   /* the range's start, floats b, g, r, a (verified: particle_set_colour_range) */
 extern float particle_colour_range_b[4] AT(0x38b260);   /* the range's end (verified) */
 int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned char *b);   /* 0x1c6da0 (args inferred) */
-void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14);   /* 0x1c3e80 (args inferred) */
+void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14);   /* 0x1c3e80: adds `count` particles to burst `handle` along one update of a point moving with velocity and accel (verified: its definition; the floats are the particles' first three float arguments, roles open) */
 void smoke_trail_emit(int handle, RwV3d *position, int count, float f12, float f13, float f14);   /* 0x1c6fd0 (args inferred) */
 void ammo_homing_move(RwV3d *out, Actor *ammo);        /* 0x14c760: the step of a homing projectile (args inferred) */
 void ammo_steer_to_target(RwV3d *out, Actor *ammo);    /* 0x14c538: the step steered at its target (args inferred) */
@@ -136,7 +136,7 @@ typedef struct Cartridge {
 void ammo_cartridge_update(Cartridge *cartridge);   /* 0x14f850 */
 void ammo_lob_at_target(Actor *actor, Actor *target);   /* 0x14e830: aims the lobbed shot at the point `target` answers message 0x7e with (verified: ammo_message passes AMMO_TARGET) */
 int particle_trail_alloc(int count, float life, float size_rate);   /* 0x1c3d78: a particle_burst_alloc slot of `count` particles whose colour steps go from the colour range's start to its end over `life` (verified: its definition) */
-void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
+void impact_spray(float degrees, RwV3d *position, RwV3d *dir, int count);   /* 0x1c30f8: a spray of `count` particles from position around dir within a cone of `degrees`, then a flash (verified: its definition) */
 
 /* The data block weapon_detonation_effects hands actor_create for the kind 0x35 actor it
  * makes at a blast (0x5c bytes; only the written words are named; roles open). */

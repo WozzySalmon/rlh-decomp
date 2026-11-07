@@ -46,6 +46,7 @@ void *model_first_material(void *clump);   /* 0x1c2570: the clump's first materi
 int model_mesh_arrays(void *clump, void **geometry, int *vertex_count, void **vertices, void **normals,
                       int *triangle_count, void **triangles, void **tex_coords, void **matrix, int find_geometry);   /* 0x1c1ec8 */
 void *model_instance_copy(void *to, void *from);                       /* 0x1c2c38: a 0xc0-byte model record */
+void model_share_texture(void *a_clump, void *b_clump);                  /* 0x1c25c8 (args from vermin_state_orbit: the owner's clump, then the vermin's; roles open) */
 char *model_name_get(void *object);                   /* 0x1d33c0 */
 
 #endif

@@ -47,7 +47,7 @@ typedef struct Weapon {
     float alt_fire_rate;         /* +0x1d8 the same for the alternate fire (weapon_spend_rounds; verified use, role inferred) */
     char unknown_1dc[0x04];
     int alt_burst_limit;         /* +0x1e0 the alternate fire's limit, as burst_limit (verified use: player_try_fire) */
-    char unknown_1e4[0x04];
+    float alt_fire_range;        /* +0x1e4 the alternate fire's fire_range (weapon_area_fire; verified use) */
     int shell_kind_alt;          /* +0x1e8 the same test for a mode_flags 0x40 weapon (weapon_eject_shell; verified use, role inferred) */
     char unknown_1ec[0x04];
     float field_1f0;             /* +0x1f0 message 0x7a answers with it (weapon_message; verified, role open) */
