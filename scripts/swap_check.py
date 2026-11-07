@@ -249,12 +249,20 @@ def link(srcs, symbols, work):
         if twice:
             raise SystemExit(f"{src}: defined in another file of the batch too: " + ", ".join(twice))
         defined.update({n: kind for n, kind in mine.items() if kind in "TDBCRGS"})
-    undefined = sorted(n for n in undefined if n not in defined)
+    swapped = [n for names in files.values() for n in names]
+    if len(objs) > 1:
+        # One file's reference to a game function another file of the batch
+        # defines goes to the original's address, as it would alone: its
+        # entry jumps to the new code, and a stored function pointer stays
+        # the game's (a body's callbacks held the new code's addresses).
+        for obj, src in zip(objs, srcs):
+            subprocess.run(["mips-linux-gnu-objcopy"] + [f"-L{n}" for n in files[src]] + [obj], check=True)
+            elf_fix.fix(obj)
+    undefined = sorted(n for n in undefined if n not in defined or n in swapped)
     missing = [n for n in undefined if symbols.address(n) is None]
     if missing:
         raise SystemExit("no address for: " + ", ".join(missing)
                          + "\n(declare it in include/ with AT(...), or use the export's name)")
-    swapped = [n for names in files.values() for n in names]
     script = os.path.join(work, "new.ld")
     with open(script, "w") as f:
         f.write(f"SECTIONS {{\n  . = {CODE_AT:#x};\n"
@@ -272,8 +280,8 @@ def link(srcs, symbols, work):
         raise SystemExit("link failed (a gp-relative reference to the file's own data?):\n" + r.stderr)
     table = {}
     for line in subprocess.run(["mips-linux-gnu-nm", out], capture_output=True, text=True, check=True).stdout.splitlines():
-        a, _, n = line.split()
-        if n in swapped:
+        a, kind, n = line.split()
+        if n in swapped and kind in "Tt" and CODE_AT <= int(a, 16) < CODE_END:
             table[n] = (int(a, 16), symbols.function[n])
     return table, segments(out), files
 

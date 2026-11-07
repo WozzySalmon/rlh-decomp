@@ -207,6 +207,19 @@ class Batch(unittest.TestCase):
             self.assertEqual(r["culprits"], [[bad]])
             self.assertEqual(r["files"], {bad: "DIFFERS", CLIP: "SAME"})
 
+    def test_calls_between_files_go_to_the_original(self):
+        """A file of the batch calling (or taking the address of) a function
+        another file defines gets the original's address, as alone: a
+        stored function pointer stays the game's."""
+        with tempfile.TemporaryDirectory() as d:
+            src = mutated(CLIP, "return play->clip->length;",
+                          "matrix_identity((void *)0); return play->clip->length;", d)
+            src = mutated(src, "float anim_clip_length(", "void matrix_identity(void *m);\nfloat anim_clip_length(", d)
+            table, code, _ = sc.link([MATRIX, src], sc.Symbols(), d)
+        words = [struct.unpack_from("<I", data, k)[0] for _, data in code for k in range(0, len(data) - 3, 4)]
+        self.assertIn(0x0C000000 | MATRIX_AT >> 2, words)
+        self.assertNotIn(0x0C000000 | table["matrix_identity"][0] >> 2 & 0x03FFFFFF, words)
+
     def test_same_function_twice_refused(self):
         with tempfile.TemporaryDirectory() as d:
             copy = mutated(MATRIX, "int i, j;", "int i, j; ", d)
