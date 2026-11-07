@@ -11,30 +11,8 @@
 #include "spline.h"
 
 void path_spline_nearest_on_segment(SplineWalker *w);   /* 0x1937e0 */
-void spline_step_to_crossing(SplineWalker *w);           /* 0x1d7488 */
 
 #define TOLERANCE 1e-4f   /* 0x38d1b717 */
-
-/* the walker's point at t, by the spline's kind: a straight blend for two points */
-static void walker_point(SplineWalker *w, RwV3d *out)
-{
-    if (w->spline->count == 2) {
-        float u = 1.0f - w->t;
-        RwV3d a, b;
-
-        a.x = u * w->control[1].pos.x;
-        a.y = u * w->control[1].pos.y;
-        a.z = u * w->control[1].pos.z;
-        b.x = w->t * w->control[2].pos.x;
-        b.y = w->t * w->control[2].pos.y;
-        b.z = w->t * w->control[2].pos.z;
-        out->x = a.x + b.x;
-        out->y = a.y + b.y;
-        out->z = a.z + b.z;
-    } else {
-        spline_point(out, &w->control[0].pos, &w->control[1].pos, &w->control[2].pos, &w->control[3].pos, w->t);
-    }
-}
 
 float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, RwV3d *tangent, float radius, float start)
 {
@@ -53,7 +31,7 @@ float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, RwV3d *tangent, fl
         dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
         if (w.radius2 + 1.0f < dist2) {
             spline_seek(&w, spline_polyline_nearest(&w));
-            walker_point(&w, &cur);
+            spline_walker_point(&w, &cur);
             d.x = w.target.x - cur.x;
             d.y = w.target.y - cur.y;
             d.z = w.target.z - cur.z;
@@ -69,7 +47,7 @@ float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, RwV3d *tangent, fl
         else
             spline_newton_crossing(&w, TOLERANCE);
     }
-    walker_point(&w, &res);
+    spline_walker_point(&w, &res);
     out->x = res.x;
     out->y = res.y;
     out->z = res.z;
