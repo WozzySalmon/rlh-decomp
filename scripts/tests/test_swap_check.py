@@ -158,6 +158,17 @@ class ReturnAddresses(unittest.TestCase):
         swap = {data: 0x2000140, 0x2000138: self.JAL(0x147D68)}
         self.assertEqual(self.alike(orig, swap, [data]), ([data], set()))
 
+    def test_stack_addresses_alike(self):
+        data = 0x51E704
+        lo, _ = sc.STACK_WINDOW
+        left, found = self.alike({data: lo + 0xFFBE0}, {data: lo + 0xFFB40}, [data])
+        self.assertEqual((left, found), ([], {data}))
+
+    def test_stack_address_against_other_differs(self):
+        data = 0x51E704
+        lo, _ = sc.STACK_WINDOW
+        self.assertEqual(self.alike({data: lo + 0xFFBE0}, {data: 0x51E000}, [data]), ([data], set()))
+
     def test_not_after_a_call_differs(self):
         data = 0x868E38
         orig = {data: 0x149CB0}

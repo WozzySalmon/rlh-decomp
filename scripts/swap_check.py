@@ -634,7 +634,7 @@ def replay(job):
                 p.follow(e)
     if alike:
         result["detail"].append(f"{len(alike)} word(s) holding a return address into a checked function "
-                                "counted the same (see return_addresses_alike): "
+                                "or a stack address counted the same (see return_addresses_alike): "
                                 + ", ".join(f"{w:#x}" for w in sorted(alike)[:8]))
     result["marks"] = marks
     result["seconds"] = round(time.time() - t0, 1)
@@ -666,11 +666,22 @@ def return_addresses_alike(orig, swap, idx, olds, back, alike):
     weapon_eject_shell's shell actor, +0x208), and no rewrite can make a
     return address into new code equal the original's. The words so counted
     are added to ALIKE, which the case's result reports. OLDS: the swapped
-    originals' [start, end) spans; BACK: {new entry: original entry}."""
+    originals' [start, end) spans; BACK: {new entry: original entry}.
+
+    Likewise a word holding a stack address on both machines (both in
+    STACK_WINDOW): library code saves sp (sceOpen), actor_init copies a
+    caller's stack into a new actor, and the address then differs by the
+    difference of the two frames' sizes (verified, 2026-11-07: 0x51e704
+    holds 0x021efbe0 and 0x021efb40, 0xa0 apart, the frames of
+    script_run_actions). Only the pointer is excused: what the game reads
+    through it is compared as before."""
     keep = []
+    lo_stack, hi_stack = STACK_WINDOW
     for w in sorted({i & ~3 for i in idx.tolist()}):
         o, s = orig.r32(w), swap.r32(w)
-        if (CODE_AT <= s < CODE_END and any(lo <= o < hi for lo, hi in olds)
+        if lo_stack <= o < hi_stack and lo_stack <= s < hi_stack:
+            alike.add(w)
+        elif (CODE_AT <= s < CODE_END and any(lo <= o < hi for lo, hi in olds)
                 and call_target(orig, o, back) is not None
                 and call_target(orig, o, back) == call_target(swap, s, back)):
             alike.add(w)
