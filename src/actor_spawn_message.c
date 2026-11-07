@@ -1,0 +1,56 @@
+/* actor_spawn_message 0x103cb0: messages: 0x29 runs a spawn and answers its result; 0x12 releases the spawned actors (the controlled one and every one it made that is not hidden); 0x72 asks "is it idle"; 0x78 asks whether the sender is its target; 1 copies a spawn; others reach the spawned actors while it is busy, then the common handler. */
+#include "spawner.h"
+
+int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int *reply)
+{
+    ActorSpawnData *d = ACTOR_SPAWN_DATA(actor);
+    Actor *a;
+    int i;
+
+    if (message == 0x29) {
+        int r = spawn_tick(actor);
+        if (data)
+            *data = r;
+        return 1;
+    }
+    if (message == 0x12) {
+        if (d->target_decl && actor_by_decl_index(d->target_decl) && data)
+            actor_send_message(actor_by_decl_index(d->target_decl), actor, 0x79, 0, 0);
+        if (d->last_spawn && d->last_spawn == controlled_actor) {
+            actor_send_message(d->last_spawn, sender, 0x12, 0, 0);
+            d->last_spawn = 0;
+        } else {
+            for (i = 0; i < *actor_list_count; i++) {
+                a = actor_list_at(&actor_list, i);
+                if (SPAWNED_BY(a) == actor && !(a->flags & 1))
+                    actor_send_message(a, sender, 0x12, 0, 0);
+            }
+        }
+        if (!data)
+            return 1;
+    } else if (message == 0x72) {
+        if ((d->limit_count > 0 && d->spawned < d->limit_count) || d->busy)
+            *data = 0;
+        else
+            *data = 1;
+        return 1;
+    } else if (message == 0x78) {
+        if (actor_by_decl_index(d->target_decl) != sender) {
+            *data = 0;
+            return 1;
+        }
+        *data = 1;
+        return 1;
+    } else if (message == 1) {
+        *reply = spawn_copy(actor, data);
+    } else if (d->busy) {
+        for (i = 0; i < *actor_list_count; i++) {
+            a = actor_list_at(&actor_list, i);
+            if (SPAWNED_BY(a) == actor && SPAWN_HEALTH(a) > 0 && !(a->flags & 1)) {
+                actor_send_message(a, sender, message, (int)data, reply);
+                return 1;
+            }
+        }
+    }
+    return scriptent_use_message(actor, (int)sender, message, data, reply);
+}
