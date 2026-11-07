@@ -82,6 +82,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
     register unsigned int flag_second asm("$21") = 0x20000000;
 
     pos = VEC(16);
+    __asm__ __volatile__("move %0, %1" : "=r"(t) : "r"(pos));   /* the original's s0 holds sp+16 here too; callees spill it, and actor_init copies that stack (verified) */
     p = a->attach ? actor_target_position(a->attach) : &a->pos;
     VEC(16)->x = p->x; VEC(16)->y = p->y; VEC(16)->z = p->z;
     V3COPY(VEC(32), &r->velocity);
@@ -203,7 +204,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         V3COPY(VEC(192), VEC(32));
         copy4(BY(208), BY(112));
         copy4(BY(224), BY(128));
-        explosion_spawn(r->f30, 0.33327999711036682f, 1.0f, VEC(144), 0, VEC(160), VEC(176),
+        explosion_spawn(r->f30, 0.333f, 1.0f, VEC(144), 0, VEC(160), VEC(176),
                         *(unsigned int *)BY(208), *(unsigned int *)BY(224), VEC(192), 0, 0);
     }
 
@@ -248,7 +249,8 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         inner = r->f30;
         if (dist <= inner) {
             IN(80) = r->w1c;
-            if (r->flags & flag_second)
+            /* not flag_second: its register ($21) is `centre` in this loop */
+            if (r->flags & 0x20000000)
                 actor_send_message(t, a, 10, (int)VEC(96), 0);
         } else if (dist <= radius) {
             IN(80) = fptoui((float)r->w1c - (dist - inner) * (float)r->w34);
