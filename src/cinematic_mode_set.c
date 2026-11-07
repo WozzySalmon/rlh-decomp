@@ -3,14 +3,9 @@
 #include "gameplay.h"
 #include "input.h"
 #include "system.h"
+#include "screen.h"
+#include "cutscene.h"
 
-void camera_shake(Camera *camera, float a, float b, float c, float d);   /* 0x19fc68 */
-void pad_clear_button_state(int pad);    /* 0x1ab520 */
-void pad_clear_analog_state(int pad);    /* 0x1ab550 */
-void screen_set_cinematic(int off);      /* 0x172e68 (inferred: 1 on leaving) */
-void cutscene_load_subtitles(void);      /* 0x161248 */
-void cinematic_reset_pads(void);         /* 0x1acb20 */
-void *memset(void *s, int c, unsigned int n);
 
 #define ACTOR_HIDDEN 0x200000   /* actor +8 bit 21: hidden, also hides the HUD panel (verified: frontend-rules.md) */
 

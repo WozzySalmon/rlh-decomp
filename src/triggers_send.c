@@ -2,7 +2,6 @@
 #include "actor.h"
 #include "trigger.h"
 
-int triggers_send(Actor *sender, int message, int data, void *reply);
 
 int triggers_send(Actor *sender, int message, int data, void *reply)
 {

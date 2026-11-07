@@ -1,13 +1,13 @@
 /* camera_set_view_window 0x19fdf0: sets the game view's window from two angles in degrees (the tangents of half of each) and either an aspect ratio (video mode flag 1) or a rectangle (`rect`: x, y, width, height; null: the raster's), the longer side keeping the first tangent. */
 #include "camera.h"
 #include "system.h"
+#include "renderware.h"
 
 /* RenderWare's RwVideoMode: 0x18 bytes, which the library fills whole (verified: the width, height and flags are read from +0, +4, +0xc). */
 typedef struct VideoModeInfo { int width, height, depth, flags, refresh_rate, format; } VideoModeInfo;
 typedef struct RasterSize { char unknown_00[0x0c]; int width, height; } RasterSize;
 typedef struct ViewWindow { float x, y; } ViewWindow;
 
-int RwEngineGetCurrentVideoMode(void);
 void RwEngineGetVideoModeInfo(VideoModeInfo *info, int mode);
 void RwCameraSetViewWindow(void *camera, ViewWindow *window);
 

@@ -4,8 +4,8 @@
 #include "automap.h"
 #include "gameplay.h"
 #include "renderware.h"
+#include "model.h"
 
-char *model_name_get(void *object);                   /* 0x1d33c0 */
 RwV3d *actor_target_position(void *target);           /* 0x1929b8 */
 
 static RwV3d *player_position(void)

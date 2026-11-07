@@ -3,7 +3,6 @@
 #include "trigger.h"
 #include "path.h"
 
-RwV3d *actor_target_position(void *attach);
 
 void trigger_actor_edge(Trigger *trigger, Actor *actor)
 {

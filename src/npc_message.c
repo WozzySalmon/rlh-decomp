@@ -13,12 +13,11 @@
 #include "sound.h"
 #include "cutscene.h"
 #include "anim_frames.h"
+#include "fx.h"
+#include "system.h"
+#include "actor.h"
 
-int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
-void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
-void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
 void anim_lip_sync(AnimState *anim, TalkLine *line);              /* 0x19d4f0: also reads the line (a1) (verified: the caller leaves &talk_line there) */
-int rand(void);                                                    /* 0x28d028 */
 
 static RwV3d *position_of(Actor *a)
 {

@@ -8,18 +8,12 @@
 #include "hitflash.h"
 #include "input.h"
 #include "actor_update.h"
+#include "script_actions.h"
+#include "renderware.h"
+#include "actor.h"
 
-void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix) AT(0x23c788);
-void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix) AT(0x23f4a0);
 void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c) AT(0x1b9d18);
-void actor_set_chase_stick_steering(int on) AT(0x194c48);
-int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
-void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
 void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 */
-void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac990 */
-int rand_int_range(int lo, int hi);   /* 0x1cf6a0 */
-float rand_float_range(float low, float high);   /* 0x1cf700 */
-float anim_clip_length(AnimState *anim);   /* 0x19deb8 */
 
 /* Normalises xyz of a 16-byte vector with VU0's vrsqrt, no guard (verified: the inline expansion at 0x13f1d0 and 0x13f2ec). */
 static void normalize_rsqrt(float *v)

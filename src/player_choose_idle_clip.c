@@ -6,11 +6,8 @@
  * their clip over it. With player_idle_frozen set it only loops the first clip. */
 #include "player.h"
 #include "screen.h"
+#include "system.h"
 
-int rand(void);
-int anim_clip_lookup(int clip, int group);
-float anim_clip_length(AnimState *anim);
-RwV3d *actor_target_position(void *target);
 int actor_clip_frame(Actor *actor);
 
 void player_choose_idle_clip(Player *p)

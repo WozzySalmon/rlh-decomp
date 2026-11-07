@@ -2,7 +2,6 @@
 #include "spawner.h"
 #include "system.h"
 
-RwV3d *actor_target_position(void *attach);   /* 0x1929b8 */
 
 static RwV3d *position_of(Actor *a)
 {

@@ -1,7 +1,6 @@
 /* message_box_set 0x17b3f8: sets up the message box's model matrix and stores its five arguments. */
 #include "message_box.h"
 
-void message_box_matrix_init(void);   /* 0x17b160 */
 
 void message_box_set(int first, int second, int third, int fourth, int fifth)
 {

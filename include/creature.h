@@ -430,5 +430,13 @@ extern int boss_stage AT(0x411188);   /* the boss fight's stage, set by creature
 extern AiRecord creature_ai_alt_a AT(0x2b3d40);
 extern AiRecord creature_ai_alt_b AT(0x2b3d50);
 extern AiRecord creature_ai_alt_c AT(0x2b3d70);
+void creature_go_to_ambush(Creature *creature, int mode);   /* 0x11a4b8 */
+void creature_ignite(float f12, Creature *creature, int a1, int a2);   /* 0x11ca18 (args from the one call) */
+int creature_is_down(Creature *creature);   /* 0x116790 */
+int creature_light_hit_clip(Creature *creature);   /* 0x1161c8 */
+void creature_message_turn(Creature *creature, int direction);   /* 0x11ed38 */
+void creature_shake_slot_add(Creature *creature, float a, float b, float c, float d);   /* 0x115a10 */
+int creature_side_hit_clip(Creature *creature, Actor *attacker);   /* 0x116218 */
+int creature_start_hit_clip(Creature *creature);   /* 0x1161f0 */
 
 #endif

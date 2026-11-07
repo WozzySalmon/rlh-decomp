@@ -5,13 +5,9 @@
  * from the holder: an actor hit locks on (weapon_lock_on); a miss leaves a
  * shot trail and 8 sparks. Returns 0 in those cases (inferred). */
 #include "weapon.h"
+#include "fx.h"
 
-void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
-void weapon_fire_feedback(Weapon *weapon, int rumble, int alt);   /* 0x1456c8 */
-void weapon_spend_rounds(Weapon *weapon);                         /* 0x148408 */
 int weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *from, RwV3d *direction, int a4);   /* 0x148558 (args inferred) */
-void weapon_lock_on(Weapon *weapon, Actor *hit, int a2, RwV3d *point, int a4);   /* 0x146ad8 (args inferred) */
-void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point);   /* 0x146230 (args inferred) */
 
 int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4)
 {

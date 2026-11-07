@@ -1,5 +1,6 @@
 /* anim_frame_pose_to_keys_cb 0x19c640: for a frame, writes its current rotation and translation into key 0 of the "to" animation's tracks and into key 1 (the current pose again for the root frame, else key 0 of the "from" animation's track, when it has one); then walks the children with itself. Returns the frame. (Not reached by any replay.) */
 #include "anim.h"
+#include "renderware.h"
 
 /* The walk's data, built by anim_clump_pose_to_keys (verified from its caller). */
 typedef struct PoseKeysInfo {
@@ -10,7 +11,6 @@ typedef struct PoseKeysInfo {
 
 void *rw_frameanim_frame_find_rotation_track(void *frame, const char *name);                       /* 0x219b90 */
 void *rw_frameanim_frame_find_translation_track(void *frame, const char *name);                    /* 0x219b00 */
-void RtQuatConvertFromMatrix(float *quat, void *matrix);                                           /* 0x26e4d0 */
 void rw_frameanim_track_set_rotation_key(void *track, int index, void *quat);                      /* 0x219e80 */
 void *rw_frameanim_track_get_rotation_key(void *track, int index);                                 /* 0x219f20 */
 void rw_frameanim_track_set_translation_key(void *track, int index, void *position);               /* 0x219e20 */

@@ -9,14 +9,11 @@
 #include "body.h"
 #include "script_actions.h"
 #include "screen.h"
+#include "item.h"
+#include "camera_track.h"
+#include "npc.h"
 
 int player_aim_and_fire(Player *p, int flags);   /* 0x13e650 */
-void attach_to_actor(Actor *item, Actor *parent);   /* 0x192c68 */
-void player_empty_hook(void);   /* 0x1370d0 */
-int actor_route_to_node(Actor *actor, int index);   /* 0x194000 */
-float vec3_distance(RwV3d *a, RwV3d *b);   /* 0x1e1f60 */
-int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
-void actor_aim_at_target(Actor *actor, Actor *target, int upper);   /* 0x196ae8 */
 int voice_over_is_playing(int handle);   /* 0x155d50 */
 void anim_lip_sync(AnimState *anim, LipSync *lip);   /* 0x19d4f0 */
 

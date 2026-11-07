@@ -12,7 +12,6 @@
 #include "item.h"
 #include "rand.h"
 
-void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8 */
 int particle_trail_alloc(int a0, float f12, float f13);               /* 0x1c3d78 (args inferred) */
 int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned char *b);   /* 0x1c6da0 (args inferred) */
 

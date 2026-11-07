@@ -5,9 +5,6 @@
 #include "explosion.h"
 #include "system.h"
 
-void matrix_identity(RwMatrix *m);   /* 0x1b7888 */
-RwV3d *actor_target_position(void *attach);   /* 0x1929b8 */
-void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 
 Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type, RwV3d *v1, RwV3d *v2,
                        unsigned int colour_a, unsigned int colour_b, RwV3d *v3, Actor *source, int joint)

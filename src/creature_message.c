@@ -13,34 +13,19 @@
 #include "camera.h"
 #include "world.h"
 #include "model.h"
+#include "npc.h"
+#include "player.h"
+#include "system.h"
 
 /* Callees without a shared prototype. */
-int trigger_get(int n);
-void trigger_set(int n, int value);
 int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x109678 */
 int boss_message_hook(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10f178 */
 int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10c5d0 */
-void creature_ignite(float f12, Creature *creature, int a1, int a2);   /* 0x11ca18 (args from the one call) */
-void creature_message_turn(Creature *creature, int direction);   /* 0x11ed38 */
 
-void creature_shake_slot_add(Creature *creature, float a, float b, float c, float d);   /* 0x115a10 */
 int debug_printf(const char *format, ...);
-int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
-void actor_delete(Actor *actor);
 int voice_over_is_playing(int handle);   /* 0x155d50 */
-void voice_over_stop(int handle);   /* 0x155cd8 */
-void actor_aim_at_target(Actor *actor, Actor *target, int upper);   /* 0x196ae8 */
 void anim_lip_sync(AnimState *anim);   /* 0x19d4f0 */
-void creature_go_to_ambush(Creature *creature, int mode);   /* 0x11a4b8 */
 void weapon_lob_for_creature(float f12, float f13, float f14, Creature *creature, RwV3d *direction, int a2, int a3, int t0);   /* 0x14b888 */
-int world_section_at_fn(RwV3d *point, int hint);   /* 0x1e9188 */
-float atan2f(float y, float x);
-float rand_float_range(float low, float high);
-int rand(void);
-int creature_side_hit_clip(Creature *creature, Actor *attacker);   /* 0x116218 */
-int creature_light_hit_clip(Creature *creature);   /* 0x1161c8 */
-int creature_is_down(Creature *creature);   /* 0x116790 */
-void creature_leap_attack(Actor *creature, RwV3d *to);   /* 0x116e90 */
 void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88 */
 void frame_world_position(void *frame, RwV3d *out);   /* 0x1cfcb0 */
 extern Actor *controlled_actor AT(0x410124);

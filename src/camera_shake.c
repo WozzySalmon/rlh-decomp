@@ -1,7 +1,7 @@
 /* camera_shake 0x19fc68: starts a camera shake (when the camera has shaking on): stores its amplitude, period, decay and duration with a 1/30 s step, and rumbles the pad with a strength from the amplitude (capped at 255). */
 #include "camera.h"
+#include "weapon.h"
 
-void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac990 */
 
 void camera_shake(Camera *camera, float amplitude, float period, float decay, float duration)
 {

@@ -124,5 +124,6 @@ void matrix_turn_y(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8ba0 */
 void actor_model_center(Actor *actor, RwV3d *out);   /* 0x194a18 */
 float vec3_distance(RwV3d *a, RwV3d *b);
 void segment_query_set_field_44(SegmentQuery *query, unsigned int excluded);   /* 0x1974f0 */
+void path_spline_nearest_on_segment(SplineWalker *w);   /* 0x1937e0 */
 
 #endif

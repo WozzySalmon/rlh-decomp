@@ -2,7 +2,6 @@
 #include "actor_create.h"
 #include "gameplay.h"
 
-void *memset(void *dst, int value, unsigned int size);
 
 Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int kind, int type)
 {

@@ -7,13 +7,9 @@
 #include "rand.h"
 #include "system.h"
 #include "weapon.h"
+#include "actor.h"
 
 void muzzle_light_template(int word8, float word10, float word12);   /* 0x145280 */
-Actor *actor_spawn_attached(Actor *parent, void *record);            /* 0x1933d8: returns the new actor */
-void weapon_aim_trace(void *data);                                   /* 0x1481d0 */
-void ammo_lob_at_target(Actor *actor);                               /* 0x14e830 */
-void actor_set_owner(Actor *actor, Actor *owner);                    /* 0x192cb8 */
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
 
 /* A word of the effect container's record (the effect ids; at +0x168 + offset; verified offsets). */
 #define CONTAINER_WORD(off) (*(int *)((char *)effect_container + 0x168 + (off)))

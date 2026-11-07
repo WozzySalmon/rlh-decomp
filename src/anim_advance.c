@@ -1,8 +1,8 @@
 /* anim_advance 0x19d8d8: steps an animation record's two layers by their time steps (a negative step when the mode counts down, bit 4): moves the lower and upper interpolators, clears the playing flags when a play-once clip (mode bit 2) passes its end, and updates the hierarchy's matrices (deferring the upper layer's when an instance is bound and `flag` is 0). */
 #include "anim_hierarchy_types.h"
+#include "renderware.h"
 
 void RtAnimInterpolatorSubAnimTime(Hierarchy *interp, float time);
-void RpHAnimHierarchyUpdateMatrices(Hierarchy *hierarchy);
 
 void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
 {

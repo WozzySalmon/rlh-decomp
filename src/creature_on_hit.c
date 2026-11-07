@@ -6,6 +6,9 @@
 #include "attach.h"
 #include "fx.h"
 #include "item.h"
+#include "player.h"
+#include "creature_update.h"
+#include "actor.h"
 
 #define STATE_KNOCKED      0x8000008
 #define STATE_SIDE_HIT     0x8000027
@@ -19,24 +22,7 @@
 /* Creature fields the header keeps as ints, used as floats here. */
 #define FLOAT_FIELD(x) (*(float *)&(x))
 
-int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8 */
-int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
-void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
 void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
-int creature_start_hit_clip(Creature *creature);   /* 0x1161f0 */
-float atan2f(float y, float x);
-void creature_death_blast(Creature *creature);   /* 0x11f028 */
-void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
-void creature_call_for_help(Creature *creature, Actor *blame);   /* 0x11ee28 (args inferred) */
-float rand_float_range(float low, float high);
-void creature_play_alert_clip(Creature *creature, int clip);   /* 0x117290 */
-int creature_light_hit_clip(Creature *creature);   /* 0x1161c8 */
-int creature_side_hit_clip(Creature *creature, Actor *attacker);   /* 0x116218 */
-int creature_is_down(Creature *creature);   /* 0x116790 */
-RwV3d *actor_body_point_at_height(RwV3d *out, Actor *actor, RwV3d *point);   /* 0x194350 */
-float collision_floor_height_below(RwV3d *p, int *hit, float distance);   /* 0x1a7b98 */
-float jump_speed_for_distance(float y0, float y1, float speed);   /* 0x1168e8 */
 
 /* The unit vector of *v on VU0 (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq);
  * the original inlines it (verified). */

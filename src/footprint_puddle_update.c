@@ -3,8 +3,8 @@
 #include "actor_update.h"
 #include "container.h"
 #include "gameplay.h"
+#include "actor.h"
 
-float actor_distance(Actor *a, Actor *b);   /* 0x1921e0 */
 
 void footprint_puddle_update(Actor *puddle)
 {

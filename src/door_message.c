@@ -10,10 +10,9 @@
 #include "inventory.h"
 #include "automap.h"
 #include "scriptent.h"
+#include "actor.h"
+#include "anim.h"
 
-float actor_distance(Actor *a, Actor *b);   /* 0x1921e0 (the name is the export's) */
-void anim_clip_start(AnimState *anim, const char *name);   /* 0x19ced0 */
-void automap_remove_lock(RwV3d *position);   /* 0x165560 */
 
 static RwV3d *door_position(Actor *actor)
 {

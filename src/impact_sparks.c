@@ -2,7 +2,6 @@
 #include "fx.h"
 #include "rand.h"
 
-void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 
 /* the unit vector of *v on VU0 (vrsqrt), as the original does inline (verified) */
 static void unit_vector(RwV3d *v)

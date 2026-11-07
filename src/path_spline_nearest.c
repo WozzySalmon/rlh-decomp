@@ -10,7 +10,6 @@
 #include "path.h"
 #include "spline.h"
 
-void path_spline_nearest_on_segment(SplineWalker *w);   /* 0x1937e0 */
 
 #define TOLERANCE 1e-4f   /* 0x38d1b717 */
 

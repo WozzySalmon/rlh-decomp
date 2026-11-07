@@ -6,7 +6,6 @@
 #include "actor_create.h"
 #include "ammo.h"
 
-void *memset(void *s, int c, unsigned int n);
 
 Actor *ammo_create(int type, RwV3d *position, void *matrix)
 {

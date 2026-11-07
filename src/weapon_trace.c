@@ -12,7 +12,6 @@
 #include "collision.h"
 #include "camera_actor.h"
 
-int actor_target_index(Actor *actor);   /* 0x18c428 */
 
 int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *actor_point, RwV3d *point, int flag, int flag2)
 {

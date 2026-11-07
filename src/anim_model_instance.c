@@ -2,11 +2,11 @@
 #include "model.h"
 #include "anim_hierarchy.h"
 #include "collision.h"
+#include "anim.h"
 
 void mem_layer_push(int layer, int a1);   /* 0x1bc7f0 */
 void mem_layer_pop(int layer);            /* 0x1bc848 */
 void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88 */
-int anim_setup_callbacks(AnimState *anim);               /* 0x19cbc0 */
 void anim_attach_skin(AnimState *anim, Hierarchy *hierarchy, void *frame, int from_atomic);   /* 0x19b9b8 */
 
 void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags)

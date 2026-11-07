@@ -5,10 +5,8 @@
 #include "attach.h"
 #include "gameplay.h"
 #include "system.h"
+#include "actor_create.h"
 
-void *memset(void *s, int c, unsigned int n);
-void actor_create_body(Actor *actor);     /* 0x18b1f8 */
-void actor_size_from_model(Actor *actor); /* 0x18cb40 */
 
 #define MSG_MODEL_SCALE 0x75   /* the actor may change the scale (inferred) */
 #define ACTOR_FLAGS_LIVE 0xf0000000u   /* the flags the original tests before making a body (meaning open) */

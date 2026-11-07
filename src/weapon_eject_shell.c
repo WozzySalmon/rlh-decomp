@@ -11,10 +11,8 @@
 #include "weapon.h"
 #include "collision.h"
 #include "rand.h"
+#include "actor.h"
 
-void *memset(void *s, int c, unsigned int n);
-void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
-void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
 
 #define TICK 0.03333333507180214f   /* 1/30 */
 

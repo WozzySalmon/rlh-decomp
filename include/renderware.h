@@ -45,5 +45,18 @@ void *RpWorldRemoveClump(void *world, void *clump);                        /* 0x
 void *RpSkinGeometryGetSkin(void *geometry);                               /* 0x1f2d88 */
 void *rw_skin_atomic_set_pipeline_wrapper(void *atomic, int a1);          /* 0x1f2e18 */
 void *rw_frame_hanim_hierarchy(void *frame);                               /* 0x2168b0: the frame's HAnim hierarchy, 0 none (inferred) */
+void *RpGeometryGetUserDataArray(void *frame, int index);               /* 0x1f6aa8: really the frame's user data (verified by use) */
+void RpHAnimHierarchyUpdateMatrices(void *hierarchy);            /* 0x215e00 */
+int RpUserDataArrayGetNumElements(void *array);                         /* 0x1f6b20 */
+void RtQuatConvertFromMatrix(float *quat, void *matrix);                                           /* 0x26e4d0 */
+void RtQuatRotate(float *quat, float *axis, float angle, int combine);   /* 0x26e0b8 */
+int RwBBoxContainsPoint(void *box, RwV3d *point) AT(0x23fb68);
+void RwCameraSetFarClipPlane(void *camera, float distance) AT(0x2420d0);
+void RwCameraSetNearClipPlane(void *camera, float distance) AT(0x241ff8);
+int RwEngineGetCurrentVideoMode(void);
+void RwFrameForAllObjects(void *frame, void *callback, void *data);     /* 0x2430e8 */
+void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix) AT(0x23c788);
+void RwMatrixMultiply(RwMatrix *dst, void *a, void *b);      /* 0x23d018: args inferred */
+void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix) AT(0x23f4a0);
 
 #endif

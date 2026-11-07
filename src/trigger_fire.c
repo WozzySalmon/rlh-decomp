@@ -2,9 +2,8 @@
 #include "actor.h"
 #include "trigger.h"
 #include "path.h"
+#include "save.h"
 
-void save_set_section_flag(int section, int flag) AT(0x1cccf0);   /* args inferred */
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 
 void trigger_fire(Trigger *trigger, Actor *actor)
 {

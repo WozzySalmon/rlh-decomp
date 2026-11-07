@@ -3,12 +3,12 @@
  * the first player-kind actor of type 1 when there is none; the camera
  * follows it. */
 #include "gameplay.h"
+#include "npc.h"
+#include "camera_scene.h"
+#include "actor.h"
 
 #define ACTOR_CONTROLLED 0x800000   /* inferred from this function */
 
-Actor *actor_of_kind_type(int kind, int type);   /* 0x192cc0 */
-void camera_set_follow_target(Actor *actor);     /* 0x1931e8 */
-void actor_set_controlled(Actor *actor);         /* 0x192390 */
 
 void actor_give_control(Actor *actor, Actor *target)
 {

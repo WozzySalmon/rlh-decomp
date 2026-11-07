@@ -1,9 +1,9 @@
 /* timer_expire 0x104c98: the timer fires: plays a random one of its sounds or voice-overs (or starts its movie, else ends the movie trigger), rumbles, sets its output trigger. */
 #include "timer.h"
 #include "system.h"
+#include "weapon.h"
+#include "screen.h"
 
-void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac990 */
-void movie_play(const char *name, int a1);
 
 void timer_expire(Actor *actor)
 {

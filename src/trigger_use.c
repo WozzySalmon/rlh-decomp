@@ -5,7 +5,6 @@
 #include "screen.h"
 #include "path.h"
 
-void actor_place_in_region(Actor *actor, int region, float height) AT(0x193478);   /* args inferred */
 void actions_mention_line(void *actions, int count, Actor *sender, int message, int data) AT(0x1cbe18);   /* args inferred */
 
 void trigger_use(Trigger *trigger, Actor *sender, int message, int data, void *reply)

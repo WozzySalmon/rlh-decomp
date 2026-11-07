@@ -1,8 +1,8 @@
 /* model_instance_free 0x1c1ce0: frees an actor's model instance: takes one from its group's user count, removes the clump from the collision world, frees the animation hierarchy, destroys the clump and clears anim->clump. */
 #include "model.h"
 #include "collision.h"
+#include "anim.h"
 
-void anim_free_hierarchy(AnimState *anim);   /* 0x19bd28 */
 
 void model_instance_free(AnimState *anim)
 {

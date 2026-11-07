@@ -16,8 +16,8 @@
 #include "attach.h"
 #include "player.h"
 #include "rand.h"
+#include "renderware.h"
 
-void RwMatrixMultiply(RwMatrix *dst, RwMatrix *a, RwMatrix *b);   /* 0x23d018 */
 void wave_add_near(RwMatrix *m);       /* 0x186810 */
 void wave_add_near_alt(RwMatrix *m);   /* 0x186918 */
 

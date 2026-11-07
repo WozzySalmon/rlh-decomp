@@ -9,10 +9,9 @@
 #include "actor.h"
 #include "actor_update.h"
 #include "maths.h"
+#include "player.h"
+#include "anim.h"
 
-void anim_update(AnimState *anim, RwV3d *moved, unsigned char *report);   /* 0x1c0ad8 */
-void actor_clip_events(Actor *actor, int upper);   /* 0x191b58 */
-float atan2f(float y, float x);   /* libm 0x282820 */
 
 #define FOLLOW_TARGET(a) ACTOR_FIELD(a, Actor *, 0x27c)   /* the actor it follows / circles (inferred from its use here) */
 #define FOLLOW_POINT(a)  ACTOR_FIELD(a, RwV3d, 0x280)     /* the point it circles when no target (inferred) */

@@ -5,8 +5,8 @@
 #include "ammo.h"
 #include "attach.h"
 #include "gameplay.h"
+#include "actor.h"
 
-void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
 
 void ammo_cartridge_update(Cartridge *cartridge)
 {

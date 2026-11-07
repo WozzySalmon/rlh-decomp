@@ -1,9 +1,7 @@
 /* anim_upper_start 0x19c170: binds the upper layer's clip (+0x50) to the model's hierarchy record (making the record's upper interpolator, rec[3], on first use), sets the start time (the loop frame when upper_mode has 0x40), marks it playing and stores the frame counter (the start time in frames). Without a record clip it just stops the layer. */
 #include "anim_hierarchy_types.h"
+#include "anim.h"
 
-void anim_upper_reset(AnimState *anim);        /* 0x19b5c8 */
-void anim_upper_bind(AnimState *anim);         /* 0x19b250 */
-void *anim_clip_find(int group, int clip, ClipRecord **record);
 int rw_hanim_id_to_index(void *interp, int id);                       /* 0x2169c0 */
 void *rw_interp_sub_create(void *interp, int index, int a2, int a3);  /* 0x2150b8: args inferred */
 void anim_upper_loop_cb(void);                 /* 0x19ad88 */

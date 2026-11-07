@@ -2,7 +2,6 @@
  * starting at `sound`, chosen at random, on the actor. */
 #include "weapon.h"
 
-int rand_int_range(int low, int high);   /* 0x1cf6a0 */
 
 int weapon_play_impact_variant(Actor *actor, int sound)
 {

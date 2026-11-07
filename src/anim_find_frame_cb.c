@@ -1,14 +1,12 @@
 /* anim_find_frame_cb 0x19c8e8: the recursive frame callback of the frame search. Remembers the frame it is on (anim_find_current) and, by the search's id (info->id): 0x11 stops at once; 0x12 runs the tagged-atomic search over the frame's atomics; below 16 matches the frame's user-data strings against that name of anim_frame_names (stopping on a match); 1000 and up compares the frame's HAnim node id; other ids 16-999 end this branch. Then it walks the children with itself. Returns 0 once the search is done. */
 #include "anim_frames.h"
+#include "renderware.h"
 
 typedef struct FrameSearch { int id; } FrameSearch;   /* the callback's data: the id wanted (verified) */
 
 int rw_userdata_count_arrays_with_data(void *frame);                    /* 0x1f6ad8 */
-void *RpGeometryGetUserDataArray(void *frame, int index);               /* 0x1f6aa8: really the frame's user data (verified by use) */
-int RpUserDataArrayGetNumElements(void *array);                         /* 0x1f6b20 */
 const char *rw_userdata_array_get_word(void *array, int index);         /* 0x1f6b38: the string element (inferred) */
 int rw_frameanim_frame_get_id(void *frame);                             /* 0x219f78 */
-void RwFrameForAllObjects(void *frame, void *callback, void *data);     /* 0x2430e8 */
 void *RwFrameForAllChildren(void *frame, void *callback, void *data);  /* 0x2433f8 */
 void anim_find_atomic_by_tag_cb(void);                                  /* 0x19c868 */
 

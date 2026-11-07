@@ -5,12 +5,12 @@
  * actor's armour (doubled by flag2 0x200) unless the hitter has flag 0x80
  * and the actor isn't type 0x19. */
 #include "attach.h"
+#include "actor.h"
 
 #define ACTOR_INVULNERABLE 0x1000000   /* inferred: no damage taken */
 #define ACTOR2_NO_DAMAGE   0x4         /* inferred */
 #define ACTOR2_DOUBLE_ARMOUR 0x200     /* inferred */
 
-int actor_damage_share_per_update(int amount);   /* 0x192df0 */
 
 int actor_take_damage(Actor *actor, Actor *source, int amount, int type)
 {

@@ -4,11 +4,8 @@
  * frame counter or the last frame. The frame counter then counts from
  * the start time. */
 #include "anim_hierarchy_types.h"
+#include "anim.h"
 
-void anim_crossfade_start(AnimState *anim);
-void anim_crossfade_bind(AnimState *anim);
-void anim_hierarchy_reset(AnimState *anim);
-void *anim_clip_find(int group, int clip, ClipRecord **record);
 void rw_interp_copy_keyframe_data(Hierarchy *to, Hierarchy *from);
 
 void anim_clip_bind(AnimState *anim)

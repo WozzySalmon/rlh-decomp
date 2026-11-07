@@ -9,7 +9,6 @@
 #include "player.h"
 #include "weapon.h"
 
-void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 
 typedef struct Slot { RwV3d v; float pad; } Slot;
 

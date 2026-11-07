@@ -3,7 +3,6 @@
  * is open, or when the buffer (1024 words) would overflow (verified). */
 #include "sound.h"
 
-int printf(const char *format, ...);
 
 void sndcmd_send(void)
 {

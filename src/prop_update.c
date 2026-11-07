@@ -3,8 +3,8 @@
 #include "gameplay.h"
 #include "camera_actor.h"
 #include "camera_track.h"
+#include "anim.h"
 
-void anim_clip_start(AnimState *anim, const char *name);   /* 0x19ced0 */
 void prop_beam_update(Actor *actor);                       /* 0x12c6a8 */
 
 void prop_update(Actor *actor)

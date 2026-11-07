@@ -2,7 +2,6 @@
 #include "timer.h"
 #include "system.h"
 
-int cinematic_mode_get(void);   /* 0x1d0960 */
 
 void timer_count(Actor *actor)
 {

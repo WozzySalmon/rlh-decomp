@@ -8,24 +8,16 @@
 #include "rand.h"
 #include "screen.h"
 #include "camera_actor.h"
+#include "npc.h"
 
 #define FRAME_STEP 0.033333335f
 
-int trigger_get(int n);
 /* Movement helpers shared with the NPCs (prototypes as in npc.h, which cannot be included here). */
 int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);          /* 0x198c50 */
 int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);  /* 0x198cb8 */
-int actor_play_and_turn(Actor *actor, int clip, float rate);                   /* 0x198d20 */
-void actor_play_and_back_step(Actor *actor, int clip, float speed);            /* 0x198b08 */
-void actor_play_and_slide(Actor *actor, int clip, float step);                 /* 0x198920 */
 void actor_step_walk_clip(Actor *actor, int clip, float speed);                /* 0x1988d8 */
-void actor_step_run_clip(Actor *actor, int clip, float speed);                 /* 0x1989c8 */
-void move_blend(Actor *actor, float from, float to, float t, int clip, int arg);   /* 0x198a38 */
-int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);               /* 0x198fe8 */
 int path_follow_step(Actor *actor, int node);                                  /* 0x198dd8 */
 int path_step_walk(Actor *actor, RwV3d *point, float radius);                  /* 0x199500 */
-int actor_clip_done(Actor *actor);                                             /* 0x1920e0 */
-int actor_clip_frame(Actor *actor);                                            /* 0x192110 */
 int voice_over_is_playing(int handle);
 
 void player_state_machine(Player *p)

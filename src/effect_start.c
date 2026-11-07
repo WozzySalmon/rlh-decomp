@@ -3,10 +3,8 @@
 #include "path.h"
 #include "system.h"
 #include "renderware.h"
+#include "light.h"
 
-int printf(const char *format, ...);
-int actor_joint_world_matrix(Actor *actor, int joint, RwMatrix *out);   /* 0x190468 */
-void frame_set_matrix(RwMatrix *source, void *frame_matrix);   /* 0x1cfc18 */
 
 int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint)
 {

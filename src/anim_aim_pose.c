@@ -5,13 +5,11 @@
 #include "camera_actor.h"
 #include "player.h"
 #include "water.h"
+#include "renderware.h"
+#include "anim.h"
 
 int rw_hanim_id_to_index(void *hierarchy, int id);               /* 0x2169c0 */
 void *rw_interp_sub_create(void *interp, int index, int a2, int a3);   /* 0x2150b8: args inferred */
-void anim_key_quat_read(float *out, char *anim, int index);      /* 0x1d1f58 */
-void anim_key_quat_write(float *in, char *anim, int index);      /* 0x1d1fd8 */
-void RtQuatRotate(float *quat, float *axis, float angle, int combine);   /* 0x26e0b8 */
-void RpHAnimHierarchyUpdateMatrices(void *hierarchy);            /* 0x215e00 */
 
 int anim_aim_pose(AnimState *anim, RwV3d *origin, RwV3d *facing, RwV3d *target)
 {

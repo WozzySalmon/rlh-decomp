@@ -3,7 +3,6 @@
 #include "trigger.h"
 #include "gameplay.h"
 
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 
 void camera_reselect(void)
 {

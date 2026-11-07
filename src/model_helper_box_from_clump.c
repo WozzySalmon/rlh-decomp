@@ -2,7 +2,6 @@
 #include "model.h"
 #include "system.h"
 
-void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 
 int model_helper_box_from_clump(void *clump, RwBBox *box)
 {

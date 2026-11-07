@@ -11,14 +11,14 @@
 #include "weapon.h"
 #include "renderware.h"
 #include "renderware.h"
+#include "fx.h"
+#include "light.h"
+#include "effect.h"
 
 #define TICK 0.03333333507180214f   /* 1/30 (0x3d088889) */
 
 int beam_active(int handle);                                   /* 0x1c6d70 */
 void beam_release(int handle);                                 /* 0x1c6d48 */
-int beam_set_endpoints(int handle, RwV3d *from, RwV3d *to, int a3);   /* 0x1c5978 */
-void frame_set_matrix(RwMatrix *source, void *frame_matrix);   /* 0x1cfc18 */
-int effect_set_matrix(int handle, RwMatrix *matrix);           /* 0x17d910 */
 void effect_stop(int handle, int a1);                          /* 0x17d840 */
 
 void weapon_update(Weapon *weapon)

@@ -148,5 +148,26 @@ void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags);
 void anim_init_record(AnimState *anim, RwV3d *start);     /* 0x19dba0: args inferred */
 void anim_set_root_matrix(AnimState *anim, RwMatrix *m);  /* 0x19d880 */
 void anim_set_clip(AnimState *anim, int clip, int mode);
+void anim_advance(AnimState *anim, int a1, float dt, float upper_dt);
+void anim_bind_clip_hierarchy(AnimState *anim);   /* 0x19cc70 */
+void anim_clip_start(AnimState *anim, const char *name);                                   /* 0x19ced0 */
+void anim_crossfade_bind(AnimState *anim);
+void anim_crossfade_start(AnimState *anim);
+void anim_crossfade_weight(AnimState *anim);
+void *anim_find_skin_cb(void *atomic, void **out);   /* 0x19b970 */
+void *anim_find_upper_cb(void *atomic, void **out);   /* 0x19b058 */
+void anim_free_hierarchy(AnimState *anim);   /* 0x19bd28 */
+void anim_key_quat_read(float *out, char *anim, int index);      /* 0x1d1f58 */
+void anim_key_quat_write(float *in, char *anim, int index);      /* 0x1d1fd8 */
+int anim_locomotion_rates(AnimState *anim);   /* 0x19b7e0 */
+void anim_rebind_if_pending(AnimState *anim);
+int anim_setup_callbacks(AnimState *anim);               /* 0x19cbc0 */
+void anim_update(AnimState *anim, RwV3d *moved, unsigned char *report);   /* 0x1c0ad8 */
+void anim_upper_bind(AnimState *anim);         /* 0x19b250 */
+void anim_upper_end_cb(void);                         /* 0x19c4a0 */
+void anim_upper_reset(AnimState *anim);        /* 0x19b5c8 */
+void anim_upper_start(AnimState *anim);           /* 0x19c170 */
+void anim_upper_update(AnimState *anim);
+void anim_upper_weight(AnimState *anim);
 
 #endif

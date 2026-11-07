@@ -2,7 +2,6 @@
 #include "npc.h"
 #include "actor_update.h"
 
-int actor_clip_done(Actor *actor);
 
 void npc_change_state(Actor *actor, NpcCommand *command)
 {

@@ -7,7 +7,6 @@
 #include "sound.h"
 #include "system.h"
 
-void *memset(void *s, int c, unsigned int n);
 
 #define VOICE_GROUP 0x1f
 #define FLAGS_POSITION 0x802     /* bit 1 and bit 11 (verified from the 64-bit or/and mask) */

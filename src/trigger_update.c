@@ -4,9 +4,6 @@
 #include "actor.h"
 #include "trigger.h"
 
-int trigger_tick(Trigger *trigger, Actor *actor);
-void trigger_fire(Trigger *trigger, Actor *actor);
-void trigger_actor_edge(Trigger *trigger, Actor *actor);
 
 void trigger_update(Trigger *trigger)
 {

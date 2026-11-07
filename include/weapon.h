@@ -180,5 +180,21 @@ void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac99
  * matrix (verified addresses; meaning open). */
 typedef struct WaveRow { RwV3d v; float pad; } WaveRow;
 extern WaveRow wave_rows[3] AT(0x2b8bc0);
+void weapon_aim_trace(void *data);                                   /* 0x1481d0 */
+void weapon_alert_noise(Weapon *weapon, float radius);     /* 0x145ff0 */
+void weapon_area_fire(Weapon *weapon, int alt, Actor *holder);   /* 0x147000 (args from this call) */
+void weapon_eject_shell(Weapon *weapon);                   /* 0x147d60 */
+void weapon_empty_click(Weapon *weapon);                   /* 0x1455f8 */
+void weapon_fire_feedback(Weapon *weapon, int rumble, int alt);   /* 0x1456c8 */
+void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4);   /* 0x1490f0 (args from this call) */
+void weapon_lock_on(Weapon *weapon, Actor *hit, int a2, RwV3d *point, int a4);   /* 0x146ad8 (args inferred) */
+void weapon_lock_reticle(Weapon *weapon);                  /* 0x1480b8 */
+void weapon_muzzle_fx(Weapon *weapon, int alt);            /* 0x1479e0 */
+int weapon_play_reload_sound(Weapon *weapon);              /* 0x1456a8 */
+int weapon_ready(Weapon *weapon);                          /* 0x145af0 */
+void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point);   /* 0x146230 (args inferred) */
+void weapon_spend_rounds(Weapon *weapon);                         /* 0x148408 */
+void weapon_throw(Weapon *weapon);                         /* 0x1460b8 */
+void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind);   /* 0x1468a8 */
 
 #endif

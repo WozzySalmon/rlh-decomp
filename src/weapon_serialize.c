@@ -3,8 +3,8 @@
  * damage (+0x1c4), +0x1b0, magazine size (+0x1ac) and slot (+0x24c).
  * Returns the bytes used. */
 #include "weapon.h"
+#include "item.h"
 
-int item_serialize(Actor *actor, int mode, char *buffer);   /* 0x1275f8 */
 
 int weapon_serialize(Weapon *weapon, int mode, char *buffer)
 {

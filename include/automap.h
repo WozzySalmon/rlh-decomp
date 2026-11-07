@@ -150,5 +150,6 @@ int automap_persist_save(char *buffer);
 int automap_persist_load(char *buffer);           /* 0x1681a8 */
 int automap_persist(int flags, char *buffer);
 unsigned int adler32(unsigned int adler, const void *data, int length);   /* 0x1641b8 */
+void automap_remove_lock(RwV3d *position);   /* 0x165560 */
 
 #endif

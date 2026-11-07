@@ -5,7 +5,6 @@
 #include "gameplay.h"
 #include "camera_actor.h"
 
-RwV3d *actor_target_position(void *target);           /* 0x1929b8 */
 
 void automap_input(void)
 {

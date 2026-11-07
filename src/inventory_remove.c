@@ -5,8 +5,6 @@
 #include "inventory.h"
 #include "system.h"
 
-void actor_free(Actor *actor);
-void *memcpy(void *dst, const void *src, unsigned int size);
 
 void inventory_remove(Weapon *item)
 {

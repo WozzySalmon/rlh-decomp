@@ -6,12 +6,11 @@
  * alternate when mode_flags is negative and it is set). */
 #include "attach.h"
 #include "weapon.h"
+#include "fx.h"
 
 float rand_bell(void);   /* 0x1cf778 */
-void *memset(void *s, int c, unsigned int n);
 
 void decal_add(RwV3d *position, int type, RwV3d *normal, unsigned char *colour, unsigned char *colour2, float size);   /* 0x1deb98 */
-void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
 
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind)
 {

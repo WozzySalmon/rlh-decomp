@@ -12,8 +12,6 @@
 #include "gameplay.h"
 #include "system.h"
 
-void actor_start_idle(Actor *actor);                       /* 0x198f00 */
-int actor_follow_route_to_actor(Actor *actor, Actor *target);   /* 0x193da0 */
 
 int creature_chase_check(Creature *creature)
 {

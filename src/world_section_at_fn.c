@@ -1,9 +1,8 @@
 /* world_section_at_fn 0x1e9188: the world section holding a point (second argument unused): every loaded, unswapped section whose box holds the point and whose world a line 100 below it meets is a candidate; one candidate is the answer, several are told apart by collision_line_test (nearest wins, a section needed or drawn this frame beating one that is not); -1 when none. */
 #include "world.h"
 #include "collision.h"
+#include "renderware.h"
 
-int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   /* 0x1a37d0 */
-int RwBBoxContainsPoint(void *box, RwV3d *point) AT(0x23fb68);
 
 int world_section_at_fn(RwV3d *point, int hint)
 {

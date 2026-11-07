@@ -2,7 +2,6 @@
  * if the previous one was never sent; clears the argument count (verified). */
 #include "sound.h"
 
-int printf(const char *format, ...);
 
 void sndcmd_begin(int id)
 {

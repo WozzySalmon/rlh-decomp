@@ -6,9 +6,6 @@
 #include "fx.h"
 #include "system.h"
 
-void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
-void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point);   /* 0x146230 */
-void weapon_lock_on(Weapon *weapon, Actor *hit, int a2, RwV3d *point, int a4);   /* 0x146ad8 */
 
 /* Where an actor is: its attachment's target position, else its own (verified). */
 static RwV3d *position_of(Actor *actor)

@@ -5,7 +5,7 @@
 #include "screenfx.h"
 #include "camera_actor.h"
 #include "chase.h"
-void actor_rotate_y(Actor *actor, int steps);   /* 0x110040 */
+#include "player.h"
 
 int player_chase_run(Actor *actor)
 {

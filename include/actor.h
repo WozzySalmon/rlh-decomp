@@ -198,5 +198,15 @@ void actor_body_shape(Actor *actor);        /* 0x18cd10 */
 void actor_start_clip(Actor *actor, int clip, int mode);   /* 0x192070 */
 
 #define QUERY_CHARACTERS 0x87   /* players, NPCs, creatures and vermin (the port's script-rules.md) */
+void actor_clip_events(Actor *actor, int upper);   /* 0x191b58 */
+int actor_damage_share_per_update(int amount);   /* 0x192df0 */
+float actor_distance(Actor *a, Actor *b);   /* 0x1921e0 (the name is the export's) */
+void actor_place_in_region(Actor *actor, int region, float height) AT(0x193478);   /* args inferred */
+void actor_set_controlled(Actor *actor);         /* 0x192390 */
+void actor_set_owner(Actor *actor, Actor *owner);                    /* 0x192cb8 */
+Actor *actor_spawn_attached(Actor *parent, void *record);            /* 0x1933d8: returns the new actor */
+void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
+void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
+int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
 
 #endif

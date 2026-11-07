@@ -5,7 +5,6 @@
 #include "state.h"
 #include "card.h"
 
-int strlen(const char *s);
 
 void level_choice(void)
 {

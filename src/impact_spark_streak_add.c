@@ -1,7 +1,6 @@
 /* impact_spark_streak_add 0x1c4a30: starts the next of the 32 spark bursts with one particle at `position` flying at velocity / 30 an update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from `colour` (alpha rising or falling over the keys, or the default keys when colour is 0); a streak (mote 0) also gets four trail segments at the start point. */
 #include "fx.h"
 
-void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity)
 {

@@ -1,7 +1,7 @@
 /* npc_remote_move_state 0x131ef8: a remote-controlled character's move state from the stick bits (0x10 left: state 0xf, 0x20 right: 0x10; 8: 0x1f, 6: 0x2a, 4: 0x25), and when a turn and a move bit are both set it turns by the type's turn rate. */
 #include "npc.h"
+#include "player.h"
 
-void actor_rotate_y(Actor *actor, int steps);   /* 0x110040 */
 
 void npc_remote_move_state(Actor *actor, unsigned int bits)
 {

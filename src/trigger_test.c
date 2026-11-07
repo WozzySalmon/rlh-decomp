@@ -10,8 +10,6 @@
 
 #define REGION_TALLEST 1.7f   /* a doubled height over this is used single (known) */
 
-RwV3d *path_point_by_index(int index);
-RwV3d *actor_target_position(void *attach);
 
 int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
 {

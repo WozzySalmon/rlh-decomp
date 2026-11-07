@@ -1,7 +1,7 @@
 /* npc_hold_item 0x131318: puts `item` in the character's hand: asks npc_held_item_offset for the offset and rotation (fails if it says 0 or a weapon is already held), builds the item's matrix from the rotation and the hand frame of its model (held_frames), attaches it to `joint`, and records it (npc->weapon, except for type 0x14; npc->held_type). With a null item it only clears npc->weapon. Returns whether an item was given. */
 #include "npc.h"
+#include "weapon.h"
 
-int attach_to_joint(Actor *owner, Actor *item, int joint);    /* 0x192bd0 */
 
 int npc_hold_item(Actor *actor, Actor *item, int joint)
 {

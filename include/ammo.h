@@ -133,5 +133,6 @@ typedef struct Cartridge {
 } Cartridge;
 
 void ammo_cartridge_update(Cartridge *cartridge);   /* 0x14f850 */
+void ammo_lob_at_target(Actor *actor);                               /* 0x14e830 */
 
 #endif

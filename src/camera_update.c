@@ -15,7 +15,6 @@
 #include "spline.h"
 #include "weapon.h"
 
-int trigger_get(int n);
 
 void camera_update(CameraActor *camera)
 {

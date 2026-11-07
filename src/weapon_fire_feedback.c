@@ -6,7 +6,6 @@
  * duration from the damage too; doubled for the types 0x12c-0x12d. */
 #include "weapon.h"
 
-int rand_int_range(int low, int high);   /* 0x1cf6a0 */
 
 void weapon_fire_feedback(Weapon *weapon, int rumble, int alt)
 {

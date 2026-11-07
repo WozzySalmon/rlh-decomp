@@ -2,7 +2,6 @@
  * `sound`, chosen at random, at a position. */
 #include "weapon.h"
 
-int rand_int_range(int low, int high);   /* 0x1cf6a0 */
 
 void weapon_play_impact(RwV3d *position, int sound)
 {

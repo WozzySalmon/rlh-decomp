@@ -1,15 +1,12 @@
 /* anim_lip_sync 0x19d4f0: moves the speaking model's jaw for one update from the line's lip levels: takes the 4-bit level of the current step (odd steps average with the next), starts the voice on the first step, then turns the jaw node by level / 15 x 20 degrees x scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004 by -/+ level / 15 x 40) and updates the hierarchy. Clears the levels when the line ends. */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
+#include "sound.h"
+#include "renderware.h"
+#include "anim.h"
 
 int voice_over_is_playing(int handle);                      /* 0x155d50 */
-int sound_lip_finished(int handle);                         /* 0x155dc8: true while the line is parked, state 6 (verified, findings.md; the export name is misleading) */
-int sound_lip_frame(int handle);                            /* 0x155db0: resumes the parked line (sets flag 0x100; verified) */
 int rw_hanim_id_to_index(void *hierarchy, int id);          /* 0x2169c0 */
-void anim_key_quat_read(float *out, char *anim, int index);    /* 0x1d1f58 */
-void anim_key_quat_write(float *in, char *anim, int index);    /* 0x1d1fd8 */
-void RtQuatRotate(float *quat, float *axis, float angle, int combine);   /* 0x26e0b8 */
-void RpHAnimHierarchyUpdateMatrices(void *hierarchy);        /* 0x215e00 */
 
 static unsigned int level_at(const unsigned char *levels, unsigned int i)
 {

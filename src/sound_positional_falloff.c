@@ -2,11 +2,9 @@
 #include "sound.h"
 #include "system.h"
 #include "renderware.h"
+#include "player.h"
 
 float powf(float x, float y);                       /* libm 0x282c00 */
-float atan2f(float y, float x);                     /* libm 0x282820 */
-void *RwMatrixInvert(RwMatrix *out, RwMatrix *in);  /* 0x23c788 */
-void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
 
 /* What is stored in a pan halfword: x as an int, 0 when its short is negative, the limit when that is smaller (as a short). */
 static short pan_clamp(float x, float limit)

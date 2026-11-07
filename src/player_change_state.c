@@ -7,10 +7,9 @@
  * the posed clip, the rest play a one-off clip. Unlisted states do nothing. */
 #include "player.h"
 #include "actor_update.h"
+#include "npc.h"
+#include "creature.h"
 
-void body_use_joint_sphere(Actor *actor);                  /* 0x1a7858 */
-void actor_disable_gravity(Actor *actor);                  /* 0x18d0e8 */
-int actor_clip_done(Actor *actor);                         /* 0x1920e0 */
 
 void player_change_state(Player *p, PlayerCommand *cmd)
 {
