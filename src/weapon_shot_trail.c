@@ -1,14 +1,11 @@
 /* weapon_shot_trail 0x146230: the visible trail of a shot from the muzzle (or `from`) to `end`, by the weapon's mode_flags: 0x100 a beam (made once, then moved) and a flash at the end, 0x400 a row of smoke streaks along the shot, otherwise (every third shot) a spark streak. Weapons with neither bit leave nothing. `point`, when given, is the hit position for the flash (inferred). */
+#include "ammo.h"
+#include "explosion.h"
 #include "weapon.h"
 #include "camera.h"
 #include "fx.h"
 #include "sound.h"
 #include "system.h"
-
-void explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
-                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, int t3, int s0) AT(0x1d6870);
-void shot_smoke_streak(float f12, float f13, float f14, float f15, float f16, float f17, float f18,
-                       RwV3d *position, RwV3d *back, unsigned char *colour, RwV3d *scaled);   /* 0x1df3f8 */
 
 /* The unit vector of *v on VU0, as the camera functions do (verified). */
 static void normalize_vu0(RwV3d *v)

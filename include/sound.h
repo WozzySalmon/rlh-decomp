@@ -38,6 +38,7 @@ extern int sound_track_count AT(0x410114);
 /* The one-shot sounds prefetched into 8 slots (oneshot_prefetch;
  * verified), and the record list they are looked up in. */
 extern int oneshot_handles[8] AT(0x341840);
+void oneshot_prefetch(int id, int volume, int slot);   /* 0x1913e8 (verified: src/oneshot_prefetch.c) */
 extern SoundRecord *sound_records AT(0x4109b8);      /* sound_record_count of them, 0x3c bytes each (verified) */
 extern int sound_record_count AT(0x4109ec);
 int sound_handle_status(int handle);                 /* 0x160ae0: nonzero while the handle is valid (inferred) */
@@ -194,6 +195,7 @@ int sound_handle_lip_frame(int handle);               /* 0x160678 */
 int sound_handle_set_volume(int handle, int db, int ramp);   /* ramp: stored as a halfword in the voice (+0x38, +0x3a); 0 = fail with -2 (verified) */   /* 0x160710 */
 int sound_handle_set_param(int handle, int param, void *value);   /* 0x160800 */
 int sound_handle_state(int handle);                   /* 0x160a60 */
+int voice_fx_on(int handle);                          /* 0x160b50: returns 0, -4 when the sound system is off, -3 for a bad handle (verified: disassembly, the same shape as voice_fx_off) */
 int voice_fx_off(int handle);                         /* 0x160c08 */
 void sound_voice_set_pitch(SoundVoice *v);            /* 0x160ec8 */
 void sound_voice_play(SoundVoice *v);                 /* 0x160ee8 */
@@ -281,6 +283,7 @@ extern ActiveSound *active_sounds[] AT(0x414688);    /* active_sound_count of th
 extern int active_sound_count AT(0x40f9b8);
 extern int voice_over_handle AT(0x40f9bc);           /* the current voice-over's sound handle, 0 none (verified: voice-start.md) */
 void voice_over_stop(int handle);                    /* 0x155cd8 */
+int voice_over_play(int id, RwV3d *position, struct Actor *actor);   /* 0x155b70: returns the sound handle; callers pass 0 and 0, or 0 and the actor to play on (verified: src/voice_over_play.c) */
 void sound_slot_unlink(ActiveSound *s);              /* 0x1557f0 */
 int sound_handle_mute(int handle, int ms);          /* 0x160550: stops with a fade, ms (inferred) */
 extern SoundVoice *sound_voice_list AT(0x411438);    /* voices in use, linked by SoundVoice.next (inferred) */

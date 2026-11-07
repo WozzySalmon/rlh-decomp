@@ -25,8 +25,6 @@ void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, Rw
 void impact_spray(float speed, RwV3d *position, RwV3d *velocity, int count);   /* 0x1c30f8 (args inferred) */
 int creature_start_hit_clip(Creature *creature);   /* 0x1161f0 */
 float atan2f(float y, float x);
-void boss_health_bar_set(int value);   /* 0x16fc78 */
-void boss_health_bar_set_max(int value);   /* 0x16fc80 */
 void creature_death_blast(Creature *creature);   /* 0x11f028 */
 void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);

@@ -5,13 +5,12 @@
  * group's model frame, and the frame counters. `moved` gets the root
  * motion; `report` flags: 1 moved is set, 2 the group has root motion,
  * 4 (open). */
-#include "anim.h"
+#include "anim_hierarchy_types.h"
 
 typedef struct FrameAnim { char unknown_00[0x04]; float duration, time; } FrameAnim;  /* inferred */
 
 void rw_frameanim_for_each_animation(void *clump, void *callback, FrameAnim **data);
 void rw_frameanim_update_clump(void *clump, float dt);
-int anim_root_sample(AnimState *anim);
 void anim_crossfade_weight(AnimState *anim);
 void anim_rebind_if_pending(AnimState *anim);
 unsigned int anim_step_locomotion(AnimState *anim);

@@ -111,10 +111,11 @@ int actor_is_weapon(void *actor);                      /* 0x1b3eb8: non-null and
 Actor *item_template_find(int type);                   /* 0x1b3f90 */
 int inventory_weapon_count(void);                      /* 0x1b40d0 */
 Weapon *inventory_take_into_slot(Weapon *item, int slot);   /* 0x1b3b98 */
+int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4);   /* 0x148f10 (verified: its definition; callers holding the weapon as an Actor * cast it) */
 Weapon *inventory_add_item(Weapon *item);              /* 0x1b3bd8 */
 int inventory_item_slot(Weapon *item);                 /* 0x1b4170 */
 void inventory_set_weapon_cursor(int slot);            /* 0x175dd8 */
-void attach_to_joint(Actor *owner, Actor *item, int joint);   /* 0x192bd0 */
+int attach_to_joint(Actor *owner, Actor *item, int joint);   /* 0x192bd0: 1 attached, 0 when the owner has no such joint (verified: definition) */
 
 /* ---- muzzle, trace, impacts and feedback (batch 0x141c08-0x1468a8) ---- */
 

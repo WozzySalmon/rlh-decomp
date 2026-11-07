@@ -4,6 +4,7 @@
 #ifndef TIMER_H
 #define TIMER_H
 #include "rlh.h"
+#include "sound.h"
 #include "actor.h"
 #include "gameplay.h"
 
@@ -40,7 +41,6 @@ typedef struct TimerData {
 
 extern const char *movie_names[] AT(0x2dbb48);   /* filled at run time (zero in the file; inferred) */
 int file_exists(const char *name);                     /* 0x157a10 */
-void voice_over_play(int id, int a1, int a2);          /* 0x155b70: args inferred */
 void movie_finish_trigger(int trigger);                /* 0x170980: args inferred */
 int trigger_get(int n);
 void trigger_set(int n, int value);

@@ -8,6 +8,7 @@
 #include "actor.h"
 #include "gameplay.h"
 #include "trigger.h"
+#include "collision.h"   /* body_pair_push_vector */
 
 #define DOOR_KIND_PLAYER 5          /* actor.kind of the player (verified: door_someone_near) */
 #define DOOR_MODEL_BLOCKING 0x2d3   /* the model whose closing waits for the doorway to clear (verified: door_start_close) */
@@ -54,11 +55,9 @@ void door_start_open(Actor *actor);      /* 0x12a490 */
 int door_blocked_check(Actor *actor);    /* 0x12a598 */
 void door_start_close(Actor *actor);     /* 0x12a660 */
 void door_change_state(Actor *actor, int *data);   /* 0x12aa00: message 0x47 from a sender of kind 0x23 clears flag_a and sets the state 2 (verified) */
-void door_keypad_open(Actor *actor, int code) AT(0x16a390);   /* keypad_open (screen.h): it never reads its arguments; the door passes itself and its code */
 int door_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x12aa28 */
 
 void *model_first_atomic(void *clump);   /* 0x1c1e08 */
 float *rw_bounding_sphere_world(void *atomic);   /* 0x21c218: centre then radius at +0xc (inferred) */
-int body_pair_push_vector(void *body_a, void *body_b, float *out_a, float *out_b);   /* 0x1a3f60 */
 
 #endif

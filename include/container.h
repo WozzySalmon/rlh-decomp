@@ -1,11 +1,12 @@
 /* container.h: the container (actor kind 33: a chest or locker holding
  * items the player takes) and the examine object (kind 36). Data blocks
  * start at actor +0x168; offsets here are from there. Verified from the
- * disassembly unless marked; roles inferred. screen.h is not included
- * because it declares receipt_show and message_box_show without arguments. */
+ * disassembly unless marked; roles inferred. */
 #ifndef CONTAINER_H
 #define CONTAINER_H
 #include "rlh.h"
+#include "sound.h"
+#include "screen.h"
 #include "gameplay.h"
 #include "inventory.h"
 #include "player.h"
@@ -93,10 +94,6 @@ int examine_serialize(Actor *actor, int mode, char *buffer);    /* 0x101e78 */
 extern char *strings_res __attribute__((section(".data")));   /* the string table (screen.h declares it too) */
 int sprintf(char *buffer, const char *format, ...);
 char *string_lookup(void *table, int id);                  /* 0x1de578 */
-void message_box_show(char *text, int a1, int a2, int a3, int a4);   /* 0x16a2d8 (passes its arguments to message_box_set) */
-void receipt_show(ContainerItem *items, int count);        /* 0x16a350 */
-void voice_over_play(int id, int a1, int a2);              /* 0x155b70: args inferred */
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520 */
-int region_contains_point(float height, RwV3d *point, int region);   /* 0x193348 */
 
 #endif

@@ -21,7 +21,7 @@ static void back_vector(Creature *creature, RwV3d *out)
     out->z = -m[2];
 }
 
-static Actor *spawn_copy(Creature *creature, RwV3d *pos, RwV3d *to, void *buf, float size)
+static Actor *death_spawn_copy(Creature *creature, RwV3d *pos, RwV3d *to, void *buf, float size)
 {
     Actor *copy = actor_create(7, creature->type, pos,
                                (RwMatrix *)(creature->attach ? (void *)path_point_position(creature->attach) : (void *)&creature->back_axis),
@@ -88,7 +88,7 @@ void creature_death_spawn(Creature *creature)
     *(int *)(L.data + 0x38) = 0;
     *(int *)(L.data + 0x14) = (int)((float)health * 0.375f + 1.5f);
     *(int *)(L.data + 0x18) = *(int *)(L.data + 0x14);
-    copy = spawn_copy(creature, &L.pos, &L.to, L.data, size);
+    copy = death_spawn_copy(creature, &L.pos, &L.to, L.data, size);
     copy->flags2 |= CREATURE2_NOT_COUNTED;
     ((Creature *)copy)->link = &creature_split_link;
     creature_live_count = creature_live_count + 1;
@@ -112,7 +112,7 @@ void creature_death_spawn(Creature *creature)
     L.to.y = L.pos.y + L.off.y;
     L.to.z = L.pos.z + L.off.z;
     L.tmp = L.to;
-    copy = spawn_copy(creature, &L.pos, &L.to, L.data, size);
+    copy = death_spawn_copy(creature, &L.pos, &L.to, L.data, size);
     ((Creature *)copy)->link = &creature_split_link;
     copy->flags2 |= CREATURE2_NOT_COUNTED;
     creature_live_count = creature_live_count + 1;

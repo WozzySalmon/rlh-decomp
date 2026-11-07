@@ -8,6 +8,7 @@
 #include "rlh.h"
 #include "path.h"
 #include "trigger.h"
+#include "actor_create.h"   /* actor_create */
 
 /* Actor fields outside the Actor record's named part. */
 #define ACTOR_SERIAL(a)  OFS(a, int, 0x28)         /* +0x28 changes when the record is reused; a spawner remembers it per slot (inferred: spawn_copy_dead) */
@@ -73,7 +74,6 @@ Actor *spawn_mode2(Actor *spawner);                        /* 0x1038d0 */
 Actor *spawn_mode0(Actor *spawner);                        /* 0x103ad8 */
 Actor *spawn_tick(Actor *spawner);                         /* 0x103b98 */
 int scriptent_make_room_under_cap(void);                   /* 0x1030a8 */
-Actor *actor_create(int kind, int a1, RwV3d *pos, RwMatrix *matrix, void *data, int a5, int a6);   /* 0x18b988; arguments after kind open */
 void shadow_add_spawned(Actor *actor);                     /* 0x153190 */
 void body_sync_to_actor(Actor *actor);                     /* 0x1a9468 */
 

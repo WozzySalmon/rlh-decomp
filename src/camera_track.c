@@ -712,7 +712,7 @@ void camera_track(CameraActor *camera)
             eye.y = base_y + dist * -ld->y + 3.25f;
             eye.z = p1.z + dist * -ld->z;
             camera_follow_probe(&lk, &eye, &eye, (RwV3d *)1);   /* its last argument is a flag */
-            actor_segment_query(0, &lk, &eye, &eye, 108, 2.75f);
+            actor_segment_query(2.75f, 0, &lk, &eye, &eye, 108);
             self->pos.x = eye.x;
             self->pos.y = eye.y;
             self->pos.z = eye.z;
@@ -793,7 +793,7 @@ void camera_track(CameraActor *camera)
             eye.x = eye.x + -ld->x * 2.75f;
             eye.z = eye.z + -ld->z * 2.75f;
             camera_follow_probe(&lk, &eye, &eye, (RwV3d *)1);   /* its last argument is a flag */
-            actor_segment_query(0, &lk, &eye, &eye, 108, 2.75f);
+            actor_segment_query(2.75f, 0, &lk, &eye, &eye, 108);
             if (camera_lockon_held == 0)
                 w->word42 = 0.0f;
             camera_lockon_held = 1;

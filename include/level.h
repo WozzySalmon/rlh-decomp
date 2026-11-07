@@ -3,6 +3,7 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 #include "rlh.h"
+#include "bolt.h"
 #include "camera.h"
 #include "state.h"
 #include "path.h"
@@ -48,7 +49,6 @@ void pad_state_snapshot_save(void);                   /* 0x157e78 */
 int fade_done(void);                                  /* 0x1d1740 */
 void state_tick(void);                                /* 0x1b6ec0 */
 void script_level_leave_effects(void);                /* 0x1c7450: sparks_update then fx_emitters_update (match-log.md) */
-void bolts_update(float seconds);                     /* 0x186098 */
 void music_cues_update(void);                         /* 0x1d8e68 */
 void collision_update(void);                          /* 0x1a7960 */
 void ring_fx_update_jump(void);                       /* 0x1d1ef0 */

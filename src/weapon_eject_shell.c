@@ -6,13 +6,13 @@
  * X. The template record handed to actor_create is only written in part,
  * as in the original (the rest is whatever the stack held; the checker
  * clears it). */
+#include "attach.h"
+#include "actor_create.h"
 #include "weapon.h"
 #include "collision.h"
 #include "rand.h"
 
 void *memset(void *s, int c, unsigned int n);
-RwV3d *path_point_position(void *attach);   /* 0x192970 */
-Actor *actor_create(int kind, int a1, RwV3d *pos, void *matrix, void *data, int a5, int a6);   /* 0x18b988 */
 void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
 void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
 

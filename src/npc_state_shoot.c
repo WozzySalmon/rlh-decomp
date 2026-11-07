@@ -7,7 +7,6 @@
 #include "npc.h"
 #include "weapon.h"
 
-int weapon_hitscan(Actor *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4);   /* 0x148f10 */
 
 static void unit_vector(RwV3d *v)
 {
@@ -42,7 +41,7 @@ static void fire_from_muzzle(Npc *npc, int which, RwV3d *aim)
     muzzle.x += d.x;
     muzzle.y += d.y;
     muzzle.z += d.z;
-    weapon_hitscan(npc->weapon, &muzzle, &dir, npc->target, 0);
+    weapon_hitscan((Weapon *)npc->weapon, &muzzle, &dir, npc->target, 0);
 }
 
 int npc_state_shoot(Actor *actor)

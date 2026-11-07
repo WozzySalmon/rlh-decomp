@@ -4,8 +4,10 @@
 #ifndef SCRIPT_ACTIONS_H
 #define SCRIPT_ACTIONS_H
 #include "rlh.h"
+#include "sound.h"
 #include "actor.h"
 #include "camera.h"
+#include "path.h"   /* PathAction */
 
 /* Globals. */
 extern int script_choice_result AT(0x4105a0);    /* the pad button the last "wait for a choice" action (0x5f) took, 0 none; action 8 tests it against a mask (verified use) */
@@ -26,20 +28,15 @@ void section_unload(int section);                       /* 0x1e8ee8 */
 void section_request_load(int section);                 /* 0x1e8610 */
 void decal_clear_jump(void);                            /* 0x1df3d8 */
 void oneshot_clear_prefetched(int slot);                /* 0x191530 */
-void oneshot_prefetch(int sound, Actor *actor, int a2); /* 0x1913e8 */
-void actor_move_to_point(Actor *actor, int *args);      /* 0x193f40 */
-void actor_play_anim(Actor *actor, int clip, int a2, int *args);   /* 0x193fb0 */
+void actor_move_to_point(Actor *actor, PathAction *action);   /* 0x193f40: script action 66: the actor's move target := path point `action->point`, then message 0x1c (verified: its definition); the caller passes the action's words from +4 */
+void actor_play_anim(Actor *actor, int anim, int flag, void *extra);   /* 0x193fb0 (verified: definition; flag picks message 0x1e over 0x1d) */
 void actor_set_chase_stick_steering(int enable);        /* 0x194c48 */
-void actor_set_position(Actor *actor, RwV3d *to, RwV3d *from);   /* 0x18d120 */
-void boss_health_bar_set(Actor *actor);                 /* 0x16fc78 */
-void boss_health_bar_set_max(int max);                  /* 0x16fc80 */
+void actor_set_position(Actor *actor, RwV3d *position, RwMatrix *matrix);   /* 0x18d120: copies the matrix's three rows into the actor (+0x60, +0x70, +0x80), then calls 0x194b10 and body_sync_to_actor (verified: the disassembly reads a2 only; what a1 does is open) */
 void formation_set_data(int a0, int a1, float f);       /* 0x126810 */
 void motion_blur_set(float a, float b);                 /* 0x1ba0f8 */
 void set_follow_distance(float a, float b, float c, float d);   /* 0x19a790 */
 void shield_effect_attach(float a, float b, Actor *actor, void *atomic, unsigned int colour, int c);   /* 0x1b9e28 */
 void static_set(int id, float *a, float *b, int c, float f);   /* 0x1ba050 */
-int voice_fx_on(int handle);                            /* 0x160b50 */
-int voice_over_play_handle(int id, int a1, int owner) AT(0x155b70);   /* voice_over_play 0x155b70, whose result (the sound handle) action 0x48 uses; the other headers declare it void (verified) */
 void body_set_collision_param(Actor *actor, int flag);  /* 0x1a93f8 */
 void body_enable_collision(Actor *actor);               /* 0x1a9428 */
 void player_set_weapon_enabled(int weapon, int a1, int a2);   /* 0x140818 */

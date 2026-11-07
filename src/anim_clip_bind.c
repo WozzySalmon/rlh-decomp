@@ -3,31 +3,20 @@
  * playing clip, or a fresh start at 0, the end, the loop frame, the
  * frame counter or the last frame. The frame counter then counts from
  * the start time. */
-#include "anim.h"
-
-/* RenderWare's interpolator: its +8 is the animation, whose +0xc is the
- * duration (inferred: RtAnimAnimation's layout). */
-typedef struct Animation { char unknown_00[0x0c]; float duration; } Animation;
-typedef struct Interp { char unknown_00[0x08]; Animation *anim; } Interp;
+#include "anim_hierarchy_types.h"
 
 void anim_crossfade_start(AnimState *anim);
 void anim_crossfade_bind(AnimState *anim);
-Interp *anim_hierarchy(AnimState *anim);
-Interp **anim_hierarchy_record_find(Interp *interp);
 void anim_hierarchy_reset(AnimState *anim);
 void *anim_clip_find(int group, int clip, ClipRecord **record);
-void rw_interp_set_anim(Interp *interp, void *animation);
-void RtAnimInterpolatorSetAnimLoopCallBack(Interp *interp, void *callback, void *data);
-void RtAnimInterpolatorSetCurrentTime(Interp *interp, float time);
-void rw_interp_copy_keyframe_data(Interp *to, Interp *from);
-int anim_root_sample(AnimState *anim);
-void anim_clip_end(void);
+void rw_interp_copy_keyframe_data(Hierarchy *to, Hierarchy *from);
 
 void anim_clip_bind(AnimState *anim)
 {
     unsigned int mode = anim->mode;
-    Interp *interp, **rec;
-    Interp *base;
+    Hierarchy *interp;
+    HierarchyRecord *rec;
+    Hierarchy *base;
     void *clip;
     float t;
 
@@ -54,10 +43,10 @@ void anim_clip_bind(AnimState *anim)
     if (!interp)
         return;
     rec = anim_hierarchy_record_find(interp);
-    if (interp == rec[0]) {
+    if (interp == rec->live) {
         if (!(anim->upper_mode & 0x110))
             anim_hierarchy_reset(anim);
-        interp = rec[1];
+        interp = rec->base;
     }
     clip = anim_clip_find(anim->group, anim->clip, &anim->record);
     if (!clip) {

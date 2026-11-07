@@ -102,7 +102,6 @@ extern Actor *controlled_actor AT(0x410124);
 int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
 int scriptent_use_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x102460 */
-int collision_box_walls();                          /* 0x1a5d60, used as a body callback */
 
 int actor_clip_done(Actor *actor);                  /* 0x1920e0 */
 #define ACTOR_OWNER(actor) (*(Actor **)((char *)(actor) + 0xa0))   /* an actor it reports to (inferred) */

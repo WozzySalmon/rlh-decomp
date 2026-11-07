@@ -30,7 +30,6 @@
 typedef void (*ContactCb)(Actor *, Actor *);
 #define CONTACT_CB(a)     ACTOR_FIELD(a, ContactCb, 0xc4)   /* the kind's contact callback (+0xc4; verified) */
 
-int body_pair_push_vector(void *body_a, void *body_b, float *out_a, float *out_b);   /* 0x1a3f60 (as door.h) */
 
 /* Whether the two actors may touch at all (the test the export inlines
  * twice): not the same, not hidden, both with a body, masks meeting, and

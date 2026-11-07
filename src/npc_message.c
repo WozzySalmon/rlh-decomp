@@ -7,21 +7,17 @@
  * 0x94. Returns 1 when handled, 0 for any other message. Which messages mean
  * what is from the code; the names are the port's where it has them. The
  * jump table is at 0x3f6260 (message - 6). */
-#define voice_over_play voice_over_play_void
 #include "npc.h"
 #include "attach.h"
 #include "item.h"
 #include "sound.h"
 #include "cutscene.h"
-#undef voice_over_play
+#include "anim_frames.h"
 
-int voice_over_play(int id, int a1, int a2);                       /* 0x155b70: returns the voice handle (inferred from npc_message) */
-void voice_fx_on(int handle);                                      /* 0x160b50 */
 int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
 void impact_sparks(RwV3d *position, int a1, int count, unsigned char *colour, RwV3d *normal, RwV3d *direction, int a6, float f12, float f13);   /* 0x1c43f0 */
 void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
 void anim_lip_sync(AnimState *anim, TalkLine *line);              /* 0x19d4f0: also reads the line (a1) (verified: the caller leaves &talk_line there) */
-int voice_lip_data(int line, int handle, void *out);               /* 0x1eb518 */
 int rand(void);                                                    /* 0x28d028 */
 
 static RwV3d *position_of(Actor *a)
@@ -186,7 +182,7 @@ static void npc_say(Actor *actor, int *d)
     int handle;
 
     cutscene_set_audio_index(line);
-    handle = voice_over_play(line, 0, d[8] ? (int)actor : 0);
+    handle = voice_over_play(line, 0, d[8] ? actor : 0);
     cutscene_set_current_actor((void *)handle);
     if (handle == 0) {
         n->wait_arg = 0;
@@ -201,7 +197,7 @@ static void npc_say(Actor *actor, int *d)
     else
         voice_fx_off(handle);
     if (d[4]) {
-        if (voice_lip_data(line, handle, &talk_line))
+        if (voice_lip_data(line, handle, (LipSync *)&talk_line))
             talk_line.speaker = actor;
     }
     talk_line.active = d[5];
@@ -292,7 +288,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         if (actor == sender)
             return 1;
         n->target = sender;
-        actor_give_control(sender, (int)actor);
+        actor_give_control(sender, actor);
         actor->owner = (Actor *)data;
         if ((unsigned int)(n->kind - 0xc) >= 2)
             npc_take_item(actor, sender);
@@ -364,7 +360,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         int handle;
 
         cutscene_set_audio_index(line);
-        handle = voice_over_play(line, 0, d[8] ? (int)actor : 0);
+        handle = voice_over_play(line, 0, d[8] ? actor : 0);
         cutscene_set_current_actor((void *)handle);
         if (handle == 0)
             return 1;
@@ -372,7 +368,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
             voice_fx_on(handle);
         else
             voice_fx_off(handle);
-        voice_lip_data(line, handle, &talk_line);
+        voice_lip_data(line, handle, (LipSync *)&talk_line);
         talk_line.volume = fd[6];
         talk_line.speaker = actor;
         talk_line.active = d[5];
@@ -546,7 +542,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         n->voice = handle;
         if (handle) {
             voice_fx_off(handle);
-            voice_lip_data(line, n->voice, &talk_line);
+            voice_lip_data(line, n->voice, (LipSync *)&talk_line);
             talk_line.speaker = actor;
             talk_line.volume = 1.0f;
             talk_line.active = 0;

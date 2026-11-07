@@ -425,7 +425,7 @@ advance_script_list:
                     if (result != 0) {
                         state = 0x23;
                     } else if (npc->script_mask & 1) {
-                        path_node_run_actions(actor, npc->patrol_target);
+                        path_node_run_actions(actor, (PathNode *)npc->patrol_target);
                         state = npc->state;
                     }
                 }

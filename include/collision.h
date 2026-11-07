@@ -28,7 +28,11 @@ typedef struct LineHit {
 typedef void *(*LineHitCallback)(void *intersection, void *sector, void *triangle, float distance, void *data);
 void *rw_world_line_intersect(void *world, LineIntersection *line, LineHitCallback callback, void *data);   /* 0x2722b8 */
 void *rw_world_find_owner_of_sector(void *sector);   /* 0x224698 */
-int hit_surface_word(int word);                      /* 0x1d33e8: the surface's type (inferred) */
+/* A ray against the loaded world sections (from `start` unless -1, then the rest) and the base world: the first hit's point
+ * (+0x10 of the LineHit), the triangle's first vector, the fraction and the surface word. 1 when it hit. (verified: its definition) */
+int collision_trace_ray_surface(RwV3d *from, RwV3d *to, RwV3d *out_point, RwV3d *out_normal,
+                                float *out_t, int *out_surface, int world_only, int start);   /* 0x1a7e68 */
+int hit_surface_word(int *object);                 /* 0x1d33e8: the surface type word of the RenderWare object (surface record) at `object`, 0 when its first word is 0 (verified: its definition); callers holding the surface as an int cast it */
 
 /* Callbacks the export merged into collision_update (0x1a7960) and
  * collision_line_nearest's neighbour: separate routines (verified). */
@@ -133,6 +137,8 @@ int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   
 int collision_kind_special(Actor *actor);            /* 0x1a3c48 */
 void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach);   /* 0x1a3d28 */
 void body_place_from_actor(Body *b);                 /* 0x1a59e8 */
+void collision_box_walls(Body *b);                    /* 0x1a5d60: a body callback (pre_cb / wall_callback; verified: its definition) */
+int body_pair_push_vector(Body *a, Body *b, float *out_push, float *out_depth);   /* 0x1a3f60: nonzero when the two bodies overlap; *out_push gets the push direction (x, z) and *out_depth the penetration depth (verified: its definition) */
 void wall_list_init(WallList *walls);                /* 0x1a2998 */
 void wall_list_clear(WallList *walls);               /* 0x1a29c8 */
 void wall_list_add(WallList *walls, XzPoint *a, XzPoint *b);   /* 0x1a29d0 (arguments inferred from the call in collision_gather_wall_segments) */

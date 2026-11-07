@@ -1,10 +1,9 @@
 /* anim_clip_end_cb 0x19c360: the end-of-clip callback of a frame animation. With no animation record it restarts the named track at `time`; otherwise it sets the bound flag, and either stops the lower layer (mode 2) or restarts the track from the clip's loop frame, then re-samples the root and updates the clump by one frame step of the rate. Returns its first argument. */
-#include "anim.h"
+#include "anim_hierarchy_types.h"
 
 const char *rw_frameanim_get_name(void *frame);                                            /* 0x219a40 */
 void rw_frameanim_start_named(void *obj, const char *name, float time, int loop, int a3);  /* 0x219708: args inferred */
 void rw_frameanim_update_clump(void *obj, float step);                                    /* 0x219a48 */
-int anim_root_sample(AnimState *anim);                                                     /* 0x19d7f8 */
 
 void *anim_clip_end_cb(void *obj, void *frame, AnimState *anim, float time)
 {

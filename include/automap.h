@@ -5,6 +5,7 @@
 #define AUTOMAP_H
 #include "rlh.h"
 #include "maths.h"
+#include "renderware.h"
 
 /* A room's part (a rim mesh; automap_room_mesh_match): the floor vertices it
  * uses and its material. */
@@ -140,8 +141,6 @@ void mem_layer_pop(int layer);                    /* 0x1bc848 */
 void *memset(void *dst, int value, unsigned int size);
 int strcmp(const char *a, const char *b);         /* 0x28e068 */
 int debug_printf(const char *format, ...);
-void *RpGeometryLock(AutomapGeometry *geometry, int mode);   /* 0x21ef40 */
-void RpGeometryUnlock(AutomapGeometry *geometry);            /* 0x21dec0 */
 void automap_reveal(void);
 void automap_explore(void);
 void automap_open(void);

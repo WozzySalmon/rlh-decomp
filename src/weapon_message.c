@@ -41,7 +41,6 @@ void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4);   /
 void weapon_aim_trace(void *data);                         /* 0x1481d0 */
 void weapon_eject_shell(Weapon *weapon);                   /* 0x147d60 */
 Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl);   /* 0x148558 */
-void *actor_segment_query(int a0, RwV3d *from, RwV3d *to, RwV3d *out, int options, float radius);   /* 0x1944f8 */
 
 /* The huge radius the unaimed shot's first segment query gets (0x7cf0bdc2
  * as a float; verified from the lui / ori, its meaning open). */
@@ -130,7 +129,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
 
                     from = *p;
                     actor_send_message(target, self, 0x7e, (int)&aim, 0);
-                    hit_actor = actor_segment_query((int)sender, &from, &aim, &out, 0x3a, w->lock_range);
+                    hit_actor = actor_segment_query(w->lock_range, sender, &from, &aim, &out, 0x3a);
                     locked = hit_actor;
                     if (hit_actor) {
                         weapon_lock_on(w, hit_actor, alt, &out, 0);
@@ -162,7 +161,12 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                     end.y = end.y + rand_bell() * spread;
                     end.z = end.z + rand_bell() * spread;
                     p = self->attach ? actor_target_position(self->attach) : &self->pos;
-                    hit = (int)actor_segment_query((int)sender, p, &end, &endp, 0x3a, huge_radius());
+                    {   /* the address of the two vectors is taken before the radius call, as the original orders them (the argument order changed with the tidy pass) */
+                        RwV3d *e = &end, *ep = &endp;
+                        float radius = huge_radius();
+
+                        hit = (int)actor_segment_query(radius, sender, p, e, ep, 0x3a);
+                    }
                     res = weapon_trace(sender, &start, &end, &hit, &apoint, &point, 0, 0);
                     if (res == 1) {
                         weapon_lock_on(w, (Actor *)hit, alt, &endp, 0);

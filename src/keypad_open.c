@@ -3,10 +3,10 @@
  * screens 0x2b and 0x2c (verified). */
 #include "screen.h"
 
-void keypad_open(void)
+void keypad_open(struct Actor *target, int code)
 {
     pad_pressed = 0;
-    keypad_setup();
+    keypad_setup(target, code);
     game_sub_mode = 2;
     ui_sound_play(0x15b);
     screen_push(0x2b);

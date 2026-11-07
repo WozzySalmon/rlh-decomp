@@ -3,22 +3,21 @@
 #include "attach.h"
 #include "inventory.h"
 #include "cutscene.h"
+#include "anim_frames.h"
 #include "sound.h"
 #include "system.h"
 #include "body.h"
+#include "script_actions.h"
 #include "screen.h"
 
 int player_aim_and_fire(Player *p, int flags);   /* 0x13e650 */
 void attach_to_actor(Actor *item, Actor *parent);   /* 0x192c68 */
-void actor_set_position(Actor *actor, RwV3d *position, void *matrix);   /* 0x18d120 (args inferred) */
-int voice_over_play(int line, int a1, int a2);   /* 0x155b70: returns the handle (container.h's void is wrong) */
 void player_empty_hook(void);   /* 0x1370d0 */
 int actor_route_to_node(Actor *actor, int index);   /* 0x194000 */
 float vec3_distance(RwV3d *a, RwV3d *b);   /* 0x1e1f60 */
 int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
 void actor_aim_at_target(Actor *actor, Actor *target, int upper);   /* 0x196ae8 */
 int voice_over_is_playing(int handle);   /* 0x155d50 */
-void voice_fx_on(int handle);   /* 0x160b50 */
 void anim_lip_sync(AnimState *anim, LipSync *lip);   /* 0x19d4f0 */
 
 /* The data block (+0x168 on) is reached through its own pointer, as the original does (it keeps p + 0x168 in a register); this also gives the frame the original's layout, which the shell ejection's stack copy sees. */
@@ -104,10 +103,10 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         dy = pos->y - to->y;
         dz = pos->z - to->z;
         if (dx * dx + dy * dy + dz * dz <= 6.25f) {
-            RwV3d *matrix;
+            RwMatrix *matrix;
 
             actor_detach_stub(&p->actor);
-            matrix = (RwV3d *)&p->actor.right;
+            matrix = (RwMatrix *)&p->actor.right;
             if (p->actor.attach)
                 matrix = path_point_position(p->actor.attach);
             actor_set_position(&p->actor, to, matrix);
@@ -281,7 +280,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         int state;
 
         cutscene_set_audio_index(line);
-        handle = voice_over_play(line, 0, d[8] ? (int)p : 0);
+        handle = voice_over_play(line, 0, d[8] ? &p->actor : 0);
         cutscene_set_current_actor((void *)handle);
         if (handle == 0) {
             PF(wait_flags) = 0;
@@ -510,7 +509,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         int handle;
 
         cutscene_set_audio_index(line);
-        handle = voice_over_play(line, 0, d[8] ? (int)p : 0);
+        handle = voice_over_play(line, 0, d[8] ? &p->actor : 0);
         cutscene_set_current_actor((void *)handle);
         if (handle == 0)
             return 1;

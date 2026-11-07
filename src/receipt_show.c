@@ -3,10 +3,10 @@
  * screens 0xe and 0xf (verified). */
 #include "screen.h"
 
-void receipt_show(void)
+void receipt_show(struct ContainerItem *items, int count)
 {
     pad_pressed = 0;
-    receipt_set();
+    receipt_set(items, count);
     game_sub_mode = 2;
     ui_sound_play(0x15b);
     screen_push(0xe);

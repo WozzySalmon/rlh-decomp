@@ -1,5 +1,6 @@
 /* player_on_hit 0x13ecc8: message 10 (hit) on Nick: drains (type 9), stuns (type 0xc), lets an armour charge absorb the hit, takes the damage, spawns the hit's sparks / blood, then either reacts with a hit clip (state 0x38) and rumble or, at 0 hit points, starts the death (verified from the disassembly; the port's player-rules.md). */
 #include "player.h"
+#include "joint_pose.h"
 #include "fx.h"
 #include "attach.h"
 #include "camera_scene.h"
@@ -8,7 +9,6 @@
 #include "input.h"
 #include "actor_update.h"
 
-void frame_copy_matrix(RwMatrix *to, void *frame) AT(0x1073c0);
 void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix) AT(0x23c788);
 void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix) AT(0x23f4a0);
 void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c) AT(0x1b9d18);

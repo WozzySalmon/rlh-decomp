@@ -1,18 +1,13 @@
 /* anim_pose_bounds 0x19dc90: writes the minimum and maximum corner of the world positions of the hierarchy nodes with ids 1000 to 1104 (a pose's extent). Finds the hierarchy through the instance, or through the clump's skin when there is none. */
-#include "anim.h"
+#include "anim_hierarchy_types.h"
 #include "maths.h"
 
-typedef struct BoundsHierarchy { char unknown_00[0x30]; struct { char unknown_00[0x0c]; void *frame; } *nodes; } BoundsHierarchy;
-
-void *anim_find_skin_global_cb(void *atomic, void *data);
-void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
-BoundsHierarchy *anim_hierarchy(AnimState *anim);
-int rw_hanim_id_to_index(BoundsHierarchy *hierarchy, int id);
+int rw_hanim_id_to_index(Hierarchy *hierarchy, int id);
 void frame_world_position(void *frame, RwV3d *out);
 
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max)
 {
-    BoundsHierarchy *hierarchy = anim->interp;
+    Hierarchy *hierarchy = anim->interp;
     int first = 1, id;
     RwV3d pos;
 
@@ -34,7 +29,7 @@ void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max)
 
         if (index == -1)
             continue;
-        frame_world_position(hierarchy->nodes[index].frame, &pos);
+        frame_world_position(HIERARCHY_NODE_FRAME(hierarchy, index), &pos);
         if (first) {
             first = 0;
             *min = pos;

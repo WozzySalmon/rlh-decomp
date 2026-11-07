@@ -5,13 +5,13 @@
  * the creature has an attack ready (the target answered message 0x49, or an
  * attack was just chosen); 0 otherwise. Written from the disassembly;
  * the roles of the individual branches are inferred. */
+#include "cone.h"
 #include "creature.h"
 #include "npc.h"
 #include "maths.h"
 #include "system.h"
 #include "spline.h"
 
-Actor *actor_find_target(Creature *creature, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
 
 static void unit_vector(RwV3d *v)
 {
@@ -215,7 +215,7 @@ int creature_sight(Creature *creature)
     } else {
         if (dpcmp(fptodp(creature_alert_level(creature)), 1e-6) > 0)
             actor_start_idle(self);
-        found = (AttackRecord *)actor_find_target(creature, 3, 0, AIINFO_FIELD_14(info), creature->armor->field_20, reach + 2.0f);
+        found = (AttackRecord *)actor_find_target((Actor *)creature, 3, 0, AIINFO_FIELD_14(info), creature->armor->field_20, reach + 2.0f);
         if (found && (Actor *)found != creature->target)
             creature_attack_target(creature, (Actor *)found);
         if (reach * 1.1f < dist && ATTACK_WORD4(creature->attack_cache) >= 0) {

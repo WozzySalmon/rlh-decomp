@@ -1,6 +1,7 @@
 /* cinematic_mode_set 0x1d0838: switches cinematic mode (1 on, 2 ending, 0 off): on hides the player and resets pads and shake; off clears the letterbox and shows the player again. */
 #include "screenfx.h"
 #include "gameplay.h"
+#include "input.h"
 #include "system.h"
 
 void camera_shake(Camera *camera, float a, float b, float c, float d);   /* 0x19fc68 */
@@ -8,7 +9,6 @@ void pad_clear_button_state(int pad);    /* 0x1ab520 */
 void pad_clear_analog_state(int pad);    /* 0x1ab550 */
 void screen_set_cinematic(int off);      /* 0x172e68 (inferred: 1 on leaving) */
 void cutscene_load_subtitles(void);      /* 0x161248 */
-void rumble_envelope(void *envelope, int mode);   /* 0x1acb90 */
 void cinematic_reset_pads(void);         /* 0x1acb20 */
 void *memset(void *s, int c, unsigned int n);
 
@@ -42,7 +42,7 @@ void cinematic_mode_set(int mode)
         cutscene_load_subtitles();
         camera_shake(&game_camera, 0.0f, 0.0f, 0.0f, 0.0f);
         memset(envelope, 0, 0x44);
-        rumble_envelope(envelope, 5);
+        rumble_envelope((RumbleEnvelope *)envelope, 5);
         cinematic_reset_pads();
         player = controlled_actor;
         player->flags |= ACTOR_HIDDEN;

@@ -1,7 +1,6 @@
 /* anim_root_sample 0x19d7f8: updates the hierarchy's matrices (when the record has an instance or interpolator), multiplies the root frame's matrix with its parent's, and stores the product's position as the root's last sampled position (root_pos). */
-#include "anim.h"
+#include "anim_hierarchy_types.h"
 
-void *anim_hierarchy(AnimState *anim);                      /* 0x19b028 */
 void RpHAnimHierarchyUpdateMatrices(void *hierarchy);        /* 0x215e00 */
 void RwMatrixMultiply(RwMatrix *dst, void *a, void *b);      /* 0x23d018: args inferred */
 

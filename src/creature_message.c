@@ -4,7 +4,11 @@
  * reply word, and so on. Returns 1 when handled, 0 for an unknown message (and for some queries that
  * cannot answer). Before the switch a boss model's own hook sees the message first. Written from the
  * disassembly; the roles of the messages are inferred from the port's notes. */
+#include "attach.h"
+#include "path.h"
 #include "creature.h"
+#include "sound.h"
+#include "anim_frames.h"
 #include "maths.h"
 #include "camera.h"
 #include "world.h"
@@ -19,15 +23,10 @@ int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, 
 void creature_ignite(float f12, Creature *creature, int a1, int a2);   /* 0x11ca18 (args from the one call) */
 void creature_message_turn(Creature *creature, int direction);   /* 0x11ed38 */
 
-Actor *actor_nearest_path_node_toward(Actor *from, Actor *to);   /* 0x196638 (returns the node) */
 void creature_shake_slot_add(Creature *creature, float a, float b, float c, float d);   /* 0x115a10 */
 int debug_printf(const char *format, ...);
 int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
 void actor_delete(Actor *actor);
-int voice_over_play(int line, int a1, Actor *owner);   /* 0x155b70: the sound handle, 0 none */
-void voice_fx_on(int handle);   /* 0x160b50 */
-void voice_fx_off(int handle);  /* 0x160c08 */
-int voice_lip_data(int line, int handle, void *out);   /* 0x1eb518 */
 int voice_over_is_playing(int handle);   /* 0x155d50 */
 void voice_over_stop(int handle);   /* 0x155cd8 */
 void actor_aim_at_target(Actor *actor, Actor *target, int upper);   /* 0x196ae8 */
@@ -56,7 +55,6 @@ extern Actor *controlled_actor AT(0x410124);
 #define FWD(a) ((a)->attach ? (RwV3d *)((char *)path_point_position((a)->attach) + 0x20) : &(a)->forward)
 #define TARGET_POS(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-RwV3d *path_point_position(void *attach);   /* 0x192970 */
 
 int creature_message(Actor *actor, Actor *sender, int message, void *data, void *reply)
 {
@@ -243,7 +241,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         else
             voice_fx_off(handle);
         if (id[4]) {
-            if (voice_lip_data(id[3], handle, &creature_track))
+            if (voice_lip_data(id[3], handle, (LipSync *)&creature_track))
                 TRACK(Actor *, 0x10) = self;
         }
         TRACK(int, 0x14) = id[5];
@@ -278,7 +276,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             voice_fx_on(handle);
         else
             voice_fx_off(handle);
-        voice_lip_data(id[3], handle, &creature_track);
+        voice_lip_data(id[3], handle, (LipSync *)&creature_track);
         TRACK(int, 0x18) = id[6];
         TRACK(int, 0x14) = id[5];
         return 1;

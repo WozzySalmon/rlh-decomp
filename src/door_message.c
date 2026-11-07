@@ -71,7 +71,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
                 return 1;
             if (screen_top == 0x2b)
                 return 1;
-            door_keypad_open(actor, d->keypad_code);
+            keypad_open(actor, d->keypad_code);
             return 1;
         }
         if (d->automatic) {

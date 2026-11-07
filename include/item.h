@@ -7,6 +7,7 @@
 #include "inventory.h"
 #include "actor_update.h"
 #include "timer.h"
+#include "effect_start.h"
 
 /* The data block of a special item, from actor +0x168. Only type 0x117 uses
  * the sound and effect fields (verified: special_item_message). */
@@ -40,13 +41,11 @@ void item_unhighlight(Actor *item);                               /* 0x127168: s
 void item_draw_viewer(float scale, Actor *item, RwV3d *position, int a3);   /* 0x126c48: message 0x24's viewer display (args inferred) */
 int item_serialize(Actor *actor, int mode, char *buffer);         /* 0x1275f8 */
 Actor *actor_spawn_item_at(Actor *item);                          /* 0x18bb80: a copy of the item (inferred; used by item_use) */
-void model_helper_box_from_clump(void *clump, float *box);        /* 0x1be720: writes two 4-float corners (min, max) (inferred) */
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x126bd0 */
 void health_item_update(Actor *actor);                            /* 0x126bc8 */
 int health_item_init(Actor *actor);                               /* 0x126c40 */
 Actor *item_template_find(int type);                              /* 0x1b3f90 */
 void screen_push_enter(int screen, int a1);                       /* 0x16ef78 */
-int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint);   /* 0x17c480: returns a handle (verified: src/effect_start.c) */
 void effect_stop(int handle, int a1);                             /* 0x17d840 */
 
 /* The merge items (the port's weapon-merge pickups). */

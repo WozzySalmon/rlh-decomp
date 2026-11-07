@@ -3,8 +3,8 @@
  * hides it when mode_flags has bit 0x8000 (actor flag 0x80), then runs
  * item_init. */
 #include "weapon.h"
+#include "item.h"
 
-int item_init(Actor *actor);   /* 0x127508 */
 
 int weapon_init(Weapon *weapon)
 {

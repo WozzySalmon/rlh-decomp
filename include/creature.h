@@ -2,8 +2,12 @@
  * AI tables. Offsets are from the disassembly (verified) unless marked. */
 #ifndef CREATURE_H
 #define CREATURE_H
+#include "attach.h"   /* path_point_position */
 #include "rlh.h"
 #include "actor.h"
+#include "explosion.h"   /* explosion_spawn */
+#include "effect_start.h"
+#include "actor_create.h"   /* actor_create */
 
 /* The creature record. It starts as an Actor (same offsets: use
  * `(Actor *)creature` to call actor functions); only the fields some
@@ -239,7 +243,6 @@ int rand_short(void);   /* rand() & 0xffff (the port's notes) */
 int cinematic_mode_get(void);
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way);
 RwV3d *actor_target_position(void *target);
-RwV3d *path_point_position(void *attach);          /* 0x192970 */
 
 /* A segment search (segment_query_init ... actor_segment_iterate): at least
  * 0x70 bytes (inferred from the offsets those use). */
@@ -328,13 +331,11 @@ typedef struct GunFireData {
 void *memset(void *dst, int value, unsigned int size);
 void creature_update(Actor *actor);                 /* 0x123938 */
 float creature_damage_factor(int key);
-Actor *actor_create(int kind, int a1, RwV3d *pos, RwMatrix *matrix, void *data, int a5, int a6);   /* 0x18b988 */
 int creature_look_around(Creature *creature);       /* 0x11a110 */
 float vec3_distance(RwV3d *a, RwV3d *b);            /* 0x1e1f60 */
 int actor_look_at_actor(Actor *actor, Actor *other, float tolerance);   /* 0x19a518 (args inferred) */
 int creature_muzzle_position(Creature *creature, int alt, RwV3d *out);   /* 0x1195e8 */
 float creature_weapon_lob_range(Actor *weapon, int slot);   /* 0x14fad0 (args inferred) */
-int weapon_hitscan(Actor *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4);   /* 0x148f10 (args inferred) */
 void creature_fire(Creature *creature, int primary, int secondary);   /* 0x119798 */
 int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 int creature_target_valid(Creature *creature, Actor *target);   /* 0x117a88 */
@@ -372,15 +373,11 @@ int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind); 
 extern DeadFade creature_blast_slots[16] AT(0x412360);
 extern int creature_blast_next AT(0x40f67c);
 void creature_self_destruct(Creature *creature);   /* 0x11cba0 */
+void boss_health_bar_set(Actor *boss);               /* 0x16fc78: stores a0 in the boss-bar actor global; 0 clears it (verified: disassembly) */
+void boss_health_bar_set_max(int max);               /* 0x16fc80 */
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8 */
 float collision_floor_height_below(RwV3d *p, int *hit, float distance);
-int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint);   /* 0x17c480: returns a handle (verified: src/effect_start.c) */
-/* The blast the creature leaves: explosion_spawn 0x1d6870 (args from the
- * one call here: radius, two floats, the position, 4, three vectors, two
- * packed colours, a zero; the roles are open). */
-Actor *explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
-                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
 /* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
  * creature_self_destruct). Unlisted words stay 0. */
 typedef struct BlastData {

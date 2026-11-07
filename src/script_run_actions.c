@@ -13,11 +13,7 @@
 #include "player.h"
 #include "world.h"
 #include "camera.h"
-#define message_box_show screen_h_message_box_show   /* screen.h declares it without arguments; container.h's is the real one */
-#define receipt_show screen_h_receipt_show
 #include "screen.h"
-#undef message_box_show
-#undef receipt_show
 #include "ingame_menu.h"
 #include "journal.h"
 #include "cutscene.h"
@@ -491,10 +487,10 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                 case 66:
                     NEED_ACTOR(3);
                     if (script_skip_switch == 0 || (flags & 2) != 0) {
-                        actor_move_to_point(e0, args);
+                        actor_move_to_point(e0, (PathAction *)args);
                     } else {
                         RwV3d *point = path_point_by_index(act[4]);
-                        RwV3d *from = e0->attach != 0 ? path_point_position(e0->attach) : &e0->right;
+                        RwMatrix *from = e0->attach != 0 ? path_point_position(e0->attach) : (RwMatrix *)&e0->right;
                         actor_set_position(e0, point, from);
                         goto skipped;
                     }
@@ -539,7 +535,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     } else {
                         int handle;
                         cutscene_set_audio_index(act[4]);
-                        handle = voice_over_play_handle(act[4], 0, act[9] != 0 ? (int)owner : 0);
+                        handle = voice_over_play(act[4], 0, act[9] != 0 ? owner : 0);
                         cutscene_set_current_actor((void *)handle);
                         if (act[8] != 0)
                             voice_fx_on(handle);
@@ -557,7 +553,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 74:
                     NEED_ACTOR(3);
-                    oneshot_prefetch(act[4], e0, act[5]);
+                    oneshot_prefetch(act[4], (int)e0, act[5]);   /* the actor address lands in the volume argument (open: probably an original quirk; the code is the checked one) */
                     break;
                 case 75:
                     NEED_ACTOR(3);

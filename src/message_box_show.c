@@ -3,10 +3,10 @@
  * screens 0x24 and 0x25 (verified). */
 #include "screen.h"
 
-void message_box_show(void)
+void message_box_show(char *text, int a1, int a2, int a3, int a4)
 {
     pad_pressed = 0;
-    message_box_set();
+    message_box_set((int)text, a1, a2, a3, a4);
     game_sub_mode = 2;
     ui_sound_play(0x15b);
     screen_push(0x24);

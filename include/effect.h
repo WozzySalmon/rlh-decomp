@@ -7,6 +7,7 @@
 #include "rlh.h"
 #include "maths.h"
 #include "actor.h"
+#include "path.h"
 
 /* One part of an effect: an emitter with the particle it throws (8 bytes,
  * effect definition +0x24; verified: effect_create). */
@@ -110,7 +111,8 @@ int effect_set_matrix(int handle, RwMatrix *matrix);         /* 0x17d910: 0, or 
 int effect_set_scale(int handle, float scale);               /* 0x17dae0: 0, or 2 for a dead handle */
 void effect_stop(int handle, int particles_too);             /* 0x17d840 */
 int effect_zone_test(Actor *zone, Actor *player);            /* 0x17c700 */
-/* effect_start 0x17c480 is declared in item.h. */
+/* effect_start 0x17c480 is declared in effect_start.h. */
+#include "effect_start.h"
 
 /* The effect-zone entity's data, from actor +0x168 (the port's
  * effect_zone.rs: the words are numbered from 0). */
@@ -132,7 +134,6 @@ typedef struct EffectZoneData {
 } EffectZoneData;
 #define EFFECT_ZONE_DATA(actor) ((EffectZoneData *)((char *)(actor) + 0x168))
 
-int region_contains_point(float height, RwV3d *point, int region);   /* 0x193348 */
 int spawn_closest2_message(Actor *actor, int a1, int message, int *data, int *reply);   /* 0x17c950 */
 void spawn_closest2_update(Actor *actor);                    /* 0x17c958 */
 int spawn_closest2_serialize(Actor *actor, int mode, char *buffer);   /* 0x17ca60 */

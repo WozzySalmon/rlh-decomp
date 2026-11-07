@@ -6,9 +6,9 @@
  * short of rounds it plays the dry-fire sound once and sends message 0x60. At the
  * clip's end frame it sends message 0x61. Returns 1 while the fire cycle is done. */
 #include "player.h"
+#include "screen.h"
 
 char *string_lookup(void *table, int id);                  /* 0x1de578 */
-void message_box_show(char *text, int a1, int a2, int a3, int a4);   /* 0x16a2d8 */
 
 int player_try_fire(Player *p, int alt_fire)
 {

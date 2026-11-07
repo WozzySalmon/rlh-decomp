@@ -5,8 +5,8 @@
 #include "screen.h"
 #include "chase.h"
 #include "actor_update.h"
+#include "player.h"
 
-int actor_turn(Actor *actor, unsigned int bits);   /* 0x13d570 (player.h types its first argument Player *) */
 
 void npc_remote_input(Actor *actor, unsigned int bits)
 {
@@ -39,7 +39,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     actor->velocity.y = 0.0f;
     actor->velocity.z = 0.0f;
     npc->state = 4;
-    if (actor_turn(actor, bits)) {
+    if (actor_turn((Player *)actor, bits)) {
         npc->state = 0x2a;
     } else if (player_fine_move_enabled) {
         npc_remote_move_state(actor, bits);

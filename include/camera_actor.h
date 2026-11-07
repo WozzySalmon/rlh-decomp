@@ -5,6 +5,7 @@
  * unless marked. */
 #ifndef CAMERA_ACTOR_H
 #define CAMERA_ACTOR_H
+#include "attach.h"   /* path_point_position */
 #include "rlh.h"
 #include "actor.h"
 #include "maths.h"
@@ -92,7 +93,7 @@ void camera_activate(CameraActor *camera);           /* 0x114f80 */
 void camera_track(CameraActor *camera);              /* 0x111908 */
 void camera_apply(CameraActor *camera, RwV3d *look, RwMatrix *matrix, int lag);   /* 0x1100c8: eases the game camera to the scene camera's place, look point (or view matrix; either may be 0) and field of view; lag nonzero eases the eye 0.2 of the way a call, at most 0.4 (verified) */
 void camera_reselect(void);                          /* 0x19ec70 */
-int camera_set_focus_actor(CameraActor *camera);     /* 0x193158: 0 when it has none (verified use) */
+int camera_set_focus_actor(Actor *actor);             /* 0x193158: 0 when it already was the focus (verified: its definition); callers holding a CameraActor pass &camera->actor */
 void screen_set_camera_active(int flag);             /* 0x172ed8 */
 void cinematic_mode_set(int mode);                   /* 0x1d0838 */
 int cinematic_mode_get(void);                        /* 0x1d0960 */
@@ -101,11 +102,10 @@ int serialize_u32(void *field, char *buffer, int mode);      /* 0x1cc170 */
 int save_word(void *field, char *buffer, int mode);          /* 0x1cc1b0: like serialize_u32 for a float */
 int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *clear);   /* 0x110ee0: how many probes hit */
 Actor *camera_follow_target(void);                  /* 0x193150: the actor the camera follows */
-void *actor_segment_query(int a0, RwV3d *from, RwV3d *to, RwV3d *out, int options, float radius);   /* 0x1944f8: the actor hit or 0 */
+Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode);   /* 0x1944f8: the nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of its length), or 0; the hit point goes to `out` (verified: its definition) */
 int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, float *fraction);   /* 0x1a37d0 */
 int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up);  /* 0x18c0a0 */
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458 */
-RwV3d *path_point_position(void *attach);           /* 0x192970 */
 RwV3d *actor_target_position(void *target);         /* 0x1929b8 */
 void matrix_identity(RwMatrix *m);                  /* 0x1b7888 */
 

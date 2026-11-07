@@ -9,6 +9,7 @@
 #include "weapon.h"
 #include "gameplay.h"
 #include "camera_actor.h"
+#include "cone.h"
 #include "camera.h"
 #include "maths.h"
 #include "anim_frames.h"
@@ -186,8 +187,6 @@ void light_clear_shot_flag(void);                       /* 0x152170 */
 void actor_enable_gravity(Actor *actor);                /* 0x18d100 */
 void player_equip_weapon(Player *p, Weapon *weapon);    /* 0x138ab8 */
 void actor_set_body_position(Actor *actor, RwV3d *to);  /* 0x194b10 */
-void path_node_run_actions(Actor *actor, int node);     /* 0x1c7598 */
-Actor *actor_find_target(Player *p, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
 int player_scope_camera(float fov, int zoom, int a1);   /* 0x13bea0 */
 int player_fire_shot(Player *p, int a1, RwV3d *segment, float range);   /* 0x13c6b0: segment is {from, to} */
 int player_lockon_move(Player *p, int flags);          /* 0x13b368 */

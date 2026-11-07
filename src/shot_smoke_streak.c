@@ -15,8 +15,8 @@ static void set_vertex(SmokeStreakVertex *vtx, RwV3d *position, unsigned char *c
     vtx->v = v;
 }
 
-void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour, int drift_address,
-                       float size, float life, float delay, float growth, float alpha_rate, float u, float v)
+void shot_smoke_streak(float size, float life, float delay, float growth, float alpha_rate, float u, float v,
+                       RwV3d *position, RwV3d *direction, unsigned char *colour, int drift_address)
 {
     int slot;
     SmokeStreak *s;
@@ -26,7 +26,7 @@ void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour,
     RwV3d d, a, b, c, bs, as;
     RwV3d p_mp, p_pm, p_pp, p_mm;
     float u1, v1;
-    RwV3d *drift = (RwV3d *)drift_address;   /* ammo.h declares this argument as an int */
+    RwV3d *drift = (RwV3d *)drift_address;
     int i;
 
     if (particle_texture == 0)

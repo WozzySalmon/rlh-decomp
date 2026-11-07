@@ -29,6 +29,6 @@ int path_follow_step(Actor *actor, int walk)
     }
     result = 0;
     if (arrived && path_node_actions_finished(actor, ACTOR_ROUTE_NODE(actor), 1))
-        result = path_node_run_actions(actor, (int)ACTOR_ROUTE_GOAL(actor));
+        result = path_node_run_actions(actor, ACTOR_ROUTE_GOAL(actor));
     return result;
 }

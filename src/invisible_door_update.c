@@ -2,6 +2,7 @@
  * (state 2, trigger +0x1c set) when both its trigger flags are set and
  * closes again when either clears; while closed it keeps the wall callback
  * collision_box_walls on its body. */
+#include "collision.h"
 #include "gameplay.h"
 
 typedef struct InvisibleDoorData {

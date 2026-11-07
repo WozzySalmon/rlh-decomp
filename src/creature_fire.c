@@ -41,7 +41,7 @@ static void shoot_from_muzzle(Creature *creature, int alt, RwV3d *target_centre)
     d.z = target_centre->z - muzzle.z;
     unit_vector(&d);
     dir = d;
-    weapon_hitscan(creature->weapon, &muzzle, &dir, creature->target, 0);
+    weapon_hitscan((Weapon *)creature->weapon, &muzzle, &dir, creature->target, 0);
 }
 
 void creature_fire(Creature *creature, int primary, int secondary)

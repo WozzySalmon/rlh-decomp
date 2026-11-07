@@ -3,10 +3,10 @@
  * code (110->115, 113->114, 114->122, 115->112, 116->123, 118->125,
  * 119->116, 129->127, 293->113, else 0) and hands it to actor_create. Type
  * 118 also sets the actor's +0x14 to 0.75. Returns the actor, 0 on failure. */
+#include "actor_create.h"
 #include "ammo.h"
 
 void *memset(void *s, int c, unsigned int n);
-Actor *actor_create(int kind, int a1, RwV3d *pos, void *matrix, void *data, int a5, int a6);   /* 0x18b988 */
 
 Actor *ammo_create(int type, RwV3d *position, void *matrix)
 {

@@ -29,7 +29,7 @@ void camera_activate(CameraActor *camera)
         trigger_set(words->flag_out, 1);
         cinematic_mode_set(words->cinematic ? 1 : 2);
     }
-    if (camera_set_focus_actor(camera))
+    if (camera_set_focus_actor(&camera->actor))
         camera_setup(camera);
     camera_track(camera);
     scene_camera_current = camera;

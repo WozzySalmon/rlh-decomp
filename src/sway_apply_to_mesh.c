@@ -1,10 +1,7 @@
 /* sway_apply_to_mesh 0x19f268: moves a mesh's vertices along their normals by the change of two sine waves (phases from the tick, per-vertex offsets from a byte table); a welded vertex copies the position of the one it is welded to. */
 #include "sway.h"
+#include "model.h"
 
-int model_mesh_arrays(void *clump, void **geometry, int *count, void **positions, void **normals,
-                      int a5, int a6, int a7, int a8, int a9);
-void *RpGeometryLock(void *geometry, int flags);
-void *RpGeometryUnlock(void *geometry);
 
 void sway_apply_to_mesh(void *clump, SwayRecord *sway)
 {

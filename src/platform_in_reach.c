@@ -14,7 +14,7 @@ int platform_in_reach(RwV3d *point, Actor *actor, int cone, float reach)
         there = *(actor->attach ? actor_target_position(actor->attach) : &actor->pos);
         if (!(0.0f < reach) || !(vu0_distance(&here, &there) <= reach))
             return 0;
-        return actor_point_in_facing_cone(actor, point, 0, 90.0f) != 0;
+        return actor_point_in_facing_cone(90.0f, actor, point, 0) != 0;
     }
     if (0.0f < reach) {
         here = *point;

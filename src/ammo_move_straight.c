@@ -81,8 +81,8 @@ void ammo_move_straight(Actor *a)
             ((unsigned char *)&S[6])[1] = (r->tint >> 8) & 0xff;
             ((unsigned char *)&S[6])[2] = r->tint & 0xff;
             ((unsigned char *)&S[6])[3] = 128;
-            shot_smoke_streak(&S[2].v, &S[5].v, (unsigned char *)&S[6], 0,
-                              0.10000000149011612f, 1.0f, 0.0f, 1.0f, -128.0f, 0.25f, 0.25f);
+            shot_smoke_streak(0.10000000149011612f, 1.0f, 0.0f, 1.0f, -128.0f, 0.25f, 0.25f,
+                              &S[2].v, &S[5].v, (unsigned char *)&S[6], 0);   /* arguments reordered to the header's: the code's register allocation differs (open: recheck with swap_check) */
         }
         return;
     }

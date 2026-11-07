@@ -5,8 +5,11 @@
 #ifndef SCREEN_H
 #define SCREEN_H
 #include "rlh.h"
+#include "timer_clock.h"   /* clock_accumulate_elapsed */
 #include "anim.h"
 #include "maths.h"
+struct Actor;
+struct ContainerItem;
 
 /* Pad bits that came down this update (named by the export); bit 0x40 is
  * Cross, 0x1000 / 0x4000 are the D-pad's up / down (verified). */
@@ -41,9 +44,9 @@ void game_over_set_state(int r, int g, int b, int frames, int alpha, int hold, i
 void save_set_load_mode(int mode);            /* 0x1cc758 */
 void level_request(unsigned int level);       /* 0x1931f0 */
 void movie_play(const char *name, int a1);    /* 0x158b00 */
-void message_box_set(void);                   /* 0x17b3f8 */
-void receipt_set(void);                       /* 0x179120 */
-void keypad_setup(void);                      /* 0x17ad60 */
+void message_box_set(int first, int second, int third, int fourth, int fifth);   /* 0x17b3f8 (verified: src/message_box_set.c) */
+void receipt_set(void *items, int count);     /* 0x179120 (verified: src/receipt_set.c) */
+void keypad_setup(struct Actor *target, int code);   /* 0x17ad60 (verified: src/keypad_setup.c) */
 
 /* The sliding banner panel the options shell and the death banner share
  * (inferred; one per panel, used by screen_request_*, death_banner_step).
@@ -111,9 +114,9 @@ void mem_layer_pop(int layer);                 /* 0x1bc848 */
 void *automap_show(void);
 void automap_close_reset(void);
 void automap_clear_flag(void);                 /* 0x165648 */
-void message_box_show(void);
-void receipt_show(void);
-void keypad_open(void);
+void message_box_show(char *text, int a1, int a2, int a3, int a4);   /* 0x16a2d8: passes its arguments to message_box_set; the five-argument form is verified from callers and the definition's untouched argument registers (inferred roles) */
+void receipt_show(struct ContainerItem *items, int count);   /* 0x16a350: passes its arguments to receipt_set (inferred) */
+void keypad_open(struct Actor *target, int code);   /* 0x16a390: passes its arguments to keypad_setup (inferred) */
 int inv_quick_slots_active(void);
 
 
@@ -131,7 +134,6 @@ extern CardPrompt card_prompt_state AT(0x41e620);
 extern char *strings_res __attribute__((section(".data")));
 
 int sceCdReadClock(void *clock);              /* library: fills 8 bytes with the disc clock */
-int clock_accumulate_elapsed(void);           /* 0x1b36b8 */
 int screen_depth(void);                       /* 0x16f0e8: how many screens are stacked (inferred) */
 void card_prompt(char *text, int style, int c, int d);   /* 0x17ba98 */
 void screen37_input(void);

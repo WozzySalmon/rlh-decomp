@@ -281,7 +281,7 @@ void creature_update(Actor *actor)
             return;
         if (!(c->actions_mask & 1))
             return;
-        path_node_run_actions(actor, (int)c->route_goal);
+        path_node_run_actions(actor, (PathNode *)c->route_goal);
         return;
     }
     case 0x13:

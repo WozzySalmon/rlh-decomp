@@ -15,8 +15,8 @@
 #include "player.h"
 #include "system.h"
 #include "weapon.h"
+#include "renderware.h"
 
-int RwMatrixUpdate(RwMatrix *matrix);   /* 0x23d1a8 */
 
 static __inline__ float vu0_length(RwMatrix *m)
 {

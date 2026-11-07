@@ -12,8 +12,6 @@
 #include "gameplay.h"
 #include "model.h"
 
-void *RpGeometryLock(void *geometry, int mode);   /* 0x21ef40 */
-void RpGeometryUnlock(void *geometry);            /* 0x21dec0 */
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 

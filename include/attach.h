@@ -36,7 +36,7 @@ int anim_has_joint(AnimState *anim, int joint);                   /* 0x19cae8 */
 void attach_matrix(Attach *attach);                               /* 0x192418 */
 void attach_world_matrix(Attach *attach);                         /* 0x1924f0 */
 void attach_world_position(Attach *attach);                       /* 0x192850 */
-RwV3d *path_point_position(void *attach);                         /* 0x192970 */
+RwMatrix *path_point_position(void *attach);                      /* 0x192970: the attached actor's world matrix (verified: its definition), not a vector; callers read a row by a cast or an offset  */
 RwV3d *actor_target_position(void *attach);                       /* 0x1929b8 */
 void attach_create(Actor *parent, Actor *child, int mode, int joint);   /* 0x192a48 */
 void attach_release(Actor *parent, Actor *child);                 /* 0x192ad8 */

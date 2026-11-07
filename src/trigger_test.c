@@ -4,14 +4,14 @@
  * (verified). The sphere is measured from the trigger's own position,
  * the view cone toward its path point when it has one (verified). */
 #include "actor.h"
+#include "cone.h"
 #include "trigger.h"
+#include "path.h"
 
 #define REGION_TALLEST 1.7f   /* a doubled height over this is used single (known) */
 
 RwV3d *path_point_by_index(int index);
 RwV3d *actor_target_position(void *attach);
-int region_contains_point(RwV3d *at, int region, float height);
-int actor_point_in_facing_cone(Actor *actor, RwV3d *point, int a2, float cone);
 
 int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
 {
@@ -41,11 +41,11 @@ int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
     if (by_flags && trigger_get(trigger->flag_set) && trigger_get(trigger->flag_set2))
         flags_ok = !trigger_get(trigger->flag_clear);
     if (by_region)
-        in_region = region_contains_point(at, trigger->region, height) != 0;
+        in_region = region_contains_point(height, at, trigger->region) != 0;
     if (by_sphere && distance <= trigger->radius)
         in_sphere = 1;
     if (by_facing)
-        facing = actor_point_in_facing_cone(actor, &point, 0, trigger->facing) != 0;
+        facing = actor_point_in_facing_cone(trigger->facing, actor, &point, 0) != 0;
     if (by_flags && !flags_ok)
         return 0;
     if (by_region && !in_region)

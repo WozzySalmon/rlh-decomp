@@ -12,13 +12,13 @@ Actor *player_find_lock_target(Player *p, Actor *prefer, int mode, int flag)
     if (prefer && prefer->class_flags != 4)
         prefer = 0;
     if (flag)
-        return actor_find_target(p, 4, prefer, mode, 180.0f, range);
+        return actor_find_target(&p->actor, 4, prefer, mode, 180.0f, range);
     if ((mode ^ 1) & 1) {
         float d_narrow, d_wide;
         RwV3d *from, *a, *b;
 
-        narrow = actor_find_target(p, 4, prefer, mode, 180.0f, range);
-        wide = actor_find_target(p, 4, prefer, mode, 360.0f, range);
+        narrow = actor_find_target(&p->actor, 4, prefer, mode, 180.0f, range);
+        wide = actor_find_target(&p->actor, 4, prefer, mode, 360.0f, range);
         if (narrow == 0 || wide == 0)
             return narrow ? narrow : wide;
         from = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
@@ -31,5 +31,5 @@ Actor *player_find_lock_target(Player *p, Actor *prefer, int mode, int flag)
             return wide;
         return narrow;
     }
-    return actor_find_target(p, 4, prefer, mode, 360.0f, 999.8f);
+    return actor_find_target(&p->actor, 4, prefer, mode, 360.0f, 999.8f);
 }

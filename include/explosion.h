@@ -47,4 +47,10 @@ int particle_burst_create(int a0, RwV3d *position, void *colour, int a3, int a4,
 float explosion_curve_value(float x, int count, float *keys, float *values);   /* 0x1d5ef0 (src/explosion_curve_value.c may define it) */
 void explosion_update(Actor *actor);   /* 0x1d5f90 */
 
+/* The blast the creature leaves: explosion_spawn 0x1d6870 (args from the
+ * one call here: radius, two floats, the position, 4, three vectors, two
+ * packed colours, a zero; the roles are open). */
+Actor *explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
+                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
+
 #endif

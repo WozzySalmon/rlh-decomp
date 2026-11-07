@@ -3,9 +3,9 @@
  * the call, searches for a target; with none it idles (clip 1) and
  * fidgets, with one within 2.0 and of type 1 it attacks it, else turns
  * towards it. Restores the ranges; always returns 0. */
+#include "cone.h"
 #include "creature.h"
 
-Actor *actor_find_target(Creature *creature, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
 
 int creature_look_around(Creature *creature)
 {
@@ -20,7 +20,7 @@ int creature_look_around(Creature *creature)
     creature->route_goal = 0;
     creature->armor->field_1c = 4;
     creature->armor->field_14 = 8;
-    found = actor_find_target(creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), creature->armor->field_20, 1000.4f);
+    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), creature->armor->field_20, 1000.4f);
     if (found) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         q = found->attach ? actor_target_position(found->attach) : &found->pos;

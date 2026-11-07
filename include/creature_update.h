@@ -35,7 +35,6 @@ void creature_play_alert_clip(Creature *creature, int clip);   /* 0x117290 */
 void creature_queued_shake(Creature *creature);            /* 0x115ab0 */
 void body_enable_collision(Actor *actor);                  /* 0x1a9428 */
 int actor_clip_on_event_frame(Actor *actor);               /* 0x192140 */
-int path_node_run_actions(Actor *actor, int node);         /* 0x1c7598 */
 int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
 int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
 int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
@@ -45,7 +44,6 @@ void actor_step_walk_clip(Actor *actor, int clip, float speed);    /* 0x1988d8 *
 int path_follow_step(Actor *actor, int node);              /* 0x198dd8 */
 int path_step_walk(Actor *actor, RwV3d *point, float radius);      /* 0x199500 */
 int actor_is_weapon(void *actor);                          /* 0x1b3eb8 */
-float anim_clip_length(AnimState *anim);                   /* 0x19deb8 */
 int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
 extern AiRecord creature_default_ai_record AT(0x2b3d70);   /* the AI record a creature has before it is first updated (verified: creature_update compares with it) */
 extern AttackRow creature_pod_attacks[] AT(0x2b5580);      /* attack table of the 0x40 AI flag's hunt (inferred) */

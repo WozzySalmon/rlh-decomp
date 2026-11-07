@@ -16,7 +16,7 @@ void player_run_pending_actions(Player *p)
             } else {
                 p->state = 0x29;
                 if (result == 0 && (p->script_flags & 1))
-                    path_node_run_actions(&p->actor, p->path_node);
+                    path_node_run_actions(&p->actor, (PathNode *)p->path_node);
             }
         }
     }

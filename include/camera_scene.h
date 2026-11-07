@@ -19,7 +19,6 @@ void camera_set_near(Camera *camera, float distance);         /* 0x1a0510 */
 void camera_set_word_30(Camera *camera, float value);         /* 0x1a0700 */
 void camera_set_word_38(Camera *camera, int value);           /* 0x1a0710 */
 void camera_set_shake_enabled(Camera *camera, int flag);      /* 0x1a0718 */
-void camera_set_view_window(Camera *camera, int a1, float f12, float f13, float f14);   /* 0x19fdf0: args inferred from camera_setup's call */
 void camera_set_follow_target(Actor *actor);                  /* 0x1931e8 */
 void fog_set_colour(unsigned int packed);                     /* 0x1d1950 */
 void fog_set_range(float near_distance, float far_distance);  /* 0x1d1970 */

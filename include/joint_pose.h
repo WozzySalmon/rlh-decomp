@@ -3,14 +3,13 @@
 #define JOINT_POSE_H
 #include "rlh.h"
 #include "maths.h"
+#include "renderware.h"
 #include "actor.h"
 #include "attach.h"
 
 void *anim_find_frame_by_id(AnimState *anim, int id);    /* 0x19cf88: a joint's frame of the animation's clump, 0 none (verified use) */
-void frame_copy_matrix(RwMatrix *to, RwMatrix *from);    /* 0x1073c0: copies the matrix of a frame-style record (args verified, role inferred) */
-void RwMatrixUpdate(RwMatrix *m);                        /* 0x23d1a8 */
+void frame_copy_matrix(RwMatrix *to, void *from);    /* 0x1073c0: copies the matrix of a frame-style record (args verified, role inferred) */
 void *RwMatrixScale(RwMatrix *m, RwV3d *scale, int combine);   /* 0x23c930 */
-void *RwFrameTransform(void *frame, RwMatrix *m, int combine); /* 0x2431f0 */
 
 /* The matrix of the joint frame: its modelling matrix is at +0x10 (RenderWare's RwFrame; verified). */
 #define FRAME_MATRIX(frame) ((RwMatrix *)((char *)(frame) + 0x10))

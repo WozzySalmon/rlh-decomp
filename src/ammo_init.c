@@ -6,15 +6,15 @@
  * degrees up, or 45 +- a bell-curve spread with flag 8, along the flat
  * forward; flag 2 or type 124: none), the life in updates (range / speed *
  * 30, -1 without one or with flag 0x80) and calls item_init. */
+#include "attach.h"
 #include "ammo.h"
 #include "weapon.h"
+#include "item.h"
 #include "rand.h"
 
-RwV3d *path_point_position(void *attach);   /* 0x192970 */
 void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8 */
 int particle_trail_alloc(int a0, float f12, float f13);               /* 0x1c3d78 (args inferred) */
 int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned char *b);   /* 0x1c6da0 (args inferred) */
-void item_init(Actor *actor);               /* 0x127508 */
 
 static __inline__ void normalize_vu0(float v[4])
 {

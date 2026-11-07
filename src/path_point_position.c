@@ -3,12 +3,12 @@
  * one (the caller's `attach` is the attachment record). */
 #include "attach.h"
 
-RwV3d *path_point_position(void *record)
+RwMatrix *path_point_position(void *record)
 {
     Attach *attach = record;
 
     if (attach->flags & ATTACH_FOLLOW)
-        return &attach->child->right;
+        return (RwMatrix *)&attach->child->right;
     attach_world_matrix(attach);
-    return &attach->world.right;
+    return &attach->world;
 }

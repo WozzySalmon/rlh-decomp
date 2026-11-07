@@ -6,7 +6,9 @@
  * pushed-out end crosses a wall, the body goes back to its start and
  * keeps its slide. Flags2 bits say whether it met a wall and whether it
  * then moved under 0.01. */
+#include "attach.h"
 #include "body.h"
+#include "collision.h"
 #include "system.h"
 
 #define MOVE_MIN 1e-6          /* squared, and the moved distance (doubles, verified) */
@@ -15,24 +17,14 @@
 #define PUSH_STEP 0.75f        /* x the radius (verified) */
 #define SLIDE_UPDATES 10
 
-typedef struct { float x, z, r; } Circle;   /* the push-out circle (x, z, radius; verified layout) */
 typedef struct { float x, z; } Point2;
-
-float body_radius(Actor *actor);
-void wall_list_init(WallList *walls);
-void wall_list_clear(WallList *walls);
-void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach);
-RwMatrix *path_point_position(void *attach);
-int collision_sweep_world(RwV3d *from, WallList *walls, RwV3d *to, int flag,
-                          float travel, float y, float top);
-int collision_push_out_of_walls(Circle *c, WallList *walls);
 
 void body_collide_walls(Body *b)
 {
     Actor *actor = b->actor;
     float dx, dz, d2, len, left, radius, step, inv, ex, ez, moved = 0.0f, y, top;
     RwV3d from, to, *point, saved;
-    Circle c;
+    XzCircle c;
     Point2 p, q, at;
     int walls, hit, count, i;
 

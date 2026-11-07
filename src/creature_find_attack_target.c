@@ -3,9 +3,9 @@
  * record has a near or sight range, drops candidates its type may not
  * attack, and hands the result to creature_attack_target. 0 and no target
  * when the record has no range. */
+#include "cone.h"
 #include "creature.h"
 
-Actor *actor_find_target(Creature *creature, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
 
 int creature_find_attack_target(Creature *creature)
 {
@@ -17,7 +17,7 @@ int creature_find_attack_target(Creature *creature)
         creature->target = 0;
         return 0;
     }
-    found = actor_find_target(creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), rec->field_20, 1000.4f);
+    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), rec->field_20, 1000.4f);
     type = creature->type;
     if (found) {
         if (type == 25 && found->type != 1 && found->type != 0xc)

@@ -60,6 +60,7 @@ void triangle_normal(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2);             /
 
 PathNode *path_node_by_index(int index);                                        /* 0x1cb6e0 */
 PathNode *actor_nearest_path_node_toward(Actor *from, Actor *to);               /* 0x196638 */
+int path_node_run_actions(Actor *actor, PathNode *target);   /* 0x1c7598: steps along the route toward `target` (0: none); 1 when the actor may carry on, 0 when it was just given a node (verified: its definition). Callers holding the node as an int cast it */
 PathNode *path_node_run_actions2(RwV3d *from, RwV3d *to, int group, float radius);   /* 0x1caef8: the node to walk to from a point toward another (group -2 creatures, -1 any) */
 int path_node_actions_finished(Actor *actor, PathNode *node, int mode);   /* 0x1c7688: runs the node's actions (mode 1 arriving, 2 leaving); 1 when the actor may carry on */
 int path_step_run(Actor *actor, PathNode *node, float radius);                   /* 0x1991f8 */
@@ -100,6 +101,7 @@ typedef struct Region {
 } Region;
 extern Region *region_table AT(0x410990);
 int region_point_in_polygon(float *points, int count, float x, float z);   /* 0x1b9588 */
+int region_contains_point(float height, RwV3d *point, int index);   /* 0x193348: the body at `point` (feet) of `height` is inside region `index` (verified: its definition; `height` is written first because the callers evaluate it first: it is passed in f12 either way, and the argument order changes the built code) */
 
 /* Camera splines: 512 of Spline (0x410a14); points of 0x20 bytes. */
 typedef struct SplinePoint {

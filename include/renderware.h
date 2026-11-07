@@ -2,6 +2,7 @@
 #ifndef RENDERWARE_H
 #define RENDERWARE_H
 #include "rlh.h"
+#include "maths.h"
 
 /* The offset of the game's name plugin in a RenderWare object (gp-0x68e8,
  * set at startup; verified as an offset by model_name_get and
@@ -28,11 +29,15 @@ typedef struct RwBBox {
 } RwBBox;
 
 /* RenderWare functions the model code calls (names from the export). */
-void *RwFrameGetLTM(void *frame);                                          /* 0x243668: the frame's world matrix */
+RwMatrix *RwFrameGetLTM(void *frame);                                      /* 0x243668: the frame's world matrix */
+RwMatrix *RwMatrixUpdate(RwMatrix *m);                                     /* 0x23d1a8: clears bits 16 and 17 of the flags word at m+0xc and returns m (verified: disassembly) */
+void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x2431f0: returns the frame (verified: disassembly) */
+void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
+void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
 void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
 RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
 RwBBox *RwBBoxAddPoint(RwBBox *box, RwV3d *point);                         /* 0x23fac8 */
-void *RpClumpForAllAtomics(void *clump, void *callback, void *data);      /* 0x21d230 */
+void RpClumpForAllAtomics(void *clump, void *callback, void *data);        /* 0x21d230: every caller ignores the result (RenderWare returns the clump) */
 void *RpClumpClone(void *clump);                                           /* 0x21c490 */
 void *RpClumpDestroy(void *clump);                                         /* 0x21d398 */
 void *RpWorldAddClump(void *world, void *clump);                           /* 0x225628 */

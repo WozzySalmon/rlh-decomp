@@ -7,6 +7,7 @@
 #include "actor.h"
 #include "gameplay.h"
 #include "save.h"
+#include "scriptent.h"   /* spawn_tick, spawn_copy */
 
 int trigger_get(int n);
 void scriptent_update_common(Actor *actor);            /* 0x102748 */
@@ -42,8 +43,6 @@ typedef struct ActorSpawnData {
 } ActorSpawnData;
 #define ACTOR_SPAWN_DATA(actor) ((ActorSpawnData *)((char *)(actor) + 0x168))
 
-int spawn_tick(Actor *actor);                          /* 0x103b98 */
-int spawn_copy(Actor *actor, void *data);              /* 0x103268 */
 
 /* The spawn-closest entity. */
 typedef struct SpawnClosestData {

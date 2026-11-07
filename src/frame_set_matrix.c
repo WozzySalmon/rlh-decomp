@@ -1,7 +1,5 @@
 /* frame_set_matrix 0x1cfc18: copies a matrix's rotation rows and position (not its flag and pad words) into a RenderWare frame's matrix, then calls RwMatrixUpdate on it. */
-#include "maths.h"
-
-void *RwMatrixUpdate(RwMatrix *matrix);   /* 0x23d1a8 */
+#include "renderware.h"
 
 void frame_set_matrix(RwMatrix *source, void *frame_matrix)
 {

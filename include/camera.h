@@ -51,4 +51,10 @@ void camera_set_section(Camera *camera, int section);   /* 0x1a0680 */
  * sound-camera-rules.md; argument order verified from creature_queued_shake). */
 void camera_shake(Camera *camera, float amplitude, float period, float decay, float duration);
 
+/* A window rectangle in pixels: x, y, width, height (verified: camera_set_view_window). */
+typedef struct WindowRect { int x, y, width, height; } WindowRect;
+/* 0x19fdf0: sets the view window from two angles in degrees and an aspect ratio, or from `rect` (null: the raster's)
+ * (verified: its definition; callers pass 0, the angle twice and the aspect). */
+void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float fov_y, float aspect);
+
 #endif

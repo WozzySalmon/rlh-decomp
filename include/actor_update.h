@@ -3,6 +3,7 @@
  * disassembly (verified) unless marked. */
 #ifndef ACTOR_UPDATE_H
 #define ACTOR_UPDATE_H
+#include "attach.h"   /* path_point_position */
 #include "rlh.h"
 #include "actor.h"
 #include "gameplay.h"
@@ -33,7 +34,6 @@ void actor_query_state(Actor *actor, int *question); /* 0x18fa28: the question n
 int actor_attacked_by_type(Actor *actor, int type);  /* 0x18f8c0 */
 int persist_slot_query(Actor *actor, int kind);      /* 0x18f9a8 (the export's name) */
 
-RwV3d *path_point_position(void *attach);           /* 0x192970 */
 RwV3d *actor_target_position(void *target);         /* 0x1929b8 */
 
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: 1 when the joint was found */

@@ -1,9 +1,9 @@
 /* anim_bind_clip_hierarchy 0x19cc70: starts the lower clip on the model's frame animation: stops the playing one (blending its pose into the "blend" track first when mode 0x10 is set), picks the start time (loop frame 0x40, frame counter 0x400, one frame 0x800) and starts the clip's animation by its name (anim_clip_special_rate's word) with the record's rate; on success marks it playing and samples the root (or, for modes 0x808, restarts at once). Ends by clearing the frame counter and loading the group's start record. */
 #include "anim_frames.h"
+#include "anim_hierarchy_types.h"
 
 int rw_frameanim_start_named(void *clump, const char *name, float time, int loop, int a3);   /* 0x219708: returns success (inferred) */
 void anim_clip_start(AnimState *anim, const char *name);                                   /* 0x19ced0 */
-int anim_root_sample(AnimState *anim);                                                     /* 0x19d7f8 */
 
 void anim_bind_clip_hierarchy(AnimState *anim)
 {

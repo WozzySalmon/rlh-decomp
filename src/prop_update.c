@@ -84,7 +84,7 @@ void prop_update(Actor *actor)
         RwV3d dir;
         int idx;
 
-        if (fabsf(diff) < fabsf(rate)) {
+        if (__builtin_fabsf(diff) < __builtin_fabsf(rate)) {
             p->turn_angle = p->turn_target;
             p->turning = 0;
         } else {

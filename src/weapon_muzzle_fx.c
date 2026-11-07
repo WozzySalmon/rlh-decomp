@@ -3,15 +3,14 @@
  * every shot). Other weapons whose mode_flags have 0x200 (and not 0x40 on an
  * alternate shot): optionally a smoke streak (0x800), a flash light actor
  * (made once, then moved and re-fired), and the muzzle effect. */
+#include "actor_create.h"
+#include "attach.h"
+#include "ammo.h"
+#include "effect_start.h"
 #include "weapon.h"
 
-int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint);   /* 0x17c480 */
 void effect_stop(int handle, int a1);                                  /* 0x17d840 */
 void muzzle_light_template(int word8, float word10, float word12);   /* 0x145280 */
-Actor *actor_create(int kind, int a1, RwV3d *pos, void *matrix, void *data, int a5, int a6);   /* 0x18b988 */
-RwV3d *path_point_position(void *attach);                              /* 0x192970 */
-void shot_smoke_streak(float f12, float f13, float f14, float f15, float f16, float f17, float f18,
-                       RwV3d *position, RwV3d *back, unsigned char *colour, RwV3d *scaled);   /* 0x1df3f8; arguments inferred from the disassembly */
 
 void weapon_muzzle_fx(Weapon *weapon, int alt)
 {
@@ -72,7 +71,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         pos = muzzle;
         shot_smoke_streak(0.019999999552965164f, 0.3333333432674408f, 0.0f, 1.3200000524520874f,
                           (float)(-(int)colour[3]) / 0.3333333432674408f, 0.25f, 0.25f,
-                          &pos, &back, colour, &scaled);
+                          &pos, &back, colour, (int)&scaled);
     }
 
     if (!weapon->effect_actor) {

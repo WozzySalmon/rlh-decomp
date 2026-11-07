@@ -2,8 +2,10 @@
  * Offsets are from the disassembly (verified) unless marked. */
 #ifndef WATER_H
 #define WATER_H
+#include "attach.h"   /* path_point_position */
 #include "rlh.h"
 #include "maths.h"
+#include "renderware.h"
 #include "system.h"
 #include "actor.h"
 #include "camera.h"
@@ -107,8 +109,6 @@ void water_shot_ripple(Actor *water, RwV3d *point, float strength);    /* 0x1e6d
 int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset);   /* 0x1e2510 */
 int water_add_ripple(int grid_index, RwV3d *relative_position, float strength);   /* 0x1e4150 */
 void *model_first_atomic(void *clump);                                 /* 0x1c1e08 */
-void *RpGeometryLock(void *geometry, int mode);                        /* 0x21ef40 */
-void RpGeometryUnlock(void *geometry);                                 /* 0x21dec0 */
 int serialize_u32(void *field, char *buffer, int mode);
 int serialize_actor_base(Actor *actor, char *buffer, int mode);
 int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);
@@ -123,7 +123,6 @@ void actor_sound_stop(int handle, float fade);                         /* 0x1951
 float rand_float_range(float low, float high);                         /* 0x1cf700 */
 int trigger_get(int n);                                                /* 0x192fd0 */
 void trigger_set(int n, int value);                                    /* 0x193000 */
-RwV3d *path_point_position(void *attach);                              /* 0x192970 */
 void body_place_from_matrix(Body *b);                                  /* 0x1a5c28 */
 void collision_sheet_walls(Body *b);                                   /* 0x1a60d8 */
 

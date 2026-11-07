@@ -22,4 +22,10 @@ int actor_can_target(float max_distance, Actor *self, Actor *target, float *dist
 int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind);   /* 0x1966b8 */
 int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *behind);   /* 0x1968c0 */
 
+/* Picks a target for `self` among the actors of the classes in `cls` (see
+ * src/actor_find_target.c for `prefer`, `flag`, `angle`, `range`). Callers
+ * holding a Player, Creature or Npc pass the record as an Actor *
+ * (verified: its definition and the disassembly). */
+Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float angle, float range);   /* 0x196048 */
+
 #endif

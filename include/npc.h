@@ -150,7 +150,7 @@ void npc_init_stats(Actor *actor, char *type_record, char *spawn_record);   /* 0
 void body_use_joint_sphere(Actor *actor);                          /* 0x1a7858 */
 void npc_take_pending_item(Actor *actor);                          /* 0x1317c0 */
 Actor *actor_of_kind_type(int kind, int type);                     /* 0x192cc0 */
-void actor_give_control(Actor *actor, int a1);                     /* 0x192398 */
+void actor_give_control(Actor *actor, Actor *target);             /* 0x192398: takes control from `actor`, gives it to `target` (0: the first kind 5 type 1 actor) (verified: its definition) */
 int npc_talk_clip(Actor *actor);                                   /* 0x130fb0 */
 int npc_clip_interruptible(Actor *actor);                          /* 0x130bc8 */
 void npc_start_clip_unless_playing(Actor *actor, int clip, int mode);   /* 0x130dd0 */
@@ -161,9 +161,7 @@ int actor_route_to_node(Actor *actor, int index);                  /* 0x194000 *
 int actor_clip_frame(Actor *actor);                                /* 0x192110 */
 int actor_clip_done(Actor *actor);                                 /* 0x1920e0 */
 int actor_follow_step(Actor *actor, int a1);                       /* 0x19a2c0 */
-float anim_clip_length(AnimState *anim);                         /* 0x19deb8: the playing clip's length in seconds (inferred from its use) */
 int voice_over_is_playing(int handle);                             /* 0x155d50 */
-int path_node_run_actions(Actor *actor, int node);                 /* 0x1c7598 */
 void body_use_cylinder(Actor *actor);                              /* 0x1a78d0 */
 void actor_step_walk_clip(Actor *actor, int clip, float speed);    /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
 void actor_step_run_clip(Actor *actor, int clip, float speed);     /* 0x1989c8 */

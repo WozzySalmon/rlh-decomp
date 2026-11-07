@@ -42,7 +42,7 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
         *data = 1;
         return 1;
     } else if (message == 1) {
-        *reply = spawn_copy(actor, data);
+        *reply = spawn_copy(actor, (int)data);
     } else if (d->busy) {
         for (i = 0; i < *actor_list_count; i++) {
             a = actor_list_at(&actor_list, i);

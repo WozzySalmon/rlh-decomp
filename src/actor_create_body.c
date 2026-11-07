@@ -27,7 +27,7 @@ void actor_create_body(Actor *actor)
 
     if (actor->kind == 9) {
         body->sweep_enabled = 0;
-        body->pre_cb = (void (*)(Body *))collision_box_walls;
+        body->pre_cb = collision_box_walls;
     } else {
         body->sweep_enabled = 1;
         body->pre_cb = body_place_from_matrix;

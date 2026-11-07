@@ -142,6 +142,7 @@ void *RpSkinGeometryGetSkin(void *geometry);               /* 0x1f2d88 */
 void *anim_clip_find(int group, int clip, ClipRecord **record);   /* 0x19abc0 */
 
 AnimState *anim_pool_alloc(void);                         /* 0x19a800 */
+float anim_clip_length(AnimState *anim);                  /* 0x19deb8: the playing clip's length in seconds, 0 with none (verified: definition reads interp +8 -> clip +0xc) */
 void model_instance_free(AnimState *anim);                /* 0x1c1ce0 */
 void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags);   /* 0x1c1a48: args inferred */
 void anim_init_record(AnimState *anim, RwV3d *start);     /* 0x19dba0: args inferred */

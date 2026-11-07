@@ -32,7 +32,7 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     end.x = e.x + step.x;
     end.y = e.y + step.y;
     end.z = e.z + step.z;
-    hit = actor_segment_query(0, look, &end, &e, 108, camera->words.distance + 0.5f);
+    hit = actor_segment_query(camera->words.distance + 0.5f, 0, look, &end, &e, 108);
     if (hit) {
         near_hit = 1;
         if (*(int *)((char *)hit + 0x20) == KIND_DOOR)

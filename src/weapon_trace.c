@@ -9,12 +9,10 @@
  * 2 otherwise, and 0 (after an actor) or 4 (no actor) when it is 0.
  * Verified from the disassembly; the roles are inferred. */
 #include "weapon.h"
+#include "collision.h"
 #include "camera_actor.h"
 
-int hit_surface_word(int *object);   /* 0x1d33e8 */
 int actor_target_index(Actor *actor);   /* 0x18c428 */
-int collision_trace_ray_surface(RwV3d *from, RwV3d *to, RwV3d *out_normal, RwV3d *out_point,
-                                float *out_t, int *out_surface, int world_only, int start);
 
 int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *actor_point, RwV3d *point, int flag, int flag2)
 {
@@ -26,7 +24,7 @@ int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *
 
     flag = flag != 0;
     mode = flag2 ? (flag | 0x3a) : (flag | 0x38);
-    *actor_hit = (int)actor_segment_query((int)shooter, from, to, actor_point, mode, 9.999999933815813e+36f);
+    *actor_hit = (int)actor_segment_query(9.999999933815813e+36f, shooter, from, to, actor_point, mode);
     start = shooter ? actor_target_index(shooter) : -1;
     if (*actor_hit) {
         RwV3d a, b, hit;
