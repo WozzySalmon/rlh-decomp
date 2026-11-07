@@ -17,12 +17,14 @@ savestate (the port's scripts/expected.toml, [holdout]).
 """
 import json
 import os
+import struct
 import sys
 
 from paths import REPO, ELF
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "r5900"))   # this repo's copy of the port's interpreter
 sys.path.insert(0, os.path.join(REPO, "scripts"))
+import disc  # noqa: E402
 import r5900  # noqa: E402
 import ps2_reference  # noqa: E402
 import rlh_trace  # noqa: E402
@@ -43,6 +45,10 @@ SCREEN_COUNT, SCREENS = 0x40FC7C, 0x41DFE0   # the screen stack (rlh_state)
 VBLANK_SEEN = 0x416F70 - 0x7430  # where wait_vblank keeps the count it started from
 WAIT_SOUND = 0x15E838            # sound_wait_for_sync_flag: spins until SOUND_SYNC is set
 SOUND_SYNC = 0x416F70 - 0x7434   # set by sound_iop_report_handler when the IOP reports back
+CD_SEARCH_FILE = 0x1F77F0        # sceCdSearchFile(file, name): the IOP looks a file up on the disc
+STREAM_OPEN = 0x160CD8           # sound_stream_open(sector, count, buffer): only stream_read_range_start's (verified: its one caller)
+STREAM_WAIT = 0x160E20           # sound_stream_wait(channel): only stream_read_range_wait's (verified: its one caller)
+STREAM_DONE = 0x3BCB30           # set by the read's end callback 0x1d9370 (verified: its one store)
 
 
 class Mem:
@@ -72,7 +78,56 @@ def prepare(e, vu_r):
     e.stubs[DEBUG_WRITE] = lambda m: m.s(2, m.r[5] & 0xFFFFFFFF)
     e.stubs[WAIT_VBLANK] = vblank
     e.stubs[WAIT_SOUND] = lambda m: m.w32(SOUND_SYNC, 1)
+    streams(e)
     return e
+
+
+_DISC = []
+
+
+def streams(e):
+    """The disc reads the game streams world sections with
+    (stream_read_range_start), served from the disc image (`disc`; nothing
+    when there is none): the IOP finds the file and the sectors arrive in
+    the stream buffer at once, as if the read had finished before the next
+    instruction. `sceCdSearchFile` fills the file record (its first sector,
+    size, name and date: verified against the records two savestates hold) and returns 1, or 0
+    for no such file. `sound_stream_open` copies the sectors, sets the flag
+    the read's end callback sets and returns stream channel 1 (what the IOP
+    would pick is open; the stream channels' own records are left alone).
+    `sound_stream_wait` returns at once."""
+    if not _DISC:
+        path = disc.iso_path()
+        _DISC.append(disc.Disc(path) if path else None)
+    d = _DISC[0]
+    if d is None:
+        return
+
+    def search(m):
+        name = bytes(m.mem[m.r[5] & 0x1FFFFFFF:(m.r[5] & 0x1FFFFFFF) + 128]).split(b"\0")[0].decode("latin-1")
+        r = d.find(name)
+        if r is None:
+            m.s(2, 0)
+            return
+        at = m.r[4] & 0xFFFFFFFF
+        y, mo, day, h, mi, sec = r["date"][:6]
+        year = 1900 + y
+        rec = (struct.pack("<II", r["lsn"], r["size"]) + r["name"].encode("latin-1")[:15].ljust(16, b"\0")
+               + bytes([0, sec, mi, h, day, mo, year & 0xFF, year >> 8]))
+        for k in range(0, len(rec), 4):
+            m.w32(at + k, int.from_bytes(rec[k:k + 4], "little"))
+        m.s(2, 1)
+
+    def stream_open(m):
+        sector, count, buf = m.r[4] & 0xFFFFFFFF, m.r[5] & 0xFFFFFFFF, m.r[6] & 0x1FFFFFFF
+        data = d.sectors(sector, count)[:max(0, PS2_RAM - buf)]
+        m.mem[buf:buf + len(data)] = data
+        m.w32(STREAM_DONE, 1)
+        m.s(2, 1)
+
+    e.stubs[CD_SEARCH_FILE] = search
+    e.stubs[STREAM_OPEN] = stream_open
+    e.stubs[STREAM_WAIT] = lambda m: m.s(2, 0)
 
 
 def vblank(m):
