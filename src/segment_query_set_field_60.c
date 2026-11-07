@@ -1,0 +1,7 @@
+/* segment_query_set_field_60 0x1974f8: stores field +0x60. */
+#include "path.h"
+
+void segment_query_set_field_60(SegmentQuery *query, int value)
+{
+    query->field_60 = value;
+}
