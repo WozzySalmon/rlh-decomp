@@ -1,0 +1,545 @@
+/* creature_update 0x123938: one update of a creature. The first-update
+ * housekeeping (AI record, formation, timeout, regeneration, timers,
+ * death), the boss behaviours, then the AI state machine: one case per
+ * state (Creature.state), each a step of a walk, a clip, an attack or a
+ * script, ending by setting the next state. Every case returns; the ones
+ * that finish a walk set state 0xd (idle). Labels: verified from the
+ * disassembly unless marked. */
+#include "creature_update.h"
+#include "anim.h"
+#include "screen.h"
+#include "maths.h"
+#include "trigger.h"
+#include "path.h"
+#include "gameplay.h"
+
+#define CREATURE_TIMER(c) (*(float *)&(c)->field_250)    /* seconds, counted down in 1/30 steps (creature_init clears it) */
+#define CREATURE_REACH(c) (*(float *)&(c)->field_1d0)    /* the radius / speed a walk state is given (cts_change_actor_state command 14) */
+#define CREATURE_AI(c)    ((AiRecord *)(c)->link)        /* +0x24c really holds the AI record (creature_ai_record) */
+#define STEP 0.033333335f                                 /* 1/30 second */
+
+#define OFF(f, o) typedef char creature_update_assert_##f[(((int)&((Creature *)0)->f) == (o)) ? 1 : -1];
+OFF(life_flags, 0x170) OFF(actions_count, 0x1b8) OFF(actions_mask, 0x1c0) OFF(attack_cache, 0x1c4)
+OFF(held_item, 0x1e4) OFF(hold_trigger, 0x1ec) OFF(voice_handle, 0x204) OFF(enable_flag, 0x208)
+OFF(regen_amount, 0x220) OFF(field_240, 0x240) OFF(field_250, 0x250) OFF(state, 0x270)
+OFF(prev_state, 0x274) OFF(target, 0x27c) OFF(move_target, 0x280) OFF(route_goal, 0x294)
+OFF(link, 0x24c) OFF(partner, 0x23c) OFF(ai_flags, 0x238) OFF(formation_index, 0x230)
+
+static RwV3d *position_of(Actor *a)
+{
+    return a->attach ? actor_target_position(a->attach) : &a->pos;
+}
+
+void creature_update(Actor *actor)
+{
+    Creature *c = (Creature *)actor;
+    AiRecord *ai;
+    AiInfo *info;
+    int state;
+    int regen;
+    float limit, value, t;
+    RwV3d point, from;
+    char frame_pad[48];   /* the original's frame is 192 bytes; a callee stores a pointer into its own stack in a new actor (actor_init, kind 19 +0x258), so the frame size shows in memory */
+
+    __asm__ __volatile__("" : : "r"(frame_pad) : "memory");
+    if (c->flags & 2) {
+        if (c->link == 0)
+            c->link = (struct CreatureLink *)creature_ai_record(c->type, c->anim->group);
+        if (c->formation_index >= 0) {
+            if (!creature_join_formation(c))
+                c->formation_index = -1;
+        }
+    }
+    if (c->life_flags & 0x10000000)
+        creature_timeout_delete(c);
+    c->flags2 &= 0xfffff9ff;
+    if (c->state != 0x8000001 && c->target)
+        actor_send_message(c->target, actor, 0x4a, 0, 0);
+    if (!trigger_get(c->enable_flag)) {
+        creature_set_clip(c, 1, 0x11);
+        return;
+    }
+
+    ai = CREATURE_AI(c);
+    regen = c->regen_amount;
+    info = ai->info;
+    if (regen) {
+        if (update_counter % 30 == 0) {
+            state = c->state;
+            if (state != 0x8000008 && state != 0x8000027 && state != 0x1800000b) {
+                limit = (float)c->field_180 * ((float)c->field_21c * 0.01f);
+                if ((float)c->field_240 < limit) {
+                    value = (float)(c->field_240 + regen);
+                    if (value < limit)
+                        t = value;
+                    else
+                        t = limit;
+                    c->field_240 = (int)t;
+                }
+            }
+        }
+    }
+    if (CREATURE_TIMER(c) > 0.0f)
+        CREATURE_TIMER(c) = CREATURE_TIMER(c) - STEP;
+
+    if (c->health <= 0 && !(c->state & 0x24000000)) {
+        creature_enter_dead_state(c);
+    } else if (ai->word_0c == 3) {
+        int handled = 0;
+        switch (c->anim->group) {
+        case 0x57: handled = boss57_update(c, boss_stage); break;
+        case 0x58: handled = boss58_update(c, boss_stage); break;
+        case 0x5a: handled = boss5a_update(c, boss_stage); break;
+        case 0x5b: handled = boss_bfg_behaviour(c, boss_stage); break;
+        case 0x5c: handled = boss5c_update(c, boss_stage); break;
+        case 0x5e: handled = boss5e_update(c, boss_stage); break;
+        }
+        if (handled)
+            return;
+    }
+
+    state = c->state;
+    switch (state) {
+    case 0x8000008:
+        creature_reaction_update(c, 0, 1);
+        return;
+    case 0x8000027:
+        creature_reaction_update(c, 1, 1);
+        return;
+    case 0x8000026:
+        creature_reaction_update(c, 1, 0);
+        return;
+    case 0x8000010:
+    case 0x1800000b:
+        if (!actor_clip_done(actor))
+            return;
+        c->anim->rate = 1.0f;
+        if (c->prev_state == 0x8000010 || c->prev_state == 0 || c->prev_state == 0x8000026)
+            goto idle;
+        creature_set_state(c, c->prev_state);
+        return;
+    case 4:
+        creature_alert(c);
+        return;
+    case 0x40000003:
+        actor_step_walk_clip(actor, 0x29, c->armor->field_04);
+        return;
+    case 0x80000006:
+        actor_step_run_clip(actor, 0x2a, c->armor->field_08);
+        return;
+    case 0x14:
+        actor_play_and_turn_in_place(actor, 0x12, c->armor->field_10);
+        return;
+    case 0x15:
+        actor_play_and_turn_in_place_reverse(actor, 0x11, c->armor->field_10);
+        return;
+    case 0x16:
+        if (actor_turn_toward_point(actor, &c->move_target, 0))
+            c->state = 0xd;
+        return;
+    case 0x17:
+        if (c->target) {
+            if (!actor_turn_toward_point(actor, position_of(c->target), 0))
+                return;
+        }
+        creature_set_clip(c, 1, 0x11);
+        goto idle;
+    case 0x18:
+        if (c->anim->clip != 1) {
+            actor_start_clip(actor, 1, 0x11);
+            return;
+        }
+        c->field_248 = c->field_248 - STEP;
+        if (!(c->field_248 <= 0.0f))
+            return;
+        if (c->target) {
+            creature_set_state(c, 0x13);
+            return;
+        }
+        goto idle;
+    case 0x19:
+        if (c->anim->clip != 0xa9)
+            creature_set_clip(c, 1, 0x11);
+        if (voice_over_is_playing(c->voice_handle))
+            return;
+        creature_set_state(c, c->prev_state);
+        c->hold_trigger = 0;
+        return;
+    case 0x1a:
+        if (c->flags2 & 0x1000000) {
+            if (actor_clip_on_event_frame(actor))
+                creature_queued_shake(c);
+        }
+        if (c->anim->clip == 0xd0) {
+            int frame = actor_clip_frame(actor);
+            if (frame != (int)(anim_clip_length(c->anim) * 30.0f))
+                return;
+            c->field_1e8 = c->field_1e8 - 1.0f;
+            if (!(c->field_1e8 < 1.0f))
+                return;
+            c->anim->playing = 0;
+            creature_set_state(c, c->prev_state);
+            return;
+        }
+        if (!actor_clip_done(actor))
+            return;
+        creature_set_state(c, c->prev_state);
+        return;
+    case 0x1b: {
+        int done = 0;
+        if (c->anim->clip != 0xa9)
+            creature_set_clip(c, 1, 0x11);
+        if (c->hold_trigger)
+            done = trigger_get(c->hold_trigger) != 0;
+        t = c->field_1e8;
+        if (t > 0.0f) {
+            t = t - STEP;
+            done = 1;
+            c->field_1e8 = t;
+            if (!(t <= 0.0f))
+                done = 0;
+        } else if (t < 0.0f) {
+            t = t + 1.0f;
+            done = 1;
+            c->field_1e8 = t;
+            if (!(t >= 0.0f))
+                done = 0;
+        }
+        if (!done)
+            return;
+        creature_set_state(c, c->prev_state);
+        c->field_1e8 = 0.0f;
+        c->hold_trigger = 0;
+        return;
+    }
+    case 0x1c:
+        if (!actor_clip_done(actor))
+            return;
+        actor_start_clip(actor, 0xa9, 0x11);
+        creature_set_state(c, 0xf);
+        return;
+    case 0x1d:
+    case 0x1e:
+        if (c->anim->clip != 0x7b)
+            actor_start_clip(actor, 0x7b, 0x12);
+        if (!actor_clip_on_event_frame(actor))
+            return;
+        if (c->held_item)
+            actor_send_message(c->held_item, actor, 1, c->state == 0x1e, 0);
+        c->prev_state = 0xd;
+        c->state = 0x1a;
+        return;
+    case 0x1f:
+        if (actor_move_direct(actor, &c->move_target, CREATURE_REACH(c)))
+            goto idle;
+        return;
+    case 0x21:
+    case 0x22:
+    case 0x23:
+        creature_ambush_wait(c);
+        return;
+    case 0x29:
+        creature_look_around(c);
+        return;
+    case 0:
+        return;
+    case 0xa:
+        creature_formation_step(c);
+        return;
+    case 0xc:
+        if (c->health != c->armor->max_health)
+            return;
+        creature_set_state(c, 0xd);
+        if (c->link == (struct CreatureLink *)&creature_default_ai_record)
+            c->link = (struct CreatureLink *)creature_ai_record(c->type, c->anim->group);
+        return;
+    case 0xd:
+    case 0xe:
+    case 0xf:
+        creature_idle_update(c);
+        return;
+    case 0x11: {
+        void *actions = (void *)c->override_state;
+        Actor *result = (Actor *)script_run_actions(actor, actions, c->actions_count, c->actions_mask,
+                                                    &c->actions_cursor);
+        if (result == actor)
+            return;
+        if (actions != (void *)c->override_state)
+            return;
+        c->override_state = 0;
+        if (c->state != 0x11)
+            return;
+        if (c->field_18c == -1) {
+            if (c->prev_state == 0xe || c->prev_state == 0xf)
+                c->state = c->prev_state;
+            else
+                c->state = 0xd;
+            return;
+        }
+        c->state = 0x40000001;
+        if (result)
+            return;
+        if (!(c->actions_mask & 1))
+            return;
+        path_node_run_actions(actor, (int)c->route_goal);
+        return;
+    }
+    case 0x13:
+        if (info->flags & 0x40) {
+            if (!creature_hunt_step(c))
+                return;
+            if (c->anim) {
+                if (c->anim->clip != 0xa9) {
+                    AttackRecord *rec = creature_attack_by_index(c->type, creature_pod_attacks, ((Actor *)c)->model, 0);
+                    if (!rec) {
+                        c->state = 0x38000025;
+                        CREATURE_TIMER(c) = 1.0f;
+                        return;
+                    }
+                    actor_start_clip(actor, rec->clip, 0x12);
+                    CREATURE_TIMER(c) = anim_clip_length(c->anim) + 1.0f;
+                    c->anim->root_scale = 0.0f;
+                }
+            }
+            c->state = 0x38000025;
+            c->flags2 |= 0x10000;
+            return;
+        }
+        if (!(info->flags & 0x1f)) {
+            creature_flee_or_hold(c);
+            return;
+        }
+        if (!creature_sight(c))
+            return;
+        if (c->attack_cache == 0)
+            goto set_idle_state;
+        if (creature_gun_ready(c)) {
+            AttackRecord *rec = (AttackRecord *)c->attack_cache;
+            actor_start_clip(actor, rec->clip, ((int *)rec)[5] == 6 ? 0x401 : 2);
+            c->flags2 &= 0xffffbfff;
+            c->state = 0x8000001;
+            return;
+        }
+        if (c->anim && c->anim->clip == 0x36)
+            actor_start_clip(actor, 0x9b, 1);
+        return;
+    case 0x8000001:
+        creature_melee_hit(c);
+        return;
+    case 0x8000002:
+        if (!actor_clip_done(actor))
+            return;
+        if (c->target) {
+            creature_set_state(c, 0x13);
+            return;
+        }
+        goto idle;
+    case 0x4000007:
+        creature_dead_fade_step(c);
+        return;
+    case 0x1c000009:
+        c->partner = 0;
+        c->anim->upper_playing = 0;
+        if (!actor_clip_done(actor))
+            return;
+        if (actor->owner) {
+            if (actor->owner->kind == 3 && *(Actor **)((char *)actor->owner + 0x1d8) == actor)
+                creature_place_pods(actor->owner);
+        }
+        ai = creature_ai_record(c->type, c->anim->group);
+        info = ai->info;
+        if ((c->flags2 & 0x40) && c->anim->clip != 0xdf) {
+            if ((int)info->flags < 0) {
+                c->state = 0x4000007;
+                creature_self_destruct(c);
+            } else {
+                c->state = 0x4000028;
+            }
+            return;
+        }
+        c->flags &= 0xfeffffff;
+        if (c->death_effect == 0)
+            return;
+        if (c->anim->clip == 0xdf)
+            return;
+        effect_start(actor, c->death_effect, 0.0f, position_of(actor), 0, 0);
+        return;
+    case 0x40000005:
+        if (actor_walk_until_distance(actor, &c->move_target, CREATURE_REACH(c)))
+            goto idle;
+        return;
+    case 0x40000006:
+        if (path_step_walk(actor, &c->move_target, CREATURE_REACH(c)))
+            goto idle;
+        return;
+    case 0x8000000a:
+        if (path_step_run(actor, (PathNode *)&c->move_target, CREATURE_REACH(c)))
+            goto idle;
+        return;
+    case 0x80000008:
+        if (actor_keep_away(actor, &c->move_target, CREATURE_REACH(c)))
+            goto idle;
+        return;
+    case 0x80000005:
+        if (!actor_keep_away(actor, &c->move_target, CREATURE_REACH(c)))
+            return;
+        if (c->target) {
+            creature_attack_target(c, c->target);
+            return;
+        }
+        goto idle;
+    case 0x80000004:
+        creature_follow_path_target(c);
+        return;
+    case 0x80000007:
+        if (path_follow_step(actor, 0))
+            c->state = 0xd;
+        return;
+    case 0x40000004:
+        if (path_follow_step(actor, 1))
+            c->state = 0xd;
+        return;
+    case 0x40000002:
+        creature_search(c);
+        return;
+    case 0x80000009:
+        if (creature_find_attack_target(c))
+            return;
+        if (actor_follow_route_to_point(actor, &c->move_target))
+            return;
+        goto idle;
+    case 0x40000001:
+        if (creature_find_attack_target(c))
+            return;
+        if (!path_follow_step(actor, c->field_1f4))
+            return;
+        goto idle;
+    case 0x3800000c:
+    case 0xb8000001:
+        creature_jump_update(c);
+        return;
+    case 0xb8000003:
+        if (!actor_clip_done(actor))
+            return;
+        body_enable_collision(actor);
+        if (c->health > 0)
+            goto idle;
+        {
+            int clip = creature_start_death_clip(c);
+            if (clip)
+                actor_start_clip(actor, clip, 0x12);
+        }
+        c->state = 0x1c000009;
+        if (c->held)
+            c->held[5] = 0;
+        return;
+    case 0xb8000002:
+        if (c->anim->clip != 0x8f) {
+            actor_start_clip(actor, 0x8f, 0x12);
+            return;
+        }
+        if (!actor_clip_done(actor))
+            return;
+        c->state = 0x18;
+        c->field_248 = 0.5f;
+        return;
+    case 0x18000003:
+        if (c->anim->clip != 0xe5) {
+            actor_start_clip(actor, 0xe5, 0x11);
+            return;
+        }
+        if (c->anim->frame <= c->anim->record->loop_frame)
+            return;
+        c->field_248 = c->field_248 - STEP;
+        if (c->field_248 >= 0.0f) {
+            c->flags2 |= 0x200;
+            if (!c->target)
+                return;
+            point = *position_of(c->target);
+            actor_turn_at_rate(actor, &point, 0, c->armor->field_10);
+            return;
+        } else {
+            int close = 0;
+            CREATURE_TIMER(c) = 3.0f;
+            if (c->target) {
+                from = *position_of(actor);
+                point = *position_of(c->target);
+                close = vu0_distance(&from, &point) < 5.0f;
+            }
+            if (close) {
+                creature_attack_target(c, c->target);
+                return;
+            }
+            creature_play_alert_clip(c, 100);
+            c->ai_flags |= 1;
+            return;
+        }
+    case 0x18000020:
+        if (c->anim->clip != 0x62)
+            actor_start_clip(actor, 0x62, 0x12);
+        if (actor_clip_on_event_frame(actor)) {
+            Actor *held = c->held_item;
+            if (held->type == 0x3b) {
+                actor_send_message(held, actor, 0x4e, 0, 0);
+            } else {
+                actor_send_message(held, actor, 6, 0, 0);
+                creature_attach_weapon(c, c->held_item, c->type != 0x1f ? 0x433 : 0x3fc);
+                if (actor_is_weapon(c->held_item)) {
+                    char *data = (char *)c->held_item + 0x168;
+                    *(int *)(data + 0x2c) = (int)((float)*(int *)(data + 0x2c) * c->gun_damage_scale
+                                                      * creature_damage_factor(c->template_model) + 0.5f);
+                    *(int *)(data + 0x5c) = (int)((float)*(int *)(data + 0x5c) * c->gun_damage_scale
+                                                      * creature_damage_factor(c->template_model) + 0.5f);
+                }
+                c->prev_state = 0xd;
+            }
+        }
+        if (!actor_clip_done(actor))
+            return;
+        creature_set_state(c, c->prev_state);
+        return;
+    case 0x98000000:
+        if (actor_clip_done(actor)) {
+            CREATURE_TIMER(c) = 3.0f;
+            if (!c->target)
+                goto idle;
+            c->ai_flags |= 1;
+            creature_set_state(c, 0x13);
+            return;
+        }
+        c->flags2 |= 0x400;
+        if (!c->target)
+            return;
+        c->flags2 |= 0x40000000;
+        point = *position_of(c->target);
+        actor_turn_at_rate(actor, &point, 0, c->armor->field_10);
+        return;
+    case 0x9000000b:
+        creature_ambush_run(c);
+        return;
+    case 0x30000024:
+        creature_cover_shoot(c);
+        return;
+    case 0x38000025:
+        if (CREATURE_TIMER(c) > 0.0f) {
+            if (c->health > 1)
+                return;
+        }
+        if (c->spawner && !(c->flags2 & 0x10000000))
+            creature_spawned_count = creature_spawned_count - 1;
+        creature_death_blast(c);
+        c->state = 0x4000028;
+        actor_delete(actor);
+        return;
+    case 0x50000007:
+        creature_patrol_attack(c);
+        return;
+    default:
+        return;
+    }
+set_idle_state:
+    c->state = 0xd;
+    return;
+idle:
+    creature_set_state(c, 0xd);
+}
