@@ -428,11 +428,18 @@ def describe(orig, swap, symbols, limit=16):
 
 
 DEAD_STACK = 0x10000   # bytes below sp cleared when a checked function returns
+# Original functions that read stack nothing wrote: the dead stack is
+# cleared on entry to each, on both machines, so what they read can't
+# depend on the frame sizes of the (checked) functions that ran before.
+GARBAGE_READERS = {
+    0x1ADB98: "sound_listener_from_camera",   # copies camera_rotation's unwritten pad words (verified)
+    0x147D60: "weapon_eject_shell",             # passes actor_create a template on its stack it fills only in part (verified)
+}
 
 
 class StackScrub:
     """Clears the dead stack (below sp) each time one of the checked
-    functions returns, on both machines alike. The game reads stack it
+    functions is entered and returns, on both machines alike. The game reads stack it
     never wrote: `sound_listener_from_camera` 0x1adb98 copies the three pad
     words `camera_rotation` 0x1a0538 leaves unwritten into the listener's
     matrix (verified, 2026-11-06). What they hold is whatever the last
@@ -461,6 +468,7 @@ class StackScrub:
         and the original's entry jumping to the new code are the same call,
         so they count once, on both machines alike."""
         ra, sp = m.r[31] & 0xFFFFFFFF, m.r[29] & 0xFFFFFFFF
+        m.mem[sp - DEAD_STACK:sp] = bytes(DEAD_STACK)   # and on entry: what its callees read unwritten
         if ra in self.pending:
             if sp not in self.pending[ra]:
                 self.pending[ra].append(sp)
@@ -480,6 +488,58 @@ class StackScrub:
                 m.watch[ra] = prior
             else:
                 del m.watch[ra]
+
+
+STORES = {0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x39, 0x3D, 0x3E, 0x3F, 0x1F}   # sb .. sd, swc1, sdc1, sqc2, sq
+
+
+def frameless(words):
+    """Whether code makes no call and stores nothing through sp: it then
+    leaves nothing below sp, and needs no scrub."""
+    for w in words:
+        op = w >> 26
+        if op == 3 or (op == 0 and w & 0x3F == 9):          # jal, jalr
+            return False
+        if op in STORES and (w >> 21) & 31 == 29:
+            return False
+    return True
+
+
+def leaves_no_stack(orig, swap, new, old):
+    """Both the original (to its last return) and the new code (to the next
+    `jr ra` and its delay slot, or what follows if the compiler put it
+    elsewhere: then it is scrubbed) are frameless."""
+    def body(e, start, limit):
+        out = []
+        for a in range(start, limit, 4):
+            out.append(e.r32(a))
+            if len(out) >= 2 and out[-2] == JR_RA:
+                return out, True
+        return out, False
+    ow, ok1 = body(orig, old, old + 0x4000)
+    nw, ok2 = body(swap, new, new + 0x4000)
+    if not (ok1 and ok2):
+        return False
+    # a branch past the first return means more code: scrub to be safe
+    return frameless(ow) and frameless(nw) and not any(branch_past(w, k, len(ow)) for k, w in enumerate(ow)) \
+        and not any(branch_past(w, k, len(nw)) for k, w in enumerate(nw))
+
+
+def branch_past(w, k, n):
+    """Whether instruction k (of n) branches or jumps beyond the n words."""
+    op = w >> 26
+    if op == 2:                                   # j (a tail call): leaves nothing of its own, but the callee may
+        return True
+    if op in (1, 4, 5, 6, 7, 20, 21, 22, 23) or (op in (16, 17, 18) and (w >> 21) & 31 == 8):
+        off = w & 0xFFFF
+        off = off - 0x10000 if off & 0x8000 else off
+        return not (0 <= k + 1 + off < n)
+    return False
+
+
+def clear_dead_stack(m):
+    sp = m.r[29] & 0xFFFFFFFF
+    m.mem[sp - DEAD_STACK:sp] = bytes(DEAD_STACK)
 
 
 def replay(job):
@@ -503,8 +563,12 @@ def replay(job):
         swap.w32(old, J | (new >> 2) & 0x03FFFFFF)
         swap.w32(old + 4, NOP)
     jumps = [(old, bytes(swap.mem[old:old + 8])) for old, _ in patches]
-    StackScrub(orig, [old for _, old in table.values()])
-    StackScrub(swap, [a for pair in table.values() for a in pair])   # new code calls new code directly
+    for e in (orig, swap):
+        for addr in GARBAGE_READERS:
+            e.watch[addr] = clear_dead_stack
+    scrubbed = [(new, old) for new, old in table.values() if not leaves_no_stack(orig, swap, new, old)]
+    StackScrub(orig, [old for _, old in scrubbed])
+    StackScrub(swap, [new for new, _ in scrubbed])   # the old entry jumps there; new code calls it directly
     orig.cover(*cover)
     a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
