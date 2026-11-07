@@ -10,3 +10,5 @@ __pycache__/
 # Whole-executable disassemblies (objdump makes them again).
 /pilot/feasibility/game.dis
 /pilot/feasibility/lib.dis
+# The R5900 interpreter's build (scripts/r5900/native).
+/target/

@@ -21,7 +21,7 @@ import sys
 
 from paths import REPO, ELF
 
-sys.path.insert(0, os.path.join(REPO, "scripts", "r5900"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "r5900"))   # this repo's copy of the port's interpreter
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 import r5900  # noqa: E402
 import ps2_reference  # noqa: E402

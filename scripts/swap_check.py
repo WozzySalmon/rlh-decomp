@@ -57,7 +57,7 @@ import numpy as np
 from paths import REPO, ELF, HERE
 import elf_fix
 
-sys.path.insert(0, os.path.join(REPO, "scripts", "r5900"))
+sys.path.insert(0, os.path.join(HERE, "r5900"))   # this repo's copy of the port's interpreter
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 import r5900  # noqa: E402
 import ps2_reference  # noqa: E402
