@@ -61,7 +61,7 @@ void weapon_update(Weapon *weapon)
             actor_sound_stop(weapon_loop_sound, 0.4000000059604645f);
             flags = weapon->state_flags;
         }
-        weapon->state_flags = flags & ~3;
+        weapon->state_flags = flags & ~2;   /* verified: li -3 in the disassembly clears bit 1 only */
     }
 
     if (weapon->beam) {
