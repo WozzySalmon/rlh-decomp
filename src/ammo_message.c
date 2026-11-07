@@ -223,7 +223,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
 
     if (r->flags & 1) {
         if (AMMO_TARGET(actor) != 0)
-            ammo_lob_at_target(actor);
+            ammo_lob_at_target(actor, AMMO_TARGET(actor));
     }
     if ((unsigned int)(r->type - 121) >= 2)
         actor_set_owner(actor, sender);
