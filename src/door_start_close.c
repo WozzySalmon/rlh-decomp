@@ -1,0 +1,36 @@
+/* door_start_close 0x12a660: begins closing an open door. For the model
+ * 0x2d3 it first checks the doorway is clear (door_blocked_check, kept in
+ * word 32) and waits if not. Otherwise, if the open clip is still running
+ * forwards it turns it round, else plays the open clip backwards (mode 6)
+ * and the close sound. */
+#include "door.h"
+
+void door_start_close(Actor *actor)
+{
+    DoorData *d = DOOR_DATA(actor);
+    int state;
+
+    if (actor->anim) {
+        if (actor->anim->frame == 0) {
+            actor->anim->playing = 0;
+            return;
+        }
+    }
+    state = ACTOR_STATE(actor);
+    if (state == DOOR_CLOSED || state == DOOR_LOCKED_CLOSING)
+        return;
+    if (d->blocked == 0 && state == DOOR_CLOSING)
+        return;
+    if (actor->model == DOOR_MODEL_BLOCKING)
+        d->blocked = door_blocked_check(actor);
+    if (d->blocked)
+        return;
+    if (actor->anim && (actor->anim->mode & 6) == 2 && !actor_clip_done(actor)) {
+        if (actor->anim)
+            actor->anim->mode |= 4;
+        return;
+    }
+    if (actor->model)
+        actor_start_clip(actor, DOOR_CLIP_OPEN, 6);
+    actor_play_sound(d->close_sound, actor, 0, 0, 0.0f, 0.0f);
+}
