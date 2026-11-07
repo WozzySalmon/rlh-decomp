@@ -13,8 +13,8 @@ changed, over all 109 cases, and committed one function per commit.
 
 - **980 functions written by the helpers**, 1,002 in `src/` with the
   pilot's (and two older test files). Of the 2,701 game functions, 1,095 are reached by the replays:
-  all of those up to 1 KB are done. The 89 reached functions over 1 KB are
-  left (the pilot's advice: the lead's).
+  all of those up to 1 KB are done. The 88 reached functions over 1 KB
+  followed (below), so every reached function now has its C.
 - **None DIFFERS.** 956 are SAME over the 109 cases, most on the paths the
   replays reached only. **24 are written but never reached** in 300
   updates (the commits say "unchecked"): actor_face_point_full,
@@ -34,6 +34,52 @@ changed, over all 109 cases, and committed one function per commit.
   check of all 1,001 at once was stopped after 37 minutes without a case
   done: with that many swapped, the stack scrub stops the interpreter
   every few instructions. Check in rounds instead.
+
+## The functions over 1 KB (2026-11-07)
+
+The owner asked for these next. Five rounds of five or six helpers (one to
+six functions each, 1 to 9 KB; `script_run_actions`, 9,276 bytes, alone),
+same check and commits as before.
+
+- **88 written, none DIFFERS.** 87 are SAME on the paths the replays
+  reached, `anim_compressed_key_add` is never reached. Coverage is often
+  low for the big ones (`platform_update` 43 of 521 instructions,
+  `cnd_combine` 79 of 509, `card_list_save_dirs` 31 of 418,
+  `script_run_actions` about half): the rest is written from the
+  disassembly and unchecked. About 4 hours (02:40 to 06:45); a helper
+  took 18 to 50 minutes, a round's full check 4 to 8. The helpers' notes on which blocks never ran
+  are in each file's comment or commit.
+- `spline_seek`'s export range (1,156 bytes) is a 48-byte function and
+  three loaders merged after it (`spline_load_two_points`, `_looped`,
+  `_open`, declared in `spline.h`): those three aren't written, since the
+  checker swaps only the export's names.
+- `weapon_message` needed a checker rule (below) and its registers set at
+  the shell calls: see the file.
+
+Checker changes in these rounds:
+
+6. **The pad feed sat inside the original `pad_update_ports`** (verified):
+   a swapped one never reached it and lost the recorded input. The feed
+   now goes where scePadRead returns, wherever it was called from.
+7. **A return address copied into data** (verified, `weapon_message`):
+   `actor_init` copies 256 bytes from a template on its caller's stack,
+   past its end into the frames above, so the shell actor's kind data
+   holds `weapon_eject_shell`'s saved s0 to s2 and ra. The registers can
+   be matched; the ra, an address in the new code, can't. A word holding
+   on the original a return address inside a swapped function, and on
+   the swapped machine one in the new code after a call to the same
+   function, now counts the same; the case's result lists such words
+   (in weapon_message's check: only the shells' +0x208).
+8. **One more garbage reader** (verified): `actor_joint_world_position`
+   hands RwFrameTransform a stack matrix whose pad words it never writes,
+   so a joint's frame matrix took whatever an earlier call left there. It
+   is in `GARBAGE_READERS` now.
+
+Wrong data found and fixed: `armor_pool_count` and `attach_pool_count`
+were declared 0x6000 too low (gp-0x6e54 is 0x41011c); `actor_pool_alloc`
+and `attach_pool_alloc` recheck SAME, since the replays never reach their
+loops. A helper's split of `PlatformData` moved `enabled` by four bytes
+(`platform_message` differed, caught by the round's check; fixed).
 
 ## What the helpers found in the tools (fixed)
 
@@ -98,6 +144,15 @@ changed, over all 109 cases, and committed one function per commit.
   `CollisionHit` point and normal in collision_trace_ray_surface.c look
   swapped; `ModelGroup`'s base is 0x40 into the 0xc0-byte model record
   (`MODEL_RECORD`, `ModelBox`).
+- From the big rounds: `actor_find_target` is declared with `Player *`
+  (player.h) and `Creature *` (creature_sight.c) for an `Actor *`;
+  `body_pair_push_vector` with `void *` in door.h; three prototypes of
+  `shot_smoke_streak` (ammo.h's 4th argument is a pointer);
+  `message_box_show` void in screen.h and with 5 arguments in container.h;
+  `SparkBurst.life_total` / `life` are the wrong way round;
+  `WaterGrid.visible` (+0x98) is the water level, a float; several
+  callees declared locally in their caller (`particle_burst_move`,
+  `actor_clip_events`, `anim_update`, `path_spline_nearest_on_segment`).
 - Not reproduced (unreached paths): `anim_hierarchy_detach` writing
   through an uninitialised pointer when no hierarchy is found;
   `actor_take_damage` with no armour (the original uses the caller's t0);
