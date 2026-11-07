@@ -146,3 +146,20 @@ write a batch, and run one batched check. Functions over about 1 KB,
 DIFFERS investigations and header design stay with the lead agent. Since
 the checker uses the whole machine, more than two or three helpers at
 once would only queue for it.
+
+## Batched checks (added after the pilot)
+
+`swap_check.py` now takes several files as one batch. Measured on the
+pilot's 20 files over the 109 cases:
+
+| | Time |
+|---|---|
+| All 20 in one batch, SAME | 3 min 55 s |
+| The same with a mistake in `vec3_lerp` (21 cases differ), found and blamed on that file alone | 4 min 12 s |
+
+The search for the file to blame takes five rounds of halving over the
+three cases that differed soonest (here at their first update, so a
+second each), then one full replay of the other 19 files over the 21
+differing cases. At about 4 minutes per batch of 20, 2,000 functions are
+about **7 hours** of machine time.
+

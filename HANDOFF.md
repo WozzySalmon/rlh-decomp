@@ -180,9 +180,13 @@ synthetic cases can set memory (`research/inputs/`).
 
 ### 4. Next (the owner decides)
 
-- **Batched checks:** one check over a file of many functions costs the
-  same as one function; split a DIFFERS batch to find the culprit. That
-  takes 2,000 functions from about 85 h of machine time to about 5 h.
+- **Batched checks: done (2026-11-06).** `swap_check.py a.c b.c ...`
+  checks the files as one batch. All 20 pilot files: SAME in 3 min 55 s.
+  With a deliberate mistake in `vec3_lerp`: blamed on that file alone,
+  the other 19 SAME, in 4 min 12 s (the split replays the three cases
+  that differed soonest, each to the update it differed in, then the rest
+  over every case that differed, in full). For 2,000 functions, about
+  100 batches: about 7 h of machine time.
 - **Helpers:** the pilot recommends Sonnet helpers for small and mid
   functions, a part of the game each, in batches; at most two or three
   at once, since the checker uses the whole machine.

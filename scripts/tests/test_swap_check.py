@@ -104,9 +104,10 @@ class Building(unittest.TestCase):
 
     def test_link(self):
         with tempfile.TemporaryDirectory() as d:
-            table, code = sc.link(MATRIX, sc.Symbols(), d)
+            table, code, files = sc.link(MATRIX, sc.Symbols(), d)
         self.assertEqual(table, {"matrix_identity": (sc.CODE_AT, MATRIX_AT)})
         self.assertEqual(code[0][0], sc.CODE_AT)
+        self.assertEqual(files, {MATRIX: ["matrix_identity"]})
 
     def test_ghidra_names_refused(self):
         with tempfile.TemporaryDirectory() as d:
@@ -182,6 +183,36 @@ class Synthetic(unittest.TestCase):
         c = r["functions"]["anim_clip_length"]
         self.assertEqual(c["one_way"], [(0x8, "only taken")])
         self.assertEqual(c["never"], [0x10, 0x14, 0x18])   # +0xc: beq's delay slot
+
+
+class Batch(unittest.TestCase):
+    """Two files checked as one: matrix_identity and anim_clip_length, each
+    reached by its own case. With a mistake in one, the split finds it
+    and the other file stays SAME."""
+    CASES = Synthetic.CASE + [{"name": "clip length of nothing", "entry": CLIP_AT, "regs": {"a0": SCRATCH}}]
+
+    def test_both_same(self):
+        r = sc.check([MATRIX, CLIP], updates=2, cases=self.CASES, **QUIET)
+        self.assertEqual(r["verdict"], "SAME")
+        self.assertEqual(r["files"], {MATRIX: "SAME", CLIP: "SAME"})
+        self.assertEqual(r["culprits"], [])
+
+    def test_mistake_blamed_on_its_file(self):
+        for first in (True, False):
+            with tempfile.TemporaryDirectory() as d:
+                bad = mutated(MATRIX, "i == j ?", "i == j && i != 3 ?", d)
+                srcs = [bad, CLIP] if first else [CLIP, bad]
+                r = sc.check(srcs, updates=2, cases=self.CASES, **QUIET)
+            self.assertEqual(r["verdict"], "DIFFERS")
+            self.assertEqual(r["culprits"], [[bad]])
+            self.assertEqual(r["files"], {bad: "DIFFERS", CLIP: "SAME"})
+
+    def test_same_function_twice_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            copy = mutated(MATRIX, "int i, j;", "int i, j; ", d)
+            with self.assertRaises(SystemExit) as e:
+                sc.link([MATRIX, copy], sc.Symbols(), d)
+            self.assertIn("another file of the batch", str(e.exception))
 
 
 STATE = "c1d02a-35-robot-lure"

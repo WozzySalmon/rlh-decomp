@@ -1,8 +1,9 @@
-"""swap_check.py SRC.c [--state NAME ...] [--updates N]: checks decompiled
-functions by replaying real play with them in place of the original's.
+"""swap_check.py SRC.c [SRC.c ...] [--state NAME ...] [--updates N]: checks
+decompiled functions by replaying real play with them in place of the
+original's.
 
-1. Builds SRC with the game's compiler settings (`build.sh`) and links it at
-   0x02000000, past the PS2's 32 MB (`link`). Every name the object leaves
+1. Builds each SRC with the game's compiler settings (`build.sh`) and links
+   them together at 0x02000000, past the PS2's 32 MB (`link`). Every name the object leaves
    undefined gets its address from the headers' `AT(...)` (`include/`), or
    from the Ghidra export (the port's local-reference/ghidra-symbols.json).
 2. Every function SRC defines that the export names is swapped: a `j` to the
@@ -25,6 +26,14 @@ functions by replaying real play with them in place of the original's.
 Verdict: SAME (equal everywhere, and reached), DIFFERS (a difference, or the
 new code stopped where the original didn't), UNREACHED (equal, but no replay
 ran the function: nothing was checked). Exit status 0, 1, 2.
+
+Several SRCs are a batch: all swapped in at once, for the price of one
+check (the replays are the cost, not the functions). If it differs, the
+files are halved over the cases that differed soonest, each replayed only
+to the update it differed in, until the ones to blame are found; the
+others are then replayed over every case that differed, in full, and split
+again if they still differ. Each file gets its own verdict; the
+batch's is the worst of them.
 
 Never runs a held-out savestate (the port's scripts/expected.toml,
 [holdout]): it refuses one by name.
@@ -212,27 +221,40 @@ def nm(obj):
     return [(p[-1], p[-2]) for p in (line.split() for line in out.splitlines()) if len(p) >= 2]
 
 
-def link(src, symbols, work):
-    """Builds and links SRC; returns ({name: (new, original)}, [(addr, bytes)])."""
-    if re.search(r"\b(FUN|DAT)_[0-9a-fA-F]{6,8}\b", slurp(src)):
-        raise SystemExit(f"{src}: Ghidra's FUN_/DAT_ names (AGENTS.md): name the thing")
-    obj = os.path.join(work, "new.o")
-    if subprocess.run([os.path.join(HERE, "build.sh"), src, obj]).returncode:
-        raise SystemExit(f"{src}: does not build")
-    elf_fix.fix(obj)
-    syms = nm(obj)
-    undefined = sorted({n for n, k in syms if k == "U"})
-    defined = {n: k for n, k in syms if k != "U"}
+def link(srcs, symbols, work):
+    """Builds every source in SRCS (one path, or a list: a batch) and links
+    them together; returns ({name: (new, original)}, [(addr, bytes)],
+    {src: [names it swaps]}). A name one file calls and another defines is
+    the new definition; every other undefined name is the game's."""
+    srcs = [srcs] if isinstance(srcs, str) else list(srcs)
+    objs, undefined, defined, files = [], set(), {}, {}
+    for k, src in enumerate(srcs):
+        if re.search(r"\b(FUN|DAT)_[0-9a-fA-F]{6,8}\b", slurp(src)):
+            raise SystemExit(f"{src}: Ghidra's FUN_/DAT_ names (AGENTS.md): name the thing")
+        obj = os.path.join(work, f"new{k}.o")
+        if subprocess.run([os.path.join(HERE, "build.sh"), src, obj]).returncode:
+            raise SystemExit(f"{src}: does not build")
+        elf_fix.fix(obj)
+        objs.append(obj)
+        syms = nm(obj)
+        undefined |= {n for n, kind in syms if kind == "U"}
+        mine = {n: kind for n, kind in syms if kind != "U"}
+        clash = [n for n, kind in mine.items() if kind in "DBCRGS" and symbols.address(n) is not None]
+        if clash:
+            raise SystemExit(f"{src}: defines the game's own data (declare it extern): " + ", ".join(clash))
+        files[src] = [n for n, kind in mine.items() if kind == "T" and n in symbols.function]
+        if not files[src]:
+            raise SystemExit(f"{src}: defines none of the export's functions")
+        twice = [n for n in files[src] if n in defined]
+        if twice:
+            raise SystemExit(f"{src}: defined in another file of the batch too: " + ", ".join(twice))
+        defined.update({n: kind for n, kind in mine.items() if kind in "TDBCRGS"})
+    undefined = sorted(n for n in undefined if n not in defined)
     missing = [n for n in undefined if symbols.address(n) is None]
     if missing:
         raise SystemExit("no address for: " + ", ".join(missing)
                          + "\n(declare it in include/ with AT(...), or use the export's name)")
-    swapped = [n for n, k in defined.items() if k == "T" and n in symbols.function]
-    clash = [n for n, k in defined.items() if k in "DBCRGS" and symbols.address(n) is not None]
-    if clash:
-        raise SystemExit("defines the game's own data (declare it extern): " + ", ".join(clash))
-    if not swapped:
-        raise SystemExit(f"{src}: defines none of the export's functions")
+    swapped = [n for names in files.values() for n in names]
     script = os.path.join(work, "new.ld")
     with open(script, "w") as f:
         f.write(f"SECTIONS {{\n  . = {CODE_AT:#x};\n"
@@ -245,7 +267,7 @@ def link(src, symbols, work):
         for n in undefined:
             f.write(f"{n} = {symbols.address(n):#x};\n")
     out = os.path.join(work, "new.elf")
-    r = subprocess.run(["mips-linux-gnu-ld", "-EL", "-T", script, "-o", out, obj], capture_output=True, text=True)
+    r = subprocess.run(["mips-linux-gnu-ld", "-EL", "-T", script, "-o", out] + objs, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("link failed (a gp-relative reference to the file's own data?):\n" + r.stderr)
     table = {}
@@ -253,7 +275,7 @@ def link(src, symbols, work):
         a, _, n = line.split()
         if n in swapped:
             table[n] = (int(a, 16), symbols.function[n])
-    return table, segments(out)
+    return table, segments(out), files
 
 
 def segments(path):
@@ -488,7 +510,7 @@ def replay(job):
             result.update(status="stopped", detail=[f"the original stopped in update {n}: {so}"])
             break
         if ss:
-            result.update(status="differs", detail=[f"update {n}: the swapped machine stopped: {ss}"])
+            result.update(status="differs", differs_at=n, detail=[f"update {n}: the swapped machine stopped: {ss}"])
             break
         result["updates"] = n + 1
         for old, data in patches:
@@ -503,7 +525,7 @@ def replay(job):
         if orig.vu_r != swap.vu_r:
             detail.insert(0, f"VU0's random register: original {orig.vu_r:#x}, swapped {swap.vu_r:#x}")
         if detail:
-            result.update(status="differs", detail=[f"update {n} differs:"] + detail)
+            result.update(status="differs", differs_at=n, detail=[f"update {n} differs:"] + detail)
             break
         marks = bytes(orig.marks)
         if paused(orig, mode0, pressed[0]):
@@ -624,33 +646,135 @@ def check_states(states):
     return states
 
 
-def check(src, states=None, updates=300, jobs=None, say=print, cases=None):
-    """Runs the whole check; returns the report as a dict. `cases` replaces
-    the savestates with synthetic cases ({name, entry, regs}, optionally
-    `mem` {address: word} written first, on the boot RAM): the checker's
-    own tests, and inputs for branches the replays miss."""
+def prepared(srcs, symbols, cover=None):
+    """SRCS built and linked: (table, code, files, cover), `cover` the span
+    of the originals swapped, unless given."""
+    with tempfile.TemporaryDirectory(suffix=".swap") as work:
+        table, code, files = link(srcs, symbols, work)
+    olds = sorted((old, symbols.end(old)) for _, old in table.values())
+    return table, code, files, cover or (olds[0][0], olds[-1][1])
+
+
+def run_batches(batches, jobs):
+    """Replays each (prepared, cases, updates) of `batches`, all in one
+    pool; returns each batch's results in order. `updates`: one count, or
+    one per case."""
+    work, counts = [], []
+    for (table, code, _, cover), cases, updates in batches:
+        each = updates if isinstance(updates, list) else [updates] * len(cases)
+        work += [(c, u, code, table, cover) for c, u in zip(cases, each)]
+        counts.append(len(cases))
+    for run in {c["run"] for c in (w[0] for w in work) if c.get("run")}:
+        run_input(run)   # the cache, made once before the workers read it
+    with multiprocessing.get_context("fork").Pool(jobs or min(len(work), os.cpu_count() or 1)) as pool:
+        results = list(pool.imap(replay, work))
+    out = []
+    for n in counts:
+        out.append(results[:n])
+        results = results[n:]
+    return out
+
+
+def differing(cases, results):
+    return [(c, r) for c, r in zip(cases, results) if r["status"] == "differs"]
+
+
+SPLIT_CASES = 3   # the differing cases a split replays: those that differed soonest
+
+
+def blame(srcs, bad, symbols, jobs, say):
+    """The files of a differing batch to blame: [[src], ...], a group of
+    several when only they together differ. Of `bad`, [(case, the update
+    it first differed in)], the SPLIT_CASES that differed soonest are
+    replayed, each to its own update, halving the files each round, all
+    the halves at once; the caller then replays the rest in full."""
+    bad = sorted(bad, key=lambda cn: cn[1])[:SPLIT_CASES]
+    culprits, pending = [], [(list(srcs), bad)]
+    while pending:
+        tasks = []
+        for files, cs in pending:
+            if len(files) == 1:
+                culprits.append(files)
+            else:
+                half = len(files) // 2
+                tasks += [(files[:half], cs), (files[half:], cs)]
+        if not tasks:
+            break
+        say("  splitting: " + "; ".join(f"{len(p)} files over {len(cs)} cases to update {max(n for _, n in cs)}"
+                                        for p, cs in tasks))
+        runs = run_batches([(prepared(p, symbols), [c for c, _ in cs], [n + 1 for _, n in cs])
+                            for p, cs in tasks], jobs)
+        pending = []
+        for k in range(0, len(tasks), 2):
+            found = False
+            for (part, cs), results in zip(tasks[k:k + 2], runs[k:k + 2]):
+                still = [(c, r["differs_at"]) for (c, _), r in zip(cs, results) if r["status"] == "differs"]
+                if still:
+                    found = True
+                    pending.append((part, still))
+            if not found:
+                culprits.append(tasks[k][0] + tasks[k + 1][0])
+    return culprits
+
+
+def check(srcs, states=None, updates=300, jobs=None, say=print, cases=None, split=True):
+    """Runs the whole check of one source file or a batch (a list); returns
+    the report as a dict. `cases` replaces the savestates with synthetic
+    cases ({name, entry, regs}, optionally `mem` {address: word} written
+    first, on the boot RAM): the checker's own tests, and inputs for
+    branches the replays miss.
+
+    A batch is checked as one: every file swapped in at once, so the
+    replays cost the same as for one file. If it differs and `split`, the
+    files are halved over the cases that differed soonest until the ones
+    to blame are found (`blame`), and the rest replayed again over every
+    differing case in full, until they are equal there. Each file gets its own verdict in
+    `files`."""
+    srcs = [srcs] if isinstance(srcs, str) else list(srcs)
     if cases is None:
         cases = [state_case(s) for s in check_states(states or usable_states())]
     symbols = Symbols()
-    with tempfile.TemporaryDirectory(suffix=".swap") as work:
-        table, code = link(src, symbols, work)
+    batch = prepared(srcs, symbols)
+    table, _, files, cover = batch
     olds = sorted((old, symbols.end(old), n) for n, (_, old) in table.items())
-    cover = (olds[0][0], olds[-1][1])
-    shown = os.path.relpath(src) if not os.path.relpath(src).startswith("..") else os.path.abspath(src)
-    say(f"swap_check {shown}: " + ", ".join(
+
+    def shown(src):
+        r = os.path.relpath(src)
+        return os.path.abspath(src) if r.startswith("..") else r
+
+    say(f"swap_check {', '.join(shown(s) for s in srcs)}: " + ", ".join(
         f"{n} {old:#x} ({end - old} bytes, new at {table[n][0]:#x})" for old, end, n in olds))
-    jobs = jobs or min(len(cases), os.cpu_count() or 1)
-    for run in {c["run"] for c in cases if c.get("run")}:
-        run_input(run)   # the cache, made once before the workers read it
-    work = [(c, updates, code, table, cover) for c in cases]
-    with multiprocessing.get_context("fork").Pool(jobs) as pool:
-        results = list(pool.imap(replay, work))
+    results, = run_batches([(batch, cases, updates)], jobs)
     marks = np.zeros(len(results[0]["marks"]), np.uint8)
     for r in results:
         marks |= np.frombuffer(r["marks"], np.uint8)
         say(f"  {r['state']}: {r['updates']} updates, {r['status']} ({r['seconds']} s)")
         for line in r["detail"]:
             say("      " + line)
+    culprits, rest, bad = [], list(srcs), differing(cases, results)
+    if bad and not split:
+        culprits = [list(srcs)]
+    while bad and split:
+        if len(rest) == 1:
+            culprits.append(rest)
+            break
+        found = blame(rest, [(c, r["differs_at"]) for c, r in bad], symbols, jobs, say)
+        culprits += found
+        blamed = {s for group in found for s in group}
+        rest = [s for s in rest if s not in blamed]
+        if not rest:
+            break
+        say(f"  the other {len(rest)} files, over the {len(bad)} cases that differed, in full:")
+        again, = run_batches([(prepared(rest, symbols, cover), [c for c, _ in bad], updates)], jobs)
+        for r in again:
+            marks |= np.frombuffer(r["marks"], np.uint8)
+            say(f"    {r['state']}: {r['updates']} updates, {r['status']} ({r['seconds']} s)")
+            for line in r["detail"]:
+                say("        " + line)
+        bad = differing([c for c, _ in bad], again)
+    for group in culprits:
+        say("  to blame: " + (shown(group[0]) if len(group) == 1 else
+                              "only together: " + ", ".join(shown(s) for s in group)))
     funcs = {}
     for old, end, n in olds:
         words = elf_words(old, end)
@@ -665,28 +789,35 @@ def check(src, states=None, updates=300, jobs=None, say=print, cases=None):
             say(f"      branch +{off:#x}: {how}")
         if c["tail"]:
             say(f"      after its last return, not counted: {spans(c['tail'])}")
-    if any(r["status"] == "differs" for r in results):
-        verdict = "DIFFERS"
-    elif all(c["reached"] for c in funcs.values()):
-        verdict = "SAME"
-    else:
-        verdict = "UNREACHED"
+    blamed = {s for group in culprits for s in group}
+    verdicts = {}
+    for src in srcs:
+        fs = [funcs[n] for n in files[src]]
+        verdicts[src] = ("DIFFERS" if src in blamed else "SAME" if all(c["reached"] for c in fs)
+                         else "UNREACHED")
+        partial = verdicts[src] == "SAME" and any(c["never"] or c["one_way"] for c in fs)
+        if len(srcs) > 1:
+            say(f"  {shown(src)}: {verdicts[src]}" + (" (on the paths reached)" if partial else ""))
+    vs = set(verdicts.values())
+    verdict = "DIFFERS" if "DIFFERS" in vs else "SAME" if vs == {"SAME"} else "UNREACHED"
     say(f"verdict: {verdict}" + ("" if verdict != "SAME" or all(
         not c["never"] and not c["one_way"] for c in funcs.values()) else " (on the paths the replays reached)"))
-    return {"verdict": verdict, "functions": funcs,
+    return {"verdict": verdict, "functions": funcs, "files": verdicts, "culprits": culprits,
             "states": [{k: v for k, v in r.items() if k != "marks"} for r in results]}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("src")
+    ap.add_argument("src", nargs="+", help="one source file, or several checked as one batch")
     ap.add_argument("--state", action="append",
                     help="a savestate: NAME, RUN/NAME or a path (repeat); default: every usable one")
     ap.add_argument("--updates", type=int, default=300, help="updates per savestate (default 300)")
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--json", help="also write the report here")
+    ap.add_argument("--no-split", action="store_true",
+                    help="on DIFFERS, don't search the batch for the files to blame")
     a = ap.parse_args()
-    report = check(a.src, a.state, a.updates, a.jobs)
+    report = check(a.src, a.state, a.updates, a.jobs, split=not a.no_split)
     if a.json:
         with open(a.json, "w") as f:
             json.dump(report, f, indent=1)
