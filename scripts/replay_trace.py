@@ -35,7 +35,7 @@ TICK = 0x410490                  # the state tick (rlh_state.TICK)
 DEBUG_WRITE = 0x296BE0           # deci2_tty_write: the debug console, under printf
 UPDATES = 0x410454               # the update counter (frame_draw_world adds one after each update)
 PAD, PAD_BYTES = 0x350518, 20    # scePadRead's buffer for controller 1 (rlh_trace.PAD)
-PAD_READ = 0x1AB9C8 + 0x114      # pad_update_ports, just after scePadRead returns
+SCE_PAD_READ = 0x280A10          # scePadRead(port, slot, buffer): the feed goes where it returns
 WAIT_VBLANK = 0x15C210           # wait_vblank: spins until the vblank interrupt moves VBLANKS
 VBLANKS = 0x41066C               # the vblank count (the interrupt handler's; inferred)
 MODE = 0x41045C                  # the front-end mode: 0 play, 2 a menu is up (the update count then waits)
@@ -107,7 +107,7 @@ class Input:
         self.pads = {u: bytes.fromhex(h) for u, h in pads.items()}
         self.menus = menus or {}
         self.u, self.last = e.r32(UPDATES), None
-        e.watch[PAD_READ] = self.feed
+        e.watch[SCE_PAD_READ] = self.read
 
     def __bool__(self):
         return bool(self.pads)
@@ -116,9 +116,25 @@ class Input:
         self.u += 1
         self.last = self.pads.get(self.u, self.last)
 
-    def feed(self, m):
-        if m.r[22] == 0 and self.last is not None:    # s6: the port, controller 1 only
-            m.mem[PAD:PAD + PAD_BYTES] = self.last
+    def read(self, m):
+        """On entry to scePadRead for port 0 (controller 1 only), the feed is
+        set on its return address, so it follows a pad_update_ports swapped
+        in by swap_check as well as the original's (verified: the original's
+        return is 0x1ABADC, where the feed used to be fixed)."""
+        if m.r[4] & 0xFFFFFFFF:
+            return
+        ra = m.r[31] & 0xFFFFFFFF
+        prior = m.watch.get(ra)
+        def returned(mm):
+            if prior:
+                mm.watch[ra] = prior
+            else:
+                del mm.watch[ra]
+            if self.last is not None:
+                mm.mem[PAD:PAD + PAD_BYTES] = self.last
+            if prior:
+                prior(mm)
+        m.watch[ra] = returned
 
     def follow(self, m):
         """After an update: closes a menu the PS2 had closed by the next
