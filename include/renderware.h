@@ -19,4 +19,26 @@ typedef struct FxMaterialData {
 void *fx_material_plugin_data(void *material);   /* 0x1804d8 */
 void *fx_material_plugin_ctor(void *material);   /* 0x180480 */
 
+/* RenderWare's bounding box: the largest corner first (verified:
+ * model_is_helper_atomic builds one with RwBBoxInitialize / RwBBoxAddPoint;
+ * the order is RenderWare's own, sup then inf). */
+typedef struct RwBBox {
+    RwV3d sup;                   /* +0x00 */
+    RwV3d inf;                   /* +0x0c */
+} RwBBox;
+
+/* RenderWare functions the model code calls (names from the export). */
+void *RwFrameGetLTM(void *frame);                                          /* 0x243668: the frame's world matrix */
+void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
+RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
+RwBBox *RwBBoxAddPoint(RwBBox *box, RwV3d *point);                         /* 0x23fac8 */
+void *RpClumpForAllAtomics(void *clump, void *callback, void *data);      /* 0x21d230 */
+void *RpClumpClone(void *clump);                                           /* 0x21c490 */
+void *RpClumpDestroy(void *clump);                                         /* 0x21d398 */
+void *RpWorldAddClump(void *world, void *clump);                           /* 0x225628 */
+void *RpWorldRemoveClump(void *world, void *clump);                        /* 0x2256f8 */
+void *RpSkinGeometryGetSkin(void *geometry);                               /* 0x1f2d88 */
+void *rw_skin_atomic_set_pipeline_wrapper(void *atomic, int a1);          /* 0x1f2e18 */
+void *rw_frame_hanim_hierarchy(void *frame);                               /* 0x2168b0: the frame's HAnim hierarchy, 0 none (inferred) */
+
 #endif

@@ -41,9 +41,10 @@ typedef struct AmmoRecord {
     RwV3d velocity;              /* +0x70 per-update move: speed times the direction (verified: ammo_init) */
     int w7c;                     /* +0x7c ammo_defaults clears it for most types */
     int trail;                   /* +0x80 handle of its particle / smoke trail, -1 none (verified: ammo_init stores particle_trail_alloc / smoke_trail_alloc results) */
-    char unknown_84[0x04];
+    int trail2;                  /* +0x84 second effect handle ammo_release stops (effect_stop); set elsewhere (verified use, role inferred) */
     int word88;                  /* +0x88 ammo_init clears */
-    char unknown_8c[0x18];
+    int beam;                    /* +0x8c beam handle + 1, 0 none; ammo_release calls beam_release(beam - 1) (verified) */
+    char unknown_90[0x14];
     int wa4;                     /* +0xa4 291 for type 112 only; role open */
     char unknown_a8[0x04];
     int wac;                     /* +0xac ammo_defaults (157 to 466) for types with a value; role open */
@@ -51,7 +52,9 @@ typedef struct AmmoRecord {
     int wb4;                     /* +0xb4 707 for type 128 only; role open */
     int wb8;                     /* +0xb8 1 for type 128 only; role open */
     float fbc;                   /* +0xbc 1.5 for type 128 only; role open */
-    char unknown_c0[0x0c];
+    int fx_a;                    /* +0xc0 special_fx_spawn's second argument at release when flags & 0x20000 (verified; role open) */
+    int fx_b;                    /* +0xc4 its first argument (verified; role open) */
+    float fx_scale;              /* +0xc8 its float argument (verified; role open) */
 } AmmoRecord;
 
 typedef struct Ammo {
@@ -70,5 +73,30 @@ extern unsigned char ammo_smoke_colour_b[4] AT(0x40f920);
 void ammo_defaults(AmmoRecord *record);    /* 0x14a558 */
 Actor *ammo_create(int type, RwV3d *position, void *matrix);   /* 0x14b6f8 */
 void ammo_init(Ammo *ammo);                /* 0x14bb20 */
+
+
+void ammo_release(Actor *actor);           /* 0x14f448 */
+/* special_fx_spawn 0x1d4928: spawns a special-fx actor (ammo_release's after-effect); the integer arguments are AmmoRecord.fx_b and fx_a, then a position, a matrix and the projectile; the float is AmmoRecord.fx_scale (roles open). */
+void special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source);
+void beam_release(int handle);             /* 0x1c6d48 */
+
+/* A spent cartridge (kind 0x1b actor; made by weapon_eject_shell), the
+ * record at +0x168; ammo_cartridge_update bounces it on its floor. */
+typedef struct CartridgeRecord {
+    char unknown_00[0x14];
+    RwV3d velocity;              /* +0x14 per-update move; y falls by 0.01088889 each update (verified) */
+    char unknown_20[0x04];
+    float spin;                  /* +0x24 degrees per update about X (2048 steps to a turn; verified) */
+    float floor_height;          /* +0x28 it bounces when y goes below (verified) */
+    int bounces;                 /* +0x2c bounces so far, deleted at the third floor hit; negative: a delay that counts up to 0 first (verified) */
+    int sound;                   /* +0x30 sound played at the first bounce, 0 none (verified) */
+} CartridgeRecord;
+
+typedef struct Cartridge {
+    Actor actor;
+    CartridgeRecord r;           /* +0x168 */
+} Cartridge;
+
+void ammo_cartridge_update(Cartridge *cartridge);   /* 0x14f850 */
 
 #endif

@@ -44,7 +44,9 @@ typedef struct LightData {
     int refresh_only_global;     /* +0x58 word 22: when set the world light's colour is refreshed only while light_refresh_flag is (inferred) */
     char unknown_5c[0x04];
     int link;                    /* +0x60 declaration index of a light that takes over when this ambient goes off; -1 none (verified use, role inferred) */
-    char unknown_64[0x30];
+    char unknown_64[0x18];
+    int mono;                    /* +0x7c nonzero: matanim_rgb_update's mode 3 takes the brightest channel for all three (verified use; role inferred) */
+    char unknown_80[0x14];
     int exclude_word37;          /* +0x94 word 37; 0x30 skips the room-ambient multiply (verified) */
     char unknown_98[0x20];
     int packed_colour;           /* +0xb8 colour last given to the world light, bytes 0xBBGGRR (verified) */
@@ -110,7 +112,7 @@ void rw_object_set_frame(void *light, void *frame);          /* 0x2481c0 */
 void *RpWorldAddLight(void *world, void *light);             /* 0x2257b0 */
 void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 
-void light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e86a0: packed colour x intensity / 255 (inferred) */
+RwV3d *light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e86a0: packed colour x intensity / 255 (inferred) */
 void set_ambient_colour(int refresh, float red, float green, float blue);   /* 0x152178 */
 void set_room_ambient(RoomAmbient *record);                  /* 0x1e9fd8 */
 float light_phase_duration(int phase, LightData *data);      /* 0x127698 */

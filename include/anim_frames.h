@@ -35,6 +35,20 @@ typedef struct LipSync {
     float scale;                 /* +0x18 the line's jaw scale (verified) */
 } LipSync;
 
+/* The level's lip table (header +0xa8 / +0xac; the port's voice-start.md): 0x3c-byte records. */
+typedef struct LipRecord {
+    unsigned char *levels;       /* +0x00 the 4-bit levels (verified: copied to LipSync.levels) */
+    char unknown_04[0x04];
+    int line;                    /* +0x08 the voice line id (verified) */
+    char unknown_0c[0x14];
+    unsigned int length;         /* +0x20 the step count; 0 is taken as 99999 (verified) */
+    char unknown_24[0x18];
+} LipRecord;
+extern LipRecord *lip_records AT(0x4109a8);    /* lip_record_count of them (verified) */
+extern int lip_record_count AT(0x4109e0);
+/* 0x1eb518: starts lip sync for a voice line: fills *out from its record, pauses the voice (verified); 1 when the line has a record, else 0 with out->levels cleared. */
+int voice_lip_data(int line, int handle, LipSync *out);
+
 /* Two routines of the animation code no export entry names (callbacks/helpers
  * the frame-animation code calls): */
 /* The frame-animation walk's callback that stops the named animation

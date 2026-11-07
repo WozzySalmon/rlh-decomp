@@ -84,7 +84,9 @@ typedef struct ModelGroup {
     int interp;                  /* +0x08 it has an interpolator (inferred) */
     char unknown_0c[0x08];
     int root_motion;             /* +0x14 the root-motion flag (verified) */
-    char unknown_18[0x0c];
+    char unknown_18[0x04];
+    int user_count;              /* +0x1c instances alive: anim_model_instance adds 1, model_instance_free takes 1 (verified) */
+    char unknown_20[0x04];
     float scale;                 /* +0x24 (verified) */
     char unknown_28[0x0c];
     void *start_record;          /* +0x34 copied into AnimState.record when anim_bind_clip_hierarchy finishes (verified use; meaning open) */

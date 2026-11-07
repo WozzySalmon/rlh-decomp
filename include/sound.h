@@ -95,7 +95,9 @@ typedef struct SoundVoice {
     int user;                    /* +0x60 set by sound_handle_set_param case 4 (verified; meaning open) */
     unsigned short state;        /* +0x64 6 = a lip-sync voice (inferred) */
     unsigned short flags;        /* +0x66 0x80 lip data, 0x100 lip frame, 0x200 ignore volume changes (inferred) */
-    char unknown_68[0x0c];
+    char unknown_68[0x04];
+    struct SoundVoice *next;     /* +0x6c next voice in use (verified: sound_pause_except_ambience) */
+    char unknown_70[0x04];
     int active;                  /* +0x74 nonzero while the voice is in use (verified: the handle check) */
     int stream;                  /* +0x78 index into the streams (56 bytes each, at sound_streams) (verified) */
     char unknown_7c[0x04];
@@ -164,5 +166,94 @@ void sndcmd_voice_stop(int channel);                  /* 0x15ad08 */
 void sndcmd_voice_key_off(int voice);                 /* 0x15adb8 */
 void sndcmd_voice_set_pitch(int voice, int pitch);    /* 0x15aca0 */
 void sndcmd_stream_key_on(int channel);               /* 0x15bd30 */
+
+/* ---- active sounds, sound groups, ducking (0x1557xx-0x1565xx) ----------
+ * Every playing sound is a node in a doubly linked list of its group
+ * (SoundGroup) and in the active list (active_sounds). */
+typedef struct ActiveSound {
+    int handle;                  /* +0x00 the sound handle (verified: reap, stop_matching) */
+    int owner;                   /* +0x04 owner key; a track serial for actor sounds (verified: stop_matching compares it) */
+    char unknown_08[0x02];
+    unsigned short category;     /* +0x0a what stop_matching/clip_event_sound match (0x265 = any) (verified) */
+    int group;                   /* +0x0c the group index into sound_groups (verified: sound_slot_unlink) */
+    struct ActiveSound *next;    /* +0x10 next in the group (verified) */
+    struct ActiveSound *prev;    /* +0x14 previous in the group (verified) */
+    char unknown_18[0x08];
+} ActiveSound;
+
+typedef struct SoundGroup {
+    ActiveSound *head;           /* +0x00 first sound of the group (verified) */
+    int count;                   /* +0x04 sounds in it (verified: sound_slot_count) */
+    int duck;                    /* +0x08 the sum of the duck amounts applied to it (verified) */
+} SoundGroup;
+extern SoundGroup sound_groups[32] AT(0x2db5c0);
+
+/* One row (0x30 bytes) of the bank's group table, indexed by group. */
+typedef struct SoundGroupRule {
+    unsigned int duck_mask;      /* +0x00 bit n: this group ducks group n while it plays (verified) */
+    unsigned short volume_offset;   /* +0x04 added to a descriptor's volume (clamped -46..6) when sound_play_descriptor plays one of this group (verified) */
+    short duck_amount;           /* +0x06 added to each ducked group's duck (verified) */
+    short duck_limit;            /* +0x08 the lowest duck level this group allows (verified: max with the sum) */
+    char unknown_0a;
+    unsigned char max_playing;   /* +0x0b sound_play_descriptor refuses to start another when the group already has this many (verified) */
+    unsigned char chance;        /* +0x0c percent chance a sound of the group starts; 0 = always (verified) */
+    unsigned char duck_ramp;     /* +0x0d ramp when ducking, in 1/30 s (inferred) */
+    unsigned char release_ramp;  /* +0x0e ramp when releasing (inferred) */
+    char unknown_0f[0x21];
+} SoundGroupRule;
+typedef struct SoundBank {
+    char unknown_00[0x38];
+    SoundGroupRule *rules;       /* +0x38 (verified) */
+} SoundBank;
+extern SoundBank *sound_bank AT(0x4109bc);           /* 0 until sound is set up (verified) */
+
+/* A sound descriptor (0x20 bytes): what sound_play plays. voice_over_play
+ * builds one on the stack; the sound's own table has the rest. */
+typedef struct SoundDescriptor {
+    int unknown_00;
+    int key;                     /* +0x04 stored in ActiveSound +8 (its high half is the category); sound_play_descriptor with flag 4 reuses a playing sound with the same owner and key (verified) */
+    int unknown_08;
+    short sound;                 /* +0x0c the sound (voice_over_play: 6000 + id; verified) */
+    short volume;                /* +0x0e signed, clamped to -46..6 after a group's offset is added (verified) */
+    int unknown_10;
+    unsigned int flags;          /* +0x14 bit 2 reuse a playing one with the same owner and key, bit 3 move an existing one into this group, bit 0 and 1 and 11 set by voice_over_play (open) */
+    signed char group;           /* +0x18 the sound group (verified) */
+    char unknown_19[7];
+} SoundDescriptor;
+int sound_play_descriptor(SoundDescriptor *descriptor, int a1, RwV3d *position, int owner);   /* 0x155858: the handle, 0 if refused; a1 goes to sound_play (open) */
+void sound_slot_link(ActiveSound *s, int group);     /* 0x1557a8 */
+int sound_play(void *descriptor, int a1);            /* 0x15fc50: returns the sound's handle, negative on failure (inferred) */
+
+extern ActiveSound *active_sounds[] AT(0x414688);    /* active_sound_count of them (max 75; verified) */
+extern int active_sound_count AT(0x40f9b8);
+extern int voice_over_handle AT(0x40f9bc);           /* the current voice-over's sound handle, 0 none (verified: voice-start.md) */
+void voice_over_stop(int handle);                    /* 0x155cd8 */
+void sound_slot_unlink(ActiveSound *s);              /* 0x1557f0 */
+void sound_handle_mute(int handle, int ms);          /* 0x160550: stops with a fade, ms (inferred) */
+extern SoundVoice *sound_voice_list AT(0x411438);    /* voices in use, linked by SoundVoice.next (inferred) */
+void sound_pause_except_ambience(int wait);          /* 0x1564a8 */
+int sound_lip_data(int handle);                      /* 0x155d98 */
+int sound_lip_frame(int handle);                     /* 0x155db0 */
+int sound_lip_finished(int handle);                  /* 0x155dc8 */
+void sound_surround_pan(int flip, float *out_a, float *out_b, float angle);   /* 0x1595b0 */
+extern float sound_pan_table[360][2] AT(0x2dc210);   /* per degree (verified: sound_surround_pan) */
+
+/* The sound driver's command buffer (IOP RPC): sndcmd_begin starts a
+ * command, sndcmd_arg adds 16-bit arguments, sndcmd_send appends it. */
+extern int sndcmd_id AT(0x40fae0);                   /* -1: none open (verified) */
+extern int sndcmd_arg_count AT(0x40fadc);
+extern int sndcmd_pos AT(0x40fa78);                  /* index of the last used word of the buffer (verified) */
+extern unsigned short sndcmd_args[] AT(0x522340);
+extern unsigned short sndcmd_buffer[] AT(0x521b40);  /* [0] = command count; then id, argument count, arguments (verified) */
+void sndcmd_begin(int id);                           /* 0x15a660 */
+void sndcmd_send(void);                              /* 0x15a6c0 */
+void sndcmd_arg(int value);                          /* 0x15a7d8 */
+void sndcmd_arg_u32(unsigned int value);             /* 0x15a800 */
+extern char sound_rpc_client[] AT(0x5212e0);
+extern char sound_rpc_receive[] AT(0x521340);
+void sound_rpc_done(void *arg) AT(0x15a608);
+int sceSifCallRpc(void *client, unsigned int function, unsigned int mode, void *send, int send_size,
+                  void *receive, int receive_size, void (*end_func)(void *), void *end_param);
+int sound_rpc_call_async(int function, void *send, int mode);   /* 0x15a610 */
 
 #endif

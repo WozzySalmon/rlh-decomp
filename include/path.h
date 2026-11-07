@@ -65,6 +65,7 @@ int path_node_actions_finished(Actor *actor, PathNode *node, int mode);   /* 0x1
 int path_step_run(Actor *actor, PathNode *node, float radius);                   /* 0x1991f8 */
 PathNode *path_route(Actor *actor, PathNode *from, PathNode *to, unsigned int flags, int a4);   /* 0x1cb520 */
 PathNode *path_choose_successor(Actor *actor, PathNode *from, PathNode *at, unsigned int flags, float chance);   /* 0x1cb558 */
+extern char *path_points AT(0x4109f8);   /* the level's path points, 0x30 bytes each; the position first (verified: path_point_by_index) */
 RwV3d *path_point_by_index(int index);                                          /* 0x1eb3d0 */
 
 /* A script action naming a path point (+0x0c). */
