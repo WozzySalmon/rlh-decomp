@@ -451,7 +451,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         F(int, 0x1f0) = 0;
         return 1;
     case 0x52:
-        creature_go_to_ambush(creature, 0);
+        creature_go_to_ambush(creature, (Actor *)0);
         return 1;
     case 0x53:
         creature_attack_target(creature, controlled_actor);
@@ -486,7 +486,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             creature->link = (struct CreatureLink *)creature_ai_record(creature->type, creature->anim->group);
         return 1;
     case 0x68:
-        creature_go_to_ambush(creature, (int)data);
+        creature_go_to_ambush(creature, (Actor *)data);
         return 1;
     case 0x21: {
         int hp = creature->health;
