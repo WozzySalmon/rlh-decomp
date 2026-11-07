@@ -4,7 +4,7 @@
  * from the fade (inferred; the arithmetic is verified). */
 #include "actor_update.h"
 
-#define TICK 0.0016666667f   /* 1/600 (0x3ada740f) */
+#define TICK 0.0016666668f   /* just above 1/600: the bits 0x3ada740f (1/600 itself rounds to ...0e) */
 #define FADE_HIDDEN 0x2
 #define FADE_BITS   0x12
 
