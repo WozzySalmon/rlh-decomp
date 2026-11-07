@@ -92,8 +92,13 @@ if DRAW:
 DMAC_HANDLER = 0x24B240                      # rwsky_dmac_interrupt_handler(channel): VIF1 (1) and GIF (2) done
 VBLANK_HANDLER = 0x24BCA0                    # rwsky_vblank_start_handler(2): flips, then lets the queue on
 RECLAIM = 0x24AFE8                           # rwsky_dma_reclaim_completed: RenderWare waits on the DMA here
+KICK = 0x24C6D0                              # rwsky_dma_flush_and_kick: and here (rw_sky2_pool_destroy_all_entries spins on it)
+DMA_BUSY = GP - 0x5BAC                       # RenderWare's: a queue entry's transfer is under way (verified: the handler clears it)
+DMA_PAIRED = GP - 0x6148                     # and a GIF transfer started beside it (a 'B' entry; verified)
+DMA_HEAD = GP - 0x60D0                       # the queue entry being sent (verified)
 FLIP_WAIT = GP - 0x6134                      # set by a frame's end packet, cleared by the vblank (verified)
-D_STAT = 0x0220E010                          # the DMA status register in the interpreter (r5900 IO_AT + 0xe010)
+IO_AT = 0x02200000                           # the EE's registers in the interpreter's memory (r5900 IO_AT)
+D_STAT = IO_AT + 0xE010                      # the DMA status register there
 INT_STACK = 0x021FFF00                       # the handlers' stack: past the stack window, not compared
 MAX_STEPS = 50_000_000
 MODE = 0x41045C                              # the front-end mode: 0 play, 2 a menu is up and the world waits
@@ -343,6 +348,24 @@ def interrupts(m, vblank=False):
     raise r5900.Unsupported("interrupts never settle")
 
 
+def dma_in_flight(m):
+    """A savestate taken while a transfer was under way: the RAM says so
+    but the registers start at zero, so the transfer finishes as the replay
+    starts: its channel's CHCR as a transfer the head entry's kind ends
+    (chain or normal) and its D_STAT bit set, and the GIF's beside it."""
+    if not m.r32(DMA_BUSY):
+        return
+    entry = m.r32(m.r32(DMA_HEAD))
+    done = 0xF0000005 if entry & 0x300 == 0x100 else 0x1
+    channels = {entry & 0xF} | ({2} if m.r32(DMA_PAIRED) else set())
+    stat = int.from_bytes(m.mem[D_STAT:D_STAT + 4], "little")
+    for ch in channels & {1, 2}:
+        chcr = IO_AT + (0x9000 if ch == 1 else 0xA000)
+        m.mem[chcr:chcr + 4] = done.to_bytes(4, "little")
+        stat |= 1 << ch
+    m.mem[D_STAT:D_STAT + 4] = stat.to_bytes(4, "little")
+
+
 def frames_drawn(m):
     """No interrupt counts a frame's DMA done in the replay: the frames
     queued are done, as far as rwsky_dma_wait_frame_pacing waits."""
@@ -366,6 +389,8 @@ def machine(ram, vu_r):
         e.watch[VBLANK_WAIT] = vblank_wait
         e.watch[FRAME_PACING] = pacing
         e.watch[RECLAIM] = interrupts
+        e.watch[KICK] = interrupts
+        dma_in_flight(e)
     return e
 
 
@@ -460,15 +485,29 @@ def update(e, case, pressed=None):
     e.reset()
     try:
         e.call(case["entry"], regs=case["regs"], max_steps=MAX_STEPS)
-        if DRAW and case["entry"] == LEVEL_UPDATE:
-            v0 = e.r[2]
-            e.reset()
-            e.call(FRAME_DRAW, max_steps=MAX_STEPS)
-            interrupts(e, vblank=True)   # the frame's DMA finishes before the next update
-            e.r[2] = v0        # the update's result, as the checker compares it
     except r5900.Unsupported as x:
         return str(x) or "stopped"
+    if DRAW and case["entry"] == LEVEL_UPDATE and not getattr(e, "draw_stop", None):
+        draw(e)
     return None
+
+
+def draw(e):
+    """The draw pass after an update. Where the interpreter can't follow it
+    (the disc and sound reads it waits on, mostly), the RAM goes back to how
+    the update left it and the case goes on without drawing, as when
+    SWAP_DRAW is unset: `e.draw_stop` says where. The two machines decide
+    alike unless their code behaves differently, which the RAM then shows."""
+    v0, before = e.r[2], bytes(e.mem)
+    try:
+        e.reset()
+        e.call(FRAME_DRAW, max_steps=MAX_STEPS)
+        interrupts(e, vblank=True)   # the frame's DMA finishes before the next update
+    except r5900.Unsupported as x:
+        e.mem[:] = before
+        e.rescrub()
+        e.draw_stop = f"{str(x) or 'stopped'} (update {e.r32(replay_trace.UPDATES)})"
+    e.r[2] = v0        # the update's result, as the checker compares it
 
 
 def ranges(idx, gap=4):

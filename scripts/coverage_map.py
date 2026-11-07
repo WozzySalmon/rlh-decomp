@@ -53,6 +53,7 @@ def replay(job):
     else:
         n = updates
     return {"state": state, "updates": n, "stop": stop, "paused": mode == 2, "marks": marks, "closed": closed,
+            "draw_stop": getattr(e, "draw_stop", None),
             "seconds": round(time.time() - t0, 1)}
 
 
@@ -166,14 +167,19 @@ def write_md(rows, results, updates, seconds, path, tsv):
             "front-end, outside the level update, closes it. A playthrough's replay closes a "
             "menu its update opened where the PS2's trace shows it closed (Menus closed: "
             "`replay_trace.Input.follow`); a savestate's replay without recorded input ends where "
-            "a menu opens (Stopped: paused).", "",
-            "| Savestate | Updates | Functions reached | Only this one reaches | Menu up | Menus closed | Stopped |",
-            "|---|---|---|---|---|---|---|"]
+            "a menu opens (Stopped: paused)." + (
+                " With SWAP_DRAW=1 each update is followed by the draw pass; where the "
+                "interpreter can't follow one, the case goes on without drawing (Drawing stopped: "
+                "where, and the game's update count then)." if sc.DRAW else ""), "",
+            "| Savestate | Updates | Functions reached | Only this one reaches | Menu up | Menus closed | Stopped |"
+            + (" Drawing stopped |" if sc.DRAW else ""),
+            "|---|---|---|---|---|---|---|" + ("---|" if sc.DRAW else "")]
     only = collections.Counter(r["reached_by"][0] for r in rows if r["states"] == 1)
     for res in results:
         n = sum(1 for r in rows if res["state"] in r["reached_by"])
         out.append(f"| {res['state']} | {res['updates']} | {n} | {only[res['state']]} | "
-                   f"{'yes' if res['paused'] else ''} | {res['closed'] or ''} | {res['stop'] or ''} |")
+                   f"{'yes' if res['paused'] else ''} | {res['closed'] or ''} | {res['stop'] or ''} |"
+                   + (f" {res['draw_stop'] or ''} |" if sc.DRAW else ""))
     big = sorted((r for r in reached if r["ran"] < r["instructions"]),
                  key=lambda r: r["instructions"] - r["ran"], reverse=True)[:25]
     out += ["", "## Reached, with the most left unrun", "",

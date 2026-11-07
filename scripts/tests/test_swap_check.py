@@ -250,6 +250,33 @@ class Hardware(unittest.TestCase):
         self.assertEqual(e.r[2], 8)
         self.assertEqual(e.r32(sc.GP), 4)
 
+    def test_draw_that_stops_is_undone(self):
+        e = self.machine([0x3C091234, 0xAF890000, 0x7000003F])   # t1 = 0x12340000; *gp = t1; an MMI the interpreter lacks
+        e.w32(sc.GP, 7)
+        e.r[2] = 5
+        draw_at, sc.FRAME_DRAW = sc.FRAME_DRAW, self.F
+        try:
+            sc.draw(e)
+        finally:
+            sc.FRAME_DRAW = draw_at
+        self.assertEqual(e.r32(sc.GP), 7)
+        self.assertEqual(e.r[2], 5)
+        self.assertIn("MMI", e.draw_stop)
+
+
+@unittest.skipUnless(sc.replay_trace.disc.iso_path(), "no disc image (RLH_ISO)")
+class Disc(unittest.TestCase):
+    """The disc image as the PS2 reads it: a file found by the game's path
+    holds the extracted file's bytes from its first sector."""
+    def test_file_is_the_extracted_one(self):
+        d = sc.replay_trace.disc.Disc(sc.replay_trace.disc.iso_path())
+        r = d.find("\\SYSTEM.CNF;1")
+        with open(os.path.join(os.path.dirname(sc.ELF), "SYSTEM.CNF"), "rb") as f:
+            want = f.read()
+        self.assertEqual(r["size"], len(want))
+        self.assertEqual(d.sectors(r["lsn"], 1)[:len(want)], want)
+        self.assertIsNone(d.find("\\LVL\\NO_SUCH.PSX;1"))
+
 
 class Names(unittest.TestCase):
     def test_state_names(self):
