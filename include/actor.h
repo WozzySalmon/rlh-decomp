@@ -19,13 +19,18 @@ typedef struct Actor {
     char unknown_00[0x08];
     unsigned int flags;          /* +0x08 bits 1 and 0xc hide it (verified) */
     unsigned int flags2;         /* +0x0c ACTOR2_* */
-    char unknown_10[0x60];
+    char unknown_10[0x14];
+    int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
+    char unknown_28[0x38];
+    RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
+    char unknown_6c[0x04];
     RwV3d body_pos;              /* +0x70 a position body_collide_walls sweeps to (inferred) */
     char unknown_7c[0x04];
     RwV3d forward;               /* +0x80 forward axis (verified) */
     char unknown_8c[0x04];
     RwV3d pos;                   /* +0x90 position (verified) */
-    char unknown_9c[0x08];
+    char unknown_9c[0x04];
+    struct Actor *owner;         /* +0xa0 the actor it belongs to / reports to (verified as read by weapon_update; role inferred) */
     void *attach;                /* +0xa4 attachment record; 0 when free (verified: animation-rules.md) */
     char unknown_a8[0x28];
     AnimState *anim;             /* +0xd0 animation record (verified) */
@@ -46,6 +51,8 @@ void actor_query_set_field_28(ActorQuery *query, int type);
 void actor_query_set_filter(ActorQuery *query, int filter);
 Actor *actor_query_iterate(ActorQuery *query);
 Actor *actor_by_decl_index(int index);
+
+void actor_start_clip(Actor *actor, int clip, int mode);   /* 0x192070 */
 
 #define QUERY_CHARACTERS 0x87   /* players, NPCs, creatures and vermin (the port's script-rules.md) */
 

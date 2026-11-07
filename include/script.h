@@ -1,0 +1,42 @@
+/* script.h: script actions and their conditions (src/script_*, cnd_*).
+ * An action is 0x84 bytes (the port's script-format.md): id +0x00, event
+ * mask +0x04, flags +0x08, 30 argument words from +0x0c. The cnd_test_*
+ * routines read their arguments at +0x08.. of the pointer they get, so
+ * they must be handed the record + 4 (inferred from that offset). */
+#ifndef SCRIPT_H
+#define SCRIPT_H
+#include "rlh.h"
+#include "path.h"
+
+#define SCRIPT_ACTION_SIZE 0x84
+#define SCRIPT_ACTION_LABEL 4       /* the action id of a label (verified: script_resolve_label) */
+#define SCRIPT_ACTOR_PLAYER (-1)    /* an actor argument naming the controlled actor (verified) */
+
+typedef struct ScriptAction {
+    int id;                      /* +0x00 action id (verified) */
+    int mask;                    /* +0x04 event mask and run state (port's notes) */
+    int flags;                   /* +0x08 */
+    int label;                   /* +0x0c first argument; for a label the label number (verified) */
+    char unknown_10[SCRIPT_ACTION_SIZE - 0x10];
+} ScriptAction;
+
+/* A condition's six terms: each a truth value and the operator joining it
+ * to the next, as cnd_combine 0x1c77c0 takes them by value (44 bytes;
+ * verified from the callers; the operators' meaning is cnd_combine's, open). */
+/* Interleaved: value0, op0, value1, op1, ... value5 (verified). */
+typedef struct CndTermsRaw {
+    int w[11];
+} CndTermsRaw;
+
+int cnd_combine(CndTermsRaw terms) AT(0x1c77c0);
+int script_get_actor(int decl_index, Actor **actor);      /* 0x1c76f8 */
+int script_resolve_label(int fallback, int label, ScriptAction *actions, int count);   /* 0x1c7760 */
+int cnd_eval_actor_state(Actor *actor, int decl_index, int state);   /* 0x1c7fb8 */
+int cnd_eval_item_in_hand(Actor *actor, int decl_index, int item);   /* 0x1c80d0 */
+int inventory_find(int item);                                       /* 0x1b4278 */
+int cnd_test_triggers(int *args);                                    /* 0x1c8170 */
+int cnd_test_inventory(int *args);                                   /* 0x1c8410 */
+int cnd_test_item_in_hand(Actor *actor, int *args);                  /* 0x1c8538 */
+int cnd_test_actor_state(Actor *actor, int *args);                   /* 0x1c88f8 */
+
+#endif

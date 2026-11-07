@@ -71,7 +71,7 @@ extern ClipEntry anim_clip_registry[512] AT(0x4323a0);
 /* A model group's record: 0xc0 bytes (the port's animation-rules.md,
  * "the 0xc0-byte record at 0x365100 + group x 0xc0"). */
 typedef struct ModelGroup {
-    char unknown_00[0x04];
+    void *clump;                 /* +0x00 the group's loaded clump; 0 when none (verified: automap_explore, automap_open test it) */
     int frame_anims;             /* +0x04 the clump has frame animations (inferred: anim_update) */
     int interp;                  /* +0x08 it has an interpolator (inferred) */
     char unknown_0c[0x08];

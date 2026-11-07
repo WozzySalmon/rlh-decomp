@@ -13,6 +13,7 @@ int debug_printf(const char *format, ...);    /* 0x1b3868: the debug console (a 
 double fptodp(float x) AT(0x1ed218);
 unsigned int fptoui(float x) AT(0x1ed150);   /* the game's __fixunssfsi */
 int dpcmp(double a, double b) AT(0x1eccb8);
+double dpsub(double a, double b) AT(0x1ec728);   /* the game's __subdf3 (verified: spline_newton_crossing) */
 float sqrtf(float x);
 
 /* The FPU's square root as the game's compiler inlined it: sqrt.s, and

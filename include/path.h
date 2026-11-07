@@ -1,0 +1,125 @@
+/* path.h: the camera follow state, level regions, camera splines and the
+ * path graph creatures route along (src/camera_*, region_*, path_*,
+ * actor_*route*). Offsets are from the disassembly (verified) unless
+ * marked; meanings from the port's docs/research/ (sound-camera-rules.md,
+ * script-format.md, prologue-rules.md). */
+#ifndef PATH_H
+#define PATH_H
+#include "rlh.h"
+#include "maths.h"
+#include "actor.h"
+#include "body.h"
+#include "spline.h"
+#include "gameplay.h"
+#include "creature.h"
+
+/* A field of an actor or record at a byte offset (open record layouts). */
+#define OFS(record, type, offset) (*(type *)((char *)(record) + (offset)))
+
+/* Actor fields these functions use that actor.h does not name yet. */
+#define ACTOR_KIND(a)        OFS(a, int, 0x20)         /* +0x20 the actor's kind (9 door, 0x18 water, 0x36, 0x44 ...; inferred) */
+#define ACTOR_SUBTYPE(a)     OFS(a, int, 0x24)         /* +0x24 type: 0x43 for the camera follow rules (inferred) */
+#define ACTOR_MATRIX(a)      ((RwMatrix *)((char *)(a) + 0x60))   /* +0x60 its world matrix, position at +0x90 (verified) */
+#define ACTOR_BOX_CENTRE(a)  OFS(a, RwV3d, 0x120)      /* +0x120 centre of the model box (verified: actor_model_center) */
+#define ACTOR_REACH(a)       OFS(a, float, 0x130)      /* +0x130 radius for reaching a path node (inferred) */
+#define ACTOR_SECTION(a)     OFS(a, int, 0x16c)        /* +0x16c the world section it is in (inferred: actor_set_body_position) */
+#define ACTOR_MOVE_TARGET(a) OFS(a, RwV3d, 0x280)      /* +0x280 point a script told it to move to (verified) */
+#define ACTOR_ROUTE_NODE(a)  OFS(a, PathNode *, 0x290) /* +0x290 the path node it is running to */
+#define ACTOR_ROUTE_GOAL(a)  OFS(a, PathNode *, 0x294) /* +0x294 the goal node of its route; 0 none */
+#define ACTOR_ROUTE_PREV(a)  OFS(a, PathNode *, 0x298) /* +0x298 the node it left (inferred) */
+#define ACTOR_ROUTE_FLAGS(a) OFS(a, unsigned int, 0x29c) /* +0x29c route flags: a node is usable when its flags are a subset of the low 16 bits */
+
+/* A path-graph node: the position first, the rest open. */
+typedef struct PathNode {
+    RwV3d pos;                   /* +0x00 (verified) */
+    char unknown_0c[0x04];
+    float scale;                 /* +0x10 1.0 in the level data; path_node_run_actions2 compares a distance with it (verified read; meaning open) */
+    int action_count;            /* +0x14 number of script actions at +0x30 (verified) */
+    char unknown_18[0x02];
+    short group;                 /* +0x1a routes stay within one group (verified: path_find_route) */
+    char unknown_1c[0x02];
+    unsigned short flags;        /* +0x1e bit 0 is set on a node while path_find_route is on it (visited); the rest must be a subset of the walker's route flags (verified) */
+    short links[8];              /* +0x20 neighbour node indices, -1 none (verified) */
+    char actions[0x10];          /* +0x30 the node's script actions, action_count of 0x84 bytes (the record is longer than this struct) */
+} PathNode;
+
+/* The level's path nodes (0x410594, a pointer): a count, then that many
+ * node pointers (verified: path_node_by_index, path_actions_serialize). */
+typedef struct PathNodeTable {
+    unsigned int count;
+    PathNode *nodes[1];
+} PathNodeTable;
+extern PathNodeTable *path_nodes AT(0x410594);
+extern float path_distance_far AT(0x4105a4);   /* the "no route yet" distance path_find_route starts from (open: its value) */
+
+PathNode *path_first_link(PathNode *node, PathNode *excluded);                  /* 0x1cb6f8 */
+PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned int flags, int want_distance, float *distance);   /* 0x1cb1d8 */
+int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor);   /* 0x1c8ab8 */
+int path_actions_serialize(int mode, char *buffer);                             /* 0x1cbd30 */
+void triangle_normal(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2);             /* 0x1b73b8 */
+
+PathNode *path_node_by_index(int index);                                        /* 0x1cb6e0 */
+PathNode *actor_nearest_path_node_toward(Actor *from, Actor *to);               /* 0x196638 */
+PathNode *path_node_run_actions2(RwV3d *from, RwV3d *to, int group, float radius);   /* 0x1caef8: the node to walk to from a point toward another (group -2 creatures, -1 any) */
+int path_step_run(Actor *actor, PathNode *node, float radius);                   /* 0x1991f8 */
+PathNode *path_route(Actor *actor, PathNode *from, PathNode *to, unsigned int flags, int a4);   /* 0x1cb520 */
+PathNode *path_choose_successor(Actor *actor, PathNode *from, PathNode *at, unsigned int flags, float chance);   /* 0x1cb558 */
+RwV3d *path_point_by_index(int index);                                          /* 0x1eb3d0 */
+
+/* A script action naming a path point (+0x0c). */
+typedef struct PathAction {
+    char unknown_00[0x0c];
+    int point;                   /* +0x0c index into the level's path points (verified) */
+} PathAction;
+
+/* The camera: the actor it follows (0x410130; actor_give_control sets
+ * it), the actor it focuses and the one before. */
+extern Actor *camera_follow_actor AT(0x410130);
+extern Actor *camera_focus_actor AT(0x410128);
+extern Actor *camera_focus_previous AT(0x41012c);
+extern int chase_stick_steering AT(0x410134);   /* read by the chase run (inferred) */
+void camera_focus_reset(int hold_pending);       /* 0x194cb0 */
+
+/* Level change request: the number (up to 100) and the pending flag. */
+extern unsigned int level_requested AT(0x41048c);
+extern int level_request_pending AT(0x410494);
+void screen_fade(float seconds);                 /* 0x1d1708 */
+
+/* The level's declared actors (0x410150 of them). */
+extern unsigned int actor_decl_count AT(0x410150);
+
+/* Region volumes: a table of 512 slots (0x410990; script-format.md). */
+typedef struct Region {
+    short min_y;                 /* +0x00 (verified) */
+    short max_y;                 /* +0x02 (verified) */
+    char unknown_04[0x04];
+    int point_count;             /* +0x08 polygon points (verified) */
+    float *points;               /* +0x0c (x, z) pairs (verified) */
+} Region;
+extern Region *region_table AT(0x410990);
+int region_point_in_polygon(float *points, int count, float x, float z);   /* 0x1b9588 */
+
+/* Camera splines: 512 of Spline (0x410a14); points of 0x20 bytes. */
+typedef struct SplinePoint {
+    RwV3d pos;                   /* +0x00 */
+    float one;                   /* +0x0c 1.0 */
+    int type;                    /* +0x10 0 none, 1 curve, 2 straight */
+    float seconds;               /* +0x14 from this point to the next */
+    char unknown_18[0x08];
+} SplinePoint;
+extern Spline *camera_spline_table AT(0x410a14);   /* the export names it */
+void catmull_rom_point(RwV3d *out, SplinePoint *p0, SplinePoint *p1, SplinePoint *p2, SplinePoint *p3, float t);   /* 0x1d8cf0 */
+void path_spline_segment_points(Spline *spline, int i, SplinePoint **prev, SplinePoint **cur, SplinePoint **next, SplinePoint **after);
+
+int world_section_at_fn(RwV3d *point, int hint);   /* 0x1e9188 */
+extern char actor_grid AT(0x33def0);   /* the actors' grid (actor_grid_move's first argument; open) */
+void actor_grid_move(void *grid, Actor *actor);    /* 0x1958c0 */
+int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1e6bc0 */
+void matrix_translate_local(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b9238 */
+void matrix_turn_z(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8d08 */
+void matrix_turn_y(RwMatrix *out, RwMatrix *in, int angle);   /* 0x1b8ba0 */
+void actor_model_center(Actor *actor, RwV3d *out);   /* 0x194a18 */
+float vec3_distance(RwV3d *a, RwV3d *b);
+void segment_query_set_field_44(SegmentQuery *query, unsigned int excluded);   /* 0x1974f0 */
+
+#endif

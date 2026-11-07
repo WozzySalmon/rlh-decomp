@@ -1,0 +1,38 @@
+/* item.h: the special items (types 0x111-0x11c), picked up or used by the
+ * player. Offsets are from the disassembly (verified) unless marked. */
+#ifndef ITEM_H
+#define ITEM_H
+#include "rlh.h"
+#include "gameplay.h"
+
+/* The data block of a special item, from actor +0x168. Only type 0x117 uses
+ * the sound and effect fields (verified: special_item_message). */
+typedef struct SpecialItemData {
+    char unknown_00[0x1c];
+    int amount;                  /* +0x1c (actor +0x184) sent to the player with message 0x26 when picked up (verified; role inferred) */
+    int start_sound;             /* +0x20 played when switched on, message 0x8f (verified) */
+    int stop_sound;              /* +0x24 played when switched off, message 0x90 (verified) */
+    int sound_handle;            /* +0x28 the running sound (verified) */
+    int on;                      /* +0x2c switched on (verified) */
+    int effect_handle;           /* +0x30 the running effect (verified) */
+} SpecialItemData;
+
+/* The global effect actor (the Particle Container; the port's weapon-rules-2.md),
+ * whose word at +0x188 is the effect special_item_message starts. */
+typedef struct EffectContainer { char unknown_00[0x188]; int effect; } EffectContainer;
+extern EffectContainer *effect_container AT(0x40f6fc);
+
+/* The text screen special_item_message pushes (screen 0x2a), chosen by the
+ * item: a record at 0x2b8b50 + 0x18 * (type - 0x111) (verified addresses;
+ * layout open). */
+extern void *item_screen_record AT(0x40f820);   /* gp-0x7750 */
+extern char item_screen_records[] AT(0x2b8b50);
+
+int item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x127180 */
+int item_init(Actor *actor);                                      /* 0x127508 */
+Actor *item_template_find(int type);                              /* 0x1b3f90 */
+void screen_push_enter(int screen, int a1);                       /* 0x16ef78 */
+int effect_start(Actor *actor, int effect, float f12, int a2, int a3, int a4);   /* 0x17c480: returns a handle (inferred); f12 is 0 in the one caller */
+void effect_stop(int handle, int a1);                             /* 0x17d840 */
+
+#endif

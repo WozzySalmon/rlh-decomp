@@ -1,0 +1,140 @@
+/* weapon.h: the weapon actor, the per-type weapon rows and the inventory
+ * tables of the player's weapons. Offsets are from the disassembly
+ * (verified) unless marked. Several helpers add to this file: re-read it
+ * before editing and split the unknown_ padding to name a field. */
+#ifndef WEAPON_H
+#define WEAPON_H
+#include "rlh.h"
+#include "actor.h"
+#include "gameplay.h"
+
+#define WEAPON_FIRST_TYPE 0x11f   /* weapon types run 0x11f.. (pistol 0x11f, rifle 0x120; the port's player-rules.md) */
+#define WEAPON_TYPE_COUNT 20      /* slots of the tables below (verified: 0x14 bound in player_cycle_weapon) */
+#define WEAPON_FLAG_HIDDEN 0x8    /* actor flags bit 3: set when a weapon is holstered / hidden (verified) */
+
+/* A weapon actor: an Actor, then its data block from +0x168. */
+typedef struct Weapon {
+    Actor actor;
+    char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
+    int model;                   /* +0x168 the weapon's model, handed to actor_change_model by weapon_init (verified) */
+    char unknown_16c[0x08];
+    int kind;                    /* +0x174 weapon type, indexes the tables below like actor.type (verified use in player_reload) */
+    char unknown_178[0x0c];
+    unsigned int mode_flags;     /* +0x184 bit 0: the raised hold pose (player_walk_clip picks 0x34 / 0x35); for an ammo item: the amount it adds (verified) */
+    char unknown_188[0x04];
+    int ammo;                    /* +0x18c rounds loaded (inferred: reload sends capacity - ammo); an ammo pickup's weapon adds it to the reserve */
+    char unknown_190[0x04];
+    int damage;                  /* +0x194 damage of a shot (word 11 of the BFG notes; saved by weapon_serialize; verified read in weapon_fire_feedback as the rumble's base, role inferred) */
+    int hit_kind;                /* +0x198 9 = the hit leaves a dark decal from fixed colours (verified branch in weapon_world_impact; role inferred) */
+    char unknown_19c[0x10];
+    int capacity;                /* +0x1ac magazine size (inferred) */
+    char unknown_1b0[0x14];
+    int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
+    char unknown_1c8[0x40];
+    int fire_sound;              /* +0x208 sound of a shot (verified: weapon_fire_feedback) */
+    int alt_fire_sound;          /* +0x20c sound of an alternate shot (verified) */
+    int reload_sound;            /* +0x210 sound of the reload refill (verified: weapon_play_reload_sound) */
+    int hit_sound;               /* +0x214 first of three world-hit sounds (verified: weapon_world_impact) */
+    int alt_hit_sound;           /* +0x218 used instead when mode_flags is negative and it is set (verified) */
+    char unknown_21c[0x08];
+    int field_224;               /* +0x224 read by player_add_inventory_item (open) */
+    char unknown_228[0x08];
+    float wait;                  /* +0x230 seconds until the next shot; 1/30 off each update while above 0 (verified: weapon_update) */
+    float alt_wait;              /* +0x234 the same for the alternate fire (verified) */
+    int field_238;               /* +0x238 cleared by player_upper_update unless firing (open) */
+    char unknown_23c[0x04];
+    Actor *effect_actor;         /* +0x240 an effect actor it made; deleted when effect_timer runs out (verified: weapon_update, weapon_delete) */
+    float effect_timer;          /* +0x244 seconds left of it (verified) */
+    int effect_handle;           /* +0x248 a running particle effect, stopped when the weapon is deleted (verified) */
+    unsigned char slot;          /* +0x24c inventory slot of the weapon's class (inventory_weapon_count at pickup; verified) */
+    char unknown_24d[0x03];
+    int beam;                    /* +0x250 a beam's handle plus one; 0 none (verified: weapon_update) */
+    char unknown_254[0x0c];
+    int reload_pending;          /* +0x260 set to -1 each update the holder does not answer message 0x5a (open meaning) */
+    unsigned int state_flags;    /* +0x264 bit 0 effect_handle running, bit 1 (verified: weapon_update for type 0x129; roles open) */
+} Weapon;
+
+/* The per-type weapon rows, 0x20 bytes from 0x2b82a0 for type - 0x11f
+ * (the port's player-rules.md; each word read in the callers). */
+typedef struct WeaponRow {
+    int aim_clip;                /* +0x00 aim / fire cycle clip, upper layer (verified) */
+    int fire_clip;               /* +0x04 (open: not read by this batch) */
+    int reload_clip;             /* +0x08 (verified) */
+    int draw_clip;               /* +0x0c draw / holster clip (verified) */
+    int attach_frame;            /* +0x10 frame at which a drawn weapon attaches to the hand (verified) */
+    int hide_frame;              /* +0x14 frame at which a holstered weapon is hidden (verified) */
+    int pending_reload;          /* +0x18 the count a pending reload sends (verified: player_reload_pending) */
+    int unknown_1c;              /* +0x1c */
+} WeaponRow;
+
+extern WeaponRow weapon_rows[WEAPON_TYPE_COUNT] AT(0x2b82a0);
+/* The weapon actor held for each type, 0 none (verified). */
+extern Weapon *weapon_slots[WEAPON_TYPE_COUNT] AT(0x2b8aa0);
+/* Rounds in reserve for each type; ammo items add to the same array by
+ * type - 0x135 (verified: player_add_inventory_item). */
+extern int ammo_reserve[WEAPON_TYPE_COUNT] AT(0x2b8af0);
+/* The inventory slot taken by each of the three weapon classes, -1 free
+ * (verified: player_add_inventory_item, player_cycle_weapon). */
+extern int weapon_class_slots[3] AT(0x2b8b40);
+
+int actor_is_weapon(void *actor);                      /* 0x1b3eb8: non-null and class (+0x20) 0xc */
+Actor *item_template_find(int type);                   /* 0x1b3f90 */
+int inventory_weapon_count(void);                      /* 0x1b40d0 */
+Weapon *inventory_take_into_slot(Weapon *item, int slot);   /* 0x1b3b98 */
+Weapon *inventory_add_item(Weapon *item);              /* 0x1b3bd8 */
+int inventory_item_slot(Weapon *item);                 /* 0x1b4170 */
+void inventory_set_weapon_cursor(int slot);            /* 0x175dd8 */
+void attach_to_joint(Actor *owner, Actor *item, int joint);   /* 0x192bd0 */
+
+/* ---- muzzle, trace, impacts and feedback (batch 0x141c08-0x1468a8) ---- */
+
+/* The projectile-style record muzzle_light_template fills (words as in the
+ * port's weapon-rules-2.md "projectile records"; only the words it writes
+ * are named). */
+typedef struct MuzzleLightRecord {
+    int word0;                   /* +0x00 cleared */
+    int word1;                   /* +0x04 -1 */
+    char unknown_08[0x04];
+    int kind;                    /* +0x0c 0x55 (inferred: the projectile type) */
+    char unknown_10[0x04];
+    int word5, word6;            /* +0x14 +0x18 cleared */
+    int word7;                   /* +0x1c 3 */
+    int word8;                   /* +0x20 the argument */
+    char unknown_24[0x04];
+    float word10;                /* +0x28 first float argument */
+    char unknown_2c[0x04];
+    float word12;                /* +0x30 second float argument */
+    int word13, word14;          /* +0x34 +0x38 cleared */
+    char unknown_3c[0x04];
+    int word16, word17, word18, word19, word20;   /* +0x40..+0x50 cleared */
+    char unknown_54[0x54];
+    int word42, word43, word44, word45;           /* +0xa8..+0xb4 -1 */
+    char unknown_b8[0x04];
+    int word47, word48;          /* +0xbc +0xc0 cleared */
+    char unknown_c4[0x0c];
+} MuzzleLightRecord;
+extern MuzzleLightRecord muzzle_light_record AT(0x412e80);
+
+/* Rumble tuning floats read by weapon_fire_feedback (values at boot: 1.5, 0, 0.4, 0.0023; verified addresses). */
+extern float rumble_strength_scale AT(0x40f86c);
+extern float rumble_duration_base AT(0x40f870);
+extern float rumble_duration_cap AT(0x40f874);
+extern float rumble_duration_scale AT(0x40f878);
+/* The sound handle of the loop type 0x129 plays (stopped by weapon_update; inferred). */
+extern int weapon_loop_sound AT(0x40f850);
+/* Nonzero: weapon_update leaves a beam alone (meaning open). */
+extern int weapon_beam_suspended AT(0x40f738);
+/* Two 4-byte colours (RGBA) weapon_world_impact uses for hit kind 9 (verified addresses). */
+extern unsigned char impact_colour_a[4] AT(0x40f898);
+extern unsigned char impact_colour_b[4] AT(0x40f8a0);
+
+void *anim_find_frame_by_id(AnimState *anim, int id);   /* 0x19cf88: a model frame, 0 none */
+void frame_world_position(void *frame, RwV3d *out);     /* 0x1cfcb0 */
+int weapon_muzzle_position(Weapon *weapon, RwV3d *out);   /* 0x1452f0: 1 if a frame gave it */
+int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *actor_point, RwV3d *point, int flag, int flag2);   /* 0x145430 */
+void weapon_play_impact(RwV3d *position, int sound);    /* 0x145660 */
+int weapon_play_impact_variant(Actor *actor, int sound);   /* 0x145618 */
+void weapon_recharge(void *data);                       /* 0x145a10: takes the weapon's data block (actor +0x168) */
+void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac990 */
+
+#endif

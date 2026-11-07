@@ -11,6 +11,12 @@ typedef struct Camera {
     float view[4][4];            /* +0x80 the view's rows (verified: rlh_trace's camera rows) */
 } Camera;
 
+/* The game camera (verified: cinematic_mode_set passes its address). */
+extern Camera game_camera AT(0x342060);
+
 void camera_update_eye_offset(Camera *camera);
+/* 0x19fc68: a shake of amplitude, period, decay and duration (the port's
+ * sound-camera-rules.md; argument order verified from creature_queued_shake). */
+void camera_shake(Camera *camera, float amplitude, float period, float decay, float duration);
 
 #endif

@@ -32,7 +32,9 @@ typedef struct Body {
     RwV3d pos;                   /* +0xc0 where the update ends (verified) */
     char unknown_cc[0x14];
     RwV3d start;                 /* +0xe0 where the update started (verified) */
-    char unknown_ec[0x28];
+    char unknown_ec[0x04];
+    RwV3d from_actor;            /* +0xf0 the body's offset from the actor's position (inferred: actor_move_body) */
+    char unknown_fc[0x18];
     float travel;                /* +0x114 distance moved across the floor, summed (inferred) */
     char unknown_118[0x08];
     RwV3d slide;                 /* +0x120 slide direction (verified) */
