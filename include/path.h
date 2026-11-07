@@ -61,6 +61,7 @@ void triangle_normal(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2);             /
 PathNode *path_node_by_index(int index);                                        /* 0x1cb6e0 */
 PathNode *actor_nearest_path_node_toward(Actor *from, Actor *to);               /* 0x196638 */
 PathNode *path_node_run_actions2(RwV3d *from, RwV3d *to, int group, float radius);   /* 0x1caef8: the node to walk to from a point toward another (group -2 creatures, -1 any) */
+int path_node_actions_finished(Actor *actor, PathNode *node, int mode);   /* 0x1c7688: runs the node's actions (mode 1 arriving, 2 leaving); 1 when the actor may carry on */
 int path_step_run(Actor *actor, PathNode *node, float radius);                   /* 0x1991f8 */
 PathNode *path_route(Actor *actor, PathNode *from, PathNode *to, unsigned int flags, int a4);   /* 0x1cb520 */
 PathNode *path_choose_successor(Actor *actor, PathNode *from, PathNode *at, unsigned int flags, float chance);   /* 0x1cb558 */

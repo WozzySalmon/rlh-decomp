@@ -27,9 +27,13 @@ typedef struct Body {
     int sweep_flag;              /* +0x1c passed on to collision_sweep_world (meaning open); bodies_run_contact_cb calls it as a callback taking the body when the actor moved (verified use as BODY_CONTACT_CB) */
     char unknown_20[0x10];
     float box_half_x;            /* +0x30 collision_box_walls: half length along the frame's right axis (inferred) */
-    float step;                  /* +0x34 height step (inferred) */
+    float step;                  /* +0x34 height step (inferred); actor_body_shape sets it from the box height (verified) */
     float box_half_z;            /* +0x38 collision_box_walls: half length along the frame's at axis (inferred) */
-    char unknown_3c[0x44];
+    char unknown_3c[0x04];
+    RwV3d centre;                /* +0x40 the actor's box centre, adjusted by actor_body_shape (verified) */
+    char unknown_4c[0x04];
+    float radius;                /* +0x50 horizontal reach: actor_body_shape sets it from the box size (verified; role inferred) */
+    char unknown_54[0x2c];
     float travel_start;          /* +0x80 the travel before this update (inferred) */
     char unknown_84[0x0c];
     RwV3d offset;                /* +0x90 the sweep start, from its frame's position */

@@ -93,6 +93,21 @@ typedef struct ModelGroup {
 
 extern ModelGroup model_groups[] AT(0x365100);
 
+/* The box part of a model group's record, indexed by group: the same
+ * 0xc0 stride, but starting 0x20 before model_groups' records (verified:
+ * actor_size_from_model reads 0x3650e0 + group x 0xc0, and +0x44 there is
+ * ModelGroup.scale). */
+typedef struct ModelBox {
+    RwV3d size;                  /* +0x00 box size (verified) */
+    char unknown_0c[0x04];
+    RwV3d centre;                /* +0x10 box centre (verified) */
+    char unknown_1c[0x04];
+    char unknown_20[0x24];
+    float scale;                 /* +0x44 the group's scale (verified: the same word as ModelGroup.scale) */
+    char unknown_48[0x78];
+} ModelBox;
+extern ModelBox model_boxes[] AT(0x3650e0);
+
 /* The instance anim_clip_bind is binding (written there; readers open). */
 extern void *anim_bind_instance AT(0x411294);
 
@@ -101,7 +116,23 @@ extern void *anim_bind_instance AT(0x411294);
 extern char frameanim_take_first[] AT(0x1c0ac8);
 extern int clip_table_last;      /* the last used entry's index, -1 when none (inferred) */
 
-int model_group_anim_set(int group);
+int model_group_anim_set(int group);   /* 0x19a918 */
+/* The animation record pool: anim_pool_count records of 0x80 bytes (an
+ * AnimState each); a record is free while its +0x70 word is 0
+ * (verified: anim_pool_alloc). */
+extern AnimState anim_pool[] AT(0x41f7a0);
+extern int anim_pool_count AT(0x4101a4);
+/* anim_clip_special_rate's three stored words (read as ints; the caller
+ * passes them on as a rate argument; values are floats' bits, inferred). */
+extern int anim_rate_clip_104 AT(0x410180);   /* for clip 0x68 */
+extern int anim_rate_clip_1 AT(0x410190);     /* for clip 1 */
+extern int anim_rate_default AT(0x4101a0);    /* for any other clip */
+int anim_clip_special_rate(int clip);                      /* 0x19a7d0 */
+/* The hierarchy-record table: 128 records of 5 words (0x434ba0). */
+extern int anim_hierarchy_records[128][5] AT(0x434ba0);
+void *RpSkinGeometryGetSkin(void *geometry);               /* 0x1f2d88 */
+void *anim_clip_find(int group, int clip, ClipRecord **record);   /* 0x19abc0 */
+
 AnimState *anim_pool_alloc(void);                         /* 0x19a800 */
 void model_instance_free(AnimState *anim);                /* 0x1c1ce0 */
 void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags);   /* 0x1c1a48: args inferred */

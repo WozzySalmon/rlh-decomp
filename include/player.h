@@ -143,7 +143,7 @@ extern int player_aim_flag_730 AT(0x40f730);    /* cleared by player_aim_input (
 extern int player_aim_flag_774 AT(0x40f774);    /* cleared by player_aim_input (open) */
 extern int player_fire_held AT(0x40f71c);       /* set while a fire button is down, cleared otherwise (open) */
 extern int player_fire_held2 AT(0x40f720);      /* cleared with it when no fire button is down (open) */
-extern int player_fine_move_enabled AT(0x40f7b8);   /* nonzero: player_aim_input lets player_fine_move turn him (open) */
+#include "fine_move.h"
 extern float lock_grace AT(0x40f7bc);           /* seconds a lost lock target is kept, up to 0.5 (verified use) */
 extern Actor *lock_last_target AT(0x40f7c0);    /* the last locked target (verified use) */
 extern float lock_clear_clock AT(0x40f7c4);     /* time (seconds) of the previous press of button 0x800 (verified use) */

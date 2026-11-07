@@ -88,7 +88,7 @@ int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *clear);   /*
 void camera_follow_target(void);                     /* 0x193150 */
 void *actor_segment_query(int a0, RwV3d *from, RwV3d *to, RwV3d *out, int options, float radius);   /* 0x1944f8: the actor hit or 0 */
 int collision_line_test(RwV3d *from, RwV3d *to, RwV3d *out, int flag);   /* 0x1a37d0 */
-void actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up);  /* 0x18c0a0 */
+int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up);  /* 0x18c0a0 */
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458 */
 RwV3d *path_point_position(void *attach);           /* 0x192970 */
 RwV3d *actor_target_position(void *target);         /* 0x1929b8 */

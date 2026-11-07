@@ -67,8 +67,12 @@ static __inline__ float vu0_distance(RwV3d *a, RwV3d *b)
     return r;
 }
 
+float vec3_angle_between(RwV3d *a, RwV3d *b);   /* 0x1b72d8: radians between two unit vectors (acos of the dot; pi below -1, 0 above 1; the port's notes, verified) */
+void random_cross_axes(RwV3d *dir, RwV3d *a, RwV3d *b);   /* 0x1de968: two random unit vectors perpendicular to dir and each other */
 void vec3_normalize_unguarded(RwV3d *v);   /* 0x1e1ef8 */
+float vec3_normalize(RwV3d *v);            /* 0x1e1e70: normalizes in place on VU0 and returns the length; a zero vector becomes (0,1,0), length 0 (the port's notes: verified) */
 void matrix_identity(RwMatrix *m);
+void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b);   /* 0x1b8238 (args verified from npc_hold_item; the product's order open) */
 int matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);   /* returns 1 always (verified) */
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458: v rotated by the rows and moved by the position */
 void matrix_from_direction(RwMatrix *out, RwV3d *direction);           /* 0x1b7508 */

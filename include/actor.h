@@ -61,7 +61,8 @@ typedef struct Actor {
     void (*pre_update)(struct Actor *);   /* +0xb8 hook run before update when flags & 0x800000 (actor_tick; verified) */
     void (*update)(struct Actor *);      /* +0xbc the kind's update function; 0 none (actor_tick; verified) */
     int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0xc0 the kind's message handler; 0 none (actor_send_message; verified) */
-    char unknown_c4[0x0c];
+    char unknown_c4[0x08];
+    void (*destroy)(struct Actor *);     /* +0xcc a kind's teardown hook: npc_init stores npc_delete_with_weapon here for some types (verified store; use inferred) */
     AnimState *anim;             /* +0xd0 animation record (verified) */
     int model;                   /* +0xd4 model group, 0 draws nothing (verified) */
     char unknown_d8[0x08];
@@ -70,11 +71,17 @@ typedef struct Actor {
     RwV3d velocity;              /* +0xf0 per-update move actor_integrate adds to pos (x 1/30 when flags & 0x40000000); components under 1e-6 are zeroed (verified) */
     char unknown_fc[0x08];
     unsigned int class_flags;    /* +0x104 class bits: 1 player, 2 NPC, 4 creature, 0x80 vermin (door_someone_near; the port's notes, inferred) */
-    char unknown_108[0x1c];
+    char unknown_108[0x18];
+    float box_centre_x;          /* +0x120 the model box's centre x; with field_124 (y) and box_centre_z, copied from the model group's record by actor_size_from_model (verified); y is not scaled */
     float field_124;             /* +0x124 a float added to the height by examine_update's region test (verified use; role open) */
-    char unknown_128[0x1c];
+    float box_centre_z;          /* +0x128 centre z (verified) */
+    char unknown_12c[0x04];
+    float bounding_radius;       /* +0x130 half the length of the box size (actor_bounding_radius; verified); path.h's ACTOR_REACH reads it */
+    char unknown_134[0x0c];
+    float box_size_x;            /* +0x140 the model box's size x; y is `height` below, z box_size_z (actor_size_from_model; verified) */
     float height;                /* +0x144 its height, doubled for region tests (the port's script-rules.md) */
-    char unknown_148[0x08];
+    float box_size_z;            /* +0x148 box size z (verified) */
+    char unknown_14c[0x04];
     RwV3d wall_point;            /* +0x150 where the wall sweep ended (inferred: body_collide_walls) */
     char unknown_15c[0x04];
     void *body;                  /* +0x160 collision body; 0 none (verified: actor_change_model) */
@@ -102,6 +109,7 @@ typedef struct ActorKindRecord {
 #define ACTOR_TINT_RISING(a)    ACTOR_FIELD(a, int, 0x2a4)    /* nonzero: the tint amount rises by its rate each update, else falls (actor_tick; verified use, role inferred) */
 #define ACTOR_TINT_AMOUNT(a)    ACTOR_FIELD(a, float, 0x2b0)  /* 0..1 (actor_tick; verified use, role inferred) */
 #define ACTOR_TINT_RATE(a)      ACTOR_FIELD(a, float, 0x2b4)  /* (actor_tick; verified) */
+#define ACTOR_SPEED_RAMP(a)     ACTOR_FIELD(a, float, 0x2a0)  /* 0..1 speed ramp: actor_speed_scale_add raises it, path_step_walk / path_step_run scale their turn rate by it (verified use; role inferred) */
 #define ACTOR_WET_FEET(a)       ACTOR_FIELD(a, int, 0x1e0)    /* kinds 5, 6, 7: nonzero while its feet are wet; footprint_puddle_delete clears it (verified use, role inferred) */
 
 /* The actors of each kind: 16 bytes a kind, the first actor at +4 and the
@@ -162,6 +170,11 @@ void actor_query_set_filter(ActorQuery *query, int filter);
 Actor *actor_query_iterate(ActorQuery *query);
 Actor *actor_by_decl_index(int index);
 
+void actor_free(Actor *actor);   /* 0x18bc10 */
+int actor_target_index(Actor *actor);   /* 0x18c428 */
+void actor_size_from_model(Actor *actor);   /* 0x18cb40 */
+void actor_bounding_radius(Actor *actor);   /* 0x18ccb8 */
+void actor_body_shape(Actor *actor);        /* 0x18cd10 */
 void actor_start_clip(Actor *actor, int clip, int mode);   /* 0x192070 */
 
 #define QUERY_CHARACTERS 0x87   /* players, NPCs, creatures and vermin (the port's script-rules.md) */

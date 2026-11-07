@@ -17,7 +17,7 @@
  * are named there). Only the fields these functions read. */
 typedef struct NpcStats {
     unsigned short start_health; /* +0x00 npc_init_stats copies the spawn's value here; state 0x1b restores it as health (verified) */
-    char unknown_02[0x02];
+    unsigned short field_02;     /* +0x02 npc_serialize loads it from the low half of Npc.field_184 (verified; meaning open) */
     float walk_speed;            /* +0x04 actor_step_walk_clip's speed (verified use) */
     float run_speed;             /* +0x08 actor_step_run_clip's speed (verified use) */
     char unknown_0c[0x04];
@@ -31,20 +31,29 @@ typedef struct NpcStats {
 typedef struct Npc {
     Actor actor;
     char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
-    char unknown_168[0x0c];
+    int model;                   /* +0x168 the model group npc_init gives actor_change_model (verified) */
+    char unknown_16c[0x08];
     int kind;                    /* +0x174 20 (0x14): a flag of the first update sets (verified use; meaning open) */
-    char unknown_178[0x14];
+    char unknown_178[0x04];
+    int field_17c;               /* +0x17c saved by npc_serialize (open) */
+    int field_180;               /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
+    int field_184;               /* +0x184 saved; its low half goes to the stat block's second short (verified; meaning open) */
+    char unknown_188[0x04];
     int route_goal;              /* +0x18c path node index it routes to; -1 none (verified: npc_idle) */
     int pending_item;            /* +0x190 declared item index to take; -1 none (verified: npc_update) */
-    char unknown_194[0x20];
+    int field_194;               /* +0x194 saved; goes to the stat block's near range (verified; meaning open) */
+    int field_198;               /* +0x198 saved; goes to the stat block's far range (verified; meaning open) */
+    char unknown_19c[0x18];
     void *script;                /* +0x1b4 script action list; 0 none (verified) */
     int script_count;            /* +0x1b8 (verified: script_run_actions arg) */
     int script_cursor;           /* +0x1bc (verified: passed by address) */
     int script_mask;             /* +0x1c0 (verified) */
-    char unknown_1c4[0x0c];
+    char unknown_1c4[0x04];
+    float field_1c8;             /* +0x1c8 npc_init sets 1.0 (open) */
+    char unknown_1cc[0x04];
     float step_radius;           /* +0x1d0 the radius or distance the move states pass (verified use) */
-    char unknown_1d4[0x04];
-    int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use; meaning open) */
+    int held_type;               /* +0x1d4 the held item's type (+0x24), set by npc_hold_item (verified) */
+    int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use). A state command (14) stores an actor here, 0 if it has no health, so it is an Actor pointer (verified store; npc_change_state) */
     Actor *weapon;               /* +0x1dc held gun actor; 0 none (verified use) */
     char unknown_1e0[0x04];
     Actor *notify;               /* +0x1e4 actor told (message 1) when a scripted clip ends (inferred) */
@@ -54,8 +63,9 @@ typedef struct Npc {
     int goal_node;               /* +0x1f4 path node index for path_follow_step (verified use) */
     char unknown_1f8[0x10];
     int update_trigger;          /* +0x208 trigger that must be set for it to update (verified: trigger_get) */
-    char unknown_20c[0x04];
-    char unknown_210[0x08];
+    int field_20c;               /* +0x20c saved by npc_serialize (open) */
+    int field_210;               /* +0x210 saved (open) */
+    int field_214;               /* +0x214 saved (open) */
     int field_218;               /* +0x218 nonzero: when the downed state ends it goes to 0x1b (open) */
     int arm_state;               /* +0x21c nonzero stops it looking for targets; 2 -> 3 around the gun's raise (inferred) */
     int hold_idle;               /* +0x220 nonzero turns idle (4) into 0x21 (open) */
@@ -85,7 +95,44 @@ typedef struct TalkLine {
 extern TalkLine talk_line AT(0x2b7978);
 extern int npc_dying_step AT(0x40f708);   /* 0 then 1 then game_over_set (verified use in npc_update state 0x1d; meaning open) */
 
+/* The character type records: (type, record) pairs ended by a zero type
+ * (verified: npc_type_stats). */
+typedef struct NpcTypeEntry { int type; char *record; } NpcTypeEntry;
+extern NpcTypeEntry npc_type_table[] AT(0x2b78b8);
+extern char npc_default_type_record[] AT(0x412940);   /* what npc_type_stats returns for an unknown type */
+extern NpcClipRow npc_armed_clip_table[] AT(0x2b8238);   /* the armed characters' clips, in the layout of npc_clip_table (inferred) */
+
+/* What a state command (npc_change_state's second argument) holds; the
+ * rest of it is open. */
+typedef struct NpcCommand {
+    char unknown_00[0x0c];
+    int state;                   /* +0x0c the state wanted (verified) */
+    char unknown_10[0x04];
+    int actor_index;             /* +0x14 declared actor index for state 0xe; -1 none (verified) */
+    float radius;                /* +0x18 state 0xe: the distance to keep; must be above 0 (verified) */
+} NpcCommand;
+
+/* Per-model hold frames (0x365140, 0xc0 bytes each, indexed by the
+ * animation record's model group): the first 0x40 bytes are a matrix whose
+ * rows are the held item's axes and position in the hand joint (verified:
+ * npc_hold_item). */
+typedef struct HeldFrame {
+    RwMatrix matrix;             /* +0x00 (verified use) */
+    char unknown_40[0x80];
+} HeldFrame;
+extern HeldFrame held_frames[] AT(0x365140);
+
+#include "fine_move.h"
+
 /* Callees outside this batch. */
+void player_build_input(Actor *actor);                             /* 0x198098: stored as the pre-update hook */
+void npc_arm_on_first_update(Actor *actor);                        /* 0x131860 */
+void npc_arm_on_first_update_alt(Actor *actor);                    /* 0x1319b0 */
+void npc_delete_with_weapon(Actor *actor);                         /* 0x131ae0 */
+void npc_held_items_follow_hand(Actor *actor);                     /* 0x131700 */
+NpcClipEntry *npc_type_clip_entry(int type, NpcClipRow *table, int unused, unsigned int index);   /* 0x130d80 */
+void npc_init_stats(Actor *actor, char *type_record, char *spawn_record);   /* 0x130f58 */
+void body_use_joint_sphere(Actor *actor);                          /* 0x1a7858 */
 void npc_take_pending_item(Actor *actor);                          /* 0x1317c0 */
 Actor *actor_of_kind_type(int kind, int type);                     /* 0x192cc0 */
 void actor_give_control(Actor *actor, int a1);                     /* 0x192398 */
@@ -114,14 +161,20 @@ void actor_slide_step(Actor *actor, float step);                   /* 0x198800: 
 void actor_play_and_slide(Actor *actor, int clip, float step);     /* 0x198920 */
 void move_blend(Actor *actor, float from, float to, float t, int clip, int arg);   /* 0x198a38 */
 int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /* 0x198d88: 1 when the turn reaches the point (actor_turn_flat's result; args verified from the callee) */
+int actor_turn_flat(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18c580: yaw-only turn by up to `radians` toward the point (away: the opposite way); 1 when it reaches it (verified) */
+int actor_turn_full(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18c8c0: full 3D turn by slerp; 1 when it reaches it (verified) */
+int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *direction);   /* 0x18c460 */
 int actor_turn_dispatch(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18cb00: actor_turn_flat (turn_mode bit 0) or actor_turn_full; takes actor_turn_flat's arguments */
 void actor_aim_at_target(Actor *actor, Actor *target, int upper);  /* 0x196ae8 */
 int anim_aim_pose(AnimState *anim, RwV3d *from, RwV3d *forward, RwV3d *to);   /* 0x19d088: 0 when the aim is out of reach (flags2 bit 0x4000000 set then; args inferred from actor_aim_at_target) */
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */
+void actor_speed_scale_add(Actor *actor, float speed);              /* 0x198f98: raises the speed ramp (+0x2a0) */
+void actor_start_idle(Actor *actor);                               /* 0x198f00 */
 int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
 int path_step_walk(Actor *actor, RwV3d *point, float radius);      /* 0x199500 */
 int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance);   /* 0x199710 */
 int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
+int actor_back_away_step(Actor *actor, RwV3d *point, float distance);   /* 0x199808: backs away from the point with the backstep clip (0x2b) until `distance`; 1 when far enough */
 int actor_close_in_on_target(Actor *actor, Actor *target, float a2, float a3, int a4);   /* 0x199b58 */
 int actor_strafe_around(Actor *actor, Actor *target, float radius, int a3);   /* 0x19a110 */
 int path_follow_step(Actor *actor, int node);                      /* 0x198dd8 */
@@ -134,6 +187,20 @@ int npc_state_crouch(Actor *actor);                                /* 0x1356d0 *
 int npc_state_melee(Actor *actor);                                 /* 0x135008 */
 
 /* This batch. */
+int npc_held_item_offset(Actor *actor, Actor *item, float *position, float *rotation);   /* 0x1310d8 */
+int npc_hold_item(Actor *actor, Actor *item, int joint);           /* 0x131318 */
+char *npc_type_stats(int type);                                    /* 0x131828 */
+void npc_init(Actor *actor);                                       /* 0x131b18 */
+void npc_contact(Actor *actor);                                    /* 0x131c90 */
+void npc_delete(Actor *actor);                                     /* 0x131c98 */
+void npc_free(Actor *actor);                                       /* 0x131d08 */
+int npc_serialize(Actor *actor, int mode, char *buffer);           /* 0x131d28 */
+void npc_remote_move_state(Actor *actor, unsigned int bits);       /* 0x131ef8 */
+void npc_remote_input(Actor *actor, unsigned int bits);            /* 0x131fb8 */
+int npc_posed_state_clip(int state);                               /* 0x132398 */
+void npc_change_state(Actor *actor, NpcCommand *command);          /* 0x1323e0 */
+int npc_step_aside_clear(Actor *actor, RwV3d *point);              /* 0x1326f0 */
+int npc_set_target(Actor *actor, Actor *target);                   /* 0x134180 */
 void npc_idle(Actor *actor);                                       /* 0x134848 */
 int npc_target_in_range(Actor *actor, Actor *target);              /* 0x134970 */
 void npc_set_state(Actor *actor, int state);                       /* 0x135520 */

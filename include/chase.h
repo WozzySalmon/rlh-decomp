@@ -24,7 +24,7 @@ extern int pad_stick_y AT(0x34fee4);               /* the next word, copied besi
 #define PAD_CHASE_RIGHT 0x8000                     /* raw pad bits player_chase_run reads from pad_buttons when the stick is centred (verified) */
 #define PAD_CHASE_LEFT  0x2000
 
-void actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up);   /* 0x18c268: fills out's first three rows (verified use) */
+int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up);   /* 0x18c268: fills out's first three rows (verified use) */
 StickFrame *actor_chase_stick_frame(void);         /* 0x194c50 */
 void camera_set_stick_frame(RwV3d *direction);     /* 0x194c60 */
 int player_chase_run(Actor *actor);                /* 0x194d10 */

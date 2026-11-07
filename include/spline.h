@@ -45,7 +45,14 @@ void spline_load_open(SplineWalker *w) AT(0x1d70b0);
 
 void spline_point(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);     /* 0x1d88e8 */
 void spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);   /* 0x1d8a48 */
-void spline_advance(SplineWalker *w, float step);                                         /* 0x1d8e10 */
+void catmull_rom_second_derivative(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);  /* 0x1d8ba0 */
+void spline_advance(SplineWalker *w, float step);
+float spline_param_gap(SplineWalker *w, float p);            /* 0x1d72e8 */
+float spline_param_midpoint(SplineWalker *w, float p);       /* 0x1d7338 */
+void spline_newton_crossing(SplineWalker *w, float tolerance);  /* 0x1d7bd0 */
+void spline_halley_nearest(SplineWalker *w, float tolerance);   /* 0x1d7e40 */
+void spline_bisect_outside(SplineWalker *w, float param, float tolerance);  /* 0x1d80f0 */
+float spline_polyline_nearest(SplineWalker *w);              /* 0x1d8688 */                                         /* 0x1d8e10 */
 
 /* abs.s, as the game uses it. */
 static __inline__ float fpu_abs(float x)
