@@ -418,10 +418,12 @@ def ranges(idx, gap=4):
     return out
 
 
-def describe(orig, swap, symbols, limit=16):
+def describe(orig, swap, symbols, limit=16, idx=None):
     a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
-    rs = ranges(np.flatnonzero(a != b))
+    if idx is None:
+        idx = np.flatnonzero(a != b)
+    rs = ranges(idx)
     heap = Heap(orig)
     lines = []
     for lo, hi in rs[:limit]:
@@ -442,6 +444,7 @@ DEAD_STACK = 0x10000   # bytes below sp cleared when a checked function returns
 GARBAGE_READERS = {
     0x1ADB98: "sound_listener_from_camera",   # copies camera_rotation's unwritten pad words (verified)
     0x147D60: "weapon_eject_shell",             # passes actor_create a template on its stack it fills only in part (verified)
+    0x1908B8: "actor_joint_world_position",     # hands RwFrameTransform a stack matrix whose pad words it never writes (verified, 2026-11-07)
 }
 
 
@@ -582,6 +585,9 @@ def replay(job):
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
     mode0 = orig.r32(MODE)
     result = {"state": case["name"], "status": "same", "detail": [], "updates": 0}
+    alike = set()
+    olds = [(old, symbols.end(old)) for _, old in table.values()]
+    back = {new: old for new, old in table.values()}
     marks = bytes(orig.marks)
     for n in range(updates):
         so, ss = update(orig, case, pressed[0]), update(swap, case, pressed[1])
@@ -594,8 +600,11 @@ def replay(job):
         result["updates"] = n + 1
         for old, data in patches:
             swap.mem[old:old + 8] = data
-        same = np.array_equal(a, b)
-        detail = [] if same else describe(orig, swap, symbols)
+        same, left = np.array_equal(a, b), None
+        if not same:
+            left = return_addresses_alike(orig, swap, np.flatnonzero(a != b), olds, back, alike)
+            same = not len(left)
+        detail = [] if same else describe(orig, swap, symbols, idx=left)
         for old, data in jumps:
             swap.mem[old:old + 8] = data
         v0o, v0s = orig.r[2], swap.r[2]
@@ -613,9 +622,52 @@ def replay(job):
         for e, p in zip((orig, swap), pressed):
             if p:
                 p.follow(e)
+    if alike:
+        result["detail"].append(f"{len(alike)} word(s) holding a return address into a checked function "
+                                "counted the same (see return_addresses_alike): "
+                                + ", ".join(f"{w:#x}" for w in sorted(alike)[:8]))
     result["marks"] = marks
     result["seconds"] = round(time.time() - t0, 1)
     return result
+
+
+def call_target(m, ra, back):
+    """What the call just before return address RA calls: its jal's target
+    (BACK: {new code address: the original's}, so a call to new code names
+    the function it replaces), "jalr", or None when RA is not after a call."""
+    if ra & 3 or not (0x100000 <= ra < PS2_RAM or CODE_AT <= ra < CODE_END):
+        return None
+    w = m.r32(ra - 8)
+    if w >> 26 == 3:   # jal
+        t = ((ra - 8) & 0xF0000000) | (w & 0x03FFFFFF) << 2
+        return back.get(t, t)
+    if w >> 26 == 0 and w & 0x3F == 9:   # jalr
+        return "jalr"
+    return None
+
+
+def return_addresses_alike(orig, swap, idx, olds, back, alike):
+    """The differing bytes IDX less the words that hold, on the original, a
+    return address inside one of the swapped functions and, on the swapped
+    machine, a return address in the new code after a call to the same
+    function (or both after a jalr). The game sometimes copies a saved ra
+    into data: actor_init copies 256 bytes from a template on the caller's
+    stack, past its end into the frame's saved registers (verified,
+    weapon_eject_shell's shell actor, +0x208), and no rewrite can make a
+    return address into new code equal the original's. The words so counted
+    are added to ALIKE, which the case's result reports. OLDS: the swapped
+    originals' [start, end) spans; BACK: {new entry: original entry}."""
+    keep = []
+    for w in sorted({i & ~3 for i in idx.tolist()}):
+        o, s = orig.r32(w), swap.r32(w)
+        if (CODE_AT <= s < CODE_END and any(lo <= o < hi for lo, hi in olds)
+                and call_target(orig, o, back) is not None
+                and call_target(orig, o, back) == call_target(swap, s, back)):
+            alike.add(w)
+        else:
+            keep.append(w)
+    keep = set(keep)
+    return np.array([i for i in idx.tolist() if i & ~3 in keep], dtype=np.int64)
 
 
 # ---- coverage

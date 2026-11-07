@@ -125,6 +125,46 @@ class Building(unittest.TestCase):
             self.assertIn("no_such_global", str(e.exception))
 
 
+class ReturnAddresses(unittest.TestCase):
+    """A word holding a return address into a swapped function counts the
+    same as the new code's return address after a call to the same
+    function, and as nothing else."""
+    class Memory:
+        def __init__(self, words):
+            self.words = words
+
+        def r32(self, a):
+            return self.words.get(a, 0)
+
+    JAL = staticmethod(lambda target: 0x0C000000 | (target >> 2))
+
+    def alike(self, orig_words, swap_words, idx):
+        found = set()
+        left = sc.return_addresses_alike(self.Memory(orig_words), self.Memory(swap_words),
+                                         sc.np.array(idx), [(0x149000, 0x14A000)],
+                                         {0x2000100: 0x149000}, found)
+        return left.tolist(), found
+
+    def test_same_callee(self):
+        data = 0x868E38
+        orig = {data: 0x149CB0, 0x149CA8: self.JAL(0x147D60)}
+        swap = {data: 0x2000140, 0x2000138: self.JAL(0x147D60)}
+        left, found = self.alike(orig, swap, [data, data + 1])
+        self.assertEqual((left, found), ([], {data}))
+
+    def test_other_callee_differs(self):
+        data = 0x868E38
+        orig = {data: 0x149CB0, 0x149CA8: self.JAL(0x147D60)}
+        swap = {data: 0x2000140, 0x2000138: self.JAL(0x147D68)}
+        self.assertEqual(self.alike(orig, swap, [data]), ([data], set()))
+
+    def test_not_after_a_call_differs(self):
+        data = 0x868E38
+        orig = {data: 0x149CB0}
+        swap = {data: 0x2000140}
+        self.assertEqual(self.alike(orig, swap, [data]), ([data], set()))
+
+
 class Names(unittest.TestCase):
     def test_state_names(self):
         self.assertEqual(sc.state_name("c1d02a-35-robot-lure"), "c1d02a-35-robot-lure")
