@@ -1,0 +1,7 @@
+/* fade_done 0x1d1740: 1 when no fade time is left. */
+#include "screenfx.h"
+
+int fade_done(void)
+{
+    return fade_time_left == 0.0f;
+}
