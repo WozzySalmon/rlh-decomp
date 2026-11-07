@@ -1,0 +1,43 @@
+/* ammo_cartridge_update 0x14f850: a spent cartridge falls under gravity,
+ * bounces on its floor height (the first bounce plays its sound, 0.35 of
+ * the speed kept), spins about X, and is deleted at its third floor hit. A
+ * negative bounce counter is a delay that counts up first. */
+#include "ammo.h"
+#include "attach.h"
+#include "gameplay.h"
+
+void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
+
+void ammo_cartridge_update(Cartridge *cartridge)
+{
+    Actor *actor = &cartridge->actor;
+    CartridgeRecord *r = &cartridge->r;
+    RwV3d *base;
+    RwV3d p;
+
+    if (r->bounces < 0) {
+        r->bounces = r->bounces + 1;
+        return;
+    }
+    r->velocity.y = r->velocity.y - 0.01088889f;   /* gravity per update (verified) */
+    base = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+    p.x = base->x;
+    p.y = base->y;
+    p.x = p.x + r->velocity.x;
+    p.y = p.y + r->velocity.y;
+    p.z = base->z + r->velocity.z;
+    if (p.y < r->floor_height) {
+        if (r->bounces == 0 && r->sound != 0)
+            actor_play_sound(r->sound, 0, (int)&p, 0, 0.0f, 0.0f);
+        if (r->bounces >= 2) {
+            actor_delete(actor);
+            return;
+        }
+        p.y = r->floor_height;
+        r->bounces = r->bounces + 1;
+        r->velocity.y = (r->velocity.y < 0 ? -r->velocity.y : r->velocity.y) * 0.35f;
+    }
+    actor->pos = p;
+    actor->flags |= ACTOR_MOVED;
+    actor_spin_x(actor, (int)(r->spin * 2048.0f / 360.0f));
+}
