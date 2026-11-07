@@ -1,0 +1,30 @@
+/* sndcmd_cmd44_send 0x15bb58: command 44 (stream channel << 8 | parent, SPU channel, three values, a u32); complains about a channel, parent or SPU channel out of range. */
+#include "sound.h"
+
+void sndcmd_cmd44_send(unsigned int channel, unsigned int parent, unsigned int spu, int a, int b, int c, unsigned int d)
+{
+    if (!(channel < (unsigned int)sndcmd_stream_limit)) {
+        printf(">>>>>ERROR: SOUND_SetStreamChild_Int\n");
+        printf("StrmChan (%d) out of range (0-%d)\n", channel, sndcmd_stream_limit - 1);
+        printf("use SOUND_SetMaxStreamLimit to allow more streams\n");
+        return;
+    }
+    if (!(parent < 49)) {
+        printf(">>>>>ERROR: SOUND_SetStreamChild_Int\n");
+        printf("Parent (%d) out of range (0-MAX_SPU_CHANNELS)\n", parent);
+        return;
+    }
+    if (!(spu < 49)) {
+        printf(">>>>>ERROR: SOUND_SetStreamChild_Int\n");
+        printf("SPUChan (%d) out of range (0-MAX_SPU_CHANNELS)\n", spu);
+        return;
+    }
+    sndcmd_begin(44);
+    sndcmd_arg((channel << 8) | parent);
+    sndcmd_arg(spu);
+    sndcmd_arg(a);
+    sndcmd_arg(b);
+    sndcmd_arg(c);
+    sndcmd_arg_u32(d);
+    sndcmd_send();
+}
