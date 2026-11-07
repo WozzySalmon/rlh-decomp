@@ -20,14 +20,14 @@ int creature_look_around(Creature *creature)
     creature->route_goal = 0;
     creature->armor->field_1c = 4;
     creature->armor->field_14 = 8;
-    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), creature->armor->field_20, 1000.4f);
+    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), creature->armor->field_20, 999.9f);
     if (found) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         q = found->attach ? actor_target_position(found->attach) : &found->pos;
         if (vec3_distance(p, q) <= 2.0f && found->type == 1)
             creature_attack_target(creature, found);
         else
-            actor_look_at_actor((Actor *)creature, found, 10.0f);
+            actor_look_at_actor((Actor *)creature, found, 20.0f);
     } else {
         clip = creature->anim->clip;
         if (clip != 1) {
