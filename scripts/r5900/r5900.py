@@ -368,6 +368,24 @@ class R5900:
             self.s(NAMES.index(k), v)
         for k, v in (fregs or {}).items():
             self.fs_(k, v)
+        self._go(addr, max_steps)
+        return self
+
+    def interrupt(self, addr, a0, stack, max_steps=2_000_000):
+        """Runs `addr(a0)` as an interrupt handler between two instructions
+        of a run (from a watch): every register is saved and put back after,
+        and the handler runs on its own stack below `stack` (this
+        repository's addition, for the DMA handlers of the draw pass)."""
+        saved = type(self._st).from_buffer_copy(self._st)
+        try:
+            self.s(29, stack)
+            self.s(31, RETURN)
+            self.s(4, a0)
+            self._go(addr, max_steps)
+        finally:
+            ctypes.memmove(ctypes.byref(self._st), ctypes.byref(saved), ctypes.sizeof(saved))
+
+    def _go(self, addr, max_steps):
         st = self._st
         st.pc, st.npc, st.resumed, st.max_steps = addr, addr + 4, 0, max_steps
         while True:
@@ -377,7 +395,7 @@ class R5900:
                                  (ctypes.c_uint32 * len(stubs))(*stubs), len(stubs), self._scrub)
             pc = st.pc
             if code == 0:
-                return self
+                return
             if code == 1:          # a watched address: its callback, then on
                 self.watch[pc](self)
                 st.resumed = 1

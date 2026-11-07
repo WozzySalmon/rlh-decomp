@@ -157,6 +157,22 @@ impl Machine<'_> {
                 };
                 self.set128(rd, lanes(a, b), lanes(self.s.rh[rs], self.s.rh[rt]));
             }
+            (0x09, 0x1E) => {
+                // PEXEW: words 0 and 2 of rt exchanged (RenderWare's GS
+                // packets; this repository's addition)
+                let hi = self.s.rh[rt];
+                let lo = (b & 0xFFFF_FFFF_0000_0000) | (hi & 0xFFFF_FFFF);
+                let hi = (hi & 0xFFFF_FFFF_0000_0000) | (b & 0xFFFF_FFFF);
+                self.set128(rd, lo, hi);
+            }
+            (0x08, 0x13) => {
+                // PPACW: the even words of rt (low) and of rs (high)
+                // (RenderWare's GS packets; this repository's addition)
+                let w = |v: u64| v & 0xFFFF_FFFF;
+                let lo = w(b) | w(self.s.rh[rt]) << 32;
+                let hi = w(a) | w(self.s.rh[rs]) << 32;
+                self.set128(rd, lo, hi);
+            }
             (0x09, 0x12) => self.set128(rd, a & b, self.s.rh[rs] & self.s.rh[rt]), // PAND
             (0x09, 0x13) => self.set128(rd, a ^ b, self.s.rh[rs] ^ self.s.rh[rt]), // PXOR
             (0x29, 0x12) => {

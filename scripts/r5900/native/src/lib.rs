@@ -20,6 +20,25 @@ use std::fmt::Write as _;
 /// The address a call returns to: reaching it ends a run.
 pub const RETURN: u32 = 0x0FF0_0000;
 
+/// The PS2's hardware as plain memory past the RAM, when the RAM is long
+/// enough (this repository's addition, for replaying the draw pass): the
+/// EE's registers 0x10000000-0x1000ffff at `IO_AT`, the GS's privileged
+/// registers 0x12000000-0x12001fff at `GS_AT` and the 16 KB scratchpad
+/// 0x70000000 at `SPR_AT`. Nothing behind them runs: a DMA channel's
+/// transfer is done as soon as it is started. Its CHCR STR bit clears, its
+/// D_STAT CIS bit sets (the checker runs the interrupt handler) and, in
+/// chain mode, CHCR's TAG field reads as an end tag with IRQ set. D_STAT's
+/// low bits clear and its mask bits flip where a write has a 1, as on the
+/// PS2.
+pub const IO_AT: usize = 0x0220_0000;
+pub const GS_AT: usize = 0x0221_0000;
+pub const SPR_AT: usize = 0x0221_2000;
+pub const MAPPED_END: usize = 0x0221_6000;
+/// The DMA channels' CHCR registers, as offsets from 0x10000000.
+const CHCR: [usize; 10] = [0x8000, 0x9000, 0xA000, 0xB000, 0xB400, 0xC000, 0xC400, 0xC800, 0xD000, 0xD400];
+/// D_STAT, as an offset from 0x10000000.
+const D_STAT: usize = 0xE010;
+
 /// The registers, shared with `r5900.py`'s `ctypes` copy of this layout.
 #[repr(C)]
 pub struct State {
@@ -107,6 +126,18 @@ impl Machine<'_> {
     }
 
     fn addr(&self, a: u32) -> Res<usize> {
+        if self.mem.len() >= MAPPED_END + 16 {
+            if a & 0xF000_0000 == 0x7000_0000 {
+                return Ok(SPR_AT + (a & 0x3FFF) as usize);
+            }
+            let p = (a & 0x1FFF_FFFF) as usize;
+            if (0x1000_0000..0x1001_0000).contains(&p) {
+                return Ok(IO_AT + (p - 0x1000_0000));
+            }
+            if (0x1200_0000..0x1200_2000).contains(&p) {
+                return Ok(GS_AT + (p - 0x1200_0000));
+            }
+        }
         let a = (a & 0x1FFF_FFFF) as usize;
         if a + 16 > self.mem.len() {
             return Err(format!("address {a:#x} outside RAM"));
@@ -122,9 +153,41 @@ impl Machine<'_> {
         Ok(u64::from_le_bytes(word))
     }
 
+    /// A store to the EE's registers at `a` (an offset in `mem`), as the
+    /// note on `IO_AT` says.
+    fn io_write(&mut self, a: usize, n: usize, v: u64) {
+        let word = |m: &[u8], at: usize| u32::from_le_bytes(m[at..at + 4].try_into().unwrap());
+        let reg = (a - IO_AT) & !3;
+        if reg == D_STAT && n == 4 {
+            let (old, v) = (word(self.mem, a), v as u32);
+            let new = (old & !(v & 0xFFFF)) & 0xFFFF | ((old ^ v) & 0xFFFF_0000);
+            self.mem[a..a + 4].copy_from_slice(&new.to_le_bytes());
+            return;
+        }
+        self.mem[a..a + n].copy_from_slice(&v.to_le_bytes()[..n]);
+        if let Some(ch) = CHCR.iter().position(|&c| c == reg) {
+            let at = IO_AT + reg;
+            let mut chcr = word(self.mem, at);
+            if chcr & 0x100 != 0 {
+                chcr &= !0x100;
+                if chcr & 0xC == 4 {
+                    chcr |= 0xF000_0000;
+                }
+                self.mem[at..at + 4].copy_from_slice(&chcr.to_le_bytes());
+                let st = IO_AT + D_STAT;
+                let stat = word(self.mem, st) | 1 << ch;
+                self.mem[st..st + 4].copy_from_slice(&stat.to_le_bytes());
+            }
+        }
+    }
+
     pub fn wr(&mut self, a: u32, n: usize, v: u64) -> Res<()> {
         let a = self.addr(a)?;
-        self.mem[a..a + n].copy_from_slice(&v.to_le_bytes()[..n]);
+        if (IO_AT..IO_AT + 0x1_0000).contains(&a) {
+            self.io_write(a, n, v);
+        } else {
+            self.mem[a..a + n].copy_from_slice(&v.to_le_bytes()[..n]);
+        }
         if let Some(sc) = self.scrub.as_deref_mut() {
             sc.wrote(a as u32, n as u32);
         }
