@@ -208,6 +208,49 @@ class NativeScrub(unittest.TestCase):
         self.assertEqual(e.scrub_pending(), sum(map(len, p.py_scrub.pending.values())))   # F's call: 1
 
 
+class Hardware(unittest.TestCase):
+    """The draw pass's machine: the EE's registers as memory, a started DMA
+    finished at once, and a handler run between two instructions."""
+    F, H = sc.CODE_AT, sc.CODE_AT + 0x80
+
+    def machine(self, words, at=None):
+        ram, sc.r5900.RAM = sc.r5900.RAM, 0x02220000
+        try:
+            e = sc.r5900.R5900(sc.ELF)
+        finally:
+            sc.r5900.RAM = ram
+        for k, w in enumerate(words):
+            e.w32((at or self.F) + 4 * k, w)
+        return e
+
+    def test_dma_done_at_once(self):
+        e = self.machine([
+            0x3C081000, 0x35089000,   # t0 = VIF1 CHCR
+            0x24090105, 0xAD090000,   # CHCR = chain mode, STR
+            0x8D0A0000,               # t2 = CHCR
+            0x3C0B1000, 0x356BE010,   # t3 = D_STAT
+            0x8D6C0000,               # t4 = D_STAT
+            0x240D0002, 0xAD6D0000,   # D_STAT = 2: clears CIS1
+            0x8D6E0000,               # t6 = D_STAT
+            0x3C0F0002, 0xAD6F0000,   # D_STAT = 1 << 17: flips CIM1
+            0x8D700000,               # s0 = D_STAT
+            0x03E00008, 0])
+        e.call(self.F)
+        self.assertEqual(e.r[10] & 0xFFFFFFFF, 0xF0000005)   # STR clear, an end tag with IRQ
+        self.assertEqual(e.r[12], 2)
+        self.assertEqual(e.r[14], 0)
+        self.assertEqual(e.r[16], 0x20000)
+
+    def test_interrupt_keeps_the_registers(self):
+        e = self.machine([0x24090005, 0, 0x01241021, 0x03E00008, 0])   # t1 = 5; nop; v0 = t1 + a0
+        for k, w in enumerate([0x24820001, 0xAF820000, 0x24090063, 0x24040000, 0x03E00008, 0]):
+            e.w32(self.H + 4 * k, w)                                      # *gp = a0 + 1; t1 = 99; a0 = 0
+        e.watch[self.F + 4] = lambda m: m.interrupt(self.H, 3, sc.INT_STACK)
+        e.call(self.F, regs={"a0": 3})
+        self.assertEqual(e.r[2], 8)
+        self.assertEqual(e.r32(sc.GP), 4)
+
+
 class Names(unittest.TestCase):
     def test_state_names(self):
         self.assertEqual(sc.state_name("c1d02a-35-robot-lure"), "c1d02a-35-robot-lure")

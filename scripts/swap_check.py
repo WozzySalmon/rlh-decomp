@@ -78,6 +78,23 @@ r5900.RAM = 0x02200000                       # the PS2's 32 MB, then the new cod
 r5900.STACK_TOP = 0x021F0000
 GP = 0x416F70                                # gp, set by the entry point at 0x10005c
 LEVEL_UPDATE = 0x1ADC70                      # level_change: one update of the level
+FRAME_DRAW = 0x1AD7F8                        # frame_draw_world: the draw pass game_main_tick runs after it
+VBLANK_WAIT = 0x1D0B18                       # brightness_apply's loop until two vblanks have passed
+VBLANKS = 0x41066C                           # the vblank count (the interrupt handler's)
+FRAME_PACING = 0x24D058                      # rwsky_dma_wait_frame_pacing: waits while done + 1 < queued
+FRAMES_DONE, FRAMES_QUEUED = 0x416F70 - 0x6150, 0x416F70 - 0x612C   # its two counters (DMA-end interrupt's; inferred)
+# SWAP_DRAW=1: each update also runs the draw pass, as game_main_tick does
+# (verified: level_change, then frame_draw_world), on an interpreter with
+# the PS2's hardware registers and scratchpad as memory (r5900 IO_AT).
+DRAW = os.environ.get("SWAP_DRAW") == "1"
+if DRAW:
+    r5900.RAM = 0x02220000
+DMAC_HANDLER = 0x24B240                      # rwsky_dmac_interrupt_handler(channel): VIF1 (1) and GIF (2) done
+VBLANK_HANDLER = 0x24BCA0                    # rwsky_vblank_start_handler(2): flips, then lets the queue on
+RECLAIM = 0x24AFE8                           # rwsky_dma_reclaim_completed: RenderWare waits on the DMA here
+FLIP_WAIT = GP - 0x6134                      # set by a frame's end packet, cleared by the vblank (verified)
+D_STAT = 0x0220E010                          # the DMA status register in the interpreter (r5900 IO_AT + 0xe010)
+INT_STACK = 0x021FFF00                       # the handlers' stack: past the stack window, not compared
 MAX_STEPS = 50_000_000
 MODE = 0x41045C                              # the front-end mode: 0 play, 2 a menu is up and the world waits
 CODE = (0x100000, 0x29C1AC)                  # game code to 0x1eb748, then the libraries
@@ -303,10 +320,53 @@ def segments(path):
 
 # ---- replaying
 
+def interrupts(m, vblank=False):
+    """The interrupts the PS2 would have taken by now: each DMA channel the
+    draw pass started has finished (the interpreter set its D_STAT bit), so
+    RenderWare's DMAC handler runs for it, which may start the next; and,
+    when a frame's end has been sent (or `vblank`), a vblank comes and its
+    handler runs. Both run until nothing more is pending, on their own
+    stack, zeroed before each so both machines see the same."""
+    vblanks = 0
+    for _ in range(100_000):
+        stat = int.from_bytes(m.mem[D_STAT:D_STAT + 4], "little")
+        ch = 1 if stat & 2 else 2 if stat & 4 else 0
+        if ch:
+            m.mem[D_STAT:D_STAT + 4] = (stat & ~(1 << ch)).to_bytes(4, "little")
+            handler = DMAC_HANDLER
+        elif (vblank or m.r32(FLIP_WAIT)) and vblanks < 4:
+            vblank, vblanks, ch, handler = False, vblanks + 1, 2, VBLANK_HANDLER
+        else:
+            return
+        m.mem[INT_STACK - 0x4000:INT_STACK] = bytes(0x4000)
+        m.interrupt(handler, ch, INT_STACK, max_steps=MAX_STEPS)
+    raise r5900.Unsupported("interrupts never settle")
+
+
+def frames_drawn(m):
+    """No interrupt counts a frame's DMA done in the replay: the frames
+    queued are done, as far as rwsky_dma_wait_frame_pacing waits."""
+    queued = m.r32(FRAMES_QUEUED)
+    if m.r32(FRAMES_DONE) + 1 < queued:
+        m.w32(FRAMES_DONE, queued - 1)
+
+
 def machine(ram, vu_r):
     e = r5900.R5900(ELF, boot=False)
     e.mem[:PS2_RAM] = ram
-    return replay_trace.prepare(e, vu_r)
+    e = replay_trace.prepare(e, vu_r)
+    if DRAW:
+        def vblank_wait(m):          # two vblanks pass
+            interrupts(m, vblank=True)
+            m.w32(VBLANKS, max(2, m.r32(VBLANKS)))
+
+        def pacing(m):
+            interrupts(m)
+            frames_drawn(m)
+        e.watch[VBLANK_WAIT] = vblank_wait
+        e.watch[FRAME_PACING] = pacing
+        e.watch[RECLAIM] = interrupts
+    return e
 
 
 def state_path(state):
@@ -400,6 +460,12 @@ def update(e, case, pressed=None):
     e.reset()
     try:
         e.call(case["entry"], regs=case["regs"], max_steps=MAX_STEPS)
+        if DRAW and case["entry"] == LEVEL_UPDATE:
+            v0 = e.r[2]
+            e.reset()
+            e.call(FRAME_DRAW, max_steps=MAX_STEPS)
+            interrupts(e, vblank=True)   # the frame's DMA finishes before the next update
+            e.r[2] = v0        # the update's result, as the checker compares it
     except r5900.Unsupported as x:
         return str(x) or "stopped"
     return None
