@@ -1,0 +1,8 @@
+/* screen36_exit 0x17b478: the message box screen closes; clears its active flag. */
+#include "screen.h"
+#include "message_box.h"
+
+void screen36_exit(void)
+{
+    message_box.active = 0;
+}
