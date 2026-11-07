@@ -438,6 +438,12 @@ def describe(orig, swap, symbols, limit=16, idx=None):
 
 
 DEAD_STACK = 0x10000   # bytes below sp cleared when a checked function returns
+# The stack, where the native scrub tracks what was written (sp starts at
+# STACK_TOP each update; a clear outside it zeroes everything, as before).
+STACK_WINDOW = (r5900.STACK_TOP - 0x100000, r5900.STACK_TOP + 0x100)
+# SWAP_PY_SCRUB=1: the scrub in Python, through watches (the old way, kept
+# to compare with: the memory after every update must be the same).
+PY_SCRUB = os.environ.get("SWAP_PY_SCRUB") == "1"
 # Original functions that read stack nothing wrote: the dead stack is
 # cleared on entry to each, on both machines, so what they read can't
 # depend on the frame sizes of the (checked) functions that ran before.
@@ -574,12 +580,16 @@ def replay(job):
         swap.w32(old, J | (new >> 2) & 0x03FFFFFF)
         swap.w32(old + 4, NOP)
     jumps = [(old, bytes(swap.mem[old:old + 8])) for old, _ in patches]
-    for e in (orig, swap):
-        for addr in GARBAGE_READERS:
-            e.watch[addr] = clear_dead_stack
     scrubbed = [(new, old) for new, old in table.values() if not leaves_no_stack(orig, swap, new, old)]
-    StackScrub(orig, [old for _, old in scrubbed])
-    StackScrub(swap, [new for new, _ in scrubbed])   # the old entry jumps there; new code calls it directly
+    if PY_SCRUB:
+        for e in (orig, swap):
+            for addr in GARBAGE_READERS:
+                e.watch[addr] = clear_dead_stack
+        StackScrub(orig, [old for _, old in scrubbed])
+        StackScrub(swap, [new for new, _ in scrubbed])   # the old entry jumps there; new code calls it directly
+    else:   # the same, inside the machine (r5900.R5900.scrub)
+        orig.scrub([old for _, old in scrubbed], GARBAGE_READERS, DEAD_STACK, STACK_WINDOW)
+        swap.scrub([new for new, _ in scrubbed], GARBAGE_READERS, DEAD_STACK, STACK_WINDOW)
     orig.cover(*cover)
     a = np.frombuffer(orig.mem, np.uint8, count=PS2_RAM)
     b = np.frombuffer(swap.mem, np.uint8, count=PS2_RAM)
@@ -600,7 +610,7 @@ def replay(job):
         result["updates"] = n + 1
         for old, data in patches:
             swap.mem[old:old + 8] = data
-        same, left = np.array_equal(a, b), None
+        same, left = compare(orig, swap, a, b, n, updates), None
         if not same:
             left = return_addresses_alike(orig, swap, np.flatnonzero(a != b), olds, back, alike)
             same = not len(left)
@@ -668,6 +678,32 @@ def return_addresses_alike(orig, swap, idx, olds, back, alike):
             keep.append(w)
     keep = set(keep)
     return np.array([i for i in idx.tolist() if i & ~3 in keep], dtype=np.int64)
+
+
+PAGES = PS2_RAM >> 12          # 4 KB pages compared
+FULL_EVERY = 50                # updates between full compares (the page compare's safety net)
+
+
+def compare(orig, swap, a, b, n, updates):
+    """Whether the two machines' RAM (the first 32 MB) is the same after
+    update `n`. With the native scrub, only the pages either machine's code
+    wrote since the last compare can have come to differ (Python writes the
+    same to both, but the jumps it restores first), so only those are
+    compared; every FULL_EVERY updates, and at the last, all of it is, and
+    a difference the page compare missed stops the check (verified on the
+    first runs: never)."""
+    po, ps = orig.scrub_pages(), swap.scrub_pages()
+    if po is None or ps is None:
+        return np.array_equal(a, b)
+    dirty = np.unpackbits(np.frombuffer(po, np.uint8) | np.frombuffer(ps, np.uint8), bitorder="little")[:PAGES]
+    pages = np.flatnonzero(dirty)
+    quick = np.array_equal(a.reshape(PAGES, 4096)[pages], b.reshape(PAGES, 4096)[pages])
+    if (n + 1) % FULL_EVERY and n + 1 != updates:
+        return quick
+    full = np.array_equal(a, b)
+    if quick and not full:
+        raise RuntimeError(f"update {n}: the page compare missed a difference (swap_check.compare)")
+    return full
 
 
 # ---- coverage

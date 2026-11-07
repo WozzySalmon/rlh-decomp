@@ -157,7 +157,15 @@ _LIB.r5900_state_size.restype = ctypes.c_size_t
 if _LIB.r5900_state_size() != ctypes.sizeof(_State):
     raise RuntimeError("r5900.py's State differs from native/src/lib.rs's")
 _P = ctypes.POINTER(ctypes.c_uint32)
-_LIB.r5900_run.argtypes = [ctypes.POINTER(_State), ctypes.c_void_p, ctypes.c_size_t, _P, ctypes.c_size_t, _P, ctypes.c_size_t]
+_LIB.r5900_run.argtypes = [ctypes.POINTER(_State), ctypes.c_void_p, ctypes.c_size_t, _P, ctypes.c_size_t, _P, ctypes.c_size_t,
+                           ctypes.c_void_p]
+_LIB.r5900_scrub_new.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32]
+_LIB.r5900_scrub_new.restype = ctypes.c_void_p
+_LIB.r5900_scrub_free.argtypes = [ctypes.c_void_p]
+_LIB.r5900_scrub_set.argtypes = [ctypes.c_void_p, _P, ctypes.c_size_t, _P, ctypes.c_size_t]
+_LIB.r5900_scrub_pages.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64), ctypes.c_size_t]
+_LIB.r5900_scrub_pending.argtypes = [ctypes.c_void_p]
+_LIB.r5900_scrub_pending.restype = ctypes.c_size_t
 _LIB.r5900_step.argtypes = [ctypes.POINTER(_State), ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32]
 # Coverage marks (`R5900.cover`).
 RAN, BRANCHED, WENT_ON = 1, 2, 4
@@ -201,6 +209,7 @@ class R5900:
                 self.mem[vaddr:vaddr + filesz] = elf[off:off + filesz]
         self.stubs = {}
         self.watch = {}           # pc -> callback run before the instruction
+        self._scrub = None        # the native stack scrub (`scrub`), this repository's addition
         self.marks = None         # coverage (`cover`)
         self._st = _State()
         self.reset()
@@ -316,6 +325,41 @@ class R5900:
         self.marks = bytearray((hi - lo) // 4)
         self._marks_at = (lo, hi)
 
+    # ---- the swap checker's stack scrub (this repository's addition)
+    def scrub(self, entries, readers, dead, window):
+        """Clears the `dead` bytes below sp on entry to each of `entries`
+        and when that call returns (once per return address and stack
+        pointer), and on entry to each of `readers`, inside the machine: as
+        `swap_check.StackScrub` and `clear_dead_stack` did through watches,
+        in the same order (a return, an entry, a reader), before any watch at
+        the same address. `window` (lo, hi): the stack, where the machine
+        tracks what it wrote so it zeroes only that."""
+        if self._scrub:
+            _LIB.r5900_scrub_free(self._scrub)
+        self._scrub = _LIB.r5900_scrub_new(dead, *window)
+        entries, readers = sorted(entries), sorted(readers)
+        _LIB.r5900_scrub_set(self._scrub, (ctypes.c_uint32 * len(entries))(*entries), len(entries),
+                             (ctypes.c_uint32 * len(readers))(*readers), len(readers))
+
+    def scrub_pages(self):
+        """The bits of the 4 KB pages the machine wrote since the last call
+        (bytes, little-endian u64 words: bit k of word w is page 64w+k), and
+        clears them; None without a scrub."""
+        if not self._scrub:
+            return None
+        words = (len(self.mem) >> 12) // 64 + 1
+        out = (ctypes.c_uint64 * words)()
+        _LIB.r5900_scrub_pages(self._scrub, out, words)
+        return bytes(out)
+
+    def scrub_pending(self):
+        return _LIB.r5900_scrub_pending(self._scrub) if self._scrub else 0
+
+    def __del__(self):
+        if getattr(self, "_scrub", None):
+            _LIB.r5900_scrub_free(self._scrub)
+            self._scrub = None
+
     # ---- running
     def call(self, addr, regs=None, fregs=None, max_steps=2_000_000):
         self.s(29, STACK_TOP)
@@ -331,7 +375,7 @@ class R5900:
             watch = sorted(self.watch)
             stubs = sorted(self.stubs)
             code = self._machine(_LIB.r5900_run, (ctypes.c_uint32 * len(watch))(*watch), len(watch),
-                                 (ctypes.c_uint32 * len(stubs))(*stubs), len(stubs))
+                                 (ctypes.c_uint32 * len(stubs))(*stubs), len(stubs), self._scrub)
             pc = st.pc
             if code == 0:
                 return self

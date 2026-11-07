@@ -12,6 +12,7 @@
 mod cop;
 mod cpu;
 pub mod float;
+pub mod scrub;
 mod vu0;
 
 use std::fmt::Write as _;
@@ -87,6 +88,8 @@ pub struct Machine<'a> {
     pub nearest: bool,
     /// The coverage marks (empty: none kept).
     pub cov: &'a mut [u8],
+    /// The swap checker's stack scrub (none: no scrub), [`scrub`].
+    pub scrub: Option<&'a mut scrub::Scrub>,
 }
 
 /// Sign-extends a word's low 32 bits to 64 (`sx(v, 32)` kept as 64 bits).
@@ -122,6 +125,9 @@ impl Machine<'_> {
     pub fn wr(&mut self, a: u32, n: usize, v: u64) -> Res<()> {
         let a = self.addr(a)?;
         self.mem[a..a + n].copy_from_slice(&v.to_le_bytes()[..n]);
+        if let Some(sc) = self.scrub.as_deref_mut() {
+            sc.wrote(a as u32, n as u32);
+        }
         Ok(())
     }
 
@@ -150,6 +156,8 @@ impl Machine<'_> {
 
     /// Runs until the call returns or stops: 0 returned, 1 at a watched
     /// address (its step counted), 2 at a stubbed one, 3 unsupported.
+    /// `watch` and `stubs` are sorted. A scrub action at an address comes
+    /// before its watch, once (not again on resuming).
     fn run(&mut self, watch: &[u32], stubs: &[u32]) -> Res<i32> {
         let (mut pc, mut npc) = (self.s.pc, self.s.npc);
         let result = loop {
@@ -161,13 +169,18 @@ impl Machine<'_> {
                 if self.s.steps > self.s.max_steps {
                     break Err("step limit".to_string());
                 }
-                if watch.contains(&pc) {
+                if let Some(sc) = self.scrub.as_deref_mut()
+                    && sc.hooked(pc)
+                {
+                    sc.act(pc, &self.s.r, self.mem);
+                }
+                if watch.binary_search(&pc).is_ok() {
                     self.s.resumed = 1;
                     break Ok(1);
                 }
             }
             self.s.resumed = 0;
-            if stubs.contains(&pc) {
+            if stubs.binary_search(&pc).is_ok() {
                 break Ok(2);
             }
             let insn = match self.rd32(pc) {
@@ -225,6 +238,7 @@ unsafe fn with_machine(
     state: *mut State,
     mem: *mut u8,
     len: usize,
+    scrub: Option<&mut scrub::Scrub>,
     f: impl FnOnce(&mut Machine) -> Res<i32>,
 ) -> i32 {
     // SAFETY: the caller's contract.
@@ -244,6 +258,7 @@ unsafe fn with_machine(
             mem,
             nearest,
             cov,
+            scrub,
         };
         f(&mut m)
     }));
@@ -265,11 +280,13 @@ unsafe fn with_machine(
     }
 }
 
-/// Runs from `state.pc` (see [`Machine::run`] for the codes).
+/// Runs from `state.pc` (see [`Machine::run`] for the codes), with the
+/// scrub `scrub` (null: none), whose whole window counts as written.
 ///
 /// # Safety
 /// `state` and `mem` as for `with_machine`; `watch` and `stubs` point to
-/// `nwatch` and `nstubs` addresses.
+/// `nwatch` and `nstubs` sorted addresses; `scrub` is null or from
+/// [`r5900_scrub_new`], not used elsewhere during the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn r5900_run(
     state: *mut State,
@@ -279,6 +296,7 @@ pub unsafe extern "C" fn r5900_run(
     nwatch: usize,
     stubs: *const u32,
     nstubs: usize,
+    scrub: *mut scrub::Scrub,
 ) -> i32 {
     // SAFETY: the caller's contract.
     let (watch, stubs) = unsafe {
@@ -287,8 +305,74 @@ pub unsafe extern "C" fn r5900_run(
             std::slice::from_raw_parts(stubs, nstubs),
         )
     };
+    // SAFETY: the caller's contract: null or a live scrub of ours.
+    let mut scrub = unsafe { scrub.as_mut() };
+    if let Some(sc) = scrub.as_deref_mut() {
+        sc.dirty_all();
+    }
     // SAFETY: the caller's contract.
-    unsafe { with_machine(state, mem, len, |m| m.run(watch, stubs)) }
+    unsafe { with_machine(state, mem, len, scrub, |m| m.run(watch, stubs)) }
+}
+
+/// A stack scrub clearing the `dead` bytes below sp, with its zero-tracking
+/// window `[win_lo, win_hi)` (the stack); free it with `r5900_scrub_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn r5900_scrub_new(dead: u32, win_lo: u32, win_hi: u32) -> *mut scrub::Scrub {
+    Box::into_raw(Box::new(scrub::Scrub::new(dead, win_lo, win_hi)))
+}
+
+/// # Safety
+/// `scrub` is from [`r5900_scrub_new`] and not used again.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn r5900_scrub_free(scrub: *mut scrub::Scrub) {
+    if !scrub.is_null() {
+        // SAFETY: the caller's contract.
+        drop(unsafe { Box::from_raw(scrub) });
+    }
+}
+
+/// Sets the checked functions' entries (cleared on entry and on the call's
+/// return) and the readers (cleared on entry).
+///
+/// # Safety
+/// `scrub` is from [`r5900_scrub_new`]; `entries` and `readers` point to
+/// `nentries` and `nreaders` addresses.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn r5900_scrub_set(
+    scrub: *mut scrub::Scrub,
+    entries: *const u32,
+    nentries: usize,
+    readers: *const u32,
+    nreaders: usize,
+) {
+    // SAFETY: the caller's contract.
+    unsafe {
+        (*scrub).set(
+            std::slice::from_raw_parts(entries, nentries),
+            std::slice::from_raw_parts(readers, nreaders),
+        );
+    }
+}
+
+/// Copies the bits of the pages written since the last call (one u64 per
+/// 64 pages of 4 KB) into `out` (`n` words) and clears them.
+///
+/// # Safety
+/// `scrub` is from [`r5900_scrub_new`]; `out` points to `n` words.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn r5900_scrub_pages(scrub: *mut scrub::Scrub, out: *mut u64, n: usize) {
+    // SAFETY: the caller's contract.
+    unsafe { (*scrub).take_pages(std::slice::from_raw_parts_mut(out, n)) }
+}
+
+/// The calls whose return the scrub still waits for.
+///
+/// # Safety
+/// `scrub` is from [`r5900_scrub_new`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn r5900_scrub_pending(scrub: *const scrub::Scrub) -> usize {
+    // SAFETY: the caller's contract.
+    unsafe { (*scrub).pending_count() }
 }
 
 /// One instruction `insn` at `pc`: 0 on, 1 a branch to `state.target`, 2 a
@@ -306,7 +390,7 @@ pub unsafe extern "C" fn r5900_step(
 ) -> i32 {
     // SAFETY: the caller's contract.
     unsafe {
-        with_machine(state, mem, len, |m| {
+        with_machine(state, mem, len, None, |m| {
             Ok(match m.step(insn, pc)? {
                 Next::On => 0,
                 Next::To(target) => {

@@ -165,6 +165,38 @@ class ReturnAddresses(unittest.TestCase):
         self.assertEqual(self.alike(orig, swap, [data]), ([data], set()))
 
 
+class NativeScrub(unittest.TestCase):
+    """The stack scrub inside the machine leaves the RAM as the Python one
+    did: a caller F calls G, both checked; junk below sp before the call
+    and G's frame after it are cleared alike."""
+    F, G = sc.CODE_AT, sc.CODE_AT + 0x40
+
+    def ran(self, python):
+        e = sc.r5900.R5900(sc.ELF)
+        jal = 0x0C000000 | (self.G >> 2) & 0x03FFFFFF
+        f = [0x27BDFFF0, 0xAFBF0000, jal, 0, 0x8FBF0000, 0x03E00008, 0x27BD0010]   # addiu sp,-16; sw ra; jal G; nop; lw ra; jr ra; addiu sp,16
+        g = [0x27BDFFE0, 0xAFA90000, 0xAFA9001C, 0x03E00008, 0x27BD0020]            # addiu sp,-32; sw t1,0(sp); sw t1,28(sp); jr ra; addiu sp,32
+        for base, words in ((self.F, f), (self.G, g)):
+            for k, w in enumerate(words):
+                e.w32(base + 4 * k, w)
+        top = sc.r5900.STACK_TOP
+        e.mem[top - 0x400:top] = b"\xaa" * 0x400
+        if python:
+            e.py_scrub = sc.StackScrub(e, [self.F, self.G])
+        else:
+            e.scrub([self.F, self.G], [], sc.DEAD_STACK, sc.STACK_WINDOW)
+        e.call(self.F, regs={"t1": 0x11223344})
+        return bytes(e.mem), e
+
+    def test_same_as_python(self):
+        py, p = self.ran(True)
+        native, e = self.ran(False)
+        top = sc.r5900.STACK_TOP
+        self.assertEqual(py, native)
+        self.assertNotIn(b"\xaa", native[top - 0x400:top])   # F's own saved ra stays: the run ends on its return
+        self.assertEqual(e.scrub_pending(), sum(map(len, p.py_scrub.pending.values())))   # F's call: 1
+
+
 class Names(unittest.TestCase):
     def test_state_names(self):
         self.assertEqual(sc.state_name("c1d02a-35-robot-lure"), "c1d02a-35-robot-lure")
