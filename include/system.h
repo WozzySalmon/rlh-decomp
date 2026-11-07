@@ -22,6 +22,7 @@ double dpadd(double a, double b) AT(0x1ec6d0);   /* the game's __adddf3 (verifie
 int dptoli(double x) AT(0x1ecdc0);               /* the game's __fixdfsi (verified: quat_slerp) */
 float sqrtf(float x);
 float acosf(float x);                         /* libm 0x282620 */
+float asinf(float x);                         /* libm 0x282720 */
 
 /* The FPU's square root as the game's compiler inlined it: sqrt.s, and
  * libm's sqrtf only for a NaN (verified: body_collide_walls). */

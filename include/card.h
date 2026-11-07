@@ -21,6 +21,8 @@ typedef struct CardVtable {
 typedef struct CardObject {
     char unknown_00[0xbf4];
     CardVtable *vtable;          /* +0xbf4 */
+    char unknown_bf8[0x08];      /* +0xbf8 open */
+    int saved_progress;          /* +0xc00 the highest save progress the directory scan found (verified: card_saved_progress) */
 } CardObject;
 
 extern CardObject *card_object AT(0x410258);

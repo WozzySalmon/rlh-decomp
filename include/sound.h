@@ -2,6 +2,7 @@
 #ifndef SOUND_H
 #define SOUND_H
 #include "rlh.h"
+#include "maths.h"
 
 /* A sound record (the same format as a clip's event track, the port's
  * docs/research/sound-camera-rules.md item 1); only what anim_tick reads. */
@@ -57,5 +58,21 @@ void sound_stop_matching(int owner, int category, float seconds);
 int sound_actor_playing(int sound);
 void voice_over_tick(void);
 void sound_reap_finished(void);
+
+/* The sound listener's matrix, built by sound_listener_from_camera from
+ * the camera: the eye, then the camera matrix's first two rows, then the
+ * third negated (verified: 0x1adb98). The fourth word of each row is
+ * copied as it stands, whatever camera_rotation left there. */
+typedef struct SoundListener {
+    RwV3d eye; float eye_w;          /* +0x00 the camera's eye, w = 1.0 */
+    RwV3d row0; unsigned int row0_w; /* +0x10 camera_rotation's row 0 */
+    RwV3d row1; unsigned int row1_w; /* +0x20 its row 1 */
+    RwV3d row2_negated; unsigned int row2_w;   /* +0x30 its row 2 negated; w as it stands */
+} SoundListener;
+
+void sound_listener_from_camera(void *camera, SoundListener *out);   /* 0x1adb98: nothing when camera is 0 */
+void camera_rotation(void *camera, RwMatrix *out);                   /* 0x1a0538: writes the camera's three rows, leaving the fourth words of rows 0 to 2 unwritten (verified) */
+void camera_eye_position(RwV3d *out, void *camera);                  /* 0x1a0588 */
+int sound_owner_present(void *owner);                                /* 0x1adb90 */
 
 #endif

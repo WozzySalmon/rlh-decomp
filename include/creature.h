@@ -44,21 +44,23 @@ typedef struct Creature {
     float field_1c8;             /* +0x1c8 creature_init sets 1.0 (open) */
     int field_1cc;               /* +0x1cc creature_init sets 0 (open) */
     int field_1d0;               /* +0x1d0 a float copied from a state command (cts_change_actor_state command 14; open) */
-    char unknown_1d4[0x04];
+    int weapon_type;             /* +0x1d4 the held gun-fire actor's type (+0x24), set by creature_first_update_gun_alt (verified; role open) */
     Actor *watched;              /* +0x1d8 the actor a state command (14) names, 0 if none or it has no health (verified; role open) */
     Actor *weapon;               /* +0x1dc the weapon it holds; creature_delete deletes it (verified) */
     char unknown_1e0[0x08];
     float field_1e8;             /* +0x1e8 set by state command 10 (open) */
     char unknown_1ec[0x08];
     int field_1f4;               /* +0x1f4 saved (open) */
-    char unknown_1f8[0x18];
+    char unknown_1f8[0x14];
+    float gun_damage_scale;      /* +0x20c multiplies a gun's attack damage in creature_first_update_gun_alt (verified use; role open) */
     int field_210;               /* +0x210 saved (open) */
     int field_214;               /* +0x214 saved (open) */
     int field_218;               /* +0x218 saved (open) */
     int field_21c;               /* +0x21c percentage creature_init applies to field_180 (open) */
     char unknown_220[0x10];
     int formation_index;         /* +0x230 index in its formation; negative when in none (creature_delete; verified) */
-    char unknown_234[0x08];
+    unsigned int field_234;      /* +0x234 open */
+    unsigned int ai_flags;       /* +0x238 bits 0x11: creature_target_valid accepts any target (verified use; role open) */
     int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in state 0x4000007; creature_init clears it (verified; role open) */
     int field_240;               /* +0x240 creature_init: field_180 * field_21c / 100 (open) */
     char unknown_244[0x08];
@@ -70,12 +72,19 @@ typedef struct Creature {
     char unknown_26e[0x02];
     int state;                   /* +0x270 AI state (verified: creature_is_down) */
     int prev_state;              /* +0x274 the state to return to (cts_change_actor_state; verified use, role inferred) */
+    char unknown_278[0x04];
+    Actor *target;               /* +0x27c the actor it attacks / watches; 0 none (verified: creature_attack_target) */
+    RwV3d move_target;           /* +0x280 a point it walks to (creature_idle_update copies the route goal's position here; verified) */
+    char unknown_28c[0x04];
+    void *route_node;            /* +0x290 the path node it runs to; creature_idle_update clears it (verified) */
+    RwV3d *route_goal;           /* +0x294 the goal node of its route (a PathNode: position first); 0 none (verified use) */
 } Creature;
 
 /* The record at Creature.link: only the actor at +8 is known. */
 typedef struct CreatureLink {
     char unknown_00[0x08];
     Actor *actor;                /* +0x08 (verified) */
+    int word_0c;                 /* +0x0c creature_fire tests its sign (verified; role open) */
 } CreatureLink;
 
 #define CREATURE2_NOT_COUNTED 0x10000000   /* flags2: not in the live-creature count (inferred) */
@@ -131,6 +140,16 @@ extern AttackRow creature_death_clips[] AT(0x2b4f70);      /* death clips */
 extern AttackRow creature_light_hit_clips[] AT(0x2b5230);  /* light-hit reactions */
 extern AttackRow creature_side_hit_clips[] AT(0x2b54a0);   /* hit reactions by side */
 extern AttackRow creature_get_up_clips[] AT(0x2b5510);
+/* The eight-slot burning-effect table, 52 bytes a slot (creature_burn_find; verified). */
+typedef struct BurnEntry {
+    Creature *creature;          /* +0x00 the burning creature (verified) */
+    char unknown_04[0x30];
+} BurnEntry;
+extern BurnEntry creature_burn_table[8] AT(0x2b5690);
+extern TypeEntry creature_type_records[] AT(0x2b36e0);   /* (type, record pointer) pairs; a type of 0 ends it (creature_type_record; verified) */
+extern char creature_default_type_record[] AT(0x411ed0);   /* the record for an unlisted type (verified) */
+extern AttackRow creature_gun_alt_attacks[] AT(0x2b4960);   /* attack records of the alternate gun creatures (verified: creature_first_update_gun_alt) */
+extern AttackRow creature_idle_fidget_clips[] AT(0x2b4e18);   /* idle fidgets (creature_idle_update) */
 
 extern int creature_spawned_count AT(0x40f53c);   /* live spawned creatures (inferred; readers not traced) */
 
@@ -226,5 +245,71 @@ int actor_segment_test(SegmentQuery *query);   /* 0x1975c8: whether the current 
 int collision_line_clear(RwV3d *from, RwV3d *to);  /* 0x1a7a30 */
 void actor_start_clip(Actor *actor, int clip, int mode);
 int rand_int_range(int lo, int hi);
+
+int creature_choose_attack(Creature *creature, Actor *target);   /* 0x116368 (args inferred) */
+int creature_attack_target(Creature *creature, Actor *target);   /* 0x117558 */
+int creature_find_attack_target(Creature *creature);             /* 0x1176a0 */
+int creature_dodge_space(Creature *creature, RwV3d *base, float distance);   /* 0x1172c8 */
+int creature_dodge(Creature *creature, Actor *attacker);         /* 0x117430 */
+void creature_idle_update(Creature *creature);                   /* 0x117768 */
+int formation_is_leader(Creature *creature);                     /* 0x126450 */
+int actor_route_to_node(Actor *actor, int index);                /* 0x194000 */
+int actor_follow_route_to_point(Actor *actor, RwV3d *point);     /* 0x193e48 (args inferred) */
+int actor_clip_done(Actor *actor);                               /* 0x1920e0 */
+int actor_clip_frame(Actor *actor);                              /* 0x192110 */
+int creature_pick_idle_fidget(Creature *creature, AttackRow *table);   /* 0x116128 */
+void cts_change_actor_state(Creature *creature, StateCommand *command);   /* 0x121298 */
+float rand_bell(void);                                           /* 0x1cf778 */
+/* The record creature_dead_fade_step advances: Creature.partner (verified use). */
+typedef struct DeadFade {
+    float progress;              /* +0x00 0 to 1 (verified) */
+    float base_y;                /* +0x04 the Y it sinks from (verified use; set elsewhere) */
+    float rate;                  /* +0x08 added to progress each step (verified) */
+    int active;                  /* +0x0c cleared at the end (verified) */
+    float depth;                 /* +0x10 how far down progress 1.0 sinks it (verified) */
+    char unknown_14[0x04];
+    int sound;                   /* +0x18 sound handle stopped at the end; 0 none (verified) */
+} DeadFade;
+void actor_sound_stop(int handle, float fade);      /* 0x195138 */
+void creature_dead_fade_step(Creature *creature);   /* 0x11d040 */
+
+/* The creation data for a gun-fire actor (kind 12, 256 bytes zeroed first;
+ * creature_first_update_gun_alt). Unlisted words stay 0. */
+typedef struct GunFireData {
+    int word_00;                 /* +0x00 0 (verified) */
+    int word_04;                 /* +0x04 -1 (verified; role open) */
+    char unknown_08[0x04];
+    int word_0c;                 /* +0x0c 306 (verified; role open) */
+    char unknown_10[0x0c];
+    int word_1c;                 /* +0x1c 32 (verified; role open) */
+    int word_20;                 /* +0x20 32639 (verified; role open) */
+    int word_24;                 /* +0x24 10 (verified; role open) */
+    char unknown_28[0x04];
+    int damage;                  /* +0x2c attack damage x the creature's scale x the type's damage factor (verified) */
+    int word_30;                 /* +0x30 0 (verified) */
+    float word_34;               /* +0x34 100.0 (verified; role open) */
+    char unknown_38[0x08];
+    float word_40;               /* +0x40 0.5 (verified; role open) */
+    int word_44;                 /* +0x44 1 (verified; role open) */
+    int word_48;                 /* +0x48 1 (verified; role open) */
+    char unknown_4c[0x04];
+    int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
+    char unknown_54[0xac];
+} GunFireData;
+void *memset(void *dst, int value, unsigned int size);
+void creature_update(Actor *actor);                 /* 0x123938 */
+float creature_damage_factor(int key);
+Actor *actor_create(int kind, int a1, RwV3d *pos, RwMatrix *matrix, void *data, int a5, int a6);   /* 0x18b988 */
+int creature_look_around(Creature *creature);       /* 0x11a110 */
+float vec3_distance(RwV3d *a, RwV3d *b);            /* 0x1e1f60 */
+int actor_look_at_actor(Actor *actor, Actor *other, float tolerance);   /* 0x19a518 (args inferred) */
+int creature_muzzle_position(Creature *creature, int alt, RwV3d *out);   /* 0x1195e8 */
+float creature_weapon_lob_range(Actor *weapon, int slot);   /* 0x14fad0 (args inferred) */
+int weapon_hitscan(Actor *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4);   /* 0x148f10 (args inferred) */
+void creature_fire(Creature *creature, int primary, int secondary);   /* 0x119798 */
+int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
+int creature_target_valid(Creature *creature, Actor *target);   /* 0x117a88 */
+float creature_alert_level(Creature *creature);   /* 0x1179e0 */
+int creature_fully_alert(Creature *creature);     /* 0x117a40 */
 
 #endif

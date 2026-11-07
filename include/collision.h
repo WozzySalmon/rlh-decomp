@@ -67,4 +67,7 @@ float collision_floor_height_below(RwV3d *p, int *hit, float distance);
 void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data);
 int collision_line_hit_point(void *world, RwV3d *from, RwV3d *to, LineHit *hit);
 
+struct Actor;
+float collision_segment_box_entry(struct Actor *box, RwV3d *from, RwV3d *to, RwV3d *hit);   /* 0x1a81e8: the entry parameter of the segment into the actor's box, 0 when it misses (inferred) */
+
 #endif

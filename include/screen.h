@@ -10,7 +10,7 @@
 
 /* Pad bits that came down this update (named by the export); bit 0x40 is
  * Cross, 0x1000 / 0x4000 are the D-pad's up / down (verified). */
-extern unsigned int pad_pressed;
+extern unsigned int pad_pressed AT(0x34fec8);   /* the export names it; AT keeps the compiler from loading it in a branch delay slot */
 /* The game's update counter: one per 30 Hz update while the sub-mode is 0
  * or -1 (verified: frame_draw_world note). */
 /* Three analog axes the main menu reads for its idle clock (inferred). */
@@ -68,11 +68,11 @@ void death_banner_step(BannerPanel *panel);
 /* A menu model: an animation record then ten colour entries (inferred;
  * 0xd0 bytes, table at 0x2d4880). */
 typedef struct MenuModelColour {
-    char unknown_00[0x04];
+    unsigned char *colour;       /* +0x00 the RGBA record this entry fades: its byte 3 (+7) gets `current`; 0 none (verified: hud_death_hide_objects) */
     unsigned char fade_from;     /* +0x04 (open) */
-    unsigned char fade_to;       /* +0x05 (open) */
-    char unknown_06[0x01];
-    unsigned char alpha;         /* +0x07 (open) */
+    unsigned char fade_to;       /* +0x05 the value `current` moves toward (verified: hud_death_hide_objects) */
+    unsigned char current;       /* +0x06 the fade's present value, written to colour[7] (verified) */
+    unsigned char alpha;         /* +0x07 menu_model_alpha_fade writes it; hud_death_hide_objects uses it as the fade's step per update (verified use) */
 } MenuModelColour;
 typedef struct MenuModel {
     AnimState anim;              /* +0x00 (verified: passed to anim_set_clip and anim_update) */
@@ -139,5 +139,63 @@ void screen37_enter(void);
 void screen36_enter(void);
 void screen36_exit(void);
 void screen62_enter(void);
+
+/* The screen stack and the front end's update state (addresses verified;
+ * roles from the port's frontend-rules.md). */
+extern unsigned char screen_count AT(0x40fc7c);      /* screens stacked (verified: screen_depth) */
+extern int screen_top AT(0x40fc80);                  /* the top screen's number (verified: death_push tests it against 0x23 / 0x3f) */
+extern int screen_stack[] AT(0x41dfe0);              /* the stacked screens' numbers, screen_count of them (verified: screen63_input) */
+/* One entry of the screen table (0x30fa80, a pointer per screen number). */
+typedef struct ScreenEntry {
+    char unknown_00[0x04];
+    void (*input)(void);         /* +0x04 run every update while the screen is on top; 0 none (verified: death_push) */
+} ScreenEntry;
+extern ScreenEntry *screen_table[] AT(0x30fa80);
+extern int game_over_flag AT(0x40fc84);              /* set by game_over_set (verified) */
+extern int game_over_reason AT(0x40fc88);            /* game_over_set's 2nd argument (verified; role open) */
+extern int game_over_frames AT(0x40fc8c);            /* game_over_set's 3rd argument (verified; role open) */
+extern int screen_cinematic AT(0x40fc78);            /* screen_set_cinematic's value; nothing reads it (frontend-rules.md) */
+extern int menu_request AT(0x40fc58);                /* the in-game menu was asked for (verified: ingame_menu_poll) */
+extern int screen_camera_active AT(0x40fc5c);        /* screen_set_camera_active's value (verified; reader open) */
+extern int pause_banner_screen AT(0x40fc4c);         /* the screen pause_poll shows on the banner panel (inferred) */
+extern BannerPanel banner_panel AT(0x2e18a8);        /* the sliding banner panel (verified: pause_poll, death_push) */
+extern int pad_check_hold AT(0x410304);              /* nonzero: screen63_input checks the controller during a fade (verified use; role open) */
+extern int controller_state AT(0x40fedc);            /* 2: a removed controller was seen and play resumes when it is back (inferred) */
+extern struct Actor *menu_weapon AT(0x40ff70);       /* the weapon remembered by the in-game menu (verified: ingame_menu_open stores the held weapon) */
+extern int skip_trigger AT(0x410480);                /* a trigger number death_push sets in front-end mode 5, a dead branch (verified use; role open) */
+/* The HUD's flash bookkeeping (screen00_input; frontend-rules.md: nothing reads the timers). */
+extern float hud_weapon_timer AT(0x40fdb0);          /* 20.0 after the held weapon or its ammo total changes, counts down 1/30 (verified) */
+extern float hud_health_timer AT(0x40fdb4);          /* 20.0 after the hit points change or are low (verified) */
+extern struct Actor *hud_last_actor AT(0x40fe88);    /* the controlled actor at the last update (verified) */
+extern struct Actor *hud_last_weapon AT(0x40fe8c);   /* the weapon last seen (verified) */
+extern int hud_last_health AT(0x40fe90);             /* the hit points last seen (verified) */
+extern int hud_last_ammo AT(0x40fe98);               /* loaded + reserve ammo last seen (verified) */
+
+int pad_status(int port);                     /* 0x1abfa0: 1 = connected and ready (inferred from screen63_input) */
+void pad_clear_button_state(int port);        /* 0x1ab520 */
+void pad_clear_analog_state(int port);        /* 0x1ab550 */
+int fade_active(void);                        /* 0x16ec20: nonzero while the banner/tint fade runs (inferred) */
+int fade_idle(void);                          /* 0x1d1768 */
+void screen_fade(float seconds);              /* 0x1d1708 */
+void sound_resume_all(int a0);                /* 0x15efc0 */
+void sound_pause_all(int a0);                 /* 0x15eef8 */
+void wait_vblank(void);                       /* 0x15c210 */
+void death_push_hook(void);                   /* 0x16ee40: empty */
+int sound_play(void *descriptor, int a1);     /* 0x15fc50: returns the sound's handle (inferred) */
+void hud_death_hide_objects(void);            /* 0x170738 */
+void death_push(void);                        /* 0x170840 */
+void screen00_input(void);                    /* 0x1727e8 */
+void ingame_menu_open(void);                  /* 0x172a18 */
+void ingame_menu_close(void);                 /* 0x172a90 */
+void ingame_menu_close_on_button(void);       /* 0x16fff8 */
+void screen_set_cinematic(int flag);          /* 0x172e68 */
+void screen_flag_aim_fired(void);             /* 0x172e70 */
+void screen_set_camera_active(int flag);      /* 0x172ed8 */
+void ingame_menu_set_mode(struct Actor *weapon);       /* 0x175de8: remembers the weapon (menu_weapon) */
+void ingame_menu_set_mode_alt(struct Actor *weapon);   /* 0x175e28: the same store */
+void screen10_input(void);                    /* 0x178278 */
+void screen14_input(void);                    /* 0x1790c0 */
+extern float receipt_matrix[0x18] AT(0x41e1e0);   /* the receipt model's matrix block (offsets 0x10 0x24 0x38 0x40 0x44 0x48 set by receipt_matrix_init; rest open) */
+void receipt_matrix_init(void);               /* 0x178ea0 */
 
 #endif

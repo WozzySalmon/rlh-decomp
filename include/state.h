@@ -9,7 +9,7 @@
  * number (verified: state_tick, state_can_load). */
 typedef struct GameStateRow {
     int id;                      /* +0x00 the state's own number; a row is used only if it equals its index (verified: state_can_load) */
-    char unknown_04[0x04];
+    char *name;                  /* +0x04 the state's name, printed by level_change ("Change to level %s"; verified use) */
     char *file_name;             /* +0x08 the level file, e.g. "lvl/Front_0?.psx"; 0 none (verified use) */
     char unknown_0c[0x10];
     void (*tick)(void);          /* +0x1c run every update by state_tick (verified; the export's gamestateNN_cb0) */

@@ -70,7 +70,9 @@ typedef struct Actor {
     RwV3d velocity;              /* +0xf0 per-update move actor_integrate adds to pos (x 1/30 when flags & 0x40000000); components under 1e-6 are zeroed (verified) */
     char unknown_fc[0x08];
     unsigned int class_flags;    /* +0x104 class bits: 1 player, 2 NPC, 4 creature, 0x80 vermin (door_someone_near; the port's notes, inferred) */
-    char unknown_108[0x3c];
+    char unknown_108[0x1c];
+    float field_124;             /* +0x124 a float added to the height by examine_update's region test (verified use; role open) */
+    char unknown_128[0x1c];
     float height;                /* +0x144 its height, doubled for region tests (the port's script-rules.md) */
     char unknown_148[0x08];
     RwV3d wall_point;            /* +0x150 where the wall sweep ended (inferred: body_collide_walls) */
@@ -100,6 +102,7 @@ typedef struct ActorKindRecord {
 #define ACTOR_TINT_RISING(a)    ACTOR_FIELD(a, int, 0x2a4)    /* nonzero: the tint amount rises by its rate each update, else falls (actor_tick; verified use, role inferred) */
 #define ACTOR_TINT_AMOUNT(a)    ACTOR_FIELD(a, float, 0x2b0)  /* 0..1 (actor_tick; verified use, role inferred) */
 #define ACTOR_TINT_RATE(a)      ACTOR_FIELD(a, float, 0x2b4)  /* (actor_tick; verified) */
+#define ACTOR_WET_FEET(a)       ACTOR_FIELD(a, int, 0x1e0)    /* kinds 5, 6, 7: nonzero while its feet are wet; footprint_puddle_delete clears it (verified use, role inferred) */
 
 /* The actors of each kind: 16 bytes a kind, the first actor at +4 and the
  * rest through Actor.next_of_kind (verified: actor_of_kind_type). */
@@ -113,10 +116,20 @@ extern KindList kind_lists[] AT(0x33d9e0);
 typedef struct ActorArmor {
     short max_health;            /* +0x00 the health the percentage of message 0x81 is taken of (actor_send_message; verified use, role inferred) */
     short armor;                 /* +0x02 damage taken off each hit (verified: actor_take_damage) */
-    char unknown_04[0x10];
-    int field_14;                /* +0x14 creature_serialize stores Creature.field_194 here (open) */
-    char unknown_18[0x04];
-    int field_1c;                /* +0x1c creature_serialize stores Creature.field_198 here (open) */
+    float field_04;             /* +0x04 copied from the type record's +0x04 (creature_apply_type_record; verified, role open) */
+    float field_08;             /* +0x08 from the record's +0x08 (verified, role open) */
+    char unknown_0c[0x04];
+    float field_10;             /* +0x10 from the record's +0x10 (verified, role open) */
+    unsigned int field_14;       /* +0x14 creature_serialize stores Creature.field_194 here; creature_target_valid: the near range (verified use) */
+    int field_18;               /* +0x18 from the record's +0x18 (verified, role open) */
+    unsigned int field_1c;       /* +0x1c creature_serialize stores Creature.field_198 here; creature_target_valid: the sight range (verified use) */
+    float field_20;              /* +0x20 creature_find_attack_target: the search angle in degrees (inferred) */
+    unsigned short field_24;     /* +0x24 from the record's +0x24 (verified, role open) */
+    char unknown_26[0x02];
+    float field_28;              /* +0x28 from the record's +0x28 (verified, role open) */
+    unsigned short field_2c;     /* +0x2c from the record's +0x2c (verified, role open) */
+    char unknown_2e[0x02];
+    float field_30;              /* +0x30 from the record's +0x30 (verified, role open) */
 } ActorArmor;
 
 /* An actor search (actor_query_init ... actor_query_iterate): 0x60 bytes
