@@ -1,0 +1,196 @@
+/* player_aim_and_fire 0x13e650: the player's whole input handler (message 0x73 with the input bits): the screen buttons, the health item, the reload button, the chase run, then by state the dodge / stun / fire / aim paths, the use buttons and the weapon switch (verified from the disassembly; the port's player-rules.md). */
+#include "player.h"
+#include "screen.h"
+#include "screenfx.h"
+#include "chase.h"
+#include "actor_update.h"
+#include "scene_mgr.h"
+
+
+void player_aim_and_fire(Player *p, int flags)
+{
+    Actor *actor = &p->actor;
+    AnimState *anim;
+    int state, armed, want;
+    Actor *item;
+
+    if (camera_free_look_state)
+        return;
+    if (!fade_idle())
+        return;
+    if ((flags & 0x8000) && !(actor->flags & 0x200000) && fade_idle()) {
+        screen_flag_aim_fired();
+        return;
+    }
+    if ((flags & 0x400000) && !(actor->flags & 0x200000)) {
+        item = inventory_pick_health();
+        if (!item)
+            return;
+        actor_send_message(item, 0, 0x20, 0, 0);
+        return;
+    }
+    state = p->state;
+    if ((flags & 0x800000)
+        && state != 0x39 && !(actor->flags & 0x200000)
+        && actor->anim->state != 3 && actor->anim->state != 0xb) {
+        Weapon *w = ((Player *)controlled_actor)->weapon;
+
+        if (!w)
+            return;
+        if (!actor_is_weapon(w))
+            return;
+        if (w->mode_flags & 0x4000)
+            return;
+        if (w->field_224 > 0)
+            return;
+        if (actor->anim->fire_mode == 0x18)
+            return;
+        if (!(w->ammo < w->capacity))
+            return;
+        if (!(ammo_reserve[w->kind - WEAPON_FIRST_TYPE] > 0) && w->kind != 0x120 && w->kind != 0x121)
+            return;
+        actor->anim->state = UPPER_RELOAD;
+        return;
+    }
+    state = p->state;
+    if (state == 0x15)
+        return;
+    if (stick_frame_side) {
+        if (player_chase_run(actor)) {
+            state = p->state;
+            if (state == 0x10)
+                return;
+            if (actor->flags & 0x400000)
+                return;
+            if (state == 0xc)
+                return;
+            if (state == 0x3a)
+                return;
+            if (p->health <= 0)
+                return;
+            p->state = 0x34;
+            return;
+        }
+        state = p->state;
+    }
+    if (state == 0x39) {
+        player_dodge_step(p);
+        return;
+    }
+    if (state == 0x1c) {
+        player_scope_camera_end();
+        if (player_down_flag != 1)
+            return;
+        if (!(flags & 0x10000000))
+            return;
+        player_stun_timer = player_stun_timer - 0.13333334f;
+        return;
+    }
+    if (state == 0x10 || state == 0x12 || state == 0x38 || state == 7)
+        return;
+    if (actor->flags & 0x400000)
+        return;
+    if (state == 10 || state == 0xc)
+        return;
+    if (actor->flags & 0x200000)
+        return;
+    anim = actor->anim;
+    armed = p->armed;
+    anim->rate = 1.0f;
+    if (player_arm_toggle) {
+        if (flags & 1)
+            p->armed = (armed == 0);
+        want = p->armed;
+    } else if (pad_buttons & 8) {
+        p->armed = 1;
+        want = 1;
+    } else {
+        p->armed = 0;
+        want = 0;
+    }
+    if (want) {
+        int hold = (anim->clip == 0x6c);
+
+        if (!(p->health > 0))
+            hold = 1;
+        if (p->upper_request)
+            hold = 1;
+        if (!p->weapon) {
+            flags |= 0x80;
+            hold = 1;
+        }
+        if (!actor_is_weapon(p->weapon))
+            hold = 1;
+        if (hold) {
+            p->armed = 0;
+            p->target = 0;
+            flags &= ~0x40;
+        }
+        if (p->armed) {
+            player_fire_flags = flags & 0x20040;
+            if (player_fire(p, flags))
+                return;
+            player_scope_camera_end();
+            if (flags & 0x40000000) {
+                anim = actor->anim;
+                if ((unsigned int)(anim->clip - 0x8c) >= 2) {
+                    int old;
+
+                    if (anim->upper_playing && !(anim->upper_mode & 0x100))
+                        actor_start_clip(actor, anim->upper_clip, 0x100);
+                    anim = actor->anim;
+                    old = anim->state;
+                    anim->state = UPPER_HOLD;
+                    anim->fire_mode = old;
+                    p->state = 0x25;
+                    return;
+                }
+            }
+            player_aim_input(p, flags);
+            return;
+        }
+    }
+    player_fire_flags = 0;
+    player_scope_camera_end();
+    if (armed == 0 || p->target == 0) {
+        player_dodge_timer = 0;
+    } else {
+        if (p->target->class_flags == 4)
+            p->target = 0;
+        player_dodge_timer = 0;
+    }
+    p->state = PLAYER_IDLE;
+    anim = actor->anim;
+    actor->speed = 0;
+    player_aim_flag_730 = 0;
+    player_aim_flag_774 = 0;
+    if (anim->state == 3 || (anim->state == 0xb && anim->fire_mode != 0x18))
+        anim->state = UPPER_HOLD;
+    actor->velocity.x = 0.0f;
+    actor->velocity.y = 0.0f;
+    actor->velocity.z = 0.0f;
+    if (actor_turn(p, flags))
+        p->state = 0x30;
+    else if (player_fine_move_enabled)
+        player_fine_move(p, flags);
+    anim = actor->anim;
+    if (anim->state != UPPER_DRAW) {
+        if (screen_top != 0) {
+            /* a front-end screen is up: no use buttons */
+        } else if (flags & 0x10000000) {
+            use_broadcast(actor, 0x2c);
+            actor_send_in_radius(actor, 5, 0, 0, 2.5f);
+            send_to_kind_in_radius(actor, 0x2c, 0, 6, 0, 1.5f);
+            send_to_kind_in_radius(actor, 0x2c, 0, 7, 0, 1.5f);
+        } else if ((flags & 0x80000) && p->state == 1) {
+            use_broadcast(actor, 0x2d);
+        }
+    }
+    anim = actor->anim;
+    if ((anim->state == 1 || anim->state == 3) && (flags & 0x180) && !player_switch_lock) {
+        if (player_cycle_weapon(p, flags & 0x100, 0)) {
+            p->upper_request = 1;
+            actor->anim->state = UPPER_DRAW;
+        }
+    }
+}
