@@ -6,7 +6,9 @@
 /* A sound record (the same format as a clip's event track, the port's
  * docs/research/sound-camera-rules.md item 1); only what anim_tick reads. */
 typedef struct SoundRecord {
-    char unknown_00[0x20];
+    char unknown_00[0x08];
+    int id;                      /* +0x08 the sound id oneshot_prefetch matches (verified) */
+    char unknown_0c[0x14];
     unsigned short loop_frame;   /* +0x20 (read as a halfword; verified) */
     char unknown_22[0x12];
     unsigned int last_frame;     /* +0x34 the track loops after this frame; 1: plays while the sound does (inferred) */
@@ -32,6 +34,15 @@ typedef struct SoundTrack {
 extern SoundTrack sound_tracks[] AT(0x333230);
 extern int sound_track_count AT(0x410114);
 
+/* The one-shot sounds prefetched into 8 slots (oneshot_prefetch;
+ * verified), and the record list they are looked up in. */
+extern int oneshot_handles[8] AT(0x341840);
+extern SoundRecord *sound_records AT(0x4109b8);      /* sound_record_count of them, 0x3c bytes each (verified) */
+extern int sound_record_count AT(0x4109ec);
+int sound_handle_status(int handle);                 /* 0x160ae0: nonzero while the handle is valid (inferred) */
+void sound_handle_stop(int handle);                  /* 0x1604c8 */
+void sound_handle_start(int handle);                 /* 0x160428 */
+int sound_descriptor_volume(void *descriptor, int volume);   /* 0x15fca0: a handle for the track descriptor (inferred) */
 void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int frame, int flag, float volume);
 void clip_event_sound(int sound, int id, float volume);   /* volume scaled (f12, verified) */
 int sound_slot_count(int slot);

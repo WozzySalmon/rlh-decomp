@@ -26,9 +26,12 @@ typedef struct Weapon {
     char unknown_190[0x04];
     int damage;                  /* +0x194 damage of a shot (word 11 of the BFG notes; saved by weapon_serialize; verified read in weapon_fire_feedback as the rumble's base, role inferred) */
     int hit_kind;                /* +0x198 9 = the hit leaves a dark decal from fixed colours (verified branch in weapon_world_impact; role inferred) */
-    char unknown_19c[0x10];
+    float lock_range;            /* +0x19c the range the player's lock-on search uses (player_find_lock_target; verified use, role inferred) */
+    char unknown_1a0[0x0c];
     int capacity;                /* +0x1ac magazine size (inferred) */
-    char unknown_1b0[0x14];
+    char unknown_1b0[0x04];
+    float fire_range;            /* +0x1b4 how far a shot goes when above 0, else 30 (player_fire; verified use, role inferred) */
+    char unknown_1b8[0x0c];
     int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
     char unknown_1c8[0x40];
     int fire_sound;              /* +0x208 sound of a shot (verified: weapon_fire_feedback) */

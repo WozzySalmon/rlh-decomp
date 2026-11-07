@@ -116,4 +116,28 @@ void receipt_show(void);
 void keypad_open(void);
 int inv_quick_slots_active(void);
 
+
+/* The memory-card prompt (0x41e620; card_prompt fills it; roles open). */
+typedef struct CardPrompt {
+    int zero;                    /* +0x00 cleared by card_prompt (verified) */
+    int clock;                   /* +0x04 clock_accumulate_elapsed's result at the call (verified) */
+    char *text;                  /* +0x08 1st argument: screen62_enter passes a string-table offset 0x7069 (verified use) */
+    int style;                   /* +0x0c 2nd argument; screen62_enter passes 2 (verified use) */
+    int third;                   /* +0x10 3rd argument (verified) */
+    int fourth;                  /* +0x14 4th argument (verified) */
+} CardPrompt;
+extern CardPrompt card_prompt_state AT(0x41e620);
+/* The string table (0x410770: a pointer; verified: screen62_enter). */
+extern char *strings_res __attribute__((section(".data")));
+
+int sceCdReadClock(void *clock);              /* library: fills 8 bytes with the disc clock */
+int clock_accumulate_elapsed(void);           /* 0x1b36b8 */
+int screen_depth(void);                       /* 0x16f0e8: how many screens are stacked (inferred) */
+void card_prompt(char *text, int style, int c, int d);   /* 0x17ba98 */
+void screen37_input(void);
+void screen37_enter(void);
+void screen36_enter(void);
+void screen36_exit(void);
+void screen62_enter(void);
+
 #endif

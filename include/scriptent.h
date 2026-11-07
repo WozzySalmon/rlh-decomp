@@ -11,7 +11,6 @@
 
 /* Actor fields outside the Actor record's named part. */
 #define ACTOR_SERIAL(a)  OFS(a, int, 0x28)         /* +0x28 changes when the record is reused; a spawner remembers it per slot (inferred: spawn_copy_dead) */
-#define ACTOR_HEALTH(a)  OFS(a, short, 0x26c)      /* +0x26c hit points of a character (inferred: spawn_copy_dead) */
 #define ACTOR_DATA(a)    ((char *)(a) + 0x168)     /* the type-specific data block */
 
 /* The "use" entity's data block (actor +0x168): fires when its trigger

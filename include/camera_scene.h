@@ -26,7 +26,7 @@ void fog_set_range(float near_distance, float far_distance);  /* 0x1d1970 */
 float path_spline_nearest_point_index(RwV3d *pos, int spline, RwV3d *out);   /* 0x1936b0 */
 
 float vec3_distance_squared_xz(RwV3d *a, RwV3d *b);                      /* 0x1b9680: the squared distance over x and z (verified) */
-void actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: args inferred from camera_look_point's tail call */
+int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: args inferred from camera_look_point's tail call; returns 1 when the joint was found, else 0 (verified: actor_send_message tests it) */
 void camera_look_point(Actor *viewer, Actor *target, int joint, RwV3d *out);   /* 0x1108b0 */
 
 #endif

@@ -15,14 +15,29 @@
 #define ACTOR2_MET_WALL   0x020000
 #define ACTOR2_WALL_STUCK 0x100000  /* met a wall and moved under 0.01 */
 
+/* A list head: actor_list_push / actor_list_unlink take its address. */
+typedef struct ActorList {
+    int unknown_00;              /* open */
+    struct Actor *first;         /* +0x04 the first actor (actor_release_children; verified) */
+} ActorList;
+
 typedef struct Actor {
     char unknown_00[0x08];
     unsigned int flags;          /* +0x08 bits 1 and 0xc hide it (verified) */
     unsigned int flags2;         /* +0x0c ACTOR2_* */
-    char unknown_10[0x10];
+    unsigned int tint;           /* +0x10 packed colour: actor_tick_timers writes 0x00ffffff or 0xff0000 + (g << 8) + b during its fade (verified; role inferred) */
+    float model_scale;           /* +0x14 set by actor_change_model from the model group's float (+0x64) after message 0x75 may change it; 0 when within 0.0001 of 1.0 (verified; meaning inferred) */
+    char unknown_18[0x08];
     int kind;                    /* +0x20 the actor's kind: 5 player, 9 door, 0xc weapon (verified: door_someone_near, merge_item_message) */
     int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
-    char unknown_28[0x38];
+    int serial;                  /* +0x28 changes when the record is reused (scriptent.h); actor_clip_events passes it to sound_track_frame (verified use) */
+    char unknown_2c[0x08];
+    struct Actor *next_of_kind;  /* +0x34 next actor of the same kind (actor_of_kind_type walks it; verified) */
+    char unknown_38[0x0c];
+    struct Actor *next_child;    /* +0x44 next actor attached to the same parent (actor_release_children; verified) */
+    char unknown_48[0x08];
+    float speed;                 /* +0x50 cleared by player_aim_input when there is no lock target (verified use; role inferred) */
+    char unknown_54[0x0c];
     RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
     char unknown_6c[0x04];
     RwV3d body_pos;              /* +0x70 a position body_collide_walls sweeps to (inferred) */
@@ -33,18 +48,59 @@ typedef struct Actor {
     char unknown_9c[0x04];
     struct Actor *owner;         /* +0xa0 the actor it belongs to / reports to (verified as read by weapon_update; role inferred) */
     void *attach;                /* +0xa4 attachment record; 0 when free (verified: animation-rules.md) */
-    char unknown_a8[0x28];
+    int children_head;           /* +0xa8 with first_child, the ActorList that attach_create pushes onto (verified; this word open) */
+    struct Actor *first_child;   /* +0xac first actor attached to this one (actor_release_children; verified) */
+    char unknown_b0[0x08];
+    void (*pre_update)(struct Actor *);   /* +0xb8 hook run before update when flags & 0x800000 (actor_tick; verified) */
+    void (*update)(struct Actor *);      /* +0xbc the kind's update function; 0 none (actor_tick; verified) */
+    int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0xc0 the kind's message handler; 0 none (actor_send_message; verified) */
+    char unknown_c4[0x0c];
     AnimState *anim;             /* +0xd0 animation record (verified) */
     int model;                   /* +0xd4 model group, 0 draws nothing (verified) */
     char unknown_d8[0x08];
     RwV3d last_pos;              /* +0xe0 position a light last moved to / compared against (light_update; verified use, role inferred) */
-    char unknown_ec[0x18];
+    char unknown_ec[0x04];
+    RwV3d velocity;              /* +0xf0 per-update move actor_integrate adds to pos (x 1/30 when flags & 0x40000000); components under 1e-6 are zeroed (verified) */
+    char unknown_fc[0x08];
     unsigned int class_flags;    /* +0x104 class bits: 1 player, 2 NPC, 4 creature, 0x80 vermin (door_someone_near; the port's notes, inferred) */
     char unknown_108[0x3c];
     float height;                /* +0x144 its height, doubled for region tests (the port's script-rules.md) */
     char unknown_148[0x08];
     RwV3d wall_point;            /* +0x150 where the wall sweep ended (inferred: body_collide_walls) */
+    char unknown_15c[0x04];
+    void *body;                  /* +0x160 collision body; 0 none (verified: actor_change_model) */
+    char unknown_164[0x04];
+    /* +0x168 on: each kind's own record (player.h, npc.h, weapon.h, ...),
+     * so it ends here; the fields past it that any kind's code reads are
+     * the ACTOR_ accessors below. */
 } Actor;
+
+/* Fields past +0x168, where each kind's record goes on (`Player`, `Npc`,
+ * `Weapon`... embed an Actor, then their own words), read by code for
+ * any actor. */
+#define ACTOR_FIELD(a, type, offset) (*(type *)((char *)(a) + (offset)))
+#define ACTOR_WORLD_SECTION(a)  ACTOR_FIELD(a, int, 0x16c)    /* the world section it is in; -1 none (actor_integrate; verified) */
+#define ACTOR_DOOR_STATE(a)     ACTOR_FIELD(a, int, 0x1a0)    /* kinds 9 and 0x36: -1 when no section lookup is held back (actor_integrate; verified use, role open) */
+#define ACTOR_ARMOR(a)          ACTOR_FIELD(a, struct ActorArmor *, 0x268)   /* armour record, may be 0 (verified: actor_take_damage) */
+#define ACTOR_HEALTH(a)         ACTOR_FIELD(a, short, 0x26c)  /* hit points of a character; alive while above 0 (verified: actor_take_damage, actor_alive) */
+#define ACTOR_ATTACHED_CHILD(a) ACTOR_FIELD(a, struct Actor *, 0x278)   /* the actor attached by attach_to_joint; cleared by actor_detach_from_parent (verified; role inferred) */
+#define ACTOR_TINT_RISING(a)    ACTOR_FIELD(a, int, 0x2a4)    /* nonzero: the tint amount rises by its rate each update, else falls (actor_tick; verified use, role inferred) */
+#define ACTOR_TINT_AMOUNT(a)    ACTOR_FIELD(a, float, 0x2b0)  /* 0..1 (actor_tick; verified use, role inferred) */
+#define ACTOR_TINT_RATE(a)      ACTOR_FIELD(a, float, 0x2b4)  /* (actor_tick; verified) */
+
+/* The actors of each kind: 16 bytes a kind, the first actor at +4 and the
+ * rest through Actor.next_of_kind (verified: actor_of_kind_type). */
+typedef struct KindList {
+    char unknown_00[0x04];
+    struct Actor *first;
+    char unknown_08[0x08];
+} KindList;
+extern KindList kind_lists[] AT(0x33d9e0);
+
+typedef struct ActorArmor {
+    short max_health;            /* +0x00 the health the percentage of message 0x81 is taken of (actor_send_message; verified use, role inferred) */
+    short armor;                 /* +0x02 damage taken off each hit (verified: actor_take_damage) */
+} ActorArmor;
 
 /* An actor search (actor_query_*): 0x60 bytes on the caller's stack
  * (inferred from trigger_update's frame); its fields are open but

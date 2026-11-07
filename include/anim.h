@@ -2,6 +2,7 @@
 #ifndef ANIM_H
 #define ANIM_H
 #include "rlh.h"
+#include "maths.h"
 
 /* The animation record, actor +0xd0: 0x80 bytes, made on the actor's
  * first model change (the port's docs/research/animation-rules.md). Two
@@ -29,7 +30,10 @@ typedef struct AnimState {
     unsigned int upper_frame;    /* +0x5c (verified) */
     void *upper_record;          /* +0x60 the upper clip's record (verified) */
     int state;                   /* +0x64 (rlh_trace's `state`; meaning open) */
-    char unknown_68[0x18];
+    int fire_mode;               /* +0x68 set to 3 by player_aim_input when the upper machine starts firing (verified use; meaning open) */
+    char unknown_6c[0x04];
+    int has_model_flag;          /* +0x70 set to 1 when actor_change_model makes the record (verified; meaning open) */
+    char unknown_74[0x0c];
 } AnimState;
 
 /* Start modes (+0x18), as anim_clip_bind reads them (verified for what
@@ -53,7 +57,9 @@ typedef struct AnimState {
 typedef struct ClipRecord {
     char unknown_00[0x20];
     unsigned int loop_frame;     /* +0x20 where a looping clip restarts (verified) */
-    char unknown_24[0x18];
+    char unknown_24[0x10];
+    unsigned int event_frame;    /* +0x34 the frame the clip's event fires on (actor_clip_on_event_frame compares the frame with it; verified use) */
+    void *track;                 /* +0x38 the clip's sound/event track (sound_track_frame's argument; verified) */
 } ClipRecord;
 
 /* The clip registry, filled per level by anim_clip_register: up to 512
@@ -94,6 +100,11 @@ extern char frameanim_take_first[] AT(0x1c0ac8);
 extern int clip_table_last;      /* the last used entry's index, -1 when none (inferred) */
 
 int model_group_anim_set(int group);
+AnimState *anim_pool_alloc(void);                         /* 0x19a800 */
+void model_instance_free(AnimState *anim);                /* 0x1c1ce0 */
+void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags);   /* 0x1c1a48: args inferred */
+void anim_init_record(AnimState *anim, RwV3d *start);     /* 0x19dba0: args inferred */
+void anim_set_root_matrix(AnimState *anim, RwMatrix *m);  /* 0x19d880 */
 void anim_set_clip(AnimState *anim, int clip, int mode);
 
 #endif
