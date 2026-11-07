@@ -84,6 +84,7 @@ void matrix_to_quat(RwMatrix *m, float *quat);                         /* 0x1b7b
 void quat_slerp(float *a, float *b, float *out, float t);              /* 0x1b7e10 */
 void matrix_from_axes(RwMatrix *out, RwV3d *x_axis, RwV3d *y_axis, RwV3d *z_axis);   /* 0x1b89a0 */
 void matrix_turn_x(RwMatrix *out, RwMatrix *in, int angle);            /* 0x1b8a38 */
+void matrix_turn_y(RwMatrix *out, RwMatrix *in, int angle);            /* 0x1b8ba0 */
 void matrix_translate(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b91a0 */
 void vec3_transform_many(RwMatrix *m, float *out, float *in, unsigned int count);   /* 0x1b94e8: vectors 16 bytes apart */
 void vec3_reflect(RwV3d *out, RwV3d *v, RwV3d *n);                     /* 0x1b96e8 */

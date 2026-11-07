@@ -11,6 +11,7 @@
 #include "camera_actor.h"
 #include "camera.h"
 #include "maths.h"
+#include "anim_frames.h"
 
 /* The player: an Actor, then his data block from +0x168. */
 typedef struct Player {
@@ -19,33 +20,45 @@ typedef struct Player {
     char unknown_168[0x14];
     int saved_17c;               /* +0x17c saved by player_serialize (open) */
     unsigned int saved_180;      /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
-    char unknown_184[0x08];
+    unsigned int saved_184;      /* +0x184 its low half goes to the stat block's second short (message 0x86; verified use) */
+    char unknown_188[0x04];
     int path_state;              /* +0x18c -1: the pending actions end in state 1, else state 0x29 (verified use: player_run_pending_actions; meaning open) */
     int saved_190;               /* +0x190 saved by player_serialize (open) */
-    char unknown_194[0x20];
+    unsigned int sight_near;     /* +0x194 message 0x46 stores it in the stat block's +0x14 (verified use; role inferred) */
+    unsigned int sight_far;      /* +0x198 message 0x46: stat block +0x1c (verified use; role inferred) */
+    unsigned int hit_colour;     /* +0x19c packed 0x00RRGGBB: player_on_hit scales it for the hit sparks' colour (verified use; role inferred) */
+    char unknown_1a0[0x04];
+    float field_1a4;             /* +0x1a4 answered to message 0x74 (verified use; role open) */
+    char unknown_1a8[0x0c];
     void *script;                /* +0x1b4 pending script action list, 0 none (verified: player_end_state) */
     int script_count;            /* +0x1b8 actions in the list (verified: script_run_actions argument) */
     int script_cursor;           /* +0x1bc the cursor script_run_actions advances (verified) */
     unsigned int script_flags;   /* +0x1c0 bit 0: run the path node's actions when the list ends (verified use) */
-    char unknown_1c4[0x0c];
+    char unknown_1c4[0x04];
+    float drain_gauge;           /* +0x1c8 hit type 9 takes damage x 1/30 x 0.01 off it; at 0 or less actor flags2 bit 2 is set (verified use; role open) */
+    char unknown_1cc[0x04];
     float step_radius;           /* +0x1d0 the radius / speed the path-walk and path-run states pass (path_step_walk, path_step_run; verified use) */
     int weapon_type;             /* +0x1d4 the held weapon's type (verified) */
     Actor *follow_actor;         /* +0x1d8 the actor state command 14 names (alive, radius above 0); 0 none (verified store: player_change_state; use open) */
     Weapon *weapon;              /* +0x1dc the held weapon actor, 0 none (verified) */
-    char unknown_1e0[0x04];
+    Actor *listener;             /* +0x1e0 the actor message 0x32 registers; message 0x33 is forwarded to it (verified) */
     Actor *item;                 /* +0x1e4 the item being picked up, used or put down by states 6, 7, 0x20-0x25 (verified use; role inferred) */
     float ladder_timer;          /* +0x1e8 counts down 1 per update while the ladder clip 0xd0 plays; gravity returns at 0 (verified use; unit open) */
     int wait_trigger;            /* +0x1ec trigger that ends the wait state 0x13; 0 none (verified: trigger_get) */
-    char unknown_1f0[0x04];
+    unsigned int wait_flags;     /* +0x1f0 states 0x13 / 0x14: bit 1 stops message 0x89 from ending the wait (verified use; role inferred) */
     int saved_1f4;               /* +0x1f4 saved by player_serialize (open) */
-    char unknown_1f8[0x0c];
+    int last_hit_type;           /* +0x1f8 the type (second word) of the last hit, message 10 (verified: player_on_hit; as Npc.last_damage_type) */
+    char unknown_1fc[0x08];
     int voice_over;              /* +0x204 the voice-over handle state 0x14 waits on (voice_over_is_playing; verified) */
     int armed;                   /* +0x208 nonzero: armed clips are used (player_clip_armed; inferred meaning) */
     int upper_request;           /* +0x20c upper-body draw (1) / holster (2) request; 3 after a holster (verified) */
-    char unknown_210[0x14];
-    int saved_224;               /* +0x224 saved by player_serialize (open) */
+    int field_210;               /* +0x210 cleared when he dies (verified; role open) */
+    char unknown_214[0x10];
+    int saved_224;               /* +0x224 saved by player_serialize; armour charges: each hit uses one up while nonzero (verified use: player_on_hit) */
     unsigned int saved_228;      /* +0x228 saved; its low half goes to the stat block's second short on load (verified; meaning open) */
-    char unknown_22c[0x3c];
+    char unknown_22c[0x04];
+    int armour_sound;            /* +0x230 played when a charge absorbs a hit (verified use: player_on_hit; role inferred) */
+    char unknown_234[0x34];
     unsigned short *stats;       /* +0x268 stat block (NpcStats in npc.h; its first two shorts are written on load; verified) */
     short health;                /* +0x26c hit points; positive = alive (verified: actor_alive, player_fire; same field as Actor.health) */
     char unknown_26e[0x02];
@@ -53,7 +66,8 @@ typedef struct Player {
     int state_return;            /* +0x274 the state to go back to (verified) */
     char unknown_278[0x04];
     Actor *target;               /* +0x27c the aim target (verified: sent in message 0x57) */
-    char unknown_280[0x14];
+    char unknown_280[0x10];
+    void *path_node_prev;        /* +0x290 a path node: message 0x2b runs its actions (mask 8) when the node is out of reach (verified use; role inferred) */
     int path_node;               /* +0x294 index of the path node whose actions run when the pending list ends (verified use) */
 } Player;
 
@@ -76,6 +90,15 @@ typedef struct Player {
  * packs the first two as bits; the port's player_set_weapon_enabled). */
 typedef struct WeaponEnableRow { int primary; int alternate; int unknown_08; } WeaponEnableRow;
 extern WeaponEnableRow weapon_enabled[WEAPON_TYPE_COUNT] AT(0x2b8850);
+/* The talk record at 0x2b8940 as the lip-sync state (talk_active is its first word; verified: messages 0x3c, 0x43, 0x82). */
+extern LipSync talk_lip AT(0x2b8940);
+extern float talk_scale AT(0x2b8958);           /* the record's +0x18: the line's jaw scale (verified) */
+extern Actor *talk_owner AT(0x40f75c);          /* the actor now talking with the player; message 0x49 asks to talk, 0x4a ends (verified use; role inferred) */
+extern Actor *talk_next AT(0x40f760);           /* the actor waiting to talk (verified use; role inferred) */
+extern int talk_next_tick AT(0x40f7f0);         /* update_counter when the waiting actor first asked; dropped after 2 updates of silence (verified use) */
+extern int player_last_heal AT(0x40feb4);       /* hit points the last health item gave (message 0x21; verified write, role inferred) */
+extern int player_last_ammo AT(0x40feb8);       /* the ammo/second-meter amount last given (message 0x8e writes the old value, then the amount; verified) */
+extern char model_records[] AT(0x3650c0);       /* 0xc0 bytes a model group; the name string is at +0 (verified: message 0x2b prints it) */
 extern int player_switch_lock AT(0x40f7cc);   /* saved by player_serialize: "the switch lock" of the port's notes (open) */
 int journal_serialize(char *buffer, int mode);           /* 0x17a498 */
 int inventory_find(int item);                            /* 0x1b4278 (script.h declares it too) */
@@ -234,5 +257,25 @@ typedef struct PlayerCommand {
     unsigned int count;          /* +0x1c states 3, 10, 0x13: the wait / pull count, stored as a float in Player.ladder_timer (verified) */
 } PlayerCommand;
 void player_change_state(Player *p, PlayerCommand *command);   /* 0x139250 */
+
+/* ---- actor_turn 0x13d570 ---- */
+extern float player_turn_heading AT(0x40f808);   /* actor_turn: -666 while it works out the heading, then 360 minus the actor's current heading in degrees (verified writes; role inferred) */
+void stick_set(int port, float x, float y);      /* 0x1ace90: stores a raw stick pair for a port and its dead-zone-normalised values (the port's notes, inferred) */
+
+/* ---- player_aim_and_fire 0x13e650 ---- */
+extern int player_fire_flags AT(0x40f748);      /* player_aim_and_fire: the input flags & 0x20040 while a weapon is out and armed, else 0 (verified writes; readers open) */
+extern int player_arm_toggle AT(0x40f7c8);      /* nonzero: input bit 1 toggles the armed flag (+0x208); zero: pad button 8 held keeps it armed (verified use; role inferred) */
+Actor *inventory_pick_health(void);             /* 0x1b42b0: the health item to use, 0 none (name from the export; role inferred) */
+void player_dodge_step(Player *p);              /* 0x13b228 */
+int player_fire(Player *p, int flags);          /* 0x13d158 */
+void player_aim_input(Player *p, int flags);    /* 0x13e2a8 */
+
+/* ---- player_on_hit 0x13ecc8 ---- */
+extern float armour_flash_a AT(0x40f7dc);       /* player_on_hit: the armour flash's first parameter, also half the knock-back of a charge (verified use; role inferred) */
+extern float armour_flash_b AT(0x40f7d8);       /* its second (verified use; role open) */
+extern float armour_flash_c AT(0x40f7e0);       /* its third (verified use; role open) */
+extern float hit_rumble_scale AT(0x40f7e8);     /* the damage taken x this, plus a random spread, is the hit's rumble strength (verified use; role inferred) */
+extern float hit_rumble_seconds AT(0x40f7ec);   /* the rumble's length (verified use; role inferred) */
+void player_on_hit(Player *p, Actor *attacker, int *hit, int *side);   /* 0x13ecc8: message 10: hit = {damage, type, joint}; side = {0..3} to force a hit clip */
 
 #endif

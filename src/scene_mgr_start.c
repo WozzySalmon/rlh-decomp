@@ -12,8 +12,8 @@ void scene_mgr_start(SceneMgr *mgr)
         break;
     case 2:
         scene_struggle_flag = 0;
-        mgr->unknown_208 = 0;
-        mgr->unknown_20c = 0;
+        mgr->struggle_count = 0;
+        mgr->struggle_progress = 0;
         scene_mgr_current = mgr;
         mgr->actor_a = actor_by_decl_index(mgr->decl_a);
         mgr->actor_b = actor_by_decl_index(mgr->decl_b);

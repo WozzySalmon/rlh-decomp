@@ -32,7 +32,8 @@ typedef struct Actor {
     unsigned int flags2;         /* +0x0c ACTOR2_* */
     unsigned int tint;           /* +0x10 packed colour: actor_tick_timers writes 0x00ffffff or 0xff0000 + (g << 8) + b during its fade (verified; role inferred) */
     float model_scale;           /* +0x14 set by actor_change_model from the model group's float (+0x64) after message 0x75 may change it; 0 when within 0.0001 of 1.0 (verified; meaning inferred) */
-    char unknown_18[0x08];
+    float tone_a;                /* +0x18 with tone_b: their sum, clamped to 0..1, scales the player's hit colour in player_on_hit (verified use; role open) */
+    float tone_b;                /* +0x1c see tone_a (verified use; role open) */
     int kind;                    /* +0x20 the actor's kind: 5 player, 9 door, 0xc weapon (verified: door_someone_near, merge_item_message) */
     int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
     int serial;                  /* +0x28 changes when the record is reused (scriptent.h); actor_clip_events passes it to sound_track_frame (verified use) */
@@ -44,7 +45,8 @@ typedef struct Actor {
     struct Actor *grid_next;  /* +0x48 next actor in the same actor-grid cell (actor_segment_iterate, actor_grid_remove's notes; verified) */
     int grid_cell;               /* +0x4c the grid cell index (the port's notes on actor_grid_link; inferred) */
     float speed;                 /* +0x50 cleared by player_aim_input when there is no lock target (verified use; role inferred) */
-    char unknown_54[0x0c];
+    int fx_mode;                 /* +0x54 set to 2 by weapon_projectile_first_update when flag 0x800 gives its model the material effect (verified store; role inferred) */
+    char unknown_58[0x08];
     RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
     char unknown_6c[0x04];
     RwV3d body_pos;              /* +0x70 a position body_collide_walls sweeps to (inferred) */

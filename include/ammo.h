@@ -28,13 +28,13 @@ typedef struct AmmoRecord {
     float speed;                 /* +0x3c speed (verified use: velocity = speed * direction) */
     char unknown_40[0x04];
     unsigned int flags;          /* +0x44 behaviour bits: 1 aimed along the holder's forward (with 8: a bell-curve arc 45 degrees up, else 15), 2 no velocity, 0x80 no life limit, 0x800 sets class bit 0x40 on the actor (verified tests; meanings inferred) */
-    char unknown_48[0x04];
+    unsigned int tint;           /* +0x48 packed colour the shot carries: the weapon's tint, or 0xffffff for a plain one (weapon_spawn_projectile; verified, role inferred) */
     float f4c;                   /* +0x4c ammo_defaults (15 to 45); role open */
     float f50;                   /* +0x50 0.03 for type 128 only; role open */
     float f54;                   /* +0x54 5.0 for types 110 and 129; role open */
     float f58;                   /* +0x58 ammo_defaults types 120 and 133; role open */
     float f5c;                   /* +0x5c ammo_defaults types 120 and 133; role open */
-    char unknown_60[0x04];
+    int spawn_sound;             /* +0x60 the sound ammo_message plays when types 121 and 122 are placed (verified use; role inferred) */
     int w64;                     /* +0x64 291 for type 112 only; role open */
     int life_frames;             /* +0x68 updates it lives (ammo_init), -1 for ever (verified) */
     int word6c;                  /* +0x6c ammo_init clears */
@@ -44,11 +44,15 @@ typedef struct AmmoRecord {
     int trail2;                  /* +0x84 second effect handle ammo_release stops (effect_stop); set elsewhere (verified use, role inferred) */
     int word88;                  /* +0x88 ammo_init clears */
     int beam;                    /* +0x8c beam handle + 1, 0 none; ammo_release calls beam_release(beam - 1) (verified) */
-    char unknown_90[0x14];
+    char unknown_90[0x04];
+    Actor *homing_target;        /* +0x94 the actor a homing projectile (flag 0x1000) circles to; weapon_nearest_target sets it, 0 clears the flag (verified use) */
+    int w98;                     /* +0x98 nonzero: ammo_update picks the impact sound from wa8 / wa0 first (inferred from the branches; role open) */
+    char unknown_9c[0x04];
+    int wa0;                     /* +0xa0 impact sound used when w98 is set and wa8 is not (inferred; ammo_update) */
     int wa4;                     /* +0xa4 291 for type 112 only; role open */
-    char unknown_a8[0x04];
+    int wa8;                     /* +0xa8 impact sound on a character (kind 6 or 7) when w98 is set (inferred; ammo_update) */
     int wac;                     /* +0xac ammo_defaults (157 to 466) for types with a value; role open */
-    char unknown_b0[0x04];
+    int sound_loop;              /* +0xb0 handle of the flight sound, stopped by ammo_update when the projectile ends (verified use) */
     int wb4;                     /* +0xb4 707 for type 128 only; role open */
     int wb8;                     /* +0xb8 1 for type 128 only; role open */
     float fbc;                   /* +0xbc 1.5 for type 128 only; role open */
@@ -76,6 +80,37 @@ void ammo_init(Ammo *ammo);                /* 0x14bb20 */
 
 
 void ammo_release(Actor *actor);           /* 0x14f448 */
+void ammo_update(Actor *actor);            /* 0x14ddb0 */
+void ammo_detonate(Actor *actor, AmmoRecord *record);   /* 0x14aa88 */
+void ammo_move_straight(Actor *actor);     /* 0x14d068 */
+void ammo_move_ballistic(Actor *actor);    /* 0x14c060 */
+void weapon_projectile_first_update(Actor *actor);   /* 0x14d758 */
+/* Fields past the record that ammo code reads (the actor is bigger than Ammo; verified offsets). */
+#define AMMO_ACTOR_0X270(a)     ACTOR_FIELD(a, unsigned int, 0x270)   /* ammo_update: under 2 picks the smoke trail's strength (role open) */
+#define AMMO_TARGET(a)          ACTOR_FIELD(a, Actor *, 0x27c)        /* the actor it homes on / hit; its life running out clears it (verified use) */
+#define AMMO_WORD88(r)          (*(float *)&(r)->word88)              /* +0x88 read as a float (the beam length; verified use) */
+#define AMMO_AIM_POINT(a)       ACTOR_FIELD(a, RwV3d, 0x280)          /* the tangent point a homing projectile steers to (weapon_projectile_first_update; verified) */
+extern unsigned int ammo_last_tint AT(0x40f8d4);   /* the tint last painted into a type 114 model's vertices (verified use) */
+void weapon_nearest_target(Actor *ammo);                /* 0x14a638 */
+int tangent_points_to_circle_xz(RwV3d *from, RwV3d *centre, RwV3d *out_a, RwV3d *out_b, float radius);   /* 0x1b9818 (args inferred) */
+void actor_fx_pipeline_set(void *model, float amount, unsigned int colour);   /* 0x1c2690 (args inferred) */
+extern unsigned char ammo_blast_colour_a[4] AT(0x40f8b0);   /* the colours of a blast with no tint (verified use: ammo_detonate) */
+extern unsigned char ammo_blast_colour_b[4] AT(0x40f8b8);
+extern unsigned char ammo_blast24_colour_a[4] AT(0x40f8c0);   /* the same for type 124 */
+extern unsigned char ammo_blast24_colour_b[4] AT(0x40f8c8);
+void weapon_detonation_effects(Actor *ammo);            /* 0x14a7b0 */
+extern unsigned char ammo_colour_impact[4] AT(0x40f8d0);   /* the decal colour of a wall hit (verified use: ammo_move_straight) */
+extern unsigned char ammo_colour_default_a[4] AT(0x40f8e8);
+extern unsigned char ammo_colour_default_b[4] AT(0x40f8f0);
+void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8 */
+void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14);   /* 0x1c3e80 (args inferred) */
+void smoke_trail_emit(int handle, RwV3d *position, int count, float f12, float f13, float f14);   /* 0x1c6fd0 (args inferred) */
+void ammo_homing_move(RwV3d *out, Actor *ammo);        /* 0x14c760: the step of a homing projectile (args inferred) */
+void ammo_steer_to_target(RwV3d *out, Actor *ammo);    /* 0x14c538: the step steered at its target (args inferred) */
+void weapon_orient_to_direction(Actor *actor, RwV3d *direction);   /* 0x14bf20 (args inferred) */
+void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 (args inferred) */
+void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour, int a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18);   /* 0x1df3f8 (args inferred) */
+int weapon_any_actor_near(RwV3d *position, int owner_is_kind7, float radius);   /* 0x14b548 (args inferred) */
 /* special_fx_spawn 0x1d4928: spawns a special-fx actor (ammo_release's after-effect); the integer arguments are AmmoRecord.fx_b and fx_a, then a position, a matrix and the projectile; the float is AmmoRecord.fx_scale (roles open). */
 void special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source);
 void beam_release(int handle);             /* 0x1c6d48 */

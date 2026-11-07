@@ -43,7 +43,7 @@ extern int sound_record_count AT(0x4109ec);
 int sound_handle_status(int handle);                 /* 0x160ae0: nonzero while the handle is valid (inferred) */
 int sound_handle_stop(int handle);                   /* 0x1604c8 */
 int sound_handle_start(int handle);                  /* 0x160428 */
-int sound_descriptor_volume(void *descriptor, int volume);   /* 0x15fca0: a handle for the track descriptor (inferred) */
+int sound_descriptor_volume(void *descriptor, int user);   /* 0x15fca0: a handle for the track descriptor (inferred) */
 void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int frame, int flag, float volume);
 void clip_event_sound(int sound, int id, float volume);   /* volume scaled (f12, verified) */
 int sound_slot_count(int slot);
@@ -97,7 +97,9 @@ typedef struct SoundVoice {
     short ramp_total;            /* +0x38 the volume ramp's length in ticks (verified) */
     short ramp_left;             /* +0x3a ticks left (verified) */
     short pitch;                 /* +0x3c the pitch sent to the SPU (verified: sound_voice_set_pitch) */
-    char unknown_3e[0x0a];
+    short pitch_base;            /* +0x3e the pitch before the doppler shift (verified: sound_update scales it) */
+    float doppler_prev;          /* +0x40 the distance before the last update's (verified: sound_positional_falloff copies +0x44 here) */
+    float doppler_distance;      /* +0x44 the distance from the listener now (verified) */
     signed char voice;           /* +0x48 SPU voice (verified) */
     signed char voice2;          /* +0x49 second SPU voice of a stereo sound (verified) */
     char unknown_4a[0x06];
@@ -106,20 +108,23 @@ typedef struct SoundVoice {
     int user;                    /* +0x60 set by sound_handle_set_param case 4 (verified; meaning open) */
     unsigned short state;        /* +0x64 6 = a lip-sync voice (inferred) */
     unsigned short flags;        /* +0x66 0x80 lip data, 0x100 lip frame, 0x200 ignore volume changes (inferred) */
-    char unknown_68[0x04];
+    int saved_state;             /* +0x68 the state a lip-sync voice (state 6) returns to (verified: sound_update) */
     struct SoundVoice *next;     /* +0x6c next voice in use (verified: sound_pause_except_ambience) */
     struct SoundVoice *prev;     /* +0x70 previous voice in the in-use list (verified: soft_voice_alloc) */
     int active;                  /* +0x74 nonzero while the voice is in use (verified: the handle check) */
     int stream;                  /* +0x78 index into the streams (56 bytes each, at sound_streams) (verified) */
-    char unknown_7c[0x04];
+    int unknown_7c_key;          /* +0x7c the descriptor's key; a descriptor with flag 8 reuses a state-4 voice with the same key and sound (verified: sound_descriptor_volume) */
     unsigned int bits_80;        /* +0x80 (open) */
     unsigned int bits_84;        /* +0x84 bit 27 stream-backed, bits 28-29 kind (== 2: pitch args differ); low half read as a short (verified) */
     unsigned int bits_88;        /* +0x88 bit 1 stereo: voice2 is used too; bit 5 effects send on; bit 9 occluded; bits 24-31 the audible range (verified) */
     float pan;                   /* +0x8c -0.5..0.5, set by sound_handle_set_param case 0 (verified) */
-    char unknown_90[0x08];
+    float pan_spread;            /* +0x90 read when bits_88 bit 3 is set (verified: sound_positional_falloff; meaning open) */
+    float attenuation;           /* +0x94 0..1 from the distance, 1.0 for a sound without a position (verified) */
     int serial;                  /* +0x98 the handle's high half (verified) */
     unsigned int update_count;   /* +0x9c voice updates so far; occlusion is tested when it divides by the interval (verified) */
-    char unknown_a0[0x10];
+    int surround_side;           /* +0xa0 0, 1 or 2: the side the surround pan last chose (verified: sound_positional_falloff) */
+    float surround_angle;        /* +0xa4 the angle behind the listener last time, -1.0 none yet (verified) */
+    char unknown_a8[0x08];
 } SoundVoice;
 
 /* The sound system's state: bit 0 of flags is set once it is initialised. */
@@ -132,13 +137,16 @@ typedef struct SoundSystem {
     float master_fade_from;      /* +0x14 master volume at the start (verified) */
     float master_volume;         /* +0x18 the current master volume 0..1, sent x 16383 (verified) */
     float master_fade_to;        /* +0x1c master volume at the end (verified) */
-    char unknown_20[0x0c];
+    float volume_limit;          /* +0x20 the largest volume a pan value can reach, and the master factor on every voice's volume (verified: sound_positional_falloff) */
+    char unknown_24[0x08];
     unsigned int stream_count;   /* +0x2c number of streams in sound_streams (verified: stream_channel_alloc) */
     unsigned int occlusion_interval;   /* +0x30 voice updates between occlusion tests (15; verified: sound_occlusion_update divides by it) */
     unsigned short occlusion_fade;     /* +0x34 length of an occlusion fade, in ticks (verified) */
     char unknown_36[0x02];
     unsigned int tick;           /* +0x38 ticks taken off every ramp each update (verified: the ramp steps) */
-    char unknown_3c[0x0c];
+    int output_mode;             /* +0x3c 1 and 2 pan by the listener's direction (1 with the full surround table, 2 by a dot product); other values pan flat (verified: sound_positional_falloff) */
+    char unknown_40[0x04];
+    float doppler_scale;         /* +0x44 times 340 the speed of sound for the doppler pitch (verified: sound_update) */
     unsigned int default_range;  /* +0x48 a voice's audible range when it has none of its own (verified: sound_out_of_range) */
     unsigned int voice_count;    /* +0x4c (verified) */
     char unknown_50[0x08];
@@ -239,6 +247,8 @@ typedef struct SoundBank {
     char unknown_00[0x38];
     SoundGroupRule *rules;       /* +0x38 (verified) */
 } SoundBank;
+extern unsigned short sound_pitch_table[] AT(0x41d030);   /* pitch factors, indexed 360 + a descriptor's pitch (verified: sound_descriptor_volume) */
+extern unsigned short sound_voice_serial AT(0x40fb18);    /* counts up; the voice's serial is this masked to 15 bits (verified) */
 extern SoundBank *sound_bank AT(0x4109bc);           /* 0 until sound is set up (verified) */
 
 /* A sound descriptor (0x20 bytes): what sound_play plays. voice_over_play
@@ -246,13 +256,20 @@ extern SoundBank *sound_bank AT(0x4109bc);           /* 0 until sound is set up 
 typedef struct SoundDescriptor {
     int unknown_00;
     int key;                     /* +0x04 stored in ActiveSound +8 (its high half is the category); sound_play_descriptor with flag 4 reuses a playing sound with the same owner and key (verified) */
-    int unknown_08;
+    unsigned short word_08;      /* +0x08 copied to the voice's bits_80 low half (verified: sound_descriptor_volume; meaning open) */
+    unsigned short word_0a;      /* +0x0a likewise to its high half (verified) */
     short sound;                 /* +0x0c the sound (voice_over_play: 6000 + id; verified) */
     short volume;                /* +0x0e signed, clamped to -46..6 after a group's offset is added (verified) */
-    int unknown_10;
-    unsigned int flags;          /* +0x14 bit 2 reuse a playing one with the same owner and key, bit 3 move an existing one into this group, bit 0 and 1 and 11 set by voice_over_play (open) */
+    short pitch_index;           /* +0x10 added to 360 and the random pitch to index sound_pitch_table (verified: sound_descriptor_volume) */
+    short pitch_random;          /* +0x12 the pitch varies by up to this much each way (verified) */
+    unsigned int flags;          /* +0x14 bits 16-23 (a signed byte): how much the volume varies, in tenths of a step (verified: sound_descriptor_volume);  bit 2 reuse a playing one with the same owner and key, bit 3 move an existing one into this group, bit 0 and 1 and 11 set by voice_over_play (open) */
     signed char group;           /* +0x18 the sound group (verified) */
-    char unknown_19[7];
+    unsigned char delay_random;  /* +0x19 the voice waits a random 0..this-1 updates before starting (verified) */
+    unsigned char range;         /* +0x1a the voice's audible range, when its flag says so (verified) */
+    unsigned char pan;           /* +0x1b the pan, -64..64 in 128ths of the way (verified) */
+    signed char pan_spread;      /* +0x1c subtracted from the random pan to give the second pan (verified) */
+    signed char pan_random;      /* +0x1d the pan varies by up to this much each way (verified) */
+    char unknown_1e[2];
 } SoundDescriptor;
 int sound_play_descriptor(SoundDescriptor *descriptor, int a1, RwV3d *position, int owner);   /* 0x155858: the handle, 0 if refused; a1 goes to sound_play (open) */
 void sound_slot_link(ActiveSound *s, int group);     /* 0x1557a8 */
@@ -338,7 +355,7 @@ int spu_voice_alloc(void);                                 /* 0x15c418 */
 typedef struct SfxSample {
     char unknown_00[0x10];
     short id;                    /* +0x10 (verified) */
-    char unknown_12[0x02];
+    unsigned short pitch_rate;   /* +0x12 times the pitch table's value over 48000 is a voice's pitch (verified: sound_descriptor_volume) */
     unsigned int length;         /* +0x14 bytes, the length of the file window (verified: sound_voice_start) */
     unsigned int position;       /* +0x18 bit 25 a two-channel stream sample; shifted left 11 it is the offset of its data (verified) */
     char unknown_1c[0x04];
@@ -370,12 +387,19 @@ void sound_occlusion_update(SoundVoice *v);               /* 0x15de38 */
 int sound_occluded(SoundVoice *v);                        /* 0x15e008 */
 void sound_iop_sync_step(void);                           /* 0x15e628 */
 /* sound_stop_all, sound_pause_all, sound_resume_all, sound_frame_update and sound_sync are declared in screen.h (they return 0, -4 or -5). */
+void sound_positional_falloff(SoundVoice *v);             /* 0x15ce90: the voice's loudness per side (pan_target) from its volume, distance and direction */
 void sound_update(void);                    /* the per-frame update of every voice */
 void sound_wait_for_sync_flag(void);                      /* 0x15e838 */
 void sndcmd_fx_on(int voice);                             /* 0x15b728: effects on for a voice */
 /* The occlusion tester sound_register_occlusion_test stored (level_sound_occluded): listener, source, result gain. */
 extern int (*sound_occlusion_test)(RwV3d *listener, RwV3d *source, float *gain) AT(0x40fb04);
-extern RwV3d sound_listener_position AT(0x41cff0);       /* the point sounds are heard from (inferred) */
+extern RwV3d sound_listener_position AT(0x41cff0);
+extern SoundListener sound_listener AT(0x41cff0);        /* the same place seen as the listener's whole matrix (verified: sound_positional_falloff) */
+/* The game's listener hooks (gp-relative; sound_register_listener_callbacks and sound_set_listener_camera store them): */
+extern void (*sound_user_position_cb)(int user, RwV3d *out) AT(0x40fafc);   /* the position of a voice's user object (inferred) */
+extern long (*sound_user_present_cb)(int user) AT(0x40fb00);                  /* nonzero while the user object exists (inferred) */
+extern void (*sound_listener_cb)(int arg, RwV3d *listener) AT(0x40fb20);    /* called each update with sound_listener_position (inferred) */
+extern int sound_listener_cb_arg AT(0x40fb24);       /* the point sounds are heard from (inferred) */
 extern unsigned short sound_pan_speed AT(0x40fb44);       /* the most a voice's pan moves in one update (verified: sound_pan_step) */
 extern unsigned int sound_frame_serial AT(0x40faa4);      /* sound_iop_sync_step acks when it differs from the last sent (inferred) */
 extern unsigned int sound_frame_serial_sent AT(0x40faf8);

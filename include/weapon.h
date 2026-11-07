@@ -29,7 +29,8 @@ typedef struct Weapon {
     int damage;                  /* +0x194 damage of a shot (word 11 of the BFG notes; saved by weapon_serialize; verified read in weapon_fire_feedback as the rumble's base, role inferred) */
     int hit_kind;                /* +0x198 9 = the hit leaves a dark decal from fixed colours (verified branch in weapon_world_impact; role inferred) */
     float lock_range;            /* +0x19c the range the player's lock-on search uses (player_find_lock_target; verified use, role inferred) */
-    char unknown_1a0[0x08];
+    float field_1a0;             /* +0x1a0 copied to the shot's +0x30 (weapon_spawn_projectile; verified, role open) */
+    float field_1a4;             /* +0x1a4 truncated to the shot's +0x34 (verified, role open) */
     float fire_rate;             /* +0x1a8 shots per second: wait = 1 / fire_rate after a shot (weapon_spend_rounds; verified use, role inferred) */
     int capacity;                /* +0x1ac magazine size (inferred) */
     int burst_limit;             /* +0x1b0 with mode_flags bit 3: shots allowed before field_238 stops npc_state_shoot; 0 or less: no limit (verified use, role inferred) */
@@ -38,13 +39,20 @@ typedef struct Weapon {
     char unknown_1bc[0x04];
     int alt_cost;                /* +0x1c0 rounds one alternate shot spends (weapon_spend_rounds; verified use, role inferred) */
     int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
-    char unknown_1c8[0x10];
+    int alt_hit_kind;            /* +0x1c8 the alternate fire's hit_kind, copied when nonzero (weapon_spawn_projectile; verified) */
+    char unknown_1cc[0x04];
+    float alt_field_1d0;         /* +0x1d0 the alternate fire's field_1a0 (verified) */
+    float alt_field_1d4;         /* +0x1d4 the alternate fire's field_1a4 (verified) */
     float alt_fire_rate;         /* +0x1d8 the same for the alternate fire (weapon_spend_rounds; verified use, role inferred) */
     char unknown_1dc[0x04];
     int alt_burst_limit;         /* +0x1e0 the alternate fire's limit, as burst_limit (verified use: player_try_fire) */
     char unknown_1e4[0x04];
     int shell_kind_alt;          /* +0x1e8 the same test for a mode_flags 0x40 weapon (weapon_eject_shell; verified use, role inferred) */
-    char unknown_1ec[0x14];
+    char unknown_1ec[0x04];
+    float field_1f0;             /* +0x1f0 message 0x7a answers with it (weapon_message; verified, role open) */
+    int max_damage;              /* +0x1f4 message 0x7d mode 1: the most damage may reach (it also raises alt_damage) (verified; role inferred) */
+    int max_capacity;            /* +0x1f8 mode 3: the most capacity may reach (verified; role inferred) */
+    int max_burst_limit;         /* +0x1fc mode 2: the most burst_limit may reach (verified; role inferred) */
     int fire_effect;             /* +0x200 effect id started at the muzzle by a shot (weapon_muzzle_fx; verified use) */
     int alt_fire_effect;         /* +0x204 the same for an alternate shot (verified use) */
     int fire_sound;              /* +0x208 sound of a shot (verified: weapon_fire_feedback) */
@@ -52,7 +60,8 @@ typedef struct Weapon {
     int reload_sound;            /* +0x210 sound of the reload refill (verified: weapon_play_reload_sound) */
     int hit_sound;               /* +0x214 first of three world-hit sounds (verified: weapon_world_impact) */
     int alt_hit_sound;           /* +0x218 used instead when mode_flags is negative and it is set (verified) */
-    char unknown_21c[0x08];
+    int field_21c;               /* +0x21c copied to the shot's +0xa4 (weapon_spawn_projectile; verified, role open) */
+    int field_220;               /* +0x220 copied to the shot's +0xa8 (verified, role open) */
     int field_224;               /* +0x224 read by player_add_inventory_item (open) */
     float lock_duration;         /* +0x228 seconds the lock reticle takes to close (weapon_lock_reticle; verified use, role inferred) */
     char unknown_22c[0x04];
@@ -66,7 +75,8 @@ typedef struct Weapon {
     unsigned char slot;          /* +0x24c inventory slot of the weapon's class (inventory_weapon_count at pickup; verified) */
     char unknown_24d[0x03];
     int beam;                    /* +0x250 a beam's handle plus one; 0 none (verified: weapon_update) */
-    char unknown_254[0x08];
+    int shots_fired;             /* +0x254 counted up by weapon_message each unaimed, non-area shot (verified; role inferred) */
+    Actor *last_hit;             /* +0x258 the actor the last lock-on shot hit (weapon_lock_on; verified write, role inferred) */
     float lock_timer;            /* +0x25c seconds left of the lock reticle closing (weapon_lock_reticle; verified use, role inferred) */
     int reload_pending;          /* +0x260 set to -1 each update the holder does not answer message 0x5a (open meaning) */
     unsigned int state_flags;    /* +0x264 bit 0 effect_handle running, bit 1 (verified: weapon_update for type 0x129; roles open) */
@@ -163,5 +173,11 @@ void weapon_play_impact(RwV3d *position, int sound);    /* 0x145660 */
 int weapon_play_impact_variant(Actor *actor, int sound);   /* 0x145618 */
 void weapon_recharge(void *data);                       /* 0x145a10: takes the weapon's data block (actor +0x168) */
 void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac990 */
+
+/* Three 16-byte rows (a vector and a pad) weapon_spawn_projectile hands to
+ * RwMatrixMultiply as the right, up and at of a type 128 shot's wave
+ * matrix (verified addresses; meaning open). */
+typedef struct WaveRow { RwV3d v; float pad; } WaveRow;
+extern WaveRow wave_rows[3] AT(0x2b8bc0);
 
 #endif

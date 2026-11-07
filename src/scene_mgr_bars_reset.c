@@ -6,13 +6,13 @@ void scene_mgr_bars_reset(SceneMgr *mgr)
 {
     unsigned int i = 0;
 
-    mgr->bars_cleared = 0;
+    mgr->bars_time = 0;
     if (mgr->bar_count != 0) {
         do {
             mgr->bar_on[i] = 1;
             mgr->bar_values[i] = mgr->bar_value;
             mgr->bar_random[i] = (unsigned int)rand() % (unsigned int)(mgr->bar_range - 10);
-            mgr->unknown_210 = 0;
+            mgr->bar_index = 0;
             i++;
         } while (i < mgr->bar_count);
     }

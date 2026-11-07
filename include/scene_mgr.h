@@ -10,36 +10,48 @@
 typedef struct SceneMgr {
     Actor actor;
     char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
-    char unknown_168[0x18];
+    char unknown_168[0x14];
+    int run_trigger;             /* +0x17c trigger that keeps the scene running; cleared at its end (verified use: scene_mgr_update) */
     int start_trigger;           /* +0x180 trigger set to 1 when started in mode 1 (verified) */
-    char unknown_184[0x08];
+    int cancel_trigger;          /* +0x184 set to 1 when the scene is cancelled by pad button 0x800 or runs out of time with no retry (verified use) */
+    int retry_on_timeout;        /* +0x188 bars: nonzero restarts the bars when time runs out (inferred) */
     int mode;                    /* +0x18c 1 set a trigger, 2 struggle, 3 bars (verified use in scene_mgr_start) */
     int decl_a;                  /* +0x190 declaration index of actor a (verified) */
     int decl_b;                  /* +0x194 of actor b (verified) */
     int decl_c;                  /* +0x198 of actor c (verified) */
     int message_value;           /* +0x19c sent as word 3 of message 0x47 (verified) */
-    char unknown_1a0[0x10];
+    int struggle_add;            /* +0x1a0 added to the struggle count per button 0x40 press (verified use) */
+    char unknown_1a4[0x04];
+    int struggle_goal;           /* +0x1a8 struggle succeeds when the count reaches this (verified use) */
+    char unknown_1ac[0x04];
     int bar_range;               /* +0x1b0 bar random value is rand() % (this - 10) (verified use; role inferred) */
-    char unknown_1b4[0x20];
+    float bar_zone_start[4];     /* +0x1b4 fraction of bar_range where the zone starts (inferred) */
+    float bar_zone_length[4];    /* +0x1c4 fraction of bar_range the zone covers (inferred) */
     int bar_value;               /* +0x1d4 copied to every bar's second word (verified use) */
-    char unknown_1d8[0x1c];
+    char unknown_1d8[0x0c];
+    int bar_value_to[4];         /* +0x1e4 the other end the bar's speed is re-rolled towards (verified use) */
     unsigned int bar_count;      /* +0x1f4 number of bars (verified) */
-    char unknown_1f8[0x04];
+    float time_limit;            /* +0x1f8 seconds the bars scene lasts (verified use) */
     Actor *actor_a;              /* +0x1fc (verified) */
     Actor *actor_b;              /* +0x200 0 when the same as a (verified) */
     Actor *actor_c;              /* +0x204 0 when the same as a (verified) */
-    int unknown_208;             /* +0x208 cleared at start (open) */
-    int unknown_20c;             /* +0x20c cleared at start (open) */
-    int unknown_210;             /* +0x210 cleared by bars_reset (open) */
+    int struggle_count;          /* +0x208 (verified use: grows per press) */
+    int struggle_progress;       /* +0x20c compared with struggle_goal (verified use) */
+    int bar_index;               /* +0x210 the bar being tested (verified use) */             /* +0x210 cleared by bars_reset (open) */
     int bar_on[4];               /* +0x214 set to 1 per bar (open count: 4 assumed, only bar_count is read) */
     int bar_values[4];           /* +0x224 (open) */
     int bar_random[4];           /* +0x234 (open) */
-    int bars_cleared;            /* +0x244 cleared by bars_reset (open) */
+    float bars_time;             /* +0x244 seconds elapsed in the bars scene; cleared by bars_reset (verified) */
     int started;                 /* +0x248 set to 1 by scene_mgr_start (verified) */
 } SceneMgr;
 
 /* The struggle flag: set when the struggle clip is past half, cleared when it ends (verified use). */
 extern int scene_struggle_flag AT(0x40f818);
+/* The bars scene manager running (verified: set by scene_mgr_update in mode 3). */
+extern SceneMgr *scene_bars_current AT(0x40f81c);
+int trigger_get(int n);                            /* 0x192fd0 */
+void scene_mgr_update(SceneMgr *mgr);              /* 0x141560 */
+
 /* The scene manager that started (verified: set by scene_mgr_start). */
 extern SceneMgr *scene_mgr_current AT(0x40f810);
 
