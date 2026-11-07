@@ -1,0 +1,13 @@
+/* npc_set_state 0x135520: sets the character's state; with a script action
+ * list pending (+0x1b4) it goes to state 0xd (run the list) instead. */
+#include "npc.h"
+
+void npc_set_state(Actor *actor, int state)
+{
+    Npc *npc = (Npc *)actor;
+
+    if (npc->script != 0)
+        npc->state = 0xd;
+    else
+        npc->state = state;
+}
