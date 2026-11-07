@@ -35,4 +35,16 @@ char *text_measure_words(char *text, unsigned short *width, int measure_trailing
 char *text_layout_measure(char *text, unsigned short limit, unsigned short *width, float scale);        /* 0x1b1f30 */
 int text_measure_height(char *text, unsigned short width);   /* 0x1b22b0 */
 
+/* The language's text lines: a table of 0x3c-byte records, found by id
+ * (inner_thought_find) and counted (language_get). Offsets verified from
+ * inner_thought_find; roles inferred. */
+typedef struct TextLine {
+    char *text;                  /* +0x00 the line's text (verified: returned) */
+    char unknown_04[0x04];
+    int id;                      /* +0x08 the id the line is looked up by (verified) */
+    char unknown_0c[0x30];
+} TextLine;
+extern TextLine *text_lines AT(0x4109ac);        /* text_line_count of them; 0 until loaded (verified) */
+extern int text_line_count AT(0x4109dc);
+
 #endif

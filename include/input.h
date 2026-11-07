@@ -14,8 +14,9 @@ typedef struct PadRecord {
     char unknown_118[0x30];
     unsigned char small_motor;   /* +0x148 first actuator byte (verified) */
     unsigned char large_motor;   /* +0x149 second actuator byte (verified) */
-    char unknown_14a[0x16];
+    char unknown_14a[0x36];      /* pads to the table's stride, 0x180 (verified: pad_set_vibration_small steps 0x180 from 0x3501c0) */
 } PadRecord;
+extern PadRecord pad_actuators[2] AT(0x3501c0);   /* one actuator record per port (verified) */
 extern int pad_state AT(0x34ff1c);   /* the pad's mode; 4 and 7 take actuator commands (inferred role) */
 extern int pad_words[] AT(0x34fdc0); /* the live pad record as words (pad_state_snapshot_save) */
 extern int pad_saved[21] AT(0x2db7d0);   /* what pad_state_snapshot_save keeps (verified) */
@@ -24,5 +25,87 @@ void pad_set_small_motor_actuator(PadRecord *pad, int level);     /* 0x157cb0 */
 void pad_set_large_motor_actuator(PadRecord *pad, int level);     /* 0x157cf0 */
 void pad_update_ports(void);                                       /* 0x1ab9c8 */
 void pad_state_snapshot_save(void);                                /* 0x157e78 */
+
+/* One pad port's state: 0x200 bytes each from 0x34fdc0 (stride verified:
+ * every routine shifts the port by 9). Only the words these routines touch
+ * are named. */
+typedef struct PadPort {
+    char unknown_00[0x100];
+    int buttons;                 /* +0x100 button mask now (pad_buttons for port 0; cleared to 0 by pad_clear_button_state; verified) */
+    int buttons_prev;            /* +0x104 set to 0xffff by pad_clear_button_state (verified; role inferred) */
+    int word_108;                /* +0x108 cleared to 0 (verified; role open) */
+    int word_10c;                /* +0x10c cleared to 0 (verified; role open) */
+    int word_110;                /* +0x110 cleared to 0; pad_update_ports copies +0x100 here (verified) */
+    int word_114;                /* +0x114 0xffff after a clear; pad_update_ports copies +0x104 here (verified) */
+    int analog[16];              /* +0x118..+0x154 sticks, pressure, rumble words: pad_clear_analog_state zeroes them (verified; roles open) */
+    int disabled;                /* +0x158 nonzero: the port is not used (verified: pad_init_ports, pad_wait_all_ports_settled) */
+    int mode_id;                 /* +0x15c the pad mode id (-1 on disconnect; compared by pad_query_mode_changed; inferred) */
+    char unknown_160[4];
+    int connection[4];           /* +0x164..+0x170 zeroed by pad_clear_connection_state (verified; roles open) */
+    int phase;                   /* +0x174 1 or 2: which mode query ran (inferred) */
+    int status;                  /* +0x178 pad_status's last result, 0 to 4 (verified) */
+    unsigned char mode_changed;  /* +0x17c 1 after a disconnect (verified; role inferred) */
+    char unknown_17d[0x17];
+    int status_hold;        /* +0x194 frames to keep returning the old status (verified) */
+    int extra[4];                /* +0x198..+0x1a4 zeroed by pad_clear_analog_state (verified; roles open) */
+    int small_on;                /* +0x1a8 small motor steady flag (verified) */
+    unsigned char large_level;   /* +0x1ac large motor level byte (verified) */
+    char unknown_1ad[3];
+    float small_time;            /* +0x1b0 small motor pulse time left, seconds (verified) */
+    float large_time;            /* +0x1b4 large motor time left; -1.0 when idle (verified) */
+    float large_level_f;         /* +0x1b8 large motor peak level (inferred) */
+    float large_decay;           /* +0x1bc large motor decay per frame (inferred) */
+    char unknown_1c0[4];
+    int vibration_off;           /* +0x1c4 nonzero: vibration disabled for the port (verified) */
+    char unknown_1c8[0x38];
+} PadPort;
+typedef char pad_port_size_check[sizeof(PadPort) == 0x200 ? 1 : -1];
+extern PadPort pad_ports[2] AT(0x34fdc0);
+
+/* The one-shot large-motor cue rumble_set_level leaves for the pad manager (0x3504c0, 8 bytes per port; verified). */
+typedef struct RumbleCue {
+    int pending;                 /* +0 set to 1 by rumble_set_level */
+    float level;                 /* +4 */
+} RumbleCue;
+extern RumbleCue rumble_cues[2] AT(0x3504c0);
+
+/* A rumble envelope record (0x44 bytes; layout verified from rumble_envelope). The first one
+ * ever passed in also serves as the profile table: its floats at +0x00..+0x24 are the profile. */
+typedef struct RumbleEnvelope {
+    float profile[10];           /* +0x00 the profile when this is the first record: start level, start rate, rise scale, min level, max level, fall rate, fall scale, hold time, repeat limit, repeat time (roles inferred) */
+    int state;                   /* +0x28 1..6 running, 5 stopping, 7 stopped (verified) */
+    int port;                    /* +0x2c (verified) */
+    float level;                 /* +0x30 */
+    float hold;                  /* +0x34 hold time left */
+    float rate;                  /* +0x38 */
+    float repeats;               /* +0x3c repeat counter, wraps at 255 */
+    float repeat_time;           /* +0x40 */
+} RumbleEnvelope;
+extern float pad_stick_dead_zone_width AT(0x4102e8);   /* 40.0 in the image (verified value; role: dead zone width in raw units, inferred) */
+extern int pad_failed_reads AT(0x4102ec);              /* pad_update_ports's failed-read counter (inferred) */
+extern int rumble_profile_set AT(0x4102f0);            /* rumble_envelope: nonzero once the profile pointer is taken (verified) */
+extern RumbleEnvelope *rumble_profile AT(0x4112b0);    /* the first record rumble_envelope saw (verified) */
+
+/* Sony's libpad (named in the export). */
+int scePadGetState(int port, int slot);
+int scePadGetReqState(int port, int slot);
+int scePadRead(int port, int slot, unsigned char *data);
+int scePadInfoMode(int port, int slot, int term, int offs);
+void pad_handle_state_change(int port, int a, int b);   /* 0x1ac1f0 */
+
+void pad_clear_button_state(int port);       /* 0x1ab520 */
+void pad_clear_analog_state(int port);       /* 0x1ab550 */
+void pad_clear_connection_state(int port);   /* 0x1ab5b8 */
+int pad_wait_request_done(int port);         /* 0x1ab738 */
+void pad_stick_dead_zone(int *out, int raw); /* 0x1ab938 */
+void pad_store_word(int *p, int value);      /* 0x1ab9a8 */
+int pad_status(int port);                    /* 0x1abfa0 */
+int pad_query_mode_changed(int port, int *a, int *b);   /* 0x1ac750 */
+void pad_set_vibration_small(int port, int on);    /* 0x1ac860 */
+void pad_set_vibration_large(int port, int level); /* 0x1ac8a8 */
+void rumble_small_pulse(int port, float seconds);  /* 0x1ac8f0 */
+void cinematic_reset_pads(void);             /* 0x1acb20 */
+void rumble_set_level(int port, float level);      /* 0x1acb68 */
+void rumble_envelope(RumbleEnvelope *env, int state);   /* 0x1acb90 */
 
 #endif

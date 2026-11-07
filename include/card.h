@@ -18,8 +18,21 @@ typedef struct CardVtable {
     CardSaveEntry save;          /* +0x40 writes a save file: name, size, data (inferred) */
 } CardVtable;
 
+/* One slot's entry in the table at card object +0xb74 (port * 0x40 + slot * 0x10): flags, then what sceMcGetInfo filled. */
+typedef struct CardStatus {
+    unsigned int flags;          /* +0x00 status flag bits card_refresh_status builds (verified) */
+    int free_blocks;             /* +0x04 sceMcGetInfo's free-blocks result (inferred) */
+    int type;                    /* +0x08 sceMcGetInfo's card type: 1 PS1, 2 PS2, 3 PocketStation, 0 none (inferred) */
+    int formatted;               /* +0x0c sceMcGetInfo's format result: 1 formatted (inferred) */
+} CardStatus;
+
 typedef struct CardObject {
-    char unknown_00[0xbf4];
+    char unknown_00[0x498];
+    int slot;                    /* +0x498 the slot card_get_status_flags reads (inferred) */
+    char unknown_49c[0x454];
+    int retries;                 /* +0x8f0 how many times card_refresh_status asks sceMcGetInfo (verified use) */
+    char unknown_8f4[0x280];
+    CardStatus status[2][4];     /* +0xb74 per port (0x40) and slot (0x10); the table's extent is inferred, ports and slots are bounded by card_port_count / card_slot_count */
     CardVtable *vtable;          /* +0xbf4 */
     char unknown_bf8[0x08];      /* +0xbf8 open */
     int saved_progress;          /* +0xc00 the highest save progress the directory scan found (verified: card_saved_progress) */
@@ -39,5 +52,17 @@ static __inline__ CardObject *card_get(void)
     }
     return card_object;
 }
+
+/* The memory-card object's port and slot counts (verified: loop bounds of card_refresh_status), and its table of status entries. */
+extern int card_port_count AT(0x41033c);
+extern int card_slot_count AT(0x410340);
+/* Strings of the source's assertion on the port index (verified: addresses; the file is CMemCard.cpp). */
+extern char memcard_source_file[] AT(0x3f95c0);
+extern char memcard_port_assertion[] AT(0x3f9608);
+void __assert(const char *file, int line, const char *expression);   /* 0x289a90 */
+int sceMcGetInfo(int port, int slot, int *type, int *free_blocks, int *format);   /* 0x1f1cb8 */
+int sceMcSync(int mode, int *cmd, int *result);                                  /* 0x1f1b80 */
+void card_refresh_status(CardObject *card);                                      /* 0x1a2158 */
+unsigned int card_get_status_flags(CardObject *card, int port);                  /* 0x1a14d8 */
 
 #endif

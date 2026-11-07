@@ -7,11 +7,17 @@ typedef struct Camera {
     RwV3d eye;                   /* +0x00 (verified: rlh_trace's camera eye) */
     char unknown_0c[0x04];
     RwV3d target;                /* +0x10 the point looked at (verified: camera_look_at) */
-    char unknown_1c[0x18];
+    char unknown_1c[0x10];
+    float eye_offset_distance;   /* +0x2c how far camera_update_eye_offset pushes the view translation along the view's third column (verified use; role inferred) */
+    float word_30;               /* +0x30 camera_set_word_30 stores it (verified: stored; role open) */
     float fov;                   /* +0x34 the view angle in degrees camera_set_view_window was given (verified: stored there; role inferred) */
-    char unknown_38[0x48];
+    int word_38;                 /* +0x38 camera_set_word_38 stores it (verified: stored; role open) */
+    char unknown_3c[0x44];
     float view[4][4];            /* +0x80 the view's rows (verified: rlh_trace's camera rows) */
-    char unknown_c0[0x10];
+    int section;                 /* +0xc0 the world section the camera is in, -1 none (verified: camera_place_at returns it) */
+    char unknown_c4[0x04];
+    int placed;                  /* +0xc8 camera_place_at sets it to 1 (verified: stored; role open) */
+    char unknown_cc[0x04];
     float shake_amplitude;       /* +0xd0 camera_shake's amplitude (verified: stored; role inferred) */
     float shake_period;          /* +0xd4 (verified: stored) */
     float shake_decay;           /* +0xd8 (verified: stored) */
@@ -28,7 +34,18 @@ extern void *game_view __attribute__((section(".data")));
 /* The game camera (verified: cinematic_mode_set passes its address). */
 extern Camera game_camera AT(0x342060);
 
-void camera_update_eye_offset(Camera *camera);
+void camera_update_eye_offset(Camera *camera);       /* 0x1a0400 */
+void camera_set_view_rows(Camera *camera, RwMatrix *m);   /* 0x1a0208: the view's rows from m, transposed */
+int camera_place_at(Camera *camera, float x, float y, float z);   /* 0x1a0358: returns the section */
+int camera_place_at_point(Camera *camera, RwV3d *point);          /* 0x1a03a0 */
+int camera_section(Camera *camera);                  /* 0x1a0690 */
+float camera_fov(Camera *camera);                    /* 0x1a0708 */
+RwV3d *camera_position(RwV3d *out, Camera *camera);    /* 0x1a05a8: the eye-offset target word at +0x10 (verified: copies +0x10..0x18) */
+extern float game_near_plane AT(0x410248);   /* what camera_set_near last set (verified: stored beside the call) */
+extern float game_far_plane AT(0x41024c);    /* camera_set_far likewise */
+RwV3d *camera_forward_vector(RwV3d *out, Camera *camera);   /* 0x1a05d0: the view's third column negated */
+void world_section_at(Camera *camera);               /* 0x1a0698 */
+void camera_set_section(Camera *camera, int section);   /* 0x1a0680 */
 /* 0x19fc68: a shake of amplitude, period, decay and duration (the port's
  * sound-camera-rules.md; argument order verified from creature_queued_shake). */
 void camera_shake(Camera *camera, float amplitude, float period, float decay, float duration);

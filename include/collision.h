@@ -43,6 +43,10 @@ extern void *collision_world __attribute__((section(".data")));
 extern unsigned int collision_debug_flags AT(0x4102c8);
 
 int collision_line_hits_world(void *world, RwV3d *from, RwV3d *to);   /* 0x1a2af0 */
+/* The callback collision_line_hits_world passes (a separate routine the export merged; verified): sets *data to 1 and returns 0. */
+void *line_any_hit_cb(void *intersection, void *sector, void *triangle, float distance, int *data) AT(0x1a2ae0);
+int collision_circle_crosses_segment(RwV3d *a, RwV3d *b, RwV3d *centre, float radius);   /* 0x1a2df8: whether the line a-b meets the circle (x and z) at centre: the discriminant 4AC < B*B (verified) */
+float body_radius(Actor *actor);                     /* 0x1a2a18 */
 int collision_probe_down(RwV3d *from, float *out, float distance);   /* 0x1a3928 (arguments inferred) */
 void collision_add_wall_segment(RwV3d *a, RwV3d *b, int kind, float low, float high);   /* 0x1a3c88 */
 void body_place_from_matrix(Body *b);                /* 0x1a5c28 */
@@ -123,5 +127,9 @@ void wall_list_init(WallList *walls);                /* 0x1a2998 */
 void wall_list_clear(WallList *walls);               /* 0x1a29c8 */
 void wall_list_add(WallList *walls, XzPoint *a, XzPoint *b);   /* 0x1a29d0 (arguments inferred from the call in collision_gather_wall_segments) */
 int collision_segment_in_circle(XzPoint *a, XzPoint *b, XzPoint *c, float radius);   /* 0x1aa2e8 (arguments inferred) */
+int collision_clip_polygon_band(float (*vertices)[4], int count, float (*out)[4], int *out_count, float low, float high);   /* 0x1a98d8: clips the closed polygon (16-byte vertices, height at +4) to low <= y <= high, writing the clipped vertices and their count; returns the count (verified) */
+int collision_clip_polygon_band_alt(float *vertices, int count, float low, float high, float *a, float *b);   /* 0x1a9cd0: the band clip's other form, for a near-vertical triangle: the two points of the clipped edge (inferred from collision_world_triangle_walls) */
+int collision_circle_rect_push(XzPoint *rect_centre, XzPoint *circle_centre, XzPoint *half, float radius, XzPoint *push, float *depth);   /* 0x1aa8f0: circle against an axis-aligned rectangle; the push direction and depth when they overlap (verified) */
+int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_centre, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, XzPoint *push, float *depth, float radius);   /* 0x1aaaf8: as above for a rectangle turned to the axes (verified) */
 
 #endif

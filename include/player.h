@@ -152,7 +152,7 @@ extern float default_view_window AT(0x411204);  /* the window camera_set_view_wi
 extern RwV3d scope_saved_eye AT(0x412c60);      /* the camera position saved when the scope view began (inferred) */
 extern float scope_saved_view[4][4] AT(0x412cb0);   /* the view matrix saved then (inferred) */
 
-void camera_place_at_point(Camera *camera, RwV3d *point);   /* 0x1a03a0 */
+int camera_place_at_point(Camera *camera, RwV3d *point);   /* 0x1a03a0 */
 void matrix_copy(void *to, void *from);                 /* 0x1b79f8 */
 void actor_place_oriented(Actor *actor, RwV3d *pos, RwV3d *forward, RwV3d *up);   /* 0x18d1a8 */
 void light_clear_shot_flag(void);                       /* 0x152170 */

@@ -41,8 +41,8 @@ extern int oneshot_handles[8] AT(0x341840);
 extern SoundRecord *sound_records AT(0x4109b8);      /* sound_record_count of them, 0x3c bytes each (verified) */
 extern int sound_record_count AT(0x4109ec);
 int sound_handle_status(int handle);                 /* 0x160ae0: nonzero while the handle is valid (inferred) */
-void sound_handle_stop(int handle);                  /* 0x1604c8 */
-void sound_handle_start(int handle);                 /* 0x160428 */
+int sound_handle_stop(int handle);                   /* 0x1604c8 */
+int sound_handle_start(int handle);                  /* 0x160428 */
 int sound_descriptor_volume(void *descriptor, int volume);   /* 0x15fca0: a handle for the track descriptor (inferred) */
 void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int frame, int flag, float volume);
 void clip_event_sound(int sound, int id, float volume);   /* volume scaled (f12, verified) */
@@ -79,12 +79,23 @@ int sound_owner_present(void *owner);                                /* 0x1adb90
  * A sound handle is (serial << 16) | index into the voice array; the voice
  * array is sound_voice_count entries of 0xb0 bytes (verified). */
 typedef struct SoundVoice {
-    char unknown_00[0x10];
+    short pan_target[4];         /* +0x00 where the pan (left, right, then a second pair) is heading (verified: sound_pan_step) */
+    char unknown_08[0x08];
     short param_10;              /* +0x10 passed to sndcmd_voice_play (open) */
     short param_12;              /* +0x12 likewise (open) */
-    char unknown_14[0x04];
+    short param_14;              /* +0x14 the second pair's current pan, left (verified: sound_pan_step copies it) */
+    short param_16;              /* +0x16 right */
     float volume;                /* +0x18 0..1, set by sound_handle_set_param case 1 (verified) */
-    char unknown_1c[0x20];
+    float ramp_value;            /* +0x1c the volume now, between ramp_from and ramp_to (verified: soft_voice_volume_ramp_step) */
+    float ramp_to;               /* +0x20 the volume the ramp ends at (verified) */
+    float ramp_from;             /* +0x24 the volume it started at (verified) */
+    float occlusion_gain;        /* +0x28 the occlusion gain now (verified: sound_occlusion_update) */
+    float occlusion_to;          /* +0x2c the gain the occlusion fade ends at: the tester's result, or 1.0 (verified) */
+    float occlusion_from;        /* +0x30 the gain it started at (verified) */
+    unsigned short occlusion_total;   /* +0x34 the fade's length in ticks (verified) */
+    short occlusion_left;        /* +0x36 ticks left (verified) */
+    short ramp_total;            /* +0x38 the volume ramp's length in ticks (verified) */
+    short ramp_left;             /* +0x3a ticks left (verified) */
     short pitch;                 /* +0x3c the pitch sent to the SPU (verified: sound_voice_set_pitch) */
     char unknown_3e[0x0a];
     signed char voice;           /* +0x48 SPU voice (verified) */
@@ -97,34 +108,57 @@ typedef struct SoundVoice {
     unsigned short flags;        /* +0x66 0x80 lip data, 0x100 lip frame, 0x200 ignore volume changes (inferred) */
     char unknown_68[0x04];
     struct SoundVoice *next;     /* +0x6c next voice in use (verified: sound_pause_except_ambience) */
-    char unknown_70[0x04];
+    struct SoundVoice *prev;     /* +0x70 previous voice in the in-use list (verified: soft_voice_alloc) */
     int active;                  /* +0x74 nonzero while the voice is in use (verified: the handle check) */
     int stream;                  /* +0x78 index into the streams (56 bytes each, at sound_streams) (verified) */
     char unknown_7c[0x04];
     unsigned int bits_80;        /* +0x80 (open) */
     unsigned int bits_84;        /* +0x84 bit 27 stream-backed, bits 28-29 kind (== 2: pitch args differ); low half read as a short (verified) */
-    unsigned int bits_88;        /* +0x88 bit 1 stereo: voice2 is used too (verified) */
+    unsigned int bits_88;        /* +0x88 bit 1 stereo: voice2 is used too; bit 5 effects send on; bit 9 occluded; bits 24-31 the audible range (verified) */
     float pan;                   /* +0x8c -0.5..0.5, set by sound_handle_set_param case 0 (verified) */
     char unknown_90[0x08];
     int serial;                  /* +0x98 the handle's high half (verified) */
-    char unknown_9c[0x14];
+    unsigned int update_count;   /* +0x9c voice updates so far; occlusion is tested when it divides by the interval (verified) */
+    char unknown_a0[0x10];
 } SoundVoice;
 
 /* The sound system's state: bit 0 of flags is set once it is initialised. */
 typedef struct SoundSystem {
     unsigned int flags;          /* +0x00 (verified) */
-    char unknown_04[0x48];
+    int soft_voices_free;        /* +0x04 copy of the free soft voice count (verified: soft_voice_alloc stores it) */
+    int soft_voices_active;      /* +0x08 copy of the in-use soft voice count (verified) */
+    unsigned int master_fade_total;   /* +0x0c the master fade's length in ticks (verified: sound_master_fade_step) */
+    int master_fade_left;        /* +0x10 ticks left; the fade ends when it reaches 0 (verified) */
+    float master_fade_from;      /* +0x14 master volume at the start (verified) */
+    float master_volume;         /* +0x18 the current master volume 0..1, sent x 16383 (verified) */
+    float master_fade_to;        /* +0x1c master volume at the end (verified) */
+    char unknown_20[0x0c];
+    unsigned int stream_count;   /* +0x2c number of streams in sound_streams (verified: stream_channel_alloc) */
+    unsigned int occlusion_interval;   /* +0x30 voice updates between occlusion tests (15; verified: sound_occlusion_update divides by it) */
+    unsigned short occlusion_fade;     /* +0x34 length of an occlusion fade, in ticks (verified) */
+    char unknown_36[0x02];
+    unsigned int tick;           /* +0x38 ticks taken off every ramp each update (verified: the ramp steps) */
+    char unknown_3c[0x0c];
+    unsigned int default_range;  /* +0x48 a voice's audible range when it has none of its own (verified: sound_out_of_range) */
     unsigned int voice_count;    /* +0x4c (verified) */
+    char unknown_50[0x08];
+    unsigned int stream_buffer_size;   /* +0x58 bytes of a stream channel's buffer (verified: sound_voice_start) */
+    char unknown_5c[0x10];
+    int iop_status;              /* +0x6c sound_check_iop_error_state's last result (verified: sound_iop_sync_step) */
 } SoundSystem;
 extern SoundSystem sound_system AT(0x521198);
 extern SoundVoice *sound_voices AT(0x40fb28);        /* sound_voice_count of them (verified) */
 
 /* A stream (0x38 bytes); only the channel ids sound_voice_play uses. */
 typedef struct SoundStream {
-    char unknown_00[0x24];
+    char unknown_00[0x12];
+    unsigned char byte_12;       /* +0x12 cleared when the stream is claimed (verified; role open) */
+    char unknown_13[0x0d];
+    unsigned int flags;          /* +0x20 bit 0 claimed; (flags & 7) == 0 free, (flags & 3) == 2 the kind stream_channel_alloc prefers (verified) */
     int channel;                 /* +0x24 first stream channel (verified) */
     int channel2;                /* +0x28 second channel of a stereo stream (verified) */
-    char unknown_2c[0x0c];
+    unsigned int buffer_base;    /* +0x2c where the second channel's data starts in the channel's buffer (inferred: sound_voice_start) */
+    char unknown_30[0x08];
 } SoundStream;
 extern SoundStream *sound_streams AT(0x411454);
 
@@ -159,13 +193,13 @@ void sound_voice_restore_pitch(SoundVoice *v);        /* 0x161070 */
 
 float sound_gain(int db, int column);                 /* 0x15e8f0: gain for a decibel step */
 void soft_voice_set_volume(SoundVoice *v, int ramp, float gain);   /* 0x15d900 */
-void sound_fx_off(int voice);                         /* 0x15f678 */
+int sound_fx_off(int voice);                          /* 0x15f678 */
 void sound_fx_on(int voice);                          /* 0x15f6b0 */
-void sndcmd_voice_play(int a, int voice, int b, int c, int pitch, int d, int e);   /* 0x15ab40 */
-void sndcmd_voice_stop(int channel);                  /* 0x15ad08 */
-void sndcmd_voice_key_off(int voice);                 /* 0x15adb8 */
-void sndcmd_voice_set_pitch(int voice, int pitch);    /* 0x15aca0 */
-void sndcmd_stream_key_on(int channel);               /* 0x15bd30 */
+int sndcmd_voice_play(int a, int voice, int b, int c, int pitch, int d, int e);   /* 0x15ab40: -1 when voice > 48, else 0 */
+int sndcmd_voice_stop(int channel);                  /* 0x15ad08 */
+int sndcmd_voice_key_off(int voice);                 /* 0x15adb8 */
+int sndcmd_voice_set_pitch(int voice, int pitch);    /* 0x15aca0 */
+int sndcmd_stream_key_on(int channel);               /* 0x15bd30 */
 
 /* ---- active sounds, sound groups, ducking (0x1557xx-0x1565xx) ----------
  * Every playing sound is a node in a doubly linked list of its group
@@ -229,7 +263,7 @@ extern int active_sound_count AT(0x40f9b8);
 extern int voice_over_handle AT(0x40f9bc);           /* the current voice-over's sound handle, 0 none (verified: voice-start.md) */
 void voice_over_stop(int handle);                    /* 0x155cd8 */
 void sound_slot_unlink(ActiveSound *s);              /* 0x1557f0 */
-void sound_handle_mute(int handle, int ms);          /* 0x160550: stops with a fade, ms (inferred) */
+int sound_handle_mute(int handle, int ms);          /* 0x160550: stops with a fade, ms (inferred) */
 extern SoundVoice *sound_voice_list AT(0x411438);    /* voices in use, linked by SoundVoice.next (inferred) */
 void sound_pause_except_ambience(int wait);          /* 0x1564a8 */
 int sound_lip_data(int handle);                      /* 0x155d98 */
@@ -255,5 +289,100 @@ void sound_rpc_done(void *arg) AT(0x15a608);
 int sceSifCallRpc(void *client, unsigned int function, unsigned int mode, void *send, int send_size,
                   void *receive, int receive_size, void (*end_func)(void *), void *end_param);
 int sound_rpc_call_async(int function, void *send, int mode);   /* 0x15a610 */
+
+/* ---- sound-driver commands for voices and streams (0x15a8b0-0x15c1b0) ----
+ * The driver's own tables: one byte per SPU voice (48; indexes up to 48
+ * pass the range checks, verified) and per stream channel. */
+extern unsigned char sndcmd_voice_state[] AT(0x2ddaa8);    /* 3 = a start/stop was sent, 0 = free (spu_voice_alloc_range; verified) */
+extern unsigned char sndcmd_voice_stream[] AT(0x2ddad8);   /* the stream channel playing on the voice, 0xff none (verified) */
+extern unsigned char sndcmd_channel_state[] AT(0x521250);  /* per stream channel: 2 when started, 3 when stopped (verified; roles inferred) */
+extern unsigned char sndcmd_channel_flags[] AT(0x521280);  /* per stream channel: cleared when started (verified; role open) */
+extern int sndcmd_stream_limit AT(0x40facc);               /* how many stream channels exist (inferred) */
+extern signed char sndcmd_ack_sent AT(0x40fad0);           /* nonzero once stream_ack went out this frame (inferred) */
+extern int sndcmd_ack_channel AT(0x40fa9c);                /* set to -1 by stream_ack for a real channel (open) */
+extern int sndcmd_ack_pending AT(0x40fa84);                /* set to 1 likewise (open) */
+extern unsigned char iop_cd_error AT(0x40fab0);            /* the IOP reported a CD error (inferred) */
+extern unsigned char iop_stream_stall AT(0x40fab1);        /* the IOP reported the stream stalled (inferred) */
+extern unsigned char iop_cd_valid AT(0x40fab2);            /* the CD is valid again (inferred) */
+extern int iop_cd_error_seen AT(0x40faf0);                 /* the CD error was already reported (inferred) */
+extern int iop_stall_seen AT(0x40faec);                    /* the stall was already reported (inferred) */
+
+int sound_stream_channel_find_free(void);                  /* 0x15aac8 */
+int sound_voice_get_channel(int stream);                   /* 0x15ba70 */
+int sndcmd_check_disc_ready(void);                         /* 0x15c008 */
+void sndcmd_cd_error_retry(void);                          /* 0x15bfe8 */
+int sceSifCheckStatRpc(void *client);                      /* library 0x2987c8 */
+int printf(const char *format, ...);                       /* 0x28c5a0 */
+void *memset(void *dst, int value, unsigned int size);     /* 0x28c468 */
+
+int sound_stream_channel_start(int a0, int channel, int voice, int voice2, int a4, int a5, int a6, int a7,
+                               unsigned int mode, int a9, int a10, unsigned int a11);   /* 0x15a8b0: the channel (128 = any free one) or -1 */
+int sndcmd_voice_set_pan(int voice, int left, int right);  /* 0x15ac20: command 2 */
+int sndcmd_stream_ack(int channel, int value);             /* 0x15ae08: command 9; returns 1 */
+void sndcmd_freeze_all_voices(void);                       /* 0x15ae78: command 10 */
+void sndcmd_restore_all_voice_pitches(void);               /* 0x15ae98: command 11 */
+int spu_voice_alloc_range(unsigned int first, unsigned int last);   /* 0x15b5f0: marks and returns a free SPU voice; -1 none, -2/-3 bad range */
+int sound_rpc_flush_commands(int mode);                    /* 0x15b698: -1 while the previous call is in flight, else the old buffer position */
+void sndcmd_fx_off(int a);                                 /* 0x15b760: command 0x19 */
+void sndcmd_set_file_window(int file, unsigned int offset, unsigned int length);   /* 0x15b9d8: command 41 */
+void sndcmd_cmd43_send(int channel, int a, unsigned int b);  /* 0x15baa8: command 43 (stream parent; checks the channel) */
+void sndcmd_cmd44_send(unsigned int channel, unsigned int parent, unsigned int spu, int a, int b, int c, unsigned int d);   /* 0x15bb58: command 44 */
+int sndcmd_stream_request_start(unsigned int channel);     /* 0x15bd88: command 47 */
+int sound_check_iop_error_state(void);                     /* 0x15c038: -1 CD error, -2 stalled, 0 fine */
+void sndcmd_stream_set_volumes(int channel, int left, int right, int third);   /* 0x15c128: command 58 */
+void sndcmd_set_master(int a, int b);                      /* 0x15c1b0: command 61 */
+int stream_channel_alloc(int prefer_kind2);                /* 0x15c328: a stream index claimed, -1 none, -4 sound off */
+int spu_voice_alloc(void);                                 /* 0x15c418 */
+
+/* The sound-effect sample table (0x20-byte records). */
+typedef struct SfxSample {
+    char unknown_00[0x10];
+    short id;                    /* +0x10 (verified) */
+    char unknown_12[0x02];
+    unsigned int length;         /* +0x14 bytes, the length of the file window (verified: sound_voice_start) */
+    unsigned int position;       /* +0x18 bit 25 a two-channel stream sample; shifted left 11 it is the offset of its data (verified) */
+    char unknown_1c[0x04];
+} SfxSample;
+typedef struct SfxBank {
+    char unknown_00[0x14];
+    unsigned int data_base;      /* +0x14 added to a sample's offset for the file window (verified: sound_voice_start) */
+    unsigned int count;          /* +0x18 samples (verified) */
+    char unknown_1c[0x04];
+    SfxSample *samples;          /* +0x20 (verified) */
+} SfxBank;
+extern SfxBank sfx_bank AT(0x41cfc0);
+SfxSample *sfx_sample_by_id(int id);                       /* 0x15c438: the sample whose id matches, or 0 */
+
+/* The soft voice free list (linked through SoundVoice.next) and counts. */
+extern SoundVoice *soft_voice_free_list AT(0x40fb2c);
+extern int soft_voice_free_count AT(0x40fb30);
+extern int soft_voice_active_count AT(0x40fb34);
+/* ---- soft voices, ramps, occlusion, pause and stop (0x15c840-0x160600) ---- */
+int soft_voice_release(SoundVoice *v);                    /* 0x15c840: back to the free list; 1, or 0 for a null voice */
+void sound_master_fade_step(void);                        /* 0x15c948 */
+void sound_pan_step(SoundVoice *v);                       /* 0x15ca88 */
+void sound_voice_start(SoundVoice *v);                    /* 0x15ccb0 */
+void soft_voice_mute(SoundVoice *v, int ramp);            /* 0x15d950: ramp is the caller's a1, passed on to soft_voice_set_volume (verified) */
+void soft_voice_update_effects(SoundVoice *v);            /* 0x15d978 */
+int sound_out_of_range(SoundVoice *v);                    /* 0x15da18: 1 when the voice is too far to hear */
+void soft_voice_volume_ramp_step(SoundVoice *v);          /* 0x15dd98 */
+void sound_occlusion_update(SoundVoice *v);               /* 0x15de38 */
+int sound_occluded(SoundVoice *v);                        /* 0x15e008 */
+void sound_iop_sync_step(void);                           /* 0x15e628 */
+/* sound_stop_all, sound_pause_all, sound_resume_all, sound_frame_update and sound_sync are declared in screen.h (they return 0, -4 or -5). */
+void sound_update(void);                    /* the per-frame update of every voice */
+void sound_wait_for_sync_flag(void);                      /* 0x15e838 */
+void sndcmd_fx_on(int voice);                             /* 0x15b728: effects on for a voice */
+/* The occlusion tester sound_register_occlusion_test stored (level_sound_occluded): listener, source, result gain. */
+extern int (*sound_occlusion_test)(RwV3d *listener, RwV3d *source, float *gain) AT(0x40fb04);
+extern RwV3d sound_listener_position AT(0x41cff0);       /* the point sounds are heard from (inferred) */
+extern unsigned short sound_pan_speed AT(0x40fb44);       /* the most a voice's pan moves in one update (verified: sound_pan_step) */
+extern unsigned int sound_frame_serial AT(0x40faa4);      /* sound_iop_sync_step acks when it differs from the last sent (inferred) */
+extern unsigned int sound_frame_serial_sent AT(0x40faf8);
+extern int sound_sync_pending AT(0x40fb3c);               /* cleared by sound_iop_sync_step (open) */
+extern int sound_stop_wait_frames AT(0x40fb4c);           /* how many updates sound_stop_all may pump while voices remain (inferred) */
+extern float sound_gain_table[][10] AT(0x522ee0);         /* 47 rows, decibel -40..6, by column (verified: sound_gain) */
+void soft_voice_init(SoundVoice *v);                       /* 0x15c4a0 */
+SoundVoice *soft_voice_alloc(void);                        /* 0x15c798 */
 
 #endif

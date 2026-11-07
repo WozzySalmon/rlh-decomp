@@ -25,9 +25,9 @@ extern int game_state AT(0x410488);
 extern int checkpoint_present AT(0x4105bc);
 
 int ui_sound_play(int sound);                 /* 0x1759f0: returns the sound's handle (inferred) */
-void sound_stop_all(int a0);                  /* 0x15f090 */
-void sound_frame_update(void);                /* 0x15f1c8 */
-void sound_sync(void);                        /* 0x15f208 */
+int sound_stop_all(int a0);                   /* 0x15f090 */
+int sound_frame_update(void);                 /* 0x15f1c8 */
+int sound_sync(void);                         /* 0x15f208 */
 int sound_handle_status(int handle);          /* 0x160ae0: 0 once the sound is done (inferred) */
 void screen_push(int screen);                 /* 0x16eff0 */
 void screen_push_enter(int screen, int a1);   /* 0x16ef78 */
@@ -195,8 +195,8 @@ void screen_run_exit(void);                   /* 0x16ee48 */
 int fade_active(void);                        /* 0x16ec20: nonzero while the banner/tint fade runs (inferred) */
 int fade_idle(void);                          /* 0x1d1768 */
 void screen_fade(float seconds);              /* 0x1d1708 */
-void sound_resume_all(int a0);                /* 0x15efc0 */
-void sound_pause_all(int a0);                 /* 0x15eef8 */
+int sound_resume_all(int a0);                 /* 0x15efc0 */
+int sound_pause_all(int a0);                  /* 0x15eef8 */
 void wait_vblank(void);                       /* 0x15c210 */
 void death_push_hook(void);                   /* 0x16ee40: empty */
 int sound_play(void *descriptor, int a1);     /* 0x15fc50: returns the sound's handle (inferred) */

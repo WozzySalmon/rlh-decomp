@@ -26,7 +26,6 @@ RwMatrix *path_point_position(void *attach);
 int collision_sweep_world(RwV3d *from, WallList *walls, RwV3d *to, int flag,
                           float travel, float y, float top);
 int collision_push_out_of_walls(Circle *c, WallList *walls);
-int segment_cross_2d(float *a, float *b, Point2 *p, Point2 *q, Point2 *at);
 
 void body_collide_walls(Body *b)
 {
@@ -109,7 +108,8 @@ void body_collide_walls(Body *b)
                 p.z = b->pos.z;
                 q.x = b->start.x;
                 q.z = b->start.z;
-                if (segment_cross_2d(&body_walls.seg[i].ax, &body_walls.seg[i].bx, &p, &q, &at)) {
+                if (segment_cross_2d((RwV3d *)&body_walls.seg[i].ax, (RwV3d *)&body_walls.seg[i].bx,
+                                     (RwV3d *)&p, (RwV3d *)&q, (float *)&at)) {
                     b->slide_count = count;
                     b->pos = b->start;
                     moved = 0.0f;
