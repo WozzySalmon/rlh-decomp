@@ -1,0 +1,15 @@
+/* ingame_menu_open 0x172a18: opens the in-game menu: remembers the held
+ * weapon, pushes screen 9 and the opening screen 0x11, starts the black
+ * tint (10 frames), plays sound 0x15b and sets the pause mode 2 (verified). */
+#include "screen.h"
+#include "player.h"
+
+void ingame_menu_open(void)
+{
+    ingame_menu_set_mode((Actor *)((Player *)controlled_actor)->weapon);
+    screen_push(9);
+    screen_push_enter(0x11, 1);
+    game_over_set_state(black_tint[0], black_tint[1], black_tint[2], 10, black_tint[3], 0, 1);
+    ui_sound_play(0x15b);
+    game_sub_mode = 2;
+}
