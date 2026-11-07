@@ -16,7 +16,7 @@ void prop_start_turn(Actor *actor, float target, float rate)
     dir.y = 0.0f;
     dir.z = f->z;
     camera_vu0_normalize(&dir);
-    angle = (float)atan2((double)dir.x, (double)dir.z) * 57.29578f;
+    angle = (float)atan2((double)dir.x, (double)dir.z) * 57.295776f; /* constant is the original's 0x42652ee0 (verified) */
     if (angle < 0.0f)
         angle += 360.0f;
     speed = rate < 0.0f ? -rate : rate;
