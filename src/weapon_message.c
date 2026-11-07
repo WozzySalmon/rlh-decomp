@@ -41,6 +41,9 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
     Actor *holder = 0;
     int *idata = (int *)data;
     float *fdata = (float *)data;
+    /* One pool of vectors for every case: the original's frame holds seven (sp+0..0x6f) shared by all, so the frame size matches (copies of a stack address into a shell actor's dead data would differ by the frame difference). */
+    RwV3d fwd, start, apoint, point, trail;
+    RwV3d end __attribute__((aligned(16))), endp __attribute__((aligned(16)));
 
     if (attach)
         holder = ((Attach *)attach)->parent;
@@ -107,24 +110,22 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                 Actor *locked = 0;
 
                 if (target) {
-                    RwV3d from, aim, out;
                     RwV3d *p = w->actor.attach ? actor_target_position(w->actor.attach) : &self->pos;
 
-                    from = *p;
-                    actor_send_message(target, self, 0x7e, (int)&aim, 0);
-                    hit_actor = actor_segment_query(w->lock_range, sender, &from, &aim, &out, 0x3a);
+                    fwd = *p;
+                    actor_send_message(target, self, 0x7e, (int)&start, 0);
+                    hit_actor = actor_segment_query(w->lock_range, sender, &fwd, &start, &end, 0x3a);
                     locked = hit_actor;
                     if (hit_actor) {
-                        weapon_lock_on(w, hit_actor, alt, &out, 0);
+                        weapon_lock_on(w, hit_actor, alt, &end, 0);
                     } else if (target->kind != 0x4f && target->field_110 == 1) {
-                        out = aim;
-                        weapon_lock_on(w, target, alt, &out, 0);
+                        end = start;
+                        weapon_lock_on(w, target, alt, &end, 0);
                         hit_actor = target;
                         locked = target;
                     }
                 }
                 if (!locked) {
-                    RwV3d fwd, start, end, endp, apoint, point, trail;
                     RwV3d *f, *p;
                     float range, spread;
                     int res;
@@ -174,17 +175,38 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         return 1;
     }
     case 5: {
-        RwV3d a, b;
         RwV3d *p;
 
         if (holder)
             return 1;
         p = attach ? actor_target_position(attach) : &self->pos;
-        a = *p;
+        fwd = *p;
         p = sender->attach ? actor_target_position(sender->attach) : &sender->pos;
-        b = *p;
-        if (vu0_distance(&a, &b) <= 1.5f)
-            actor_send_message(sender, self, 7, 0, 0);
+        start = *p;
+        /* vu0_distance with its two 16-byte copies in the pool's end / endp
+         * (the original's inlined copies sit in the same slots; a second
+         * pair would grow the frame by 32 bytes). */
+        {
+            float *va = (float *)&end, *vb = (float *)&endp;
+            float dist;
+
+            va[0] = fwd.x; va[1] = fwd.y; va[2] = fwd.z;
+            vb[0] = start.x; vb[1] = start.y; vb[2] = start.z;
+            __asm__ __volatile__(
+                "lqc2 $vf4, %1\n\t"
+                "lqc2 $vf5, %2\n\t"
+                "vsub.xyz $vf5, $vf5, $vf4\n\t"
+                "vmul.xyz $vf4, $vf5, $vf5\n\t"
+                "vaddy.x $vf4, $vf4, $vf4\n\t"
+                "vaddz.x $vf4, $vf4, $vf4\n\t"
+                "vsqrt Q, $vf4x\n\t"
+                "vwaitq\n\t"
+                "cfc2 $8, $vi22\n\t"
+                "mtc1 $8, %0"
+                : "=f"(dist) : "m"(*(float (*)[4])va), "m"(*(float (*)[4])vb) : "$8");
+            if (!(dist > 1.5f))
+                actor_send_message(sender, self, 7, 0, 0);
+        }
         return 1;
     }
     case 6:
