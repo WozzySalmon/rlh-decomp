@@ -1,0 +1,22 @@
+/* body_radius 0x1a2a18: the collision radius of an actor: for the player 0.4 while the chase camera has a side, else 0.375 or, from a reply of 1.0 or more to message 57, 0.45 + 0.2 * (reply - 1.0); for any other actor the radius of its body (+0x50) or, with none, its bounding radius. */
+#include "collision.h"
+#include "screenfx.h"
+#include "creature.h"
+
+float body_radius(Actor *actor)
+{
+    float reply;
+
+    if (actor->kind == 5) {
+        if (stick_frame_side > 0)
+            return 0.4f;
+        reply = 0.0f;
+        actor_send_message(actor, 0, 57, (int)&reply, 0);
+        if (reply < 1.0f)
+            return 0.375f;
+        return (reply - 1.0f) * 0.2f + 0.45f;
+    }
+    if (actor->body)
+        return ((Body *)actor->body)->radius;
+    return actor->bounding_radius;
+}
