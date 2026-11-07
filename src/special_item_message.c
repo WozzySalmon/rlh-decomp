@@ -1,0 +1,61 @@
+/* special_item_message 0x141c08: messages of the special items. Types
+ * 0x118-0x11c: on message 6 (picked up) with no holder, gives the player
+ * the item's amount (message 0x26), tells the sender the pickup's template
+ * word (message 0x8e) and deletes itself. Types 0x111-0x113: message 0x20
+ * opens a text screen. Type 0x117: message 0x8f switches an effect and a
+ * sound on, 0x90 off. Everything else goes to item_message. */
+#include "item.h"
+
+int special_item_message(Actor *actor, Actor *sender, int message, int data, void *reply)
+{
+    SpecialItemData *s = (SpecialItemData *)((char *)actor + 0x168);
+    int type = actor->type;
+
+    if ((unsigned int)(type - 0x118) < 5) {
+        if (message == 6) {
+            int holder = 0;
+            unsigned int *attach = actor->attach;
+
+            if (attach && !(*attach & 4))
+                holder = attach[4];
+            if (!holder) {
+                Actor *template;
+
+                actor_send_message(controlled_actor, actor, 0x26, s->amount, 0);
+                template = item_template_find(0x14a);
+                actor_send_message(sender, actor, 0x8e, *(int *)((char *)template + 0x3c), 0);
+                actor_delete(actor);
+                return 1;
+            }
+        }
+    } else if (message == 0x20) {
+        char *record = 0;
+
+        if (type == 0x111)
+            record = item_screen_records;
+        if (type == 0x112)
+            record = item_screen_records + 0x18;
+        if (type == 0x113)
+            record = item_screen_records + 0x30;
+        if (record) {
+            item_screen_record = record;
+            screen_push_enter(0x2a, 1);
+            return 1;
+        }
+    } else if (message == 0x8f) {
+        if (type == 0x117 && !s->on) {
+            s->on = 1;
+            if (effect_container)
+                s->effect_handle = effect_start(actor, effect_container->effect, 0.0f, 0, 1, 2);
+            s->sound_handle = actor_play_sound(s->start_sound, actor, 0, 0, 0.0f, 0.0f);
+        }
+    } else if (message == 0x90) {
+        if (type == 0x117 && s->on) {
+            s->on = 0;
+            effect_stop(s->effect_handle, 0);
+            actor_sound_stop(s->sound_handle, 0.0f);
+            actor_play_sound(s->stop_sound, actor, 0, 0, 0.0f, 0.0f);
+        }
+    }
+    return item_message(actor, sender, message, data, reply);
+}
