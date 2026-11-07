@@ -717,12 +717,30 @@ def blame(srcs, bad, symbols, jobs, say):
     return culprits
 
 
-def check(srcs, states=None, updates=300, jobs=None, say=print, cases=None, split=True):
+MAP = os.path.join(ROOT, "research", "coverage-map.tsv")
+
+
+def reaching(names, path=MAP):
+    """The cases the coverage map (`coverage_map.py`, 600 updates) saw
+    reach any of `names`: replaying only them is the same check for 300
+    updates or fewer, since a case that never runs a swapped function
+    can't differ."""
+    import csv
+    out = set()
+    with open(path) as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            if row["name"] in names and row["reached_by"]:
+                out |= set(row["reached_by"].split(","))
+    return sorted(out)
+
+
+def check(srcs, states=None, updates=300, jobs=None, say=print, cases=None, split=True, near=False):
     """Runs the whole check of one source file or a batch (a list); returns
     the report as a dict. `cases` replaces the savestates with synthetic
     cases ({name, entry, regs}, optionally `mem` {address: word} written
     first, on the boot RAM): the checker's own tests, and inputs for
-    branches the replays miss.
+    branches the replays miss. `near`: only the cases the coverage map
+    saw reach the functions (`reaching`).
 
     A batch is checked as one: every file swapped in at once, so the
     replays cost the same as for one file. If it differs and `split`, the
@@ -731,11 +749,16 @@ def check(srcs, states=None, updates=300, jobs=None, say=print, cases=None, spli
     differing case in full, until they are equal there. Each file gets its own verdict in
     `files`."""
     srcs = [srcs] if isinstance(srcs, str) else list(srcs)
-    if cases is None:
-        cases = [state_case(s) for s in check_states(states or usable_states())]
     symbols = Symbols()
     batch = prepared(srcs, symbols)
     table, _, files, cover = batch
+    if cases is None and near:
+        states = reaching(set(table)) if updates <= 600 else None
+        if states == []:
+            say("the coverage map has no case reaching these functions")
+            states = None
+    if cases is None:
+        cases = [state_case(s) for s in check_states(states or usable_states())]
     olds = sorted((old, symbols.end(old), n) for n, (_, old) in table.items())
 
     def shown(src):
@@ -814,10 +837,12 @@ def main():
     ap.add_argument("--updates", type=int, default=300, help="updates per savestate (default 300)")
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--json", help="also write the report here")
+    ap.add_argument("--reaching", action="store_true",
+                    help="only the cases the coverage map saw reach these functions (the same verdict, faster)")
     ap.add_argument("--no-split", action="store_true",
                     help="on DIFFERS, don't search the batch for the files to blame")
     a = ap.parse_args()
-    report = check(a.src, a.state, a.updates, a.jobs, split=not a.no_split)
+    report = check(a.src, a.state, a.updates, a.jobs, split=not a.no_split, near=a.reaching and not a.state)
     if a.json:
         with open(a.json, "w") as f:
             json.dump(report, f, indent=1)
