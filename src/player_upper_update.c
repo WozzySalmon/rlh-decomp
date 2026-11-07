@@ -6,13 +6,7 @@
 
 void player_upper_update(Player *p)
 {
-    /* The original's frame is 0x50 bytes. player_try_fire (or what it calls)
-     * reads stack it never wrote (verified: with a 0x30 frame 11 replays
-     * differ in the weapon's data from the first update; with 0x50 all are
-     * SAME), so this one keeps the frame size. */
-    volatile int frame_pad[8];
     AnimState *anim = p->actor.anim;
-    frame_pad[0] = 0;
 
     if (anim->state != UPPER_FIRE) {
         if (actor_is_weapon(p->weapon))
