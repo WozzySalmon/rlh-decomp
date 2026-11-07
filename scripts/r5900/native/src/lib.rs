@@ -354,15 +354,16 @@ pub unsafe extern "C" fn r5900_scrub_set(
     }
 }
 
-/// Copies the bits of the pages written since the last call (one u64 per
-/// 64 pages of 4 KB) into `out` (`n` words) and clears them.
+/// Whether the `n` bytes at `a` and at `b` are the same (a memcmp: the
+/// swap checker compares the two machines' RAM after every update).
 ///
 /// # Safety
-/// `scrub` is from [`r5900_scrub_new`]; `out` points to `n` words.
+/// `a` and `b` point to `n` readable bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn r5900_scrub_pages(scrub: *mut scrub::Scrub, out: *mut u64, n: usize) {
+pub unsafe extern "C" fn r5900_memeq(a: *const u8, b: *const u8, n: usize) -> i32 {
     // SAFETY: the caller's contract.
-    unsafe { (*scrub).take_pages(std::slice::from_raw_parts_mut(out, n)) }
+    let (a, b) = unsafe { (std::slice::from_raw_parts(a, n), std::slice::from_raw_parts(b, n)) };
+    i32::from(a == b)
 }
 
 /// The calls whose return the scrub still waits for.

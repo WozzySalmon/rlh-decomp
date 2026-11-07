@@ -35,13 +35,7 @@ pub struct Scrub {
     /// Return address -> the stack pointers of the calls returning there
     /// (`StackScrub.pending`).
     pending: HashMap<u32, Vec<u32>>,
-    /// One bit per 4 KB page the machine wrote (stores and scrubs) since
-    /// `take_pages`: the checker compares only those pages.
-    pages: Vec<u64>,
 }
-
-/// Pages of 4 KB.
-pub const PAGE: u32 = 12;
 
 impl Scrub {
     pub fn new(dead: u32, win_lo: u32, win_hi: u32) -> Self {
@@ -55,7 +49,6 @@ impl Scrub {
             entries: Vec::new(),
             readers: Vec::new(),
             pending: HashMap::new(),
-            pages: vec![0; (CODE_END >> PAGE).div_ceil(64) as usize + 1],
         }
     }
 
@@ -92,35 +85,9 @@ impl Scrub {
         (self.dlo, self.dhi) = (self.win_lo, self.win_hi);
     }
 
-    fn page(&mut self, a: u32) {
-        let p = (a >> PAGE) as usize;
-        if let Some(w) = self.pages.get_mut(p / 64) {
-            *w |= 1 << (p % 64);
-        }
-    }
-
-    fn pages_of(&mut self, lo: u32, hi: u32) {
-        if lo < hi {
-            for p in (lo >> PAGE)..=((hi - 1) >> PAGE) {
-                self.page(p << PAGE);
-            }
-        }
-    }
-
-    /// The written pages' bits (one u64 per 64 pages), cleared.
-    pub fn take_pages(&mut self, out: &mut [u64]) {
-        let n = out.len().min(self.pages.len());
-        out[..n].copy_from_slice(&self.pages[..n]);
-        self.pages.fill(0);
-    }
-
     /// A store of `n` bytes at `a` (the masked address).
     #[inline]
     pub fn wrote(&mut self, a: u32, n: u32) {
-        self.page(a);
-        if (a + n - 1) >> PAGE != a >> PAGE {
-            self.page(a + n - 1);
-        }
         if a >= self.win_lo && a < self.win_hi {
             if self.dlo >= self.dhi {
                 (self.dlo, self.dhi) = (a, a + n);
@@ -140,7 +107,6 @@ impl Scrub {
             let (a, b) = (lo.max(self.dlo), hi.min(self.dhi));
             if a < b {
                 mem[a as usize..b as usize].fill(0);
-                self.pages_of(a, b);
             }
             // What stays possibly nonzero: the dirty range less [lo, hi),
             // kept whole if [lo, hi) falls inside it.
@@ -155,7 +121,6 @@ impl Scrub {
             let (a, b) = (lo as usize, (hi as usize).min(mem.len()));
             if a < b {
                 mem[a..b].fill(0);
-                self.pages_of(a as u32, b as u32);
             }
             // A zeroed part of the window: nothing to note (zero stays zero
             // whether or not it is in the dirty range).

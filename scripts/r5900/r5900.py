@@ -163,7 +163,7 @@ _LIB.r5900_scrub_new.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint
 _LIB.r5900_scrub_new.restype = ctypes.c_void_p
 _LIB.r5900_scrub_free.argtypes = [ctypes.c_void_p]
 _LIB.r5900_scrub_set.argtypes = [ctypes.c_void_p, _P, ctypes.c_size_t, _P, ctypes.c_size_t]
-_LIB.r5900_scrub_pages.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64), ctypes.c_size_t]
+_LIB.r5900_memeq.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t]
 _LIB.r5900_scrub_pending.argtypes = [ctypes.c_void_p]
 _LIB.r5900_scrub_pending.restype = ctypes.c_size_t
 _LIB.r5900_step.argtypes = [ctypes.POINTER(_State), ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32]
@@ -341,17 +341,6 @@ class R5900:
         _LIB.r5900_scrub_set(self._scrub, (ctypes.c_uint32 * len(entries))(*entries), len(entries),
                              (ctypes.c_uint32 * len(readers))(*readers), len(readers))
 
-    def scrub_pages(self):
-        """The bits of the 4 KB pages the machine wrote since the last call
-        (bytes, little-endian u64 words: bit k of word w is page 64w+k), and
-        clears them; None without a scrub."""
-        if not self._scrub:
-            return None
-        words = (len(self.mem) >> 12) // 64 + 1
-        out = (ctypes.c_uint64 * words)()
-        _LIB.r5900_scrub_pages(self._scrub, out, words)
-        return bytes(out)
-
     def scrub_pending(self):
         return _LIB.r5900_scrub_pending(self._scrub) if self._scrub else 0
 
@@ -359,6 +348,16 @@ class R5900:
         if getattr(self, "_scrub", None):
             _LIB.r5900_scrub_free(self._scrub)
             self._scrub = None
+
+    def same_memory(self, other, n):
+        """Whether this machine's first `n` bytes of RAM are the other's (a
+        memcmp in the library: this repository's addition)."""
+        a = (ctypes.c_char * len(self.mem)).from_buffer(self.mem)
+        b = (ctypes.c_char * len(other.mem)).from_buffer(other.mem)
+        try:
+            return bool(_LIB.r5900_memeq(ctypes.addressof(a), ctypes.addressof(b), n))
+        finally:
+            del a, b
 
     # ---- running
     def call(self, addr, regs=None, fregs=None, max_steps=2_000_000):

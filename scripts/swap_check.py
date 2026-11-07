@@ -680,30 +680,15 @@ def return_addresses_alike(orig, swap, idx, olds, back, alike):
     return np.array([i for i in idx.tolist() if i & ~3 in keep], dtype=np.int64)
 
 
-PAGES = PS2_RAM >> 12          # 4 KB pages compared
-FULL_EVERY = 50                # updates between full compares (the page compare's safety net)
-
-
 def compare(orig, swap, a, b, n, updates):
     """Whether the two machines' RAM (the first 32 MB) is the same after
-    update `n`. With the native scrub, only the pages either machine's code
-    wrote since the last compare can have come to differ (Python writes the
-    same to both, but the jumps it restores first), so only those are
-    compared; every FULL_EVERY updates, and at the last, all of it is, and
-    a difference the page compare missed stops the check (verified on the
-    first runs: never)."""
-    po, ps = orig.scrub_pages(), swap.scrub_pages()
-    if po is None or ps is None:
-        return np.array_equal(a, b)
-    dirty = np.unpackbits(np.frombuffer(po, np.uint8) | np.frombuffer(ps, np.uint8), bitorder="little")[:PAGES]
-    pages = np.flatnonzero(dirty)
-    quick = np.array_equal(a.reshape(PAGES, 4096)[pages], b.reshape(PAGES, 4096)[pages])
-    if (n + 1) % FULL_EVERY and n + 1 != updates:
-        return quick
-    full = np.array_equal(a, b)
-    if quick and not full:
-        raise RuntimeError(f"update {n}: the page compare missed a difference (swap_check.compare)")
-    return full
+    update `n`: a memcmp in the interpreter's library (numpy's array_equal
+    made a 32 MB array of booleans each time, a third of a replay's time).
+    A compare of only the pages the code wrote missed what Python's stubs
+    write (the vblank count, the sound sync flag), so it is all of it."""
+    if PY_SCRUB:
+        return np.array_equal(a, b)   # the old way, for comparing
+    return orig.same_memory(swap, PS2_RAM)
 
 
 # ---- coverage
