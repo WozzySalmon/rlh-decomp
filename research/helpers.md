@@ -119,40 +119,43 @@ loops. A helper's split of `PlatformData` moved `enabled` by four bytes
   neighbour: write the cases in the owner; give a merged routine a name
   and `AT`.
 
-## Open (for a tidy pass; none affects a check)
+## Tidy pass (2026-11-07)
 
-- Duplicate or conflicting declarations: `path_node_run_actions`
-  (player.h, npc.h), `actor_segment_query` (camera_actor.h vs its file),
-  `effect_start` (item.h), `voice_over_play` (container.h, timer.h, void
-  but returns a handle), `receipt_set` / `keypad_setup` / `message_box_set`
-  / `receipt_show` (screen.h's void forms), `model_helper_box_from_clump`
-  (item.h), `actor_point_in_facing_cone` (cone.h vs platform.h),
-  `anim_hierarchy_record_find` and `anim_find_skin_global_cb` declared
-  locally in several animation files. Some headers can't be included
-  together because of them.
-- Two names for one address: `pad_ports` / `pad_words` 0x34fdc0,
-  `growth_table` / `bitmap_slots` 0x3c1060, `fx_emitters` /
-  `particle_bursts` 0x462f80, `receipt_matrix` / `ReceiptState`
-  0x41e1e0.
-- Names that are wrong: `path_point_position` returns the attachment's
-  matrix, not a vector (declared `RwV3d *` in several headers);
-  `Actor.body_pos` (+0x70) is the matrix's up row; `persist_slot_query`
-  sends message 0x5b to one kind; `weapon_beam_suspended` is the scope
-  view flag; `player_scope_zoom` holds the guided projectile;
-  `anim_clip_special_rate` returns a name; `language_get` and
-  `inner_thought_find` return a line count and a line; the
-  `CollisionHit` point and normal in collision_trace_ray_surface.c look
-  swapped; `ModelGroup`'s base is 0x40 into the 0xc0-byte model record
-  (`MODEL_RECORD`, `ModelBox`).
-- From the big rounds: `actor_find_target` is declared with `Player *`
-  (player.h) and `Creature *` (creature_sight.c) for an `Actor *`;
-  `body_pair_push_vector` with `void *` in door.h; three prototypes of
-  `shot_smoke_streak` (ammo.h's 4th argument is a pointer);
-  `message_box_show` void in screen.h and with 5 arguments in container.h;
-  `SparkBurst.life_total` / `life` are the wrong way round;
-  `WaterGrid.visible` (+0x98) is the water level, a float; several
-  callees declared locally in their caller (`particle_burst_move`,
-  `actor_clip_events`, `anim_update`, `path_spline_nearest_on_segment`).
+The owner asked for the tidy next. Every header now builds with every
+other, every file builds with all of them first, no src file declares a
+game or library function itself, and no function is declared twice.
+Structs that describe game data are in headers; stack-frame layouts and
+small helper types stay in their files, commented. The wrong names above
+are fixed (fields and globals renamed; export names keep their names and
+got corrected comments), and each of the four doubly named addresses has
+one name and one layout.
+
+**Built code unchanged.** `scripts/linkhash.py` (new) builds and links each
+file as the checker does and hashes the bytes, names resolved to
+addresses: every step was kept only when every file hashed the same.
+Three files changed on purpose (a call's argument order, a callee now
+void, as the original): `ammo_move_straight`, `anim_update` and
+`trigger_test`, rechecked SAME over the 109 cases. Scripts did 260 of the
+moves (a declaration a header already gave, an include for it, a header
+by the function's name); three Sonnet helpers did the rest by area, two
+steps each, in about 40 minutes.
+
+## Open (none affects a check)
+
+- `ModelGroup` and `ModelBox` stay as views at 0x365100 and 0x3650e0 of
+  the one `ModelRecord` at 0x3650c0: reaching their fields through the
+  record changes the address constants in 11 files (listed in the
+  helper's report: actor_change_model, actor_joint_world_matrix,
+  actor_joint_world_position, actor_size_from_model,
+  anim_bind_clip_hierarchy, anim_model_instance, anim_set_clip,
+  anim_update, automap_explore, automap_open, model_instance_free), which
+  would then need rechecking.
+- Two files call a callee through a void-typed pointer, and one calls
+  `anim_lip_sync` with one argument less, because the original drops
+  the result or passes nothing (`anim_clip_end_cb`,
+  `anim_find_frame_by_id`, `creature_message`; commented there).
+- `persist_slot_query`'s comment (message 0x5b to one kind) is from a
+  helper's reading, not rechecked in the disassembly.
 - Not reproduced (unreached paths): `anim_hierarchy_detach` writing
   through an uninitialised pointer when no hierarchy is found;
   `actor_take_damage` with no armour (the original uses the caller's t0);
