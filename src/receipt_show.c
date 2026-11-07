@@ -1,0 +1,14 @@
+/* receipt_show 0x16a350: opens the pickup receipt: sets it up, clears the
+ * pad's pressed bits, pauses the game (sub-mode 2), plays 0x15b and pushes
+ * screens 0xe and 0xf (verified). */
+#include "screen.h"
+
+void receipt_show(void)
+{
+    pad_pressed = 0;
+    receipt_set();
+    game_sub_mode = 2;
+    ui_sound_play(0x15b);
+    screen_push(0xe);
+    screen_push_enter(0xf, 1);
+}
