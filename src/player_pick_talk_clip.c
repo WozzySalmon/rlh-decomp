@@ -1,0 +1,26 @@
+/* player_pick_talk_clip 0x1379e8: Nick's next talking clip from
+ * player_talk_clips: 0 while one of them still plays (not done and not yet
+ * bound), 1 when his model has none of them, else a random one the model
+ * has that is not the current clip. */
+#include "player.h"
+
+int player_pick_talk_clip(Player *p)
+{
+    AnimState *anim = p->actor.anim;
+    int usable = 0, i, pick;
+
+    for (i = 5; i != -1; i--) {
+        int clip = player_talk_clips[i];
+
+        if (p->actor.anim->clip == clip && !actor_clip_done(&p->actor) && !(p->actor.anim->mode & ANIM_BOUND))
+            return 0;
+        if (clip != 1 && anim_clip_lookup(clip, p->actor.anim->group))
+            usable++;
+    }
+    if (usable == 0)
+        return 1;
+    pick = p->actor.anim->clip;
+    while (pick == p->actor.anim->clip || !anim_clip_lookup(pick, p->actor.anim->group))
+        pick = player_talk_clips[(unsigned int)rand_int_range(0, 100) % 6];
+    return pick;
+}
