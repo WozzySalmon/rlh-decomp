@@ -1,0 +1,46 @@
+/* boss57_charge 0x107de0: boss 0x57 closes on the player. Asks the player
+ * its state (message 0x39); the distance on the ground plane is compared
+ * with 3x the boss's scale (verified). Within it and with the state under
+ * 1.0 the boss stops (idle) when its clip is 41 or 42 and the player is
+ * inside 0.9 of it; the move mode is 0 (turn) there, 2 (run) when the
+ * state is 2.0, when clip 42 is on and the player is beyond the range, or
+ * when the player is beyond 1.2x it, else 1 (walk). Then it closes in. */
+#include "creature.h"
+#include "gameplay.h"
+#include "creature_update.h"
+
+void boss57_charge(Creature *creature)
+{
+    Actor *player = controlled_actor;
+    RwV3d boss_pos, player_pos, *p;
+    float state;
+    float range;
+    float distance;
+    int mode;
+
+    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+    boss_pos.x = p->x; boss_pos.y = p->y; boss_pos.z = p->z;
+    p = player->attach ? actor_target_position(player->attach) : &player->pos;
+    player_pos.x = p->x;
+    player_pos.y = p->y;
+    player_pos.z = p->z;
+    range = creature->model_scale * 3.0f;
+    state = 0.0f;
+    actor_send_message(player, (Actor *)creature, 57, (int)&state, 0);
+    player_pos.y = boss_pos.y;      /* the plane test: the player's height is the boss's */
+    distance = vu0_distance(&boss_pos, &player_pos);
+    if (distance <= range && state < 1.0f) {
+        mode = 0;
+        if (creature->anim->clip - 41U < 2U && distance <= range * 0.9f)
+            actor_start_idle((Actor *)creature);
+    } else if (state == 2.0f) {
+        mode = 2;
+    } else if (creature->anim->clip == 42 && range < distance) {
+        mode = 2;
+    } else if (range * 1.2f < distance) {
+        mode = 2;
+    } else {
+        mode = 1;
+    }
+    actor_close_in_on_target((Actor *)creature, player, range, 0.0f, mode);
+}
