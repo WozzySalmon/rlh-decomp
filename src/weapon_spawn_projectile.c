@@ -45,16 +45,26 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
     Actor *wa = &w->actor;
     void *attach = wa->attach;
     int alt = (int)w->mode_flags < 0;
+    int type;
+    int trail;
     int hit = 0;
     int hit_actor = 0;
     int burst;
-    int type;
     RwV3d muzzle;
     RwMatrix M;
+    /* The frame is 448 bytes as the original's: actor_init stores a pointer into the
+     * stack (actor +0x518) when a shot is created below this function, so the frame's
+     * size shows in memory (verified: 144 bytes more moved it). Hence the shared
+     * scratch: the type-128 wave's two matrices, then the scatter's one; and vec (the
+     * trace's from, to, apoint, point; the aim's reply, n, fwd; the template's
+     * forward), which lives in scratch[1] and is dead before the wave uses it. */
+    RwMatrix scratch[2];
+    RwV3d *vec;
     Actor *shot;
     AmmoRecord *r;
     unsigned int mode;
 
+    vec = (RwV3d *)&scratch[1];
     if (alt) {
         burst = 1;
         if (w->alt_burst_limit >= 2)
@@ -72,7 +82,7 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
     if (position) {
         muzzle = *position;
     } else {
-        RwV3d from, to, apoint, point;
+        RwV3d *from = &vec[0], *to = &vec[1], *apoint = &vec[2], *point = &vec[3];
         float dx, dz;
         RwV3d *src;
         Actor *owner, *shooter;
@@ -87,15 +97,15 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
         } else {
             src = attach ? actor_target_position(attach) : &wa->pos;
         }
-        from.x = src->x;
-        from.y = muzzle.y;
-        from.z = src->z;
+        from->x = src->x;
+        from->y = muzzle.y;
+        from->z = src->z;
         dx = muzzle.x - src->x;
         dz = muzzle.z - src->z;
-        to.x = from.x + dx * 1.1f;
-        to.y = from.y + (muzzle.y - muzzle.y) * 1.1f;
-        to.z = from.z + dz * 1.1f;
-        res = weapon_trace(shooter, &from, &to, &hit_actor, &apoint, &point, 0, 0);
+        to->x = from->x + dx * 1.1f;
+        to->y = from->y + (muzzle.y - muzzle.y) * 1.1f;
+        to->z = from->z + dz * 1.1f;
+        res = weapon_trace(shooter, from, to, &hit_actor, apoint, point, 0, 0);
         if (res == 1)
             hit = 1;
         else if (res != 0)
@@ -105,18 +115,18 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
     if (dir) {
         matrix_from_direction(&M, dir);
     } else if (target && !position) {
-        RwV3d reply, n, fwd;
+        RwV3d *reply = &vec[0], *n = &vec[1], *fwd = &vec[2];
         RwV3d *f;
 
-        actor_send_message(target, wa, 0x7e, (int)&reply, 0);
-        n.x = reply.x - muzzle.x;
-        n.y = reply.y - muzzle.y;
-        n.z = reply.z - muzzle.z;
-        normalize_vu0(&n);
+        actor_send_message(target, wa, 0x7e, (int)reply, 0);
+        n->x = reply->x - muzzle.x;
+        n->y = reply->y - muzzle.y;
+        n->z = reply->z - muzzle.z;
+        normalize_vu0(n);
         f = attach ? (RwV3d *)((char *)path_point_position(attach) + 0x20) : &wa->forward;
-        fwd = *f;
-        if (0.96f < n.x * fwd.x + n.y * fwd.y + n.z * fwd.z)
-            matrix_from_direction(&M, &n);
+        *fwd = *f;
+        if (0.96f < n->x * fwd->x + n->y * fwd->y + n->z * fwd->z)
+            matrix_from_direction(&M, n);
         else
             matrix_copy(&M, attach ? (void *)path_point_position(attach) : (void *)&wa->right);
     } else {
@@ -124,34 +134,35 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
     }
 
     if (type == 128) {
-        RwMatrix R, wm;
+        RwMatrix *R = &scratch[0], *wm = &scratch[1];
 
-        R.flags = 0x20003;
-        R.right = wave_rows[0].v;
-        R.up = wave_rows[1].v;
-        R.at = wave_rows[2].v;
-        R.pos.x = 0.0f; R.pos.y = 0.0f; R.pos.z = 0.0f;
-        wm = M;
-        wm.pos = muzzle;
-        RwMatrixMultiply(&wm, &R, &wm);
+        R->flags = 0x20003;
+        R->right = wave_rows[0].v;
+        R->up = wave_rows[1].v;
+        R->at = wave_rows[2].v;
+        R->pos.x = 0.0f; R->pos.y = 0.0f; R->pos.z = 0.0f;
+        *wm = M;
+        wm->pos = muzzle;
+        RwMatrixMultiply(wm, R, wm);
         if (alt)
-            wave_add_near_alt(&wm);
+            wave_add_near_alt(wm);
         else
-            wave_add_near(&wm);
+            wave_add_near(wm);
     }
 
     if (burst >= 2) {
         float spread = (float)w->field_238 / 5.0f;
         int pitch = (int)(spread * rand_bell() * 2048.0f / 360.0f);
         int yaw = (int)(spread * rand_bell() * 2048.0f / 360.0f);
-        RwMatrix T;
+        RwMatrix *T = &scratch[0];
 
-        matrix_turn_y(&T, attach ? (RwMatrix *)path_point_position(attach) : (RwMatrix *)&wa->right, yaw);
-        matrix_turn_x(&M, &T, pitch);
+        matrix_turn_y(T, attach ? (RwMatrix *)path_point_position(attach) : (RwMatrix *)&wa->right, yaw);
+        matrix_turn_x(&M, T, pitch);
     }
 
     shot = ammo_create(type, &muzzle, &M);
     r = &((Ammo *)shot)->r;
+    trail = r->trail;
     r->sound_loop = actor_play_sound(r->wac, shot, 0, 0, 0.0f, 0.0f);
 
     mode = w->mode_flags;
@@ -181,19 +192,19 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
             }
         }
     } else {
-        int trail = r->trail;
         RwV3d *f = shot->attach ? (RwV3d *)((char *)path_point_position(shot->attach) + 0x20) : &shot->forward;
-        RwV3d fwd = *f;
+        RwV3d *fwd = &vec[0];
         int *to = (int *)r;
         int *from = (int *)tmpl;
         int i;
 
+        *fwd = *f;
         for (i = 0; i < AMMO_RECORD_SIZE / 4; i++)
             to[i] = from[i];
         r->trail = trail;
-        r->velocity.x = tmpl->speed * fwd.x;
-        r->velocity.y = tmpl->speed * fwd.y;
-        r->velocity.z = tmpl->speed * fwd.z;
+        r->velocity.x = tmpl->speed * fwd->x;
+        r->velocity.y = tmpl->speed * fwd->y;
+        r->velocity.z = tmpl->speed * fwd->z;
     }
 
     if (r->type == 110) {
@@ -220,6 +231,11 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
         ACTOR_FIELD(shot, Actor *, 0x27c) = target;
     }
 
+    /* The original holds the record's trail, the type, the muzzle's address and alt in s5 to
+     * s8 here; the message handler spills them and actor_init copies that stack into the
+     * shot (verified: the type 0x72 showed in the shot's +0x4f8). */
+    __asm__ __volatile__("move $21, %0\n\tmove $22, %1\n\tmove $23, %2\n\tmove $30, %3"
+                         : : "r"(trail), "r"(type), "r"(&muzzle), "r"(alt) : "$21", "$22", "$23", "$30");
     actor_send_message(shot, wa, 1, 0, 0);
     shot->owner = attach ? ((Attach *)attach)->parent : wa->owner;
 
