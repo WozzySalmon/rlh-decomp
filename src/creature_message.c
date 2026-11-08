@@ -25,7 +25,7 @@
 extern Actor *controlled_actor AT(0x410124);
 
 /* Fields of the creature record past what Creature names. */
-#define F(type, off) ACTOR_FIELD(self, type, off)
+#define F(type, off) (*(type *)((char *)rec + (off) - 0x168))
 #define AI(c) ((AiRecord *)(c)->link)
 /* The voice lip-sync record at 0x2b36c0 (creature_track): +0x10 the speaking creature, +0x14 and +0x18
  * two values copied from the message (verified use; roles open). */
@@ -39,6 +39,14 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
 {
     Creature *creature = (Creature *)actor;
     Actor *self = actor;
+    /* The frame is 272 bytes and saves s0-s6 as the original's (0x1215d8: addiu sp,-272; sd s6,224(sp)):
+     * the prologue's saved registers are the caller's, and actor_init copies the stack into an actor
+     * created below this call (explosion_spawn from ammo_detonate), so they show in memory (verified:
+     * the kind-19 actor's +0x4e8/+0x4f8). The original keeps actor+0x168 in s2 and a copy in s6
+     * (world-section case, +0xf70); rec2 and frame_pad reproduce the register count and frame size. */
+    char *rec = (char *)actor + 0x168;
+    char *rec2 = rec;
+    int frame_pad[4];
     int *id = (int *)data;
     float *fd = (float *)data;
     int *rep = (int *)reply;
@@ -46,6 +54,8 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     RwV3d v, w;
     int i, r;
 
+    __asm__("" : "+r"(rec2));
+    __asm__("" : : "r"(frame_pad) : "memory");
     if (!trigger_get(F(int, 0x208)) || (creature->state & 0x4000000)) {
         if (message < 0x70)
             return 1;
@@ -533,15 +543,15 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         else
             up_y = self->up.y;
         v.y = v.y + (0.0f <= up_y ? 1.0f : -1.0f);
-        ACTOR_WORLD_SECTION(self) = world_section_at_fn(&v, ACTOR_WORLD_SECTION(self));
+        (*(int *)(rec2 + 4)) = world_section_at_fn(&v, (*(int *)(rec2 + 4)));
         r = camera_section(&game_camera);
-        if (F(int, 0x22c) != 0 || r == -1) {
+        if (*(int *)(rec2 + 0xc4) != 0 || r == -1) {
             *id = 0;
             return 1;
         }
         i = 0;
-        if (ACTOR_WORLD_SECTION(self) != -1)
-            i = world_sections[ACTOR_WORLD_SECTION(self)].flags & 0xa;
+        if ((*(int *)(rec2 + 4)) != -1)
+            i = world_sections[(*(int *)(rec2 + 4))].flags & 0xa;
         if (i != 0) {
             *id = 0;
             return 1;
