@@ -8,18 +8,16 @@ void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float
     RwVideoMode info;
     WindowRect local;
     RwV2d window;
-    float tan_x, tan_y, divisor;
+    float tan_x, tan_y;
 
-    /* The first tangent is divided by f30, which the original never sets:
-     * it is the caller's value (0.75 in the replays), read here before
-     * anything can change it (verified: the disassembly's divide at
-     * 0x19fe60, which Ghidra shows as a move; x = 0.7698 for 60 degrees). */
-    __asm__ volatile("mov.s %0, $f30" : "=f"(divisor));
-
+    /* The first tangent is used as it is: 0x19fe60 is `mov.s $f22, $f0` on
+     * the disc (verified, the ELF). Savestates made with PCSX2's widescreen
+     * patch hold `div.s $f22, $f0, $f30` there, dividing by the 0.75 the
+     * patch also loads in camera_setup; that is the patch, not the game. */
     if (!game_view)
         return;
     camera->fov = fov_x;
-    tan_x = dptofp(tan(fptodp(fov_x * 0.5f * 0.017453292f))) / divisor;
+    tan_x = dptofp(tan(fptodp(fov_x * 0.5f * 0.017453292f)));
     tan_y = dptofp(tan(fptodp(fov_y * 0.5f * 0.017453292f)));
     RwEngineGetVideoModeInfo(&info, RwEngineGetCurrentVideoMode());
     if (!rect) {

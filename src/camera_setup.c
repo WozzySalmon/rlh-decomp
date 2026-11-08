@@ -45,13 +45,9 @@ void camera_setup(CameraActor *camera)
         actor->flags |= ACTOR_MOVED;
     }
     w->blend_used = w->blend;
-    /* The original loads 0.75 into $f30 here on every path (0x110840; Ghidra's
-     * listing shows it as a nop) and leaves it there: camera_set_view_window
-     * divides by $f30 (`div.s $f22,$f0,$f30` at 0x19fe60) without being
-     * passed it, and code after camera_setup may rely on it too (verified:
-     * without it the view window comes out as FLT_MAX). $f30 is deliberately
-     * not declared clobbered, so the compiler neither saves it nor uses it. */
-    __asm__ __volatile__("lui $8, 0x3f40\n\tmtc1 $8, $f30" : : : "$8");
+    /* 0x110838 and 0x110840 are nops on the disc (verified, the ELF);
+     * savestates made with PCSX2's widescreen patch load 0.75 into $f30
+     * there for camera_set_view_window's patched divide. Not the game. */
     if (w->blend == 0.0f)
         camera_set_view_window(&game_camera, 0, w->view_window, w->view_window, 1.4285715f);
     camera_set_word_38(&game_camera, w->spline);
