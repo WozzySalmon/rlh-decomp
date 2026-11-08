@@ -33,17 +33,44 @@ typedef struct RwBBox {
  * ATOMIC_* macros and water_mesh.h's WaterMeshAtomic read more of the same
  * records). */
 typedef struct RpGeometry {
-    char unknown_00[0x20];
+    char unknown_00[0x08];
+    unsigned int flags;          /* +0x08 geometry flags: bit 24 set: model_instance_setup skips the change check; bit 6 passed to the instance (low byte & 0x9f joins its packed word; verified use, roles inferred) */
+    unsigned short lock_flags;   /* +0x0c set by RpGeometryLock, cleared by model_instance_setup after it notes them (inferred) */
+    char unknown_0e[0x0a];
+    int morph_count;             /* +0x18 morph targets (1 or more; its low byte joins model_instance_setup's packed word; verified use, role inferred) */
+    char unknown_1c[0x04];
     unsigned char ***materials;  /* +0x20 the material list (inferred) */
+    char unknown_24[0x3c];
+    struct MeshHeader *mesh;     /* +0x60 the PS2 mesh header (verified: model_instance_setup; role inferred) */
 } RpGeometry;
 typedef struct RpAtomic {
     unsigned char type;          /* +0x00 RwObject type: 1 = atomic (verified) */
     unsigned char sub_type;      /* +0x01 */
     unsigned char flags;         /* +0x02 render flags (verified use) */
     unsigned char private_flags; /* +0x03 */
-    char unknown_04[0x14];
+    void *frame;                 /* +0x04 (verified: model_instance_setup passes it to RwFrameGetLTM) */
+    char unknown_08[0x10];
     RpGeometry *geometry;        /* +0x18 (verified use) */
+    char unknown_1c[0x2c];
+    void (*render)(void *atomic);   /* +0x48 the atomic's own render function (verified: overlay_atomic_render calls it) */
+    unsigned int instance_flags; /* +0x4c bit 0: its instance must be checked again; cleared by model_instance_setup (verified use, role inferred) */
+    short instance_a;            /* +0x50 compared with the cached instance's +0x3c (verified use, role open) */
+    short instance_b;            /* +0x52 compared with the cached instance's +0x40 (verified use, role open) */
+    char unknown_54[0x04];
+    float scale_a;               /* +0x58 times scale_b is a multi-morph instance's scale (verified use, role inferred) */
+    float scale_b;               /* +0x5c */
+    char unknown_60[0x0c];
+    void *pipeline;              /* +0x6c the atomic's render pipeline (verified: overlay_atomic_render swaps it) */
 } RpAtomic;
+
+/* The PS2 mesh header of a geometry (RpGeometry.mesh; verified offsets, roles inferred). */
+typedef struct MeshHeader {
+    unsigned int flags;          /* +0x00 picks the instance's draw type (model_instance_setup) */
+    unsigned short count;        /* +0x04 sizes the instance cache */
+    unsigned short word6;        /* +0x06 low half of the instance's packed word */
+    char unknown_08[0x04];
+    int record_offset;           /* +0x0c offset from the header of a record whose +0x18 pointer, plus 12, is the sphere atomic_apply_world_lights uses (verified use, role inferred) */
+} MeshHeader;
 
 /* A frame animation as anim_update reads it (inferred). */
 typedef struct FrameAnim {
@@ -69,6 +96,8 @@ void *RpGeometryUnlock(void *geometry);                                    /* 0x
 void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
 RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
 RwBBox *RwBBoxAddPoint(RwBBox *box, RwV3d *point);                         /* 0x23fac8 */
+void RpWorldForAllMaterials(void *world, void *callback, void *data);       /* 0x224430 */
+void rw_sky2_sector_add_light_to_vu_buffer(void *light, RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x233c80 (args from world_lights_for_atomic) */
 void RpClumpForAllAtomics(void *clump, void *callback, void *data);        /* 0x21d230: every caller ignores the result (RenderWare returns the clump) */
 void *RpClumpClone(void *clump);                                           /* 0x21c490 */
 void *RpClumpDestroy(void *clump);                                         /* 0x21d398 */
@@ -113,5 +142,85 @@ void RwFrameForAllObjects(void *frame, void *callback, void *data);     /* 0x243
 void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix) AT(0x23c788);
 void RwMatrixMultiply(RwMatrix *dst, void *a, void *b);      /* 0x23d018: args inferred */
 void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix) AT(0x23f4a0);
+
+/* The block RxPipelineExecute is given (at +0xc), which rw_im3d_get_stash
+ * hands out (offsets verified from the stores in shadow_blend_projected and
+ * particle_pipeline_submit; roles inferred). */
+typedef struct PipelineStash {
+    unsigned short count;        /* +0x00 vertex count */
+    char unknown_02[0x02];
+    void *vertices;              /* +0x04 */
+    int stride;                  /* +0x08 bytes per vertex (12 for shadows, 8 for particles; inferred) */
+    int unknown_0c;              /* +0x0c cleared (open) */
+    RwMatrix *matrix;            /* +0x10 the transform */
+    unsigned int index_count;    /* +0x14 shadow_blend_projected sets it to the count; particle_pipeline_submit leaves it (open) */
+    char unknown_18[0x14];
+    void *pipeline;              /* +0x2c */
+    int primitive;               /* +0x30 3 (open) */
+    int unknown_34;              /* +0x34 cleared (open) */
+    unsigned int count_38;       /* +0x38 */
+} PipelineStash;
+
+/* The draw pass: render states, immediate mode, cameras and the PS2 pipeline
+ * (names from the export; argument lists inferred from the calls). */
+int RwRenderStateGet(int state, void *value);                  /* 0x23b820: stores the state's value at *value */
+int RwRenderStateSet(int state, int value);                    /* 0x23b848 */
+int capture_get_raster(void);                                  /* 0x18a8e8: the word at 0x410104, the screen capture's raster (verified: its definition; the name is the export's) */
+int RwIm2DRenderPrimitive(int primitive, void *vertices, int count);   /* 0x23b8d0 */
+float RwIm2DGetFarScreenZ(void);                               /* 0x23b810 */
+int RwCameraBeginUpdate(void *camera);                         /* 0x241d20: 0 when it fails */
+void *RwCameraEndUpdate(void *camera);                         /* 0x241d40 */
+void *RwCameraClear(void *camera, void *colour, int flags);    /* 0x241d60 */
+void *RwFrameUpdateObjects(void *frame);                       /* 0x2436a8 */
+void *RpClumpRender(void *clump);                              /* 0x21d2e0 */
+RwMatrix *RwMatrixTranslate(RwMatrix *m, RwV3d *translation, int combine);   /* 0x23cb70 */
+RwMatrix *RwMatrixCreate(void);                                /* 0x23cf90 */
+RwMatrix *RwMatrixRotate(RwMatrix *m, RwV3d *axis, float degrees, int combine);   /* 0x23d0b8 */
+int RwMatrixDestroy(RwMatrix *m);                              /* 0x23cf58 */
+PipelineStash *rw_im3d_get_stash(void);                        /* 0x2605c0: the immediate-mode 3D stash (open) */
+int RxPipelineExecute(void *pipeline, void *data, int flags);   /* 0x268368 */
+extern int true_ts_clipper AT(0x410fe4);                       /* the same for the ts clipper (inferred from bolt_node_write_draw_params, which tests both)  */
+extern int true_tl_clipper AT(0x410fe8);                       /* the clipper rwsky_select_true_tl_clipper last selected (inferred: callers restore it) */
+void rwsky_select_true_tl_clipper(int selected);               /* 0x255878 */
+int rwsky_get_true_tl_clipper(void);                           /* 0x255888: the selected value (inferred from bolts_draw, which hands it back) */
+int rwsky_get_true_ts_clipper(void);                           /* 0x255870 */
+void rwsky_select_true_ts_clipper(int selected);               /* 0x255860 */
+void *rwsky_dma_open_packet(unsigned int flags, int offset);   /* 0x24adb8 (open) */
+void rw_sky2_texcache_select_raster(void *raster, int a1);     /* 0x25f068 */
+
+/* A RenderWare frame: its modelling matrix at +0x10 and world matrix at
+ * +0x50 (verified: shadow_camera_look_along, shadow_camera_set_origin). */
+typedef struct RwFrame {
+    char unknown_00[0x10];
+    RwMatrix modelling;          /* +0x10 */
+    RwMatrix ltm;                /* +0x50 */
+} RwFrame;
+
+/* A RenderWare camera as the shadow code reads it. */
+typedef struct RwCamera {
+    char unknown_00[0x04];
+    RwFrame *frame;              /* +0x04 the camera's frame (verified: shadow_camera_set_origin) */
+    char unknown_08[0x18];
+    RwMatrix view_matrix;        /* +0x20 (verified: automap_label_draw copies it whole to transform a point)  */
+    void *raster;                /* +0x60 the raster it draws into (verified: the blur passes set it) */
+    char unknown_64[0x04];
+    float view_window_x;         /* +0x68 (inferred: RwCameraSetViewWindow's first value) */
+    char unknown_6c[0x14];
+    float near_plane;            /* +0x80 (verified: level.h) */
+    float far_plane;             /* +0x84 (inferred: the shadow camera sets it to twice the range) */
+} RwCamera;
+
+
+/* The overlay pass's RenderWare calls (ui_camera_begin, hud_end; arguments verified from the calls). */
+typedef struct RwRGBAReal { float red, green, blue, alpha; } RwRGBAReal;   /* 16 bytes */
+typedef struct RwBBoxBounds { RwV3d sup; RwV3d inf; } RwBBoxBounds;       /* a world's bounds as RpWorldCreate reads them */
+void *RwRasterCreate(int width, int height, int depth, int type) AT(0x245890);
+void *RwRasterSubRaster(void *sub, void *raster, void *rect) AT(0x245a48);
+void *RwCameraSetViewOffset(void *camera, RwV2d *offset) AT(0x241e28);
+void *RpWorldCreate(RwBBoxBounds *bounds) AT(0x223a38);
+void *RpWorldAddCamera(void *world, void *camera) AT(0x2254a0);
+void *RpWorldRemoveCamera(void *world, void *camera) AT(0x225430);
+int RpWorldDestroy(void *world) AT(0x223898);
+void rw_sky2_texcache_lock_raster(void *raster, int a1) AT(0x25f5c8);   /* the PS2 driver's raster lock (inferred) */
 
 #endif

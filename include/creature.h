@@ -194,9 +194,20 @@ extern AttackRow creature_idle_fidget_clips[] AT(0x2b4e18);   /* idle fidgets (c
 typedef struct FormationRow {
     int squad;                   /* +0x00 the squad index a script gave it (formation_set_data; verified) */
     float spacing;               /* +0x04 spacing scale / speed factor (verified; role inferred) */
-    char unknown_08[0x08];       /* +0x08 open (a member list pointer is at +0x0c: formation_limit_speed) */
+    float speed;                 /* +0x08 the formation's speed factor, 1.0 when none (formation_speed; verified) */
+    struct FormationNode *members;   /* +0x0c the head of its member list, ordered by rank; 0 none (creature_join_formation, formation_leave; verified) */
 } FormationRow;
 extern FormationRow formation_rows[32] AT(0x2b5830);
+
+/* A formation member node, 16 bytes, 64 of them at 0x2b5a30 (formation_free_slot,
+ * creature_join_formation, formation_leave; verified). A free node has creature 0. */
+typedef struct FormationNode {
+    struct Creature *creature;   /* +0x00 the member; 0 free */
+    struct FormationNode *next;  /* +0x04 the next member in its list */
+    struct FormationNode *prev;  /* +0x08 the previous member (not kept for the head of a list that was just inserted before; as the original) */
+    int rank;                    /* +0x0c its place in the list: 0 for the leader, one more than its predecessor */
+} FormationNode;
+extern FormationNode formation_nodes[64] AT(0x2b5a30);
 
 extern int creature_spawned_count AT(0x40f53c);   /* live spawned creatures (inferred; readers not traced) */
 
@@ -253,6 +264,8 @@ extern int creature_jump_next AT(0x40f660);   /* the next record to take, round 
 void creature_jump_land(Creature *creature);            /* 0x116a10 */
 void creature_jump_start(Creature *creature, RwV3d *velocity);    /* 0x116c70 (args inferred) */
 void creature_release_vermin(Creature *creature);       /* 0x11e178 */
+int formation_index_of(Creature *creature);              /* 0x125f58: the formation it leads, -1 none */
+int formation_free_slot(Creature *creature);            /* 0x125f98: the node already holding it, else the first free one; -1 none */
 void formation_leave(Creature *creature);               /* 0x126760 */
 float formation_speed(Creature *creature);              /* 0x1269c0: the animation rate its formation asks of it */
 void creature_death_spawn(Creature *creature);          /* 0x11e560 */
@@ -348,7 +361,9 @@ typedef struct GunFireData {
     int word_48;                 /* +0x48 1 (verified; role open) */
     char unknown_4c[0x04];
     int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
-    char unknown_54[0xac];
+    char unknown_54[0x4c];
+    int word_a0;                 /* +0xa0 315 in creature_gun_shoot's record (verified; role open) */
+    char unknown_a4[0x5c];
 } GunFireData;
 RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
 float creature_clip_travel_length(AnimState *anim, int clip);   /* 0x1c1428: the length of the tracked bone's displacement across the clip (the port's notes: inferred) */

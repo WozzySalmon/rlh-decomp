@@ -27,5 +27,15 @@ void ingame_menu_input_automap_tab(MenuView *view); /* 0x16bc40 */
 void ingame_menu_input_journal_tab(MenuView *view); /* 0x16bcc8 */
 void ingame_menu_draw(MenuView *view);        /* 0x16a4e0 */
 void automap_open_screen(MenuView *view);     /* 0x16bb60 */
+void ingame_menu_tabs_draw(MenuView *view);   /* 0x16a638 */
+void automap_page_draw(MenuView *view);       /* 0x16a858 */
+void ingame_menu_combine_tab_draw(MenuView *view);   /* 0x16a9a0 */
+void ingame_menu_items_tab_draw(MenuView *view);     /* 0x16ab98 */
+void ingame_menu_weapons_tab_draw(MenuView *view);   /* 0x16ad18 */
+void ingame_menu_journal_tab_draw(MenuView *view);   /* 0x16ae98 */
+void ingame_menu_goals_tab_draw(MenuView *view);     /* 0x16b0e8 */
+void inv_quick_slots_draw(MenuView *view);           /* 0x16b338 */
+void screen09_draw(void);                            /* 0x16be28 */
+void screen18_draw(void);                            /* 0x16bf60 */
 
 #endif

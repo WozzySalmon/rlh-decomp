@@ -58,7 +58,8 @@ typedef struct AutomapFloor {
     float min_z;                 /* +0x1ac */
     float max_z;                 /* +0x1b0 */
     unsigned short vertex_count; /* +0x1b4 (verified) */
-    char unknown_1b6[0x06];
+    char unknown_1b6[0x02];
+    RpAtomic *object;            /* +0x1b8 an object of the floor whose frame's matrix turns and shifts labels and locks (automap_label_draw reads +4 and then the frame's modelling matrix; inferred) */
     AutomapGeometry *geometry;   /* +0x1bc the floor's geometry; 0 when none (verified) */
     RwV3d *vertices;             /* +0x1c0 raw geometry vertices, 12 bytes each (verified) */
     char unknown_1c4[0x04];      /* the original vertex colours (open) */
@@ -95,8 +96,8 @@ typedef struct AutomapList {
 extern AutomapList automap_states AT(0x2e03a8);   /* one node per game state; data is its AutomapSection array */
 
 /* A legend entry, a label and a lock as saved. */
-typedef struct AutomapLegend { char unknown_00[0x08]; int index_a; int index_b; } AutomapLegend;   /* +0x08, +0x0c */
-typedef struct AutomapLabel { char unknown_00[0x10]; RwV3d position; char unknown_1c[0x04]; int index; char unknown_24[0x0c]; } AutomapLabel;   /* position +0x10, index +0x20 */
+typedef struct AutomapLegend { char *name; char *text; int index_a; int index_b; } AutomapLegend;   /* name +0x00, text +0x04 (verified: automap_label, automap_legend_draw), index_a +0x08, index_b +0x0c */
+typedef struct AutomapLabel { char *name; char unknown_04[0x0c]; RwV3d position; char unknown_1c[0x04]; int index; char unknown_24[0x0c]; } AutomapLabel;   /* position +0x10, index +0x20 */
 
 /* A state's per-floor saved record, 0x40 bytes; an array in a node's data. */
 typedef struct AutomapSection {
@@ -146,5 +147,9 @@ int automap_persist_load(char *buffer);           /* 0x1681a8 */
 int automap_persist(int flags, char *buffer);
 unsigned int adler32(unsigned int adler, const void *data, int length);   /* 0x1641b8 */
 void automap_remove_lock(RwV3d *position);   /* 0x165560 */
+void automap_locks_draw(AutomapList *list);   /* 0x166e58 */
+void automap_legend_draw(AutomapList *list);  /* 0x1670a8 */
+void automap_label_draw(char *text, RwV3d *position);   /* 0x167168: turns *position into the screen position as it goes (verified) */
+void automap_labels_draw(AutomapList *list);  /* 0x1674b8 */
 
 #endif

@@ -44,6 +44,8 @@ typedef struct MenuView {
 #define MENU_PAGE_GOALS   4
 #define MENU_PAGE_JOURNAL 5
 
+int inv_description_active(void);              /* 0x1787e0: R2 held with a weapon carried: the weapons page shows the description */
+void inventory_list_rows(int *list);         /* 0x175ea0: the seven list entries around the cursor */
 void inventory_cursor_reset(void);            /* 0x177280 */
 int inventory_use_selected(void);             /* 0x1772e0 */
 void inventory_set_weapon_cursor(int order);  /* 0x175dd8 */

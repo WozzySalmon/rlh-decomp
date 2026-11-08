@@ -115,6 +115,14 @@ void automap_clear_flag(void);                 /* 0x165648 */
 void message_box_show(char *text, int a1, int a2, int a3, int a4);   /* 0x16a2d8: passes its arguments to message_box_set; the five-argument form is verified from callers and the definition's untouched argument registers (inferred roles) */
 void receipt_show(struct ContainerItem *items, int count);   /* 0x16a350: passes its arguments to receipt_set (inferred) */
 void keypad_open(struct Actor *target, int code);   /* 0x16a390: passes its arguments to keypad_setup (inferred) */
+/* The main menu's and the continue screen's draw state (verified addresses; roles inferred). */
+extern unsigned char menu_label_colour[4] AT(0x40fc18);   /* the main menu labels' colour; its alpha byte is rewritten for each label */
+extern unsigned char continue_colour[4] AT(0x40fc10);     /* the continue screen's text colour (alpha rewritten) */
+extern int continue_message_id AT(0x40fc88);              /* the continue screen's message (a string_lookup id into continue_messages); 0 none */
+extern char continue_messages[] AT(0x3bdbe0);             /* the offset table string_lookup reads it from (open) */
+void screen32_draw(void);                      /* 0x1695a0: the main menu's draw */
+void screen35_draw(void);                      /* 0x169290: the continue screen's draw */
+
 int inv_quick_slots_active(void);
 
 
@@ -132,8 +140,10 @@ extern CardPrompt card_prompt_state AT(0x41e620);
 extern char *strings_res __attribute__((section(".data")));
 
 int sceCdReadClock(void *clock);              /* library: fills 8 bytes with the disc clock */
-int screen_depth(void);                       /* 0x16f0e8: how many screens are stacked (inferred) */
+void screen_sprite_draw(int index);           /* 0x1d1148: draws the sprite in table slot index (inferred) */
+int screen_depth(void);                    /* 0x16f0e8: how many screens are stacked (inferred) */
 void card_prompt(char *text, int style, int c, int d);   /* 0x17ba98 */
+void screen46_draw(void);                      /* 0x17b5f0: the memory-card message's draw */
 void screen37_input(void);
 void screen37_enter(void);
 void screen36_enter(void);
@@ -147,7 +157,7 @@ extern int screen_top AT(0x40fc80);                  /* the top screen's number 
 extern int screen_stack[] AT(0x41dfe0);              /* the stacked screens' numbers, screen_count of them (verified: screen63_input) */
 /* One entry of the screen table (0x30fa80, a pointer per screen number). */
 typedef struct ScreenEntry {
-    char unknown_00[0x04];
+    void (*draw)(void);          /* +0x00 run by frontend_draw each frame for the top screen; 0 none (verified: frontend_draw) */
     void (*input)(void);         /* +0x04 run every update while the screen is on top; 0 none (verified: death_push) */
     void (*enter)(void);         /* +0x08 run when the screen becomes the top; 0 none (verified: screen_run_enter) */
     void (*exit)(void);          /* +0x0c run when it stops being the top; 0 none (verified: screen_run_exit) */

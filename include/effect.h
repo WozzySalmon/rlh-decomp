@@ -8,6 +8,7 @@
 #include "maths.h"
 #include "actor.h"
 #include "path.h"
+#include "renderware.h"
 
 /* One part of an effect: an emitter with the particle it throws (8 bytes,
  * effect definition +0x24; verified: effect_create). */
@@ -29,11 +30,33 @@ typedef struct EmitterDef {
     char unknown_00[0x68];
     float base;                  /* +0x68 first timer value, plus a random share of range (verified) */
     float range;                 /* +0x6c (verified) */
-    char unknown_70[0x3c];
+    char unknown_70[0x38];
+    unsigned int flags;          /* +0xa8 bit 1: the emitter starts over when its timer runs out, rather than ending (verified: effect_update) */
 } EmitterDef;
 
 /* A particle definition: 0x60 bytes (verified: effect_particle_def_by_index). */
-typedef struct ParticleDef { char unknown_00[0x60]; } ParticleDef;
+/* A keyframe curve: a count and the keys (8 bytes for curve_scalar: time, value; 12 for curve_range: time, a, b; 16 for curve_vector: x, y, z, time). The keys are sorted by time (verified: the three lookups). */
+typedef struct Curve {
+    int count;                   /* +0x00 (verified) */
+    float *keys;                 /* +0x04 (verified) */
+} Curve;
+float curve_scalar(Curve *curve, float t);                   /* 0x17de60: the value at t, interpolated between the two keys around it */
+float curve_range(Curve *curve, float t);                    /* 0x17def8: a random value between the two interpolated values (VU0's R register) */
+void curve_vector(Curve *curve, float t, float *out);        /* 0x17dfe8: out[0..2] interpolated */
+
+typedef struct ParticleDef {
+    char unknown_00[0x20];
+    float gravity;               /* +0x20 y acceleration is -gravity x 4.9 (verified: particle_step; role inferred) */
+    float unknown_24;            /* +0x24 the second component of particle_step's VU vector (its vf1.y); the drag factor (verified use, role inferred) */
+    float frame_rate;            /* +0x28 frames a second, scaled by the particle's age (verified use) */
+    char unknown_2c[0x08];
+    Curve size_curve;            /* +0x34 the size over the particle's life (count +0x34, keys +0x38; verified) */
+    Curve rotation_curve;        /* +0x3c scalar curve over the life that scales the particle's rotation (verified use in particle_upload; role inferred) */
+    Curve alpha_curve;           /* +0x44 scalar curve of the particle's fourth colour value (verified use; role inferred) */
+    Curve colour_curve;          /* +0x4c vector curve of its colour (verified use; role inferred) */
+    unsigned int flags;          /* +0x54 bits 10-11 (0xc00) pick the packet's second kind (particle_upload; verified), bits 1-2 drag by speed (1: |v|, 2/3: |v|^2), bits 3-4 the size factor (1: x size, 2: x size^2), bit 5 the frame follows the life (verified: particle_step; meanings inferred) */
+    char unknown_58[0x08];
+} ParticleDef;
 
 /* An emitter running in an effect: 0x20 bytes from the free list (verified). */
 typedef struct EmitterRun {
@@ -47,10 +70,35 @@ typedef struct EmitterRun {
 } EmitterRun;
 
 /* A live particle: only the link is known (verified: effect_stop). */
+/* A texture record of the effect system: 20 bytes. */
+typedef struct EffectTexture {
+    int raster;                  /* +0x00 what RwRenderStateSet(1, ...) binds (verified: effects_draw_particles) */
+    char unknown_04[0x0c];
+    unsigned int flags;          /* +0x10 bit 0: used by a visible particle this frame (verified) */
+} EffectTexture;
+
+typedef struct FrameSet {
+    int count;                   /* +0x00 the number of frames (verified: particle_step) */
+    int *textures;               /* +0x04 per frame, an index into the texture table (EffectSystem.textures; verified: effect_depth_sort) */
+} FrameSet;
 typedef struct Particle {
-    char unknown_00[0x4c];
+    RwV3d position;              /* +0x00 (verified) */
+    float life;                  /* +0x0c seconds left; 0 = ended (verified: particle_step) */
+    RwV3d velocity;              /* +0x10 (verified) */
+    float life_total;            /* +0x1c (verified) */
+    float view_position[3];      /* +0x20 the position in view or world space, written by effect_depth_sort (verified) */
+    int frame_offset;            /* +0x2c (verified: particle_step; role inferred) */
+    int frame;                   /* +0x30 the current frame (verified) */
+    float base_size;             /* +0x34 (verified) */
+    float size;                  /* +0x38 base_size x the size curve at the age, not below 0 (verified) */
+    float rotation_scale;        /* +0x3c times the rotation curve; the rotation is that plus rotation_base, in degrees (verified use in particle_upload; role inferred) */
+    float rotation_base;         /* +0x40 */
+    ParticleDef *def;            /* +0x44 (verified) */
+    FrameSet *frames;            /* +0x48 (verified) */
     struct Particle *next;       /* +0x4c next in the instance's particle list (verified) */
-    char unknown_50[0x10];       /* open: the record's size is not known here */
+    struct Particle **prev_link; /* +0x50 the pointer that points at this one (verified: particle_free) */
+    unsigned int draw_bits;      /* +0x54 bits 0-1 go into the packet's fourth position word (particle_upload; verified, role open) */
+    char unknown_58[0x08];       /* open: the record is 0x60 bytes (particle_alloc) */
 } Particle;
 
 #define EFFECT_PREV_VALID 2      /* flags: prev_pos holds a position (verified: effect_set_matrix) */
@@ -66,34 +114,47 @@ typedef struct EffectInstance {
     Particle *particles;         /* +0x58 (verified) */
     struct EffectInstance *next; /* +0x5c next in the active list, or in the free list (verified) */
     struct EffectInstance *prev; /* +0x60 (verified) */
-    char unknown_64[0x04];
+    struct EffectInstance *sort_next;   /* +0x64 the other chain effect_depth_sort can walk (verified use; role open) */
     int section;                 /* +0x68 the world section it is in, kept as a hint (verified) */
     unsigned short generation;   /* +0x6c 1 to 0x7fff, 0 when free (verified) */
     unsigned short flags;        /* +0x6e EFFECT_* (verified) */
 } EffectInstance;
+
+/* A visible particle with its depth: what effect_depth_sort collects (8 bytes; verified). */
+typedef struct DepthEntry {
+    float depth;
+    Particle *particle;
+} DepthEntry;
 
 /* The system's tables and lists, at 0x313038 (verified offsets). */
 typedef struct EffectSystem {
     int particle_def_count;      /* +0x00 */
     int emitter_def_count;       /* +0x04 */
     int effect_count;            /* +0x08 */
-    char unknown_0c[0x04];
+    int texture_count;           /* +0x0c the number of records in `textures` (verified: effects_draw_particles) */
     ParticleDef *particle_defs;  /* +0x10 */
     EmitterDef *emitter_defs;    /* +0x14 */
     EffectDef *effects;          /* +0x18 sorted by name */
-    char unknown_1c[0x0c];
+    EffectTexture *textures;     /* +0x1c table (verified: effect_depth_sort) */
+    int particle_count;          /* +0x20 the size of the particle pool (verified: particle_alloc) */
+    char unknown_24[0x04];
     unsigned int instance_count; /* +0x28 */
-    char unknown_2c[0x0c];
+    char unknown_2c[0x04];
+    Particle *particle_pool;     /* +0x30 (verified) */
+    char unknown_34[0x04];
     EffectInstance *instances;   /* +0x38 */
-    char unknown_3c[0x04];
+    Particle *particle_free;     /* +0x3c free list (verified) */
     EmitterRun *emitter_free;    /* +0x40 free list */
     EffectInstance *instance_free; /* +0x44 free list */
-    char unknown_48[0x04];
+    struct DepthEntry *sorted;   /* +0x48 effect_depth_sort writes (depth, particle) pairs here (verified) */
     EffectInstance *active;      /* +0x4c head of the active list (newest first) */
 } EffectSystem;
 extern EffectSystem effect_system AT(0x313038);
 /* The next generation stamp (1 to 0x7fff; verified: effect_instance_alloc). */
 extern int effect_generation AT(0x410010);
+extern int effect_solo_emitter AT(0x410028);    /* an emitter definition index; when not negative only emitters of that definition spawn particles (effect_update; verified use, role inferred) */
+extern int particle_random_seed AT(0x410004);   /* the pseudo-random seed particle_alloc steps (verified) */
+extern float particle_live AT(0x410014);        /* particle_free subtracts 1.0 from it (verified; the matching add is elsewhere) */
 
 EffectDef *effect_find(const char *name);                    /* 0x17ef80 */
 int effect_name_compare(const char *a, const char *b);       /* 0x17de20 */
@@ -104,6 +165,9 @@ ParticleDef *effect_particle_def_by_index(int index);        /* 0x17e0c0 */
 EmitterRun *emitter_run_init(void);                          /* 0x17e490 */
 void emitter_free(EmitterRun *run);                          /* 0x17e4e0 */
 void particle_free(Particle *particle);                      /* 0x17e1c0 */
+Particle *particle_alloc(void);                              /* 0x17e0f8 */
+void particle_step(Particle *particle, float step);          /* 0x17e208 */
+int effect_depth_sort(float threshold, EffectInstance *first, RwMatrix *camera, long walk_other);   /* 0x17d468: counts the particles at or past the depth; returns the count */
 int effect_create(const char *name, int section);            /* 0x17d610: a handle, 0 on failure */
 int effect_handle_from_ptr(EffectInstance *instance);        /* 0x17cb68 */
 EffectInstance *effect_ptr_from_handle(int handle);          /* 0x17cbc0 */
@@ -157,4 +221,34 @@ extern int effect_record_count AT(0x4109e8);
 extern EffectRecord *effect_records AT(0x4109b4);
 
 
+int effect_alive(int handle);                                /* 0x17db18: 0 live, 2 dead */
+int effect_follow_update(void);                              /* 0x17c310: returns 0 */
+int effects_update(float step);                              /* 0x17d3d8: returns 0 */
+extern void *particle_pipeline AT(0x40f970);                /* the particles' RenderWare pipeline; 0 until particle_pipeline_create (verified use) */
+extern DepthEntry *particle_submitted AT(0x40f974);         /* the list particle_pipeline_submit last drew (verified: stored) */
+extern RwMatrix *particle_matrix AT(0x40f97c);              /* the identity matrix it draws with, made on first use (verified) */
+void particle_pipeline_submit(DepthEntry *list, int count);   /* 0x152f58: draws the particles of the list (argument types inferred from effects_draw_particles) */
+void effects_draw_particles(DepthEntry **list, int first, int count);   /* 0x17db78: draws count entries from first on */
+void effect_update(EffectInstance *instance, float step);    /* 0x17f120 */
+void emitter_spawn(EmitterRun *run, float step, EffectInstance *instance);   /* 0x17e4f8 */
+
+/* The 2048-step sine table particle_upload turns a rotation with (verified: indexed by degrees x 2048 / 360; filled elsewhere). */
+extern float particle_sin_table[2048] AT(0x311038);
+/* Offset of the PS2 raster data in a RwRaster; its words +8 and +0xc are copied into each particle's packet (verified use in particle_upload; role inferred). */
+extern int raster_gs_offset AT(0x410fa0);
+
+/* What particle_upload fills: the draw lists' count and the output arrays, one entry per particle (offsets verified; roles inferred). */
+typedef struct ParticleCount {
+    char unknown_00[0x04];
+    unsigned int count;          /* +0x04 */
+} ParticleCount;
+typedef struct ParticleUpload {
+    ParticleCount **header;      /* +0x00 the first word of what it points at is a ParticleCount */
+    char unknown_04[0x04];
+    float *positions;            /* +0x08 4 words a particle: x, y, z, and the packet bits (draw_bits & 3) */
+    float *colours;              /* +0x0c 4 floats: the colour curve's x, y, z, then the alpha curve */
+    float *shapes;               /* +0x10 4 floats: cos, sin of the rotation, then the size x 0.5 twice */
+    unsigned long long *packets; /* +0x14 16 bytes a particle: a tag, then the raster words */
+} ParticleUpload;
+int particle_upload(ParticleUpload *upload);                  /* 0x152980: returns 1 */
 #endif

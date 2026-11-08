@@ -49,4 +49,7 @@ extern int text_line_count AT(0x4109dc);
 int language_get(void);                          /* 0x1eb5e8: the export's name; it returns the number of text lines (text_line_count), not a language (verified: src/language_get.c) */
 char *inner_thought_find(int id);                /* 0x1eb5a0: the export's name; it returns the text of the line with that id, 0 if none (verified: src/inner_thought_find.c) */
 
+void text_set_clip(int x, int y, int height, int width);     /* 0x1b10f0 (argument order from matanim_text_draw: 0, 0, the raster's height, width; open) */
+void text_from_fb_x(int x, int y);                          /* 0x1b10b0 (the export's name; takes the text's x and y; open) */
+char *text_layout(char *text, int a1, int mode, int a3, float scale, void *raster);   /* 0x1b2078 (arguments from matanim_text_draw; open) */
 #endif

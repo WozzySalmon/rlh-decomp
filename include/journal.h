@@ -62,4 +62,17 @@ void journal_page_input(void);   /* 0x179e40 */
 void journal_add_record(JournalNode **list, int kind, int value_base, int id, int kind1_extra, int kind2_extra, int kind0_extra, int *rect);   /* 0x17a0f0 */
 void journal_add_entry(int kind, int value, int id, int kind1_extra, int kind2_extra, int kind0_extra);   /* 0x17a2d8 */
 int journal_serialize(char *buffer, int mode);   /* 0x17a498 */
+/* The journal's draw colours (RGBA bytes, verified bytes at each address). */
+extern unsigned char journal_row_colour_dim[4] AT(0x40ff88);      /* 128, 128, 128, 128: the rows other than the selected one */
+extern unsigned char journal_row_colour_bright[4] AT(0x40ff90);   /* 255, 255, 255, 255: the selected row and the open entry's text */
+extern unsigned char journal_heading_colour[4] AT(0x40ffa0);      /* 64, 64, 128, 255: the list's two headings */
+extern int journal_icon_table[] AT(0x3c1060);       /* per node value: nonzero means the row draws that value as a picture (a screen_rect_draw texture slot), zero a number (verified use in journal_rows_draw; the table's size is open) */
+extern char journal_bodies[] AT(0x3bce88);          /* the offset table string_lookup reads an open entry's text from (verified use) */
+
+void journal_entry_draw(int body, int *rect, int scroll);   /* 0x1792b8: the entry's text in the rect {x, y, width, height}, scrolled up by `scroll` */
+void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_rect, int *text_rect, int scroll, int picture_width, int picture_height);   /* 0x179378 (scroll is unused) */
+void journal_entry_view_draw(void);   /* 0x1795b8 */
+void journal_list_draw(void);         /* 0x179610 */
+void goal_list_draw(void);            /* 0x1797d0 */
+void journal_page_draw(void);         /* 0x179a20 */
 #endif

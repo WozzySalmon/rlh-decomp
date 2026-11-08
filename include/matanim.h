@@ -55,6 +55,83 @@ void matanim_uv_update(void);     /* 0x151278 */
 void matanim_rgb_update(void);    /* 0x1514b8 */
 void matanim_update(void);   /* 0x1517f8 */
 
+/* ---- The loader (matanim_load and its command handlers) ---- */
+
+/* The slot table, 0x800 entries of 8 bytes at 0x2c33fc: a material's animation
+ * slot (its index is kept in the material by the plugin). The bytes the
+ * handlers use are verified; the rest open. */
+typedef struct MatanimSlot {
+    char unknown_00[3];
+    unsigned char flip;          /* +0x03 index of the material's flip / UV entry in its section's tables; 0 none (verified) */
+    unsigned char actor;         /* +0x04 index of its colour / actor entry (matanim_rgbs); 0 none (verified) */
+    unsigned char option;        /* +0x05 byte set by matanim_cmd_set_slot_option_byte (verified; role open) */
+    char unknown_06[2];
+} MatanimSlot;
+extern MatanimSlot matanim_slots[0x800] AT(0x2c33fc);
+extern int matanim_stream_offset AT(0x2c33f8);    /* read offset into the data being loaded; matanim_load clears it (verified) */
+
+/* The loader's state while it parses one texture's commands (verified
+ * addresses, roles inferred from the handlers' names): the text overlay
+ * drawn onto the texture, and the flip entry being built, which
+ * matanim_flip_commit copies into the section's table. */
+extern char *matanim_text AT(0x2cec00);          /* the overlay's string (menu memory) */
+extern int matanim_text_x AT(0x2cec04);
+extern int matanim_text_y AT(0x2cec08);
+extern int matanim_text_align AT(0x2cec0c);      /* 0: layout mode 6, else 4 */
+extern int matanim_text_colour AT(0x2cec10);     /* its low byte becomes the current font */
+extern MatanimFlip matanim_flip_builder AT(0x2cec18);   /* also holds the "text word" (period) and "option byte" (state) the command names call text settings */
+extern char matanim_uv_builder[0x1c] AT(0x2cec70);      /* cleared per texture; role open */
+extern char matanim_rgb_builder[0x1c] AT(0x2cec90);     /* cleared per texture; role open */
+
+/* The search record matanim_find_material_by_texture hands its callbacks (verified: 0x150280). */
+typedef struct MatanimSearch {
+    char *name;                  /* +0x00 the texture name sought */
+    int found;                   /* +0x04 set when a material matched */
+    void *material;              /* +0x08 the material that matched */
+} MatanimSearch;
+void *matanim_material_match_texture_cb(void *material, MatanimSearch *search);   /* 0x150280: RpWorldForAllMaterials callback */
+void *matanim_atomic_match_texture_cb(void *atomic, MatanimSearch *search);       /* 0x1502e8: RpClumpForAllAtomics callback */
+void matanim_section_table_clear(int section);                                /* 0x14ff40 */
+void matanim_section_table_release(int section);                              /* 0x14ff60 */
+
+int matanim_get_slot_index(void *material);                                  /* 0x150240: -1 when none */
+int matanim_slot_alloc(void *material, int section);                          /* 0x150078 */
+int matanim_flip_add(MatanimFlip *entry, int section);                        /* 0x14fe80: 1 on success */
+int matanim_flip_entry_find_free(int section);                                /* 0x1500d8 */
+int matanim_actor_entry_find_free(int section);                               /* 0x150120 */
+void matanim_stream_read_bytes(void *dst, void *stream, int count);          /* 0x150168 */
+void *matanim_find_material_by_texture(char *name, int section);             /* 0x150320 */
+void *matanim_find_or_load_texture(char *name);                              /* 0x14fff0 */
+void matanim_cmd_add_flip_entry(void *material, int section, float frames);  /* 0x1503e8 */
+void matanim_cmd_set_flip_texture(void *material, int which, int section, float texture);   /* 0x1504f0 */
+void matanim_cmd_set_flip_time(void *material, int which, int section, float time);         /* 0x1505e0 */
+void matanim_cmd_add_frame_texture(void *material, char *name);               /* 0x1506f8 */
+void matanim_cmd_set_text_option_byte(void *material, float value);          /* 0x150768 */
+void matanim_cmd_set_text_word(void *material, float value);                 /* 0x150788 */
+void matanim_cmd_set_text_string(void *material, char *text);                /* 0x1507a0 */
+void matanim_cmd_set_text_x(void *material, float x);                        /* 0x150838 */
+void matanim_cmd_set_text_y(void *material, float y);                        /* 0x150850 */
+void matanim_cmd_set_text_align(void *material, float align);                /* 0x150868 */
+void matanim_cmd_set_text_colour(void *material, float colour);              /* 0x150880 */
+void matanim_cmd_set_slot_option_byte(void *material, int section, float value);   /* 0x150898 */
+float matanim_stream_read_u32(void *stream);        /* 0x150920: the export's name; it returns a float (verified: lwc1 of the 4 bytes read) */
+int matanim_stream_read_f32(void *stream);          /* 0x150948: the export's name; it returns the int (verified: lw), the two names look swapped */
+char *matanim_stream_read_string(void *stream);     /* 0x150970: a length-prefixed string in a zeroed menu buffer; 0 when empty */
+void matanim_text_draw(void *material);              /* 0x150a00 */
+void matanim_flip_commit(void *material, int section);   /* 0x150ab8 */
+void matanim_cmd_add_actor_entry(void *material, int section, float count);        /* 0x150b10 */
+void matanim_cmd_set_actor_entry_value(void *material, int index, int section, float value);   /* 0x150be0 */
+void matanim_cmd_link_actor_entry(void *material, int section, float id);          /* 0x150d10 */
+void matanim_load(char *stream, int section);        /* 0x150ea0 */
+void matanim_section(int section);                   /* 0x151210 */
+
+/* The level file's record of per-section material-animation data: its pointer at 0x4109c4 points at a record whose array of section data pointers is at +0x10 (verified: matanim_section; the record's rest open). */
+typedef struct LevelMatanim {
+    char unknown_00[0x10];
+    char *data[32];              /* +0x10 per section: the data matanim_load parses; 0 none (verified) */
+} LevelMatanim;
+extern LevelMatanim *level_matanim AT(0x4109c4);
+
 void RwTextureSetRaster(void *texture, void *raster);   /* 0x247dc8 */
 
 #endif

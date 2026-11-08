@@ -57,6 +57,14 @@ typedef struct WindowRect { int x, y, width, height; } WindowRect;
 /* 0x19fdf0: sets the view window from two angles in degrees and an aspect ratio, or from `rect` (null: the raster's)
  * (verified: its definition; callers pass 0, the angle twice and the aspect). */
 void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float fov_y, float aspect);
+Camera *view_copy(Camera *dst, Camera *src);   /* 0x175c90: copies the record, leaving the vectors' fourth words (+0x0c, +0x1c, +0x3c); returns dst */
 void camera_store_follow_target(Actor *actor);
+
+
+void camera_reset(Camera *camera);                    /* 0x1a0490 */
+void camera_update_view_matrix(Camera *camera);       /* 0x1a0098 */
+void view_begin_update(void);                         /* 0x1d0348: the render state the view change is made in (inferred) */
+void view_end_update(void);                           /* 0x1d0390 */
+void view_clear_depth(void);                          /* 0x1cfc98 */
 
 #endif

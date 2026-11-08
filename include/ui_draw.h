@@ -1,0 +1,120 @@
+/* ui_draw.h: what the front end's and the HUD's draw routines call: the text
+ * pen and layout, the interface-model renderer, the screen rectangle, the
+ * in-game menu's page tables, and the overlay pass's saved state (the camera
+ * and rasters ui_camera_begin changes and hud_end puts back). Addresses from
+ * the disassembly (verified); roles inferred unless noted. */
+#ifndef UI_DRAW_H
+#define UI_DRAW_H
+#include "rlh.h"
+#include "hud.h"
+#include "text.h"
+#include "screen.h"
+#include "screenfx.h"
+#include "camera.h"
+#include "renderware.h"
+
+/* Text: the pen is set in frame-buffer units, the colour from a 4-byte record. */
+void text_set_colour(const unsigned char *colour);   /* 0x1b1058: null selects the default colour at 0x410420 (the port's notes) */
+void text_colour(unsigned char *out, int a1);         /* 0x169d30: fills a colour record (a1 is 0 at the call here; role open) */
+/* text_set_clip, text_from_fb_x and text_layout are in text.h. text_layout's float
+ * (the scale, f12) is passed apart from the ints, so its position in the list does not matter;
+ * the ints are a0 text, a1 to a3, then a 6th (t0) the menus pass as 0 (verified). */
+
+/* The default text colours the menus use (verified: the 4 bytes at each address). */
+extern unsigned char text_colour_bright[4] AT(0x40fcc8);   /* white (the port's combine-rules.md) */
+extern unsigned char text_colour_dim[4] AT(0x40fcc0);      /* (128, 128, 128, 128) */
+
+/* Draws an interface model (a clump) with a matrix standing in for its root frame. */
+void ui_model_render(void *matrix, void *clump, int a2);   /* 0x1cfea8 */
+
+/* A screen rectangle in screen pixels with texture coordinates and a colour
+ * record (the port's notes: texture slot above 0 is textured). */
+void screen_rect_draw(int texture, int x0, int y0, int x1, int y1, const void *colour,
+                      float u0, float v0, float u1, float v1);   /* 0x1d1600 */
+
+/* The in-game menu's pages: each has a list of models (0xe0-byte records,
+ * ended by a zero model) and a list of text lines (12 bytes, ended by a null
+ * text), both filled at level load (verified: the port's frontend-rules.md). */
+typedef struct MenuPageModel {
+    int model;                   /* +0x00 the model's index into model_groups (0 ends the list; verified) */
+    char unknown_04[0xdc];       /* the model's placement (open) */
+} MenuPageModel;
+typedef struct MenuPageText {
+    char *text;                  /* +0x00 the line's string (0 ends the list; verified) */
+    short x;                     /* +0x04 the pen's x in frame-buffer units (verified) */
+    short unknown_06;
+    short y;                     /* +0x08 the pen's y (verified) */
+    short unknown_0a;
+} MenuPageText;
+
+extern MenuPageModel menu_tab_models[] AT(0x2edec0);         /* the tab bar's models */
+extern MenuPageText menu_tab_texts[] AT(0x2ef118);           /* its labels */
+extern MenuPageModel menu_automap_models[] AT(0x2e75c0);
+extern MenuPageText menu_automap_texts[] AT(0x2ef1f0);
+extern MenuPageModel menu_combine_models[] AT(0x2e8740);
+extern MenuPageText menu_combine_texts[] AT(0x2ef2c8);
+extern MenuPageModel menu_items_models[] AT(0x2e98c0);
+extern MenuPageText menu_items_texts[] AT(0x2ef3a0);
+extern MenuPageModel menu_weapons_models[] AT(0x2eaa40);
+extern MenuPageText menu_weapons_texts[] AT(0x2ef478);
+extern MenuPageModel menu_journal_models[] AT(0x2ecd40);
+extern MenuPageText menu_journal_texts[] AT(0x2ef628);
+extern MenuPageText menu_quick_slot_texts[] AT(0x2ef040);
+
+/* Models of the front end the draws pick out (clump pointers, verified). */
+#define MODEL_CLUMP(index) (model_records[index].clump)
+
+/* The weapons page's quick slots: each slot's weapon, negative when empty, and the label shown for an empty one (inferred). */
+extern int quick_slot_weapons[3] AT(0x2b8b40);
+extern char *quick_slot_empty_labels[3] AT(0x2ef700);
+
+void screen22_draw(void);                              /* 0x1667c0: the automap's map */
+void inventory_combine_page_draw(void);                /* 0x176840 */
+void inv_items_draw(void);                             /* 0x176210 */
+void inv_weapons_draw(void);                           /* 0x176aa8 */
+
+/* The save list's row names (a string_lookup table, open). */
+extern char menu_row_names[] AT(0x3bd9a8);
+
+void menu_draw(void);                                  /* 0x16c0e8 */
+void screen65_draw(void);                              /* 0x16d7d0 */
+void checkpoint_notice_draw(void);                     /* 0x16ec40 */
+void screen_tint_draw(int a0);                         /* 0x16ed00: a0 is not read (the caller passes 1) */
+void screen_tint_hold_draw(void);                      /* 0x16edd0 */
+int fade_level(void);                                  /* 0x16ec30 */
+void hud_boss_bar_draw(void);                          /* 0x16fc88 */
+void frontend_draw(void);                              /* 0x16fef0 */
+
+/* The front end's two debug strings, kept at the original's addresses (frontend_draw holds the second in a saved register while it draws, and the callees save that register on the stack, so the address matters to the checker; verified). */
+extern char insert_movie_text[] AT(0x3f87d8);        /* "-- INSERT MOVIE HERE --" */
+extern char angle_debug_format[] AT(0x3f87f0);       /* "gAngle: %f" */
+void text_draw_menu_string(const char *text, int x, int y, int a3);   /* 0x1b2328 (the last argument is 0 at the call here) */
+
+/* The lock-on reticle's drawing state (the reticle's base matrix, its screen position
+ * set by hud_reticle_project, the closed fraction set by hud_reticle_set, and whether its
+ * clip was started); roles inferred from hud_reticle_draw. */
+extern RwMatrix hud_reticle_matrix AT(0x2e7520);
+extern float hud_reticle_x AT(0x41dfc0);
+extern float hud_reticle_y AT(0x41dfc4);
+extern float hud_reticle_closed AT(0x40fe7c);
+extern int hud_reticle_clip_started AT(0x40fe84);
+void anim_reticle_pose(float closed, MenuModel *model, int a1);   /* 0x1c1278 */
+
+/* The overlay pass's saved state: ui_camera_begin stores, hud_end puts back (verified from both). */
+extern void *ui_saved_raster_a AT(0x40ff08);       /* the sub-raster pair ui_camera_begin makes once (colour) */
+extern void *ui_saved_raster_b AT(0x40ff0c);       /* (depth) */
+extern void *ui_saved_colour_raster AT(0x40ff10);  /* the camera's raster +0x60 before the pass */
+extern void *ui_saved_depth_raster AT(0x40ff14);   /* stored from the same word as the one above (the original does; the depth one, +0x64, is not saved) */
+extern int ui_raster_swapped AT(0x40ff18);         /* the sub-rasters are in the camera */
+extern int ui_raster_replaced AT(0x40ff1c);        /* the camera's rasters were replaced by the caller's */
+extern RwV2d ui_saved_view_window AT(0x40fee8);    /* the camera's view window (game_view +0x68) */
+extern RwV2d ui_saved_view_offset AT(0x40fef0);    /* its view offset (+0x78) */
+extern void *ui_saved_frame AT(0x40fef8);          /* its frame (+4) */
+extern void *ui_world AT(0x40fefc);                /* the temporary world */
+extern void *ui_saved_world AT(0x40ff00);          /* the current world (0x3dd004) before the pass */
+extern void *ui_light AT(0x40ff04);                /* the temporary light; 0 none */
+extern void *current_world AT(0x3dd004);           /* the world the game draws (open: role inferred) */
+extern Camera ui_saved_camera AT(0x2ef870);        /* the game camera as it was before the pass (view_copy target; verified) */
+extern RwRGBAReal ui_light_colour AT(0x3f87c8);    /* the light's colour (0.11, 0.11, 0.11, 1.0; verified) */
+
+#endif

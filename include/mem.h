@@ -67,4 +67,6 @@ void *mem_alloc_tracked(int size);                          /* 0x1bb7c8: 16-alig
 unsigned int mem_layer_push(int layer, int a1);             /* 0x1bc7f0: returns the layer's bytes in use */
 unsigned int mem_layer_pop(int layer);                      /* 0x1bc848: returns the layer's bytes in use */
 
+void *menu_alloc(int size);                                  /* 0x1ae3e0: the export's name; memory from the current layer (inferred) */
+void mem_free_any(void *pointer);                           /* 0x1ae3d8 (role inferred from matanim_load: frees a menu_alloc block) */
 #endif

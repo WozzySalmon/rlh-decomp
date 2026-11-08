@@ -45,7 +45,8 @@ typedef struct LightData {
     int one_shot;                /* +0x5c word 23: nonzero: when a phase ends while on, the light plays its off sound, switches itself off and wakes its linked light (light_animate; verified use, role inferred) */
     int link;                    /* +0x60 declaration index of a light that takes over when this ambient goes off; -1 none (verified use, role inferred) */
     int start_effect;            /* +0x64 word 25: nonzero: entering the lit phase starts effect-container effect (light_animate; verified use, role inferred) */
-    char unknown_68[0x14];
+    char unknown_68[0x10];
+    int link_id;                 /* +0x78 the id matanim_cmd_link_actor_entry matches a colour entry's link value against (verified use; role inferred) */
     int mono;                    /* +0x7c nonzero: matanim_rgb_update's mode 3 takes the brightest channel for all three (verified use; role inferred) */
     int on_sound;                /* +0x80 word 32: the looping sound started when the lit phase begins (light_animate; verified use, role inferred) */
     int off_sound;               /* +0x84 word 33: played when the lit phase ends (verified use, role inferred) */
@@ -124,9 +125,26 @@ int light_next_phase(Actor *actor);                          /* 0x1276e0 */
 float light_phase_intensity(Actor *actor, float seconds);    /* 0x1277a0 */
 void light_mix_colour(RwV3d *a, RwV3d *b, RwV3d *out, int ambient, float t, float unused, float u);   /* f13 is passed (the light's intensity) and never read (verified) */   /* 0x127850 */
 void light_animate(Actor *actor);                            /* 0x127910 */
+float colour_luminance(float a, float b, float c);          /* 0x128ae8: a*0.59 + b*0.3 + c*0.11 (verified) */
 
 int light_make_world_light(Actor *actor);                    /* 0x127d50 */
 void light_release(Actor *actor);                            /* 0x1285a0 */
 int light_message(Actor *actor, Actor *sender, int message, int *data, int data2);   /* 0x128350 */
+
+/* One of the four light slots the actors share, 24 bytes at 0x2b7858: the RenderWare lights of each kind
+ * the winner of the slot may set, and the frame they sit in (actor_light_slot_setup; verified offsets). */
+typedef struct LightSlot {
+    void *light;                 /* +0x00 the light of the kind in use this frame; 0 none */
+    void *point;                 /* +0x04 the point light (type 0x55) */
+    void *directional;           /* +0x08 the directional light (type 0x54) */
+    void *spot;                  /* +0x0c the spot light (type 0x56) */
+    void *soft_spot;             /* +0x10 the soft spot light (type 0x57) */
+    void *frame;                 /* +0x14 the frame all of them are in */
+} LightSlot;
+extern LightSlot actor_light_slots[4] AT(0x2b7858);
+extern void *extra_world_light AT(0x410954);   /* a fifth light world_lights_for_atomic adds after the slots' (role open) */
+
+float actor_light_slot_setup(int slot, Actor *light, unsigned int tint);   /* 0x129218: sets slot's light from the Light actor, times tint (bytes 0xBBGGRR); returns its intensity x luminance, 0 when the slot has no light of its kind (verified) */
+void world_lights_for_atomic(RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x128f48: applies the world lights to an atomic (arguments from atomic_apply_world_lights; roles inferred) */
 
 #endif

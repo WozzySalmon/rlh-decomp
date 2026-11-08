@@ -42,6 +42,9 @@ extern RwMatrix cct_menu_matrix AT(0x41df40);         /* the frame's draw matrix
 extern RwMatrix cct_cursor_matrix AT(0x41df80);       /* the cursor's: a copy, 0.01 nearer (verified) */
 extern float cct_row_y[4] AT(0x2e1898);               /* each row's height: 0.066, 0.0225, -0.021, -0.0645 (verified) */
 
+extern unsigned char cct_colour_row[4] AT(0x40fbe8);      /* the colour of the Exit row's text and of the valid rows' (verified use in screen13_draw) */
+extern unsigned char cct_colour_invalid[4] AT(0x40fbf0);  /* a row that cannot be picked (inferred) */
+void screen13_draw(void);                   /* 0x168ba0 */
 void cct_setup(Actor *cct);                 /* 0x169098 */
 void cct_menu_flags(void);                  /* 0x168b40 */
 int cct_next_valid_slot(void);              /* 0x168ab0 */

@@ -21,6 +21,7 @@ typedef struct MessageBox {
     int fifth;                   /* +0x60 5th argument (verified) */
 } MessageBox;
 extern MessageBox message_box AT(0x41e5b0);
+void screen36_draw(void);   /* 0x17b1d0 */
 void message_box_matrix_init(void);   /* 0x17b160 */
 
 #endif

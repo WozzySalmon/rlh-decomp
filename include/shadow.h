@@ -27,4 +27,92 @@ typedef struct ShadowCaster {
 
 void shadow_add_spawned(Actor *actor);   /* 0x153190 */
 
+#include "renderware.h"
+
+/* The state of the projected shadows, at 0x2dadc0 (inferred from the
+ * shadow code's uses; the render targets are made by shadow_create_render_targets). */
+typedef struct ShadowState {
+    void *target_a;              /* +0x00 the first render target, 128 x 128 (inferred) */
+    char unknown_04[0x04];
+    void *target_b;              /* +0x08 the second, 64 x 64 (inferred) */
+    void *target_c;              /* +0x0c the third, 64 x 64 (inferred) */
+    RwCamera *camera;            /* +0x10 the shadow camera (verified) */
+    char unknown_14[0x0c];
+    RwMatrix projection;         /* +0x20 the projection matrix the camera passes set (verified: shadow_render_actor_silhouette builds it) */
+    RwV3d caster_position;       /* +0x60 the caster's position (verified) */
+    RwV3d look_at;               /* +0x6c `at` of the shadow camera's frame (verified: shadow_camera_look_along) */
+    int strength;                /* +0x78 the shadow's strength word, uploaded with `at` (verified: shadow_receivers_instance) */
+} ShadowState;
+extern ShadowState shadow_state AT(0x2dadc0);
+
+/* One gathered receiving triangle, 0x30 bytes (verified: shadow_receivers_instance copies its first 9 floats). */
+typedef struct ShadowTriangle {
+    float position[9];           /* +0x00 three vertex positions */
+    char unknown_24[0x0c];
+} ShadowTriangle;
+extern ShadowTriangle shadow_triangles[] AT(0x2cedc0);
+
+/* What the pipeline hands the instance callback: a pointer to a record whose
+ * first word points at a record with a count at +4 (verified), and the vertex
+ * buffer at +8. */
+typedef struct ShadowInstanceCount { int unknown_00; unsigned int count; } ShadowInstanceCount;
+typedef struct ShadowInstanceData { ShadowInstanceCount *counts; } ShadowInstanceData;
+typedef struct ShadowInstance {
+    ShadowInstanceData *data;    /* +0x00 (verified) */
+    char unknown_04[0x04];
+    float *vertices;             /* +0x08 where the triangle positions go (verified) */
+} ShadowInstance;
+
+/* The 16 bytes uploaded after the projection: `at` and a strength word. */
+typedef struct ShadowUpload { RwV3d at; unsigned int strength; } ShadowUpload;
+extern ShadowUpload shadow_upload AT(0x413300);
+extern int shadow_strength_fixed AT(0x40f9a0);     /* nonzero: the uploaded strength is 0x200 (inferred) */
+extern unsigned long long *dma_cursor AT(0x410e94);   /* where the next 128-bit packet word goes; 0 none (verified use) */
+extern unsigned int shadow_projected_count AT(0x40f988);   /* triangles gathered; its low half is the count drawn (verified: shadow_blend_projected) */
+extern void *shadow_pipeline AT(0x40f9a4);         /* the projected shadow's pipeline (inferred) */
+extern RwMatrix shadow_blend_matrix AT(0x4132c0);  /* identity, rebuilt by every shadow_blend_projected (verified) */
+extern int shadow_initialised AT(0x40f984);        /* shadow_draw_all made its targets (inferred) */
+extern int shadow_drawing AT(0x40f990);            /* 1 while shadow_draw_all runs (inferred) */
+extern int shadow_count_reset AT(0x40f98c);        /* shadow_draw_all clears it at its start (open) */
+extern unsigned int shadow_clear_colour[3] AT(0x40f980);   /* 12 bytes the silhouette pass clears the camera with (open) */
+extern unsigned char shadow_border_vertices[] AT(0x413150);   /* the five-vertex border template (inferred: shadow_im2d_vertices_init) */
+
+/* The immediate-mode vertex shadow_draw_im2d_quad fills: 0x40 bytes. */
+typedef struct ShadowQuadVertex {
+    RwV3d position;              /* +0x00 (verified) */
+    char unknown_0c[0x04];
+    float u, v;                  /* +0x10 (verified) */
+    float rhw;                   /* +0x18 (verified) */
+    char unknown_1c[0x04];
+    float colour[4];             /* +0x20 all 255.0 (verified) */
+    char unknown_30[0x10];
+} ShadowQuadVertex;
+
+/* A border vertex as shadow_im2d_vertex_set writes it (the size is open; 0x24 inferred). */
+typedef struct ShadowBorderVertex {
+    RwV3d position;              /* +0x00 (verified) */
+    unsigned char colour[4];     /* +0x0c the colour word's bytes 2, 1, 0, 3 (verified) */
+    char unknown_10[0x0c];
+    float u;                     /* +0x1c (verified) */
+    float v;                     /* +0x20 (verified) */
+} ShadowBorderVertex;
+
+int shadow_draw_im2d_quad(float x0, float y0, float x1, float y1, float z, float rhw, float uv);   /* 0x153200 */
+void shadow_create_render_targets(void);         /* 0x1532e8 */
+void shadow_camera_create(void);                 /* 0x1533b0 */
+void shadow_im2d_vertices_init(void);            /* 0x153438 */
+void shadow_camera_set_range(float range);       /* 0x1534b0 */
+void shadow_camera_look_along(RwV3d *from, RwV3d *to);   /* 0x153518 */
+void shadow_camera_set_origin(RwV3d *point);     /* 0x153660 */
+void shadow_draw_texture_border(void);           /* 0x153730 */
+void shadow_render_blur_pass_first(void);        /* 0x1537d8 */
+void shadow_render_blur_pass_second(void);       /* 0x153908 */
+void shadow_render_actor_silhouette(Actor *actor);   /* 0x153a68 */
+void shadow_draw_projected(Actor *actor, int slot);  /* 0x153ca8 */
+void shadow_draw_blob(Actor *actor);             /* 0x154530 */
+void shadow_im2d_vertex_set(ShadowBorderVertex *vertex, unsigned int colour, float u, float v, float x, float y, float z);   /* 0x1544d0 */
+void shadow_draw_all(void);                      /* 0x1549b0 */
+int shadow_receivers_instance(ShadowInstance *instance);   /* 0x155080 */
+void shadow_blend_projected(void);               /* 0x155570 */
+
 #endif
