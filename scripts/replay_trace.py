@@ -51,6 +51,39 @@ STREAM_WAIT = 0x160E20           # sound_stream_wait(channel): only stream_read_
 STREAM_DONE = 0x3BCB30           # set by the read's end callback 0x1d9370 (verified: its one store)
 
 
+CODE = (0x100000, 0x29C1AC)      # game code to 0x1eb748, then the libraries
+# Code PCSX2 changed in the savestates' RAM (verified 2026-11-08, every word
+# of CODE against the ELF). The widescreen patch (EnableWideScreenPatches:
+# patches.zip SLUS-20037_F802A575.pnach, "Widescreen 16:9") rewrites five
+# words of camera_setup, ui_camera_begin and camera_set_view_window; the
+# owner had it on for every playthrough snapshot and 7 of the 32 usable
+# savestates.
+# It is not the game's code, so the ELF's words are put back. Kept: the
+# GameDB patch PCSX2 always applies (GameIndex.yaml: "Swapping a COP2 op
+# into place to make the flags work without delays"), two swapped pairs in
+# anim_compressed_key_add and anim_compressed_key_interpolate; the
+# interpreter has no COP2 delays either, so the swapped order gives the
+# PS2's result there (inferred), and every savestate has it.
+GAMEDB_PATCHED = (0x1D249C, 0x1D24AC, 0x1D268C, 0x1D269C)
+_elf_code = None
+
+
+def state_ram(path):
+    """A savestate's EE RAM with the game's code as the disc has it
+    (the widescreen patch undone; the GameDB patch kept)."""
+    global _elf_code
+    if _elf_code is None:
+        _elf_code = bytes(r5900.R5900(ELF, boot=False).mem[CODE[0]:CODE[1]])
+    ram = bytearray(ps2_reference.read_entry(path, "eeMemory.bin"))
+    for a in range(CODE[0], CODE[1], 4):
+        if a in GAMEDB_PATCHED:
+            continue
+        o = a - CODE[0]
+        if ram[a:a + 4] != _elf_code[o:o + 4]:
+            ram[a:a + 4] = _elf_code[o:o + 4]
+    return bytes(ram)
+
+
 class Mem:
     """The interpreter's RAM as rlh_trace's readers want it."""
     def __init__(self, e): self.e = e
@@ -216,7 +249,7 @@ def menus_of(rows):
 def machine(state):
     """The interpreter holding a savestate's RAM (no boot: the RAM has it)."""
     e = r5900.R5900(ELF, boot=False)
-    e.mem[:PS2_RAM] = ps2_reference.read_entry(state, "eeMemory.bin")
+    e.mem[:PS2_RAM] = state_ram(state)
     return prepare(e, ps2_reference.vu0_random(state))
 
 

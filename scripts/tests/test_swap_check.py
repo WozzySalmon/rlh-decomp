@@ -289,6 +289,26 @@ class Names(unittest.TestCase):
         self.assertIsNone(sc.state_case("c1d02a-35-robot-lure")["run"])
 
 
+PATCHED = os.path.join(sc.STATES, "c2d03a-37-chapter-2.p2s")   # made with PCSX2's widescreen patch on
+
+
+@unittest.skipUnless(os.path.exists(PATCHED), "no savestate made with the widescreen patch")
+class EmulatorPatches(unittest.TestCase):
+    def test_widescreen_undone_gamedb_kept(self):
+        raw = sc.ps2_reference.read_entry(PATCHED, "eeMemory.bin")
+        ram = sc.replay_trace.state_ram(PATCHED)
+        disc = sc.r5900.R5900(sc.ELF, boot=False).mem
+        word = lambda m, a: struct.unpack_from("<I", m, a)[0]  # noqa: E731
+        self.assertEqual(word(raw, 0x19FE60), 0x461E0583)      # the patch's div.s $f22, $f0, $f30
+        for a in (0x110838, 0x110840, 0x16F328, 0x16F330, 0x19FE60):
+            self.assertEqual(word(ram, a), word(disc, a))
+        self.assertEqual(word(ram, 0x19FE60), 0x46000586)      # mov.s $f22, $f0
+        for a in sc.replay_trace.GAMEDB_PATCHED:
+            self.assertEqual(word(ram, a), word(raw, a))
+            self.assertNotEqual(word(ram, a), word(disc, a))
+        self.assertEqual(ram[0x200000:], raw[0x200000:])       # data untouched
+
+
 class HeldOut(unittest.TestCase):
     def test_refused_by_name(self):
         held = sorted(sc.expected.load()["holdout"])

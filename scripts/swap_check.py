@@ -453,7 +453,7 @@ def case_start(case):
     tables, with R at 1.0."""
     if case.get("state"):
         path = state_path(case["state"])
-        return ps2_reference.read_entry(path, "eeMemory.bin"), ps2_reference.vu0_random(path)
+        return replay_trace.state_ram(path), ps2_reference.vu0_random(path)
     return bytes(r5900.R5900(ELF, boot=True).mem[:PS2_RAM]), 0x3F800000
 
 
