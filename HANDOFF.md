@@ -206,6 +206,29 @@ synthetic cases can set memory (`research/inputs/`).
   with the draw pass on. Still unreached: level loading, the front end and
   menus, movies, saves.
 
+- **Input recordings and PCSX2's patches (2026-11-08).** The owner will
+  finish the game with PCSX2's Input Recording on (a `.p2m2`, every frame's
+  pad, menus included, which the trace misses) beside the tracer, so pi can
+  replay the play for any data later. Both sides on PCSX2 v2.9.162
+  (`/root/tools/pcsx2-v2.9.162`; `pcsx2-current` points there, v2.9.111
+  kept in `pcsx2-nightly`), BIOS scph39001 on both (verified).
+  `scripts/replay_p2m2/` replays one headless. The first test
+  (`test.p2m2`, from the boot logo) drifted: the presses came 3-9 updates
+  early by the main menu, which took New Game instead of Load. Open: MTVU
+  (`vuThread`) was on for both; two pi replays also differed by a tick,
+  but the tracer's reads race the emulator outside play, so that is
+  unproven. The owner's next test: MTVU and widescreen off, the card
+  copied, recording from in-game.
+- **The widescreen patch was in every playthrough snapshot** (verified):
+  the owner's PCSX2 had `EnableWideScreenPatches` on, which rewrites five
+  words of `camera_setup`, `ui_camera_begin` and `camera_set_view_window`
+  in RAM. `camera_setup.c` and `camera_set_view_window.c` had copied it as
+  the game's (the 0.75 in $f30, the divide). `replay_trace.state_ram` now
+  puts the ELF's code back (the GameDB COP2 swap kept); the three files
+  are SAME against it. The port's view window was already the disc's.
+- **A PCSX2 hang** at an in-game cutscene in chapter 7 on v2.9.162 (any
+  renderer, widescreen off): open; MTVU off is the owner's next try.
+
 ## Facts and traps
 
 - **The port:** `/root/projects/run_like_hell_bevy`
