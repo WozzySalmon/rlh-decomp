@@ -64,7 +64,7 @@ MemTrackRec *mem_tracking_find(unsigned int pointer, unsigned int key);   /* 0x1
 void mem_tracking_add(unsigned int pointer, unsigned int size, int layer);   /* 0x1bb570 */
 int mem_tracking_remove(unsigned int pointer);              /* 0x1bb758: the layer, 13 if unknown */
 void *mem_alloc_tracked(int size);                          /* 0x1bb7c8: 16-aligned from the current layer (layer 0 if that fails), recorded in the tracking table (verified: src/mem_alloc_tracked.c) */
-void mem_layer_push(int layer, int a1);                     /* 0x1bc7f0 */
-void mem_layer_pop(int layer);                              /* 0x1bc848 */
+unsigned int mem_layer_push(int layer, int a1);             /* 0x1bc7f0: returns the layer's bytes in use */
+unsigned int mem_layer_pop(int layer);                      /* 0x1bc848: returns the layer's bytes in use */
 
 #endif

@@ -1,10 +1,11 @@
-/* mem_layer_pop 0x1bc848: pops the layer stack back into the current layer. */
+/* mem_layer_pop 0x1bc848: pops the layer stack back into the current layer; returns `layer`'s bytes in use (verified: lw v0,0x10 of the argument's slot). */
 #include "mem.h"
 
-void mem_layer_pop(int layer)
+unsigned int mem_layer_pop(int layer)
 {
     int depth = mem_state.stack_depth - 1;
 
     mem_state.stack_depth = depth;
     mem_current_layer = mem_state.layer_stack[depth];
+    return mem_state.used[layer];
 }
