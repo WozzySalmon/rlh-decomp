@@ -83,10 +83,10 @@ VBLANK_WAIT = 0x1D0B18                       # brightness_apply's loop until two
 VBLANKS = 0x41066C                           # the vblank count (the interrupt handler's)
 FRAME_PACING = 0x24D058                      # rwsky_dma_wait_frame_pacing: waits while done + 1 < queued
 FRAMES_DONE, FRAMES_QUEUED = 0x416F70 - 0x6150, 0x416F70 - 0x612C   # its two counters (DMA-end interrupt's; inferred)
-# SWAP_DRAW=1: each update also runs the draw pass, as game_main_tick does
+# Each update also runs the draw pass (SWAP_DRAW=0: not), as game_main_tick does
 # (verified: level_change, then frame_draw_world), on an interpreter with
 # the PS2's hardware registers and scratchpad as memory (r5900 IO_AT).
-DRAW = os.environ.get("SWAP_DRAW") == "1"
+DRAW = os.environ.get("SWAP_DRAW", "1") != "0"
 if DRAW:
     r5900.RAM = 0x02220000
 DMAC_HANDLER = 0x24B240                      # rwsky_dmac_interrupt_handler(channel): VIF1 (1) and GIF (2) done
@@ -496,7 +496,7 @@ def draw(e):
     """The draw pass after an update. Where the interpreter can't follow it
     (the disc and sound reads it waits on, mostly), the RAM goes back to how
     the update left it and the case goes on without drawing, as when
-    SWAP_DRAW is unset: `e.draw_stop` says where. The two machines decide
+    SWAP_DRAW=0: `e.draw_stop` says where. The two machines decide
     alike unless their code behaves differently, which the RAM then shows."""
     v0, before = e.r[2], bytes(e.mem)
     try:

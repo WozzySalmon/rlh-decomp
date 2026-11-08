@@ -172,7 +172,7 @@ differs by the frames' size difference. A word that holds a stack address
 on both machines now counts the same (`return_addresses_alike`). Then all
 1,264 reached files SAME over the 395 cases at 600 updates, 3 unreached.
 
-**The draw pass** (`SWAP_DRAW=1`). After each `level_change` the checker
+**The draw pass** (the default from 2026-11-08; `SWAP_DRAW=0` turns it off). After each `level_change` the checker
 runs `frame_draw_world`, as `game_main_tick` does. For that the
 interpreter maps the EE's registers, the GS's privileged registers and the
 scratchpad as memory; a DMA transfer finishes as soon as it starts (STR

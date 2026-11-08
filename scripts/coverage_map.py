@@ -168,7 +168,7 @@ def write_md(rows, results, updates, seconds, path, tsv):
             "menu its update opened where the PS2's trace shows it closed (Menus closed: "
             "`replay_trace.Input.follow`); a savestate's replay without recorded input ends where "
             "a menu opens (Stopped: paused)." + (
-                " With SWAP_DRAW=1 each update is followed by the draw pass; where the "
+                " Each update is followed by the draw pass (SWAP_DRAW=0: not); where the "
                 "interpreter can't follow one, the case goes on without drawing (Drawing stopped: "
                 "where, and the game's update count then)." if sc.DRAW else ""), "",
             "| Savestate | Updates | Functions reached | Only this one reaches | Menu up | Menus closed | Stopped |"

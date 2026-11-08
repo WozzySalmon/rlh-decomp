@@ -200,10 +200,10 @@ synthetic cases can set memory (`research/inputs/`).
 - **New play, faster checks, the draw pass: done (2026-11-07).**
   `research/helpers.md`: the owner's chapters 2 to 6 (395 cases), the
   interpreter copied here and about 25 times faster with many functions
-  swapped, 16 fixes, then `SWAP_DRAW=1`, which also replays the draw pass
+  swapped, 16 fixes, then the draw pass, replayed after each update (the default since 2026-11-08; `SWAP_DRAW=0` turns it off)
   (1,510 functions reached against 1,269; 242 new, not yet written).
 - **Next:** the 242 draw-pass functions, in helper rounds as before, checked
-  with `SWAP_DRAW=1`. Still unreached: level loading, the front end and
+  with the draw pass on. Still unreached: level loading, the front end and
   menus, movies, saves.
 
 ## Facts and traps
@@ -228,7 +228,7 @@ synthetic cases can set memory (`research/inputs/`).
   - registers are ctypes views: compare a whole one with `list(...)`;
   - it raises `Unsupported` on anything it can't run, including hardware
     addresses (0x10000000 and up) unless the RAM is long enough for them
-    to be mapped as memory (`IO_AT`, which `SWAP_DRAW=1` sets);
+    to be mapped as memory (`IO_AT`, which the draw pass sets);
   - `interrupt(addr, a0, stack)` runs a handler from a watch, the
     registers put back after.
   - It builds its Rust library with cargo on first use. Use `python3`:
