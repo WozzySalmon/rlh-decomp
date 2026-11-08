@@ -67,4 +67,5 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `replay_trace.py STATE TRACE [N]` | Replays the original's level update from a savestate in the interpreter and compares the actors with the PS2's trace; its `prepare` stubs what the IOP would do (the debug console, a vblank, the sound report, and the disc reads, served from the ISO) |
 | `disc.py` | The disc image (`RLH_ISO`, or `RLH_DATA` with `.iso` after it) read as the PS2 does: files by path, sectors by number |
 | `linkhash.py OUT [SRC...]` | The md5 of each file's linked code, names resolved: proves a change left the built code alone |
+| `hwtest/` | The float test for a real PS2: the FPU and VU0 operations the game uses, run on the console and in the interpreter, compared (`README.md` there) |
 | `r5900/` | This repository's copy of the port's R5900 interpreter (its commit c94c31cb), with the checker's additions: the stack scrub inside it, a memcmp, the hardware as memory, interrupt handlers (`README.md` there) |

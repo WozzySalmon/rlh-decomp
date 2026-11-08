@@ -12,3 +12,5 @@ __pycache__/
 /pilot/feasibility/lib.dis
 # The R5900 interpreter's build (scripts/r5900/native).
 /target/
+# The float test's build (scripts/hwtest).
+/scripts/hwtest/*.elf
