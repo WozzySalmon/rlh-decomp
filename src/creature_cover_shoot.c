@@ -81,7 +81,7 @@ void creature_cover_shoot(Creature *creature)
 
             creature->boss_phase = 3;
             blocker = actor_segment_query(1.0f, self, &me.v, &tgt.v, &hit.v, 8);
-            if (blocker && blocker->type == 7) {
+            if (blocker && blocker->kind == 7) {
                 actor_start_clip(self, 0x70, 0x12);
                 creature->boss_phase = 4;
             } else {
