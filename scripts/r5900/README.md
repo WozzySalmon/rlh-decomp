@@ -1,9 +1,19 @@
 # R5900 interpreter (this repository's copy)
 
 Copied from the port (`../run_like_hell_bevy/scripts/r5900`, commit
-c94c31cb, 2026-11-06) so the swap checker can change it: its stack scrub
-and watch lookups run natively here (see below). The port's README
-follows. Its `diff_*.py` scripts compare against the port and stay there.
+c94c31cb, 2026-11-06) so the swap checker can change it. Added here:
+
+- the checker's stack scrub, inside the machine (`native/src/scrub.rs`),
+  watch and stub lookups by binary search, and `same_memory` (a memcmp);
+- for the draw pass, with RAM long enough (`IO_AT`): the EE's registers,
+  the GS's privileged registers and the scratchpad as memory, a DMA
+  transfer done as soon as it starts (CHCR's STR clears, D_STAT's bit
+  sets, a chain reads as ended; D_STAT's write-1 rules), and
+  `interrupt(addr, a0, stack)` to run a handler between two instructions;
+- PEXEW and PPACW.
+
+The port's README follows. Its `diff_*.py` scripts compare against the
+port and stay there.
 
 # R5900 differential tests
 

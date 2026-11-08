@@ -140,6 +140,63 @@ moves (a declaration a header already gave, an include for it, a header
 by the function's name); three Sonnet helpers did the rest by area, two
 steps each, in about 40 minutes.
 
+## The owner's new play, a faster checker, the draw pass (2026-11-07)
+
+**New play.** The owner recorded chapters 2 to 6 (two runs; the replay
+cases went from 147 to 395). It reached 177 more game functions (1,092 to
+1,269) and more of 228 older ones; instruction coverage 31% to 41%. Helpers
+wrote the new ones (176 files), and 36 files that had been unreached
+became SAME at 600 updates.
+
+**Faster checker.** The interpreter is now this repository's copy
+(`scripts/r5900/`, from the port's commit c94c31cb). The stack scrub runs
+inside it (a bitmap of hooked addresses; only the stack written since the
+last scrub is zeroed), watches and stubs are found by binary search, and
+the RAM is compared with one memcmp. With 600 functions swapped a 60-update
+case takes 2.1 s (it took 58). Checked equal, update by update, against the
+Python scrub on 5 cases. One batch of all 1,267 files over 395 cases at 600
+updates takes about 20 minutes when nothing differs.
+
+**Sixteen that differed on the new play,** all fixed. Eleven were real:
+float literals (`actor_tick_timers`, `creature_look_around`,
+`prop_start_turn`, 0.333 in `ammo_detonate` and `creature_death_blast`),
+`actor_model_center` reading +0x10 for +0x14, `weapon_update` clearing two
+bits for one, `creature_delete` setting the live count instead of
+decrementing it, `npc_update`'s state 33 test inverted, and frame sizes or
+saved registers that actor_init's stack copy shows (`npc_state_shoot`,
+`weapon_spawn_projectile`, `weapon_message`, `ammo_detonate`). Five
+(`player_upper_update`, `player_state_machine`, `actor_send_message`,
+`script_run_actions`, `triggers_update_all`) were the checker's: library
+code saves sp, and actor_init copies it into an actor, so a stack address
+differs by the frames' size difference. A word that holds a stack address
+on both machines now counts the same (`return_addresses_alike`). Then all
+1,264 reached files SAME over the 395 cases at 600 updates, 3 unreached.
+
+**The draw pass** (`SWAP_DRAW=1`). After each `level_change` the checker
+runs `frame_draw_world`, as `game_main_tick` does. For that the
+interpreter maps the EE's registers, the GS's privileged registers and the
+scratchpad as memory; a DMA transfer finishes as soon as it starts (STR
+clears, D_STAT's bit sets, a chain reads as ended), and RenderWare's DMAC
+and vblank handlers run where it waits (`interrupts`), on their own stack.
+PEXEW and PPACW were added. A transfer a savestate caught in flight
+finishes as the replay starts. The disc reads the game streams sections
+with are served from the ISO (`scripts/disc.py`; the PS2's file records
+match byte for byte). Where a draw pass still stops (10 cases, mostly an
+exhausted packet pool, cause open), the RAM goes back to how the update
+left it and the case goes on without drawing.
+
+- The coverage map with drawing: **1,510 functions reached**, against
+  1,269; none lost. **242 newly reached, none written yet** (about 114 KB),
+  and 65 written ones run deeper. Two cases run fewer updates than without
+  drawing (the game takes another course: a death whose continue screen
+  waits on the sound IOP, and a script reading a bad pointer).
+- The full check with drawing found five that differ. `mem_layer_push` and
+  `mem_layer_pop` return the layer's bytes in use (the C returned
+  nothing; a draw-pass caller reads it). `creature_cover_shoot` tested
+  +0x24 for the blocker's kind at +0x20. `creature_fire` and
+  `creature_message` had other frames than the original's (256 and 272
+  bytes), shown by actor_init's copy into a shot.
+
 ## Open (none affects a check)
 
 - `ModelGroup` and `ModelBox` stay as views at 0x365100 and 0x3650e0 of

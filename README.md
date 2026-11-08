@@ -55,6 +55,7 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 |---|---|
 | `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0`; an assembler warning fails the build |
 | `swap_check.py SRC [SRC ...] [--state NAME ...] [--updates N] [--reaching]` | **The check of decompiled functions**: links them past 32 MB, jumps the original to it, replays savestates (default: every one not held out and every playthrough snapshot, `RUN/NAME`, with the player's recorded input; 300 updates) beside an untouched replay and compares the RAM after each update; reports the first difference by name, and the original's instructions and branches the replays never reached. Verdict SAME, DIFFERS or UNREACHED. Several files are a batch, checked for the price of one (20 pilot files: about 4 min); a DIFFERS batch is split until the files to blame are found, and each file gets its own verdict. `--reaching`: only the cases the coverage map saw reach the functions (the same verdict, faster) |
+| `SWAP_DRAW=1` (environment) | `swap_check.py` and `coverage_map.py` also replay the draw pass (`frame_draw_world`) after each update, with the PS2's registers mapped as memory, DMA done at once and RenderWare's interrupt handlers run where it waits; where a draw pass can't be followed, the case goes on without drawing |
 | `coverage_map.py [--updates N]` | Replays every usable savestate and playthrough snapshot once with coverage over the game code; writes `research/coverage-map.md` (summary) and `.tsv` (per function: instructions and branches reached, which savestates reach it, whether the port cites it) |
 | `elf_fix.py OBJ` | Reorders the old assembler's symbol table so modern `ld` reads the object (`swap_check.py` runs it) |
 | `cc.sh COMPILER FLAGS SRC OBJ` | Any of the downloaded compilers |
@@ -63,4 +64,7 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `callers.py ADDR` | Calls to an address, and pointers to it in the executable |
 | `gpref.py ADDR` | Game-code loads and stores of a gp-relative global |
 | `field.py OFFSET [ops]` | Game-code instructions with that offset, by function |
-| `replay_trace.py STATE TRACE [N]` | Replays the original's level update from a savestate in the port's interpreter and compares the actors with the PS2's trace |
+| `replay_trace.py STATE TRACE [N]` | Replays the original's level update from a savestate in the interpreter and compares the actors with the PS2's trace; its `prepare` stubs what the IOP would do (the debug console, a vblank, the sound report, and the disc reads, served from the ISO) |
+| `disc.py` | The disc image (`RLH_ISO`, or `RLH_DATA` with `.iso` after it) read as the PS2 does: files by path, sectors by number |
+| `linkhash.py OUT [SRC...]` | The md5 of each file's linked code, names resolved: proves a change left the built code alone |
+| `r5900/` | This repository's copy of the port's R5900 interpreter (its commit c94c31cb), with the checker's additions: the stack scrub inside it, a memcmp, the hardware as memory, interrupt handlers (`README.md` there) |

@@ -197,8 +197,14 @@ synthetic cases can set memory (`research/inputs/`).
   function declared once, in a header, all headers usable together,
   built code unchanged (`scripts/linkhash.py`). Left: the 1,606
   functions the replays never reach.
-- **More recordings** for what the replays miss (60% of the functions):
-  now the main limit.
+- **New play, faster checks, the draw pass: done (2026-11-07).**
+  `research/helpers.md`: the owner's chapters 2 to 6 (395 cases), the
+  interpreter copied here and about 25 times faster with many functions
+  swapped, 16 fixes, then `SWAP_DRAW=1`, which also replays the draw pass
+  (1,510 functions reached against 1,269; 242 new, not yet written).
+- **Next:** the 242 draw-pass functions, in helper rounds as before, checked
+  with `SWAP_DRAW=1`. Still unreached: level loading, the front end and
+  menus, movies, saves.
 
 ## Facts and traps
 
@@ -209,10 +215,11 @@ synthetic cases can set memory (`research/inputs/`).
     `cp -a --reflink=auto ../../run_like_hell_bevy/target target`;
   - `scripts/check.sh` must pass;
   - small commits, each pushed to `main`.
-  - **Adding a missing instruction to the interpreter is port work**
-    (`scripts/r5900/native/src/`, plus a test in
-    `scripts/tests/test_r5900.py`). The ten differential scripts'
-    output must stay byte-identical.
+  - The checker's interpreter is this repository's copy
+    (`scripts/r5900/`, from the port's commit c94c31cb, since
+    2026-11-07): an instruction, the stack scrub, the hardware mapping and
+    the interrupt calls are added here, with a test in
+    `scripts/tests/test_swap_check.py`. The port's own copy is its work.
 - **Interpreter API** (`scripts/r5900/r5900.py`, see its README):
   - `R5900(elf, boot=False)` gives `mem` (a bytearray);
   - `call(addr, regs={'a0': ...}, max_steps=...)`, `reset()`;
@@ -220,7 +227,10 @@ synthetic cases can set memory (`research/inputs/`).
   - `cover(lo, hi)` and `marks`;
   - registers are ctypes views: compare a whole one with `list(...)`;
   - it raises `Unsupported` on anything it can't run, including hardware
-    addresses (0x10000000 and up).
+    addresses (0x10000000 and up) unless the RAM is long enough for them
+    to be mapped as memory (`IO_AT`, which `SWAP_DRAW=1` sets);
+  - `interrupt(addr, a0, stack)` runs a handler from a watch, the
+    registers put back after.
   - It builds its Rust library with cargo on first use. Use `python3`:
     PyPy is slower with ctypes and lacks `zstandard` for savestates.
 - **The game's numbers:** gp 0x416F70; update counter 0x410454; state
