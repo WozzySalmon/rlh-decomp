@@ -65,6 +65,8 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `gpref.py ADDR` | Game-code loads and stores of a gp-relative global |
 | `field.py OFFSET [ops]` | Game-code instructions with that offset, by function |
 | `replay_trace.py STATE TRACE [N]` | Replays the original's level update from a savestate in the interpreter and compares the actors with the PS2's trace; its `prepare` stubs what the IOP would do (the debug console, a vblank, the sound report, and the disc reads, served from the ISO) |
+| `replay_p2m2/replay_p2m2.py RUN.p2m2 MCD.ps2 OUT.jsonl.gz [--speed X] [--seconds S] [--set KEY=VALUE]` | Plays a PCSX2 input recording (made from a savestate) in a headless PCSX2 v2.9.162 and records the port's trace rows from it, as `rlh_trace.py --watch` does live. PCSX2 has no option to play one, so `play_preload.cpp` (LD_PRELOAD) calls what Tools > Input Recording > Play calls. Not yet a match for the live run (2026-11-08): MTVU on both sides, see HANDOFF |
+| `replay_p2m2/compare_traces.py LIVE REPLAY` | Two traces of the same play by update counter: how many updates are equal, and the first difference |
 | `disc.py` | The disc image (`RLH_ISO`, or `RLH_DATA` with `.iso` after it) read as the PS2 does: files by path, sectors by number |
 | `linkhash.py OUT [SRC...]` | The md5 of each file's linked code, names resolved: proves a change left the built code alone |
 | `hwtest/` | The float test for a real PS2: the FPU and VU0 operations the game uses, run on the console and in the interpreter, compared (`README.md` there) |
