@@ -9,11 +9,9 @@
 #include "creature.h"
 #include "weapon.h"
 
-static void unit_vector(RwV3d *v)
+/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
+static inline void unit_vector(RwV3d *v)
 {
-    float t[4] __attribute__((aligned(16)));
-
-    t[0] = v->x; t[1] = v->y; t[2] = v->z; t[3] = 0.0f;
     __asm__ __volatile__(
         "lqc2 $vf5, %0\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -24,39 +22,54 @@ static void unit_vector(RwV3d *v)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, %0\n\t"
-        : "+m"(t));
-    v->x = t[0]; v->y = t[1]; v->z = t[2];
+        : "+m"(*(float (*)[4])v));
 }
 
-static void shoot_from_muzzle(Creature *creature, int alt, RwV3d *target_centre)
-{
-    RwV3d muzzle, d, dir;
+#define TYPE (*(int *)(b - 324))
+#define TARGET (*(Actor **)(b + 276))
+#define WEAPON (*(Actor **)(b + 116))
+#define FIELD_17C (*(int *)(b + 20))
+#define AI_FLAGS (*(unsigned int *)(b + 208))
+#define LINK (*(struct CreatureLink **)(b + 228))
+#define SHOOT_FROM_MUZZLE(alt) do { \
+    if (WEAPON == 0) \
+        break; \
+    if (!creature_muzzle_position(creature, alt, m)) \
+        break; \
+    my_centre.x = target_centre.x - m->x; \
+    my_centre.y = target_centre.y - m->y; \
+    my_centre.z = target_centre.z - m->z; \
+    unit_vector(&my_centre); \
+    dir = my_centre; \
+    weapon_hitscan((Weapon *)WEAPON, m, &dir, TARGET, 0); \
+} while (0)
 
-    if (creature->weapon == 0)
-        return;
-    if (!creature_muzzle_position(creature, alt, &muzzle))
-        return;
-    d.x = target_centre->x - muzzle.x;
-    d.y = target_centre->y - muzzle.y;
-    d.z = target_centre->z - muzzle.z;
-    unit_vector(&d);
-    dir = d;
-    weapon_hitscan((Weapon *)creature->weapon, &muzzle, &dir, creature->target, 0);
-}
-
-void creature_fire(Creature *creature, int primary, int secondary)
+void creature_fire(Creature *creature_in, int primary_in, int secondary_in)
 {
-    RwV3d target_centre, my_centre;
+    /* The frame's layout is the original's: dir 0, muzzle 16, target_centre 32, my_centre / d 48
+     * (verified from the disassembly); the frame is 256 bytes. */
+    RwV3d dir __attribute__((aligned(16)));
+    RwV3d muzzle __attribute__((aligned(16)));
+    RwV3d target_centre __attribute__((aligned(16)));
+    RwV3d my_centre __attribute__((aligned(16)));
+    char pad[32] __attribute__((aligned(16)));   /* keeps the inlined VU0 temporaries at the original's 96 and 112 */
+    RwV3d *m;
+    /* The original keeps creature in s2, primary in s3, secondary in s4 and creature + 360 in s1 (it reads
+     * the fields at +20, +116, +208, +228 from it); the saved registers are copied into a shot by actor_init (verified) */
+    int primary = primary_in;
+    int secondary = secondary_in;
+    char *b = (char *)creature_in + 360;
+    Creature *creature = creature_in;
     Weapon *gun;
     int in_window;
-    int reply;
+    int reply __attribute__((aligned(16)));
 
-    actor_send_message(creature->target, (Actor *)creature, 126, (int)&target_centre, 0);
-    if (creature->type == 31) {
-        gun = (Weapon *)creature->weapon;
-        if ((unsigned int)creature->field_17c < ACTOR_FIELD(gun, unsigned int, 0x190) + 2)
+    actor_send_message(TARGET, (Actor *)creature, 126, (int)&target_centre, 0);
+    if (TYPE == 31) {
+        gun = (Weapon *)WEAPON;
+        if ((unsigned int)FIELD_17C < ACTOR_FIELD(gun, unsigned int, 0x190) + 2)
             return;
-        if (creature->link->word_0c < 0 || !(gun->mode_flags & 0x10)) {
+        if (LINK->word_0c < 0 || !(gun->mode_flags & 0x10)) {
             gun->mode_flags &= 0x7fffffff;
         } else {
             float dist, range;
@@ -65,27 +78,28 @@ void creature_fire(Creature *creature, int primary, int secondary)
             dist = vu0_distance(&my_centre, &target_centre);
             range = creature_weapon_lob_range((Actor *)gun, 1);
             in_window = ACTOR_FIELD(gun, float, 0x1d0) * 6.0f < dist && dist < range;
-            if (in_window && (unsigned int)creature->field_17c >= ACTOR_FIELD(gun, unsigned int, 0x1c0) + 2) {
-                if (creature->ai_flags & 0x4000)
+            if (in_window && (unsigned int)FIELD_17C >= ACTOR_FIELD(gun, unsigned int, 0x1c0) + 2) {
+                if (AI_FLAGS & 0x4000)
                     gun->mode_flags &= 0x7fffffff;
                 else
                     gun->mode_flags |= 0x80000000;
             } else {
-                if (creature->ai_flags & 0x2000)
+                if (AI_FLAGS & 0x2000)
                     gun->mode_flags |= 0x80000000;
                 else
                     gun->mode_flags &= 0x7fffffff;
             }
         }
-    } else if (creature->type == 58) {
-        if (creature->weapon) {
-            actor_send_message(creature->weapon, (Actor *)creature, 73, (int)&reply, 0);
+    } else if (TYPE == 58) {
+        if (WEAPON) {
+            actor_send_message(WEAPON, (Actor *)creature, 73, (int)&reply, 0);
             if (reply == 0)
                 return;
         }
     }
-    if (primary && creature->weapon)
-        shoot_from_muzzle(creature, 0, &target_centre);
-    if (secondary && creature->weapon)
-        shoot_from_muzzle(creature, 1, &target_centre);
+    m = &muzzle;
+    if (primary && WEAPON)
+        SHOOT_FROM_MUZZLE(0);
+    if (secondary && WEAPON)
+        SHOOT_FROM_MUZZLE(1);
 }
