@@ -25,6 +25,7 @@ The state of the work and what comes next: `HANDOFF.md`.
 | `include/` | The shared structures and globals; `AT(address)` gives a global the export leaves unnamed its address (`rlh.h`) |
 | `scripts/` | Build, checking and research scripts (below); their tests in `scripts/tests/` |
 | `research/` | The feasibility study's notes and logs (2026-11-05); the coverage map; the pilot (`pilot.md`) and its inputs for missed branches (`inputs/`); the helpers' run (`helpers.md`) |
+| `research/matching-trial/` | The matching trial (2026-11-08): byte-matching C for 20 functions the replays never reach (14 of 18 match), the compiler rules learned, and a strict checker (`check.sh`, `mcmp.py`) |
 | `pilot/feasibility/` | The feasibility samples and the first two matched functions (`creature_reaction_update`, `collision_trace_ray_surface`) |
 | `pilot/match-checks/` | The reconstructions behind the port's `docs/research/match-checks.md` |
 

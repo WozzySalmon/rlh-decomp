@@ -1,4 +1,4 @@
-# Handoff (2026-11-06)
+# Handoff (2026-11-08)
 
 For the next agent. Read `AGENTS.md` (the rules) and `README.md` (setup and
 scripts) first; this page is the state of the work and what to do next.
@@ -228,6 +228,30 @@ synthetic cases can set memory (`research/inputs/`).
   are SAME against it. The port's view window was already the disc's.
 - **A PCSX2 hang** at an in-game cutscene in chapter 7 on v2.9.162 (any
   renderer, widescreen off): open; MTVU off is the owner's next try.
+
+### 5. Matching trial: done (2026-11-08), the owner decides what next
+
+The owner asked whether matching C could cover the functions the replays
+never reach, since a match needs no savestates or playing. Trial in
+`research/matching-trial/` (its `README.md` has the table, the compiler
+rules learned and the open problems):
+
+- 20 unreached functions with no C yet, picked at random from 16 to 456 B,
+  time-boxed: **14 of the 18 real functions match exactly**, 4 close, 2
+  not C (`entry` is crt0 assembly; `matrix_copy_rows` is a fragment of
+  another function). Most matches took 1 to 5 compiles.
+- Open before a wide run: our assembler adds a hazard nop after `li.s`
+  where the original has none (`creature_weapon_offset`); and a match
+  masks relocated fields, so it doesn't prove each `lui`/`jal` points at
+  the right symbol.
+- Proposed, **not decided**: a hybrid, matching first with a time box,
+  "behaves the same" (`swap_check.py`) for what doesn't match. It changes
+  the owner's 2026-11-06 choice and the `AGENTS.md` rule "byte-matching is
+  not a goal", so ask before working that way. The trial's files declare
+  globals as plain `extern` / file `static`, not `src/`'s `AT(...)`:
+  reconcile that before any of them move into `src/`.
+- `research/matching-trial/check.sh FILE.c` builds and gives a strict
+  verdict (`mcmp.py`); `scripts/cmp.py` alone miscounts trailing nops.
 
 ## Facts and traps
 
