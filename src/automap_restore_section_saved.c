@@ -1,4 +1,4 @@
-/* automap_restore_section_saved 0x167880: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 57 words, original 57; the original keeps the table base in s2 and 476 in s1 where ours swaps the two, and builds the explored size as andi 0xffff / srl 5 / sll 2 where ours folds it into srl 3 / andi 0x1ffc; its section and floor stores are in the order tried by permutation, the best kept). Builds one floor's section from the saved state's: game state, floor count, the geometry's vertex count, a fresh zeroed explored set, takes over the saved legend, labels and locks lists (zeroing the saved record's pointers) and points the floor at the new section (verified: disassembly). */
+/* automap_restore_section_saved 0x167880: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Builds one floor's section from the saved state's: game state, floor count, the geometry's vertex count, a fresh zeroed explored set, takes over the saved legend, labels and locks lists (zeroing the saved record's pointers) and points the floor at the new section (verified: disassembly). Two source details fix the words: the floor count is read before the state (the original materialises the floor table's base in the prologue first), and the explored set is sized with a divide, `vertex_count / 32 * 4 | 1`, not shifts: the unsigned divide of the 16-bit field keeps the original's `andi 0xffff` before `srl 5`/`sll 2`. */
 #include "automap.h"
 
 void automap_restore_section_saved(int state, AutomapSection *saved, AutomapSection *sections, int floor)
@@ -7,10 +7,10 @@ void automap_restore_section_saved(int state, AutomapSection *saved, AutomapSect
     AutomapSection *old = &saved[floor];
     AutomapFloorTable *table = &automap_floor_table;
 
-    section->state = state;
     section->floor_count = table->floor_count;
+    section->state = state;
     section->vertex_count = *(unsigned short *)((char *)table->floors[floor].geometry + 0x14);
-    section->explored = mem_alloc_tracked(((section->vertex_count >> 5) << 2) | 1);
+    section->explored = mem_alloc_tracked(((section->vertex_count / 32) * 4) | 1);
     memset(section->explored, 0, ((section->vertex_count >> 5) + 1) << 2);
     section->legend = old->legend;
     table->floors[floor].section = section;
