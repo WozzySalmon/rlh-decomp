@@ -1,4 +1,4 @@
-/* movie_decode_loop 0x163aa0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 189 words, original 192 (the last 3 are the exported range's tail: the 2-word stub movie_mpeg_error_callback at 0x163d98 and padding); the original loads the loop constants 0xfffffff (s1) and 0x20000000 (s3) before it sets the loop counter 3 (s2), ours sets the counter first).
+/* movie_decode_loop 0x163aa0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * The decode thread's main loop (verified: disassembly; the reading is inferred). Until sceMpegIsEnd or a stop
  * request (state 1, which makes the result -1): waits for a free slot in the frame queue (yielding), has Sony's
  * library decode the next picture into it, and on the picture with frame count 0 uploads the picture to every frame
@@ -28,6 +28,9 @@ int movie_decode_loop(MovieMpeg *mpeg)
     char *slot;
     int width;
     int height;
+    unsigned int packet_mask;       /* 0xfffffff: the mask of a packet address (verified: the constant) */
+    unsigned int packet_uncached;   /* 0x20000000: the uncached segment bit the four packs OR in (inferred from the PS2's
+                                     * address map; the OR and the constant are verified) */
 
     for (;;) {
         if (sceMpegIsEnd(mpeg))
@@ -68,8 +71,11 @@ int movie_decode_loop(MovieMpeg *mpeg)
                 sce_dma_pack_open_ret(&pack, 0, 0, 0);
                 movie_draw_subtitle(elapsed, (int *)&pack);
                 sce_dma_pack_close_tag(&pack);
+                /* The four packs' address constants are held in registers (the original's s1/s3) before the loop. */
+                packet_mask = 0xfffffff;
+                packet_uncached = 0x20000000;
                 for (j = 3; j >= 0; j--) {
-                    sce_dma_pack_init(&pack, (void *)((packets[3 - j] & 0xfffffff) | 0x20000000));
+                    sce_dma_pack_init(&pack, (void *)((packets[3 - j] & packet_mask) | packet_uncached));
                     sce_dma_pack_reset(&pack);
                     sce_dma_pack_open_call(&pack, movie_subtitle_packet, 0, 0, 0);
                     sce_dma_pack_open_end(&pack, 0, 0, 0);
