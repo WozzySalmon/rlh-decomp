@@ -1,4 +1,4 @@
-/* boss_pick_nearest_target 0x1075a0: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 85 words, original 90; the loop over the kind 0x4b actors, the VU0 distance and the selection match in shape; the original copies each position through three stack structures (the arguments of an inline distance function, passed by value member by member) and reloads them when it copies them into the two VU0 operands, and ours copies once less).
+/* boss_pick_nearest_target 0x1075a0: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 88 words, original 90; the loop over the kind 0x4b actors, the VU0 distance and the selection match in shape, and the candidate's first position word is now copied in each arm of the attach test as the original's is; the original copies each position through three stack structures (its inline distance function's by-value arguments) and reloads them when it copies them into the two VU0 operands, where ours forwards the registers, and its registers differ (the loop cursor in s1 against our s0, the aligned operand at s0 against our s2).
  * Picks the actor of kind 0x4b closest to this boss (the distance taken on VU0 between the boss's position, the attach
  * point's when attached, and the candidate's) and stores it in boss_nearest_target (0 when there is none). Despite
  * the port's old name it does not turn the boss (verified: disassembly; roles inferred). */
@@ -53,8 +53,13 @@ void boss_pick_nearest_target(Creature *creature)
     best = 0;
     best_distance = 1.0e37f;
     for (candidate = kind_lists[0x4b].first; candidate; candidate = candidate->next_of_kind) {
-        p = candidate->attach ? actor_target_position(candidate->attach) : &candidate->pos;
-        theirs.x = p->x;
+        if (candidate->attach) {
+            p = actor_target_position(candidate->attach);
+            theirs.x = p->x;
+        } else {
+            p = &candidate->pos;
+            theirs.x = p->x;
+        }
         theirs.y = p->y;
         theirs.z = p->z;
         arg_a.x = mine.x; arg_a.y = mine.y; arg_a.z = mine.z;
