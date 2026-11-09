@@ -8,7 +8,6 @@
 /* The two label colours are this file's own gp-relative data here (the game reaches them as addiu a0,gp). */
 OWN(0x40fcc8, unsigned char text_colour_bright[4]);
 OWN(0x40fcc0, unsigned char text_colour_dim[4]);
-OWN(0x410410, unsigned char font_current);     /* the in-loop store is gp-relative */
 
 static __inline__ MenuPageModel *page_models(int page)
 {
@@ -51,7 +50,7 @@ void ingame_menu_goals_tab_draw(MenuView *view)
     if (menu_automap_texts[72].text == 0)
         return;
     i = 0;
-    font_current_abs = 0;
+    font_current = 0;
     line = &menu_automap_texts[72];
     do {
         text_set_clip(10, 10, 438, 630);
