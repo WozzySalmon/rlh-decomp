@@ -93,6 +93,12 @@ Startup assembly, a fragment that jumps into another function's tail, a jump-tab
 or two routines the export merged into one range: write nothing for it; record NOT-C and why (a merged range:
 say where the second routine starts). A huge function gets the same time box as any other.
 
+## Before you reply
+
+Run `python3 research/matching-run/names_check.py` (with `RLH_PORT=/root/projects/run_like_hell_bevy` too): it lists
+every address with two names and every function with two prototypes. A line that names something you added is yours
+to fix (use the existing name or prototype); the older lines are known.
+
 ## Your results file and your reply
 
 `research/matching-run/results/BB.md`:
