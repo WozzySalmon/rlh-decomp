@@ -1,4 +1,4 @@
-/* bfg_fire_dart 0x106b50: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 125 words, original 125; the stack layout, calls, constants and the record stores match; the vector code before the call differs: the first forward float is loaded in $f0 where the original uses $f1, the pointer to the forward vector is in $v1 where it is in $v0, and the original reloads the floats it normalises from the stack and addresses the VU0 copy through a register where ours forwards the loaded values).
+/* bfg_fire_dart 0x106b50: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 125 words, original 125, from +0x74; the stack layout, calls, constants and the record stores match; the pointer to the forward vector is in $v1 where the original uses $v0, which also moves the address register of the VU0 copy, and the up vector's setup is scheduled before the forward vector's y and z copies where the original keeps those copies together. The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the original's allocation puts it in, and nothing else made the compiler keep it (no instruction is pasted).
  * Fires one dart burst (mode 1) when the charge is at least 1 / (the int at data +0x2c): aims along the forward axis
  * (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
  * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that
@@ -50,27 +50,37 @@ void bfg_fire_dart(Actor *actor)
     RwV3d *v;
     Actor *gun;
     float cost;
+    register float x __asm__("$f1");   /* the forward vector's x, in the original's register (verified) */
 
     if (!(d->charge < 1.0f / (float)*(int *)((char *)d + 0x2c))) {
         bfg_bone_position(&pos, actor, 2);
         if (actor->attach) {
             v = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-            direction.x = v->x;
+            x = v->x;
         } else {
             v = &actor->forward;
-            direction.x = v->x;
+            x = v->x;
         }
+        direction.x = x;
         direction.y = v->y;
         direction.z = v->z;
         set_vec(&up, 0.0f, 1.0f, 0.0f);
         direction.y = 0.0f;
-        unit.x = direction.x;
-        unit.y = direction.y;
-        unit.z = direction.z;
+        {
+            RwV3d *u = &unit;
+
+            u->x = direction.x;
+            u->y = direction.y;
+            u->z = direction.z;
+        }
         unit_vector(&unit);
-        direction.x = unit.x;
-        direction.y = unit.y;
-        direction.z = unit.z;
+        {
+            RwV3d *u = &unit;
+
+            direction.x = u->x;
+            direction.y = u->y;
+            direction.z = u->z;
+        }
         {
         RwMatrix matrix;
 
