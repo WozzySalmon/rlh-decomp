@@ -1,4 +1,4 @@
-/* egg_spawner_launch 0x12de40: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 103 words, original 103; register choice only: the original ORs the flags in a1 with the constant in a0 and keeps 18 in a2, ours the reverse)
+/* egg_spawner_launch 0x12de40: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 103 words, original 103; only the message word's 18: the original materialises it in a2, ours in v0; the flag registers now match (the original ORs the flags in a1 with the constant in a0))
  * Launches an egg from an egg spawner into a launch slot (verified: disassembly; roles inferred). Makes the actor
  * the spawner's declaration (data +0x1c) describes, at the spawner's joint 2 (or its position / its attachment's),
  * with the spawner's matrix; starts clip 20 (play once), remembers it in the spawner's data (+0x24), hides it and
@@ -48,11 +48,11 @@ int egg_spawner_launch(Actor *spawner, int slot)
     egg = actor_create(proto->kind, 0, &pos, &mat.m, (char *)proto + 0x168, 0, 0);
     actor_start_clip(egg, 20, 1);
     actor_anim_tick(egg);
-    flags = egg->flags;
-    flags2 = egg->flags2;
+    flags = egg->flags | 0x80000;
+    flags2 = egg->flags2 | 0x10004;
     *(Actor **)(d + 0x24) = egg;
-    egg->flags2 = flags2 | 0x10004;
-    egg->flags = flags | 0x80000;
+    egg->flags2 = flags2;
+    egg->flags = flags;
     message[3] = 18;
     actor_send_message(egg, 0, 0x47, (int)message, 0);
     egg_launch_table[slot] = egg;
