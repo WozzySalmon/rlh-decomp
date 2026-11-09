@@ -9,7 +9,9 @@ the file's OWN), the file's own globals against its OWN(...) addresses, and the 
 does, so the file stays usable there.
 
 A verdict line per function:
-  MATCH                 every word equal and every address right
+  MATCH                 every word equal and every address right (when the export's range runs past the function's
+                        end, a jump and its delay slot, the rest is said and not compared: a merged routine or dead
+                        words)
   NO MATCH              words differ: how many, ours' and the original's length, the first offset
   WRONG ADDRESS         the words match but an address doesn't: which, ours and the original's
   BROKEN                doesn't build or link, or breaks a rule (why)
@@ -202,9 +204,9 @@ class Addresses:
         k = bisect.bisect_right(starts, off)
         end = starts[k] if k < len(starts) else len(ours)
         chunk = ours[off:end]
-        last = max((i for i, b in enumerate(chunk) if b), default=-1)
-        chunk = chunk[:min(len(chunk), last + 2)]                # through one NUL: not our alignment padding
-        relocated = {o - off: (kind, sym) for o, kind, sym in self.obj.relocs.get(section, ()) if off <= o < off + len(chunk)}
+        relocated = {o - off: (kind, sym) for o, kind, sym in self.obj.relocs.get(section, ()) if off <= o < end}
+        last = max([i for i, b in enumerate(chunk) if b] + [r + 2 for r in relocated], default=-1)
+        chunk = chunk[:min(len(chunk), last + 2)]                # through one NUL or the last relocated word, not padding
         game = self.orig.read(theirs, len(chunk))
         if game is None:
             self.wrong.append(f"+{at:#x} {what}: {section}+{off:#x} points at {theirs:#x}, outside the executable")
@@ -347,6 +349,19 @@ def check(job):
             kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
             bad, lo, lt = compare(ours, kinds, target, count)
             verdict, remap = (f"MATCH ({lt} words" if not bad else None), {}
+            if bad:
+                # the export's range may hold more than this function: a routine merged after it, or dead words
+                # after its return. Ours ends in an unconditional jump and its delay slot and every one of its
+                # words is the range's start: nothing of ours can reach past its end (a matching branch offset
+                # stays inside it; a jump table's entries are checked as addresses below)
+                own = list(ours)
+                while len(own) > 2 and own[-1] == 0 and not is_jump(own[-2]):
+                    own.pop()
+                k = len(own)
+                ends = k >= 2 and (is_jump(own[-2]) or (own[-2] >> 16) == 0x1000)      # j/jr, or b (beq zero,zero)
+                if k < count and ends and not compare(own, kinds, target[:k], k)[0]:
+                    verdict = (f"MATCH ({k} words; the export's range runs {count - k} words further, from "
+                               f"+{4 * k:#x}: another routine or dead words, not compared")
             if verdict is None:
                 ok = False
                 lines.append(f"{src}: {n}: NO MATCH ({len(bad)} word(s) differ, ours {lo} words, original {lt}, "
