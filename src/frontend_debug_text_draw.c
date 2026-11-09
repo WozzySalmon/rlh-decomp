@@ -7,7 +7,6 @@
 #include "system.h"
 #include "container.h"
 
-typedef struct DebugMenuList { int *ids; int count; } DebugMenuList;
 
 OWN(0x40fc54, int debug_menu_pulse);        /* the pulse the selected row's grey follows (its sign flips, abs is used); also drives the list's x */
 OWN(0x40fc60, int debug_menu_cursor);
