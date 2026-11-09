@@ -1,4 +1,4 @@
-/* collision_prop_bounds 0x1a7260: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 74 words, original 71; the original builds the five argument pointers early in a2, a3, t0, a1, a0 and writes the matrix copy's y and z through them; ours copies them into t1-t3 first).
+/* collision_prop_bounds 0x1a7260: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 64 words, original 71; the original keeps only the frame's right row and the up row's x and y in float registers and reloads the rest from the stack copy for the second matrix write, and its two blocks of stores come out in a different order; this version is the same code with every value kept in a register).
  *
  * Debug draw: refreshes the body's bounds, copies its frame's right, up and at rows through temporaries (0x10 apart on the stack), puts the body's position plus (0, size.y / 2, 0) as the centre row, and draws the oriented box (debug_draw_box) with the body's size (+0x70) (verified: the words; the argument roles are inferred). */
 #include "collision.h"
@@ -9,14 +9,11 @@ void collision_prop_bounds(Body *body)
     RwMatrix out;
     RwV3d right, up, at, centre, half;
     RwMatrix *m;
-    RwV3d *pos, *pu, *pa, *pc;
+    RwV3d *pos;
 
     body_update_bounds(body);
     m = body->frame;
     pos = &body->pos;
-    pu = &out.up;
-    pa = &out.at;
-    pc = &out.pos;
     right.x = m->right.x;
     right.y = m->right.y;
     right.z = m->right.z;
@@ -36,13 +33,13 @@ void collision_prop_bounds(Body *body)
     out.right.y = right.y;
     out.right.z = right.z;
     out.up.x = up.x;
-    pu->y = up.y;
-    pu->z = up.z;
+    out.up.y = up.y;
+    out.up.z = up.z;
     out.at.x = at.x;
-    pa->y = at.y;
-    pa->z = at.z;
+    out.at.y = at.y;
+    out.at.z = at.z;
     out.pos.x = centre.x;
-    pc->y = centre.y;
-    pc->z = centre.z;
-    debug_draw_box(&out, &body->size, pu, pa, pc);
+    out.pos.y = centre.y;
+    out.pos.z = centre.z;
+    debug_draw_box(&out, &body->size, &out.up, &out.at, &out.pos);
 }
