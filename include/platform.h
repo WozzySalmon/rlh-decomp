@@ -60,6 +60,7 @@ void platform_start_segment(Actor *platform, Actor *target);                    
 void platform_update(Actor *actor);                                             /* 0x1ce150 */
 void platform_setup(Actor *actor) AT(0x1cd7e0);
 RwV3d *platform_stop_position(RwV3d *out, Actor *stop);   /* 0x1cda48: the stop's path point position, else its own position, copied to out (returns out; verified) */
+void platform_stop_point(Actor *stop, RwV3d *out);   /* 0x1cd758: the stop's path point, else its attached actor's position, else its own, copied to out */
 RwV3d *platform_stop_facing(RwV3d *out, Actor *stop);                   /* 0x1cdae0: the stop's forward axis (the path point's attached actor's, else its own), copied to out; returns out (verified) */
 void platform_contact(Actor *platform, Actor *rider);                   /* 0x1ceda8: a rider test and carry (verified) */
 int platform_serialize(Actor *actor, int mode, char *buffer);           /* 0x1cf270 */

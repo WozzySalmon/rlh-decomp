@@ -50,6 +50,7 @@ void inventory_cursor_reset(void);            /* 0x177280 */
 int inventory_use_selected(void);             /* 0x1772e0 */
 void inventory_set_weapon_cursor(int order);  /* 0x175dd8 */
 void inventory_equip_selected_weapon(void);   /* 0x175df0 */
+void inventory_weapons_refresh(void);   /* 0x178600: messages 39 to every carried weapon and item, 40 to the one under the cursor */
 int inventory_select_item(Actor *item);       /* 0x175e38 */
 int inv_items_input(void);                    /* 0x177590 */
 int inv_combine_input(void);                  /* 0x1778c8 */

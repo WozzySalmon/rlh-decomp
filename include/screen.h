@@ -208,6 +208,7 @@ void wait_vblank(void);                       /* 0x15c210 */
 void death_push_hook(void);                   /* 0x16ee40: empty */
 void hud_death_hide_objects(void);            /* 0x170738 */
 void screen00_input(void);                    /* 0x1727e8 */
+void screen05_enter(void);                    /* 0x16d7a8 */
 void ingame_menu_open(void);                  /* 0x172a18 */
 void ingame_menu_close(void);                 /* 0x172a90 */
 void ingame_menu_close_on_button(void);       /* 0x16fff8 */

@@ -54,6 +54,7 @@ void matanim_flip_update(void);   /* 0x14fbe0 */
 void matanim_uv_update(void);     /* 0x151278 */
 void matanim_rgb_update(void);    /* 0x1514b8 */
 void matanim_update(void);   /* 0x1517f8 */
+void matanim_models(void);   /* 0x151240: white ambient, then material animation section 31 */
 
 /* ---- The loader (matanim_load and its command handlers) ---- */
 

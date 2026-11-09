@@ -212,6 +212,7 @@ int sndcmd_voice_play(int a, int voice, int b, int c, int pitch, int d, int e); 
 int sndcmd_voice_stop(int channel);                  /* 0x15ad08 */
 int sndcmd_voice_key_off(int voice);                 /* 0x15adb8 */
 int sndcmd_voice_set_pitch(int voice, int pitch);    /* 0x15aca0 */
+void sndcmd_set_bank_spu_address(unsigned int address);   /* 0x15b000: sound command 14 */
 int sndcmd_stream_key_on(int channel);               /* 0x15bd30 */
 
 /* ---- active sounds, sound groups, ducking (0x1557xx-0x1565xx) ----------
