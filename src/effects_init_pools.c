@@ -1,10 +1,19 @@
-/* effects_init_pools 0x17cc40: UNCHECKED (match_check.py: NO MATCH, 45 words differ, ours 119 words, original 120; the original keeps the system's address in one register for the loops (a copy `daddu a2,s0`) where ours rebuilds it with lui). Inside memory layer 11 it builds the particle pipeline and the effect system's pools, each chained into its free list: particles (96 bytes each, the first argument of them) with a sort array of 16 bytes a particle, emitter runs (32 bytes, the second argument), instances (112 bytes, the third); then clears the active list, fills the sine table and seeds the random numbers with the float 3.3415899 passed as its bit pattern (verified from the words; argument roles from level_world_load's call, inferred). */
+/* effects_init_pools 0x17cc40: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+ * Inside memory layer 11 it builds the particle pipeline and the effect system's pools, each chained into
+ * its free list: particles (96 bytes each, the first argument of them) with a sort array of 16 bytes a
+ * particle, emitter runs (32 bytes, the second argument), instances (112 bytes, the third); then clears the
+ * active list, fills the sine table and seeds the random numbers with the float 3.3415899 passed as its bit
+ * pattern (verified from the words; argument roles from level_world_load's call, inferred). */
 #include "effect.h"
 #include "mem.h"
 #include "level_data.h"
 
 
-/* The emitter and instance pools' fields as words: the original reloads the pool pointer in each chaining loop, which it can only do when the stores and the load have the same type (inferred; typed fields let GCC keep the pointer in a register). Word 13 is emitter_pool, 14 instances, 16 emitter_free, 17 instance_free. */
+/* The emitter and instance pools' fields as words: the original reloads the pool pointer in each chaining
+ * loop, which it can only do when the stores and the load have the same type (inferred; typed fields let
+ * GCC keep the pointer in a register). Word 13 is emitter_pool, 14 instances, 16 emitter_free, 17
+ * instance_free, 19 active. The chaining loops take that pointer as a local inside the loop body: only then
+ * does the compiler copy the system address into the loop's own register, as the original does. */
 #define SYS_WORD(i) (((int *)&effect_system)[i])
 
 int effects_init_pools(int particles, int emitters, int instances)
@@ -29,15 +38,28 @@ int effects_init_pools(int particles, int emitters, int instances)
     effect_system.particle_pool[particles - 1].next = 0;
     SYS_WORD(16) = SYS_WORD(13) = (int)mem_alloc_tracked(emitters * 32);
     effect_system.emitter_count = emitters;
-    for (i = 1; i < emitters; i++)
-        *(int *)(SYS_WORD(13) + i * 32 - 12) = SYS_WORD(13) + i * 32;
+    {
+        for (i = 1; i < emitters; i++) {
+            int *s = (int *)&effect_system;
+            int p = s[13] + i * 32;
+            *(int *)(p - 12) = p;
+        }
+    }
     effect_system.emitter_pool[emitters - 1].next = 0;
     SYS_WORD(17) = SYS_WORD(14) = (int)mem_alloc_tracked(instances * 112);
     effect_system.instance_count = instances;
-    for (i = 1; i < instances; i++)
-        *(int *)(SYS_WORD(14) + i * 112 - 20) = SYS_WORD(14) + i * 112;
-    effect_system.instances[instances - 1].next = 0;
-    effect_system.active = 0;
+    {
+        for (i = 1; i < instances; i++) {
+            int *s = (int *)&effect_system;
+            int p = s[14] + i * 112;
+            *(int *)(p - 20) = p;
+        }
+    }
+    {
+        int *s = (int *)&effect_system;
+        *(int *)(s[14] + instances * 112 - 20) = 0;
+        s[19] = 0;
+    }
     effect_sine_table_init();
     seed.f = 3.34158992767334f;
     effect_random_seed(seed.i);
