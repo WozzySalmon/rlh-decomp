@@ -1,4 +1,4 @@
-/* movie_load_subtitles 0x161590: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 67 words, original 67; the "," compare loads the constant before the character where the original loads the character first, and the tail builds the table address before the -1 where the original does it after)
+/* movie_load_subtitles 0x161590: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 67 words, original 67; the tail's schedule: the original lowers -1, the table base and the `slt` before adding the index and keeps both stores to the end, where ours computes the whole address first and stores the `.last` word earlier)
  * Loads the subtitles of a movie (verified: disassembly): walks the language text lines, and for each that
  * starts with "<movie>," (at most 25 characters of the name compared) parses the rest with
  * subtitle_parse_times into the next movie_subtitles record. Marks the last record parsed (`last` = 1;
@@ -25,12 +25,12 @@ void movie_load_subtitles(const char *movie)
                 if (*text != *key)
                     break;
                 text++;
+                key++;
                 if (*text == ',') {
                     last++;
                     subtitle_parse_times(text + 1, last);
                     break;
                 }
-                key++;
             }
         }
     }
