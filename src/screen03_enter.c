@@ -3,7 +3,7 @@
  * tint (verified from the words). */
 #include "screen.h"
 
-OWN(0x40fc30, unsigned char black_tint[4]);   /* byte 0 gp-relative, bytes 1 to 3 through black_tint_tail (as screen03_exit) */
+OWN(0x40fc30, unsigned char black_tint[4]);   /* the tint's colour bytes (verified: gp-relative in the original) */
 extern int brightness;                    /* named by the export */
 
 void screen03_enter(void)
@@ -22,5 +22,5 @@ void screen03_enter(void)
     brightness_menu.saved = value;
     brightness_menu.level = (value - 78) / step;
     if (game_state != 0)
-        game_over_set_state(black_tint[0], black_tint_tail[0], black_tint_tail[1], 10, black_tint_tail[2], 1, 0);
+        game_over_set_state(black_tint[0], black_tint[1], black_tint[2], 10, black_tint[3], 1, 0);
 }
