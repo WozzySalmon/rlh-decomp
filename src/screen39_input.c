@@ -1,7 +1,5 @@
-/* screen39_input 0x1747f0: UNCHECKED (match_check.py: NO MATCH, 136 words differ, ours 134 words, original 139; the
- * card_object reads: the original reads it absolute (lui + lw) everywhere except one load in a branch-likely delay slot,
- * which it reads gp-relative, and game_state in a delay slot likewise; one name per address cannot give both forms, so
- * ours reads it gp-relative everywhere; and black_tint's first byte is gp-relative while the other three are absolute).
+/* screen39_input 0x1747f0: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 140 words, original 139, 2026-11-08,
+ * with the game's assembler; from +0x1c8: open).
  * The load list's input (screen 39) (inferred). If the memory card's status flags (card_get_status_flags_cached) differ
  * from the live ones (card_get_status_flags), pushes screen 62. Otherwise holds the game sub-mode at 2 in a level; D-pad
  * up (0x1000) and down (0x4000) move the cursor row and scroll the list (4 rows shown, count at 0x40fed0); 0x10 resumes
@@ -12,8 +10,6 @@
 #include "card_menu.h"
 
 OWN(0x40fed0, int card_list_count);   /* how many entries the list holds (verified use; the writer is card_build_save_slot_list) */
-OWN(0x410258, CardObject *card_object);
-OWN(0x410488, int game_state);
 
 void screen39_input(void)
 {
