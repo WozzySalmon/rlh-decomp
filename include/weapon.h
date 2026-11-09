@@ -195,4 +195,14 @@ void weapon_draw_hook(void);                               /* 0x145a08: empty (v
 int actor_is_weapon(void *actor);   /* 0x1b3eb8: non-null and class (+0x20) 0xc */
 Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl);   /* 0x148558 (args inferred) */
 
+/* A muzzle flash actor's record at actor +0x168 (batch 35: muzzle_flash_update; offsets verified from the words, roles inferred). */
+typedef struct MuzzleFlashRecord {
+    char unknown_00[0x14];
+    Weapon *weapon;              /* +0x14 the weapon whose effect_actor follows the flash's position */
+    Actor *linked;               /* +0x18 an actor flagged for removal together with the flash, 0 none */
+    float timer;                 /* +0x1c seconds left; 1/30 off per update */
+} MuzzleFlashRecord;
+void muzzle_flash_update(Actor *actor);   /* 0x14f9e0: counts the flash down; follows the attach point; on expiry flags itself and its linked actor 0xc */
+
+
 #endif

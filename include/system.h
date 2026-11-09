@@ -82,4 +82,6 @@ void game_exit(void);   /* 0x1000b8: libc_exit_to_kernel(0); the 8 bytes after i
 
 int strncasecmp(const char *a, const char *b, unsigned int count);   /* 0x28e3f8 */
 int atoi(const char *text);   /* 0x289ae8 */
+char *strtok(char *text, const char *delimiters);   /* 0x28f840: libc */
+double atof(const char *text);   /* 0x289ac8: libc */
 #endif

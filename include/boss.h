@@ -52,4 +52,24 @@ extern float boss5c_pause_timer AT(0x411150);    /* seconds phase 5 waits (verif
 extern int boss5c_last_state AT(0x411154);       /* the state boss5c_update saw last in phase 6 (verified) */
 extern float boss5c_timer AT(0x411168);          /* seconds left in phases 2 and 3 (verified) */
 
+/* Globals of boss_state_reset (batch 31); roles open unless said (verified: the addresses and that it clears them). */
+extern float boss58_point_x AT(0x40f590);       /* boss58's saved point, x (verified: boss58_phase_hide; role open) */
+extern float boss58_point_y AT(0x40f594);       /* y (verified; role open) */
+extern float boss58_point_z AT(0x40f598);       /* z (verified; role open) */
+extern int boss58_started AT(0x40f59c);         /* set by boss58_arm (verified; role open) */
+extern int boss58_shots AT(0x40f5a0);           /* used by boss58_fire and boss58_phase_attack (verified; role open) */
+extern int boss5a_counter AT(0x40f570);         /* set by boss5a_update (verified; role open) */
+extern int boss5a_flag AT(0x40f5d4);            /* read and written by boss5a_update (verified; role open) */
+extern RwV3d boss_reset_point AT(0x411820);     /* cleared by boss_state_reset and nowhere else (verified; role open) */
+extern int boss_bfg_started AT(0x40f5ac);       /* set to 1 by boss_bfg_behaviour's first update; cleared on reset (verified) */
+extern Actor *boss_shield AT(0x40f5b8);         /* the BFG boss's shield actor; boss_find_shield stores it (verified) */
+
+/* Globals of boss_bfg_phase3 (batch 31). */
+extern float boss_bfg_timer AT(0x411138);       /* seconds the BFG boss waits between phase 3 states: counted down by 1/30 each update (verified; role inferred) */
+extern float boss_bfg_run_timer AT(0x41113c);   /* seconds state 22 may keep running toward the target (verified; role inferred) */
+extern int boss_bfg_move_mode AT(0x411140);     /* 2 or 3, sent to the weapon as message 141's data; state 17 picks the clip by it (verified; role inferred) */
+extern int boss_bfg_clip_repeats AT(0x411144);  /* times the attack clip repeats: set from the weapon's data word 25 or 32 (verified; role inferred) */
+extern Actor *boss_bfg_target AT(0x40f5b0);     /* the actor the BFG boss moves toward and turns to; the player by default (verified; role inferred) */
+extern Actor *boss_nearest_target AT(0x40f56c); /* the nearest candidate target; boss_pick_nearest_target stores it (verified; role inferred) */
+
 #endif

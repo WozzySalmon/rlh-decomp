@@ -21,11 +21,21 @@ void boss57_melee_phase(Creature *creature);               /* 0x108558 */
 int boss58_update(Creature *creature, int stage);          /* 0x10ad98 */
 int boss5a_update(Creature *creature, int stage);          /* 0x10ae68 */
 int boss_bfg_behaviour(Creature *creature, int stage);     /* 0x10f058 (model group 0x5b) */
+void boss_bfg_attach_part(Creature *creature);             /* 0x10cac0 */
+void boss_pick_nearest_target(Creature *creature);         /* 0x1075a0 */
+void boss_find_shield(Creature *creature);                 /* 0x10c760 */
+int boss_move_toward_target(Creature *creature, int run, int a2, int a3, float speed, Actor *target);   /* 0x107860: moves the boss toward its target; nonzero when it has arrived (args inferred from boss_bfg_phase3's calls) */
+void boss_bfg_aim_at(RwV3d *out, Creature *boss, RwV3d *from, RwV3d *to, float y);   /* 0x10c958: writes to *out whichever of the two points where the segment from `from` to `to` meets the sphere (centre `to`'s side, height y) is closer to `from` in the ground plane (the port's note, inferred; args inferred) */
+int boss_bfg_phase1(Creature *creature);                   /* 0x10cdf0 */
+int boss_bfg_phase2(Creature *creature);                   /* 0x10d9f0 */
+int boss_bfg_phase3(Creature *creature);                   /* 0x10e520 */
 int boss5c_update(Creature *creature, int stage);          /* 0x10fa50 */
 void boss5c_mark(Creature *creature);                      /* 0x10f2c0: sets bit 4 of the actor's flags2 (verified) */
 void boss5c_attack(Creature *creature);                    /* 0x10f2d0: the boss's strike: finds the direction to the player, asks his state (message 0x71), hits in state 3 (inferred; not written yet) */
 int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away);   /* 0x10bdc0: actor_turn_at_rate's result */
 int boss5e_update(Creature *creature, int stage);          /* 0x10bfd8 */
+void boss_state_reset(void);                               /* 0x10ff70: clears the boss globals at a level reset (verified) */
+void boss_statics_init(void);                              /* 0x110038: empty (verified) */
 
 int creature_join_formation(Creature *creature);           /* 0x126280: 0 when it could not join */
 void creature_timeout_delete(Creature *creature);          /* 0x12e500 */

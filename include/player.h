@@ -212,7 +212,7 @@ void player_choose_idle_clip(Player *p);   /* 0x1375b8 */
 extern float player_cooldown AT(0x40f754);      /* Nick's reaction cooldown, seconds: loses 1/30 an update while at or above 0 (verified: player_state_machine; the port's findings.md) */
 extern float player_timer_764 AT(0x40f764);     /* a countdown in seconds that loses 1/30 an update while nonzero (verified use; role open) */
 extern float player_stun_timer AT(0x40f74c);    /* state 0x1c (stunned): seconds left before the get-up clip 0x19 (verified use; set elsewhere) */
-extern int talk_active AT(0x2b8940);            /* the talk record's active word: idle state talks while it and talk_voice are set (verified use; the port's player-rules.md) */
+extern int talk_active AT_ABS(0x2b8940);            /* the talk record's active word: idle state talks while it and talk_voice are set (verified use; the port's player-rules.md) */
 extern int talk_voice AT(0x2b8954);             /* the talk record's word +0x14, the voice line's argument 3 (verified use) */
 extern int breath_on AT_ABS(0x2b85c0);              /* player_set_breathing's switch: while set a breath effect plays at joint 3000 (verified: the port's player-rules.md) */
 extern int breath_interval AT(0x2b85c4);        /* updates between breaths (verified) */
@@ -281,3 +281,11 @@ extern RwMatrix scope_base_view AT(0x412c70);    /* the scope view's starting or
 RwV3d *camera_right_vector(RwV3d *out, Camera *camera);   /* 0x1a0648 */
 void light_set_shot_flag(void);                          /* 0x152160 */
 #endif
+
+/* ---- batch 34 (matching run) ---- */
+void player_init_tuning_tables(void);                    /* 0x136700 */
+void player_init(Player *p);                             /* 0x1370d8 */
+void player_delete(Player *p);                           /* 0x137200 */
+void player_free(void);                                  /* 0x137208 */
+void player_orient_to_direction(Actor *actor, RwV3d *direction, RwV3d *up);   /* 0x13bd40: the third argument is passed by player_scope_camera and never read (verified) */
+extern RwV3d missile_start_velocity AT(0x412c40);   /* zeroed once, then copied to the guiding player's velocity (+0xf0) when the missile view starts (verified use: player_scope_camera; role inferred) */

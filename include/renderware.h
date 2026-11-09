@@ -342,4 +342,5 @@ void rw_sky2_split_mesh_next_chunk(void);   /* 0x236840 (callback address) */
 void rw_sky2_node_callback_7(void) AT(0x236f70);   /* unnamed in the export: the callback in material slot 7 (open) */
 RwV3d *RwV3dNormalize(RwV3d *out, RwV3d *in);   /* 0x23f378: returns out (inferred; the caller ignores it) */
 void *rw_material_list_get_material(void *list, int index);   /* 0x220168: the list is a geometry's at +0x20 (verified use: hud_scope_models_draw) */
+int RwStreamRead(void *stream, void *buffer, int size);   /* 0x23e498: the bytes read (inferred from squad_load) */
 #endif

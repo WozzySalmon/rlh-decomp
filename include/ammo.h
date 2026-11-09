@@ -91,6 +91,8 @@ void weapon_projectile_first_update(Actor *actor);   /* 0x14d758 */
 #define AMMO_WORD88(r)          (*(float *)&(r)->word88)              /* +0x88 read as a float (the beam length; verified use) */
 #define AMMO_AIM_POINT(a)       ACTOR_FIELD(a, RwV3d, 0x280)          /* the tangent point a homing projectile steers to (weapon_projectile_first_update; verified) */
 extern unsigned int ammo_last_tint AT(0x40f8d4);   /* the tint last painted into a type 114 model's vertices (verified use) */
+void anim_copy_pose(void *from, void *to);   /* 0x1c18a8 (args from weapon_lob_for_creature's one call: the creature's animation, then the shot's; roles inferred) */
+void ammo_contact(Actor *ammo, Actor *other);   /* 0x14f818: contact handler (args inferred) */
 void weapon_nearest_target(Actor *ammo);                /* 0x14a638 */
 int tangent_points_to_circle_xz(RwV3d *from, RwV3d *centre, RwV3d *out_a, RwV3d *out_b, float radius);   /* 0x1b9818 (args inferred) */
 void actor_fx_pipeline_set(void *model, float amount, unsigned int colour);   /* 0x1c2690 (args inferred) */
@@ -109,8 +111,8 @@ int smoke_trail_alloc(int a0, float f12, float f13, unsigned char *a, unsigned c
 void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14);   /* 0x1c3e80: adds `count` particles to burst `handle` along one update of a point moving with velocity and accel (verified: its definition; the floats are the particles' first three float arguments, roles open) */
 void smoke_trail_emit(int handle, RwV3d *position, int count, float f12, float f13, float f14);   /* 0x1c6fd0 (args inferred) */
 int particle_missile_exhaust(RwV3d *position, RwV3d *direction, int count, int handle, float cone, float life, float size, float size_rate);   /* 0x1c37b0: adds `count` exhaust particles at position, spread in a cone of `cone` degrees about direction, into burst `handle` (a new burst when negative); returns the burst (arguments verified from the words, roles inferred) */
-void ammo_homing_move(RwV3d *out, Actor *ammo);        /* 0x14c760: the step of a homing projectile (args inferred) */
-void ammo_steer_to_target(RwV3d *out, Actor *ammo);    /* 0x14c538: the step steered at its target (args inferred) */
+RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo);      /* 0x14c760: the step of a homing projectile; returns out (verified; args inferred) */
+RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo);  /* 0x14c538: the step steered at its target; returns out (verified; args inferred) */
 void weapon_orient_to_direction(Actor *actor, RwV3d *direction);   /* 0x14bf20 (args inferred) */
 void shot_smoke_streak(float size, float life, float delay, float growth, float alpha_rate, float u, float v, RwV3d *position, RwV3d *direction, unsigned char *colour, int drift_address);   /* 0x1df3f8 (verified: src/shot_smoke_streak.c); drift_address is 0 or the address of an RwV3d added to every corner's velocity; declared int because the definition compiles differently with a pointer parameter (verified), so callers cast; the floats are listed first because the callers write them first and the order of the arguments in a call changes the instruction order */
 int weapon_any_actor_near(RwV3d *position, int owner_is_kind7, float radius);   /* 0x14b548 (args inferred) */

@@ -184,6 +184,7 @@ typedef struct BurnEntry {
     char unknown_04[0x30];
 } BurnEntry;
 extern BurnEntry creature_burn_table[8] AT(0x2b5690);
+extern int creature_burn_joints[] AT(0x3f6070);   /* joint ids of the fire effects creature_ignite starts, one per effect (inferred) */
 extern TypeEntry creature_type_records[] AT(0x2b36e0);   /* (type, record pointer) pairs; a type of 0 ends it (creature_type_record; verified) */
 extern char creature_default_type_record[] AT(0x411ed0);   /* the record for an unlisted type (verified) */
 extern AttackRow creature_gun_alt_attacks[] AT(0x2b4960);   /* attack records of the alternate gun creatures (verified: creature_first_update_gun_alt) */
@@ -497,6 +498,61 @@ int creature_side_hit_clip(Creature *creature, Actor *attacker);   /* 0x116218 *
 int creature_start_hit_clip(Creature *creature);   /* 0x1161f0 */
 int boss_message_hook(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10f178 */
 int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply);   /* 0x10c5d0 */
-void weapon_lob_for_creature(float f12, float f13, float f14, Creature *creature, RwV3d *direction, int a2, int a3, int t0);   /* 0x14b888 */
+Actor *weapon_lob_for_creature(float f12, float f13, float f14, Creature *creature, RwV3d *direction, int a2, int a3, int t0);   /* 0x14b888: returns the shot (verified) */
+
+Creature *formation_leader(Creature *creature);          /* 0x126490: the head of the member list of its formation (index at +0x230) */
+void creature_reset_counter(void);                       /* 0x11e558 */
+void creature_jumps_clear(void);                         /* 0x1169f8 */
+void creature_slots_clear(void);                         /* 0x11cb88 */
+void creature_shake_slots_clear(void);                   /* 0x1159f8 */
+void creature_burns_clear(void);                         /* 0x11c988 */
+void formation_free(void);                               /* 0x126258: frees the squad table loaded by squad_load */
+void creature_weapon_statics_init(void);   /* 0x14fbd8: empty (verified) */
+void creature_weapon_offset(Actor *creature, int unused, RwV3d *pos, RwV3d *rot);   /* 0x11d148: the held weapon's position and rotation offsets (verified) */
+extern float creature_weapon_offset_z AT_ABS(0x40f680);   /* type 48's weapon position z (read by creature_weapon_offset; verified use) */
+
+
+/* A creature type record, 0x40 bytes, 17 of them from creature_default_type_record (0x411ed0) on, written by
+ * creature_type_records_init (verified from the words; roles from the port's gaps.md, inferred). */
+typedef struct CreatureTypeRecord {
+    short max_hit_points;        /* +0x00 (the declaration's word 6 overrides it at creature init) */
+    short armour;                /* +0x02 */
+    float walk;                  /* +0x04 walk speed per update */
+    float run;                   /* +0x08 run speed per update */
+    float walk_alt;              /* +0x0c the walk speed, or the alternate speed when one is given (the constructor's last float argument) */
+    float turn;                  /* +0x10 turn, degrees per update */
+    int unknown_14;              /* +0x14 */
+    int alarm_radius;            /* +0x18 */
+    int unknown_1c;              /* +0x1c */
+    float unknown_20;            /* +0x20 */
+    short unknown_24;            /* +0x24 */
+    short pad_26;
+    float unknown_28;            /* +0x28 1.0 or 2.5 */
+    short unknown_2c;            /* +0x2c the hit-reaction frame limit (creature_reaction_update) */
+    short pad_2e;
+    float unknown_30;            /* +0x30 1.0 or 2.0 */
+    int pad_34;
+    float walk_arc;              /* +0x38 walk * 360 / turn: the distance covered while turning a full circle (inferred) */
+    float run_arc;               /* +0x3c run * 360 / turn (inferred) */
+} CreatureTypeRecord;
+void creature_type_records_init(void);                   /* 0x125140: the boot constructor of the 17 type records */
+/* tweaker_set_creature_stat 0x115b70 (the debug tweaker's command: sets one stat of the attack records of a creature type and model group, or a damage factor). */
+typedef struct TweakerEntry {   /* 32 bytes, from command +0x10 */
+    int stat;                    /* +0x00 0 clip's word +0x18 (int), 1 word +0x08 (float), 2 word +0x14 (int), 3 a damage factor (float); negative: skipped (verified) */
+    int key;                     /* +0x04 the clip of the attack record to change, or for a damage factor the new factor's bits (verified) */
+    int table;                   /* +0x08 index into creature_attack_tables, 0..7 (verified) */
+    int value;                   /* +0x0c the new value, an int or a float's bits (verified) */
+    char unknown_10[0x10];
+} TweakerEntry;
+typedef struct TweakerCommand {
+    char unknown_00[0x04];
+    int type;                    /* +0x04 creature type to change (verified) */
+    int group;                   /* +0x08 model group (verified) */
+    int count;                   /* +0x0c entries (verified) */
+    TweakerEntry entries[1];     /* +0x10 (verified) */
+} TweakerCommand;
+extern AttackRow *creature_attack_tables[9] AT(0x2b5668);   /* the attack tables the tweaker can address by index: 0x2b3e30.. in the order of the pointers; 0 ends (verified) */
+const char *tweaker_name_for_value(int table, int value);   /* 0x1e0c90: the text of a value in one of the tweaker's name tables (args inferred) */
+int tweaker_set_creature_stat(TweakerCommand *command);   /* 0x115b70: 0, or 1 when the table index is unknown (verified) */
 
 #endif

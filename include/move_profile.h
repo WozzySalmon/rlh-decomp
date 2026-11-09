@@ -30,6 +30,19 @@ typedef struct MoveProfile {
 } MoveProfile;
 extern MoveProfile move_profiles[2] AT(0x2b5e30);
 
+/* The character stat records npc_type_table points at: 0x40 bytes each from 0x412940 (npc_default_type_record, index 0), filled by player_init_tuning_tables in the MoveProfile layout (verified stores). */
+extern MoveProfile npc_type_record_1 AT(0x412980);   /* the character stat record of index 1 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_2 AT(0x4129c0);   /* the character stat record of index 2 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_3 AT(0x412a00);   /* the character stat record of index 3 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_4 AT(0x412a40);   /* the character stat record of index 4 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_5 AT(0x412a80);   /* the character stat record of index 5 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_6 AT(0x412ac0);   /* the character stat record of index 6 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_7 AT(0x412b00);   /* the character stat record of index 7 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_8 AT(0x412b40);   /* the character stat record of index 8 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_9 AT(0x412b80);   /* the character stat record of index 9 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_10 AT(0x412bc0);   /* the character stat record of index 10 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+extern MoveProfile npc_type_record_11 AT(0x412c00);   /* the character stat record of index 11 from the default at 0x412940; set by player_init_tuning_tables (verified store; use via npc_type_table) */
+
 void move_set_profile(void);   /* 0x126a00 */
 
 #endif

@@ -54,6 +54,7 @@ void matanim_flip_update(void);   /* 0x14fbe0 */
 void matanim_uv_update(void);     /* 0x151278 */
 void matanim_rgb_update(void);    /* 0x1514b8 */
 void matanim_update(void);   /* 0x1517f8 */
+void matanim_game_init_noop(void);   /* 0x151270: empty (verified) */
 void matanim_models(void);   /* 0x151240: white ambient, then material animation section 31 */
 
 /* ---- The loader (matanim_load and its command handlers) ---- */
@@ -134,5 +135,17 @@ typedef struct LevelMatanim {
 extern LevelMatanim *level_matanim AT(0x4109c4);
 
 void RwTextureSetRaster(void *texture, void *raster);   /* 0x247dc8 */
+
+/* RenderWare calls the matanim engine code makes (addresses from the export; argument roles from the words). */
+int RpMaterialRegisterPlugin(int size, int plugin_id, void *constructor, void *destructor, void *copy);   /* 0x21faf8: returns the plugin data's offset in a material, or -1 */
+void *RwTexDictionaryGetCurrent(void);                          /* 0x247f58 */
+void *RwTexDictionaryFindNamedTexture(void *dictionary, char *name);   /* 0x247e68 */
+void *RwTexDictionaryAddTexture(void *dictionary, void *texture);      /* 0x247e10 */
+void RwImageSetPath(char *path);                                /* 0x2452c0 */
+void *RwTextureRead(char *name, char *mask);                    /* 0x247328 */
+int matanim_set_slot_index(void *material, int index);          /* 0x150260: 1 on success, 0 when the plugin is not registered */
+int matanim_plugin_register(void);                              /* 0x150200 */
+void *matanim_slot_construct(void *material) AT(0x1501b0);      /* the material plugin's constructor: sets its slot index to -1 (unnamed in the export, inside matanim_stream_read_bytes's range; verified from the words) */
+void *matanim_slot_destruct(void *material) AT(0x1501d0);       /* its destructor: marks the slot unused (unnamed likewise; verified from the words) */
 
 #endif
