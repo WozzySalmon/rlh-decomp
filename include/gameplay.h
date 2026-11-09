@@ -13,7 +13,7 @@
 
 /* Plays a sound on an actor and returns its handle (0 if none). The two
  * floats are a volume and a pitch or range (inferred). */
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13);   /* 0x195028 */
+int actor_play_sound(int sound, Actor *actor, int a2, float f12, float f13, int a3);   /* 0x195028: the parameters in the original's order (verified 2026-11-09: EABI gives them the same registers in any order, but the order of the argument moves before a call shows it; pass 2, batch 003) */
 void actor_sound_move(int handle, RwV3d *to);   /* 0x194f98 (args from prop_beam_update) */
 void actor_sound_stop(int handle, float fade);      /* 0x195138 */
 

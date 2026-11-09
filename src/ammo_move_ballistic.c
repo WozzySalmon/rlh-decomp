@@ -109,7 +109,7 @@ void ammo_move_ballistic(Actor *a)
     } else {
         S[5].v = r->velocity;
         if (6.0f < S[5].v.x * S[5].v.x + S[5].v.y * S[5].v.y + S[5].v.z * S[5].v.z)
-            actor_play_sound(0x191, a, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(0x191, a, 0, 0.0f, 0.0f, 0);
         S[7].v = S[4].v;
         S[8].v = S[5].v;
         vec3_reflect(&S[6].v, &S[7].v, &S[8].v);

@@ -99,7 +99,7 @@ int creature_melee_hit(Creature *creature)
             } else {
                 rec = (int *)creature->attack_cache;
                 if (rec[5] != 6)
-                    actor_play_sound(creature_type_table_find(creature, creature_melee_sounds), (Actor *)creature, 0, 0, 0.0f, 0.0f);
+                    actor_play_sound(creature_type_table_find(creature, creature_melee_sounds), (Actor *)creature, 0, 0.0f, 0.0f, 0);
                 if (frame == strike)
                     creature->flags2 |= 0x4000;
             }

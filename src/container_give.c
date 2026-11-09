@@ -55,7 +55,7 @@ void container_give(Actor *container, Actor *user)
         ACTOR_STATE(container) = CONTAINER_OPENING;
         actor_start_clip(container, 0x68, 0x12);
         actor_send_message(user, container, 7, 0, 0);
-        actor_play_sound(d->open_sound, container, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(d->open_sound, container, 0, 0.0f, 0.0f, 0);
     } else {
         ACTOR_STATE(container) = CONTAINER_OPEN;
         container_take(container, user);

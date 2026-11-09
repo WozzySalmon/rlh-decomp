@@ -38,7 +38,7 @@ void actor_spawn_gib_burst(float scale, Actor *a, RwV3d *position, int count)
 
     if (!actor_joint_world_position(a, 0x447, &S[0].v))
         body_centre(a, &S[0].v);
-    actor_play_sound(0xbb, a, 0, 0, 0.0f, 0.0f);
+    actor_play_sound(0xbb, a, 0, 0.0f, 0.0f, 0);
     colour = 0;
     if (a->kind == 7 || a->kind == 5 || a->kind == 6) {
         if (a->flags2 & 2) {

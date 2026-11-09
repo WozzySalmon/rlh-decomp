@@ -583,7 +583,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
             voice_over_play(0x49d, 0, 0);
             return 1;
         }
-        actor_play_sound(ACTOR_FIELD(template, int, 0x40), 0, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(ACTOR_FIELD(template, int, 0x40), 0, 0, 0.0f, 0.0f, 0);
         return 1;
     }
     default:

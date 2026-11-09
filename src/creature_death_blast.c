@@ -71,7 +71,7 @@ void creature_death_blast(Creature *creature)
             explosion_spawn(inner, 0.333f, 1.0f, VEC(128), 0, VEC(144), VEC(160),
                             *(unsigned int *)BY(192), *(unsigned int *)BY(208), VEC(176), 0, 0);
         }
-        actor_play_sound(rand_int_range(294, 296), self, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(rand_int_range(294, 296), self, 0, 0.0f, 0.0f, 0);
     } else if (type == 35 || type == 28) {
         radius = 2.5f;
         inner = 1.5f;
@@ -101,7 +101,7 @@ void creature_death_blast(Creature *creature)
             explosion_spawn(1.5f, 2.25f, 5.5f, VEC(128), 4, VEC(144), VEC(160),
                             *(unsigned int *)BY(240), *(unsigned int *)BY(256), VEC(176), 0, 0);
         }
-        actor_play_sound(rand_int_range(297, 299), self, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(rand_int_range(297, 299), self, 0, 0.0f, 0.0f, 0);
     }
     IN(36) = 4;
     creature->flags |= 0x80;

@@ -18,9 +18,9 @@ void weapon_fire_feedback(Weapon *weapon, int rumble, int alt)
         weapon->mode_flags |= 0x40000000;
     if (type != 0x129) {
         if (!alt)
-            actor_play_sound(weapon->fire_sound, actor, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(weapon->fire_sound, actor, 0, 0.0f, 0.0f, 0);
         else
-            actor_play_sound(weapon->alt_fire_sound, actor, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(weapon->alt_fire_sound, actor, 0, 0.0f, 0.0f, 0);
     }
     if (!rumble)
         return;

@@ -378,7 +378,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                         scratch.z = p->z;
                         scratch.y = p->y + ((Actor *)creature)->height * 0.5f;
                     }
-                    actor_play_sound(187, (Actor *)creature, 0, 0, 0.0f, 0.0f);
+                    actor_play_sound(187, (Actor *)creature, 0, 0.0f, 0.0f, 0);
                     actor_change_model((Actor *)creature, creature->swap_model);
                     anim_set_clip(creature->anim, 223, 2);
                     creature->state = 0x1c000009;

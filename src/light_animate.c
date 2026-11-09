@@ -28,7 +28,7 @@ void light_animate(Actor *actor)
     if (duration < d->phase_time) {
         if (d->on && d->one_shot) {
             if (d->off_sound)
-                actor_play_sound(d->off_sound, actor, 0, 0, 0.0f, 0.0f);
+                actor_play_sound(d->off_sound, actor, 0, 0.0f, 0.0f, 0);
             actor_send_message(actor, actor, 2, 0, 0);
             if (d->link < 0)
                 return;
@@ -52,12 +52,12 @@ void light_animate(Actor *actor)
                             actor_sound_stop(d->sound_handle, 0.5f);
                             d->sound_handle = 0;
                         }
-                        actor_play_sound(d->off_sound, actor, 0, 0, 0.0f, 0.0f);
+                        actor_play_sound(d->off_sound, actor, 0, 0.0f, 0.0f, 0);
                     }
                 }
                 if (d->anim == 1 || (d->anim == 2 && old_phase != 1)) {
                     if (d->on_sound)
-                        d->sound_handle = actor_play_sound(d->on_sound, actor, 0, 0, 0.0f, 0.0f);
+                        d->sound_handle = actor_play_sound(d->on_sound, actor, 0, 0.0f, 0.0f, 0);
                     if (d->start_effect && effect_container) {
                         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                         effect_start(actor, EFFECT_CONTAINER_ID(), 0.0f, pos, 0, 0);

@@ -18,6 +18,6 @@ void water_shot_ripple(Actor *water, RwV3d *point, float strength)
     rel.x = point->x - centre->x;
     rel.y = point->y - centre->y;
     rel.z = point->z - centre->z;
-    actor_play_sound(block->hit_sound, water, 0, 0, 0.0f, 0.0f);
+    actor_play_sound(block->hit_sound, water, 0, 0.0f, 0.0f, 0);
     water_add_ripple(block->grid, &rel, strength);
 }

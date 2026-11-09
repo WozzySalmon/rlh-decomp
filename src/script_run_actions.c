@@ -525,7 +525,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     if (script_skip_switch != 0 && (flags & 2) == 0)
                         goto skipped;
                     NEED_ACTOR(3);
-                    actor_play_sound(act[4], e0, 0, 0, 0.0f, 0.0f);
+                    actor_play_sound(act[4], e0, 0, 0.0f, 0.0f, 0);
                     break;
                 case 72:
                     if (cutscene_voice_blocked != 0)

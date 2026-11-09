@@ -222,7 +222,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
     case 0x94:
         printf("FUCK!!!\n");
         actor_sound_stop(n->voice, 0.4f);
-        actor_play_sound(0x112, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(0x112, actor, 0, 0.0f, 0.0f, 0);
         n->voice = -1;
         return 1;
     case 0x73:

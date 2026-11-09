@@ -183,7 +183,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
     case 121:
     case 122:
         r->life_frames = 450;
-        actor_play_sound(r->spawn_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(r->spawn_sound, actor, 0, 0.0f, 0.0f, 0);
         break;
     case 123:
         if (effect_container != 0)

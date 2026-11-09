@@ -24,7 +24,7 @@ void lightning_update(Actor *actor)
     }
     if (on) {
         if (!d->was_on) {
-            d->sound = actor_play_sound(0x1b7, actor, 0, 0, lightning_sound_volume, 0.0f);
+            d->sound = actor_play_sound(0x1b7, actor, 0, lightning_sound_volume, 0.0f, 0);
             d->head = 0.0f;
         }
     } else if (d->was_on) {

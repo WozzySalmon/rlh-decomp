@@ -14,7 +14,7 @@ void timer_expire(Actor *actor)
     if (d->sound[0] || d->sound[1] || d->sound[2]) {
         id = d->sound[rand() % 3];
         if (id)
-            actor_play_sound(id, target, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(id, target, 0, 0.0f, 0.0f, 0);
     } else if (d->voice_over[0] || d->voice_over[1] || d->voice_over[2]) {
         id = d->voice_over[rand() % 3];
         if (id)

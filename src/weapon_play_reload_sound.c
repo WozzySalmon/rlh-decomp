@@ -4,5 +4,5 @@
 
 int weapon_play_reload_sound(Weapon *weapon)
 {
-    return actor_play_sound(weapon->reload_sound, &weapon->actor, 0, 0, 0.0f, 0.0f);
+    return actor_play_sound(weapon->reload_sound, &weapon->actor, 0, 0.0f, 0.0f, 0);
 }

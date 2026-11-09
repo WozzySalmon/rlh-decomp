@@ -41,7 +41,7 @@ void egg_sack_burst(Actor *actor)
                         *(unsigned int *)egg_burst_colour_a, *(unsigned int *)egg_burst_colour_b, &v3.v, 0, 0);
     }
     actor_sound_stop(sack->sound, 0.0f);
-    actor_play_sound(0x120, actor, 0, 0, 0.0f, 0.0f);
+    actor_play_sound(0x120, actor, 0, 0.0f, 0.0f, 0);
     actor->flags |= 0x80;
     hit.type = 4;
     hit.joint = 0;

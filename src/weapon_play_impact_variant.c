@@ -6,5 +6,5 @@
 
 int weapon_play_impact_variant(Actor *actor, int sound)
 {
-    return actor_play_sound(rand_int_range(sound, sound + 2), actor, 0, 0, 0.0f, 0.0f);
+    return actor_play_sound(rand_int_range(sound, sound + 2), actor, 0, 0.0f, 0.0f, 0);
 }

@@ -86,7 +86,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
 
     if (actor->type == 12 && npc->state == 4 && (previous == 0x2a || previous == 0x25)) {
         actor_sound_stop(npc->voice, 0.4f);
-        actor_play_sound(previous == 0x2a ? 0x112 : 0x114, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(previous == 0x2a ? 0x112 : 0x114, actor, 0, 0.0f, 0.0f, 0);
         npc->voice = -1;
     }
 }

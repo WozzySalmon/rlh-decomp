@@ -25,7 +25,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
             return 1;
         d->requested = DOOR_OPENING;
         trigger_set(d->open_flag, 1);
-        actor_play_sound(d->open_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(d->open_sound, actor, 0, 0.0f, 0.0f, 0);
         iris_door_update(actor);
         return 1;
     case 2:
@@ -33,7 +33,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
             return 1;
         if (d->requested != DOOR_OPEN)
             return 1;
-        actor_play_sound(d->close_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(d->close_sound, actor, 0, 0.0f, 0.0f, 0);
         d->requested = DOOR_CLOSING;
         iris_door_update(actor);
         return 1;

@@ -163,7 +163,7 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
     shot = ammo_create(type, &muzzle, &M);
     r = &((Ammo *)shot)->r;
     trail = r->trail;
-    r->sound_loop = actor_play_sound(r->wac, shot, 0, 0, 0.0f, 0.0f);
+    r->sound_loop = actor_play_sound(r->wac, shot, 0, 0.0f, 0.0f, 0);
 
     mode = w->mode_flags;
     if (tmpl == 0) {

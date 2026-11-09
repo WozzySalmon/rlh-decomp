@@ -34,7 +34,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
             weapon->effect_handle = effect_start(actor, weapon->alt_fire_effect, 0.0f, &muzzle, 1, 0);
             sound = weapon->alt_fire_sound;
         }
-        weapon_loop_sound = actor_play_sound(sound, actor, 0, 0, 0.0f, 0.0f);
+        weapon_loop_sound = actor_play_sound(sound, actor, 0, 0.0f, 0.0f, 0);
         return;
     }
 

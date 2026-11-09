@@ -49,14 +49,14 @@ int special_item_message(Actor *actor, Actor *sender, int message, int data, voi
             s->on = 1;
             if (effect_container)
                 s->effect_handle = effect_start(actor, effect_container->effect, 0.0f, 0, 1, 2);
-            s->sound_handle = actor_play_sound(s->start_sound, actor, 0, 0, 0.0f, 0.0f);
+            s->sound_handle = actor_play_sound(s->start_sound, actor, 0, 0.0f, 0.0f, 0);
         }
     } else if (message == 0x90) {
         if (type == 0x117 && s->on) {
             s->on = 0;
             effect_stop(s->effect_handle, 0);
             actor_sound_stop(s->sound_handle, 0.0f);
-            actor_play_sound(s->stop_sound, actor, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(s->stop_sound, actor, 0, 0.0f, 0.0f, 0);
         }
     }
     return item_message(actor, sender, message, data, reply);

@@ -28,7 +28,7 @@ void ammo_cartridge_update(Cartridge *cartridge)
     p.z = base->z + r->velocity.z;
     if (p.y < r->floor_height) {
         if (r->bounces == 0 && r->sound != 0)
-            actor_play_sound(r->sound, 0, (int)&p, 0, 0.0f, 0.0f);
+            actor_play_sound(r->sound, 0, (int)&p, 0.0f, 0.0f, 0);
         if (r->bounces >= 2) {
             actor_delete(actor);
             return;

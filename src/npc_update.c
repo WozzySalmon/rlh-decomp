@@ -381,7 +381,7 @@ void npc_update(Actor *actor)
         break;
     case 37:
         if (actor->type == 0xc && npc->voice == -1 && !(actor->flags & 1))
-            npc->voice = actor_play_sound(0x113, actor, 0, 0, 0.0f, 0.0f);
+            npc->voice = actor_play_sound(0x113, actor, 0, 0.0f, 0.0f, 0);
         actor_step_walk_clip(actor, 0x29, npc->stats->walk_speed);
         break;
     case 38:
@@ -392,7 +392,7 @@ void npc_update(Actor *actor)
         break;
     case 42:
         if (actor->type == 0xc && npc->voice == -1 && !(actor->flags & 1))
-            npc->voice = actor_play_sound(0x111, actor, 0, 0, 0.0f, 0.0f);
+            npc->voice = actor_play_sound(0x111, actor, 0, 0.0f, 0.0f, 0);
         actor_step_run_clip(actor, 0x2a, npc->stats->run_speed);
         break;
     case 43:

@@ -41,6 +41,17 @@ to try many times, and `match_check.py` judges, so a weaker model costs only tri
 `scripts/build.sh`) and propose it. The lead's checks are one command, `gate.py`: `snapshot` before a round,
 `check` after (every check below), `check --commit` to commit what passed.
 
+**Trial (2026-11-09), batches 001-005, the 15 closest (1 or 2 words off): 8 match.** The helpers matched 5
+(`rw_file_close`, `movie_frame_queue_init`, `movie_subtitle_init` by the C; `boss_message_hook` and `bfg_fire_beam`
+by a `register ... asm("$2")` variable where the original's file evidently declared `actor_send_message` void,
+which `light_init`'s use of its result rules out for the one prototype). Batch 003 found that `actor_play_sound`'s
+parameters were declared out of the original's order: EABI gives them the same registers, so only the order of
+the argument moves before a call shows it. In that order (lead, all 59 calls) `platform_lower`, `platform_raise`
+and `weapon_empty_click` match; the 11 replay-checked callers whose code changed are SAME (`swap_check.py
+--reaching`). Left: scheduling ties no C form moved (batches 001, 004), and the scratchpad copy loops' address
+register (four functions, batches 002 and 003). Pi's context-mode package cut the helpers' long outputs; it is off
+for this project (`.pi/settings.json`, not committed), and the helpers' hard rules are in `.pi/APPEND_SYSTEM.md`.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

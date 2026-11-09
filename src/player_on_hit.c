@@ -151,7 +151,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
         RwMatrixInvert(&inverse, &m);
         RwV3dTransformVectors((RwV3d *)vec, (RwV3d *)vec, 1, &inverse);
         shield_flash(actor, (RwV3d *)vec, armour_flash_a, armour_flash_b, armour_flash_c);
-        actor_play_sound(p->armour_sound, 0, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(p->armour_sound, 0, 0, 0.0f, 0.0f, 0);
         p->saved_224 = p->saved_224 - 1;
     }
     damage = actor_take_damage(actor, attacker, hit[0], hit[1]);

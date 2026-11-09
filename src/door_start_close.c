@@ -32,5 +32,5 @@ void door_start_close(Actor *actor)
     }
     if (actor->model)
         actor_start_clip(actor, DOOR_CLIP_OPEN, 6);
-    actor_play_sound(d->close_sound, actor, 0, 0, 0.0f, 0.0f);
+    actor_play_sound(d->close_sound, actor, 0, 0.0f, 0.0f, 0);
 }

@@ -6,5 +6,5 @@
 
 void weapon_play_impact(RwV3d *position, int sound)
 {
-    actor_play_sound(rand_int_range(sound, sound + 2), 0, (int)position, 0, 0.0f, 0.0f);
+    actor_play_sound(rand_int_range(sound, sound + 2), 0, (int)position, 0.0f, 0.0f, 0);
 }

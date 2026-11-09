@@ -172,7 +172,7 @@ void water_update(Actor *actor)
         if (w->state == 1) {
             if (started_down && g->sound_a) {
                 actor_sound_stop(g->sound_a, 0.0f);
-                g->sound_c = actor_play_sound(w->down_sound, actor, 0, 0, 0.0f, 0.0f);
+                g->sound_c = actor_play_sound(w->down_sound, actor, 0, 0.0f, 0.0f, 0);
             }
         } else {
             if (came_up && g->sound_a) {
@@ -180,7 +180,7 @@ void water_update(Actor *actor)
                 g->sound_a = 0;
             }
             if (g->sound_a == 0)
-                g->sound_a = actor_play_sound(w->idle_sound, actor, 0, 0, 0.0f, 0.0f);
+                g->sound_a = actor_play_sound(w->idle_sound, actor, 0, 0.0f, 0.0f, 0);
         }
     }
 }

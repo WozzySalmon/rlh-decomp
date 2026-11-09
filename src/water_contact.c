@@ -55,7 +55,7 @@ void water_contact(Actor *water, Actor *other)
     if (w->type == 0x5f) {
         if ((double)dist > 0.01) {
             water_add_ripple(grid, &delta, dist);
-            actor_play_sound(w->contact_sound, water, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0);
         }
         return;
     }
@@ -76,7 +76,7 @@ void water_contact(Actor *water, Actor *other)
         radial = vu0_sqrt(dir.x * dir.x + dir.z * dir.z);
         if ((double)dist > 0.01) {
             water_add_ripple(grid, &delta, dist);
-            actor_play_sound(w->contact_sound, water, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0);
         }
         if ((double)radial > 1e-6 && radial < offset + radius) {
             float s = (offset + radius) / radial;
@@ -138,7 +138,7 @@ void water_contact(Actor *water, Actor *other)
                     a = 0.0 - a;
                 if (a < (double)(radius + 0.1f)) {
                     water_add_ripple(grid, &delta, dist);
-                    actor_play_sound(w->contact_sound, water, 0, 0, 0.0f, 0.0f);
+                    actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0);
                 }
             }
         }

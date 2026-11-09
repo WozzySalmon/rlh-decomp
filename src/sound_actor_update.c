@@ -12,7 +12,7 @@ void sound_actor_update(Actor *actor)
 
     if (sound_actor_active(actor)) {
         if (!s->playing) {
-            s->handle = actor_play_sound(s->sound, actor, 0, s->play_arg, s->play_arg_a, s->play_arg_b);
+            s->handle = actor_play_sound(s->sound, actor, 0, s->play_arg_a, s->play_arg_b, s->play_arg);
             trigger_set(s->start_trigger, 1);
             trigger_set(s->stop_trigger, 0);
             s->playing = 1;
@@ -49,6 +49,6 @@ void sound_actor_update(Actor *actor)
             s->slot = i;
         } while (s->slots[i] == 0);
     }
-    s->handle2 = actor_play_sound(s->slots[s->slot], actor, 0, s->play_arg, s->play_arg_a, s->play_arg_b);
+    s->handle2 = actor_play_sound(s->slots[s->slot], actor, 0, s->play_arg_a, s->play_arg_b, s->play_arg);
     s->timer = rand_float_range(s->gap_min, s->gap_max);
 }

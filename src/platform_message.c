@@ -16,7 +16,7 @@ int platform_message(Actor *actor, Actor *sender, int message, int data, void *r
         if (d->moving)
             return 1;
         if (sender != d->current_stop)
-            d->sound_handle = actor_play_sound(d->travel_sound, actor, 0, 0, 0.0f, 0.0f);
+            d->sound_handle = actor_play_sound(d->travel_sound, actor, 0, 0.0f, 0.0f, 0);
         if (sender->kind == 0x40) {
             platform_route_to(sender, actor);
             platform_start_segment(actor, d->target_stop);

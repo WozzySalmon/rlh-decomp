@@ -18,7 +18,7 @@ void iris_door_update(Actor *actor)
         if (!(trigger_get(d->flag_a) && trigger_get(d->flag_b))
             && !iris_door_someone_near(actor))
             break;
-        actor_play_sound(d->open_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(d->open_sound, actor, 0, 0.0f, 0.0f, 0);
         d->requested = DOOR_OPENING;
         trigger_set(d->open_flag, 1);
         /* fall into opening */
@@ -33,7 +33,7 @@ void iris_door_update(Actor *actor)
             break;
         if (iris_door_someone_near(actor))
             break;
-        actor_play_sound(d->close_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(d->close_sound, actor, 0, 0.0f, 0.0f, 0);
         d->requested = DOOR_CLOSING;
         /* fall into closing */
     case DOOR_CLOSING:

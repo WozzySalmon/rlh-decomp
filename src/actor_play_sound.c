@@ -4,7 +4,7 @@
 #include "gameplay.h"
 #include "sound.h"
 
-int actor_play_sound(int sound, Actor *actor, int a2, int a3, float f12, float f13)
+int actor_play_sound(int sound, Actor *actor, int a2, float f12, float f13, int a3)
 {
     int count = sound_track_count;
     int i;

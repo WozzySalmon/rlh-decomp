@@ -18,7 +18,7 @@ void door_start_open(Actor *actor)
     } else {
         if (actor->model)
             actor_start_clip(actor, DOOR_CLIP_OPEN, 2);
-        actor_play_sound(d->open_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(d->open_sound, actor, 0, 0.0f, 0.0f, 0);
     }
     trigger_set(d->open_flag, 1);
     if (d->linked_door == -1)

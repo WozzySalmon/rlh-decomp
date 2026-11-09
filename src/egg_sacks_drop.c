@@ -41,6 +41,6 @@ void egg_sacks_drop(void)
         sack->fall_time = t;
         drop = spot;
         egg_sack_drop_one(&sack->actor, &drop);
-        sack->sound = actor_play_sound(289, &sack->actor, 0, 0, 0.0f, 0.0f);
+        sack->sound = actor_play_sound(289, &sack->actor, 0, 0.0f, 0.0f, 0);
     }
 }

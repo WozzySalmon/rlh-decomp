@@ -87,7 +87,7 @@ void prop_beam_update(Actor *actor)
                     colour_b[1] = 0xff;
                 }
                 if (p->handle_a == 0)
-                    p->handle_a = actor_play_sound(p->beam_end_sound, 0, (int)&point, 0, 0.0f, 0.0f);
+                    p->handle_a = actor_play_sound(p->beam_end_sound, 0, (int)&point, 0.0f, 0.0f, 0);
                 else
                     actor_sound_move(p->handle_a, &point);
                 decal_add(&point, 6, &normal, colour_a, colour_b, width * 0.25f);
@@ -151,7 +151,7 @@ void prop_beam_update(Actor *actor)
             pos.y = closest.y + push.y;
             pos.z = closest.z + push.z;
             actor_set_body_position(hit, &pos);
-            actor_play_sound(rand_int_range(p->beam_hit_sound, p->beam_hit_sound + 2), hit, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(rand_int_range(p->beam_hit_sound, p->beam_hit_sound + 2), hit, 0, 0.0f, 0.0f, 0);
             if (p->beam_second_hit != 0)
                 actor_send_message(hit, actor, 10, (int)&second, 0);
         }

@@ -49,7 +49,7 @@ int player_try_fire(Player *p, int alt_fire)
     clip = row->fire_clip;
     if (ok && ammo < cost) {
         if (!player_fire_held2 && player_fire_held == 1) {
-            actor_play_sound(w->reload_sound + 1, &p->actor, 0, 0, 0.0f, 0.0f);
+            actor_play_sound(w->reload_sound + 1, &p->actor, 0, 0.0f, 0.0f, 0);
             player_fire_held2 = player_fire_held;
         }
     }

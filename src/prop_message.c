@@ -15,7 +15,7 @@ int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
         if (p->has_sound) {
             p->sound_on = (p->sound_on == 0);
             if (p->sound_on) {
-                p->handle_b = actor_play_sound(p->toggle_sound, actor, 0, 0, 0.0f, 0.0f);
+                p->handle_b = actor_play_sound(p->toggle_sound, actor, 0, 0.0f, 0.0f, 0);
             } else {
                 actor_sound_stop(p->handle_b, 100.0f);
                 actor_sound_stop(p->handle_a, 50.0f);

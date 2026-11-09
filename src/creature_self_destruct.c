@@ -73,7 +73,7 @@ void creature_self_destruct(Creature *creature)
     L.floor_at = L.pos;
     fade->base_y = collision_floor_height_below(&L.floor_at, 0, 10.0f);
     fade->actor = blast;
-    actor_play_sound(243, (Actor *)creature, 0, 0, 0.0f, 0.0f);
+    actor_play_sound(243, (Actor *)creature, 0, 0.0f, 0.0f, 0);
     ACTOR_FIELD(blast, float, 0x190) = radius;
     creature_blast_next = (creature_blast_next + 1) % 16;
     if (creature->death_effect) {

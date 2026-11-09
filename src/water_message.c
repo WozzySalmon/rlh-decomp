@@ -12,7 +12,7 @@ int water_message(Actor *actor, Actor *sender, int message, int *data, int data2
         actor_delete(actor);
         return 0;
     case 10:
-        actor_play_sound(block->hit_sound, actor, 0, 0, 0.0f, 0.0f);
+        actor_play_sound(block->hit_sound, actor, 0, 0.0f, 0.0f, 0);
         strength = (float)data[0] / 20.0f;
         if (20.0f < strength)
             strength = 20.0f;

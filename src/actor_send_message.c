@@ -41,7 +41,7 @@ int actor_send_message(Actor *actor, Actor *sender, int message, int data, void 
         voice_over_play(data, 0, actor);
         return 0;
     case MSG_PLAY_SOUND:
-        return actor_play_sound(*out, actor, 0, 0, 0.0f, 0.0f);
+        return actor_play_sound(*out, actor, 0, 0.0f, 0.0f, 0);
     case MSG_QUERY_STATE:
         actor_query_state(actor, out);
         return 0;
