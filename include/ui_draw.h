@@ -118,8 +118,9 @@ extern RwMatrix hud_reticle_matrix AT(0x2e7520);
  * object); the block's real extent and other members are open. */
 typedef struct MenuModelBlock { char unknown_0000[22896]; RwMatrix matrix; } MenuModelBlock;
 extern MenuModelBlock menu_model_block AT(0x2e1bb0);
-extern float hud_reticle_x AT(0x41dfc0);
+extern float hud_reticle_x AT_ABS(0x41dfc0);   /* x, y, z (with hud_reticle_z) are one 12-byte record: hud_reticle_project builds its address */
 extern float hud_reticle_y AT(0x41dfc4);
+extern float hud_reticle_z AT(0x41dfc8);   /* the projected depth (stored by hud_reticle_project; nothing in src/ reads it; role inferred) */
 extern float hud_reticle_closed AT(0x40fe7c);
 extern int hud_reticle_clip_started AT(0x40fe84);
 void anim_reticle_pose(float closed, MenuModel *model, int a1);   /* 0x1c1278 */

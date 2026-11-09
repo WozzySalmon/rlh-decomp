@@ -70,6 +70,7 @@ typedef struct CardObject {
 
 extern CardObject *card_object AT(0x410258);
 CardObject *card_create(void);                                    /* 0x1ae9e0 */
+int card_latest_save(CardObject *card, int count);                 /* 0x1b0098: the index of the newest of the first count saves of port 0 (verified: card_latest_save.c) */
 int card_saved_progress(CardObject *card);                        /* 0x1afee8: the highest save progress found (word at +0xc00; verified by the notes) */
 char *card_dir_entry_name(CardObject *card, int index, int a2);   /* 0x1a1c20: a save's name in the card directory */
 
@@ -94,6 +95,7 @@ int sceMcGetInfo(int port, int slot, int *type, int *free_blocks, int *format); 
 int sceMcSync(int mode, int *cmd, int *result);                                  /* 0x1f1b80 */
 void card_refresh_status(CardObject *card);                                      /* 0x1a2158 */
 unsigned int card_get_status_flags(CardObject *card, int port);                  /* 0x1a14d8 */
+int card_get_status_result(CardObject *card, int port);                    /* 0x1a1550: refreshes the status and returns the word at card +0xb78 + slot * 0x10 + port * 0x40 (verified: the words; the slot is the card's +0x498) */
 unsigned int card_get_status_flags_cached(CardObject *card, int port);           /* 0x1a15d0 (the export's name; used by the card screens' input, which compares it with card_get_status_flags's) */
 int card_format(CardObject *card, int a1);                                      /* 0x1a1238: negative on failure (verified use: screen61_input) */
 int card_delete_save_dir(CardObject *card, char *name, int a2);                 /* 0x1a0df0: deletes the save directory called name; nonzero on failure (inferred: screen59_input) */

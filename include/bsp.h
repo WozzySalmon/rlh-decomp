@@ -47,4 +47,6 @@ RwV3d *normal_unpack_s8(RwV3d *out, signed char *in);   /* 0x186dd8: returns out
 BspNode *bsp_node_init(BspPolygon *polygon, RwV3d *normal, float d);   /* 0x186e50 */
 void bsp_clip_vertex_at_plane(BspVertex *out, BspVertex *a, BspVertex *b, BspPlane *plane);   /* 0x186ec0 */
 
+void fx_vertex_pools_init(void);   /* 0x18a4e8: sets up the two pools (see the top of this file) */
+
 #endif

@@ -36,6 +36,12 @@ typedef struct HelperBoxData {
     int empty;                   /* +0x04 1 until the first helper atomic starts the box (verified) */
 } HelperBoxData;
 
+void *model_morph_targets_cb(void *atomic, int *max) AT(0x1be540);   /* RpClumpForAllAtomics callback in the export's range of model_tables_init (not written): keeps in *max the largest morph-target count (geometry +0x18) seen; returns the atomic (verified from the words) */
+void model_tables_init(void);                           /* 0x1be4f8 */
+int model_clump_max_morph_targets(void *clump);         /* 0x1be560 */
+int model_box_from_atomics(void *clump, RwBBox *box);       /* 0x1be7a0: the box of the clump's helper atomics with its root frame set to identity meanwhile; 1 when there was one (inferred) */
+int model_read_bounds_chunk(void *stream, RwBBox *box);   /* 0x1a0a38: reads a bounds chunk (24 bytes) from a stream into *box; 1 when it was there (inferred) */
+void model_group_measure(ModelRecord *record, void *stream, float scale);   /* 0x1be888 */
 int model_is_helper_atomic(void *atomic, RwBBox *out);                  /* 0x1be590: the atomic's world box in *out; 0 for a pure green (0,255,0) first material, none or no vertices */
 void *model_helper_atomic_add_to_box(void *atomic, HelperBoxData *data);   /* 0x1be6b0 */
 int model_helper_box_from_clump(void *clump, RwBBox *box);              /* 0x1be720: 1 when a helper atomic was found; item.h declares it void with a float pointer */

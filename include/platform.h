@@ -66,6 +66,8 @@ void platform_contact(Actor *platform, Actor *rider);                   /* 0x1ce
 int platform_serialize(Actor *actor, int mode, char *buffer);           /* 0x1cf270 */
 int platform_summoner_serialize(Actor *actor, int mode, char *buffer);  /* 0x1cf588 */
 int platform_keep_inside(Actor *rider, void *frame, RwV3d *centre, RwV3d *size, int was_rider, RwV3d *out, float margin_x, float margin_z);   /* 0x1ce978 (args from platform_contact's one call; nonzero: *out is where to move the rider) */
+void platform_init(Actor *actor);                                               /* 0x1cd718 */
+void platform_summoner_init(Actor *actor);                                      /* 0x1cf378 */
 void platform_raise(Actor *actor);
 void platform_lower(Actor *actor);
 extern float platform_rider_lift AT(0x410608);       /* added to a standing player's height by platform_update (verified use; value open) */

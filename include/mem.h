@@ -42,6 +42,7 @@ typedef struct MemState {
     unsigned int peak[MEM_LAYERS];   /* +0x108 per-layer high marks (inferred) */
     char unknown_13c[4];
     unsigned int fallback_total; /* +0x140 bytes that fell back to layer 0 (verified) */
+    MemBlock *texture_heap;      /* +0x144 the 32 MB texture area claimed from the main heap, 0 until mem_layers_reset_for_level makes it (inferred); the struct is 0x148 bytes (mem_system_init clears 328) */
 } MemState;
 extern MemState mem_state AT(0x364f28);
 
@@ -67,6 +68,35 @@ void *mem_alloc_tracked(int size);                          /* 0x1bb7c8: 16-alig
 unsigned int mem_layer_push(int layer, int a1);             /* 0x1bc7f0: returns the layer's bytes in use */
 unsigned int mem_layer_pop(int layer);                      /* 0x1bc848: returns the layer's bytes in use */
 
+void *mem_heap_realloc(MemBlock *heap, void *pointer, unsigned int size);   /* 0x1bb150: resizes in place if it can, else moves and zero-fills the new tail; null pointer = allocate (inferred) */
+void *mem_heap_calloc(MemBlock *heap, unsigned int count, unsigned int size);   /* 0x1bb298: zeroed, 16-aligned (inferred) */
+void *mem_main_heap_realloc(void *pointer, int size);       /* 0x1bb320 (inferred) */
+void *mem_main_heap_calloc(int count, int size);            /* 0x1bb350 (inferred) */
+void *mem_layer_realloc(int layer, void *pointer, unsigned int size);   /* 0x1bb480 */
+void *mem_layer_calloc(int layer, unsigned int count, unsigned int size);   /* 0x1bb4b0 */
+void *mem_calloc_tracked(int count, int size);              /* 0x1bb9d8: zeroed array from the current layer, tracked (inferred) */
+void *mem_alloc_aligned_tracked(int align, int size);       /* 0x1bbab0 (inferred) */
+void mem_heap_init(MemBlock *heap, unsigned int size);      /* 0x1baec8: one free block of `size`; sets the heap-ready flag (inferred) */
+MemBlock *mem_layer_create(int layer, unsigned int size, int align);   /* 0x1bb380: allocates the layer's heap from the main heap (alignment 64 for layer 1), stores and returns it (inferred) */
+int mem_probe_largest_heap_size(void);                      /* 0x1bbb90: binary search of what memalign will give (inferred) */
+void mem_system_init(int create_layers);                    /* 0x1bbc10 (the argument's role inferred) */
+void mem_layers_reset_for_level(const int *level_sizes);    /* 0x1bbd68: sizes (x1000) of layers 7..12 are level_sizes[7..12] (inferred); level_data_load passes the level header's word 0x58, relocated */
+void mem_hooks_init(void);                                  /* 0x1bbf28 */
+
+/* The four allocator functions the renderer calls (verified: mem_hooks_init sets them; mem_heap_realloc calls alloc). */
+typedef struct RenderAllocHooks {
+    void *(*alloc)(unsigned int size);                       /* +0x00 malloc (verified) */
+    void (*release)(void *memory);                           /* +0x04 free (verified) */
+    void *(*resize)(void *memory, unsigned int size);        /* +0x08 realloc (inferred) */
+    void *(*alloc_zeroed)(unsigned int count, unsigned int size);   /* +0x0c calloc (verified) */
+} RenderAllocHooks;
+extern RenderAllocHooks render_alloc_hooks AT_ABS(0x462a70);
+void render_free_texture_chain(MemBlock *chain);            /* 0x1bc880: frees the payload of each block of a chain through mem_free_tracked (inferred) */
+void mem_layer_destroy(int layer);                          /* 0x1bb3d8 (argument only; the rest of the function not read) */
+void render_layers_free(void);                              /* 0x1bc8c8: frees the level's texture layers 7..12 (or the shared 32 MB block) and clears their heap pointers (inferred) */
+MemBlock *render_layers_reset(int size);                    /* 0x1bc980: returns the new heap (the words leave it in v0; no caller reads it); frees layers 8..12 and makes layer 8 again with `size` bytes, 64-aligned (inferred) */
+void render_layers_rebuild(void);                           /* 0x1bca38: recreates layers 8..12 at their heap_state sizes, unless the shared block is in use (inferred) */
+extern MemBlock *render_layer_8_heap AT(0x4104ec);          /* the heap render_layers_reset made for layer 8; render_layers_rebuild frees it (inferred) */
 void *menu_alloc(int size);                                  /* 0x1ae3e0: the export's name; memory from the current layer (inferred) */
 void mem_free_any(void *pointer);                           /* 0x1ae3d8 (role inferred from matanim_load: frees a menu_alloc block) */
 void *mem_realloc_tracked(void *block, int size);   /* 0x1bb8e8 (arguments from automap_build_rooms; roles inferred) */

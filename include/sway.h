@@ -33,5 +33,6 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out);   /* 0x19ef4
 SwayRecord *sway_find(Actor *actor);                       /* 0x19f508 */
 void sway_apply_to_mesh(void *clump, SwayRecord *sway);    /* 0x19f268 */
 void sway_update_actor(Actor *actor);                      /* 0x19f590 */
+void sway_free_screen(void *clump);                        /* 0x19fb08: frees the sway slot's two arrays for a clump (verified from the words: sway_find, then mem_free_tracked of +0x28 and +0x2c) */
 
 #endif

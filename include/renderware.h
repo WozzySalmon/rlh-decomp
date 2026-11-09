@@ -19,6 +19,15 @@ typedef struct FxMaterialData {
 } FxMaterialData;
 void *fx_material_plugin_data(void *material);   /* 0x1804d8 */
 void *fx_material_plugin_ctor(void *material);   /* 0x180480 */
+int fx_material_plugin_register(void);           /* 0x180440 (return value open) */
+void *fx_pipeline_create(void);                  /* 0x1803f0: the effects material pipeline, 0 on failure (inferred from fx_pipelines_create) */
+void *fx_skinned_pipeline_build(void);           /* 0x181578: the skinned effects pipeline, 0 on failure (inferred from fx_pipelines_create) */
+int fx_pipelines_create(void);                   /* 0x17f348: builds both pipelines; 0 on success, 1 (after destroying both) if either failed (verified) */
+int fx_pipelines_destroy(void);                  /* 0x17f390: returns 0 (verified) */
+void *fx_material_attach_pipeline(void *material, FxMaterialData *data);           /* 0x17f3d8: returns the material (verified) */
+void *fx_material_attach_skinned_pipeline(void *material, FxMaterialData *data);   /* 0x17f430: returns the material (verified) */
+void fx_material_set_alpha_value(void *material, float alpha);   /* 0x17f488 */
+void fx_material_set_colour(void *material, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha);   /* 0x17f4b8 */
 
 /* RenderWare's bounding box: the largest corner first (verified:
  * model_is_helper_atomic builds one with RwBBoxInitialize / RwBBoxAddPoint;
@@ -91,6 +100,7 @@ typedef struct RwV2d { float x, y; } RwV2d;
 RwMatrix *RwFrameGetLTM(void *frame);                                      /* 0x243668: the frame's world matrix */
 RwMatrix *RwMatrixUpdate(RwMatrix *m);                                     /* 0x23d1a8: clears bits 16 and 17 of the flags word at m+0xc and returns m (verified: disassembly) */
 void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x2431f0: returns the frame (verified: disassembly) */
+void *RwFrameLoadIdentity(void *frame);                                  /* 0x243278 (the frame; its use in model_box_from_atomics, return unread) */
 void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
 void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
 void RpGeometryDestroy(void *geometry);                                    /* 0x21efd8 (result unused; iris_door_release) */
@@ -181,9 +191,22 @@ void *RwCameraCreate(void);
 void *RwCameraDestroy(void *camera);
 void *RpAtomicInstance(void *atomic);   /* builds the atomic's draw data (verified use: actor_atomic_preinstance_cb; result unused) */
 void *RwRasterDestroy(void *raster);
+/* RenderWare's image, the fields mpps_load fills (offsets verified from its stores). */
+typedef struct RwImage {
+    char unknown_00[0x10];
+    int stride;                  /* +0x10 bytes a row: width x depth / 8 */
+    unsigned char *pixels;       /* +0x14 */
+    unsigned char *palette;      /* +0x18 */
+} RwImage;
+RwImage *RwImageCreate(int width, int height, int depth);   /* 0x244f58 */
+void *RwImageDestroy(RwImage *image);                       /* 0x244ff0 */
+void *RwRasterSetFromImage(void *raster, RwImage *image);   /* 0x2456a8 */
+void *RwRasterLockPalette(void *raster, int mode);          /* 0x245be8 */
+void *RwRasterUnlockPalette(void *raster);                  /* 0x245c20 */
 int capture_get_raster(void);                                  /* 0x18a8e8: the word at 0x410104, the screen capture's raster (verified: its definition; the name is the export's) */
 int RwIm2DRenderPrimitive(int primitive, void *vertices, int count);   /* 0x23b8d0 */
 float RwIm2DGetFarScreenZ(void);                               /* 0x23b810 */
+float RwIm2DGetNearScreenZ(void);                              /* 0x23b800: the engine's near screen Z (0x3dd018; the port's notes) */
 int RwCameraBeginUpdate(void *camera);                         /* 0x241d20: 0 when it fails */
 void *RwCameraEndUpdate(void *camera);                         /* 0x241d40 */
 void *RwCameraClear(void *camera, void *colour, int flags);    /* 0x241d60 */
@@ -252,6 +275,7 @@ typedef struct Im3DVertex {
 void *rw_im3d_transform(Im3DVertex *vertices, int count, void *matrix, int flags);   /* 0x2605d8: nonzero when the vertices are accepted (verified: debug_draw_cube tests it) */
 int rw_im3d_render_lines(int primitive, short *indices, int count);                  /* 0x25faa8: primitive 1 is a line list (inferred) */
 int RwIm3DEnd(void);                                                                  /* 0x260680 */
+int RwIm3DRenderPrimitive(int primitive);                                             /* 0x25fc18 (primitive 5 is a triangle strip in ring_fx_draw_quads; result unused there) */
 
 
 /* ---- the raster fields text_draw_glyph reads (batch 11 of the matching run; offsets verified from its disassembly, roles inferred) ---- */

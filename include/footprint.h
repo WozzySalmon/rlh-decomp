@@ -58,6 +58,9 @@ extern int *footprint_effect_type3 AT(0x3c1120);    /* type 3 */
 extern int *footprint_effect_type1a AT(0x3c1124);   /* type 0x1a */
 extern int *footprint_effect_type19 AT(0x3c1128);   /* type 0x19 */
 
+/* A vertex colour passed by value, in memory order b, g, r, a (inferred from footprint_set_quad). */
+typedef struct FootprintColour { unsigned char b, g, r, a; } FootprintColour;
+void footprint_set_quad(FootprintVertex *vertex, FootprintColour colour, float u, float v, float x, float y, float z);   /* 0x1b24c0: position at +0, colour, floats at +0x1c / +0x20 (inferred) */
 FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle);   /* 0x1b2520 */
 void footprint_add(Actor *creature, FootprintTrail *trail, int data);   /* 0x1b26e0 */
 void footprint_puddle_update(Actor *puddle);                             /* 0x1b2d48 */

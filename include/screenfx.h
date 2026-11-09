@@ -33,10 +33,42 @@ extern float fog_near AT(0x410638);
 
 /* Ring effects: four slots of 0x160 bytes, a bit mask of the active ones
  * (the port's animation-rules.md: never enabled in retail). */
-typedef struct RingFx { char unknown_00[0x160]; } RingFx;
+typedef struct RingFxParticle {     /* 32 bytes (verified: ring_fx_advance's stride) */
+    float x;                     /* +0x00 offset from the slot's origin, cos(angle) * speed * progress (verified) */
+    char unknown_04[0x04];
+    float z;                     /* +0x08 sin(angle) * speed * progress (verified) */
+    char unknown_0c[0x04];
+    int angle;                   /* +0x10 table index, masked with 0x7ff (verified) */
+    float speed;                 /* +0x14 (verified) */
+    float size;                  /* +0x18 half the quad's size (inferred: ring_fx_draw_quads) */
+    char unknown_1c[0x04];
+} RingFxParticle;
+typedef struct RingFxView {          /* the slot as ring_fx_advance and ring_fx_draw_quads read it */
+    float progress;              /* +0x00 0 to 1, grows 0.02 an update (verified) */
+    float fade;                  /* +0x04 (verified use: ring_fx_draw_quads; role inferred) */
+    int count;                   /* +0x08 particles in use, up to 10 (verified) */
+    char unknown_0c[0x04];
+    float origin[3];             /* +0x10 x, y, z the quads are placed around (verified use) */
+    char unknown_1c[0x04];
+    RingFxParticle particles[10];   /* +0x20 */
+} RingFxView;
+typedef union RingFx { char unknown_00[0x160]; RingFxView v; } RingFx;   /* the slot, a union of views under its one name */
 extern RingFx ring_fx_slots[4] AT(0x3bbd30);
 extern int ring_fx_mask AT(0x410678);
 void ring_fx_advance(RingFx *slot);    /* 0x1d1ab8 */
+/* The ring effect's four immediate-mode vertices: 0x24 bytes each, the Im3DVertex of renderware.h with its uv named
+ * (u at +0x1c and v at +0x20, verified from ring_fx_draw_quads' stores; the rest of +0x10 to +0x1b is open). */
+typedef struct RingFxVertex {
+    RwV3d position;              /* +0x00 (verified) */
+    unsigned char colour[4];     /* +0x0c the byte the effect fades is [0] (verified) */
+    char unknown_10[0x0c];
+    float u;                     /* +0x1c (verified) */
+    float v;                     /* +0x20 (verified) */
+} RingFxVertex;
+extern RingFxVertex ring_fx_vertices[4] AT(0x49fd20);
+void ring_fx_clear(void);                /* 0x1d19b8: clears the mask and the slots */
+void ring_fx_draw_quads(RingFx *slot);   /* 0x1d1b70: draws one slot as a small quad per particle (inferred) */
+
 
 void ring_fx_update(void);
 

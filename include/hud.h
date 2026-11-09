@@ -71,6 +71,18 @@ extern int scope_ring_geometry AT(0x40fdcc);            /* the geometry of the "
 extern unsigned char *scope_ring_material AT(0x411254); /* that atomic's material: scope_centre_lamp writes its colour (+4) */
 extern unsigned char scope_transparent_colour[4] AT(0x40fdd0);   /* the "Transparent" material's colour (+4), copied (verified) */
 extern unsigned char scope_opaque_colour[4] AT(0x40fdd8);        /* the "Opaque" material's colour (verified) */
+/* The missile HUD's model (records 373 and 374): hud_missile_models_draw files the model's materials by name into these (verified from the words; roles inferred). */
+extern unsigned char *missile_spinners[12] AT_ABS(0x41e098);   /* "Spinner1".."Spinner12": the heading lamps (the first three from the second model); missile_heading_lamps writes their alpha (+7) */
+extern unsigned char *missile_centre_ring AT(0x411258);        /* "CenterRing": a lock lamp (missile_lock_lamps) */
+extern unsigned char *missile_pointer AT(0x41125c);            /* "Pointer" */
+extern unsigned char *missile_outer_ring AT(0x411260);         /* "OuterRing": the range lamp (missile_range_lamp) */
+extern unsigned char *missile_inner_ring AT(0x411264);         /* "InnerRing": the second lock lamp */
+extern int missile_dim_alpha AT(0x40fe58);      /* the "Transparent" material's alpha, the lamps' dim level (verified) */
+extern int missile_bright_alpha AT_ABS(0x40fe5c);   /* the "Opaque" material's alpha, the bright level (verified) */
+void missile_heading_lamps(int selected, float blend);   /* 0x171b60 */
+void missile_lock_lamps(int locked, float progress);     /* 0x171c30 */
+void missile_range_lamp(float range);                    /* 0x171d50 */
+void hud_missile_models_draw(void);                      /* 0x171828 */
 void hud_scope_models_draw(void);   /* 0x170a48 */
 void scope_ready_bar(float fill);   /* 0x170c08 */
 void scope_offset_gauge(float offset);   /* 0x170cd0 */

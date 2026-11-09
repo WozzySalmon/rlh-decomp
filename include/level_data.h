@@ -46,7 +46,7 @@ typedef struct LevelHeader {
     char unknown_4c[0x04];
     void *table_50;              /* +0x50 -> level_table_50 (relocated; role open) */
     char unknown_54[0x04];
-    int word_58;                 /* +0x58 relocated when nonzero, passed to mem_layers_reset_for_level (verified use; role open) */
+    int word_58;                 /* +0x58 relocated when nonzero, passed to mem_layers_reset_for_level (verified use): the level's layer sizes (mem.h) */
     int texture_file;          /* +0x5c the texture dictionary's file name; relocated when nonzero (verified) */
     int sound_bank_name;       /* +0x60 the level's sound bank; relocated when nonzero (verified) */
     int model_offset;            /* +0x64 offset of the model records; relocated by level_data_load (verified) */
@@ -146,7 +146,6 @@ void triggers_load(int offset, int count, void *base);   /* 0x19ead0: sets up th
 void paths_load(int paths, int count, void *base);       /* 0x1cb780: the level's paths (arguments from level_data_load; roles inferred) */
 void creature_level_data_hook(int a0, int a1);           /* 0x125f50: empty (the port's notes) */
 int strings_load_stub(void);                             /* 0x1de6a0: returns -1 (verified) */
-void mem_layers_reset_for_level(int a0);                 /* 0x1bbd68 (argument from level_data_load: header word 0x58; role open) */
 void level_set_load_flag_second_arg(int unused, int value);   /* 0x1ea1e0: level_set_load_flag(value) (verified) */
 /* A pointer and a size the loaders pass around (sp+0 of level_world_load; verified). */
 typedef struct LevelChunk {
@@ -170,8 +169,12 @@ int section_slot_init_checked(char *name, int a1);       /* 0x1e8ce8 (arguments 
 void sections_build_initial(char *name, int a1, LevelChunk *chunk, int a3);   /* 0x1e8d18 (arguments from level_world_load; roles inferred) */
 void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk);   /* 0x1bec18 (arguments from level_world_load; the callee may change chunk->size) */
 void anim_clip_register(LevelRecord *record, LevelChunk *chunk);   /* 0x19a9c8 */
-void effects_init_pools(int a0, int a1, int a2);         /* 0x17cc40 (arguments from level_world_load; roles open) */
-void mpps_load(char *data);                              /* 0x17ce20 */
+int effects_init_pools(int a0, int a1, int a2);          /* 0x17cc40: returns 0 (verified; arguments from level_world_load, roles open) */
+int mpps_load(char *data);                               /* 0x17ce20: returns 0, 3 or 4 (verified) */
+/* Three identical fixups of mpps_load: add the offset to the pointer word at +4 of the record (verified; the records' types are open). */
+void mpps_relocate_offset_a(int *record, int offset);    /* 0x17cc10 */
+void mpps_relocate_offset_b(int *record, int offset);    /* 0x17cc20 */
+void mpps_relocate_offset_c(int *record, int offset);    /* 0x17cc30 */
 void texture_dictionary_unload(void);   /* 0x1e0bc0: frees the level's texture dictionary (inferred from its caller) */
 void level_world_release(void);         /* 0x1eb308 */
 void level_data_load(const char *name); /* 0x1ea250 */

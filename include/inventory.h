@@ -23,6 +23,7 @@ extern unsigned short item_template_count AT(0x410a04);
  * 0x11e-0x133 (verified bounds; 0x11e is not a weapon type, role open). */
 
 Weapon *inventory_take(Weapon *item);                  /* 0x1b3b20 */
+void inventory_clear(void);   /* 0x1b39c0: empties the item and weapon tables and frees the class slots, without freeing actors (inferred) */
 Weapon *inventory_add_item(Weapon *item);   /* 0x1b3bd8 */
 void inventory_remove(Weapon *item);                   /* 0x1b3c80 */
 int inventory_is_storable(Actor *actor);               /* 0x1b3e60 */
@@ -34,7 +35,12 @@ int inventory_weapon_count(void);   /* 0x1b40d0 */
 Weapon *inventory_item_at(int slot);                   /* 0x1b4110 */
 Weapon *inventory_weapon_by_order(int order);          /* 0x1b4128 */
 int inventory_item_slot(Weapon *item);   /* 0x1b4170 */
+unsigned char inventory_index_of(Weapon *item);   /* 0x1b4178: the item table slot holding item, 0 when none (verified) */
 void inventory_replace(Weapon *old_item, Weapon *new_item);   /* 0x1b4318: puts new_item in the slot old_item holds (arguments inferred from merge_items' one call) */
+int inventory_load_item(Weapon **slot, char *buffer, int mode);   /* 0x1b4670: reads one saved item (class, type), recreates it at the player, stores the actor in *slot; returns the bytes read (inferred) */
+int inventory_load(char *buffer, int mode);   /* 0x1b4928: reads the weapon and item tables from a save buffer; returns the bytes read (inferred) */
+void inventory_release_anims(void);   /* 0x1b4540: frees the model instance of every weapon and item held (inferred) */
+void inventory_relink(void);   /* 0x1b43c0: after a level load, re-binds each held weapon and item to its model, dropping those whose model has no clump (inferred) */
 Weapon *inventory_find_item(int type);                 /* 0x1b41c8 */
 Weapon *inventory_find_weapon(int type);               /* 0x1b4230 */
 int inventory_find(int item);   /* 0x1b4278 (script.h declares it too) */

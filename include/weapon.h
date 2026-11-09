@@ -160,6 +160,7 @@ extern unsigned char impact_colour_b[4] AT(0x40f8a0);
 extern Weapon *reticle_weapon AT(0x40f8a8);
 extern Actor *reticle_target AT(0x40f8a4);
 extern unsigned int reticle_tick AT(0x40f8ac);
+extern RwV3d hud_reticle_position AT(0x41dfd0);   /* the lock-on's world position, stored by hud_reticle_set and projected by hud_reticle_project (verified from both) */
 void hud_reticle_set(float closed, float f13, RwV3d *position);   /* 0x1724c8: the reticle's world position, closed fraction f12 (inferred) */
 
 int weapon_muzzle_position(Weapon *weapon, RwV3d *out);   /* 0x1452f0: 1 if a frame gave it */

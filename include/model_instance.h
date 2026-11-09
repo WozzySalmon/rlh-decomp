@@ -53,6 +53,7 @@ extern int atomic_lights_off AT(0x40f990);
 
 void **rwsky_mesh_instance_cache_ensure_size(void *base, int size);   /* 0x22ae40: the export's name; returns the cache slot at base (verified use: model_instance_setup reads its first word) */
 int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out);   /* 0x152278 */
+int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out);      /* 0x17f518: the effects pipeline's version (it sets two render states first and applies no world lights) */
 void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2);   /* 0x1521a0 */
 
 #endif

@@ -61,7 +61,7 @@ void level_data_load(const char *name)
         level_header->texture_file += (int)level_header;
     if (level_header->sound_bank_name)
         level_header->sound_bank_name += (int)level_header;
-    mem_layers_reset_for_level(level_header->word_58);
+    mem_layers_reset_for_level((const int *)level_header->word_58);
     level_header_100 = (void *)level_header->word_100;
     if (level_header->matanim_offset) {
         level_header->matanim_offset += (int)level_header;

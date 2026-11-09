@@ -5,6 +5,7 @@
 
 void crt_exit_run_dtors(int code) __attribute__((noreturn));            /* 0x1eb718: the runtime's exit (inferred from ceil_log2 calling it with 0) */
 int rand(void);                               /* libc: 0 to 0x7fffffff (RAND_MAX, verified by rand_int_range) */
+void srand(unsigned int seed);                /* libc 0x28d018 */
 
 /* The soft-float routines this compiler calls for doubles, by the names
  * it uses: the game's libgcc has them as __extendsfdf2, __fixunssfsi and one compare
@@ -66,6 +67,9 @@ void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 int printf(const char *format, ...);   /* 0x28c5a0 */
 void *malloc(unsigned int size);   /* 0x28b738: libc */
 void free(void *memory);          /* 0x28b760: libc */
+void *memalign(unsigned int alignment, unsigned int size);   /* 0x28b538: libc */
+void *calloc(unsigned int count, unsigned int size);   /* 0x289b10: libc */
+void *realloc(void *memory, unsigned int size) AT(0x28d058);   /* libc (the export leaves it unnamed; role inferred from its use as the third allocator hook) */
 int sprintf(char *buffer, const char *format, ...);   /* 0x28da88 (also in container.h) */
 char *strcat(char *dst, const char *src);
 int strcasecmp(const char *a, const char *b);   /* 0x28dcf8 */

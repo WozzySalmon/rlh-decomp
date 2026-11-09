@@ -60,10 +60,11 @@ void death_push(void);   /* 0x170840 */
 int save_get_load_mode(void);                          /* 0x1cc760: 3 or 4 when a save is being loaded in a way that skips the level data (inferred) */
 void screens_level_load(void);                         /* 0x172e80 */
 void screens_leave_all(void);                          /* 0x172d98 */
+void screens_init(void);                               /* 0x172df8 */
 int sound_get_status_block(void *out);                 /* 0x15e9a0: copies the sound status block (96 bytes) to out; -4 when sound is off (verified: disassembly) */
 void effects_stop_all(void);                           /* 0x17d1d8 */
-void effect_follow_clear(void);                        /* 0x17c2c8 */
-void effect_follow_reset(void);                        /* 0x17c300 */
+int effect_follow_clear(void);                         /* 0x17c2c8: returns 0 (verified) */
+int effect_follow_reset(void);                         /* 0x17c300: returns 0 (verified) */
 void motion_blur_create_raster(void *view);            /* 0x1ba760: level_load passes game_view */
 void motion_blur_destroy_raster(void);                 /* 0x1ba848 */
 void wave_pool_init(void);                             /* 0x1863c8 */

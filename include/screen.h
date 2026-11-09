@@ -100,7 +100,7 @@ extern unsigned int menu_idle_start AT(0x40fc1c);   /* update counter at the las
 extern int menu_labels_shown AT(0x40fc20);          /* set by screen33_enter, cleared by its exit */
 extern signed char menu_row AT(0x40fc24);           /* main menu cursor 0-2 */
 extern int continue_cursor AT(0x40fc14);            /* 0 Yes, 1 No (verified) */
-extern unsigned char black_tint[4] AT(0x40fc30);    /* the tint's colour bytes (inferred) */
+extern unsigned char black_tint[4] AT(0x40fc30);    /* the screen tint's colour bytes r, g, b and its alpha argument, as game_over_set_state takes them (verified uses; roles inferred) */
 extern int brightness AT(0x410660);   /* the display brightness, 78 to 178 (the export's name; verified range) */
 extern int continue_open AT(0x40fc50);              /* cleared when the continue screen closes (open) */
 extern char attract_movie[] AT(0x3f81c0);           /* "fmv/Ch0/pro..." the attract movie's name (verified) */
@@ -230,6 +230,9 @@ void screen61_enter(void);   /* 0x17c0f8 */
 void screen63_enter(void);   /* 0x17c188 */
 void screen64_enter(void);   /* 0x17c1c0 */
 void screen66_enter(void);   /* 0x17c1e8 */
+void screen67_enter(void);   /* 0x17c210 */
+void screen68_enter(void);   /* 0x17c238 */
+void screen49_enter(void);   /* 0x17c260 */
 void screen46_input(void);   /* 0x17b930 */
 void screen46_exit(void);   /* 0x17bb60 */
 int screen_stack_position_of(int screen);   /* 0x16f080: where the screen is in the stack (inferred from the prompt screens' use) */
@@ -245,6 +248,12 @@ typedef struct ScreenEntry {
     void (*input)(void);         /* +0x04 run every update while the screen is on top; 0 none (verified: death_push) */
     void (*enter)(void);         /* +0x08 run when the screen becomes the top; 0 none (verified: screen_run_enter) */
     void (*exit)(void);          /* +0x0c run when it stops being the top; 0 none (verified: screen_run_exit) */
+    void (*init)(void);          /* +0x10 run once by screens_init; 0 none (verified: screens_init) */
+    void (*unknown_14)(void);    /* +0x14 (open: never called in the words read) */
+    void (*level_setup)(void);   /* +0x18 run by hud_level_setup after the HUD objects are built; 0 none (verified: hud_level_setup) */
+    void (*leave)(void);         /* +0x1c run for every screen by screens_leave_all; 0 none (verified: screens_leave_all) */
+    char unknown_20[0x08];
+    void (*level_load)(void);    /* +0x28 run for every screen by screens_level_load; 0 none (verified: screens_level_load) */
 } ScreenEntry;
 extern ScreenEntry *screen_table[] AT(0x30fa80);
 extern int game_over_flag AT(0x40fc84);              /* set by game_over_set (verified) */
@@ -294,6 +303,8 @@ extern int vblank_handler_installed AT(0x410670);         /* 0 until the vblank 
 void death_push_hook(void);                   /* 0x16ee40: empty */
 void hud_death_hide_objects(void);            /* 0x170738 */
 void screen00_input(void);                    /* 0x1727e8 */
+void screen00_cb6(void);                      /* 0x1729e8: clears the HUD's first-draw state */
+void screen00_cb7(void);                      /* 0x172a00: frees the alternate scope's sway */
 void screen05_enter(void);
 void screen03_draw(void);                     /* 0x16c6b0 */
 void video_slider_draw(void);                  /* 0x16c468: the brightness slider: ten ticks and the level marker */

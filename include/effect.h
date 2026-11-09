@@ -55,7 +55,8 @@ typedef struct ParticleDef {
     Curve alpha_curve;           /* +0x44 scalar curve of the particle's fourth colour value (verified use; role inferred) */
     Curve colour_curve;          /* +0x4c vector curve of its colour (verified use; role inferred) */
     unsigned int flags;          /* +0x54 bits 10-11 (0xc00) pick the packet's second kind (particle_upload; verified), bits 1-2 drag by speed (1: |v|, 2/3: |v|^2), bits 3-4 the size factor (1: x size, 2: x size^2), bit 5 the frame follows the life (verified: particle_step; meanings inferred) */
-    char unknown_58[0x08];
+    int frame_set_count;         /* +0x58 how many FrameSets frame_sets holds (verified: mpps_load relocates each one's texture list; role inferred) */
+    struct FrameSet *frame_sets; /* +0x5c the flipbooks: FrameSets of 8 bytes, a pack offset until mpps_load relocates it (verified use) */
 } ParticleDef;
 
 /* An emitter running in an effect: 0x20 bytes from the free list (verified). */
@@ -137,11 +138,11 @@ typedef struct EffectSystem {
     EffectDef *effects;          /* +0x18 sorted by name */
     EffectTexture *textures;     /* +0x1c table (verified: effect_depth_sort) */
     int particle_count;          /* +0x20 the size of the particle pool (verified: particle_alloc) */
-    char unknown_24[0x04];
+    unsigned int emitter_count;  /* +0x24 the size of the emitter pool, 0x20 bytes each (verified: effects_init_pools, effects_shutdown) */
     unsigned int instance_count; /* +0x28 */
-    char unknown_2c[0x04];
+    void *mpps_data;             /* +0x2c the loaded mpps pack's copy (mem_alloc_tracked), which the definition tables point into; freed by effects_unload_assets (verified: mpps_load) */
     Particle *particle_pool;     /* +0x30 (verified) */
-    char unknown_34[0x04];
+    EmitterRun *emitter_pool;    /* +0x34 the emitter pool (verified: effects_init_pools, effects_shutdown) */
     EffectInstance *instances;   /* +0x38 */
     Particle *particle_free;     /* +0x3c free list (verified) */
     EmitterRun *emitter_free;    /* +0x40 free list */
@@ -200,6 +201,8 @@ typedef struct EffectZoneData {
 
 int spawn_closest2_message(Actor *actor, int a1, int message, int *data, int *reply);   /* 0x17c950 */
 void spawn_closest2_update(Actor *actor);                    /* 0x17c958 */
+void spawn_closest2_init(Actor *actor);                      /* 0x17ca20 */
+void spawn_closest2_free(Actor *actor);                      /* 0x17ca28 */
 int spawn_closest2_serialize(Actor *actor, int mode, char *buffer);   /* 0x17ca60 */
 
 /* One effect that follows an actor (the follow table, 64 of 16 bytes at 0x41e640). */
@@ -222,6 +225,9 @@ extern EffectRecord *effect_records AT(0x4109b4);
 
 
 int effect_alive(int handle);                                /* 0x17db18: 0 live, 2 dead */
+int effect_random_seed(int seed);                            /* 0x17caa8: returns 1 */
+void effect_sine_table_init(void);                           /* 0x17cae8: fills particle_sin_table */
+void effects_unload_assets(void);                            /* 0x17d238 */
 int effect_follow_update(void);                              /* 0x17c310: returns 0 */
 int effects_update(float step);                              /* 0x17d3d8: returns 0 */
 extern void *particle_pipeline AT(0x40f970);                /* the particles' RenderWare pipeline; 0 until particle_pipeline_create (verified use) */

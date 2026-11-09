@@ -44,6 +44,7 @@ extern int girder_falling AT(0x410448);          /* cleared by girder_update aft
 void girder_start_fall(Actor *actor);            /* 0x1b31d8 */
 int girder_fall_step(Actor *actor);              /* 0x1b34f0: nonzero once the fall is done */
 void girder_update(Actor *actor);                /* 0x1b35f8 */
+void girder_statics_init(void);                  /* 0x1b3680: only the counting loop of an emptied constructor over 4 objects (inferred) */
 
 void actor_rotate_z_about_pivot(Actor *actor, int angle, RwV3d *pivot);   /* 0x194250 */
 void actor_rotate_y_about_pivot(Actor *actor, int angle, RwV3d *pivot);   /* 0x1942d0 */

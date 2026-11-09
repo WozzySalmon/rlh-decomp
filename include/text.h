@@ -62,4 +62,8 @@ int text_font_texture(int glyph);                          /* 0x1b1050: which fo
 void text_draw_glyph(char c, void *raster);    /* 0x1b1178: draws one character into the raster and advances the pen; a space just advances by 8 (the arguments are inferred from text_draw_aligned's call) */
 void text_layout_lines(char c, int a1, float scale);   /* 0x1b1668: called here with the character, 1 and scale 1.0 (its other arguments are open) */
 void text_draw_aligned(char *text, void *raster, int mode);   /* 0x1b1d60: draws one line: mode 0 at the pen, 1 ending at it, 2 centred on it, 3 from the clip's left, 4 centred in the clip, 5 ending at the clip's right; with no raster it only advances the pen (inferred); then moves the pen down a line (verified) */
+/* The default text colour, 4 bytes (r, g, b, a), that text_set_colour selects for a null colour (verified: the bytes
+ * text_draw_menu_string and text_draw_hud_string copy to a local). */
+typedef struct TextColour { unsigned char r, g, b, a; } TextColour;
+extern TextColour text_default_colour AT_ABS(0x410420);
 #endif
