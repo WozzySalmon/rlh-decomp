@@ -1,4 +1,4 @@
-/* menu_model_matrix_init 0x169d70: byte for byte the original's except an assembler nop (match_check.py: MATCH except nops, 2026-11-08). Builds the shared menu-model matrix (hud_reticle_matrix, 0x2e7520): a uniform scale of
+/* menu_model_matrix_init 0x169d70: byte for byte the original's (match_check.py: MATCH, 2026-11-08, with the game's assembler). Builds the shared menu-model matrix (hud_reticle_matrix, 0x2e7520): a uniform scale of
  * 0.0710 times a rotation about x of 512 steps (a quarter turn; 2048 to a turn), then sets its position to
  * (0.0179, 0.0015, -0.1) (verified from the words and constants; the roles are inferred). */
 #include "screen.h"
