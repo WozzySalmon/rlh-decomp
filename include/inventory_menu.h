@@ -55,9 +55,15 @@ int inventory_select_item(Actor *item);       /* 0x175e38 */
 int inv_items_input(void);                    /* 0x177590 */
 int inv_combine_input(void);                  /* 0x1778c8 */
 void inv_combine_accept(void);                /* 0x177490: the combine page's Yes (the port's notes) */
+void inventory_combine_attempt(void);         /* 0x177368: tries the chosen two items with message 0x25 */
 /* The combine page's refusal flags, cleared by any press there (verified: inv_combine_input; the port's notes: combine-rules.md). */
 extern int combine_limit_reached AT(0x40ff2c);   /* set by inventory_combine_attempt when the chip refuses: "Modification limit reached." */
 extern int combine_merge_failed AT(0x40ff30);    /* set by inv_combine_accept when the recipe check fails: "Merge failed." */
 int inv_weapons_input(void);                     /* 0x177da8: what inventory_use_selected returned on Cross, else 0 (verified) */
+void inventory_draw_hook(int a0);                /* 0x177238: an empty hook (verified: a frame of 528 bytes and nothing else); screen10_draw passes it the word at 0x30fbf0 */
+extern int inventory_draw_arg AT_ABS(0x30fbf0);      /* the word screen10_draw hands the draw hook, just past inventory_menu (role open) */
+void screen10_draw(void);                        /* 0x177248 */
+void screen24_input(void);                       /* 0x178458 */
+void screen25_input(void);                       /* 0x1784a0 */
 
 #endif

@@ -93,6 +93,7 @@ void vec3_lerp(RwV3d *out, RwV3d *a, RwV3d *b, float t);   /* 0x1b7368: out = a 
 void vec3_normalize_unguarded(RwV3d *v);   /* 0x1e1ef8 */
 float vec3_normalize(RwV3d *v);            /* 0x1e1e70: normalizes in place on VU0 and returns the length; a zero vector becomes (0,1,0), length 0 (the port's notes: verified) */
 void matrix_identity(RwMatrix *m);   /* 0x1b7888 */
+void matrix_rotation_x(RwMatrix *m, int angle);   /* 0x1b88c0: sets m to a rotation about x by angle steps (2048 to a turn); inferred from menu_model_matrix_init */
 void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b);   /* 0x1b8238 (args verified from npc_hold_item; the product's order open) */
 int matrix_look_at(RwMatrix *out, RwV3d *eye, RwV3d *target, RwV3d *up);   /* returns 1 always (verified) */
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v);               /* 0x1b7458: v rotated by the rows and moved by the position */

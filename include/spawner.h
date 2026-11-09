@@ -67,4 +67,21 @@ void spawn_closest_setup(Actor *actor);                /* 0x104828 */
 void spawn_closest_spawn(Actor *actor);                /* 0x104228 */
 int spawn_closest_may_spawn(Actor *actor);             /* 0x1041d8 */
 
+/* The timed spawner (spawner_update 0x12d798): once started it spawns the declared actor `count` times, `interval` updates apart. */
+typedef struct TimedSpawnerData {
+    char unknown_00[0x14];
+    int trigger;                 /* +0x14 starts it when set (verified) */
+    float reach;                 /* +0x18 when above 0 it is started while the controlled actor is within this distance (verified) */
+    int decl;                    /* +0x1c declaration index of the actor spawned, from decl_table (record size 0x130; verified) */
+    int count;                   /* +0x20 spawns left; at 0 the spawner deletes itself (verified) */
+    int interval;                /* +0x24 updates between spawns (verified use; unit inferred) */
+    int cooldown;                /* +0x28 updates to the next spawn (verified) */
+    int started;                 /* +0x2c nonzero once started (verified) */
+} TimedSpawnerData;
+#define TIMED_SPAWNER_DATA(actor) ((TimedSpawnerData *)((char *)(actor) + 0x168))
+#define DECL_RECORD_SIZE 0x130   /* one declaration in decl_table (verified: spawner_update) */
+
+void spawner_update(Actor *actor);                     /* 0x12d798 */
+void actor_spawn_from_record(char *record);            /* 0x18bcb0: makes the actor a declaration record describes (argument inferred from spawner_update's call) */
+
 #endif

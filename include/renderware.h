@@ -93,6 +93,7 @@ RwMatrix *RwMatrixUpdate(RwMatrix *m);                                     /* 0x
 void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x2431f0: returns the frame (verified: disassembly) */
 void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
 void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
+void *RpGeometryForAllMaterials(void *geometry, void *callback, void *data);   /* 0x21eeb8: calls callback(material, data) for each material (verified use: model_for_each_material) */
 void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
 RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
 RwBBox *RwBBoxAddPoint(RwBBox *box, RwV3d *point);                         /* 0x23fac8 */

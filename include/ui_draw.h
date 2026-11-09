@@ -78,6 +78,7 @@ extern char menu_row_names[] AT(0x3bd9a8);
 
 void menu_draw(void);                                  /* 0x16c0e8 */
 void screen65_draw(void);                              /* 0x16d7d0 */
+extern unsigned char slider_tick_colour[4] AT_ABS(0x40fcf8);                  /* the brightness slider's tick colour (named by the export; 4 bytes at 0x40fcf8) */
 void checkpoint_notice_draw(void);                     /* 0x16ec40 */
 void screen_tint_draw(int a0);                         /* 0x16ed00: a0 is not read (the caller passes 1) */
 void screen_tint_hold_draw(void);                      /* 0x16edd0 */
@@ -90,10 +91,28 @@ extern char insert_movie_text[] AT(0x3f87d8);        /* "-- INSERT MOVIE HERE --
 extern char angle_debug_format[] AT(0x3f87f0);       /* "gAngle: %f" */
 void text_draw_menu_string(const char *text, int x, int y, int a3);   /* 0x1b2328 (the last argument is 0 at the call here) */
 
+/* The front end's debug list (frontend_debug_text_draw, screen08_input; addresses verified from the words, roles inferred).
+ * Its pages are 8 bytes each from 0x40fc70: a pointer to the page's ids and (at +4) their count; page 69 (0x45) has no
+ * pointer: its entries are the numbers 0 to count - 1. Only the counts are read through this header; the file's gp-relative
+ * pointer view (debug_menu_lists) is declared in the functions' own files. */
+typedef struct DebugMenuCount { int count; int unused; } DebugMenuCount;
+extern DebugMenuCount debug_menu_counts[] AT(0x40fc74);
+extern char *debug_menu_names[] AT(0x2e1a50);        /* the entries' names, by id (the first is "Main Menu"; verified) */
+extern char version_text[] AT(0x2e1b08);             /* "Version No. RLH 016" (verified) */
+extern char debug_blank_text[] AT(0x40fc48);         /* " " (verified bytes), drawn for an empty row */
+extern unsigned char debug_menu_colour[4] AT_ABS(0x40fc90);   /* 192, 192, 192, 192 (verified bytes): the unselected rows' colour */
+extern char debug_row_format[] AT(0x40fc98);         /* "%s" (verified bytes) */
+void frontend_debug_text_draw(void);                 /* 0x16a098 */
+
 /* The lock-on reticle's drawing state (the reticle's base matrix, its screen position
  * set by hud_reticle_project, the closed fraction set by hud_reticle_set, and whether its
  * clip was started); roles inferred from hud_reticle_draw. */
 extern RwMatrix hud_reticle_matrix AT(0x2e7520);
+/* The block of the front end's data that holds hud_reticle_matrix 22896 bytes in: menu_model_matrix_init reaches the matrix
+ * and its position off this base (verified: its addresses are base + 22896 and base + 22944, as GCC builds a member of one
+ * object); the block's real extent and other members are open. */
+typedef struct MenuModelBlock { char unknown_0000[22896]; RwMatrix matrix; } MenuModelBlock;
+extern MenuModelBlock menu_model_block AT(0x2e1bb0);
 extern float hud_reticle_x AT(0x41dfc0);
 extern float hud_reticle_y AT(0x41dfc4);
 extern float hud_reticle_closed AT(0x40fe7c);

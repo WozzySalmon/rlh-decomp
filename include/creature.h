@@ -209,6 +209,15 @@ typedef struct FormationNode {
 } FormationNode;
 extern FormationNode formation_nodes[64] AT(0x2b5a30);
 
+/* A squad's layout, 0x90 bytes, one for each squad index the table at gp-30920 (0x40f6a8; squad_load and
+ * formation_slot_position read it; the global is those files' own) points at (formation_slot_position; verified). */
+typedef struct SquadSlot { float x, y; } SquadSlot;   /* a member's place in the formation (verified) */
+typedef struct SquadRecord {
+    SquadSlot slot[17];          /* +0x00 the places by rank: rank 0 is the leader's (verified use up to rank 32 is read through the mask) */
+    int unknown_88;              /* +0x88 open */
+    unsigned int slots_used;     /* +0x8c bit n set: rank n has a place (verified) */
+} SquadRecord;
+
 extern int creature_spawned_count AT(0x40f53c);   /* live spawned creatures (inferred; readers not traced) */
 
 /* The command record cts_change_actor_state takes (a script's change-state step). */
@@ -268,6 +277,9 @@ int formation_index_of(Creature *creature);              /* 0x125f58: the format
 int formation_free_slot(Creature *creature);            /* 0x125f98: the node already holding it, else the first free one; -1 none */
 void formation_leave(Creature *creature);               /* 0x126760 */
 float formation_speed(Creature *creature);              /* 0x1269c0: the animation rate its formation asks of it */
+void formation_offsets(int n, int *squad, float *spacing);   /* 0x126840: formation n's squad index and spacing scale; nothing for n of 32 or more */
+void formation_limit_speed(Creature *creature, float speed);   /* 0x126878: lowers its formation's speed factor to speed (the first follower resets it to 1.0 or speed) */
+int formation_slot_position(Creature *creature, RwV3d *out);   /* 0x1264c0: the world position of a follower's slot in its formation */
 void creature_death_spawn(Creature *creature);          /* 0x11e560 */
 int creature_burn_find(Creature *creature, void **entry);   /* 0x11c950: 1 and the entry, or 0 */
 void creature_extinguish(void *entry);                  /* 0x11c9a0 */

@@ -59,7 +59,7 @@ void *line_nearest_hit_cb(void *intersection, void *sector, void *triangle, floa
 extern int line_hit_seen AT(0x4112a0);   /* set by line_clear_hit_cb */
 
 /* The Collide/*.bsp hull every collision test uses (verified: collision-research.md). */
-extern void *collision_world __attribute__((section(".data")));
+extern void *collision_world AT(0x410950);
 
 /* Debug switches (inferred from collision_update): bit 0 skips the post callbacks, bit 1 the body contacts, bit 2 the contact callbacks. */
 extern unsigned int collision_debug_flags AT(0x4102c8);

@@ -5,6 +5,8 @@
 
 int sceOpen(const char *path, int mode);        /* Sony's; named in the export */
 int sceClose(int fd);
+int sceRead(int fd, void *buffer, int size);          /* Sony's; named in the export */
+int sceIoctl(int fd, int command, void *argument);   /* Sony's; named in the export (command 1 polled by sound_load_bank until the argument is 0) */
 int file_open_read(const char *name, int mode); /* 0x1579d0: a cdrom0: path from `name`, opened with `mode` (verified) */
 void file_close(int fd) AT(0x157a08);           /* a jump to sceClose (verified) */
 int file_length_from_handle(int fd) AT(0x157ab8);

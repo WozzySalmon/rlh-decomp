@@ -92,7 +92,7 @@ int examine_message(Actor *actor, Actor *sender, int message, int *data, int *re
 void examine_update(Actor *actor);                         /* 0x101b48 */
 int examine_serialize(Actor *actor, int mode, char *buffer);    /* 0x101e78 */
 
-extern char *strings_res __attribute__((section(".data")));   /* the string table (screen.h declares it too) */
+/* strings_res (the string table) is declared in screen.h, included above. */
 int sprintf(char *buffer, const char *format, ...);
 
 #endif

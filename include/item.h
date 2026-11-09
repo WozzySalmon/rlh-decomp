@@ -46,6 +46,18 @@ int health_item_init(Actor *actor);                               /* 0x126c40 */
 Actor *item_template_find(int type);   /* 0x1b3f90 */
 
 /* The merge items (the port's weapon-merge pickups). */
+typedef struct MergeItemData {
+    char unknown_00[0x0c];
+    int identity;                /* +0x0c (actor +0x174) which merge item this is; the other item's is compared with partner_a and partner_b (merge_items; verified use, role inferred) */
+    char unknown_10[0x0c];
+    int partner_a;               /* +0x1c the item identity it merges with first (verified) */
+    int result_a;                /* +0x20 what merging with partner_a makes (verified) */
+    int partner_b;               /* +0x24 the second partner (verified) */
+    int result_b;                /* +0x28 what merging with partner_b makes (verified) */
+    int weapon_type;             /* +0x2c the weapon type a chip upgrades; 0x11f any (merge_upgrade_weapon; verified use, role inferred) */
+    int upgrade_value;           /* +0x30 the value merge_upgrade_weapon sends the weapon with message 0x7d (verified use, role inferred) */
+} MergeItemData;
+#define MERGE_ITEM_DATA(actor) ((MergeItemData *)((char *)(actor) + 0x168))
 void item_update(Actor *actor);                                   /* 0x127178: the items' empty update */
 int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply);          /* 0x129c50 */
 int merge_upgrade_weapon(Actor *actor, Actor *sender, int message, int *data, void *reply); /* 0x129ea0 */

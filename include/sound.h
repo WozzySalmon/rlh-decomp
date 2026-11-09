@@ -158,7 +158,8 @@ typedef struct SoundSystem {
     char unknown_5c[0x10];
     int iop_status;              /* +0x6c sound_check_iop_error_state's last result (verified: sound_iop_sync_step) */
 } SoundSystem;
-extern SoundSystem sound_system AT(0x521198);
+extern SoundSystem sound_system AT_ABS(0x521198);
+extern int sound_iop_status AT(0x521204);   /* the same word as sound_system.iop_status (+0x6c), as the original reads it on its own (verified: 0x15f620) */
 extern SoundVoice *sound_voices AT(0x40fb28);        /* sound_voice_count of them (verified) */
 
 /* A stream (0x38 bytes); only the channel ids sound_voice_play uses. */
@@ -173,6 +174,7 @@ typedef struct SoundStream {
     char unknown_30[0x08];
 } SoundStream;
 extern SoundStream *sound_streams AT(0x411454);
+extern SoundStream *sound_streams_abs AT(0x411454);   /* the same word read as another file's (lui + lw): sound_init's reads (verified: 0x15ead0) */
 
 /* The voice of a handle, or 0: the original's check, exactly (the index
  * is compared with count * 176, not count: kept, verified). */
@@ -207,7 +209,7 @@ void sound_voice_restore_pitch(SoundVoice *v);        /* 0x161070 */
 float sound_gain(int db, int column);                 /* 0x15e8f0: gain for a decibel step */
 void soft_voice_set_volume(SoundVoice *v, int ramp, float gain);   /* 0x15d900 */
 int sound_fx_off(int voice);                          /* 0x15f678 */
-void sound_fx_on(int voice);                          /* 0x15f6b0 */
+int sound_fx_on(int voice);                           /* 0x15f6b0: 0, or -4 when sound is off (was declared void; no caller in src/) */
 int sndcmd_voice_play(int a, int voice, int b, int c, int pitch, int d, int e);   /* 0x15ab40: -1 when voice > 48, else 0 */
 int sndcmd_voice_stop(int channel);                  /* 0x15ad08 */
 int sndcmd_voice_key_off(int voice);                 /* 0x15adb8 */
@@ -413,5 +415,92 @@ extern int sound_stop_wait_frames AT(0x40fb4c);           /* how many updates so
 extern float sound_gain_table[][10] AT(0x522ee0);         /* 47 rows, decibel -40..6, by column (verified: sound_gain) */
 void soft_voice_init(SoundVoice *v);                       /* 0x15c4a0 */
 SoundVoice *soft_voice_alloc(void);                        /* 0x15c798 */
+
+/* ---- sound startup callees (batch 04 of the matching run); signatures inferred from the call sites ---- */
+void soft_voice_pool_destroy(void);                        /* 0x15c8f0 */
+void soft_voice_pool_create(int count);                    /* 0x15c6d0 */
+void sound_volume_table_init(void);                        /* 0x15e860 */
+void sound_pitch_table_init(void);                         /* 0x15e918 */
+int sound_reset(void);                                     /* 0x15ee78: 0, or -4 when sound is off */
+int sound_master_fade(int ticks, float target);            /* 0x15f238: 0, or -4 when sound is off */
+int sound_set_master_db(int db);                           /* 0x15f2b8: 0, or -4 when sound is off */
+int sound_set_master(float volume);                        /* 0x15f3d8: 0 */
+int sound_register_listener_callbacks(void (*position)(int user, RwV3d *out), long (*present)(int user));   /* 0x15f4d8: 0, -4 sound off, -2 a null pointer */
+int sound_register_allocator(void *(*allocate)(unsigned int size), void (*release)(void *memory));   /* 0x15f538: 0, or -2 for a null pointer */
+int sound_register_occlusion_test(int (*test)(RwV3d *listener, RwV3d *source, float *gain), unsigned int interval, int fade);   /* 0x15f560: 0, -4 sound off, -2 null test, -5 already registered */
+int sound_register_error_callback(void (*callback)(void));   /* 0x15f5c8: 0, or -2 for null */
+int sound_enable_error_trap(void);                         /* 0x15f5e0: 0, -4 sound off, -5 already on */
+int sound_get_error_class(void);                           /* 0x15f620: 2 after a CD error or stall, else 1 */
+int sound_load_bank(const char *name, SfxBank *bank);      /* 0x15f6e8: 0 on failure (inferred from sound_load_level_bank) */
+int sound_load_level_bank(const char *name);               /* 0x15fb18: 0, -2 null name, -6 load failed */
+int sound_unload_level_bank(void);                         /* 0x15fb90: 0 */
+int sound_set_listener_camera(int arg, void (*callback)(int arg, RwV3d *listener));   /* 0x15fbf0: 0, -4 sound off, -2 null arg */
+int sound_set_stream_source(void *source);                 /* 0x160cc0: 0, or -2 for null */
+void sound_free(void *memory);                             /* 0x15c2f8 */
+
+/* What sound_voice_query_status fills in (0x20 bytes at most; only the fields the callers read). */
+typedef struct SoundVoiceStatus {
+    int first_word;              /* +0x00 sound_init copies it to sound_system +0x28 (inferred: a count or an address) */
+    char unknown_04[0x0d];
+    unsigned char busy;          /* +0x11 nonzero while the voice or stream is still playing (verified: sound_stream_wait loops on it) */
+    char unknown_12[0x0e];
+} SoundVoiceStatus;
+extern SoundVoiceStatus sound_voice_status AT_ABS(0x41d5d0);   /* the buffer sound_stream_wait polls into (verified: 0x160e20) */
+int sound_voice_query_status(int channel, SoundVoiceStatus *out);   /* 0x15bde8: inferred from the call sites */
+void sndcmd_set_stream_spu_address(unsigned int spu_address, int sectors);   /* 0x15bfa0: arguments inferred (only a0 and a1 are set at the call) */
+void sndcmd_unregister_file(int file);                     /* 0x15b8d8 */
+void sndcmd_register_file_by_sector(int file, unsigned int sector, unsigned int bytes, int a3, int a4);   /* 0x15b7f0: inferred from sound_stream_open */
+int sound_stream_open(unsigned int sector, int sectors, unsigned int spu_address);   /* 0x160cd8: the stream index, -1 none free, -2 no SPU address */
+int sound_stream_wait(int stream);                         /* 0x160e20: 0 */
+
+/* The sound system's block (sound_system, 0x70 bytes) seen field for field as sound_init copies it from its
+ * configuration argument, which has the same layout (verified: sound_init copies these words offset for offset).
+ * Only the fields sound_init touches; the names of the unnamed ones are inferred. */
+typedef struct SoundSetup {
+    unsigned int flags;          /* +0x00 */
+    char unknown_04[0x1c];
+    float volume_limit;          /* +0x20 */
+    unsigned int stream_memory_left;   /* +0x24 0x1fafef minus the stream buffers' bytes (verified: the arithmetic; meaning inferred) */
+    unsigned int iop_status_word;      /* +0x28 the first word of sound_voice_query_status's answer (verified) */
+    unsigned int stream_count;   /* +0x2c the sum of the three groups below (verified) */
+    char unknown_30[0x08];
+    unsigned int tick;           /* +0x38 */
+    unsigned int output_mode;    /* +0x3c */
+    int media_mode;              /* +0x40 passed to sndcmd_set_media_mode when not 0 (verified) */
+    float doppler_scale;         /* +0x44 1.0 when the configuration's is 0 or less (verified) */
+    unsigned int default_range;  /* +0x48 */
+    unsigned int voice_count;    /* +0x4c */
+    unsigned short half_50;      /* +0x50 copied (role open) */
+    unsigned short half_52;      /* +0x52 copied (role open) */
+    unsigned int group_a_count;  /* +0x54 streams of the first group: two channels each, stereo (inferred) */
+    unsigned int group_a_buffer; /* +0x58 bytes of each channel's buffer in the first group (verified) */
+    unsigned int group_b_count;  /* +0x5c streams of the second group: one channel each (inferred) */
+    unsigned int group_b_buffer; /* +0x60 buffer bytes in the second group (verified) */
+    unsigned int group_c_count;  /* +0x64 streams of the third group: one channel, no buffer (inferred) */
+    unsigned int group_c_buffer; /* +0x68 value passed with the third group's channel (verified) */
+} SoundSetup;
+
+int sound_rpc_init(void);                                  /* 0x15a4e0: negative on failure */
+void sndcmd_spu_reset(void);                               /* 0x15aeb8 */
+void sndcmd_set_media_mode(int mode);                      /* 0x15ba38 */
+void sndcmd_streamer_init(int a0, unsigned int stream_count, int a2);   /* 0x15aed8: arguments inferred from sound_init */
+void *sound_malloc(unsigned int size);                     /* 0x15c2c0 */
+void sndcmd_stream_channel_buffers(int channel, unsigned int address, unsigned int size);   /* 0x15afa0: inferred from sound_init */
+void sound_set_max_stream_limit(unsigned int limit);       /* 0x15af48 */
+void sndcmd_query_iop_free_memory(void);                   /* 0x15bd08 */
+int sound_init(SoundSetup *config);                        /* 0x15ead0: 0, -5 already initialised, -2 the IOP did not start; a null config only resets */
+
+/* What sound_get_last_file_info fills in: the last file the IOP registered (four words; roles open). */
+typedef struct SoundFileInfo {
+    int word[4];
+} SoundFileInfo;
+void sound_get_last_file_info(SoundFileInfo *out);         /* 0x15bf78 */
+void sound_status_error_callback(const char *message);     /* 0x15c270: calls the registered error callback (or prints) when the error trap is on */
+void sndcmd_free_sound_table(void);                        /* 0x15b9a8 */
+void sndcmd_alloc_sound_table(unsigned int count);         /* 0x15b970 */
+void sndcmd_free_file_table(void);                         /* 0x15b950 */
+void sndcmd_alloc_file_table(unsigned int count);          /* 0x15b918 */
+void sndcmd_register_file_by_path(int file, const char *path, int a2);   /* 0x15b878: inferred from sound_load_bank */
+void sndcmd_register_sound_spu_address(int sound, unsigned int address);   /* 0x15b7a8: inferred from sound_load_bank */
 
 #endif

@@ -154,6 +154,9 @@ extern int prop_beam_ready AT(0x40f6c0);                  /* gp-0x78b0: set once
 extern unsigned char prop_beam_decal_colour[4] AT(0x40f6c8);   /* the first colour of the beam's decals (verified use) */
 extern RwV3d prop_beam_last_decal AT(0x412600);           /* where the last beam decal went (verified use) */
 void prop_release(Actor *actor);   /* 0x12d270: empty */
+void prop_init(Actor *actor);   /* 0x12c518 */
+void gizmo_update(Actor *actor);   /* 0x12c478: spins the gizmo prop; the float at its data block's start is its scale (verified store; role inferred) */
+void world_add_sway(Actor *actor);   /* 0x19f5f8: adds the actor to the vertex-sway table (arguments inferred from prop_init's call) */
 int beam_trace_hit(Actor *ignore, RwV3d *from, RwV3d *to, Actor **hit_actor, RwV3d *hit_point, RwV3d *hit_normal);   /* 0x12a048: 0 nothing, 1 an actor, 2 to 4 a wall by surface type (see the file) */
 
 /* The shooting range's data block (actor +0x168; shooting_range_update, shooting_range_message). */

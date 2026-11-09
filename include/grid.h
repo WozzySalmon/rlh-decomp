@@ -24,6 +24,7 @@ typedef struct GridQuery {
     int end;
 } GridQuery;
 
+void actor_grid_setup(ActorGrid *grid, RwV3d *box);   /* 0x1957a0: sets the grid up for the level box (camera_light_setup passes the base world section's box_min; roles inferred) */
 void actor_grid_move(ActorGrid *grid, Actor *actor);                 /* 0x1958c0 */
 void actor_grid_insert_new(ActorGrid *grid, Actor *actor);           /* 0x195860 */
 void actor_grid_remove(ActorGrid *grid, Actor *actor);               /* 0x195958 */

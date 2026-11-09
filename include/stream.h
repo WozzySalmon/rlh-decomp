@@ -20,5 +20,8 @@ extern int stream_read_length AT(0x410750);   /* bytes the read covers (inferred
 
 void SyncDCache(void *start, void *end);      /* library 0x2963d0 */
 void stream_read_range_finish(void);   /* 0x1d9318 */
+int stream_file_size_lookup(const char *name);   /* 0x1d93e0: looks the file up on the disc and returns its size (inferred from the CD search; the argument is passed on from level_data_read_to_buffer's first one) */
+char *stream_read_range_request(const char *name, int offset, int size, void (*done)(int arg1, int arg2));   /* 0x1d92e0: starts a read of size bytes at offset; the 4th argument is stored as the completion callback at 0x3bcbe4 (stream_read.done; inferred); returns the buffer the data will land in (inferred: level_data_read_to_buffer copies from it after the wait) */
+void stream_read_range_wait(void);   /* 0x1d9380: waits for the read to finish (verified: level_data_read_to_buffer ignores any result) */
 
 #endif

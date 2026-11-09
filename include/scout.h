@@ -39,6 +39,7 @@ void scout_pod_place(Creature *pod, Actor *host);   /* 0x12bcf0 */
  * the creature (not written; the checker swaps by export). */
 void scout_pod_destroy(Actor *pod) AT(0x12bcc0);
 void scout_spawner_update(Actor *actor);   /* 0x12c098 */
+void scout_spawner_init(Actor *actor);   /* 0x12b670 */
 int scout_spawner_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x12c3e0 */
 
 #endif

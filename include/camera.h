@@ -30,12 +30,13 @@ typedef struct Camera {
 /* The RenderWare camera the game draws with (verified: camera_set_view_window
  * calls RwCameraSetViewWindow on it; +0x60 is its raster, whose +0xc and
  * +0x10 are the width and height). */
-extern void *game_view __attribute__((section(".data")));
+extern void *game_view AT(0x410244);
 
 /* The game camera (verified: cinematic_mode_set passes its address). */
 extern Camera game_camera AT(0x342060);
 
 void camera_update_eye_offset(Camera *camera);       /* 0x1a0400 */
+void camera_reset_menu(Camera *camera);               /* 0x19fb80: resets the camera for a menu view and clears its field at +0xc4 (the port's notes: inferred) */
 void camera_set_view_rows(Camera *camera, RwMatrix *m);   /* 0x1a0208: the view's rows from m, transposed */
 int camera_place_at(Camera *camera, float x, float y, float z);   /* 0x1a0358: returns the section */
 int camera_place_at_point(Camera *camera, RwV3d *point);   /* 0x1a03a0 */

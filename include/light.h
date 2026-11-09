@@ -120,6 +120,15 @@ void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 RwV3d *light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e86a0: packed colour x intensity / 255 (inferred) */
 void set_ambient_colour(int refresh, float red, float green, float blue);   /* 0x152178 */
 void set_room_ambient(RoomAmbient *record);                  /* 0x1e9fd8 */
+void sections_set_ambient_light_all(int swap);               /* 0x1e8918: section_set_ambient_light for every section that has a world, with the current room ambient (argument: the flag section_set_ambient_light takes; roles inferred) */
+void RwFrameAddChild(void *parent, void *child);             /* library 0x243558 */
+void camera_light_setup(void);                               /* 0x1e8fd0 */
+extern RoomAmbient room_ambient AT(0x517040);                /* the room ambient set_room_ambient keeps (verified: it copies its record here) */
+void section_set_ambient_light(void *world, int swap, int colour, float intensity);   /* 0x1e8888: sets the ambient light of a section's world (arguments from set_room_ambient's call: a0 world, a1 flag, a2 colour, f12 intensity; verified; roles inferred) */
+void ambience_copy_default(RoomAmbient *out);                /* 0x1e8448: copies the default record at 0x517040 into *out (verified) */
+void ambience_set_current(int colour, float intensity);        /* 0x1e9fa0: sets the current ambience colour and intensity (arguments verified from its disassembly: a0 stored, f12 stored and passed on) */
+void ambience_init(Actor *actor);                            /* 0x128630 */
+void ambience_release(Actor *actor);                         /* 0x128a80 */
 float light_phase_duration(int phase, LightData *data);      /* 0x127698 */
 int light_next_phase(Actor *actor);                          /* 0x1276e0 */
 float light_phase_intensity(Actor *actor, float seconds);    /* 0x1277a0 */
@@ -145,6 +154,8 @@ extern LightSlot actor_light_slots[4] AT(0x2b7858);
 extern void *extra_world_light AT(0x410954);   /* a fifth light world_lights_for_atomic adds after the slots' (role open) */
 
 float actor_light_slot_setup(int slot, Actor *light, unsigned int tint);   /* 0x129218: sets slot's light from the Light actor, times tint (bytes 0xBBGGRR); returns its intensity x luminance, 0 when the slot has no light of its kind (verified) */
+void world_lights_create(void);                             /* 0x129008: makes the four slots' frame and lights when the base world is loaded (verified) */
+void world_lights_destroy(void);                            /* 0x129150: destroys them (verified) */
 void world_lights_for_atomic(RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x128f48: applies the world lights to an atomic (arguments from atomic_apply_world_lights; roles inferred) */
 
 #endif

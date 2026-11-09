@@ -125,6 +125,8 @@ AutomapRoom *automap_find_room_by_id(int id);     /* 0x165658 */
 void automap_room_at_player(void);                /* 0x1656a0 */
 void automap_paint(void);                         /* 0x165440 */
 void automap_reset_cache(void);                   /* 0x1648b8 */
+void automap_free_room_buffers(void);             /* 0x1663f0: frees each floor's section buffers (unless a save is loading), drops the saved state and clears automap_loaded (the port's notes) */
+void automap_load(void);                          /* 0x166558: loads the automap (the port's notes; arguments open: none set up by screen09_cb6) */
 int automap_name_empty(char **record, const char *name);   /* 0x1651f8 */
 void automap_label(int id, int kind, RwV3d *position);     /* 0x165250 */
 void automap_add_lock(RwV3d *position);           /* 0x165398 */

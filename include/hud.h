@@ -47,8 +47,9 @@ void hud_panel_draw(int a0);                                     /* 0x173d88 */
 void screen00_draw(void);                                        /* 0x172698 */
 int hud_panel_fade(void);                                        /* 0x172f00 */
 /* The ammo text's colour (RGBA 191, 152, 67, 255; verified bytes). */
-extern unsigned char hud_ammo_colour[4] AT(0x40fcf0);
+extern unsigned char hud_ammo_colour[4] AT_ABS(0x40fcf0);
 int hud_weapon_flash(int object);                               /* 0x16a078: the flash byte (+0x86) of a HUD object (function-notes) */
+void hud_weapon_flash_set(int object, int on, unsigned char steps);   /* 0x169ff8: for each of the object's ten colour entries: on sets current to 0 and fade_to to fade_from, else fade_to 0 and current fade_from; alpha = fade_from / steps (verified from the words; roles inferred) */
 /* HUD colour records (RGBA bytes, verified from the bytes). */
 extern unsigned char hud_health_colour_full[4] AT(0x40fda0);   /* 255, 48, 0, 255 (red); hud_health_draw eases from it ... */
 extern unsigned char hud_health_colour_low[4] AT(0x40fda8);    /* ... to 48, 255, 0, 255 (green) by the health fraction (inferred) */

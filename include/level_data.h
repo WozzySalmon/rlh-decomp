@@ -1,0 +1,180 @@
+/* level_data.h: loading a level's data file (level_data_load, level_world_load, level_data_read_to_buffer) and the
+ * static constructor tables the game runs at start (crt_run_global_ctors, crt_run_global_dtors). Offsets are
+ * from the disassembly (verified) unless marked. */
+#ifndef LEVEL_DATA_H
+#define LEVEL_DATA_H
+#include "rlh.h"
+#include "stream.h"
+#include "save.h"
+#include "system.h"
+#include "path.h"
+#include "text.h"
+#include "effect.h"
+#include "sound.h"
+#include "inventory.h"
+#include "anim_frames.h"
+#include "matanim.h"
+#include "timer.h"
+#include "trigger.h"
+#include "file.h"
+#include "light.h"
+#include "grid.h"
+#include "camera.h"
+#include "collision.h"
+
+/* The level data file's header, loaded whole into a tracked block (level_data_load; offsets verified from the
+ * relocation code). Pointer fields hold file offsets until level_data_load adds the block's address. */
+typedef struct LevelHeader {
+    int unknown_00;              /* +0x00 open (part of the first 16 bytes) */
+    int unknown_04;              /* +0x04 open */
+    int unknown_08;              /* +0x08 open */
+    int size;                    /* +0x0c the whole file's size, bytes (verified) */
+    char unknown_10[0x04];
+    int largest_chunk;           /* +0x14 the largest chunk, checked against the stream buffer by level_data_check_buffer_size (verified use; role inferred) */
+    char *decl_table;            /* +0x18 -> decl_table (relocated; verified) */
+    int actor_decl_count;        /* +0x1c -> actor_decl_count (verified) */
+    void *table_20;              /* +0x20 -> level_table_20 (relocated; role open) */
+    int table_20_count;          /* +0x24 -> level_table_20_count (verified copy; role open) */
+    Region *region_table;          /* +0x28 -> region_table (relocated) */
+    char unknown_2c[0x04];
+    char *path_points;           /* +0x30 -> path_points (relocated) */
+    char unknown_34[0x04];
+    Font *font_table;            /* +0x38 -> font_table (relocated) */
+    int font_word;               /* +0x3c -> level_font_word (copied; role open) */
+    char unknown_40[0x08];
+    int spline_table;            /* +0x48 offset of camera_spline_table; 0 none (verified) */
+    char unknown_4c[0x04];
+    void *table_50;              /* +0x50 -> level_table_50 (relocated; role open) */
+    char unknown_54[0x04];
+    int word_58;                 /* +0x58 relocated when nonzero, passed to mem_layers_reset_for_level (verified use; role open) */
+    int texture_file;          /* +0x5c the texture dictionary's file name; relocated when nonzero (verified) */
+    int sound_bank_name;       /* +0x60 the level's sound bank; relocated when nonzero (verified) */
+    int model_offset;            /* +0x64 offset of the model records; relocated by level_data_load (verified) */
+    int model_count;             /* +0x68 (verified) */
+    char unknown_6c[0x04];
+    int bitmap_offset;           /* +0x70 (verified) */
+    int bitmap_count;            /* +0x74 (verified) */
+    int anim_clip_dummy;         /* +0x78 open */
+    int section_offset;          /* +0x7c (verified) */
+    int section_count;           /* +0x80 (verified) */
+    char unknown_84[0x04];
+    int anim_offset;             /* +0x88 (verified) */
+    int anim_count;              /* +0x8c (verified) */
+    char unknown_90[0x04];
+    int effect_offset;           /* +0x94 (verified) */
+    int effect_count;            /* +0x98 (verified) */
+    char unknown_9c[0x04];
+    int movie_offset;            /* +0xa0 (verified) */
+    int movie_count;             /* +0xa4 (verified) */
+    int lip_offset;              /* +0xa8 (verified) */
+    int lip_count;               /* +0xac (verified) */
+    int text_offset;             /* +0xb0 (verified) */
+    int text_count;              /* +0xb4 (verified) */
+    int table_b8_offset;         /* +0xb8 (verified) */
+    int table_b8_count;          /* +0xbc (verified) */
+    int sound_offset;            /* +0xc0 (verified) */
+    int sound_count;             /* +0xc4 (verified) */
+    int sound_bank_offset;       /* +0xc8 (verified) */
+    int sound_bank_count;        /* +0xcc (verified) */
+    int table_d0_offset;         /* +0xd0 (verified) */
+    int table_d0_count;          /* +0xd4 (verified) */
+    unsigned short item_template_count;   /* +0xd8 (verified) */
+    char unknown_da[0x02];
+    char *item_templates;        /* +0xdc offset of the item templates (verified) */
+    int matanim_offset;          /* +0xe0 (verified) */
+    char unknown_e4[0x04];
+    int word_e8;                 /* +0xe8 relocated (verified; role open) */
+    char unknown_ec[0x04];
+    int word_f0;                 /* +0xf0 relocated; passed to creature_level_data_hook (verified) */
+    int word_f4;                 /* +0xf4 passed to creature_level_data_hook (verified) */
+    int paths_offset;            /* +0xf8 offset of the paths block; paths_load takes it (verified) */
+    int paths_count;             /* +0xfc (verified) */
+    int word_100;                /* +0x100 relocated, kept in level_header_100 (verified) */
+    char unknown_104[0x04];
+    int triggers_offset;         /* +0x108 (verified) */
+    int triggers_count;          /* +0x10c (verified) */
+} LevelHeader;
+
+/* The read position in the level data file, in bytes; level_set_load_flag (0x1ea1d8, which lives in the file
+ * that owns it gp-relative) sets it and level_data_read_to_buffer advances it (verified). */
+extern int level_data_offset AT(0x410a18);
+
+/* The level file's globals. The original keeps most of them gp-relative in the file that owns them (OWN there); other
+ * files and level_data_load reach some by address. Each table's pointer and count are separate words (verified).
+ * Roles of the ones marked open are unknown. */
+extern LevelHeader *level_header AT(0x41098c);   /* the loaded header block (verified) */
+extern void *level_header_100 AT(0x410988);      /* header +0x100 relocated (verified; role open) */
+extern int level_file AT(0x410a10);              /* the open level file; -1 when closed (verified: level_world_release closes it) */
+typedef struct LevelRecord {                     /* the 0x3c-byte records most of the tables hold (verified); pointers inside are file offsets until relocated */
+    int word[15];
+} LevelRecord;
+extern LevelRecord *level_bitmap_records AT(0x410994);   /* header +0x70: bitmap slot records (verified) */
+extern int level_bitmap_count AT(0x4109cc);
+extern LevelRecord *level_model_records AT(0x410998);    /* header +0x64: model records (verified) */
+extern int level_model_count AT(0x4109c8);
+extern LevelRecord *level_section_records AT(0x41099c);  /* header +0x7c: world section records (verified) */
+extern int level_section_count AT(0x4109d0);
+extern LevelRecord *level_anim_records AT(0x4109a0);     /* header +0x88: animation clip records (verified) */
+extern int level_anim_count AT(0x4109d4);
+extern LevelRecord *movie_records AT(0x4109a4);          /* header +0xa0: records whose word 2 indexes movie_names (verified) */
+extern int movie_record_count AT(0x4109d8);
+extern LevelRecord *level_table_b8 AT(0x4109b0);         /* header +0xb8 (verified; role open) */
+extern int level_table_b8_count AT(0x4109e4);
+extern int sound_bank_count AT(0x4109f0);                /* header +0xcc: records at sound_bank (verified) */
+extern LevelRecord *level_table_d0 AT(0x4109c0);         /* header +0xd0 (verified; role open) */
+extern int level_table_d0_count AT(0x4109f4);
+extern void *level_table_50 AT(0x4109fc);                /* header +0x50 (verified; role open) */
+extern void *level_table_20 AT(0x410948);                /* header +0x20 (verified; role open) */
+extern int level_table_20_count AT(0x41094c);            /* header +0x24 (verified; role open) */
+extern int level_font_word AT(0x41040c);                 /* header +0x3c (verified; role open) */
+extern char *decl_table AT(0x41014c);                                 /* header +0x18: the level's actor declarations (the export names it) */
+
+void triggers_load(int offset, int count, void *base);   /* 0x19ead0: sets up the trigger list from the block at offset (arguments from level_data_load; roles inferred) */
+void paths_load(int paths, int count, void *base);       /* 0x1cb780: the level's paths (arguments from level_data_load; roles inferred) */
+void creature_level_data_hook(int a0, int a1);           /* 0x125f50: empty (the port's notes) */
+int strings_load_stub(void);                             /* 0x1de6a0: returns -1 (verified) */
+void mem_layers_reset_for_level(int a0);                 /* 0x1bbd68 (argument from level_data_load: header word 0x58; role open) */
+void level_set_load_flag_second_arg(int unused, int value);   /* 0x1ea1e0: level_set_load_flag(value) (verified) */
+/* A pointer and a size the loaders pass around (sp+0 of level_world_load; verified). */
+typedef struct LevelChunk {
+    char *data;                  /* +0x00 (verified) */
+    int size;                    /* +0x04 (verified) */
+} LevelChunk;
+extern int movie_playing AT(0x4103c4);         /* nonzero while a movie plays: movie_play does nothing then, and level_world_load builds an empty texture dictionary (inferred) */
+extern int movie_playing_abs AT(0x4103c4);     /* the same word: level_world_load reads it once with lui + lw and once gp-relative, as cutscene_audio_index_abs (matching trial) */
+void loading_screen_draw(void);                          /* 0x1b6660 */
+void loading_progress_draw(int step, int total);         /* 0x1b67a0: the loading bar at step of total (inferred from level_world_load) */
+void bitmap_slots_free_all(void);                        /* 0x1e0a40 */
+void *RwTexDictionaryCreate(void);                       /* library 0x247b38 */
+void RwTexDictionarySetCurrent(void *dictionary);        /* library 0x247f70 */
+char *level_data_read_in_place(const char *name, int size);   /* 0x1ea168: reads size bytes of the file at level_data_offset through the stream buffer and returns the buffer; advances the offset (verified) */
+void texture_dictionary_load(const char *name, LevelChunk *chunk);   /* 0x1e0a88 (arguments from level_world_load; roles inferred) */
+int stream_buffer_alloc_default(int size);               /* 0x1d9538: nonzero when it resized the stream buffer (inferred) */
+int stream_buffer_size_for_level(int size);              /* 0x1d94c8: the stream buffer size to use for a level file of size bytes; 0 when no buffer is set (inferred) */
+unsigned int level_data_check_buffer_size(char **out, int size);   /* 0x1ea218: warns when size exceeds the stream buffer's largest chunk; returns the usable size (inferred) */
+void level_data_read_in_place_to_ptr(int unused, char **out, int size, const char *name);   /* 0x1ea1e8: *out = level_data_read_in_place(name, size) (verified) */
+void bitmap_slot_load(char *name, LevelChunk *chunk, int a2, LevelChunk *extra, int slot, int flags);   /* 0x1e0840 (arguments from level_world_load; roles inferred) */
+int section_slot_init_checked(char *name, int a1);       /* 0x1e8ce8 (arguments from level_world_load; roles inferred) */
+void sections_build_initial(char *name, int a1, LevelChunk *chunk, int a3);   /* 0x1e8d18 (arguments from level_world_load; roles inferred) */
+void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk);   /* 0x1bec18 (arguments from level_world_load; the callee may change chunk->size) */
+void anim_clip_register(LevelRecord *record, LevelChunk *chunk);   /* 0x19a9c8 */
+void effects_init_pools(int a0, int a1, int a2);         /* 0x17cc40 (arguments from level_world_load; roles open) */
+void mpps_load(char *data);                              /* 0x17ce20 */
+void texture_dictionary_unload(void);   /* 0x1e0bc0: frees the level's texture dictionary (inferred from its caller) */
+void level_world_release(void);         /* 0x1eb308 */
+void level_data_load(const char *name); /* 0x1ea250 */
+void level_world_load(const char *name);   /* 0x1eaa10 */
+void level_data_read_to_buffer(const char *name, void *dst, int size);   /* 0x1ea0e0: reads size bytes of the file at level_data_offset into dst and advances the offset (verified) */
+void level_data_read_done(int arg1, int arg2) AT(0x1ea0d8);   /* the empty completion callback level_data_read_to_buffer passes (verified; the export has no name for it) */
+void level_set_load_flag(int value);                             /* 0x1ea1d8: stores its argument in the word at 0x410a18 (verified; the name is the export's) */
+
+extern int global_ctors_ran AT_ABS(0x517058);      /* 1 once crt_run_global_ctors_once has run the constructors (verified) */
+typedef void (*GlobalDtor)(void);
+extern GlobalDtor *global_dtor_cursor AT_ABS(0x3c70e0);   /* the next global destructor to run; the list ends with a null entry (verified); the pointer advances as they run */
+extern int global_ctor_table[] AT_ABS(0x3f4ac4);   /* word 0: the number of constructors, or -1 when the count is not stored (then it is the index of the last nonzero entry); words 1..n: the constructors (verified) */
+
+void crt_run_global_dtors(void);        /* 0x1eb5f0 */
+void crt_run_global_ctors(void);        /* 0x1eb648 */
+void crt_run_global_ctors_once(void);   /* 0x1eb6f8 */
+
+#endif

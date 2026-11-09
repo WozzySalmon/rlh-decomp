@@ -12,6 +12,7 @@
 #include "maths.h"
 struct Actor;
 struct ContainerItem;
+struct RpAtomic;
 
 /* Pad bits that came down this update (named by the export); bit 0x40 is
  * Cross, 0x1000 / 0x4000 are the D-pad's up / down (verified). */
@@ -37,6 +38,7 @@ void screen_push(int screen);                 /* 0x16eff0 */
 void screen_push_enter(int screen, int a1);   /* 0x16ef78 */
 void screen_pop(void);                        /* 0x16f018 */
 void screen_pop_to_game(void);                /* 0x16ef40 */
+void screen_pop_n(int count);                 /* 0x16f0f0: pops count screens (inferred: screen60_input pops 2) */
 void screen63_input(void);                    /* 0x175818: the controller-removed check, run inside most screens' input */
 void game_over_set(int flag, int reason, int frames);   /* 0x172ee0 */
 /* 0x16ebf0: starts the screen tint toward a colour (r, g, b, frames, alpha, hold, a6):
@@ -88,6 +90,10 @@ MenuModel *hud_object(int index);              /* 0x169f28: indices 0x104-0x171,
 void menu_models_start_clips(int first, int last, int slow);   /* 0x169e28 */
 void menu_models_update(int first, int last);                  /* 0x169e98 */
 void menu_model_alpha_fade(int index, int fade, unsigned char alpha);   /* 0x169f68 */
+void *model_for_each_material(struct RpAtomic *model, void *data);   /* 0x169d00: runs menu_model_add_material_cb over the model's geometry's materials with data; returns 0 (verified) */
+void *menu_model_add_material_cb(void *material, MenuModel *model) AT(0x169cb0);   /* RpGeometryForAllMaterials callback: stores the material pointer in the model's first free colour entry and sets that entry's three bytes (+4..+6) to the material's byte 7; always returns the material (verified from the words, role inferred) */
+void menu_model_matrix_init(void);   /* 0x169d70 */
+RwMatrix *menu_model_matrix(void);   /* 0x169e18 */
 
 /* Main menu (screen 33) state (verified addresses; meanings inferred). */
 extern unsigned int menu_idle_start AT(0x40fc1c);   /* update counter at the last input; 0 unset */
@@ -95,10 +101,22 @@ extern int menu_labels_shown AT(0x40fc20);          /* set by screen33_enter, cl
 extern signed char menu_row AT(0x40fc24);           /* main menu cursor 0-2 */
 extern int continue_cursor AT(0x40fc14);            /* 0 Yes, 1 No (verified) */
 extern unsigned char black_tint[4] AT(0x40fc30);    /* the tint's colour bytes (inferred) */
+extern unsigned char black_tint_tail[3] AT(0x40fc31);   /* black_tint[1] to [3] as the game reaches them in screen03_enter / screen03_exit (with an address built from lui, byte 0 gp-relative); the same bytes (verified) */
 extern int continue_open AT(0x40fc50);              /* cleared when the continue screen closes (open) */
 extern char attract_movie[] AT(0x3f81c0);           /* "fmv/Ch0/pro..." the attract movie's name (verified) */
 /* Two bytes cleared when the main menu's row 1 (Load) is chosen (open). */
 extern unsigned char menu_load_state[8] AT_ABS(0x2ef960);
+/* The same block as the brightness screen (screen 3) sees it (verified offsets from the words): its level 0-10 is a signed byte at +5
+ * (menu_load_state[5]), and the brightness value the screen was entered with (screen03_enter) is the word at +8. brightness_saved is
+ * that word read apart from the block; screen03_exit reads it with the address built from lui. */
+typedef struct BrightnessMenu {
+    char unknown_00[5];
+    signed char level;           /* +0x05 the slider's level, 0 to 10; brightness = level * 10 + 78 (verified) */
+    char unknown_06[2];
+    int saved;                   /* +0x08 the brightness on entering; restored on cancel (verified use) */
+} BrightnessMenu;
+extern BrightnessMenu brightness_menu AT_ABS(0x2ef960);
+extern int brightness_saved AT_ABS(0x2ef968);
 
 void continue_screen(void);
 void screen33_input(void);
@@ -137,7 +155,7 @@ typedef struct CardPrompt {
 } CardPrompt;
 extern CardPrompt card_prompt_state AT(0x41e620);
 /* The string table (0x410770: a pointer; verified: screen62_enter). */
-extern char *strings_res __attribute__((section(".data")));
+extern char *strings_res AT(0x410770);
 
 int sceCdReadClock(void *clock);              /* library: fills 8 bytes with the disc clock */
 void screen_sprite_draw(int index);           /* 0x1d1148: draws the sprite in table slot index (inferred) */
@@ -208,7 +226,13 @@ void wait_vblank(void);                       /* 0x15c210 */
 void death_push_hook(void);                   /* 0x16ee40: empty */
 void hud_death_hide_objects(void);            /* 0x170738 */
 void screen00_input(void);                    /* 0x1727e8 */
-void screen05_enter(void);                    /* 0x16d7a8 */
+void screen05_enter(void);
+void screen03_draw(void);                     /* 0x16c6b0 */
+void video_slider_draw(void);                  /* 0x16c468: the brightness slider: ten ticks and the level marker */
+void screen03_input(void);                    /* 0x16c888 */
+void screen03_enter(void);                    /* 0x16c9b8 */
+void screen03_exit(void);                     /* 0x16ca58 */
+                    /* 0x16d7a8 */
 void ingame_menu_open(void);                  /* 0x172a18 */
 void ingame_menu_close(void);                 /* 0x172a90 */
 void ingame_menu_close_on_button(void);       /* 0x16fff8 */

@@ -66,6 +66,8 @@ int door_blocked_check(Actor *actor);    /* 0x12a598 */
 void door_start_close(Actor *actor);     /* 0x12a660 */
 void door_change_state(Actor *actor, int *data);   /* 0x12aa00: message 0x47 from a sender of kind 0x23 clears flag_a and sets the state 2 (verified) */
 int door_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x12aa28 */
+void door_contact(Actor *actor);   /* 0x12ae48: someone touching a closing door asks it to open again (verified) */
+void door_init(Actor *actor);      /* 0x12a1a8 */
 
 int portal_door_open(Actor *door);   /* 0x12ae68: 1 when its state (+0x270) is 0, 0x10 or 0x8004: the portal it fills counts as open (verified) */
 

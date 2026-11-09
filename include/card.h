@@ -94,6 +94,11 @@ int sceMcGetInfo(int port, int slot, int *type, int *free_blocks, int *format); 
 int sceMcSync(int mode, int *cmd, int *result);                                  /* 0x1f1b80 */
 void card_refresh_status(CardObject *card);                                      /* 0x1a2158 */
 unsigned int card_get_status_flags(CardObject *card, int port);                  /* 0x1a14d8 */
+unsigned int card_get_status_flags_cached(CardObject *card, int port);           /* 0x1a15d0 (the export's name; used by the card screens' input, which compares it with card_get_status_flags's) */
+int card_format(CardObject *card, int a1);                                      /* 0x1a1238: negative on failure (verified use: screen61_input) */
+int card_delete_save_dir(CardObject *card, char *name, int a2);                 /* 0x1a0df0: deletes the save directory called name; nonzero on failure (inferred: screen59_input) */
+int card_find_dir_entry_index(CardObject *card, char *name, int *index, int a3);   /* 0x1a1168: nonzero when the entry is found (inferred: screen58_input) */
+int card_settings_load(CardObject *card, int index);                            /* 0x1afef0 (argument roles from screen58_input; open) */
 
 
 /* card_list_save_dirs's strings and library calls (verified). */

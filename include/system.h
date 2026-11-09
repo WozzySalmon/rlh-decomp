@@ -3,6 +3,7 @@
 #define SYSTEM_H
 #include "rlh.h"
 
+void crt_exit_run_dtors(int code) __attribute__((noreturn));            /* 0x1eb718: the runtime's exit (inferred from ceil_log2 calling it with 0) */
 int rand(void);                               /* libc: 0 to 0x7fffffff (RAND_MAX, verified by rand_int_range) */
 
 /* The soft-float routines this compiler calls for doubles, by the names
@@ -37,6 +38,7 @@ static __inline__ float fpu_sqrt(float x)
 }
 
 /* libc string routines (named in the export; same prototypes as save.h). */
+unsigned int strlen(const char *s);   /* 0x28e2c0 (also in card.h) */
 char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);
 char *strupr(char *s);
@@ -55,6 +57,7 @@ int strcmp(const char *a, const char *b);   /* 0x28e068 */
 char *strcpy(char *dst, const char *src);
 void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 int printf(const char *format, ...);   /* 0x28c5a0 */
+int sprintf(char *buffer, const char *format, ...);   /* 0x28da88 (also in container.h) */
 char *strcat(char *dst, const char *src);
 int strcasecmp(const char *a, const char *b);   /* 0x28dcf8 */
 int debug_printf(const char *format, ...);   /* 0x1b3868: the debug console (a sink in replays) */

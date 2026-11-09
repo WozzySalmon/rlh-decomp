@@ -33,8 +33,11 @@ int inventory_weapon_count(void);   /* 0x1b40d0 */
 Weapon *inventory_item_at(int slot);                   /* 0x1b4110 */
 Weapon *inventory_weapon_by_order(int order);          /* 0x1b4128 */
 int inventory_item_slot(Weapon *item);   /* 0x1b4170 */
+void inventory_replace(Weapon *old_item, Weapon *new_item);   /* 0x1b4318: puts new_item in the slot old_item holds (arguments inferred from merge_items' one call) */
 Weapon *inventory_find_item(int type);                 /* 0x1b41c8 */
 Weapon *inventory_find_weapon(int type);               /* 0x1b4230 */
 int inventory_find(int item);   /* 0x1b4278 (script.h declares it too) */
+int inventory_combines_with(Weapon *item, Weapon *weapon);   /* 0x1b3900: nonzero when the item can be fitted to the weapon (inferred: inv_combine_accept) */
+int inventory_recipe_matches(Weapon *first, Weapon *second);   /* 0x1b3960: nonzero when the two items make a recipe (inferred: inv_combine_accept) */
 
 #endif
