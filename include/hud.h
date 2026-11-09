@@ -77,7 +77,7 @@ extern unsigned char *missile_pointer AT(0x41125c);            /* "Pointer" */
 extern unsigned char *missile_outer_ring AT(0x411260);         /* "OuterRing": the range lamp (missile_range_lamp) */
 extern unsigned char *missile_inner_ring AT(0x411264);         /* "InnerRing": the second lock lamp */
 extern int missile_dim_alpha AT(0x40fe58);      /* the "Transparent" material's alpha, the lamps' dim level (verified) */
-extern int missile_bright_alpha AT_ABS(0x40fe5c);   /* the "Opaque" material's alpha, the bright level (verified) */
+extern int missile_bright_alpha AT(0x40fe5c);   /* the "Opaque" material's alpha, the bright level (verified; AT, not AT_ABS: the original reads it in the assembler's macro form, pass 2 batches 047 and 053) */
 void missile_heading_lamps(int selected, float blend);   /* 0x171b60 */
 void missile_lock_lamps(int locked, float progress);     /* 0x171c30 */
 void missile_range_lamp(float range);                    /* 0x171d50 */

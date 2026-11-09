@@ -1,4 +1,4 @@
-/* missile_range_lamp 0x171d50: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 68 words, original 68; the OuterRing pointer is held in a1 where the original keeps it in a0, and in the bright arm the dim level loads into a0 and the bright one into v1 where the original has v1 and v0, which also moves the mtc1 and the bright load one place). Sets the alpha of the missile HUD's range lamp (the OuterRing material, once filed): dim when `range` is not
+/* missile_range_lamp 0x171d50: byte for byte the original's (match_check.py: MATCH, 2026-11-09). The bright level is read as the byte the lamp stores, through a volatile byte view, which keeps its load in the bright arm as the original's is (the store of each arm stays its own; same value). Sets the alpha of the missile HUD's range lamp (the OuterRing material, once filed): dim when `range` is not
  * positive; else it pulses on a 30-update cycle: the cycle position (update_counter % 30, as a float, times 1/30 ... times range) scales dim to bright
  * (bright from 1 up) (verified from the words; roles inferred). */
 #include "hud.h"
@@ -24,7 +24,7 @@ void missile_range_lamp(float range)
                 int dim = missile_dim_alpha;
 
                 if (1.0f <= t)
-                    c.a = missile_bright_alpha;
+                    c.a = *(volatile unsigned char *)&missile_bright_alpha;
                 else
                     c.a = (int)((float)dim + (float)(missile_bright_alpha - dim) * t);
             }
