@@ -52,6 +52,17 @@ and `weapon_empty_click` match; the 11 replay-checked callers whose code changed
 register (four functions, batches 002 and 003). Pi's context-mode package cut the helpers' long outputs; it is off
 for this project (`.pi/settings.json`, not committed), and the helpers' hard rules are in `.pi/APPEND_SYSTEM.md`.
 
+**Round 1 of the full run (2026-11-09), batches 006-015: 18 of 30 match, 4 closer.** The lead's header changes,
+from the helpers' proposals: `text_layout` takes its scale last (five screens had matched only through a float-last
+cast; 77 calls reordered; `screen07_draw` 61 to 55 words, `screen39_draw` 50 to 48); `matanim_stream_offset` is
+`AT_ABS` (`matanim_slot_alloc` matches, and the replay-checked `matanim_stream_read_bytes` is now byte for byte too;
+`matanim_load` 21 to 7); `camera_screen_pos_to_near_far_points` returns the camera and `sceDmaSend` returns
+nothing (two call-site casts gone). The six replay-checked screens whose code changed with `text_layout`: SAME
+(`screen65_draw` only at `--updates 600`, as the coverage map ran: at the default 300 nothing reaches it). Pinned
+registers in `hive_update`, `bfg_fire_shot` and `bfg_fire_missile`. Open: batch 008's struct for the `matanim`
+record at 0x2c33f8 (`uvs` at +0x4008; `matanim_flip_entry_find_free` would match), the first pass's open
+`matanim` record group.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
