@@ -24,7 +24,7 @@ void video_slider_draw(void)
     place.pos.y = 0.032f;
     place.pos.z = -0.44f;
     hud_lerp_colour(-1.0f, colour.c, colour.c, 365, 0, 1, 0);
-    level = brightness_menu.level;
+    level = menu_block.brightness.level;
     for (i = 0; i < 10; i++) {
         if (i >= level)
             ui_model_render(&place, MODEL_CLUMP(366), 1);
@@ -48,11 +48,11 @@ void video_slider_draw(void)
     place.up.z = up_axis.z;
     place.pos.y = -0.144f;
     place.pos.z = -0.44f;
-    if (brightness_menu.level < 10) {
+    if (menu_block.brightness.level < 10) {
         place.pos.x = 0.045f;
         ui_model_render(&place, MODEL_CLUMP(403), 1);
     }
-    if (brightness_menu.level > 0) {
+    if (menu_block.brightness.level > 0) {
         place.pos.x = 0.16f;
         ui_model_render(&place, MODEL_CLUMP(404), 1);
     }

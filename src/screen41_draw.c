@@ -25,10 +25,10 @@ void screen41_draw(void)
     ui_model_render(&matrix, model_records[332].clump, 1);
     matrix.pos.x = -0.15f;
     matrix.pos.y = 0.05f;
-    menu_model_alpha_fade(362, card_list.choice ? 64 : -1, 25);
+    menu_model_alpha_fade(362, menu_block.card_list.choice ? 64 : -1, 25);
     ui_model_render(&matrix, model_records[362].clump, 1);
     matrix.pos.x = -0.09f;
-    menu_model_alpha_fade(361, card_list.choice == 1 ? -1 : 64, 25);
+    menu_model_alpha_fade(361, menu_block.card_list.choice == 1 ? -1 : 64, 25);
     ui_model_render(&matrix, model_records[361].clump, 1);
     font_current = 0;
     colour = *(typeof(colour) *)hud_ammo_colour;
@@ -42,10 +42,10 @@ void screen41_draw(void)
     text_from_fb_x(209, 181);
     text_layout(strings_res + 27015, 0, 0, 1, 1.0f, 0);
     text_from_fb_x(287, 250);
-    colour.c[3] = card_list.choice ? 64 : 255;
+    colour.c[3] = menu_block.card_list.choice ? 64 : 255;
     text_layout(strings_res + 28115, 0, 0, 1, 1.0f, 0);
     text_from_fb_x(440, 250);
-    colour.c[3] = card_list.choice == 1 ? 255 : 64;
+    colour.c[3] = menu_block.card_list.choice == 1 ? 255 : 64;
     text_layout(strings_res + 28111, 0, 0, 1, 1.0f, 0);
     hud_end();
 }

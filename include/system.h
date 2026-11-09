@@ -76,4 +76,6 @@ float powf(float x, float y);   /* libm 0x282c00 */
 void libc_exit_to_kernel(int status);   /* 0x29aae0 */
 void game_exit(void);   /* 0x1000b8: libc_exit_to_kernel(0); the 8 bytes after it (addiu v1,35; syscall) are another routine */
 
+int strncasecmp(const char *a, const char *b, unsigned int count);   /* 0x28e3f8 */
+int atoi(const char *text);   /* 0x289ae8 */
 #endif

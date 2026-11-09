@@ -24,15 +24,15 @@ void screen41_input(void)
     if (game_state != 0)
         game_sub_mode = 2;
     if (pad_ports[0].word_108 & 0x8000) {
-        card_list.choice = card_list.choice - 1;
-        if (card_list.choice < 0)
-            card_list.choice = 1;
+        menu_block.card_list.choice = menu_block.card_list.choice - 1;
+        if (menu_block.card_list.choice < 0)
+            menu_block.card_list.choice = 1;
         ui_sound_play(344);
     }
     if (pad_ports[0].word_108 & 0x2000) {
-        card_list.choice = card_list.choice + 1;
-        if (card_list.choice >= 2)
-            card_list.choice = 0;
+        menu_block.card_list.choice = menu_block.card_list.choice + 1;
+        if (menu_block.card_list.choice >= 2)
+            menu_block.card_list.choice = 0;
         ui_sound_play(344);
     }
     if (pad_ports[0].word_108 & 0x10) {
@@ -40,7 +40,7 @@ void screen41_input(void)
         ui_sound_play(346);
     }
     if (pad_ports[0].word_108 & 0x40) {
-        if (card_list.choice == 0)
+        if (menu_block.card_list.choice == 0)
             screen_pop();
         else {
             screen_pop();

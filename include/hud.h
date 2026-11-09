@@ -60,4 +60,37 @@ void hud_email_icon_draw(float y);                               /* 0x173d08 */
 void hud_weapon_draw(float y);                                   /* 0x172f88: y is the weapon panel height (inferred) */
 void hud_health_frame_draw(float y);                             /* 0x1735e0: y is the panel height (inferred) */
 
+
+/* The sniper-scope HUD's model (record 372; the alternate scope's is 375): hud_scope_models_draw files the model's atomics by
+ * their first material's name into these (verified from the words; roles inferred). */
+extern unsigned char *scope_power_materials[8] AT(0x41e048);     /* "PowerMat1".."PowerMat8": the ready bar's segments' materials (scope_ready_bar) */
+extern unsigned char *scope_bearing_materials[12] AT(0x41e068);  /* "BearingMat1".."BearingMat12": the offset gauge's segments' materials (scope_offset_gauge) */
+extern int scope_power_geometry AT(0x40fdc4);           /* the geometry of the last PowerMat atomic; nonzero once the model is filed (open) */
+extern int scope_bearing_geometry AT(0x40fdc8);         /* the geometry of the last BearingMat atomic (open) */
+extern int scope_ring_geometry AT(0x40fdcc);            /* the geometry of the "CenterRingMat" atomic (open) */
+extern unsigned char *scope_ring_material AT(0x411254); /* that atomic's material: scope_centre_lamp writes its colour (+4) */
+extern unsigned char scope_transparent_colour[4] AT(0x40fdd0);   /* the "Transparent" material's colour (+4), copied (verified) */
+extern unsigned char scope_opaque_colour[4] AT(0x40fdd8);        /* the "Opaque" material's colour (verified) */
+void hud_scope_models_draw(void);   /* 0x170a48 */
+void scope_ready_bar(float fill);   /* 0x170c08 */
+void scope_offset_gauge(float offset);   /* 0x170cd0 */
+void scope_centre_lamp(int on, float offset);    /* 0x170e50 */
+void hud_scope_alt_models_draw(void);   /* 0x1714a0 */
+extern void *scope_alt_shaft AT(0x40fe20);   /* the alternate scope's "HUDshaft" atomic (hud_scope_alt_models_draw; verified store) */
+/* The scope view's readouts (the block at 0x2b8980, which also holds scope_forward at +0x10; offsets verified from the HUD draws, roles inferred). */
+typedef struct ScopeView {
+    char unknown_00[0x50];
+    float range;                 /* +0x50 the distance to the target, metres: shown as "%6.2fm" below 1000, else "999.99m" */
+    struct Actor *target;        /* +0x54 the actor in the sights; 0 none */
+    char unknown_58[0x04];
+    float zoom;                  /* +0x5c the magnification shown as "...x" */
+    char unknown_60[0x04];
+    float angle_a;               /* +0x64 an angle readout (shown negated) */
+    float angle_b;               /* +0x68 an angle readout */
+    float ready;                 /* +0x6c the ready bar's fill 0 to 1 (passed to scope_ready_bar) */
+} ScopeView;
+extern ScopeView scope_view AT(0x2b8980);
+void text_draw_hud_string(char *text, int x, int y, unsigned char *colour, int a4);   /* 0x1b23f0 (argument roles inferred: the last is 0 or 1 at the calls) */
+void sway_add_scope(void *clump, void *shaft, float a, float b, float c);   /* 0x19f960: the floats are in f12 to f14, the pointers in a0 and a1 (verified; the order of the two kinds is free for the compiler, this one gives the original's scheduling); roles open */
+void sway_apply_scope(void *clump);   /* 0x19fab8 */
 #endif

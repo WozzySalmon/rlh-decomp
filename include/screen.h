@@ -104,19 +104,59 @@ extern unsigned char black_tint[4] AT(0x40fc30);    /* the tint's colour bytes (
 extern int brightness AT(0x410660);   /* the display brightness, 78 to 178 (the export's name; verified range) */
 extern int continue_open AT(0x40fc50);              /* cleared when the continue screen closes (open) */
 extern char attract_movie[] AT(0x3f81c0);           /* "fmv/Ch0/pro..." the attract movie's name (verified) */
-/* Two bytes cleared when the main menu's row 1 (Load) is chosen (open). */
-extern unsigned char menu_load_state[8] AT_ABS(0x2ef960);
-/* The same block as the brightness screen (screen 3) sees it (verified offsets from the words): its level 0-10 is a signed byte at +5
- * (menu_load_state[5]), and the brightness value the screen was entered with (screen03_enter) is the word at +8. brightness_saved is
- * that word read apart from the block; screen03_exit reads it with the address built from lui. */
+/* The block as the brightness screen (screen 3) sees it (verified offsets from the words): its level 0-10 is a signed byte at +5,
+ * and the brightness value the screen was entered with (screen03_enter) is the word at +8 (screen03_exit reads it with the
+ * address of +8 built from lui). */
 typedef struct BrightnessMenu {
     char unknown_00[5];
     signed char level;           /* +0x05 the slider's level, 0 to 10; brightness = level * 10 + 78 (verified) */
     char unknown_06[2];
     int saved;                   /* +0x08 the brightness on entering; restored on cancel (verified use) */
 } BrightnessMenu;
-extern BrightnessMenu brightness_menu AT_ABS(0x2ef960);
-extern int brightness_saved AT_ABS(0x2ef968);
+/* The block as the sound options screen (4) uses it (offsets verified from the words;
+ * roles inferred). */
+typedef struct SoundMenu {
+    char unknown_00[4];
+    signed char row;             /* +0x04 the cursor row: 0 volume slider, 1 output mode (inferred) */
+    signed char level;           /* +0x05 the working value of the row (inferred) */
+    signed char other;           /* +0x06 the other row's value, swapped with level on up/down (inferred) */
+    char unknown_07;
+    int mode;                    /* +0x08 the output mode as entered; written back by exit (inferred) */
+    int volume;                  /* +0x0c the master volume as entered, 0 to 10 (verified: sound_set_master(volume / 10.0)) */
+    int word_10;                 /* +0x10 (open) */
+} SoundMenu;
+/* The block as the controls options screen (6) sees it (offsets verified from the words; roles inferred from the pad fields it is
+ * copied to and from). */
+typedef struct ControlsMenu {
+    char unknown_00[4];
+    signed char row;             /* +0x04 the cursor row, 0 to 2: 0 is the Done row (confirm pushes screen 7), 1 the control scheme, 2 the arm toggle (inferred) */
+    signed char value;           /* +0x05 the flipped row's value, mirrored into the word below (verified use) */
+    char unknown_06[2];
+    int scheme;                  /* +0x08 the control scheme byte (pad port 0 +0x1c0), as entered; written back on confirm (verified) */
+    int vibration_off;           /* +0x0c row 1's value: pad port 0's vibration_off word (verified) */
+    int arm_toggle;              /* +0x10 row 2's value: player_arm_toggle (verified) */
+} ControlsMenu;
+/* The block as the save and load lists (screens 39-41, 58, 59) use it. */
+typedef struct CardListState {
+    char unknown_00[0x04];
+    signed char row;             /* +0x04 the cursor's row in the shown rows (verified: screen39_input) */
+    signed char choice;          /* +0x05 the Yes / No choice of the confirm prompt, 0 or 1 (verified: screen41_input, screen41_draw); screen40_input clears it when an entry is chosen */
+    signed char top;             /* +0x06 the first entry shown (verified) */
+    char unknown_07[0x29];
+} CardListState;
+/* The front end's menu block: 0x30 bytes at 0x2ef960, up to the save buffer at 0x2ef990 (extent inferred), which every menu screen
+ * uses as its own working state, each in its own way (verified from the words: the offsets below; roles inferred). Most screens keep a
+ * cursor row at +4 and a value at +5, and save the setting they change at +8 to put it back on cancel. The original reaches it with
+ * the address built in a register, as for a global bigger than 8 bytes. One global with a view per screen: a union. */
+typedef union MenuBlock {
+    unsigned char bytes[0x30];   /* the main menu (screens 2, 33), the options and control screens (5, 7, 65): their own bytes; the main
+                                    menu sets the word at +0 to 1 (screen02_enter) and clears it on leaving (open) */
+    BrightnessMenu brightness;   /* screens 3 and 7 */
+    SoundMenu sound;             /* screens 4 to 6 */
+    ControlsMenu controls;       /* screen 6 */
+    CardListState card_list;     /* the save and load lists */
+} MenuBlock;
+extern MenuBlock menu_block AT_ABS(0x2ef960);
 
 void continue_screen(void);
 void screen33_input(void);
@@ -168,6 +208,31 @@ void screen37_enter(void);
 void screen36_enter(void);
 void screen36_exit(void);
 void screen62_enter(void);
+void screen38_input(void);   /* 0x17b530 */
+void screen38_enter(void);   /* 0x17b588 */
+void screen45_input(void);   /* 0x17ae20 */
+void screen45_enter(void);   /* 0x17ae28 */
+void list_statics_init(void);   /* 0x17b130 */
+void screen46_enter(void);   /* 0x17bcd8 */
+void screen47_enter(void);   /* 0x17bd38 */
+void screen48_enter(void);   /* 0x17bd88 */
+void screen50_enter(void);   /* 0x17bdd8 */
+void screen51_enter(void);   /* 0x17be58 */
+void screen52_enter(void);   /* 0x17bea8 */
+void screen53_enter(void);   /* 0x17bf10 */
+void screen54_enter(void);   /* 0x17bf58 */
+void screen55_enter(void);   /* 0x17bc90 */
+void screen56_enter(void);   /* 0x17bfa0 */
+void screen58_enter(void);   /* 0x17c020 */
+void screen59_enter(void);   /* 0x17c068 */
+void screen60_enter(void);   /* 0x17c0b0 */
+void screen61_enter(void);   /* 0x17c0f8 */
+void screen63_enter(void);   /* 0x17c188 */
+void screen64_enter(void);   /* 0x17c1c0 */
+void screen66_enter(void);   /* 0x17c1e8 */
+void screen46_input(void);   /* 0x17b930 */
+void screen46_exit(void);   /* 0x17bb60 */
+int screen_stack_position_of(int screen);   /* 0x16f080: where the screen is in the stack (inferred from the prompt screens' use) */
 
 /* The screen stack and the front end's update state (addresses verified;
  * roles from the port's frontend-rules.md). */
@@ -263,4 +328,39 @@ void gamestate00_cb3(void);                   /* 0x169b70 */
 
 void death_banner_statics_init(void);        /* 0x169c98: zeroes the banner panel's screen and queued words (inferred); the export's range goes on into menu_model_add_material_cb at 0x169cb0 */
 
+/* ---- Batch 16: the sound and controls options screens (4 to 6; their views of menu_block are above) ---- */
+extern char toggle_separator_text[2] AT_ABS(0x40fd08);   /* "/" (verified: its bytes), drawn between the two choices of screen 5 */
+void screen04_draw(void);                     /* 0x16cde8 */
+void screen04_input(void);                    /* 0x16d1c0 */
+void screen04_enter(void);                    /* 0x16d3a0 */
+void screen04_exit(void);                     /* 0x16d418 */
+void screen05_draw(void);                     /* 0x16d458 */
+void screen05_input(void);                    /* 0x16d708 */
+void screen05_exit(void);                     /* 0x16d7c0 */
+void screen06_draw(void);                     /* 0x16dbb8 */
+void screen06_input(void);                    /* 0x16e328 */
+void screen06_enter(void);                    /* 0x16e538 */
+void screen06_exit(void);                     /* 0x16e588 */
+void audio_sliders_draw(void);                /* 0x16caa8 */
+
+void screen07_input(void);                    /* 0x16eaa8: the control-scheme picker */
+void screen07_enter(void);                    /* 0x16eba8 */
+void screen07_exit(void);                     /* 0x16ebc0 */
+int screen_stack_position_of(int screen);     /* 0x16f080: how far down the screen stack a screen is, the top counting 1; screen_count if absent; a negative id gives 1 minus it (verified) */
+void screen08_draw(void);                     /* 0x16f158: clears the view, draws the frontend debug text */
+void view_clear(void);                        /* 0x1d0318 */
+void screen08_input(void);                    /* 0x1704d8: the debug level-select screen's input */
+/* The control-scheme screen's (screen 7) rows: 14 of them from 0x2ef7b8, 8 bytes each: where a row's text goes on the screen (inferred from
+ * controls_rows_draw's use and the port's CONTROL_ROWS table; verified offsets). */
+typedef struct ControlsRow {
+    int x;                       /* +0x00 the text's left edge, in frame-buffer pixels (verified use) */
+    int y;                       /* +0x04 its top edge (verified use) */
+} ControlsRow;
+extern ControlsRow controls_rows[14] AT(0x2ef7b8);
+extern char *controls_row_prefixes[14] AT(0x2ef828);   /* each row's leading text (an icon code or a name, e.g. "left analog stick "; verified use) */
+extern int *controls_scheme_actions[3] AT(0x2ef860);   /* per control scheme, the string-table action number of each row (verified use; the port's SCHEMES) */
+extern char controls_action_names[] AT(0x3bda48);      /* the offset table string_lookup reads the actions' names from (verified use) */
+void controls_rows_draw(void);                /* 0x16e590: draws screen 7's 14 rows */
+extern char controls_scheme_names[] AT(0x3bda38);       /* the offset table string_lookup reads the control schemes' names from, by scheme 0 to 2 (verified use) */
+void screen07_draw(void);                     /* 0x16e798 */
 #endif

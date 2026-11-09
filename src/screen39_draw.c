@@ -27,7 +27,7 @@ void screen39_draw(void)
     for (i = 0; i < 5; i++) {
         matrix.pos.y = -((float)i * 0.034f);
         ui_model_render(&matrix, model_records[333].clump, 1);
-        matrix.pos.y = 0.068f - (float)card_list.row * 0.034f;
+        matrix.pos.y = 0.068f - (float)menu_block.card_list.row * 0.034f;
         ui_model_render(&matrix, model_records[332].clump, 1);
     }
     font_current = 0;
@@ -39,8 +39,8 @@ void screen39_draw(void)
     text_layout(strings_res + 27045, 0, 0, 1, 1.0f, 0);
     text_from_fb_x(250, 318);
     text_layout(strings_res + 31171, 0, 0, 1, 1.0f, 0);
-    for (i = card_list.top; i < card_list.top + rows; i++) {
-        text_from_fb_x(220, (short)((i - card_list.top) * 35 + 181));
+    for (i = menu_block.card_list.top; i < menu_block.card_list.top + rows; i++) {
+        text_from_fb_x(220, (short)((i - menu_block.card_list.top) * 35 + 181));
         text_layout(card_list_text[i], 0, 0, 1, 1.0f, 0);
     }
     hud_end();

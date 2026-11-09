@@ -16,7 +16,7 @@ void anim_bind_clip_hierarchy(AnimState *anim)
         if (anim->mode & ANIM_CROSSFADE) {
             const char *name = anim_clip_special_rate(anim->clip);
 
-            anim_clump_pose_to_keys(clump, name, anim_upper_track_name, anim->root_frame);
+            anim_frames_pose_to_keys(clump, name, anim_upper_track_name, anim->root_frame);
             rw_frameanim_start_named(clump, anim_upper_track_name, anim->rate * FRAME_TIME, 1, 0);
             anim->playing = 1;
         }

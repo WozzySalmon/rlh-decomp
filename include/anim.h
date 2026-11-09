@@ -153,9 +153,11 @@ extern void *anim_bind_instance AT(0x411294);
 /* rw_frameanim_for_each_animation's callback that keeps the first
  * animation and stops the walk (verified: its two instructions). */
 extern char frameanim_take_first[] AT(0x1c0ac8);
-extern int clip_table_last;      /* the last used entry's index, -1 when none (inferred) */
+extern int clip_table_last AT(0x41129c);      /* the last used entry's index, -1 when none (inferred) */
 
 int model_group_anim_set(int group);   /* 0x19a918 */
+void anim_clip_statics_init(void);   /* 0x19dee0: the counting loop of a 600-object array constructor whose body is empty (inferred) */
+void *anim_compress_keys(void *animation);   /* 0x1d2ff0: a compressed copy of an RtAnim animation (inferred) */
 /* The animation record pool: anim_pool_count records of 0x80 bytes (an
  * AnimState each); a record is free while its +0x70 word is 0
  * (verified: anim_pool_alloc). */
@@ -200,11 +202,14 @@ void anim_rebind_if_pending(AnimState *anim);
 int anim_setup_callbacks(AnimState *anim);               /* 0x19cbc0 */
 void anim_update(AnimState *anim, RwV3d *moved, unsigned char *report);   /* 0x1c0ad8 */
 void anim_upper_bind(AnimState *anim);         /* 0x19b250 */
-void anim_upper_end_cb(void);                         /* 0x19c4a0 */
+void *anim_upper_end_cb(void *obj, void *frame, AnimState *anim, float time);   /* 0x19c4a0: the upper track's end-of-clip callback; returns obj */
 void anim_upper_reset(AnimState *anim);        /* 0x19b5c8 */
 void anim_upper_start(AnimState *anim);           /* 0x19c170 */
 void anim_upper_update(AnimState *anim);
 void anim_upper_weight(AnimState *anim);
+void clip_table_clear(void);                  /* 0x19b8f8 */
+void clip_table_trim(void);                   /* 0x19bd60: recomputes clip_table_last */
+void clip_table_free_group(int group);        /* 0x19bda0: frees the registry entries of the model group's animation set */
 
 /* The actor's clip counters (Actor.anim; verified: the definitions). Actor is
  * only named here, since actor.h includes this header. */

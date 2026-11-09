@@ -10,7 +10,7 @@ typedef struct PadMapRow {
     unsigned int held_bits;      /* +8 added while one is held (verified) */
 } PadMapRow;
 extern PadMapRow *control_scheme_tables[3] AT(0x341bd0);   /* the three scheme tables (verified) */
-extern unsigned char control_scheme AT(0x34ff80);           /* 0 Type A, 1 Type B, 2 Type C (verified) */
+extern unsigned char control_scheme AT_ABS(0x34ff80);           /* 0 Type A, 1 Type B, 2 Type C (verified) */
 
 /* The double-tap tracker of one mapped bit (4 of them, from 0x341960; verified layout). */
 typedef struct DoubleTap {

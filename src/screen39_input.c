@@ -26,24 +26,24 @@ void screen39_input(void)
     if (game_state != 0)
         game_sub_mode = 2;
     if (pad_ports[0].word_108 & 0x1000) {
-        card_list.row = card_list.row - 1;
-        if (card_list.row < 0) {
-            if (card_list.top > 0)
-                card_list.top = card_list.top - 1;
-            card_list.row = card_list.row + 1;
+        menu_block.card_list.row = menu_block.card_list.row - 1;
+        if (menu_block.card_list.row < 0) {
+            if (menu_block.card_list.top > 0)
+                menu_block.card_list.top = menu_block.card_list.top - 1;
+            menu_block.card_list.row = menu_block.card_list.row + 1;
         }
         ui_sound_play(344);
     }
     if (pad_ports[0].word_108 & 0x4000) {
-        unsigned char row = card_list.row;
+        unsigned char row = menu_block.card_list.row;
 
-        card_list.row = row + 1;
-        if (card_list.row >= card_list_count)
-            card_list.row = row;
-        if (card_list.row >= 4) {
-            if (card_list.top + card_list.row < card_list_count)
-                card_list.top = card_list.top + 1;
-            card_list.row = card_list.row - 1;
+        menu_block.card_list.row = row + 1;
+        if (menu_block.card_list.row >= card_list_count)
+            menu_block.card_list.row = row;
+        if (menu_block.card_list.row >= 4) {
+            if (menu_block.card_list.top + menu_block.card_list.row < card_list_count)
+                menu_block.card_list.top = menu_block.card_list.top + 1;
+            menu_block.card_list.row = menu_block.card_list.row - 1;
         }
         ui_sound_play(344);
     }

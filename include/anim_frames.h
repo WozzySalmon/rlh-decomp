@@ -52,7 +52,7 @@ int voice_lip_data(int line, int handle, LipSync *out);
 
 /* The frame-search callback's data: the id wanted (verified). */
 typedef struct FrameSearch { int id; } FrameSearch;
-/* The frame walk's data, built by anim_clump_pose_to_keys (verified from its caller). */
+/* The frame walk's data, built by anim_frames_pose_to_keys (verified from its caller). */
 typedef struct PoseKeysInfo {
     const char *from;            /* +0x00 the animation whose key 0 becomes key 1 (anim_clip_special_rate's name) */
     const char *to;              /* +0x04 the animation written ("blend") */
@@ -60,6 +60,7 @@ typedef struct PoseKeysInfo {
 } PoseKeysInfo;
 
 /* Frame-walk callbacks (RwFrameForAllChildren / rw_frameanim_*; signatures verified from the definitions). */
+void *anim_frame_pose_to_keys_cb(void *frame, PoseKeysInfo *info);              /* 0x19c640 */
 void *anim_find_frame_cb(void *frame, FrameSearch *info);                      /* 0x19c8e8 */
 RpAtomic *anim_find_atomic_by_tag_cb(RpAtomic *atomic, const unsigned char *tag);   /* 0x19c868 */
 void *anim_clip_end_cb(void *obj, void *frame, AnimState *anim, float time);   /* 0x19c360 */
@@ -81,5 +82,5 @@ void *anim_frame_stop_named_cb(void *obj, void *flag, void *target) AT(0x19c7c8)
  * anim_frame_pose_to_keys_cb, whose data is {from, to, root_frame}
  * (verified from the call; anim_clip_special_rate returns the animation
  * name pointer that is passed as `from`). */
-void anim_clump_pose_to_keys(void *clump, const char *from, const char *to, void *root_frame) AT(0x19cc30);
+void anim_frames_pose_to_keys(void *clump, const char *from, const char *to, void *root_frame);   /* 0x19cc30 */
 #endif

@@ -34,8 +34,8 @@ void screen33_input(void)
 
         switch (menu_row) {
         case 1:
-            menu_load_state[4] = 0;
-            menu_load_state[6] = 0;
+            menu_block.bytes[4] = 0;
+            menu_block.bytes[6] = 0;
             screen_push(0x20);
             screen_push(0x27);
             screen_push(0x3e);

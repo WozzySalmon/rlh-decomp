@@ -19,10 +19,10 @@ void screen58_input(void)
     card = card_get();
     sound_pause_all(1);
     /* the 40-byte table of the card object that starts at +0xc0c; its first word is the level a save belongs to (inferred) */
-    level = *(int *)((char *)card + 0xc0c + (card_list.top + card_list.row) * 40);
+    level = *(int *)((char *)card + 0xc0c + (menu_block.card_list.top + menu_block.card_list.row) * 40);
     level_request(level);
     card_get();
-    strcpy(name, card_dir_entry_name(card_object, card_list.top + card_list.row, 0));
+    strcpy(name, card_dir_entry_name(card_object, menu_block.card_list.top + menu_block.card_list.row, 0));
     index = 0;
     card = card_get();
     if (card_find_dir_entry_index(card, name, &index, 0)) {
@@ -33,7 +33,7 @@ void screen58_input(void)
     }
     save_set_load_mode(level != game_state ? 2 : 3);
     card = card_get();
-    card_settings_load(card, card_list.top + card_list.row);
+    card_settings_load(card, menu_block.card_list.top + menu_block.card_list.row);
     game_sub_mode = 0;
     sound_resume_all(0);
     screen_pop_to_game();

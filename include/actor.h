@@ -227,6 +227,7 @@ Actor *actor_spawn_item_at(Actor *item);   /* 0x18bb80: a copy of the item (infe
 int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
 int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
 void actor_step_walk_clip(Actor *actor, int clip, float speed);   /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
+void actor_step_toward_point(Actor *actor, RwV3d *point, float speed);   /* 0x198b50: sets the velocity (+0xf0) to speed along the unit direction to the point (inferred) */
 int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 
 #endif

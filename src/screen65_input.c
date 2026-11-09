@@ -9,7 +9,7 @@
 void screen65_input(void)
 {
     if (pad_pressed & 0x5000) {
-        menu_load_state[4] = (menu_load_state[4] == 0);
+        menu_block.bytes[4] = (menu_block.bytes[4] == 0);
         ui_sound_play(0x158);
     }
     if (pad_pressed & 0x10) {
@@ -17,7 +17,7 @@ void screen65_input(void)
         ui_sound_play(0x15a);
     }
     if (pad_pressed & 0x40) {
-        if (menu_load_state[4] == 0) {
+        if (menu_block.bytes[4] == 0) {
             screen_pop();
             level_requested = 13;
             save_set_load_mode(1);

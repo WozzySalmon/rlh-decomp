@@ -103,7 +103,12 @@ void RpWorldForAllMaterials(void *world, void *callback, void *data);       /* 0
 void rw_sky2_sector_add_light_to_vu_buffer(void *light, RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x233c80 (args from world_lights_for_atomic) */
 void RpClumpForAllAtomics(void *clump, void *callback, void *data);        /* 0x21d230: every caller ignores the result (RenderWare returns the clump) */
 void *RpClumpClone(void *clump);                                           /* 0x21c490 */
-void *RpClumpDestroy(void *clump);                                         /* 0x21d398 */
+void RtAnimAnimationDestroy(void *animation);                              /* 0x216b18: frees an RtAnim animation (result unused by clip_table_free_group; inferred) */
+void *RpClumpDestroy(void *clump);
+void *RwStreamOpen(int type, int access, void *data);                      /* 0x23e958: type 3 is a memory stream over data (a LevelChunk, or a file buffer); access 1 reads (inferred from anim_clip_register) */
+int RwStreamClose(void *stream, void *data);                               /* 0x23ea00 (inferred) */
+int RwStreamFindChunk(void *stream, int type, int *length, int *version);   /* 0x23b048: the nonzero result is stored by anim_clip_register as the entry's size (inferred) */
+void *RtAnimAnimationStreamRead(void *stream);                             /* 0x216420: reads an RtAnim animation (inferred) */                                         /* 0x21d398 */
 void *RpWorldAddClump(void *world, void *clump);                           /* 0x225628 */
 void *RpWorldRemoveClump(void *world, void *clump);                        /* 0x2256f8 */
 void *RpSkinGeometryGetSkin(void *geometry);   /* 0x1f2d88 */
@@ -261,4 +266,42 @@ typedef struct RwRasterInfo {
 unsigned char *RwRasterLock(void *raster, int level, int mode);   /* 0x245b68: the raster's pixels; mode 1 write, 2 read (inferred) */
 void *RwRasterUnlock(void *raster);                               /* 0x245ba8 */
 
+void RxPipelineDestroy(void *pipeline);   /* 0x2682a0 */
+
+/* The pipeline builders' calls (args from the disassembly; verified shapes, roles inferred). */
+typedef struct RxNodeDefinition { const char *name; /* +0x00 (verified: the builders pass it to RxPipelineFindNodeByName) */ } RxNodeDefinition;
+void *RxPipelineCreate(void);   /* 0x268218 */
+void *RxPipelineLock(void *pipeline);   /* 0x269d68: the locked pipeline */
+RxNodeDefinition *RxNodeDefinitionGetPS2All(void);   /* 0x22c0b8 */
+RxNodeDefinition *rw_ps2all_get_allmat_csl_name(void);   /* 0x2376b0 */
+void *RxLockedPipeAddFragment(void *locked, int position, RxNodeDefinition *definition, int end);   /* 0x269ef0 */
+void *RxPipelineFindNodeByName(void *pipeline, const char *name, int a2, int a3);   /* 0x26a4e8 */
+void *RxLockedPipeUnlock(void *locked);   /* 0x269718: the pipeline */
+void RxPipelineNodePS2AllSetCallBack(void *node, int which, void *callback);   /* 0x22c0c8 */
+void rwsky_ps2_all_set_inner_pipeline(void *node, void *inner);   /* 0x22c110 */
+void rw_sky2_pipeline_node_begin_instance(void);   /* 0x235fc8 (used as a callback address) */
+/* A PS2 pipeline cluster definition (16 bytes; the layout of the words is from the disassembly, roles open): the library's PS2 clusters
+ * are copied and their flags word (+0x08) changed by the bolt node builder. */
+typedef struct Ps2ClusterDef {
+    const char *name;            /* +0x00 the cluster's .csl name (verified: the data holds a pointer to "PS2rgba.csl" etc.) */
+    int unknown_04;              /* +0x04 */
+    unsigned int flags;          /* +0x08 (verified: bolt_render_node_create masks and ors it) */
+    void *unknown_0c;            /* +0x0c */
+} Ps2ClusterDef;
+extern Ps2ClusterDef rw_ps2_cluster_rgba AT(0x3dce70);    /* the library's PS2rgba.csl cluster */
+extern Ps2ClusterDef rw_ps2_cluster_user1 AT(0x3dce90);
+extern Ps2ClusterDef rw_ps2_cluster_user2 AT(0x3dcea0);
+extern Ps2ClusterDef rw_ps2_cluster_user3 AT(0x3dceb0);
+extern Ps2ClusterDef rw_ps2_cluster_user4 AT(0x3dcec0);
+void RxPipelineNodePS2AllMatGenerateCluster(void *node, Ps2ClusterDef *cluster, int slot);   /* 0x2373d8 */
+void rw_ps2all_mat_set_triangle_vu_buffer_sizes(void *node, int a1, int a2, int a3);   /* 0x2376c0 */
+void rw_ps2all_mat_set_pipeline_id(void *node, int id);   /* 0x237910 */
+void rw_ps2all_mat_set_vu_code_array(void *node, void **code, int count);   /* 0x237938 */
+void RxPipelineNodePS2AllMatSetCallBack(void *node, int which, void *callback);   /* 0x2375f8 */
+void rw_sky2_split_mesh_begin(void);   /* 0x236550 (callback address) */
+void rw_sky2_alloc_pipeline_node_instance(void);   /* 0x236ec0 (callback address) */
+void rw_sky2_split_mesh_next_chunk(void);   /* 0x236840 (callback address) */
+void rw_sky2_node_callback_7(void) AT(0x236f70);   /* unnamed in the export: the callback in material slot 7 (open) */
+RwV3d *RwV3dNormalize(RwV3d *out, RwV3d *in);   /* 0x23f378: returns out (inferred; the caller ignores it) */
+void *rw_material_list_get_material(void *list, int index);   /* 0x220168: the list is a geometry's at +0x20 (verified use: hud_scope_models_draw) */
 #endif

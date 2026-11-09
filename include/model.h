@@ -49,4 +49,11 @@ void *model_instance_copy(void *to, void *from);                       /* 0x1c2c
 void model_share_texture(void *a_clump, void *b_clump);                  /* 0x1c25c8 (args from vermin_state_orbit: the owner's clump, then the vermin's; roles open) */
 char *model_name_get(void *object);                   /* 0x1d33c0 */
 
+void *model_nth_atomic_cb(void *atomic, int *search) AT(0x1709b0);   /* RpClumpForAllAtomics callback in the export's range of movie_finish_trigger (not written): for a rendered atomic with geometry, when search[1] == search[0] stores it in search[2] and stops, else counts it in search[1] (verified from the words) */
+void *model_atomic_at(void *clump, int index);   /* 0x170a00: the Nth rendered atomic of the clump, or 0 (verified) */
+void model_set_alpha(void *model, float alpha);   /* 0x1c2720 (arg types inferred from wave_draw) */
+void model_render(RwMatrix *matrix, void *model, int a2);   /* 0x1cfe18 (args inferred from wave_draw) */
+
+void model_set_colour(void *model, unsigned int colour);   /* 0x1c2790 (arg types inferred from wave_draw) */
+
 #endif

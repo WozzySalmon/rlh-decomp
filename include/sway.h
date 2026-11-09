@@ -28,6 +28,8 @@ extern SwayRecord sway_table[10] AT(0x341e58);
 extern unsigned char sway_phase_table[512] AT(0x341c50);
 extern float sway_sine_table[1024] AT(0x4355a0);
 
+void sway_sine_table_init(void);                           /* 0x19f1e8: fills sway_sine_table with sin(2 pi i / 1024) (verified) */
+int sway_build_spline(int count, RwV3d *vertices, int **remap_out);   /* 0x19ef40: returns the number of distinct positions; *remap_out = each vertex's first equal vertex (verified shape; roles inferred) */
 SwayRecord *sway_find(Actor *actor);                       /* 0x19f508 */
 void sway_apply_to_mesh(void *clump, SwayRecord *sway);    /* 0x19f268 */
 void sway_update_actor(Actor *actor);                      /* 0x19f590 */

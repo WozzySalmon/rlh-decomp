@@ -59,10 +59,11 @@ class Verdicts(unittest.TestCase):
 
     def test_wrong_own_address(self):
         with tempfile.TemporaryDirectory() as work:
-            ok, lines = mc.check((variant("OWN(0x40fd04,", "OWN(0x40fd08,", work), False))
+            # 0x40fd06, inside the toggle word: an address no header or file will name (0x40fd08 is now named)
+            ok, lines = mc.check((variant("OWN(0x40fd04,", "OWN(0x40fd06,", work), False))
         self.assertFalse(ok)
         self.assertIn("WRONG ADDRESS", lines[0])
-        self.assertIn("ours 0x40fd08, original 0x40fd04", "\n".join(lines))
+        self.assertIn("ours 0x40fd06, original 0x40fd04", "\n".join(lines))
 
     def test_changed_instruction(self):
         with tempfile.TemporaryDirectory() as work:

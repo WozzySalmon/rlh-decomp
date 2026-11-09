@@ -8,7 +8,7 @@
 void screen59_input(void)
 {
     card_get();
-    if (!card_delete_save_dir(card_object, card_dir_entry_name(card_get(), card_list.top + card_list.row, 0), 0)) {
+    if (!card_delete_save_dir(card_object, card_dir_entry_name(card_get(), menu_block.card_list.top + menu_block.card_list.row, 0), 0)) {
         card_build_save_slot_list();
         screen_pop();
     } else

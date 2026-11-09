@@ -96,4 +96,57 @@ void wave_add_near_alt(RwMatrix *m);   /* 0x186918 */
 void wave_add_far(RwMatrix *m);   /* 0x186a20 (weapon_area_fire calls it for a range of 10 or more) */
 void wave_add_far_alt(RwMatrix *m);   /* 0x186b28 */
 
+void *bolt_render_node_create(void);   /* 0x1857d0 */
+void *bolt_pipeline_create_with_default_instance(void *node);   /* 0x185ae0 */
+int bolt_pipeline_build(void);   /* 0x185bd0: 1 when the pipeline exists */
+void bolt_pipeline_destroy(void);   /* 0x185c18 */
+int bolts_init_pool(int count);   /* 0x185f70: 0 on success, 1 on failure */
+int bolts_shutdown(void);   /* 0x186040: returns 0 */
+void wave_pool_init(void);   /* 0x1863c8 */
+
+/* The ring-wave effect model (0x3145f8): a word of the wave system 0x508 bytes in, past WaveSystem's declared fields; set by wave_pool_init, drawn by wave_draw. The game reaches it as the wave system's address plus 0x508 (verified: wave_draw keeps that address in a register across calls), so it is written that way. */
+#define ring_wave_model (*(void **)((char *)&wave_system + 0x508))
+
+/* The bolt node's five cluster definitions, built from the library's PS2 clusters (rgba, user1 to user4) by bolt_render_node_create (verified). */
+extern Ps2ClusterDef bolt_cluster_rgba AT(0x41eaf0);
+extern Ps2ClusterDef bolt_cluster_user1 AT(0x41eb00);
+extern Ps2ClusterDef bolt_cluster_user2 AT(0x41eb10);
+extern Ps2ClusterDef bolt_cluster_user3 AT(0x41eb20);
+extern Ps2ClusterDef bolt_cluster_user4 AT(0x41eb30);
+extern void *bolt_vu_code_array[32] AT(0x313dd0);   /* the VU code pointers handed to the node (verified: 32 entries) */
+void bolt_node_render(void);   /* 0x1851a0 (callback address, slot 5; not yet written) */
+
+/* A whole ring record as the wave_add_* functions copy it (0x80 bytes, verified from the 128-byte template copies; WaveRing above stops at +0x78). */
+typedef struct WaveRecord {
+    float progress;              /* +0x00 0 when added (verified) */
+    char unknown_04[0x2c];       /* +0x04 copied from the template (open) */
+    RwMatrix matrix;             /* +0x30 the caller's matrix, copied by value (verified) */
+    WaveRing *prev;              /* +0x70 (verified) */
+    WaveRing *next;              /* +0x74 (verified) */
+    int unknown_78[2];           /* +0x78 (open) */
+    long align8[0];              /* makes the struct copy 8-byte loads (trial lesson) */
+} WaveRecord;
+/* The four 0x80-byte ring templates the wave_add_* functions copy a fresh ring from (verified addresses; contents open). */
+extern WaveRecord wave_template_near AT(0x313ef0);       /* wave_add_near */
+extern WaveRecord wave_template_near_alt AT(0x313f70);   /* wave_add_near_alt */
+extern WaveRecord wave_template_far AT(0x313ff0);        /* wave_add_far */
+extern WaveRecord wave_template_far_alt AT(0x314070);    /* wave_add_far_alt */
+
+/* The fields wave_draw reads from a ring (offsets from the disassembly, verified; roles inferred from how the draw uses them). */
+typedef struct WaveParams {
+    float progress;              /* +0x00 0 to 1 */
+    float speed;                 /* +0x04 */
+    float offset;                /* +0x08 the draw starts this far down the ring's local y (negated) */
+    float steps;                 /* +0x0c the draw steps through 1/steps copies */
+    float scale_start;           /* +0x10 copy scale at the first copy... */
+    float scale_end;             /* +0x14 ...and at the last */
+    float scale_grow;            /* +0x18 extra scale per progress */
+    float alpha_start;           /* +0x1c x255 */
+    float alpha_end;             /* +0x20 x255 */
+    float wobble_amp;            /* +0x24 the sine wobble's size */
+    float wobble_rate;           /* +0x28 the sine's rate over progress */
+    float model_alpha;           /* +0x2c given to model_set_alpha */
+    RwMatrix matrix;             /* +0x30 */
+} WaveParams;
+
 #endif

@@ -3,5 +3,5 @@
 
 void screen65_enter(void)
 {
-    menu_load_state[4] = 0;
+    menu_block.bytes[4] = 0;
 }

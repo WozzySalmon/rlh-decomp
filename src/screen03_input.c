@@ -9,17 +9,17 @@ void screen03_input(void)
     int step = 10;      /* kept in a register across the calls, as in screen03_enter */
 
     if (pad_ports[0].word_108 & 0x8000) {
-        brightness_menu.level--;
-        if (brightness_menu.level < 0)
-            brightness_menu.level = 0;
-        brightness = brightness_menu.level * step + 78;
+        menu_block.brightness.level--;
+        if (menu_block.brightness.level < 0)
+            menu_block.brightness.level = 0;
+        brightness = menu_block.brightness.level * step + 78;
         ui_sound_play(0x158);
     }
     if (pad_ports[0].word_108 & 0x2000) {
-        brightness_menu.level++;
-        if (brightness_menu.level > 10)
-            brightness_menu.level = 10;
-        brightness = brightness_menu.level * step + 78;
+        menu_block.brightness.level++;
+        if (menu_block.brightness.level > 10)
+            menu_block.brightness.level = 10;
+        brightness = menu_block.brightness.level * step + 78;
         ui_sound_play(0x158);
     }
     if (pad_ports[0].word_108 & 0x10) {
@@ -27,7 +27,7 @@ void screen03_input(void)
         ui_sound_play(0x15a);
     }
     if (pad_ports[0].word_108 & 0x40) {
-        brightness_menu.saved = brightness_menu.level * step + 78;
+        menu_block.brightness.saved = menu_block.brightness.level * step + 78;
         screen_pop();
         ui_sound_play(0x15a);
     }

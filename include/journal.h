@@ -54,6 +54,8 @@ extern int journal_stick_frames AT(0x40ffb8);       /* updates the stick has bee
 extern int journal_stick_y AT(0x34fedc);            /* the right stick's vertical axis, signed (inferred from the port's notes) */
 extern char journal_titles[] AT(0x3bcd70);          /* the offset table string_lookup reads entry titles from (verified use) */
 
+extern char journal_email_block[100] AT(0x30fc20);   /* cleared by journal_clear; role open */
+void journal_clear(void);   /* 0x17a8d8 */
 void journal_set_current(JournalNode *node, int chapter);   /* 0x179298 */
 void journal_goals_input(void);                             /* 0x179d58 */
 void journal_list_input(void);                              /* 0x179b38 */

@@ -3,6 +3,6 @@
 
 void screen02_exit(void)
 {
-    *(int *)menu_load_state = 0;
+    *(int *)menu_block.bytes = 0;
     screen_request_close(&banner_panel, pause_banner_screen);
 }

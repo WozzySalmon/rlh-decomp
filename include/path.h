@@ -134,5 +134,6 @@ void segment_query_set_field_44(SegmentQuery *query, unsigned int excluded);   /
 void path_spline_nearest_on_segment(SplineWalker *w);   /* 0x1937e0 */
 int path_follow_step(Actor *actor, int node);   /* 0x198dd8 */
 int path_step_walk(Actor *actor, RwV3d *point, float radius);   /* 0x199500 */
+void path_statics_init(void);   /* 0x198f68: the counting loop of an 8-object array constructor whose body is empty (inferred) */
 
 #endif

@@ -70,6 +70,7 @@ extern struct Actor *trigger_zone_actor AT(0x41023c);
 int trigger_get(int n);   /* 0x192fd0 */
 void trigger_set(int n, int value);   /* 0x193000 */
 void trigger_update(Trigger *trigger);
+void trigger_init(Trigger *trigger);   /* 0x19df10: prepares a loaded trigger: clears inside, sets its output flag clear, and builds the search sphere and region box (verified from the words) */
 int trigger_test(Trigger *trigger, struct Actor *actor, RwV3d *at);
 int trigger_tick(Trigger *trigger, struct Actor *actor);
 void trigger_fire(Trigger *trigger, struct Actor *actor);
