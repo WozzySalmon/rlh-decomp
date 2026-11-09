@@ -1,4 +1,9 @@
-/* boss58_arm 0x1096a0: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 60 words, original 60; every instruction is the original's but the store of the gun into boss58_weapon: the original puts it before the store of the owner, ours schedules it last, after the epilogue loads). Boss 0x58 makes the gun-fire actor (kind 12, 306) it fires with, at its attach point (or its own position and axes), with damage 75 and fire setting 123, keeps it in boss58_weapon (an int here; it holds the gun) and makes itself its owner (verified: the stores and calls; the global is a gun actor despite its name here). */
+/* boss58_arm 0x1096a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Boss 0x58 makes the
+ * gun-fire actor (kind 12, 306) it fires with, at its attach point (or its own position and axes), with damage 75
+ * and fire setting 123, keeps it in boss58_weapon and makes itself its owner (verified: the stores and calls).
+ * The gun reaches boss58_weapon as a 4-byte block copy, not a plain assignment: a plain assignment's store is
+ * scheduled after the epilogue loads, the block copy's comes before the owner store as the original's does
+ * (verified: both, by compiling them; the original's source is unknown). */
 #include "creature_update.h"
 #include "system.h"
 
@@ -9,6 +14,7 @@ void boss58_arm(Creature *creature)
     GunFireData gun_data;
     RwV3d *pos;
     RwMatrix *at;
+    Actor *gun;
 
     memset(&gun_data, 0, 256);
     gun_data.word_00 = 0;
@@ -26,6 +32,7 @@ void boss58_arm(Creature *creature)
     gun_data.damage = 75;
     pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
-    boss58_weapon = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
-    boss58_weapon->owner = (Actor *)creature;
+    gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+    memcpy(&boss58_weapon, &gun, sizeof(gun));
+    gun->owner = (Actor *)creature;
 }
