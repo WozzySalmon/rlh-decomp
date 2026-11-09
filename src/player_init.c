@@ -1,4 +1,10 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 64 words differ, ours 72 words, original 72; the code is the same but the scheduler puts the loads of the data block's model word after the first store, and the function address and the breath_on high half later than the original does, so most words sit one or two places off). The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it differs from the actor's, makes him the controlled actor (upper-body state 1), sets the pre-update hook to player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then attaches the shield effect to the model's first atomic (verified from the disassembly; names inferred). */
+/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 71 words, original 71; the first block's two loads come in the other order (ours the actor's model then the data block's word, the original the reverse) and the data block's two zero stores sit two words earlier, so the stat block's schedule is shifted; from +0x70 on the words differ only in order).
+ * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
+ * differs from the actor's, makes him the controlled actor (upper-body state 1), sets the pre-update hook to
+ * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then
+ * attaches the shield effect to the model's first atomic. State and animation state are set whatever the model
+ * (verified: the branch at +0x2c skips only the actor_change_model call; raw words checked with rlh-dis.sh).
+ * Otherwise verified from the disassembly; names inferred. */
 #include "player.h"
 #include "npc.h"
 #include "model.h"
@@ -15,23 +21,28 @@ void player_init(Player *p)
 {
     NpcStats *stats;
     char *d = (char *)p + 0x168;
+    int model;                   /* the actor's model word and the data block's, loaded together (see the comment above) */
+    int data_model;
 
     player_init_clear_758 = 0;
     player_run_disabled = 0;
+    model = p->actor.model;
+    data_model = PD(int, 0);
     PD(int, 0x74) = 0;
     PD(int, 0x7c) = 0;
-    if (p->actor.model != PD(int, 0)) {
-        actor_change_model(&p->actor, PD(int, 0));
-        p->state = 1;
-        p->actor.anim->state = 1;
-    }
+    if (model != data_model)
+        actor_change_model(&p->actor, data_model);
+    p->state = 1;
+    p->actor.anim->state = 1;
     actor_set_controlled(&p->actor);
     p->actor.flags |= 0x800100;
     p->actor.pre_update = player_build_input;
+    asm volatile("" ::: "memory");   /* the original stores the hook before the stat block; without the barrier GCC sinks it to +0xc4. Writes no instruction. */
     stats = (NpcStats *)p->stats;
     stats->start_health = PD(unsigned short, 0x18);
     stats->field_20 = PD(float, 0x20);
     p->actor.flags2 |= 0x40;
+    asm volatile("" ::: "memory");   /* the original's flags2 store is here, not after field_02 (writes no instruction) */
     stats->field_02 = PD(unsigned short, 0x1c);
     player_switch_lock = 0;
     PD(int, 0xc4) = 0;
