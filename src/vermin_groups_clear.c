@@ -1,4 +1,6 @@
-/* vermin_groups_clear 0x1433a0: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 31 words, original 31; the same instructions, but the original's inner slot address is (28i + 8) + (base + 12) in one register and the group index sits in a0, where ours adds the 8 inside the loop and keeps the index in v1). v */
+/* vermin_groups_clear 0x1433a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since VerminGroup's slots are an array: pass 2, batch 034).
+ * Frees all four vermin groups (no owner, no count, both slots empty, the second first) and forgets the shared vermin
+ * texture (verified from the words). */
 #include "vermin.h"
 
 void vermin_groups_clear(void)
@@ -10,7 +12,7 @@ void vermin_groups_clear(void)
         vermin_groups[i].owner = 0;
         vermin_groups[i].count = 0;
         for (j = 1; j >= 0; j--)
-            (&vermin_groups[i].slot0)[j * 2] = 0;
+            vermin_groups[i].slots[j].actor = 0;
     }
     vermin_texture_shared = 0;
 }

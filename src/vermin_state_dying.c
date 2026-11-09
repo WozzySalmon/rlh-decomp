@@ -18,7 +18,7 @@ void vermin_state_dying(Actor *actor)
     if (index != VERMIN_GROUP_COUNT) {
         VerminGroup *group = &vermin_groups[index];
         int alive = 0;
-        Actor **slot = &group->slot0;
+        Actor **slot = &group->slots[0].actor;
         int i;
 
         for (i = 0; i < 2; i++, slot += 2) {

@@ -71,6 +71,18 @@ typedef struct MatanimSlot {
 } MatanimSlot;
 extern MatanimSlot matanim_slots[0x800] AT(0x2c33fc);
 extern int matanim_stream_offset AT_ABS(0x2c33f8);    /* read offset into the data being loaded; matanim_load clears it (verified) */
+/* The matanim data is one record based at 0x2c33f8: some functions build that address once and add a field's offset
+ * in a second addiu (verified: matanim_flip_entry_find_free, matanim_actor_entry_find_free). Its fields are the
+ * globals above, which keep their names; a function that reaches one through the record casts
+ * &matanim_stream_offset (the record's first word) to it. Folding the globals into it is open. */
+typedef struct MatanimRecord {
+    int stream_offset;                                  /* +0x0000 matanim_stream_offset */
+    MatanimSlot slots[0x800];                           /* +0x0004 matanim_slots */
+    char unknown_4004[4];                               /* +0x4004 */
+    MatanimUv uvs[MATANIM_SECTIONS][MATANIM_ENTRIES];   /* +0x4008 matanim_uvs */
+    MatanimRgb rgbs[MATANIM_SECTIONS][MATANIM_ENTRIES]; /* +0x7808 matanim_rgbs */
+} MatanimRecord;
+#define MATANIM_RECORD ((MatanimRecord *)&matanim_stream_offset)
 
 /* The loader's state while it parses one texture's commands (verified
  * addresses, roles inferred from the handlers' names): the text overlay

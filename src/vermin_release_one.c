@@ -16,7 +16,7 @@ void vermin_release_one(Actor *creature)
     if (index == VERMIN_GROUP_COUNT)
         return;
     group = &vermin_groups[index];
-    slot = &group->slot0;
+    slot = &group->slots[0].actor;
     for (i = 0; i < 2; i++, slot += 2) {
         Actor *v = *slot;
 

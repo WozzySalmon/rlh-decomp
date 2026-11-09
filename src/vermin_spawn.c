@@ -62,7 +62,7 @@ void vermin_spawn(Actor *creature)
     group = &vermin_groups[index];
 
     which = 0;
-    slot = &group->slot0;
+    slot = &group->slots[0].actor;
     if (*slot != 0) {
         which = 1;
         slot += 2;

@@ -69,6 +69,15 @@ itself drifts 120 to 122). `/dev/stdout` became a regular file while ten helpers
 its output path); helpers restored it, and `match_check.py` and `cmp.py` now read objcopy's output through a file of
 their own. A helper's stray output file named `-` in the repository's root was removed.
 
+**Round 3 (2026-11-09), batch 018 again and 026-034: 9 of 30 match, 11 closer**, then two more by the lead from
+the helpers' proposals: `MatanimRecord` (matanim.h), the record at 0x2c33f8 whose fields some functions reach as the
+base plus a field offset in a second addiu, as a type reached by casting `matanim_stream_offset` (no global renamed;
+folding the globals into it is open), matches `matanim_flip_entry_find_free` (batches 008, 027); `VerminGroup`'s two
+slots are an array (`vermin_groups_clear`, batch 034; four users' field references updated, their code unchanged).
+`prop_init`'s first-pass C was wrong (a branch read as an early return skipped five stores); its match fixed it.
+Open, from the helpers: the `!= -1` count-down loop with its -1 made inside the loop (five static-init functions);
+the card retry loop's shape (`card_mkdir`) may fit the other unmatched `card_*` functions.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

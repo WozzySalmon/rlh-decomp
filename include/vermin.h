@@ -33,10 +33,10 @@ typedef struct VerminGroup {
     Actor *owner;                /* +0x00 the creature, 0 the group is free (verified) */
     float spawn_time;            /* +0x04 seconds (update count / 30) when the last vermin was made; 0 none yet (verified) */
     int count;                   /* +0x08 vermin made and not yet dead (verified) */
-    Actor *slot0;                /* +0x0c the first vermin, 0 empty (verified) */
-    int slot0_extra;             /* +0x10 open */
-    Actor *slot1;                /* +0x14 the second (verified) */
-    int slot1_extra;             /* +0x18 open */
+    struct {
+        Actor *actor;            /* +0x0c, +0x14 the two vermin, 0 empty (verified) */
+        int extra;               /* +0x10, +0x18 open */
+    } slots[2];                  /* an array (verified: vermin_groups_clear indexes it as one, pass 2 batch 034) */
 } VerminGroup;
 #define VERMIN_GROUP_COUNT 4
 extern VerminGroup vermin_groups[VERMIN_GROUP_COUNT] AT(0x412cf0);
