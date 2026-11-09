@@ -53,7 +53,7 @@ def match_all(files):
         m = VERDICT.match(line)
         if m:
             f, n, v, w = m.groups()
-            out[f + " " + n] = (v, int(w) if w else None)
+            out[f + " " + n] = (v, int(w) if w and v == "NO MATCH" else None)   # MATCH's number is its length
         elif line.startswith("src/") and ": BROKEN" in line:
             out[line.split(":")[0] + " ?"] = ("BROKEN", None)
     return out
@@ -178,7 +178,7 @@ def check(commit, model):
     print("match_check over every verdict file...", flush=True)
     files = verdict_files()
     after = match_all(files)
-    before = {k: tuple(v) for k, v in state["match"].items()}
+    before = {k: (v[0], v[1] if v[0] == "NO MATCH" else None) for k, v in state["match"].items()}
     status = {}
     for key in sorted(set(before) | set(after)):
         f = key.split(" ")[0]
