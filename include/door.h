@@ -56,6 +56,11 @@ typedef struct InvisibleDoorData {
     int state;                   /* +0x20 (verified) */
 } InvisibleDoorData;
 #define INVISIBLE_DOOR_DATA(actor) ((InvisibleDoorData *)((char *)(actor) + 0x168))
+#define DOOR_PANEL_FLAGS(d) (*(unsigned int *)((char *)(d) + 0x28))   /* option bits: 1 starts open?, 2, 4 and 0x10 each leave a wall flag off when set (invisible_door_init; verified use, roles open) */
+#define DOOR_PANEL_X(d) (*(float *)((char *)(d) + 0x2c))   /* the panel's size across (invisible_door_init; verified use) */
+#define DOOR_PANEL_Z(d) (*(float *)((char *)(d) + 0x30))   /* and its height (verified use) */
+void invisible_door_init(Actor *actor);   /* 0x12d9c0 */
+void invisible_door_panel(Actor *actor, float x, float z, float y);   /* 0x1a9510: arguments inferred from invisible_door_init's call (the third is 0) */
 
 #define DOOR_DATA(actor) ((DoorData *)((char *)(actor) + 0x168))
 #define BODY_FLAGS(body) (*(unsigned int *)((char *)(body) + 0x154))   /* the body's flag word (open) */
@@ -72,5 +77,6 @@ void door_init(Actor *actor);      /* 0x12a1a8 */
 int portal_door_open(Actor *door);   /* 0x12ae68: 1 when its state (+0x270) is 0, 0x10 or 0x8004: the portal it fills counts as open (verified) */
 
 float *rw_bounding_sphere_world(void *atomic);   /* 0x21c218: centre then radius at +0xc (inferred) */
+void invisible_door_delete(Actor *actor);   /* 0x12dcf0 */
 
 #endif

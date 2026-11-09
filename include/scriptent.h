@@ -46,6 +46,7 @@ typedef struct OneFrameTriggerData {
 
 /* scriptent_use_message 0x102460 is declared in gameplay.h: (actor, sender (a1), message, data, data2 (open)). */
 void scriptent_update_common(Actor *actor);   /* 0x102748 */
+void scriptent_init_common(Actor *actor);     /* 0x102900: sets the state (+0x270) to SCRIPTENT_READY (verified: disassembly) */
 void movie_player_fire(Actor *actor);                /* 0x102280 */
 void actor_move_fire(Actor *actor);                  /* 0x102008 */
 
@@ -93,4 +94,53 @@ extern int spawn_list_length AT(0x40f540);                 /* scratch: its lengt
 extern int creature_cap __attribute__((section(".data")));   /* 0x40f548, the export names it */
 extern int one_frame_flag AT(0x40f538);                    /* set by a one-frame trigger of mode 0x1e, cleared by 0x1d (open) */
 
+
+/* The actor-delete entity's data block (actor +0x168). */
+typedef struct ActorDeleteData {
+    char unknown_00[0x38];
+    int target_decl;             /* +0x38 declaration index of the actor to delete (verified: actor_delete_fire) */
+} ActorDeleteData;
+
+void actor_delete_fire(Actor *actor);                                                                    /* 0x1004a0 */
+int actor_delete_ent_message(Actor *actor, int a1, int message, void *data, void *data2);                /* 0x100500 */
+void actor_delete_ent_update(Actor *actor);                                                              /* 0x100538 */
+void actor_delete_ent_init(Actor *actor);                                                                /* 0x100540 */
+
+/* The assign-voice-over entity's data block (actor +0x168). */
+typedef struct AssignVoData {
+    char unknown_00[0x38];
+    int target_decl;             /* +0x38 declaration index of the actor sent message 0x50 (verified: assign_vo_fire) */
+    int values[3];               /* +0x3c three values sent with it; message 0x88 asks whether one equals its query (verified) */
+} AssignVoData;
+
+void assign_vo_fire(Actor *actor);                                                                       /* 0x100548 */
+int assign_vo_message(Actor *actor, int a1, int message, int *data, int *reply);                          /* 0x1005d0 */
+void assign_vo_update(Actor *actor);                                                                     /* 0x100648 */
+void assign_vo_init(Actor *actor);                                                                       /* 0x100650 */
+
+/* The door-spawn entity's data block (actor kind 62; actor +0x168). It makes an item-0x2a actor (the "door
+ * spawn") and keeps the type-1 actors that answer to it. */
+typedef struct DoorSpawnData {
+    char unknown_00[0x14];
+    int flag_a;                  /* +0x14 trigger: the spawn shows while it and flag_b are set, else it is hidden (verified: door_spawn_update) */
+    int flag_b;                  /* +0x18 second trigger (verified) */
+    char unknown_1c[0x04];
+    int flag_blocked;            /* +0x20 trigger that must be clear for message 0x77 to count a use (verified) */
+    char unknown_24[0x14];
+    int period;                  /* +0x38 seconds (as an int) the timer is set to (verified) */
+    int spawn_value;             /* +0x3c sent as the reply argument of message 0x7d to the spawn actor (verified use; role open) */
+    int max_count;               /* +0x40 uses allowed before the timer starts (verified) */
+    int output_trigger;          /* +0x44 trigger set to 1 when the spawn actor reaches state 0x4000007 (verified) */
+    int count;                   /* +0x48 uses so far (verified) */
+    float timer;                 /* +0x4c seconds left; 0 none (verified) */
+    Actor *spawn;                /* +0x50 the item-0x2a actor made by door_spawn_setup (verified) */
+    Actor **list;                /* +0x54 the actors that answer message 0x78/0x72, made by door_spawn_setup (verified) */
+    int list_count;              /* +0x58 how many of them (verified) */
+} DoorSpawnData;
+
+#define DOOR_SPAWN(a) ((DoorSpawnData *)ACTOR_DATA(a))
+
+void door_spawn_setup(Actor *actor);                                                                     /* 0x101338 */
+void door_spawn_update(Actor *actor);                                                                    /* 0x101550 */
+int door_spawn_message(Actor *actor, Actor *sender, int message, int *data, int *reply);                  /* 0x101788 */
 #endif

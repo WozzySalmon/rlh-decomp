@@ -22,9 +22,9 @@ void matanim_cmd_link_actor_entry(void *material, int section, float id)
     }
     e = &matanim_rgbs[section][matanim_slots[slot].actor];
     for (i = 0; i < *actor_list_count; i++) {
-        if (actor_list_at(&actor_list, i)->kind == 17 &&
-            ((LightData *)((char *)actor_list_at(&actor_list, i) + 0x168))->link_id == (int)id) {
-            e->light = actor_list_at(&actor_list, i);
+        if (actor_list_at(&actor_list_pool, i)->kind == 17 &&
+            ((LightData *)((char *)actor_list_at(&actor_list_pool, i) + 0x168))->link_id == (int)id) {
+            e->light = actor_list_at(&actor_list_pool, i);
             return;
         }
     }

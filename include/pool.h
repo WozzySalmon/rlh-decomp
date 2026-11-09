@@ -28,5 +28,15 @@ void *actor_pool_take(void);                    /* 0x195678 */
 void actor_pool_release(void *actor);           /* 0x195518 */
 void *body_pool_take(void);                     /* 0x195698 */
 void body_pool_release(void *body);             /* 0x195528 */
+void pool_construct(Pool *pool);                /* 0x1ba8a0: builds the pool (only the pool is passed; verified from actor_pools_init's call) */
+void pool_destroy(Pool *pool, int flags);       /* 0x1ba918: flags 2 in both calls of body_pool_unref (verified) */
+/* How many users hold each pool: the first reference constructs it and the last destroys it (verified:
+ * actor_pools_init, body_pool_unref; gp-relative words of that file). */
+extern int body_pool_refs AT(0x411460);
+extern int actor_pool_refs AT(0x411464);
+void body_pool_unref(void);                     /* 0x195538 */
+void actor_pools_init(void);                    /* 0x195598 */
+int *actor_list(void);   /* 0x1956b8: returns 0x523638, the actor pool's cursor word &actor_pool.next, the value
+                            actor_pools_init stores at 0x410148 (verified) */
 
 #endif

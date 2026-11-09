@@ -25,6 +25,9 @@ int dptoli(double x) AT(0x1ecdc0);               /* the game's __fixdfsi (verifi
 float sqrtf(float x);
 float acosf(float x);                         /* libm 0x282620 */
 float asinf(float x);                         /* libm 0x282720 */
+float sinf(float x);                          /* libm 0x281e40 */
+float cosf(float x);                          /* libm 0x281d58 */
+float tanf(float x);                          /* libm 0x281f30 */
 
 /* The FPU's square root as the game's compiler inlined it: sqrt.s, and
  * libm's sqrtf only for a NaN (verified: body_collide_walls). */
@@ -63,5 +66,8 @@ int strcasecmp(const char *a, const char *b);   /* 0x28dcf8 */
 int debug_printf(const char *format, ...);   /* 0x1b3868: the debug console (a sink in replays) */
 double fmod(double x, double y);   /* 0x2820d0 */
 float powf(float x, float y);   /* libm 0x282c00 */
+
+void libc_exit_to_kernel(int status);   /* 0x29aae0 */
+void game_exit(void);   /* 0x1000b8: libc_exit_to_kernel(0); the 8 bytes after it (addiu v1,35; syscall) are another routine */
 
 #endif

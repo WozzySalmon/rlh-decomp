@@ -93,6 +93,8 @@ RwMatrix *RwMatrixUpdate(RwMatrix *m);                                     /* 0x
 void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x2431f0: returns the frame (verified: disassembly) */
 void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
 void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
+void RpGeometryDestroy(void *geometry);                                    /* 0x21efd8 (result unused; iris_door_release) */
+void RpMaterialDestroy(void *material);                                    /* 0x21fa20 (result unused; iris_door_release) */
 void *RpGeometryForAllMaterials(void *geometry, void *callback, void *data);   /* 0x21eeb8: calls callback(material, data) for each material (verified use: model_for_each_material) */
 void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
 RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
@@ -112,9 +114,9 @@ void RpHAnimHierarchyUpdateMatrices(void *hierarchy);            /* 0x215e00 */
 int RpUserDataArrayGetNumElements(void *array);                         /* 0x1f6b20 */
 void RtQuatConvertFromMatrix(float *quat, void *matrix);                                           /* 0x26e4d0 */
 void RtQuatRotate(float *quat, float *axis, float angle, int combine);   /* 0x26e0b8 */
-int RwBBoxContainsPoint(void *box, RwV3d *point) AT(0x23fb68);
-void RwCameraSetFarClipPlane(void *camera, float distance) AT(0x2420d0);
-void RwCameraSetNearClipPlane(void *camera, float distance) AT(0x241ff8);
+int RwBBoxContainsPoint(void *box, RwV3d *point);
+void RwCameraSetFarClipPlane(void *camera, float distance);
+void RwCameraSetNearClipPlane(void *camera, float distance);
 int RwEngineGetCurrentVideoMode(void);
 void RwEngineGetVideoModeInfo(RwVideoMode *info, int mode);           /* fills *info for the mode (verified use: camera_set_view_window) */
 void RwCameraSetViewWindow(void *camera, RwV2d *window);              /* args verified from the call */
@@ -140,9 +142,9 @@ void *rw_frameanim_track_get_rotation_key(void *track, int index);              
 void rw_frameanim_track_set_translation_key(void *track, int index, void *position);   /* 0x219e20 */
 void *rw_frameanim_track_get_translation_key(void *track, int index);             /* 0x219ee0 */
 void RwFrameForAllObjects(void *frame, void *callback, void *data);     /* 0x2430e8 */
-void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix) AT(0x23c788);
+void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix);
 void RwMatrixMultiply(RwMatrix *dst, void *a, void *b);      /* 0x23d018: args inferred */
-void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix) AT(0x23f4a0);
+void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix);
 
 /* The block RxPipelineExecute is given (at +0xc), which rw_im3d_get_stash
  * hands out (offsets verified from the stores in shadow_blend_projected and
@@ -166,6 +168,14 @@ typedef struct PipelineStash {
  * (names from the export; argument lists inferred from the calls). */
 int RwRenderStateGet(int state, void *value);                  /* 0x23b820: stores the state's value at *value */
 int RwRenderStateSet(int state, int value);                    /* 0x23b848 */
+extern void *capture_camera AT(0x410100);   /* the screen capture's camera (verified: capture_create stores it, capture_destroy clears it) */
+extern void *capture_raster AT(0x410104);   /* its raster, capture_get_raster's word (verified) */
+int capture_create(int a0, int a1, int a2);                                                         /* 0x18a8f8: makes the capture raster (a0..a2 are RwRasterCreate's first three arguments, passed on untouched; inferred), frame and camera; 0 on success, 1 on failure (verified) */
+void capture_destroy(void);                                    /* 0x18a9e0 */
+void *RwCameraCreate(void);
+void *RwCameraDestroy(void *camera);
+void *RpAtomicInstance(void *atomic);   /* builds the atomic's draw data (verified use: actor_atomic_preinstance_cb; result unused) */
+void *RwRasterDestroy(void *raster);
 int capture_get_raster(void);                                  /* 0x18a8e8: the word at 0x410104, the screen capture's raster (verified: its definition; the name is the export's) */
 int RwIm2DRenderPrimitive(int primitive, void *vertices, int count);   /* 0x23b8d0 */
 float RwIm2DGetFarScreenZ(void);                               /* 0x23b810 */
@@ -215,13 +225,14 @@ typedef struct RwCamera {
 /* The overlay pass's RenderWare calls (ui_camera_begin, hud_end; arguments verified from the calls). */
 typedef struct RwRGBAReal { float red, green, blue, alpha; } RwRGBAReal;   /* 16 bytes */
 typedef struct RwBBoxBounds { RwV3d sup; RwV3d inf; } RwBBoxBounds;       /* a world's bounds as RpWorldCreate reads them */
-void *RwRasterCreate(int width, int height, int depth, int type) AT(0x245890);
-void *RwRasterSubRaster(void *sub, void *raster, void *rect) AT(0x245a48);
-void *RwCameraSetViewOffset(void *camera, RwV2d *offset) AT(0x241e28);
-void *RpWorldCreate(RwBBoxBounds *bounds) AT(0x223a38);
-void *RpWorldAddCamera(void *world, void *camera) AT(0x2254a0);
-void *RpWorldRemoveCamera(void *world, void *camera) AT(0x225430);
-int RpWorldDestroy(void *world) AT(0x223898);
-void rw_sky2_texcache_lock_raster(void *raster, int a1) AT(0x25f5c8);   /* the PS2 driver's raster lock (inferred) */
+void *RwRasterCreate(int width, int height, int depth, int type);
+void *RwRasterSubRaster(void *sub, void *raster, void *rect);
+void *RwCameraSetViewOffset(void *camera, RwV2d *offset);
+void *RpWorldCreate(RwBBoxBounds *bounds);
+void *RpWorldAddCamera(void *world, void *camera);
+void *RpWorldRemoveCamera(void *world, void *camera);
+int RpWorldDestroy(void *world);
+void rw_sky2_texcache_lock_raster(void *raster, int a1);   /* the PS2 driver's raster lock (inferred) */
 
+void *RpGeometryForAllMeshes(void *geometry, void *callback, void *data);   /* 0x21ef90: calls callback(mesh, 0 [open], data) for each mesh (verified use: automap_load_floor_geometry) */
 #endif

@@ -104,6 +104,7 @@ extern Actor *controlled_actor AT(0x410124);
  * argument roles are inferred from armor_charger_message. */
 void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
 int scriptent_use_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x102460 */
+void scriptent_init_common(Actor *actor);   /* 0x102900: the sets state 1 (verified: its definition); armor_charger_init tail-calls it */
 int armor_charger_serialize(Actor *actor, int mode, char *buffer);   /* 0x12fa98 */
 
 #define ACTOR_OWNER(actor) (*(Actor **)((char *)(actor) + 0xa0))   /* an actor it reports to (inferred) */
@@ -186,5 +187,21 @@ typedef struct HoloTargetData {
     float timer;                 /* +0x30 (inferred) */
 } HoloTargetData;
 #define HOLO_TARGET_DATA(actor) ((HoloTargetData *)((char *)(actor) + 0x168))
+
+void automap_marker_init(Actor *actor);               /* 0x12dd08 */
+void automap_marker_fire(Actor *actor);               /* 0x12dd10 */
+void automap_marker_update(Actor *actor);             /* 0x12dd28 */
+int automap_marker_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x12dd88 */
+int automap_marker_serialize(Actor *actor, int mode, char *buffer);   /* 0x12ddb8 */
+void particle_container_init(Actor *actor);           /* 0x12de28 */
+
+/* The hive (hive_update): releases swarms and sends attackers (args inferred from hive_update's calls). */
+void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e);   /* 0x144e48: the floats are hive data +0x18 and +0x14, the words +0x1c, +0x20 and +0x24 */
+int hive_send_attacker(Actor *hive, Actor *target);   /* 0x145118: nonzero when an attacker was sent */
+void hive_init(Actor *actor);                         /* 0x12fb28 */
+void hive_update(Actor *actor);                       /* 0x12fb40 */
+void biogrowth_init(Actor *actor);                    /* 0x12f840 */
+void biogrowth_release(Actor *actor);                 /* 0x12f9c8 */
+void armor_charger_init(Actor *actor);                /* 0x12f9d0 */
 
 #endif

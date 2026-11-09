@@ -44,7 +44,7 @@ extern float lightning_sound_fade AT(0x410744);
 
 void lightning_update(Actor *actor);                                                  /* 0x1d3820 */
 /* What a bolt segment strikes (inferred from function-notes): writes the actor to *hit. */
-void lightning_segment_hit(Actor *actor, RwV3d *start, RwV3d *end, Actor **hit, RwV3d *point, RwV3d *normal) AT(0x1d3620);
-float segment_param_xz(RwV3d *start, RwV3d *end, RwV3d *point) AT(0x1d3758);   /* the closest point's fraction along start -> end in x and z (inferred) */
+void lightning_segment_hit(Actor *actor, RwV3d *start, RwV3d *end, Actor **hit, RwV3d *point, RwV3d *normal);
+float segment_param_xz(RwV3d *start, RwV3d *end, RwV3d *point);   /* the closest point's fraction along start -> end in x and z (inferred) */
 
 #endif

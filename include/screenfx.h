@@ -51,5 +51,17 @@ typedef struct ScreenStatic {
     float strength;              /* +0x18 */
 } ScreenStatic;
 extern ScreenStatic screen_static AT(0x364d60);
+void static_reset(void);   /* 0x1ba088: clears the screen static (28 bytes at 0x364d60; inferred) */
+
+/* The motion blur's state (motion_blur_set 0x1ba0f8 stores it; roles inferred, offsets verified). */
+typedef struct MotionBlur {
+    int active;                  /* +0x00 set to 1 by motion_blur_set */
+    float target;                /* +0x04 the first argument (strength to reach; inferred) */
+    float from;                  /* +0x08 copy of the +0x0c value at the call (strength to blend from; inferred) */
+    float current;               /* +0x0c the current strength (inferred; read only) */
+    float duration;              /* +0x10 the second argument (duration; inferred) */
+    float duration_copy;          /* +0x14 the second argument again (inferred) */
+} MotionBlur;
+extern MotionBlur motion_blur AT(0x364d80);
 
 #endif

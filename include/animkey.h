@@ -26,7 +26,7 @@ typedef struct StdKeyFrame {
     float trans[3];              /* +0x18 */
     char pad_24[0x0c];           /* +0x24 open */
 } StdKeyFrame;
-void RpHAnimStdKeyFrameAdd(StdKeyFrame *out, StdKeyFrame *a, StdKeyFrame *b) AT(0x214878);
+void RpHAnimStdKeyFrameAdd(StdKeyFrame *out, StdKeyFrame *a, StdKeyFrame *b);
 
 void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey *b);   /* 0x1d2048 */
 

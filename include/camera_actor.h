@@ -120,8 +120,9 @@ static __inline__ void camera_vu0_normalize(RwV3d *v)
     v->x = t[0]; v->y = t[1]; v->z = t[2];
 }
 
-float actor_distance_xz(Actor *a, Actor *b) AT(0x1922a0);   /* flat distance between two actors (the name is the export's) */
-void camera_jitter(float scale, int range) AT(0x19fbb0);   /* shakes the RenderWare view offset by a random x and y (the port's notes; args by register) */
+float actor_distance_xz(Actor *a, Actor *b);   /* flat distance between two actors (the name is the export's) */
+void actor_point_ahead(RwV3d *out, Actor *actor, float distance);   /* 0x192d00: writes to *out the point `distance` ahead of the actor along its forward vector, from its position (a0 is the output pointer, as a hidden struct return would be; nothing is returned: v0 is left unset; verified) */
+void camera_jitter(float scale, int range);   /* shakes the RenderWare view offset by a random x and y (the port's notes; args by register) */
 /* camera_update's swap: a camera queued to take over (verified use; roles inferred). */
 extern CameraActor *camera_queued_current AT(0x40f610);   /* the scene_camera_current to restore when the swap happens */
 extern CameraActor *camera_queued_release AT(0x40f614);   /* likewise scene_camera_release */

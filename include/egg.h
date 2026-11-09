@@ -44,12 +44,35 @@ extern float egg_ground_y AT(0x4111b4);              /* the height the first sac
 extern float egg_player_y AT(0x4111b8);              /* the player's height when the sacks were dropped (egg_sacks_drop; verified) */
 extern int egg_hatchling_count AT(0x4111bc);         /* live hatchlings (egg_hatchling_delete; verified use) */
 extern void (*egg_hatchling_callback)(Actor *) AT(0x4111c0);   /* run when a hatchling is removed (verified; argument open) */
+extern int egg_unknown_4111c4 AT(0x4111c4);       /* cleared by egg_state_clear; use open */
 extern float egg_drop_timer AT(0x4111c8);            /* ticked down by 1/30 each update of the first sack (verified; role open) */
+
+/* The egg spawners (egg_spawner_*; the actors that throw eggs): 32 registered at most. Their counters are the
+ * originals' own gp-relative words (declared OWN in the files that use them): 0x40f6d0 egg_spawner_count,
+ * 0x40f6d4 egg_launch_count, 0x40f6d8 egg_manager_state. */
+typedef struct EggSpawnerSlot {
+    Actor *spawner;              /* +0x00 a registered spawner (egg_spawner_init; verified) */
+    int used;                    /* +0x04 nonzero once egg_spawner_manager picked it for a launch (verified) */
+} EggSpawnerSlot;
+extern Actor *egg_launch_table[32] AT(0x412640);       /* the egg of each launch slot; 0 free (egg_spawner_launch stores, egg_spawner_manager refills; verified) */
+extern EggSpawnerSlot egg_spawner_table[32] AT(0x4126c0);   /* the registered spawners (egg_spawner_init; verified) */
+#define EGG_MANAGER_IDLE 0         /* egg_manager_state values (egg_spawner_message, egg_spawner_manager; verified) */
+#define EGG_MANAGER_RUNNING 1
+#define EGG_MANAGER_DONE 2
 
 extern unsigned char egg_burst_colour_a[4] AT(0x40f6e0);   /* the colours of a sack's burst explosion (verified use: egg_sack_burst) */
 extern unsigned char egg_burst_colour_b[4] AT(0x40f6e8);
 extern Actor *egg_last_hatchling AT(0x40f700);        /* the latest hatchling egg_sack_burst made (verified store; use open) */
 
+void egg_state_clear(void);                           /* 0x12f7d8 */
+int egg_spawner_launch(Actor *spawner, int slot);     /* 0x12de40 */
+int egg_spawner_pick(void);                           /* 0x12dfe0 */
+void egg_spawner_init(Actor *spawner);                /* 0x12e078 */
+void egg_spawner_manager(void);                       /* 0x12e0f8 */
+void egg_spawner_update(Actor *spawner);              /* 0x12e220 */
+int egg_spawner_message(Actor *spawner, Actor *sender, int message, int *data);   /* 0x12e440 */
+void egg_list_clear(void);                            /* 0x12e4c0 */
+void egg_sack_init(Actor *sack);                      /* 0x12e5a8 */
 void egg_hatchling_delete(Actor *hatchling);          /* 0x12e578 */
 void egg_sack_fall(Actor *sack);                      /* 0x12e660 */
 int egg_sack_slot(Actor *sack);                       /* 0x12e808 */

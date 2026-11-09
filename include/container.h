@@ -95,4 +95,5 @@ int examine_serialize(Actor *actor, int mode, char *buffer);    /* 0x101e78 */
 /* strings_res (the string table) is declared in screen.h, included above. */
 int sprintf(char *buffer, const char *format, ...);
 
+void container_init(Actor *actor);                         /* 0x100ec0 */
 #endif

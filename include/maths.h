@@ -118,5 +118,12 @@ int segment_cross_2d(RwV3d *a0, RwV3d *a1, RwV3d *b0, RwV3d *b1, float *out);   
 RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k);   /* 0x1b9778 */
 float vec3_distance(RwV3d *a, RwV3d *b);   /* 0x1e1f60 */
 void vec_rotate_y_table(RwV3d *v, float angle);   /* 0x1e2220: rotates v about y by an angle in radians through the sin/cos tables; y becomes 0 (verified) */
+void maths_tables_init(void);   /* 0x1b7860: resets VU0 and VIF0, then builds the tables (inferred) */
+void maths_init_nothing(void);  /* 0x1b7880: empty (verified) */
+void trig_tables_init(void);    /* 0x1b7780 */
+void vu0_vif0_reset_and_load_defaults(void);   /* 0x278bf0 (inferred) */
+void matrix_rotate_x(RwMatrix *out, RwMatrix *in, float angle);   /* 0x1b8e70: matrix_turn_x with the angle in radians (verified) */
+void matrix_rotate_y(RwMatrix *out, RwMatrix *in, float angle);   /* 0x1b8ff8: matrix_turn_y with the angle in radians (verified) */
+void matrix_scale(RwMatrix *out, RwMatrix *in, float factor);     /* 0x1b93c8: the 3x3 part scaled by factor, the rest copied (verified) */
 
 #endif

@@ -59,6 +59,7 @@ void sound_duck_apply(int slot);                      /* 0x156008: ducks the gro
 /* 0x155e28: stops the sounds of `owner` (a track serial) whose category is
  * `category` (0x265 matches any), fading over `seconds` (x 1000 ms; verified). */
 void sound_stop_matching(int owner, int category, float seconds);
+void sound_move_actor_voices(int handle, RwV3d *to);   /* 0x156388: moves the voices of the sound `handle` to a position (args from actor_sound_move; role inferred) */
 int sound_actor_playing(int sound);
 void voice_over_tick(void);
 void sound_reap_finished(void);

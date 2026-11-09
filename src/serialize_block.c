@@ -14,8 +14,8 @@ int serialize_block(Actor **field, char *buffer, int mode)
     used = serialize_u32(&id, buffer, mode);
     if ((mode & 2) && id) {
         for (i = 0; i < *actor_list_count; i++) {
-            if (OFS(actor_list_at(&actor_list, i), int, 0x28) == id)
-                *field = actor_list_at(&actor_list, i);
+            if (OFS(actor_list_at(&actor_list_pool, i), int, 0x28) == id)
+                *field = actor_list_at(&actor_list_pool, i);
         }
     }
     return used;

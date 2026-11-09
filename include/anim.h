@@ -181,6 +181,7 @@ float anim_clip_length(AnimState *anim);                  /* 0x19deb8: the playi
 void model_instance_free(AnimState *anim);                /* 0x1c1ce0 */
 void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags);   /* 0x1c1a48: args inferred */
 void anim_init_record(AnimState *anim, RwV3d *start);     /* 0x19dba0: args inferred */
+void *model_instance_bounds(AnimState *anim, void *out, void *clump, unsigned int class_flags);   /* 0x1c1b80: builds the model instance of a clump into the record (and measures its box into *out; args from actor_build_model_instance, roles inferred); returns the instance (stored at AnimState.clump) */
 void anim_set_root_matrix(AnimState *anim, RwMatrix *m);  /* 0x19d880 */
 void anim_set_clip(AnimState *anim, int clip, int mode);
 void anim_advance(AnimState *anim, int a1, float dt, float upper_dt);

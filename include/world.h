@@ -31,7 +31,7 @@ typedef struct WorldSection {    /* 0xb0 bytes (verified) */
 /* The 32 sections, indexed by section number (verified). */
 extern WorldSection *world_sections AT(0x410978);
 
-int section_build(int section, int a1) AT(0x1e89b0);   /* builds a section's world; the second argument 0 here (open) */
+int section_build(int section, int a1);   /* builds a section's world; the second argument 0 here (open) */
 void section_build_if_unbuilt(int section);   /* 0x1e9148: builds the section when it is a valid index (not -1) and not loaded yet (verified) */
 
 #endif

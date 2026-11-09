@@ -44,5 +44,16 @@ extern ShieldEffect shield_effects[4] AT(0x3647b0);
 
 void shield_flash_timers_update(void);   /* 0x1b9ad8 */
 void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c);   /* 0x1b9d18: starts a flash on the actor's shield effect (verified: its definition) */
+void shield_effects_clear(void);   /* 0x1b9ac0: clears the 4 effects (1456 bytes; inferred) */
+
+/* The first 0x18 bytes of a ShieldEffect and its word at +0xb8, as shield_effect_attach 0x1b9e28 sets them (verified offsets, roles inferred from its arguments). */
+typedef struct ShieldEffectParams {
+    float a;                     /* +0x00 the first float argument (role open) */
+    float colour[4];             /* +0x04 the colour's four bytes as floats: red (byte 0), green, blue, alpha (byte 3) of the packed argument */
+    unsigned int flash_count_copy;   /* +0x14 the flash count again */
+} ShieldEffectParams;
+#define SHIELD_EFFECT_PARAMS(effect) ((ShieldEffectParams *)(effect))
+#define SHIELD_EFFECT_B(effect) (*(float *)((char *)(effect) + 0xb8))      /* the second float argument (role open) */
+#define SHIELD_EFFECT_ATOMIC(effect) (*(void **)((char *)(effect) + 0x164))   /* the atomic given to shield_effect_attach (verified store; use open) */
 
 #endif

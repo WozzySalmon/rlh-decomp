@@ -154,4 +154,65 @@ void automap_legend_draw(AutomapList *list);  /* 0x1670a8 */
 void automap_label_draw(char *text, RwV3d *position);   /* 0x167168: turns *position into the screen position as it goes (verified) */
 void automap_labels_draw(AutomapList *list);  /* 0x1674b8 */
 
+/* Batch 10 additions (0x164168-0x1666c0). */
+#include "dma.h"
+/* A RenderWare material as the whiten callback uses it (only what it touches). */
+typedef struct AutomapColour { unsigned char red, green, blue, alpha; } AutomapColour;
+typedef struct AutomapSurface { float ambient, specular, diffuse; } AutomapSurface;   /* +0x00, +0x04, +0x08 (verified) */
+typedef struct AutomapMaterial {
+    char unknown_00[0x04];       /* open */
+    AutomapColour colour;        /* +0x04 (verified) */
+    char unknown_08[0x04];       /* open */
+    AutomapSurface surface;      /* +0x0c (verified) */
+} AutomapMaterial;
+/* The floors and the automap's globals that follow them, as the original's code reaches them: one object from 0x2e03c0
+ * (the functions of batch 10 address them as offsets from one `lui`; the same bytes as automap_floors, automap_scale ...
+ * automap_floor above, which stay for the older files). Offsets verified from the disassembly. */
+typedef struct AutomapFloorTable {
+    AutomapFloor floors[11];     /* +0x0000 */
+    float scale;                 /* +0x1474 = automap_scale */
+    int room_id;                 /* +0x1478 = automap_room_id */
+    float pan_x;                 /* +0x147c = automap_pan_x */
+    float pan_y;                 /* +0x1480 = automap_pan_y */
+    int opened;                  /* +0x1484 = automap_opened */
+    int floor_count;             /* +0x1488 floors loaded (verified) */
+    int floor_index;             /* +0x148c = automap_floor_index */
+    AutomapFloor *floor;         /* +0x1490 = automap_floor */
+} AutomapFloorTable;
+extern AutomapFloorTable automap_floor_table AT(0x2e03c0);
+extern char automap_render_init_packet[] AT(0x2b1c00);   /* the fixed DMA packet automap_init_render_state sends (open: contents) */
+void automap_init_render_state(void);             /* 0x164168 */
+void *automap_material_whiten(AutomapMaterial *material);   /* 0x164fa8: a RpGeometryForAllMaterials callback (verified) */
+AutomapPart *automap_paint_vertices(AutomapPart *mesh, int unused, AutomapGeometry *geometry);   /* 0x164ff8: a RpGeometryForAllMeshes callback (verified) */
+AutomapPart *automap_mesh_count(AutomapPart *mesh, int unused, int *count) AT(0x1650c8);   /* unnamed, merged into automap_paint_vertices' export: *count += 1, returns the mesh (verified: disassembly) */
+void automap_list_init_empty(void);               /* 0x165c40 */
+void automap_save_vertex_colours(void);           /* 0x165cd8 */
+
+void automap_state_drop(void);                  /* 0x168060 (no arguments; role open) */
+void automap_state_restore(int state);           /* 0x168140: the argument is game_state (verified: automap_load) */
+void automap_restore_vertex_colours(void);       /* 0x167528: copies the saved vertex colours back into each floor's geometry (the port's notes) */
+/* The floor geometry's morph target list, which the load reads the raw vertices from (RenderWare's RpGeometry: +0x68, then +0x14 of
+ * the first target; verified offsets, roles inferred). */
+typedef struct AutomapMorphTarget {
+    char unknown_00[0x14];       /* open */
+    RwV3d *vertices;             /* +0x14 (verified) */
+} AutomapMorphTarget;
+typedef struct AutomapGeometryMorphs {
+    char unknown_00[0x68];       /* open */
+    AutomapMorphTarget *morph_targets;   /* +0x68 (verified) */
+} AutomapGeometryMorphs;
+void automap_load_floor_geometry(void);           /* 0x1666c0 */
+void automap_build_grid(void);                   /* 0x165d68 */
+void automap_build_rooms(void);                  /* 0x1660e8 */
+int automap_segments_cross(RwV2d *a0, RwV2d *a1, RwV2d *a2, RwV2d *a3);   /* 0x164908: 1 when segment a0-a1 crosses segment a2-a3 (verified) */
+/* What automap_build_rooms hands the mesh callback: the floor's rooms, parts and their counts, from AutomapFloor +0x1cc (verified:
+ * the callback is given &floor->rooms). While rooms are being built a room's first word holds the material it was made from. */
+typedef struct AutomapRoomBuild {
+    AutomapRoom *rooms;          /* +0x00 (verified) */
+    AutomapPart **parts;         /* +0x04 (verified) */
+    unsigned short room_count;   /* +0x08 (verified) */
+    unsigned short part_count;   /* +0x0a (verified) */
+} AutomapRoomBuild;
+AutomapPart *automap_room_mesh_match(AutomapPart *mesh, int unused, AutomapRoomBuild *build);   /* 0x164ed8: a RpGeometryForAllMeshes callback (verified) */
+int automap_tri_box(RwV3d *a, RwV3d *b, RwV3d *c, RwV2d *box_min, RwV2d *box_max);   /* 0x164a50: 1 when the triangle (the x and y of its three vertices) overlaps the box (verified: disassembly; the port's note) */
 #endif

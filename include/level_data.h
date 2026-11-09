@@ -129,6 +129,19 @@ extern int level_table_20_count AT(0x41094c);            /* header +0x24 (verifi
 extern int level_font_word AT(0x41040c);                 /* header +0x3c (verified; role open) */
 extern char *decl_table AT(0x41014c);                                 /* header +0x18: the level's actor declarations (the export names it) */
 
+/* One actor declaration of decl_table, 0x130 bytes (the fields the spawners read; verified from actor_spawn_from_record and actor_spawn_level_declarations, the rest open). */
+typedef struct ActorDeclaration {
+    float rotation[4];           /* +0x00 the orientation quaternion (quat_to_matrix's input; verified) */
+    RwV3d position;              /* +0x10 (verified: passed as actor_create's position) */
+    char unknown_1c[0x04];
+    int kind;                    /* +0x20 the actor's kind (verified: actor_create's first argument) */
+    unsigned int flags;          /* +0x24 bit 0 set: never created (verified: actor_spawn_level_declarations) */
+    char unknown_28[0x08];
+    char data[0x0c];             /* +0x30 the kind data actor_create copies (its address is passed; length open) */
+    int exclusion;               /* +0x3c the second argument actor_declaration_excluded is given (verified use; role open) */
+    char unknown_40[0xf0];
+} ActorDeclaration;              /* 0x130 bytes (verified: the loop stride) */
+
 void triggers_load(int offset, int count, void *base);   /* 0x19ead0: sets up the trigger list from the block at offset (arguments from level_data_load; roles inferred) */
 void paths_load(int paths, int count, void *base);       /* 0x1cb780: the level's paths (arguments from level_data_load; roles inferred) */
 void creature_level_data_hook(int a0, int a1);           /* 0x125f50: empty (the port's notes) */
@@ -175,5 +188,16 @@ extern int global_ctor_table[] AT_ABS(0x3f4ac4);   /* word 0: the number of cons
 void crt_run_global_dtors(void);        /* 0x1eb5f0 */
 void crt_run_global_ctors(void);        /* 0x1eb648 */
 void crt_run_global_ctors_once(void);   /* 0x1eb6f8 */
+int actor_declaration_excluded(int a0, int a1, int a2, int a3);   /* 0x1b7070: returns 1 when a3 is 0 (verified); the caller passes 1 */
+void loading_statics_init(void);   /* 0x1b6538: the counting loops of a 31 x 30 array constructor whose body is empty (inferred) */
+/* The loading screen's picture file name, set by loading_image 0x1b6580 (verified). */
+extern const char *loading_image_name AT(0x4112b4);
+/* The four default loading pictures' names, picked by the update counter (verified: loading_image). */
+extern const char *loading_default_images[4] AT(0x35e718);
+const char *loading_image(void);   /* 0x1b6580: picks the loading picture for the game state: chapter openers 13, 16, 19, 26, 33, 40, 47, 59 have their own, any other state one of the four defaults by the update counter's low two bits; returns its file name (verified) */
+/* The loading bar's colours, 4 bytes each (loading_progress_draw 0x1b67a0 copies them to its stack; roles inferred from which draw call gets which). */
+typedef struct BarColour { unsigned char c[4]; } BarColour;   /* 4 bytes, byte-aligned: copied with lwl/lwr */
+extern BarColour loading_bar_fill_colour AT_ABS(0x4104a0);
+extern BarColour loading_bar_outline_colour AT_ABS(0x4104a8);
 
 #endif

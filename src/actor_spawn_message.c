@@ -21,7 +21,7 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
             d->last_spawn = 0;
         } else {
             for (i = 0; i < *actor_list_count; i++) {
-                a = actor_list_at(&actor_list, i);
+                a = actor_list_at(&actor_list_pool, i);
                 if (SPAWNED_BY(a) == actor && !(a->flags & 1))
                     actor_send_message(a, sender, 0x12, 0, 0);
             }
@@ -45,7 +45,7 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
         *reply = spawn_copy(actor, (int)data);
     } else if (d->busy) {
         for (i = 0; i < *actor_list_count; i++) {
-            a = actor_list_at(&actor_list, i);
+            a = actor_list_at(&actor_list_pool, i);
             if (SPAWNED_BY(a) == actor && SPAWN_HEALTH(a) > 0 && !(a->flags & 1)) {
                 actor_send_message(a, sender, message, (int)data, reply);
                 return 1;

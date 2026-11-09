@@ -25,6 +25,7 @@ typedef struct SpecialItemData {
  * whose word at +0x188 is the effect special_item_message starts. */
 typedef struct EffectContainer { char unknown_00[0x188]; int effect; char unknown_18c[0x24]; int breath_effect; /* +0x1b0 the effect player_state_machine starts at joint 3000 for Nick's breath (verified use; role inferred) */ int hit_effect; /* +0x1b4 the effect npc_message starts on a wounded character (verified use; role inferred) */ int blood_effect; /* +0x1b8 the effect creature_on_hit starts on a wounded creature (verified use; role inferred) */ } EffectContainer;
 extern EffectContainer *effect_container AT(0x40f6fc);
+extern void *effect_container_data AT(0x40f6cc);   /* the container actor's data block (actor +0x168; particle_container_init; verified store, readers open) */
 
 /* The text screen special_item_message pushes (screen 0x2a), chosen by the
  * item: a record at 0x2b8b50 + 0x18 * (type - 0x111) (verified addresses;

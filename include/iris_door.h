@@ -40,5 +40,9 @@ int iris_door_serialize(Actor *actor, int mode, char *buffer);   /* 0x1b6160 */
 int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x1b6220 */
 void iris_door_contact(Actor *door, Actor *other);   /* 0x1b5c28: an actor touching the door: if it crossed the door's plane since its last position, moves it back along the bounce (the port's notes: inferred) */
 void iris_door_deform(IrisDoorDeform *deform, void *clump);   /* 0x1b5538: reshapes the door's clump for its opening (args inferred from iris_door_update) */
+void iris_door_init(Actor *actor);           /* 0x1b5170 (arguments inferred) */
+void iris_door_release(Actor *actor);        /* 0x1b60a8: removes and destroys the door's clump, geometry and first material, and frees its deform slot (inferred) */
+void iris_door_blade_dirs(IrisDoorDeform *deform);   /* 0x1b4a38: fills the record's 30 unit directions around a circle (the port's notes: inferred) */
+void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha);   /* 0x1b4b50: builds the door's disc mesh (5 rings of 30 vertices) and makes its clump; the third argument is 128 or 255 (iris_door_init passes 128 when data word 28 is set, else 255; roles inferred) */
 
 #endif

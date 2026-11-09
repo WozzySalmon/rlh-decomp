@@ -69,4 +69,5 @@ unsigned int mem_layer_pop(int layer);                      /* 0x1bc848: returns
 
 void *menu_alloc(int size);                                  /* 0x1ae3e0: the export's name; memory from the current layer (inferred) */
 void mem_free_any(void *pointer);                           /* 0x1ae3d8 (role inferred from matanim_load: frees a menu_alloc block) */
+void *mem_realloc_tracked(void *block, int size);   /* 0x1bb8e8 (arguments from automap_build_rooms; roles inferred) */
 #endif

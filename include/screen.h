@@ -16,7 +16,7 @@ struct RpAtomic;
 
 /* Pad bits that came down this update (named by the export); bit 0x40 is
  * Cross, 0x1000 / 0x4000 are the D-pad's up / down (verified). */
-extern unsigned int pad_pressed AT(0x34fec8);   /* the export names it; AT keeps the compiler from loading it in a branch delay slot */
+extern unsigned int pad_pressed AT_ABS(0x34fec8);   /* the export names it; AT keeps the compiler from loading it in a branch delay slot */
 /* The game's update counter: one per 30 Hz update while the sub-mode is 0
  * or -1 (verified: frame_draw_world note). */
 /* Three analog axes the main menu reads for its idle clock (inferred). */
@@ -158,6 +158,7 @@ extern CardPrompt card_prompt_state AT(0x41e620);
 extern char *strings_res AT(0x410770);
 
 int sceCdReadClock(void *clock);              /* library: fills 8 bytes with the disc clock */
+void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float v0, float u1, float v1);   /* 0x1d0f18: fills sprite slot's vertices over the rectangle, uv corners (inferred) */
 void screen_sprite_draw(int index);           /* 0x1d1148: draws the sprite in table slot index (inferred) */
 int screen_depth(void);                    /* 0x16f0e8: how many screens are stacked (inferred) */
 void card_prompt(char *text, int style, int c, int d);   /* 0x17ba98 */

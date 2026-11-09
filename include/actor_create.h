@@ -38,6 +38,17 @@ Actor *actor_create(int kind, int type, RwV3d *pos, RwMatrix *matrix, void *data
 void actor_destroy(Actor *actor, int flags);                 /* 0x18b130 */
 void actor_free_model(Actor *actor);                         /* 0x18b180 */
 void actor_create_body(Actor *actor);                        /* 0x18b1f8 */
+void persist_clear_slot_flags(void);                         /* 0x18aef8 */
+void persist_slots_clear(void);                              /* 0x18b008 */
+void actor_kind_counts_reset(void);                          /* 0x18b040 */
+void level_reset_actors(void);                               /* 0x18b0b8 */
+void actors_free_all_and_player(void);                       /* 0x18b108 */
+void actors_free_all(void);                                  /* 0x18be30 */
+void actor_build_model_instance(Actor *actor, void *clump);  /* 0x191180: like actor_change_model but from a clump (verified) */
+int actor_spawn_level_declarations(void);                    /* 0x18bd00: returns how many actors it made (verified) */
+void trigger_clear_all(void);                                /* 0x192f90 */
+void camera_targets_reset(void);                             /* 0x193138 */
+struct RpAtomic *actor_atomic_preinstance_cb(struct RpAtomic *atomic);     /* 0x18e5c8: returns its argument (verified) */
 
 /* 0x18b530: fills a fresh actor (position, matrix rows, kind data copied to +0x168, kind, type; type 0 takes data+0x0c); returns the actor (verified). */
 Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int kind, int type);

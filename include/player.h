@@ -188,7 +188,7 @@ int player_fire_button_state(void);                     /* 0x13b040 */
 void player_scope_camera_end(void);                     /* 0x13cf80 */
 float heading_step_down(float from, float to, float rate);   /* 0x13d408 */
 float heading_step_up(float from, float to, float rate);     /* 0x13d4b0 */
-float fmodf(float x, float y) AT(0x282ac0);
+float fmodf(float x, float y);
 float atan2f(float y, float x);   /* libm 0x282820 */
 extern int player_dodge_direction AT(0x40f7f4);   /* which way the dodge rolls: 1 right, 2 left, 3 forward, 4 back (written by player_lockon_move with clips 0xe6 / 0xe7 / 0xe9 / 0xe8; verified writes, readers open) */
 

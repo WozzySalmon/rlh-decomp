@@ -83,5 +83,8 @@ typedef struct TimedSpawnerData {
 
 void spawner_update(Actor *actor);                     /* 0x12d798 */
 void actor_spawn_from_record(char *record);            /* 0x18bcb0: makes the actor a declaration record describes (argument inferred from spawner_update's call) */
+void spawner_contact(Actor *actor);                    /* 0x12d898 */
+int spawner_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x12d8a0 */
+void regen_point_update(Actor *actor);               /* 0x12d8a8 */
 
 #endif

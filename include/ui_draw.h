@@ -31,6 +31,9 @@ void ui_model_render(void *matrix, void *clump, int a2);   /* 0x1cfea8 */
  * record (the port's notes: texture slot above 0 is textured). */
 void screen_rect_draw(int texture, int x0, int y0, int x1, int y1, const void *colour,
                       float u0, float v0, float u1, float v1);   /* 0x1d1600 */
+/* A rectangle's outline and a filled rectangle drawn as lines, in screen pixels, with a 4-byte colour (argument roles inferred from loading_progress_draw 0x1b67a0 and hud_minigame_draw). */
+void screen_rect_outline(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0e78 */
+void screen_rect_fill_lines(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0d98 */
 
 /* The in-game menu's pages: each has a list of models (0xe0-byte records,
  * ended by a zero model) and a list of text lines (12 bytes, ended by a null
