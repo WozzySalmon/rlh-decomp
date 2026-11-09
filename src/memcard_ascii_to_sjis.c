@@ -4,9 +4,8 @@
  * running index; digits, upper and lower case are a range base plus the offset in the group (memcard_sjis_ranges).
  * `kind` and the symbol index's `bias` are held in the original's registers (a0 and v0) by pinning them, which
  * writes no instruction: no source shape reached those two registers.
- * The header's memcard_sjis_ranges address is not the one the original reads: its `addiu v1,v1,-9576` with
- * `lui v1,0x2e` is 0x2dda98, where the three {first, ascii} records sit in the file (verified: the ELF's bytes),
- * not 0x2db4a8 (zeros); a header change is proposed in the batch's results. */
+ * memcard_sjis_ranges is at 0x2dda98, the original's `lui v1,0x2e` / `addiu v1,v1,-9576`, where the three {first,
+ * ascii} records sit in the file (verified: the ELF's bytes); the header said 0x2db4a8 (zeros) until pass 2, batch 038. */
 #include "movie.h"
 
 unsigned short memcard_ascii_to_sjis(unsigned char ch)
