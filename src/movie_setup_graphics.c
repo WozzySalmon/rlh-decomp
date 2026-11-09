@@ -1,4 +1,4 @@
-/* movie_setup_graphics 0x158388: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 405 words, original 405; the two clear-colour stores in the mode 1 block come in the other order (offsets 0x100 and 0x1f0)).
+/* movie_setup_graphics 0x158388: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * Sets the screen up for a movie of the given mode (0, 1 or 2; verified: disassembly, roles inferred) and returns 1;
  * returns 0 at once when a movie is already set up (movie_active, a gp-relative word of this file). Stops the vblank
  * handler, saves the scratchpad, allocates the movie buffers, then per mode resets the GS and fills the screen,
@@ -80,8 +80,8 @@ int movie_setup_graphics(int mode)
             sceGsResetGraph(0, 1, 2, 1);
             gs_fill_screen_colour(0, 0, 0, 512, 448);
             sceGsSetDefDBuff(movie_gs_dbuff, 0, 640, 224, 1, 58, 1);
-            *(long *)(movie_gs_dbuff + 0x1f0) = 0x3f80000000000000L;
             *(long *)(movie_gs_dbuff + 0x100) = 0x3f80000000000000L;
+            *(long *)(movie_gs_dbuff + 0x1f0) = 0x3f80000000000000L;
             sceGsSetDefClear(DB_CLEAR0, 2, 1728, 1936, 640, 224, 0, 0, 0, 0, 0);
             sceGsSetDefClear(DB_CLEAR1, 2, 1728, 1936, 640, 224, 0, 0, 0, 0, 0);
             sceGsSetDefClear2(DB_CLEAR0, 2, 1728, 1936, 640, 224, 0, 0, 0, 0, 0);
