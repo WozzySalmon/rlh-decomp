@@ -75,6 +75,26 @@ label (0x410388, `card_filler_name`). Notes:
 - Prototypes declared `int` for functions that return nothing (the files fall off the end): `card_settings_load`,
   `npc_take_item`, `npc_state_crouch`, `npc_state_keep_away`, `sndcmd_check_disc_ready`.
 
+**Round 4 (2026-11-08), batches 16-20: 78 of 96 match** (16: 11 of 12, 17: 13 of 17, 18: 23 of 25, 19: 14 of 17,
+20: 17 of 25), 18 NO MATCH. All 341 matched files so far still match; every file builds and links. The lead's changes:
+- **`menu_block`** (0x2ef960, `screen.h`): the menu screens' one working block, now one global, a union of the
+  screens' views (`bytes`, `brightness`, `sound`, `controls`, `card_list`). It was five names: `menu_load_state`,
+  `brightness_menu`, `card_list`, and round 4's `sound_menu` and `controls_menu`, plus `brightness_saved` for its
+  word at +8. 34 files renamed; no file's code changed in either build (`linkhash.py`, `match_check.py`).
+- **0x40fd10** is `scheme_picker_returned` in both files that own it (it was `screen06_skip` and `screen07_exited`).
+- **`hud_scope_draw`'s second names are gone** (`scope_opaque_g`/`_b`/`_a` inside `scope_opaque_colour`, and a literal
+  address for `controlled_actor`): the original reads both absolutely in places, so they are other files' globals
+  here, as their headers declare them (359 words differ, against 317 with the workaround).
+- `anim_upper_end_cb`'s prototype is the callback's (it was `void (void)`; the file renamed it away with a `#define`),
+  and 0x19cc30 has only the export's name, `anim_frames_pose_to_keys` (`anim_clump_pose_to_keys` is gone).
+- **`clip_table_last` is `AT(0x41129c)`** (batch 20: as a plain extern the normal build of `clip_table_trim` fails, the
+  macro in a delay slot). It changed the normal build of the replay-checked `anim_clip_find` and `anim_clip_lookup`
+  (the count is reloaded in their loops, not hoisted); `swap_check.py --reaching`: SAME, both (2026-11-08).
+- Open, from the helpers: `text_layout` and `hud_lerp_colour` have their float parameter where the original's
+  scheduling says it isn't (batch 16's four draw files call them through casts); `actor_speed_scale_add` takes the
+  point in a1 too (batch 20; `actor_keep_away`, replay-checked, calls it with two); `message_box.fifth` is a function
+  pointer declared `int`; `fn.py` prints an address 0x10000 low when the base is built with `lui` and `addu`.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
