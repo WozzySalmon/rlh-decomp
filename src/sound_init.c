@@ -1,4 +1,4 @@
-/* sound_init 0x15ead0: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 234 words, original 234; scheduling and register choice only: the first loop's multiply operand registers, where the -2 and -3 mask constants of the second and third loop are loaded, and the order of two loads in the second loop)
+/* sound_init 0x15ead0: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 234 words, original 234; register choice only: the first stream loop's element size (56) and its sound_streams base are in each other's registers, and one address add's operands in the second loop are the other way round)
  * Starts the sound system (verified: disassembly; names of the configuration fields inferred). With a null
  * configuration it only calls sound_reset. Else -5 if already initialised; clears the system block and copies
  * the configuration's fields into it (the doppler scale becomes 1.0 if it was 0 or less; the stream count is the
@@ -73,17 +73,21 @@ int sound_init(SoundSetup *config)
                 stream++;
                 address += SYS(group_a_buffer);
             }
-            for (i = 0, not_claimed = -2, not_kind = -3; i < SYS(group_b_count); i++) {
+            for (i = 0; i < SYS(group_b_count); i++) {
                 SoundStream *st;
 
+                not_claimed = -2;
+                not_kind = -3;
                 sndcmd_stream_channel_buffers(channel, address, SYS(group_b_buffer));
+                address += SYS(group_b_buffer);
                 st = &sound_streams[stream++];
                 st->channel = channel;
-                address += SYS(group_b_buffer);
                 st->flags = st->flags & not_claimed & not_kind;
                 channel++;
             }
-            for (i = 0, not_kind_c = -3, not_claimed_c = -2; i < SYS(group_c_count); i++) {
+            for (i = 0; i < SYS(group_c_count); i++) {
+                not_claimed_c = -2;
+                not_kind_c = -3;
                 sndcmd_stream_channel_buffers(channel, 0, SYS(group_c_buffer));
                 sound_streams[stream].channel = channel;
                 sound_streams[stream].flags = (sound_streams[stream].flags & not_claimed_c & not_kind_c) | 4;
