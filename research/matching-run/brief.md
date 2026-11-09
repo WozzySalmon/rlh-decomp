@@ -56,12 +56,17 @@ the lead's recheck reads it):
   address is 0x416f70 - N, which `fn.py` prints): the original defined it in this file. Declare it in your file as `OWN(0x..., T name);`, under the
   name a header already gives that address if there is one. Several files may each declare the same one OWN
   (same name, same address).
+- **One address, one name:** never declare a second name, or a narrower view, for an address or a record that
+  already has one, even to match (search `include/` and `src/` for the address). A record the game uses in several
+  ways gets a union of views under its one name (as `menu_block` in `screen.h`); if one needs adding, say so under
+  "For the lead".
 - **A global reached gp-relative only in branch delay slots** is another file's: the game's assembler writes
   another file's small global gp-relative where GCC put it in a delay slot, and absolute elsewhere, and so does
   ours now. Declare it as any other file's global (`AT`); never give an address a second name to match.
 - **Every function declared once, in a header:** your function's prototype goes in its area's header (with its
   address in a comment) unless one is there; a callee without a prototype gets one in its own area's header.
-  No prototypes in `.c` files. **No `AT(...)` on a prototype of a function the export names** (its address is
+  No prototypes in `.c` files. **Search `include/` for the function's name before adding a prototype:** a second
+  one, with other parameter types, breaks every file that includes both headers. **No `AT(...)` on a prototype of a function the export names** (its address is
   known; in the normal build `AT` puts the function's definition in `.data`, and its file can't link). An
   unnamed callee gets a name and `AT(0x...)` on its prototype only while no file defines it.
 - **Structs of game data go in headers** (the area's), each field with its offset and whether it is verified,
