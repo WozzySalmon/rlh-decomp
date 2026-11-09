@@ -1,10 +1,21 @@
-/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 238 words, original 241; the logic and the stack layout are the original's but the up-vector and right-vector copies are scheduled differently (the original loads the three components before storing any) and the floor-snap stores come out in another order, which shifts the rest). Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
+/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 241 words, original 241; every
+ * instruction is the original's, but three blocks are scheduled differently: the join after the up-vector copy (ours
+ * reloads up.x for the abs earlier and builds the deform record's address in v1, the original reloads it after the
+ * y and z stores and builds the address in v0), the floor-snap stores (pos.x, flags, p.y, pos.y, pos.z in the
+ * original against pos.x, pos.z, flags, pos.y, p.y in ours) and the first right-vector arm (the original loads all
+ * three of its components before storing any)). Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
  * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
  * plus half its word 25) and sets flag 0x2000000, stores the radius (half of word 26), the slot in word 30, the opening 0, the
  * aperture ratio word25 / word26 and the rate (1/30 over word 27) in the record, precomputes the blade directions, builds the mesh
  * (alpha 128 when word 28 is set, else 255; it prints a note first when the Bio door texture is not in the level), then finds the two world
  * sections either side of the door along its x axis (words 1 and 14, when either is unset) and registers the portal unless the trigger
- * word 7 is 255 or the two sections are the same. */
+ * word 7 is 255 or the two sections are the same.
+ *
+ * Detail the match needs (verified by match_check): the up vector's x load in the two arms is pinned to $f1. With the
+ * free choice this compiler puts it in $f0 and the register of every value in the join block after it shifts; the pin
+ * writes no instruction (card_startup_check needs the same for $3). The right vector is copied to a second local (p)
+ * before it is added and subtracted, and the record's opening is stored after its aperture ratio, as the original has
+ * those. */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"
@@ -36,11 +47,16 @@ void iris_door_init(Actor *actor)
     }
     if (actor->attach) {
         RwMatrix *m = path_point_position(actor->attach);
+        register float ux asm("$f1");
 
-        up.x = m->up.x;
+        ux = m->up.x;
+        up.x = ux;
         v = &m->up;
     } else {
-        up.x = actor->up.x;
+        register float ux asm("$f1");
+
+        ux = actor->up.x;
+        up.x = ux;
         v = &actor->up;
     }
     up.y = v->y;
@@ -67,8 +83,8 @@ void iris_door_init(Actor *actor)
     deform->radius = *(float *)&words[26] * 0.5f;
     words[30] = slot;
     *(int *)deform->unknown_200 = 1;
-    deform->opening = 0.0f;
     *(float *)deform->unknown_04 = *(float *)&words[25] / *(float *)&words[26];
+    deform->opening = 0.0f;
     deform->rate = 0.033333335f / *(float *)&words[27];
     deform->opening_drawn = -1.0f;
     iris_door_blade_dirs(deform);
@@ -83,25 +99,31 @@ void iris_door_init(Actor *actor)
         centre.y += actor->height * 0.5f;
         if (actor->attach) {
             RwMatrix *m = path_point_position(actor->attach);
-            float rz = -m->right.z, rx = -m->right.x, ry = -m->right.y;
+
+            float rz = -m->right.z;
+
+            float rx = -m->right.x;
+
+            float ry = -m->right.y;
 
             off.z = rz;
             off.x = rx;
             off.y = ry;
         } else {
-            float rx = -actor->right.x, rz = -actor->right.z, ry = -actor->right.y;
-
-            off.x = rx;
-            off.z = rz;
-            off.y = ry;
+            off.x = -actor->right.x;
+            off.z = -actor->right.z;
+            off.y = -actor->right.y;
         }
-        q.x = centre.x + off.x;
-        q.y = centre.y + off.y;
-        q.z = centre.z + off.z;
+        p.x = off.x;
+        p.y = off.y;
+        p.z = off.z;
+        q.x = centre.x + p.x;
+        q.y = centre.y + p.y;
+        q.z = centre.z + p.z;
         words[1] = world_section_at_fn(&q, -1);
-        q.x = centre.x - off.x;
-        q.y = centre.y - off.y;
-        q.z = centre.z - off.z;
+        q.x = centre.x - p.x;
+        q.y = centre.y - p.y;
+        q.z = centre.z - p.z;
         words[14] = world_section_at_fn(&q, -1);
     }
     if (words[7] != 255 && words[1] != words[14])
