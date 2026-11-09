@@ -1,4 +1,4 @@
-/* scriptent_make_room_under_cap 0x1030a8: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 88 words, original 91; the data pointer and the section index swap registers (original: a1 and a3, ours a3 and a1), and the epilogue: the original ends `slt; beq v0,zero; ld ra; li v0,1` and returns 1 from the first test with `bne; li v0,1`, ours returns the slt result).
+/* scriptent_make_room_under_cap 0x1030a8: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 89 words, original 91; the end only: ours normalises the room test with `sltu v0,zero,v0` and leaves through one epilogue (`bne v0,zero,end; sltu`, then `sltu; ld ra; ld s0; jr`), the original returns 1 with `bne v0,zero,end; li v0,1` and ends its last test `beq v0,zero,end; ld ra; li v0,1; ld ra` — two epilogue entries, 2 words longer).
  * Before a spawn: walks the creature list (kind 7). While the live count (creature_spawned_count + spawn_list_length)
  * is above max(creature_cap - 4, 4), a spawned creature (the word at data +0x10, actor +0x178, is the spawner;
  * spawn_copy sets it) in a drawn or missing world section or in state 0xb8000001 goes into the far list, and
@@ -21,9 +21,9 @@ int scriptent_make_room_under_cap(void)
 
     scriptent_far_list_reset(scratch);
     for (creature = kind_lists[7].first; creature; creature = creature->next_of_kind) {
-        data = ACTOR_DATA(creature);
         if (!(creature_spawned_count + spawn_list_length > (creature_cap - 4 > 3 ? creature_cap - 4 : 4)))
             return 1;
+        data = ACTOR_DATA(creature);
         if (*(int *)(data + 16)) {
             if (!(world_sections[*(int *)(data + 4)].flags & SECTION_DRAWN)
                 && *(int *)(data + 4) != -1
@@ -43,5 +43,7 @@ int scriptent_make_room_under_cap(void)
         scriptent_free_farthest(scratch);
         ok = creature_spawned_count + spawn_list_length < creature_cap;
     }
-    return ok;
+    if (ok)
+        return 1;
+    return 0;
 }
