@@ -259,7 +259,7 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
-### 6. The matching run: rounds 1-8 done, with the game's assembler (2026-11-08)
+### 6. The matching run: rounds 1-9 done, with the game's assembler (2026-11-08)
 
 The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
 byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
@@ -286,5 +286,6 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
   prototype per function) is the lead's step 3 now, and the helpers run it before replying.
 - **Round 8** (batches 36-40): 87 of 116 match; 631 matched so far. Six wrong `void` returns and `journal_goals`'
   size fixed by the lead turned eight files into MATCH.
-- Next: rounds 9 to 13 (batches 41-63), the same way.
+- **Round 9** (batches 41-45): 48 of 75 match; 679 matched so far.
+- Next: rounds 10 to 13 (batches 46-63), the same way.
 

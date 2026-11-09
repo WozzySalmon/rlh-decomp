@@ -157,6 +157,21 @@ lists nothing new. The lead's changes, each the last thing between a file and MA
   (batch 40: the original fills the exit `bgez` delay slot with the decrement, ours uses `bgezl`); GCC's GCSE hoists
   `movie_player_loop`'s test (`-fno-gcse` gets close); `fx_static_instances` and `fx_static_count` are one object.
 
+**Round 9 (2026-11-08), batches 41-45: 48 of 75 match** (41: 15 of 25, 42: 0 of 1, 43: 16 of 25, 44: 17 of 23, 45:
+0 of 1), 27 NO MATCH. Batches 42 and 45 are one big function each, written whole and far off: `model_group_load`
+(7.6 KB; GCC merges the case blocks' tails, the original's rotating registers keep them apart) and
+`strings_table_init` (20 KB, 1026 table stores; the original walks table pointers in registers over a 3584-byte
+frame). All 679 matched files so far still match; every file builds and links; `names_check.py` lists nothing new.
+The lead's changes: `model_share_texture` (1 or 0), `anim_copy_pose` (1 or 0), `lightning_segment_hit` (0) and
+`special_fx_spawn` (the actor) return values; `model_share_texture` matches with it, `lightning_segment_hit` is one
+branch target off, `anim_copy_pose` six words. `vermin_state_orbit`'s normal build changed with it (replay-checked):
+`swap_check.py --reaching`: SAME (2026-11-08; the changed words, +0xf4, ran). Open:
+- `body_pool_take` takes the size (352) in a0 (declared without parameters; called through casts).
+- `strings.h`'s six `string_table_<address>` tables are named by address until their contents are known (the
+  strings come from the loaded resource).
+- `ModelRecord` +0x4c, +0x58, +0x60 and `PadPort` +0x160 are written but unnamed; `model_create_mesh_clump`'s colour is
+  32-bit, not the header's `unsigned long`.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
