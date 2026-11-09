@@ -25,10 +25,13 @@ m = re.search(r"\.text\s+([0-9a-f]+)\s+([0-9a-f]+)\s+[0-9a-f]+\s+([0-9a-f]+)", h
 tsize, tvma, toff = int(m.group(1), 16), int(m.group(2), 16), int(m.group(3), 16)
 with open(elf, "rb") as f:
     f.seek(toff + addr - tvma); target = list(struct.unpack("<%dI" % n, f.read(4 * n)))
-# our object may pad past the target's end with alignment nops: drop only zero words beyond N
-while len(ours) > n and ours[-1] == 0: ours.pop()
+# a zero word right after a jump is that jump's delay slot (code); only a zero after a delay slot is padding
+def is_jump(w): return (w >> 26) in (2, 3) or ((w >> 26) == 0 and (w & 0x3F) in (8, 9))
+def padded(ws): return len(ws) >= 2 and ws[-1] == 0 and not is_jump(ws[-2])
+# our object may pad past the target's end with alignment nops: drop only padding beyond N
+while len(ours) > n and padded(ours): ours.pop()
 # the target's own count can include the 8-byte alignment nop after a tail jump: not code
-if len(ours) == n - 1 and target[-1] == 0: n -= 1; target = target[:n]
+if len(ours) == n - 1 and padded(target): n -= 1; target = target[:n]
 bad = [i for i in range(max(n, len(ours))) if i >= len(ours) or i >= n or (ours[i] & MASK.get(relocs.get(i), 0xFFFFFFFF)) != (target[i] & MASK.get(relocs.get(i), 0xFFFFFFFF))]
 if not bad: print("MATCH (%d of %d words)" % (n, n)); sys.exit(0)
 print("NO MATCH: %d word(s) differ (ours %d, target %d), first at +%#x" % (len(bad), len(ours), n, 4 * bad[0])); sys.exit(1)
