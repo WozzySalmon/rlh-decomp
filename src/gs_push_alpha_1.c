@@ -1,8 +1,10 @@
-/* gs_push_alpha_1 0x159770: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 28 words, original 28; register choice of the two pcpyld results and where the second constant load goes).
+/* gs_push_alpha_1 0x159770: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * Pushes two 128-bit words on the GIF packet at dma_cursor after making room for them: a GIF tag (NLOOP 1, EOP, one
  * register, the A+D register descriptor 0xe) and the A+D write of `alpha` to the GS register ALPHA_1 (0x42)
  * (verified: disassembly; the register names inferred from the GS manual). The 128-bit words are built with pcpyld,
- * which GCC has no operator for: a small macro does it (as RenderWare's own headers do, inferred). */
+ * which GCC has no operator for: the halves are kept in `hi` and `lo` and a small macro joins them (as RenderWare's
+ * own headers do, inferred). The empty identity asm between the two words is what the original's schedule needs:
+ * without it GCC hoists the second word's constant into the first word's load delay slot (verified). */
 #include "movie.h"
 #include "shadow.h"
 
@@ -12,10 +14,17 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 void gs_push_alpha_1(unsigned long alpha)
 {
     u128 word;
+    unsigned long hi;
+    unsigned long long lo;
 
     rwsky_dma_ensure_packet_space(1, -2);
-    MAKE128(word, 14UL, 0x1000000000008001UL);
+    lo = 0x1000000000008001UL;
+    hi = 14UL;
+    MAKE128(word, hi, lo);
     *((u128 *)dma_cursor)++ = word;
-    MAKE128(word, 0x42UL, alpha);
+    __asm__ volatile("" : "=r"(word) : "0"(word));
+    lo = alpha;
+    hi = 0x42UL;
+    MAKE128(word, hi, lo);
     *((u128 *)dma_cursor)++ = word;
 }
