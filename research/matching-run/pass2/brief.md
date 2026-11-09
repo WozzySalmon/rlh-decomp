@@ -75,6 +75,15 @@ and close to the original, with what still differs on its first line. **Your job
 - **Copies of a record's parts** often go in destination-address order (`shadow_pipeline_create`).
 - **A pointer local declared inside the loop body** gives the original's per-pass copy and reload
   (`effects_init_pools`).
+- **A void function whose last statement is a call** becomes a sibling call (`j X`) here; where the original has
+  `jal X` then `jr ra`, an `asm volatile("" ::: "memory");` after the call keeps it (`movie_alloc_buffers`). But
+  first check that the original doesn't return a value (`inv_combine_accept` returned int).
+- **`-dg` shows the register allocator's choices:** `scripts/cc.sh ee-gcc2.9-991111 "-O2 -G8 -dg" X.i out.o` writes
+  `X.i.greg` (each pseudo's refs, live length, priority and the register it got). `scripts/cmp.py ELF OBJ SYMBOL
+  ADDR --show` is match_check's compare without a counted run.
+- **A `do { } while (0)` around a block** makes GCC 8-align the label after it (a nop): write the block out plainly.
+- **Arm order of an `if`/`else`** decides the block layout and the branch-likely choice: try both (`rw_file_seek`).
+- **`for (;;) { ...; if (a || b) break; }`** keeps both tests at the bottom where `do ... while (x && y)` splits them.
 
 ## The rules (the gate fails your batch on any of these)
 

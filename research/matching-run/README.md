@@ -104,6 +104,13 @@ first pass has the same in many files), a volatile read that keeps loop.c from h
 (`sound_reap_finished_voices`), and nested `if`s with `goto`s to the case bodies where a `switch` of five or more
 labels would be a jump table (`pad_wait_state_settled`).
 
+**Round 6 (2026-11-09), batches 055-064: 4 of 30 match, 16 closer** (`mpeg_timestamp_queue_trim` 67 to 1,
+`platform_step_stop` 81 to 2, `automap_load` 72 to 8, `door_init` 63 to 10); no header changes. New tools: an empty
+`asm volatile("" ::: "memory")` after a void function's last call, which keeps this compiler from making it a sibling
+call where the original has `jal` then `jr ra` (`movie_alloc_buffers`), and as a store-order barrier (`player_init`);
+a volatile view of one read (`door_init`). The helpers found `-dg` (the global allocator's dump: each pseudo's
+priority and register) and `scripts/cmp.py --show` (match_check's compare without a counted run) useful.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
