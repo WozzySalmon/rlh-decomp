@@ -1,4 +1,4 @@
-/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 264 words, original 264; the order of the last sound-setup stores (72, 80, 76, 88, 108(sp)) and of the capture-argument constants, and the card object made on first use reads its vtable through another register than the header's card_get).
+/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 264 words, original 264; the two capture-argument constants go into v1 and v0 here where the original puts the first in v0 and the second in v1, and the card object made on first use reads its vtable through v0 where the original uses v1 (the header's card_get inline, the same difference the card screens' files note)).
  * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from IOPRP241.IMG and loads the
  * IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
  * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads and sound down. */
@@ -90,11 +90,13 @@ int game_init(void)
     setup.group_c_count = 1;
     setup.group_c_buffer = 0x80000;
     setup.volume_limit = 16383.0f;
-    setup.tick = 30;
-    setup.media_mode = 2;
+    /* These five are in the order that makes GCC 2.9 emit the original's five stores (0x48, 0x50, 0x4c,
+     * 0x58, and 0x6c in the following call's delay slot; verified: match_check, one word each). */
     setup.output_mode = 2;
     setup.default_range = 30;
+    setup.tick = 30;
     setup.group_b_count = 2;
+    setup.media_mode = 2;
     sound_register_allocator((void *(*)(unsigned int))level_alloc, level_free);
     sound_register_error_callback(sound_error_ignore);
     if (sound_init(&setup) != 0)
