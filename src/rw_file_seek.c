@@ -1,4 +1,4 @@
-/* rw_file_seek 0x159eb8: UNCHECKED (match_check.py: NO MATCH, 77 word(s) differ, ours 95 words, original 98; a complete translation: the file register and the seek cases are the original's, but the original's "buffer was empty" flag is a conditional move (movn) where ours is sltiu, the original duplicates the file+0x8000 set-up in the seek paths and the saved registers are allocated differently, so most words after +0x4c are shifted).
+/* rw_file_seek 0x159eb8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * fseek for the game's file record (verified: the words; RenderWare's offset is a long). Asserts the record (skyfs.cpp line 369, "fptr"), marks the
  * buffer empty (0xa000) and remembers whether it already was, then by whence: 0 seeks to the offset and 2 seeks from the end with sceLseek,
  * 1 (current) stays inside the buffer when position + offset (a 64-bit sum) falls within the 0xa000 bytes the buffer covers (the new position
@@ -17,21 +17,22 @@ int rw_file_seek(void *file, long offset, int whence)
 
     if (!file)
         __assert("C:/Projects/RunLikeHell/SOURCE/skyfs.cpp", 369, "fptr");
-    fresh = 1;
     buffered = RWFILE_BUFFERED(file);
     position = RWFILE_POSITION(file);
     RWFILE_BUFFERED(file) = RWFILE_BUFFER_SIZE;
     start = position - buffered;
-    if (buffered != RWFILE_BUFFER_SIZE)
+    if (buffered == RWFILE_BUFFER_SIZE)
+        fresh = 1;
+    else
         fresh = 0;
     switch (whence) {
     case 1:
-        if (position + offset < start || position + offset >= start + RWFILE_BUFFER_SIZE) {
-            RWFILE_POSITION(file) = sceLseek(RWFILE_HANDLE(file), position + (int)offset, 0);
-        } else {
+        if (position + offset >= start && position + offset < start + RWFILE_BUFFER_SIZE) {
             target = position + (int)offset;
             RWFILE_POSITION(file) = target;
             RWFILE_BUFFERED(file) = target - start;
+        } else {
+            RWFILE_POSITION(file) = sceLseek(RWFILE_HANDLE(file), position + (int)offset, 0);
         }
         break;
     case 2:
