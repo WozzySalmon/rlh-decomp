@@ -259,6 +259,22 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
+### 6. The matching run: round 1 done, paused to find the assembler (2026-11-08)
+
+The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
+byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
+`AT_ABS`, `OWN`). Work list, brief and procedure in `research/matching-run/` (its `README.md`):
+
+- 1144 functions in 63 batches. Round 1 (batches 01-05, five Sonnet helpers): **67 of 106 match**, 39
+  kept marked unchecked; every file builds and links, no older file's code changed. 73 matched in all,
+  with the trial's six moved into `src/`.
+- **Paused (the owner):** the game's assembler differs from all nine EE GNU assemblers we have, most of
+  all in writing another file's small global gp-relative in a branch delay slot (206 of 206 cases), which
+  ours can't (the build fails). Probably SN Systems' (inferred). The README's "assembler search" has the
+  table and what to look for; `research/matching-run/as_probe.py` tests a candidate.
+- When it is found: undo round 1's workarounds (the README lists them), rerun every file with it, then
+  rounds 2 to 13 (batches 06-63) with the brief as it is.
+
 ## Facts and traps
 
 - **The port:** `/root/projects/run_like_hell_bevy`
