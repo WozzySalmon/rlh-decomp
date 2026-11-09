@@ -28,7 +28,6 @@ typedef struct Font {
 
 extern Font *font_table AT(0x410408);         /* the fonts, 0x191c apart (verified) */
 extern unsigned char font_current AT(0x410410);   /* the font in use (verified) */
-extern unsigned char font_current_abs AT(0x410410);   /* the same byte, for the store the in-game menu pages make before their label loop with the address built from lui (verified); the store in the loop is gp-relative (a file-own view of font_current) */
 
 int text_code_advance(char c);                    /* 0x1b0ff0: the advance of one character, width + 1 (low byte) */
 int text_line_height(void);                       /* 0x1b1028: the current font's line height + 1 */

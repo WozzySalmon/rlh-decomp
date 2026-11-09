@@ -101,7 +101,7 @@ extern int menu_labels_shown AT(0x40fc20);          /* set by screen33_enter, cl
 extern signed char menu_row AT(0x40fc24);           /* main menu cursor 0-2 */
 extern int continue_cursor AT(0x40fc14);            /* 0 Yes, 1 No (verified) */
 extern unsigned char black_tint[4] AT(0x40fc30);    /* the tint's colour bytes (inferred) */
-extern unsigned char black_tint_tail[3] AT(0x40fc31);   /* black_tint[1] to [3] as the game reaches them in screen03_enter / screen03_exit (with an address built from lui, byte 0 gp-relative); the same bytes (verified) */
+extern int brightness AT(0x410660);   /* the display brightness, 78 to 178 (the export's name; verified range) */
 extern int continue_open AT(0x40fc50);              /* cleared when the continue screen closes (open) */
 extern char attract_movie[] AT(0x3f81c0);           /* "fmv/Ch0/pro..." the attract movie's name (verified) */
 /* Two bytes cleared when the main menu's row 1 (Load) is chosen (open). */

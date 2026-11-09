@@ -8,7 +8,6 @@ extern char *cutscene_subtitles[2000] AT(0x2ddb08);  /* subtitle text by number,
 extern int cutscene_audio_index AT(0x40fb7c);        /* the current cutscene voice line / subtitle number (verified) */
 extern void *cutscene_current_actor AT(0x40fb80);    /* the actor now speaking; -1 after loading the subtitles (type inferred) */
 
-extern int cutscene_audio_index_abs AT(0x40fb7c);    /* the same word as cutscene_audio_index: cutscene_draw_subtitle's first read of it is lui + lw, its later ones gp-relative, so the original's file saw it as another file's word and its own (verified, matching trial) */
 int voice_line_alive(void *actor);                   /* 0x155d78: nonzero while the actor's voice line plays (inferred from cutscene_draw_subtitle) */
 void cutscene_draw_subtitle(void);                   /* 0x161328 */
 

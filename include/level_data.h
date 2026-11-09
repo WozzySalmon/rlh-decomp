@@ -141,7 +141,6 @@ typedef struct LevelChunk {
     int size;                    /* +0x04 (verified) */
 } LevelChunk;
 extern int movie_playing AT(0x4103c4);         /* nonzero while a movie plays: movie_play does nothing then, and level_world_load builds an empty texture dictionary (inferred) */
-extern int movie_playing_abs AT(0x4103c4);     /* the same word: level_world_load reads it once with lui + lw and once gp-relative, as cutscene_audio_index_abs (matching trial) */
 void loading_screen_draw(void);                          /* 0x1b6660 */
 void loading_progress_draw(int step, int total);         /* 0x1b67a0: the loading bar at step of total (inferred from level_world_load) */
 void bitmap_slots_free_all(void);                        /* 0x1e0a40 */

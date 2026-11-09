@@ -97,6 +97,8 @@ void text_draw_menu_string(const char *text, int x, int y, int a3);   /* 0x1b232
  * pointer view (debug_menu_lists) is declared in the functions' own files. */
 typedef struct DebugMenuCount { int count; int unused; } DebugMenuCount;
 extern DebugMenuCount debug_menu_counts[] AT(0x40fc74);
+typedef struct DebugMenuList { int *ids; int count; } DebugMenuList;   /* a debug menu page: its ids and count (inferred) */
+extern DebugMenuList debug_menu_lists[1] AT(0x40fc70);   /* the page's ids; its count is debug_menu_counts[0] (the same word; verified offsets) */
 extern char *debug_menu_names[] AT(0x2e1a50);        /* the entries' names, by id (the first is "Main Menu"; verified) */
 extern char version_text[] AT(0x2e1b08);             /* "Version No. RLH 016" (verified) */
 extern char debug_blank_text[] AT(0x40fc48);         /* " " (verified bytes), drawn for an empty row */

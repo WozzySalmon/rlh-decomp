@@ -174,7 +174,6 @@ typedef struct SoundStream {
     char unknown_30[0x08];
 } SoundStream;
 extern SoundStream *sound_streams AT(0x411454);
-extern SoundStream *sound_streams_abs AT(0x411454);   /* the same word read as another file's (lui + lw): sound_init's reads (verified: 0x15ead0) */
 
 /* The voice of a handle, or 0: the original's check, exactly (the index
  * is compared with count * 176, not count: kept, verified). */
@@ -405,6 +404,9 @@ extern SoundListener sound_listener AT(0x41cff0);        /* the same place seen 
 /* The game's listener hooks (gp-relative; sound_register_listener_callbacks and sound_set_listener_camera store them): */
 extern void (*sound_user_position_cb)(int user, RwV3d *out) AT(0x40fafc);   /* the position of a voice's user object (inferred) */
 extern long (*sound_user_present_cb)(int user) AT(0x40fb00);                  /* nonzero while the user object exists (inferred) */
+extern void *sound_stream_source AT(0x40fb08);                                 /* set by sound_set_stream_source (role open) */
+extern void (*sound_free_hook)(void *memory) AT(0x40fb10);                    /* inferred: the free hook (sound_register_allocator) */
+extern void (*sound_error_callback)(void) AT(0x40fb14);                       /* sound_register_error_callback (role open) */
 extern void (*sound_listener_cb)(int arg, RwV3d *listener) AT(0x40fb20);    /* called each update with sound_listener_position (inferred) */
 extern int sound_listener_cb_arg AT(0x40fb24);       /* the point sounds are heard from (inferred) */
 extern unsigned short sound_pan_speed AT(0x40fb44);       /* the most a voice's pan moves in one update (verified: sound_pan_step) */
