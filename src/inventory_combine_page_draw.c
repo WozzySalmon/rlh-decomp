@@ -39,10 +39,10 @@ void inventory_combine_page_draw(void)
     if (combine_limit_reached) {
         text_set_clip(190, 460, 350, 600);
         text_from_fb_x(460, 190);
-        text_layout(strings_res + 0x6a5b, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6a5b, 0, 0, 1, 0, 1.0f);
     } else if (combine_merge_failed) {
         text_set_clip(190, 460, 350, 600);
         text_from_fb_x(460, 190);
-        text_layout(strings_res + 0x6a4d, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6a4d, 0, 0, 1, 0, 1.0f);
     }
 }

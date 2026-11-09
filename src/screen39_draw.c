@@ -1,4 +1,4 @@
-/* screen39_draw 0x174558: UNCHECKED (match_check.py: NO MATCH, 50 words differ, ours 165 words, original 165; the
+/* screen39_draw 0x174558: UNCHECKED (match_check.py: NO MATCH, 48 words differ, ours 165 words, original 165; the
  * original clamps the shown-row count to 4 with a branch (bne over one addiu) where GCC always emits movz, which shifts
  * the prologue, and its first text_layout call is scheduled with t0 set before the jal). Draws the load list (screen 39)
  * (inferred): the panel models (records 412, 413), five row-bar models stepped down 0.034 each with the cursor bar
@@ -36,12 +36,12 @@ void screen39_draw(void)
     colour.c[3] = 255;
     text_set_colour(colour.c);
     text_from_fb_x(230, 130);
-    text_layout(strings_res + 27045, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 27045, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(250, 318);
-    text_layout(strings_res + 31171, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 31171, 0, 0, 1, 0, 1.0f);
     for (i = menu_block.card_list.top; i < menu_block.card_list.top + rows; i++) {
         text_from_fb_x(220, (short)((i - menu_block.card_list.top) * 35 + 181));
-        text_layout(card_list_text[i], 0, 0, 1, 1.0f, 0);
+        text_layout(card_list_text[i], 0, 0, 1, 0, 1.0f);
     }
     hud_end();
 }

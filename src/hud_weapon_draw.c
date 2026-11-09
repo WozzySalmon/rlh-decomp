@@ -41,7 +41,7 @@ void hud_weapon_draw(float y)
     text_set_clip(10, 10, 438, 630);
     text_from_fb_x(180, (short)(10 - (int)((y - 0.014f) * 960.0f)));
     sprintf(text, "%d", weapon->ammo);
-    text_layout(text, 0, 0, 1, 1.0f, 0);
+    text_layout(text, 0, 0, 1, 0, 1.0f);
     matrix_identity(&m);
     m.pos.y = y;
     m.pos.z = -0.44f;

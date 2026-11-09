@@ -36,7 +36,7 @@ void ingame_menu_combine_tab_draw(MenuView *view)
         }
         i++;
         text_from_fb_x(line->x, line->y);
-        text_layout(line->text, 0, 0, 0, 1.0f, 0);
+        text_layout(line->text, 0, 0, 0, 0, 1.0f);
         line++;
     } while (line->text != 0);
 }

@@ -39,6 +39,6 @@ void screen43_draw(void)
     text_set_clip(10, 10, 438, 630);
     text_set_colour(colour.c);
     text_from_fb_x(200, 130);
-    text_layout(strings_res + 0x69cb, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x69cb, 0, 0, 1, 0, 1.0f);
     hud_end();
 }

@@ -31,16 +31,16 @@ void screen65_draw(void)
     text_set_clip(10, 10, 438, 630);
     text_set_colour(colour);
     text_from_fb_x(228, 130);
-    text_layout(strings_res + 0x79a8, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x79a8, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(250, 318);
-    text_layout(strings_res + 0x79c3, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x79c3, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(200, 181);
     colour[3] = (SAVE_LIST_ROW == 0) ? 255 : 64;
     text_set_colour(colour);
-    text_layout(strings_res + 0x6a3a, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x6a3a, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(200, 216);
     colour[3] = (SAVE_LIST_ROW == 1) ? 255 : 64;
     text_set_colour(colour);
-    text_layout(strings_res + 0x6a43, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x6a43, 0, 0, 1, 0, 1.0f);
     hud_end();
 }

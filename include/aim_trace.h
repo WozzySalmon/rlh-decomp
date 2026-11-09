@@ -16,7 +16,7 @@ typedef struct AimTrace {
 
 extern float aim_trace_infinity AT_ABS(0x410250);   /* the distance a trace starts from; the ELF holds FLT_MAX (verified: loaded into AimTrace.distance) */
 
-void camera_screen_pos_to_near_far_points(void *camera, RwV3d *points, float *screen_pos);   /* 0x1f2548: the ray under a screen position: near point to points[0], far point to points[1] (inferred from aim_trace_world_line) */
+void *camera_screen_pos_to_near_far_points(void *camera, RwV3d *points, float *screen_pos);   /* 0x1f2548: returns the camera (verified: v0 = s2 = a0); the ray under a screen position: near point to points[0], far point to points[1] (inferred from aim_trace_world_line) */
 void *RpAtomicForAllIntersections(void *atomic, void *intersection, void *callback, void *data);   /* 0x26fe78 (arguments verified from aim_trace_intersection_callback; result unused) */
 void *RpWorldForAllAtomicIntersections(void *world, void *intersection, void *callback, void *data);   /* 0x2727c8 (arguments verified from aim_trace_world_line; result unused) */
 void *aim_trace_distance_cb(void *intersection, void *item, float distance, float *nearest) AT(0x1a0720);   /* unnamed: keeps the smaller distance in *nearest (if distance < *nearest, *nearest = distance), returns item (verified); RpAtomicForAllIntersections' callback */

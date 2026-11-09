@@ -51,7 +51,7 @@ char *inner_thought_find(int id);                /* 0x1eb5a0: the export's name;
 
 void text_set_clip(int x, int y, int height, int width);     /* 0x1b10f0 (argument order from matanim_text_draw: 0, 0, the raster's height, width; open) */
 void text_from_fb_x(int x, int y);                          /* 0x1b10b0 (the export's name; takes the text's x and y; open) */
-char *text_layout(char *text, int a1, int mode, int a3, float scale, void *raster);   /* 0x1b2078 (arguments from matanim_text_draw; open) */
+char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scale);   /* 0x1b2078 (arguments from matanim_text_draw; open). The scale is last: EABI gives it f12 in any position, but the order of the argument moves before a call shows it (verified 2026-11-09: five screens matched only through a float-last cast) */
 
 /* ---- the text drawing state and routines (batch 11 of the matching run) ---- */
 extern short text_clip_left AT(0x4103fa);      /* the clip rectangle's left edge, set by text_set_clip (0.8 of its x argument, in pixels; verified from text_set_clip's stores) */

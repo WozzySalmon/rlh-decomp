@@ -20,7 +20,7 @@ void automap_page_draw(MenuView *view)
             text_set_clip(10, 10, 438, 630);
             text_set_colour(text_colour_bright);
             text_from_fb_x(line->x, line->y);
-            text_layout(line->text, 0, 0, 0, 1.0f, 0);
+            text_layout(line->text, 0, 0, 0, 0, 1.0f);
             line++;
         } while (line->text != 0);
     }

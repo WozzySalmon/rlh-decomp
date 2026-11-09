@@ -25,7 +25,7 @@ void goal_list_draw(void)
             if (((word >> (shift + 1)) & 1) == 0)
                 colour = open_colour;
             text_set_colour(colour);
-            text_layout(string_lookup(goal_text_tables[game_state_table[game_state].journal_chapter], i), 0, 3, 1, 1.0f, 0);
+            text_layout(string_lookup(goal_text_tables[game_state_table[game_state].journal_chapter], i), 0, 3, 1, 0, 1.0f);
         }
     }
 }

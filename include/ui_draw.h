@@ -17,7 +17,8 @@
 void text_set_colour(const unsigned char *colour);   /* 0x1b1058: null selects the default colour at 0x410420 (the port's notes) */
 void text_colour(unsigned char *out, int a1);         /* 0x169d30: fills a colour record (a1 is 0 at the call here; role open) */
 /* text_set_clip, text_from_fb_x and text_layout are in text.h. text_layout's float
- * (the scale, f12) is passed apart from the ints, so its position in the list does not matter;
+ * (the scale, f12) is passed apart from the ints, so its position in the list does not change the
+ * registers, but the order of the argument moves does: it is last (2026-11-09);
  * the ints are a0 text, a1 to a3, then a 6th (t0) the menus pass as 0 (verified). */
 
 /* The default text colours the menus use (verified: the 4 bytes at each address). */

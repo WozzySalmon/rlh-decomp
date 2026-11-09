@@ -10,5 +10,5 @@ void journal_entry_draw(int body, int *rect, int scroll)
     text_set_clip((short)rect[1], (short)rect[0], (short)(rect[1] + rect[3]), (short)(rect[0] + rect[2]));
     text_set_colour(journal_row_colour_bright);
     text_from_fb_x((short)rect[0], (short)(rect[1] - scroll));
-    text_layout(string_lookup(journal_bodies, body), 0, 3, 1, 1.0f, 0);
+    text_layout(string_lookup(journal_bodies, body), 0, 3, 1, 0, 1.0f);
 }

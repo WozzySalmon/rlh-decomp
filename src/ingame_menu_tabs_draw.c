@@ -39,7 +39,7 @@ void ingame_menu_tabs_draw(MenuView *view)
         }
         ui_model_render(view, MODEL_CLUMP(menu_tab_models[i].model), 1);
         text_from_fb_x(menu_tab_texts[i].x, menu_tab_texts[i].y);
-        text_layout(menu_tab_texts[i].text, 0, 0, 0, 1.0f, 0);
+        text_layout(menu_tab_texts[i].text, 0, 0, 0, 0, 1.0f);
         i++;
     } while (menu_tab_models[i].model != 0 && menu_tab_texts[i].text != 0);
 }

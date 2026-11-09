@@ -57,11 +57,11 @@ void frontend_debug_text_draw(void)
                 text_set_colour(colour.c);
             }
             sprintf(line, debug_row_format, debug_menu_names[index]);
-            text_layout(line, 0, 4, 1, 1.0f, 0);
+            text_layout(line, 0, 4, 1, 0, 1.0f);
         } else {
-            text_layout(debug_blank_text, 0, 0, 1, 1.0f, 0);
+            text_layout(debug_blank_text, 0, 0, 1, 0, 1.0f);
         }
     }
     text_set_clip(20, 20, 40, 400);
-    text_layout(version_text, 1, 0, 1, 1.0f, 0);
+    text_layout(version_text, 1, 0, 1, 0, 1.0f);
 }

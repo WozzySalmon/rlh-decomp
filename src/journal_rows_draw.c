@@ -43,11 +43,11 @@ void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_r
             number++;
             text_set_clip((short)text_rect[1], 170, (short)(text_rect[1] + text_rect[3]), 240);
             text_from_fb_x(184, (short)(text_rect[1] + offset));
-            text_layout(text, 0, 0, 0, 1.0f, 0);
+            text_layout(text, 0, 0, 0, 0, 1.0f);
         }
         text_set_clip((short)text_rect[1], (short)text_rect[0], (short)(text_rect[1] + text_rect[3]), (short)(text_rect[0] + text_rect[2]));
         text_from_fb_x((short)text_rect[0], (short)(text_rect[1] + offset));
-        text_layout(string_lookup(journal_titles, node->id), 0, 3, 1, 1.0f, 0);
+        text_layout(string_lookup(journal_titles, node->id), 0, 3, 1, 0, 1.0f);
         node = node->next;
     }
 }

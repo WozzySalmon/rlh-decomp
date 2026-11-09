@@ -12,6 +12,6 @@ void matanim_text_draw(void *material)
         text_set_clip(0, 0, (short)raster->height, (short)raster->width);
         text_from_fb_x((short)matanim_text_x, (short)matanim_text_y);
         font_current = matanim_text_colour;
-        text_layout(matanim_text, 1, matanim_text_align ? 4 : 6, 1, 1.0f, raster);
+        text_layout(matanim_text, 1, matanim_text_align ? 4 : 6, 1, raster, 1.0f);
     }
 }

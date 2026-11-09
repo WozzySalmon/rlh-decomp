@@ -20,5 +20,5 @@ void text_draw_menu_string(const char *text, int x, int y, int a3)
         text_set_colour((unsigned char *)a3);
     }
     text_from_fb_x((short)x, (short)y);
-    text_layout((char *)text, 0, 6, 1, 1.0f, 0);
+    text_layout((char *)text, 0, 6, 1, 0, 1.0f);
 }

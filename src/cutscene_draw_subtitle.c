@@ -27,10 +27,10 @@ void cutscene_draw_subtitle(void)
         else
             text_from_fb_x(15, 400);
         if (voice_line_alive((int)cutscene_current_actor))
-            text_layout(cutscene_subtitles[cutscene_audio_index], 0, 4, 1, 0.95f, 0);
+            text_layout(cutscene_subtitles[cutscene_audio_index], 0, 4, 1, 0, 0.95f);
     } else {
         text_from_fb_x(15, 400);
         if (voice_line_alive((int)cutscene_current_actor))
-            text_layout("This is a temporary subtitle.", 0, 4, 1, 0.95f, 0);
+            text_layout("This is a temporary subtitle.", 0, 4, 1, 0, 0.95f);
     }
 }

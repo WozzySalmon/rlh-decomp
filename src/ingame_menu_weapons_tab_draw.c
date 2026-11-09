@@ -31,7 +31,7 @@ void ingame_menu_weapons_tab_draw(MenuView *view)
             text_set_colour(text_colour_dim);
         i++;
         text_from_fb_x(line->x, line->y);
-        text_layout(line->text, 0, 0, 0, 1.0f, 0);
+        text_layout(line->text, 0, 0, 0, 0, 1.0f);
         line++;
     } while (line->text != 0);
 }

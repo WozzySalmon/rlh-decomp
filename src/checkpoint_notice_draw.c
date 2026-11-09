@@ -13,7 +13,7 @@ void checkpoint_notice_draw(void)
     font_current = 0;
     text_set_colour(colour);
     text_set_clip(408, 0, 448, 640);
-    text_layout(strings_res + 0x6aaa, 1, 4, 1, 1.0f, 0);
+    text_layout(strings_res + 0x6aaa, 1, 4, 1, 0, 1.0f);
     checkpoint_timer = checkpoint_timer - 1;
     if (checkpoint_timer < 0)
         checkpoint_timer = 0;

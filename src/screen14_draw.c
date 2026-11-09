@@ -23,7 +23,7 @@ void screen14_draw(void)
         font_current = 0;
         text_set_colour(colour);
         text_set_clip(140, 300, 160, 485);
-        text_layout(strings_res + 0x6960, 1, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6960, 1, 0, 1, 0, 1.0f);
         text_set_clip(160, 300, 320, 675);
         if (receipt_state.count) {
             for (i = 0; i < (unsigned int)receipt_state.count; i++) {
@@ -31,12 +31,12 @@ void screen14_draw(void)
 
                 if (item->type && item->count) {
                     sprintf(line, "%d x %s", item->count, string_lookup(item_names, item->type));
-                    text_layout(line, 0, 0, 1, 1.0f, 0);
+                    text_layout(line, 0, 0, 1, 0, 1.0f);
                 }
             }
         }
     }
     text_set_clip(335, 300, 355, 675);
-    text_layout(strings_res + 0x6c2e, 1, 4, 1, 1.0f, 0);
+    text_layout(strings_res + 0x6c2e, 1, 4, 1, 0, 1.0f);
     hud_end();
 }

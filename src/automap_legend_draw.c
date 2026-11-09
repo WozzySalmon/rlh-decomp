@@ -20,6 +20,6 @@ void automap_legend_draw(AutomapList *list)
         y += 0x120000;
         strcpy(line, entry->name);
         strcat(line, entry->text);
-        text_layout(line, 0, 0, 0, 0.8f, 0);
+        text_layout(line, 0, 0, 0, 0, 0.8f);
     }
 }

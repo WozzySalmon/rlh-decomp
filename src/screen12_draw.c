@@ -5,7 +5,6 @@
 #include "screen.h"
 
 /* text_layout with the float last, as screen05_draw: the original's first call here sets f12 after t0. */
-typedef char *(*TextLayoutFn)(char *text, int a1, int mode, int a3, void *raster, float scale);
 
 void screen12_draw(void)
 {
@@ -17,9 +16,9 @@ void screen12_draw(void)
         text_set_clip(10, 10, 438, 630);
         scale = 1.0f;
         text_from_fb_x(0, 224);
-        ((TextLayoutFn)text_layout)("Journal not available in demo", 0, 4, 1, 0, scale);
+        text_layout("Journal not available in demo", 0, 4, 1, 0, scale);
         text_from_fb_x(0, 254);
-        text_layout("Press O to exit", 0, 4, 1, scale, 0);
+        text_layout("Press O to exit", 0, 4, 1, 0, scale);
         switch (journal_view.substate) {
         case JOURNAL_LIST:
             journal_list_draw();

@@ -10,7 +10,7 @@ typedef struct SceDmaChan {
 } SceDmaChan;
 
 SceDmaChan *sceDmaGetChan(int channel);               /* 0x278180 */
-int sceDmaSend(SceDmaChan *channel, void *tag);       /* 0x278498 (return unused here; open) */
+void sceDmaSend(SceDmaChan *channel, void *tag);      /* 0x278498: Sony's; void as the game's files saw it (verified 2026-11-09: v0 is free after the call in movie_vsync_handler) */
 int sceDmaSync(SceDmaChan *channel, int mode, int timeout);   /* 0x278670 */
 
 #endif

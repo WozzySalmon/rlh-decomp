@@ -28,11 +28,11 @@ void menu_draw(void)
     text_set_colour(colour);
     text_from_fb_x(246, 130);
     if (game_state == 0)
-        text_layout(strings_res + 0x6958, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6958, 0, 0, 1, 0, 1.0f);
     else
-        text_layout(strings_res + 0x6a33, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6a33, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(250, 318);
-    text_layout(strings_res + 0x79c3, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x79c3, 0, 0, 1, 0, 1.0f);
     i = 0;
     do {
         place.pos.x = -0.04f;
@@ -50,7 +50,7 @@ void menu_draw(void)
         colour[3] = (SAVE_LIST_ROW == i) ? 255 : 64;
         text_set_colour(colour);
         text_from_fb_x(i > 2 ? 498 : 295, 249 - (i % 3) * 32);
-        text_layout(string_lookup(menu_row_names, i), 0, 2, 1, 1.0f, 0);
+        text_layout(string_lookup(menu_row_names, i), 0, 2, 1, 0, 1.0f);
         i++;
         colour[0] = 191;
         colour[1] = 152;

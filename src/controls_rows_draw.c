@@ -39,7 +39,7 @@ void controls_rows_draw(void)
         strcpy(text, controls_row_prefixes[row]);
         strcat(text, string_lookup(controls_action_names, controls_scheme_actions[((unsigned char *)pad_ports)[448]][row]));
         row++;
-        text_layout(text, 0, 0, 1, 0.85f, 0);
+        text_layout(text, 0, 0, 1, 0, 0.85f);
     }
     hud_end();
 }

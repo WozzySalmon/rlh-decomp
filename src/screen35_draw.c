@@ -13,18 +13,18 @@ void screen35_draw(void)
     colour[3] = 255;
     if (continue_message_id != 0) {
         text_from_fb_x(0, 100);
-        text_layout(string_lookup(continue_messages, continue_message_id), 0, 4, 1, 1.0f, 0);
+        text_layout(string_lookup(continue_messages, continue_message_id), 0, 4, 1, 0, 1.0f);
     }
     colour[3] = 255;
     text_set_colour(colour);
     text_from_fb_x(205, 150);
-    text_layout(strings_res + 28118, 0, 0, 1, 2.0f, 0);
+    text_layout(strings_res + 28118, 0, 0, 1, 0, 2.0f);
     colour[3] = continue_cursor == 0 ? 64 : 255;
     text_set_colour(colour);
     text_from_fb_x(290, 210);
-    text_layout(strings_res + 28115, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 28115, 0, 0, 1, 0, 1.0f);
     colour[3] = continue_cursor != 0 ? 64 : 255;
     text_set_colour(colour);
     text_from_fb_x(284, 190);
-    text_layout(strings_res + 28111, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 28111, 0, 0, 1, 0, 1.0f);
 }

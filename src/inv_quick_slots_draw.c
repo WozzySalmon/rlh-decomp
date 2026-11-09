@@ -14,7 +14,7 @@ void inv_quick_slots_draw(MenuView *view)
     for (i = 0; i < 3; i++) {
         if (quick_slot_weapons[i] < 0) {
             text_from_fb_x(200, y);
-            text_layout(quick_slot_empty_labels[i], 0, 0, 0, 1.2f, 0);
+            text_layout(quick_slot_empty_labels[i], 0, 0, 0, 0, 1.2f);
         }
         y -= 24;
     }
@@ -29,7 +29,7 @@ void inv_quick_slots_draw(MenuView *view)
             text_set_colour(text_colour_dim);
         i++;
         text_from_fb_x(line->x, line->y);
-        text_layout(line->text, 0, 0, 0, 1.0f, 0);
+        text_layout(line->text, 0, 0, 0, 0, 1.0f);
         line++;
     } while (line->text != 0);
 }

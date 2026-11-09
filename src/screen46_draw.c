@@ -22,7 +22,7 @@ void screen46_draw(void)
     font_current = 0;
     text_set_clip(170, 180, 305, 635);
     text_set_colour(colour);
-    text_layout(card_prompt_state.text, 1, 3, 1, 1.0f, 0);
+    text_layout(card_prompt_state.text, 1, 3, 1, 0, 1.0f);
     text_set_clip(320, 180, 340, 635);
     style = card_prompt_state.style;
     if (style == 3) {
@@ -34,19 +34,19 @@ void screen46_draw(void)
         menu_model_alpha_fade(361, (card_prompt_state.zero ^ 1) ? 64 : -1, 25);
         ui_model_render(&matrix, model_groups[361].clump, 1);
         text_from_fb_x(250, 318);
-        text_layout(strings_res + 0x79dd, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x79dd, 0, 0, 1, 0, 1.0f);
         text_set_clip(10, 10, 438, 630);
         text_from_fb_x(287, 275);
-        text_layout(strings_res + 0x6dd3, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6dd3, 0, 0, 1, 0, 1.0f);
         text_from_fb_x(440, 275);
-        text_layout(strings_res + 0x6dcf, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6dcf, 0, 0, 1, 0, 1.0f);
     } else if (style == 1) {
-        text_layout(strings_res + 0x6c2e, 1, 4, 1, 1.0f, 0);
+        text_layout(strings_res + 0x6c2e, 1, 4, 1, 0, 1.0f);
     } else if (style == 4) {
         if (game_state == 0x4a)
-            text_layout(strings_res + 0x6c11, 1, 4, 1, 1.0f, 0);
+            text_layout(strings_res + 0x6c11, 1, 4, 1, 0, 1.0f);
         else
-            text_layout(strings_res + 0x6bf6, 1, 4, 1, 1.0f, 0);
+            text_layout(strings_res + 0x6bf6, 1, 4, 1, 0, 1.0f);
     }
     hud_end();
     if (controller_state == 1)

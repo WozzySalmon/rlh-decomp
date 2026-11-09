@@ -36,16 +36,16 @@ void screen41_draw(void)
     colour.c[3] = 255;
     text_set_colour(colour.c);
     text_from_fb_x(230, 130);
-    text_layout(strings_res + 26990, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 26990, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(250, 318);
-    text_layout(strings_res + 31171, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 31171, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(209, 181);
-    text_layout(strings_res + 27015, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 27015, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(287, 250);
     colour.c[3] = menu_block.card_list.choice ? 64 : 255;
-    text_layout(strings_res + 28115, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 28115, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(440, 250);
     colour.c[3] = menu_block.card_list.choice == 1 ? 255 : 64;
-    text_layout(strings_res + 28111, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 28111, 0, 0, 1, 0, 1.0f);
     hud_end();
 }

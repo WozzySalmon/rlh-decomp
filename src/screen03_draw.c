@@ -27,11 +27,11 @@ void screen03_draw(void)
     text_set_clip(10, 10, 438, 630);
     text_set_colour(colour.c);
     text_from_fb_x(246, 130);
-    text_layout(strings_res + 0x6948, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x6948, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(200, 318);
-    text_layout(strings_res + 0x79f9, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x79f9, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(200, 181);
-    text_layout(strings_res + 0x69e1, 0, 0, 1, 1.0f, 0);
+    text_layout(strings_res + 0x69e1, 0, 0, 1, 0, 1.0f);
     hud_end();
     video_slider_draw();
 }

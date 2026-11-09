@@ -8,10 +8,8 @@
 #include "screen.h"
 
 typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-/* text_layout with its float (the scale) as the LAST parameter: the original sets f12 after t0 (verified: the match needs this order;
- * text.h declares the float before the raster, which schedules the other way round; the ABI passes both alike). */
-typedef char *(*TextLayoutFn)(char *text, int a1, int mode, int a3, void *raster, float scale);
-#define layout(t, a1, m, a3, r, s) ((TextLayoutFn)text_layout)(t, a1, m, a3, r, s)
+/* text_layout takes its scale last (text.h: the original sets f12 after t0). */
+#define layout(t, a1, m, a3, r, s) text_layout(t, a1, m, a3, r, s)
 
 void screen04_draw(void)
 {

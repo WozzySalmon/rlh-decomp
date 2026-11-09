@@ -66,5 +66,5 @@ void automap_label_draw(char *text, RwV3d *position)
     out.x = (out.x + 0.5f) * (float)raster_width / 0.8f;
     out.y = (out.y + 0.5f) * (float)raster_height;
     text_from_fb_x((short)(int)out.x, (short)(int)out.y);
-    text_layout(text, 0, 0, 0, 1.0f, 0);
+    text_layout(text, 0, 0, 0, 0, 1.0f);
 }

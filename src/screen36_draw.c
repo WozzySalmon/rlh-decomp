@@ -28,14 +28,14 @@ void screen36_draw(void)
         text_colour(colour, 0);
         text_set_clip(138, 285, 290, 538);
         text_set_colour(colour);
-        message_box.first_copy = (int)text_layout((char *)message_box.first, 1, 3, 1, 1.0f, 0);
+        message_box.first_copy = (int)text_layout((char *)message_box.first, 1, 3, 1, 0, 1.0f);
         text_set_clip(295, 285, 315, 538);
         if (*(char *)message_box.first_copy != 0)
-            text_layout(strings_res + 0x6c3c, 1, 4, 1, 1.0f, 0);
+            text_layout(strings_res + 0x6c3c, 1, 4, 1, 0, 1.0f);
         else if (message_box.second)
-            text_layout(strings_res + 0x6be1, 1, 4, 1, 1.0f, 0);
+            text_layout(strings_res + 0x6be1, 1, 4, 1, 0, 1.0f);
         else
-            text_layout(strings_res + 0x6c2e, 1, 4, 1, 1.0f, 0);
+            text_layout(strings_res + 0x6c2e, 1, 4, 1, 0, 1.0f);
     }
     hud_end();
 }

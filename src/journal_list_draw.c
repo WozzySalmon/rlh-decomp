@@ -16,9 +16,9 @@ void journal_list_draw(void)
     text_set_clip(10, 10, 438, 630);
     text_set_colour(colour.c);
     text_from_fb_x(175, 60);
-    text_layout(strings_res + 0x6e59, 0, 0, 0, 1.0f, 0);
+    text_layout(strings_res + 0x6e59, 0, 0, 0, 0, 1.0f);
     text_from_fb_x(245, 60);
-    text_layout(strings_res + 0x6e5f, 0, 0, 0, 1.0f, 0);
+    text_layout(strings_res + 0x6e5f, 0, 0, 0, 0, 1.0f);
     if (journal_view.current) {
         highlight = 0;
         if (journal_view.substate == JOURNAL_LIST)

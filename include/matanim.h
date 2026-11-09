@@ -70,7 +70,7 @@ typedef struct MatanimSlot {
     char unknown_06[2];
 } MatanimSlot;
 extern MatanimSlot matanim_slots[0x800] AT(0x2c33fc);
-extern int matanim_stream_offset AT(0x2c33f8);    /* read offset into the data being loaded; matanim_load clears it (verified) */
+extern int matanim_stream_offset AT_ABS(0x2c33f8);    /* read offset into the data being loaded; matanim_load clears it (verified) */
 
 /* The loader's state while it parses one texture's commands (verified
  * addresses, roles inferred from the handlers' names): the text overlay

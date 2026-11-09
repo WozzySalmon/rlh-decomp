@@ -29,21 +29,21 @@ void screen32_draw(void)
         colour[3] = alpha;
         text_set_colour(colour);
         text_from_fb_x(258, 231);
-        text_layout(strings_res + 31144, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 31144, 0, 0, 1, 0, 1.0f);
         alpha = 64;
         if (menu_row == 1)
             alpha = hud_weapon_flash(327);
         colour[3] = alpha;
         text_set_colour(colour);
         text_from_fb_x(253, 272);
-        text_layout(strings_res + 31153, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 31153, 0, 0, 1, 0, 1.0f);
         alpha = 64;
         if (menu_row == 2)
             alpha = hud_weapon_flash(328);
         colour[3] = alpha;
         text_set_colour(colour);
         text_from_fb_x(272, 313);
-        text_layout(strings_res + 31163, 0, 0, 1, 1.0f, 0);
+        text_layout(strings_res + 31163, 0, 0, 1, 0, 1.0f);
     }
     hud_end();
 }
