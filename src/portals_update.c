@@ -1,4 +1,5 @@
-/* portals_update 0x1e94c8: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 89 words, original 89; register allocation of the four section numbers and the -1 constant: the original keeps them in a2, a3, t0, t1 and loads them in another order). For each registered door portal, reads its trigger and swaps the two sections it
+/* portals_update 0x1e94c8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+ * For each registered door portal, reads its trigger and swaps the two sections it
  * joins: the set trigger flags the portal's own pair SECTION_SWAPPED (hidden by a portal swap) unless that section is
  * also the alternate pair's; the alternate pair is cleared (verified from the code; the roles of the pairs are inferred). */
 #include "portal.h"
@@ -13,15 +14,15 @@ void portals_update(void)
         int a, b, c, d;
 
         if (trigger_get(door_portals[i].trigger)) {
-            a = door_portals[i].section_a;
-            b = door_portals[i].section_b;
             c = door_portals[i].alt_a;
             d = door_portals[i].alt_b;
+            a = door_portals[i].section_a;
+            b = door_portals[i].section_b;
         } else {
-            a = door_portals[i].alt_a;
-            b = door_portals[i].alt_b;
             c = door_portals[i].section_a;
             d = door_portals[i].section_b;
+            a = door_portals[i].alt_a;
+            b = door_portals[i].alt_b;
         }
         if (a != -1 && a != c)
             world_sections[a].flags |= SECTION_SWAPPED;
