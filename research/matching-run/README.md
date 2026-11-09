@@ -172,6 +172,18 @@ branch target off, `anim_copy_pose` six words. `vermin_state_orbit`'s normal bui
 - `ModelRecord` +0x4c, +0x58, +0x60 and `PadPort` +0x160 are written but unnamed; `model_create_mesh_clump`'s colour is
   32-bit, not the header's `unsigned long`.
 
+**Round 10 (2026-11-08), batches 46-50: 43 of 60 match** (46: 23 of 24, 47: 11 of 13, 48: 6 of 13, 49: 2 of 8, 50:
+1 of 2), 17 NO MATCH; the BFG and boss 0x58 code. All 722 matched files so far still match; every file builds and
+links; no older file's code changed; `names_check.py` lists nothing new. The lead's changes: `strings_free_level`
+(its loop index) and `texture_dictionary_load` (whether a dictionary is loaded) return values, and both match;
+0x40f59c is `Actor *boss58_weapon` (it was `int boss58_started`: the boss's gun). Open:
+- Merged routines with no file: `bfg_beam_update` (0x106218, inside `bfg_charge`'s range; real C), the light
+  callback at 0x1e87f0 and `texture_reference_clamp` (0x1e0b60).
+- `weapon_hitscan` returns an `Actor *` and its fifth parameter is a record pointer; `bitmap_slot_load`'s third
+  parameter is the mask texture's name and its sixth the memory layer; `sections_build_initial`'s a3 is a pool.
+- `bfg_fire_missile`, `_shot`, `_dart` differ only in which float register holds the forward vector's x, and
+  `bfg_fire_beam` in one store's register: the same open compiler question each time.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
