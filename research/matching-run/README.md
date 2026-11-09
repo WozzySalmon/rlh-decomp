@@ -140,6 +140,23 @@ their return types (the callers' code is unchanged); `fn.py` shows runs of nops 
 - `player_scope_camera`'s prototype is `(float fov, Actor *missile, int buttons)`, not `(float, int, int)`;
   `weapon_fire_shot`'s `void *` and `int` are an `RwV3d *` and an `Actor *`; `BurnEntry` names only its creature.
 
+**Round 8 (2026-11-08), batches 36-40: 87 of 116 match** (36: 18 of 25, 37: 15 of 25, 38: 24 of 25, 39: 22 of 23,
+40: 8 of 18), 29 NO MATCH. All 631 matched files so far still match; every file builds and links; `names_check.py`
+lists nothing new. The lead's changes, each the last thing between a file and MATCH (a helper's scratch copy showed it):
+- **Return types:** `sif_dma_copy_wait` (size), `movie_play` (the playback's result), `model_growth_table_clear` (0),
+  `wall_list_init` (its argument), `rw_ps2all_mat_set_pipeline_id` (the node) and `dma_wait_vif1_gif_idle` return a
+  value; the casts and an `asm` that read v0 are gone. Six more files match (with `world_matpipe_build`'s and
+  `gs_fill_screen_colour`'s casts gone, they still do).
+- **`journal_goals` is 8 bytes** (`int[2]`: 30 goals of two bits; the original reaches it as a global of 8 bytes or
+  less). `journal_reset`, `journal_clear` and `screen12_cb7` match; `goal_list_draw` went from 55 words off to 9,
+  `goal_fire` from 33 to 46 and `merge_items` from 121 to 132. `journal_serialize` saves 30 words from it (open).
+- The normal build of two replay-checked callers changed (a store scheduled past the call): `body_collide_walls`
+  (`wall_list_init`) and `gamestate4a_cb1` (`movie_play`); `swap_check.py --reaching`: SAME, both (2026-11-08); `gamestate4a_cb1`'s changed words (near +0x138, after the
+  movie calls) are in a range no replay ran, so there it rests on the diff: one `lui` and one store swap places.
+- Open: `movie_shutdown_hook` and `_noop` take an argument (called through casts); the card functions' retry loops
+  (batch 40: the original fills the exit `bgez` delay slot with the decrement, ours uses `bgezl`); GCC's GCSE hoists
+  `movie_player_loop`'s test (`-fno-gcse` gets close); `fx_static_instances` and `fx_static_count` are one object.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
