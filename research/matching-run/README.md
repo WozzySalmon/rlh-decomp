@@ -197,6 +197,23 @@ with it but still differ (open: why the original calls `memcpy` there). Open:
   as an int one in `light_init`; `boss5a_counter` holds an `Actor *`; `sndcmd_arg` takes a `short`.
 - `MovieMpeg` (`movie.h`) should embed batch 55's `IpuRing` at +0x48; `RwFile` is only its length field.
 
+**Round 12 (2026-11-08 to 09), batches 56-60: 75 of 88 match** (56: 22 of 25, 57: 4 of 6, 58: 5 of 7, 59: 23 of 25,
+60: 21 of 25), 13 NO MATCH. All 832 matched files so far still match; every file builds and links; `names_check.py`
+lists nothing new. The lead's changes:
+- **Prototypes:** `movie_mpeg_shutdown` (1), `camera_reset_menu` (its argument), `card_delete_marked_entries` (the
+  count left), `movie_frame_upload_and_draw` and `sce_dma_pack_close_tag` (a value passed on; meaning open) return
+  values; `movie_state_set_stop_requested` returns nothing; `static_pipeline_init` takes the three zeros its callers
+  pass; `fx_pipeline_node_instance` and `fx_pipeline_node_fill_vertices_and_weights` have their real signatures. Four
+  more files match; three files' `#define` renames and two casts are gone. `rw_file_interface_restore` (round 11)
+  matches since batch 57 switched `render_camera` to `AT_ABS`.
+- **`"+r"` in inline asm breaks the normal build at random:** `boss_bfg_phase2`, then `boss_bfg_phase1`, stopped
+  building ("impossible register constraint in asm") when header text before them changed, though their code had
+  not (GCC 2.9's reload with an in-out operand). Their VU0 distance asm has a separate output now; the brief forbids
+  `"+r"`. Six older files still use it and build (open: rewrite them before one breaks; three are replay-checked).
+- `tweaker_process_script` is at 0x1e1350 (the export); `tweaker.h`'s comment said 0x1e1480, inside it.
+- Open: `BspPolygon` is an int, three `BspVertex` and a link (batch 58); `CheatInput`/`CheatEntry` are too short
+  (batch 60); `pad_check_hold` (0x410304) is the queued movie index; `MovieMpeg` embeds `IpuRing` at +0x48.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,

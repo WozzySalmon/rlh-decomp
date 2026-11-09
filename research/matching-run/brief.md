@@ -86,6 +86,9 @@ The trial's rules (its README, "Compiler rules learned") work: read them before 
 - The original sometimes reads a register its caller left: inline asm may read it (as
   `src/camera_set_view_window.c` does), noted; never paste the original's instructions as asm.
 - `debug_printf` and friends: write the call as the original makes it.
+- In inline asm, give every output its own operand (`"=&r"(scratch)` for a temporary): never `"+r"`. GCC 2.9's
+  reload fails on an in-out operand ("impossible register constraint") at random, when any header text before the
+  function changes (2026-11-09: two boss files broke that way in the normal build).
 
 ## Not C, or not this function
 
