@@ -1,6 +1,7 @@
-/* movie_subtitle_init 0x1618a0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 84 words, original 84; the two constants `addiu v1,zero,1` and `addiu a2,zero,62` before the font-slot loop come in the other order).
+/* movie_subtitle_init 0x1618a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * Prepares the movie subtitles (verified: disassembly; roles inferred): remembers the display base, the screen width
- * and height and the shift of the scaled y, marks all 63 font slots closed, clears the current font and sets a white
+ * and height and the shift of the scaled y, marks all 63 font slots closed (the 1 first, in a local before the loop:
+ * inferred from the order of the two `addiu reg,zero` before the loop), clears the current font and sets a white
  * colour, builds a 16-entry grey ramp palette (entry = alpha (i * 127) >> 4, colour 0x7f7f7f) swizzled into a
  * 256-entry table (index (i / 8) * 16 + i % 8), uploads it to the GS as a 16 x 16 image at texture block
  * `display_base` (sceGsSetDefLoadImage, FlushCache, sceGsExecLoadImage) and waits for the VIF1/GIF to go idle.
@@ -20,8 +21,12 @@ int movie_subtitle_init(int display_base, int width, int height, int vshift)
 
     movie_subtitle_screen_height = height;
     movie_subtitle_screen_width = width;
-    for (i = 62; i >= 0; i--)
-        movie_subtitle_fonts[i].closed = 1;
+    {
+        int closed = 1;
+
+        for (i = 62; i >= 0; i--)
+            movie_subtitle_fonts[i].closed = closed;
+    }
     movie_subtitle_display_base = display_base;
     for (i = 0; i < 16; i++)
         palette[(i / 8) * 16 + i % 8] = ((i * 127) >> 4 << 24) + 0x7f7f7f;
