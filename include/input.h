@@ -113,6 +113,8 @@ void rumble_envelope(RumbleEnvelope *env, int state);   /* 0x1acb90 */
 void pad_store_flag_byte(int *p, int flag);   /* 0x1ab9b0: stores 0xff (a word) when flag is nonzero, else 0 (verified) */
 int scePadPortOpen(int port, int slot, void *buffer);   /* Sony's: returns 1 on success */
 int scePadPortClose(int port, int slot);                /* Sony's */
+int scePadInit(int mode);   /* 0x280530: Sony's; named in the export */
+void pad_open_port(PadRecord *pad, int port, int slot, int value);   /* 0x157d30: clears the record's buffers, initialises libpad once, opens the port (value is stored at +0x128; role open) */
 extern RumbleEnvelope pad_rumble_envelope AT(0x3504d0); /* the envelope pad_update_ports stops (state at +0x28) when it is running */
 extern unsigned char pad_read_buffer[32] AT(0x350518);  /* what scePadRead fills for the port being updated */
 /* The stick values pad_update_ports stores as floats at PadPort +0x198 (the words pad_clear_analog_state zeroes as extra[]). */

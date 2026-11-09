@@ -33,6 +33,7 @@ typedef struct MoviePicture {
     long long timestamp[2];      /* +0x08 the popped record's first two words (verified) */
 } MoviePicture;
 
+extern MovieFrameQueue movie_frame_queue AT(0x2dbb30);   /* the movie's decoded-frame queue (verified: the address the handlers pass to the queue calls) */
 extern char mpeg_timestamp_queue[] AT(0x2dbf08);   /* the MPEG timestamp queue (open: layout) */
 int mpeg_timestamp_queue_pop(void *queue, MovieTimestamp *out);   /* 0x163558: nonzero result unused here (open) */
 void DIntr(void);   /* 0x29a7c8 */

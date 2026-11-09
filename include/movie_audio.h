@@ -26,7 +26,17 @@ void spu_set_input_volume(int volume);   /* 0x156d60 */
 int sceSdRemote(int a, long b, ...);   /* 0x2819e0 */
 int sceSifAllocIopHeap(int size);   /* 0x29a028 */
 int sceSifFreeIopHeap(int address);   /* 0x29a110 */
-void sif_dma_copy_wait(int iop_address, void *ee_address, int size);   /* 0x156c80 */
+int sif_dma_copy_wait(int iop_address, void *ee_address, int size);   /* 0x156c80: returns size, 0 when there is nothing to copy (verified) */
+
+/* Sony's SIF DMA transfer record (SifDmaTransfer_t): 16 bytes (verified: sif_dma_copy_wait's stores). */
+typedef struct SifDmaTransfer {
+    void *src;      /* +0x00 source address (verified: the EE buffer) */
+    int dest;       /* +0x04 destination address (verified: the IOP address) */
+    int size;       /* +0x08 bytes (verified) */
+    int attr;       /* +0x0c attributes, 0 (verified) */
+} SifDmaTransfer;
+int sceSifSetDma(SifDmaTransfer *transfer, int count);   /* 0x295f10: Sony's; named in the export; returns a transfer id */
+int sceSifDmaStat(int id);   /* 0x295f00: Sony's; named in the export; negative when the transfer has finished (verified: the wait loop) */
 extern char movie_audio_control_image[0x800] AT(0x4147c0);   /* the control block's image, zeroed and copied to the IOP (verified) */
 
 int stream_thread_init(MovieAudio *m, int a1, int a2, int a3);   /* 0x156568 */

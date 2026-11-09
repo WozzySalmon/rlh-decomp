@@ -48,7 +48,7 @@ typedef struct JournalView {
 } JournalView;
 extern JournalView journal_view AT(0x30fc88);
 
-extern int journal_goals[30] AT(0x40ffc0);          /* saved by journal_serialize (verified; role open) */
+extern int journal_goals[2] AT(0x40ffc0);           /* the goals, two bits each (goal n: bits 2n and 2n+1; verified: goal_fire), 30 goals; 8 bytes: the original reaches it as a global of 8 bytes or less (verified: journal_reset, screen12_cb7). journal_serialize saves the 30 words from here (verified), past its end (open: what the other 28 are) */
 extern int journal_stick_fresh AT(0x40ffb4);        /* 1: the stick may step the list now (verified use) */
 extern int journal_stick_frames AT(0x40ffb8);       /* updates the stick has been held since the last step; a step repeats at 5 (verified) */
 extern int journal_stick_y AT(0x34fedc);            /* the right stick's vertical axis, signed (inferred from the port's notes) */
@@ -75,5 +75,14 @@ void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_r
 void journal_entry_view_draw(void);   /* 0x1795b8 */
 void journal_list_draw(void);         /* 0x179610 */
 void goal_list_draw(void);            /* 0x1797d0 */
+extern char *journal_help_text AT(0x40fc34);   /* the pointer to the journal's help line "Journal: U/D/L/R - move, X - vie..." that screen12_enter and screen12_exit pass the banner panel (verified use) */
+extern void *goal_text_tables[] AT(0x30fbf8);   /* each chapter's string_lookup table for its goal texts, by the game state's journal_chapter (verified use: goal_list_draw; the count is open) */
+void email_list_draw(void);           /* 0x179758 */
+void journal_reset(void);             /* 0x17a440 */
+void screen12_cb7(void);              /* 0x17a858 */
+void screen12_draw(void);             /* 0x1798f0 */
+void screen12_input(void);            /* 0x179e98 */
+void screen12_enter(void);            /* 0x179f18 */
+void screen12_exit(void);             /* 0x179f58 */
 void journal_page_draw(void);         /* 0x179a20 */
 #endif

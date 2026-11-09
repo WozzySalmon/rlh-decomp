@@ -57,6 +57,9 @@ extern int debug_draw_enabled AT(0x342124);
 extern int debug_draw_ready AT(0x410458);
 void debug_print_at(int x, int y, const char *format, ...);   /* 0x1b01c8 */
 void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size);   /* 0x1b0240: draws a wireframe cube of side `size` about the centre as lines, in the RGBA colour (verified: disassembly) */
+void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, RwV3d *centre);   /* 0x1aaec8: a debug oriented box: collision_prop_bounds passes a matrix copy (right, up, at, centre rows) with pointers to the up, at and centre rows, and the body's size (+0x70); inferred from that call */
+void debug_draw_cylinder(RwV3d *at, float height, float radius);   /* 0x1aac80: a debug cylinder at the point (collision_cylinder_bounds passes the body's position, its step (+0x34) and radius (+0x50); inferred from that call) */
+void debug_draw_sphere_white(RwV3d *centre, float radius);   /* 0x1ab4f0: debug_draw_sphere in white (colour 255, 255, 255); the argument roles are inferred from body_head_world_test_alt's call */
 extern short cube_edge_indices[24] AT_ABS(0x350758);   /* the 12 edges of debug_draw_cube's 8 corners, as 24 vertex indices (verified: its address; contents are the original's) */
 void view_start_frame(int a0);                                /* 0x1d0398 */
 void brightness_apply(int a0, int a1);                        /* 0x1d09d0 (argument types open) */

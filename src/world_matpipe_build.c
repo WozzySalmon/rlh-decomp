@@ -28,7 +28,7 @@ void *world_matpipe_build(void)
             rw_ps2all_mat_set_triangle_vu_buffer_sizes(node, 4, 69, 23);
             locked = RxLockedPipeUnlock(locked);
             if (locked != 0) {
-                node = ((void *(*)(void *, int))rw_ps2all_mat_set_pipeline_id)(
+                node = rw_ps2all_mat_set_pipeline_id(
                     RxPipelineFindNodeByName(locked, definition->name, 0, 0), 276);
                 rw_ps2all_mat_set_vu_code_array(node, world_vu_code_array, 32);
                 RxPipelineNodePS2AllMatSetCallBack(node, 2, rw_sky2_node_callback_2);

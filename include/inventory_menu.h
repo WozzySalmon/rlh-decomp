@@ -65,5 +65,21 @@ extern int inventory_draw_arg AT_ABS(0x30fbf0);      /* the word screen10_draw h
 void screen10_draw(void);                        /* 0x177248 */
 void screen24_input(void);                       /* 0x178458 */
 void screen25_input(void);                       /* 0x1784a0 */
+void screen26_input(void);                       /* 0x1784d8 */
+void screen24_enter(void);                       /* 0x178520 */
+void screen25_enter(void);                       /* 0x178578 */
+void screen26_enter(void);                       /* 0x1785d0 */
+void screen27_enter(void);                       /* 0x179f88 */
+void screen27_input(void);                       /* 0x179fb8 */
+void screen28_enter(void);                       /* 0x179ff0 */
+void screen28_input(void);                       /* 0x17a020 */
+void screen29_enter(void);                       /* 0x17a058 */
+void screen29_input(void);                       /* 0x17a0b8 */
+void screen16_input(void);                       /* 0x179208 */
+void screen16_enter(void);                       /* 0x179240 */
+void screen10_enter(void);                       /* 0x178758 */
+void screen10_exit(void);                        /* 0x1787a0 */
+void screen10_cb4(void);                         /* 0x1787d0 */
+extern char *inventory_help_text AT(0x40fc3c);   /* the pointer to the inventory's help line "Inventory: Up/Dn/Lt/Rt move, X - ..." that screen10_enter and screen10_exit pass the banner panel (verified use; the string is the Ghidra symbol's) */
 
 #endif

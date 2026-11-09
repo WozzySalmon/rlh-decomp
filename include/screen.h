@@ -45,7 +45,7 @@ void game_over_set(int flag, int reason, int frames);   /* 0x172ee0 */
  * argument roles inferred from frontend-rules.md. */
 void game_over_set_state(int r, int g, int b, int frames, int alpha, int hold, int a6);
 void level_request(unsigned int level);       /* 0x1931f0 */
-void movie_play(const char *name, int a1);    /* 0x158b00 */
+int movie_play(const char *name, int a1);     /* 0x158b00: returns the playback's result, 0 when it doesn't start (verified) */
 void message_box_set(int first, int second, int third, int fourth, int fifth);   /* 0x17b3f8 (verified: src/message_box_set.c) */
 void receipt_set(void *items, int count);     /* 0x179120 (verified: src/receipt_set.c) */
 void keypad_setup(struct Actor *target, int code);   /* 0x17ad60 (verified: src/keypad_setup.c) */

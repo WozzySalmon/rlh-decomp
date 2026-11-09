@@ -83,7 +83,7 @@ void matanim_level_load_hook_noop(int state);          /* 0x14ff38: empty; level
 void level_persist_restore(int state);                 /* 0x1cca10 */
 void level_persist_store(int state, int next_state);   /* 0x1ccbc8: level_leave passes the state being left and the one requested */
 void shadow_register(void);                            /* 0x153088 */
-void model_growth_table_clear(void);                   /* 0x1815e8 */
+int model_growth_table_clear(void);                    /* 0x1815e8: returns 0 (verified) */
 void sound_stop_all_and_queue(int a0);                 /* 0x155e08: state_leave passes 0 */
 void strings_free_level(void);                         /* 0x1de620 */
 void effects_shutdown(void);                           /* 0x17d328 */

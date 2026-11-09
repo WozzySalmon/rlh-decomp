@@ -128,8 +128,10 @@ extern char card_filler_name[7] AT_ABS(0x410388);                 /* "Filler": t
 int card_create_dir(CardObject *card, char *name, int port);     /* 0x1a0cf8: makes the save directory `name`; negative on failure (inferred) */
 int card_close_handle_retry(CardObject *card);                   /* 0x1a0c70: closes the open file (the handle at card +0x480), retrying; returns sceMcClose's last result (verified: disassembly) */
 #define CARD_HANDLE(card) (*(int *)((char *)(card) + 0x480))   /* the open file's handle, -1 when none (verified: card_close_handle_retry, card_read_file) */
+#define CARD_CURRENT_PORT(card) (*(int *)((char *)(card) + 0x494))   /* the port of the open file, -1 when none (verified: card_open_file stores it, and card_read_file / card_write_file_chunked assert CurrentPort>=0 on it) */
 int card_find_entry_value_by_name(CardObject *card, char *name, int port);   /* 0x1a1c78: the size of port's save called name (word at saves[port][i].size), -1 if none (inferred) */
 int card_open_file(CardObject *card, char *dir_name, char *file_name, int mode, int port);   /* 0x1a1ec8: opens file_name in the save directory dir_name; mode 1 read, 514 write/create (inferred); negative on failure */
+int card_mkdir(CardObject *card, char *name, int port);   /* 0x1a1da8: makes the save directory BA + game code + name on the port's card (cited by the port as the save's directory); returns sceMcMkdir's result, or -1 when the card isn't ready (flag 4 clear) (inferred: disassembly) */
 int card_read_file(CardObject *card, void *buffer, int size);    /* 0x1a2058: reads from the open file; returns the byte count or negative (inferred) */
 int card_write_file_chunked(CardObject *card, void *data, int size);   /* 0x1a2350: writes to the open file; returns the byte count or negative (inferred) */
 int card_read_save_file(CardObject *card, char *name, int max_size, char *buffer, int port);   /* 0x1af800: reads the data file of the save called name into buffer; 0, -1 not found or can't open, -99 larger than max_size, -5 short read */
@@ -152,6 +154,15 @@ void card_startup_check(CardObject *card);   /* 0x1afd88: at start-up, builds th
 typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
 int card_save_dir_used_clusters(CardObject *card, char *name, int port);   /* 0x1a12d0: clusters the save directory `name` uses on the port (inferred from card_pad) */
 int sceMcSeek(int fd, int offset, int origin);   /* Sony's */
+int sceMcInit(void);   /* 0x1f1320: Sony's; binds the memory-card server, returns its version or a negative error (card_sync_retry calls it with no arguments; inferred) */
+int sceMcMkdir(int port, int slot, const char *path);   /* 0x1f1618: Sony's; the asynchronous make-directory call (card_mkdir) */
+int sceMcOpen(int port, int slot, const char *path, int mode);   /* 0x1f14e0: Sony's; opens a file, returns the handle (card_open_file) */
+int sceMcRead(int fd, void *buffer, int size);   /* 0x1f1870: Sony's (card_read_file) */
+int sceMcWrite(int fd, const void *buffer, int size);   /* 0x1f1990: Sony's (card_write_file_chunked) */
+int sceMcFlush(int fd);   /* 0x1f2360: Sony's (card_write_file_chunked) */
+int sceMcClose(int fd);   /* 0x1f1650: Sony's (card_create_and_write_file) */
+int card_create_and_write_file(CardObject *card, int port, int slot, char *name, void *data, int size);   /* 0x1a2788: creates the file `name` in the current directory (mode 0x200), writes size bytes of data, closes it, retrying each call; returns the last result, negative on failure (inferred: disassembly) */
+int card_write_save_header_files(CardObject *card, char *dir_name, int port);   /* 0x1a2618: makes the card's current directory the save's, then writes the icon.sys file (964 bytes from card +0x52c) and the second file from the card's +0x4a8 (inferred: disassembly); 0 or the failing result, -1 when the card isn't ready */
 
 /* card_list_save_dirs's strings and library calls (verified). */
 extern char *card_region_prefix AT(0x410334);   /* points at "BA" */

@@ -57,6 +57,7 @@ int hit_surface_word(int *object);                 /* 0x1d33e8: the surface type
 void *line_clear_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a79e0);   /* sets line_hit_seen; copies the triangle's first vector to data when data is set */
 void *line_nearest_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a7ab0);   /* keeps the smaller distance in *data */
 extern int line_hit_seen AT(0x4112a0);   /* set by line_clear_hit_cb */
+void *line_steep_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a2b88);   /* collision_line_hits_world's neighbour the export merged (verified: its words): when the triangle's vector has y below 0.99 (steep) stores the distance in *data and returns 0, else returns the triangle; collision_player_probe passes it (inferred) */
 
 /* The Collide/*.bsp hull every collision test uses (verified: collision-research.md). */
 extern void *collision_world AT(0x410950);
@@ -164,7 +165,7 @@ int collision_kind_special(Actor *actor);   /* 0x1a3c48: 1 for kinds 9, 0x13 and
 void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach);   /* 0x1a3d28 */
 void collision_box_walls(Body *b);                    /* 0x1a5d60: a body callback (pre_cb / wall_callback; verified: its definition) */
 int body_pair_push_vector(Body *a, Body *b, float *out_push, float *out_depth);   /* 0x1a3f60: nonzero when the two bodies overlap; *out_push gets the push direction (x, z) and *out_depth the penetration depth (verified: its definition) */
-void wall_list_init(WallList *walls);                /* 0x1a2998 */
+WallList *wall_list_init(WallList *walls);           /* 0x1a2998: returns walls (verified) */
 void wall_list_clear(WallList *walls);               /* 0x1a29c8 */
 void wall_list_add(WallList *walls, XzPoint *a, XzPoint *b);   /* 0x1a29d0 (arguments inferred from the call in collision_gather_wall_segments) */
 int collision_segment_in_circle(XzPoint *a, XzPoint *b, XzPoint *c, float radius);   /* 0x1aa2e8 (arguments inferred) */

@@ -1,4 +1,4 @@
-/* merge_items 0x129c50: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 142 words, original 147, with the game's assembler; register allocation: the original keeps the spawned item, the table offset and the loop pointer in s0-s7 and rebuilds the table address after each call; ours allocates fewer saved registers and a different order).
+/* merge_items 0x129c50: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 142 words, original 147, with the game's assembler (121 while journal.h declared journal_goals 120 bytes); register allocation: the original keeps the spawned item, the table offset and the loop pointer in s0-s7 and rebuilds the table address after each call; ours allocates fewer saved registers and a different order).
  * Merges two items (verified: disassembly): finds what the other item (sender) makes with this one from the two
  * partner words; a weapon result is spawned, takes its inventory slot (or is deleted if the type is already held), is
  * attached to the controlled actor; any other result is spawned, attached and replaces this item in the inventory.

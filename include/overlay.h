@@ -35,4 +35,28 @@ int overlay_atomic_render(RpAtomic *atomic, OverlayFlashes *source);     /* 0x18
 void overlay_write_vu_constants(void);                                   /* 0x183cd0 */
 int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out);   /* 0x183f40: 0 for a mesh with no parts, else 1 */
 
+/* Batch 39 of the matching run. */
+extern Ps2ClusterDef static_cluster_user1 AT(0x41eaa0);   /* a copy of the library's user1 cluster with flags 0x6c00000d, made by static_pipeline_build (verified) */
+extern void *static_vu_code_array[32] AT(0x313cd0);        /* the VU code pointers handed to the static overlay's node (verified: 32 entries) */
+void static_bridge(void);                                  /* 0x182fe8: material callback slot 5 of the static overlay's node (the export's name) */
+void static_node_instance(void) AT(0x183618);              /* unnamed: material callback slot 4, inside static_bridge's export range (open) */
+void *static_pipeline_build(void);                                    /* 0x183688: the static overlay's render node, 0 when it could not be made (verified shape) */
+void *static_pipeline_create_with_default_instance(void *node);       /* 0x183838: the pipeline around the node, 0 on failure (verified) */
+int static_pipeline_create(void);                                     /* 0x183928: builds and keeps static_overlay_pipeline; 1 when it exists, else 0 (verified) */
+void static_pipeline_destroy(void);                                   /* 0x183970 */
+int static_pipeline_init(void);                                       /* 0x1839a0: 1 unless static_pipeline_create returned 1 (verified) */
+int static_pipeline_shutdown(void);                                   /* 0x1839c8: returns 0 */
+int overlay_pipeline_init(void);                                      /* 0x183c30: returns 0 */
+int overlay_pipeline_shutdown(void);                                  /* 0x183c50: returns 0 */
+extern void *overlay_vu_code_array[32] AT(0x313d50);   /* the VU code pointers handed to the shield-flash overlay's node (verified: 32 entries) */
+int overlay_node_fill_vertices_and_weights(ModelInstance *instance, RwMatrix **matrix_out);   /* 0x184310: material callback slot 4 of the overlay node: fills the mesh's vertex packets and gathers the skin weights unless the geometry has flag 24; returns 1 (verified) */
+extern int rp_skin_geometry_offset AT_ABS(0x3c8368);               /* the offset of the skin plugin's data in a geometry (inferred from its use as geometry + offset; unnamed in the export) */
+void rw_sky2_fill_mesh_vertex_packets_a(ModelInstance *instance);   /* 0x234db0: the library's vertex-packet fill (other arguments, if any, are not set here) */
+void rw_skin_gather_vertex_weights(void *a0, void *skin, void *a2);   /* 0x1f3938: (the instance's word at +0x2c, the geometry's skin data, the callback's second argument's word; roles open) */
+void overlay_node_render(void);                                       /* 0x184390: material callback slot 5 */
+void *overlay_render_node_create(void);                               /* 0x184e40 */
+void *overlay_instance_node_create(void *inner);                      /* 0x184d70: the pipeline around the node (verified) */
+int overlay_pipeline_build(void);                                     /* 0x184fd8: builds and keeps overlay_pipeline; 0 when it exists, else 1 (verified) */
+void overlay_pipeline_destroy(void);                                  /* 0x185020 */
+
 #endif

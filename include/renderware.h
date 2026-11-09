@@ -21,6 +21,32 @@ void *fx_material_plugin_data(void *material);   /* 0x1804d8 */
 void *fx_material_plugin_ctor(void *material);   /* 0x180480 */
 int fx_material_plugin_register(void);           /* 0x180440 (return value open) */
 void *fx_pipeline_create(void);                  /* 0x1803f0: the effects material pipeline, 0 on failure (inferred from fx_pipelines_create) */
+/* The skinned and static effects pipelines' nodes (batch 39 of the matching run; callback addresses are the export's names). */
+typedef struct RxPipelineHeader {
+    char unknown_00[0x2c];
+    int flags_a;                 /* +0x2c set to 278 by the effect and overlay node builders (verified; role open) */
+    int flags_b;                 /* +0x30 set to 1 (verified; role open) */
+} RxPipelineHeader;
+extern void *fx_skinned_vu_code_array[32] AT(0x313218);   /* the VU code pointers handed to the skinned effects node (verified: 32 entries) */
+extern void *fx_static_vu_code_array[32] AT(0x313298);    /* the same for the growth effect's node (verified: 32 entries) */
+void fx_pipeline_node_instance(void);   /* 0x1804e8: the effects pipeline's instance callback (the export's name) */
+void fx_pipeline_node_fill_vertices_and_weights(void);   /* 0x1808b0: material callback slot 3 of the skinned effects node (the export's name) */
+int fx_pipeline_node_render(void *instance);   /* 0x180930: material callback slot 5 of the effects nodes: writes the draw packet (the export's name; the argument is a ModelInstance) */
+int RpSkinGetNumBones(void *skin);   /* 0x1f2e08 */
+float *rw_skin_compute_bone_matrices(void *atomic, void *skin);   /* 0x1f33a0: the atomic's bone matrices, 64 bytes each (roles inferred) */
+void *RwMatrixOrthoNormalize(RwMatrix *dst, RwMatrix *src);   /* 0x23d098 (result unused) */
+void rwsky_dma_register_buffer(void *buffer);   /* 0x24d108 */
+/* The draw state the effects node reads and writes (batch 39 of the matching run; roles open, offsets verified). */
+extern int draw_state_a AT(0x410fac);                  /* with draw_alpha_flag, sets bit 6 of draw_state_bits */
+extern int draw_alpha_flag AT(0x410fb0);               /* 1 when the instance's alpha byte is not 255 (verified: fx_pipeline_node_render) */
+extern unsigned long long draw_state_bits AT(0x410f40);   /* bit 6 set when alpha is drawn; its low bits go into the GS word at draw_gs_quad[1] */
+extern unsigned int draw_gs_quad[4] AT(0x3e1b70);      /* a quad copied into the packet; bits 15-25 of word 1 are set from draw_state_bits | the instance's draw type */
+extern unsigned long long draw_regs_a AT(0x410f08);    /* bit 0 picks the packet's second form; the low word goes in a packet quad (open) */
+extern unsigned long long draw_regs_b AT(0x410f20);    /* a quad's low half (open) */
+extern unsigned long long draw_regs_c AT(0x410f28);    /* a quad's low half (open) */
+extern int draw_dma_ref AT(0x410fd8);                  /* the data reference last written to a packet (verified: compared, then stored) */
+void *fx_skinned_render_node_create(void);       /* 0x1813e0 */
+void *fx_skinned_instance_node_create(void *inner);   /* 0x181310: the pipeline around the node (verified) */
 void *fx_skinned_pipeline_build(void);           /* 0x181578: the skinned effects pipeline, 0 on failure (inferred from fx_pipelines_create) */
 int fx_pipelines_create(void);                   /* 0x17f348: builds both pipelines; 0 on success, 1 (after destroying both) if either failed (verified) */
 int fx_pipelines_destroy(void);                  /* 0x17f390: returns 0 (verified) */
@@ -333,7 +359,7 @@ void rw_sky2_world_sector_cull_and_setup(void);   /* 0x237a10 (callback address)
 void rw_sky2_node_callback_2(void) AT(0x235cd0);   /* unnamed in the export: material callback slot 2 of the world pipeline (open) */
 void RxPipelineNodePS2AllMatGenerateCluster(void *node, Ps2ClusterDef *cluster, int slot);   /* 0x2373d8 */
 void rw_ps2all_mat_set_triangle_vu_buffer_sizes(void *node, int a1, int a2, int a3);   /* 0x2376c0 */
-void rw_ps2all_mat_set_pipeline_id(void *node, int id);   /* 0x237910 */
+void *rw_ps2all_mat_set_pipeline_id(void *node, int id);   /* 0x237910: returns node (verified: its callers use v0) */
 void rw_ps2all_mat_set_vu_code_array(void *node, void **code, int count);   /* 0x237938 */
 void RxPipelineNodePS2AllMatSetCallBack(void *node, int which, void *callback);   /* 0x2375f8 */
 void rw_sky2_split_mesh_begin(void);   /* 0x236550 (callback address) */
