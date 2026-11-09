@@ -313,7 +313,7 @@ void sndcmd_send(void);                              /* 0x15a6c0 */
 void sndcmd_arg(int value);                          /* 0x15a7d8 */
 void sndcmd_arg_u32(unsigned int value);             /* 0x15a800 */
 void sndcmd_arg_string(const char *text);              /* 0x15a838: copies the string into the argument buffer at the current word and advances the word count past it and its terminator (verified) */
-extern char sound_rpc_client[] AT(0x5212e0);
+extern int sound_rpc_client[] AT(0x5212e0);   /* Sony's RPC client data; word 9 (+36) is its server pointer, 0 until bound (verified 2026-11-09: sound_rpc_init's wait loop reads lw 36; char[] made it read byte 9) */
 extern char sound_rpc_receive[] AT(0x521340);
 void sound_rpc_done(void *arg) AT(0x15a608);
 void sceSifInitRpc(int mode);                          /* 0x297f30: Sony's; named in the export */
