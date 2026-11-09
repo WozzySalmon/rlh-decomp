@@ -51,8 +51,8 @@ The verdict in the header comment, first line, after `NAME 0xADDRESS: `:
   only difference left is that form for one global, switch its header declaration between `AT(...)` and
   `AT_ABS(...)` (an export-named global gets `AT_ABS(its address)`). That changes no other file's normal build;
   the lead rechecks every matched file for the match build.
-- **A gp-relative global outside delay slots** (`lw v0,-N(gp)`; its address is 0x416f70 - N, which `fn.py`
-  prints): the original defined it in this file. Declare it in your file as `OWN(0x..., T name);`, under the
+- **A gp-relative global outside delay slots** (`lw v0,-N(gp)`, or its address taken as `addiu v0,gp,-N`; the
+  address is 0x416f70 - N, which `fn.py` prints): the original defined it in this file. Declare it in your file as `OWN(0x..., T name);`, under the
   name a header already gives that address if there is one. Several files may each declare the same one OWN
   (same name, same address).
 - **A global reached gp-relative only in branch delay slots** is another file's: the game's assembler writes

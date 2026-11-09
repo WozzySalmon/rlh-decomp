@@ -75,6 +75,6 @@ The nine GNU assemblers tried first, for the record (all fail the delay-slot rul
 | 2.9-ee-991111b (Windows) | decomp.me `ee-gcc2.9-991111.tar.gz`, `compilers/ee-gcc2.95.*` (`as.exe`) | right | right | 71 |
 | 2.12-ee-030926, 2.12-ee-040921 | decomp.me `ee-gcc3.2-*` | right | wrong | not run |
 
-**Round 1's workarounds are now unneeded** (the list above): with the game's assembler, a plain `AT` extern
-gets the delay-slot form by itself. Those files still match as they are; undoing the workarounds is the
-next step before round 2. `as_probe.py ASSEMBLER` scores any assembler on the run's files.
+**Round 1's workarounds are undone** (2026-11-08): the six second names are gone, and 35 `OWN`s of globals the
+functions reach gp-relative only in delay slots are plain `AT` externs (three more were the file's own after
+all: reached as `addiu r,gp,N`, which marks one too). 77 of the 112 files match (`screen41_input` gained). `as_probe.py ASSEMBLER` scores any assembler on the run's files.
