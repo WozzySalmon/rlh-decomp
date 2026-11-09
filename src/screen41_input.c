@@ -1,5 +1,5 @@
-/* screen41_input 0x175230: UNCHECKED (match_check.py: NO MATCH, 112 words differ, ours 110 words, original 116; the
- * card_object / game_state reads, as in screen39_input). The confirm prompt's input (screen 41) (inferred). A changed
+/* screen41_input 0x175230: byte for byte the original's (match_check.py: MATCH, 2026-11-08,
+ * with the game's assembler). The confirm prompt's input (screen 41) (inferred). A changed
  * card status pops the screen and pushes 62; D-pad left / right (0x8000 / 0x2000) flip the choice between 0 and 1 (sound
  * 344); 0x10 pops; 0x40 pops (choice 0), or pops, pushes screen 60 and then 59 (choice 1) (verified from the
  * disassembly). */
@@ -8,8 +8,6 @@
 #include "input.h"
 #include "card_menu.h"
 
-OWN(0x410258, CardObject *card_object);
-OWN(0x410488, int game_state);
 
 void screen41_input(void)
 {
