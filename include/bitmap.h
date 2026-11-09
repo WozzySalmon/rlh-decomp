@@ -5,7 +5,9 @@
 #include "rlh.h"
 #include "mem.h"
 
-/* Also the growth effect's texture table (biogrowth_update indexes it; verified, same address 0x3c1060). */
+/* The game's one texture table by slot number (verified uses): the growth effect's (biogrowth_update), the particles'
+ * (particle_burst_create: each texture's first word is its raster), the font's (text_draw_glyph: slot 25) and the journal's
+ * pictures (journal_rows_draw: a node value with a texture in its slot draws as a picture, else as a number). */
 extern void *bitmap_slots[0x49] AT(0x3c1060);   /* a texture (RenderWare) per slot, 0 when empty (verified: the free routine; 0x49 slots from the port's notes) */
 
 void RwTextureDestroy(void *texture);           /* library 0x247d10 */

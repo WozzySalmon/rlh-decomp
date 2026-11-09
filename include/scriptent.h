@@ -156,4 +156,62 @@ typedef struct DoorSpawnData {
 void door_spawn_setup(Actor *actor);                                                                     /* 0x101338 */
 void door_spawn_update(Actor *actor);                                                                    /* 0x101550 */
 int door_spawn_message(Actor *actor, Actor *sender, int message, int *data, int *reply);                  /* 0x101788 */
+/* Batch 23 of the matching run: the small scripted entities (fire / message / update / init). Their data blocks sit at
+ * actor +0x168; offsets are from there (verified: disassembly) unless marked. */
+typedef struct GoalData {
+    char unknown_00[0x38];
+    int number;                  /* +0x38 goal number n: its two bits are n*2 and n*2+1 of journal_goals (verified: goal_fire) */
+    int completed;               /* +0x3c zero: set the first bit (assigned); nonzero: the second (completed) (verified use; roles inferred) */
+} GoalData;
+
+typedef struct ResetPatrolidData {
+    char unknown_00[0x38];
+    int target_decl;             /* +0x38 declaration index of the actor sent message 0x2b (verified) */
+    int patrol_id;               /* +0x3c the value it is sent (verified; role inferred) */
+} ResetPatrolidData;
+
+typedef struct JournalEmailData {
+    char unknown_00[0x38];
+    int arg1;                    /* +0x38 journal_add_email's 2nd argument (verified; role open) */
+    int arg0;                    /* +0x3c its 1st argument (verified; role open) */
+    int arg2;                    /* +0x40 its 3rd argument (verified; role open) */
+} JournalEmailData;
+
+typedef struct JournalEntryData {
+    char unknown_00[0x38];
+    int kind;                    /* +0x38 journal_add_entry's 1st argument (verified) */
+    int id;                      /* +0x3c its 3rd (verified) */
+    int value;                   /* +0x40 its 2nd (verified) */
+    int kind2_extra;             /* +0x44 its 5th; message 0x88 compares the queried id with it (verified) */
+    int kind1_extra;             /* +0x48 its 4th (verified) */
+    int kind0_extra;             /* +0x4c its 6th (verified) */
+} JournalEntryData;
+
+typedef struct MessageBoxEntData {
+    char unknown_00[0x38];
+    int text_id;                 /* +0x38 the string_lookup id of the text shown (verified) */
+} MessageBoxEntData;
+
+void door_spawn_free(Actor *actor);                                                                      /* 0x101948 */
+void goal_fire(Actor *actor);                                                                            /* 0x101ee8 */
+int goal_message(Actor *actor, Actor *sender, int message, int *data, int *reply);                       /* 0x101fc0 */
+void goal_update(Actor *actor);                                                                          /* 0x101ff8 */
+void goal_init(Actor *actor);                                                                            /* 0x102000 */
+void actor_move_init(Actor *actor);                                                                      /* 0x102278 */
+void movie_player_init(Actor *actor);                                                                    /* 0x1023a8 */
+int message_box_message(Actor *actor, Actor *sender, int message, int *data, int *reply);                /* 0x1023f8 */
+void message_box_update(Actor *actor);                                                                   /* 0x102450 */
+void message_box_init(Actor *actor);                                                                     /* 0x102458 */
+void oneframetrigger_init(Actor *actor);                                                                 /* 0x102a40 */
+void reset_patrolid_fire(Actor *actor);                                                                  /* 0x102a48 */
+int reset_patrolid_message(Actor *actor, Actor *sender, int message, int *data, int *reply);             /* 0x102ab8 */
+void reset_patrolid_update(Actor *actor);                                                                /* 0x102af0 */
+void reset_patrolid_init(Actor *actor);                                                                  /* 0x102af8 */
+void journal_email_fire(Actor *actor);                                                                   /* 0x102b00 */
+int journal_email_message(Actor *actor, Actor *sender, int message, int *data, int *reply);              /* 0x102b18 */
+void journal_email_update(Actor *actor);                                                                 /* 0x102b50 */
+void journal_email_init(Actor *actor);                                                                   /* 0x102b58 */
+void journal_entry_fire(Actor *actor);                                                                   /* 0x102b60 */
+int journal_entry_message(Actor *actor, Actor *sender, int message, int *data, int *reply);              /* 0x102b80 */
+void journal_entry_update(Actor *actor);                                                                 /* 0x102be0 */
 #endif

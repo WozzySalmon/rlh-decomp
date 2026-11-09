@@ -34,4 +34,10 @@ extern WorldSection *world_sections AT(0x410978);
 int section_build(int section, int a1);   /* builds a section's world; the second argument 0 here (open) */
 void section_build_if_unbuilt(int section);   /* 0x1e9148: builds the section when it is a valid index (not -1) and not loaded yet (verified) */
 
+/* ---- the world's render pipelines (0x1526xx-0x1529xx; matching run, batch 25) ---- */
+extern void *world_vu_code_array[32] AT(0x2cecc0);   /* the VU code pointers handed to the world material node (verified: 32 entries) */
+void *world_matpipe_build(void);   /* 0x1526f0: the material pipeline (id 0x114), 0 on failure (verified) */
+void *world_pipeline_build(void);   /* 0x152898: the world sector pipeline, 0 on failure (verified) */
+void world_material_bridge(void);   /* 0x151820 (callback address, role open) */
+
 #endif

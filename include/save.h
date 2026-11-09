@@ -55,6 +55,11 @@ typedef struct PersistSlot {
 } PersistSlot;
 extern PersistSlot persist_slots[6] AT(0x393bd8);
 
+extern int persist_carried_health AT(0x4105fc);        /* the player's hit points carried to the next level; 0 none (level_persist_store keeps them above 0, level_persist_restore puts them back; verified from the words) */
+extern int persist_carried_armour AT(0x410600);        /* the player's word +0x224 (armour charges) carried the same way (verified from the words; role inferred) */
+extern int persist_carried_armour2 AT(0x410604);       /* the player's word +0x228 carried the same way (verified from the words; role open) */
+void save_restore(char *name, int size, int mode);     /* 0x1ccfe8: loads the save `name` into memory; mode 74 the RAM checkpoint, 42 a card save (arguments from level_persist_restore; roles inferred) */
+
 int stream_read_is_active(void);                  /* 0x1d93d0 */
 void persist_reset(void);                         /* 0x1cc768: (ends level_reset_actors' tail call; arguments none read, verified)  */
 void mem_free_tracked(void *block);               /* 0x1bb888 */

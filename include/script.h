@@ -33,6 +33,8 @@ int script_get_actor(int decl_index, Actor **actor);      /* 0x1c76f8 */
 int script_resolve_label(int fallback, int label, ScriptAction *actions, int count);   /* 0x1c7760 */
 int cnd_eval_actor_state(Actor *actor, int decl_index, int state);   /* 0x1c7fb8 */
 int cnd_eval_item_in_hand(Actor *actor, int decl_index, int item);   /* 0x1c80d0 */
+int cnd_eval_attacked(Actor *actor, Actor *attacker);                  /* 0x1c8030: message 0x5c asks whether actor was attacked by attacker (inferred) */
+int cnd_eval_damage_type(Actor *actor, int decl_index, int type);      /* 0x1c8120: message 0x83 (inferred) */
 int cnd_eval_health(Actor *actor, int decl_index, int value);        /* 0x1c8070 (args verified from cnd_test_actor_health; defined in the original only) */
 int cnd_test_triggers(int *args);                                    /* 0x1c8170 */
 int cnd_test_inventory(int *args);                                   /* 0x1c8410 */

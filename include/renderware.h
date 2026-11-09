@@ -233,6 +233,7 @@ typedef struct RwBBoxBounds { RwV3d sup; RwV3d inf; } RwBBoxBounds;       /* a w
 void *RwRasterCreate(int width, int height, int depth, int type);
 void *RwRasterSubRaster(void *sub, void *raster, void *rect);
 void *RwCameraSetViewOffset(void *camera, RwV2d *offset);
+void *RwCameraSetProjection(void *camera, int projection);   /* 0x241ed8 (2: parallel; inferred from shadow_camera_create) */
 void *RpWorldCreate(RwBBoxBounds *bounds);
 void *RpWorldAddCamera(void *world, void *camera);
 void *RpWorldRemoveCamera(void *world, void *camera);
@@ -293,6 +294,19 @@ extern Ps2ClusterDef rw_ps2_cluster_user1 AT(0x3dce90);
 extern Ps2ClusterDef rw_ps2_cluster_user2 AT(0x3dcea0);
 extern Ps2ClusterDef rw_ps2_cluster_user3 AT(0x3dceb0);
 extern Ps2ClusterDef rw_ps2_cluster_user4 AT(0x3dcec0);
+extern Ps2ClusterDef rw_ps2_cluster_xyz AT(0x3dce40);      /* the library's PS2xyz.csl cluster (verified: world_matpipe_build) */
+extern Ps2ClusterDef rw_ps2_cluster_uv AT(0x3dce50);       /* PS2uv.csl */
+extern Ps2ClusterDef rw_ps2_cluster_normal AT(0x3dce80);   /* PS2normal.csl */
+RxNodeDefinition *RxNodeDefinitionGetPS2Manager(int a0);   /* 0x22d368 */
+void rwsky_ps2_manager_set_vu1_code_array(void *node, Ps2ClusterDef *code, int slot);   /* 0x22d3f0 (the second argument is a cluster definition here; role open) */
+void RxPipelineNodePS2ManagerSetVUBufferSizes(void *node, int a1, int a2, int a3);   /* 0x22d3c8 */
+void rwsky_ps2_manager_set_private_word0(void *node, int value);   /* 0x22d720 */
+void rw_sky2_pipeline_set_private_value_0x318(void *node, void *value);   /* 0x22d9e0 */
+void rwsky_ps2_manager_set_private_word1(void *node, void *value);   /* 0x22d468 */
+void rw_sky2_alloc_instance_data(void);   /* 0x2345c0 (callback address) */
+void rw_sky2_fill_mesh_vertex_packets_dispatch(void);   /* 0x235d58 (callback address) */
+void rw_sky2_world_sector_cull_and_setup(void);   /* 0x237a10 (callback address) */
+void rw_sky2_node_callback_2(void) AT(0x235cd0);   /* unnamed in the export: material callback slot 2 of the world pipeline (open) */
 void RxPipelineNodePS2AllMatGenerateCluster(void *node, Ps2ClusterDef *cluster, int slot);   /* 0x2373d8 */
 void rw_ps2all_mat_set_triangle_vu_buffer_sizes(void *node, int a1, int a2, int a3);   /* 0x2376c0 */
 void rw_ps2all_mat_set_pipeline_id(void *node, int id);   /* 0x237910 */

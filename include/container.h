@@ -87,6 +87,7 @@ void container_give(Actor *container, Actor *user);        /* 0x1009f8 */
 void container_update(Actor *actor);                       /* 0x100c50 */
 int container_message(Actor *actor, Actor *sender, int message, int data, int *reply);   /* 0x100f08 */
 int container_serialize(Actor *actor, int mode, char *buffer);   /* 0x101288 */
+void examine_init(Actor *actor);                           /* 0x101e68 */
 void examine_fire(Actor *actor);                           /* 0x101968 */
 int examine_message(Actor *actor, Actor *sender, int message, int *data, int *reply);   /* 0x101a98 */
 void examine_update(Actor *actor);                         /* 0x101b48 */

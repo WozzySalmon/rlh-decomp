@@ -542,3 +542,9 @@ extern int sndcmd_channel_w2[] AT(0x522ba0);     /* per channel, words (open) */
 
 int sound_voice_get_state(int voice);                     /* 0x15b660: sndcmd_voice_state[voice], or -1 when voice > 48 (verified: disassembly) */
 #endif
+
+/* ---- batch 25 (matching run) ---- */
+extern char sound_slot_pool[75][24] AT(0x413f80);   /* the 75 sound records active_sounds points into: 24 bytes each (verified: sound_slots_reset's stride; ActiveSound above is 32 bytes, see results/25.md) */
+void sound_slots_reset(void);   /* 0x155708: links active_sounds[i] to the pool, clears the groups and counts (verified) */
+int voice_line_alive(int handle);   /* 0x155d78: sound_handle_status of the handle (verified); cutscene_draw_subtitle passes it cutscene_current_actor, which is then a voice handle more than an actor (open) */
+void sound_init_hook(void);   /* 0x155e00: empty (verified) */

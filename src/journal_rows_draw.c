@@ -4,6 +4,7 @@
  * others dim. Runs through every node to the list's end (verified from the
  * disassembly; roles inferred). `scroll` is not used. */
 #include "journal.h"
+#include "bitmap.h"
 #include "ui_draw.h"
 #include "strings.h"
 #include "system.h"
@@ -35,7 +36,7 @@ void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_r
             text_set_colour(journal_row_colour_bright);
         else
             text_set_colour(journal_row_colour_dim);
-        if (journal_icon_table[node->value]) {
+        if (bitmap_slots[node->value]) {   /* a texture in the value's slot: drawn as a picture */
             screen_rect_draw(node->value, picture_rect[0], text_rect[1] + offset, picture_rect[0] + picture_width, text_rect[1] + offset + picture_height, 0, 0.0f, 0.0f, 1.0f, 1.0f);
         } else {
             sprintf(text, "%d", number);

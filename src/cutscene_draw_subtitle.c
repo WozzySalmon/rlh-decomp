@@ -6,6 +6,7 @@
  * branch delay slots, where the game's assembler (SN's ps2eeas) writes another file's small global
  * gp-relative (verified). The lines are re-read from the table each time, as the original does. */
 #include "cutscene.h"
+#include "sound.h"
 #include "text.h"
 #include "ui_draw.h"
 #include "system.h"
@@ -25,11 +26,11 @@ void cutscene_draw_subtitle(void)
             text_from_fb_x(15, 393);
         else
             text_from_fb_x(15, 400);
-        if (voice_line_alive(cutscene_current_actor))
+        if (voice_line_alive((int)cutscene_current_actor))
             text_layout(cutscene_subtitles[cutscene_audio_index], 0, 4, 1, 0.95f, 0);
     } else {
         text_from_fb_x(15, 400);
-        if (voice_line_alive(cutscene_current_actor))
+        if (voice_line_alive((int)cutscene_current_actor))
             text_layout("This is a temporary subtitle.", 0, 4, 1, 0.95f, 0);
     }
 }

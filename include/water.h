@@ -107,6 +107,14 @@ void water_shot_ripple(Actor *water, RwV3d *point, float strength);    /* 0x1e6d
 int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset);   /* 0x1e2510: the segment's first crossing of the upright cylinder of radius `offset` about centre (x, z only); the point goes to *hit; 1 when it lies within the segment, else 0 (verified) */
 extern float water_no_hit_value AT(0x410934);   /* written to all three of *hit by water_cylinder_segment_hit when the line misses the cylinder (verified use; value open) */
 int water_add_ripple(int grid_index, RwV3d *relative_position, float strength);   /* 0x1e4150 */
+int water_grid_create(float amplitude_limit, float coupling, float damping, float velocity_gain, int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int rows, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours, float *uv_scales, Actor *owner);   /* 0x1e32d0: makes a ripple grid in the first free slot and returns its 1-based slot, 0 when none is free or it fails (args from water_init and the stores; roles inferred) */
+void water_init(Actor *actor);                                         /* 0x1e5260: builds the water's ripple grid from its record and corner nodes (verified) */
+void water_corner_points(int node_index, RwV3d *a, RwV3d *b, RwV3d *c);   /* 0x1e50f8: copies the positions of a path node, its first link and that link's first link not back to the node into *a, *b and *c (inferred from the loads) */
+void water_delete(Actor *actor);                                       /* 0x1e68d0: destroys the clump and geometry, stops both sounds and frees the grid (verified) */
+void water_free(Actor *actor);                                         /* 0x1e6b18: destroys the clump, geometry and material and frees all grids (verified) */
+void water_grid_free(int grid_index);                                  /* 0x1e3fe8: frees the buffers of grid slot grid_index (1-based) and marks it unused (verified) */
+void water_grids_free_all(void);                                       /* 0x1e4630: frees all 64 grids and clears the initialised flag (verified) */
+void water_grids_init(void);                                           /* 0x1e4678: once only, clears the 0x3000-byte grid table (verified) */
 
 /* water_update / water_contact */
 void water_update(Actor *actor);                                        /* 0x1e57d8 */

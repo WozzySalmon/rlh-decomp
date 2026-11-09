@@ -28,6 +28,7 @@ void inventory_remove(Weapon *item);                   /* 0x1b3c80 */
 int inventory_is_storable(Actor *actor);               /* 0x1b3e60 */
 int item_class_for_type(int type);                     /* 0x1b3ed8 */
 Actor *item_spawn(int type);                           /* 0x1b3fd8 */
+void inventory_free_all(void);   /* 0x1b3a58: frees every inventory item (called by persist_reset on a fresh start; inferred from the name) */
 int inventory_count(void);                             /* 0x1b4080 */
 int inventory_weapon_count(void);   /* 0x1b40d0 */
 Weapon *inventory_item_at(int slot);                   /* 0x1b4110 */

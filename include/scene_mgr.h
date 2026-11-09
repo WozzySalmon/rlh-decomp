@@ -61,4 +61,6 @@ void scene_mgr_struggle_step(SceneMgr *mgr, int a1);   /* 0x141208 */
 void scene_mgr_start(SceneMgr *mgr);               /* 0x1413f8 */
 int scene_mgr_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x141a90 */
 
+void scene_mgr_init(Actor *actor);                 /* 0x141558: empty */
+void scene_mgr_release(Actor *actor);              /* 0x141a88: clears scene_mgr_current (verified) */
 #endif

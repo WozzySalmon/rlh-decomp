@@ -41,7 +41,7 @@ ActorQuery *actor_query_around(ActorQuery *query, Actor *actor, float radius, fl
 void actor_query_set_kind(ActorQuery *query, int kind);          /* 0x196f68 */
 void actor_query_set_field_24(ActorQuery *query, int value);     /* 0x196f88 */
 int triggers_send(Actor *sender, int message, int data, void *reply);       /* 0x19ebd0 */
-int nodes_mention_line(Actor *sender, int message, int data, void *reply);  /* 0x1cbee8 */
+void nodes_mention_line(Actor *sender, int message, int data, void *reply);  /* 0x1cbee8: returns nothing (verified: void it matches, int doesn't) */
 
 /* The senders. `reply` is the message's answer slot (open). */
 int send_in_radius(Actor *source, int message, int data, int cone_units, void *reply, float radius);   /* 0x18feb8 */

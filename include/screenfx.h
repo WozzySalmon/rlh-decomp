@@ -24,7 +24,6 @@ extern int cinematic_input_allowed AT(0x410300);
  * findings.md). */
 extern int stick_frame_side AT(0x410138);
 /* The struggle manager the HUD reads, 0 when none (verified: ch1-rules.md). */
-extern void *struggle_manager AT(0x40f810);
 
 /* Fog: the packed colour's low three bytes, lowest first, and the range
  * (verified: fog_set_colour, fog_set_range). */

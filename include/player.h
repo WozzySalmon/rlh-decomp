@@ -214,7 +214,7 @@ extern float player_timer_764 AT(0x40f764);     /* a countdown in seconds that l
 extern float player_stun_timer AT(0x40f74c);    /* state 0x1c (stunned): seconds left before the get-up clip 0x19 (verified use; set elsewhere) */
 extern int talk_active AT(0x2b8940);            /* the talk record's active word: idle state talks while it and talk_voice are set (verified use; the port's player-rules.md) */
 extern int talk_voice AT(0x2b8954);             /* the talk record's word +0x14, the voice line's argument 3 (verified use) */
-extern int breath_on AT(0x2b85c0);              /* player_set_breathing's switch: while set a breath effect plays at joint 3000 (verified: the port's player-rules.md) */
+extern int breath_on AT_ABS(0x2b85c0);              /* player_set_breathing's switch: while set a breath effect plays at joint 3000 (verified: the port's player-rules.md) */
 extern int breath_interval AT(0x2b85c4);        /* updates between breaths (verified) */
 extern int breath_jitter AT(0x2b85c8);          /* random spread of the interval, updates (verified) */
 extern int breath_next AT(0x2b85cc);            /* the update_counter value of the next breath (verified) */
@@ -267,4 +267,17 @@ extern float hit_rumble_seconds AT(0x40f7ec);   /* the rumble's length (verified
 void player_on_hit(Player *p, Actor *attacker, int *hit, int *side);   /* 0x13ecc8: message 10: hit = {damage, type, joint}; side = {0..3} to force a hit clip */
 void player_aim_and_fire(Player *p, int flags);   /* 0x13e650: void in its definition (verified); nobody uses a result */
 
+/* One row of player_grip_table (0x20 bytes, one per weapon type 0x11f-0x131; verified from weapon_grip_table_init and player_weapon_grip_fallback's use). */
+typedef struct GripRow {
+    RwV3d angles;                /* +0x00 degrees x, y, z (verified: weapon_grip_table_init's constants; role inferred) */
+    float unknown_0c;            /* +0x0c never written by the constructor (open) */
+    RwV3d offset;                /* +0x10 the offset in the hand's frame (inferred) */
+    float unknown_1c;            /* +0x1c never written by the constructor (open) */
+} GripRow;
+void weapon_grip_table_init(void);                /* 0x140850: static constructor of player_grip_table */
+
+extern RwV3d scope_start_velocity AT(0x412c50);   /* zeroed once, then copied to the player's velocity (+0xf0) when the scope view starts (verified use: player_fire_shot; role inferred) */
+extern RwMatrix scope_base_view AT(0x412c70);    /* the scope view's starting orientation, from the player's (or his target's) facing; the view turns from it by the yaw and pitch (verified use: player_fire_shot) */
+RwV3d *camera_right_vector(RwV3d *out, Camera *camera);   /* 0x1a0648 */
+void light_set_shot_flag(void);                          /* 0x152160 */
 #endif

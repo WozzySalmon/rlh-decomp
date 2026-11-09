@@ -5,6 +5,7 @@
  * the burst's two flag bytes. Returns the slot, negative if none. */
 #include "explosion.h"
 #include "burst.h"
+#include "bitmap.h"
 
 int particle_burst_create(int count, RwV3d *position, void *colour, int texture, int byte_a, int byte_b, float f12, float f13)
 {
@@ -24,7 +25,7 @@ int particle_burst_create(int count, RwV3d *position, void *colour, int texture,
         if (next + count >= 128)
             burst_alt_next = 0;
         burst = &particle_bursts[slot];
-        entry = particle_textures[texture];
+        entry = (void **)bitmap_slots[texture];
         burst->particles = &burst_alt_particles[start];
         if (entry)
             burst->raster = *entry;

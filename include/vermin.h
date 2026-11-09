@@ -60,4 +60,18 @@ extern int vermin_texture_shared AT(0x40f84c);   /* gp-0x7724: set once the firs
 
 RwV3d *vermin_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale);   /* 0x142628 (verified) */
 
+void vermin_delete(Actor *vermin);                               /* 0x1424c8: a type 0x3d vermin explodes on deletion (verified) */
+void vermin_groups_clear(void);                                  /* 0x1433a0: clears the four vermin groups and vermin_texture_shared (verified) */
+
+/* A swarm group (0x48 bytes), four from 0x412d60 (the hive code's; layout from swarm_group_find and swarm_groups_clear, roles open). */
+typedef struct SwarmGroup {
+    Actor *owner;                /* +0x00 the hive actor, 0 the group is free (verified: swarm_group_find) */
+    int count;                   /* +0x04 cleared with the group (role open) */
+    int members[16];             /* +0x08 sixteen member slots, cleared with the group (role open) */
+} SwarmGroup;
+#define SWARM_GROUP_COUNT 4
+extern SwarmGroup swarm_groups[SWARM_GROUP_COUNT] AT(0x412d60);
+void swarm_groups_clear(void);                                   /* 0x143ba8: clears the four swarm groups (verified) */
+int swarm_group_find(Actor *hive);                               /* 0x143c28: the index of the group the hive owns, 4 for none (verified) */
+RwV3d *swarm_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale);   /* 0x143c60: the swarm member's orbit offset (verified) */
 #endif

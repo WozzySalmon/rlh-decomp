@@ -30,7 +30,7 @@ extern void *effect_container_data AT(0x40f6cc);   /* the container actor's data
 /* The text screen special_item_message pushes (screen 0x2a), chosen by the
  * item: a record at 0x2b8b50 + 0x18 * (type - 0x111) (verified addresses;
  * layout open). */
-extern void *item_screen_record AT(0x40f820);   /* gp-0x7750 */
+extern int *item_screen_record AT(0x40f820);   /* gp-0x7750: the item screen's voice-over ids to play, a zero-ended list in one of the item_screen_records (special_item_message sets it, screen42_input plays and steps it; verified uses), 0 none */
 extern char item_screen_records[] AT(0x2b8b50);
 
 int item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x127180 */

@@ -42,6 +42,7 @@ int model_helper_box_from_clump(void *clump, RwBBox *box);              /* 0x1be
 void *anim_clone_skin_cb(void *atomic, AnimState *anim);                /* 0x1c1968 */
 void *model_find_skin(void *clump);                                     /* 0x1c1da0 */
 void *model_first_atomic(void *clump);   /* 0x1c1e08 */
+void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, unsigned long colour, int one, int zero);   /* 0x1c2000: a clump of one atomic from the mesh (args from water_grid_create; roles inferred) */
 void *model_first_material(void *clump);   /* 0x1c2570: the clump's first material (inferred from its use as a gib's material) */
 int model_mesh_arrays(void *clump, void **geometry, int *vertex_count, void **vertices, void **normals,
                       int *triangle_count, void **triangles, void **tex_coords, void **matrix, int find_geometry);   /* 0x1c1ec8 */

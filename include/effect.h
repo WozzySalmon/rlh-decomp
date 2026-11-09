@@ -225,6 +225,13 @@ int effect_alive(int handle);                                /* 0x17db18: 0 live
 int effect_follow_update(void);                              /* 0x17c310: returns 0 */
 int effects_update(float step);                              /* 0x17d3d8: returns 0 */
 extern void *particle_pipeline AT(0x40f970);                /* the particles' RenderWare pipeline; 0 until particle_pipeline_create (verified use) */
+extern Ps2ClusterDef particle_cluster_user1 AT(0x413100);   /* copies of the library's user clusters, made by particle_pipeline_create (verified) */
+extern Ps2ClusterDef particle_cluster_user2 AT(0x413110);
+extern Ps2ClusterDef particle_cluster_user3 AT(0x413120);
+extern Ps2ClusterDef particle_cluster_user4 AT(0x413140);
+extern char particle_private_table[] AT(0x2ced40);   /* data handed to the pipeline node as its second private word; size and layout open (verified: only the address is used) */
+int particle_pipeline_create(void);   /* 0x152cf8: builds the particle pipeline; 0 on success, 1 on failure (verified) */
+void particle_pipeline_destroy(void);   /* 0x152f30 */
 extern DepthEntry *particle_submitted AT(0x40f974);         /* the list particle_pipeline_submit last drew (verified: stored) */
 extern RwMatrix *particle_matrix AT(0x40f97c);              /* the identity matrix it draws with, made on first use (verified) */
 void particle_pipeline_submit(DepthEntry *list, int count);   /* 0x152f58: draws the particles of the list (argument types inferred from effects_draw_particles) */

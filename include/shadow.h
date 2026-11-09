@@ -100,6 +100,12 @@ typedef struct ShadowBorderVertex {
 int shadow_draw_im2d_quad(float x0, float y0, float x1, float y1, float z, float rhw, float uv);   /* 0x153200 */
 void shadow_create_render_targets(void);         /* 0x1532e8 */
 void shadow_camera_create(void);                 /* 0x1533b0 */
+extern Ps2ClusterDef shadow_cluster_xyz AT(0x413310);       /* copies of the library's xyz, uv and rgba clusters (a second xyz at 0x413340) made by shadow_pipeline_create; their flags get (flags & ~0x2000) | 0xd (verified) */
+extern Ps2ClusterDef shadow_cluster_uv AT(0x413320);
+extern Ps2ClusterDef shadow_cluster_rgba AT(0x413330);
+extern Ps2ClusterDef shadow_cluster_xyz_b AT(0x413340);
+extern char shadow_pipeline_table[] AT(0x2db4c0);           /* data handed to the pipeline node as its second private word; size and layout open (verified: only the address is used) */
+int shadow_pipeline_create(void);                /* 0x155308: 1 on success, 0 on failure (verified) */
 void shadow_im2d_vertices_init(void);            /* 0x153438 */
 void shadow_camera_set_range(float range);       /* 0x1534b0 */
 void shadow_camera_look_along(RwV3d *from, RwV3d *to);   /* 0x153518 */

@@ -363,4 +363,6 @@ extern char controls_action_names[] AT(0x3bda48);      /* the offset table strin
 void controls_rows_draw(void);                /* 0x16e590: draws screen 7's 14 rows */
 extern char controls_scheme_names[] AT(0x3bda38);       /* the offset table string_lookup reads the control schemes' names from, by scheme 0 to 2 (verified use) */
 void screen07_draw(void);                     /* 0x16e798 */
+void screen42_draw(void);                     /* 0x141e58: draws screen 10 (verified) */
+void screen42_input(void);                    /* 0x141e60 */
 #endif

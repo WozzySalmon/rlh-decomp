@@ -118,4 +118,24 @@ int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh);   /* 
 int beam_active(int handle);   /* 0x1c6d70 */
 void beam_release(int handle);   /* 0x1c6d48 */
 
+typedef struct SmokeTrailPoint {
+    RwV3d pos;
+    float unused;                /* the fourth word (open) */
+} SmokeTrailPoint;
+
+/* A smoke trail (112 bytes, 32 of them at 0x3928c0; smoke_trail_alloc, smoke_trail_emit). */
+typedef struct SmokeTrail {
+    int fresh;                   /* +0x00 1 from smoke_trail_alloc until the first smoke_trail_emit, which clears it and sets all four points to the position given (verified from the words) */
+    int burst;                   /* +0x04 the particle burst its particles go into: particle_burst_alloc's slot (verified) */
+    char unknown_08[0x08];
+    SmokeTrailPoint points[4];   /* +0x10 the last four trail points, 16 bytes apart, newest last (inferred from smoke_trail_emit) */
+    float colour_start[4];       /* +0x50 the start colour as floats, in the order blue, green, red, alpha (verified: smoke_trail_alloc) */
+    float colour_end[4];         /* +0x60 the end colour, the same order (verified) */
+} SmokeTrail;
+extern SmokeTrail smoke_trails[32] AT(0x3928c0);
+void effect_pools_clear(void);   /* 0x1c2d98: clears the spark pool then the beam pool (verified) */
+void particle_pool_clear(void);   /* 0x1c43d8: zeroes the 32 spark bursts, 0x1200 bytes (verified) */
+void beam_pool_clear(void);   /* 0x1c56b8: zeroes the 32 beams, 0x6400 bytes (verified) */
+void fx_statics_init(void);   /* 0x1c7568: the counting loop of a 10-object array constructor whose body is empty (inferred) */
+void script_effects_statics_init(void);   /* 0x1c7490: the counting loops of four array constructors (256, 32, 31 x 2, 31 x 4 objects) whose bodies are empty (inferred) */
 #endif

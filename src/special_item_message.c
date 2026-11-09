@@ -40,7 +40,7 @@ int special_item_message(Actor *actor, Actor *sender, int message, int data, voi
         if (type == 0x113)
             record = item_screen_records + 0x30;
         if (record) {
-            item_screen_record = record;
+            item_screen_record = (int *)record;
             screen_push_enter(0x2a, 1);
             return 1;
         }
