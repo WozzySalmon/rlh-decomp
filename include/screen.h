@@ -357,7 +357,6 @@ void audio_sliders_draw(void);                /* 0x16caa8 */
 void screen07_input(void);                    /* 0x16eaa8: the control-scheme picker */
 void screen07_enter(void);                    /* 0x16eba8 */
 void screen07_exit(void);                     /* 0x16ebc0 */
-int screen_stack_position_of(int screen);     /* 0x16f080: how far down the screen stack a screen is, the top counting 1; screen_count if absent; a negative id gives 1 minus it (verified) */
 void screen08_draw(void);                     /* 0x16f158: clears the view, draws the frontend debug text */
 void view_clear(void);                        /* 0x1d0318 */
 void screen08_input(void);                    /* 0x1704d8: the debug level-select screen's input */

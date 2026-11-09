@@ -14,7 +14,9 @@ marked unchecked. Sonnet helpers in rounds of five, one batch each, as in the he
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
    helper may switch a global between `AT` and `AT_ABS`.
 2. `linkhash.py` before and after the round: every older file hashes the same (headers only grew).
-3. Each address has one name: the headers' `AT`/`AT_ABS` and the files' `OWN`.
+3. Each address has one name and each function one prototype: `names_check.py` (the headers' `AT`/`AT_ABS`, the
+   export's data names and the files' `OWN`; the prototypes in `include/`). Nothing new may appear; the 16 addresses
+   it lists after round 6 are older, open (two views or two guesses each, to fold one by one).
 4. Commits: the round's headers, then one commit per function with its verdict; push.
 
 ## Rounds

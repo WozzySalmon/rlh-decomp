@@ -104,7 +104,6 @@ extern Actor *controlled_actor AT(0x410124);
  * argument roles are inferred from armor_charger_message. */
 void actor_change_model(Actor *actor, int model);   /* 0x190f78 */
 int scriptent_use_message(Actor *actor, int a1, int message, void *data, void *data2);   /* 0x102460 */
-void scriptent_init_common(Actor *actor);   /* 0x102900: the sets state 1 (verified: its definition); armor_charger_init tail-calls it */
 int armor_charger_serialize(Actor *actor, int mode, char *buffer);   /* 0x12fa98 */
 
 #define ACTOR_OWNER(actor) (*(Actor **)((char *)(actor) + 0xa0))   /* an actor it reports to (inferred) */

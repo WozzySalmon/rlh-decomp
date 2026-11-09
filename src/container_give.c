@@ -3,6 +3,7 @@
  * and not refused (it holds an item the player already has, in the exclusive mode), it starts to open (clip 0x68,
  * message 7 to the user, its sound), or when it has no model gives the items at once. */
 #include "container.h"
+#include "system.h"
 
 void container_give(Actor *container, Actor *user)
 {

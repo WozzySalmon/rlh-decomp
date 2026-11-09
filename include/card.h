@@ -161,6 +161,5 @@ int card_list_save_dirs(CardObject *card, int port);   /* 0x1af178 */
 int sceMcChdir(int port, int slot, const char *path, void *table);   /* Sony's */
 int sceMcGetDir(int port, int slot, const char *path, int mode, int max, void *table);   /* Sony's */
 void scf_clock_jst_to_local(unsigned char *clock);   /* 0x1f12d8: converts an 8-byte BCD clock (second, minute, hour, 0, day, month, year-2000 at +1..+7) from JST in place (inferred) */
-unsigned int strlen(const char *s);                  /* 0x28e2c0 */
 
 #endif

@@ -34,7 +34,6 @@ void hud_fade_colour(int object, int *target, int steps);
  * `update_sprite`, to HUD object `object`'s sprite colour (verified use). */
 void hud_lerp_colour(float amount, unsigned char *from, unsigned char *to, int object, int pulse, int update_sprite, unsigned char *out);
 
-void view_clear_depth(void);                                    /* 0x1cfc98: clears only the depth buffer of the game view's camera (function-notes) */
 void ui_camera_begin(int a0, int a1, int a2, int a3, int a4);   /* 0x16f180: begins an overlay pass (argument roles open) */
 void hud_end(void);                                              /* 0x16f498 */
 void gs_reg_set(int setting, int value);                         /* 0x24de50: appends a GS register write for setting n (inferred) */

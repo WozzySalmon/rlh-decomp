@@ -67,7 +67,6 @@ int effect_follow_clear(void);                         /* 0x17c2c8: returns 0 (v
 int effect_follow_reset(void);                         /* 0x17c300: returns 0 (verified) */
 void motion_blur_create_raster(void *view);            /* 0x1ba760: level_load passes game_view */
 void motion_blur_destroy_raster(void);                 /* 0x1ba848 */
-void wave_pool_init(void);                             /* 0x1863c8 */
 void script_effects_reset(void);                       /* 0x1c7470 */
 void ring_fx_clear_jump(void);                         /* 0x1d1f00 */
 void hud_level_setup(void);                            /* 0x172c18 */
@@ -83,8 +82,6 @@ void scriptent_set_creature_cap(void);                 /* 0x102bf0 */
 void matanim_level_load_hook_noop(int state);          /* 0x14ff38: empty; level_load passes the new game state */
 void level_persist_restore(int state);                 /* 0x1cca10 */
 void level_persist_store(int state, int next_state);   /* 0x1ccbc8: level_leave passes the state being left and the one requested */
-void inventory_relink(void);                           /* 0x1b43c0 */
-void inventory_release_anims(void);                    /* 0x1b4540 */
 void shadow_register(void);                            /* 0x153088 */
 void model_growth_table_clear(void);                   /* 0x1815e8 */
 void sound_stop_all_and_queue(int a0);                 /* 0x155e08: state_leave passes 0 */
@@ -92,6 +89,5 @@ void strings_free_level(void);                         /* 0x1de620 */
 void effects_shutdown(void);                           /* 0x17d328 */
 void model_group_free(int model);                      /* 0x1c09f0 */
 void model_groups_free_all(void);                      /* 0x1c0a60 */
-void render_layers_free(void);                         /* 0x1bc8c8 */
 
 #endif

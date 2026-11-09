@@ -6,6 +6,7 @@
 #include "player.h"
 #include "creature.h"
 #include "container.h"
+#include "system.h"
 
 void frontend_draw(void)
 {
