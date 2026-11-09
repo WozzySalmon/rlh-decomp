@@ -1,0 +1,90 @@
+/* bfg_fire_dart 0x106b50: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 125 words, original 125; the stack layout, calls, constants and the record stores match; the vector code before the call differs: the first forward float is loaded in $f0 where the original uses $f1, the pointer to the forward vector is in $v1 where it is in $v0, and the original reloads the floats it normalises from the stack and addresses the VU0 copy through a register where ours forwards the loaded values).
+ * Fires one dart burst (mode 1) when the charge is at least 1 / (the int at data +0x2c): aims along the forward axis
+ * (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
+ * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that
+ * share, hitscans with the gun and the dart record (0x411580) at the player (controlled_actor) and enters state 1
+ * (verified: disassembly; roles inferred). */
+#include "bfg.h"
+#include "gameplay.h"
+#include "attach.h"
+#include "weapon.h"
+#include "camera_actor.h"
+
+static __inline__ void copy_vec(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void set_vec(RwV3d *p, float x, float y, float z)
+{
+    p->x = x;
+    p->y = y;
+    p->z = z;
+}
+
+/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
+static __inline__ void unit_vector(RwV3d *v)
+{
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%0)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, 0(%0)\n\t"
+        : : "r"(v) : "memory");
+}
+
+void bfg_fire_dart(Actor *actor)
+{
+    BfgData *d = BFG(actor);
+    RwV3d pos;
+    RwV3d direction;
+    RwV3d up;
+    RwV3d unit __attribute__((aligned(16)));
+    RwV3d *v;
+    Actor *gun;
+    float cost;
+
+    if (!(d->charge < 1.0f / (float)*(int *)((char *)d + 0x2c))) {
+        bfg_bone_position(&pos, actor, 2);
+        if (actor->attach) {
+            v = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
+            direction.x = v->x;
+        } else {
+            v = &actor->forward;
+            direction.x = v->x;
+        }
+        direction.y = v->y;
+        direction.z = v->z;
+        set_vec(&up, 0.0f, 1.0f, 0.0f);
+        direction.y = 0.0f;
+        unit.x = direction.x;
+        unit.y = direction.y;
+        unit.z = direction.z;
+        unit_vector(&unit);
+        direction.x = unit.x;
+        direction.y = unit.y;
+        direction.z = unit.z;
+        {
+        RwMatrix matrix;
+
+        actor_matrix_look_along(&matrix, &direction, &up);
+        gun = d->dart_gun;
+        copy_vec(&gun->right, &matrix.right);
+        gun->flags |= ACTOR_MOVED;
+        copy_vec(&gun->up, &matrix.up);
+        copy_vec(&gun->forward, &matrix.at);
+        copy_vec(&gun->pos, &pos);
+        }
+        cost = 1.0f / (float)*(int *)((char *)d + 0x2c);
+        d->charge = d->charge - cost;
+        weapon_hitscan((Weapon *)gun, &pos, &direction, controlled_actor, (int)&bfg_dart_record);
+        ACTOR_STATE(actor) = 1;
+    }
+}
