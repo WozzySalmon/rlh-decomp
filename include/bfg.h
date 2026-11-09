@@ -163,5 +163,24 @@ void bfg_make_missile_gun(Actor *actor);               /* 0x105568 */
 void bfg_make_shot_gun(Actor *actor);                  /* 0x105788 */
 void bfg_glow(Actor *actor);                           /* 0x1059a0 */
 void bfg_stop_effects(Actor *actor);                   /* 0x105f80 */
+/* Batch 48 of the matching run. */
+void bfg_idle(Actor *actor);                           /* 0x105ff0: state 0 */
+void bfg_charge(Actor *actor);                         /* 0x1060f8: state 1 (the export's range goes on into the unexported state 2 routine at 0x106218) */
+void bfg_eject_shell(Actor *actor, int model, int bone);   /* 0x106430: throws a spent shell (kind 0x1b) from the model frame with that id */
+void bfg_shot_recoil(Actor *actor);                    /* 0x1066c8: state 4 */
+void bfg_missile_recoil(Actor *actor);                 /* 0x106720: state 3 */
+int bfg_ready(Actor *actor);                           /* 0x1070f0: 1 when the weapon may fire in its current mode (verified) */
+void bfg_fire_beam(Actor *actor);                      /* 0x1069f8: mode 0 */
+void bfg_fire_dart(Actor *actor);                      /* 0x106b50: mode 1 */
+void bfg_fire_missile(Actor *actor);                   /* 0x106d48: mode 3 */
+void bfg_fire_shot(Actor *actor);                      /* 0x106f30: mode 2 */
+int bfg_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x1071c0: the kind's message handler (data is a pointer to an int for messages 0x49, 0x4a and 0x8d) */
+void bfg_update(Actor *actor);                         /* 0x1068f0 */
+void bfg_beam_update(Actor *actor) AT(0x106218);    /* state 2, the beam firing: the routine the export merged into bfg_charge's range (not defined in src/; named here for bfg_update's jump to it; role inferred) */
+/* The two colours (RGBA bytes) of the missile exhaust bfg_missile_recoil hands particle_set_colour_range (verified
+ * addresses; the bytes are read as a 4-byte struct, which the original copies unaligned). */
+typedef struct BfgColour { unsigned char rgba[4]; } BfgColour;
+extern BfgColour bfg_exhaust_colour_a AT_ABS(0x40f550);
+extern BfgColour bfg_exhaust_colour_b AT_ABS(0x40f558);
 
 #endif

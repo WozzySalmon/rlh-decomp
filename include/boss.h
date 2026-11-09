@@ -56,7 +56,7 @@ extern float boss5c_timer AT(0x411168);          /* seconds left in phases 2 and
 extern float boss58_point_x AT(0x40f590);       /* boss58's saved point, x (verified: boss58_phase_hide; role open) */
 extern float boss58_point_y AT(0x40f594);       /* y (verified; role open) */
 extern float boss58_point_z AT(0x40f598);       /* z (verified; role open) */
-extern int boss58_started AT(0x40f59c);         /* set by boss58_arm (verified; role open) */
+extern Actor *boss58_weapon AT(0x40f59c);       /* boss 0x58's gun: boss58_arm creates it, boss58_fire fires it, boss_state_reset clears it (verified uses) */
 extern int boss58_shots AT(0x40f5a0);           /* used by boss58_fire and boss58_phase_attack (verified; role open) */
 extern int boss5a_counter AT(0x40f570);         /* set by boss5a_update (verified; role open) */
 extern int boss5a_flag AT(0x40f5d4);            /* read and written by boss5a_update (verified; role open) */
@@ -71,5 +71,78 @@ extern int boss_bfg_move_mode AT(0x411140);     /* 2 or 3, sent to the weapon as
 extern int boss_bfg_clip_repeats AT(0x411144);  /* times the attack clip repeats: set from the weapon's data word 25 or 32 (verified; role inferred) */
 extern Actor *boss_bfg_target AT(0x40f5b0);     /* the actor the BFG boss moves toward and turns to; the player by default (verified; role inferred) */
 extern Actor *boss_nearest_target AT(0x40f56c); /* the nearest candidate target; boss_pick_nearest_target stores it (verified; role inferred) */
+
+/* VU0 helpers of the boss code (batch 49): the vector is worked on in place in memory, 16-byte aligned, with no copy
+ * (the form boss58_fire, boss58_retreat_contact_bounce and boss_move_toward_target use; verified in their words). */
+static __inline__ void boss_vu0_normalize_in_place(RwV3d *v)
+{
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%0)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, 0(%0)"
+        : : "r"(v) : "memory");
+}
+
+static __inline__ float boss_vu0_length_in_place(RwV3d *v)
+{
+    float r;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%1)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(v) : "$2", "memory");
+    return r;
+}
+
+/* The distance from *a to *b on VU0, both 16-byte aligned vectors, with no copy (boss_move_toward_target; verified). */
+static __inline__ float boss_vu0_distance_in_place(RwV3d *a, RwV3d *b)
+{
+    float r;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(a), "r"(b) : "$2", "memory");
+    return r;
+}
+
+/* maths.h's vu0_vec3_length with the result moved through v0 ($2), as boss58_retreat_contact_bounce does (verified in its words; the copy
+ * into an aligned temporary is the original's). */
+static __inline__ float boss_vu0_vec3_length(RwV3d *v)
+{
+    float t[4] __attribute__((aligned(16)));
+    float r;
+
+    t[0] = v->x; t[1] = v->y; t[2] = v->z;   /* t[3] is never written */
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%1)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(t) : "$2", "memory");
+    return r;
+}
 
 #endif

@@ -114,6 +114,9 @@ void RpLightSetRadius(void *light, float radius);            /* 0x21f378 */
 void RpLightSetColor(void *light, RwV3d *colour);            /* 0x21f3b8 */
 void RpLightSetConeAngle(void *light, float degrees);        /* 0x21f418 */
 void rw_object_set_frame(void *light, void *frame);          /* 0x2481c0 */
+void *RpWorldForAllLights(void *world, void *(*callback)(void *light, void *data), void *data);   /* 0x2244b8: calls callback on each light of the world until it returns 0 (inferred) */
+void *light_find_ambient_cb(void *light, void *data) AT(0x1e87f0);   /* the second routine in light_current_colour's export range (0x1e87f0): stores the light in found_ambient_light and returns 0 when its subtype byte (+1) is 2 (ambient, RpLightCreate(2)), else returns the light (verified: disassembly) */
+extern void *found_ambient_light AT(0x4112f4);               /* the ambient light light_find_ambient_cb found; section_set_ambient_light clears it before the search (verified) */
 void *RpWorldAddLight(void *world, void *light);             /* 0x2257b0 */
 void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 
@@ -125,6 +128,7 @@ void RwFrameAddChild(void *parent, void *child);             /* library 0x243558
 void camera_light_setup(void);                               /* 0x1e8fd0 */
 extern RoomAmbient room_ambient AT(0x517040);                /* the room ambient set_room_ambient keeps (verified: it copies its record here) */
 void section_set_ambient_light(void *world, int swap, int colour, float intensity);   /* 0x1e8888: sets the ambient light of a section's world (arguments from set_room_ambient's call: a0 world, a1 flag, a2 colour, f12 intensity; verified; roles inferred) */
+void lights_statics_init(void);                              /* 0x1e8400: the emptied static constructor of a 64 x 3 array; only its counting loops are left (inferred) */
 void ambience_copy_default(RoomAmbient *out);                /* 0x1e8448: copies the default record at 0x517040 into *out (verified) */
 void ambience_set_current(int colour, float intensity);        /* 0x1e9fa0: sets the current ambience colour and intensity (arguments verified from its disassembly: a0 stored, f12 stored and passed on) */
 void ambience_init(Actor *actor);                            /* 0x128630 */

@@ -30,4 +30,5 @@ extern DecalVertex decal_vertices[256][6] AT(0x4fff40);
 extern int decal_next AT(0x4107a0);   /* the slot the next decal takes (verified) */
 
 void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 (args inferred) */
+void decal_clear(void);   /* 0x1deb80: memsets the 256 slots (0x1800 bytes) to 0 (verified) */
 #endif

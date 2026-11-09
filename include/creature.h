@@ -555,4 +555,16 @@ extern AttackRow *creature_attack_tables[9] AT(0x2b5668);   /* the attack tables
 const char *tweaker_name_for_value(int table, int value);   /* 0x1e0c90: the text of a value in one of the tweaker's name tables (args inferred) */
 int tweaker_set_creature_stat(TweakerCommand *command);   /* 0x115b70: 0, or 1 when the table index is unknown (verified) */
 
+int tweaker_dispatch_command(TweakerCommand *command);   /* 0x1e0c38: runs a tweaker command by its kind (word at +0x00): 0 tweaker_set_creature_stat, 1 special_fx_table_load; returns their result, else 0 (verified) */
+/* The tweaker's name tables (tweaker_name_for_value 0x1e0c90, tweaker_value_for_name 0x1e0e40): the table argument 0 to 7 picks
+ * one; counts verified from the loops, the kinds of names inferred from the first entries. Table 2 is actor_type_names. */
+typedef struct TweakerName { const char *name; int value; } TweakerName;
+extern TweakerName tweaker_anim_names[284] AT(0x3c3668);       /* table 0: ANIM_NONE, ANIM_IDLE, ... */
+extern TweakerName tweaker_model_names[668] AT(0x3c2188);      /* table 1: MDL_NONE, MDL_MISSING_MODEL_PLACEHOLDER, ... */
+extern const char *tweaker_attack_type_names[9] AT(0x3c49b0);  /* table 3: AT_NORMAL, AT_CHASE, ... (the value is the index) */
+extern TweakerName tweaker_damage_names[15] AT(0x3c4830);      /* table 4: DAMAGE_HIDDEN, DAMAGE_PIERCE, ... */
+extern TweakerName tweaker_set_names[9] AT(0x3c48a8);          /* table 5: SET_DAMAGE, SET_ATTACK_RANGE, ... */
+extern TweakerName tweaker_creature_names[2] AT(0x3c49a0);     /* table 6: CREATURE, MODELFX */
+extern TweakerName tweaker_attack_names[22] AT(0x3c48f0);      /* table 7: first name unknown, then ATTACK_TYPE, ... (open) */
+int tweaker_value_for_name(int table, const char *name);   /* 0x1e0e40: the value of the first entry whose name equals `name` (case-insensitive) in name table 0 to 7 (attack types: its index); -1 when none or table above 7 (verified) */
 #endif

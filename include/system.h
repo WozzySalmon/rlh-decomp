@@ -48,6 +48,7 @@ unsigned int strlen(const char *s);   /* 0x28e2c0 (also in card.h) */
 char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);
 char *strupr(char *s);
+char *strncpy(char *dst, const char *src, unsigned int count);   /* 0x28e688 */
 
 /* The debug console (0x1b3868 debug_printf formats into debug_text, 0x451ce0;
  * verified). When debug_draw_enabled (0x342124) and debug_draw_ready (gp-0x6b18

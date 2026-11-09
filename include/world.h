@@ -31,6 +31,9 @@ typedef struct WorldSection {    /* 0xb0 bytes (verified) */
 /* The 32 sections, indexed by section number (verified). */
 extern WorldSection *world_sections AT(0x410978);
 
+extern WorldSection section_slots[32] AT(0x3c49e0);   /* the block of section slots world_sections points at (verified: sections_state_init clears 0x1600 = 32 x 0xb0 bytes there and stores the pointer) */
+void sections_state_init(void);   /* 0x1e8638: clears the 0x1600-byte section block at 0x3c49e0, points world_sections at it and flags its 30 sections SECTION_UNNEEDED (verified) */
+void section_slot_init(char *name, int section, void *pool);   /* 0x1e8ca0: fills a section slot: flags 1, loaded 0, the pool, the name copied (or emptied when 0) (verified; the third argument is the slot's +0x9c field) */
 int section_build(int section, int a1);   /* builds a section's world; the second argument 0 here (open) */
 void section_build_if_unbuilt(int section);   /* 0x1e9148: builds the section when it is a valid index (not -1) and not loaded yet (verified) */
 

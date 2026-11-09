@@ -129,6 +129,7 @@ void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x
 void *RwFrameLoadIdentity(void *frame);                                  /* 0x243278 (the frame; its use in model_box_from_atomics, return unread) */
 void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
 void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
+int rw_frame_get_root_dirty_flags(void *frame);                            /* 0x243828: the low two flag bits of the frame's root (frame +0xa0; byte 3 of it); the game calls it and drops the result (matching run, batch 47) */
 void RpGeometryDestroy(void *geometry);                                    /* 0x21efd8 (result unused; iris_door_release) */
 void RpMaterialDestroy(void *material);                                    /* 0x21fa20 (result unused; iris_door_release) */
 /* Batch 43 of the matching run (model_create_mesh_clump; addresses from the export, roles inferred from RenderWare's API). */

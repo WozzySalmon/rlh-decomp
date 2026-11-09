@@ -138,4 +138,16 @@ void particle_pool_clear(void);   /* 0x1c43d8: zeroes the 32 spark bursts, 0x120
 void beam_pool_clear(void);   /* 0x1c56b8: zeroes the 32 beams, 0x6400 bytes (verified) */
 void fx_statics_init(void);   /* 0x1c7568: the counting loop of a 10-object array constructor whose body is empty (inferred) */
 void script_effects_statics_init(void);   /* 0x1c7490: the counting loops of four array constructors (256, 32, 31 x 2, 31 x 4 objects) whose bodies are empty (inferred) */
+void fx_quads_statics_init(void);   /* 0x1e0458: the counting loops (95 x 6) of an array constructor whose body is empty (inferred) */
+/* colour_ramp_fill 0x1e04a0: fills ramp[start .. end-1] (16-bit colours; start and end swapped if reversed) by interpolating each channel
+ * from its first to its second value, per channel only when both are 0 or more: red bits 0-4, green 5-9, blue 10-14 (the value >> 3), alpha bit 15
+ * (the value >> 7). A channel's step is its difference, or 1 when that is not above 0 (verified from the words; the colours' roles inferred). */
+void colour_ramp_fill(unsigned short *ramp, int start, int end, int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1);
+/* The four colour ramps fx_colour_ramps_init builds (0x400 bytes each; the ramp is filled as 256 16-bit entries by colour_ramp_fill, and the
+ * constructor loop stores the word 0x8000 at each ramp'"'"'s start: verified from the words; the rest of each ramp'"'"'s size and roles are open). */
+extern unsigned int fx_colour_ramp_0[256] AT_ABS(0x3c1188);   /* separate objects: the constructor reaches each from its own lui (verified) */
+extern unsigned int fx_colour_ramp_1[256] AT_ABS(0x3c1588);
+extern unsigned int fx_colour_ramp_2[256] AT_ABS(0x3c1988);
+extern unsigned int fx_colour_ramp_3[256] AT_ABS(0x3c1d88);
+void fx_colour_ramps_init(void);   /* 0x1e06d8: clears the bitmap slots and the level dictionary word, builds the four ramps, then destroys the current texture dictionary (a tail call; the result is unused by the one caller, game_init: inferred void) */
 #endif

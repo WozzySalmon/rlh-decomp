@@ -10,7 +10,7 @@ OWN(0x40f598, float boss58_point_z);
 OWN(0x40f564, int boss_ambush_group);
 OWN(0x40f560, int boss57_last_stage);
 OWN(0x40f568, Actor *boss_ambush_actor);
-OWN(0x40f59c, int boss58_started);
+OWN(0x40f59c, Actor *boss58_weapon);
 OWN(0x40f5a0, int boss58_shots);
 OWN(0x40f570, int boss5a_counter);
 OWN(0x40f5ac, int boss_bfg_started);
@@ -45,7 +45,7 @@ void boss_state_reset(void)
     boss_ambush_actor = 0;
     boss57_weapon = 0;
     boss57_state_flag = 0;
-    boss58_started = 0;
+    boss58_weapon = 0;
     boss58_shots = 0;
     boss5a_flag = 0;
     boss5a_counter = 0;

@@ -159,7 +159,7 @@ void bitmap_slots_free_all(void);                        /* 0x1e0a40 */
 void *RwTexDictionaryCreate(void);                       /* library 0x247b38 */
 void RwTexDictionarySetCurrent(void *dictionary);        /* library 0x247f70 */
 char *level_data_read_in_place(const char *name, int size);   /* 0x1ea168: reads size bytes of the file at level_data_offset through the stream buffer and returns the buffer; advances the offset (verified) */
-void texture_dictionary_load(const char *name, LevelChunk *chunk);   /* 0x1e0a88 (arguments from level_world_load; roles inferred) */
+int texture_dictionary_load(const char *name, LevelChunk *chunk);    /* 0x1e0a88: nonzero when a dictionary is loaded (verified; arguments from level_world_load, roles inferred) */
 int stream_buffer_alloc_default(int size);               /* 0x1d9538: nonzero when it resized the stream buffer (inferred) */
 int stream_buffer_size_for_level(int size);              /* 0x1d94c8: the stream buffer size to use for a level file of size bytes; 0 when no buffer is set (inferred) */
 unsigned int level_data_check_buffer_size(char **out, int size);   /* 0x1ea218: warns when size exceeds the stream buffer's largest chunk; returns the usable size (inferred) */
@@ -203,4 +203,11 @@ typedef struct BarColour { unsigned char c[4]; } BarColour;   /* 4 bytes, byte-a
 extern BarColour loading_bar_fill_colour AT_ABS(0x4104a0);
 extern BarColour loading_bar_outline_colour AT_ABS(0x4104a8);
 
+/* The level's texture dictionary (texture_dictionary_load and _unload; the load's tail also holds the unnamed 0x1e0b60, below). */
+void *RwTexDictionaryForAllTextures(void *dictionary, void *(*callback)(void *texture, void *data), void *data);   /* library 0x247f90 */
+int RwTexDictionaryDestroy(void *dictionary);            /* library 0x247be8 */
+void *rw_tex_dictionary_for_all_dictionaries(void *(*callback)(void *dictionary, void *data), void *data);   /* library 0x248000 (the export's name) */
+void *texture_reference_clamp(void *texture) AT(0x1e0b60);   /* unnamed, merged into texture_dictionary_load's range: sets the texture's count at +0x50 to 1 when it is 2 or more, returns the texture (verified: the words) */
+void *texture_dictionary_destroy(void *dictionary);      /* 0x1e0b80: destroys the dictionary's textures, then the dictionary; returns it (verified) */
+void *RwTexDictionaryStreamRead(void *stream);      /* library 0x240600 (reads the dictionary chunk the stream is at; inferred) */
 #endif

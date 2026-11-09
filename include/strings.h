@@ -34,4 +34,17 @@ extern char *string_table_3bdb28[] AT(0x3bdb28);
 extern char *string_table_3bdb50[] AT(0x3bdb50);
 void strings_table_init(void);                    /* 0x1d95b0 */
 
+void strings_chapter_offsets(void);               /* 0x1de408 */
+void strings_load(void);                          /* 0x1de4f0 (tail-calls strings_chapter_offsets) */
+void strings_level_table_clear(void);             /* 0x1df3e0: memsets the smoke streak slots (smoke_streak.h) to 0 */
+
+/* The level's text records (strings_free_level 0x1de620 frees them from the last of level_text_count down): 52 bytes
+ * each at 0x3bdc50 (size verified from the stride; count at 0x410780, which decal_draw also reads: role open). */
+typedef struct LevelTextRecord {
+    char unknown_00[0x1c];       /* +0x00 open */
+    void *buffer;                /* +0x1c a tracked allocation; freed and cleared by strings_free_level (verified) */
+    char unknown_20[0x14];       /* +0x20 open */
+} LevelTextRecord;               /* 0x34 bytes */
+extern LevelTextRecord level_text_records[] AT(0x3bdc50);
+extern char *strings_file_buffer AT(0x410774);    /* strings_load's buffer for the string file (31259 bytes, layer 2, 64-aligned): the same block as strings_res (verified) */
 #endif

@@ -85,7 +85,7 @@ void level_persist_store(int state, int next_state);   /* 0x1ccbc8: level_leave 
 void shadow_register(void);                            /* 0x153088 */
 int model_growth_table_clear(void);                    /* 0x1815e8: returns 0 (verified) */
 void sound_stop_all_and_queue(int a0);                 /* 0x155e08: state_leave passes 0 */
-void strings_free_level(void);                         /* 0x1de620 */
+int strings_free_level(void);                          /* 0x1de620: returns its loop index, -1 (verified) */
 void effects_shutdown(void);                           /* 0x17d328 */
 void model_group_free(int model);                      /* 0x1c09f0 */
 void model_groups_free_all(void);                      /* 0x1c0a60 */
