@@ -10,7 +10,7 @@ void vblank_handler_install(void);     /* 0x1d0060 */
 void vblank_handler_remove(void);      /* 0x1d00a8 */
 void *stream_open_cdrom_path(char *name, int access);   /* 0x1d1980: builds the cdrom path of `name` in a local buffer and opens it as a RenderWare file stream (type 2) with `access` (verified) */
 
-void rw_file_interface_plugin_register(void);   /* 0x15a4a8 (the export notes say it returns whether it succeeded; declared void so the tail call is a plain `j`) */
+int rw_file_interface_plugin_register(void);    /* 0x15a4a8: whether the registration succeeded (verified) */
 int RpWorldPluginAttach(void);                 /* 0x223d58 */
 int rw_frameanim_plugin_attach(void);          /* 0x2195f0 */
 int RpUserDataPluginAttach(void);              /* 0x1f6938 */
@@ -43,6 +43,7 @@ int RwEngineGetCurrentSubSystem(void);        /* 0x242a60 */
 int RwEngineSetSubSystem(int subsystem);      /* 0x242aa0 */
 int RwEngineSetVideoMode(int mode);           /* 0x242c50 */
 int RwEngineStart(void);                      /* 0x242640 */
+int RwEngineRegisterPlugin(int size, int plugin_id, void *(*constructor)(void *object, int offset, int size), void *(*destructor)(void *object, int offset, int size));   /* 0x2429a0: reserves `size` bytes in the engine instance; returns the offset, or negative (inferred from rw_file_interface_plugin_register, which tests for > -1) */
 void *atomic_pipeline_build(void);            /* 0x152630 (result handed to RpAtomicSetDefaultPipeline; role inferred) */
 void RpAtomicSetDefaultPipeline(void *pipeline);      /* 0x226950 */
 void RpWorldSetDefaultSectorPipeline(void *pipeline); /* 0x226910 */

@@ -70,7 +70,21 @@ extern float boss_bfg_run_timer AT(0x41113c);   /* seconds state 22 may keep run
 extern int boss_bfg_move_mode AT(0x411140);     /* 2 or 3, sent to the weapon as message 141's data; state 17 picks the clip by it (verified; role inferred) */
 extern int boss_bfg_clip_repeats AT(0x411144);  /* times the attack clip repeats: set from the weapon's data word 25 or 32 (verified; role inferred) */
 extern Actor *boss_bfg_target AT(0x40f5b0);     /* the actor the BFG boss moves toward and turns to; the player by default (verified; role inferred) */
+/* Globals of boss_bfg_phase1 and boss_bfg_phase2 (batch 52); roles inferred from the uses, addresses verified. */
+extern float boss_bfg_side AT(0x40f5bc);            /* phase 1: +1 or -1, the side the boss sweeps its aim to (chosen when the weapon fires; scales the turn in state 19) */
+extern float boss_bfg2_move_timer AT(0x40f5c0);     /* phase 2: seconds until the boss picks a new place to go; counted down by 1/30 each update, set to 5 or 10 */
+extern float boss_bfg2_phase_timer AT(0x40f5c4);    /* phase 2: seconds the phase's attack part lasts (30 at the start, 10 on the retreat); counted down by 1/30 */
+extern float boss_bfg2_run_timer AT(0x40f5c8);      /* phase 2: seconds state 22 may keep running toward the target; set to 2 */
+extern int boss_bfg2_repeats AT(0x40f5cc);          /* phase 2: times the attack clip repeats: the weapon's data word 11 or 25 */
+extern int boss_bfg2_health_floor AT(0x40f5d0);     /* phase 2: the health under which the attack part ends: the health at its start minus 1500 */
+extern int boss_bfg2_aim_mode AT(0x411134);         /* phase 2: 1 or 2 (random), sent to the weapon as message 141's data; state 17 picks the clip by it */
 extern Actor *boss_nearest_target AT(0x40f56c); /* the nearest candidate target; boss_pick_nearest_target stores it (verified; role inferred) */
+
+/* Globals of boss5a_update (batch 51); roles inferred from the uses. */
+extern int boss5a_started AT(0x40f5a4);         /* set to 1 by the first update that reaches the stage 1 code (verified) */
+extern float boss5a_timer AT(0x41111c);         /* seconds a phase waits: 2 on running, 3 in states 6 and 12, counted down by 1/30 (verified; role inferred) */
+extern int boss5a_hit AT(0x411120);             /* 1 once a swing has hit the player (states 5 and 10), cleared when a new run or turn starts (verified; role inferred) */
+extern float boss5a_last_distance AT(0x411124); /* the flat distance to the player at the previous update (verified; role inferred) */
 
 /* VU0 helpers of the boss code (batch 49): the vector is worked on in place in memory, 16-byte aligned, with no copy
  * (the form boss58_fire, boss58_retreat_contact_bounce and boss_move_toward_target use; verified in their words). */

@@ -176,9 +176,24 @@ void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac99
 typedef struct WaveRow { RwV3d v; float pad; } WaveRow;
 extern WaveRow wave_rows[3] AT(0x2b8bc0);
 void weapon_aim_trace(void *data);                                   /* 0x1481d0 */
+/* The aim record weapon_aim_trace fills (message 0x64's data; layout from its words, roles inferred). */
+typedef struct AimRecord {
+    RwV3d from;                  /* +0x00 where the ray starts (verified read) */
+    char unknown_0c[0x04];
+    RwV3d direction;             /* +0x10 the ray's direction, unit (verified read; scaled by 500 for the world trace) */
+    char unknown_1c[0x14];
+    RwV3d point;                 /* +0x30 where the ray hit (verified write) */
+    char unknown_3c[0x04];
+    RwV3d normal;                /* +0x40 the surface normal at the hit (verified write) */
+    char unknown_4c[0x04];
+    float distance;              /* +0x50 from `from` to `point` (verified write) */
+    Actor *target;               /* +0x54 the actor hit, 0 none (verified write) */
+} AimRecord;
+int aim_trace_find_actor(void *camera, int a1, int a2, Actor **actor_out, RwV3d *point, int a5);   /* 0x1a0918: traces the aim line and finds the actor owning what it hit; nonzero when it found one (args inferred from weapon_aim_trace) */
 void weapon_alert_noise(Weapon *weapon, float radius);     /* 0x145ff0 */
 void weapon_area_fire(Weapon *weapon, int alt, Actor *holder);   /* 0x147000 (args from this call) */
 void weapon_eject_shell(Weapon *weapon);                   /* 0x147d60 */
+void weapon_contact(void);                                 /* 0x145ec8: empty (verified) */
 void weapon_empty_click(Weapon *weapon);                   /* 0x1455f8 */
 void weapon_fire_feedback(Weapon *weapon, int rumble, int alt);   /* 0x1456c8 */
 void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4);   /* 0x1490f0 (args from this call) */
@@ -189,7 +204,7 @@ int weapon_play_reload_sound(Weapon *weapon);              /* 0x1456a8 */
 int weapon_ready(Weapon *weapon);                          /* 0x145af0 */
 void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point);   /* 0x146230 (args inferred) */
 void weapon_spend_rounds(Weapon *weapon);                         /* 0x148408 */
-void weapon_throw(Weapon *weapon);                         /* 0x1460b8 */
+Actor *weapon_throw(Weapon *weapon);                       /* 0x1460b8: returns the thrown actor (verified) */
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind);   /* 0x1468a8 */
 void weapon_draw_hook(void);                               /* 0x145a08: empty (verified) */
 int actor_is_weapon(void *actor);   /* 0x1b3eb8: non-null and class (+0x20) 0xc */

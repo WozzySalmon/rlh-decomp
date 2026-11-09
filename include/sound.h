@@ -309,9 +309,13 @@ void sndcmd_begin(int id);                           /* 0x15a660 */
 void sndcmd_send(void);                              /* 0x15a6c0 */
 void sndcmd_arg(int value);                          /* 0x15a7d8 */
 void sndcmd_arg_u32(unsigned int value);             /* 0x15a800 */
+void sndcmd_arg_string(const char *text);              /* 0x15a838: copies the string into the argument buffer at the current word and advances the word count past it and its terminator (verified) */
 extern char sound_rpc_client[] AT(0x5212e0);
 extern char sound_rpc_receive[] AT(0x521340);
 void sound_rpc_done(void *arg) AT(0x15a608);
+void sceSifInitRpc(int mode);                          /* 0x297f30: Sony's; named in the export */
+int sceSifBindRpc(void *client, int rpc_number, int mode);   /* 0x298408: Sony's; named in the export (negative on failure; client->server, +0x24, is set once the IOP side answers) */
+extern int sound_rpc_pending AT_ABS(0x521240);           /* a word sound_rpc_init clears; no other direct user found (role open) */
 int sceSifCallRpc(void *client, unsigned int function, unsigned int mode, void *send, int send_size,
                   void *receive, int receive_size, void (*end_func)(void *), void *end_param);
 int sound_rpc_call_async(int function, void *send, int mode);   /* 0x15a610 */
@@ -489,7 +493,7 @@ void sndcmd_set_media_mode(int mode);                      /* 0x15ba38 */
 void sndcmd_streamer_init(int a0, unsigned int stream_count, int a2);   /* 0x15aed8: arguments inferred from sound_init */
 void *sound_malloc(unsigned int size);                     /* 0x15c2c0 */
 void sndcmd_stream_channel_buffers(int channel, unsigned int address, unsigned int size);   /* 0x15afa0: inferred from sound_init */
-void sound_set_max_stream_limit(unsigned int limit);       /* 0x15af48 */
+int sound_set_max_stream_limit(unsigned int limit);        /* 0x15af48: -1 when the limit is over 48, else 0 (verified) */
 void sndcmd_query_iop_free_memory(void);                   /* 0x15bd08 */
 int sound_init(SoundSetup *config);                        /* 0x15ead0: 0, -5 already initialised, -2 the IOP did not start; a null config only resets */
 
@@ -548,3 +552,18 @@ extern char sound_slot_pool[75][24] AT(0x413f80);   /* the 75 sound records acti
 void sound_slots_reset(void);   /* 0x155708: links active_sounds[i] to the pool, clears the groups and counts (verified) */
 int voice_line_alive(int handle);   /* 0x155d78: sound_handle_status of the handle (verified); cutscene_draw_subtitle passes it cutscene_current_actor, which is then a voice handle more than an actor (open) */
 void sound_init_hook(void);   /* 0x155e00: empty (verified) */
+
+/* ---- sound_iop_report_handler (batch 54 of the matching run) ----
+ * The IOP's report buffer sound_rpc_receive is read as words: [0] the number of channel reports, then 5 words each,
+ * then a serial, three words of voice states (16 voices of 2 bits each), and the status block (verified: disassembly). */
+void sound_iop_report_handler(void);   /* 0x15b038: reads the IOP's report buffer into the channel and voice tables and the status words (verified) */
+void sound_reap_finished_voices(void);   /* 0x15e680 */
+extern int sndcmd_status_d AT(0x41143c);   /* report word, role open */
+extern int sndcmd_status_e AT(0x411440);   /* report status word 0, role open */
+extern int sndcmd_status_f AT(0x411444);   /* report status word 1, role open */
+extern int sndcmd_status_k AT(0x411448);   /* report status word 6, role open */
+extern int sndcmd_status_l AT(0x41144c);   /* report status word 7, role open */
+extern int sndcmd_report_array_a[10] AT(0x522e40);   /* nine words copied from the report; role open */
+extern int sndcmd_report_array_b[10] AT(0x522e68);   /* the next nine; role open */
+extern int sndcmd_report_array_c[10] AT(0x522e90);   /* the next nine; role open */
+extern int sndcmd_report_array_d[10] AT(0x522eb8);   /* the next nine; role open */

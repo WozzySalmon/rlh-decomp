@@ -16,4 +16,5 @@ extern int movie_timer_reset AT(0x40fb98);                  /* set to restart th
 extern unsigned long long movie_timer_total AT(0x40fba0);   /* timer ticks counted so far (verified) */
 
 unsigned long long movie_timer_update(void);                /* 0x1626b0 */
+unsigned long long movie_timer_delta(unsigned long long *last);   /* 0x162798 */
 #endif

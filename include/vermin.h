@@ -20,7 +20,12 @@ typedef struct Vermin {
     float orbit_step;            /* +0x194 the last step of the angle, 25 or -25 (verified) */
     float speed;                 /* +0x198 units a update it flies when diving (vermin_group_start_dive sets it; verified use) */
     float scale;                 /* +0x19c the creature's model scale or 1; multiplies the offsets from the creature (verified) */
-    char unknown_1a0[0xd0];      /* open (health +0x26c is ACTOR_HEALTH) */
+    float swarm_field_1a0;       /* +0x1a0 a swarm member: hive_release_swarm's second float argument (verified store; role open) */
+    int swarm_field_1a4;         /* +0x1a4 a swarm member: hive_release_swarm's fifth argument (verified store; role open) */
+    char unknown_1a8[0xc8];      /* open (health +0x26c is ACTOR_HEALTH) */
+    int state;                   /* +0x270 a swarm member: 0 orbit, 1 launch, 2 attack, 3 return (swarm_member_update); hive_send_attacker sets 1 on a member that is at 0 (verified) */
+    char unknown_274[0x08];
+    Actor *attack_target;        /* +0x27c a swarm member: the actor hive_send_attacker sends it at (verified store, role inferred) */
 } Vermin;
 
 /* A swarm of two vermin owned by a creature: four groups from 0x412cf0, 0x1c bytes each (verified). */
@@ -73,5 +78,12 @@ typedef struct SwarmGroup {
 extern SwarmGroup swarm_groups[SWARM_GROUP_COUNT] AT(0x412d60);
 void swarm_groups_clear(void);                                   /* 0x143ba8: clears the four swarm groups (verified) */
 int swarm_group_find(Actor *hive);                               /* 0x143c28: the index of the group the hive owns, 4 for none (verified) */
+void swarm_orbit(Actor *member);                                 /* 0x143e50: state 0, flies around the hive within a height band (inferred from swarm_member_update) */
+int swarm_launch(Actor *member);                                 /* 0x144238: state 1, nonzero when the launch is done (verified: swarm_member_update) */
+int swarm_attack(Actor *member);                                 /* 0x144570: state 2, nonzero when the attack is done (verified) */
+int swarm_return(Actor *member);                                 /* 0x1448a0: state 3, nonzero when back in orbit (verified) */
+void swarm_member_update(Actor *member);                         /* 0x144b90: the swarm member's update: runs its state (0 orbit, 1 launch, 2 attack, 3 return), then vermin_update (verified) */
+void swarm_member_free(Actor *member);                           /* 0x144ca8: tells its owner (0x62), then leaves its swarm group (verified) */
+int swarm_message(Actor *vermin, Actor *sender, int message, void *data, void *reply);   /* 0x144e28: forwards to vermin_message (verified) */
 RwV3d *swarm_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale);   /* 0x143c60: the swarm member's orbit offset (verified) */
 #endif
