@@ -1,4 +1,4 @@
-/* sound_set_master 0x15f3d8: UNCHECKED (match_check.py: NO MATCH, ours 66 words, original 64; the only change is 1 assembler nop after mfc1 that the game's has not (and the tolerated mtc1 one), otherwise the same instructions).
+/* sound_set_master 0x15f3d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08, with the game's assembler).
  * Sets the master volume at once (verified: disassembly): the volume is clamped 0..1 and stored as both the
  * current master volume and the fade's end; a running fade (flag 0x20) is cancelled; the volume x 16383
  * (clamped 0..16383) is sent to both channels with sndcmd_set_master. Returns 0. Unlike the other two it
