@@ -1,6 +1,8 @@
-/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 159 words, original 160, 2026-11-08,
- * with the game's assembler; from +0x12c, the down-step: the original sign-extends a byte it loaded with lbu and
- * compares it in registers, ours reloads). The save list's input
+/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 160 words, original 160, 2026-11-09,
+ * with the game's assembler; every word outside the down-step block (+0x130 to +0x1a0) is the original's. There, the
+ * original loads top with lbu, keeps that byte in a3 so its sign-extension is computed from it and the same byte serves
+ * `top + 1` later, and its if/else is one `bne` to the join with the then-store in the delay slot; ours has the cast
+ * folded into an lb, reloads the byte for `top + 1`, and so needs a second, unconditional branch). The save list's input
  * (screen 40) (inferred). The same card-status check as screen39_input; D-pad up/down move the row and top entry with
  * their own limits (count at 0x40fed4); 0x10 pops; 0x80 pushes screen 47 when an entry is selected and plays sound 343;
  * 0x40 on an entry clears the choice and pushes screen 41, otherwise pushes screen 60 (verified from the disassembly;
@@ -46,8 +48,9 @@ void screen40_input(void)
 
         signed char next = row + 1;
 
-        menu_block.card_list.row = next;
-        if (!(next < (signed char)top + card_list_limit))
+        if (next < (signed char)top + card_list_limit)
+            menu_block.card_list.row = next;
+        else
             menu_block.card_list.row = row;
         if (menu_block.card_list.row >= 4) {
             unsigned char shown = menu_block.card_list.row;
