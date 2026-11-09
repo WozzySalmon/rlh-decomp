@@ -1,4 +1,4 @@
-/* merge_items 0x129c50: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 142 words, original 147; register allocation: the original keeps the spawned item, the table offset and the loop pointer in s0-s7 and rebuilds the table address after each call; ours allocates fewer saved registers and a different order).
+/* merge_items 0x129c50: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 142 words, original 147, with the game's assembler; register allocation: the original keeps the spawned item, the table offset and the loop pointer in s0-s7 and rebuilds the table address after each call; ours allocates fewer saved registers and a different order).
  * Merges two items (verified: disassembly): finds what the other item (sender) makes with this one from the two
  * partner words; a weapon result is spawned, takes its inventory slot (or is deleted if the type is already held), is
  * attached to the controlled actor; any other result is spawned, attached and replaces this item in the inventory.
@@ -7,9 +7,9 @@
 #include "item.h"
 #include "player.h"
 #include "merge_item.h"
+#include "journal.h"
 
 /* weapon_slots (item_table + 40 words), ammo_reserve (+60) and weapon_class_slots (+80) follow the item table: one object in the original's code (verified: the same lui, the three tables as offsets) */
-OWN(0x40ffc0, int journal_goals);   /* the first word of the journal goals, written gp-relative here (read by its address as journal_goals_abs) */
 
 int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply)
 {
@@ -53,7 +53,7 @@ int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply
         actor_send_message(sender, actor, 18, 0, 0);
         inventory_remove((Weapon *)actor);
         actor_send_message(actor, actor, 18, 0, 0);
-        journal_goals = journal_goals_abs | 0x800000;
+        journal_goals[0] = journal_goals[0] | 0x800000;
         return 1;
     }
     inventory_remove((Weapon *)sender);
