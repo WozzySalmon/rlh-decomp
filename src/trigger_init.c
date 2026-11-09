@@ -1,9 +1,11 @@
-/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 150 words, original 149; the logic and nearly every instruction are the same: the float registers of the polygon loop are numbered differently (the original's loop counter is a1 and the search-centre pointer a0, ours the reverse) and the tail's stores are ordered differently). prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
+/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 149 words, original 149; the tail from +0x1b0: ours copies the search-centre pointer to v0 for the stores where the original keeps it in a0, which shifts the last two subtractions and their compare). prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
  * sphere's x/z extent (radius x 1.1) around the position when it has a radius, grown over the region's polygon
  * points (x, z); the search centre is the box's middle (y: twice the position's y halved) and the search radius
- * the larger of its half extents in x and z. */
+ * the larger of its half extents in x and z.
+ * The loop counter is pinned to $5 (a1) because the original's counter is a1 and its search-centre pointer a0;
+ * no plain local gave that assignment (with the pin every other instruction of the loop is the original's). */
 #include "trigger.h"
 #include "path.h"
 
@@ -17,7 +19,9 @@ void trigger_init(Trigger *trigger)
     float scaled;
     float x;
     float z;
-    unsigned int i;
+    float t;
+    float t2;
+    register unsigned int i asm("$5");
     unsigned int n;
 
     trigger->inside = 0;
@@ -45,29 +49,26 @@ void trigger_init(Trigger *trigger)
         point = region->points;
         for (i = 0; i < n; i++, point += 2) {
             low.x = low.x < point[0] ? low.x : point[0];
-            z = point[1];
-            if (low.z < z)
-                z = low.z;
-            low.z = z;
-            x = point[0];
-            if (x < high.x)
-                x = high.x;
-            high.x = x;
-            z = point[1];
-            if (z < high.z)
-                z = high.z;
-            high.z = z;
+            low.z = low.z < point[1] ? low.z : point[1];
+            t = point[0];
+            if (t < high.x)
+                t = high.x;
+            high.x = t;
+            t2 = point[1];
+            if (t2 < high.z)
+                t2 = high.z;
+            high.z = t2;
         }
     }
     centre = &trigger->search_centre;
-    trigger->search_centre.x = high.x + low.x;
+    centre->x = high.x + low.x;
     centre->y = high.y + low.y;
     centre->z = high.z + low.z;
-    trigger->search_centre.x = trigger->search_centre.x * 0.5f;
+    centre->x = centre->x * 0.5f;
     centre->y = centre->y * 0.5f;
     centre->z = centre->z * 0.5f;
-    x = high.x - trigger->search_centre.x;
-    z = high.z - trigger->search_centre.z;
+    x = high.x - centre->x;
+    z = high.z - centre->z;
     if (z < x)
         z = x;
     trigger->search_radius = z;
