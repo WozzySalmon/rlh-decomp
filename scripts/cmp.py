@@ -4,7 +4,7 @@ Usage: cmp.py ELF OBJ SYMBOL TARGET_ADDR [--show]
 Relocated fields (hi16/lo16/gprel16/26-bit jumps) are masked before comparing,
 so only the compiler's choices (registers, order, opcodes) are checked.
 """
-import subprocess, sys, struct, re
+import subprocess, sys, struct, re, os, tempfile
 
 def elf_words(elf, addr, n):
     out = subprocess.run(["mips-linux-gnu-objdump", "-s", "--start-address=%#x" % addr,
@@ -27,8 +27,10 @@ def obj_func(obj, sym):
             break
     else:
         sys.exit("symbol %s not found" % sym)
-    raw = subprocess.run(["mips-linux-gnu-objcopy", "-O", "binary", "-j", ".text", obj, "/dev/stdout"],
-                         capture_output=True, check=True).stdout
+    with tempfile.TemporaryDirectory() as tmp:   # not /dev/stdout: objcopy can replace it with a file (2026-11-09)
+        out = os.path.join(tmp, "text.bin")
+        subprocess.run(["mips-linux-gnu-objcopy", "-O", "binary", "-j", ".text", obj, out], capture_output=True, check=True)
+        raw = open(out, "rb").read()
     words = list(struct.unpack("<%dI" % (size // 4), raw[start:start + size]))
     rel = subprocess.run(["mips-linux-gnu-objdump", "-r", "-j", ".text", obj],
                          capture_output=True, text=True, check=True).stdout

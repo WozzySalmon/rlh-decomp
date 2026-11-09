@@ -40,6 +40,16 @@ READ_ONLY = (".rodata", ".rdata", ".lit4", ".lit8")
 CONTENT = READ_ONLY + (".sdata", ".data")     # sections whose bytes are compared where the code points into them
 
 
+def section_bytes(obj, section):
+    """One section's bytes, through a file of its own: objcopy can replace an output path with a regular file, and
+    "/dev/stdout" here once became one while several checks ran at once (2026-11-09), breaking every later check."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "section.bin")
+        subprocess.run(["mips-linux-gnu-objcopy", "-O", "binary", "-j", section, obj, out], check=True,
+                       capture_output=True)
+        return open(out, "rb").read() if os.path.exists(out) else b""
+
+
 def run(*a, env=None):
     return subprocess.run(a, capture_output=True, check=True, env=env).stdout
 
@@ -94,7 +104,7 @@ class Obj:
                 self.sections[m.group(1)] = int(m.group(2), 16)
         for s in self.sections:
             if s in (".text", ".data", ".sdata") + READ_ONLY:
-                self.bytes[s] = run("mips-linux-gnu-objcopy", "-O", "binary", "-j", s, path, "/dev/stdout")
+                self.bytes[s] = section_bytes(path, s)
         # the assembler's gp0 (.reginfo's last word; not loaded, so objcopy -O binary leaves it out): a
         # gp-relative field holds the offset in its section minus gp0
         ri = b"".join(bytes.fromhex("".join(re.findall(r"^ [0-9a-f]+ ((?:[0-9a-f]{2,8} ?){1,4})", l)[0].split()))
