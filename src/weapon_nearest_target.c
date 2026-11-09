@@ -1,4 +1,4 @@
-/* weapon_nearest_target 0x14a638: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 88 words, original 93; same operations and VU0 distance; the original's by-value temporaries and the stores/reloads of the distance inputs through the hoisted pointer differ, as does the register assignment). a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to it, 0 when the list is empty (verified from the words; the kind's role is open). */
+/* weapon_nearest_target 0x14a638: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 91 words, original 93, 2026-11-09; the frame, the witness pointer to the record (hoisted to s4) and the initialisation order are the original's. What still differs is the register assignment: the original holds the actor in s0 and the candidate in s1, ours the other way round (the allocator takes the candidate, 16 refs over 50, before the actor, 4 over 12), which moves every use of either; and the loop's join, where ours lets the compiler merge the store and the next-candidate load into the branches where the original does not). a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to it, 0 when the list is empty (verified from the words; the kind's role is open). */
 #include "ammo.h"
 #include "attach.h"
 #include "maths.h"
@@ -28,11 +28,12 @@ static __inline__ float distance_v0(RwV3d *a, RwV3d *b)
 
 void weapon_nearest_target(Actor *ammo)
 {
-    RwV3d *p;
     RwV3d mine;
+    RwV3d *p;
     Actor *cand;
-    Actor *best = 0;
-    float best_dist = 1e37f;
+    AmmoRecord *r;
+    Actor *best;
+    float best_dist;
 
     if (ammo->attach)
         p = actor_target_position(ammo->attach);
@@ -41,15 +42,20 @@ void weapon_nearest_target(Actor *ammo)
     mine.x = p->x;
     mine.y = p->y;
     mine.z = p->z;
+    r = &((Ammo *)ammo)->r;
+    best = 0;
+    best_dist = 1e37f;
     for (cand = kind_lists[0x4b].first; cand != 0; cand = cand->next_of_kind) {
-        RwV3d a, b, c;
+        RwV3d c, a, b;
         float d;
 
-        if (cand->attach)
+        if (cand->attach) {
             p = actor_target_position(cand->attach);
-        else
+            c.x = p->x;
+        } else {
             p = &cand->pos;
-        c.x = p->x;
+            c.x = p->x;
+        }
         c.y = p->y;
         c.z = p->z;
         a.x = mine.x;
@@ -64,5 +70,5 @@ void weapon_nearest_target(Actor *ammo)
             best = cand;
         }
     }
-    ((Ammo *)ammo)->r.homing_target = best;
+    r->homing_target = best;
 }
