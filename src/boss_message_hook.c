@@ -1,0 +1,56 @@
+/* boss_message_hook 0x10f178: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 81 words, original 81; the register of the loaded answer after the first message to the shield: ours v1, the original v0).
+ * Message hook shared by the BFG boss (stage unused); Creature.boss_phase is
+ * reached through the data block at +0x168 (+0xf0). Message 10 (a hit):
+ * nothing in phase 24 (returns 1); with no shield actor (boss_shield) 0;
+ * otherwise asks the shield message 114 and, only if its answer is 0,
+ * forwards the hit to it and returns 1 (verified). Message 0x47 with
+ * sub-code 0x11 in the data's word 3 clears the phase and returns 1. Message
+ * 111 stores the shield actor in the data and returns 1. Message 114 with
+ * data word 0 = 3 stores whether the phase is 0x25, with 8 whether it is 24
+ * or 25, returns 1; else 0 (verified). */
+#include "creature_update.h"
+
+OWN(0x40f5b8, Actor *boss_shield);
+
+int boss_message_hook(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply)
+{
+    char *block = (char *)creature + 0x168;
+    int answer;
+
+    switch (message) {
+    case 0x47:
+        if (((int *)data)[3] != 0x11)
+            return 0;
+        *(int *)(block + 0xf0) = 0;
+        break;
+    case 10:
+        if (*(int *)(block + 0xf0) == 24)
+            break;
+        if (!boss_shield)
+            return 0;
+        answer = 0;
+        actor_send_message(boss_shield, (Actor *)creature, 114, (int)&answer, 0);
+        if (answer)
+            return 0;
+        actor_send_message(boss_shield, sender, 10, (int)data, reply);
+        break;
+    case 114:
+        switch (*(int *)data) {
+        case 8:
+            *(int *)data = *(unsigned int *)(block + 0xf0) - 24 < 2;
+            break;
+        case 3:
+            *(int *)data = *(int *)(block + 0xf0) == 0x25;
+            break;
+        default:
+            return 0;
+        }
+        break;
+    case 111:
+        *(Actor **)data = boss_shield;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
