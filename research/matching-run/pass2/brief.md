@@ -1,0 +1,91 @@
+# The matching run's second pass: the helpers' brief (2026-11-09)
+
+The first pass wrote C for 1144 game functions that the savestate replays never reach; 851 compile to the
+original's exact instructions. Your functions are among the 293 that don't yet: each is already in `src/`, written
+and close to the original, with what still differs on its first line. **Your job: change the C until
+`scripts/match_check.py` says MATCH, or at least until fewer words differ.** A strict script judges the result
+(`research/matching-run/gate.py`), so only real progress counts.
+
+## Before you start
+
+- Working directory `/root/projects/rlh-decomp`. Environment for every command:
+  `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy`
+- Read `AGENTS.md` (the rules), then `research/matching-run/brief.md` (the first pass's brief: its sections
+  "Declarations" and "What the trial and earlier runs learned" apply to you; where it differs from this page,
+  this page wins), and the "Compiler rules learned" in `research/matching-trial/README.md`.
+- Your batch: the rows of `research/matching-run/pass2/work.tsv` whose first column is your batch number. The
+  `batch` column is the first pass's batch: read that batch's notes for your function in
+  `research/matching-run/results/BB.md` (what was tried, what the helper thought was left).
+- Make a scratch directory `build/pass2/NNN/` (NNN = your batch) and keep every scratch file there. **Never
+  write files anywhere else** (not `/`, not `/tmp`, not the port's checkout).
+- Save each function's file before you change it: `cp src/NAME.c build/pass2/NNN/NAME.c.orig`.
+
+## Each function
+
+1. `python3 scripts/match_check.py --show src/NAME.c`: the instruction-by-instruction diff (`!` marks a
+   differing word). `python3 scripts/fn.py NAME`: the original's disassembly with calls and globals named.
+2. Work out why the compiler's output differs, change the C, run match_check again. Repeat. Typical causes:
+   the order of statements or of declarations, a temporary variable kept or removed, a test written another
+   way (`!=` vs `==`, a `goto`, a `do ... while`), a value kept in a variable instead of reloaded, signed vs
+   unsigned, a cast, a loop's shape, an `if`/`else` arm's order. Change one thing at a time; keep what helps.
+3. Up to **40 match_check runs per function** (scratch builds don't count). Stop at MATCH, or at 40.
+4. Keep the best version (fewest differing words) as `src/NAME.c`. **If you ended no better than you started,
+   put the saved file back exactly** (`cp build/pass2/NNN/NAME.c.orig src/NAME.c`).
+5. The code must stay a correct reading of what the function does, and must build (never BROKEN).
+
+## The rules (the gate fails your batch on any of these)
+
+- **Edit only your batch's `src/` files and your results file.** Never edit anything in `include/`, `scripts/`
+  or elsewhere, and never create or delete files in `src/`. Other helpers work in this checkout at the same time.
+- **No git command that changes anything** (no commit, add, stash, checkout, reset, restore). `git diff` and
+  `git log` are fine.
+- **No declarations in `.c` files**: no `extern`, no function prototypes. Every declaration lives once in
+  `include/`. (`OWN(...)` for the file's own gp-relative data is allowed, as `include/rlh.h` says, and `static`
+  helpers.)
+- **Never write Ghidra's names** (`FUN_...`, `DAT_...`, `LAB_...`, `PTR_...`) in code or comments.
+- **Never `"+r"` in inline asm.** Never paste the original's instructions as inline asm to force a match.
+- Never touch `../run_like_hell_bevy` (reading its `docs/research/function-notes.tsv` is fine) or any savestate.
+
+## When a header is the problem
+
+Often the only thing left is a declaration: a prototype that returns `void` where the original returns a value
+(look for `v0` set before `jr ra`), a missing or extra parameter, a global declared `AT` where it should be
+`AT_ABS` (or the reverse), a struct field's type. You can't edit `include/`, but you can **try** the change:
+
+    mkdir -p build/pass2/NNN/inc && cp include/HEADER.h build/pass2/NNN/inc/
+    # change the declaration in build/pass2/NNN/inc/HEADER.h
+    RLH_INCLUDE=$PWD/build/pass2/NNN/inc python3 scripts/match_check.py src/NAME.c
+
+(`RLH_INCLUDE` is searched before `include/`. If the change seems to have no effect, another header includes
+the original: copy that one into the same directory too.) If it matches, or gets closer, write the exact
+change under "Header changes for the lead" in your results file, with the result it gave. Keep `src/NAME.c`
+building against the real headers.
+
+## The first line of each file
+
+The first line states the verdict, after `NAME 0xADDRESS: `, and the gate checks it against match_check:
+- MATCH: `byte for byte the original's (match_check.py: MATCH, 2026-11-09).` and then the rest of the comment.
+- Not yet: `UNCHECKED (match_check.py: NO MATCH, N words differ, ours X words, original Y; WHAT STILL DIFFERS).`
+  N must be match_check's number for the file as you leave it.
+
+Keep the rest of the comment true: if what the function does is unchanged, leave it; never write "verified"
+for something you didn't check against the disassembly.
+
+## Before you reply
+
+1. `python3 research/matching-run/gate.py self src/A.c src/B.c ...` (your files): it must say `self check: OK`.
+2. Write `research/matching-run/pass2/results/NNN.md`:
+
+       # Matching pass 2, batch NNN
+
+       | function | before | after | runs | what made the difference, or what is left |
+       |---|---|---|---|---|
+       | NAME | NO MATCH 12 | MATCH | 9 | ... |
+
+       ## Header changes for the lead
+       (each: the header, the exact old and new line, and what match_check said with it; or "none")
+
+       ## Lessons
+       (a compiler behaviour you learned that would help on other functions; or "none")
+
+3. Your final reply, at most 10 lines: each function's before and after, and any header change you propose.

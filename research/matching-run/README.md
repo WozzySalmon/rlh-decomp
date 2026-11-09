@@ -32,6 +32,15 @@ Open, for a second pass (each round's section says more):
   `item_table`, `BspPolygon`, `CheatInput`/`CheatEntry`, `MovieMpeg` with `IpuRing`, `TweakerPacket`/`TweakerCommand`).
 - The empty `asm volatile("")` that keeps a call from becoming a tail call, in four files.
 
+## The second pass (from 2026-11-09)
+
+The 293 NO MATCH functions again, closest first: `pass2/work.tsv`, 118 batches of 1 to 3 functions, by words
+differing. The helpers are DeepSeek V4.1 Flash, through Pi on the owner's OpenCode Go subscription: cheap enough
+to try many times, and `match_check.py` judges, so a weaker model costs only tries. Their brief is
+`pass2/brief.md`. They don't edit headers: they try a declaration's change in a copy (`RLH_INCLUDE`,
+`scripts/build.sh`) and propose it. The lead's checks are one command, `gate.py`: `snapshot` before a round,
+`check` after (every check below), `check --commit` to commit what passed.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
