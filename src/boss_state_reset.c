@@ -1,4 +1,4 @@
-/* boss_state_reset 0x10ff70: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 50 words, original 50; the stores and the stack zero are the original's, but the registers holding the four vectors' addresses and the -1 differ, and the float store to boss5c_timer comes out gp-relative where the original has lui at).
+/* boss_state_reset 0x10ff70: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 50 words, original 50; the store order from +0x6c on differs: the original stores the three saved points before the two -1 globals and defers boss5e_start_pos.y to after boss5e_started, ours stores boss5e_start_pos.y and the -1 globals first; the registers are the original's).
  * The original reads the zero back from a stack vector it set to 0,0,0 (a local the compiler keeps).
  * Clears the boss globals (timers, phase and target handles, saved vectors, weapon actor handles) when a level resets
  * (verified). */
@@ -25,6 +25,7 @@ void boss_state_reset(void)
     zero_vec.z = 0.0f;
     zero = zero_vec.x;
 
+    boss57_last_stage = boss_ambush_group = -1;
     boss57_clip146_offset.x = zero;
     boss57_clip146_offset.y = zero;
     boss57_clip146_offset.z = zero;
@@ -37,19 +38,18 @@ void boss_state_reset(void)
     boss5e_start_pos.x = zero;
     boss5e_start_pos.y = zero;
     boss5e_start_pos.z = zero;
-    boss5c_timer = zero;
     boss58_point_x = zero;
     boss58_point_y = zero;
     boss58_point_z = zero;
-    boss57_last_stage = boss_ambush_group = -1;
+    boss5c_timer = zero;
     boss_ambush_actor = 0;
-    boss57_weapon = 0;
     boss57_state_flag = 0;
+    boss57_weapon = 0;
     boss58_weapon = 0;
-    boss58_shots = 0;
     boss5a_flag = 0;
-    boss5a_counter = 0;
+    boss58_shots = 0;
     boss5e_started = 0;
+    boss5a_counter = 0;
     boss5e_owner = 0;
     boss_bfg_started = 0;
 }
