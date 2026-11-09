@@ -184,6 +184,19 @@ links; no older file's code changed; `names_check.py` lists nothing new. The lea
 - `bfg_fire_missile`, `_shot`, `_dart` differ only in which float register holds the forward vector's x, and
   `bfg_fire_beam` in one store's register: the same open compiler question each time.
 
+**Round 11 (2026-11-08), batches 51-55: 34 of 64 match** (51: 1 of 5, 52: 0 of 2, 53: 3 of 13, 54: 17 of 25, 55: 13
+of 19), 30 NO MATCH; the boss BFG phases and the swarm are big and far. All 756 matched files so far still match;
+every file builds and links; no older file's code changed; `names_check.py` lists nothing new. The lead's changes:
+`sound_set_max_stream_limit` (-1 or 0) and `rw_file_interface_plugin_register` (success) return values, and their
+files' `#define` renames are gone (both match, as `rw_plugin_attach` still does); `boss_bfg_aim_at` returns `out`
+(37 words off to 10) and `weapon_throw` the thrown actor. Tried and ruled out: **`-mmemcpy`** (batch 55: the
+original calls `memcpy` for constant-size copies, which this option gives) breaks 40 matched files over the whole
+run and matches none, so the game was not built with it; `mpps_load` and `movie_subtitle_font_load` come closer
+with it but still differ (open: why the original calls `memcpy` there). Open:
+- `actor_send_message` is called as a void function in `boss_bfg_phase1`/`2` (the reply read after the call) and
+  as an int one in `light_init`; `boss5a_counter` holds an `Actor *`; `sndcmd_arg` takes a `short`.
+- `MovieMpeg` (`movie.h`) should embed batch 55's `IpuRing` at +0x48; `RwFile` is only its length field.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
