@@ -1,0 +1,104 @@
+/* mpps_load 0x17ce20: UNCHECKED (match_check.py: NO MATCH, 243 words differ, ours 258 words, original 238; GCC expands the 48-byte header memcpy inline (ldl/ldr, +20 words) where the original calls memcpy, the original loads the pack size before mem_layer_push, the register choice for the header words differs, and the original has loop-head alignment nops ours lacks. With -fno-builtin the rest is within about 76 words of the original). Loads a particle pack (the MPPS format, version 3; the port's mpps.rs): checks the magic and version, copies the pack into a tracked block inside memory layer 11, sets the effect system's table counts and pointers, relocates every offset in the copy into a pointer (the parameter blocks' curves and flipbooks, the emitters' curves, the effects' part lists), and builds a RenderWare raster for each texture from the original buffer (8-bit ones with a 1024-byte palette first). The original returns 0 on success, 3 for a null or foreign buffer and 4 for another version (verified from the words). */
+#include "effect.h"
+#include "mem.h"
+#include "level_data.h"
+
+/* The 48-byte header of a particle pack (the port's mpps.rs; offsets verified from the loads). */
+typedef struct MppsHeader {
+    unsigned int magic;          /* +0x00 "MPPS" */
+    int version;                 /* +0x04 3 */
+    int unknown_08;
+    unsigned int particle_def_count;   /* +0x0c */
+    unsigned int emitter_def_count;    /* +0x10 */
+    unsigned int effect_count;         /* +0x14 */
+    unsigned int texture_count;        /* +0x18 */
+    int particle_defs;           /* +0x1c offsets from the pack's start */
+    int emitter_defs;            /* +0x20 */
+    int effects;                 /* +0x24 */
+    int textures;                /* +0x28 */
+    int size;                    /* +0x2c the pack's size in bytes */
+} MppsHeader;
+
+int mpps_load(char *data)
+{
+    MppsHeader header;
+    char *base;
+    char *copy;
+    unsigned int i;
+    int size;
+
+    if (data == 0)
+        return 3;
+    memcpy(&header, data, 48);
+    if (header.magic != 0x5350504d)
+        return 3;
+    if (header.version != 3)
+        return 4;
+    size = header.size;
+    mem_layer_push(11, 0);
+    copy = mem_alloc_tracked(size);
+    effect_system.mpps_data = copy;
+    memcpy(copy, data, size);
+    base = effect_system.mpps_data;
+    effect_system.particle_def_count = header.particle_def_count;
+    effect_system.emitter_def_count = header.emitter_def_count;
+    effect_system.effect_count = header.effect_count;
+    effect_system.texture_count = header.texture_count;
+    effect_system.particle_defs = (ParticleDef *)(base + header.particle_defs);
+    effect_system.emitter_defs = (EmitterDef *)(base + header.emitter_defs);
+    effect_system.effects = (EffectDef *)(base + header.effects);
+    effect_system.textures = (EffectTexture *)(base + header.textures);
+    for (i = 0; i < effect_system.particle_def_count; i++) {
+        ParticleDef *def = &effect_system.particle_defs[i];
+        int j;
+
+        mpps_relocate_offset_a((int *)&def->size_curve, (int)base);
+        mpps_relocate_offset_a((int *)&def->rotation_curve, (int)base);
+        mpps_relocate_offset_a((int *)&def->alpha_curve, (int)base);
+        mpps_relocate_offset_c((int *)&def->colour_curve, (int)base);
+        def->frame_sets = (struct FrameSet *)(base + (int)def->frame_sets);
+        for (j = 0; j < def->frame_set_count; j++)
+            ((FrameSet *)def->frame_sets)[j].textures = (int *)(base + (int)((FrameSet *)def->frame_sets)[j].textures);
+    }
+    for (i = 0; i < effect_system.emitter_def_count; i++) {
+        char *emitter = (char *)effect_system.emitter_defs + i * 172;
+
+        mpps_relocate_offset_c((int *)(emitter + 44), (int)base);
+        mpps_relocate_offset_b((int *)(emitter + 64), (int)base);
+        mpps_relocate_offset_b((int *)(emitter + 96), (int)base);
+        mpps_relocate_offset_b((int *)(emitter + 112), (int)base);
+        mpps_relocate_offset_b((int *)(emitter + 120), (int)base);
+        mpps_relocate_offset_b((int *)(emitter + 128), (int)base);
+        mpps_relocate_offset_a((int *)(emitter + 136), (int)base);
+        mpps_relocate_offset_c((int *)(emitter + 144), (int)base);
+    }
+    for (i = 0; i < effect_system.effect_count; i++)
+        effect_system.effects[i].parts = (EffectPart *)(base + (int)effect_system.effects[i].parts);
+    for (i = 0; i < effect_system.texture_count; i++) {
+        int *texture = (int *)&effect_system.textures[i];
+        char *pixels = data + texture[0];
+        RwImage *image;
+        void *raster;
+
+        image = RwImageCreate(texture[1], texture[2], texture[3]);
+        image->stride = texture[1] * (texture[3] >> 3);
+        if (texture[3] == 8) {
+            image->palette = (unsigned char *)pixels;
+            image->pixels = (unsigned char *)pixels + 1024;
+            raster = RwRasterCreate(texture[1], texture[2], 8, 9476);
+            RwRasterLockPalette(raster, 1);
+        } else {
+            image->pixels = (unsigned char *)pixels;
+            raster = RwRasterCreate(texture[1], texture[2], texture[3], 1284);
+        }
+        RwRasterLock(raster, 0, 1);
+        RwRasterSetFromImage(raster, image);
+        if (texture[3] == 8)
+            RwRasterUnlockPalette(raster);
+        RwRasterUnlock(raster);
+        RwImageDestroy(image);
+        texture[0] = (int)raster;
+    }
+    mem_layer_pop(11);
+    return 0;
+}
