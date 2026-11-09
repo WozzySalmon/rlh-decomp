@@ -127,6 +127,19 @@ changes:
   `weapon_class_slots` are one record the original reaches off one base (batch 28); GCC inlines a 48-byte `memcpy`
   the original calls (`mpps_load`); `PlatformData` and `MemState` hide named words in `unknown_` fields.
 
+**Round 7 (2026-11-08), batches 31-35: 43 of 71 match** (31: 3 of 8, 32: 11 of 19, 33: 8 of 10, 34: 5 of 9, 35: 16
+of 25), 28 NO MATCH: the boss, creature and player code, bigger functions. All 543 matched files so far still match;
+every file builds and links; no older file's code changed; `names_check.py` lists nothing new. The lead's changes:
+`ammo_homing_move`, `ammo_steer_to_target` (return `out`) and `weapon_lob_for_creature` (returns the shot) have
+their return types (the callers' code is unchanged); `fn.py` shows runs of nops (`objdump -z`). Open:
+- `matanim_stream_offset`, `matanim_slots`, `matanim_uvs` and `matanim_rgbs` are one record the original reaches off
+  0x2c33f8 (batch 35: one record there made both find-free functions match); like batch 28's `item_table` group, a
+  struct under one name, with every user's code rechecked.
+- The 17 creature type records are reached through `creature_default_type_record` (batch 33) and batch 34 declared
+  `npc_type_record_1` to `_11` one by one: one array would be cleaner, if the original's code allows it.
+- `player_scope_camera`'s prototype is `(float fov, Actor *missile, int buttons)`, not `(float, int, int)`;
+  `weapon_fire_shot`'s `void *` and `int` are an `RwV3d *` and an `Actor *`; `BurnEntry` names only its creature.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
