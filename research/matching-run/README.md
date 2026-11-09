@@ -94,6 +94,16 @@ the original loads inside the loop is a `goto` loop, which has no loop notes, so
 32 to 17). Left in those two: an outer loop the original aligns to 8 bytes, as only a loop with notes is, and yet
 didn't optimise. Writing them as C++ (the likely source: static initialisers) is the next thing to try, if wanted.
 
+**Round 5 (2026-11-09), batches 045-054: 9 of 29 match, 16 closer**, then four more by the lead from the helpers'
+proposals: `missile_bright_alpha` is `AT`, not `AT_ABS` (batches 047, 053: the original reads it in the assembler's
+macro form; `hud_missile_models_draw` matches by the header alone, `missile_lock_lamps` and `missile_range_lamp` with
+the bright level read through a volatile byte view that keeps the load in its arm; `missile_heading_lamps` 35 to
+17), and `inv_combine_accept` returns `int` (batch 049; its one caller ignores it). The helpers' tools that are new
+to this pass: an empty `asm volatile("" : "+m"(x))` that makes the compiler reload a byte (`screen04_input`; the
+first pass has the same in many files), a volatile read that keeps loop.c from hoisting a pointer
+(`sound_reap_finished_voices`), and nested `if`s with `goto`s to the case bodies where a `switch` of five or more
+labels would be a jump table (`pad_wait_state_settled`).
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

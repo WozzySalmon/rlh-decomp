@@ -67,6 +67,14 @@ and close to the original, with what still differs on its first line. **Your job
   `goto` loop: `n = 127; next: n--; if (n != -1) goto next;` (no loop notes, so loop.c leaves the -1 in; three of the
   family match so). A `for` there hoists the -1. An outer loop that is 8-byte aligned (a nop before its label) but
   keeps its -1 inside is still open (`grid_cell_init`).
+- **A `switch` of five or more labels is a jump table** here; where the original has a compare tree with the bodies
+  out of line, write nested `if`s that `goto` labelled bodies, in the original's order (`pad_wait_state_settled`).
+- **A load the original keeps in its own branch arm** (not hoisted, not in a delay slot): a volatile view of it, e.g.
+  `*(volatile unsigned char *)&g` when only the byte is stored (`missile_lock_lamps`); a value the original reloads
+  after a store: `asm volatile("" : "+m"(x));` after the store (`screen04_input`). Say why in the file's comment.
+- **Copies of a record's parts** often go in destination-address order (`shadow_pipeline_create`).
+- **A pointer local declared inside the loop body** gives the original's per-pass copy and reload
+  (`effects_init_pools`).
 
 ## The rules (the gate fails your batch on any of these)
 
