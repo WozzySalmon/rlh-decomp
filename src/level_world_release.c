@@ -28,7 +28,6 @@ OWN(0x4109dc, int text_line_count);
 OWN(0x4109e8, int effect_record_count);
 OWN(0x4109d8, int movie_record_count);
 OWN(0x4109e0, int lip_record_count);
-OWN(0x41094c, int level_table_20_count);
 
 void level_world_release(void)
 {
