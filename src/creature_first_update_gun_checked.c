@@ -1,0 +1,47 @@
+/* creature_first_update_gun_checked 0x11da20: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The gun creature's first update with a checked attack record: as creature_first_update_gun, but a missing record from the ranged attack table 0x2b47b8 means zero damage, the damage is rounded (+0.5), and the fire setting is 0x78 (word +0x20 127). Creates the gun-fire actor (kind 12, 306), holds it as the weapon (it records the creature as its owner) and its type, installs creature_update and runs it (verified: the stores and calls). */
+#include "creature_update.h"
+#include "system.h"
+
+#define D(type, off) (*(type *)(data + (off)))
+
+void creature_first_update_gun_checked(Actor *actor)
+{
+    Creature *creature = (Creature *)actor;
+    char *data = (char *)actor + 0x168;   /* the original works from the data block's address */
+    GunFireData gun_data;
+    AttackRecord *record;
+    float damage;
+    RwV3d *pos;
+    RwMatrix *at;
+    Actor *gun;
+
+    if (actor->flags & 2) {
+        record = creature_attack_by_index(creature->type, creature_attacks_ranged, actor->anim->group, 0);
+        if (record)
+            damage = (float)*(int *)((char *)record + 0x18) * D(float, 0xa4) * creature_damage_factor(D(int, 0));
+        else
+            damage = 0.0f;
+        memset(&gun_data, 0, 256);
+        gun_data.word_00 = 0;
+        gun_data.word_0c = 306;
+        gun_data.word_04 = -1;
+        gun_data.word_1c = 32;
+        gun_data.word_20 = 127;
+        gun_data.word_24 = 10;
+        gun_data.damage = (int)(damage + 0.5f);
+        gun_data.word_34 = 100.0f;
+        gun_data.word_40 = 0.5f;
+        gun_data.word_30 = 0;
+        gun_data.word_44 = 1;
+        gun_data.word_48 = 1;
+        gun_data.fire_setting = 0x78;
+        pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
+        gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+        D(int, 0x74) = (int)gun;
+        ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
+        actor->update = creature_update;
+        D(int, 0x6c) = ((Actor *)D(int, 0x74))->type;
+    }
+    creature_update(actor);
+}
