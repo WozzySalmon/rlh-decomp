@@ -1,0 +1,28 @@
+/* body_head_world_test_alt 0x1a7140: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 59 words, original 59; the same arithmetic as body_head_world_test with a debug draw at the end, but the original loads the frame's position through one pointer (`addiu v1,v0,48`) before the first load and interleaves the loads with the subtractions differently).
+ *
+ * Debug twin of body_head_world_test: takes the head joint's (node 1001) world position, the offset from the body frame's position scaled to length 0.1 (vu0_sqrt), and draws a white sphere of radius 0.15 at joint + offset (debug_draw_sphere_white) instead of testing (verified: the words). */
+#include "collision.h"
+#include "attach.h"
+#include "system.h"
+
+void body_head_world_test_alt(Body *b)
+{
+    RwV3d joint, offset, probe, push;
+    float scale;
+    RwV3d *frame_pos;
+
+    if (!actor_joint_world_position(b->actor, 1001, &joint))
+        return;
+    frame_pos = &b->frame->pos;
+    offset.x = joint.x - frame_pos->x;
+    offset.y = joint.y - frame_pos->y;
+    offset.z = joint.z - frame_pos->z;
+    scale = 0.1f / vu0_sqrt(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
+    push.x = scale * offset.x;
+    push.y = scale * offset.y;
+    push.z = scale * offset.z;
+    probe.x = joint.x + push.x;
+    probe.y = joint.y + push.y;
+    probe.z = joint.z + push.z;
+    debug_draw_sphere_white(&probe, 0.15f);
+}
