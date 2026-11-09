@@ -1,4 +1,4 @@
-/* mpeg_timestamp_queue_trim 0x1632f8: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 90 words, original 91; same flow and operations, but the original rotates the loop with its header copied through temporaries (the record pointer in a1, length in t0 and the new record's length in a3 are copied from v0 at the loop bottom, and the stamps pointer is copied into s0 late), and ours allocates other registers).
+/* mpeg_timestamp_queue_trim 0x1632f8: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 91 words, original 91; the first modulo's divide-by-zero check compares the divisor with a register holding the loop's 0 where the original compares it with $zero).
  * Called under the ring's semaphore by mpeg_timestamp_queue_push with the record about to be queued: starting at the
  * oldest record (stamp_tail - stamp_head, modulo stamp_count), takes the bytes of the new record's range (position
  * field_10, length field_14) out of each record whose start lies inside it: the record's length shrinks and its
@@ -13,38 +13,29 @@ int mpeg_timestamp_queue_trim(IpuRing *queue, IpuStamp *used)
     int count = queue->stamp_count;
     int index = (queue->stamp_tail - queue->stamp_head + count) % count;
     int size = queue->sector_count << 11;
-    IpuStamp *stamps;
     IpuStamp *rec;
-    int len;
-    int used_len;
     int taken;
     int head;
 
     if (queue->stamp_head > 0) {
-        stamps = queue->stamps;
-        for (;;) {
-            if (!more)
+        while (more) {
+            rec = &queue->stamps[index];
+            if (rec->field_14 == 0)
                 break;
-            rec = &stamps[index];
-            len = rec->field_14;
-            if (len == 0)
+            if (used->field_14 == 0)
                 break;
-            used_len = used->field_14;
-            if (used_len == 0)
-                break;
-            if ((rec->field_10 + size - used->field_10) % size < used_len) {
-                taken = used->field_10 + used_len - rec->field_10;
-                if (len < taken)
-                    taken = len;
-                len -= taken;
-                rec->field_14 = len;
+            if ((rec->field_10 + size - used->field_10) % size < used->field_14) {
+                taken = used->field_10 + used->field_14 - rec->field_10;
+                if (rec->field_14 < taken)
+                    taken = rec->field_14;
                 rec->field_10 = (rec->field_10 + taken) % size;
-                if (len == 0) {
+                rec->field_14 = rec->field_14 - taken;
+                if (rec->field_14 == 0) {
                     if (rec->first >= 0) {
-                        rec->field_14 = 0;
                         rec->first = -1;
                         rec->second = -1;
                         rec->field_10 = 0;
+                        rec->field_14 = 0;
                     }
                     head = queue->stamp_head - 1;
                     queue->stamp_head = head >= 0 ? head : 0;
