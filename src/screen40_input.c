@@ -1,6 +1,6 @@
-/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 157 words differ, ours 153 words, original 160; the
- * card_object / game_state reads as in screen39_input (gp-relative vs absolute in one function), and the down-step: the
- * original sign-extends a byte it loaded with lbu and compares it in registers, ours reloads). The save list's input
+/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 159 words, original 160, 2026-11-08,
+ * with the game's assembler; from +0x12c, the down-step: the original sign-extends a byte it loaded with lbu and
+ * compares it in registers, ours reloads). The save list's input
  * (screen 40) (inferred). The same card-status check as screen39_input; D-pad up/down move the row and top entry with
  * their own limits (count at 0x40fed4); 0x10 pops; 0x80 pushes screen 47 when an entry is selected and plays sound 343;
  * 0x40 on an entry clears the choice and pushes screen 41, otherwise pushes screen 60 (verified from the disassembly;
@@ -12,8 +12,6 @@
 
 OWN(0x40fed0, int card_list_count);   /* how many entries the list holds (verified use; the writer is card_build_save_slot_list) */
 OWN(0x40fed4, int card_list_limit);   /* a second count the list keeps (open) */
-OWN(0x410258, CardObject *card_object);
-OWN(0x410488, int game_state);
 
 void screen40_input(void)
 {
