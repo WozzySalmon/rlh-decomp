@@ -242,7 +242,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     NEED_ACTOR(3);
                     actor_change_model(e0, act[4]);
                     if (e0->kind == 5)
-                        shield_effect_attach(0.03f, 0.2f, e0, model_first_atomic(e0->anim->clump), 0x80ffa0a0, 8);
+                        shield_effect_attach(e0, model_first_atomic(e0->anim->clump), 0x80ffa0a0, 8, 0.03f, 0.2f);
                     anim_set_clip(e0->anim, 1, 1);
                     break;
                 case 29:

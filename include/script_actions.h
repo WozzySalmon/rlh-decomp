@@ -35,7 +35,7 @@ void actor_set_position(Actor *actor, RwV3d *position, RwMatrix *matrix);   /* 0
 void formation_set_data(int a0, int a1, float f);       /* 0x126810 */
 void motion_blur_set(float a, float b);                 /* 0x1ba0f8 */
 void set_follow_distance(float a, float b, float c, float d);   /* 0x19a790 */
-void shield_effect_attach(float a, float b, Actor *actor, void *atomic, unsigned int colour, int c);   /* 0x1b9e28 */
+void shield_effect_attach(Actor *actor, void *atomic, unsigned int colour, int c, float a, float b);   /* 0x1b9e28: the floats last, the original's order (verified 2026-11-09: EABI gives them f12/f13 anywhere, but the order of the argument moves shows it; pass 2, batch 023) */
 void static_set(int id, float *a, float *b, int c, float f);   /* 0x1ba050 */
 void body_set_collision_param(Actor *actor, int flag);  /* 0x1a93f8 */
 void player_set_weapon_enabled(int weapon, int a1, int a2);   /* 0x140818 */

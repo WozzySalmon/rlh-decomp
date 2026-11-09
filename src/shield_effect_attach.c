@@ -1,11 +1,11 @@
-/* shield_effect_attach 0x1b9e28: UNCHECKED (match_check.py: NO MATCH, 120 words differ, ours 133 words, original 138; the logic and the per-field store shape are the same but the register allocation differs: the original keeps the actor, atomic, colour and slot index in t1, t4, t3, t2 and the shield table's lui in t6, ours leaves the colour in a2). Binds a shield effect to an actor (verified from the disassembly; names inferred): takes the
+/* shield_effect_attach 0x1b9e28: UNCHECKED (match_check.py: NO MATCH, 122 words differ, ours 133 words, original 138; the logic and the per-field store shape are the same but the register allocation differs: the original keeps the actor, atomic, colour and slot index in t1, t4, t3, t2 and the shield table's lui in t6, ours leaves the colour in a2). Binds a shield effect to an actor (verified from the disassembly; names inferred): takes the
  * effect slot already owned by the actor, else the first free of the 4 (printing an error when all are taken), and stores the two floats,
  * the atomic, the colour's four bytes as floats, the flash count (twice), the owner, and marks it active. A null atomic only prints an error. */
 #include "shield.h"
 #include "script_actions.h"
 #include "system.h"
 
-void shield_effect_attach(float a, float b, Actor *actor, void *atomic, unsigned int colour, int count)
+void shield_effect_attach(Actor *actor, void *atomic, unsigned int colour, int count, float a, float b)
 {
     int e;
 

@@ -1,4 +1,4 @@
-/* shield_update 0x130098: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 57 words, original 57; schedule only: the original loads the owner (lw a0,56(s1)) before building the two float constants, ours after them, and ors the flag in v0/v1 where ours uses v1/v0; tried locals, macros, order)
+/* shield_update 0x130098: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 57 words, original 57; 12 before shield_effect_attach's floats went last (2026-11-09); left: the flag is ored in v0/v1 where ours uses v1/v0)
  * Per-frame update of a shield actor (verified: disassembly; roles inferred from the port's note). On the first update
  * (flag 2) it finds its owner by the declared index in data +0x14 (-1: none) into data +0x38 and attaches a shield effect to
  * the owner's first atomic. With no owner it deletes itself. Otherwise it asks the owner for its position (message 126),
@@ -24,7 +24,7 @@ void shield_update(Actor *actor)
                 atomic = model_first_atomic(OWNER->anim->clump);
 
 
-                shield_effect_attach(0.03f, 0.2f, OWNER, atomic, 0x80ff8080, 8);
+                shield_effect_attach(OWNER, atomic, 0x80ff8080, 8, 0.03f, 0.2f);
             }
         } else {
             OWNER = 0;

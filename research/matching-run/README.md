@@ -63,6 +63,12 @@ registers in `hive_update`, `bfg_fire_shot` and `bfg_fire_missile`. Open: batch 
 record at 0x2c33f8 (`uvs` at +0x4008; `matanim_flip_entry_find_free` would match), the first pass's open
 `matanim` record group.
 
+**Round 2 (2026-11-09), batches 016-025: 8 of 27 match, 10 closer** (batch 018 was cut off by a restart and goes
+again). `shield_effect_attach` takes its floats last (batch 023: `shield_update` 12 to 4 words; the far-off callee
+itself drifts 120 to 122). `/dev/stdout` became a regular file while ten helpers checked at once (objcopy can replace
+its output path); helpers restored it, and `match_check.py` and `cmp.py` now read objcopy's output through a file of
+their own. A helper's stray output file named `-` in the repository's root was removed.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
