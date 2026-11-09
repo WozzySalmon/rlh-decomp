@@ -1,4 +1,5 @@
-/* creature_ignite 0x11ca18: UNCHECKED (match_check.py: NO MATCH, 44 words differ, ours 92 words, original 92; the original keeps one lui of the table in a saved register and forms every table address from it with a plain addiu, and finds the free slot with a loop that has no bound test; ours folds offsets into the address and bounds the loop at 8). sets a creature on fire (inferred: roles; verified: the branches and stores). Puts out any entry the creature
+/* creature_ignite 0x11ca18: UNCHECKED (match_check.py: NO MATCH, 36 words differ, ours 92 words, original 92; the free-slot search now has the original's unbounded pointer walk, but ours keeps the table's base in s4 and the count in s5 where the original has the table's high half in s5 and the count in s4 (ours keeps the full address, the original only the `lui` half and adds the low half per use), so the slot search and the store block use the other registers and the handle store folds the +8 into the base where the original keeps it as the store's displacement).
+ * sets a creature on fire (inferred: roles; verified: the branches and stores). Puts out any entry the creature
  * already has in the eight-slot burning table (0x2b5690, BurnEntry, 52 bytes), takes the first free slot (in-use word at +0x30 clear;
  * none free: nothing), marks it in use, stores the creature and an effect count (at least 10: the given count when above 9), and
  * starts that many fire effects of effect id `effect` on the creature, each at the joint named by the next word of
@@ -9,6 +10,8 @@
 
 void creature_ignite(float scale, Creature *creature, int count, int effect)
 {
+    BurnEntry *e;
+    int *p;
     int *words;
     int i;
     int j;
@@ -18,10 +21,12 @@ void creature_ignite(float scale, Creature *creature, int count, int effect)
         if (creature_burn_table[i].creature == creature)
             creature_extinguish(&creature_burn_table[i]);
     }
-    for (i = 0; i < 8; i++) {
-        words = (int *)&creature_burn_table[i];
-        if (words[12] == 0)
-            break;
+    e = creature_burn_table;
+    p = (int *)e + 12;
+    i = 0;
+    while (*p != 0) {
+        i++;
+        p += 13;
     }
     if (i == 8)
         return;
