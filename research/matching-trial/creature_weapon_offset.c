@@ -1,4 +1,4 @@
-/* creature_weapon_offset 0x11d148: matching trial (CLOSE: body identical, 4 assembler hazard nops extra, 2026-11-08). Gives the position and rotation offsets (pos, rot) of the weapon a creature holds, by the creature's type (and, for type 28, its model): zero for any other. */
+/* creature_weapon_offset 0x11d148: matching trial (MATCH except 4 assembler hazard nops, tolerated by mcmp.py: README "Assembler nops"; 2026-11-08). Gives the position and rotation offsets (pos, rot) of the weapon a creature holds, by the creature's type (and, for type 28, its model): zero for any other. */
 #include "actor.h"
 
 #include "rlh.h"

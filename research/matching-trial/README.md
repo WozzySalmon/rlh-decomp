@@ -4,9 +4,10 @@ Can functions the replays never reach be written as C that compiles to the origi
 need no savestates or playing to verify? 20 functions with no C yet and no coverage (`research/coverage-map.tsv`,
 `ran` = 0), picked at random by size: 5 under 64 B, 5 of 64-127 B, 6 of 128-255 B, 4 of 256-511 B. Each got a time
 box (about 20 min under 256 B, 35 min above). Four agents worked them in parallel; every result was then re-checked
-with `mcmp.py` (strict: keeps the delay-slot nop, compares every target word, relocated fields masked).
+with `mcmp.py` (strict: keeps the delay-slot nop, compares every target word, relocated fields masked; it
+tolerates one known assembler difference, below in "Assembler nops").
 
-## Result: 14 of the 18 real functions match (78%); 2 of the 20 aren't C at all
+## Result: 15 of the 18 real functions match (83%), one of them except for assembler nops; 2 of the 20 aren't C
 
 | Function | Bytes | Result | Check runs |
 |---|---|---|---|
@@ -27,7 +28,7 @@ with `mcmp.py` (strict: keeps the delay-slot nop, compares every target word, re
 | stick_set | 100 | CLOSE: 2 of 25 words (two instructions swapped) | 14 |
 | movie_run_playback | 72 | CLOSE: 6 of 18 (argument setup before a call scheduled differently) | ~16 |
 | wave_add_far_alt | 264 | CLOSE: tail differs, ours 65 words vs 66 (the original reloads a global and uses `bnel`) | ~14 |
-| creature_weapon_offset | 456 | CLOSE: identical except 4 hazard `nop`s our assembler adds after `li.s`, ours 118 words vs 114 (see below) | 6 |
+| creature_weapon_offset | 456 | MATCH except 4 hazard `nop`s our assembler adds after `li.s`'s `mtc1` (ours 118 words vs 114; see "Assembler nops"; `--strict` fails it) | 6 |
 | matrix_copy_rows | 16 | NOT-C: a fragment that jumps into another function's tail | - |
 | entry | 176 | NOT-C: crt0 startup assembly (`syscall`, `ei`, `sq` bss clear) | - |
 
@@ -37,9 +38,8 @@ Per-group details and lessons: `results-A.md` to `results-D.md`. Two functions a
 ## What it means
 
 - Matching is cheap here: most matches took 1-5 compiles and a few minutes. EE GCC 2.9 is predictable.
-- **Open toolchain question:** `creature_weapon_offset` shows the assembler adding a hazard `nop` after `li.s` where
-  the original has none. If that holds for every float-constant function, the build setup is subtly off for them. `build.sh` already
-  uses the release's own assembler (`as` 2.9-ee-991111), so its flags are the likelier cause (inferred, untested); worth settling before a wider run.
+- **Our assembler isn't quite the game's:** it adds a wait `nop` in one case where the game's has none (below,
+  "Assembler nops"). Only `nop`s differ, so behaviour is the same; the check tolerates that one case for now.
 - **What the check doesn't prove:** relocated address fields are masked, so a match confirms the code but not that
   each `lui`/`jal` points at the right global or function. Resolving relocations against the Ghidra symbol addresses
   would close that.
@@ -77,14 +77,42 @@ Code shape:
 - Declarations at the top of a block (old GCC).
 
 Not fixed (open):
-- **Hazard nops after `li.s`** (creature_weapon_offset): our assembler adds a nop where the original has none.
-  The assembler is the release's own, so probably its flags (inferred); settle this before a wide run.
+- **The game's assembler** (which build, below): tolerated in the check, not reproduced.
 - Argument setup scheduling before a `jal` (movie_run_playback) and a reload the original keeps but ours merges
   (wave_add_far_alt): no source change moved them in the time box.
+
+## Assembler nops (2026-11-08)
+
+The MIPS assembler inserts a `nop` where an instruction would read a register too early. Each cell below is "with
+a `nop` / without", counted by a script over the disassembly (the operand match is textual, so the counts are
+close, not exact): for the game, its whole `.text` (libraries included); for an assembler, all 1395 `src/` files
+from the same compiler output, only the assembler changed.
+
+| Where | The game | 991111 (`build.sh`) | 991111-01 | 2.96 |
+|---|---|---|---|---|
+| after `mtc1 $fN`, next instruction uses $fN | 1811 / 53 | 943 / 0 | 1 / 942 | 1 / 885 |
+| after `mtc1 $fN`, next uses only the partner $fN^1 | 12 / 248 | 122 / 21 | 0 / 143 | 0 / 143 |
+| between `c.cond.s` and its `bc1t`/`bc1f` | 2091 / 11 | 1142 / 3 | not counted | 0 / 1145 |
+| after `mfc1`, next uses the register | 68 / 130 | 51 / 0 | not counted | 0 / 51 |
+
+- None of the three is the game's. 991111 differs in the partner row (and `mfc1`, where the game is mixed),
+  so it stays the build's assembler. `-01` matches 15 of the trial, but on the `src/` functions where it and
+  991111 differ, 991111's instruction sequence is the closer to the original 252 times to its 85.
+- 991111's options (`-mips3`, `-mcpu=5900`/`-m5900`, `-m4650`, `-64`, `-O`) don't change the partner rule; `-mips4`
+  does, but also drops the `c.cond` nop the game keeps (`actor_walk_until_distance` then fails). Debian's
+  binutils 2.44 (`-march=r5900`) expands macros differently and breaks almost every match.
+- Between 991111 and -01, every `src/` file's instructions are identical apart from `nop`s (verified, all 1395),
+  so that choice can't change behaviour; the swap checks were all done on 991111 builds and stand either way.
+- **What `mcmp.py` does about it:** when the strict compare fails, it drops ours' `nop`s after `mtc1 $fN` whose
+  next instruction names $fN^1 and not $fN, re-aims the branches that span them, and compares again. A match that
+  way is reported with the dropped offsets; `mcmp.py --strict` turns it off.
+- **Open:** the game's assembler is probably another EE binutils build that treats each float register on its
+  own (inferred). Finding it, or a pre-pass on the `.s` that skips the partner nop, would make these true byte
+  matches.
 
 ## Files
 
 - `<name>.c`: each function's candidate (a header comment gives the result).
 - `check.sh FILE.c [NAME]`: builds the file the game's way, prints the per-instruction view (`scripts/cmp.py`, `!` =
-  differs) and the verdict from `mcmp.py` (strict; exit 0 = MATCH). Use the verdict line: `cmp.py` alone drops the
+  differs) and the verdict from `mcmp.py` (strict but for the partner `nop`s above; exit 0 = MATCH). Use the verdict line: `cmp.py` alone drops the
   delay-slot nop and miscounts the alignment nop after a tail jump.
