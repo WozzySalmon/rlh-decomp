@@ -1,4 +1,4 @@
-/* camera_path_end_toward 0x110a60: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 63 words, original 63; only the registers of the spline table pointer and the point index: ours v0/v1, the original v1/v0).
+/* camera_path_end_toward 0x110a60: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * For the camera spline `spline`, takes the spline point at index (int)start
  * (a 0x20-byte point, position first), the vector from it to `point`, made a
  * unit vector on VU0 in a 16-aligned stack slot, and its dot product with
@@ -31,7 +31,10 @@ float camera_path_end_toward(RwV3d *point, RwV3d *forward, int spline, float sta
 {
     int index = (int)start;
     Spline *s = &camera_spline_table[spline];
-    SplinePoint *p = (SplinePoint *)s->points + index;
+    /* The byte sum, offset first: the original's `plus` takes the scaled index
+     * as its first operand, which is what puts the index in v0 and the table
+     * and points in v1 (verified: the words). */
+    SplinePoint *p = (SplinePoint *)(index * 0x20 + (unsigned int)s->points);
     RwV3d diff;
     struct { long align8[0]; float v[4]; } dir __attribute__((aligned(16)));
     float *d = dir.v;
