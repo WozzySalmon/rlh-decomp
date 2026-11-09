@@ -1,4 +1,4 @@
-/* screenshot_capture_and_save 0x156e58: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 146 words, original 154; the capture loop is the original's up to the Exec call, then the register assignment differs: ours puts the 100-tick deadline in s0 and a copy of the line counter in s1, the original keeps the line in s0 and the deadline in s1, and the rest shifts).
+/* screenshot_capture_and_save 0x156e58: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * saves the screen as a TGA file (verified: disassembly; roles inferred).
  * Saves the scratchpad, names the file "host:image_%07i.tga" from the screenshot counter, takes two buffers from
  * memory layer 5 (512 x 448 x 4 bytes for the capture, that plus the 18-byte header for the file), and reads the
@@ -43,16 +43,27 @@ void screenshot_capture_and_save(void)
             goto timed_out;
         dma_wait_vif1_gif_idle(0, 0);
         deadline = clock_accumulate_elapsed() + 100;
-        while (clock_accumulate_elapsed() < deadline)
-            ;
+        /* The original tests the deadline once more before the wait loop, so the first test is its own
+         * copy and the loop is the wait (verified: the two test sequences at +0x12c and +0x140). */
+        if (clock_accumulate_elapsed() < deadline) {
+            while (clock_accumulate_elapsed() < deadline)
+                ;
+        }
         line++;
     } while (line < 448);
-    goto converted;
+    source = (unsigned int *)capture;
+    /* A `do { } while (0)` here (the original's, a macro's, presumably) 8-aligns the block after it: the
+     * nop at +0x164 (verified in the words; no source form without one gives it). */
+    do {
+    } while (0);
+converted:
+    line = 0;
+    goto pixels;
 timed_out:
     debug_printf("time out on screen capture.\n");
-converted:
     source = (unsigned int *)capture;
-    line = 0;
+    goto converted;
+pixels:
     do {
         dst[2] = *(unsigned char *)source;
         *source >>= 8;
