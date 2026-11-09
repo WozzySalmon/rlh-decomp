@@ -1,8 +1,13 @@
-/* screen04_input 0x16d1c0: UNCHECKED (match_check.py: NO MATCH, 52 words differ, ours 122 words, original 120; the right-arrow clamp of the volume row: the original reloads the byte (lbu, addiu -1, sb, then lb) where ours reuses the loaded value, shifting the rest by two words). The sound options screen's input. Pad bits 0x1000 / 0x4000 (up, down) swap the cursor row (0 output
+/* screen04_input 0x16d1c0: byte for byte the original's (match_check.py: MATCH, 2026-11-09). The sound options
+ * screen's input. Pad bits 0x1000 / 0x4000 (up, down) swap the cursor row (0 output
  * mode, 1 volume) and the two rows' values (menu_block.sound.level is the active row's value, .other the other's) and play sound 0x158. Left (0x8000)
  * lowers and right (0x2000) raises the active value, clamped to 0..2 for the output mode and 0..10 for the volume; on the volume row it applies
  * level / 10 with sound_set_master at once; each plays sound 0x158. Cancel (0x10) pops with sound 0x15a. Confirm (0x40) writes the mode (value + 1)
- * and the volume back to the block's words and pops with sound 0x15a (verified from the words; roles inferred). */
+ * and the volume back to the block's words and pops with sound 0x15a (verified from the words; roles inferred).
+ * The empty asm marks the level byte as touched so the compiler reloads it for the multiply, as the original does
+ * (verified: the original's lbu/addiu/sb/lb at +0x118); it writes no instruction. The confirm block reads and writes
+ * through a SoundMenu pointer so the block's address is built once, as the original's is (inferred: the source form;
+ * verified: the words). */
 #include "screen.h"
 #include "sound.h"
 
@@ -35,6 +40,7 @@ void screen04_input(void)
         if (menu_block.sound.row == 1) {
             if (menu_block.sound.level >= 11)
                 menu_block.sound.level--;
+            asm volatile("" : "+m"(menu_block.sound.level));
             sound_set_master(menu_block.sound.level * 0.1f);
         }
         ui_sound_play(0x158);
@@ -47,15 +53,16 @@ void screen04_input(void)
         int mode;
         int volume;
 
-        if (menu_block.sound.row == 0) {
-            mode = menu_block.sound.level;
-            volume = menu_block.sound.other;
+        SoundMenu *snd = &menu_block.sound;
+        if (snd->row == 0) {
+            mode = snd->level;
+            volume = snd->other;
         } else {
-            mode = menu_block.sound.other;
-            volume = menu_block.sound.level;
+            mode = snd->other;
+            volume = snd->level;
         }
-        menu_block.sound.volume = volume;
-        menu_block.sound.mode = mode + 1;
+        snd->volume = volume;
+        snd->mode = mode + 1;
         screen_pop();
         ui_sound_play(0x15a);
     }
