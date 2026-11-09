@@ -1,4 +1,4 @@
-/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 300 words differ, ours 765 words, original 767; the states, calls, constants, frame layout and block order match, and so does most of the code; what differs is the scheduling of the loads of the other files' globals (the original hoists them above the stores of the position copies), the register of a few temporaries (reply words and cfc2 results go to v0 in the original), the negated-axis copy of state 19, and the order of the two operand stores of the VU0 distance).
+/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 304 words differ (300 before its distance asm got a separate output register, 2026-11-09), ours 765 words, original 767; the states, calls, constants, frame layout and block order match, and so does most of the code; what differs is the scheduling of the loads of the other files' globals (the original hoists them above the stores of the position copies), the register of a few temporaries (reply words and cfc2 results go to v0 in the original), the negated-axis copy of state 19, and the order of the two operand stores of the VU0 distance).
  * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -44,14 +44,16 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
 {
     float *tb = t + 4;
     float r;
+    int q;   /* the root's bits on their way to the FPU (a separate output: "+r" on t made GCC 2.9's reload fail
+                in the normal build when the header text above it changed, 2026-11-09) */
 
     s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
     s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
     t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
     t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
     __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
+        "lqc2 $vf4, 0(%2)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
         "vsub.xyz $vf5, $vf5, $vf4\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
@@ -60,7 +62,7 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
         "vwaitq\n\t"
         "cfc2 %1, $vi22\n\t"
         "mtc1 %1, %0"
-        : "=f"(r), "+r"(t) : "r"(tb) : "memory");
+        : "=f"(r), "=&r"(q) : "r"(t), "r"(tb) : "memory");
     return r;
 }
 

@@ -43,6 +43,11 @@ extern const char level_change_format[] AT(0x3fa020);    /* "Change to level %s"
 extern const char level_opening_movie_name[] AT(0x3fa038);   /* "fmv/Ch0/ProA10By.pss" */
 
 void level_change(void);                              /* 0x1adc70: one update of the level (the checker's entry) */
+void *level_alloc(int size);                          /* 0x1adaa0: mem_alloc_tracked(size) with layer 0 pushed, then popped (verified from the words) */
+void level_free(void *block);                         /* 0x1adae8: mem_free_tracked(block) with layer 0 pushed, then popped (verified from the words) */
+void frame_draw_world(void);                          /* 0x1ad7f8: draws the world once (name from the export; role inferred) */
+int game_main_tick(void);                             /* 0x1adec8: one pass of the game's main loop; always returns 1 (verified from the words) */
+void game_init_hook(void);                            /* 0x1adf90: empty (verified) */
 void state_leave(void);                               /* 0x1b6c38 */
 void level_load(void);                                /* 0x1b69b8 */
 int fade_done(void);                                  /* 0x1d1740 */

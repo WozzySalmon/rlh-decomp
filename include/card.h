@@ -70,6 +70,8 @@ typedef struct CardObject {
 
 extern CardObject *card_object AT(0x410258);
 CardObject *card_create(void);                                    /* 0x1ae9e0 */
+CardObject *card_object_init(CardObject *card);                   /* 0x1aea08: card_object_state_init, the derived vtable, the eight save headers' size set to -1, saved_progress 2; returns the card (verified: disassembly) */
+int card_delete_save_dir_entry(CardObject *card, char *name, int a2);   /* 0x1aed10: a jump to card_delete_save_dir with the same arguments (verified) */
 int card_latest_save(CardObject *card, int count);                 /* 0x1b0098: the index of the newest of the first count saves of port 0 (verified: card_latest_save.c) */
 int card_saved_progress(CardObject *card);                        /* 0x1afee8: the highest save progress found (word at +0xc00; verified by the notes) */
 char *card_dir_entry_name(CardObject *card, int index, int a2);   /* 0x1a1c20: a save's name in the card directory */
@@ -144,7 +146,9 @@ typedef struct CardSaveHeader {
     CardSettings settings;       /* +0x0c the settings card_settings_store fills (verified) */
 } CardSaveHeader;
 #define CARD_HEADERS_OFFSET 0xc04    /* where card_scan keeps each save's header in the card object (verified) */
-void card_delete_marked_entries(CardObject *card, int port);   /* 0x1aea70: deletes the port's entries marked bad (inferred) */
+int card_delete_marked_entries(CardObject *card, int port);    /* 0x1aea70: deletes the port's entries marked bad (inferred); returns how many marked ones are left (verified) */
+int card_icon_load(CardObject *card, char *title);   /* 0x1aeb70: reads drivers/icon.sys (964 bytes, into the card object at +0x52c) and, when that opened, converts the title to Shift-JIS at +0x5ec; then reads drivers/view.icn (at most 0x14000 bytes) into card_icon_data, and names three icon-file fields "view.icn"; 0, or -1 for a short read, an unopened view.icn or a too large one (verified: disassembly) */
+extern char card_icon_data[0x14000] AT_ABS(0x43d950);   /* the view.icn icon file's bytes (verified: the address and size limit) */
 int card_scan(CardObject *card);   /* 0x1aef78: reads every save's header file on port 0 into the card object; returns how many were good (inferred) */
 int card_pad(CardObject *card, char *name, int port);   /* 0x1af8e0: pads the save `name` with a filler file of 0xff bytes until the card's free clusters are used up; 0 or the last result (inferred) */
 int card_write(CardObject *card, char *name, int size, char *data, int port);   /* 0x1afbf8: writes the save `name`: its directory, the 40-byte header file, the data file, then pads; the data bytes written, or a negative error (inferred) */
@@ -152,7 +156,13 @@ int card_status_has_bit_0x100(CardObject *card, int port);   /* 0x1a1d88: card_g
 void card_startup_check(CardObject *card);   /* 0x1afd88: at start-up, builds the save list when a card with saves is present (inferred); the argument's only use is resetting its saved progress to 2 (verified) */
 /* The vtable entry at +0x28: how many clusters the card has free (inferred from card_pad's use; the entry's call takes only `this`). */
 typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
+CardSaveInfo *card_slot_clear(CardSaveInfo *slot);   /* 0x1a0ad8: zeroes a save slot record's attribute, size, status and 0x14-byte name; returns the slot (verified: disassembly) */
+CardObject *card_object_state_init(CardObject *card);   /* 0x1a0b18: the card object's state: base vtable, no open file, the slot records cleared, 3 retries, status and counts zeroed; returns the card (verified: disassembly) */
+extern CardVtable card_derived_vtable AT(0x3fa350);   /* the vtable card_object_init installs at +0xbf4: the derived class's, the one card_save_entry_label is slot 0xc of (verified: the address stored)  */
+extern CardVtable card_base_vtable AT(0x3f9688);   /* the vtable card_object_state_init installs first: 8-byte entries (adjust, pad, function) from 0x3f9688 to 0x3f96d0 (verified: its bytes); the derived class's replaces it (inferred) */
 int card_save_dir_used_clusters(CardObject *card, char *name, int port);   /* 0x1a12d0: clusters the save directory `name` uses on the port (inferred from card_pad) */
+int sceMcFormat(int port, int slot);   /* 0x1f2170: Sony's; formats the card, asynchronous (card_format) */
+int sceMcDelete(int port, int slot, const char *path);   /* 0x1f2238: Sony's; deletes a file or an empty directory, asynchronous (card_delete_save_dir) */
 int sceMcSeek(int fd, int offset, int origin);   /* Sony's */
 int sceMcInit(void);   /* 0x1f1320: Sony's; binds the memory-card server, returns its version or a negative error (card_sync_retry calls it with no arguments; inferred) */
 int sceMcMkdir(int port, int slot, const char *path);   /* 0x1f1618: Sony's; the asynchronous make-directory call (card_mkdir) */

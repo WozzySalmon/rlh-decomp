@@ -29,8 +29,10 @@ typedef struct SceDmaPack {
 
 void sce_dma_pack_init(SceDmaPack *pack, void *buffer);   /* 0x278740 */
 void sce_dma_pack_reset(SceDmaPack *pack);   /* 0x278750 */
-void sce_dma_pack_close_tag(SceDmaPack *pack);   /* 0x278760 */
+unsigned int sce_dma_pack_close_tag(SceDmaPack *pack);   /* 0x278760: returns a value movie_frame_upload_and_draw passes on (verified; meaning open) */
 void sce_dma_pack_open_cnt(SceDmaPack *pack, int a1, int a2, int a3);   /* 0x2787b8 (arguments 0 here) */
+void sce_dma_pack_open_ret(SceDmaPack *pack, int a1, int a2, int a3);   /* 0x278958 (arguments 0 here) */
+void sce_dma_pack_open_call(SceDmaPack *pack, void *address, int a2, int a3, int a4);   /* 0x2788c8 (arguments 0 here) */
 void sce_dma_pack_open_end(SceDmaPack *pack, int a1, int a2, int a3);   /* 0x2789d0 (arguments 0 here) */
 void sce_dma_pack_begin_gif_tag(SceDmaPack *pack, SceQword tag);   /* 0x278a60 */
 void sce_dma_pack_end_gif_tag(SceDmaPack *pack);   /* 0x278a78 */

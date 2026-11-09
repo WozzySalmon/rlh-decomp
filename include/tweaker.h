@@ -1,4 +1,4 @@
-/* tweaker.h: the tweaker script reader's text helpers (tweaker_process_script 0x1e1480 calls them). Each takes the address of
+/* tweaker.h: the tweaker script reader's text helpers (tweaker_process_script, 0x1e1350, calls them; the export's address). Each takes the address of
  * the script text pointer (`char **cursor`, verified) and advances it. */
 #ifndef TWEAKER_H
 #define TWEAKER_H

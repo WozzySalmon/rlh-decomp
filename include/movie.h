@@ -109,7 +109,7 @@ int movie_vsync_handler(void);   /* 0x157788: an INTC handler (returns 0) */
 int movie_vblank_end_handler(void);   /* 0x157938: an INTC handler (returns 0) */
 void movie_wait_field_and_start(int field);   /* 0x157970 */
 extern int movie_mode AT(0x40fa04);   /* the mode movie_setup_graphics was given (0, 1 or 2; its own OWN there; inferred) */
-void movie_frame_upload_and_draw(unsigned int packet, unsigned char *image, int whole_frame, int width, int height);   /* 0x1572f8: builds the GIF packet that uploads the decoded frame (image, width x height) in 16 x 16 blocks and draws it as a sprite; `packet` is the packet buffer (parameter roles inferred) */
+unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *image, int whole_frame, int width, int height);   /* 0x1572f8: builds the GIF packet that uploads the decoded frame (image, width x height) in 16 x 16 blocks and draws it as a sprite; `packet` is the packet buffer (parameter roles inferred) */
 void movie_clear_play_flags(void);   /* 0x1579b0 */
 void movie_init_debug_print(void);   /* 0x1579c0 */
 
@@ -161,7 +161,7 @@ int RemoveDmacHandler(int channel, int id);   /* 0x295bd0 */
 int AddDmacHandler(int channel, int (*handler)(int), int next);   /* 0x295bb0 */
 int DisableIntc(int cause);   /* 0x296470 */
 int EnableIntc(int cause);   /* 0x2964d8 */
-void movie_mpeg_shutdown(MovieMpeg *mpeg);   /* 0x163830 */
+int movie_mpeg_shutdown(MovieMpeg *mpeg);    /* 0x163830: returns 1 (verified) */
 
 
 /* The vsync handler's words (0x40f9c8-0x40f9d8): the handlers' own files declare the ones they use gp-relative as OWN
@@ -185,7 +185,7 @@ int sceMpegDemuxPss(MovieMpeg *mpeg, char *data, int size, char *ring, int ring_
 
 extern char game_gp[] AT(0x416f70);   /* the global pointer's value (what gp holds in game code); the movie threads are started with it (verified: movie_threads_start builds it as an address) */
 
-int movie_state_set_stop_requested(MovieMpeg *mpeg);   /* 0x163888: sets the state word to 1 (inferred) */
+void movie_state_set_stop_requested(MovieMpeg *mpeg);  /* 0x163888: sets the state word to 1 (inferred); returns nothing (verified) */
 int movie_state_get(MovieMpeg *mpeg);   /* 0x163898 */
 int ipu_decode_remaining(MovieMpeg *mpeg);   /* 0x163918: nonzero once the end-of-stream code is fed (inferred) */
 int ipu_frames_pending(MovieMpeg *mpeg);   /* 0x1639e8: nonzero once everything is decoded (inferred) */
@@ -194,5 +194,29 @@ int movie_subtitle_init(int display_base, int width, int height, int a3);   /* 0
 int movie_subtitle_font_load(void *font_file, int index, int a2, int a3);   /* 0x1619f0 (arguments from movie_setup_graphics; roles open) */
 extern int movie_display_base AT(0x40fa28);   /* the display buffer address worked out from the GS display register (inferred) */
 extern void *movie_font_buffer AT(0x40fa2c);   /* the subtitle font file's tracked buffer (verified: allocated, loaded, freed in turn) */
+
+/* Batch 56 (matching run): the MPEG decoder glue, 0x1636e8-0x163e20. The bitstream ring is the IpuRing at MovieMpeg + 0x48
+ * (ipu.h; verified), and the timestamp queue at 0x2dbf08 is that same ring (movie_mpeg_state + 0x48). */
+int sceMpegCreate(MovieMpeg *mpeg, void *buffer, int buffer_size);   /* 0x2798b0: Sony's (arguments inferred from movie_mpeg_init) */
+int sceMpegAddCallback(MovieMpeg *mpeg, int type, int (*callback)(), void *data);   /* 0x279c18: Sony's; type 0 error, 1 no data, 2 stop DMA, 3 restart DMA, 5 timestamp (verified: movie_mpeg_init) */
+int sceMpegAddStrCallback(MovieMpeg *mpeg, int type, int channel, int (*put)(void *, MovieChunk *, RingBuffer *), RingBuffer *ring);   /* 0x278fd0: Sony's */
+int mpeg_stub_return_true(MovieMpeg *mpeg);   /* 0x279af0: Sony's library stub (inferred: the result is unused here) */
+int mpeg_has_no_pending_frame(MovieMpeg *mpeg);   /* 0x279b60: Sony's (named by the export); nonzero when no decoded frame is pending (inferred) */
+int sceMpegGetPicture(MovieMpeg *mpeg, void *destination, int size);   /* 0x279af8: Sony's (arguments inferred from movie_decode_loop) */
+int sceMpegIsEnd(MovieMpeg *mpeg);   /* 0x279b50: Sony's */
+int sceMpegReset(MovieMpeg *mpeg);   /* 0x279b70: Sony's */
+int movie_mpeg_error_callback(void) AT(0x163d98);   /* unnamed: returns 1; the callback type 0 of movie_mpeg_init (verified: 2 words, inside movie_decode_loop's exported range) */
+int movie_mpeg_nodata_callback(void);   /* 0x163da0: yields, refills the ring; returns 1 */
+int movie_mpeg_stop_dma_callback(void);   /* 0x163dd0 */
+int movie_mpeg_restart_dma_callback(void);   /* 0x163df8 */
+void movie_stream_ring_get_write_spans(MovieMpeg *mpeg, char **ptr1, int *len1, char **ptr2, int *len2);   /* 0x163818: ipu_ring_get_write_spans of the ring at +0x48 */
+void movie_stream_ring_commit_bytes(MovieMpeg *mpeg, int bytes);   /* 0x163820 */
+void movie_state_clear(MovieMpeg *mpeg);   /* 0x163828 */
+int movie_state_exchange(MovieMpeg *mpeg, int state);   /* 0x1638a0: stores `state`, returns the old one */
+void movie_timestamp_push(MovieMpeg *mpeg, long long first, long long second, int position, int length);   /* 0x1638b0: roles inferred */
+int movie_stream_ring_get_fill_bytes(MovieMpeg *mpeg);   /* 0x1638f0 */
+extern char movie_end_code[4] AT_ABS(0x40fba8);   /* the 4 bytes ipu_decode_remaining feeds the ring at the end of the file (inferred: 00 00 01 b7, an MPEG sequence end code; not read here) */
+extern void *movie_subtitle_packet AT(0x40fbac);   /* the 16 KB subtitle DMA packet buffer: movie_decode_loop allocates it (layer 1, 16-aligned) on the first frame when subtitles are on, movie_mpeg_shutdown frees it (verified) */
+int movie_decode_loop(MovieMpeg *mpeg);   /* 0x163aa0 */
 
 #endif

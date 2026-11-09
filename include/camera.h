@@ -34,9 +34,10 @@ extern void *game_view AT(0x410244);
 
 /* The game camera (verified: cinematic_mode_set passes its address). */
 extern Camera game_camera AT(0x342060);
+void camera_create_view(Camera *camera);   /* 0x19ff88: makes the RenderWare camera the game draws with (src/camera_create_view.c) */
 
 void camera_update_eye_offset(Camera *camera);       /* 0x1a0400 */
-void camera_reset_menu(Camera *camera);               /* 0x19fb80: resets the camera for a menu view and clears its field at +0xc4 (the port's notes: inferred) */
+Camera *camera_reset_menu(Camera *camera);            /* 0x19fb80: returns camera (verified); resets the camera for a menu view and clears its field at +0xc4 (the port's notes: inferred) */
 void camera_set_view_rows(Camera *camera, RwMatrix *m);   /* 0x1a0208: the view's rows from m, transposed */
 int camera_place_at(Camera *camera, float x, float y, float z);   /* 0x1a0358: returns the section */
 int camera_place_at_point(Camera *camera, RwV3d *point);   /* 0x1a03a0 */
@@ -64,6 +65,7 @@ void camera_store_follow_target(Actor *actor);
 
 
 void camera_reset(Camera *camera);                    /* 0x1a0490 */
+void game_camera_static_init(void);               /* 0x1a0a20: static constructor of game_camera: camera_reset_menu(&game_camera) (verified) */
 void camera_update_view_matrix(Camera *camera);       /* 0x1a0098 */
 void view_begin_update(void);                         /* 0x1d0348: the render state the view change is made in (inferred) */
 void view_end_update(void);                           /* 0x1d0390 */

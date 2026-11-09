@@ -15,6 +15,7 @@ typedef struct SemaParam {
 } SemaParam;
 int CreateSema(SemaParam *param);   /* 0x295d70: returns the semaphore id */
 int WaitSema(int sema);             /* 0x295db0 */
+int DeleteSema(int sema);           /* 0x295d80 */
 int SignalSema(int sema);           /* 0x295d90 */
 
 /* One record of the ring's timestamp queue (24 bytes each; verified: ipu_ring_reset's stores). */
@@ -64,4 +65,10 @@ void ipu_ring_get_write_spans(IpuRing *ring, char **ptr1, int *len1, char **ptr2
 void ipu_ring_commit_bytes(IpuRing *ring, int bytes);   /* 0x162bb0 */
 int ipu_ring_refill_after_nodata(IpuRing *ring);   /* 0x162c00 */
 int ipu_save_dma_state(IpuRing *ring);   /* 0x162de0 */
+int ipu_restore_dma_state(IpuRing *ring);   /* 0x162ee0 */
+int ipu_ring_shutdown(IpuRing *ring);   /* 0x163200: returns 1 */
+int ipu_ring_get_fill_bytes(IpuRing *ring);   /* 0x163258 */
+void ipu_ring_round_up_2k(IpuRing *ring);   /* 0x1632a8 */
+int mpeg_timestamp_queue_push(IpuRing *queue, IpuStamp *stamp);   /* 0x163468: the timestamp queue is the IpuRing at 0x2dbf08 */
+int mpeg_timestamp_queue_trim(IpuRing *queue, IpuStamp *stamp);   /* 0x1632f8 */
 #endif

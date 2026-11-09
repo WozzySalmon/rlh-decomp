@@ -22,6 +22,11 @@ int matanim_plugin_noop(void);                 /* 0x150070 */
 int matanim_plugin_init(void);                 /* 0x1511f0 */
 int fx_plugin_register(void);                  /* 0x17f328 */
 int translucent_plugin_register(void);         /* 0x18a750 */
+void *translucent_plugin_construct(void *object, int offset, int size);   /* 0x18a3f8: zeroes the section's translucent-tree pointer and count (the export's name) */
+void *translucent_plugin_destruct(void *object, int offset, int size);    /* 0x18a438: the world plugin's destructor (the export's name) */
+int RpWorldRegisterPlugin(int size, int plugin_id, void *(*constructor)(void *object, int offset, int size), void *(*destructor)(void *object, int offset, int size), void *copier);   /* 0x224768: the plugin data's offset in a world, or -1 (inferred) */
+int render_subsystems_init(int *capture_args);   /* 0x18a790: 0 on success, 1 after tearing everything down (a0 points at the capture's three RwRasterCreate arguments; verified) */
+int render_subsystems_shutdown(void);   /* 0x18a828: returns 0 */
 
 int vblank_handler(int cause) AT(0x1d0028);    /* 0x1d0028: the INTC handler vblank_handler_install registers (unnamed in the export; no file defines it) */
 extern int AddIntcHandler(int cause, int (*handler)(int), int next);   /* 0x295b90 */

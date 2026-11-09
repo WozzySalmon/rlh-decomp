@@ -1,4 +1,4 @@
-/* rw_file_interface_restore 0x15a400: UNCHECKED (match_check.py: NO MATCH, 20 word(s) differ, ours 42 words, original 42; the right instructions with other registers: the original adds the loaded plugin offset into a0 and the engine instance's address sits in v1, ours the other way round, so the 11 table-copy loads and stores use other registers).
+/* rw_file_interface_restore 0x15a400: byte for byte the original's (match_check.py: MATCH, 2026-11-09; with render_camera AT_ABS, model_instance.h, batch 57).
  * The file-interface plugin's destructor (verified: the words): copies the default table the constructor saved at
  * the plugin's offset in the engine instance (0x3dd000, which model_instance.h calls render_camera, its first word) back
  * over the engine's file function table, counts the install down and returns the engine pointer it was given. */

@@ -79,6 +79,9 @@ void sound_listener_from_camera(void *camera, SoundListener *out);   /* 0x1adb98
 void camera_rotation(void *camera, RwMatrix *out);                   /* 0x1a0538: writes the camera's three rows, leaving the fourth words of rows 0 to 2 unwritten (verified) */
 void camera_eye_position(RwV3d *out, void *camera);                  /* 0x1a0588 */
 int sound_owner_present(void *owner);                                /* 0x1adb90 */
+int level_sound_occluded(RwV3d *listener, RwV3d *source, float *volume);   /* 0x1ad9b0: the occlusion test game_init registers (src/level_sound_occluded.c) */
+struct Actor;
+void actor_copy_position(struct Actor *actor, RwV3d *out);          /* 0x1adb20: the listener-position callback game_init registers (src/actor_copy_position.c) */
 
 /* ---- sound handles and voices (0x1604xx-0x1610xx) ------------------
  * A sound handle is (serial << 16) | index into the voice array; the voice

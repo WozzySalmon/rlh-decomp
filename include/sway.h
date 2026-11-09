@@ -33,6 +33,9 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out);   /* 0x19ef4
 SwayRecord *sway_find(Actor *actor);                       /* 0x19f508 */
 void sway_apply_to_mesh(void *clump, SwayRecord *sway);    /* 0x19f268 */
 void sway_update_actor(Actor *actor);                      /* 0x19f590 */
+int sway_init(void);                                       /* 0x19f4d0: clears the ten records (520 bytes at sway_table), builds the sine table, returns 1 (verified) */
+void sway_remove(Actor *actor);                            /* 0x19f828: an actor's removal hook: frees its two arrays, restores its update hook, calls the record's first saved hook, clears the record (verified) */
+void sway_remove_alt(Actor *actor);                        /* 0x19f8c8: like sway_remove but calls the second saved hook and clears the sway-initialised flag (verified) */
 void sway_free_screen(void *clump);                        /* 0x19fb08: frees the sway slot's two arrays for a clump (verified from the words: sway_find, then mem_free_tracked of +0x28 and +0x2c) */
 
 #endif

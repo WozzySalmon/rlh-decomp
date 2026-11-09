@@ -36,6 +36,8 @@ typedef struct BspNode {
     struct BspNode *next;        /* +0x18 the free list link; cleared by bsp_node_init (verified link; as a child after init: inferred) */
 } BspNode;
 
+extern BspPolygon bsp_polygon_pool[1000] AT_ABS(0x314600);   /* the polygon pool: 1000 records of 0x74, chained into the free list by fx_vertex_pools_init (verified: the last link is at 0x330b1c) */
+extern BspNode bsp_node_pool[100] AT_ABS(0x330b20);   /* the node pool: 100 records of 0x1c, chained the same way (verified: the last link is at 0x33160c) */
 extern BspPolygon *bsp_free_polygons AT(0x4100e8);   /* free list head (verified) */
 extern BspNode *bsp_free_nodes AT(0x4100ec);         /* free list head (verified) */
 extern float bsp_polygon_count AT(0x4100f0);         /* polygons in use, kept as a float (verified) */
@@ -46,6 +48,7 @@ BspNode *bsp_node_alloc(void);   /* 0x186c90: a zeroed node, 0 when none are fre
 RwV3d *normal_unpack_s8(RwV3d *out, signed char *in);   /* 0x186dd8: returns out; three signed bytes times 1/128 */
 BspNode *bsp_node_init(BspPolygon *polygon, RwV3d *normal, float d);   /* 0x186e50 */
 void bsp_clip_vertex_at_plane(BspVertex *out, BspVertex *a, BspVertex *b, BspPlane *plane);   /* 0x186ec0 */
+BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, float d);   /* 0x187150: inserts a triangle into the tree below node (0 = a new node) on the plane (normal, d), splitting it across planes it straddles; returns node (or the new one) (verified shape) */
 
 void fx_vertex_pools_init(void);   /* 0x18a4e8: sets up the two pools (see the top of this file) */
 

@@ -44,7 +44,7 @@ void *static_pipeline_build(void);                                    /* 0x18368
 void *static_pipeline_create_with_default_instance(void *node);       /* 0x183838: the pipeline around the node, 0 on failure (verified) */
 int static_pipeline_create(void);                                     /* 0x183928: builds and keeps static_overlay_pipeline; 1 when it exists, else 0 (verified) */
 void static_pipeline_destroy(void);                                   /* 0x183970 */
-int static_pipeline_init(void);                                       /* 0x1839a0: 1 unless static_pipeline_create returned 1 (verified) */
+int static_pipeline_init(int a0, int a1, int a2);                     /* 0x1839a0: 1 unless static_pipeline_create returned 1 (verified); its callers pass three zeros, which it ignores */
 int static_pipeline_shutdown(void);                                   /* 0x1839c8: returns 0 */
 int overlay_pipeline_init(void);                                      /* 0x183c30: returns 0 */
 int overlay_pipeline_shutdown(void);                                  /* 0x183c50: returns 0 */

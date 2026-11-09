@@ -15,6 +15,8 @@ extern int movie_timer_result_flag AT(0x40fb94);            /* cleared by every 
 extern int movie_timer_reset AT(0x40fb98);                  /* set to restart the clock from zero (inferred) */
 extern unsigned long long movie_timer_total AT(0x40fba0);   /* timer ticks counted so far (verified) */
 
+extern unsigned long long movie_clock_last AT(0x40fa38);   /* the clock value movie_mpeg_init stores (movie_timer_update's result) and movie_decode_loop hands to movie_timer_delta (inferred) */
+
 unsigned long long movie_timer_update(void);                /* 0x1626b0 */
 unsigned long long movie_timer_delta(unsigned long long *last);   /* 0x162798 */
 #endif

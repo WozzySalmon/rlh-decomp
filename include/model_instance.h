@@ -43,7 +43,7 @@ typedef struct ModelInstance {
 extern int atomic_instance_offset AT(0x410dd0);
 extern int geometry_instance_offset AT(0x410dcc);
 /* The current RwCamera (verified: its view matrix at +0x20 is multiplied in). */
-extern char *render_camera AT(0x3dd000);
+extern char *render_camera AT_ABS(0x3dd000);
 /* Offset of the camera's frustum planes' block (the six planes, 0x14 bytes each, start 0x60 into it; inferred). */
 extern int camera_frustum_offset AT(0x410fa4);
 /* The draw flags every instance starts from (a byte; verified use, role open). */

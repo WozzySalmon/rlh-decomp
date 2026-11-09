@@ -27,9 +27,16 @@ typedef struct CheatInput {
  * held (pad_buttons, camera_actor.h) and the half at 0x34fec4 is read as a second mask (verified). */
 extern unsigned int pad_buttons_high AT(0x34fec4);
 
+/* The cheats' table: ten CheatEntry records (44 bytes each: ten button words, then the action), registered by cheat_register (verified: its stride and the pointers it stores). */
+extern CheatEntry cheat_table[10] AT_ABS(0x34fbd0);
+/* CheatInput.entries really holds up to 10 entries and the count of them sits at +0x64 (verified: cheat_register); the struct above stops at entries[1], so the count is read by offset. */
+#define CHEAT_ENTRY_COUNT(c) (*(int *)((char *)(c) + 0x64))
+void cheat_register(CheatInput *cheat);   /* 0x1ad338: makes the cheat entry on first use and registers the ten cheats in cheat_table (verified); the parameter is never read (game_init passes menu_cheat: verified from its call) */
+
 int cheat_input(CheatInput *cheat);     /* 0x1ad678: returns 1 while recording, else 0 (verified) */
 int cheat_match(CheatInput *cheat);     /* 0x1ad2b8 */
 void cheat_reset(CheatInput *cheat);    /* 0x1ad7c8 */
+void cheat_clear_presses(CheatInput *cheat) AT(0x1ad7e8);   /* memset(cheat, 0, 40): zeroes the ten recorded presses; a routine of its own the export merged into cheat_reset's range (inferred from the alignment and the j into it) */
 
 /* The cheat actions (no arguments; each logs a "Whoopee ..." line with debug_printf). */
 int cheat_weapon_held(int index);                  /* 0x1acfc0: 1 when weapon_slots[index] is filled (verified) */
@@ -40,5 +47,8 @@ void cheat_pulse_rifle_mod_chips(void);            /* 0x1ad080 */
 void cheat_shotgun_mod_chips(void);                /* 0x1ad0e0 */
 void cheat_repeater_rifle_mod_chips(void);         /* 0x1ad140 */
 void cheat_assault_rifle_mod_chips(void);          /* 0x1ad1a0 */
+void cheat_bolt_thrower_mod_chips(void);           /* 0x1ad200 */
+void cheat_play_movies(void);                      /* 0x1ad258: plays fmv/Ch0/PROBB.pss (verified) */
+void cheat_play_credits(void);                     /* 0x1ad288: plays fmv/Ch0/PROCRDTS.pss (verified) */
 
 #endif

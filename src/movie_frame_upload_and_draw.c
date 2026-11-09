@@ -12,7 +12,7 @@
 #include "card.h"
 #include "sce_dma_pack.h"
 
-void movie_frame_upload_and_draw(unsigned int packet, unsigned char *image, int whole_frame, int width, int height)
+unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *image, int whole_frame, int width, int height)
 {
     int rect[8];
     SceDmaPack pack;
@@ -83,5 +83,5 @@ void movie_frame_upload_and_draw(unsigned int packet, unsigned char *image, int 
         sce_dma_pack_add_ad(&pack, 5, (rect[4] + rect[6]) | ((unsigned long)(rect[5] + rect[7]) << 16));
         sce_dma_pack_end_gif_tag(&pack);
     }
-    sce_dma_pack_close_tag(&pack);
+    return sce_dma_pack_close_tag(&pack);
 }

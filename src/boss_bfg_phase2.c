@@ -57,14 +57,16 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
 {
     float *tb = t + 4;
     float r;
+    int q;   /* the root's bits on their way to the FPU (a separate output: "+r" on t made GCC 2.9's reload fail
+                in the normal build when the header text above it changed, 2026-11-09) */
 
     s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
     s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
     t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
     t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
     __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
+        "lqc2 $vf4, 0(%2)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
         "vsub.xyz $vf5, $vf5, $vf4\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
@@ -73,7 +75,7 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
         "vwaitq\n\t"
         "cfc2 %1, $vi22\n\t"
         "mtc1 %1, %0"
-        : "=f"(r), "+r"(t) : "r"(tb) : "memory");
+        : "=f"(r), "=&r"(q) : "r"(t), "r"(tb) : "memory");
     return r;
 }
 

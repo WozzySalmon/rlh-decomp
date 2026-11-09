@@ -21,6 +21,13 @@ void *fx_material_plugin_data(void *material);   /* 0x1804d8 */
 void *fx_material_plugin_ctor(void *material);   /* 0x180480 */
 int fx_material_plugin_register(void);           /* 0x180440 (return value open) */
 void *fx_pipeline_create(void);                  /* 0x1803f0: the effects material pipeline, 0 on failure (inferred from fx_pipelines_create) */
+int RpAtomicRegisterPlugin(int size, int plugin_id, void *constructor, void *destructor, void *copy);   /* 0x21d800: the export's name; returns the plugin data's offset (batch 57; five arguments verified from the call) */
+void *fx_material_plugin_dtor(void *material) AT(0x1804d0);   /* unnamed: the second routine in fx_material_plugin_ctor's export range, returns its argument (verified) */
+void *fx_pipeline_build(void *locked);   /* 0x1801a0: builds the effects pipelines and keeps them in two globals; takes the locked pipeline fx_pipeline_create made but the words never read it (inferred), returns the pipeline or 0 */
+extern void *fx_material_node_pipeline AT(0x41005c);   /* the effects pipeline's material node pipeline (id 0x114), the inner pipeline of the finished one (batch 57; verified use, role inferred; stored in fx_pipeline_build, gp-relative outside delay slots, so that file owns it) */
+extern void *fx_built_pipeline AT(0x410058);   /* the finished effects pipeline, kept by fx_pipeline_build (batch 57; verified: its store in a delay slot, so another file's) */
+extern void *fx_vu_code_array[32] AT(0x313198);   /* the VU code pointers handed to the effects material node (batch 57; 32 entries verified) */
+int fx_mat_bridge(void *instance);   /* 0x17f8f8: material callback slot 5 of the effects material node: writes the draw packet (the export's name; the argument is a ModelInstance) */
 /* The skinned and static effects pipelines' nodes (batch 39 of the matching run; callback addresses are the export's names). */
 typedef struct RxPipelineHeader {
     char unknown_00[0x2c];
@@ -29,8 +36,9 @@ typedef struct RxPipelineHeader {
 } RxPipelineHeader;
 extern void *fx_skinned_vu_code_array[32] AT(0x313218);   /* the VU code pointers handed to the skinned effects node (verified: 32 entries) */
 extern void *fx_static_vu_code_array[32] AT(0x313298);    /* the same for the growth effect's node (verified: 32 entries) */
-void fx_pipeline_node_instance(void);   /* 0x1804e8: the effects pipeline's instance callback (the export's name) */
-void fx_pipeline_node_fill_vertices_and_weights(void);   /* 0x1808b0: material callback slot 3 of the skinned effects node (the export's name) */
+struct ModelInstance;   /* model_instance.h */
+int fx_pipeline_node_instance(struct ModelInstance *instance, RwMatrix **matrix_out);   /* 0x1804e8: the effects pipeline's instance callback (the export's name; verified signature: its definition) */
+int fx_pipeline_node_fill_vertices_and_weights(struct ModelInstance *instance, RwMatrix **matrix_out);   /* 0x1808b0: material callback slot 3 of the skinned effects node (the export's name; verified signature: its definition) */
 int fx_pipeline_node_render(void *instance);   /* 0x180930: material callback slot 5 of the effects nodes: writes the draw packet (the export's name; the argument is a ModelInstance) */
 int RpSkinGetNumBones(void *skin);   /* 0x1f2e08 */
 float *rw_skin_compute_bone_matrices(void *atomic, void *skin);   /* 0x1f33a0: the atomic's bone matrices, 64 bytes each (roles inferred) */

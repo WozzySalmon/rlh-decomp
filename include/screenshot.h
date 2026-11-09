@@ -23,5 +23,7 @@ extern char screenshot_store_image[] AT(0x2db760);     /* the GS store-image env
 short sceGsSetDefStoreImage(void *store, short sbp, short sbw, short psm, short x, short y, short w, short h);   /* 0x276cc0: Sony's; named in the export (parameters from the SDK, inferred) */
 int sceGsExecStoreImage(void *store, void *destination);   /* 0x276f80: Sony's; named in the export; -1 on a time out */
 void screenshot_capture_and_save(void);   /* 0x156e58 */
+/* Nonzero asks for a screenshot: game_main_tick draws the world three more times, calls screenshot_capture_and_save and clears it (verified from the words; who sets it is open). */
+extern int screenshot_requested AT(0x40f9c0);
 
 #endif
