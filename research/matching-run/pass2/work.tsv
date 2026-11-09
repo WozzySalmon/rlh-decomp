@@ -199,7 +199,6 @@ pass2	batch	name	file	words_differ	bytes
 067	19	bsp_clip_vertex_at_plane	src/bsp_clip_vertex_at_plane.c	86	656
 067	40	card_create_and_write_file	src/card_create_and_write_file.c	88	524
 067	61	motion_blur_build_quad	src/motion_blur_build_quad.c	88	700
-068	26	hud_missile_models_draw	src/hud_missile_models_draw.c	91	820
 068	40	card_write_file_chunked	src/card_write_file_chunked.c	96	712
 068	33	creature_type_records_init	src/creature_type_records_init.c	98	3580
 069	26	screen62_input	src/screen62_input.c	99	888
