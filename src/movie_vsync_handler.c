@@ -1,4 +1,4 @@
-/* movie_vsync_handler 0x157788: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 108 words, original 108; the constant 1 stored to the frame's state in the field 0 block is in v1 in ours, v0 in the original).
+/* movie_vsync_handler 0x157788: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * the movie player's vsync INTC handler (returns 0) (verified: disassembly; the
  * roles are inferred). Reads the GS CSR's FIELD bit (bit 13, at 0x12001000) into movie_vsync_word_d4. While the player is
  * running (movie_vsync_enabled) it counts the vsync, waits for the VIF1/GIF to be idle (dma_wait_vif1_gif_idle(1, 0),
@@ -8,7 +8,9 @@
  * frame in state 2 (ready), swaps the double buffer to 0, waits for idle, sends the frame's top-field packet
  * (frame + 0x40) on DMA channel 2 and sets state 1; for field 1 with state 1, swaps to 1, sends the bottom-field
  * packet (frame + 0x26740), clears the state and sets movie_frame_release_pending for
- * movie_vblank_end_handler. Every other path ends with `sync; ei`. */
+ * movie_vblank_end_handler. Every other path ends with `sync; ei`. The original's v0 is free after the sceDmaSend
+ * call (the constant 1 it stores next is in v0), which only a void sceDmaSend gives (verified: the match; dma.h
+ * declares it void since 2026-11-09). */
 #include "movie.h"
 #include "movie_queue.h"
 #include "dma.h"
