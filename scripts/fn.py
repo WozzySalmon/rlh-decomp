@@ -24,7 +24,7 @@ start = int(arg, 16) if arg.startswith("0x") else byname[arg]
 i = [a for a, _ in fs].index(start)
 end = fs[i + 1][0]
 out = subprocess.run(["mips-linux-gnu-objdump", "-d", "-M", "no-aliases", "-m", "mips:5900",
-                      "--start-address=%#x" % start, "--stop-address=%#x" % end, ELF],
+                      "-z", "--start-address=%#x" % start, "--stop-address=%#x" % end, ELF],
                      capture_output=True, text=True).stdout
 print("# %s %#x, %d bytes, %d instructions" % (fname[start], start, end - start, (end - start) // 4))
 # Known register values (2026-11-08: an addiu or addu onto a lui'd base is followed, not dropped): lui, addiu, ori,
