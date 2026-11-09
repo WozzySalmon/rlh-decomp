@@ -1,9 +1,13 @@
-/* creature_follow_path_target 0x11c828: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 73 words, original 74; the move-target arm's copy of the point is scheduled differently: the original copies it apart with other float registers). Update of a creature following its target. (inferred: roles; verified: the branches)
+/* creature_follow_path_target 0x11c828: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 74 words, original 74; the move-target arm's six float accesses are the original's own, but it keeps them in load/store pairs and ours hoists the y and z loads above the stores before them). Update of a creature following its target. (inferred: roles; verified: the branches)
  * Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its move target at the
  * radius in word +0x1d0, then idles and goes to state 0xc; with the flag set it goes to state 0xd.
  * Any other target: takes a point (the move target when it has none, the target's attach position when it has one, else its position)
  * and keeps away from it by word +0x1d0, going to state 0xd when the hold-off is done, or at once when the first word of the
- * link's actor is below its health. */
+ * link's actor is below its health.
+ *
+ * The move-target arm reads the point through a pointer into two temporaries, x and z in one and y in the other: that
+ * gives the original's registers (x in f1, y in f0, z in f1 again) and its base register for the y and z loads, with
+ * the x load folded back to the direct offset (inferred from the words). */
 #include "creature_update.h"
 #include "path.h"
 
@@ -42,9 +46,15 @@ void creature_follow_path_target(Creature *creature)
         point.y = source->y;
         point.z = source->z;
     } else {
-        point.x = creature->move_target.x;
-        point.y = creature->move_target.y;
-        point.z = creature->move_target.z;
+        float f, g;
+        RwV3d *mt = &creature->move_target;
+
+        f = mt->x;
+        point.x = f;
+        g = mt->y;
+        point.y = g;
+        f = mt->z;
+        point.z = f;
     }
     if ((*(CreatureLink **)(data + 0xe4))->actor->unknown_00 < creature->health) {
         creature->state = 0xd;
