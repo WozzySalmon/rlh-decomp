@@ -1,11 +1,13 @@
-/* pad_open_port 0x157d30: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 79 words, original 82 (the original's range ends with 3 dead words); the order of the stores after the loops: the original stores the port, slot and the zero words in source order, ours schedules the zero words first).
+/* pad_open_port 0x157d30: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 79 words, original 82 (the original's range ends with 3 dead words); the stores at +0x110..+0x120: the original keeps the port, slot and zero stores in source order and fills the branch delay slot with the +0x120 store, ours schedules the three zero words before port and slot and fills it with +0x118).
  * sets up a pad record (PadRecord, input.h) for a port and slot: clears the actuator bytes
  * at +0x148..+0x14d (small and large motor and their neighbours) and sets +0x14e..+0x153 to 0xff, clears
  * +0x13c..+0x147, then sets +0x14e to 0 and +0x14f to 1; stores the port (+0x110) and slot (+0x114); the first
  * time only, initialises libpad (scePadInit with the port) and prints "Pad: Initialised Pad Module"; clears
  * +0x130..+0x13b, opens the port with the record as the DMA buffer (scePadPortOpen), stores `value` at +0x128,
  * clears +0x100..+0x10f and prints the port and slot by a tail call (verified: disassembly; roles of the
- * cleared bytes are open). PadRecord has no names for these fields, so the record is addressed by bytes. */
+ * cleared bytes are open). The four +0x100..+0x10c clears are written in the order that compiles to the original's
+ * +0x100, +0x104, +0x108, +0x10c sequence (this compiler's scheduler pulls a run's last store to the front).
+ * PadRecord has no names for these fields, so the record is addressed by bytes. */
 #include "input.h"
 #include "system.h"
 
@@ -48,9 +50,9 @@ void pad_open_port(PadRecord *pad, int port, int slot, int value)
     *(short *)(b + 0x13a) = 0;
     scePadPortOpen(port, slot, pad);
     *(int *)(b + 0x128) = value;
-    *(int *)(b + 0x100) = 0;
     *(int *)(b + 0x104) = 0;
     *(int *)(b + 0x108) = 0;
     *(int *)(b + 0x10c) = 0;
+    *(int *)(b + 0x100) = 0;
     debug_printf("Pad: port=%d slot=%d opened\n", port, slot);
 }
