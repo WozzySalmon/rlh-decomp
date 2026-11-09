@@ -115,7 +115,9 @@ def slurp(path, binary=False):
         return f.read()
 
 
-AT_RE = re.compile(r"([^;{}]*?)\bAT\(\s*(0x[0-9A-Fa-f]+)\s*\)")
+AT_RE = re.compile(r"([^;{}]*?)\bAT(?:_ABS)?\(\s*(0x[0-9A-Fa-f]+)\s*\)")
+# OWN(address) type name;  a global of the original's own file (include/rlh.h), in a src file
+OWN_RE = re.compile(r"\bOWN\(\s*(0x[0-9A-Fa-f]+)\s*\)([^;={}]*)[;=]")
 
 
 def declared_name(decl):
@@ -138,6 +140,8 @@ def header_addresses(include=INCLUDE):
     for path in sorted(glob.glob(os.path.join(include, "**", "*.h"), recursive=True)):
         text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", slurp(path), flags=re.S)
         text = re.sub(r"^\s*#.*$", " ", text, flags=re.M)   # rlh.h's own #define AT
+        if OWN_RE.search(text):
+            raise SystemExit(f"{path}: OWN(...) belongs in the file whose data it is, not a header")
         for decl, addr in AT_RE.findall(text):
             name = declared_name(decl)
             if not name:
@@ -237,6 +241,19 @@ def place(addr, symbols, heap):
 
 # ---- building and linking
 
+def own_addresses(src):
+    """{name: address} of the file's OWN(...) globals (include/rlh.h)."""
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", slurp(src), flags=re.S)
+    text = re.sub(r"^\s*#.*$", " ", text, flags=re.M)
+    found = {}
+    for addr, decl in OWN_RE.findall(text):
+        name = declared_name(decl)
+        if not name or name in found:
+            raise SystemExit(f"{src}: OWN({addr}) " + ("names nothing" if not name else f"twice for {name}"))
+        found[name] = int(addr, 16)
+    return found
+
+
 def nm(obj):
     """[(name, kind)] of the object's symbols: kind U undefined, else defined."""
     out = subprocess.run(["mips-linux-gnu-nm", obj], capture_output=True, text=True, check=True).stdout
@@ -249,10 +266,14 @@ def link(srcs, symbols, work):
     {src: [names it swaps]}). A name one file calls and another defines is
     the new definition; every other undefined name is the game's."""
     srcs = [srcs] if isinstance(srcs, str) else list(srcs)
-    objs, undefined, defined, files = [], set(), {}, {}
+    objs, undefined, defined, files, own = [], set(), {}, {}, {}
     for k, src in enumerate(srcs):
         if re.search(r"\b(FUN|DAT)_[0-9a-fA-F]{6,8}\b", slurp(src)):
             raise SystemExit(f"{src}: Ghidra's FUN_/DAT_ names (AGENTS.md): name the thing")
+        for n, a in own_addresses(src).items():
+            if own.get(n, a) != a or symbols.address(n) not in (None, a):
+                raise SystemExit(f"{src}: OWN {n} at {a:#x}, but it is at {own.get(n) or symbols.address(n):#x} elsewhere")
+            own[n] = a
         obj = os.path.join(work, f"new{k}.o")
         if subprocess.run([os.path.join(HERE, "build.sh"), src, obj]).returncode:
             raise SystemExit(f"{src}: does not build")
@@ -281,7 +302,8 @@ def link(srcs, symbols, work):
             subprocess.run(["mips-linux-gnu-objcopy"] + [f"-L{n}" for n in files[src]] + [obj], check=True)
             elf_fix.fix(obj)
     undefined = sorted(n for n in undefined if n not in defined or n in swapped)
-    missing = [n for n in undefined if symbols.address(n) is None]
+    where = lambda n: own.get(n, symbols.address(n))
+    missing = [n for n in undefined if where(n) is None]
     if missing:
         raise SystemExit("no address for: " + ", ".join(missing)
                          + "\n(declare it in include/ with AT(...), or use the export's name)")
@@ -295,7 +317,7 @@ def link(srcs, symbols, work):
                 "  /DISCARD/ : { " + " ".join(f"*({s})" for s in DISCARD) + " }\n}\n"
                 f"_gp = {GP:#x};\n")
         for n in undefined:
-            f.write(f"{n} = {symbols.address(n):#x};\n")
+            f.write(f"{n} = {where(n):#x};\n")
     out = os.path.join(work, "new.elf")
     r = subprocess.run(["mips-linux-gnu-ld", "-EL", "-T", script, "-o", out] + objs, capture_output=True, text=True)
     if r.returncode:

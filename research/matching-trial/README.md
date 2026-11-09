@@ -112,6 +112,10 @@ from the same compiler output, only the assembler changed.
 
 ## Files
 
+Superseded for new work by `scripts/match_check.py` (2026-11-08), which also checks every address and works on
+`src/` files in the match build (`include/rlh.h`: `AT`, `AT_ABS`, `OWN`). The trial's tools stay as they were used:
+
+
 - `<name>.c`: each function's candidate (a header comment gives the result).
 - `check.sh FILE.c [NAME]`: builds the file the game's way, prints the per-instruction view (`scripts/cmp.py`, `!` =
   differs) and the verdict from `mcmp.py` (strict but for the partner `nop`s above; exit 0 = MATCH). Use the verdict line: `cmp.py` alone drops the

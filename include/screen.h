@@ -98,7 +98,7 @@ extern unsigned char black_tint[4] AT(0x40fc30);    /* the tint's colour bytes (
 extern int continue_open AT(0x40fc50);              /* cleared when the continue screen closes (open) */
 extern char attract_movie[] AT(0x3f81c0);           /* "fmv/Ch0/pro..." the attract movie's name (verified) */
 /* Two bytes cleared when the main menu's row 1 (Load) is chosen (open). */
-extern unsigned char menu_load_state[8] AT(0x2ef960);
+extern unsigned char menu_load_state[8] AT_ABS(0x2ef960);
 
 void continue_screen(void);
 void screen33_input(void);

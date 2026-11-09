@@ -22,7 +22,7 @@ The state of the work and what comes next: `HANDOFF.md`.
 | Path | What |
 |---|---|
 | `src/` | Decompiled functions, one per file, named after the function |
-| `include/` | The shared structures and globals; `AT(address)` gives a global the export leaves unnamed its address (`rlh.h`) |
+| `include/` | The shared structures and globals; `AT(address)` gives a global the export leaves unnamed its address, `AT_ABS(address)` one the game reaches with its address built even from a matching file, and `OWN(address)` (in a src file) a global of the original's own file, gp-relative (`rlh.h`) |
 | `scripts/` | Build, checking and research scripts (below); their tests in `scripts/tests/` |
 | `research/` | The feasibility study's notes and logs (2026-11-05); the coverage map; the pilot (`pilot.md`) and its inputs for missed branches (`inputs/`); the helpers' run (`helpers.md`) |
 | `research/matching-trial/` | The matching trial (2026-11-08): byte-matching C for 20 functions the replays never reach (15 of 18 match, one except for assembler nops), the compiler rules learned, and a strict checker (`check.sh`, `mcmp.py`) |
@@ -54,12 +54,13 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 
 | Script | What |
 |---|---|
-| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0`; an assembler warning fails the build |
+| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0`; an assembler warning fails the build. `MATCH_BUILD=1` (environment): the match build, globals in the game's own form (`include/rlh.h`) |
 | `swap_check.py SRC [SRC ...] [--state NAME ...] [--updates N] [--reaching]` | **The check of decompiled functions**: links them past 32 MB, jumps the original to it, replays savestates (default: every one not held out and every playthrough snapshot, `RUN/NAME`, with the player's recorded input; 300 updates) beside an untouched replay and compares the RAM after each update; reports the first difference by name, and the original's instructions and branches the replays never reached. Verdict SAME, DIFFERS or UNREACHED. Several files are a batch, checked for the price of one (20 pilot files: about 4 min); a DIFFERS batch is split until the files to blame are found, and each file gets its own verdict. `--reaching`: only the cases the coverage map saw reach the functions (the same verdict, faster) |
 | `SWAP_DRAW=0` (environment) | Turns off what is otherwise the default: `swap_check.py` and `coverage_map.py` also replay the draw pass (`frame_draw_world`) after each update, with the PS2's registers mapped as memory, DMA done at once and RenderWare's interrupt handlers run where it waits; where a draw pass can't be followed, the case goes on without drawing |
 | `coverage_map.py [--updates N]` | Replays every usable savestate and playthrough snapshot once with coverage over the game code; writes `research/coverage-map.md` (summary) and `.tsv` (per function: instructions and branches reached, which savestates reach it, whether the port cites it) |
 | `elf_fix.py OBJ` | Reorders the old assembler's symbol table so modern `ld` reads the object (`swap_check.py` runs it) |
 | `cc.sh COMPILER FLAGS SRC OBJ` | Any of the downloaded compilers |
+| `match_check.py [--strict] [--show] [-j N] SRC [SRC ...]` | **The check of a byte-matching file** (for the functions the replays never reach): builds it in the match build, compares each function the export names with the original's words, and checks every address the code uses (calls and globals by name, the file's own `OWN(...)` data, the strings and tables it points at, by their bytes); then links the normal build as `swap_check.py` does. Verdict MATCH, MATCH except nops (the one tolerated assembler difference: `research/matching-trial/README.md`, "Assembler nops"; `--strict` refuses it), NO MATCH, WRONG ADDRESS or BROKEN, one line per function |
 | `cmp.py ELF OBJ SYMBOL ADDR --len N [--diff\|--show]` | Compares a compiled function with the original's, relocated fields masked |
 | `fn.py ADDR\|NAME` | A function's disassembly with calls and globals named, and the port's citations of it |
 | `callers.py ADDR` | Calls to an address, and pointers to it in the executable |
