@@ -506,4 +506,39 @@ void sndcmd_alloc_file_table(unsigned int count);          /* 0x15b918 */
 void sndcmd_register_file_by_path(int file, const char *path, int a2);   /* 0x15b878: inferred from sound_load_bank */
 void sndcmd_register_sound_spu_address(int sound, unsigned int address);   /* 0x15b7a8: inferred from sound_load_bank */
 
+/* ---- the stream channel status record (batch 14 of the matching run) ----
+ * What sound_voice_query_status fills in for a stream channel, 0x20 bytes, field by field (verified: its
+ * disassembly; the roles are open). SoundVoiceStatus above is the same record seen by the callers. */
+typedef struct SoundChannelStatus {
+    int word_00;                 /* +0x00 from sndcmd_status_word (open) */
+    unsigned char cd_error;      /* +0x04 iop_cd_error */
+    unsigned char cd_valid;      /* +0x05 iop_cd_valid */
+    unsigned char stream_stall;  /* +0x06 iop_stream_stall */
+    unsigned char byte_07;       /* +0x07 from sndcmd_status_b7 (open) */
+    unsigned char ack_pending;   /* +0x08 the low byte of sndcmd_ack_pending */
+    unsigned char byte_09;       /* +0x09 from sndcmd_status_b9 (open) */
+    char unknown_0a[2];
+    int word_0c;                 /* +0x0c sndcmd_channel_w0[channel] */
+    unsigned char byte_10;       /* +0x10 sndcmd_channel_b0[channel] */
+    unsigned char busy;          /* +0x11 1 unless the channel's state (sndcmd_channel_state) is 0 or 3 */
+    unsigned char flags;         /* +0x12 sndcmd_channel_flags[channel] */
+    unsigned char byte_13;       /* +0x13 sndcmd_channel_b2[channel] */
+    unsigned char byte_14;       /* +0x14 sndcmd_channel_b3[channel] */
+    char unknown_15;
+    unsigned short half_16;      /* +0x16 sndcmd_channel_h0[channel] */
+    int word_18;                 /* +0x18 sndcmd_channel_w1[channel] */
+    int word_1c;                 /* +0x1c sndcmd_channel_w2[channel] */
+} SoundChannelStatus;
+extern int sndcmd_status_word AT(0x40fac4);      /* written by the IOP report handler; copied to the status record's first word (open) */
+extern int sndcmd_status_b7 AT(0x40fa94);        /* read as a byte, record +7 (open) */
+extern int sndcmd_status_b9 AT(0x40fa98);        /* read as a byte, record +9 (open) */
+extern int sndcmd_channel_w0[] AT(0x522d50);     /* per channel, words (open) */
+extern unsigned char sndcmd_channel_b0[] AT(0x5212b0);   /* per channel (open) */
+extern unsigned char sndcmd_channel_b2[] AT(0x522d20);   /* per channel (open) */
+extern unsigned char sndcmd_channel_b3[] AT(0x522e10);   /* per channel (open) */
+extern unsigned short sndcmd_channel_h0[] AT(0x522b40);  /* per channel, halfwords (open) */
+extern int sndcmd_channel_w1[] AT(0x522c60);     /* per channel, words (open) */
+extern int sndcmd_channel_w2[] AT(0x522ba0);     /* per channel, words (open) */
+
+int sound_voice_get_state(int voice);                     /* 0x15b660: sndcmd_voice_state[voice], or -1 when voice > 48 (verified: disassembly) */
 #endif

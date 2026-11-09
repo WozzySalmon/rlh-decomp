@@ -13,6 +13,7 @@ int rand(void);                               /* libc: 0 to 0x7fffffff (RAND_MAX
 double fptodp(float x) AT(0x1ed218);
 float dptofp(double x) AT(0x1ecf28);      /* the game's __truncdfsf2 (verified: camera_set_view_window) */
 double tan(double x);                      /* 0x281cc8 */
+double pow(double x, double y);           /* 0x2821f0: libm */
 double atan2(double y, double x);        /* 0x281fb8 */
 unsigned int fptoui(float x) AT(0x1ed150);   /* the game's __fixunssfsi */
 int dpcmp(double a, double b) AT(0x1eccb8);
@@ -22,6 +23,7 @@ double dpmul(double a, double b) AT(0x1ec790);   /* the game's soft_muldf3 (veri
 double dpdiv(double a, double b) AT(0x1eca38);   /* the game's __divdf3 (verified: quat_slerp) */
 double dpadd(double a, double b) AT(0x1ec6d0);   /* the game's __adddf3 (verified: quat_slerp) */
 int dptoli(double x) AT(0x1ecdc0);               /* the game's __fixdfsi (verified: quat_slerp) */
+unsigned int dptoul(double x) AT(0x1ece58);      /* the game's __fixunsdfsi, the name the compiler calls it by (verified: sound_pitch_table_init) */
 float sqrtf(float x);
 float acosf(float x);                         /* libm 0x282620 */
 float asinf(float x);                         /* libm 0x282720 */
@@ -53,6 +55,8 @@ extern char debug_text[] AT(0x451ce0);
 extern int debug_draw_enabled AT(0x342124);
 extern int debug_draw_ready AT(0x410458);
 void debug_print_at(int x, int y, const char *format, ...);   /* 0x1b01c8 */
+void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size);   /* 0x1b0240: draws a wireframe cube of side `size` about the centre as lines, in the RGBA colour (verified: disassembly) */
+extern short cube_edge_indices[24] AT_ABS(0x350758);   /* the 12 edges of debug_draw_cube's 8 corners, as 24 vertex indices (verified: its address; contents are the original's) */
 void view_start_frame(int a0);                                /* 0x1d0398 */
 void brightness_apply(int a0, int a1);                        /* 0x1d09d0 (argument types open) */
 int vsprintf(char *buffer, const char *format, void *args);   /* 0x292e48: args points at 8-byte argument slots (verified: debug_printf) */
@@ -60,6 +64,8 @@ int strcmp(const char *a, const char *b);   /* 0x28e068 */
 char *strcpy(char *dst, const char *src);
 void *memset(void *dst, int value, unsigned int size);   /* 0x28c468 */
 int printf(const char *format, ...);   /* 0x28c5a0 */
+void *malloc(unsigned int size);   /* 0x28b738: libc */
+void free(void *memory);          /* 0x28b760: libc */
 int sprintf(char *buffer, const char *format, ...);   /* 0x28da88 (also in container.h) */
 char *strcat(char *dst, const char *src);
 int strcasecmp(const char *a, const char *b);   /* 0x28dcf8 */

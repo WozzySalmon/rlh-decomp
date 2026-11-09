@@ -215,4 +215,16 @@ typedef struct AutomapRoomBuild {
 } AutomapRoomBuild;
 AutomapPart *automap_room_mesh_match(AutomapPart *mesh, int unused, AutomapRoomBuild *build);   /* 0x164ed8: a RpGeometryForAllMeshes callback (verified) */
 int automap_tri_box(RwV3d *a, RwV3d *b, RwV3d *c, RwV2d *box_min, RwV2d *box_max);   /* 0x164a50: 1 when the triangle (the x and y of its three vertices) overlaps the box (verified: disassembly; the port's note) */
+
+/* Batch 15 additions (0x167528-0x168af8). */
+int automap_state_find(int state, AutomapNode **out);   /* 0x167d10: 1 when the current game state's section array is cached (or a save is loading), else makes and caches an empty one and gives 0; *out gets its list node (verified; `state` is ignored, inferred). */
+void automap_restore_level_marker(int state, AutomapNode **out);   /* 0x167e08: *out is the cached node of the level the current game state maps to, else 0 (verified; `state` is ignored, inferred) */
+void automap_restore_section_saved(int state, AutomapSection *saved, AutomapSection *sections, int floor);   /* 0x167880 (inferred) */
+void automap_restore_section_new(int state, AutomapSection *sections, int floor);   /* 0x167968 (inferred) */
+void automap_restore_sections(int state, AutomapNode *node, AutomapNode *old);   /* 0x167a88 (inferred) */
+void automap_restore_visited(int state, AutomapNode *node);   /* 0x167cc0 (inferred) */
+void automap_free_item(void *item) AT(0x1651c8);     /* unnamed: tail-calls mem_free_tracked (verified); the legend list's free callback */
+void automap_free_item_labels(void *item) AT(0x1651d0);   /* unnamed: the same, the label list's (verified) */
+void automap_free_item_none(void *item) AT(0x1651d8);   /* unnamed: returns at once, the lock list's free callback (verified) */
+
 #endif

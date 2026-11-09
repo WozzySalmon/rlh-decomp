@@ -224,6 +224,8 @@ void screen_fade(float seconds);   /* 0x1d1708 */
 int sound_resume_all(int a0);                 /* 0x15efc0 */
 int sound_pause_all(int a0);                  /* 0x15eef8 */
 void wait_vblank(void);                       /* 0x15c210 */
+extern volatile int vblank_count AT(0x41066c);            /* counts up once per vblank (verified: wait_vblank waits for it to change) */
+extern int vblank_handler_installed AT(0x410670);         /* 0 until the vblank handler is installed (verified: wait_vblank complains when 0) */
 void death_push_hook(void);                   /* 0x16ee40: empty */
 void hud_death_hide_objects(void);            /* 0x170738 */
 void screen00_input(void);                    /* 0x1727e8 */
@@ -244,5 +246,21 @@ void ingame_menu_set_mode(struct Actor *weapon);       /* 0x175de8: remembers th
 void ingame_menu_set_mode_alt(struct Actor *weapon);   /* 0x175e28: the same store */
 void screen10_input(void);                    /* 0x178278 */
 void screen14_input(void);                    /* 0x1790c0 */
+
+/* Batch 15 additions (screens 30-34, game state 0). */
+void screen30_enter(void);                    /* 0x1691d0 */
+void screen30_input(void);                    /* 0x1691f8 */
+void screen31_input(void);                    /* 0x169238 */
+void screen31_enter(void);                    /* 0x169280 */
+void screen32_enter(void);                    /* 0x169b00 */
+void screen32_input(void);                    /* 0x169b20 */
+void screen32_exit(void);                     /* 0x169b28 */
+void screen34_enter(void);                    /* 0x169b30 */
+void screen34_input(void);                    /* 0x169b38 */
+void screen34_exit(void);                     /* 0x169b40 */
+void gamestate00_cb0(void);                   /* 0x169b48 */
+void gamestate00_cb3(void);                   /* 0x169b70 */
+
+void death_banner_statics_init(void);        /* 0x169c98: zeroes the banner panel's screen and queued words (inferred); the export's range goes on into menu_model_add_material_cb at 0x169cb0 */
 
 #endif

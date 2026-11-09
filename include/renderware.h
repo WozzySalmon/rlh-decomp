@@ -235,4 +235,30 @@ int RpWorldDestroy(void *world);
 void rw_sky2_texcache_lock_raster(void *raster, int a1);   /* the PS2 driver's raster lock (inferred) */
 
 void *RpGeometryForAllMeshes(void *geometry, void *callback, void *data);   /* 0x21ef90: calls callback(mesh, 0 [open], data) for each mesh (verified use: automap_load_floor_geometry) */
+
+/* ---- immediate-mode lines (batch 11 of the matching run; arguments inferred from debug_draw_cube's calls) ---- */
+/* One immediate-mode vertex, 0x24 bytes. Only the position and the colour bytes are written by debug_draw_cube. */
+typedef struct Im3DVertex {
+    RwV3d position;              /* +0x00 (verified) */
+    unsigned char colour[4];     /* +0x0c blue, green, red, alpha: debug_draw_cube stores its colour's bytes 2, 1, 0, 3 (verified) */
+    char unknown_10[0x14];       /* +0x10 untouched there (open) */
+} Im3DVertex;
+void *rw_im3d_transform(Im3DVertex *vertices, int count, void *matrix, int flags);   /* 0x2605d8: nonzero when the vertices are accepted (verified: debug_draw_cube tests it) */
+int rw_im3d_render_lines(int primitive, short *indices, int count);                  /* 0x25faa8: primitive 1 is a line list (inferred) */
+int RwIm3DEnd(void);                                                                  /* 0x260680 */
+
+
+/* ---- the raster fields text_draw_glyph reads (batch 11 of the matching run; offsets verified from its disassembly, roles inferred) ---- */
+typedef struct RwRasterInfo {
+    char unknown_00[0x0c];
+    int width;                   /* +0x0c in pixels */
+    int height;                  /* +0x10 */
+    char unknown_14[0x04];
+    int stride;                  /* +0x18 bytes per row */
+    char unknown_1c[0x07];
+    unsigned char format_high;   /* +0x23 holds bits 8-11 of the pixel format (0x100 16-bit, 0x500 32-bit, 0x600 24-bit) */
+} RwRasterInfo;
+unsigned char *RwRasterLock(void *raster, int level, int mode);   /* 0x245b68: the raster's pixels; mode 1 write, 2 read (inferred) */
+void *RwRasterUnlock(void *raster);                               /* 0x245ba8 */
+
 #endif

@@ -86,12 +86,25 @@ Actor *spawn_mode2(Actor *spawner);                        /* 0x1038d0 */
 Actor *spawn_mode0(Actor *spawner);                        /* 0x103ad8 */
 Actor *spawn_tick(Actor *spawner);                         /* 0x103b98 */
 int scriptent_make_room_under_cap(void);                   /* 0x1030a8 */
+void journal_entry_init(Actor *actor);                     /* 0x102be8 (a tail call of scriptent_init_common) */
+void scriptent_free_children(Actor *actor);                /* 0x102c38 */
+void scriptent_far_list_reset(void *scratch);              /* 0x102cb0 (the argument is ignored: the caller passes the address of a stack local) */
+void scriptent_far_list_insert(void *scratch, Actor *actor);   /* 0x102cd0 (first argument ignored, as for reset) */
+void scriptent_free_farthest(void *scratch);               /* 0x102fe0 (argument ignored) */
 void body_sync_to_actor(Actor *actor);                     /* 0x1a9468 */
 
 typedef struct ActorListNode { char unknown_00[0x34]; struct ActorListNode *next; } ActorListNode;
-extern ActorListNode *actor_spawn_list AT(0x33da64);       /* a linked list (+0x34) spawn_copy counts into spawn_list_length (open) */
+extern ActorListNode *actor_spawn_list AT_ABS(0x33da64);       /* a linked list (+0x34) spawn_copy counts into spawn_list_length (open) */
 extern int spawn_list_length AT(0x40f540);                 /* scratch: its length (inferred) */
-extern int creature_cap __attribute__((section(".data")));   /* 0x40f548, the export names it */
+extern int creature_cap AT(0x40f548);   /* the export names it; was a bare section attribute: AT is the same in the normal build, the assembler macro in the match build */
+#define ACTOR_SPAWN_OWNER(a) ACTOR_FIELD(a, Actor *, 0x18c)   /* the spawner an actor was made by (inferred: scriptent_free_children matches it against the freed actor) */
+typedef struct FarEntry {
+    Actor *actor;                /* +0x00 a candidate for freeing (verified) */
+    float distance_sq;           /* +0x04 its squared distance to the controlled actor (inferred) */
+} FarEntry;
+#define FAR_LIST_MAX 18
+extern FarEntry far_list[FAR_LIST_MAX] AT_ABS(0x2b35a0);   /* the far-actor candidate list, farthest first (inferred) */
+extern int far_list_count AT(0x40f544);                    /* its used entries, at most 18 (verified) */
 extern int one_frame_flag AT(0x40f538);                    /* set by a one-frame trigger of mode 0x1e, cleared by 0x1d (open) */
 
 

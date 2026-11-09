@@ -206,6 +206,7 @@ void get_follow_distance(float *a, float *b, float *c, float *d);   /* 0x19a7a8:
 /* This batch. */
 int npc_held_item_offset(Actor *actor, Actor *item, float *position, float *rotation);   /* 0x1310d8 */
 int npc_hold_item(Actor *actor, Actor *item, int joint);           /* 0x131318 */
+int npc_hand_position(Actor *actor, int hand, RwV3d *out);     /* 0x130eb8: the world position of the hand joint (hand 1: joint 11, 2: joint 12, else 3) into out; 1 when the joint exists, else the actor's position and 0 (verified) */
 char *npc_type_stats(int type);                                    /* 0x131828 */
 void npc_init(Actor *actor);                                       /* 0x131b18 */
 void npc_contact(Actor *actor);                                    /* 0x131c90 */

@@ -215,5 +215,6 @@ int actor_clip_on_event_frame(struct Actor *actor);        /* 0x192140: 1 when t
 int anim_clip_lookup(int clip, int group);                 /* 0x19de48: whether the level registered `clip` for the group's animation set */
 void *anim_find_frame_by_id(AnimState *anim, int id);      /* 0x19cf88: a joint's frame (a model frame) of the animation's clump, 0 none (verified use) */
 void frame_world_position(void *frame, RwV3d *out);        /* 0x1cfcb0: the world position of a RenderWare frame (verified: definition) */
+void anim_reset_skins(void *clump);                         /* 0x19dc80 (argument: the animation's clump, as bfg_glow passes it; role inferred) */
 
 #endif

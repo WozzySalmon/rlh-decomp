@@ -52,4 +52,14 @@ char *inner_thought_find(int id);                /* 0x1eb5a0: the export's name;
 void text_set_clip(int x, int y, int height, int width);     /* 0x1b10f0 (argument order from matanim_text_draw: 0, 0, the raster's height, width; open) */
 void text_from_fb_x(int x, int y);                          /* 0x1b10b0 (the export's name; takes the text's x and y; open) */
 char *text_layout(char *text, int a1, int mode, int a3, float scale, void *raster);   /* 0x1b2078 (arguments from matanim_text_draw; open) */
+
+/* ---- the text drawing state and routines (batch 11 of the matching run) ---- */
+extern short text_clip_left AT(0x4103fa);      /* the clip rectangle's left edge, set by text_set_clip (0.8 of its x argument, in pixels; verified from text_set_clip's stores) */
+extern short text_clip_right AT(0x4103fe);     /* the clip rectangle's right edge (verified: text_set_clip) */
+extern short text_pen_x AT(0x410438);          /* where the next glyph is drawn: x, set by text_from_fb_x (verified) */
+extern short text_pen_y AT(0x41043a);          /* y (verified: text_from_fb_x) */
+int text_font_texture(int glyph);                          /* 0x1b1050: which font texture holds the glyph; always 25 (verified: it is a constant) */
+void text_draw_glyph(char c, void *raster);    /* 0x1b1178: draws one character into the raster and advances the pen; a space just advances by 8 (the arguments are inferred from text_draw_aligned's call) */
+void text_layout_lines(char c, int a1, float scale);   /* 0x1b1668: called here with the character, 1 and scale 1.0 (its other arguments are open) */
+void text_draw_aligned(char *text, void *raster, int mode);   /* 0x1b1d60: draws one line: mode 0 at the pen, 1 ending at it, 2 centred on it, 3 from the clip's left, 4 centred in the clip, 5 ending at the clip's right; with no raster it only advances the pen (inferred); then moves the pen down a line (verified) */
 #endif

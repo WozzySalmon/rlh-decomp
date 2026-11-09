@@ -100,6 +100,56 @@ int card_delete_save_dir(CardObject *card, char *name, int a2);                 
 int card_find_dir_entry_index(CardObject *card, char *name, int *index, int a3);   /* 0x1a1168: nonzero when the entry is found (inferred: screen58_input) */
 int card_settings_load(CardObject *card, int index);                            /* 0x1afef0 (argument roles from screen58_input; open) */
 
+/* ---- the settings a save keeps (batch 11 of the matching run) ---- */
+/* The 28-byte settings record the card object keeps per save, at card +0xc10 + save * 0x28 (stride and fields verified: card_settings_load, card_settings_store). */
+typedef struct CardSettings {
+    int brightness;              /* +0x00 the display brightness, 78 to 178 (verified: stored to brightness) */
+    int sound_mode;              /* +0x04 sound_set_output_mode's argument (inferred) */
+    int volume;                  /* +0x08 0 to 10; applied as volume / 10.0 by sound_set_master (verified) */
+    int scheme;                  /* +0x0c the control scheme, kept as a byte at pad port 0 +0x1c0 (verified: stored as a word, loaded as a byte; role inferred) */
+    int vibration;               /* +0x10 the word at pad port 0 +0x1c4, vibration_off (verified; its sense is inferred) */
+    int arm_toggle;              /* +0x14 player_arm_toggle, stored as 0 or 1 (verified) */
+    int word_18;                 /* +0x18 the word at 0x40fd04, stored as 0 or 1 (verified; role open: screen05_enter flips it) */
+} CardSettings;
+#define CARD_SETTINGS_OFFSET 0xc10   /* where the first save's record is in the card object */
+#define CARD_SETTINGS_STRIDE 0x28    /* record to record (the records are padded to 0x28) */
+extern int screen05_toggle AT(0x40fd04);   /* the word screen05_enter flips and card_settings_load/store keep in a save (role open) */
+int sound_set_output_mode(int mode);          /* 0x15ea90 (one argument seen at the call sites; return unused; inferred) */
+int card_settings_store(CardObject *card, CardSettings *out);   /* 0x1afff8: fills out from the live settings; the card is not used (verified from the words; card_write passes its card object) */
+int sceScfGetDateNotation(void);   /* 0x1f0e38: Sony's; the console's date order: 0 year/month/day, 1 month/day/year, else day/month/year (verified: card_save_entry_label) */
+int sceScfGetTimeNotation(void);   /* 0x1f0f08: Sony's; 0 the 24-hour clock, else 12-hour (verified: card_save_entry_label) */
+int card_save_entry_label(CardObject *card, char *text, int unused, int index, int port);   /* 0x1aed40: the save list's row text for save `index` of `port`; -1 past the count or for a status 2 entry, else 0 (vtable slot 0xc of 0x3fa350) */
+
+/* ---- the card file routines card_read_save_file, card_write and card_pad use (batch 11 of the matching run; arguments inferred from the call sites) ---- */
+extern char card_data_name[5] AT_ABS(0x410380);                   /* "Data": the name of a save's data file (verified: its bytes) */
+extern char card_filler_name[7] AT_ABS(0x410388);                 /* "Filler": the name of the padding file (verified: its bytes) */
+int card_create_dir(CardObject *card, char *name, int port);     /* 0x1a0cf8: makes the save directory `name`; negative on failure (inferred) */
+int card_close_handle_retry(CardObject *card);                   /* 0x1a0c70: closes the open file (the handle at card +0x480), retrying; returns sceMcClose's last result (verified: disassembly) */
+#define CARD_HANDLE(card) (*(int *)((char *)(card) + 0x480))   /* the open file's handle, -1 when none (verified: card_close_handle_retry, card_read_file) */
+int card_find_entry_value_by_name(CardObject *card, char *name, int port);   /* 0x1a1c78: the size of port's save called name (word at saves[port][i].size), -1 if none (inferred) */
+int card_open_file(CardObject *card, char *dir_name, char *file_name, int mode, int port);   /* 0x1a1ec8: opens file_name in the save directory dir_name; mode 1 read, 514 write/create (inferred); negative on failure */
+int card_read_file(CardObject *card, void *buffer, int size);    /* 0x1a2058: reads from the open file; returns the byte count or negative (inferred) */
+int card_write_file_chunked(CardObject *card, void *data, int size);   /* 0x1a2350: writes to the open file; returns the byte count or negative (inferred) */
+int card_read_save_file(CardObject *card, char *name, int max_size, char *buffer, int port);   /* 0x1af800: reads the data file of the save called name into buffer; 0, -1 not found or can't open, -99 larger than max_size, -5 short read */
+
+/* The 40-byte header file a save starts with: card_write builds it, card_scan reads it into the card object at +0xc04 + save * 0x28 (verified: both write the same layout). */
+typedef struct CardSaveHeader {
+    int size;                    /* +0x00 the data file's size in bytes (card_write's argument; -1 before a read; verified) */
+    int version;                 /* +0x04 10 (verified: card_write stores the constant) */
+    int level;                   /* +0x08 the game state number at the save; card_scan looks its journal chapter up in game_state_table (verified) */
+    CardSettings settings;       /* +0x0c the settings card_settings_store fills (verified) */
+} CardSaveHeader;
+#define CARD_HEADERS_OFFSET 0xc04    /* where card_scan keeps each save's header in the card object (verified) */
+void card_delete_marked_entries(CardObject *card, int port);   /* 0x1aea70: deletes the port's entries marked bad (inferred) */
+int card_scan(CardObject *card);   /* 0x1aef78: reads every save's header file on port 0 into the card object; returns how many were good (inferred) */
+int card_pad(CardObject *card, char *name, int port);   /* 0x1af8e0: pads the save `name` with a filler file of 0xff bytes until the card's free clusters are used up; 0 or the last result (inferred) */
+int card_write(CardObject *card, char *name, int size, char *data, int port);   /* 0x1afbf8: writes the save `name`: its directory, the 40-byte header file, the data file, then pads; the data bytes written, or a negative error (inferred) */
+int card_status_has_bit_0x100(CardObject *card, int port);   /* 0x1a1d88: card_get_status_flags(card, port) & 0x100 (verified: disassembly) */
+void card_startup_check(CardObject *card);   /* 0x1afd88: at start-up, builds the save list when a card with saves is present (inferred); the argument's only use is resetting its saved progress to 2 (verified) */
+/* The vtable entry at +0x28: how many clusters the card has free (inferred from card_pad's use; the entry's call takes only `this`). */
+typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
+int card_save_dir_used_clusters(CardObject *card, char *name, int port);   /* 0x1a12d0: clusters the save directory `name` uses on the port (inferred from card_pad) */
+int sceMcSeek(int fd, int offset, int origin);   /* Sony's */
 
 /* card_list_save_dirs's strings and library calls (verified). */
 extern char *card_region_prefix AT(0x410334);   /* points at "BA" */

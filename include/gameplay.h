@@ -122,6 +122,7 @@ typedef struct RangeTarget { Actor *actor; int unknown_04; } RangeTarget;
 extern RangeTarget range_targets[] AT(0x4128c0);
 int range_raise_random(Actor *range);               /* 0x1307b8 */
 void range_reward(Actor *range);                    /* 0x1309b8 */
+extern struct ContainerItem range_receipt[6] AT(0x412610);   /* the receipt range_reward shows: item type and count in the first entry (verified; the name is inferred) */
 
 /* The character clip tables at 0x2b80e8: rows of (character type, entries,
  * entry count), ended by a row of type 0 (verified: npc_clip_interruptible).
@@ -200,6 +201,17 @@ void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e);   /
 int hive_send_attacker(Actor *hive, Actor *target);   /* 0x145118: nonzero when an attacker was sent */
 void hive_init(Actor *actor);                         /* 0x12fb28 */
 void hive_update(Actor *actor);                       /* 0x12fb40 */
+int hive_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x12fd10 */
+void holo_target_init(Actor *actor);                  /* 0x1304a0 */
+void shooting_range_init(Actor *actor);              /* 0x130750 */
+int shield_type_counts(int type);                    /* 0x12fd60 */
+int shield_recharge_serialize(Actor *actor, int mode, char *buffer);   /* 0x12fd78 */
+void shield_recharge_init(Actor *actor);             /* 0x12fe08 */
+void shield_recharge_update(Actor *actor);           /* 0x12fe48 */
+int shield_recharge_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x12ffb0 */
+void shield_init(Actor *actor);                      /* 0x130080 */
+void shield_update(Actor *actor);                    /* 0x130098 */
+int shield_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x130180 */
 void biogrowth_init(Actor *actor);                    /* 0x12f840 */
 void biogrowth_release(Actor *actor);                 /* 0x12f9c8 */
 void armor_charger_init(Actor *actor);                /* 0x12f9d0 */

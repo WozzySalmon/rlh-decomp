@@ -18,6 +18,9 @@
 #define SPAWN_KIND(a) (*(int *)((char *)(a) + 0x28))   /* the type a spawn-closest spawner counts (inferred) */
 #define ACTOR_HIDE_FLAGS 0xc        /* hidden (verified: actor.h's flags note: bits 1 and 0xc) */
 
+void actor_spawn_init(Actor *actor);                   /* 0x104090 */
+void actor_spawn_free(Actor *actor);                   /* 0x104140 */
+
 /* The actor-spawn entity. */
 typedef struct ActorSpawnData {
     char unknown_00[0x14];
@@ -64,6 +67,8 @@ typedef struct SpawnClosestData {
 #define SPAWN_CLOSEST_DATA(actor) ((SpawnClosestData *)((char *)(actor) + 0x168))
 
 void spawn_closest_setup(Actor *actor);                /* 0x104828 */
+void spawn_closest_init(Actor *actor);                 /* 0x104c28 (an empty hook) */
+void spawn_closest_free(Actor *actor);                 /* 0x104c30 */
 void spawn_closest_spawn(Actor *actor);                /* 0x104228 */
 int spawn_closest_may_spawn(Actor *actor);             /* 0x1041d8 */
 
