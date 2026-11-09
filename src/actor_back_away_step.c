@@ -1,4 +1,4 @@
-/* actor_back_away_step 0x199808: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 161 words, original 172; the original calls actor_speed_scale_add with the point in a1 (the header's prototype has two parameters), reloads the copied facing vector from the stack where ours forwards it, and the rest of the structure is close but not identical). When the actor is at least `distance` from the point (at
+/* actor_back_away_step 0x199808: UNCHECKED (match_check.py: NO MATCH, 116 words differ, ours 161 words, original 172; the original calls actor_speed_scale_add with the point in a1 (the header's prototype has two parameters), reloads the copied facing vector from the stack where ours forwards it, and the rest of the structure is close but not identical). When the actor is at least `distance` from the point (at
  * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed ramp, and, for
  * type 31 (inferred), looks along its facing for something behind it (a wall line test, then an actor segment query):
  * if the way is blocked its state (+0x270) becomes 13 and it returns 0; else it plays the backstep clip 43
@@ -44,7 +44,7 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
     if (distance <= vec3_distance(me, &there))
         return 1;
     actor_turn_at_rate(actor, &there, 0, ACTOR_ARMOR(actor)->field_10 * ACTOR_SPEED_RAMP(actor));
-    actor_speed_scale_add(actor, -ARMOR_WORD_0C(actor));
+    actor_speed_scale_add(actor, point, -ARMOR_WORD_0C(actor));
     if (actor->type == 31) {
         p1 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         f = actor->attach ? (RwV3d *)((char *)path_point_position(actor->attach) + 0x20) : &actor->forward;

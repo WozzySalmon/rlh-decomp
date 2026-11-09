@@ -183,7 +183,7 @@ int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *direction);   /* 0
 int actor_turn_dispatch(Actor *actor, RwV3d *point, int away, float radians);   /* 0x18cb00: actor_turn_flat (turn_mode bit 0) or actor_turn_full; takes actor_turn_flat's arguments */
 void actor_aim_at_target(Actor *actor, Actor *target, int upper);  /* 0x196ae8 */
 int anim_aim_pose(AnimState *anim, RwV3d *from, RwV3d *forward, RwV3d *to);   /* 0x19d088: 0 when the aim is out of reach (flags2 bit 0x4000000 set then; args inferred from actor_aim_at_target) */
-void actor_speed_scale_add(Actor *actor, float speed);              /* 0x198f98: raises the speed ramp (+0x2a0) */
+void actor_speed_scale_add(Actor *actor, void *target, float speed);   /* 0x198f98: raises the speed ramp (+0x2a0). target: every caller passes its own target (a point, or path_step_run's path node) in a1, which the callee never reads (verified 2026-11-09: the five callers' words and the callee's) */
 int actor_back_away_step(Actor *actor, RwV3d *point, float distance);   /* 0x199808: backs away from the point with the backstep clip (0x2b) until `distance`; 1 when far enough */
 int actor_strafe_around(Actor *actor, Actor *target, float radius, int a3);   /* 0x19a110 */
 int npc_state_shoot(Actor *actor);                                 /* 0x1343c8 */

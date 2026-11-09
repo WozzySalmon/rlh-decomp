@@ -78,6 +78,22 @@ slots are an array (`vermin_groups_clear`, batch 034; four users' field referenc
 Open, from the helpers: the `!= -1` count-down loop with its -1 made inside the loop (five static-init functions);
 the card retry loop's shape (`card_mkdir`) may fit the other unmatched `card_*` functions.
 
+**Round 4 (2026-11-09), batches 035-044: 4 of 30 match, 14 closer**, then two more by the lead from the helpers'
+proposals: `actor_speed_scale_add` takes the caller's target in a1, which it never reads (batch 036: all five
+callers' originals set a1 from their own point or node; `actor_walk_until_distance` matches, `actor_back_away_step`
+132 to 116; the three replay-checked callers whose code changed, `actor_keep_away`, `path_step_walk` and
+`path_step_run`: SAME); `sound_rpc_client` is `int[]`, so the bind loop's wait reads the client's server word at
++36, where `char[]` read byte 9, a behaviour fault (batch 042: `sound_rpc_init` matches); `memcard_sjis_ranges` is
+at 0x2dda98, where the original builds the address and the file holds the three ranges (0x2db4a8 holds zeros;
+batch 038). Not taken: batch 037's `extern int range_target_count AT(...)` for the macro (`shooting_range_init`
+22 to 15), since it changes `range_raise_random`'s and `shooting_range_message`'s frames, which the macro keeps the
+original's size (`gameplay.h`); open: the original reaches it gp-relative only in `shooting_range_init`'s delay
+slot, which says another file owns it. The `*_statics_init` family's open loops (lead): a count-down loop whose -1
+the original loads inside the loop is a `goto` loop, which has no loop notes, so loop.c leaves it unoptimised
+(`flashes_statics_init`, `collision_statics_init`, `grid_init` match; `grid_cell_init` 11 to 4, `script_effects_statics_init`
+32 to 17). Left in those two: an outer loop the original aligns to 8 bytes, as only a loop with notes is, and yet
+didn't optimise. Writing them as C++ (the likely source: static initialisers) is the next thing to try, if wanted.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

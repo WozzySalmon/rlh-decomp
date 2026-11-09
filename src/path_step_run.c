@@ -28,7 +28,7 @@ int path_step_run(Actor *actor, PathNode *node, float radius)
     stats = ((Npc *)actor)->stats;
     if ((double)stats->turn_rate > 1e-6) {
         actor_turn_at_rate(actor, &to, 0, stats->turn_rate * 3.0f * ACTOR_SPEED_RAMP(actor));
-        actor_speed_scale_add(actor, ((Npc *)actor)->stats->run_speed);
+        actor_speed_scale_add(actor, node, ((Npc *)actor)->stats->run_speed);
         step = ((Npc *)actor)->stats->run_speed;
         actor_step_run_clip(actor, 42, step < dist ? step : dist);
         return 0;
