@@ -11,7 +11,6 @@
 #include "sound.h"
 #include "system.h"
 
-OWN(0x411454, SoundStream *sound_streams);   /* this file stores it gp-relative, but reads it absolute (sound_streams_abs): two names for one word, like cutscene_draw_subtitle */
 
 /* The system block as the configuration's layout (SoundSetup), for the fields sound_system does not name. */
 #define SYS(field) (((SoundSetup *)&sound_system)->field)
@@ -63,7 +62,7 @@ int sound_init(SoundSetup *config)
             address = 0x5010;
             sound_streams = sound_malloc(56 * SYS(stream_count));
             for (i = 0; i < SYS(group_a_count); i++) {
-                SoundStream *st = &sound_streams_abs[stream];
+                SoundStream *st = &sound_streams[stream];
 
                 st->flags = (int)(st->flags | 2) & -2;
                 st->buffer_base = address;
@@ -78,7 +77,7 @@ int sound_init(SoundSetup *config)
                 SoundStream *st;
 
                 sndcmd_stream_channel_buffers(channel, address, SYS(group_b_buffer));
-                st = &sound_streams_abs[stream++];
+                st = &sound_streams[stream++];
                 st->channel = channel;
                 address += SYS(group_b_buffer);
                 st->flags = st->flags & not_claimed & not_kind;
@@ -86,8 +85,8 @@ int sound_init(SoundSetup *config)
             }
             for (i = 0, not_kind_c = -3, not_claimed_c = -2; i < SYS(group_c_count); i++) {
                 sndcmd_stream_channel_buffers(channel, 0, SYS(group_c_buffer));
-                sound_streams_abs[stream].channel = channel;
-                sound_streams_abs[stream].flags = (sound_streams_abs[stream].flags & not_claimed_c & not_kind_c) | 4;
+                sound_streams[stream].channel = channel;
+                sound_streams[stream].flags = (sound_streams[stream].flags & not_claimed_c & not_kind_c) | 4;
             }
             sound_set_max_stream_limit(SYS(group_c_count) + SYS(group_a_count) * 2 + SYS(group_b_count));
             sndcmd_query_iop_free_memory();
