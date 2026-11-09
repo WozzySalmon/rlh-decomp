@@ -33,6 +33,26 @@ and close to the original, with what still differs on its first line. **Your job
    put the saved file back exactly** (`cp build/pass2/NNN/NAME.c.orig src/NAME.c`).
 5. The code must stay a correct reading of what the function does, and must build (never BROKEN).
 
+## What earlier batches of this pass learned (check these first)
+
+- **A callee's prototype.** When a call's argument moves come out in another order, or the register a value lands
+  in after a call differs, the callee's declaration is often the cause: a float parameter declared in the wrong
+  place (EABI gives floats f12... and ints a0... whatever the order, but the order of the argument moves shows it:
+  `actor_play_sound`, `text_layout`, `shield_effect_attach` were all declared wrong), or a `void` that returns a value
+  (or the reverse). Try the fix in a header copy with `RLH_INCLUDE` and propose it.
+- **A record's field offset in a second `addiu`** (`lui`/`addiu base`, then `addiu field`) comes only from a struct
+  member access; a symbol plus a constant folds into one `%lo`. Look for a record type in `include/` (e.g.
+  `MatanimRecord`).
+- **An array member, not a scalar field's address,** gives the original's index shape for an inner loop over a
+  group's fields.
+- **Store order:** this compiler often emits the last of a run of independent stores first; try the permutations.
+- **A counter on the struct field** (`s->n++` after storing 0) keeps the original's register copy; a local counter
+  folds into one induction variable.
+- **Shared exits:** GCC 2.9 has no cross-jumping, so a block two branches share must be one `goto`/label in the source.
+- **The card retry loop:** `tries--; if (status >= 0) break; ... } while (tries != 0);` (card_mkdir).
+- **Pinning a register** (`register int x asm("$2");` in a small block, which writes no instruction) is allowed
+  when nothing else gives the original's register; say why in the file's comment.
+
 ## The rules (the gate fails your batch on any of these)
 
 - **Edit only your batch's `src/` files and your results file.** Never edit anything in `include/`, `scripts/`
