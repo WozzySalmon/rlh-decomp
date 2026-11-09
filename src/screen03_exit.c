@@ -3,8 +3,7 @@
  * closing (verified from the words). */
 #include "screen.h"
 
-OWN(0x40fc30, unsigned char black_tint[4]);   /* the tint: byte 0 is read gp-relative, bytes 1 to 3 with an address built from lui (the game reaches them as a second name: black_tint_tail) */
-OWN(0x410660, int brightness);             /* the display brightness, 78 to 178 (named by the export) */
+OWN(0x40fc30, unsigned char black_tint[4]);   /* the tint's colour bytes (verified: gp-relative in the original) */
 
 void screen03_exit(void)
 {
@@ -13,5 +12,5 @@ void screen03_exit(void)
 
     brightness = saved;
     if (in_level != 0)
-        game_over_set_state(black_tint[0], black_tint_tail[0], black_tint_tail[1], 10, black_tint_tail[2], 0, 1);
+        game_over_set_state(black_tint[0], black_tint[1], black_tint[2], 10, black_tint[3], 0, 1);
 }
