@@ -132,7 +132,6 @@ pass2	batch	name	file	words_differ	bytes
 044	31	boss_state_reset	src/boss_state_reset.c	30	200
 044	04	voice_fx_on	src/voice_fx_on.c	31	184
 045	40	body_use_cylinder	src/body_use_cylinder.c	32	140
-045	21	script_effects_statics_init	src/script_effects_statics_init.c	32	200
 045	32	creature_follow_path_target	src/creature_follow_path_target.c	32	296
 046	08	actor_attacked_by_type	src/actor_attacked_by_type.c	34	228
 046	40	card_read_file	src/card_read_file.c	34	252

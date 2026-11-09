@@ -52,6 +52,21 @@ and close to the original, with what still differs on its first line. **Your job
 - **The card retry loop:** `tries--; if (status >= 0) break; ... } while (tries != 0);` (card_mkdir).
 - **Pinning a register** (`register int x asm("$2");` in a small block, which writes no instruction) is allowed
   when nothing else gives the original's register; say why in the file's comment.
+- **A parameter the callee never reads** still shows in the caller: if the original sets an argument register the
+  prototype doesn't have (`actor_speed_scale_add`'s a1, round 4), propose the parameter.
+- **A global's element type decides its address form:** an `int[]` index builds the whole address once (`lui` +
+  `addiu`, then `lw 36(reg)`); a cast on a `char[]` gives the `%hi` in a register, `%lo` in the load. A global
+  reached gp-relative in one place and from a built address in another may be the file's own: try `OWN(...)`.
+- **One value in two C variables** (a loop bound and a later count) can move the register allocation to the
+  original's even when the loop is the same.
+- **A store in a call's delay slot** in the original is a statement before the call in the C: this compiler
+  never moves a store across a call.
+- **A loop the original did not invert** (an entry jump to a test at the top) comes only from an explicit `goto`.
+- **A local for a pointer both `if` arms use** lets GCC hoist its load into a plain branch's delay slot.
+- **A count-down loop whose -1 the original loads inside the loop** (the `*_statics_init` family's later loops) is a
+  `goto` loop: `n = 127; next: n--; if (n != -1) goto next;` (no loop notes, so loop.c leaves the -1 in; three of the
+  family match so). A `for` there hoists the -1. An outer loop that is 8-byte aligned (a nop before its label) but
+  keeps its -1 inside is still open (`grid_cell_init`).
 
 ## The rules (the gate fails your batch on any of these)
 
