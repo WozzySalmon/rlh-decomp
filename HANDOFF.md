@@ -259,7 +259,7 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
-### 6. The matching run: rounds 1-4 done, with the game's assembler (2026-11-08)
+### 6. The matching run: rounds 1-5 done, with the game's assembler (2026-11-08)
 
 The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
 byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
@@ -280,5 +280,6 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
   few runs (the README lists them): a second pass later.
 - **Round 4** (batches 16-20): 78 of 96 match; 341 matched so far. The menu screens' block at 0x2ef960 is one
   global now, `menu_block` (a union of their views; it had five names).
-- Next: rounds 5 to 13 (batches 21-63), the same way.
+- **Round 5** (batches 21-25): 85 of 102 match; 426 matched so far.
+- Next: rounds 6 to 13 (batches 26-63), the same way.
 

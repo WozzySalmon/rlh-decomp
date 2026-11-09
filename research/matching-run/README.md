@@ -95,6 +95,22 @@ label (0x410388, `card_filler_name`). Notes:
   point in a1 too (batch 20; `actor_keep_away`, replay-checked, calls it with two); `message_box.fifth` is a function
   pointer declared `int`; `fn.py` prints an address 0x10000 low when the base is built with `lui` and `addu`.
 
+**Round 5 (2026-11-08), batches 21-25: 85 of 102 match** (21: 16 of 22, 22: 7 of 10, 23: 24 of 25, 24: 17 of 20,
+25: 21 of 25), 17 NO MATCH. All 426 matched files so far still match; every file builds and links; no older file's
+code changed (`linkhash.py`, all 1938). The lead's changes:
+- **`voice_line_alive`** had two prototypes (batch 25's `int handle` in `sound.h`, the older `void *actor` in
+  `cutscene.h`), which broke three older files' builds. It has the verified one, in `sound.h` (it passes its argument
+  to `sound_handle_status`); `cutscene_draw_subtitle` casts `cutscene_current_actor`, which looks like a voice handle.
+- **One name each:** 0x3c1060 is `bitmap_slots`, the game's one texture table (it was also `particle_textures` and
+  `journal_icon_table`); 0x40f810 is `scene_mgr_current` (it was also `struggle_manager`); `item_screen_record`
+  (0x40f820) is an `int *` in `item.h` too, the type `screen42_input` shows.
+- `nodes_mention_line` is `void` (`actor_update.h`): declared `int` it differed by one branch; now MATCH.
+- `player_fire_shot` needed no `#define` around its includes: an `OWN` under a header's name, type and address builds.
+- Open: `actions_mention_line` takes a sixth argument in t1 (its file reads the register; `trigger_use`, replay-checked,
+  calls it with five); `ActiveSound` is 32 bytes in `sound.h` but its pool's stride is 24 (`sound_slot_pool`);
+  `VerminGroup` probably has two {actor, extra} slots, not four fields; `WaterData` and `WaterLayer` lack fields;
+  `journal_goals`' real size (batch 23: 2 bits a goal).
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
