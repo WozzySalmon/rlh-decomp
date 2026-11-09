@@ -5,7 +5,6 @@
 #include "sound.h"
 
 OWN(0x40fafc, void (*sound_user_position_cb)(int user, RwV3d *out));
-OWN(0x40fb00, long (*sound_user_present_cb)(int user));
 
 int sound_register_listener_callbacks(void (*position)(int user, RwV3d *out), long (*present)(int user))
 {
