@@ -111,6 +111,20 @@ code changed (`linkhash.py`, all 1938). The lead's changes:
   `VerminGroup` probably has two {actor, extra} slots, not four fields; `WaterData` and `WaterLayer` lack fields;
   `journal_goals`' real size (batch 23: 2 bits a goal).
 
+**Round 6 (2026-11-08), batches 26-30: 74 of 105 match** (26: 7 of 15, 27: 22 of 25, 28: 13 of 19, 29: 16 of 21,
+30: 16 of 25), 31 NO MATCH. All 500 matched files so far still match; every file builds and links; no replay-checked
+file's code changed (`level_load`'s normal build did, from `effect_follow_clear`'s return; it still matches). The lead's
+changes:
+- **`mem_layers_reset_for_level`** had two prototypes again (batch 29's `const int *` in `mem.h`, the older `int` in
+  `level_data.h`), which broke 20 older files; five new files had renamed one away with a `#define`. The verified one
+  stays, in `mem.h` (the function reads the sizes through it); `level_data_load` casts the header word it passes.
+- **Return types:** `effect_follow_clear`, `effect_follow_reset`, `effects_init_pools` and `mpps_load` return a value
+  (0; `mpps_load` 0, 3 or 4), and their prototypes say `int` now; the first two match with it.
+- **One name:** 0x40fc30 is `black_tint` (it was also `quit_tint`).
+- Open: `mem_find_free_block` takes a fourth argument (batch 29); `item_table`, `weapon_slots`, `ammo_reserve` and
+  `weapon_class_slots` are one record the original reaches off one base (batch 28); GCC inlines a 48-byte `memcpy`
+  the original calls (`mpps_load`); `PlatformData` and `MemState` hide named words in `unknown_` fields.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
