@@ -1,6 +1,7 @@
-/* shadow_pipeline_create 0x155308: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 154 words, original 154; same instructions, the register choice of the copy temporaries and the hoisted high parts differs).
+/* shadow_pipeline_create 0x155308: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * Builds the projected shadows' RenderWare pipeline like particle_pipeline_create: creates and locks a pipeline,
- * adds the PS2 manager fragment, copies the library's uv, rgba and xyz (twice) clusters into this file's four,
+ * adds the PS2 manager fragment, copies the library's xyz, uv, rgba and xyz clusters into this file's four
+ * (in their destination's address order, 0x413310 up; the order matters for the register choice),
  * sets each one's flags to (flags & ~0x2000) | 0xd, unlocks, hands them to the node as VU code arrays in slots 0,
  * 1, 3 and 5, sets the VU buffer sizes (4, 56, 18), then the node's private words (224, shadow_receivers_instance,
  * the table at 0x2db4c0) and stores the locked pipeline in shadow_pipeline. Returns 1 on success, 0 on failure
@@ -24,9 +25,9 @@ int shadow_pipeline_create(void)
             return 0;
         RxLockedPipeAddFragment(locked, 0, manager, 0);
         node = RxPipelineFindNodeByName(locked, manager->name, 0, 0);
+        shadow_cluster_xyz = rw_ps2_cluster_xyz;
         shadow_cluster_uv = rw_ps2_cluster_uv;
         shadow_cluster_rgba = rw_ps2_cluster_rgba;
-        shadow_cluster_xyz = rw_ps2_cluster_xyz;
         shadow_cluster_xyz_b = rw_ps2_cluster_xyz;
         shadow_cluster_xyz.flags = (shadow_cluster_xyz.flags & ~0x2000) | 0xd;
         shadow_cluster_uv.flags = (shadow_cluster_uv.flags & ~0x2000) | 0xd;
