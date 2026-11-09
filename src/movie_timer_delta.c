@@ -1,6 +1,8 @@
-/* movie_timer_delta 0x162798: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 12 words, original 14; the original copies the clock to a0, computes a dead `sltu now < before` and stores *last after the subtract).
- * Reads the movie clock (movie_timer_update), stores it in *last and returns the change since the value that was
- * there (verified: disassembly; the unsigned compare feeds nothing, a leftover of the source: open). */
+/* movie_timer_delta 0x162798: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 14 words, original 14; only the register choice and the store's place differ: the original keeps the clock in a0 and *last's old value in v1, ours the reverse, and it stores *last after the subtract where ours stores it before, so the words from +0x14 differ).
+ * Reads the movie clock (movie_timer_update) and stores it in *last; an if/else whose two arms end up storing the
+ * same value (the original's source, inferred) leaves the dead `sltu now < before` the original computes before the
+ * subtract, and returns the change since the value that was there (verified: disassembly; the unsigned compare
+ * feeds nothing: open, a leftover of the source). */
 #include "movie_timer.h"
 
 unsigned long long movie_timer_delta(unsigned long long *last)
@@ -8,6 +10,9 @@ unsigned long long movie_timer_delta(unsigned long long *last)
     unsigned long long now = movie_timer_update();
     unsigned long long before = *last;
 
-    *last = now;
+    if (now < before)
+        *last = now;
+    else
+        *last = now;
     return now - before;
 }
