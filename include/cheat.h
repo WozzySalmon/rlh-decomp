@@ -31,4 +31,14 @@ int cheat_input(CheatInput *cheat);     /* 0x1ad678: returns 1 while recording, 
 int cheat_match(CheatInput *cheat);     /* 0x1ad2b8 */
 void cheat_reset(CheatInput *cheat);    /* 0x1ad7c8 */
 
+/* The cheat actions (no arguments; each logs a "Whoopee ..." line with debug_printf). */
+int cheat_weapon_held(int index);                  /* 0x1acfc0: 1 when weapon_slots[index] is filled (verified) */
+void cheat_refill_armor(void);                     /* 0x1acfe0 */
+void cheat_refill_health(void);                    /* 0x1ad000 */
+void cheat_rifle_mod_chips(void);                  /* 0x1ad020 */
+void cheat_pulse_rifle_mod_chips(void);            /* 0x1ad080 */
+void cheat_shotgun_mod_chips(void);                /* 0x1ad0e0 */
+void cheat_repeater_rifle_mod_chips(void);         /* 0x1ad140 */
+void cheat_assault_rifle_mod_chips(void);          /* 0x1ad1a0 */
+
 #endif

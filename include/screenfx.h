@@ -71,6 +71,16 @@ void ring_fx_draw_quads(RingFx *slot);   /* 0x1d1b70: draws one slot as a small 
 
 
 void ring_fx_update(void);
+/* The static view record's vectors (static_view_frame_init 0x1d3460 fills them; addresses and values verified from its stores, roles inferred: the first rows of two 16-byte-row matrices). Each is its own 12-byte global (the original builds each address separately). */
+extern RwV3d static_view_up AT_ABS(0x49fdd0);         /* (0, 1, 0) */
+extern RwV3d static_view_at AT_ABS(0x49fde0);         /* (0, 0, 1) */
+extern RwV3d static_view_position AT_ABS(0x49fdf0);   /* (207, 15, 59) */
+extern RwV3d static_view_zero_a AT_ABS(0x49fe30);     /* (0, 0, 0) */
+extern RwV3d static_view_zero_b AT_ABS(0x49fe40);     /* (0, 0, 0) */
+extern RwV3d static_view_zero_c AT_ABS(0x49fe50);     /* (0, 0, 0) */
+extern RwV3d static_view_down AT_ABS(0x49fe60);       /* (0, -1, 0) */
+void static_view_frame_init(void);   /* 0x1d3460: sets the vectors above (verified) */
+void ring_fx_statics_init(void);   /* 0x1d1f08: the counting loops of a 4 x 10 object array constructor with an empty body (inferred) */
 
 /* The screen static's settings (static_set 0x1ba050 stores them; the port's
  * camera/screen_fx.rs). Fields verified from the stores, roles inferred. */

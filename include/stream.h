@@ -24,4 +24,10 @@ int stream_file_size_lookup(const char *name);   /* 0x1d93e0: looks the file up 
 char *stream_read_range_request(const char *name, int offset, int size, void (*done)(int arg1, int arg2));   /* 0x1d92e0: starts a read of size bytes at offset; the 4th argument is stored as the completion callback at 0x3bcbe4 (stream_read.done; inferred); returns the buffer the data will land in (inferred: level_data_read_to_buffer copies from it after the wait) */
 void stream_read_range_wait(void);   /* 0x1d9380: waits for the read to finish (verified: level_data_read_to_buffer ignores any result) */
 
+
+/* Batch 44 of the matching run: the stream buffer (stream_buffer_init 0x1d9440, stream_buffer_size_for_level 0x1d94c8, stream_buffer_alloc_default 0x1d9538). */
+extern int stream_buffer_per_level AT_ABS(0x365064);   /* nonzero: the buffer is sized per level (stream_buffer_size_for_level) and made in layer 1; stream_buffer_alloc_default does nothing when 0 (verified use; role inferred; the writers are open) */
+void stream_source_callback(void) AT(0x1d9370);    /* the source stream_buffer_init gives the sound system (unnamed in the export; no file defines it; its arguments are open) */
+void stream_buffer_init(void);                      /* 0x1d9440: allocates the stream read buffer (stream_read.buffer) and installs stream_source_callback (verified) */
+
 #endif

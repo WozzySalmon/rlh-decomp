@@ -14,4 +14,24 @@ extern int string_offset_from_11f AT(0x4112e0);   /* ids 0x11f to 0x134 */
 extern int string_offset_from_135 AT(0x4112e4);   /* ids 0x135 up */
 char *string_lookup(void *table, int id);          /* 0x1de578 */
 
+/* strings_table_init 0x1d95b0 fills these tables (and the ones above, journal.h, screen.h and others name by their
+ * starts) with string pointers: strings_res plus a fixed offset per entry. Each is an array of char * (verified from
+ * the stores); the sizes are open. goal_texts_slotN: the goal text table in slot N of goal_text_tables (0x30fbf8;
+ * verified: the slots hold these addresses). The string_table_ ones are used by string_lookup (inferred), meaning open. */
+extern char *goal_texts_slot2[] AT(0x3bcbf0);
+extern char *goal_texts_slot3[] AT(0x3bcc08);
+extern char *goal_texts_slot4[] AT(0x3bcc38);
+extern char *goal_texts_slot5[] AT(0x3bcc68);
+extern char *goal_texts_slot6[] AT(0x3bcca8);
+extern char *goal_texts_slot7[] AT(0x3bccc0);
+extern char *goal_texts_slot8[] AT(0x3bcce0);
+extern char *goal_texts_slot9[] AT(0x3bcd30);
+extern char *string_table_3bd688[] AT(0x3bd688);
+extern char *string_table_3bdab8[] AT(0x3bdab8);
+extern char *string_table_3bdaf8[] AT(0x3bdaf8);
+extern char *string_table_3bdb10[] AT(0x3bdb10);
+extern char *string_table_3bdb28[] AT(0x3bdb28);
+extern char *string_table_3bdb50[] AT(0x3bdb50);
+void strings_table_init(void);                    /* 0x1d95b0 */
+
 #endif

@@ -91,7 +91,7 @@ void weapon_projectile_first_update(Actor *actor);   /* 0x14d758 */
 #define AMMO_WORD88(r)          (*(float *)&(r)->word88)              /* +0x88 read as a float (the beam length; verified use) */
 #define AMMO_AIM_POINT(a)       ACTOR_FIELD(a, RwV3d, 0x280)          /* the tangent point a homing projectile steers to (weapon_projectile_first_update; verified) */
 extern unsigned int ammo_last_tint AT(0x40f8d4);   /* the tint last painted into a type 114 model's vertices (verified use) */
-void anim_copy_pose(void *from, void *to);   /* 0x1c18a8 (args from weapon_lob_for_creature's one call: the creature's animation, then the shot's; roles inferred) */
+int anim_copy_pose(void *from, void *to);    /* 0x1c18a8: 1 when it copied, else 0 (verified); args from weapon_lob_for_creature's one call: the creature's animation, then the shot's (roles inferred) */
 void ammo_contact(Actor *ammo, Actor *other);   /* 0x14f818: contact handler (args inferred) */
 void weapon_nearest_target(Actor *ammo);                /* 0x14a638 */
 int tangent_points_to_circle_xz(RwV3d *from, RwV3d *centre, RwV3d *out_a, RwV3d *out_b, float radius);   /* 0x1b9818 (args inferred) */
@@ -117,7 +117,7 @@ void weapon_orient_to_direction(Actor *actor, RwV3d *direction);   /* 0x14bf20 (
 void shot_smoke_streak(float size, float life, float delay, float growth, float alpha_rate, float u, float v, RwV3d *position, RwV3d *direction, unsigned char *colour, int drift_address);   /* 0x1df3f8 (verified: src/shot_smoke_streak.c); drift_address is 0 or the address of an RwV3d added to every corner's velocity; declared int because the definition compiles differently with a pointer parameter (verified), so callers cast; the floats are listed first because the callers write them first and the order of the arguments in a call changes the instruction order */
 int weapon_any_actor_near(RwV3d *position, int owner_is_kind7, float radius);   /* 0x14b548 (args inferred) */
 /* special_fx_spawn 0x1d4928: spawns a special-fx actor (ammo_release's after-effect); the integer arguments are AmmoRecord.fx_b and fx_a, then a position, a matrix and the projectile; the float is AmmoRecord.fx_scale (roles open). */
-void special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source);
+Actor *special_fx_spawn(float duration, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source);   /* 0x1d4928: returns the new actor (verified) */
 
 /* A spent cartridge (kind 0x1b actor; made by weapon_eject_shell), the
  * record at +0x168; ammo_cartridge_update bounces it on its floor. */

@@ -53,14 +53,34 @@ void *model_first_material(void *clump);   /* 0x1c2570: the clump's first materi
 int model_mesh_arrays(void *clump, void **geometry, int *vertex_count, void **vertices, void **normals,
                       int *triangle_count, void **triangles, void **tex_coords, void **matrix, int find_geometry);   /* 0x1c1ec8 */
 void *model_instance_copy(void *to, void *from);                       /* 0x1c2c38: a 0xc0-byte model record */
-void model_share_texture(void *a_clump, void *b_clump);                  /* 0x1c25c8 (args from vermin_state_orbit: the owner's clump, then the vermin's; roles open) */
+int model_share_texture(void *a_clump, void *b_clump);                   /* 0x1c25c8: 1 when it shared the texture, else 0 (verified); args from vermin_state_orbit: the owner's clump, then the vermin's (roles open) */
 char *model_name_get(void *object);                   /* 0x1d33c0 */
 
 void *model_nth_atomic_cb(void *atomic, int *search) AT(0x1709b0);   /* RpClumpForAllAtomics callback in the export's range of movie_finish_trigger (not written): for a rendered atomic with geometry, when search[1] == search[0] stores it in search[2] and stops, else counts it in search[1] (verified from the words) */
 void *model_atomic_at(void *clump, int index);   /* 0x170a00: the Nth rendered atomic of the clump, or 0 (verified) */
 void model_set_alpha(void *model, float alpha);   /* 0x1c2720 (arg types inferred from wave_draw) */
+void *model_set_material_cb(void *atomic, void *data);   /* 0x1c2630: RpClumpForAllAtomics callback of actor_fx_pipeline_set; data is its FxPipelineSetting (verified) */
+void *model_set_alpha_cb(void *atomic, float *alpha);   /* 0x1c26e8: callback of model_set_alpha: sets the alpha value of an atomic that has geometry (verified) */
+void *model_set_colour_cb(void *atomic, FxMaterialData *data);   /* 0x1c2748: callback of model_set_colour: sets the colour bytes (data->colour) of an atomic that has geometry (verified) */
+void *model_growth_cb(void *atomic, void *record);   /* 0x1c27e0: callback of model_apply_growth: for an unskinned atomic with geometry calls fx_static_attach(atomic, record); returns the atomic (verified) */
+void *actor_fx_pipeline_save_cb(void *atomic, void **out) AT(0x1c2858);   /* a routine the export merged into model_apply_growth's range (verified; not written): for an atomic with a pipeline word (atomic +0x6c) stores the atomic in out[0] and the word in out[1] and stops; else returns the atomic */
+void *actor_fx_pipeline_restore_cb(void *atomic, void *word) AT(0x1c28a0);   /* a routine the export merged into actor_fx_pipeline_save's range (verified; not written): for an atomic with geometry stores word at atomic +0x6c; returns the atomic */
+void *actor_fx_pipeline_save(void *clump);   /* 0x1c2878: the pipeline word of the first atomic that has one (inferred) */
+void actor_fx_pipeline_restore(void *clump, void *word);   /* 0x1c28b8 */
 void model_render(RwMatrix *matrix, void *model, int a2);   /* 0x1cfe18 (args inferred from wave_draw) */
 
 void model_set_colour(void *model, unsigned int colour);   /* 0x1c2790 (arg types inferred from wave_draw) */
+
+/* model_group_load's globals and callback (verified from its words; roles inferred). */
+extern char model_axis_pos_r[] AT(0x410518);   /* "+r": the axis names are six 2-character strings, 8 bytes apart ("+r" "+b" "+g" "-r" "-b" "-g"; a sign and a letter): model_group_load turns three of them per group into the rows of the group's axis matrix (r = +z, b = +y, g = -x; verified) */
+extern char model_axis_pos_b[] AT(0x410520);   /* "+b" */
+extern char model_axis_pos_g[] AT(0x410528);   /* "+g" */
+extern char model_axis_neg_r[] AT(0x410530);   /* "-r" */
+extern char model_axis_neg_b[] AT(0x410538);   /* "-b" */
+extern char model_axis_neg_g[] AT(0x410540);   /* "-g" */
+extern char model_file_extension[] AT(0x410510);   /* ".pc": the second argument of the path hook (verified) */
+extern int (*model_path_hook)(char *path, char *extension) AT_ABS(0x3dd110);   /* a function pointer model_group_load calls first, with the model's path and ".pc"; a nonzero result abandons the load (verified call; never set anywhere else, so its target and role are open) */
+extern AnimState model_load_anim AT(0x4819b0);   /* the AnimState model_group_load fills (group, clump) to ask anim_setup_callbacks and anim_find_frame_by_id about the new clump (verified) */
+void *model_scale_atomic_cb(void *atomic, float *scale) AT(0x1bebc8);   /* RpClumpForAllAtomics callback model_group_load passes with the group's scale (a separate routine in model_group_measure's export range; not written) */
 
 #endif

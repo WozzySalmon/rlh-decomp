@@ -131,6 +131,18 @@ void *RpGeometryLock(void *geometry, int mode);                            /* 0x
 void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
 void RpGeometryDestroy(void *geometry);                                    /* 0x21efd8 (result unused; iris_door_release) */
 void RpMaterialDestroy(void *material);                                    /* 0x21fa20 (result unused; iris_door_release) */
+/* Batch 43 of the matching run (model_create_mesh_clump; addresses from the export, roles inferred from RenderWare's API). */
+void *RpMaterialCreate(void);                                              /* 0x21f970 */
+void *RpGeometryCreate(int vertex_count, int triangle_count, unsigned int flags);   /* 0x21dfd8: 0 on failure */
+void *RpGeometryTriangleSetVertexIndices(void *geometry, void *triangle, unsigned int a, unsigned int b, unsigned int c);   /* 0x21ee18 */
+void *RpGeometryTriangleSetMaterial(void *geometry, void *triangle, void *material);   /* 0x21ee30 */
+void *rw_vertices_bounding_sphere(void *morph_target, void *sphere);       /* 0x21db30: the export's name; fills *sphere (centre, radius) from the morph target's vertices (inferred) */
+void *RpClumpCreate(void);                                                 /* 0x21d468 */
+void *RpAtomicCreate(void);                                                /* 0x21c380 */
+void RpAtomicSetFrame(void *atomic, void *frame);                          /* 0x21d2a8 */
+void RpAtomicSetGeometry(void *atomic, void *geometry, int flags);         /* 0x21d720 */
+void *RpClumpAddAtomic(void *clump, void *atomic);                         /* 0x21d368 */
+void *RpMaterialSetTexture(void *material, void *texture);                    /* 0x21faa0: returns the material, or 0 on failure (inferred; model_share_texture tests it) */
 void *RpGeometryForAllMaterials(void *geometry, void *callback, void *data);   /* 0x21eeb8: calls callback(material, data) for each material (verified use: model_for_each_material) */
 void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /* 0x23f470 */
 RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
@@ -138,6 +150,7 @@ RwBBox *RwBBoxAddPoint(RwBBox *box, RwV3d *point);                         /* 0x
 void RpWorldForAllMaterials(void *world, void *callback, void *data);       /* 0x224430 */
 void rw_sky2_sector_add_light_to_vu_buffer(void *light, RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x233c80 (args from world_lights_for_atomic) */
 void RpClumpForAllAtomics(void *clump, void *callback, void *data);        /* 0x21d230: every caller ignores the result (RenderWare returns the clump) */
+void *RpClumpStreamRead(void *stream);                                         /* 0x21c598: the clump read from the stream (inferred; model_group_load) */
 void *RpClumpClone(void *clump);                                           /* 0x21c490 */
 void RtAnimAnimationDestroy(void *animation);                              /* 0x216b18: frees an RtAnim animation (result unused by clip_table_free_group; inferred) */
 void *RpClumpDestroy(void *clump);
@@ -369,4 +382,13 @@ void rw_sky2_node_callback_7(void) AT(0x236f70);   /* unnamed in the export: the
 RwV3d *RwV3dNormalize(RwV3d *out, RwV3d *in);   /* 0x23f378: returns out (inferred; the caller ignores it) */
 void *rw_material_list_get_material(void *list, int index);   /* 0x220168: the list is a geometry's at +0x20 (verified use: hud_scope_models_draw) */
 int RwStreamRead(void *stream, void *buffer, int size);   /* 0x23e498: the bytes read (inferred from squad_load) */
+
+/* Batch 44 of the matching run: RenderWare's stream calls as the animation stream callbacks make them (arguments verified from the words; results are tested against 0 only). */
+int rw_stream_read_words_swapped(void *stream, void *buffer, int size);   /* 0x23b378 */
+int rw_stream_read_data_checked(void *stream, void *buffer, int size);    /* 0x23b458 */
+int rw_stream_read_raw_checked(void *stream, void *buffer, int size);     /* 0x23b408 */
+int rw_stream_write_words_swapped(void *stream, void *buffer, int size);  /* 0x23b268 */
+int rw_stream_write_data(void *stream, void *buffer, int size);           /* 0x23b350 */
+int rw_stream_write_raw(void *stream, void *buffer, int size);            /* 0x23b328 */
+
 #endif

@@ -27,7 +27,30 @@ typedef struct StdKeyFrame {
     char pad_24[0x0c];           /* +0x24 open */
 } StdKeyFrame;
 void RpHAnimStdKeyFrameAdd(StdKeyFrame *out, StdKeyFrame *a, StdKeyFrame *b);
+void RpHAnimStdKeyFrameMulRecip(StdKeyFrame *a, StdKeyFrame *b);   /* 0x214708: arguments from the call (verified) */
 
 void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey *b);   /* 0x1d2048 */
+
+
+void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key);   /* 0x1d2e38: the scheme's key-to-matrix callback */
+void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t);   /* 0x1d2578 */
+void anim_compressed_key_blend(void) AT(0x1d2388);          /* the scheme's second callback (unnamed in the export; no file defines it): arguments open */
+void anim_compressed_key_stream_size(void) AT(0x1d2b38);    /* the scheme's stream-size callback (unnamed in the export; no file defines it): arguments open */
+void anim_compressed_key_mul_recip(CompressedKey *a, CompressedKey *b);   /* 0x1d2770: a and b are decoded, multiplied by the reciprocal and packed back (verified) */
+int RtAnimRegisterInterpolationScheme(void *scheme);         /* 0x216568: the scheme table (id, key size, eight callbacks); the result is passed on (inferred) */
+int anim_register_compressed_key_scheme(void);               /* 0x1d2f58: registers scheme 2 (24-byte keys); returns the registration's result (inferred) */
+
+/* Batch 44 of the matching run: the compressed-key scheme's animation, as its stream callbacks and
+ * anim_compressed_key_mul_recip see it. RenderWare's RtAnimAnimation, with the key array at +0x10. */
+typedef struct CompressedKeyAnim {
+    int scheme;                  /* +0x00 open (RenderWare's type id; not read by the stream callbacks) */
+    int count;                   /* +0x04 number of keys (verified: stream_read, stream_write loop bound) */
+    int flags;                   /* +0x08 open */
+    float duration;              /* +0x0c open (RenderWare's duration; not read here) */
+    CompressedKey *keys;         /* +0x10 the 0x18-byte keys (verified) */
+} CompressedKeyAnim;
+/* The stream callbacks keep the key's previous-key pointer at +0x00 (the first word, which CompressedKey calls unknown_00): on the stream it is an index. */
+CompressedKeyAnim *anim_compressed_key_stream_read(void *stream, CompressedKeyAnim *anim);    /* 0x1d2b48: allocates and reads the keys, turning each previous-key index back into a pointer; the animation, or 0 on failure (verified shape) */
+int anim_compressed_key_stream_write(CompressedKeyAnim *anim, void *stream);   /* 0x1d2cd8: writes the keys, previous-key pointers as indices; 1 on success, 0 on failure (result type inferred) */
 
 #endif

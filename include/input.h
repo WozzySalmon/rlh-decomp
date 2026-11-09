@@ -93,7 +93,17 @@ int scePadGetReqState(int port, int slot);
 int scePadRead(int port, int slot, unsigned char *data);
 int scePadInfoMode(int port, int slot, int term, int offs);
 void pad_handle_state_change(int port, int a, int b);   /* 0x1ac1f0 */
+int scePadSetMainMode(int port, int slot, int offs, int lock);   /* Sony's: (port, slot, 1 = analog, 2 = changeable / 3 = locked) as pad_handle_state_change calls it */
+int scePadInfoAct(int port, int slot, int actuator, int term);   /* Sony's: with actuator -1, how many actuators the pad has */
+int scePadSetActAlign(int port, int slot, unsigned char *data);   /* Sony's */
+int scePadInfoPressMode(int port, int slot);                      /* Sony's */
+int scePadEnterPressMode(int port, int slot);                     /* Sony's */
 
+
+void pad_init_ports(void);                   /* 0x1ab5e0: initialises libpad and opens both ports (verified, the port's note) */
+int pad_wait_state_settled(int port);        /* 0x1ab7a8: polls scePadGetState until the port is found, disconnected or stable; 0 on an error state (the port's note; the result is used by nothing here) */
+void pad_wait_all_ports_settled(void);       /* 0x1ab8d8 */
+void pad_close_all_ports(void);              /* 0x1ac7f0 */
 void pad_clear_button_state(int port);       /* 0x1ab520 */
 void pad_clear_analog_state(int port);       /* 0x1ab550 */
 void pad_clear_connection_state(int port);   /* 0x1ab5b8 */

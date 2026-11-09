@@ -26,4 +26,6 @@ typedef struct MusicCue {
 extern MusicCue music_cues[3] AT(0x3bc9a0);
 extern MusicTrack music_tracks[] AT(0x410748);
 
+void music_cues_clear(void);   /* 0x1d9138: clears the mode of the three cues (verified) */
+
 #endif
