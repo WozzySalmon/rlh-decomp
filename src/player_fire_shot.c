@@ -1,0 +1,238 @@
+/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 511 words differ, ours 551 words, original 563; same frame (464) and the same early code; ours spills the player's data-block pointer where the original keeps it in s6, and the register use drifts from there). the scoped weapon's view (inferred): the first call starts the scope view (saves the camera, aims it along the player's target or the weapon's facing), every call turns the view by the stick or buttons, zooms it with buttons 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the scope readout block (scope_view) and tells the weapon (messages 0x13, 100, and 99 to fire, 0x60 when it can't). Always returns 1. */
+#include "player.h"
+#include "light.h"
+#include "chase.h"
+#include "input.h"
+#include "hud.h"
+#include "camera_scene.h"
+#include "sound.h"
+#include "attach.h"
+
+OWN(0x40f738, int scope_view_active);
+OWN(0x40f740, int player_scope_view_flag);
+OWN(0x40f7b0, int scope_start_done);       /* the zeroing of scope_start_velocity has been done (inferred) */
+OWN(0x40f7a8, float scope_yaw);            /* degrees, -180 to 180 (verified use) */
+OWN(0x40f7ac, float scope_pitch);          /* degrees, -45 to 45 (verified use) */
+OWN(0x40f7b4, int scope_fov_ready);        /* scope_fov has been read from the camera (inferred) */
+OWN(0x4111f4, float scope_fov);            /* the scope view's current view angle, degrees (verified use) */
+
+static __inline__ void normalize_vu0(float v[4])
+{
+    __asm__ __volatile__(
+        "lqc2 $vf5, %0\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, %0"
+        : "+m"(*(float (*)[4])v));
+}
+
+/* The original reaches the player's and the weapon's data blocks (from +0x168) by a base pointer: offsets below are from that base. */
+#define DATA(base, offset, type) (*(type *)((char *)(base) + (offset)))
+#define SCOPE_FLOAT(offset) (*(float *)((char *)&scope_view + (offset)))
+
+int player_fire_shot(Player *p, int buttons, RwV3d *pos, float range)
+{
+    char *pd = (char *)p + 0x168;
+    Weapon *w = DATA(pd, 0x74, Weapon *);
+    char *wd = (char *)w + 0x168;
+    float dir[4];
+    float tmp[4];
+    float vec[4];
+    RwMatrix pitched;
+    RwMatrix yawed;
+    float shot[20];
+    int reply;
+    float sin_fov, pitch_in, yaw_in, fov;
+    int alt, spent;
+
+    if (scope_start_done == 0) {
+        scope_start_velocity.z = 0.0f;
+        scope_start_velocity.x = 0.0f;
+        scope_start_done = 1;
+        scope_start_velocity.y = 0.0f;
+    }
+    player_scope_view_flag = (DATA(wd, 0x1c, unsigned int) >> 14) & 1;
+    if (scope_view_active == 0) {
+        scope_view_active = 1;
+        if (player_scope_view_flag == 0) {
+            set_ambient_colour(1, 0.0f, 1.0f, 0.0f);
+            light_set_shot_flag();
+        }
+        scope_pitch = 0.0f;
+        default_view_window = game_camera.fov;
+        scope_yaw = 0.0f;
+        camera_eye_position((RwV3d *)dir, &game_camera);
+        scope_saved_eye.x = dir[0];
+        scope_saved_eye.y = dir[1];
+        scope_saved_eye.z = dir[2];
+        matrix_copy(scope_saved_view, game_camera.view);
+        camera_set_view_window(&game_camera, 0, range, range, 1.4285715f);
+        p->actor.velocity.x = scope_start_velocity.x;
+        p->state = 1;
+        p->actor.velocity.y = scope_start_velocity.y;
+        p->actor.velocity.z = scope_start_velocity.z;
+        if (p->target != 0) {
+            actor_send_message(p->target, (Actor *)p, 0x7e, (int)tmp, 0);
+            vec[0] = tmp[0] - pos->x;
+            vec[1] = tmp[1] - pos->y;
+            vec[2] = tmp[2] - pos->z;
+            normalize_vu0(vec);
+            dir[0] = vec[0];
+            dir[1] = vec[1];
+            dir[2] = vec[2];
+        } else {
+            float *src;
+
+            if (w->actor.attach != 0)
+                src = (float *)((char *)path_point_position(w->actor.attach) + 32);
+            else
+                src = &w->actor.forward.x;
+            tmp[0] = src[0];
+            tmp[1] = src[1];
+            tmp[2] = src[2];
+            tmp[1] = 0.0f;
+            normalize_vu0(tmp);
+            dir[0] = tmp[0];
+            dir[1] = tmp[1];
+            dir[2] = tmp[2];
+        }
+        matrix_from_direction(&scope_base_view, (RwV3d *)dir);
+    }
+    if (scope_fov_ready == 0) {
+        scope_fov = camera_fov(&game_camera);
+        scope_fov_ready = 1;
+    }
+    sin_fov = sin_table[(int)(scope_fov * 2048.0f / 360.0f) & 0x7ff];
+    pitch_in = 0.0f;
+    yaw_in = 0.0f;
+    if (buttons & 0x1000) {
+        pitch_in = (float)pad_stick_y * 0.0078125f;
+        yaw_in = (float)-pad_stick_x * 0.0078125f;
+    } else {
+        if (buttons & 4)
+            pitch_in = -1.0f;
+        else if (buttons & 8)
+            pitch_in = 1.0f;
+        if (buttons & 0x10)
+            yaw_in = 1.0f;
+        else if (buttons & 0x20)
+            yaw_in = -1.0f;
+    }
+    scope_yaw = scope_yaw + yaw_in * 30.0f * 0.033333335f * sin_fov;
+    if (scope_yaw > 180.0f)
+        scope_yaw = -180.0f;
+    else if (scope_yaw < -180.0f)
+        scope_yaw = 180.0f;
+    scope_pitch = scope_pitch + pitch_in * 30.0f * 0.033333335f * sin_fov;
+    if (scope_pitch > 45.0f)
+        scope_pitch = 45.0f;
+    else if (scope_pitch < -45.0f)
+        scope_pitch = -45.0f;
+    matrix_rotate_y(&yawed, &scope_base_view, scope_yaw * 0.017453292f);
+    matrix_rotate_x(&pitched, &yawed, scope_pitch * 0.017453292f);
+    pitched.right.x = -pitched.right.x;
+    pitched.right.y = -pitched.right.y;
+    pitched.right.z = -pitched.right.z;
+    pitched.at.x = -pitched.at.x;
+    pitched.at.y = -pitched.at.y;
+    pitched.at.z = -pitched.at.z;
+    dir[0] = pitched.at.x;
+    dir[1] = pitched.at.y;
+    dir[2] = pitched.at.z;
+    fov = scope_fov;
+    if (buttons & 0x100000)
+        fov = scope_fov - 1.0f;
+    else if (buttons & 0x200000)
+        fov = scope_fov + 1.0f;
+    if (fov < 2.865f)
+        fov = 2.865f;
+    else if (fov > 90.0f)
+        fov = 90.0f;
+    if (fov != camera_fov(&game_camera))
+        camera_set_view_window(&game_camera, 0, fov, fov, 1.4285715f);
+    scope_fov = fov;
+    camera_set_view_rows(&game_camera, &pitched);
+    camera_place_at_point(&game_camera, pos);
+    SCOPE_FLOAT(0x00) = pos->x;
+    SCOPE_FLOAT(0x04) = pos->y;
+    SCOPE_FLOAT(0x08) = pos->z;
+    camera_forward_vector((RwV3d *)dir, &game_camera);
+    scope_forward[0] = dir[0];
+    scope_forward[1] = dir[1];
+    scope_forward[2] = dir[2];
+    camera_right_vector((RwV3d *)dir, &game_camera);
+    SCOPE_FLOAT(0x20) = dir[0];
+    SCOPE_FLOAT(0x24) = dir[1];
+    SCOPE_FLOAT(0x28) = dir[2];
+    SCOPE_FLOAT(0x5c) = 1.0f / sin_fov;
+    SCOPE_FLOAT(0x60) = fov * 0.017453292f;
+    scope_view.angle_a = scope_pitch;
+    scope_view.angle_b = 180.0f - atan2f(scope_forward[0], scope_forward[2]) * 57.295776f;
+    reply = 0;
+    actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x13, (int)&reply, 0);
+    if (reply > 0)
+        scope_view.ready = 1.0f - DATA(wd, 0xc8, float) * DATA(wd, 0x40, float);
+    else
+        scope_view.ready = 0.0f;
+    actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 100, (int)&scope_view, 0);
+    if ((buttons & 0x20040) == 0)
+        return 1;
+    w = DATA(pd, 0x74, Weapon *);
+    wd = (char *)w + 0x168;
+    alt = 0;
+    if ((buttons & 0x40) == 0)
+        alt = (DATA(wd, 0x1c, unsigned int) & 0x10) != 0;
+    spent = 0;
+    if (alt == 0) {
+        if (DATA(wd, 0x1c, unsigned int) & 8) {
+            if (DATA(wd, 0x48, int) > 0) {
+                if (DATA(wd, 0x48, int) <= DATA(wd, 0xd0, int))
+                    goto decided;
+            } else {
+                goto read_wait;
+            }
+        }
+        goto read_wait;
+    } else {
+        if (DATA(wd, 0x1c, unsigned int) & 8) {
+            if (DATA(wd, 0x78, int) > 0) {
+                if (DATA(wd, 0x78, int) <= DATA(wd, 0xd4, int))
+                    goto decided;
+            } else {
+                goto read_alt_wait;
+            }
+        }
+        goto read_alt_wait;
+    }
+read_wait:
+    spent = DATA(wd, 0xc8, float) <= 0.0f;
+    goto decided;
+read_alt_wait:
+    spent = DATA(wd, 0xcc, float) <= 0.0f;
+decided:
+    if (reply == 0) {
+        actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x60, 0, 0);
+    } else if (spent && (scope_view.target == 0 || scope_view.target->type != 6)) {
+        shot[0] = pos->x;
+        shot[1] = pos->y;
+        shot[2] = pos->z;
+        shot[4] = SCOPE_FLOAT(0x30);
+        shot[5] = SCOPE_FLOAT(0x34);
+        shot[6] = SCOPE_FLOAT(0x38);
+        shot[8] = SCOPE_FLOAT(0x40);
+        shot[9] = SCOPE_FLOAT(0x44);
+        shot[10] = SCOPE_FLOAT(0x48);
+        shot[12] = scope_forward[0];
+        shot[13] = scope_forward[1];
+        shot[14] = scope_forward[2];
+        *(Actor **)&shot[16] = scope_view.target;
+        *(int *)&shot[17] = alt;
+        actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 99, (int)shot, 0);
+    }
+    return 1;
+}
