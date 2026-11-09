@@ -1,0 +1,224 @@
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 470 words differ, ours 459 words, original 480; the first 0x90 bytes match but for scheduling, then the order of the stores around the phase test and every later block differs: the reading of what it does is complete, the exact source forms (where the original keeps vec temporaries in the 0x110-byte frame) are not found).
+ * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
+ * (the port's note, inferred). Works out the flat unit direction to the
+ * player and the boss's own forward axis (read through its attach record's
+ * matrix when it has one), and asks the player message 113 (answer in a
+ * local). Its aim is the forward axis, or in phase 3 the forward axis x 15
+ * plus the direction to the player; flattened (y = 0) and made a unit vector
+ * on VU0. Its reach is the armour record's word +8 (x 1.5 outside phase 3)
+ * plus the body radius. It traces a ray 0.5 above the boss along the aim:
+ * on a world hit it stops a radius short of the hit and reflects the aim in
+ * the surface; else a segment query (limit 2.0, mode 26) for an actor other
+ * than the player turns the aim round, and the boss moves one reach along it.
+ * It then follows the player's position (last_pos), sets the body there, faces
+ * along the aim (matrix_from_direction, flags2 0x40000) and, if the player's
+ * answer was 0: within 2.0 of the player hits it twice (message 10: {1, 12, 0}
+ * then the armour's word +0xa4 x 100 + 0.5 as damage), raises
+ * boss5c_timer to 1.5 at least and goes to phase 4; in phase 3 within 3.0 and
+ * facing the player (dot > 0.99) sets phase 4 and boss5c_timer to
+ * 4.5 / (1.5 x reach x 30) (inferred). */
+#include "creature_update.h"
+#include "camera_actor.h"
+#include "collision.h"
+#include "attach.h"
+#include "gameplay.h"
+#include "player.h"
+#include "body.h"
+#include "maths.h"
+
+/* The original's locals are one 0x110-byte frame in 16-byte slots, reused by it for different things (verified: the
+ * offsets in the disassembly); V(offset) is the vector at a slot offset, the way ammo_detonate.c does. */
+#define V(off) ((RwV3d *)((char *)frame + (off)))
+#define BOSS V(0x00)         /* the boss's position, then moved along the aim */
+#define PLAYER V(0x10)       /* the player's position */
+#define TOWARD V(0x20)       /* the flat unit direction to the player */
+#define FORWARD V(0x30)      /* the boss's forward axis; the first unit vector's scratch slot is here too */
+#define AIM V(0x40)          /* the aim, a flat unit vector */
+#define END V(0x50)          /* the end of the trace; the aim's unit vector's scratch is here too */
+#define SCALED V(0x60)       /* the aim x a length; the world hit's point */
+#define HIT_NORMAL V(0x70)   /* the world hit's normal */
+#define START V(0x80)        /* the trace's start; the new facing's matrix is here (0x80 to 0xc0) */
+#define END2 V(0x90)
+#define AT3 V(0xa0)
+#define AIM_COPY V(0xb0)
+
+/* camera_vu0_normalize's instructions on a vector copied through an aligned scratch slot reached by a register,
+ * and back (verified: the original does it). A macro, so the slot pointer is a variable of its own (a pointer
+ * parameter is folded into every access and the register-based y and z stores of the original are lost). */
+#define UNIT_VECTOR(vec, slot)                          \
+    do {                                                \
+        RwV3d *t = (slot);                              \
+        t->x = (vec)->x;                                \
+        t->y = (vec)->y;                                \
+        t->z = (vec)->z;                                \
+        __asm__ __volatile__(                           \
+            "lqc2 $vf5, 0(%0)\n\t"                       \
+            "vmul.xyz $vf4, $vf5, $vf5\n\t"             \
+            "vaddy.x $vf4, $vf4, $vf4\n\t"              \
+            "vaddz.x $vf4, $vf4, $vf4\n\t"              \
+            "vrsqrt Q, $vf0w, $vf4x\n\t"                \
+            "vwaitq\n\t"                                \
+            "vmulq.xyz $vf5, $vf5, Q\n\t"               \
+            "vnop\n\t"                                  \
+            "sqc2 $vf5, 0(%0)\n\t"                      \
+            : : "r"(t) : "memory");                     \
+        (vec)->x = t->x;                                \
+        (vec)->y = t->y;                                \
+        (vec)->z = t->z;                                \
+    } while (0)
+
+/* maths.h's vu0_distance with its two scratch vectors in the frame's slots, reached by registers (verified) */
+static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
+{
+    float r;
+
+    ta->x = a->x;
+    ta->y = a->y;
+    ta->z = a->z;
+    tb->x = b->x;
+    tb->y = b->y;
+    tb->z = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $8, $vi22\n\t"
+        "mtc1 $8, %0"
+        : "=f"(r) : "r"(ta), "r"(tb) : "$8", "memory");
+    return r;
+}
+
+void boss5c_attack(Creature *creature)
+{
+    Actor *self = (Actor *)creature;
+    char *block = (char *)creature + 0x168;
+    float frame[68] __attribute__((aligned(16)));
+    RwV3d *p;
+    float reach, radius, dist;
+    Actor *found;
+    int *answer = (int *)&frame[64];
+
+    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+    BOSS->x = p->x;
+    BOSS->y = p->y;
+    BOSS->z = p->z;
+    p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+    PLAYER->x = p->x;
+    PLAYER->y = p->y;
+    PLAYER->z = p->z;
+    TOWARD->x = PLAYER->x - BOSS->x;
+    TOWARD->y = 0.0f;
+    TOWARD->z = PLAYER->z - BOSS->z;
+    UNIT_VECTOR(TOWARD, FORWARD);
+    if (creature->attach)
+        p = (RwV3d *)((char *)path_point_position(creature->attach) + 32);
+    else
+        p = &self->forward;
+    FORWARD->x = p->x;
+    FORWARD->y = p->y;
+    FORWARD->z = p->z;
+    actor_send_message(controlled_actor, self, 113, (int)answer, 0);
+    if (*(int *)(block + 0xf0) == 3) {
+        SCALED->x = FORWARD->x * 15.0f;
+        SCALED->y = FORWARD->y * 15.0f;
+        SCALED->z = FORWARD->z * 15.0f;
+        END->x = SCALED->x + TOWARD->x;
+        END->y = SCALED->y + TOWARD->y;
+        END->z = SCALED->z + TOWARD->z;
+        AIM->y = 0.0f;
+        AIM->x = END->x;
+        AIM->z = END->z;
+        UNIT_VECTOR(AIM, END);
+        reach = creature->armor->field_08;
+    } else {
+        AIM->x = FORWARD->x;
+        AIM->y = 0.0f;
+        AIM->z = FORWARD->z;
+        UNIT_VECTOR(AIM, END);
+        reach = creature->armor->field_08 * 1.5f;
+    }
+    radius = body_radius(self);
+    BOSS->y = BOSS->y + 0.5f;
+    START->x = BOSS->x;
+    START->y = BOSS->y;
+    START->z = BOSS->z;
+    SCALED->x = AIM->x * (reach + radius);
+    SCALED->y = AIM->y * (reach + radius);
+    SCALED->z = AIM->z * (reach + radius);
+    END->x = BOSS->x + SCALED->x;
+    END->y = BOSS->y + SCALED->y;
+    END->z = BOSS->z + SCALED->z;
+    END2->x = END->x;
+    END2->y = END->y;
+    END2->z = END->z;
+    if (collision_trace_ray_surface(START, END2, V(0x60), HIT_NORMAL, 0, 0, 0, -1)) {
+        END2->x = radius * AIM->x;
+        END2->y = radius * AIM->y;
+        END2->z = radius * AIM->z;
+        START->x = SCALED->x - END2->x;
+        START->y = SCALED->y - END2->y;
+        START->z = SCALED->z - END2->z;
+        AT3->x = HIT_NORMAL->x;
+        AT3->y = HIT_NORMAL->y;
+        AT3->z = HIT_NORMAL->z;
+        AIM_COPY->x = AIM->x;
+        AIM_COPY->y = AIM->y;
+        AIM_COPY->z = AIM->z;
+        vec3_reflect(END2, AT3, AIM_COPY);
+        AIM->x = END2->x;
+        AIM->y = END2->y;
+        AIM->z = END2->z;
+    } else {
+        found = actor_segment_query(2.0f, self, BOSS, END, START, 26);
+        if (found && found != controlled_actor) {
+            AIM->x = -AIM->x;
+            AIM->y = -AIM->y;
+            AIM->z = -AIM->z;
+        }
+        SCALED->x = reach * AIM->x;
+        SCALED->y = reach * AIM->y;
+        SCALED->z = reach * AIM->z;
+        BOSS->x = BOSS->x + SCALED->x;
+        BOSS->y = BOSS->y + SCALED->y;
+        BOSS->z = BOSS->z + SCALED->z;
+    }
+    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+    self->last_pos.x = p->x;
+    self->last_pos.y = p->y;
+    self->last_pos.z = p->z;
+    BOSS->y = self->last_pos.y;
+    actor_set_body_position(self, BOSS);
+    self->flags2 |= 0x40000;
+    matrix_from_direction((RwMatrix *)START, AIM);
+    self->right = START[0];
+    self->up = START[1];
+    self->forward = START[2];
+    dist = distance_via(BOSS, PLAYER, V(0xe0), V(0xf0));
+    if (*answer)
+        return;
+    if (dist < 2.0f) {
+        int *hit = (int *)&frame[48];
+
+        hit[0] = 1;
+        hit[1] = 12;
+        hit[2] = 0;
+        actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+        hit[0] = (int)(*(float *)(block + 0xa4) * 100.0f + 0.5f);
+        hit[1] = 0;
+        hit[2] = 0;
+        actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+        if (boss5c_timer < 1.5f)
+            boss5c_timer = 1.5f;
+        *(int *)(block + 0xf0) = 4;
+    } else if (*(int *)(block + 0xf0) == 3 && dist < 3.0f) {
+        if (TOWARD->x * FORWARD->x + TOWARD->y * FORWARD->y + TOWARD->z * FORWARD->z > 0.99f) {
+            *(int *)(block + 0xf0) = 4;
+            boss5c_timer = 4.5f / (reach * 1.5f * 30.0f);
+        }
+    }
+}
