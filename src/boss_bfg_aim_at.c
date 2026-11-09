@@ -1,4 +1,4 @@
-/* boss_bfg_aim_at 0x10c958: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 90 words, original 90; it returns `out`; what differs is float register numbers, the order of the loads after the call and of the stores of the chosen point).
+/* boss_bfg_aim_at 0x10c958: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 90 words, original 90; the same instructions and registers, but the argument setup for tangent_points_to_circle_xz (a1 = from, f12 = y, a0 = &p1) is scheduled between the p2.y and p2.z stores, where the original has the three p2 stores first).
  * Writes into *out one of the two tangent points from the boss's position (the attach point's when attached) to the
  * circle at `to` of radius `y` (tangent_points_to_circle_xz, the second point being the boss's position, or the
  * attach matrix's row at +32, when attached): the one nearer to `ref` in the ground plane (x and z). Returns out
@@ -11,20 +11,23 @@ RwV3d *boss_bfg_aim_at(RwV3d *out, Creature *boss, RwV3d *from, RwV3d *to, float
 {
     RwV3d p1, p2, t1, t2, d1, d2;
     RwV3d *p;
-    float x;
+    register float x __asm__("$f1");   /* the second point's x, loaded in each arm and stored at the join, in the original's register (verified) */
+    register float z __asm__("$f1");   /* its z, reusing $f1 once x is stored (verified) */
 
     p = boss->attach ? actor_target_position(boss->attach) : &boss->pos;
     p1.x = p->x; p1.y = p->y; p1.z = p->z;
     if (boss->attach) {
         p = (RwV3d *)((char *)path_point_position(boss->attach) + 32);
         x = p->x;
+        p2.x = x;
     } else {
         p = (RwV3d *)((char *)boss + 128);
         x = p->x;
+        p2.x = x;
     }
+    z = p->z;
     p2.y = p->y;
-    p2.z = p->z;
-    p2.x = x;
+    p2.z = z;
     tangent_points_to_circle_xz(&p1, from, &t1, &t2, y);
     d1.x = t1.x - to->x; d1.y = t1.y - to->y; d1.z = t1.z - to->z;
     d2.x = t2.x - to->x; d2.y = t2.y - to->y; d2.z = t2.z - to->z;
