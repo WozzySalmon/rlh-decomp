@@ -1,9 +1,12 @@
-/* aim_trace_world_line 0x1a07b8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 87 words, original 87; the address of aim_trace_infinity is built in v0 here and v1 in the original, the words are otherwise equal).
+/* aim_trace_world_line 0x1a07b8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * Casts the ray under screen position (x, y) through the world (verified: disassembly): the screen position goes to
  * camera_screen_pos_to_near_far_points for the ray's two points, then every atomic the ray passes is offered to
  * aim_trace_intersection_callback, which keeps the nearest (its distance is a fraction of the ray). On a hit the hit
  * point is start + distance x (end - start), else the end point; written to *point_out. Returns the atomic hit or 0.
- * The original builds the points in 16-byte stack vectors (start, end, difference, scaled, sum), so does the C. */
+ * The original builds the points in 16-byte stack vectors (start, end, difference, scaled, sum), so does the C.
+ * camera_screen_pos_to_near_far_points returns a value in v0 (verified: its disassembly ends with daddu v0,s2,zero;
+ * aim_trace.h says so since 2026-11-09), and the original's v0 being busy after the call is what puts the address
+ * of aim_trace_infinity in v1 rather than v0 (verified: the match). */
 #include "aim_trace.h"
 
 typedef struct AimVec { float x, y, z, w; } AimVec;   /* the original's vector temporaries take 16 bytes of stack each (verified: frame layout) */
