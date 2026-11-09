@@ -1,4 +1,4 @@
-/* camera_init 0x115060: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 92 words, original 96; the original copies the forward vector to the stack and then to the aligned vector with loads it does not forward, through a pointer, ours forwards the registers; the VU0 length, asinf and the globals are right). init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position it starts at into words 46-48 (the attached point's, or its own), takes the pitch of its forward axis (the attached matrix's third row, or its own) as asinf(y / length) in degrees into word 49, then (unless disabled, state 2) sets the state to 0, or 1 for class 0x44 'D' which also sets itself up (camera_setup). Always: word 44 takes word 1, no scene camera is in force or released, and a blend is finished at once (verified: the stores and calls; roles inferred). */
+/* camera_init 0x115060: UNCHECKED (match_check.py: NO MATCH, 42 words differ, ours 96 words, original 96; the first component of the forward vector is copied in each arm of the attach test and the aligned copy goes through a pointer, as the original's do, but the registers still differ (a.x loads into f0 against the original's f1, the forward pointer sits in v1 against v0) and the original re-reads the state after setting it to 1 where ours keeps it in a register; the VU0 length, asinf and the globals are right). init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position it starts at into words 46-48 (the attached point's, or its own), takes the pitch of its forward axis (the attached matrix's third row, or its own) as asinf(y / length) in degrees into word 49, then (unless disabled, state 2) sets the state to 0, or 1 for class 0x44 'D' which also sets itself up (camera_setup). Always: word 44 takes word 1, no scene camera is in force or released, and a blend is finished at once (verified: the stores and calls; roles inferred). */
 #include "camera_actor.h"
 #include "camera_blend.h"
 #include "system.h"
@@ -46,9 +46,19 @@ void camera_init(Actor *actor)
         w->start_pos.x = (attach ? actor_target_position(attach) : &actor->pos)->x;
         w->start_pos.y = (ACTOR_FIELD(actor, void *, 0xa4) ? actor_target_position(ACTOR_FIELD(actor, void *, 0xa4)) : &actor->pos)->y;
         w->start_pos.z = (ACTOR_FIELD(actor, void *, 0xa4) ? actor_target_position(ACTOR_FIELD(actor, void *, 0xa4)) : &actor->pos)->z;
-        forward = ACTOR_FIELD(actor, void *, 0xa4) ? &path_point_position(ACTOR_FIELD(actor, void *, 0xa4))->at : &actor->forward;
-        copy_v3(&a, forward);
-        copy_v3(&dir, &a);
+        if (ACTOR_FIELD(actor, void *, 0xa4)) {
+            forward = &path_point_position(ACTOR_FIELD(actor, void *, 0xa4))->at;
+            a.x = forward->x;
+        } else {
+            forward = &actor->forward;
+            a.x = forward->x;
+        }
+        a.y = forward->y;
+        a.z = forward->z;
+        {
+            RwV3d *d = &dir;
+            copy_v3(d, &a);
+        }
         length = vu0_aligned_length(&dir);
         w->spline_angle = asinf(a.y / length) * 57.295776f;
         if (w->state != 2) {
