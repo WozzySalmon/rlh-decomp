@@ -9,6 +9,29 @@ marked unchecked. Sonnet helpers in rounds of five, one batch each, as in the he
 - `brief.md`: what each helper is given.
 - `results/BB.md`: each batch's verdicts, header changes and lessons, by its helper.
 
+## The result (2026-11-09)
+
+All 1144 functions were tried, in 13 rounds over two days:
+- **851 match byte for byte** and are done (74% of the functions; 110 KB of their 316 KB, as the matched ones are
+  small: median 76 bytes).
+- **293 don't.** Each is kept in `src/`, marked UNCHECKED, with what differs on its first line and in its batch's
+  `results/BB.md`. By words different: 37 are 1-5 off, 66 are 6-20, 103 are 21-100, 77 are 101-500 and 10 are over
+  500 (the big ones, median 2.9 KB).
+- None is NOT-C: `game_exit`, the only one, matches since round 13.
+- With the matching trial's six, 857 of the 1150 files whose header names `match_check.py` match. Every file builds
+  and links in both builds. No replay-checked file's code changed without a SAME from `swap_check.py --reaching`.
+
+What it took: the game's own assembler (below); the lead's prototype fixes, since a wrong `void` return or a missing
+argument was often the only thing between a file and MATCH (a helper's scratch copy showed it); `names_check.py`
+(one name per address, one prototype per function, from round 7); and no `"+r"` in inline asm (round 12).
+
+Open, for a second pass (each round's section says more):
+- The 293 NO MATCH, the 37 within 5 words first, and batch 11's three big functions that got only a few runs.
+- Six older files still use `"+r"` in inline asm (three replay-checked): rewrite them before one breaks.
+- `names_check.py`'s 16 older two-name addresses; record groups that should each be one struct (`matanim`,
+  `item_table`, `BspPolygon`, `CheatInput`/`CheatEntry`, `MovieMpeg` with `IpuRing`, `TweakerPacket`/`TweakerCommand`).
+- The empty `asm volatile("")` that keeps a call from becoming a tail call, in four files.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
@@ -213,6 +236,27 @@ lists nothing new. The lead's changes:
 - `tweaker_process_script` is at 0x1e1350 (the export); `tweaker.h`'s comment said 0x1e1480, inside it.
 - Open: `BspPolygon` is an int, three `BspVertex` and a link (batch 58); `CheatInput`/`CheatEntry` are too short
   (batch 60); `pad_check_hold` (0x410304) is the queued movie index; `MovieMpeg` embeds `IpuRing` at +0x48.
+
+**Round 13 (2026-11-09), batches 61-63: 24 of 27 match** (61: 22 of 25, 62: 1 of 1, 63: 1 of 1), 3 NO MATCH. All
+832 matched files so far still match; every file builds and links; `names_check.py` lists nothing new. The lead's
+changes:
+- **Prototypes:** `pool_construct` returns the pool, `motion_blur_create_raster` 1 or 0, `motion_blur_destroy_raster`
+  whether there was a raster, `tweaker_process_script` 0 or -1; `game_exit` takes the exit code (and ignores it);
+  `mem_find_free_block` takes a fourth argument, 0 from every caller, that it never reads (its role is open). Five
+  more files match (`pool_construct`, the two raster routines, `mem_heap_realloc`, `crt_exit_run_dtors`), and the
+  older `mem_layers_reset_for_level` is 26 words off (was 56). The fourth argument changed the normal build of the
+  replay-checked `mem_heap_alloc_zeroed`, which now passes the 0 the original passes; `swap_check.py --reaching`:
+  SAME (2026-11-09; all 29 instructions ran, the changed one with them).
+- `Pool` has `align`, `element_size` and `name`, and `MotionBlur` its raster at +0x18 (batch 61's macros are gone).
+- **`game_exit` matches** (`src/game_exit.c`, 2 words). Round 2 recorded it NOT-C because the export merges a libc
+  stub after it; `match_check.py` has left such stubs out since round 2, and with the code as its argument it is
+  plain C.
+- Open: `pool_destroy`, `motion_blur_build_quad`, `motion_blur_draw_quad` (`results/61.md`). `actor_pool_set_name`'s
+  range holds a second copy of `body_pool_unref` from +0x10 (no file). `mem_main_heap_free`, `pools_init_all`,
+  `actor_pool_create` and the older `screen00_draw` keep the original's `jal` (not a tail call) with an empty
+  `asm volatile("")` after the call. Batch 63 found that a call through a cast stops GCC's tail call too, so the
+  original may have called through another prototype. `TweakerPacket` (local to `tweaker_process_script.c`) and
+  `creature.h`'s `TweakerCommand` are one record.
 
 ## The assembler (found 2026-11-08)
 

@@ -259,7 +259,7 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
-### 6. The matching run: rounds 1-12 done, with the game's assembler (2026-11-08)
+### 6. The matching run: done, with the game's assembler (2026-11-08 to 09)
 
 The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
 byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
@@ -290,5 +290,7 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
 - **Round 10** (batches 46-50): 43 of 60 match; 722 matched so far.
 - **Round 11** (batches 51-55): 34 of 64 match; 756 matched so far. `-mmemcpy` ruled out for the game.
 - **Round 12** (batches 56-60): 75 of 88 match; 832 matched so far. Never `"+r"` in inline asm (the brief).
-- Next: round 13 (batches 61-63), then the run's summary.
+- **Round 13** (batches 61-63): 24 of 27 match, and `game_exit` (round 2's NOT-C) is C and matches.
+- **The run is done:** 851 of the 1144 functions match; the 293 others are in `src/`, marked UNCHECKED with how far
+  off. The README's "The result" has the counts and what is open for a second pass.
 
