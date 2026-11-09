@@ -252,6 +252,7 @@ void *RwRasterSetFromImage(void *raster, RwImage *image);   /* 0x2456a8 */
 void *RwRasterLockPalette(void *raster, int mode);          /* 0x245be8 */
 void *RwRasterUnlockPalette(void *raster);                  /* 0x245c20 */
 int capture_get_raster(void);                                  /* 0x18a8e8: the word at 0x410104, the screen capture's raster (verified: its definition; the name is the export's) */
+int RwIm2DRenderIndexedPrimitive(int primitive, void *vertices, int count, void *indices, int index_count);   /* 0x23b8f8 */
 int RwIm2DRenderPrimitive(int primitive, void *vertices, int count);   /* 0x23b8d0 */
 float RwIm2DGetFarScreenZ(void);                               /* 0x23b810 */
 float RwIm2DGetNearScreenZ(void);                              /* 0x23b800: the engine's near screen Z (0x3dd018; the port's notes) */

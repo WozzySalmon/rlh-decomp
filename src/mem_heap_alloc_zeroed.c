@@ -7,7 +7,7 @@ void *mem_heap_alloc_zeroed(MemBlock *heap, unsigned int size, int align)
     MemBlock *block;
 
     mem_in_alloc = 1;
-    block = mem_find_free_block(heap, size, align);
+    block = mem_find_free_block(heap, size, align, 0);
     if (block) {
         result = mem_block_claim(block, size, 0);
         memset(result, 0, size);

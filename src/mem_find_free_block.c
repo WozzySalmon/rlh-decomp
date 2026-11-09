@@ -1,7 +1,7 @@
 /* mem_find_free_block 0x1baf58: first free block of a heap that holds size bytes at the alignment (capped at 64), splitting off the padding in front; 0 if none. */
 #include "mem.h"
 
-MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align)
+MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align, int unused)
 {
     int a = align < 65 ? align : 64;
     MemBlock *block = heap;

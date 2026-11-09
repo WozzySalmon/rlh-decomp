@@ -16,7 +16,7 @@ int sceSifSyncIop(void);                              /* 0x29a680: Sony's; named
 void sceSifInitIopHeap(void);                         /* 0x299fa0: Sony's; named in the export */
 void sce_fio_reset(void);                             /* 0x299050: named in the export */
 void sceSdRemoteInit(void);                           /* 0x281930: Sony's; named in the export */
-void tweaker_process_script(const char *name);        /* 0x1e1350: runs the tweaker script `name` (name from the export; argument verified) */
+int tweaker_process_script(const char *name);         /* 0x1e1350: runs the tweaker script `name` (name from the export; argument verified); -1 when it can't be opened, else 0 (verified) */
 void sound_error_ignore(void) AT(0x1ad9a8);           /* unnamed: an empty routine at the end of frame_draw_world's range (verified: jr ra); game_init registers it as the sound error callback */
 
 #endif

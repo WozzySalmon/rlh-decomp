@@ -70,8 +70,8 @@ int sound_get_status_block(void *out);                 /* 0x15e9a0: copies the s
 void effects_stop_all(void);                           /* 0x17d1d8 */
 int effect_follow_clear(void);                         /* 0x17c2c8: returns 0 (verified) */
 int effect_follow_reset(void);                         /* 0x17c300: returns 0 (verified) */
-void motion_blur_create_raster(void *view);            /* 0x1ba760: level_load passes game_view */
-void motion_blur_destroy_raster(void);                 /* 0x1ba848 */
+int motion_blur_create_raster(void *view);             /* 0x1ba760: level_load passes game_view; 1 when made, 0 on failure (verified) */
+int motion_blur_destroy_raster(void);                  /* 0x1ba848: 1 when there was a raster to destroy, else 0 (verified) */
 void script_effects_reset(void);                       /* 0x1c7470 */
 void ring_fx_clear_jump(void);                         /* 0x1d1f00 */
 void hud_level_setup(void);                            /* 0x172c18 */

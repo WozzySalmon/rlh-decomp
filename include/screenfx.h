@@ -102,7 +102,27 @@ typedef struct MotionBlur {
     float current;               /* +0x0c the current strength (inferred; read only) */
     float duration;              /* +0x10 the second argument (duration; inferred) */
     float duration_copy;          /* +0x14 the second argument again (inferred) */
+    struct RwRaster *raster;     /* +0x18 the sub-raster of the camera's the blur draws from (verified: motion_blur_create_raster,
+                                    motion_blur_destroy_raster); the record is 28 bytes (both clear 28) */
 } MotionBlur;
 extern MotionBlur motion_blur AT(0x364d80);
+
+/* One vertex of the blur's full-screen quad, 64 bytes (verified from motion_blur_build_quad's stores; the
+ * unknown words are never written there). */
+typedef struct MotionBlurVertex {
+    float x, y;                  /* +0x00 screen position in pixels */
+    float z;                     /* +0x08 RwIm2DGetNearScreenZ() */
+    float near_plane;            /* +0x0c the camera's +0x80 (inferred: level.h) */
+    float u, v;                  /* +0x10 texture coordinates, offset by half a texel */
+    float inverse_near;          /* +0x18 1 / near_plane (inferred) */
+    float unknown_1c;            /* +0x1c */
+    float colour[4];             /* +0x20 red, green, blue, alpha as 0..255 floats (motion_blur_draw_quad stores them from a packed colour) */
+    float unknown_30[4];         /* +0x30 */
+} MotionBlurVertex;
+extern MotionBlurVertex motion_blur_quad[4] AT(0x462970);   /* the quad, drawn as an indexed triangle list with motion_blur_quad_indices */
+extern short motion_blur_quad_indices[6] AT(0x3647a0);      /* its six indices (inferred from the call: RwIm2DRenderIndexedPrimitive(3, quad, 4, these, 6); contents not read) */
+void motion_blur_build_quad(void *view, const int *rect);   /* 0x1ba120: fills the quad for the blur raster; rect is the sub-raster's x, y, width, height (verified) */
+typedef struct MotionBlurColour { unsigned char red, green, blue, alpha; } MotionBlurColour;   /* passed by value, spilled and read byte by byte (verified: motion_blur_draw_quad) */
+void motion_blur_draw_quad(int raster, MotionBlurColour colour);   /* 0x1ba3e0: colours the quad with colour and draws it twice (verified); raster is what RwRenderStateSet(1, ...) binds */
 
 #endif

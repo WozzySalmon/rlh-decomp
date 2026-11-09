@@ -53,7 +53,8 @@ extern int mem_current_layer AT(0x4112b8);   /* the layer allocations come from 
 
 
 void *mem_block_claim(MemBlock *block, unsigned int size, MemBlock **out);   /* 0x1baef0 */
-MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align); /* 0x1baf58 */
+MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align, int unused); /* 0x1baf58: every caller passes
+    unused = 0, which it never reads (verified: a3 is overwritten by its second instruction; the parameter's role is open) */
 void mem_block_release(MemBlock *block);                    /* 0x1bb008 */
 void *mem_heap_alloc_zeroed(MemBlock *heap, unsigned int size, int align);   /* 0x1bb0a0 */
 void *mem_heap_free_checked(void *pointer);                 /* 0x1bb118: 0 when freed */

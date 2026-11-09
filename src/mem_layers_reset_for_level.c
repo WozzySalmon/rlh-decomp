@@ -1,4 +1,4 @@
-/* mem_layers_reset_for_level 0x1bbd68: UNCHECKED (match_check.py: NO MATCH, 56 words differ, ours 110 words, original 112; the original passes a fourth argument, 0, to mem_find_free_block, whose declared prototype has three parameters, and keeps the state pointer in a register for the closing debug_printf). gives layers 7..12 their sizes for a level (inferred from the words). With the level's size table (level_sizes[7..12], each x1000) and the heap ready, it creates each layer's heap from the main heap (reporting a failure with debug_printf) or leaves a layer of size 0 empty. Without either it instead reuses the 32 MB texture area: first use finds and claims it in the main heap, later uses free its texture chain, and layers 7..12 all point at it with size 0. Last, resets the high-water marks. */
+/* mem_layers_reset_for_level 0x1bbd68: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 112 words, original 112, from +0xd8; the original keeps the state pointer in a second register (s1) on the texture-area path and for the closing debug_printf; mem_find_free_block's fourth argument, 0, is passed since 2026-11-09). gives layers 7..12 their sizes for a level (inferred from the words). With the level's size table (level_sizes[7..12], each x1000) and the heap ready, it creates each layer's heap from the main heap (reporting a failure with debug_printf) or leaves a layer of size 0 empty. Without either it instead reuses the 32 MB texture area: first use finds and claims it in the main heap, later uses free its texture chain, and layers 7..12 all point at it with size 0. Last, resets the high-water marks. */
 #include "mem.h"
 #include "system.h"
 
@@ -29,7 +29,7 @@ void mem_layers_reset_for_level(const int *level_sizes)
         }
     } else {
         if (mem_state.texture_heap == 0) {
-            mem_state.texture_heap = mem_find_free_block(mem_state.main_heap, 0x2000000, 16);
+            mem_state.texture_heap = mem_find_free_block(mem_state.main_heap, 0x2000000, 16, 0);
             mem_block_claim(mem_state.texture_heap, 0x2000000, 0);
             mem_heap_init((MemBlock *)mem_state.texture_heap->data, 0x2000000);
         } else {

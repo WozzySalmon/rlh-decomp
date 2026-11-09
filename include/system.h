@@ -85,10 +85,11 @@ double fmod(double x, double y);   /* 0x2820d0 */
 float powf(float x, float y);   /* libm 0x282c00 */
 
 void libc_exit_to_kernel(int status);   /* 0x29aae0 */
-void game_exit(void);   /* 0x1000b8: libc_exit_to_kernel(0); the 8 bytes after it (addiu v1,35; syscall) are another routine */
+void game_exit(int code);   /* 0x1000b8: libc_exit_to_kernel(0), ignoring code (crt_exit_run_dtors passes the exit code: verified); the 8 bytes after it (addiu v1,35; syscall) are another routine */
 
 int strncasecmp(const char *a, const char *b, unsigned int count);   /* 0x28e3f8 */
 int atoi(const char *text);   /* 0x289ae8 */
 char *strtok(char *text, const char *delimiters);   /* 0x28f840: libc */
 double atof(const char *text);   /* 0x289ac8: libc */
+void _cleanup(void);   /* 0x28a110: libc's stdio cleanup (inferred: called by the exit routine before game_exit) */
 #endif
