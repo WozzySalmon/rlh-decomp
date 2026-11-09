@@ -111,6 +111,12 @@ call where the original has `jal` then `jr ra` (`movie_alloc_buffers`), and as a
 a volatile view of one read (`door_init`). The helpers found `-dg` (the global allocator's dump: each pseudo's
 priority and register) and `scripts/cmp.py --show` (match_check's compare without a counted run) useful.
 
+**Round 7 (2026-11-09), batches 065-074: 7 of 29 match, 13 closer** (`shield_effect_attach` 122 to 8,
+`sway_build_spline` 120 to 16, `player_orient_to_direction` 82 to 15); no header changes. Two first-pass faults fixed
+on the way: `egg_spawner_update`'s flag mask is `~0x10004` (`lui 0xfffe; ori 0xfffb`), and `sway_build_spline`
+clears its found flag at the inner loop's head. An empty `do { } while (0)` before a label gives the original's
+8-byte alignment nop there (`screenshot_capture_and_save`; presumably a macro's in the original).
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

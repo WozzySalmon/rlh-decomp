@@ -84,6 +84,10 @@ and close to the original, with what still differs on its first line. **Your job
 - **A `do { } while (0)` around a block** makes GCC 8-align the label after it (a nop): write the block out plainly.
 - **Arm order of an `if`/`else`** decides the block layout and the branch-likely choice: try both (`rw_file_seek`).
 - **`for (;;) { ...; if (a || b) break; }`** keeps both tests at the bottom where `do ... while (x && y)` splits them.
+- **A run of stores the original schedules in some order:** write them in that order (`menu_view_init` 112 to 67).
+- **`card_get()`'s result** lands in the original's v1 with a `$3` pin (`card_startup_check`, `screen62_input`).
+- **The original's register allocation hangs on GCC's priority** `floor_log2(refs) * refs / live_length` (`-dg`): a
+  near tie flips with one more or fewer use or a shorter live range (`ammo_steer_to_target`).
 
 ## The rules (the gate fails your batch on any of these)
 
