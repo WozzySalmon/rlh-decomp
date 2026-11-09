@@ -21,24 +21,25 @@ with `mcmp.py` (strict: keeps the delay-slot nop, compares every target word, re
 | automap_save_vertex_colours | 140 | MATCH | 5 |
 | overlay_instance_node_create | 208 | MATCH | 2 |
 | journal_goals_input | 232 | MATCH | 3 |
-| actor_walk_until_distance | 248 | MATCH | 4 |
+| actor_walk_until_distance | 248 | MATCH (its 59 words of code; the last 3 of the 248 B, an alignment `nop` and an `addiu sp,sp,80; nop` that no branch in the function reaches (inferred: dead), aren't compared) | 4 |
 | cutscene_draw_subtitle | 304 | MATCH, but with one unnatural trick: one word declared under two names (first read absolute, later reads gp-relative) | 7 |
 | inventory_weapons_refresh | 344 | MATCH | 5 |
 | stick_set | 100 | CLOSE: 2 of 25 words (two instructions swapped) | 14 |
 | movie_run_playback | 72 | CLOSE: 6 of 18 (argument setup before a call scheduled differently) | ~16 |
-| wave_add_far_alt | 264 | CLOSE: tail differs (the original reloads a global and uses `bnel`) | ~14 |
-| creature_weapon_offset | 456 | CLOSE: identical except 3 hazard `nop`s our assembler adds after `li.s` (see below) | 6 |
+| wave_add_far_alt | 264 | CLOSE: tail differs, ours 65 words vs 66 (the original reloads a global and uses `bnel`) | ~14 |
+| creature_weapon_offset | 456 | CLOSE: identical except 4 hazard `nop`s our assembler adds after `li.s`, ours 118 words vs 114 (see below) | 6 |
 | matrix_copy_rows | 16 | NOT-C: a fragment that jumps into another function's tail | - |
 | entry | 176 | NOT-C: crt0 startup assembly (`syscall`, `ei`, `sq` bss clear) | - |
 
-Per-group details and lessons: `results-A.md` to `results-D.md`.
+Per-group details and lessons: `results-A.md` to `results-D.md`. Two functions are in no group file:
+`screen05_enter` (its notes are its `.c` header and the gp rule below) and `matrix_copy_rows` (not C, so no candidate).
 
 ## What it means
 
 - Matching is cheap here: most matches took 1-5 compiles and a few minutes. EE GCC 2.9 is predictable.
 - **Open toolchain question:** `creature_weapon_offset` shows the assembler adding a hazard `nop` after `li.s` where
-  the original has none. If that holds for every float-constant function, the build setup (assembler version or
-  flags) is subtly off for them; worth settling before a wider run.
+  the original has none. If that holds for every float-constant function, the build setup is subtly off for them. `build.sh` already
+  uses the release's own assembler (`as` 2.9-ee-991111), so its flags are the likelier cause (inferred, untested); worth settling before a wider run.
 - **What the check doesn't prove:** relocated address fields are masked, so a match confirms the code but not that
   each `lui`/`jal` points at the right global or function. Resolving relocations against the Ghidra symbol addresses
   would close that.
@@ -77,7 +78,7 @@ Code shape:
 
 Not fixed (open):
 - **Hazard nops after `li.s`** (creature_weapon_offset): our assembler adds a nop where the original has none.
-  Possibly the wrong assembler build or flags for float-constant code; settle this before a wide run.
+  The assembler is the release's own, so probably its flags (inferred); settle this before a wide run.
 - Argument setup scheduling before a `jal` (movie_run_playback) and a reload the original keeps but ours merges
   (wave_add_far_alt): no source change moved them in the time box.
 

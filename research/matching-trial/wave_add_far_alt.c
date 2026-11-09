@@ -1,4 +1,4 @@
-/* wave_add_far_alt 0x186b28: matching trial (CLOSE 10-of-66 differ, length 64 vs 66, 2026-11-08). Takes a shockwave ring from the free list,
+/* wave_add_far_alt 0x186b28: matching trial (CLOSE 12 differ, length 65 vs 66, 2026-11-08). Takes a shockwave ring from the free list,
  * initialises it from the 128-byte template record that precedes the wave system, copies the caller's
  * 64-byte matrix into it at +0x30, zeroes progress and prev, and pushes it on the front of the active list. */
 #include "bolt.h"
