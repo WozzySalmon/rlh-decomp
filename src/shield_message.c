@@ -1,4 +1,4 @@
-/* shield_message 0x130180: UNCHECKED (match_check.py: NO MATCH, 66 words differ, ours 192 words, original 189; all of message 10 matches, what differs: (1) the original keeps the actor in t1 where ours uses t0 (pinning t1 with a register variable fixes that, left out as unnatural); (2) message 33: the original's two replies share one jal (the 34 path jumps into the 35 path's call), ours calls twice (3 words more); (3) message 114: the original branches to its case 1 with a plain beq, ours a likely-branch beql with the float load in the slot)
+/* shield_message 0x130180: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 192 words, original 189; message 10 matches word for word (with the actor pinned in t1, as the original keeps it); what still differs: (1) message 33: each reply makes its own call, ours 3 words more, where the original's 34 path jumps into the 35 path's shared call; (2) message 114: the original tests its cases with a plain beq (case 1's float load after the branch), ours with beql and the load in the delay slot)
  * The shield's messages (verified: disassembly; roles inferred from the port's note and the data offsets). Data block (+0x168):
  * +0x18 maximum strength, +0x2c current strength, +0x28 a float copied to +0x34 while the strength is above 0 (else +0x34
  * is 0), +0x38 the owner actor, found by shield_update. Message 10 (damage; data[1] is the damage type): with no strength left it
@@ -25,8 +25,9 @@ OWN(0x40f6f8, float shield_flash_c);        /* 2.3 */
 #define MAX (*(int *)(d + 0x18))
 #define ACTOR_WORLD_POS(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-int shield_message(Actor *actor, Actor *sender, int message, void *data, void *reply)
+int shield_message(Actor *self, Actor *sender, int message, void *data, void *reply)
 {
+    register Actor *actor asm("$9") = self;   /* the original keeps the actor in t1 throughout (verified: disassembly) */
     char *d = (char *)actor + 0x168;
     Actor *owner;
     RwV3d vec;
