@@ -4,7 +4,6 @@
 #include "sound.h"
 
 OWN(0x40fb0c, void *(*sound_alloc_hook)(unsigned int size));   /* inferred: the allocate hook */
-OWN(0x40fb10, void (*sound_free_hook)(void *memory));          /* inferred: the free hook */
 
 int sound_register_allocator(void *(*allocate)(unsigned int size), void (*release)(void *memory))
 {
