@@ -1,4 +1,4 @@
-/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 495 words, original 495; ten header loads before the spline test are ordered and register-allocated differently, and a movie record's two stores swap with the branch delay slot). Loads a level's data file: reads the 16-byte start, allocates the whole header
+/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 495 words, original 495; the ten header copies before the spline test keep their load order and registers partly out of reach, and a movie record's two stores swap with the branch delay slot). Loads a level's data file: reads the 16-byte start, allocates the whole header
  * block in memory layer 2, reads the rest into it, then turns every offset in the header into a pointer (adds the block's
  * address), points the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds,
  * movies, lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the
@@ -85,16 +85,31 @@ void level_data_load(const char *name)
     }
     creature_level_data_hook(level_header->word_f0, level_header->word_f4);
 
-    font_table = level_header->font_table;
-    level_font_word = level_header->font_word;
-    path_points = level_header->path_points;
-    level_table_50 = level_header->table_50;
-    decl_table = level_header->decl_table;
-    actor_decl_count = level_header->actor_decl_count;
-    level_table_20 = level_header->table_20;
-    level_table_20_count = level_header->table_20_count;
-    item_templates = level_header->item_templates;
-    item_template_count = level_header->item_template_count;
+    /* The ten copies go through locals: the original loads all ten block fields before it stores any of
+     * them to its globals (verified from the words; its load order and registers are still out of reach). */
+    {
+        Font *fonts = level_header->font_table;
+        char *decls = level_header->decl_table;
+        char *items = level_header->item_templates;
+        void *table_50 = level_header->table_50;
+        int font_word = level_header->font_word;
+        unsigned int decl_count = level_header->actor_decl_count;
+        void *table_20 = level_header->table_20;
+        int table_20_count = level_header->table_20_count;
+        char *paths = level_header->path_points;
+        unsigned short item_count = level_header->item_template_count;
+
+        font_table = fonts;
+        level_font_word = font_word;
+        path_points = paths;
+        level_table_50 = table_50;
+        decl_table = decls;
+        actor_decl_count = decl_count;
+        level_table_20 = table_20;
+        level_table_20_count = table_20_count;
+        item_templates = items;
+        item_template_count = item_count;
+    }
     if (level_header->spline_table) {
         camera_spline_table = (Spline *)(level_header->spline_table + (int)level_header);
         for (i = 0; i < 512; i++) {
