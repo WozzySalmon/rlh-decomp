@@ -11,7 +11,7 @@
 #include "sound.h"
 #include "system.h"
 
-OWN(0x411454) SoundStream *sound_streams;   /* this file stores it gp-relative, but reads it absolute (sound_streams_abs): two names for one word, like cutscene_draw_subtitle */
+OWN(0x411454, SoundStream *sound_streams);   /* this file stores it gp-relative, but reads it absolute (sound_streams_abs): two names for one word, like cutscene_draw_subtitle */
 
 /* The system block as the configuration's layout (SoundSetup), for the fields sound_system does not name. */
 #define SYS(field) (((SoundSetup *)&sound_system)->field)

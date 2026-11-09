@@ -4,7 +4,7 @@
 #include "ingame_menu.h"
 #include "hud.h"
 
-OWN(0x40fce8) int screen19_flashed;   /* the flash was started (inferred) */
+OWN(0x40fce8, int screen19_flashed);   /* the flash was started (inferred) */
 
 void screen19_input(void)
 {

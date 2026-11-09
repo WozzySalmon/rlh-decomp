@@ -10,7 +10,7 @@
 #include "rand.h"
 #include "sound.h"
 
-OWN(0x40ff30) int combine_merge_failed;
+OWN(0x40ff30, int combine_merge_failed);
 
 void inv_combine_accept(void)
 {

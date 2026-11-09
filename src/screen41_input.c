@@ -8,8 +8,8 @@
 #include "input.h"
 #include "card_menu.h"
 
-OWN(0x410258) CardObject *card_object;
-OWN(0x410488) int game_state;
+OWN(0x410258, CardObject *card_object);
+OWN(0x410488, int game_state);
 
 void screen41_input(void)
 {

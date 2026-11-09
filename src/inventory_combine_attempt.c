@@ -11,7 +11,7 @@
 #include "sound.h"
 #include "actor.h"
 
-OWN(0x40ff2c) int combine_limit_reached;
+OWN(0x40ff2c, int combine_limit_reached);
 
 void inventory_combine_attempt(void)
 {

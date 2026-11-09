@@ -4,8 +4,8 @@
  * and returns -2; else stores `arg` (what the callback gets), sets flags bit 3 and returns 0. */
 #include "sound.h"
 
-OWN(0x40fb20) void (*sound_listener_cb)(int arg, RwV3d *listener);
-OWN(0x40fb24) int sound_listener_cb_arg;
+OWN(0x40fb20, void (*sound_listener_cb)(int arg, RwV3d *listener));
+OWN(0x40fb24, int sound_listener_cb_arg);
 
 int sound_set_listener_camera(int arg, void (*callback)(int arg, RwV3d *listener))
 {

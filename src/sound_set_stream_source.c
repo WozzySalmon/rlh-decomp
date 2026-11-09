@@ -3,7 +3,7 @@
  * is open): -2 if null, else 0. */
 #include "sound.h"
 
-OWN(0x40fb08) void *sound_stream_source;
+OWN(0x40fb08, void *sound_stream_source);
 
 int sound_set_stream_source(void *source)
 {

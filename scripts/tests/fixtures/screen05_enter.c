@@ -3,7 +3,7 @@
  * (OWN: gp-relative). The word's meaning is open. */
 #include "screen.h"
 
-OWN(0x40fd04) int screen05_toggle;
+OWN(0x40fd04, int screen05_toggle);
 
 void screen05_enter(void)
 {

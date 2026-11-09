@@ -3,7 +3,7 @@
  * bit 0x40 (confirm) stores the brightness into the block's saved word and pops with sound 0x15a (verified from the words). */
 #include "screen.h"
 
-OWN(0x410660) int brightness;             /* the display brightness, 78 to 178 (named by the export) */
+OWN(0x410660, int brightness);             /* the display brightness, 78 to 178 (named by the export) */
 
 void screen03_input(void)
 {

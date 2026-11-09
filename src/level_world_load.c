@@ -5,19 +5,19 @@
  * output), starts the effects and the MPPS, and ends with 60 more bar steps and 30 at full. */
 #include "level_data.h"
 
-OWN(0x410a10) int level_file;
-OWN(0x41098c) LevelHeader *level_header;
-OWN(0x4103c4) int movie_playing;
-OWN(0x410994) LevelRecord *level_bitmap_records;
-OWN(0x4109cc) int level_bitmap_count;
-OWN(0x41099c) LevelRecord *level_section_records;
-OWN(0x4109d0) int level_section_count;
-OWN(0x410998) LevelRecord *level_model_records;
-OWN(0x4109c8) int level_model_count;
-OWN(0x4109a0) LevelRecord *level_anim_records;
-OWN(0x4109d4) int level_anim_count;
-OWN(0x4109b4) EffectRecord *effect_records;
-OWN(0x4109e8) int effect_record_count;
+OWN(0x410a10, int level_file);
+OWN(0x41098c, LevelHeader *level_header);
+OWN(0x4103c4, int movie_playing);
+OWN(0x410994, LevelRecord *level_bitmap_records);
+OWN(0x4109cc, int level_bitmap_count);
+OWN(0x41099c, LevelRecord *level_section_records);
+OWN(0x4109d0, int level_section_count);
+OWN(0x410998, LevelRecord *level_model_records);
+OWN(0x4109c8, int level_model_count);
+OWN(0x4109a0, LevelRecord *level_anim_records);
+OWN(0x4109d4, int level_anim_count);
+OWN(0x4109b4, EffectRecord *effect_records);
+OWN(0x4109e8, int effect_record_count);
 
 void level_world_load(const char *name)
 {

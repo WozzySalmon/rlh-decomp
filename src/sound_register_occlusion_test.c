@@ -5,7 +5,7 @@
  * field is the halfword the fade reads) in the sound system, sets flags bit 8 and returns 0. */
 #include "sound.h"
 
-OWN(0x40fb04) int (*sound_occlusion_test)(RwV3d *listener, RwV3d *source, float *gain);
+OWN(0x40fb04, int (*sound_occlusion_test)(RwV3d *listener, RwV3d *source, float *gain));
 
 int sound_register_occlusion_test(int (*test)(RwV3d *listener, RwV3d *source, float *gain), unsigned int interval, int fade)
 {

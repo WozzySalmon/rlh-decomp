@@ -3,7 +3,7 @@
  * and 51 (verified from the disassembly). */
 #include "card_menu.h"
 
-OWN(0x40fc7c) unsigned char screen_count;   /* screens stacked (screen.h names it) */
+OWN(0x40fc7c, unsigned char screen_count);   /* screens stacked (screen.h names it) */
 
 void screen61_input(void)
 {

@@ -6,9 +6,9 @@
 
 #define STICK_Y (pad_ports[0].analog[1])   /* +0x11c, the same word as STICK_Y */
 
-OWN(0x40ffb4) int journal_stick_fresh;
-OWN(0x40ffb8) int journal_stick_frames;
-OWN(0x40ff84) int journal_goals_first_row;   /* the first goals row shown (verified use) */
+OWN(0x40ffb4, int journal_stick_fresh);
+OWN(0x40ffb8, int journal_stick_frames);
+OWN(0x40ff84, int journal_goals_first_row);   /* the first goals row shown (verified use) */
 
 void journal_goals_input(void)
 {

@@ -8,7 +8,7 @@
  * text system's running value, threaded through the prints. */
 #include "cutscene.h"
 
-OWN(0x40fb50) int movie_subtitle_current;
+OWN(0x40fb50, int movie_subtitle_current);
 
 void movie_draw_subtitle(unsigned long time_ms, int *state)
 {

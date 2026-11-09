@@ -25,22 +25,24 @@
  *                    store, the loaded register for a load).
  *   AT_ABS(address)  always the section attribute: a global the game
  *                    reaches with the address built (lui + %lo in its own
- *                    register) even in the match build; e.g. a float of
- *                    another file read in a delay slot.
- *   OWN(address)     written first, in place of `static`: a global of the
- *                    original's own file, which the game reaches
- *                    gp-relative. A `static` in the match build; in the
- *                    normal build an extern at ADDRESS, so it links to the
- *                    game's copy. Never give it an initialiser (the game's
- *                    copy holds the value):
- *                        OWN(0x40fd04) int screen05_toggle;
+ *                    register) even in the match build: one the original
+ *                    declared bigger than 8 bytes.
+ *   OWN(address, declaration)   a global of the original's own file, which
+ *                    the game reaches gp-relative: in the match build an
+ *                    initialised static (the original initialised them,
+ *                    so their definitions come before the code and the
+ *                    game's one-pass assembler knows them as small data;
+ *                    verified, 77 of 78 in .sdata); in the normal build an
+ *                    extern at ADDRESS, so it links to the game's copy:
+ *                        OWN(0x40fd04, int screen05_toggle);
+ * The match build is assembled by SN Systems' ps2eeas (scripts/build.sh).
  * scripts/swap_check.py reads AT, AT_ABS (headers) and OWN (the file). */
 #ifdef MATCH_BUILD
 #define AT(address)
-#define OWN(address) static
+#define OWN(address, declaration) static declaration = {0}
 #else
 #define AT(address) __attribute__((section(".data"))) __attribute__((section(".data")))
-#define OWN(address) extern __attribute__((section(".data")))
+#define OWN(address, declaration) extern __attribute__((section(".data"))) declaration
 #endif
 #define AT_ABS(address) __attribute__((section(".data")))
 

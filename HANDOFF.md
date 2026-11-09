@@ -259,72 +259,19 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
-### 6. The matching run: round 1 done, paused to find the assembler (2026-11-08)
+### 6. The matching run: round 1 done; the game's assembler found (2026-11-08)
 
 The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
 byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
-`AT_ABS`, `OWN`). Work list, brief and procedure in `research/matching-run/` (its `README.md`):
+`AT_ABS`, `OWN(address, declaration)`). Work list, brief and procedure in `research/matching-run/` (its
+`README.md`):
 
-- 1144 functions in 63 batches. Round 1 (batches 01-05, five Sonnet helpers): **67 of 106 match**, 39
-  kept marked unchecked; every file builds and links, no older file's code changed. 73 matched in all,
-  with the trial's six moved into `src/`.
-- **Paused (the owner):** the game's assembler differs from all nine EE GNU assemblers we have, most of
-  all in writing another file's small global gp-relative in a branch delay slot (206 of 206 cases), which
-  ours can't (the build fails). Probably SN Systems' (inferred). The README's "assembler search" has the
-  table and what to look for; `research/matching-run/as_probe.py` tests a candidate.
-- When it is found: undo round 1's workarounds (the README lists them), rerun every file with it, then
-  rounds 2 to 13 (batches 06-63) with the brief as it is.
+- 1144 functions in 63 batches. Round 1 (batches 01-05, five Sonnet helpers): 67 of 106 matched with the
+  old assembler; every file builds and links, no older file's code changed.
+- **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (in `compilers/ee-gcc2.95.2-273a`), found
+  after a pause for it: it alone has the game's delay-slot rule (another file's small global gp-relative in
+  a delay slot), and its nops and 64-bit constants are the game's. The match build uses it under Wine; the
+  normal build is unchanged (`linkhash.py`, all 1507). **76 of the 112 files match**, none tolerated.
+- Next: undo round 1's workarounds (second names for one address, `OWN` for other files' globals: the
+  README lists them), then rounds 2 to 13 (batches 06-63) with the brief.
 
-## Facts and traps
-
-- **The port:** `/root/projects/run_like_hell_bevy`
-  (github.com/WozzySalmon/RLH-Rust-Bevy, private). Work there follows its
-  `AGENTS.md`:
-  - a branch and worktree in `../rlh-worktrees/`, seeded with
-    `cp -a --reflink=auto ../../run_like_hell_bevy/target target`;
-  - `scripts/check.sh` must pass;
-  - small commits, each pushed to `main`.
-  - The checker's interpreter is this repository's copy
-    (`scripts/r5900/`, from the port's commit c94c31cb, since
-    2026-11-07): an instruction, the stack scrub, the hardware mapping and
-    the interrupt calls are added here, with a test in
-    `scripts/tests/test_swap_check.py`. The port's own copy is its work.
-- **Interpreter API** (`scripts/r5900/r5900.py`, see its README):
-  - `R5900(elf, boot=False)` gives `mem` (a bytearray);
-  - `call(addr, regs={'a0': ...}, max_steps=...)`, `reset()`;
-  - `stubs[addr]` (a dict of results or a callback), `watch[addr]`;
-  - `cover(lo, hi)` and `marks`;
-  - registers are ctypes views: compare a whole one with `list(...)`;
-  - it raises `Unsupported` on anything it can't run, including hardware
-    addresses (0x10000000 and up) unless the RAM is long enough for them
-    to be mapped as memory (`IO_AT`, which the draw pass sets);
-  - `interrupt(addr, a0, stack)` runs a handler from a watch, the
-    registers put back after.
-  - It builds its Rust library with cargo on first use. Use `python3`:
-    PyPy is slower with ctypes and lacks `zstandard` for savestates.
-- **The game's numbers:** gp 0x416F70; update counter 0x410454; state
-  tick 0x410490. Game code runs 0x100008 to 0x1eb747; libraries from
-  there to 0x29c1ab.
-- **Function names and notes:** the Ghidra export (above), and the port's
-  `docs/research/function-notes.tsv` (a one-line note of each function: a
-  first reading, mostly inferred).
-- **Ghidra:** the MCP server `ghidra` is registered for this folder too.
-  It's headless Ghidra at 127.0.0.1:8089 with every function named. Its
-  rename tools rename for real, even in a dry run; use
-  `strict_mode: "false"` for plain snake_case names; `save_program` after
-  renaming.
-- **Ghidra's mistakes:** it cut `npc_update` 0x135958 (one 3.5 KB
-  function with a 46-way switch) into six pieces, so their decompiles
-  start with registers set elsewhere. See the port's `match-checks.md`,
-  "Ghidra problems found on the way". Decompile the whole function.
-- **Data:**
-  - the disc: `RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)"`;
-  - savestates: `/root/projects/RLH work/savestates/`;
-  - PS2 traces: `/root/projects/RLH work/ps2-traces/<state>.jsonl`;
-  - `.p2s` files are zip archives with Zstandard; the port's
-    `scripts/ps2_reference.py` `read_entry` reads `eeMemory.bin`.
-- **Not committed:** the toolchain (`compilers/`, `compilers-dl/`,
-  `wineprefix32/`), build output, the two whole-executable disassemblies
-  in `pilot/feasibility/`, savestates and anything from the disc.
-- **Machine:** Debian 13 container, 24 threads, no display. `pypy3` is
-  installed but not needed now.

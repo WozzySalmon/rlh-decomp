@@ -2,7 +2,7 @@
  * own word and sends sound command 14 carrying it. */
 #include "sound.h"
 
-OWN(0x40fa88) unsigned int sndcmd_bank_spu_address;   /* the bank's SPU address (verified: gp-relative in the original) */
+OWN(0x40fa88, unsigned int sndcmd_bank_spu_address);   /* the bank's SPU address (verified: gp-relative in the original) */
 
 void sndcmd_set_bank_spu_address(unsigned int address)
 {

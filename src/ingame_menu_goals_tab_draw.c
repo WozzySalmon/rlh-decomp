@@ -6,9 +6,9 @@
 #include "ingame_menu.h"
 
 /* The two label colours are this file's own gp-relative data here (the game reaches them as addiu a0,gp). */
-OWN(0x40fcc8) unsigned char text_colour_bright[4];
-OWN(0x40fcc0) unsigned char text_colour_dim[4];
-OWN(0x410410) unsigned char font_current;     /* the in-loop store is gp-relative */
+OWN(0x40fcc8, unsigned char text_colour_bright[4]);
+OWN(0x40fcc0, unsigned char text_colour_dim[4]);
+OWN(0x410410, unsigned char font_current);     /* the in-loop store is gp-relative */
 
 static __inline__ MenuPageModel *page_models(int page)
 {

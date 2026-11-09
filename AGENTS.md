@@ -22,9 +22,9 @@ behaves the same as the original's. How to build: `README.md`.
   for byte** instead, checked by `scripts/match_check.py` (every word, and
   every address the code uses). The matching trial showed it is cheap:
   `research/matching-trial/`.
-- One assembler difference is tolerated for now (a `nop` after `mtc1`
-  before an instruction on the partner register: the trial's README,
-  "Assembler nops"); finding the game's assembler waits.
+- The match build assembles with the game's own assembler, SN Systems'
+  `ps2eeas` 1.8.19.316 (found 2026-11-08: `research/matching-run/README.md`,
+  "The assembler"); nothing is tolerated.
 - A function that doesn't match in its time box is kept in `src/` with
   its closest attempt, marked unchecked: how far off, in its comment and
   its commit.
@@ -42,8 +42,10 @@ behaves the same as the original's. How to build: `README.md`.
 - Label each claim in comments and notes verified, inferred or open.
 - A matching file declares globals in the game's own form (`include/rlh.h`):
   a header's `AT(...)`, or `AT_ABS(...)` where the game builds the address;
-  the original file's own gp-relative data as `OWN(address)` in the file,
-  under the name a header already gives that address, if any.
+  the original file's own gp-relative data as `OWN(address, declaration)`
+  in the file, under the name a header already gives that address, if any.
+  A global reached gp-relative only in branch delay slots is another
+  file's: a plain `AT(...)` (the game's assembler does the rest).
 
 ## Checking
 
@@ -52,7 +54,7 @@ behaves the same as the original's. How to build: `README.md`.
   comparing the game's memory with an untouched replay, together with
   which of the original's branches the replay reached.
 - A function the replays never reach is checked by `scripts/match_check.py`
-  instead: MATCH (or MATCH except nops) is done; anything else is unchecked.
+  instead: MATCH is done; anything else is unchecked.
 - **Never use a held-out savestate** (the port's `scripts/expected.toml`,
   `[holdout]`): only the owner reads anything from those.
 - Savestates are in `../RLH work/savestates/`; never commit them, dumps,

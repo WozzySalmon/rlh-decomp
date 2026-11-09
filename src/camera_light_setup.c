@@ -7,9 +7,9 @@
 #include "level_data.h"
 #include "portal.h"
 
-OWN(0x410950) void *collision_world;
-OWN(0x410954) void *extra_world_light;
-OWN(0x410960) int world_ambient_swap;     /* passed to sections_set_ambient_light_all; never written in this file (role inferred) */
+OWN(0x410950, void *collision_world);
+OWN(0x410954, void *extra_world_light);
+OWN(0x410960, int world_ambient_swap);     /* passed to sections_set_ambient_light_all; never written in this file (role inferred) */
 
 void camera_light_setup(void)
 {

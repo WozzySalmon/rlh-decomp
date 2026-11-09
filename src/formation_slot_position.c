@@ -8,7 +8,7 @@
  * (verified). */
 #include "creature.h"
 
-OWN(0x40f6a8) SquadRecord *squad_records;
+OWN(0x40f6a8, SquadRecord *squad_records);
 
 int formation_slot_position(Creature *creature, RwV3d *out)
 {

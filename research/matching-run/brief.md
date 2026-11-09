@@ -28,7 +28,7 @@ this checkout at once: write only your functions' files and your results file, a
    open, and the verdict below), the includes, the function. Real names only: never Ghidra's `FUN_`/`DAT_`;
    name what you find.
 3. **Check:** `python3 scripts/match_check.py --show src/NAME.c`, then change the C until it says MATCH.
-   `MATCH except nops` counts as a match (a known assembler difference, nothing to fix). `WRONG ADDRESS` means
+   The match build uses the game's own assembler (SN Systems' `ps2eeas`), so every word counts. `WRONG ADDRESS` means
    the words match but a declaration's address or name is wrong: fix the declaration. `BROKEN` is a build,
    link or rule problem; it says which.
 4. **Time box**, counted in `match_check.py` runs for that function: 12 under 256 bytes, 20 under 1 KB, 30
@@ -37,7 +37,7 @@ this checkout at once: write only your functions' files and your results file, a
 5. **Record** a row in `research/matching-run/results/BB.md` (BB = your batch).
 
 The verdict in the header comment, first line, after `NAME 0xADDRESS: `:
-- `byte for byte the original's (match_check.py: MATCH, DATE).` (or `MATCH except nops`)
+- `byte for byte the original's (match_check.py: MATCH, DATE).`
 - `UNCHECKED (match_check.py: NO MATCH, N words differ, ours X words, original Y; WHAT DIFFERS).`
 
 ## Declarations (`include/rlh.h` explains each form)
@@ -51,10 +51,13 @@ The verdict in the header comment, first line, after `NAME 0xADDRESS: `:
   only difference left is that form for one global, switch its header declaration between `AT(...)` and
   `AT_ABS(...)` (an export-named global gets `AT_ABS(its address)`). That changes no other file's normal build;
   the lead rechecks every matched file for the match build.
-- **A gp-relative global** (`lw v0,-N(gp)`; its address is 0x416f70 - N, which `fn.py` prints): the original
-  defined it in this file. Declare it in your file as `OWN(0x...) T name;`, under the name a header already
-  gives that address if there is one; never with an initialiser. Several files may each declare the same one
-  OWN (same name, same address).
+- **A gp-relative global outside delay slots** (`lw v0,-N(gp)`; its address is 0x416f70 - N, which `fn.py`
+  prints): the original defined it in this file. Declare it in your file as `OWN(0x..., T name);`, under the
+  name a header already gives that address if there is one. Several files may each declare the same one OWN
+  (same name, same address).
+- **A global reached gp-relative only in branch delay slots** is another file's: the game's assembler writes
+  another file's small global gp-relative where GCC put it in a delay slot, and absolute elsewhere, and so does
+  ours now. Declare it as any other file's global (`AT`); never give an address a second name to match.
 - **Every function declared once, in a header:** your function's prototype goes in its area's header (with its
   address in a comment) unless one is there; a callee without a prototype gets one in its own area's header.
   No prototypes in `.c` files.
@@ -91,7 +94,7 @@ say where the second routine starts). A huge function gets the same time box as 
 
 | function | verdict | runs | notes |
 |---|---|---|---|
-| name | MATCH / MATCH except nops / NO MATCH n / NOT-C / BROKEN | 3 | what it took, or what still differs |
+| name | MATCH / NO MATCH n / NOT-C / BROKEN | 3 | what it took, or what still differs |
 
 ## Header changes
 (every line you added or changed in include/, by file; an AT/AT_ABS switch said as such)

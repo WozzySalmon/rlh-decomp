@@ -5,39 +5,39 @@
  * code; the role of each table is in level_data.h). */
 #include "level_data.h"
 
-OWN(0x410a10) int level_file;
-OWN(0x41098c) LevelHeader *level_header;
-OWN(0x410988) void *level_header_100;
-OWN(0x4109c4) LevelMatanim *level_matanim;
-OWN(0x410990) Region *region_table;
-OWN(0x4109f8) char *path_points;
-OWN(0x4109fc) void *level_table_50;
-OWN(0x410a00) char *item_templates;
-OWN(0x410a04) unsigned short item_template_count;
-OWN(0x410998) LevelRecord *level_model_records;
-OWN(0x4109c8) int level_model_count;
-OWN(0x41099c) LevelRecord *level_section_records;
-OWN(0x4109d0) int level_section_count;
-OWN(0x410994) LevelRecord *level_bitmap_records;
-OWN(0x4109cc) int level_bitmap_count;
-OWN(0x4109a0) LevelRecord *level_anim_records;
-OWN(0x4109d4) int level_anim_count;
-OWN(0x4109b4) EffectRecord *effect_records;
-OWN(0x4109e8) int effect_record_count;
-OWN(0x4109b8) SoundRecord *sound_records;
-OWN(0x4109ec) int sound_record_count;
-OWN(0x4109bc) SoundBank *sound_bank;
-OWN(0x4109f0) int sound_bank_count;
-OWN(0x4109c0) LevelRecord *level_table_d0;
-OWN(0x4109f4) int level_table_d0_count;
-OWN(0x4109ac) TextLine *text_lines;
-OWN(0x4109dc) int text_line_count;
-OWN(0x4109a4) LevelRecord *movie_records;
-OWN(0x4109d8) int movie_record_count;
-OWN(0x4109a8) LipRecord *lip_records;
-OWN(0x4109e0) int lip_record_count;
-OWN(0x4109b0) LevelRecord *level_table_b8;
-OWN(0x4109e4) int level_table_b8_count;
+OWN(0x410a10, int level_file);
+OWN(0x41098c, LevelHeader *level_header);
+OWN(0x410988, void *level_header_100);
+OWN(0x4109c4, LevelMatanim *level_matanim);
+OWN(0x410990, Region *region_table);
+OWN(0x4109f8, char *path_points);
+OWN(0x4109fc, void *level_table_50);
+OWN(0x410a00, char *item_templates);
+OWN(0x410a04, unsigned short item_template_count);
+OWN(0x410998, LevelRecord *level_model_records);
+OWN(0x4109c8, int level_model_count);
+OWN(0x41099c, LevelRecord *level_section_records);
+OWN(0x4109d0, int level_section_count);
+OWN(0x410994, LevelRecord *level_bitmap_records);
+OWN(0x4109cc, int level_bitmap_count);
+OWN(0x4109a0, LevelRecord *level_anim_records);
+OWN(0x4109d4, int level_anim_count);
+OWN(0x4109b4, EffectRecord *effect_records);
+OWN(0x4109e8, int effect_record_count);
+OWN(0x4109b8, SoundRecord *sound_records);
+OWN(0x4109ec, int sound_record_count);
+OWN(0x4109bc, SoundBank *sound_bank);
+OWN(0x4109f0, int sound_bank_count);
+OWN(0x4109c0, LevelRecord *level_table_d0);
+OWN(0x4109f4, int level_table_d0_count);
+OWN(0x4109ac, TextLine *text_lines);
+OWN(0x4109dc, int text_line_count);
+OWN(0x4109a4, LevelRecord *movie_records);
+OWN(0x4109d8, int movie_record_count);
+OWN(0x4109a8, LipRecord *lip_records);
+OWN(0x4109e0, int lip_record_count);
+OWN(0x4109b0, LevelRecord *level_table_b8);
+OWN(0x4109e4, int level_table_b8_count);
 
 /* The first 16 bytes of the file: the header block's size is in the last word (verified). */
 typedef struct LevelFileStart {

@@ -1,11 +1,12 @@
-"""as_probe.py ASSEMBLER [SRC ...]: how close an EE assembler comes to the game's (2026-11-08).
+"""as_probe.py ASSEMBLER [SRC ...]: how close an EE assembler comes to the game's (2026-11-08; the game's is SN
+Systems' ps2eeas, which the match build now uses: research/matching-run/README.md, "The assembler").
 
 Builds each SRC (default: every src/ file of the matching trial and run, whose first line names match_check.py) in
 the match build with our compiler, assembles the compiler's output with ASSEMBLER instead of ours (a .exe runs
 under Wine, as scripts/cc.sh runs one), and compares each function's words with the original's, strictly (no nop
 tolerated). Prints how many match with ours and with ASSEMBLER, the files where the two differ, and the
 delay-slot test: the game reaches another file's small global gp-relative in a branch delay slot and absolute
-elsewhere (research/matching-run/README.md); the game's assembler passes it, all nine we have fail it.
+elsewhere; ps2eeas passes it, all nine GNU assemblers we tried fail it. "Ours" below is the normal build's GNU one.
 
     RLH_DATA=... python3 research/matching-run/as_probe.py /path/to/ee/bin/as
 """
@@ -26,7 +27,8 @@ DELAY_SLOT_C = "extern int x;\nextern int y;\nint f(void) { return x; }\nvoid g(
 
 def assemble(asm, s, o):
     env = dict(os.environ, WINEPREFIX=os.path.join(ROOT, "wineprefix32"), WINEDEBUG="-all", WINEARCH="win32")
-    cmd = (["wine"] if asm.lower().endswith(".exe") else []) + [asm, "-G0", "-EL", "-mabi=eabi", "-o", o, s]
+    sn = os.path.basename(asm).lower().startswith("ps2eeas")      # SN Systems' assembler: its own options
+    cmd = (["wine"] if asm.lower().endswith(".exe") else []) + [asm, "-G0"] + ([] if sn else ["-EL", "-mabi=eabi"]) + ["-o", o, s]
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     return r.returncode == 0 and os.path.exists(o), "Warning" in r.stderr or "Error" in r.stderr
 

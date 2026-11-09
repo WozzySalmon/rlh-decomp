@@ -116,8 +116,8 @@ def slurp(path, binary=False):
 
 
 AT_RE = re.compile(r"([^;{}]*?)\bAT(?:_ABS)?\(\s*(0x[0-9A-Fa-f]+)\s*\)")
-# OWN(address) type name;  a global of the original's own file (include/rlh.h), in a src file
-OWN_RE = re.compile(r"\bOWN\(\s*(0x[0-9A-Fa-f]+)\s*\)([^;={}]*)[;=]")
+# OWN(address, type name);  a global of the original's own file (include/rlh.h), in a src file
+OWN_RE = re.compile(r"\bOWN\(\s*(0x[0-9A-Fa-f]+)\s*,([^;{}]*)\)\s*;")
 
 
 def declared_name(decl):

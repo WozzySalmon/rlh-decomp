@@ -6,7 +6,7 @@
  * with none) and the subtitle scale to 0.75. */
 #include "cutscene.h"
 
-OWN(0x40fb50) int movie_subtitle_current;
+OWN(0x40fb50, int movie_subtitle_current);
 
 void movie_load_subtitles(const char *movie)
 {

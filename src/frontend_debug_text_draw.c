@@ -9,10 +9,10 @@
 
 typedef struct DebugMenuList { int *ids; int count; } DebugMenuList;
 
-OWN(0x40fc54) int debug_menu_pulse;        /* the pulse the selected row's grey follows (its sign flips, abs is used); also drives the list's x */
-OWN(0x40fc60) int debug_menu_cursor;
-OWN(0x40fc64) int debug_menu_page;
-OWN(0x40fc70) DebugMenuList debug_menu_lists[1];   /* the page's ids (gp-relative view); the counts are read through debug_menu_counts */
+OWN(0x40fc54, int debug_menu_pulse);        /* the pulse the selected row's grey follows (its sign flips, abs is used); also drives the list's x */
+OWN(0x40fc60, int debug_menu_cursor);
+OWN(0x40fc64, int debug_menu_page);
+OWN(0x40fc70, DebugMenuList debug_menu_lists[1]);   /* the page's ids (gp-relative view); the counts are read through debug_menu_counts */
 
 typedef struct { unsigned char c[4]; } Rgba;
 

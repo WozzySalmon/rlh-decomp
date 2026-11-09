@@ -3,7 +3,7 @@
  * also the alternate pair's; the alternate pair is cleared (verified from the code; the roles of the pairs are inferred). */
 #include "portal.h"
 
-OWN(0x410964) int door_portal_count;    /* gp-0x65f4: entries in door_portals (verified) */
+OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (verified) */
 
 void portals_update(void)
 {

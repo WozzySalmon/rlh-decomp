@@ -3,7 +3,7 @@
  * tint (verified from the words). */
 #include "screen.h"
 
-OWN(0x40fc30) unsigned char black_tint[4];   /* byte 0 gp-relative, bytes 1 to 3 through black_tint_tail (as screen03_exit) */
+OWN(0x40fc30, unsigned char black_tint[4]);   /* byte 0 gp-relative, bytes 1 to 3 through black_tint_tail (as screen03_exit) */
 extern int brightness;                    /* named by the export */
 
 void screen03_enter(void)

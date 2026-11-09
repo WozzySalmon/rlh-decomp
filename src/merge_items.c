@@ -9,7 +9,7 @@
 #include "merge_item.h"
 
 /* weapon_slots (item_table + 40 words), ammo_reserve (+60) and weapon_class_slots (+80) follow the item table: one object in the original's code (verified: the same lui, the three tables as offsets) */
-OWN(0x40ffc0) int journal_goals;   /* the first word of the journal goals, written gp-relative here (read by its address as journal_goals_abs) */
+OWN(0x40ffc0, int journal_goals);   /* the first word of the journal goals, written gp-relative here (read by its address as journal_goals_abs) */
 
 int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply)
 {

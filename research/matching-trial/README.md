@@ -83,6 +83,9 @@ Not fixed (open):
 
 ## Assembler nops (2026-11-08)
 
+**Resolved the same day:** the game's assembler is SN Systems' `ps2eeas`; the match build uses it and tolerates
+nothing (`research/matching-run/README.md`, "The assembler"). The counts below are how it was found.
+
 The MIPS assembler inserts a `nop` where an instruction would read a register too early. Each cell below is "with
 a `nop` / without", counted by a script over the disassembly (the operand match is textual, so the counts are
 close, not exact): for the game, its whole `.text` (libraries included); for an assembler, all 1395 `src/` files

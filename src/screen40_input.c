@@ -10,10 +10,10 @@
 #include "input.h"
 #include "card_menu.h"
 
-OWN(0x40fed0) int card_list_count;   /* how many entries the list holds (verified use; the writer is card_build_save_slot_list) */
-OWN(0x40fed4) int card_list_limit;   /* a second count the list keeps (open) */
-OWN(0x410258) CardObject *card_object;
-OWN(0x410488) int game_state;
+OWN(0x40fed0, int card_list_count);   /* how many entries the list holds (verified use; the writer is card_build_save_slot_list) */
+OWN(0x40fed4, int card_list_limit);   /* a second count the list keeps (open) */
+OWN(0x410258, CardObject *card_object);
+OWN(0x410488, int game_state);
 
 void screen40_input(void)
 {

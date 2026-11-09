@@ -5,7 +5,7 @@
  * own gp-relative copy of the voice array's pointer). */
 #include "sound.h"
 
-OWN(0x40fb28) SoundVoice *sound_voices;
+OWN(0x40fb28, SoundVoice *sound_voices);
 
 /* sound_voice_of_handle (sound.h) written against this file's own copy of the voice array pointer. */
 static __inline__ SoundVoice *voice_of_handle(int handle)

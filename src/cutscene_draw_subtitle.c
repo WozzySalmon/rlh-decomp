@@ -10,8 +10,8 @@
 #include "ui_draw.h"
 #include "system.h"
 
-OWN(0x40fb7c) int cutscene_audio_index;
-OWN(0x40fb80) void *cutscene_current_actor;
+OWN(0x40fb7c, int cutscene_audio_index);
+OWN(0x40fb80, void *cutscene_current_actor);
 
 void cutscene_draw_subtitle(void)
 {

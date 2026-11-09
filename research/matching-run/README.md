@@ -23,8 +23,9 @@ marked unchecked. Sonnet helpers in rounds of five, one batch each, as in the he
 05: 6 of 12); every file builds and links, no older file's code changed (`linkhash.py`, all 1401), and the 73
 matched files so far all still match. Helpers' reports: `results/01.md` to `05.md`.
 
-**Then paused (the owner, 2026-11-08) to find the game's assembler.** Round 1 showed it differs from all three
-we have in more than the partner-register nop (verified over the whole game's code, 2026-11-08):
+**Then paused (the owner, 2026-11-08) to find the game's assembler** (found the same day: below). Round 1
+showed it differs from all three we had in more than the partner-register nop (verified over the whole game's
+code, 2026-11-08):
 - **A global in a branch delay slot:** where GCC puts a macro access to another file's global in a delay slot,
   the game's assembler writes the one-instruction gp-relative form; elsewhere the same global is absolute. In
   all 206 (function, global) pairs reached both ways in one function, every gp-relative access is in a delay
@@ -42,32 +43,38 @@ declared `OWN` because the function reaches them only in delay slots. Also three
 (`menu_load_state`, `card_list`, `brightness_menu`), which the original declared as one bigger record. The files:
 `cutscene_draw_subtitle`, `ingame_menu_goals_tab_draw`, `level_world_load`, `merge_items`, `screen03_enter`, `screen03_exit`, `screen03_input`, `screen39_draw`, `screen39_input`, `screen40_draw`, `screen40_input`, `screen41_draw`, `screen41_input`, `screen58_input`, `screen59_input`, `sound_init`, `video_slider_draw`.
 
-## The assembler search (2026-11-08)
+## The assembler (found 2026-11-08)
 
-None of the nine EE GNU assemblers we could get is the game's (verified with the trial's two probe functions,
-`as_probe.py` on the 112 files of the trial and round 1, and its delay-slot test):
+**The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,
+beside the GNU `as.exe` of `ee-gcc2.95.2-273a` (`lib/gcc-lib/ee/2.95.2/ps2eeas.exe`); the match build now uses
+it at `-G8` under Wine (`scripts/build.sh`), after our compiler (2.9-ee-991111) as before. The evidence:
+- **The delay-slot rule:** another file's small global, gp-relative in a branch delay slot and absolute
+  elsewhere: all three `ps2eeas` builds pass the test; all nine GNU assemblers fail it.
+- **On the 112 files of the trial and round 1** (strict, no tolerance): 76 match against 72 with our old GNU
+  assembler, and none of ours' 72 is lost. The four it adds are the differences the helpers reported: the
+  partner-register `mtc1` nop (`menu_model_matrix_init`), the `mfc1` nops (`sound_set_master`,
+  `sound_set_master_db`) and the 64-bit constant (`formation_limit_speed`). The later `ps2eeas` builds (in
+  `ee-gcc2.95.3-114` and `-136`) score 75: they lose `formation_limit_speed`'s constant and
+  `crt_run_global_ctors`.
+- **It is a one-pass assembler:** it uses the gp-relative form for a symbol only when it already knows it as
+  small data. The original initialised its own small globals (77 of the 78 `OWN` addresses are in `.sdata`, 1 in
+  `.sbss`), so GCC wrote their definitions before the code. So the match build's `OWN(address, declaration)` is
+  an initialised static (`include/rlh.h`). Our compiler's `-mmips-as`, which also puts data first, is not it: it
+  moves the `.extern` lines up too (every small extern then gp-relative) and changes how addresses are built.
+- `match_check.py` no longer tolerates any nop. All 76 matches have every address checked; 36 don't match.
 
-| Assembler | From | Partner nop (`creature_weapon_offset`) | `c.cond` nop (`actor_walk_until_distance`) | 112 files, strict | Delay slot |
-|---|---|---|---|---|---|
-| 2.9-ee-991111 (`build.sh`'s) | `compilers/ee-gcc2.9-991111` | wrong | right | 72 | fails |
-| 2.9-ee-991111 (another build) | `compilers/ee-gcc2.9-991111-01` | right | wrong | not run | fails |
-| 2.10-ee-001003-1 | `compilers/ee-gcc2.96` | right | wrong | not run | fails |
-| 2.9-ee-990721 | decomp.me `ee-gcc2.9-990721` | wrong | wrong | not run | fails |
-| 2.9-ee-991111 (another build) | decomp.me `ee-gcc2.9-991111-01-dtls13010` | right | right | 71 | fails |
-| 2.9-ee-991111 (another build) | decomp.me `ee-gcc2.9-991111a` | right | right | 71 | fails |
-| 2.9-ee-991111b (Windows) | decomp.me `ee-gcc2.9-991111.tar.gz` | right | right | 71 | fails |
-| 2.12-ee-030926, 2.12-ee-040921 | decomp.me `ee-gcc3.2-*` | right | wrong | not run | fails |
-| (doesn't run under Wine) | decomp.me `ee-gcc3.2-030210-beta2` | - | - | - | - |
+The nine GNU assemblers tried first, for the record (all fail the delay-slot rule):
 
-The three that get both probes right lose three of ours' matches (`ambience_init`, `gizmo_update`,
-`sound_master_fade`: they drop the nop between a `c.cond` and its `bc1t`/`bc1f`, which the game keeps 2091 times
-to 11) and gain two (`menu_model_matrix_init`, `sound_set_master_db`). Every GNU assembler here expands a macro
-access in a delay slot to two instructions and warns; the game's has one gp-relative instruction there.
+| Assembler | From | Partner nop | `c.cond` nop | 112 files, strict |
+|---|---|---|---|---|
+| 2.9-ee-991111 (the normal build's) | `compilers/ee-gcc2.9-991111` | wrong | right | 72 |
+| 2.9-ee-991111 (another build) | `compilers/ee-gcc2.9-991111-01` | right | wrong | not run |
+| 2.10-ee-001003-1 | `compilers/ee-gcc2.96` | right | wrong | not run |
+| 2.9-ee-990721 | decomp.me `ee-gcc2.9-990721` | wrong | wrong | not run |
+| 2.9-ee-991111 (other builds) | decomp.me `ee-gcc2.9-991111-01-dtls13010`, `ee-gcc2.9-991111a` | right | right | 71 |
+| 2.9-ee-991111b (Windows) | decomp.me `ee-gcc2.9-991111.tar.gz`, `compilers/ee-gcc2.95.*` (`as.exe`) | right | right | 71 |
+| 2.12-ee-030926, 2.12-ee-040921 | decomp.me `ee-gcc3.2-*` | right | wrong | not run |
 
-So the game's assembler is probably not a GNU one (inferred): the executable keeps its build paths
-(`C:/Projects/RunLikeHell/SOURCE/...`, RenderWare 3.2 in `C:/projects/rw320/`), a Windows build, which in
-2001-02 most often meant SN Systems' ProDG, whose tools had their own assembler (as on the PS1, where decomps
-emulate SN's ASPSX with `maspsx`). Open. What to look for: SN Systems ProDG for PlayStation 2 of 2001-02 (its
-assembler), or another Sony EE binutils build of 2000-02. Test any candidate with
-`python3 research/matching-run/as_probe.py PATH/TO/as` (a `.exe` runs under Wine): the game's passes the
-delay-slot test and loses none of ours' matches.
+**Round 1's workarounds are now unneeded** (the list above): with the game's assembler, a plain `AT` extern
+gets the delay-slot form by itself. Those files still match as they are; undoing the workarounds is the
+next step before round 2. `as_probe.py ASSEMBLER` scores any assembler on the run's files.

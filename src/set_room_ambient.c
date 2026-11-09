@@ -4,7 +4,7 @@
  * record's flags (verified from the code; roles inferred). */
 #include "light.h"
 
-OWN(0x410954) void *extra_world_light;
+OWN(0x410954, void *extra_world_light);
 
 void set_room_ambient(RoomAmbient *record)
 {

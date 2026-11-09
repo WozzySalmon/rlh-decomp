@@ -3,8 +3,8 @@
     RLH_DATA=... python3 -m unittest scripts/tests/test_match_check.py
 
 A file that matches is a MATCH; a wrong OWN address is a WRONG ADDRESS though every word matches; a changed
-instruction is NO MATCH; and the tolerated assembler nop is dropped only where the game's assembler has none.
-Needs the toolchain (`compilers/`).
+instruction is NO MATCH; and the match build's assembler (SN's ps2eeas) has the game's delay-slot rule.
+Needs the toolchain (`compilers/`) and Wine.
 """
 import os
 import sys
@@ -43,7 +43,7 @@ class Declarations(unittest.TestCase):
     def test_own_belongs_in_the_file(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "a.h"), "w") as f:
-                f.write("OWN(0x40fd04) int toggle;\n")
+                f.write("OWN(0x40fd04, int toggle);\n")
             with self.assertRaises(SystemExit):
                 sc.header_addresses(d)
 
@@ -53,45 +53,45 @@ class Declarations(unittest.TestCase):
 
 class Verdicts(unittest.TestCase):
     def test_match(self):
-        ok, lines = mc.check((SCREEN05, False, False))
+        ok, lines = mc.check((SCREEN05, False))
         self.assertTrue(ok, lines)
         self.assertIn("MATCH (5 words, 2 addresses right", lines[0])
 
     def test_wrong_own_address(self):
         with tempfile.TemporaryDirectory() as work:
-            ok, lines = mc.check((variant("OWN(0x40fd04)", "OWN(0x40fd08)", work), False, False))
+            ok, lines = mc.check((variant("OWN(0x40fd04,", "OWN(0x40fd08,", work), False))
         self.assertFalse(ok)
         self.assertIn("WRONG ADDRESS", lines[0])
         self.assertIn("ours 0x40fd08, original 0x40fd04", "\n".join(lines))
 
     def test_changed_instruction(self):
         with tempfile.TemporaryDirectory() as work:
-            ok, lines = mc.check((variant("screen05_toggle ^ 1", "screen05_toggle ^ 2", work), False, False))
+            ok, lines = mc.check((variant("screen05_toggle ^ 1", "screen05_toggle ^ 2", work), False))
         self.assertFalse(ok)
         self.assertIn("NO MATCH", lines[0])
 
     def test_a_name_twice(self):
         with tempfile.TemporaryDirectory() as work:
-            ok, lines = mc.check((variant("OWN(0x40fd04)", "OWN(0x2ef960)", work), False, False))
+            ok, lines = mc.check((variant("OWN(0x40fd04,", "OWN(0x2ef960,", work), False))
         self.assertFalse(ok)
-        self.assertIn("already named menu_load_state", lines[0])
+        self.assertIn("which is already named", lines[0])
 
 
-def mtc1(rt, fs): return 0x11 << 26 | 4 << 21 | rt << 16 | fs << 11
-def swc1(ft, off, base=6): return 0x39 << 26 | base << 21 | ft << 16 | off
-def beq(rs, rt, off): return 4 << 26 | rs << 21 | rt << 16 | (off & 0xFFFF)
-
-
-class AssemblerNops(unittest.TestCase):
-    def test_partner_only(self):
-        ws = [mtc1(1, 1), 0, swc1(0, 8), mtc1(1, 1), 0, swc1(1, 8)]
-        self.assertEqual(mc.partner_nops(ws), [1])         # $f1 then $f0: dropped; $f1 then $f1: kept
-
-    def test_branch_reaimed(self):
-        ws = [beq(4, 0, 4), 0, mtc1(1, 1), 0, swc1(0, 8), 0x03E00008]
-        out, new = mc.drop(ws, {3})
-        self.assertEqual(out[0] & 0xFFFF, 3)                # to the jr ra, one word nearer
-        self.assertEqual(len(out), 5)
+class Assembler(unittest.TestCase):
+    """The match build's assembler is the game's: another file's small global gp-relative in a delay slot,
+    absolute elsewhere (research/matching-run/README.md, "The assembler")."""
+    def test_delay_slot(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as work:
+            c, o = os.path.join(work, "ds.c"), os.path.join(work, "ds.o")
+            with open(c, "w") as f:
+                f.write("extern int x;\nextern int y;\nint f(void) { return x; }\nvoid g(int v) { y = v; x = v + 1; }\n")
+            r = subprocess.run([os.path.join(SCRIPTS, "build.sh"), c, o], capture_output=True, text=True,
+                               env=dict(os.environ, MATCH_BUILD="1"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            text = subprocess.run(["mips-linux-gnu-objdump", "-dr", "-EL", o], capture_output=True, text=True).stdout
+        self.assertRegex(text, r"jr\s+ra\n\s+[0-9a-f]+:\s+\S+\s+lw\s+v0,0\(gp\)")   # x in the delay slot
+        self.assertIn("R_MIPS_HI16\ty", text)                                      # y outside it: absolute
 
 
 if __name__ == "__main__":

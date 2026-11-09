@@ -5,7 +5,7 @@
  * original's was not loop-optimised (its index multiply and table address are redone every pass: no loop notes). */
 #include "portal.h"
 
-OWN(0x410964) int door_portal_count;    /* gp-0x65f4: entries in door_portals (verified) */
+OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (verified) */
 
 void door_register_portal(Actor *door)
 {

@@ -1,17 +1,15 @@
-"""match_check.py [--strict] [--show] [-j N] SRC [SRC ...]: does each file's C compile to the original's code?
+"""match_check.py [--show] [-j N] SRC [SRC ...]: does each file's C compile to the original's code?
 
-Builds each file in the match build (MATCH_BUILD=1, include/rlh.h: the game's own form of globals) and compares
-every function it defines that the Ghidra export names with the original's instructions, word for word. Then it
-checks every address the code uses, which the word compare masks: calls and other files' globals against the
-names' addresses (the export, the headers' AT/AT_ABS, the file's OWN), the file's own globals against its
-OWN(...) addresses, and the read-only data the code points at (strings, constants, jump tables) against the
-original's bytes. Last, it links the normal build as swap_check.py does, so the file stays usable there.
+Builds each file in the match build (MATCH_BUILD=1: include/rlh.h's game form of globals, and the game's own
+assembler, SN Systems' ps2eeas: scripts/build.sh) and compares every function it defines that the Ghidra export
+names with the original's instructions, word for word. Then it checks every address the code uses, which the word
+compare masks: calls and other files' globals against the names' addresses (the export, the headers' AT/AT_ABS,
+the file's OWN), the file's own globals against its OWN(...) addresses, and the read-only data the code points at
+(strings, constants, jump tables) against the original's bytes. Last, it links the normal build as swap_check.py
+does, so the file stays usable there.
 
 A verdict line per function:
   MATCH                 every word equal and every address right
-  MATCH except nops     the same once our assembler's nops after `mtc1 $fN` before an instruction on $fN^1 alone
-                        are dropped (the game's assembler has none there: research/matching-trial/README.md,
-                        "Assembler nops"); --strict: not tolerated
   NO MATCH              words differ: how many, ours' and the original's length, the first offset
   WRONG ADDRESS         the words match but an address doesn't: which, ours and the original's
   BROKEN                doesn't build or link, or breaks a rule (why)
@@ -117,6 +115,7 @@ class Obj:
             if m and cur:
                 self.relocs[cur].append((int(m.group(1), 16), m.group(2), m.group(3)))
         self.functions = sorted((v, z, n) for s, v, z, n, _ in self.symbols if s == ".text" and z)
+        self.defined = {n for s, v, z, n, _ in self.symbols if s not in ("*UND*", "*ABS*")}
 
     def text_words(self, start, size):
         return list(struct.unpack("<%dI" % (size // 4), self.bytes[".text"][start:start + size]))
@@ -130,71 +129,10 @@ class Obj:
         return best
 
 
-# ---- comparing words (research/matching-trial/README.md, "Assembler nops")
+# ---- comparing words
 
 def is_jump(w):
     return (w >> 26) in (2, 3) or ((w >> 26) == 0 and (w & 0x3F) in (8, 9))
-
-
-def branch_offset(w):
-    """The signed word offset of a conditional branch (beq..bgtzl, bltz..bgezall, bc0/bc1/bc2), else None."""
-    op = w >> 26
-    if op in (4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or (op == 1 and (w >> 16) & 31 in (0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13)) \
-            or (op in (0x10, 0x11, 0x12) and (w >> 21) & 31 == 8):
-        return sext16(w)
-    return None
-
-
-def fp_regs(w):
-    """The FPRs an instruction names, or None when this decoder doesn't know its operands."""
-    op, rs, ft, fs, fd, fn = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31, (w >> 6) & 31, w & 63
-    if op in (0x31, 0x39):
-        return {ft}                                            # lwc1, swc1
-    if op != 0x11:
-        return set()
-    if rs in (0, 4):
-        return {fs}                                            # mfc1, mtc1
-    if rs in (2, 6, 8):
-        return set()                                           # cfc1, ctc1, bc1
-    if rs == 0x10:
-        if fn in (0, 1, 2, 3, 0x16, 0x1c, 0x1d, 0x28, 0x29):
-            return {fd, fs, ft}                                # add sub mul div rsqrt madd msub max min
-        if fn in (4, 5, 6, 7, 0x24):
-            return {fd, fs}                                    # sqrt abs mov neg cvt.w.s
-        if fn in (0x18, 0x19, 0x1a, 0x1e, 0x1f) or fn >= 0x30:
-            return {fs, ft}                                    # adda suba mula madda msuba, c.cond
-    if rs == 0x14 and fn == 0x20:
-        return {fd, fs}                                        # cvt.s.w
-    return None
-
-
-def partner_nops(ws):
-    """Indices of the nops our assembler put after mtc1 $fN where the next instruction uses $fN^1, not $fN."""
-    r = []
-    for i in range(1, len(ws) - 1):
-        p = ws[i - 1]
-        if ws[i] != 0 or p >> 26 != 0x11 or (p >> 21) & 31 != 4:
-            continue
-        if i >= 2 and (is_jump(ws[i - 2]) or branch_offset(ws[i - 2]) is not None):
-            continue                                           # the mtc1 is in a delay slot
-        f, regs = (p >> 11) & 31, fp_regs(ws[i + 1])
-        if regs is not None and f ^ 1 in regs and f not in regs:
-            r.append(i)
-    return r
-
-
-def drop(ws, gone):
-    """ws without the words at GONE, branch offsets re-aimed; and {old index: new index}."""
-    keep = [i for i in range(len(ws)) if i not in gone]
-    new = {old: k for k, old in enumerate(keep)}
-    out = []
-    for old in keep:
-        w, o = ws[old], branch_offset(ws[old])
-        if o is not None:
-            t = bisect.bisect_left(keep, old + 1 + o)
-            w = (w & 0xFFFF0000) | ((t - new[old] - 1) & 0xFFFF)
-        out.append(w)
-    return out, new
 
 
 def compare(ours, kinds, target, n):
@@ -334,8 +272,10 @@ class Addresses:
                 if sym.startswith("."):
                     self.data(sym, sext16(w) + self.obj.gp0, at, "gp-relative", theirs)
                 else:
+                    # the MIPS ABI: A + S + GP0 - GP for a symbol this object defines, A + S - GP for another's
                     a = self.where(sym)
-                    self.note(at, f"gp-relative {sym}", None if a is None else a + sext16(w), theirs)
+                    bias = self.obj.gp0 if sym in self.obj.defined else 0
+                    self.note(at, f"gp-relative {sym}", None if a is None else a + sext16(w) + bias, theirs)
             else:
                 self.unchecked.append(f"+{at:#x} {kind} {sym}")
 
@@ -373,7 +313,7 @@ def setup():
 
 
 def check(job):
-    src, strict, show = job
+    src, show = job
     if SYMBOLS is None:
         setup()
     lines, ok = [], True
@@ -406,20 +346,7 @@ def check(job):
             ours = obj.text_words(v, z)
             kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
             bad, lo, lt = compare(ours, kinds, target, count)
-            verdict, remap = None, {}
-            if not bad:
-                verdict = f"MATCH ({lt} words"
-            elif not strict:
-                gone = partner_nops(ours)
-                if gone:
-                    dropped, remap = drop(ours, set(gone))
-                    kinds2 = {remap[i]: k for i, k in kinds.items() if i in remap}
-                    bad2, _, lt2 = compare(dropped, kinds2, target, count)
-                    if not bad2:
-                        verdict = (f"MATCH except nops ({lt2} words; {len(gone)} assembler nop(s) after mtc1 dropped "
-                                   f"at ours " + ", ".join(f"+{4 * i:#x}" for i in gone))
-                    else:
-                        remap = {}
+            verdict, remap = (f"MATCH ({lt} words" if not bad else None), {}
             if verdict is None:
                 ok = False
                 lines.append(f"{src}: {n}: NO MATCH ({len(bad)} word(s) differ, ours {lo} words, original {lt}, "
@@ -451,7 +378,7 @@ def check(job):
 
 def main(argv):
     os.environ.pop("MATCH_BUILD", None)          # the normal build's link must not see it
-    strict, show, jobs, srcs = "--strict" in argv, "--show" in argv, os.cpu_count() or 1, []
+    show, jobs, srcs = "--show" in argv, os.cpu_count() or 1, []
     it = iter(argv)
     for a in it:
         if a == "-j":
@@ -461,10 +388,10 @@ def main(argv):
     if not srcs:
         raise SystemExit(__doc__)
     if len(srcs) == 1 or jobs == 1:
-        results = [check((s, strict, show)) for s in srcs]
+        results = [check((s, show)) for s in srcs]
     else:
         with multiprocessing.Pool(min(jobs, len(srcs))) as pool:
-            results = pool.map(check, [(s, strict, show) for s in srcs])
+            results = pool.map(check, [(s, show) for s in srcs])
     for _, lines in results:
         print("\n".join(lines))
     good = sum(ok for ok, _ in results)
