@@ -43,6 +43,22 @@ declared `OWN` because the function reaches them only in delay slots. Also three
 (`menu_load_state`, `card_list`, `brightness_menu`), which the original declared as one bigger record. The files:
 `cutscene_draw_subtitle`, `ingame_menu_goals_tab_draw`, `level_world_load`, `merge_items`, `screen03_enter`, `screen03_exit`, `screen03_input`, `screen39_draw`, `screen39_input`, `screen40_draw`, `screen40_input`, `screen41_draw`, `screen41_input`, `screen58_input`, `screen59_input`, `sound_init`, `video_slider_draw`.
 
+**Round 2 (2026-11-08), batches 06-10, the first with the game's assembler: 99 of 124 match** (06: 23 of 25,
+07: 21 of 25, 08: 17 of 25, 09: 20 of 24, 10: 18 of 25), 24 NO MATCH, 1 NOT-C (`game_exit`, 06: two words
+of crt0 and a libc stub after them). All 176 matched files of the trial and both rounds still match (`match_check.py`,
+2026-11-08), every file builds and links, and every older file's code is unchanged (`linkhash.py`). What it changed:
+- **`match_check.py`:** a function whose own words are the start of the export's range and end in an unconditional
+  jump and its delay slot matches; the rest is reported, not compared (`automap_paint_vertices`,
+  `automap_free_sections`, `intro_skip`: the export merged other routines into their ranges). A relocated
+  `.rodata` word at the end of a region is no longer trimmed off as padding.
+- **`AT` on a function's prototype is wrong** (helpers 08 and 10): in the normal build it puts the function in
+  `.data`, so the file that defines it can't link. Dropped from the 32 prototypes the export names at that address.
+- **0x410110** is `actor_list_pool` (the data word, `save.h`); `actor_list` is the export's function (0x1956b8,
+  `pool.h`). Batch 08 had given both one name.
+- Open: a few addresses are still two views of one record under two names (0x2ef960: `menu_load_state`,
+  `card_list`, `brightness_menu`; 0x2e03c0: `automap_floor_table`, `automap_floors`), and some prototypes'
+  return types are wrong (`movie_play`, `actor_send_message`, `actor_spawn_from_record`: called through casts).
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,

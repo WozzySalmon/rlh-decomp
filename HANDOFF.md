@@ -259,7 +259,7 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
-### 6. The matching run: round 1 done; the game's assembler found (2026-11-08)
+### 6. The matching run: rounds 1-2 done, with the game's assembler (2026-11-08)
 
 The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
 byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
@@ -272,6 +272,9 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
   after a pause for it: it alone has the game's delay-slot rule (another file's small global gp-relative in
   a delay slot), and its nops and 64-bit constants are the game's. The match build uses it under Wine; the
   normal build is unchanged (`linkhash.py`, all 1507). **76 of the 112 files match**, none tolerated.
-- Next: undo round 1's workarounds (second names for one address, `OWN` for other files' globals: the
-  README lists them), then rounds 2 to 13 (batches 06-63) with the brief.
+- Round 1's workarounds are undone (the README says how).
+- **Round 2** (batches 06-10, the first with `ps2eeas`): 99 of 124 match, 24 kept unchecked, 1 not C. All 176
+  matched files so far still match. `match_check.py` now accepts a function that ends before the export's range
+  (another routine merged into it); `AT` is gone from function prototypes (it put a definition in `.data`).
+- Next: rounds 3 to 13 (batches 11-63), the same way.
 
