@@ -3,7 +3,6 @@
  * caller's role inferred from the port's note): -2 if null; else stores it in this file's word, returns 0. */
 #include "sound.h"
 
-OWN(0x40fb14, void (*sound_error_callback)(void));
 
 int sound_register_error_callback(void (*callback)(void))
 {
