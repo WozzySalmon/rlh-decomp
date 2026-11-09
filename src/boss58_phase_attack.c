@@ -1,0 +1,262 @@
+/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 303 words differ, ours 515 words, original 526; the control flow, the calls, the constants and the register choice of s0 to s2 match, the differences are the VU0 vector copies (the original reloads the copied vectors' y and z from the frame after the first store through the scratch pointer, ours keeps them in registers, 3 words each time), register numbers of float temporaries, and the scheduling of the stores around them).
+ * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has bits 0x24000000
+ * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
+ * wait timer boss58_point_x counts down by 1/30, boss58_point_y up, boss58_point_z down (verified; roles inferred).
+ * It sets the state to 0x180001f5. When the wait timer runs out outside phase 4 it goes idle and either moves from
+ * phase 2 to 3 (flags2 bit 4 cleared) or restarts at phase 0 with a 10 s wait (verified).
+ * Phases (Creature.boss_phase, verified: jump table at 0x3f57d0, 0 to 5; 5 does nothing):
+ *  0  plays clip 113, goes to 1, sets boss58_point_z to 1.15 and boss58_shots to 0.
+ *  1  turns toward the player until the clip is done; then plays clip 95, starts an effect (the effect container's
+ *     data word +0x1c) one unit above itself and stores its handle at +0x264 (inferred: a charge-up effect), goes to 2,
+ *     clears boss58_point_y and waits 7 to 9 s.
+ *  2  animation rate = 1 + boss58_phase_value(); keeps the effect's matrix on itself; once the rate is 1.99 or more
+ *     and boss58_point_z is not above 0 it fires (boss58_fire) and adds 0.15 to that timer. Within 5 of the player
+ *     and at that rate: message 113 asks the player's state; if not down and within 2.5 it sends the player message 10
+ *     twice ({3,12,0} then {80,0,0}) and raises the wait to 4 s; if down (and alive) it pushes the player's body
+ *     along the flat direction to it by the armour's word +8 (inferred: drags him). Below rate 1.5 it turns to the player.
+ *  3  stops the effect; plays clip 88 with its root scale set to (distance - 2 + 0.25) / (scale x clip 88's travel
+ *     length), at most 4.5, and goes to 4 (verified).
+ *  4  on clip frame 12 and within 2.0 of the player and facing him (view cone 100) sends him message 10 {100,2,0};
+ *     when the clip is done plays clip 11, goes to 5 and waits 1 to 2 s (verified).
+ * The locals are one 144-byte frame of 16-byte slots, reused by the cases (verified: offsets). */
+#include "creature_update.h"
+#include "attach.h"
+#include "gameplay.h"
+#include "player.h"
+#include "rand.h"
+#include "effect.h"
+#include "item.h"
+#include "light.h"
+#include "renderware.h"
+#include "maths.h"
+
+OWN(0x40f590, float boss58_point_x);
+OWN(0x40f594, float boss58_point_y);
+OWN(0x40f598, float boss58_point_z);
+OWN(0x40f5a0, int boss58_shots);
+
+/* The original's locals are one frame of 16-byte slots, reused for different things (verified: the offsets in the
+ * disassembly); V(offset) is the vector at a slot offset. */
+#define V(off) ((RwV3d *)((char *)frame + (off)))
+#define BOSS V(0x00)         /* the boss's position */
+#define PLAYER V(0x10)       /* the player's position */
+#define DIR V(0x20)          /* the effect's point; the flat direction to the player; the message of case 4 (inferred) */
+#define MATRIX ((RwMatrix *)((char *)frame + 0x30))   /* the effect's matrix (case 2) */
+#define MSG V(0x70)          /* a message's three words */
+
+/* The length of a vector copied into a scratch slot reached by a register, taken on VU0 (verified: the original does it). */
+static __inline__ float length_via(RwV3d *a, RwV3d *t)
+{
+    float r;
+
+    t->x = a->x;
+    t->y = a->y;
+    t->z = a->z;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%1)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(t) : "$2", "memory");
+    return r;
+}
+
+/* vu0_distance with its scratch vectors in the frame's slots, reached by registers (as boss5c_attack.c). */
+static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
+{
+    float r;
+
+    ta->x = a->x;
+    ta->y = a->y;
+    ta->z = a->z;
+    tb->x = b->x;
+    tb->y = b->y;
+    tb->z = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(ta), "r"(tb) : "$2", "memory");
+    return r;
+}
+
+int boss58_phase_attack(Creature *creature)
+{
+    Actor *self = (Actor *)creature;
+    float frame[36] __attribute__((aligned(16)));
+    RwV3d *p, *q;
+    EffectContainer *container;
+    int *effect_block;     /* case 1: the container's data block; case 2: the effect handle (one register in the original) */
+    char *block = (char *)creature + 0x168;
+    float phase_value, dist, k;
+
+    boss58_point_x = boss58_point_x - 0.033333335f;
+    boss58_point_y = boss58_point_y + 0.033333335f;
+    boss58_point_z = boss58_point_z - 0.033333335f;
+    if (creature->state & 0x24000000) {
+        creature->anim->rate = 1.0f;
+        creature->anim->root_scale = 1.0f;
+        return 0;
+    }
+    creature->state = 0x180001f5;
+    if (boss58_point_x < 0.0f) {
+        if (*(int *)(block + 0xf0) != 4) {
+            actor_start_idle(self);
+            if (*(int *)(block + 0xf0) == 2) {
+                *(int *)(block + 0xf0) = 3;
+                creature->flags2 &= ~4;
+            } else {
+                *(int *)(block + 0xf0) = 0;
+                boss58_point_x = 10.0f;
+            }
+        }
+    }
+    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+    BOSS->x = p->x;
+    BOSS->y = p->y;
+    BOSS->z = p->z;
+    q = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+    PLAYER->x = q->x;
+    PLAYER->y = q->y;
+    PLAYER->z = q->z;
+
+    switch (*(int *)(block + 0xf0)) {
+    case 0:
+        actor_start_clip(self, 113, 18);
+        *(int *)(block + 0xf0) = 1;
+        boss58_point_z = 1.15f;
+        boss58_shots = 0;
+        break;
+    case 1:
+        if (!actor_clip_done(self))
+            goto turn;
+        actor_start_clip(self, 95, 17);
+        container = effect_container;
+        effect_block = 0;
+        if (container)
+            effect_block = (int *)((char *)container + 0x168);
+        p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+        DIR->x = p->x;
+        DIR->y = p->y;
+        DIR->z = p->z;
+        DIR->y = DIR->y + 1.0f;
+        if (effect_block)
+            *(int *)(block + 0xfc) = effect_start(self, effect_block[7], 0.0f, DIR, 1, 0);
+        *(int *)(block + 0xf0) = 2;
+        boss58_point_y = 0.0f;
+        boss58_point_x = rand_float_range(7.0f, 9.0f);
+        break;
+    case 2:
+        phase_value = boss58_phase_value() + 1.0f;
+        effect_block = *(int **)(block + 0xfc);
+        creature->anim->rate = phase_value;
+        frame_set_matrix(creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->back_axis, MATRIX);
+        p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+        MATRIX->pos = *p;
+        MATRIX->pos.y = MATRIX->pos.y + 1.0f;
+        RwMatrixUpdate(MATRIX);
+        effect_set_matrix((int)effect_block, MATRIX);
+        if (phase_value >= 1.99f && boss58_point_z <= 0.0f) {
+            boss58_fire(creature);
+            boss58_point_z = boss58_point_z + 0.15f;
+        }
+        DIR->x = PLAYER->x - BOSS->x;
+        DIR->y = 0.0f;
+        DIR->z = PLAYER->z - BOSS->z;
+        dist = length_via(DIR, MSG);
+        if (dist < 5.0f && phase_value >= 1.99f) {
+            actor_send_message(controlled_actor, self, 113, (int)&frame[32], 0);
+            if (*(int *)&frame[32] == 0) {
+                if (dist < 2.5f) {
+                    ((int *)MSG)[0] = 3;
+                    ((int *)MSG)[1] = 12;
+                    ((int *)MSG)[2] = 0;
+                    actor_send_message(controlled_actor, self, 10, (int)MSG, 0);
+                    ((int *)MSG)[0] = 80;
+                    ((int *)MSG)[1] = 0;
+                    ((int *)MSG)[2] = 0;
+                    actor_send_message(controlled_actor, self, 10, (int)MSG, 0);
+                    if (boss58_point_x < 4.0f)
+                        boss58_point_x = 4.0f;
+                }
+            } else if (*(short *)((char *)controlled_actor + 0x26c) > 0) {
+                k = creature->armor->field_08 / dist;
+                DIR->x = DIR->x * k;
+                DIR->y = DIR->y * k;
+                DIR->z = DIR->z * k;
+                PLAYER->x = PLAYER->x + DIR->x;
+                PLAYER->y = PLAYER->y + DIR->y;
+                PLAYER->z = PLAYER->z + DIR->z;
+                p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+                controlled_actor->last_pos.x = p->x;
+                controlled_actor->last_pos.y = p->y;
+                controlled_actor->last_pos.z = p->z;
+                actor_set_body_position(controlled_actor, PLAYER);
+                controlled_actor->flags2 |= 0x40000;
+            }
+        }
+        if (phase_value < 1.5f) {
+        turn:
+            actor_turn_at_rate(self, PLAYER, 0, creature->armor->field_10);
+        }
+        return 1;
+    case 3:
+        effect_stop(*(int *)(block + 0xfc), 1);
+        PLAYER->y = BOSS->y;
+        V(0x20)->x = PLAYER->x;
+        V(0x20)->y = PLAYER->y;
+        V(0x20)->z = PLAYER->z;
+        V(0x30)->x = BOSS->x;
+        V(0x30)->y = BOSS->y;
+        V(0x30)->z = BOSS->z;
+        dist = distance_via(V(0x20), V(0x30), V(0x40), V(0x50));
+        dist = dist - 2.0f;
+        k = creature_clip_travel_length(creature->anim, 88);
+        dist = (dist + 0.25f) / (creature->model_scale * k);
+        if (dist > 4.5f)
+            dist = 4.5f;
+        actor_start_clip(self, 88, 18);
+        creature->anim->root_scale = dist;
+        *(int *)(block + 0xf0) = 4;
+        creature->anim->rate = 1.0f;
+        break;
+    case 4:
+        if (actor_clip_frame(self) == 12) {
+            V(0x20)->x = BOSS->x;
+            V(0x20)->y = BOSS->y;
+            V(0x20)->z = BOSS->z;
+            V(0x30)->x = PLAYER->x;
+            V(0x30)->y = PLAYER->y;
+            V(0x30)->z = PLAYER->z;
+            dist = distance_via(V(0x20), V(0x30), V(0x40), V(0x50));
+            if (dist < 2.0f && actor_in_view_cone(100.0f, self, controlled_actor, 0)) {
+                ((int *)DIR)[0] = 100;
+                ((int *)DIR)[1] = 2;
+                ((int *)DIR)[2] = 0;
+                actor_send_message(controlled_actor, self, 10, (int)DIR, 0);
+            }
+        }
+        if (actor_clip_done(self)) {
+            *(int *)(block + 0xf0) = 5;
+            actor_start_clip(self, 11, 1);
+            boss58_point_x = rand_float_range(1.0f, 2.0f);
+            creature->anim->root_scale = 1.0f;
+        }
+        break;
+    case 5:
+    default:
+        break;
+    }
+    return 1;
+}
