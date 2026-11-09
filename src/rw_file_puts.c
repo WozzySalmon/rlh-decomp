@@ -1,4 +1,4 @@
-/* rw_file_puts 0x15a190: UNCHECKED (match_check.py: NO MATCH, 3 word(s) differ, ours 50 words, original 50; the final test of the length written against the length asked is beq, daddu, addiu here and bne, addiu, daddu in the original: the branch polarity).
+/* rw_file_puts 0x15a190: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
  * Writes a string to the file: asserts the string and the record (skyfs.cpp lines 501 "buffer" and 502 "fptr"), writes
  * strlen bytes straight through sceWrite to the handle, and returns -1 if that failed; otherwise it moves the position on by
  * the bytes written, raises the length if the position passed it, and returns the bytes written, or -1 if that was not the
@@ -23,7 +23,9 @@ int rw_file_puts(const char *text, void *file)
         if (RWFILE_LENGTH(file) < RWFILE_POSITION(file))
             RWFILE_LENGTH(file) = RWFILE_POSITION(file);
         if (length == written)
-            return written;
+            goto done;
     }
     return -1;
+done:
+    return written;
 }
