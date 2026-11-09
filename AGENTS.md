@@ -16,6 +16,20 @@ behaves the same as the original's. How to build: `README.md`.
   port may cite what a function does, as it always has.
 - **For the port.** Its order of work decides which functions come first.
 
+## The functions the replays never reach (the owner, 2026-11-08)
+
+- Nothing replays them, so they are written to **match the original byte
+  for byte** instead, checked by `scripts/match_check.py` (every word, and
+  every address the code uses). The matching trial showed it is cheap:
+  `research/matching-trial/`.
+- One assembler difference is tolerated for now (a `nop` after `mtc1`
+  before an instruction on the partner register: the trial's README,
+  "Assembler nops"); finding the game's assembler waits.
+- A function that doesn't match in its time box is kept in `src/` with
+  its closest attempt, marked unchecked: how far off, in its comment and
+  its commit.
+- Reached functions stay "behaves the same", checked by `swap_check.py`.
+
 ## How functions are written
 
 - The compiler is EE GCC 2.9-ee-991111 at `-O2 -G8` (`scripts/build.sh`).
@@ -26,6 +40,10 @@ behaves the same as the original's. How to build: `README.md`.
 - Structures and globals get real names and live in shared headers, one
   definition each. Say beside a field what it is, or that it's unknown.
 - Label each claim in comments and notes verified, inferred or open.
+- A matching file declares globals in the game's own form (`include/rlh.h`):
+  a header's `AT(...)`, or `AT_ABS(...)` where the game builds the address;
+  the original file's own gp-relative data as `OWN(address)` in the file,
+  under the name a header already gives that address, if any.
 
 ## Checking
 
@@ -33,6 +51,8 @@ behaves the same as the original's. How to build: `README.md`.
   port's R5900 interpreter (its `scripts/r5900/`), replaying savestates and
   comparing the game's memory with an untouched replay, together with
   which of the original's branches the replay reached.
+- A function the replays never reach is checked by `scripts/match_check.py`
+  instead: MATCH (or MATCH except nops) is done; anything else is unchecked.
 - **Never use a held-out savestate** (the port's `scripts/expected.toml`,
   `[holdout]`): only the owner reads anything from those.
 - Savestates are in `../RLH work/savestates/`; never commit them, dumps,
