@@ -1,4 +1,4 @@
-/* lightning_init 0x1d3520: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 63 words, original 63; only the order of the eight colour stores differs: the original stores word 21 first). Initialises a Lightning actor's data: phase 0, window head 1000 and tail 999, the window speed 1 / (the float at +0x70) or 1000 when that is 0 (compared with the phase just cleared, as the words do), each of the eight colour words clamped to 255 when it is 256 or more, and was_on cleared (verified from the words; roles open). */
+/* lightning_init 0x1d3520: byte for byte the original's (match_check.py: MATCH, 2026-11-09). The original loads the eight colour words into locals first and stores them word 21 first, then 14 to 20. Initialises a Lightning actor's data: phase 0, window head 1000 and tail 999, the window speed 1 / (the float at +0x70) or 1000 when that is 0 (compared with the phase just cleared, as the words do), each of the eight colour words clamped to 255 when it is 256 or more, and was_on cleared (verified from the words; roles open). */
 #include "lightning.h"
 
 void lightning_init(Actor *actor)
@@ -15,60 +15,33 @@ void lightning_init(Actor *actor)
     else
         d->window_speed = 1000.0f;
     {
-        int c = word[14];
+        int c0 = word[14], c1 = word[15], c2 = word[16], c3 = word[17], c4 = word[18], c5 = word[19], c6 = word[20], c7 = word[21];
 
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[14] = c;
-    }
-    {
-        int c = word[15];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[15] = c;
-    }
-    {
-        int c = word[16];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[16] = c;
-    }
-    {
-        int c = word[17];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[17] = c;
-    }
-    {
-        int c = word[18];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[18] = c;
-    }
-    {
-        int c = word[19];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[19] = c;
-    }
-    {
-        int c = word[20];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[20] = c;
-    }
-    {
-        int c = word[21];
-
-        if ((unsigned)c >= 256)
-            c = 255;
-        word[21] = c;
+        if ((unsigned)c0 >= 256)
+            c0 = 255;
+        if ((unsigned)c1 >= 256)
+            c1 = 255;
+        if ((unsigned)c2 >= 256)
+            c2 = 255;
+        if ((unsigned)c3 >= 256)
+            c3 = 255;
+        if ((unsigned)c4 >= 256)
+            c4 = 255;
+        if ((unsigned)c5 >= 256)
+            c5 = 255;
+        if ((unsigned)c6 >= 256)
+            c6 = 255;
+        if ((unsigned)c7 >= 256)
+            c7 = 255;
+        /* the original's store order (verified: the words): word 21 first */
+        word[21] = c7;
+        word[14] = c0;
+        word[15] = c1;
+        word[16] = c2;
+        word[17] = c3;
+        word[18] = c4;
+        word[19] = c5;
+        word[20] = c6;
     }
     d->was_on = 0;
 }
