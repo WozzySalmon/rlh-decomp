@@ -59,6 +59,22 @@ of crt0 and a libc stub after them). All 176 matched files of the trial and both
   `card_list`, `brightness_menu`; 0x2e03c0: `automap_floor_table`, `automap_floors`), and some prototypes'
   return types are wrong (`movie_play`, `actor_send_message`, `actor_spawn_from_record`: called through casts).
 
+**Round 3 (2026-11-08), batches 11-15: 87 of 110 match** (11: 5 of 14, 12: 17 of 22, 13: 17 of 24, 14: 24 of
+25, 15: 24 of 25), 23 NO MATCH. All 263 matched files so far still match, every file builds and links, no older
+file's code changed (`linkhash.py`, all 1740), and the only new second name is a real one over Ghidra's string
+label (0x410388, `card_filler_name`). Notes:
+- **Batch 11 ran out of budget, not time box,** on its three biggest: `card_scan` (7 runs of 30), `card_pad` and
+  `text_draw_glyph` (about 2 each; first translations). They are worth a second pass.
+- **`range_target_count`** stays the macro on 0x4111cc (`gameplay.h`): the replay-checked `shooting_range_message`
+  and `range_raise_random` need it for their frame sizes, and it keeps `shooting_range_init` off (open: 15 words
+  differ even without it).
+- `death_banner_statics_init` is five words; the rest of its export range is `menu_model_add_material_cb`
+  (0x169cb0), which the checker's merged-routine rule reports and doesn't compare.
+- Three unnamed automap callbacks (0x1651c8, 0x1651d0, 0x1651d8) carry `AT` on their prototypes, which is right
+  while no file defines them (the brief now says so).
+- Prototypes declared `int` for functions that return nothing (the files fall off the end): `card_settings_load`,
+  `npc_take_item`, `npc_state_crouch`, `npc_state_keep_away`, `sndcmd_check_disc_ready`.
+
 ## The assembler (found 2026-11-08)
 
 **The game's assembler is SN Systems' `ps2eeas` 1.8.19.316** (verified), which was in `compilers/` all along,

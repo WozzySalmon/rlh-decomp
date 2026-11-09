@@ -259,7 +259,7 @@ rules learned and the open problems):
   verdict (`mcmp.py`, strict but for those nops); `scripts/cmp.py` alone
   miscounts trailing nops.
 
-### 6. The matching run: rounds 1-2 done, with the game's assembler (2026-11-08)
+### 6. The matching run: rounds 1-3 done, with the game's assembler (2026-11-08)
 
 The owner's decision (`AGENTS.md`): the functions the replays never reach are written to match byte for
 byte, checked by `scripts/match_check.py` (words and every address; `include/rlh.h`'s match build: `AT`,
@@ -276,5 +276,7 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
 - **Round 2** (batches 06-10, the first with `ps2eeas`): 99 of 124 match, 24 kept unchecked, 1 not C. All 176
   matched files so far still match. `match_check.py` now accepts a function that ends before the export's range
   (another routine merged into it); `AT` is gone from function prototypes (it put a definition in `.data`).
-- Next: rounds 3 to 13 (batches 11-63), the same way.
+- **Round 3** (batches 11-15): 87 of 110 match; 263 matched so far. Three big functions of batch 11 got only a
+  few runs (the README lists them): a second pass later.
+- Next: rounds 4 to 13 (batches 16-63), the same way.
 

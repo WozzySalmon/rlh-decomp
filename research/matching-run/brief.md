@@ -36,7 +36,8 @@ this checkout at once: write only your functions' files and your results file, a
    build and link (never BROKEN), and stay your best reading of what the function does.
 5. **Record** a row in `research/matching-run/results/BB.md` (BB = your batch).
 
-The verdict in the header comment, first line, after `NAME 0xADDRESS: `:
+The verdict in the header comment, first line, after `NAME 0xADDRESS: ` (the final one, never a placeholder:
+the lead's recheck reads it):
 - `byte for byte the original's (match_check.py: MATCH, DATE).`
 - `UNCHECKED (match_check.py: NO MATCH, N words differ, ours X words, original Y; WHAT DIFFERS).`
 
@@ -60,7 +61,9 @@ The verdict in the header comment, first line, after `NAME 0xADDRESS: `:
   ours now. Declare it as any other file's global (`AT`); never give an address a second name to match.
 - **Every function declared once, in a header:** your function's prototype goes in its area's header (with its
   address in a comment) unless one is there; a callee without a prototype gets one in its own area's header.
-  No prototypes in `.c` files.
+  No prototypes in `.c` files. **No `AT(...)` on a prototype of a function the export names** (its address is
+  known; in the normal build `AT` puts the function's definition in `.data`, and its file can't link). An
+  unnamed callee gets a name and `AT(0x...)` on its prototype only while no file defines it.
 - **Structs of game data go in headers** (the area's), each field with its offset and whether it is verified,
   inferred or open. A stack frame's layout or a small helper type may stay in the file, commented.
 - **Never change an existing declaration** (a type, a field, a prototype's parameters, a name), except the
