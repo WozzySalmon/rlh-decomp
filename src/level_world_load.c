@@ -7,7 +7,6 @@
 
 OWN(0x410a10, int level_file);
 OWN(0x41098c, LevelHeader *level_header);
-OWN(0x4103c4, int movie_playing);
 OWN(0x410994, LevelRecord *level_bitmap_records);
 OWN(0x4109cc, int level_bitmap_count);
 OWN(0x41099c, LevelRecord *level_section_records);
@@ -57,7 +56,7 @@ void level_world_load(const char *name)
         cdrom_path_build((char *)level_header->sound_bank_name, (char *)anim_sizes);
         if (sound_load_level_bank((char *)anim_sizes) != 0)
             debug_printf("[WorldDataFileLoad::SoundSystemLoadSfx]\tERROR : Unable to load %s.\n", level_header->sound_bank_name);
-        movie = movie_playing_abs;
+        movie = movie_playing;
     }
     ok = 1;
     if (movie || !level_header->texture_file) {
