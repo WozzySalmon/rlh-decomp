@@ -1,4 +1,4 @@
-/* boss_bfg_attach_part 0x10cac0: UNCHECKED (match_check.py: NO MATCH, 197 words differ, ours 205 words, original 203; the first 0x50 bytes and the call sequence are the original's, but the original does not hoist the hand frame's loads above the stores of the transposed copy (its float registers stop at $f16, ours reach $f25 and the frame is 432 bytes, the original's 400), and it stores the rotation's y and z through the pointer register of its address).
+/* boss_bfg_attach_part 0x10cac0: UNCHECKED (match_check.py: NO MATCH, 195 words differ, ours 205 words, original 203; the call sequence and the stack layout of the locals are the original's, but ours keeps six callee-saved floats ($f20 to $f25, the original only $f20 and $f21) because it does not reuse the partial sums' registers for the sums, so the frame is 432 bytes against 400; the rotation's y and z are stored through the register that holds its address in the original).
  * Attaches the BFG boss's part (the actor the declaration index at data block +0x28, creature +0x190, names) to joint 4:
  * its matrix is the rotation (49.9, -23.0, 75.6 degrees) turned onto the identity and multiplied by the inverse of
  * the hand frame of its model (held_frames: the 3x3 transposed, the position undone), its position (0.75, 1.15, -0.73);
@@ -35,8 +35,8 @@ void boss_bfg_attach_part(Creature *creature)
         inverse.at.x = h->right.z; inverse.at.y = h->up.z; inverse.at.z = h->at.z;
         scaled_x.x = h->pos.x * inverse.right.x; scaled_x.y = h->pos.x * inverse.right.y; scaled_x.z = h->pos.x * inverse.right.z;
         scaled_y.x = h->pos.y * inverse.up.x; scaled_y.y = h->pos.y * inverse.up.y; scaled_y.z = h->pos.y * inverse.up.z;
-        scaled_z.x = h->pos.z * inverse.at.x; scaled_z.y = h->pos.z * inverse.at.y; scaled_z.z = h->pos.z * inverse.at.z;
         part.x = scaled_x.x + scaled_y.x; part.y = scaled_x.y + scaled_y.y; part.z = scaled_x.z + scaled_y.z;
+        scaled_z.x = h->pos.z * inverse.at.x; scaled_z.y = h->pos.z * inverse.at.y; scaled_z.z = h->pos.z * inverse.at.z;
         sum.x = part.x + scaled_z.x; sum.y = part.y + scaled_z.y; sum.z = part.z + scaled_z.z;
         inverse.pos.x = -sum.x; inverse.pos.y = -sum.y; inverse.pos.z = -sum.z;
         frame.right.x = inverse.right.x; frame.right.y = inverse.right.y; frame.right.z = inverse.right.z;
