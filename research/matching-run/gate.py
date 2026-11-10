@@ -582,7 +582,7 @@ def propose(nnn, why):
 
 
 TREES = os.path.join(REPO, "build", "trees")
-LINKS = ("compilers", "wineprefix32", "target", ".pi")   # what git doesn't track and a tree needs: linked, not copied
+LINKS = ("compilers", "wineprefix32", ".pi")   # what git doesn't track and a tree needs: linked, not copied
 TREE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 

@@ -46,6 +46,8 @@ The findings themselves are written up in the port, in
 - `RLH_PORT`: the port's checkout, if it isn't `../run_like_hell_bevy`. Its
   `local-reference/ghidra-symbols.json` (from its
   `scripts/check_addresses.py --export`) names the functions and data.
+  Its `scripts/r5900/` is the R5900 interpreter every check here runs on, built with cargo on first use
+  into the port's `target/r5900/` (`scripts/port.py`).
 
 ## Scripts
 
@@ -73,4 +75,4 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `disc.py` | The disc image (`RLH_ISO`, or `RLH_DATA` with `.iso` after it) read as the PS2 does: files by path, sectors by number |
 | `linkhash.py OUT [SRC...]` | The md5 of each file's linked code, names resolved: proves a change left the built code alone |
 | `hwtest/` | The float test for a real PS2: the FPU and VU0 operations the game uses, run on the console and in the interpreter, compared (`README.md` there) |
-| `r5900/` | This repository's copy of the port's R5900 interpreter (its commit c94c31cb), with the checker's additions: the stack scrub inside it, a memcmp, the hardware as memory, interrupt handlers (`README.md` there) |
+| `port.py` | Where the port's checkout and its R5900 interpreter are (`MAIN`, `REPO`, `R5900`; `paths.py` adds the executable). The checks run on the port's interpreter, `scripts/r5900/` there: the one copy since 2026-11-10, with the checker's additions in it (its README's "For the decomp's checker"); `RLH_R5900` points at another |

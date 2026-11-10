@@ -50,7 +50,7 @@ to try many times, and `match_check.py` judges, so a weaker model costs only tri
   (`scripts/verdict.py`).
 - A HEAD moved by Markdown alone since the snapshot is only a warning.
 - **Each helper in a checkout of its own (from 2026-11-10).** `tree NNN [NNN ...]`, after `snapshot`, makes
-  `build/trees/NNN` for each: a git worktree at HEAD with `compilers/`, `wineprefix32/`, `target/` and `.pi/`
+  `build/trees/NNN` for each: a git worktree at HEAD with `compilers/`, `wineprefix32/` and `.pi/`
   linked in. Its path is the helper's working directory (the brief says so), so a helper can't touch another's
   files, and whatever a tree changes is its helper's. `collect`, after the round, copies each tree's changed and
   new files and its `build/pass2/` scratch here and removes the tree: a file changed here too since the tree's

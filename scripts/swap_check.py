@@ -58,10 +58,10 @@ from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 
-from paths import REPO, ELF, HERE, MAIN
+from paths import REPO, ELF, HERE, MAIN, R5900
 import elf_fix
 
-sys.path.insert(0, os.path.join(HERE, "r5900"))   # this repo's copy of the port's interpreter
+sys.path.insert(0, R5900)   # the port's interpreter (port.py)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 import r5900  # noqa: E402
 import ps2_reference  # noqa: E402

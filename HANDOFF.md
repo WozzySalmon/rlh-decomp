@@ -319,6 +319,12 @@ Asked for by the owner after a review of the workflow (done from big-boi, over s
 - **A checkout of its own for each helper** (the owner's yes, 2026-11-10): `gate.py tree NNN`, then `gate.py
   collect` (`research/matching-run/README.md`, "The second pass"; the helpers' brief names the tree as the working
   directory, and so does `.pi/APPEND_SYSTEM.md`). Give each helper its tree's path in its task.
+- **One copy of the R5900 interpreter, the port's** (the owner's yes, 2026-11-10; the port's `42e1a5f7`). This
+  repository's copy (`scripts/r5900/`, from 2026-11-07) is gone: its additions (the scrub, the memcmp, the
+  hardware as memory, the handlers, PEXEW and PPACW) are in the port's `scripts/r5900/`, and the scripts load it
+  from there (`scripts/port.py`: `R5900`, or `RLH_R5900`). Change the machine in the port, by its rules; its
+  `scripts/r5900/decomp_check.sh` runs this repository's tests on a port worktree's interpreter, and its
+  `checks_for.py` calls for it. Checked on the move: the trace check from `c1d02a-35-robot-lure` (1798 updates,
+  0 with differences, the same 24 s), the 54 tests, a replay check's output word for word.
 - Proposed, **not decided**: a generated status table per function; `decomp-permuter` on the 215 UNCHECKED (what is
-  left is register choice and instruction order); play aimed at the 818's unreached branches; one copy of the
-  R5900 interpreter for this repository and the port.
+  left is register choice and instruction order); play aimed at the 818's unreached branches.

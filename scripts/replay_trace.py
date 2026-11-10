@@ -20,9 +20,9 @@ import os
 import struct
 import sys
 
-from paths import REPO, ELF
+from paths import REPO, ELF, R5900
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "r5900"))   # this repo's copy of the port's interpreter
+sys.path.insert(0, R5900)   # the port's interpreter (port.py)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 import disc  # noqa: E402
 import r5900  # noqa: E402

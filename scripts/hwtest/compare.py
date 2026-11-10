@@ -13,7 +13,9 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "r5900"))
+sys.path.insert(0, os.path.join(HERE, ".."))
+import port   # noqa: E402  (where the port's interpreter is)
+sys.path.insert(0, port.R5900)
 from r5900 import R5900, val   # noqa: E402
 
 OUT = 0x01800000
