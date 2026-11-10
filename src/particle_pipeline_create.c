@@ -1,4 +1,4 @@
-/* particle_pipeline_create 0x152cf8: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 142 words, original 142; only three temporaries swap t0 and t1: the hi parts of the user3 and user2 destinations and the copy temporary).
+/* particle_pipeline_create 0x152cf8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
  * Builds the particles' RenderWare pipeline: creates and locks a pipeline, adds the PS2 manager fragment, copies the
  * library's user clusters into this file's four (user3 and user4 get flags 0x6c00000d), unlocks, hands the clusters
  * to the node as VU code arrays in slots 5 to 8, sets the VU buffer sizes (4, 32, 10), then the node's private words
@@ -28,8 +28,9 @@ int particle_pipeline_create(void)
         particle_cluster_user4 = rw_ps2_cluster_user4;
         particle_cluster_user3.flags = 0x6c00000d;
         particle_cluster_user4.flags = 0x6c00000d;
+        particle_cluster_user1 = rw_ps2_cluster_user1;   /* before user2's: the order the original's temporaries need
+                                                            (decomp-permuter, 2026-11-10) */
         particle_cluster_user2 = rw_ps2_cluster_user2;
-        particle_cluster_user1 = rw_ps2_cluster_user1;
         rwsky_ps2_manager_set_vu1_code_array(node, &particle_cluster_user1, 5);
         rwsky_ps2_manager_set_vu1_code_array(node, &particle_cluster_user2, 6);
         rwsky_ps2_manager_set_vu1_code_array(node, &particle_cluster_user3, 7);
