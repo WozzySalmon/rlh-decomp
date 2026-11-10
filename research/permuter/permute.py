@@ -1,14 +1,16 @@
 """permute.py: decomp-permuter on the functions that don't match yet (research/permuter/README.md).
 
-    permute.py list                         the UNCHECKED functions, fewest differing words first
+    permute.py list [--within W]            the UNCHECKED functions, fewest differing words first (--within: only
+                                            those at most W words off)
     permute.py setup NAME [NAME ...]        build/permuter/NAME/: base.c, target.o, compile.sh, settings.toml
     permute.py run NAME [NAME ...] [--seconds S] [-j N]
                                             setup, the permuter for S seconds (default 300) on N threads (default
                                             20), then judge; a row per function in build/permuter/results.tsv
     permute.py judge NAME [NAME ...]        the permuter's best candidates through the match build again: the
                                             words that differ from the original's, as match_check.py counts them
-    permute.py batch [--seconds S] [-j N] [--again]
-                                            `run` over every UNCHECKED function with no row yet (--again: all)
+    permute.py batch [--seconds S] [-j N] [--within W] [--again]
+                                            `run` over every UNCHECKED function with no row yet (--again: all;
+                                            --within: only those at most W words off, the permuter's kind)
     permute.py report                       the rows so far: what matched, what came closer, what is left
 
 Rows are kept in build/permuter/results.tsv (not committed: a batch runs for hours, and the gate wants a clean tree).
@@ -49,6 +51,14 @@ WORK = os.path.join(REPO, "build", "permuter")
 RESULTS = os.path.join(WORK, "results.tsv")
 COLUMNS = ["name", "file", "words_before", "words_best", "score_base", "score_best", "seconds", "tries", "best"]
 TOP = 8          # how many of the permuter's best-scoring tries `judge` builds
+RUNNING = None   # the permuter's process while `run` waits for it
+
+
+def stop(signum, frame):
+    """A kill of this script takes the permuter with it: it runs in a session of its own and would go on alone."""
+    if RUNNING is not None and RUNNING.poll() is None:
+        os.killpg(RUNNING.pid, signal.SIGKILL)
+    sys.exit(128 + signum)
 
 COMPILE = """#!/bin/bash
 # compile.sh INPUT.c -o OUTPUT.o (decomp-permuter's call): the match build of a file that is already preprocessed.
@@ -216,18 +226,18 @@ def run(name, seconds, threads):
         return row
     log = os.path.join(d, "permuter.log")
     start = time.time()
+    global RUNNING
     with open(log, "w") as f:
-        p = subprocess.Popen([PYTHON, os.path.join(PERMUTER, "permuter.py"), "-j", str(threads), "--better-only",
+        p = RUNNING = subprocess.Popen([PYTHON, os.path.join(PERMUTER, "permuter.py"), "-j", str(threads), "--better-only",
                               "--best-only", d], stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=d)
         try:
             p.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
-            os.killpg(p.pid, signal.SIGINT)
-            try:
-                p.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
+            # the tries it kept are on disk already; with its output in a file it doesn't end on an interrupt
+            # (2026-11-10: 30 s of waiting each time), so it is killed
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+    RUNNING = None
     text = open(log, errors="replace").read()
     tries = re.findall(r"iteration (\d+)", text)
     before, best, where, best_score = judge(name, quiet=True)
@@ -287,7 +297,7 @@ def main(argv):
     if not argv or argv[0] not in ("list", "setup", "run", "judge", "batch", "report"):
         sys.exit(__doc__)
     cmd, rest = argv[0], argv[1:]
-    opt = {"--seconds": 300, "-j": 20}
+    opt = {"--seconds": 300, "-j": 20, "--within": 10**9}
     for o in list(opt):
         if o in rest:
             k = rest.index(o)
@@ -301,7 +311,8 @@ def main(argv):
         return report()
     if cmd == "list":
         for f, n, w in unchecked():
-            print(f"{w}\t{n}\t{f}")
+            if w <= opt["--within"]:
+                print(f"{w}\t{n}\t{f}")
     elif cmd == "setup":
         for n in names:
             d = setup(n)
@@ -312,8 +323,10 @@ def main(argv):
             print(f"{n}: {before} words differ before, {best} at best" + (f" ({where})" if where else ""))
     else:
         rows = read_results()
+        signal.signal(signal.SIGTERM, stop)
+        signal.signal(signal.SIGINT, stop)
         if cmd == "batch":
-            names = [n for _, n, _ in unchecked() if again or n not in rows]
+            names = [n for _, n, w in unchecked() if w <= opt["--within"] and (again or n not in rows)]
             print(f"{len(names)} functions, {opt['--seconds']} s each on {opt['-j']} threads: about "
                   f"{len(names) * (opt['--seconds'] + 20) / 3600:.1f} h", flush=True)
         for n in names:

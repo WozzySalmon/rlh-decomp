@@ -50,13 +50,18 @@ reading of the function, and say in the file's comment what the odd part is for,
 
     python3 research/permuter/permute.py list                    # the UNCHECKED functions, fewest words first
     python3 research/permuter/permute.py run NAME --seconds 300  # one function
-    python3 research/permuter/permute.py batch --seconds 300     # every one with no row yet; hours
+    python3 research/permuter/permute.py batch --seconds 60 --within 20   # the near ones with no row yet
     python3 research/permuter/permute.py report                  # what matched, what came closer
 
-A batch for the night, on 20 of pi's 24 threads, stopped with `kill $(cat build/permuter/batch.pid)` (the function
-it is on is lost, the rows before it are kept; `batch` goes on from there):
+**Time is the number of functions times the seconds each gets**: the permuter never finishes a function, it
+searches until it is stopped. The first batch (2026-11-10) gave all 215 functions 300 s, 19 hours, and the owner
+stopped it: the permuter is for near misses, and a function hundreds of words off is unlikely to move. So: a short
+pass over the near ones (`--within 20`, 60 s each), then a longer run of the ones that came closer.
 
-    nohup nice -n 10 python3 research/permuter/permute.py batch --seconds 300 -j 20 \
+A batch in the background, on 20 of pi's 24 threads, stopped with `kill $(cat build/permuter/batch.pid)` (it takes
+the permuter with it; the function it is on is lost, the rows before it are kept; `batch` goes on from there):
+
+    nohup nice -n 10 python3 research/permuter/permute.py batch --seconds 60 --within 20 -j 20 \
         > build/permuter/batch.log 2>&1 & echo $! > build/permuter/batch.pid
 
 Rows are in `build/permuter/results.tsv`: the words differing before and at best, the permuter's score of
