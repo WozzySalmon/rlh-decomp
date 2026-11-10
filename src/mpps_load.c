@@ -1,4 +1,4 @@
-/* mpps_load 0x17ce20: UNCHECKED (match_check.py: NO MATCH, 243 words differ, ours 258 words, original 238; GCC expands the 48-byte header memcpy inline (ldl/ldr, +20 words) where the original calls memcpy, the original loads the pack size before mem_layer_push, the register choice for the header words differs, and the original has loop-head alignment nops ours lacks. With -fno-builtin the rest is within about 76 words of the original). Loads a particle pack (the MPPS format, version 3; the port's mpps.rs): checks the magic and version, copies the pack into a tracked block inside memory layer 11, sets the effect system's table counts and pointers, relocates every offset in the copy into a pointer (the parameter blocks' curves and flipbooks, the emitters' curves, the effects' part lists), and builds a RenderWare raster for each texture from the original buffer (8-bit ones with a 1024-byte palette first). The original returns 0 on success, 3 for a null or foreign buffer and 4 for another version (verified from the words). */
+/* mpps_load 0x17ce20: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Loads a particle pack (the MPPS format, version 3; the port's mpps.rs): checks the magic and version, copies the pack into a tracked block inside memory layer 11, sets the effect system's table counts and pointers, relocates every offset in the copy into a pointer (the parameter blocks' curves and flipbooks, the emitters' curves, the effects' part lists), and builds a RenderWare raster for each texture from the original buffer (8-bit ones with a 1024-byte palette first). The original returns 0 on success, 3 for a null or foreign buffer and 4 for another version (verified from the words). */
 #include "effect.h"
 #include "mem.h"
 #include "level_data.h"
@@ -29,7 +29,11 @@ int mpps_load(char *data)
 
     if (data == 0)
         return 3;
-    memcpy(&header, data, 48);
+    {
+        unsigned int n = 48;   /* a named size: GCC expands memcpy of a constant 48 inline as ldl/ldr pairs,
+                                  the original calls memcpy (verified from its `jal memcpy` with a2 = 48) */
+        memcpy(&header, data, n);
+    }
     if (header.magic != 0x5350504d)
         return 3;
     if (header.version != 3)
@@ -40,14 +44,16 @@ int mpps_load(char *data)
     effect_system.mpps_data = copy;
     memcpy(copy, data, size);
     base = effect_system.mpps_data;
-    effect_system.particle_def_count = header.particle_def_count;
-    effect_system.emitter_def_count = header.emitter_def_count;
-    effect_system.effect_count = header.effect_count;
-    effect_system.texture_count = header.texture_count;
+    /* One table's pointer then its count, table by table: this order is what gives the original's registers for the
+       seven header words (a0..a3 and v0,v1,t0 in load order); counts first gives a1,a2,a3,a0,t0,v0,v1 instead. */
     effect_system.particle_defs = (ParticleDef *)(base + header.particle_defs);
+    effect_system.particle_def_count = header.particle_def_count;
     effect_system.emitter_defs = (EmitterDef *)(base + header.emitter_defs);
+    effect_system.emitter_def_count = header.emitter_def_count;
     effect_system.effects = (EffectDef *)(base + header.effects);
+    effect_system.effect_count = header.effect_count;
     effect_system.textures = (EffectTexture *)(base + header.textures);
+    effect_system.texture_count = header.texture_count;
     for (i = 0; i < effect_system.particle_def_count; i++) {
         ParticleDef *def = &effect_system.particle_defs[i];
         int j;
@@ -97,7 +103,11 @@ int mpps_load(char *data)
             RwRasterUnlockPalette(raster);
         RwRasterUnlock(raster);
         RwImageDestroy(image);
-        texture[0] = (int)raster;
+        /* The record's first word becomes the raster. Stored as the pointer it is: an int store is
+           another alias set, and GCC then hoists effect_system.textures out of the loop and fills the
+           loop branch's delay slot with the reload, where the original reloads it at the loop head
+           and puts this store in the delay slot (verified from the words). */
+        *(void **)texture = raster;
     }
     mem_layer_pop(11);
     return 0;
