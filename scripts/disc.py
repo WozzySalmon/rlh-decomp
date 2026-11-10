@@ -30,8 +30,8 @@ class Disc:
         self.dirs = {}
 
     def sectors(self, first, count):
-        self.f.seek(first * SECTOR)
-        data = self.f.read(count * SECTOR)
+        # pread, not seek and read: swap_check's two machines share this reader from two threads
+        data = os.pread(self.f.fileno(), count * SECTOR, first * SECTOR)
         return data + bytes(count * SECTOR - len(data))
 
     @staticmethod

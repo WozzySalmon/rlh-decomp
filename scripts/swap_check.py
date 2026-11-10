@@ -51,8 +51,12 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
-import numpy as np
+# numpy's OpenBLAS otherwise starts a thread per core in every worker, which then spin idle (12% of a replay's
+# time, 2026-11-09): nothing here multiplies matrices
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+import numpy as np  # noqa: E402
 
 from paths import REPO, ELF, HERE
 import elf_fix
@@ -520,7 +524,12 @@ def draw(e):
     the update left it and the case goes on without drawing, as when
     SWAP_DRAW=0: `e.draw_stop` says where. The two machines decide
     alike unless their code behaves differently, which the RAM then shows."""
-    v0, before = e.r[2], bytes(e.mem)
+    # The RAM as the update left it, in a buffer kept from one update to the next: a new 32 MB bytes each update
+    # cost 24 ms of a replay's 77 (2026-11-09), almost all of it the allocation, not the copy.
+    v0, before = e.r[2], getattr(e, "draw_backup", None)
+    if before is None or len(before) != len(e.mem):
+        before = e.draw_backup = bytearray(len(e.mem))
+    before[:] = e.mem
     try:
         e.reset()
         e.call(FRAME_DRAW, max_steps=MAX_STEPS)
@@ -726,8 +735,13 @@ def replay(job):
     olds = [(old, symbols.end(old)) for _, old in table.values()]
     back = {new: old for new, old in table.values()}
     marks = bytes(orig.marks)
+    # The two machines share nothing, and ctypes lets go of Python's lock while the machine runs: the swapped one's
+    # update runs in a second thread beside the original's (2026-11-09; half the time of a replay with cores free).
+    side = ThreadPoolExecutor(1)
     for n in range(updates):
-        so, ss = update(orig, case, pressed[0]), update(swap, case, pressed[1])
+        ahead = side.submit(update, swap, case, pressed[1])
+        so = update(orig, case, pressed[0])
+        ss = ahead.result()
         if so:
             result.update(status="stopped", detail=[f"the original stopped in update {n}: {so}"])
             break
@@ -763,6 +777,7 @@ def replay(job):
         result["detail"].append(f"{len(alike)} word(s) holding a return address into a checked function "
                                 "or a stack address counted the same (see return_addresses_alike): "
                                 + ", ".join(f"{w:#x}" for w in sorted(alike)[:8]))
+    side.shutdown()
     result["marks"] = marks
     result["seconds"] = round(time.time() - t0, 1)
     return result
