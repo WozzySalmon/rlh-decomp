@@ -297,3 +297,22 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
   "The second pass"). **935 of 1150 match** after batches 001-104; 105-118 (the 17 largest) stopped on the
   OpenCode Go usage limit and wait for a rerun. The README lists what is open and the near misses.
 
+### 7. The byte-match check over every file, and the backup (2026-11-10)
+
+Asked for by the owner after a review of the workflow (done from big-boi, over ssh).
+
+- **353 of the files written for the replays match byte for byte as they are**, and say so on their first lines
+  (`MATCH, 2026-11-10, adopted`): `scripts/verdict.py --adopt src/*.c`, about 20 s, safe at any time (it touches
+  only files with no verdict). `gate.py`: 1288 of 1503 match. It is the lead's step 5 after each round now
+  (`research/matching-run/README.md`, "The files written for the replays that match", with the counts).
+- **Where the 2,701 game functions stand** (the coverage map of 2026-11-08): 1,511 proven on every path (1,288
+  matching, 223 more whose every instruction and branch the replays run); 818 SAME on the paths the replays
+  reach, part of them never run; 216 written and unchecked (215 UNCHECKED, one never reached); 156 not written
+  (drawing code mostly; the replays reach 154 of them).
+- **`../RLH work` is copied to NasPool every night** at 04:30: `/mnt/nas/backups/rlh-work/current` (pi's
+  `/usr/local/sbin/rlh-work-backup`, run by `rlh-work-backup.timer`; `last-success` holds the last run's time).
+  Nothing is ever deleted there: a file changed on pi keeps its older copy under `changed/DATE/`. The first copy
+  (4,065 files) was compared with the source by checksum.
+- Proposed, **not decided**: a generated status table per function; `decomp-permuter` on the 215 UNCHECKED (what is
+  left is register choice and instruction order); play aimed at the 818's unreached branches; one copy of the
+  R5900 interpreter for this repository and the port.

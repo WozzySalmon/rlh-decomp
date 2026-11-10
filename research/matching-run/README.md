@@ -158,6 +158,27 @@ C++ is the untried route), `missile_heading_lamps`' shared store (17), `range_ta
 `mpeg_timestamp_queue_trim`, `platform_step_stop`, `grid_cell_init`, `creature_follow_path_target`,
 `sound_init`, `memcard_ascii_to_sjis`, `actor_attacked_by_type`, `automap_load`, `shield_effect_attach`, `door_init`.
 
+## The files written for the replays that match (2026-11-10)
+
+`match_check.py` had only been run on this run's files. Over the 1,395 other files in `src/` (written for the
+replays, checked by `swap_check.py`; no verdict on their first lines) it takes 21 s: **353 match as they are**,
+every word and every address. A match proves every path of a function; the replays prove the paths they reach.
+
+- Their first lines say so now (`MATCH, 2026-11-10, adopted`), written by `scripts/verdict.py --adopt` (a file
+  adopts when every function it defines matches). Comments only: no built code changed (`linkhash.py`). `gate.py`
+  counts them as matching files: **1288 of 1503 match**.
+- An adopted file is a matching file from now on: a change must keep it matching (`gate.py`: REGRESSED), and its
+  changed code no longer needs `gate.py swap`. To give one up, take the verdict out of its first line; it is
+  replay-checked again.
+- The 1,042 that don't match, against the coverage map of 2026-11-08: the replays run every instruction, and every
+  branch both ways, of 223; of 818 only part (28,863 of their 121,817 instructions never run); one is never
+  reached. Of the 818, 34 are within 5 words of a match and 121 more within 20: the cheapest to prove on every
+  path, by matching.
+- Two are WRONG ADDRESS with every word matching, left as they are: `anim_upper_weight` calls `anim_upper_blend`,
+  which the export doesn't name (the checker can't look it up); `persist_data_size`'s read-only data differs from
+  the original's at 0x3fb420 in one byte (byte 7). Open: the replays run all of that function and find it SAME.
+- Not done: no matching work on the files that don't match (the owner decides).
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
@@ -167,6 +188,8 @@ C++ is the untried route), `missile_heading_lamps`' shared store (17), `range_ta
    export's data names and the files' `OWN`; the prototypes in `include/`). Nothing new may appear; the 16 addresses
    it lists after round 6 are older, open (two views or two guesses each, to fold one by one).
 4. Commits: the round's headers, then one commit per function with its verdict; push.
+5. `scripts/verdict.py --adopt src/*.c` (from 2026-11-10; about 20 s): a file with no verdict that matches now
+   (a header change can make one match) gets its verdict. `gate.py check`, then those files as one commit.
 
 ## Rounds
 
