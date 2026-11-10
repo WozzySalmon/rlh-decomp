@@ -1,4 +1,4 @@
-/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 303 words differ, ours 515 words, original 526; the control flow, the calls, the constants and the register choice of s0 to s2 match, the differences are the VU0 vector copies (the original reloads the copied vectors' y and z from the frame after the first store through the scratch pointer, ours keeps them in registers, 3 words each time), register numbers of float temporaries, and the scheduling of the stores around them).
+/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 526 words, original 526; the control flow, the calls, the constants, the frame and the register choice of s0 to s2 match, and so do the vector copies now; what still differs is where the scheduler puts a few stores (the root_scale store of case 3 sits in the exit block here, inline in the original) and the registers of the last_pos copy and of the drag block, plus a few store orders).
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has bits 0x24000000
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
  * wait timer boss58_point_x counts down by 1/30, boss58_point_y up, boss58_point_z down (verified; roles inferred).
@@ -35,6 +35,10 @@ OWN(0x40f594, float boss58_point_y);
 OWN(0x40f598, float boss58_point_z);
 OWN(0x40f5a0, int boss58_shots);
 
+/* The original calls actor_send_message as a function returning nothing (verified: the reply word after each of
+ * the three calls is read into v0, which GCC only does for a void callee; the header has it returning int). */
+#define send_message ((void (*)(Actor *, Actor *, int, int, void *))actor_send_message)
+
 /* The original's locals are one frame of 16-byte slots, reused for different things (verified: the offsets in the
  * disassembly); V(offset) is the vector at a slot offset. */
 #define V(off) ((RwV3d *)((char *)frame + (off)))
@@ -44,13 +48,17 @@ OWN(0x40f5a0, int boss58_shots);
 #define MATRIX ((RwMatrix *)((char *)frame + 0x30))   /* the effect's matrix (case 2) */
 #define MSG V(0x70)          /* a message's three words */
 
-/* The length of a vector copied into a scratch slot reached by a register, taken on VU0 (verified: the original does it). */
+/* The length of a vector copied into a scratch slot reached by a register, taken on VU0 (verified: the original
+ * does it). The original's last component is read back from the frame after the first stores (verified: its copy
+ * loads it again instead of reusing the register), so the barrier keeps the compiler from forwarding it; it writes
+ * no instruction. */
 static __inline__ float length_via(RwV3d *a, RwV3d *t)
 {
     float r;
 
     t->x = a->x;
     t->y = a->y;
+    __asm__ __volatile__("" ::: "memory");
     t->z = a->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%1)\n\t"
@@ -65,17 +73,21 @@ static __inline__ float length_via(RwV3d *a, RwV3d *t)
     return r;
 }
 
-/* vu0_distance with its scratch vectors in the frame's slots, reached by registers (as boss5c_attack.c). */
-static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
+/* vu0_distance with the two copies in one aligned array of eight floats, the second four floats on (verified: the
+ * original stores both through one base register and the asm takes t and t + 4); the last component is read back
+ * from the frame after the first stores (verified: the original loads it again), so the barrier stops the compiler
+ * forwarding it. It writes no instruction. */
+static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t)
 {
     float r;
 
-    ta->x = a->x;
-    ta->y = a->y;
-    ta->z = a->z;
-    tb->x = b->x;
-    tb->y = b->y;
-    tb->z = b->z;
+    t[0] = a->x;
+    t[1] = a->y;
+    t[2] = a->z;
+    t[4] = b->x;
+    t[5] = b->y;
+    __asm__ __volatile__("" ::: "memory");
+    t[6] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -87,7 +99,7 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(ta), "r"(tb) : "$2", "memory");
+        : "=f"(r) : "r"(t), "r"(t + 4) : "$2", "memory");
     return r;
 }
 
@@ -176,17 +188,17 @@ int boss58_phase_attack(Creature *creature)
         DIR->z = PLAYER->z - BOSS->z;
         dist = length_via(DIR, MSG);
         if (dist < 5.0f && phase_value >= 1.99f) {
-            actor_send_message(controlled_actor, self, 113, (int)&frame[32], 0);
+            send_message(controlled_actor, self, 113, (int)&frame[32], 0);
             if (*(int *)&frame[32] == 0) {
                 if (dist < 2.5f) {
                     ((int *)MSG)[0] = 3;
                     ((int *)MSG)[1] = 12;
                     ((int *)MSG)[2] = 0;
-                    actor_send_message(controlled_actor, self, 10, (int)MSG, 0);
+                    send_message(controlled_actor, self, 10, (int)MSG, 0);
                     ((int *)MSG)[0] = 80;
                     ((int *)MSG)[1] = 0;
                     ((int *)MSG)[2] = 0;
-                    actor_send_message(controlled_actor, self, 10, (int)MSG, 0);
+                    send_message(controlled_actor, self, 10, (int)MSG, 0);
                     if (boss58_point_x < 4.0f)
                         boss58_point_x = 4.0f;
                 }
@@ -198,10 +210,11 @@ int boss58_phase_attack(Creature *creature)
                 PLAYER->x = PLAYER->x + DIR->x;
                 PLAYER->y = PLAYER->y + DIR->y;
                 PLAYER->z = PLAYER->z + DIR->z;
-                p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-                controlled_actor->last_pos.x = p->x;
-                controlled_actor->last_pos.y = p->y;
-                controlled_actor->last_pos.z = p->z;
+                q = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+                p = &controlled_actor->last_pos;
+                p->x = q->x;
+                p->y = q->y;
+                p->z = q->z;
                 actor_set_body_position(controlled_actor, PLAYER);
                 controlled_actor->flags2 |= 0x40000;
             }
@@ -220,7 +233,8 @@ int boss58_phase_attack(Creature *creature)
         V(0x30)->x = BOSS->x;
         V(0x30)->y = BOSS->y;
         V(0x30)->z = BOSS->z;
-        dist = distance_via(V(0x20), V(0x30), V(0x40), V(0x50));
+        { float *t = (float *)V(0x40);
+          dist = distance_via(V(0x20), V(0x30), t); }
         dist = dist - 2.0f;
         k = creature_clip_travel_length(creature->anim, 88);
         dist = (dist + 0.25f) / (creature->model_scale * k);
@@ -239,12 +253,13 @@ int boss58_phase_attack(Creature *creature)
             V(0x30)->x = PLAYER->x;
             V(0x30)->y = PLAYER->y;
             V(0x30)->z = PLAYER->z;
-            dist = distance_via(V(0x20), V(0x30), V(0x40), V(0x50));
+            { float *t = (float *)V(0x40);
+              dist = distance_via(V(0x20), V(0x30), t); }
             if (dist < 2.0f && actor_in_view_cone(100.0f, self, controlled_actor, 0)) {
                 ((int *)DIR)[0] = 100;
                 ((int *)DIR)[1] = 2;
                 ((int *)DIR)[2] = 0;
-                actor_send_message(controlled_actor, self, 10, (int)DIR, 0);
+                send_message(controlled_actor, self, 10, (int)DIR, 0);
             }
         }
         if (actor_clip_done(self)) {
