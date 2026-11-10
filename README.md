@@ -17,6 +17,7 @@ goes into the port's repository or anywhere public.
 ## Layout
 
 The state of the work and what comes next: `HANDOFF.md`.
+Where every function stands, in numbers: `research/status.md` (generated: `scripts/status.py`).
 
 
 | Path | What |
@@ -65,6 +66,7 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `match_check.py [--show] [-j N] SRC [SRC ...]` | **The check of a byte-matching file** (for the functions the replays never reach): builds it in the match build, compares each function the export names with the original's words, and checks every address the code uses (calls and globals by name, the file's own `OWN(...)` data, the strings and tables it points at, by their bytes); then links the normal build as `swap_check.py` does. Verdict MATCH, NO MATCH, WRONG ADDRESS or BROKEN, one line per function |
 | `cmp.py ELF OBJ SYMBOL ADDR --len N [--diff\|--show]` | Compares a compiled function with the original's, relocated fields masked |
 | `fn.py ADDR\|NAME` | A function's disassembly with calls and globals named (register values follow the branches; `~` marks a value only some paths give), and the port's citations of it |
+| `status.py [--check]` | **Where every function stands**: `match_check.py` over every file in `src/` and the coverage map give each game function a state (matches; the replays run all of it; the replays run part; unchecked; not written). Writes `research/status.md` (the counts by functions and by bytes, and the work lists) and `build/status.tsv` (a row per function); about a minute. `--check`: whether the committed table is the tree's |
 | `verdict.py SRC [SRC ...] [--why TEXT] [--reason TEXT] [--check] [--adopt]` | Sets each byte-matching file's verdict (the start of its comment) from `match_check.py`: MATCH with the date and why, or NO MATCH with its counts and what still differs; `--check` lists the files whose verdict disagrees. `--adopt` (safe on `src/*.c`): only the files with no verdict, the ones written for the replays; one that matches as it is gets the MATCH verdict (`..., DATE, adopted`), so every path of it is proven and `gate.py` keeps it matching; `--check --adopt` lists the ones that match and don't say so |
 | `callers.py ADDR` | Calls to an address, and pointers to it in the executable |
 | `gpref.py ADDR` | Game-code loads and stores of a gp-relative global |

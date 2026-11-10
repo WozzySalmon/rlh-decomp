@@ -1,0 +1,9 @@
+# The export's functions that have no file of their own on purpose (scripts/status.py: the state `inside`).
+name	where	why
+npc_state_idle	src/npc_update.c	a case of npc_update's jump table, not a function (research/helpers.md)
+npc_advance_script_list	src/npc_update.c	a case of npc_update's jump table, not a function (research/helpers.md)
+npc_wait_step	src/npc_update.c	a case of npc_update's jump table, not a function (research/helpers.md)
+npc_state_talk	src/npc_update.c	a case of npc_update's jump table, not a function (research/helpers.md)
+npc_state_oneshot	src/npc_update.c	a case of npc_update's jump table, not a function (research/helpers.md)
+entry		crt0 startup assembly, not C (research/matching-trial/README.md)
+matrix_copy_rows		a fragment that jumps into another function's tail, not C (research/matching-trial/README.md)

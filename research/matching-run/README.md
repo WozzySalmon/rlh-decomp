@@ -200,6 +200,8 @@ every word and every address. A match proves every path of a function; the repla
 4. Commits: the round's headers, then one commit per function with its verdict; push.
 5. `scripts/verdict.py --adopt src/*.c` (from 2026-11-10; about 20 s): a file with no verdict that matches now
    (a header change can make one match) gets its verdict. `gate.py check`, then those files as one commit.
+6. `python3 scripts/status.py` (from 2026-11-10; about a minute): `research/status.md`, where every function
+   stands, by functions and by bytes, and the work lists. Commit it with the round's notes.
 
 ## Rounds
 
