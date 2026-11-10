@@ -309,10 +309,13 @@ Asked for by the owner after a review of the workflow (done from big-boi, over s
   matching, 223 more whose every instruction and branch the replays run); 818 SAME on the paths the replays
   reach, part of them never run; 216 written and unchecked (215 UNCHECKED, one never reached); 156 not written
   (drawing code mostly; the replays reach 154 of them).
-- **`../RLH work` is copied to NasPool every night** at 04:30: `/mnt/nas/backups/rlh-work/current` (pi's
-  `/usr/local/sbin/rlh-work-backup`, run by `rlh-work-backup.timer`; `last-success` holds the last run's time).
-  Nothing is ever deleted there: a file changed on pi keeps its older copy under `changed/DATE/`. The first copy
-  (4,065 files) was compared with the source by checksum.
+- **What is in no git repository is copied to NasPool every night** at 04:30, under `/mnt/nas/backups/`
+  (pi's `/usr/local/sbin/rlh-work-backup`, run by `rlh-work-backup.timer`): `../RLH work` (`rlh-work`), the two
+  Ghidra projects (`/root/tools/ghidra_proj` as `rlh-ghidra-proj`, `/root/tools/ghidra-mcp/projects` as
+  `rlh-ghidra-mcp`) and the port's `local-reference/` (`rlh-local-reference`). Each has `current/` (the copy),
+  `changed/DATE/` (the older version of any file that changed) and `last-success`. Nothing is ever deleted
+  there. The first copies were compared with their sources by checksum. The Ghidra server may hold its project
+  open during a copy: `changed/` is the way back from a copy that caught a save half done.
 - Proposed, **not decided**: a generated status table per function; `decomp-permuter` on the 215 UNCHECKED (what is
   left is register choice and instruction order); play aimed at the 818's unreached branches; one copy of the
   R5900 interpreter for this repository and the port.
