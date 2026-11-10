@@ -1,4 +1,4 @@
-/* sway_build_spline 0x19ef40: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 170 words, original 170; every instruction is the original's, but two pairs of locals sit in each other's registers: the original keeps the current vertex's address in s0 and the unique-position index in s1, ours the reverse, and the original's 12 stride is in s8 with v+1 in s6). for `count` vertices builds a table of the distinct positions (two positions are the
+/* sway_build_spline 0x19ef40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)). for `count` vertices builds a table of the distinct positions (two positions are the
  * same when every component differs by under 1e-6) and a remap from each vertex to the first vertex that has its
  * position; welded vertices then move together (verified from the words; the name is the export's, roles inferred).
  * The found flag is cleared at the top of the inner loop as well as before it: the original does that (verified,
@@ -17,6 +17,8 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
     int v;
     int i;
     int found;
+    int *firsts;   /* `first` again, set after the search; with it, and `found` reused as the new position's
+                      index, the locals sit in the original's registers (decomp-permuter, 2026-11-10) */
 
     distinct = 1;
     positions = mem_alloc_tracked(count * 12);
@@ -36,12 +38,14 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
             if (found)
                 break;
         }
+        firsts = first;
         if (!found) {
-            positions[i] = vertices[v];
+            found = i;
+            positions[found] = vertices[v];
             distinct++;
             first[i] = v;
         }
-        remap[v] = first[i];
+        remap[v] = firsts[i];
     }
     mem_free_tracked(positions);
     mem_free_tracked(first);
