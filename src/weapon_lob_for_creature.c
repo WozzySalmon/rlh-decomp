@@ -1,4 +1,4 @@
-/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 125 words differ, ours 163 words, original 164; frame, record, vectors and every call are the original's; the order of the early stores and loads differs). a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, life = life seconds x 30 + 0.5 frames, and the velocity: the throw vector made horizontal, normalised and scaled by speed x cos 45 degrees, with y = speed x sin 45 degrees (cos_table / sin_table entry 256). The actor (kind 19) is created at the creature's attach position (or its own) with the attach matrix (or the creature's rows) and owned by the creature; its model scale and pose copy the creature's; `del` (t0) deletes the creature afterwards. Returns the new actor (verified from the words; the argument roles inferred). */
+/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 164 words, original 164; the instruction set and its count are the original's, and every word from the muzzle actor's attach test to the return is its word for word; what still differs is the order the compiler's scheduler puts the frame fill, the unit vector and the velocity in). a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, life = life seconds x 30 + 0.5 frames, and the velocity: the throw vector made horizontal, normalised and scaled by speed x cos 45 degrees, with y = speed x sin 45 degrees (cos_table / sin_table entry 256). The actor (kind 19) is created at the creature's attach position (or its own) with the attach matrix (or the creature's rows) and owned by the creature; its model scale and pose copy the creature's; `del` (t0) deletes the creature afterwards. Returns the new actor (verified from the words; the argument roles inferred). */
 #include "ammo.h"
 #include "attach.h"
 #include "actor_create.h"
@@ -55,17 +55,18 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
 
     memset(&record, 0, sizeof(record));
     vec.x = direction->x;
-    pv = &vec;
-    pv->y = direction->y;
-    pv->z = direction->z;
-    record.shape = *(int *)((Actor *)creature)->anim;
-    record.type = 124;
-    record.w1c = a2;
-    record.w20 = 4;
     record.f2c = f14;
     record.f30 = f13;
+    pv = &vec;
+    pv->y = direction->y;
+    record.type = 124;
+    record.shape = *(int *)((Actor *)creature)->anim;
+    record.w20 = 4;
+    pv->z = direction->z;
+    record.w1c = a2;
     record.w34 = a3;
     record.range = 0;
+
     record.speed = length_v0(pv);
     *(float *)&record.w7c = rand_float_range(2.5f, 7.5f);
     vec.y = 0.0f;
@@ -80,12 +81,16 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     record.trail = -1;
     unit_vector(&horiz);
     speed = record.speed;
-    vec.x = horiz.x;
-    record.velocity.x = cos_table[256] * speed * horiz.x;
-    vec.y = horiz.y;
+    /* the velocity reads horiz through a pointer (the original's 4(s1) / 8(s1)); x is the same address, which the
+       compiler folds into the stack slot */
+    pv = &horiz;
+    pv = &horiz;
+    vec.x = pv->x;
+    record.velocity.x = cos_table[256] * speed * pv->x;
+    vec.y = pv->y;
     record.velocity.y = sin_table[256] * speed;
-    vec.z = horiz.z;
-    record.velocity.z = cos_table[256] * speed * horiz.z;
+    vec.z = pv->z;
+    record.velocity.z = cos_table[256] * speed * pv->z;
     if (((Actor *)creature)->attach)
         p = actor_target_position(((Actor *)creature)->attach);
     else
