@@ -122,6 +122,11 @@ clears its found flag at the inner loop's head. An empty `do { } while (0)` befo
 counters are another file's globals, `AT` in `automap.h` instead of the file's `OWN` (154 words to MATCH). What is
 left in this range is mostly register allocation and the scheduler's interleave of long store runs.
 
+**Round 9 (2026-11-09), batches 085-094: 1 of 20 match, 14 closer** (`screen41_draw`; `bsp_insert_polygon` 176 to 48,
+`debug_draw_sphere` 160 to 32); no header changes. A first-pass fault fixed: `tweaker_set_creature_stat`'s case 0..2
+falls through into case 3's body (lead, verified: +0x1cc and +0x258 both branch to +0x268, case 3's code after its
+first load, which the delay slots copy), so a stat 0..2 command also sets a damage factor when one is found.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

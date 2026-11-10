@@ -94,6 +94,11 @@ and close to the original, with what still differs on its first line. **Your job
   (`collision_player_probe`); a matrix row read as `m->at.x` plus `&m->at` gives `lwc1 32(v0)`, `addiu v0,v0,32`.
 - **A global the file declares `OWN` but the original reaches absolute** (gp-relative only in a delay slot) is
   another file's: propose an `AT` for it in a header (`automap_tri_box`).
+- **A constant the original keeps in a saved register from the prologue** is a named local (`int lit = 255;`,
+  `screen41_draw`); a byte store of -1 is `signed char` (`addiu v1,zero,-1`), of 255 `unsigned char`.
+- **Dead locals and dead stores the original has** (a frame's unused `RwV3d`s, a store never read) keep its frame size
+  and slots: keep them (`debug_draw_sphere`, `movie_frame_upload_and_draw`).
+- **A branch from one case into another case's body** is a missing `break` in the original: check the target.
 
 ## The rules (the gate fails your batch on any of these)
 
