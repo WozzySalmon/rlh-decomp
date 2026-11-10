@@ -276,7 +276,7 @@ def check(commit, model, lead=None):
         if last and last["fingerprint"] == fp and last["passed"] and last["lead"] == bool(lead) \
                 and last["snapshot"] == state["head"]:
             print(f"(the tree is as the check of {last['when']} saw it: its result, not a second run)\n")
-            print(last["report"])
+            print(last["report"] + "\n\ngate: PASSED")
             return commit_and_snapshot(last, model, lead)
 
     fails, warns = [], []
