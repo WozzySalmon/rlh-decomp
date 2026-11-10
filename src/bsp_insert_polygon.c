@@ -1,4 +1,4 @@
-/* bsp_insert_polygon 0x187150: UNCHECKED (match_check.py: NO MATCH, 176 words differ, ours 1212 words, original 1213; the first 0x290 bytes and everything to +0xb38 match; left: (1) the original stores polygon->next before the branch and node->polygon in the delay slot of the jump to the list check, ours the reverse; (2) in the three-piece case the original keeps &polygon->v2 in s5 and &copy.v2 in s6, ours the reverse, and ends the third piece's copy loop at sp+112 where ours uses v1+96; (3) the final list check: the original loads the next link and count + 1 before the inner loop and aligns both loops with a nop, ours does not).
+/* bsp_insert_polygon 0x187150: UNCHECKED (match_check.py: NO MATCH, 48 words differ, ours 1212 words, original 1213; everything matches to +0x1238 except: (1) the two stores of the same/opposite case (the original stores polygon->next at +0x298 and node->polygon in the delay slot of the jump to the list check; ours the reverse); (2) the address of the zero vector (sp+144) is computed one word earlier in the original (+0x494, +0x514); (3) the final list check (+0x1240 on): the original keeps the q = node->polygon copy at the loop head after the 8-byte align nop and count = count + 1 in the back branch's delay slot, ours puts the copy before the head and the count update in the body).
  * Inserts a triangle into the plane tree (verified from the words; the names of the cases are inferred).
  * A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three corners are measured
  * against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as 0). If the triangle's plane
@@ -49,8 +49,8 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
         && NEAR(node->plane_normal.z, -normal->z) && NEAR(node->plane_d, -d);
     if (same || opposite) {
         head = node->polygon;
-        node->polygon = polygon;
         polygon->next = head;
+        node->polygon = polygon;
     } else {
         sides[0] = node->plane_normal.x * VERTEX(polygon, 0)->position.x + node->plane_normal.y * VERTEX(polygon, 0)->position.y
             + node->plane_normal.z * VERTEX(polygon, 0)->position.z - node->plane_d;
@@ -121,7 +121,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
             
             } else {
                 third = bsp_polygon_alloc();
-                *third = *copy_ptr;
+                *third = copy;
                 VERTEX(third, 0)->position = zero;
                 VERTEX(third, 1)->position = zero;
                 VERTEX(third, 2)->position = zero;
@@ -146,11 +146,11 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
                         *far_link = bsp_insert_polygon(*far_link, third, normal, d);
                     }
                 } else {
-                    bsp_clip_vertex_at_plane(VERTEX(polygon, 2), c1, VERTEX(&copy, 2), (BspPlane *)node);
                     *VERTEX(first, 1) = *VERTEX(&copy, 1);
+                    bsp_clip_vertex_at_plane(VERTEX(polygon, 2), c1, VERTEX(&copy, 2), (BspPlane *)node);
                     *VERTEX(second, 0) = *VERTEX(first, 2);
-                    bsp_clip_vertex_at_plane(VERTEX(second, 2), VERTEX(&copy, 2), c0, (BspPlane *)node);
                     *VERTEX(second, 1) = *VERTEX(&copy, 2);
+                    bsp_clip_vertex_at_plane(VERTEX(second, 2), VERTEX(&copy, 2), c0, (BspPlane *)node);
                     *VERTEX(third, 0) = *VERTEX(first, 0);
                     *VERTEX(third, 1) = *VERTEX(first, 2);
                     *VERTEX(third, 2) = *VERTEX(second, 2);
@@ -162,7 +162,8 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
         }
     }
     count = 0;
-    for (p = node->polygon; p != 0; p = p->next) {
+    p = node->polygon;
+    while (p != 0) {
         q = node->polygon;
         for (j = 0; j < count; j++) {
             if (p == q)
@@ -170,6 +171,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
             q = q->next;
         }
         count++;
+        p = p->next;
     }
     if (count > 1000)
         error = 4;
