@@ -1,8 +1,8 @@
 # The matching run's second pass: the helpers' brief (2026-11-09)
 
-The first pass wrote C for 1144 game functions that the savestate replays never reach; 851 compile to the
-original's exact instructions. Your functions are among the 293 that don't yet: each is already in `src/`, written
-and close to the original, with what still differs on its first line. **Your job: change the C until
+Of the 1150 game functions the savestate replays never reach, 935 now compile to the original's exact instructions
+(851 after the first pass). Your functions are among the 215 that don't yet: each is already in `src/`, written and
+close to the original, with what still differs on its first line. **Your job: change the C until
 `scripts/match_check.py` says MATCH, or at least until fewer words differ.** A strict script judges the result
 (`research/matching-run/gate.py`), so only real progress counts.
 
@@ -13,9 +13,10 @@ and close to the original, with what still differs on its first line. **Your job
 - Read `AGENTS.md` (the rules), then `research/matching-run/brief.md` (the first pass's brief: its sections
   "Declarations" and "What the trial and earlier runs learned" apply to you; where it differs from this page,
   this page wins), and the "Compiler rules learned" in `research/matching-trial/README.md`.
-- Your batch: the rows of `research/matching-run/pass2/work.tsv` whose first column is your batch number. The
-  `batch` column is the first pass's batch: read that batch's notes for your function in
-  `research/matching-run/results/BB.md` (what was tried, what the helper thought was left).
+- Your batch: `python3 research/matching-run/gate.py batch NNN` lists its functions as they are now; skip any it
+  says already match. `research/matching-run/pass2/work.tsv` has the same rows; its `batch` column is the first
+  pass's batch: read that batch's notes for your function in `research/matching-run/results/BB.md` (what was
+  tried, what the helper thought was left).
 - Make a scratch directory `build/pass2/NNN/` (NNN = your batch) and keep every scratch file there. **Never
   write files anywhere else** (not `/`, not `/tmp`, not the port's checkout).
 - Save each function's file before you change it: `cp src/NAME.c build/pass2/NNN/NAME.c.orig`.
@@ -35,75 +36,82 @@ and close to the original, with what still differs on its first line. **Your job
 
 ## What earlier batches of this pass learned (check these first)
 
-- **A callee's prototype.** When a call's argument moves come out in another order, or the register a value lands
-  in after a call differs, the callee's declaration is often the cause: a float parameter declared in the wrong
-  place (EABI gives floats f12... and ints a0... whatever the order, but the order of the argument moves shows it:
-  `actor_play_sound`, `text_layout`, `shield_effect_attach` were all declared wrong), or a `void` that returns a value
-  (or the reverse). Try the fix in a header copy with `RLH_INCLUDE` and propose it.
-- **A record's field offset in a second `addiu`** (`lui`/`addiu base`, then `addiu field`) comes only from a struct
-  member access; a symbol plus a constant folds into one `%lo`. Look for a record type in `include/` (e.g.
-  `MatanimRecord`).
-- **An array member, not a scalar field's address,** gives the original's index shape for an inner loop over a
-  group's fields.
-- **Store order:** this compiler often emits the last of a run of independent stores first; try the permutations.
-- **A counter on the struct field** (`s->n++` after storing 0) keeps the original's register copy; a local counter
-  folds into one induction variable.
-- **Shared exits:** GCC 2.9 has no cross-jumping, so a block two branches share must be one `goto`/label in the source.
-- **The card retry loop:** `tries--; if (status >= 0) break; ... } while (tries != 0);` (card_mkdir).
-- **Pinning a register** (`register int x asm("$2");` in a small block, which writes no instruction) is allowed
-  when nothing else gives the original's register; say why in the file's comment.
-- **A parameter the callee never reads** still shows in the caller: if the original sets an argument register the
-  prototype doesn't have (`actor_speed_scale_add`'s a1, round 4), propose the parameter.
-- **A global's element type decides its address form:** an `int[]` index builds the whole address once (`lui` +
-  `addiu`, then `lw 36(reg)`); a cast on a `char[]` gives the `%hi` in a register, `%lo` in the load. A global
-  reached gp-relative in one place and from a built address in another may be the file's own: try `OWN(...)`.
-- **One value in two C variables** (a loop bound and a later count) can move the register allocation to the
-  original's even when the loop is the same.
-- **A store in a call's delay slot** in the original is a statement before the call in the C: this compiler
-  never moves a store across a call.
-- **A loop the original did not invert** (an entry jump to a test at the top) comes only from an explicit `goto`.
-- **A local for a pointer both `if` arms use** lets GCC hoist its load into a plain branch's delay slot.
-- **A count-down loop whose -1 the original loads inside the loop** (the `*_statics_init` family's later loops) is a
-  `goto` loop: `n = 127; next: n--; if (n != -1) goto next;` (no loop notes, so loop.c leaves the -1 in; three of the
-  family match so). A `for` there hoists the -1. An outer loop that is 8-byte aligned (a nop before its label) but
-  keeps its -1 inside is still open (`grid_cell_init`).
-- **A `switch` of five or more labels is a jump table** here; where the original has a compare tree with the bodies
-  out of line, write nested `if`s that `goto` labelled bodies, in the original's order (`pad_wait_state_settled`).
-- **A load the original keeps in its own branch arm** (not hoisted, not in a delay slot): a volatile view of it, e.g.
-  `*(volatile unsigned char *)&g` when only the byte is stored (`missile_lock_lamps`); a value the original reloads
-  after a store: `asm volatile("" : "+m"(x));` after the store (`screen04_input`). Say why in the file's comment.
-- **Copies of a record's parts** often go in destination-address order (`shadow_pipeline_create`).
-- **A pointer local declared inside the loop body** gives the original's per-pass copy and reload
-  (`effects_init_pools`).
-- **A void function whose last statement is a call** becomes a sibling call (`j X`) here; where the original has
-  `jal X` then `jr ra`, an `asm volatile("" ::: "memory");` after the call keeps it (`movie_alloc_buffers`). But
-  first check that the original doesn't return a value (`inv_combine_accept` returned int).
-- **`-dg` shows the register allocator's choices:** `scripts/cc.sh ee-gcc2.9-991111 "-O2 -G8 -dg" X.i out.o` writes
-  `X.i.greg` (each pseudo's refs, live length, priority and the register it got). `scripts/cmp.py ELF OBJ SYMBOL
-  ADDR --show` is match_check's compare without a counted run.
-- **A `do { } while (0)` around a block** makes GCC 8-align the label after it (a nop): write the block out plainly.
-- **Arm order of an `if`/`else`** decides the block layout and the branch-likely choice: try both (`rw_file_seek`).
-- **`for (;;) { ...; if (a || b) break; }`** keeps both tests at the bottom where `do ... while (x && y)` splits them.
-- **A run of stores the original schedules in some order:** write them in that order (`menu_view_init` 112 to 67).
-- **`card_get()`'s result** lands in the original's v1 with a `$3` pin (`card_startup_check`, `screen62_input`).
-- **The original's register allocation hangs on GCC's priority** `floor_log2(refs) * refs / live_length` (`-dg`): a
-  near tie flips with one more or fewer use or a shorter live range (`ammo_steer_to_target`).
-- **A loop over records whose fields the original reaches at -8, -4, 0** steps a pointer to the record's last used
-  field, not its start (`ingame_menu_goals_tab_draw`; the other tab draws likely share it).
-- **A struct copied through one temporary** (`a = tmp = b`) gives the original's `ldl`/`ldr` copies through the stack
-  (`collision_player_probe`); a matrix row read as `m->at.x` plus `&m->at` gives `lwc1 32(v0)`, `addiu v0,v0,32`.
-- **A global the file declares `OWN` but the original reaches absolute** (gp-relative only in a delay slot) is
-  another file's: propose an `AT` for it in a header (`automap_tri_box`).
-- **A constant the original keeps in a saved register from the prologue** is a named local (`int lit = 255;`,
+**A declaration is often the cause** (try it in a header copy, below, and propose it):
+- The order of a call's argument moves shows the callee's parameter order: EABI gives floats f12... and ints
+  a0... whatever the order, so a float parameter declared in the wrong place still builds (`actor_play_sound`,
+  `text_layout`, `shield_effect_attach` were declared wrong).
+- `v0` set before `jr ra` means the function returns a value; a register the caller uses after a call shows the
+  callee's return. A parameter the callee never reads still shows in its callers: an argument register the
+  original sets that the prototype lacks (`actor_speed_scale_add`'s a1) is a missing parameter.
+- A global's element type decides its address form: an `int[]` index builds the whole address once (`lui` +
+  `addiu`, then `lw 36(reg)`); a cast on a `char[]` gives `%hi` in a register and `%lo` in the load.
+- A global reached gp-relative in one place and from a built address in another may be the file's own: try
+  `OWN(...)`. One the file declares `OWN` but the original reaches gp-relative only in delay slots is another
+  file's: propose an `AT` for it (`automap_tri_box`).
+
+**Records and pointers:**
+- A field offset in a second `addiu` (`lui`/`addiu base`, then `addiu field`) comes only from a struct member
+  access (a symbol plus a constant folds into one `%lo`): look for the record type in `include/`
+  (`MatanimRecord`). An array member, not a scalar field's address, gives the original's index shape for an inner
+  loop over a group's fields.
+- A loop whose record fields the original reaches at -8, -4, 0 steps a pointer to the last field used, not the
+  record's start (`ingame_menu_goals_tab_draw`).
+- A struct copied through one temporary (`a = tmp = b`) gives `ldl`/`ldr` copies through the stack
+  (`collision_player_probe`); `m->at.x` plus `&m->at` gives `lwc1 32(v0)`, `addiu v0,v0,32`. Copies of a record's
+  parts often go in destination-address order (`shadow_pipeline_create`).
+- A `memcpy` of a constant size is inlined (`ldl`/`ldr` words); the original's call needs the size in a named local
+  (`mpps_load`, `movie_subtitle_font_load`).
+
+**Loops:**
+- A loop the original didn't invert (an entry jump to a test at the top) comes only from an explicit `goto`.
+- A count-down loop whose -1 the original loads inside the loop (the `*_statics_init` family) is a `goto` loop:
+  `n = 127; next: n--; if (n != -1) goto next;` (no loop notes, so the -1 stays in; a `for` hoists it). Still open:
+  an 8-byte-aligned outer loop (a nop before its label) that keeps its -1 inside (`grid_cell_init`).
+- A counter on the struct field (`s->n++` after storing 0) keeps the original's register copy; a local counter
+  folds into one induction variable. One value in two C variables (a loop bound and a later count) can move the
+  allocation to the original's.
+- A pointer local declared inside the loop body gives a per-pass copy and reload (`effects_init_pools`).
+- `for (;;) { ...; if (a || b) break; }` keeps both tests at the bottom; `do ... while (x && y)` splits them.
+
+**Branches and blocks:**
+- GCC 2.9 has no cross-jumping: a block two branches share is one label in the source, reached by `goto`.
+- A `switch` of five or more labels is a jump table here; for the original's compare tree with bodies out of line,
+  write nested `if`s that `goto` labelled bodies, in its order (`pad_wait_state_settled`). A branch from one case
+  into another's body is a missing `break` in the original.
+- The order of an `if`'s arms decides the layout and the branch-likely choice: try both (`rw_file_seek`). A local
+  for a pointer both arms use lets GCC hoist its load into the branch's delay slot.
+- `do { } while (0)` around a block 8-aligns the label after it (a nop): write the block out plainly.
+- A void function ending in a call becomes a sibling call (`j X`); for the original's `jal X`, `jr ra`, put
+  `asm volatile("" ::: "memory");` after the call (`movie_alloc_buffers`), but first check it doesn't return a
+  value (`inv_combine_accept` returned int).
+- The card retry loop: `tries--; if (status >= 0) break; ... } while (tries != 0);` (`card_mkdir`).
+
+**Loads and stores:**
+- Independent stores rarely come out in the order written: try the original's order, then its reverse (an
+  initialiser's blocks can be emitted back to front, `footprint_add`), then other orders (`menu_view_init`).
+- A store in a call's delay slot is a statement before the call: this compiler never moves a store across a call.
+- A load the original keeps in its own branch arm: a volatile view, e.g. `*(volatile unsigned char *)&g` when only
+  the byte is stored (`missile_lock_lamps`); a value it reloads after a store: `asm volatile("" : "+m"(x));` after
+  the store (`screen04_input`). Say why in the file's comment.
+- Dead locals and dead stores the original has (unused `RwV3d`s, a store never read) keep its frame size and
+  slots: keep them (`debug_draw_sphere`, `movie_frame_upload_and_draw`).
+- A constant the original keeps in a saved register from the prologue is a named local (`int lit = 255;`,
   `screen41_draw`); a byte store of -1 is `signed char` (`addiu v1,zero,-1`), of 255 `unsigned char`.
-- **Dead locals and dead stores the original has** (a frame's unused `RwV3d`s, a store never read) keep its frame size
-  and slots: keep them (`debug_draw_sphere`, `movie_frame_upload_and_draw`).
-- **A branch from one case into another case's body** is a missing `break` in the original: check the target.
-- **A `memcpy` of a constant size is inlined** (as `ldl`/`ldr` words); the original's call needs the size in a named
-  local (`mpps_load`, `movie_subtitle_font_load`).
-- **Runs of stores in an initialiser** may need the reverse of the original's order: the scheduler can emit blocks back
-  to front (`footprint_add`); try both.
-- **match_check counts the original's words that ours never reaches**; `cmp.py`'s "differ in place" is not the score.
+
+**Registers:**
+- The allocator goes by priority `floor_log2(refs) * refs / live_length`: a near tie flips with one use more or
+  less, or a shorter live range (`ammo_steer_to_target`). `-dg` shows it: `scripts/cc.sh ee-gcc2.9-991111
+  "-O2 -G8 -dg" X.i out.o` writes `X.i.greg` (each pseudo's refs, live length, priority and register).
+- **Pinning** (`register int x asm("$17");`, which writes no instruction) is allowed when nothing else gives the
+  original's register; say why in the file's comment. Pins to callee-saved (`$16`-`$23`) and float (`$f1`)
+  registers hold (`memcard_string_to_sjis`, `iris_door_init`). A pin to a caller-saved register (`$2`, `$3`) holds
+  only in a small block with no call between the value's set and its use (the card object's vtable in v1 with a `$3`
+  pin: `card_startup_check`, `screen62_input`; `boss_message_hook`, `world_lights_destroy`); where a call or
+  combining gets in the way it comes out ignored (batch 038). Pinning the other value of a pair (a store pointer
+  to `$17`) often gives the first its register too.
+
+**Tools:** `scripts/cmp.py ELF OBJ SYMBOL ADDR --show` is match_check's compare without a counted run. match_check
+counts the original's words ours never reaches; `cmp.py`'s "differ in place" is not the score.
 
 ## The rules (the gate fails your batch on any of these)
 
@@ -120,25 +128,37 @@ and close to the original, with what still differs on its first line. **Your job
 
 ## When a header is the problem
 
-Often the only thing left is a declaration: a prototype that returns `void` where the original returns a value
-(look for `v0` set before `jr ra`), a missing or extra parameter, a global declared `AT` where it should be
-`AT_ABS` (or the reverse), a struct field's type. You can't edit `include/`, but you can **try** the change:
+Often the only thing left is a declaration (the first group of lessons above; also `AT` where it should be
+`AT_ABS`, or the reverse, and a struct field's type). You can't edit `include/`, but you can **try** the change:
 
     mkdir -p build/pass2/NNN/inc && cp include/HEADER.h build/pass2/NNN/inc/
     # change the declaration in build/pass2/NNN/inc/HEADER.h
     RLH_INCLUDE=$PWD/build/pass2/NNN/inc python3 scripts/match_check.py src/NAME.c
 
 (`RLH_INCLUDE` is searched before `include/`. If the change seems to have no effect, another header includes
-the original: copy that one into the same directory too.) If it matches, or gets closer, write the exact
-change under "Header changes for the lead" in your results file, with the result it gave. Keep `src/NAME.c`
-building against the real headers.
+the original: copy that one into the same directory too.) If it matches, or gets closer, hand it to the lead in
+the form its tool takes:
+
+    mkdir -p build/pass2/NNN/proposal/include build/pass2/NNN/proposal/src
+    cp build/pass2/NNN/inc/HEADER.h build/pass2/NNN/proposal/include/    # only the headers you changed, whole
+    cp build/pass2/NNN/NAME.c build/pass2/NNN/proposal/src/NAME.c       # the version that matches with it
+
+and write the change (the header, the old and new line) under "Header changes for the lead" in your results
+file, with what match_check said with it. `src/NAME.c` itself must still build against the real headers, as the
+best version without the change.
 
 ## The first line of each file
 
-The first line states the verdict, after `NAME 0xADDRESS: `, and the gate checks it against match_check:
-- MATCH: `byte for byte the original's (match_check.py: MATCH, 2026-11-09).` and then the rest of the comment.
-- Not yet: `UNCHECKED (match_check.py: NO MATCH, N words differ, ours X words, original Y; WHAT STILL DIFFERS).`
-  N must be match_check's number for the file as you leave it.
+The first line states the verdict, after `NAME 0xADDRESS: `, and the gate checks it against match_check. Set it
+with `python3 scripts/verdict.py src/NAME.c` (it runs match_check itself; that run doesn't count toward the 40):
+- on a new MATCH, add `--why "since ..."` (what made it match); it writes
+  `byte for byte the original's (match_check.py: MATCH, DATE, since ...).` and prints the old reason it dropped:
+  take any text about that reason out of the rest of the comment;
+- on a NO MATCH it writes
+  `UNCHECKED (match_check.py: NO MATCH, N words differ, ours X words, original Y; WHAT STILL DIFFERS).`, keeping
+  the reason already there; when what still differs has changed, give the new one: `--reason "..."`.
+
+The verdict's parenthesis must close after the reason (`verdict.py --check src/NAME.c` says when it doesn't).
 
 Keep the rest of the comment true: if what the function does is unchanged, leave it; never write "verified"
 for something you didn't check against the disassembly.
@@ -155,7 +175,8 @@ for something you didn't check against the disassembly.
        | NAME | NO MATCH 12 | MATCH | 9 | ... |
 
        ## Header changes for the lead
-       (each: the header, the exact old and new line, and what match_check said with it; or "none")
+       (each: the header, the exact old and new line, what match_check said with it, and that the proposal
+       is in build/pass2/NNN/proposal/; or "none")
 
        ## Lessons
        (a compiler behaviour you learned that would help on other functions; or "none")
