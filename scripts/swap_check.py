@@ -1010,6 +1010,16 @@ def blame(srcs, bad, symbols, jobs, say):
 MAP = os.path.join(ROOT, "research", "coverage-map.tsv")
 
 
+def map_updates(path=MAP):
+    """The updates per savestate the coverage map ran (its .md says "for N updates"): `--reaching`'s default, since
+    a case the map saw reach a function late (after update 300, say) is UNREACHED in a shorter replay."""
+    try:
+        m = re.search(r"for (\d+) updates", open(os.path.splitext(path)[0] + ".md").read())
+        return int(m.group(1)) if m else 600
+    except OSError:
+        return 600
+
+
 def reaching(names, path=MAP):
     """The cases the coverage map (`coverage_map.py`, 600 updates) saw
     reach any of `names`: replaying only them is the same check for 300
@@ -1124,7 +1134,8 @@ def main():
     ap.add_argument("src", nargs="+", help="one source file, or several checked as one batch")
     ap.add_argument("--state", action="append",
                     help="a savestate: NAME, RUN/NAME or a path (repeat); default: every usable one")
-    ap.add_argument("--updates", type=int, default=300, help="updates per savestate (default 300)")
+    ap.add_argument("--updates", type=int,
+                    help="updates per savestate (default 300; with --reaching, the coverage map's count, 600)")
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--json", help="also write the report here")
     ap.add_argument("--reaching", action="store_true",
@@ -1132,6 +1143,8 @@ def main():
     ap.add_argument("--no-split", action="store_true",
                     help="on DIFFERS, don't search the batch for the files to blame")
     a = ap.parse_args()
+    if a.updates is None:
+        a.updates = map_updates() if a.reaching and not a.state else 300
     report = check(a.src, a.state, a.updates, a.jobs, split=not a.no_split, near=a.reaching and not a.state)
     if a.json:
         with open(a.json, "w") as f:
