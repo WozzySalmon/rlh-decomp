@@ -1,5 +1,6 @@
-/* swarm_launch 0x144238: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 192 words, original 206; the stack slots, calls and VU0 code are the original's; the scheduling of the climb step, the flat direction and the unit-vector copy differ: the original reloads dir.z from memory for its aligned copy)
- * State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts clip 84 (once) if it is not the current clip. While it is below the hive's height (the hive's y + the member's scale + half its +0x1a0) it climbs by its speed (+0x198) and the step reports not done. It asks its target (+0x27c) for its position (message 0x7e) and turns flat toward it: the new facing is the unit vector of (10 x the forward axis + the flat unit direction to the target) until the forward axis is within the cosine 0.998 of the direction, when the turn is done. Returns 1 when it neither climbed this step nor still had to turn, else 0. */
+/* swarm_launch 0x144238: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 195 words, original 206; the stack slots, calls and VU0 code are the original's; the climb step and the forward-axis row now come out in the original's order; what still differs is register allocation and scheduling: the original reloads dir.z from memory for its aligned copy, keeps its x10 products in a stack slot of their own, and forms its three row pointers up front)
+ * State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts clip 84 (once) if it is not the current clip. While it is below the hive's height (the hive's y + the member's scale + half its +0x1a0) it climbs by its speed (+0x198) and the step reports not done. It asks its target (+0x27c) for its position (message 0x7e) and turns flat toward it: the new facing is the unit vector of (10 x the forward axis + the flat unit direction to the target) until the forward axis is within the cosine 0.998 of the direction, when the turn is done. Returns 1 when it neither climbed this step nor still had to turn, else 0.
+ * The forward axis is read from the attached path point's matrix row `at` (+0x20) or the actor's forward: the original loads the row's x by its matrix offset and then takes the row's address for y and z (verified: its lwc1 32(v0) then 4(v0) form), which is why the C takes `&m->at` after reading `m->at.x`. */
 #include "vermin.h"
 #include "attach.h"
 #include "maths.h"
@@ -52,25 +53,34 @@ int swarm_launch(Actor *actor)
     hive.y = hive.y + *(float *)(d + 0x34);
     limit = hive.y + *(float *)(d + 0x38) * 0.5f;
     if (cur.y < limit) {
-        done = 0;
         cur.y = cur.y + *(float *)(d + 0x30);
         actor_set_body_position(actor, &cur);
+        done = 0;
     }
     actor_send_message(((Vermin *)actor)->attack_target, actor, 126, (int)&tpos, 0);
     {
         RwV3d dir;
 
-        tpos.y = cur.y;
         dir.x = tpos.x - cur.x;
-        dir.y = tpos.y - cur.y;
         dir.z = tpos.z - cur.z;
+        dir.y = tpos.y - cur.y;
+        tpos.y = cur.y;
         unit_vector(&dir);
         {
             RwV3d axis;
+            RwMatrix *m;
             float dot;
 
-            p = actor->attach ? (RwV3d *)((char *)path_point_position(actor->attach) + 32) : &actor->forward;
-            axis.x = p->x; axis.y = p->y; axis.z = p->z;
+            if (actor->attach) {
+                m = path_point_position(actor->attach);
+                axis.x = m->at.x;
+                p = &m->at;
+            } else {
+                axis.x = actor->forward.x;
+                p = &actor->forward;
+            }
+            axis.y = p->y;
+            axis.z = p->z;
             dot = axis.x * dir.x + axis.y * dir.y + axis.z * dir.z;
             if (dot < 0.998f) {
                 RwV3d face;
