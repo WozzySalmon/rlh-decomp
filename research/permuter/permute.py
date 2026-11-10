@@ -1,0 +1,328 @@
+"""permute.py: decomp-permuter on the functions that don't match yet (research/permuter/README.md).
+
+    permute.py list                         the UNCHECKED functions, fewest differing words first
+    permute.py setup NAME [NAME ...]        build/permuter/NAME/: base.c, target.o, compile.sh, settings.toml
+    permute.py run NAME [NAME ...] [--seconds S] [-j N]
+                                            setup, the permuter for S seconds (default 300) on N threads (default
+                                            20), then judge; a row per function in build/permuter/results.tsv
+    permute.py judge NAME [NAME ...]        the permuter's best candidates through the match build again: the
+                                            words that differ from the original's, as match_check.py counts them
+    permute.py batch [--seconds S] [-j N] [--again]
+                                            `run` over every UNCHECKED function with no row yet (--again: all)
+    permute.py report                       the rows so far: what matched, what came closer, what is left
+
+Rows are kept in build/permuter/results.tsv (not committed: a batch runs for hours, and the gate wants a clean tree).
+
+The permuter (github.com/simonlindholm/decomp-permuter; PERMUTER, default /root/tools/decomp-permuter, with its
+Python in .venv/) changes the C at random (a temporary for an expression, statements swapped, a type changed ...),
+compiles each try and keeps the ones whose instructions come closer to the target's. It is for what the helpers'
+runs ended on: register choice and the order of instructions.
+
+Its own score can't be the verdict here: it compares objdump's text, and the target (the original's words) has no
+relocations where ours has a symbol, so every call and every global costs the same few points in every try. That
+moves no try past another, but 0 is never reached. `judge` is the verdict: it builds the best-scoring tries as the
+match build does and counts the differing words with match_check.py's own compare. A try is the preprocessed file
+with one function, in the permuter's formatting, comments gone: it shows what change makes the code match; the
+change is then made in src/NAME.c by hand (or by a helper), and match_check.py judges that.
+"""
+import glob
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "scripts"))
+os.chdir(REPO)
+import match_check as mc   # noqa: E402
+import port                # noqa: E402
+
+PERMUTER = os.environ.get("PERMUTER") or "/root/tools/decomp-permuter"
+PYTHON = os.path.join(PERMUTER, ".venv", "bin", "python")
+TOOLS = os.path.join(port.MAIN, "compilers")          # a helper's tree links compilers/ in; the main checkout's serves
+WINE = dict(WINEPREFIX=os.path.join(port.MAIN, "wineprefix32"), WINEDEBUG="-all", WINEARCH="win32")
+WORK = os.path.join(REPO, "build", "permuter")
+RESULTS = os.path.join(WORK, "results.tsv")
+COLUMNS = ["name", "file", "words_before", "words_best", "score_base", "score_best", "seconds", "tries", "best"]
+TOP = 8          # how many of the permuter's best-scoring tries `judge` builds
+
+COMPILE = """#!/bin/bash
+# compile.sh INPUT.c -o OUTPUT.o (decomp-permuter's call): the match build of a file that is already preprocessed.
+# EE GCC 2.9-991111's cc1 at -O2 -G8, then the game's assembler, SN Systems' ps2eeas, under Wine (scripts/build.sh).
+tmp=$(mktemp -d --suffix=.permute)
+trap 'rm -rf "$tmp"' EXIT
+cp "$1" "$tmp/in.i"
+{cc1} -quiet -O2 -G8 -Werror-implicit-function-declaration "$tmp/in.i" -o "$tmp/out.s" </dev/null || exit 1
+WINEPREFIX={prefix} WINEDEBUG=-all WINEARCH=win32 wine {sn} -G8 -o "$tmp/out.o" "$tmp/out.s" >"$tmp/as.err" 2>&1
+if [ ! -s "$tmp/out.o" ] || grep -q 'Error' "$tmp/as.err"; then cat "$tmp/as.err" >&2; exit 1; fi
+cp "$tmp/out.o" "$3"
+"""
+
+
+def one(pattern):
+    hits = glob.glob(pattern)
+    if len(hits) != 1:
+        sys.exit(f"permute.py: {pattern}: {len(hits)} files (README.md, \"Setup\": the compilers)")
+    return hits[0]
+
+
+def unchecked():
+    """[(file, function, words differing)] of the files whose first line says UNCHECKED, fewest words first."""
+    files = sorted(f for f in glob.glob("src/*.c") if "UNCHECKED (match_check.py" in open(f, errors="replace").readline())
+    r = subprocess.run([sys.executable, "scripts/match_check.py", "-j", "20"] + files, capture_output=True, text=True)
+    rows = []
+    for line in r.stdout.splitlines():
+        m = re.match(r"^(src/\S+\.c): (\w+): NO MATCH \((\d+) word", line)
+        if m:
+            rows.append((m.group(1), m.group(2), int(m.group(3))))
+    return sorted(rows, key=lambda row: (row[2], row[1]))
+
+
+def file_of(name):
+    """The src file that defines NAME: src/NAME.c, or the one whose text defines it."""
+    path = os.path.join("src", name + ".c")
+    if os.path.exists(path):
+        return path
+    hits = [f for f in glob.glob("src/*.c") if re.search(rf"^\w[\w \t\*]*\b{name}\s*\(", open(f, errors="replace").read(), re.M)]
+    if len(hits) != 1:
+        sys.exit(f"permute.py: {name}: no src/{name}.c, and {len(hits)} files define it")
+    return hits[0]
+
+
+def original(name):
+    """(address, the original's words) of NAME, the range match_check.py compares."""
+    if mc.SYMBOLS is None:
+        mc.setup()
+    if name not in mc.SYMBOLS.function:
+        sys.exit(f"permute.py: {name}: not a function of the export")
+    addr = mc.SYMBOLS.function[name]
+    count = mc.COUNTS.get(addr) or (mc.SYMBOLS.end(addr) - addr) // 4
+    return addr, mc.ORIG.words(addr, count)
+
+
+def words_off(obj_path, name):
+    """How many words of NAME in the object differ from the original's, as match_check.py's check counts them
+    (0 also when ours is the start of the export's range and ends in a jump: a routine merged after it); None when
+    the object doesn't define it."""
+    _, target = original(name)
+    obj = mc.Obj(obj_path)
+    hit = [(v, z) for v, z, n in obj.functions if n == name]
+    if not hit:
+        return None
+    v, z = hit[0]
+    ours = obj.text_words(v, z)
+    kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
+    bad = mc.compare(ours, kinds, target, len(target))[0]
+    if bad:
+        own = list(ours)
+        while len(own) > 2 and own[-1] == 0 and not mc.is_jump(own[-2]):
+            own.pop()
+        k = len(own)
+        ends = k >= 2 and (mc.is_jump(own[-2]) or (own[-2] >> 16) == 0x1000)
+        if k < len(target) and ends and not mc.compare(own, kinds, target[:k], k)[0]:
+            return 0
+    return len(bad)
+
+
+def setup(name):
+    """build/permuter/NAME/ as the permuter wants it; returns the directory."""
+    src = file_of(name)
+    d = os.path.join(WORK, name)
+    os.makedirs(d, exist_ok=True)
+    for old in glob.glob(os.path.join(d, "output-*")):
+        shutil.rmtree(old)
+    base = os.path.join(d, "base.c")
+    cpp = one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cpp"))
+    inc = ["-I" + os.environ["RLH_INCLUDE"]] if os.environ.get("RLH_INCLUDE") else []
+    r = subprocess.run([cpp, "-lang-c", "-P"] + inc + ["-I" + os.path.join(REPO, "include"), "-D__GNUC__=2",
+                        "-D__GNUC_MINOR__=9", "-D__mips__", "-D__R5900__", "-DMATCH_BUILD", src, "-o", base],
+                       capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"permute.py: {src} doesn't preprocess: {r.stderr.strip()[-300:]}")
+    subprocess.run([PYTHON, os.path.join(PERMUTER, "strip_other_fns.py"), base, name], check=True)
+    addr, target = original(name)
+    with open(os.path.join(d, "target.s"), "w") as f:
+        f.write(f"# {name} {addr:#x}: the original's words\n.text\n.globl {name}\n.type {name}, @function\n{name}:\n")
+        f.writelines(f".word {w:#010x}\n" for w in target)
+        f.write(f".size {name}, . - {name}\n")
+    subprocess.run(["mips-linux-gnu-as", "-EL", "-o", os.path.join(d, "target.o"), os.path.join(d, "target.s")], check=True)
+    with open(os.path.join(d, "compile.sh"), "w") as f:
+        f.write(COMPILE.format(cc1=one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1")),
+                               prefix=WINE["WINEPREFIX"],
+                               sn=os.path.join(TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe")))
+    os.chmod(os.path.join(d, "compile.sh"), 0o755)
+    with open(os.path.join(d, "settings.toml"), "w") as f:
+        f.write(f'func_name = "{name}"\ncompiler_type = "gcc"\n'
+                'objdump_command = "mips-linux-gnu-objdump -drz -m mips:5900"\n')
+    return d
+
+
+def build(d, source):
+    """The object of SOURCE (a preprocessed file) by the directory's compile.sh, or None."""
+    obj = os.path.join(d, "judge.o")
+    if os.path.exists(obj):
+        os.remove(obj)
+    r = subprocess.run([os.path.join(d, "compile.sh"), source, "-o", obj], capture_output=True, text=True)
+    return obj if r.returncode == 0 and os.path.exists(obj) else None
+
+
+def base_score(d):
+    """The permuter's score of base.c (its --debug run), or None when it can't take the file."""
+    r = subprocess.run([PYTHON, os.path.join(PERMUTER, "permuter.py"), "--debug", d], capture_output=True, text=True,
+                       cwd=d)   # it writes debug_source.c where it runs
+    m = re.search(r"base score = (\d+)", r.stdout + r.stderr, re.I) or re.search(r"score[^\d\n]*?(\d+)\s*$", r.stdout, re.M)
+    if r.returncode or not m:
+        with open(os.path.join(d, "debug.log"), "w") as f:
+            f.write(r.stdout + r.stderr)
+        return None
+    return int(m.group(1))
+
+
+def judge(name, quiet=False):
+    """(words of base.c, best words, best try's directory or "", its permuter score or None)."""
+    d = os.path.join(WORK, name)
+    obj = build(d, os.path.join(d, "base.c"))
+    before = words_off(obj, name) if obj else None
+    tries = []
+    for out in glob.glob(os.path.join(d, "output-*")):
+        m = re.match(r"output-(\d+)-(\d+)$", os.path.basename(out))
+        if m and os.path.exists(os.path.join(out, "source.c")):
+            tries.append((int(m.group(1)), int(m.group(2)), out))
+    best = (before, "", None)
+    for score, _, out in sorted(tries)[:TOP]:
+        obj = build(d, os.path.join(out, "source.c"))
+        n = words_off(obj, name) if obj else None
+        if not quiet:
+            print(f"  {os.path.relpath(out, REPO)}: score {score}, " + ("doesn't build" if n is None else f"{n} words differ"))
+        if n is not None and (best[0] is None or n < best[0]):
+            best = (n, os.path.relpath(out, REPO), score)
+    return before, best[0], best[1], best[2]
+
+
+def run(name, seconds, threads):
+    """Setup, the permuter for SECONDS, judge; the row for results.tsv."""
+    d = setup(name)
+    subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)   # kept alive: 0.08 s an assemble, not 0.8
+    score = base_score(d)
+    row = {"name": name, "file": file_of(name), "score_base": score, "seconds": 0, "tries": "", "best": ""}
+    if score is None:
+        obj = build(d, os.path.join(d, "base.c"))
+        row.update(words_before="" if obj is None else words_off(obj, name), words_best="",
+                   best="the permuter can't take the file: " + os.path.relpath(os.path.join(d, "debug.log"), REPO))
+        return row
+    log = os.path.join(d, "permuter.log")
+    start = time.time()
+    with open(log, "w") as f:
+        p = subprocess.Popen([PYTHON, os.path.join(PERMUTER, "permuter.py"), "-j", str(threads), "--better-only",
+                              "--best-only", d], stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=d)
+        try:
+            p.wait(timeout=seconds)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGINT)
+            try:
+                p.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+    text = open(log, errors="replace").read()
+    tries = re.findall(r"iteration (\d+)", text)
+    before, best, where, best_score = judge(name, quiet=True)
+    row.update(words_before=before, words_best=best, score_best=best_score if best_score is not None else score,
+               seconds=round(time.time() - start), tries=tries[-1] if tries else "", best=where)
+    return row
+
+
+def read_results():
+    rows = {}
+    if os.path.exists(RESULTS):
+        with open(RESULTS) as f:
+            head = f.readline().rstrip("\n").split("\t")
+            for line in f:
+                row = dict(zip(head, line.rstrip("\n").split("\t")))
+                rows[row["name"]] = row
+    return rows
+
+
+def by_words(row):
+    w = str(row.get("words_best", ""))
+    return (int(w) if w.isdigit() else 10**9, row["name"])
+
+
+def write_results(rows):
+    os.makedirs(WORK, exist_ok=True)
+    with open(RESULTS, "w") as f:
+        f.write("\t".join(COLUMNS) + "\n")
+        for row in sorted(rows.values(), key=by_words):
+            f.write("\t".join(str(row.get(c, "") if row.get(c) is not None else "") for c in COLUMNS) + "\n")
+
+
+def say(row):
+    b, a = row.get("words_before"), row.get("words_best")
+    if a in ("", None):
+        return f"{row['name']}: {row['best']}"
+    verdict = "WORDS MATCH" if str(a) == "0" else "closer" if str(a) != str(b) else "no closer"
+    return (f"{row['name']}: {b} words differ before, {a} at best ({verdict}); score {row['score_base']} -> "
+            f"{row['score_best']}; {row['tries']} tries in {row['seconds']} s" + (f"; {row['best']}" if row["best"] else ""))
+
+
+def report():
+    rows = sorted(read_results().values(), key=by_words)
+    kinds = {"WORDS MATCH": [], "closer": [], "no closer": [], "not run": []}
+    for row in rows:
+        b, a = str(row.get("words_before", "")), str(row.get("words_best", ""))
+        kinds["not run" if not a.isdigit() else "WORDS MATCH" if a == "0" else "closer" if a != b else "no closer"].append(row)
+    print(f"{len(rows)} functions tried: {len(kinds['WORDS MATCH'])} with every word matching, {len(kinds['closer'])} "
+          f"closer, {len(kinds['no closer'])} no closer, {len(kinds['not run'])} the permuter couldn't take")
+    for kind in ("WORDS MATCH", "closer", "not run"):
+        for row in kinds[kind]:
+            print("  " + say(row))
+    return 0
+
+
+def main(argv):
+    if not argv or argv[0] not in ("list", "setup", "run", "judge", "batch", "report"):
+        sys.exit(__doc__)
+    cmd, rest = argv[0], argv[1:]
+    opt = {"--seconds": 300, "-j": 20}
+    for o in list(opt):
+        if o in rest:
+            k = rest.index(o)
+            opt[o] = int(rest[k + 1])
+            del rest[k:k + 2]
+    again = "--again" in rest
+    names = [a for a in rest if not a.startswith("--")]
+    if not os.path.exists(PYTHON):
+        sys.exit(f"permute.py: no decomp-permuter at {PERMUTER} (README.md, \"Setup\")")
+    if cmd == "report":
+        return report()
+    if cmd == "list":
+        for f, n, w in unchecked():
+            print(f"{w}\t{n}\t{f}")
+    elif cmd == "setup":
+        for n in names:
+            d = setup(n)
+            print(f"{os.path.relpath(d, REPO)}: the permuter's base score {base_score(d)}")
+    elif cmd == "judge":
+        for n in names:
+            before, best, where, score = judge(n)
+            print(f"{n}: {before} words differ before, {best} at best" + (f" ({where})" if where else ""))
+    else:
+        rows = read_results()
+        if cmd == "batch":
+            names = [n for _, n, _ in unchecked() if again or n not in rows]
+            print(f"{len(names)} functions, {opt['--seconds']} s each on {opt['-j']} threads: about "
+                  f"{len(names) * (opt['--seconds'] + 20) / 3600:.1f} h", flush=True)
+        for n in names:
+            row = run(n, opt["--seconds"], opt["-j"])
+            rows[n] = row
+            write_results(rows)
+            print(say(row), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
