@@ -31,9 +31,13 @@ class Adopted(unittest.TestCase):
                          f"/* door_open 0x1c0000: {VERDICT}\n * Opens the door\n * unless it is locked. */\nint x;\n")
 
     def test_a_name_keeps_its_case(self):
-        for start in ("anim_update's caller", "v0 is the count", "memcpy(dst) of the block", "The door"):
+        for start in ("anim_update's caller", "v0 is the count", "memcpy(dst) of the block", "The door",
+                      "v dotted with the rows"):
             text = f"/* f 0x100000: {start}. */\n"
             self.assertIn(f"adopted). {start}.", verdict.adopted(text, DAY))
+
+    def test_a_is_a_word(self):
+        self.assertIn("adopted). A random angle. */", verdict.adopted("/* f 0x100000: a random angle. */", DAY))
 
     def test_reads_back_as_a_match(self):
         new = verdict.adopted("/* f 0x100000: returns 1. */\nint f(void) { return 1; }\n", DAY)

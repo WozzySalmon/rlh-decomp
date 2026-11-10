@@ -102,13 +102,13 @@ def adopted(text, today):
     """A file's text with the MATCH verdict put after `NAME 0xADDRESS: `, for a file that has none; None when it
     doesn't start that way. The comment's own text follows as the matching run's files have it: on the next line
     of a comment that runs over several, after a space in a one-line one, its first word capitalised when it is a
-    plain word (not a name)."""
+    plain word: `a`, or two letters or more with nothing else in it (not a name such as `v` or `anim_update`)."""
     head = HEAD.match(text)
     if not head:
         return None
     i = head.end()
     rest = text[i:]
-    if re.match(r"[a-z]+[ ,:;]", rest):
+    if re.match(r"(?:a|[a-z]{2,})[ ,:;]", rest):
         rest = rest[0].upper() + rest[1:]
     stop = text.find("*/", i)
     several = "\n" in text[i:stop if stop != -1 else len(text)]
