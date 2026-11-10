@@ -1,4 +1,4 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 311 words differ, ours 302 words, original 315; a first translation only, three check runs: the original keeps one more value in a saved register (s4 = the destination pixels) and the stack frame is 112 bytes, ours 96, so every later word is off).
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 317 words, original 315; the frame, the saved registers and the head to +0x60 now match, but the registers of the loop's invariants (the original holds the source pixels in t9, the source stride in t7 and the destination stride in t8 where ours permutes them and reloads the destination stride per pixel), the scheduling of the load/convert sequence and of the pixel channels, the switch's duplicated glyph prelude, and the last call's int-to-char conversion (the original's value is already a char; ours adds sll/sra, 4 words) still differ).
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)
@@ -14,20 +14,18 @@
 OWN(0x410408, Font *font_table);
 OWN(0x410410, unsigned char font_current);
 
-int text_code_advance(char c);
-
 void text_draw_glyph(char c, void *raster)
 {
     RwRasterInfo *dest = raster;
     RwRasterInfo *source;
     unsigned char *dest_pixels, *source_pixels;
-    int bytes = 0;
     int index = c;
+    register int bytes asm("$17");   /* pinned to s1: the original holds the pixel size there from the top; nothing else gives that */
     Glyph *glyph;
     int x, y, origin_x, origin_y, format;
-    float width_f, height_f;
     unsigned char out[3];
 
+    bytes = 0;
     if (index == ' ') {
         text_pen_x = text_pen_x + 8;
         return;
@@ -36,18 +34,25 @@ void text_draw_glyph(char c, void *raster)
     source = (RwRasterInfo *)*(void **)bitmap_slots[text_font_texture(index)];
     dest_pixels = RwRasterLock(dest, 0, 1);
     source_pixels = RwRasterLock(source, 0, 2);
+    {
+    int w = source->width;
+    int h = source->height;
     format = (dest->format_high << 8) & 0xf00;
-    if (format == 0x500)
+    switch (format) {
+    case 0x500:
         bytes = 4;
-    else if (format == 0x600)
+        break;
+    case 0x600:
         bytes = 3;
-    else if (format == 0x100)
+        break;
+    case 0x100:
         bytes = 2;
+        break;
+    }
     glyph = &font_table[font_current].glyphs[index];
-    width_f = source->width;
-    height_f = source->height;
-    origin_x = (int)(glyph->u0 * width_f);
-    origin_y = (int)(glyph->v0 * height_f);
+    origin_x = (int)(glyph->u0 * w);
+    origin_y = (int)(glyph->v0 * h);
+    }
     for (y = 0; y < glyph->height; y++) {
         for (x = 0; x < glyph->width; x++) {
             unsigned char *s = source_pixels + (origin_y + y) * source->stride + (origin_x + x) * 4;
