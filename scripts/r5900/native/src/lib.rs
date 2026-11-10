@@ -223,6 +223,13 @@ impl Machine<'_> {
     /// before its watch, once (not again on resuming).
     fn run(&mut self, watch: &[u32], stubs: &[u32]) -> Res<i32> {
         let (mut pc, mut npc) = (self.s.pc, self.s.npc);
+        // A bit per word address modulo 4096, set for each watched and stubbed address: where it is clear neither
+        // search can find pc, so they are skipped (2026-11-09: the two searches were 7% of a replay).
+        let mut near = [0u64; 64];
+        for &a in watch.iter().chain(stubs) {
+            near[((a >> 2) as usize >> 6) & 63] |= 1 << ((a >> 2) & 63);
+        }
+        let maybe = |pc: u32| near[((pc >> 2) as usize >> 6) & 63] & (1 << ((pc >> 2) & 63)) != 0;
         let result = loop {
             if pc == RETURN {
                 break Ok(0);
@@ -237,13 +244,13 @@ impl Machine<'_> {
                 {
                     sc.act(pc, &self.s.r, self.mem);
                 }
-                if watch.binary_search(&pc).is_ok() {
+                if maybe(pc) && watch.binary_search(&pc).is_ok() {
                     self.s.resumed = 1;
                     break Ok(1);
                 }
             }
             self.s.resumed = 0;
-            if stubs.binary_search(&pc).is_ok() {
+            if maybe(pc) && stubs.binary_search(&pc).is_ok() {
                 break Ok(2);
             }
             let insn = match self.rd32(pc) {
