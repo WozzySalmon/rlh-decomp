@@ -88,6 +88,12 @@ and close to the original, with what still differs on its first line. **Your job
 - **`card_get()`'s result** lands in the original's v1 with a `$3` pin (`card_startup_check`, `screen62_input`).
 - **The original's register allocation hangs on GCC's priority** `floor_log2(refs) * refs / live_length` (`-dg`): a
   near tie flips with one more or fewer use or a shorter live range (`ammo_steer_to_target`).
+- **A loop over records whose fields the original reaches at -8, -4, 0** steps a pointer to the record's last used
+  field, not its start (`ingame_menu_goals_tab_draw`; the other tab draws likely share it).
+- **A struct copied through one temporary** (`a = tmp = b`) gives the original's `ldl`/`ldr` copies through the stack
+  (`collision_player_probe`); a matrix row read as `m->at.x` plus `&m->at` gives `lwc1 32(v0)`, `addiu v0,v0,32`.
+- **A global the file declares `OWN` but the original reaches absolute** (gp-relative only in a delay slot) is
+  another file's: propose an `AT` for it in a header (`automap_tri_box`).
 
 ## The rules (the gate fails your batch on any of these)
 

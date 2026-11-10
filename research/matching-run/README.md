@@ -117,6 +117,11 @@ on the way: `egg_spawner_update`'s flag mask is `~0x10004` (`lui 0xfffe; ori 0xf
 clears its found flag at the inner loop's head. An empty `do { } while (0)` before a label gives the original's
 8-byte alignment nop there (`screenshot_capture_and_save`; presumably a macro's in the original).
 
+**Round 8 (2026-11-09), batches 075-084: 0 of 20 match, 16 closer** (`screen58_input` 144 to 21, `motion_blur_draw_quad`
+131 to 31, `platform_setup` 123 to 43), then one by the lead from batch 084's proposal: `automap_tri_box`'s four
+counters are another file's globals, `AT` in `automap.h` instead of the file's `OWN` (154 words to MATCH). What is
+left in this range is mostly register allocation and the scheduler's interleave of long store runs.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
