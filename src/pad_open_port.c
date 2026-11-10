@@ -1,4 +1,4 @@
-/* pad_open_port 0x157d30: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 79 words, original 82 (the original's range ends with 3 dead words); the stores at +0x110..+0x120: the original keeps the port, slot and zero stores in source order and fills the branch delay slot with the +0x120 store, ours schedules the three zero words before port and slot and fills it with +0x118).
+/* pad_open_port 0x157d30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
  * sets up a pad record (PadRecord, input.h) for a port and slot: clears the actuator bytes
  * at +0x148..+0x14d (small and large motor and their neighbours) and sets +0x14e..+0x153 to 0xff, clears
  * +0x13c..+0x147, then sets +0x14e to 0 and +0x14f to 1; stores the port (+0x110) and slot (+0x114); the first
@@ -16,6 +16,8 @@ OWN(0x40f9dc, int pad_library_ready);   /* set once scePadInit has run (inferred
 void pad_open_port(PadRecord *pad, int port, int slot, int value)
 {
     unsigned char *b = (unsigned char *)pad;
+    int ready;   /* pad_library_ready, read between the port's and the slot's stores: that puts the stores at
+                    +0x110..+0x120 in the original's order (decomp-permuter, 2026-11-10) */
     unsigned char *spare = b + 0x13c;
     unsigned char *motors = b + 0x148;
     unsigned char *gains = b + 0x14e;
@@ -30,12 +32,13 @@ void pad_open_port(PadRecord *pad, int port, int slot, int value)
     b[0x14e] = 0;
     b[0x14f] = 1;
     pad->port = port;
+    ready = pad_library_ready;
     pad->slot = slot;
     *(int *)(b + 0x11c) = 0;
     *(short *)(b + 0x118) = 0;
     *(int *)(b + 0x12c) = 0;
     *(int *)(b + 0x120) = 0;
-    if (!pad_library_ready) {
+    if (!ready) {
         scePadInit(port);
         debug_printf("Pad: Initialised Pad Module\n");
         pad_library_ready = 1;
