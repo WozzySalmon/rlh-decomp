@@ -1,4 +1,9 @@
-/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 149 words differ, ours 166 words, original 165; the words are the original's, a thrown shell's creation data and calls, but the schedule and registers are not: ours puts the early return's epilogue load in the branch slot (the original fills it with the frame argument move), loads the forward vector's first float in $f0 where the original uses $f1, orders the negated right vector's loads and stores differently, and computes the spin angle in $f23 in place where the original leaves it; one file-local register variable ($f23) stands in for the constant the original keeps live across the calls; the shift of one word in the first third moves every later offset).
+/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 130 words differ, ours 165 words, original 165; the
+ * words, constants and calls are the original's, but the schedule and registers still differ: the early return's
+ * epilogue load is duplicated into the branch's delay slot (the original fills it with the frame argument move), the
+ * forward vector's first float is in $f0 where the original uses $f1, the negated right vector's three loads and its
+ * shared y store are assigned and ordered differently, and the two shell->pos stores in the tail use stack-frame
+ * offsets where the original keeps &shell->pos in a0; the duplicated word moves every later offset by one).
  * Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun recoil passes model 120, bone
  * 14): makes a kind 0x1b actor with a random velocity (the actor's negated right axis plus a random vector, 1/30 per
  * update), a random spin of -15 to 15, the floor height 10 below the frame, and gives it `model`, a quarter turn of 0
@@ -44,12 +49,12 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     void *frame;
     Actor *shell;
     RwV3d *v;
-    float turn;
-    float nx, ny, nz;
-    register float angle __asm__("$f23");
+    float turn, angle;
+    float nz, nx, ny;
 
     frame = anim_find_frame_by_id(actor->anim, bone);
-    if (frame) {
+    if (frame == 0)
+        return;
     frame_world_position(frame, &L.pos);
 
     memset(&L.t, 0, 52);
@@ -69,7 +74,6 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
         ny = -v->y;
         L.neg_right.z = nz;
         L.neg_right.x = nx;
-        L.neg_right.y = ny;
     } else {
         v = &actor->right;
         nx = -v->x;
@@ -77,8 +81,8 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
         ny = -v->y;
         L.neg_right.x = nx;
         L.neg_right.z = nz;
-        L.neg_right.y = ny;
     }
+    L.neg_right.y = ny;
 
     angle = 0.0f;
     L.t.velocity_x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
@@ -101,5 +105,4 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     shell->pos.x = L.pos.x;
     shell->pos.y = L.pos.y;
     shell->pos.z = L.pos.z;
-    }
 }
