@@ -316,6 +316,9 @@ Asked for by the owner after a review of the workflow (done from big-boi, over s
   `changed/DATE/` (the older version of any file that changed) and `last-success`. Nothing is ever deleted
   there. The first copies were compared with their sources by checksum. The Ghidra server may hold its project
   open during a copy: `changed/` is the way back from a copy that caught a save half done.
+- **A checkout of its own for each helper** (the owner's yes, 2026-11-10): `gate.py tree NNN`, then `gate.py
+  collect` (`research/matching-run/README.md`, "The second pass"; the helpers' brief names the tree as the working
+  directory, and so does `.pi/APPEND_SYSTEM.md`). Give each helper its tree's path in its task.
 - Proposed, **not decided**: a generated status table per function; `decomp-permuter` on the 215 UNCHECKED (what is
   left is register choice and instruction order); play aimed at the 818's unreached branches; one copy of the
   R5900 interpreter for this repository and the port.

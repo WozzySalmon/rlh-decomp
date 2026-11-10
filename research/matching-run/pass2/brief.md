@@ -8,7 +8,11 @@ close to the original, with what still differs on its first line. **Your job: ch
 
 ## Before you start
 
-- Working directory `/root/projects/rlh-decomp`. Environment for every command:
+- Working directory: **your own tree**, the path your task names (`/root/projects/rlh-decomp/build/trees/NNN`;
+  the lead made it with `gate.py tree NNN`). It is a whole checkout that only you work in, and every path on
+  this page is inside it. Never change anything in `/root/projects/rlh-decomp` itself. (A task that names no
+  tree: work in `/root/projects/rlh-decomp`, where other helpers work at the same time.) Environment for every
+  command:
   `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy`
 - Read `AGENTS.md` (the rules), then `research/matching-run/brief.md` (the first pass's brief: its sections
   "Declarations" and "What the trial and earlier runs learned" apply to you; where it differs from this page,
@@ -116,7 +120,8 @@ counts the original's words ours never reaches; `cmp.py`'s "differ in place" is 
 ## The rules (the gate fails your batch on any of these)
 
 - **Edit only your batch's `src/` files and your results file.** Never edit anything in `include/`, `scripts/`
-  or elsewhere, and never create or delete files in `src/`. Other helpers work in this checkout at the same time.
+  or elsewhere, and never create or delete files in `src/`. The lead takes your tree's changes into the main
+  checkout (`gate.py collect`), and the gate fails the round on any other change.
 - **No git command that changes anything** (no commit, add, stash, checkout, reset, restore). `git diff` and
   `git log` are fine.
 - **No declarations in `.c` files**: no `extern`, no function prototypes. Every declaration lives once in

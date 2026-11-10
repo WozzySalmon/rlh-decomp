@@ -49,6 +49,16 @@ to try many times, and `match_check.py` judges, so a weaker model costs only tri
   `propose NNN` merges a helper's proposed headers (`build/pass2/NNN/proposal/`) and sets the verdicts that moved
   (`scripts/verdict.py`).
 - A HEAD moved by Markdown alone since the snapshot is only a warning.
+- **Each helper in a checkout of its own (from 2026-11-10).** `tree NNN [NNN ...]`, after `snapshot`, makes
+  `build/trees/NNN` for each: a git worktree at HEAD with `compilers/`, `wineprefix32/`, `target/` and `.pi/`
+  linked in. Its path is the helper's working directory (the brief says so), so a helper can't touch another's
+  files, and whatever a tree changes is its helper's. `collect`, after the round, copies each tree's changed and
+  new files and its `build/pass2/` scratch here and removes the tree: a file changed here too since the tree's
+  start (two trees and one header) is merged three ways; what can't be taken (a conflict, a deleted file) is said
+  and kept in `build/gate/collect/NNN/`. `drop NNN` removes a failed helper's tree, taking nothing. Then `check`
+  as before. Tried with a real tree: `batch`, `self`, `match_check.py` and `swap_check.py` run in it; the scripts
+  find `../RLH work`, the port and the pads' cache from the main checkout (`scripts/paths.py`, `MAIN`). In one
+  checkout, ten helpers at once had turned `/dev/stdout` into a file and left a file named `-` (round 2).
 
 **Trial (2026-11-09), batches 001-005, the 15 closest (1 or 2 words off): 8 match.** The helpers matched 5
 (`rw_file_close`, `movie_frame_queue_init`, `movie_subtitle_init` by the C; `boss_message_hook` and `bfg_fire_beam`
