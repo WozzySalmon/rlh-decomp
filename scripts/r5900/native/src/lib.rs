@@ -148,9 +148,20 @@ impl Machine<'_> {
     /// `n` bytes at `a`, little-endian.
     pub fn rd(&self, a: u32, n: usize) -> Res<u64> {
         let a = self.addr(a)?;
-        let mut word = [0u8; 8];
-        word[..n].copy_from_slice(&self.mem[a..a + n]);
-        Ok(u64::from_le_bytes(word))
+        let m = &self.mem[a..a + n];
+        // The common sizes as fixed-size reads: a copy of n bytes was a memcpy call on every load and every
+        // instruction fetch (2026-11-09); the same bytes either way.
+        Ok(match n {
+            4 => u64::from(u32::from_le_bytes(m.try_into().unwrap())),
+            8 => u64::from_le_bytes(m.try_into().unwrap()),
+            2 => u64::from(u16::from_le_bytes(m.try_into().unwrap())),
+            1 => u64::from(m[0]),
+            _ => {
+                let mut word = [0u8; 8];
+                word[..n].copy_from_slice(m);
+                u64::from_le_bytes(word)
+            }
+        })
     }
 
     /// A store to the EE's registers at `a` (an offset in `mem`), as the
@@ -186,7 +197,14 @@ impl Machine<'_> {
         if (IO_AT..IO_AT + 0x1_0000).contains(&a) {
             self.io_write(a, n, v);
         } else {
-            self.mem[a..a + n].copy_from_slice(&v.to_le_bytes()[..n]);
+            let m = &mut self.mem[a..a + n];
+            match n {
+                4 => m.copy_from_slice(&(v as u32).to_le_bytes()),
+                8 => m.copy_from_slice(&v.to_le_bytes()),
+                2 => m.copy_from_slice(&(v as u16).to_le_bytes()),
+                1 => m[0] = v as u8,
+                _ => m.copy_from_slice(&v.to_le_bytes()[..n]),
+            }
         }
         if let Some(sc) = self.scrub.as_deref_mut() {
             sc.wrote(a as u32, n as u32);
