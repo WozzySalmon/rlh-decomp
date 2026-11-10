@@ -38,8 +38,17 @@ The 293 NO MATCH functions again, closest first: `pass2/work.tsv`, 118 batches o
 differing. The helpers are DeepSeek V4.1 Flash, through Pi on the owner's OpenCode Go subscription: cheap enough
 to try many times, and `match_check.py` judges, so a weaker model costs only tries. Their brief is
 `pass2/brief.md`. They don't edit headers: they try a declaration's change in a copy (`RLH_INCLUDE`,
-`scripts/build.sh`) and propose it. The lead's checks are one command, `gate.py`: `snapshot` before a round,
-`check` after (every check below), `check --commit` to commit what passed.
+`scripts/build.sh`) and propose it. The lead's checks are one command, `gate.py` (its docstring has them all):
+
+- `snapshot` before a round; `batch NNN` is a helper's list; `self` a helper's own check.
+- `check` after (every check below, about 30 s); `check --commit` commits what passed, reusing the last check's
+  result when the tree hasn't changed since, and takes the next snapshot from that check. `--lead MESSAGE`
+  commits the lead's own change (a header and its users, docs) as one.
+- `restore-unfinished` puts back a cut-off helper's files (kept in `build/gate/unfinished/`); `swap` runs
+  `swap_check.py --reaching` on replay-checked files whose code changed, and `check` then accepts a SAME;
+  `propose NNN` merges a helper's proposed headers (`build/pass2/NNN/proposal/`) and sets the verdicts that moved
+  (`scripts/verdict.py`).
+- A HEAD moved by Markdown alone since the snapshot is only a warning.
 
 **Trial (2026-11-09), batches 001-005, the 15 closest (1 or 2 words off): 8 match.** The helpers matched 5
 (`rw_file_close`, `movie_frame_queue_init`, `movie_subtitle_init` by the C; `boss_message_hook` and `bfg_fire_beam`
