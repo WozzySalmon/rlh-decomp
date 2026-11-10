@@ -1,4 +1,5 @@
-"""verdict.py SRC.c [SRC.c ...] [--why TEXT] [--reason TEXT] [--check]: sets each file's verdict from match_check.py.
+"""verdict.py SRC.c [SRC.c ...] [--why TEXT] [--reason TEXT] [--check] [--adopt]: sets each file's verdict from
+match_check.py.
 
 The verdict is the start of the file's comment, after `NAME 0xADDRESS: ` (the matching run's brief):
     byte for byte the original's (match_check.py: MATCH, DATE[, WHY]).
@@ -8,6 +9,10 @@ It may run on over several comment lines; the new one is written on the first li
     --why TEXT     on a new MATCH, what made it match (`since ...`), after the date
     --reason TEXT  on a NO MATCH, what still differs (default: the reason the file already gives)
     --check        change nothing; list the files whose verdict disagrees with match_check.py (exit 1 if any)
+    --adopt        only the files with no verdict (written for the replays, checked by swap_check.py): one whose
+                   every function matches as it is gets the MATCH verdict (`..., DATE, adopted`), so every path of
+                   it is proven and gate.py keeps it matching; the others are left as they are. With --check:
+                   lists the ones that match and don't say so. `verdict.py --adopt src/*.c` is safe at any time.
 
 On a new MATCH the old reason is dropped and printed: read the rest of the comment for text about it. A file that
 matched and no longer does is left as it is and reported (exit 1). BROKEN and WRONG ADDRESS are reported, not
@@ -24,12 +29,17 @@ RESULT = re.compile(r"^(\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS|BROKEN)"
                     r"(?: \((\d+) word\(s\) differ, ours (\d+) words, original (\d+))?")
 
 
-def results(files):
-    """{file: (verdict, differ, ours, original)} from match_check.py."""
+def check_lines(files):
+    """match_check.py's output over the files, as lines."""
     r = subprocess.run([sys.executable, os.path.join(HERE, "match_check.py"), "-j", "20"] + files,
                        capture_output=True, text=True)
+    return r.stdout.splitlines() + r.stderr.splitlines()
+
+
+def results(files, lines=None):
+    """{file: (verdict, differ, ours, original)} from match_check.py (its lines, when the caller has them)."""
     out = {}
-    for line in r.stdout.splitlines() + r.stderr.splitlines():
+    for line in check_lines(files) if lines is None else lines:
         m = RESULT.match(line)
         if m:
             f, _, v, d, o, g = m.groups()
@@ -39,13 +49,26 @@ def results(files):
     return out
 
 
+def each_function(lines):
+    """{file: [the verdict of each function it defines]} from match_check.py's lines: a file matches when all do."""
+    out = {}
+    for line in lines:
+        m = RESULT.match(line)
+        if m:
+            out.setdefault(os.path.normpath(m.group(1)), []).append(m.group(3))
+        elif ": BROKEN" in line and line.split(":")[0].endswith(".c"):
+            out.setdefault(os.path.normpath(line.split(":")[0]), []).append("BROKEN")
+    return out
+
+
 COUNT = re.compile(r"NO MATCH, (\d+) word(?:s|\(s\))? differs?(?:, ours (\d+) words, original (\d+))?")
+HEAD = re.compile(r"/\* \w+(?: 0x[0-9a-fA-F]+)?: ")
 
 
 def find(text):
     """(start, end, kind, reason, count) of the verdict in the file's text, or None. kind: MATCH or NO MATCH; end
     (and reason) None when its parenthesis is never closed; count: the NO MATCH's number as written."""
-    head = re.match(r"/\* \w+(?: 0x[0-9a-fA-F]+)?: ", text)
+    head = HEAD.match(text)
     if not head:
         return None
     i = head.end()
@@ -75,6 +98,66 @@ def find(text):
     return i, end, kind, reason, count
 
 
+def adopted(text, today):
+    """A file's text with the MATCH verdict put after `NAME 0xADDRESS: `, for a file that has none; None when it
+    doesn't start that way. The comment's own text follows as the matching run's files have it: on the next line
+    of a comment that runs over several, after a space in a one-line one, its first word capitalised when it is a
+    plain word (not a name)."""
+    head = HEAD.match(text)
+    if not head:
+        return None
+    i = head.end()
+    rest = text[i:]
+    if re.match(r"[a-z]+[ ,:;]", rest):
+        rest = rest[0].upper() + rest[1:]
+    stop = text.find("*/", i)
+    several = "\n" in text[i:stop if stop != -1 else len(text)]
+    return (text[:i] + f"byte for byte the original's (match_check.py: MATCH, {today}, adopted)."
+            + ("\n * " if several else " ") + rest)
+
+
+def adopt(files, check):
+    """--adopt: see the docstring. Exit 1 when a file is BROKEN, gives no result or can't be written; with --check,
+    when one matches and doesn't say so."""
+    todo = []
+    for f in files:
+        with open(f, encoding="utf-8", newline="") as fh:
+            if find(fh.read()) is None:
+                todo.append(f)
+    if not todo:
+        print("every file has a verdict: nothing to adopt")
+        return 0
+    per = each_function(check_lines(todo))
+    today = datetime.date.today().isoformat()
+    done = left = bad = 0
+    for f in todo:
+        vs = per.get(f)
+        if not vs or "BROKEN" in vs:
+            print(f"{f}: " + ("BROKEN in the match build" if vs else "no result from match_check.py")
+                  + ": left as it is")
+            bad += 1
+        elif any(v != "MATCH" for v in vs):
+            if "NO MATCH" not in vs:
+                print(f"{f}: WRONG ADDRESS (every word matches): left as it is")
+            left += 1
+        elif check:
+            print(f"{f}: matches, and its first line doesn't say so (verdict.py --adopt {f})")
+            bad += 1
+        else:
+            with open(f, encoding="utf-8", newline="") as fh:
+                new = adopted(fh.read(), today)
+            if new is None:
+                print(f"{f}: matches, but doesn't start with `/* NAME 0xADDRESS: `: write its verdict by hand")
+                bad += 1
+                continue
+            with open(f, "w", encoding="utf-8", newline="") as fh:
+                fh.write(new)
+            print(f"{f}: MATCH: written (adopted)")
+            done += 1
+    print(f"{done} adopted; {left} of the {len(todo)} files without a verdict don't match and stay as they are")
+    return 1 if bad else 0
+
+
 def words(n):
     return f"{n} word differs" if n == 1 else f"{n} words differ"
 
@@ -83,7 +166,8 @@ def main():
     args = sys.argv[1:]
     why = reason = None
     check = "--check" in args
-    args = [a for a in args if a != "--check"]
+    adopting = "--adopt" in args
+    args = [a for a in args if a not in ("--check", "--adopt")]
     for opt in ("--why", "--reason"):
         if opt in args:
             k = args.index(opt)
@@ -96,6 +180,8 @@ def main():
     files = [os.path.normpath(a) for a in args]
     if not files:
         sys.exit(__doc__)
+    if adopting:
+        sys.exit(adopt(files, check))
     res = results(files)
     today = datetime.date.today().isoformat()
     bad = 0
