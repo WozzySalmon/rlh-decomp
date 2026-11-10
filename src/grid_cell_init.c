@@ -1,6 +1,4 @@
-/* grid_cell_init 0x1a9790: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 34 words, original 34; the
- * original's outer loop starts 8-byte aligned, a nop before it, as a loop with loop notes does, but loop.c did not
- * optimise it (the third loop's -1 stays inside): a `for` gives the alignment and hoists the -1, a `goto` loop neither).
+/* grid_cell_init 0x1a9790: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
  * Static constructor of one collision grid cell (the port's notes): the member arrays' constructors were emptied and
  * leave only counting loops (a 9-count, then in one pass of an outer count two loops of 3; as anim_clip_statics_init);
  * returns the cell (verified from the words).
@@ -15,8 +13,10 @@ GridCell *grid_cell_init(GridCell *cell)
     int i, j, k, lim;
     register GridCell *c asm("$4");
     c = cell;
-    for (i = 8; i != -1; i--)
-        ;
+    for (i = 8; i != -1; i--) {
+        do { } while (0);   /* nothing, and yet it gives the outer loop the original's 8-byte alignment with its -1
+                               still inside (decomp-permuter, 2026-11-10) */
+    }
     k = 0;
 outer:
     for (j = 2; j != -1; j--)
