@@ -1,6 +1,4 @@
-/* anim_frames_pose_to_keys 0x19cc30: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 13 words, original 13; same
- * instructions, but the original stores `to` after loading the root frame and `root_frame` in the call's delay slot, with
- * the callback's address built first, and ours schedules the three stores and the address build differently).
+/* anim_frames_pose_to_keys 0x19cc30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
  * Walks the child frames of the clump's root frame (clump +4) with anim_frame_pose_to_keys_cb, whose data
  * {from, to, root_frame} is built on the stack from the arguments (verified). The export names this address
  * anim_frames_pose_to_keys. */
@@ -12,6 +10,8 @@ void anim_frames_pose_to_keys(void *clump, const char *from, const char *to, voi
     PoseKeysInfo info;
     void *frame;
 
+    do { } while (0);   /* nothing, and yet with it the three stores and the callback's address come in the
+                           original's order (a macro's leftover there, presumably; decomp-permuter, 2026-11-10) */
     info.from = from;
     frame = ((void **)clump)[1];
     info.to = to;
