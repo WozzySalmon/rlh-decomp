@@ -58,7 +58,7 @@ from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 
-from paths import REPO, ELF, HERE
+from paths import REPO, ELF, HERE, MAIN
 import elf_fix
 
 sys.path.insert(0, os.path.join(HERE, "r5900"))   # this repo's copy of the port's interpreter
@@ -71,9 +71,9 @@ import replay_trace  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 INCLUDE = os.path.join(ROOT, "include")
-STATES = os.path.join(os.path.dirname(ROOT), "RLH work", "savestates")
-RUNS = os.path.join(os.path.dirname(ROOT), "RLH work", "playthrough traces")
-PADS = os.path.join(ROOT, "build", "pads")    # each run's input, cached from its trace
+STATES = os.path.join(os.path.dirname(MAIN), "RLH work", "savestates")   # beside the main checkout (paths.MAIN)
+RUNS = os.path.join(os.path.dirname(MAIN), "RLH work", "playthrough traces")
+PADS = os.path.join(MAIN, "build", "pads")    # each run's input, cached from its trace; one cache for every tree
 SYMBOLS = os.path.join(REPO, "local-reference", "ghidra-symbols.json")
 
 PS2_RAM = 0x02000000

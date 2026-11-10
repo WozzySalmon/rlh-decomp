@@ -18,6 +18,15 @@
                                    src/) and sets every verdict that changed (`scripts/verdict.py`); then `check`, and
                                    `check --commit --lead`
 
+    gate.py tree NAME [NAME ...]   a checkout of its own for each helper (a git worktree, build/trees/NAME, at HEAD,
+                                   the toolchain linked in): its path is the helper's working directory, so no
+                                   helper can touch another's files (from 2026-11-10)
+    gate.py collect [NAME ...]     brings the trees' work into this checkout (every tree when none is named) and
+                                   removes them: changed and new files copied, a file changed here too merged three
+                                   ways, build/pass2/ scratch copied; what can't be taken is said and kept in
+                                   build/gate/collect/NAME/. Then `check`, as before
+    gate.py drop NAME [NAME ...]   removes trees, taking nothing
+
 After a `check --commit` the snapshot is taken again from the check itself (no second run), when the tree is clean.
 `check --commit` reuses the last `check`'s result when nothing changed since (the tree's fingerprint).
 
@@ -572,8 +581,168 @@ def propose(nnn, why):
     return 0
 
 
+TREES = os.path.join(REPO, "build", "trees")
+LINKS = ("compilers", "wineprefix32", "target", ".pi")   # what git doesn't track and a tree needs: linked, not copied
+TREE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*$")
+
+
+def git(*args, cwd=None):
+    r = run(["git"] + (["-C", cwd] if cwd else []) + list(args))
+    if r.returncode:
+        sys.exit(f"gate.py: git {' '.join(args)} failed: {r.stderr.strip()}")
+    return r.stdout
+
+
+def main_checkout(what):
+    if os.path.isfile(os.path.join(REPO, ".git")):
+        sys.exit(f"gate.py {what}: run it in the main checkout, not in a tree")
+
+
+def tree(names):
+    """A checkout of its own for each helper: a git worktree, build/trees/NAME, at this checkout's HEAD, with the
+    toolchain and Pi's settings linked in (LINKS; .git/info/exclude keeps the links out of git status). Helpers in
+    one checkout overwrote each other's output and left files no batch owned (2026-11-09); in a tree a helper
+    can't touch another's files, and whatever it changes is its own. Prints each tree's path: a helper's working
+    directory. `collect` brings the work back."""
+    main_checkout("tree")
+    if not names:
+        sys.exit("gate.py tree NAME [NAME ...]: a name per helper (its batch's number)")
+    for name in names:
+        if not TREE_NAME.match(name):
+            sys.exit(f"gate.py tree: {name!r} is no name for a directory (letters, digits, . _ -)")
+        if os.path.lexists(os.path.join(TREES, name)):
+            sys.exit(f"gate.py tree: build/trees/{name} is there already: gate.py collect {name}, or gate.py drop "
+                     f"{name}")
+    dirty = run(["git", "status", "--porcelain", "--", "src", "include", "scripts", "research"]).stdout.strip()
+    if dirty:
+        print("WARN this checkout has changes the trees won't have (a tree starts at HEAD):\n" + dirty)
+    exclude = os.path.join(REPO, ".git", "info", "exclude")
+    have = open(exclude).read().splitlines() if os.path.exists(exclude) else []
+    new = [f"/{link}" for link in LINKS if f"/{link}" not in have]
+    if new:
+        with open(exclude, "a") as f:
+            f.write("# gate.py tree: a helper's tree links these in from the main checkout\n" + "\n".join(new) + "\n")
+    base = head()
+    os.makedirs(TREES, exist_ok=True)
+    for name in names:
+        path = os.path.join(TREES, name)
+        git("worktree", "add", "--detach", "-q", path, base)
+        for link in LINKS:
+            if os.path.lexists(os.path.join(REPO, link)):
+                os.symlink(os.path.join(REPO, link), os.path.join(path, link))
+        with open(path + ".base", "w") as f:
+            f.write(base + "\n")
+        print(path)
+    return 0
+
+
+def tree_names(names, what):
+    if not names:
+        names = sorted(n for n in os.listdir(TREES) if os.path.isdir(os.path.join(TREES, n))) \
+            if os.path.isdir(TREES) else []
+    for name in names:
+        if not os.path.isdir(os.path.join(TREES, name)) or not os.path.exists(os.path.join(TREES, name + ".base")):
+            sys.exit(f"gate.py {what}: no tree build/trees/{name} (gate.py tree made none by that name)")
+    return names
+
+
+def remove_tree(name):
+    path = os.path.join(TREES, name)
+    git("worktree", "remove", "--force", path)
+    os.remove(path + ".base")
+
+
+def collect(names):
+    """Brings each tree's work into this checkout, then removes the tree (every tree when none is named). A file
+    the tree changed or added is copied here; one this checkout changed too since the tree was made (another
+    tree's work on the same header, the lead's) is merged three ways against the tree's start. What can't be
+    taken (a conflict, a deleted file, a new file that is here already with other contents) is said, its tree's
+    version kept in build/gate/collect/NAME/, and the exit is 1. A tree's build/pass2/ (scratch files, a header
+    proposal) comes over too; the rest of its build/ goes with it. Then `check` judges the lot, as before."""
+    main_checkout("collect")
+    names = tree_names(names, "collect")
+    if not names:
+        print("no trees to collect")
+        return 0
+    bad = 0
+    for name in names:
+        path = os.path.join(TREES, name)
+        base = open(path + ".base").read().strip()
+        took, merged, problems = [], [], []
+        if git("rev-parse", "HEAD", cwd=path).strip() != base:
+            print(f"WARN {name}: its helper committed in the tree (the rules: no git command that changes "
+                  "anything); what the commits changed is taken as its work")
+        changed = [tuple(line.split("\t", 1)) for line in
+                   git("diff", "--name-status", "--no-renames", base, cwd=path).splitlines()]
+        changed += [("??", p) for p in git("ls-files", "--others", "--exclude-standard", cwd=path).splitlines()]
+
+        def keep(p):
+            dst = os.path.join(SNAP, "collect", name, p)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy(os.path.join(path, p), dst)
+            return f"its version is in build/gate/collect/{name}/{p}"
+
+        for st, p in sorted(changed, key=lambda c: c[1]):
+            theirs = os.path.join(path, p)
+            if st == "D":
+                problems.append(f"{p}: deleted in the tree: not taken")
+                continue
+            their = open(theirs, "rb").read()
+            mine = open(p, "rb").read() if os.path.exists(p) else None
+            if mine == their:
+                continue
+            was = subprocess.run(["git", "show", f"{base}:{p}"], capture_output=True)
+            if st == "??" or was.returncode:
+                if mine is not None:
+                    problems.append(f"{p}: new in the tree, and here already with other contents: {keep(p)}")
+                    continue
+                os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+                shutil.copy(theirs, p)
+                took.append(p)
+            elif mine is None:
+                problems.append(f"{p}: changed in the tree, deleted here: {keep(p)}")
+            elif mine == was.stdout:
+                shutil.copyfile(theirs, p)
+                took.append(p)
+            else:
+                os.makedirs(os.path.join(SNAP, "collect", name), exist_ok=True)
+                start = os.path.join(SNAP, "collect", name, "merge-base")
+                with open(start, "wb") as f:
+                    f.write(was.stdout)
+                m = subprocess.run(["git", "merge-file", "-p", p, start, theirs], capture_output=True)
+                os.remove(start)
+                if m.returncode:
+                    problems.append(f"{p}: its change conflicts with one made here since the tree's start: {keep(p)}")
+                    continue
+                with open(p, "wb") as f:
+                    f.write(m.stdout)
+                merged.append(p)
+        scratch = os.path.join(path, "build", "pass2")
+        if os.path.isdir(scratch):
+            shutil.copytree(scratch, os.path.join("build", "pass2"), dirs_exist_ok=True)
+        remove_tree(name)
+        print(f"{name}: {len(took)} taken" + (f", {len(merged)} merged with a change made here" if merged else "")
+              + (": " + " ".join(took + merged) if took or merged else ""))
+        for line in problems:
+            print(f"  NOT TAKEN  {line}")
+        bad += bool(problems)
+    print("next: gate.py check" + (" (first see to what was not taken)" if bad else ""))
+    return 1 if bad else 0
+
+
+def drop(names):
+    """Removes trees without taking anything from them (a helper that failed, a tree made by mistake)."""
+    main_checkout("drop")
+    if not names:
+        sys.exit("gate.py drop NAME [NAME ...]")
+    for name in tree_names(names, "drop"):
+        remove_tree(name)
+        print(f"build/trees/{name}: removed, nothing taken")
+    return 0
+
+
 if __name__ == "__main__":
-    cmds = ("snapshot", "check", "self", "batch", "swap", "restore-unfinished", "propose")
+    cmds = ("snapshot", "check", "self", "batch", "swap", "restore-unfinished", "propose", "tree", "collect", "drop")
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     cmd, rest = sys.argv[1], sys.argv[2:]
@@ -591,6 +760,12 @@ if __name__ == "__main__":
         sys.exit(swap(rest))
     elif cmd == "restore-unfinished":
         sys.exit(restore_unfinished())
+    elif cmd == "tree":
+        sys.exit(tree(rest))
+    elif cmd == "collect":
+        sys.exit(collect(rest))
+    elif cmd == "drop":
+        sys.exit(drop(rest))
     else:
         why = rest[rest.index("--why") + 1] if "--why" in rest else None
         sys.exit(propose(rest[0], why))
