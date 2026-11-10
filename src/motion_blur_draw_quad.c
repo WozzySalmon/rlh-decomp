@@ -1,31 +1,49 @@
-/* motion_blur_draw_quad 0x1ba3e0: UNCHECKED (match_check.py: NO MATCH, 131 words differ, ours 142 words, original 148; the original stores the packed colour to the stack and re-reads its four bytes (`lbu`) for every vertex, with the vertex pointers `s0 + 64/128/192` and the base in s0; ours reads each byte once and keeps it in a register (GCC does not see the float stores as possibly aliasing the colour); float-pointer stores through a char view reload them but change the rest; 4 shapes tried).
- * Colours the four vertices with the packed colour's bytes (as 0..255 floats), then draws the quad twice with indexed triangles: first with render state 9 on, 14/6/8 off, the raster bound (state 1), 12 on and blend modes 5/6 (states 10/11); after it 14 off, 6 and 8 on, no raster, 12 off, the same blend modes (verified from the calls; the states' names are open). */
+/* motion_blur_draw_quad 0x1ba3e0: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 148 words, original 148;
+ * the compiler's scheduler still puts each vertex pointer's `addiu` after the first `lbu` of its group (the original
+ * has it before), and it hands the four colour bytes the temporaries a0,a1,v1,v0 where the original has v1,a0,a1,v0, so
+ * groups 2 and 3 read the same bytes through other registers; the render-state calls and the indexed draw are the
+ * original's words).
+ * Colours the four vertices with the packed colour's bytes (as 0..255 floats), then draws the quad twice with indexed
+ * triangles: first with render state 9 on, 14/6/8 off, the raster bound (state 1), 12 on and blend modes 5/6 (states
+ * 10/11); after it 14 off, 6 and 8 on, no raster, 12 off, the same blend modes (verified from the calls; the states'
+ * names are open).
+ * The original re-reads the packed colour's four bytes from its stack slot and recomputes every `cvt.s.w` for each
+ * vertex, and its four groups are never merged or reordered: the bytes are read through a volatile view of the
+ * parameter (a plain read is CSE'd into one set of registers and converted once) and an empty memory clobber keeps
+ * each group's stores with its own loads, in vertex order, as the original's are (an empty asm writes no instruction).
+ */
 #include "screenfx.h"
 #include "renderware.h"
 
 void motion_blur_draw_quad(int raster, MotionBlurColour colour)
 {
-    MotionBlurVertex *vertex = motion_blur_quad;
-
-    vertex->colour[0] = colour.red;
-    vertex->colour[1] = colour.green;
-    vertex->colour[2] = colour.blue;
-    vertex->colour[3] = colour.alpha;
-    vertex = &motion_blur_quad[1];
-    vertex->colour[0] = colour.red;
-    vertex->colour[1] = colour.green;
-    vertex->colour[2] = colour.blue;
-    vertex->colour[3] = colour.alpha;
-    vertex = &motion_blur_quad[2];
-    vertex->colour[0] = colour.red;
-    vertex->colour[1] = colour.green;
-    vertex->colour[2] = colour.blue;
-    vertex->colour[3] = colour.alpha;
-    vertex = &motion_blur_quad[3];
-    vertex->colour[0] = colour.red;
-    vertex->colour[1] = colour.green;
-    vertex->colour[2] = colour.blue;
-    vertex->colour[3] = colour.alpha;
+    volatile unsigned char *c = (volatile unsigned char *)&colour;
+    MotionBlurVertex *v0p, *v1p, *v2p, *v3p;
+    asm volatile("" ::: "memory");
+    v0p = &motion_blur_quad[0];
+    v0p->colour[0] = c[0];
+    v0p->colour[1] = c[1];
+    v0p->colour[2] = c[2];
+    v0p->colour[3] = c[3];
+    asm volatile("" ::: "memory");
+    v1p = &motion_blur_quad[1];
+    v1p->colour[0] = c[0];
+    v1p->colour[1] = c[1];
+    v1p->colour[2] = c[2];
+    v1p->colour[3] = c[3];
+    asm volatile("" ::: "memory");
+    v2p = &motion_blur_quad[2];
+    v2p->colour[0] = c[0];
+    v2p->colour[1] = c[1];
+    v2p->colour[2] = c[2];
+    v2p->colour[3] = c[3];
+    asm volatile("" ::: "memory");
+    v3p = &motion_blur_quad[3];
+    v3p->colour[0] = c[0];
+    v3p->colour[1] = c[1];
+    v3p->colour[2] = c[2];
+    v3p->colour[3] = c[3];
+    asm volatile("" ::: "memory");
     RwRenderStateSet(9, 1);
     RwRenderStateSet(14, 0);
     RwRenderStateSet(6, 0);
