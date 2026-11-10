@@ -85,6 +85,8 @@ def match_all(files):
             out[f + " " + n] = (v, int(w) if w and v == "NO MATCH" else None)   # MATCH's number is its length
         elif line.startswith("src/") and ": BROKEN" in line:
             out[line.split(":")[0] + " ?"] = ("BROKEN", None)
+    if not out:   # no result at all: match_check itself failed (e.g. RLH_DATA not set)
+        sys.exit("gate.py: match_check.py gave no results: " + (r.stderr or r.stdout).strip()[-300:])
     return out
 
 
