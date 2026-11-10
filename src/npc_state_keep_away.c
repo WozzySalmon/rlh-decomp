@@ -1,4 +1,4 @@
-/* npc_state_keep_away 0x135540: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 100 words, original 100; in the timeout path the original puts the li v0,2 before the sw zero,200(s0) that fills the beq delay slot, ours the reverse; tried source order, int or float zero, goto and plain forms)
+/* npc_state_keep_away 0x135540: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
  * Keep-away state (verified: disassembly; roles inferred from the port's note). While flags2 bit 0x100000 is set a timer (data
  * +0xc8) counts up a frame at a time and after 3 seconds the character goes idle (actor_start_idle), the timer is cleared and the
  * state is 2; otherwise (flags2 bit 0x20000 clear) the timer counts down to 0. With no target, or a target with flag 1 or
@@ -20,7 +20,8 @@ int npc_state_keep_away(Actor *actor)
         *(float *)(d + 200) += FRAME_TIME;
         if (*(float *)(d + 200) > 3.0f) {
             actor_start_idle(actor);
-            next_state = 2;
+            do { next_state = 2; } while (0);   /* the block puts the li before the timer's clear, as the
+                                                   original has them (decomp-permuter, 2026-11-10) */
             *(int *)(d + 200) = 0;
             goto set_state;
         }
