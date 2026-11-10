@@ -1,6 +1,6 @@
-/* npc_state_keep_away: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/npc_state_keep_away.c has 2.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* npc_state_keep_away: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/npc_state_keep_away.c had 2 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 int npc_state_keep_away(Actor *actor)
 {
   char *d = ((char *) actor) + 0x168;

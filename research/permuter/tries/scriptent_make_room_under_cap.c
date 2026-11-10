@@ -1,6 +1,6 @@
-/* scriptent_make_room_under_cap: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/scriptent_make_room_under_cap.c has 9.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* scriptent_make_room_under_cap: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/scriptent_make_room_under_cap.c had 9 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 int scriptent_make_room_under_cap(void)
 {
   char scratch[16];
@@ -22,11 +22,8 @@ int scriptent_make_room_under_cap(void)
         if (!(*((int *) (data + 208))))
         {
           scriptent_free_children(creature);
-          if (1)
-          {
-            actor_free(creature);
-            creature_spawned_count--;
-          }
+          actor_free(creature);
+          creature_spawned_count--;
         }
       }
       else
@@ -45,6 +42,5 @@ int scriptent_make_room_under_cap(void)
   if (ok)
   {
     return 1;
-    return 0;
   }
 }

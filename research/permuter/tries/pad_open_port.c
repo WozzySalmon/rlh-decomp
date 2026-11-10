@@ -1,6 +1,6 @@
-/* pad_open_port: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/pad_open_port.c has 10.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* pad_open_port: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/pad_open_port.c had 10 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void pad_open_port(PadRecord *pad, int port, int slot, int value)
 {
   unsigned char *b = (unsigned char *) pad;
@@ -42,13 +42,12 @@ void pad_open_port(PadRecord *pad, int port, int slot, int value)
   *((short *) (b + 0x134)) = 0;
   *((short *) (b + 0x136)) = 0;
   *((short *) (b + 0x138)) = 0;
-  new_var = 0;
-  *((short *) (b + 0x13a)) = new_var;
+  *((short *) (b + 0x13a)) = 0;
   scePadPortOpen(port, slot, pad);
   *((int *) (b + 0x128)) = value;
-  *((int *) (b + 0x104)) = new_var;
-  *((int *) (b + 0x108)) = new_var;
-  *((int *) (b + 0x10c)) = new_var;
-  *((int *) (b + 0x100)) = new_var;
+  *((int *) (b + 0x104)) = 0;
+  *((int *) (b + 0x108)) = 0;
+  *((int *) (b + 0x10c)) = 0;
+  *((int *) (b + 0x100)) = 0;
   debug_printf("Pad: port=%d slot=%d opened\n", port, slot);
 }

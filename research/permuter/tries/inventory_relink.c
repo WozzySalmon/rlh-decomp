@@ -1,6 +1,6 @@
-/* inventory_relink: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/inventory_relink.c has 4.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* inventory_relink: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/inventory_relink.c had 4 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void inventory_relink(void)
 {
   int i;

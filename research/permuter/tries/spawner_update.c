@@ -1,6 +1,6 @@
-/* spawner_update: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/spawner_update.c has 5.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* spawner_update: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/spawner_update.c had 5 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void spawner_update(Actor *actor)
 {
   TimedSpawnerData *d = (TimedSpawnerData *) (((char *) actor) + 0x168);

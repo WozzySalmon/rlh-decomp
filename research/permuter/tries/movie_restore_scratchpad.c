@@ -1,20 +1,17 @@
-/* movie_restore_scratchpad: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/movie_restore_scratchpad.c has 2.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
-volatile unsigned long long movie_restore_scratchpad(void)
+/* movie_restore_scratchpad: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/movie_restore_scratchpad.c had 2 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
+void movie_restore_scratchpad(void)
 {
-  int new_var;
   char *src;
   char *dst;
-  char *new_var2;
   int i;
   dst = (char *) 0x70000000;
   FlushCache(0);
-  new_var = 0;
   src = movie_scratchpad_copy;
-  for (i = 0x3fff; i >= new_var; i--)
+  for (i = 0x3fff; i >= 0; i--)
   {
-    *(dst++) = *(new_var2 = &(*(src++)));
+    *(dst++) = *(src++);
   }
 
   FlushCache(0);

@@ -1,6 +1,6 @@
-/* sway_build_spline: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/sway_build_spline.c has 16.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* sway_build_spline: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/sway_build_spline.c had 16 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
 {
   int distinct;
@@ -8,25 +8,22 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
   int *remap;
   RwV3d *positions;
   int v;
-  int *new_var2;
   int i;
   int found;
-  int new_var;
   int *new_var3;
   distinct = 1;
   positions = mem_alloc_tracked(count * 12);
   remap = mem_alloc_tracked(count * 4);
-  first = mem_alloc_tracked((2 * count) * 2);
+  first = mem_alloc_tracked(count * 4);
   positions[0] = vertices[0];
   remap[0] = 0;
-  new_var = 0;
-  first[new_var] = new_var;
+  first[0] = 0;
   for (v = 1; v < count; v++)
   {
-    found = new_var;
-    for (i = new_var; i < distinct; i++)
+    found = 0;
+    for (i = 0; i < distinct; i++)
     {
-      found = new_var;
+      found = 0;
       if (((double) __builtin_fabsf(vertices[v].x - positions[i].x)) < 1e-6)
       {
         if (((double) __builtin_fabsf(vertices[v].y - positions[i].y)) < 1e-6)
@@ -54,9 +51,8 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
     remap[v] = new_var3[i];
   }
 
-  new_var2 = first;
   mem_free_tracked(positions);
-  mem_free_tracked(new_var2);
+  mem_free_tracked(first);
   *remap_out = remap;
   return distinct;
 }

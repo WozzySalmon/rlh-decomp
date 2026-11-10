@@ -1,6 +1,6 @@
-/* automap_free_room_buffers: decomp-permuter's try (2026-11-10): 0 words differ from the original's, where src/automap_free_room_buffers.c has 1.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* automap_free_room_buffers: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/automap_free_room_buffers.c had 1 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void automap_free_room_buffers(void)
 {
   int loading;
@@ -9,7 +9,6 @@ void automap_free_room_buffers(void)
   char *new_var4;
   AutomapFloorTable *table;
   char *cursor;
-  void **new_var2;
   int new_var3;
   void *new_var7;
   char *new_var5;
@@ -50,20 +49,19 @@ void automap_free_room_buffers(void)
             mem_free_tracked(*((void **) (cursor - 48)));
             *((void **) (cursor - 48)) = 0;
           }
-          if (*((void **) (new_var4 - 4)))
+          if (*((void **) (cursor - 4)))
           {
             mem_free_tracked(*((void **) (new_var4 + -4)));
             new_var6 = 4;
             *((void **) (new_var4 - new_var6)) = 0;
           }
-          new_var2 = (void **) new_var4;
-          if (*((void **) new_var4))
+          if (*((void **) cursor))
           {
-            mem_free_tracked(*((void **) new_var4));
-            *new_var2 = 0;
+            mem_free_tracked(*((void **) cursor));
+            *((void **) cursor) = 0;
           }
-          *((void **) (new_var4 - 24)) = 0;
-          *((void **) (new_var4 - 20)) = 0;
+          *((void **) (cursor - 24)) = 0;
+          *((void **) (cursor - 20)) = 0;
           cursor += 476;
           i++;
         }
