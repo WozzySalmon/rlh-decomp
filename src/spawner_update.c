@@ -1,4 +1,4 @@
-/* spawner_update 0x12d798: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 63 words, original 63; two registers swapped in the spawn branch (the count and the interval load into v1/v0 in the original, v0/v1 in ours)).
+/* spawner_update 0x12d798: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since actor_spawn_from_record is called as returning a value; found by decomp-permuter).
  * Timed spawner (verified: disassembly): with a controlled actor it is started while that actor is within its reach
  * (when above 0) and stopped otherwise; started, it waits its cooldown, then spawns the declared actor from the
  * declaration record (0x130 bytes each) `count` times, reloading the cooldown from the interval, and deletes itself
@@ -23,7 +23,10 @@ void spawner_update(Actor *actor)
         if (d->cooldown) {
             d->cooldown--;
         } else if (d->count) {
-            actor_spawn_from_record(decl_table + d->decl * DECL_RECORD_SIZE);
+            /* called as a function that returns something, as actor_spawn_level_declarations calls it: with
+             * spawner.h's void prototype the count and the interval load into each other's registers
+             * (decomp-permuter, 2026-11-10) */
+            ((Actor *(*)(char *))actor_spawn_from_record)(decl_table + d->decl * DECL_RECORD_SIZE);
             wait = d->interval;
             d->count--;
             d->cooldown = wait;
