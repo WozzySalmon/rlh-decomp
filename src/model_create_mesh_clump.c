@@ -1,6 +1,6 @@
-/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 345 words differ, ours 350 words, original 348; a first translation; the original takes colour as a 32-bit word at 0(sp) (the header declares unsigned long), keeps the texture in s6 and the material in s5, and lays out its locals differently).
+/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 337 words differ, ours 352 words, original 348; the vertex indices are read as unsigned short, which is what the original's lhu loads show (done: 345 words differ before); what is still left is mostly the frame, 240 bytes against the original's 272: the original spills donor_atomic, morph, vertices, uvs and a pointer to the bounding sphere to the stack (0x50, 0x54, 0x58, 0x5c, 0x60) where ours keeps them in registers, so its offsets and its register allocation differ throughout, and the vertex loop's copy order differs too; the original also takes colour as a 32-bit word (the header declares unsigned long; with it 32-bit the count did not change, so it is a header fix for a later pass).
  * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0 when the geometry could not be made (inferred from the words; roles inferred).
- * The triangle loop's second half reads the vertex indices at indices[i], [i+1], [i+2] (stride one, not three), as the original does (verified from the words). */
+ * The triangle loop's second half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index load is unsigned (lhu) (verified from the words). */
 #include "model.h"
 #include "bitmap.h"
 #include "light.h"
@@ -57,6 +57,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     unsigned char *prelit;
     int i, j, k;
     unsigned int flags;
+    unsigned short *idx = (unsigned short *)indices;
 
     material = RpMaterialCreate();
     if (donor) {
@@ -109,7 +110,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     }
     memset(normals, 0, vertex_count * 12);
     for (i = 0, j = 0; i < triangle_count; i++) {
-        short *ix = indices + j;
+        unsigned short *ix = idx + j;
         RwV3d cross;
         MeshVertex16 *p0, *p1, *p2;
         RwV3d *n;
@@ -118,17 +119,17 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
         RpGeometryTriangleSetVertexIndices(geometry, triangle, ix[0], ix[1], ix[2]);
         RpGeometryTriangleSetMaterial(geometry, triangle, material);
         triangle += 8;
-        p0 = &position[indices[i]];
-        p1 = &position[indices[i + 1]];
-        p2 = &position[indices[i + 2]];
+        p0 = &position[idx[i]];
+        p1 = &position[idx[i + 1]];
+        p2 = &position[idx[i + 2]];
         cross.x = (p1->y - p0->y) * (p2->z - p0->z) - (p2->y - p0->y) * (p1->z - p0->z);
         cross.y = (p1->z - p0->z) * (p2->x - p0->x) - (p2->z - p0->z) * (p1->x - p0->x);
         cross.z = (p1->x - p0->x) * (p2->y - p0->y) - (p2->x - p0->x) * (p1->y - p0->y);
-        n = &normals[indices[i]];
+        n = &normals[idx[i]];
         n->x += cross.x; n->y += cross.y; n->z += cross.z;
-        n = &normals[indices[i + 1]];
+        n = &normals[idx[i + 1]];
         n->x += cross.x; n->y += cross.y; n->z += cross.z;
-        n = &normals[indices[i + 2]];
+        n = &normals[idx[i + 2]];
         n->x += cross.x; n->y += cross.y; n->z += cross.z;
     }
     for (k = 0; k < vertex_count; k++) {
