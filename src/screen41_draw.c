@@ -1,9 +1,11 @@
-/* screen41_draw 0x174f18: UNCHECKED (match_check.py: NO MATCH, 191 words differ, ours 195 words, original 197; the
- * original holds 255 in s4 and the 1, 64 and -1 constants in saved registers from the prologue, which shifts everything;
- * ours has one fewer saved register). Draws the Yes / No confirm prompt (screen 41) (inferred): panel models 412, 413,
- * 333 (twice, the second 0.136 down), 332, the two choice models (361, 362) faded by the choice with
- * menu_model_alpha_fade, the prompt text and the two choice labels, the chosen one drawn at alpha 255 and the other at
- * 64 (verified from the disassembly). */
+/* screen41_draw 0x174f18: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Draws the Yes / No confirm
+ * prompt (screen 41) (inferred): panel models 412, 413, 333 (twice, the second 0.136 down), 332, the two choice models
+ * (361, 362) faded by the choice with menu_model_alpha_fade, the prompt text and the two choice labels, the chosen one
+ * drawn at alpha -1 (the full byte, 0xff) and the other at 64 (verified from the disassembly).
+ * The forms the words need (all inferred from them): the colour's bytes are `signed char`, so a `-1` stored into one is
+ * the sign-extended constant the original's `addiu v1,zero,-1` materialises (an `unsigned char` member gives `255`);
+ * the prompt's alpha is a named `int lit = 255`, which keeps 255 in a saved register from the prologue and stores it
+ * with `sb`, as the original does. */
 #include "ui_draw.h"
 #include "hud.h"
 #include "card_menu.h"
@@ -11,7 +13,8 @@
 void screen41_draw(void)
 {
     RwMatrix matrix;
-    struct { unsigned char c[4]; } colour;
+    struct { signed char c[4]; } colour;
+    int lit = 255;
 
     ui_camera_begin(0, 0, 0, 1, 1);
     matrix_identity(&matrix);
@@ -33,8 +36,8 @@ void screen41_draw(void)
     font_current = 0;
     colour = *(typeof(colour) *)hud_ammo_colour;
     text_set_clip(10, 10, 438, 630);
-    colour.c[3] = 255;
-    text_set_colour(colour.c);
+    colour.c[3] = lit;
+    text_set_colour((const unsigned char *)colour.c);
     text_from_fb_x(230, 130);
     text_layout(strings_res + 26990, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(250, 318);
@@ -42,10 +45,10 @@ void screen41_draw(void)
     text_from_fb_x(209, 181);
     text_layout(strings_res + 27015, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(287, 250);
-    colour.c[3] = menu_block.card_list.choice ? 64 : 255;
+    colour.c[3] = menu_block.card_list.choice == 0 ? -1 : 64;
     text_layout(strings_res + 28115, 0, 0, 1, 0, 1.0f);
     text_from_fb_x(440, 250);
-    colour.c[3] = menu_block.card_list.choice == 1 ? 255 : 64;
+    colour.c[3] = menu_block.card_list.choice == 1 ? -1 : 64;
     text_layout(strings_res + 28111, 0, 0, 1, 0, 1.0f);
     hud_end();
 }
