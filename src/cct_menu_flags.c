@@ -1,4 +1,4 @@
-/* cct_menu_flags 0x168b40: marks which CCT menu rows can be picked: Exit always, the others unless their trigger, actor or flag is the unset value. */
+/* cct_menu_flags 0x168b40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Marks which CCT menu rows can be picked: Exit always, the others unless their trigger, actor or flag is the unset value. */
 #include "cct.h"
 
 void cct_menu_flags(void)

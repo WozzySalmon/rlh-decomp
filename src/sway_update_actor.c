@@ -1,4 +1,4 @@
-/* sway_update_actor 0x19f590: the update hook of a swaying actor: sways its mesh, runs the actor's previous update hook and counts the tick. */
+/* sway_update_actor 0x19f590: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The update hook of a swaying actor: sways its mesh, runs the actor's previous update hook and counts the tick. */
 #include "sway.h"
 
 void sway_update_actor(Actor *actor)

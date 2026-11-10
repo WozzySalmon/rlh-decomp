@@ -1,4 +1,4 @@
-/* npc_free 0x131d08: clears the talk line's handle when this character is the one speaking it. */
+/* npc_free 0x131d08: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Clears the talk line's handle when this character is the one speaking it. */
 #include "npc.h"
 
 void npc_free(Actor *actor)

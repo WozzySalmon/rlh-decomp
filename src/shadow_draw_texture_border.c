@@ -1,4 +1,4 @@
-/* shadow_draw_texture_border 0x153730: draws the five-vertex outline around the shadow texture (render states set, then the one the caller had restored) to clear its edges. */
+/* shadow_draw_texture_border 0x153730: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Draws the five-vertex outline around the shadow texture (render states set, then the one the caller had restored) to clear its edges. */
 #include "shadow.h"
 
 void shadow_draw_texture_border(void)

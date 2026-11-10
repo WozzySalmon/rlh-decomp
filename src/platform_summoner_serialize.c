@@ -1,4 +1,5 @@
-/* platform_summoner_serialize 0x1cf588: saves or loads a platform summoner:
+/* platform_summoner_serialize 0x1cf588: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Saves or loads a platform summoner:
  * the actor base, then the reference to its platform; on a load with a
  * platform, flag 2 of the actor's flags is cleared. Returns the bytes used
  * (verified). */

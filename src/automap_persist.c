@@ -1,4 +1,5 @@
-/* automap_persist 0x168a48: the automap's part of the save stream: flag 1
+/* automap_persist 0x168a48: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The automap's part of the save stream: flag 1
  * writes it, flag 2 reads it; returns the bytes used (verified). */
 #include "automap.h"
 

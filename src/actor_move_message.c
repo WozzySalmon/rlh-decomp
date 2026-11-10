@@ -1,4 +1,5 @@
-/* actor_move_message 0x102238: the actor mover's message handler: message
+/* actor_move_message 0x102238: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The actor mover's message handler: message
  * 0x29 (fire) moves its target; any other goes to the common "use" entity
  * handler. Returns 1 for 0x29. */
 #include "scriptent.h"

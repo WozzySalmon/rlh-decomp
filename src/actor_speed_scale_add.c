@@ -1,4 +1,4 @@
-/* actor_speed_scale_add 0x198f98: raises the actor's speed ramp by a tenth of |speed| over its stats' top speed (+0x08), capped at 1. */
+/* actor_speed_scale_add 0x198f98: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Raises the actor's speed ramp by a tenth of |speed| over its stats' top speed (+0x08), capped at 1. */
 #include "npc.h"
 
 void actor_speed_scale_add(Actor *actor, void *target, float speed)

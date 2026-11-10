@@ -1,4 +1,4 @@
-/* npc_look_for_target 0x134298: if the character may look (flags2 0x40), finds a target within 999.9 over 360 degrees (preferring its current target when a1 is nonzero) and sets it. Returns npc_set_target's answer, 0 when it may not look. */
+/* npc_look_for_target 0x134298: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). If the character may look (flags2 0x40), finds a target within 999.9 over 360 degrees (preferring its current target when a1 is nonzero) and sets it. Returns npc_set_target's answer, 0 when it may not look. */
 #include "cone.h"
 #include "npc.h"
 

@@ -1,4 +1,5 @@
-/* path_point_position 0x192970: the matrix of an attached actor in the
+/* path_point_position 0x192970: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The matrix of an attached actor in the
  * world: its own when it follows directly (mode 4), else the worked-out
  * one (the caller's `attach` is the attachment record). */
 #include "attach.h"

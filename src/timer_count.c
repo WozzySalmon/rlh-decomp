@@ -1,4 +1,4 @@
-/* timer_count 0x104e60: one update of the running timer: counts down (not during a cinematic unless it asks to), and on zero fires and restarts. */
+/* timer_count 0x104e60: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). One update of the running timer: counts down (not during a cinematic unless it asks to), and on zero fires and restarts. */
 #include "timer.h"
 #include "system.h"
 #include "camera_actor.h"

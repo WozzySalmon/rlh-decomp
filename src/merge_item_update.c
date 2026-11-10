@@ -1,4 +1,5 @@
-/* merge_item_update 0x129c48: the per-frame update of a merge item, which
+/* merge_item_update 0x129c48: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The per-frame update of a merge item, which
  * is the plain item's (0x127178). */
 #include "item.h"
 

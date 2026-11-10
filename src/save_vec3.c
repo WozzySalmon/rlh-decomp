@@ -1,4 +1,5 @@
-/* save_vec3 0x1cc1f0: saves or loads three consecutive words through
+/* save_vec3 0x1cc1f0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Saves or loads three consecutive words through
  * save_word; returns the bytes used. */
 #include "save.h"
 

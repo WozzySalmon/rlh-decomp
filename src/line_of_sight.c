@@ -1,4 +1,5 @@
-/* line_of_sight 0x195bd0: whether `to` is visible from `from`: the two
+/* line_of_sight 0x195bd0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Whether `to` is visible from `from`: the two
  * ends come from messages 0x7f / 0x7e, no wall between them, and no actor
  * the segment search meets. */
 #include "path.h"

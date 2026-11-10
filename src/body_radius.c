@@ -1,4 +1,4 @@
-/* body_radius 0x1a2a18: the collision radius of an actor: for the player 0.4 while the chase camera has a side, else 0.375 or, from a reply of 1.0 or more to message 57, 0.45 + 0.2 * (reply - 1.0); for any other actor the radius of its body (+0x50) or, with none, its bounding radius. */
+/* body_radius 0x1a2a18: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The collision radius of an actor: for the player 0.4 while the chase camera has a side, else 0.375 or, from a reply of 1.0 or more to message 57, 0.45 + 0.2 * (reply - 1.0); for any other actor the radius of its body (+0x50) or, with none, its bounding radius. */
 #include "collision.h"
 #include "screenfx.h"
 #include "creature.h"

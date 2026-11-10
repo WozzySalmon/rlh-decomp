@@ -1,4 +1,4 @@
-/* screen13_enter 0x168ff0: the CCT menu comes up: marks it active and fades to the black tint over 10 frames. */
+/* screen13_enter 0x168ff0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The CCT menu comes up: marks it active and fades to the black tint over 10 frames. */
 #include "cct.h"
 #include "screen.h"
 

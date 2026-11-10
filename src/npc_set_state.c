@@ -1,4 +1,5 @@
-/* npc_set_state 0x135520: sets the character's state; with a script action
+/* npc_set_state 0x135520: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Sets the character's state; with a script action
  * list pending (+0x1b4) it goes to state 0xd (run the list) instead. */
 #include "npc.h"
 

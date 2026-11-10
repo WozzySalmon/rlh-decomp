@@ -1,4 +1,4 @@
-/* vec3_mul_matrix 0x1b7458: out = v times the matrix's three rows plus its position row (a point through a 4x4, row vectors). */
+/* vec3_mul_matrix 0x1b7458: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Out = v times the matrix's three rows plus its position row (a point through a 4x4, row vectors). */
 #include "maths.h"
 
 void vec3_mul_matrix(RwV3d *out, RwMatrix *m, RwV3d *v)

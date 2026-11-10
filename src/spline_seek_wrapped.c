@@ -1,4 +1,4 @@
-/* spline_seek_wrapped 0x1d6cb0: moves a looping spline's walker to parameter `param`, wrapped into 0..segments, and loads that segment. */
+/* spline_seek_wrapped 0x1d6cb0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Moves a looping spline's walker to parameter `param`, wrapped into 0..segments, and loads that segment. */
 #include "spline.h"
 
 void spline_seek_wrapped(SplineWalker *w, float param)

@@ -1,4 +1,5 @@
-/* creature_set_state 0x122e78: sets the AI state. A creature with override_state always goes to 0x11;
+/* creature_set_state 0x122e78: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Sets the AI state. A creature with override_state always goes to 0x11;
  * 0x8000001 becomes 0x13; asking for 0x1a while already in it gives 0xd; else the state asked. */
 #include "creature.h"
 

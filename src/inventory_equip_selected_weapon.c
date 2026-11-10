@@ -1,4 +1,5 @@
-/* inventory_equip_selected_weapon 0x175df0: if the player is not holding the
+/* inventory_equip_selected_weapon 0x175df0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * If the player is not holding the
  * remembered weapon, sends him message 0x1f naming it (as sender and data;
  * verified). */
 #include "inventory_menu.h"

@@ -1,4 +1,4 @@
-/* anim_frame_detach_named_cb 0x19c820: for a frame walk: when a frame animation is given, detaches from it the animation named like the frame's. Returns the frame. */
+/* anim_frame_detach_named_cb 0x19c820: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). For a frame walk: when a frame animation is given, detaches from it the animation named like the frame's. Returns the frame. */
 #include "anim.h"
 #include "renderware.h"
 

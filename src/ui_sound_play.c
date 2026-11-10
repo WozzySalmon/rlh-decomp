@@ -1,4 +1,4 @@
-/* ui_sound_play 0x1759f0: plays the sound record with this id, returning its handle (0 if no record has the id or it has no track) (verified). */
+/* ui_sound_play 0x1759f0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Plays the sound record with this id, returning its handle (0 if no record has the id or it has no track) (verified). */
 #include "screen.h"
 #include "sound.h"
 

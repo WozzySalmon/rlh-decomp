@@ -1,4 +1,5 @@
-/* sound_rpc_call_async 0x15a610: starts an asynchronous RPC to the sound
+/* sound_rpc_call_async 0x15a610: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Starts an asynchronous RPC to the sound
  * server (client 0x5212e0): function number, send buffer, mode as given; a
  * 2048-byte receive buffer at 0x521340 and the done callback 0x15a608
  * (verified). Always returns 0. */

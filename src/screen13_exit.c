@@ -1,4 +1,4 @@
-/* screen13_exit 0x169030: the CCT menu closes: resumes play, clears the terminal's use flag and fades the tint out over 10 frames. */
+/* screen13_exit 0x169030: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The CCT menu closes: resumes play, clears the terminal's use flag and fades the tint out over 10 frames. */
 #include "cct.h"
 #include "screen.h"
 #include "trigger.h"

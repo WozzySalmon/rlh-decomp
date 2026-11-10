@@ -1,4 +1,5 @@
-/* automap_close_reset 0x16a420: closing the automap page clears its
+/* automap_close_reset 0x16a420: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Closing the automap page clears its
  * opened flag (verified). */
 #include "screen.h"
 

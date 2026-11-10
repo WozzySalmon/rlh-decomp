@@ -1,4 +1,4 @@
-/* actors_update_kind 0x18e2a0: ticks every actor of one kind that is not attached to another, deleted or hidden (flags 1, or both 4 and 8); clears flag 0x4000000 on each. */
+/* actors_update_kind 0x18e2a0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Ticks every actor of one kind that is not attached to another, deleted or hidden (flags 1, or both 4 and 8); clears flag 0x4000000 on each. */
 #include "actor_update.h"
 
 void actors_update_kind(int kind)

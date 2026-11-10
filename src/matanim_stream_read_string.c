@@ -1,4 +1,4 @@
-/* matanim_stream_read_string 0x150970: reads a length-prefixed string into a new zeroed menu buffer and returns it; 0 for an empty one (the buffer is still allocated, as the original). */
+/* matanim_stream_read_string 0x150970: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Reads a length-prefixed string into a new zeroed menu buffer and returns it; 0 for an empty one (the buffer is still allocated, as the original). */
 #include "matanim.h"
 #include "mem.h"
 #include "system.h"

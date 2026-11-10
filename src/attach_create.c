@@ -1,4 +1,5 @@
-/* attach_create 0x192a48: attaches `child` to `parent`: lists it among
+/* attach_create 0x192a48: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Attaches `child` to `parent`: lists it among
  * the parent's children, takes an attachment record from the pool and
  * fills it (mode flags, joint, nesting depth). */
 #include "attach.h"

@@ -1,4 +1,4 @@
-/* camera_place_at 0x1a0358: puts the camera's eye at a point, rebuilds the eye offset and the world section; returns the section. */
+/* camera_place_at 0x1a0358: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Puts the camera's eye at a point, rebuilds the eye offset and the world section; returns the section. */
 #include "camera.h"
 
 

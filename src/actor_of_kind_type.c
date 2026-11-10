@@ -1,4 +1,5 @@
-/* actor_of_kind_type 0x192cc0: the first actor of a kind whose type is
+/* actor_of_kind_type 0x192cc0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The first actor of a kind whose type is
  * `type`, else 0. */
 #include "actor.h"
 

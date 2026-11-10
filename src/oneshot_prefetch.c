@@ -1,4 +1,5 @@
-/* oneshot_prefetch 0x1913e8: prefetches a one-shot sound into a slot:
+/* oneshot_prefetch 0x1913e8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Prefetches a one-shot sound into a slot:
  * stops a handle still valid there (with a warning), then looks the sound
  * id up in the sound records and keeps the handle of its descriptor. */
 #include "sound.h"

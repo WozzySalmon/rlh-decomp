@@ -1,4 +1,5 @@
-/* actor_give_control 0x192398: takes control from `actor` (clears flag
+/* actor_give_control 0x192398: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Takes control from `actor` (clears flag
  * 0x800000 and sends it message 0x94) and gives it to `target`, or to
  * the first player-kind actor of type 1 when there is none; the camera
  * follows it. */

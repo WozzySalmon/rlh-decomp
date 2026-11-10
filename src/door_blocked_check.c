@@ -1,4 +1,5 @@
-/* door_blocked_check 0x12a598: whether something stands in the doorway: the
+/* door_blocked_check 0x12a598: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Whether something stands in the doorway: the
  * door's model's bounding sphere is searched for actors, and any whose body
  * pushes the door's body apart (body_pair_push_vector) counts. */
 #include "door.h"

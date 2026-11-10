@@ -1,4 +1,5 @@
-/* anim_bone_position 0x1c13a0: brings the animation's matrices up to date
+/* anim_bone_position 0x1c13a0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Brings the animation's matrices up to date
  * (the instance's hierarchy, else the interpolator) and writes the root
  * frame's world position (its matrix times its parent's) to *out. */
 #include "anim_hierarchy_types.h"

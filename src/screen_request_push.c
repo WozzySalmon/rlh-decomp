@@ -1,4 +1,5 @@
-/* screen_request_push 0x169b78: asks the banner panel to show `screen`:
+/* screen_request_push 0x169b78: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Asks the banner panel to show `screen`:
  * without `replace` it is refused while one shows; with it the showing one
  * slides out first and `screen` is queued. A nonzero `timer` starts the
  * display countdown. Returns 1 if accepted (verified). */

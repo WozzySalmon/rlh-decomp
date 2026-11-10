@@ -1,4 +1,4 @@
-/* list_free_all 0x17ae60: removes every node, passing each one's data to the free callback if there is one, then clears the list header (20 bytes) (verified). */
+/* list_free_all 0x17ae60: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Removes every node, passing each one's data to the free callback if there is one, then clears the list header (20 bytes) (verified). */
 #include "automap.h"
 
 void list_free_all(AutomapList *list)

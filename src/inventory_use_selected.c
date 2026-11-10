@@ -1,4 +1,5 @@
-/* inventory_use_selected 0x1772e0: on the items or weapons page, chooses the
+/* inventory_use_selected 0x1772e0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * On the items or weapons page, chooses the
  * entry under the cursor (inventory_select_item); 0 if none (verified). */
 #include "inventory_menu.h"
 

@@ -1,4 +1,5 @@
-/* death_banner_step 0x169be8: one update of the banner panel: closing, it
+/* death_banner_step 0x169be8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * One update of the banner panel: closing, it
  * slides out 5 per update and at BANNER_HIDDEN swaps in the queued screen
  * (or none); otherwise, with a screen showing, it slides in to BANNER_SHOWN;
  * then the display timer counts down and starts the close at 0 (verified). */

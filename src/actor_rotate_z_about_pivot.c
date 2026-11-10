@@ -1,4 +1,5 @@
-/* actor_rotate_z_about_pivot 0x194250: moves the actor's matrix (+0x60) to
+/* actor_rotate_z_about_pivot 0x194250: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Moves the actor's matrix (+0x60) to
  * `pivot` (in its own frame), turns it by `angle` steps about Z, and moves
  * it back (verified). */
 #include "path.h"

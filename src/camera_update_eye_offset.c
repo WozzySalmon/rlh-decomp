@@ -1,4 +1,4 @@
-/* camera_update_eye_offset 0x1a0400: the view's translation row is the eye negated (matrix_translate onto a zeroed row), then moved back along the view's third column by the eye offset distance. */
+/* camera_update_eye_offset 0x1a0400: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The view's translation row is the eye negated (matrix_translate onto a zeroed row), then moved back along the view's third column by the eye offset distance. */
 #include "camera.h"
 
 void camera_update_eye_offset(Camera *camera)

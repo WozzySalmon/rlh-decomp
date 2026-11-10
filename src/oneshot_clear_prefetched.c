@@ -1,4 +1,5 @@
-/* oneshot_clear_prefetched 0x191530: stops the prefetched one-shot sound
+/* oneshot_clear_prefetched 0x191530: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Stops the prefetched one-shot sound
  * of a slot, or of all 8 slots when the slot is -1 (the handles stay). */
 #include "sound.h"
 

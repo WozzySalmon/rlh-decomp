@@ -1,4 +1,5 @@
-/* path_nearest_of_wrapper 0x1cbce8: starts a path_nearest_of search afresh
+/* path_nearest_of_wrapper 0x1cbce8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Starts a path_nearest_of search afresh
  * (first = 1, limit 0) and returns the index it found, `count` when none
  * (verified). */
 #include "path.h"

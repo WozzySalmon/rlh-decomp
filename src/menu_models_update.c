@@ -1,4 +1,5 @@
-/* menu_models_update 0x169e98: one animation update of each menu model
+/* menu_models_update 0x169e98: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * One animation update of each menu model
  * first..last (the root motion it reports is discarded; verified). */
 #include "screen.h"
 #include "anim.h"

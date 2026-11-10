@@ -1,4 +1,5 @@
-/* creature_ai_record 0x115ee0: the AI record of a creature type and model
+/* creature_ai_record 0x115ee0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The AI record of a creature type and model
  * group: the first row of the type whose group matches or is 0, else the
  * table's terminator row (verified). */
 #include "creature.h"

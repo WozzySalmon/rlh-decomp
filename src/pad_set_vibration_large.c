@@ -1,4 +1,4 @@
-/* pad_set_vibration_large 0x1ac8a8: unless the port's vibration is off, stores the large motor's level byte and drives the large actuator with it (verified). */
+/* pad_set_vibration_large 0x1ac8a8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Unless the port's vibration is off, stores the large motor's level byte and drives the large actuator with it (verified). */
 #include "input.h"
 
 void pad_set_vibration_large(int port, int level)

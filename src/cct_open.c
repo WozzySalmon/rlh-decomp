@@ -1,4 +1,4 @@
-/* cct_open 0x16a318: opens the CCT menu (screen 13): sets it up, pauses the game and plays sound 0x15b. */
+/* cct_open 0x16a318: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Opens the CCT menu (screen 13): sets it up, pauses the game and plays sound 0x15b. */
 #include "cct.h"
 #include "screen.h"
 

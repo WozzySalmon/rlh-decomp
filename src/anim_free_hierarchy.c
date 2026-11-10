@@ -1,4 +1,4 @@
-/* anim_free_hierarchy 0x19bd28: detaches the record's hierarchy, then destroys the extra hierarchy at +0xc if there is one. */
+/* anim_free_hierarchy 0x19bd28: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Detaches the record's hierarchy, then destroys the extra hierarchy at +0xc if there is one. */
 #include "anim_hierarchy_types.h"
 
 

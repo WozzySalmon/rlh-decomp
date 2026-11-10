@@ -1,4 +1,5 @@
-/* oneshot_play_prefetched 0x1914c8: starts the one-shot sound prefetched
+/* oneshot_play_prefetched 0x1914c8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Starts the one-shot sound prefetched
  * in a slot, or says the slot's handle is invalid. */
 #include "sound.h"
 #include "system.h"

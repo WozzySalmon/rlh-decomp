@@ -1,4 +1,5 @@
-/* screen17_enter 0x16bef0: starts the clips of menu models 0x104-0x10c and
+/* screen17_enter 0x16bef0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Starts the clips of menu models 0x104-0x10c and
  * makes them fully opaque (inferred meaning, verified calls). */
 #include "ingame_menu.h"
 

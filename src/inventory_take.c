@@ -1,4 +1,5 @@
-/* inventory_take 0x1b3b20: takes a world item into the inventory: unless it
+/* inventory_take 0x1b3b20: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Takes a world item into the inventory: unless it
  * already is an inventory object (actor +0x2c is -1; inferred) a copy is made
  * and the original is told message 0x12; the result is flagged held
  * (flags bit 27; inferred). */

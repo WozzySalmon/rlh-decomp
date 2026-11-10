@@ -1,4 +1,5 @@
-/* receipt_show 0x16a350: opens the pickup receipt: sets it up, clears the
+/* receipt_show 0x16a350: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Opens the pickup receipt: sets it up, clears the
  * pad's pressed bits, pauses the game (sub-mode 2), plays 0x15b and pushes
  * screens 0xe and 0xf (verified). */
 #include "screen.h"

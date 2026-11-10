@@ -1,4 +1,4 @@
-/* screen15_enter 0x1791b8: starts the black screen tint over 10 updates and menu model 0x142's clip, slow (verified). */
+/* screen15_enter 0x1791b8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Starts the black screen tint over 10 updates and menu model 0x142's clip, slow (verified). */
 #include "screen.h"
 
 void screen15_enter(void)

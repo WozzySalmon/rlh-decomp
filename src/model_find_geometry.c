@@ -1,4 +1,5 @@
-/* model_find_geometry 0x1c1e88: the rendered atomic of a clump with the most
+/* model_find_geometry 0x1c1e88: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The rendered atomic of a clump with the most
  * vertices (model_find_geometry_cb keeps it), or 0 (also for a null clump). */
 #include "model.h"
 

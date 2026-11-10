@@ -1,4 +1,4 @@
-/* sound_frame_update 0x15f1c8: the per-frame sound update and the IOP sync step; -4 if sound is off. */
+/* sound_frame_update 0x15f1c8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The per-frame sound update and the IOP sync step; -4 if sound is off. */
 #include "sound.h"
 
 int sound_frame_update(void)

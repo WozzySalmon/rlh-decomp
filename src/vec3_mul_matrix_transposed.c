@@ -1,4 +1,5 @@
-/* vec3_mul_matrix_transposed 0x1b78e0: v dotted with each of the matrix's
+/* vec3_mul_matrix_transposed 0x1b78e0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * v dotted with each of the matrix's
  * first three rows (the transposed rotation of v; no translation). */
 #include "maths.h"
 

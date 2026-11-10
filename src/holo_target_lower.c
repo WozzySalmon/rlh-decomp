@@ -1,4 +1,5 @@
-/* holo_target_lower 0x1304e0: lowers a holo target: state 3, bit 31 set in
+/* holo_target_lower 0x1304e0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Lowers a holo target: state 3, bit 31 set in
  * its body's word +0x154 (hidden, inferred) and a play-once clip: 0x68, or
  * 0x3f when `hit` is non-zero. */
 #include "gameplay.h"

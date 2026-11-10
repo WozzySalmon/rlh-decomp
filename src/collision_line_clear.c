@@ -1,4 +1,4 @@
-/* collision_line_clear 0x1a7a30: whether nothing on the collision hull blocks the line a -> b (verified). */
+/* collision_line_clear 0x1a7a30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Whether nothing on the collision hull blocks the line a -> b (verified). */
 #include "collision.h"
 
 int collision_line_clear(RwV3d *a, RwV3d *b)

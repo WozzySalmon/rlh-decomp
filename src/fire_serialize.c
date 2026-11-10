@@ -1,4 +1,5 @@
-/* fire_serialize 0x1b0f58: saves / loads a fire's flags and three timers
+/* fire_serialize 0x1b0f58: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Saves / loads a fire's flags and three timers
  * (+0x1b8, +0x1b4, +0x1c0, +0x1bc); returns the bytes used. */
 #include "fire.h"
 

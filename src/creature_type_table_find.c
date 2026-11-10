@@ -1,4 +1,5 @@
-/* creature_type_table_find 0x116328: the value of the creature's type in
+/* creature_type_table_find 0x116328: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The value of the creature's type in
  * a (type, value) table, else the terminator's value. */
 #include "creature.h"
 
