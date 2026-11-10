@@ -128,7 +128,7 @@ typedef struct SjisRange {
 extern SjisSymbol memcard_sjis_symbols[] AT(0x2dda10);   /* the punctuation, in ASCII order (verified: the file's bytes) */
 extern SjisRange memcard_sjis_ranges[3] AT(0x2dda98);   /* digits, upper case, lower case (verified 2026-11-09: the original builds 0x2dda98, where the file holds 0x824f/0x30, 0x8260/0x41, 0x8281/0x61; 0x2db4a8 was wrong, zeros) */
 unsigned short memcard_ascii_to_sjis(unsigned char c);   /* 0x1597e8 */
-int memcard_string_to_sjis(const char *text, unsigned short *out);   /* 0x1598d8 */
+void memcard_string_to_sjis(const char *text, unsigned short *out);   /* 0x1598d8: void, though its last statement returns a value (see the file) */
 
 /* RenderWare's file object as the game's file layer keeps it: only the length field is known (0xa008 bytes in). */
 typedef struct RwFile {

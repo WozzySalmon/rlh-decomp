@@ -1,13 +1,14 @@
-/* memcard_string_to_sjis 0x1598d8: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 39 words, original 38; everything through the
- * loop is the original's, but the terminator's address is built in v1 and the return shifted from it (sra v0,v1) where the
- * original builds it in v0, stores there and shifts v0 in place in the jr's delay slot).
+/* memcard_string_to_sjis 0x1598d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since it is declared void; found by decomp-permuter).
  * Converts a text string to Shift-JIS, one character at a time with memcard_ascii_to_sjis, storing each code with its
  * two bytes swapped (the memory card's order, inferred), then a zero terminator (verified: disassembly). The return
  * value (the terminator's address shifted right 16, which looks odd) is ignored by its one caller, card_icon_load. */
 #include "movie.h"
 #include "system.h"
 
-int memcard_string_to_sjis(const char *text, unsigned short *out)
+/* Declared void, and its last statement still returns a value: this compiler warns and builds the value in v0
+ * all the same, which is the original's code (the address in v0, shifted in the jr's delay slot). Declared int,
+ * the value goes through another register (decomp-permuter, 2026-11-10). */
+void memcard_string_to_sjis(const char *text, unsigned short *out)
 {
     int length;
     int i;
