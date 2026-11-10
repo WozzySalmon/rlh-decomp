@@ -144,6 +144,34 @@ def words_off(obj_path, name):
     return len(bad)
 
 
+DEFINITION = re.compile(r"^.*\s+\**(\w+)\(.*\)\s*?{", re.M)
+
+
+def one_function(source, name):
+    """SOURCE (a preprocessed file) with every other function cut down to its declaration, as the permuter's
+    strip_other_fns.py does it, but an inline one left whole. Without its body an inline helper is a call, and
+    base.c is no longer the file's code: `screen59_input` was 8 words off by match_check.py and 55 by the judge
+    (2026-11-10). An inline helper that every caller takes in leaves no code of its own in the object."""
+    out, rest = "", source
+    while True:
+        m = DEFINITION.search(rest)
+        if m is None:
+            return out + rest
+        depth, end = 1, m.end()
+        while depth and end < len(rest):
+            depth += {"{": 1, "}": -1}.get(rest[end], 0)
+            end += 1
+        if depth:
+            sys.exit(f"permute.py: {name}: unbalanced braces after {m.group(1)}")
+        if m.group(1) == name:
+            out += "\n\n" + rest[:end] + "\n\n"
+        elif re.search(r"\b(__inline__|__inline|inline)\b", m.group(0)):
+            out += rest[:end]
+        else:
+            out += rest[:m.end() - 1].rstrip() + ";"
+        rest = rest[end:]
+
+
 def setup(name):
     """build/permuter/NAME/ as the permuter wants it; returns the directory."""
     src = file_of(name)
@@ -159,7 +187,10 @@ def setup(name):
                        capture_output=True, text=True)
     if r.returncode:
         sys.exit(f"permute.py: {src} doesn't preprocess: {r.stderr.strip()[-300:]}")
-    subprocess.run([PYTHON, os.path.join(PERMUTER, "strip_other_fns.py"), base, name], check=True)
+    with open(base) as f:
+        text = one_function(f.read(), name)
+    with open(base, "w") as f:
+        f.write(text)
     addr, target = original(name)
     with open(os.path.join(d, "target.s"), "w") as f:
         f.write(f"# {name} {addr:#x}: the original's words\n.text\n.globl {name}\n.type {name}, @function\n{name}:\n")
