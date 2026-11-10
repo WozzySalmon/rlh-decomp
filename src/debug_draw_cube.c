@@ -1,4 +1,4 @@
-/* debug_draw_cube 0x1b0240: UNCHECKED (match_check.py: NO MATCH, 135 words differ, ours 179 words, original 179; the layout (centre at sp+0, vertices at sp+16, the corner temporary at sp+304) and the colour loop match, the float loads and operations of each corner are scheduled in another order, and the address set-ups sit apart).
+/* debug_draw_cube 0x1b0240: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 179 words, original 179; the layout (centre at sp+0, vertices at sp+16, the corner temporary at sp+304), the eight corner copies (ldl/ldr/sdl/sdr, v0/v1) and the colour loop's shape match; the three loads and operations of each corner are scheduled in another order (the original hoists the x and y loads only, ours all three) and the loop's address set-up is interleaved with the colour loads differently).
  *
  * The debug view's wireframe cube: sets the render states (1 to 0, 7, 6 and 8 to 1), builds the 8 corners of a cube of side `size` about the centre
  * (centre +- size / 2), gives each vertex the colour's bytes 2, 1, 0, 3, transforms them (rw_im3d_transform) and, if that works, draws the 12 edges
@@ -39,6 +39,11 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     vertices[6].position = corner;
     corner.x = pos.x - half; corner.y = pos.y + half; corner.z = pos.z + half;
     vertices[7].position = corner;
+    /* A scheduling fence: without it the pre-regalloc scheduler hoists the loop's three address
+     * set-ups to the top of the block (right after the render-state calls) and keeps v0/v1, which
+     * the original's eight corner copies use (asm fences of this kind are the file's own device,
+     * not the original's). With it the set-ups stay at the loop, as the original's do. */
+    __asm__ __volatile__("");
     {
         unsigned char *p = vertices[0].colour;
 
