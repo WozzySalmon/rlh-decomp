@@ -1,4 +1,4 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 286 words differ, ours 329 words, original 350; the original keeps the type in a3 and branches on the xori result, reloads the three corner points after the mode join where ours keeps them in registers, and copies the centre and edges through extra stack temporaries).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 284 words differ, ours 329 words, original 350; the first 60 words match but for the type test, whose branch the original takes on the `xori` result (`bne v0`) and ours on the materialised flag (`beq s6`); after the corner-points call ours keeps the corners and the centre in registers where the original reloads them from the stack and copies them through a second scratch vector, so the corner block is about 21 words short, and the colour's second byte comes from a shift where the original loads the byte).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type 0x61 water is a cylinder: corner a is the origin, b holds the radius (word 6) and height (word 5). Any other type is a plane through the three corner nodes (word 19; -1 prints "No nodes specified"): the actor moves to the centre of the corners (the middle of the first and third for mode 3, else the mean of all three), flags |= 0x2000000, and a, b, c become the second, third and first corners relative to it. Then it builds the vertex colour from word 13's RGB and word 14's alpha percent (clamped to 0..100 and stored back), picks the texture from the mode, calls water_grid_create, stores the slot in word 32, sets the grid's level (0 when the water is already down, else 1) and step (1 / (word 20 * 30)), and sets the actor's class bits. */
 #include "water.h"
 #include "path.h"
@@ -18,8 +18,8 @@ void water_init(Actor *actor)
     RwV3d p2;
     RwV3d centre;
     RwV3d origin;
-    RwV3d tmp;
     RwV3d sum;
+    RwV3d tmp;
     int uv_mode;
     int word_4;
     int texture;
