@@ -41,9 +41,10 @@ never reaches 0, so the permuter can't say "matched".
 for `base.c` it gives the count on the file's first line (`scripts/tests/test_permute.py`).
 
 A try is not a file for `src/`: it is the preprocessed file, one function, in the permuter's formatting, its
-comments gone. It shows which change makes the code match. **The change is then made in `src/NAME.c` by hand** (or
-by a helper given the try), `scripts/verdict.py` sets the first line, and `gate.py check` judges it like any other
-change. The permuter's changes are often odd (a temporary nobody would write): keep the code a correct, readable
+comments gone. It shows which change makes the code match, among others that do nothing:
+`python3 research/permuter/minimise.py NAME` drops every change the match doesn't need and prints what is left as a
+diff. **That change is then made in `src/NAME.c` by hand** (or by a helper given the diff), `scripts/verdict.py`
+sets the first line, and `gate.py check` judges it like any other change. The permuter's changes are often odd (a temporary nobody would write): keep the code a correct, readable
 reading of the function, and say in the file's comment what the odd part is for, as the brief asks of a pin.
 
 ## Running it
@@ -80,13 +81,29 @@ Rows are in `build/permuter/results.tsv`: the words differing before and at best
   `npc_state_keep_away`, `pad_open_port`, `particle_burst_set_colour`, `particle_pipeline_create`,
   `scratchpad_restore_from_ram`, `scratchpad_save_to_ram`, `scriptent_make_room_under_cap`, `spawner_update`,
   `sway_build_spline`, `wave_pool_init`.
-- **None is in `src/` yet.** "Every word matching" is the judge's count on the try (relocated fields masked, as
-  `match_check.py` compares words); the addresses are checked when the change is in the src file and
-  `match_check.py` runs on it. A try often stacks changes that don't matter on the one that does
-  (`automap_free_room_buffers`: seven new variables): find the one, write it plainly.
-- **Open: files with `static __inline__` helpers.** `strip_other_fns.py` cuts the helpers' bodies, so they aren't
-  inlined and `base.c` isn't the file's code: `screen59_input` (8 words by `match_check.py`, 55 by the judge),
-  `game_init` (12, 82) and `bfg_fire_dart` (10, 123) were searched from the wrong start and found nothing. Keep
-  inline helpers in `base.c`, then run those three again. For every other row the judge's count before the run
-  is `match_check.py`'s.
-- Not run: the 131 functions more than 20 words off.
+- **All 23 are in `src/` and MATCH** (the owner's "do the fix and then submit the 23", 2026-11-10): every word
+  and every address, `gate.py check` passed (1311 of 1503 match), one commit a function. How: `minimise.py`
+  cut each try down to the changes the match needs (one to four; `automap_free_room_buffers` eleven), and those
+  were written into the src file by hand, each with a comment saying what it is for. 22 matched as first
+  written; `inventory_relink` needed the try's exact form (`(&model_records[i])->clump`, not
+  `model_records[i].clump`).
+- What the 23 were:
+  - **A declaration**, six: `FlushCache` returns nothing (`scratchpad.h`; Sony's own prototype), which alone
+    matched the four scratchpad copies; `memcard_string_to_sjis` is void (and still returns a value);
+    `spawner_update` calls `actor_spawn_from_record` as a function that returns something.
+  - **An empty or wrapping `do { } while (0)`**, seven: `anim_frames_pose_to_keys`, `capture_create`,
+    `grid_cell_init` (the 8-byte alignment the brief had open), `npc_state_keep_away`, `npc_muzzle_position`,
+    `crt_run_global_ctors`, `footprint_set_quad`. A macro's leftover in the original, presumably.
+  - **A value through a local**, eight: `inventory_clear`, `card_read_file`, `pad_open_port`, `sway_build_spline`,
+    `wave_pool_init`, `automap_free_room_buffers`, `inventory_relink` (the other way: without the local),
+    `scriptent_make_room_under_cap` (a `char` flag, and no `return 0`: the original falls off the end).
+  - **An order or a test's form**, two: `particle_pipeline_create` (two copies swapped),
+    `particle_burst_set_colour` (the counter cleared inside the test).
+- **Files with inline helpers** (their own `static __inline__`, or a header's) were searched from the wrong
+  start: the permuter's `strip_other_fns.py` cut the helpers' bodies, so `base.c` wasn't the file's code
+  (`screen59_input`: 8 words by `match_check.py`, 55 by the judge). Fixed (`one_function` keeps an inline function
+  whole); the three it touched, run again for 60 s: `screen59_input` no closer, `game_init` 12 to 8, `bfg_fire_dart`
+  10 to 9. For every other row the judge's count before the run was `match_check.py`'s.
+- Left: the 20 that came closer and the 41 that didn't (`tries/` has the closer ones' tries, uncut: `minimise.py`
+  is for a try with no word differing), and the 131 functions more than 20 words off, not run. A longer run of
+  the ones that moved is the next thing to try.
