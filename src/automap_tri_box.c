@@ -1,12 +1,6 @@
-/* automap_tri_box 0x164a50: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 285 words, original 288; the four counters are another file's globals, which the original reaches with the assembler's macro form (lui+lw/sw absolute, one gp-relative word in a delay slot), declared OWN here until include/automap.h gives them AT: with `extern int tri_box_edge_hits AT(0x40fbd8);` and the three beside it, 288 of 288 words match (cmp.py) -- see results/084.md). Whether the triangle p0 p1 p2 (their x and y) overlaps the box from box_min to box_max: 0 when all three lie beyond one side, 1 when a corner lies in the box (counted in tri_box_corner_hits), when an edge crosses a box edge (automap_segments_cross; tri_box_edge_hits), or when all four box corners lie inside the triangle (region_point_in_polygon; tri_box_contain_hits); else 0 (tri_box_misses). The disassembly's side tests are asymmetric (the second x and y tests compare p1 and p2 against the box_min side) and a do-while counting 2 down to -1 with nothing in it sits before the polygon is built; both are kept as the code has them (verified: disassembly). The polygon is p0, p1, p1 (verified: the stores at +0x3a4 to +0x3bc). */
+/* automap_tri_box 0x164a50: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since automap.h declares the four counters AT: they are another file's globals, which the original reaches with the assembler's macro form; pass 2, batch 084). Whether the triangle p0 p1 p2 (their x and y) overlaps the box from box_min to box_max: 0 when all three lie beyond one side, 1 when a corner lies in the box (counted in tri_box_corner_hits), when an edge crosses a box edge (automap_segments_cross; tri_box_edge_hits), or when all four box corners lie inside the triangle (region_point_in_polygon; tri_box_contain_hits); else 0 (tri_box_misses). The disassembly's side tests are asymmetric (the second x and y tests compare p1 and p2 against the box_min side) and a do-while counting 2 down to -1 with nothing in it sits before the polygon is built; both are kept as the code has them (verified: disassembly). The polygon is p0, p1, p1 (verified: the stores at +0x3a4 to +0x3bc). */
 #include "automap.h"
 #include "path.h"
-
-
-OWN(0x40fbd4, int tri_box_corner_hits);
-OWN(0x40fbd8, int tri_box_edge_hits);
-OWN(0x40fbdc, int tri_box_contain_hits);
-OWN(0x40fbe0, int tri_box_misses);
 
 int automap_tri_box(RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV2d *box_min, RwV2d *box_max)
 {
