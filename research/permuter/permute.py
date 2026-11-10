@@ -12,6 +12,10 @@
                                             `run` over every UNCHECKED function with no row yet (--again: all;
                                             --within: only those at most W words off, the permuter's kind)
     permute.py report                       the rows so far: what matched, what came closer, what is left
+    permute.py keep                         every try that came closer, its function alone, to
+                                            research/permuter/tries/NAME.c, and the rows to
+                                            research/permuter/results.tsv: build/ is not committed, and `setup`
+                                            clears a function's tries when it is run again
 
 Rows are kept in build/permuter/results.tsv (not committed: a batch runs for hours, and the gate wants a clean tree).
 
@@ -52,6 +56,8 @@ RESULTS = os.path.join(WORK, "results.tsv")
 COLUMNS = ["name", "file", "words_before", "words_best", "score_base", "score_best", "seconds", "tries", "best"]
 TOP = 8          # how many of the permuter's best-scoring tries `judge` builds
 RUNNING = None   # the permuter's process while `run` waits for it
+TRIES = os.path.join(HERE, "tries")
+KEPT = os.path.join(HERE, "results.tsv")
 
 
 def stop(signum, frame):
@@ -279,6 +285,37 @@ def say(row):
             f"{row['score_best']}; {row['tries']} tries in {row['seconds']} s" + (f"; {row['best']}" if row["best"] else ""))
 
 
+def function_text(source, name):
+    """NAME's definition in a try's source.c, in the permuter's formatting: the signature on one line, `{` and
+    the closing `}` at the margin, everything between indented. None when it isn't found."""
+    m = re.search(rf"^[^\n;{{}}]*\b{name}\([^;{{}}]*\)\n\{{\n.*?^\}}\n", source, re.M | re.S)
+    return m.group(0) if m else None
+
+
+def keep():
+    rows = read_results()
+    os.makedirs(TRIES, exist_ok=True)
+    kept = 0
+    for row in sorted(rows.values(), key=by_words):
+        b, a, where = str(row.get("words_before", "")), str(row.get("words_best", "")), row.get("best", "")
+        if not (a.isdigit() and b.isdigit() and int(a) < int(b) and where):
+            continue
+        source = os.path.join(REPO, where, "source.c")
+        text = function_text(open(source).read(), row["name"]) if os.path.exists(source) else None
+        if text is None:
+            print(f"{row['name']}: its try isn't there any more ({where}): not kept")
+            continue
+        with open(os.path.join(TRIES, row["name"] + ".c"), "w") as f:
+            f.write(f"/* {row['name']}: decomp-permuter's try ({time.strftime('%Y-%m-%d')}): {a} words differ from the "
+                    f"original's, where {row['file']} has {b}.\n * Not a file for src/: the permuter's formatting and "
+                    "names, no comments. The change it shows is made in the\n * src file by hand "
+                    "(research/permuter/README.md). */\n" + text)
+        kept += 1
+    shutil.copyfile(RESULTS, KEPT)
+    print(f"{kept} tries kept in research/permuter/tries/; the rows in research/permuter/results.tsv")
+    return 0
+
+
 def report():
     rows = sorted(read_results().values(), key=by_words)
     kinds = {"WORDS MATCH": [], "closer": [], "no closer": [], "not run": []}
@@ -294,7 +331,7 @@ def report():
 
 
 def main(argv):
-    if not argv or argv[0] not in ("list", "setup", "run", "judge", "batch", "report"):
+    if not argv or argv[0] not in ("list", "setup", "run", "judge", "batch", "report", "keep"):
         sys.exit(__doc__)
     cmd, rest = argv[0], argv[1:]
     opt = {"--seconds": 300, "-j": 20, "--within": 10**9}
@@ -309,6 +346,8 @@ def main(argv):
         sys.exit(f"permute.py: no decomp-permuter at {PERMUTER} (README.md, \"Setup\")")
     if cmd == "report":
         return report()
+    if cmd == "keep":
+        return keep()
     if cmd == "list":
         for f, n, w in unchecked():
             if w <= opt["--within"]:

@@ -331,10 +331,12 @@ Asked for by the owner after a review of the workflow (done from big-boi, over s
   0 with differences, the same 24 s), the 54 tests, a replay check's output word for word.
 - **decomp-permuter on the UNCHECKED functions** (the owner's yes, 2026-11-10): `research/permuter/` (its
   `README.md`; `permute.py`). It runs on this compiler (the match build, about 110 tries a second on 20 threads);
-  its score can't be the verdict here, so `permute.py judge` counts the words with `match_check.py`'s compare. A
-  batch over all 215, fewest words first, 300 s each, was started on pi on 2026-11-10 08:16 (about 19 h;
-  `build/permuter/batch.log`, `batch.pid`; `python3 research/permuter/permute.py report` says what matched and
-  what came closer). **A try that matches is not yet in `src/`:** the change it shows is made in `src/NAME.c` by
-  hand or by a helper, then `verdict.py` and `gate.py check` (the permuter's README). Not done: any of that.
+  its score can't be the verdict here, so `permute.py judge` counts the words with `match_check.py`'s compare.
+  The first batch (all 215, 300 s each, 19 hours) the owner stopped; then the 84 within 20 words at 60 s each:
+  **23 have every word matching, 20 came closer, 41 no closer** (the permuter's README, "The first runs";
+  `research/permuter/results.tsv`, `tries/`). **None is in `src/` yet:** the change a try shows is made in
+  `src/NAME.c` by hand or by a helper, then `verdict.py` and `gate.py check`. Open: three files with
+  `static __inline__` helpers were searched from the wrong start; the 131 functions more than 20 words off were
+  not run.
 - Proposed, **not decided**: play aimed at the 818's unreached branches (`research/status.md` lists them, the
   port's cited ones first).

@@ -1,0 +1,85 @@
+name	file	words_before	words_best	score_base	score_best	seconds	tries	best
+anim_frames_pose_to_keys	src/anim_frames_pose_to_keys.c	8	0	870	15	61	7674	build/permuter/anim_frames_pose_to_keys/output-15-1
+automap_free_room_buffers	src/automap_free_room_buffers.c	1	0	75	70	330	24957	build/permuter/automap_free_room_buffers/output-70-1
+capture_create	src/capture_create.c	18	0	415	65	60	6460	build/permuter/capture_create/output-65-1
+card_read_file	src/card_read_file.c	18	0	140	40	60	7118	build/permuter/card_read_file/output-40-1
+crt_run_global_ctors	src/crt_run_global_ctors.c	10	0	95	30	60	6035	build/permuter/crt_run_global_ctors/output-30-1
+footprint_set_quad	src/footprint_set_quad.c	12	0	310	0	61	7326	build/permuter/footprint_set_quad/output-0-1
+grid_cell_init	src/grid_cell_init.c	4	0	60	0	61	6428	build/permuter/grid_cell_init/output-0-1
+inventory_clear	src/inventory_clear.c	1	0	35	30	60	7022	build/permuter/inventory_clear/output-30-1
+inventory_relink	src/inventory_relink.c	4	0	120	100	60	6155	build/permuter/inventory_relink/output-100-1
+memcard_string_to_sjis	src/memcard_string_to_sjis.c	9	0	130	10	60	6659	build/permuter/memcard_string_to_sjis/output-10-1
+movie_restore_scratchpad	src/movie_restore_scratchpad.c	2	0	25	15	60	7410	build/permuter/movie_restore_scratchpad/output-15-1
+movie_save_scratchpad	src/movie_save_scratchpad.c	2	0	25	15	60	7036	build/permuter/movie_save_scratchpad/output-15-1
+npc_muzzle_position	src/npc_muzzle_position.c	12	0	270	20	60	6762	build/permuter/npc_muzzle_position/output-20-1
+npc_state_keep_away	src/npc_state_keep_away.c	2	0	135	15	60	6193	build/permuter/npc_state_keep_away/output-15-1
+pad_open_port	src/pad_open_port.c	10	0	735	245	60	6961	build/permuter/pad_open_port/output-245-1
+particle_burst_set_colour	src/particle_burst_set_colour.c	2	0	30	10	60	7120	build/permuter/particle_burst_set_colour/output-10-1
+particle_pipeline_create	src/particle_pipeline_create.c	14	0	270	200	60	6070	build/permuter/particle_pipeline_create/output-200-1
+scratchpad_restore_from_ram	src/scratchpad_restore_from_ram.c	2	0	25	15	60	7108	build/permuter/scratchpad_restore_from_ram/output-15-1
+scratchpad_save_to_ram	src/scratchpad_save_to_ram.c	2	0	25	15	60	7466	build/permuter/scratchpad_save_to_ram/output-15-1
+scriptent_make_room_under_cap	src/scriptent_make_room_under_cap.c	9	0	745	145	60	6163	build/permuter/scriptent_make_room_under_cap/output-145-1
+spawner_update	src/spawner_update.c	5	0	70	40	60	5696	build/permuter/spawner_update/output-40-1
+sway_build_spline	src/sway_build_spline.c	16	0	165	55	60	6063	build/permuter/sway_build_spline/output-55-1
+wave_pool_init	src/wave_pool_init.c	13	0	205	30	60	6798	build/permuter/wave_pool_init/output-30-1
+anim_reticle_pose	src/anim_reticle_pose.c	1	1	210	210	331	30312	
+lightning_segment_hit	src/lightning_segment_hit.c	1	1	15	15	60	6642	
+mpeg_timestamp_queue_trim	src/mpeg_timestamp_queue_trim.c	1	1	200	200	60	6805	
+anim_copy_pose	src/anim_copy_pose.c	2	2	40	40	60	6850	
+automap_material_whiten	src/automap_material_whiten.c	2	2	20	20	60	6407	
+camera_light_setup	src/camera_light_setup.c	3	2	390	255	60	5505	build/permuter/camera_light_setup/output-255-1
+card_settings_load	src/card_settings_load.c	2	2	145	145	60	5902	
+creature_first_update_weapon	src/creature_first_update_weapon.c	2	2	230	230	60	6141	
+creature_follow_path_target	src/creature_follow_path_target.c	4	2	230	85	60	6434	build/permuter/creature_follow_path_target/output-85-1
+egg_spawner_launch	src/egg_spawner_launch.c	2	2	65	65	60	6678	
+fx_vertex_pools_init	src/fx_vertex_pools_init.c	2	2	455	455	60	6872	
+hud_level_setup	src/hud_level_setup.c	9	2	135	90	60	5851	build/permuter/hud_level_setup/output-90-1
+inventory_combine_attempt	src/inventory_combine_attempt.c	2	2	90	90	60	5658	
+inventory_free_all	src/inventory_free_all.c	16	2	990	60	60	6738	build/permuter/inventory_free_all/output-60-1
+movie_run_playback	src/movie_run_playback.c	4	2	260	65	60	7778	build/permuter/movie_run_playback/output-65-1
+platform_step_stop	src/platform_step_stop.c	2	2	135	135	60	6584	
+shadow_im2d_vertices_init	src/shadow_im2d_vertices_init.c	2	2	150	150	60	6766	
+special_fx_table_find	src/special_fx_table_find.c	2	2	30	30	60	7049	
+invisible_door_init	src/invisible_door_init.c	3	3	125	125	60	6472	
+loading_screen_draw	src/loading_screen_draw.c	3	3	355	355	60	5439	
+hive_release_swarm	src/hive_release_swarm.c	4	4	345	345	61	6488	
+shield_update	src/shield_update.c	4	4	60	60	60	6012	
+actor_kind_counts_reset	src/actor_kind_counts_reset.c	16	5	530	45	61	6672	build/permuter/actor_kind_counts_reset/output-45-1
+boss_bfg_aim_at	src/boss_bfg_aim_at.c	5	5	490	490	61	6102	
+mem_layers_reset_for_level	src/mem_layers_reset_for_level.c	5	5	400	400	60	6281	
+movie_timer_delta	src/movie_timer_delta.c	6	5	230	40	60	7289	build/permuter/movie_timer_delta/output-40-1
+shield_effect_attach	src/shield_effect_attach.c	8	5	940	740	60	6223	build/permuter/shield_effect_attach/output-740-1
+sound_init	src/sound_init.c	5	5	210	210	60	5924	
+actor_sound_move	src/actor_sound_move.c	7	6	370	360	60	7034	build/permuter/actor_sound_move/output-360-1
+memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	6	6	275	275	60	6854	
+model_instance_copy	src/model_instance_copy.c	8	6	455	160	61	7179	build/permuter/model_instance_copy/output-160-1
+movie_threads_start	src/movie_threads_start.c	6	6	805	805	61	6572	
+render_engine_init	src/render_engine_init.c	16	6	360	300	61	5908	build/permuter/render_engine_init/output-300-1
+ring_buffer_consume	src/ring_buffer_consume.c	6	6	435	435	60	8164	
+actor_attacked_by_type	src/actor_attacked_by_type.c	7	7	355	355	60	6794	
+automap_load	src/automap_load.c	8	8	545	545	61	5811	
+card_settings_store	src/card_settings_store.c	12	8	760	375	61	6015	build/permuter/card_settings_store/output-375-1
+special_fx_table_load	src/special_fx_table_load.c	8	8	905	905	61	7714	
+goal_list_draw	src/goal_list_draw.c	9	9	150	150	60	6027	
+boss_state_reset	src/boss_state_reset.c	12	10	965	770	61	6451	build/permuter/boss_state_reset/output-770-1
+door_init	src/door_init.c	10	10	225	225	60	5890	
+level_persist_restore	src/level_persist_restore.c	13	10	885	365	60	5751	build/permuter/level_persist_restore/output-365-1
+movie_audio_ring_get_free_spans	src/movie_audio_ring_get_free_spans.c	13	11	320	260	61	6856	build/permuter/movie_audio_ring_get_free_spans/output-260-1
+colour_ramp_fill	src/colour_ramp_fill.c	12	12	360	360	60	6492	
+scope_offset_gauge	src/scope_offset_gauge.c	12	12	80	80	60	5965	
+swarm_member_free	src/swarm_member_free.c	12	12	490	490	60	6439	
+movie_open_file	src/movie_open_file.c	13	13	880	880	61	6882	
+sound_get_error_class	src/sound_get_error_class.c	13	13	1285	1285	61	7049	
+actor_build_model_instance	src/actor_build_model_instance.c	14	14	115	115	60	6656	
+debug_line_vertex_set	src/debug_line_vertex_set.c	14	14	500	500	60	6895	
+movie_load_subtitles	src/movie_load_subtitles.c	14	14	505	505	60	6836	
+player_orient_to_direction	src/player_orient_to_direction.c	15	15	1010	1010	60	5964	
+script_effects_statics_init	src/script_effects_statics_init.c	17	15	260	160	60	6889	build/permuter/script_effects_statics_init/output-160-1
+bfg_make_shot_gun	src/bfg_make_shot_gun.c	18	17	445	435	61	5744	build/permuter/bfg_make_shot_gun/output-435-1
+missile_heading_lamps	src/missile_heading_lamps.c	17	17	540	540	60	6216	
+player_init	src/player_init.c	19	17	1385	1365	61	5736	build/permuter/player_init/output-1365-1
+movie_alloc_buffers	src/movie_alloc_buffers.c	20	18	445	435	60	6098	build/permuter/movie_alloc_buffers/output-435-1
+level_data_load	src/level_data_load.c	20	20	1185	1185	61	3757	
+screen59_input	src/screen59_input.c	55	55	2585	2585	60	6875	
+game_init	src/game_init.c	82	82	3250	3250	60	4582	
+bfg_fire_dart	src/bfg_fire_dart.c	123	121	10190	9115	61	6035	build/permuter/bfg_fire_dart/output-9115-1

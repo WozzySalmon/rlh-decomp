@@ -66,3 +66,27 @@ the permuter with it; the function it is on is lost, the rows before it are kept
 
 Rows are in `build/permuter/results.tsv`: the words differing before and at best, the permuter's score of
 `base.c` and of the best try, the tries made, and the best try's directory.
+
+## The first runs (2026-11-10)
+
+- All 215 at 300 s each was 19 hours; the owner stopped it after two functions (one matched).
+- **The 84 within 20 words, 60 s each (two of them 300 s), 93 minutes of pi, 587,000 tries: 23 have every word
+  matching, 20 came closer, 41 no closer.** `results.tsv` has the rows; `tries/NAME.c` has each of the 43 tries that
+  came closer, its function alone (`permute.py keep`: `build/` is not committed, and `setup` clears a function's
+  tries when it is run again).
+- The 23: `anim_frames_pose_to_keys`, `automap_free_room_buffers`, `capture_create`, `card_read_file`,
+  `crt_run_global_ctors`, `footprint_set_quad`, `grid_cell_init`, `inventory_clear`, `inventory_relink`,
+  `memcard_string_to_sjis`, `movie_restore_scratchpad`, `movie_save_scratchpad`, `npc_muzzle_position`,
+  `npc_state_keep_away`, `pad_open_port`, `particle_burst_set_colour`, `particle_pipeline_create`,
+  `scratchpad_restore_from_ram`, `scratchpad_save_to_ram`, `scriptent_make_room_under_cap`, `spawner_update`,
+  `sway_build_spline`, `wave_pool_init`.
+- **None is in `src/` yet.** "Every word matching" is the judge's count on the try (relocated fields masked, as
+  `match_check.py` compares words); the addresses are checked when the change is in the src file and
+  `match_check.py` runs on it. A try often stacks changes that don't matter on the one that does
+  (`automap_free_room_buffers`: seven new variables): find the one, write it plainly.
+- **Open: files with `static __inline__` helpers.** `strip_other_fns.py` cuts the helpers' bodies, so they aren't
+  inlined and `base.c` isn't the file's code: `screen59_input` (8 words by `match_check.py`, 55 by the judge),
+  `game_init` (12, 82) and `bfg_fire_dart` (10, 123) were searched from the wrong start and found nothing. Keep
+  inline helpers in `base.c`, then run those three again. For every other row the judge's count before the run
+  is `match_check.py`'s.
+- Not run: the 131 functions more than 20 words off.
