@@ -1,4 +1,4 @@
-/* merge_items 0x129c50: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 142 words, original 147, with the game's assembler (121 while journal.h declared journal_goals 120 bytes); register allocation: the original keeps the spawned item, the table offset and the loop pointer in s0-s7 and rebuilds the table address after each call; ours allocates fewer saved registers and a different order).
+/* merge_items 0x129c50: UNCHECKED (match_check.py: NO MATCH, 85 words differ, ours 143 words, original 147; the register allocation: the original keeps the spawned item in s1, the sender in s6, the item table's base in s3, the scaled index in s4 and the loop's -1 in s7, and rebuilds &item_table[index] after each call; ours keeps the item in s0, the index in s1, the slot pointer in s3 and the sender in s4, reloads -1, and its loop's found case is out of line).
  * Merges two items (verified: disassembly): finds what the other item (sender) makes with this one from the two
  * partner words; a weapon result is spawned, takes its inventory slot (or is deleted if the type is already held), is
  * attached to the controlled actor; any other result is spawned, attached and replaces this item in the inventory.
@@ -39,12 +39,14 @@ int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply
             taken = inventory_take_into_slot(item, index);
             ((int *)wd)[9] = 1;
             ((int *)slot)[60] = 4;
-            for (i = 0; i < 3; i++) {
+            i = 0;
+            do {
                 if (((int *)item_table)[80 + i] == -1) {
                     ((int *)item_table)[80 + i] = inventory_item_slot(taken);
                     break;
                 }
-            }
+                i++;
+            } while (i < 3);
             item = taken;
         }
         item->actor.flags |= 8;
