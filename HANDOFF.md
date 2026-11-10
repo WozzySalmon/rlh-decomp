@@ -294,5 +294,6 @@ byte, checked by `scripts/match_check.py` (words and every address; `include/rlh
 - **The run is done:** 851 of the 1144 functions match; the 293 others are in `src/`, marked UNCHECKED with how far
   off. The README's "The result" has the counts and what is open for a second pass.
 - **Second pass** (from 2026-11-09): the 293 again, by DeepSeek helpers, checked by `gate.py` (the README's
-  "The second pass").
+  "The second pass"). **935 of 1150 match** after batches 001-104; 105-118 (the 17 largest) stopped on the
+  OpenCode Go usage limit and wait for a rerun. The README lists what is open and the near misses.
 

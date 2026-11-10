@@ -135,6 +135,20 @@ the way: `smoke_trail_emit` made its third velocity component a copy of the seco
 `debug_draw_box`'s index array is 24 shorts, not 12 (the file wrote past it), `ingame_menu_text_init` read 20 slots
 before filling them, and `iris_door_build_mesh` takes the uv's x from v[2].
 
+**Round 11 (2026-11-09), batches 105-118: stopped.** All 14 helpers failed on the OpenCode Go subscription's usage
+limit (`429 GoUsageLimitError`) before finishing; the six files they had begun were put back as committed (their
+partial edits are in `build/lead/failed_r11/`, not committed: no first line updated, two worse). These 17, the
+largest (405 to 5014 words off), have not had a second pass.
+
+**Where the second pass stands (2026-11-09): 935 of 1150 match**, 84 more than the first pass's 851 (the lead's
+header fixes from the helpers' proposals among them), and most of the rest are closer. Batches 001-104 are done;
+105-118 wait for the subscription's limit to reset (rerun them with the same brief and `gate.py`). Open, beyond
+those: an outer loop the original aligns yet leaves unoptimised (`grid_cell_init`, `script_effects_statics_init`;
+C++ is the untried route), `missile_heading_lamps`' shared store (17), `range_target_count`'s macro against
+`shooting_range_init` (22), and the near misses, 1 to 10 words off: `anim_reticle_pose`,
+`mpeg_timestamp_queue_trim`, `platform_step_stop`, `grid_cell_init`, `creature_follow_path_target`,
+`sound_init`, `memcard_ascii_to_sjis`, `actor_attacked_by_type`, `automap_load`, `shield_effect_attach`, `door_init`.
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a
