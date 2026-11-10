@@ -75,11 +75,14 @@ impl Machine<'_> {
         let bc = (i & 3) as usize;
         let acc = self.s.acc;
         let (q, iv) = (self.s.q, self.s.i);
-        // Products, rounded before a multiply-add's add.
-        let st: [f64; 4] = std::array::from_fn(|k| self.r32f(s[k] * t[k]));
-        let sbc: [f64; 4] = std::array::from_fn(|k| self.r32f(s[k] * t[bc]));
-        let sq: [f64; 4] = std::array::from_fn(|k| self.r32f(s[k] * q));
-        let si: [f64; 4] = std::array::from_fn(|k| self.r32f(s[k] * iv));
+        // Products, rounded before a multiply-add's add: lane k's, computed where an op uses it (2026-11-09: all
+        // sixteen for every op were most of VU0's time). A product of two of these finite values is finite, so
+        // none of them could stop the machine (`bits` on a NaN) where it isn't used.
+        let nearest = self.nearest;
+        let st = |k: usize| crate::float::r32f(s[k] * t[k], nearest);
+        let sbc = |k: usize| crate::float::r32f(s[k] * t[bc], nearest);
+        let sq = |k: usize| crate::float::r32f(s[k] * q, nearest);
+        let si = |k: usize| crate::float::r32f(s[k] * iv, nearest);
         let lanes = |g: &dyn Fn(usize) -> f64| -> [f64; 4] { std::array::from_fn(g) };
 
         let put_bits = |m: &mut Self, reg: usize, words: [u32; 4]| {
@@ -108,8 +111,8 @@ impl Machine<'_> {
             let v = match f {
                 0x00..0x04 => lanes(&|k| s[k] + t[bc]),
                 0x04..0x08 => lanes(&|k| s[k] - t[bc]),
-                0x08..0x0C => lanes(&|k| acc[k] + sbc[k]),
-                0x0C..0x10 => lanes(&|k| acc[k] - sbc[k]),
+                0x08..0x0C => lanes(&|k| acc[k] + sbc(k)),
+                0x0C..0x10 => lanes(&|k| acc[k] - sbc(k)),
                 0x10..0x14 => lanes(&|k| py_max(s[k], t[bc])),
                 0x14..0x18 => lanes(&|k| py_min(s[k], t[bc])),
                 0x18..0x1C => lanes(&|k| s[k] * t[bc]),
@@ -118,19 +121,19 @@ impl Machine<'_> {
                 0x1E => lanes(&|k| s[k] * iv),
                 0x1F => lanes(&|k| py_min(s[k], iv)),
                 0x20 => lanes(&|k| s[k] + q),
-                0x21 => lanes(&|k| acc[k] + sq[k]),
+                0x21 => lanes(&|k| acc[k] + sq(k)),
                 0x22 => lanes(&|k| s[k] + iv),
-                0x23 => lanes(&|k| acc[k] + si[k]),
+                0x23 => lanes(&|k| acc[k] + si(k)),
                 0x24 => lanes(&|k| s[k] - q),
-                0x25 => lanes(&|k| acc[k] - sq[k]),
+                0x25 => lanes(&|k| acc[k] - sq(k)),
                 0x26 => lanes(&|k| s[k] - iv),
-                0x27 => lanes(&|k| acc[k] - si[k]),
+                0x27 => lanes(&|k| acc[k] - si(k)),
                 0x28 => lanes(&|k| s[k] + t[k]),
-                0x29 => lanes(&|k| acc[k] + st[k]),
+                0x29 => lanes(&|k| acc[k] + st(k)),
                 0x2A => lanes(&|k| s[k] * t[k]),
                 0x2B => lanes(&|k| py_max(s[k], t[k])),
                 0x2C => lanes(&|k| s[k] - t[k]),
-                0x2D => lanes(&|k| acc[k] - st[k]),
+                0x2D => lanes(&|k| acc[k] - st(k)),
                 0x2E => {
                     // VOPMSUB
                     let cross = [
@@ -160,8 +163,8 @@ impl Machine<'_> {
         match op2 {
             0x00..0x04 => put_acc(self, lanes(&|k| s[k] + t[bc])),
             0x04..0x08 => put_acc(self, lanes(&|k| s[k] - t[bc])),
-            0x08..0x0C => put_acc(self, lanes(&|k| acc[k] + sbc[k])),
-            0x0C..0x10 => put_acc(self, lanes(&|k| acc[k] - sbc[k])),
+            0x08..0x0C => put_acc(self, lanes(&|k| acc[k] + sbc(k))),
+            0x0C..0x10 => put_acc(self, lanes(&|k| acc[k] - sbc(k))),
             0x10..0x14 => {
                 // VITOF
                 let sh = [0, 4, 12, 15][(op2 - 0x10) as usize];
@@ -180,23 +183,23 @@ impl Machine<'_> {
                 });
                 put_bits(self, ft, words);
             }
-            0x18..0x1C => put_acc(self, sbc),
+            0x18..0x1C => put_acc(self, lanes(&|k| sbc(k))),
             0x1C => put_acc(self, lanes(&|k| s[k] * q)),
             0x1D => put_bits(self, ft, sb.map(|w| w & !SIGN)),
             0x1E => put_acc(self, lanes(&|k| s[k] * iv)),
             0x20 => put_acc(self, lanes(&|k| s[k] + q)),
-            0x21 => put_acc(self, lanes(&|k| acc[k] + sq[k])),
+            0x21 => put_acc(self, lanes(&|k| acc[k] + sq(k))),
             0x22 => put_acc(self, lanes(&|k| s[k] + iv)),
-            0x23 => put_acc(self, lanes(&|k| acc[k] + si[k])),
+            0x23 => put_acc(self, lanes(&|k| acc[k] + si(k))),
             0x24 => put_acc(self, lanes(&|k| s[k] - q)),
-            0x25 => put_acc(self, lanes(&|k| acc[k] - sq[k])),
+            0x25 => put_acc(self, lanes(&|k| acc[k] - sq(k))),
             0x26 => put_acc(self, lanes(&|k| s[k] - iv)),
-            0x27 => put_acc(self, lanes(&|k| acc[k] - si[k])),
+            0x27 => put_acc(self, lanes(&|k| acc[k] - si(k))),
             0x28 => put_acc(self, lanes(&|k| s[k] + t[k])),
-            0x29 => put_acc(self, lanes(&|k| acc[k] + st[k])),
-            0x2A => put_acc(self, st),
+            0x29 => put_acc(self, lanes(&|k| acc[k] + st(k))),
+            0x2A => put_acc(self, lanes(&|k| st(k))),
             0x2C => put_acc(self, lanes(&|k| s[k] - t[k])),
-            0x2D => put_acc(self, lanes(&|k| acc[k] - st[k])),
+            0x2D => put_acc(self, lanes(&|k| acc[k] - st(k))),
             0x2E => put_acc(self, [s[1] * t[2], s[2] * t[0], s[0] * t[1], 0.0]),
             0x2F | 0x3B => {}
             0x30 => put_bits(self, ft, sb),
