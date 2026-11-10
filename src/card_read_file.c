@@ -1,4 +1,4 @@
-/* card_read_file 0x1a2058: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 64 words, original 63; everything matches but the retry loop's exit: the original branches from the status `bgez` to a single `result = status` block with the loop's `--tries` in its delay slot, ours fills that delay slot with a copy of the assignment and branches past it).
+/* card_read_file 0x1a2058: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
  *
  * Reads size bytes from the open file into buffer: asserts a port is open (CurrentPort>=0, line 947), refreshes the
  * status, and when the handle is valid and the slot's flag 4 is set calls sceMcRead (retrying, finishing with
@@ -9,6 +9,8 @@
 
 int card_read_file(CardObject *card, void *buffer, int size)
 {
+    int got;   /* the read's result, tested through a copy: tested as `status` itself, the loop's exit goes
+                  another way round (decomp-permuter, 2026-11-10) */
     int status;
     int result;
     int handle, tries;
@@ -24,7 +26,8 @@ int card_read_file(CardObject *card, void *buffer, int size)
         tries = card->retries;
         do {
             status = sceMcRead(handle, buffer, size);
-            if (status >= 0)
+            got = status;
+            if (got >= 0)
                 sceMcSync(0, 0, &status);
         } while (status < 0 && --tries != 0);
         result = status;
