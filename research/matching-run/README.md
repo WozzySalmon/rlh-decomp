@@ -127,6 +127,14 @@ left in this range is mostly register allocation and the scheduler's interleave 
 falls through into case 3's body (lead, verified: +0x1cc and +0x258 both branch to +0x268, case 3's code after its
 first load, which the delay slots copy), so a stat 0..2 command also sets a damage factor when one is found.
 
+**Round 10 (2026-11-09), batches 095-104: 1 of 20 match, 17 closer** (`mpps_load`; `footprint_add` 279 to 33,
+`movie_subtitle_font_load` 265 to 72, `sound_iop_report_handler` 343 to 97, `boss58_phase_attack` 303 to 109); no
+header changes (batch 100's `void actor_send_message` is the trial's open question: `light_init` uses the result;
+batch 103's `unsigned int colour` and batch 104's `unsigned char alpha` change no count). First-pass faults fixed on
+the way: `smoke_trail_emit` made its third velocity component a copy of the second (it is a third `rand_bell`),
+`debug_draw_box`'s index array is 24 shorts, not 12 (the file wrote past it), `ingame_menu_text_init` read 20 slots
+before filling them, and `iris_door_build_mesh` takes the uv's x from v[2].
+
 ## The lead, after each round
 
 1. `match_check.py` on every file whose header says MATCH (all rounds so far): all must still match, since a

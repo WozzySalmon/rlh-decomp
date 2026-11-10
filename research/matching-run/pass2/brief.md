@@ -99,6 +99,11 @@ and close to the original, with what still differs on its first line. **Your job
 - **Dead locals and dead stores the original has** (a frame's unused `RwV3d`s, a store never read) keep its frame size
   and slots: keep them (`debug_draw_sphere`, `movie_frame_upload_and_draw`).
 - **A branch from one case into another case's body** is a missing `break` in the original: check the target.
+- **A `memcpy` of a constant size is inlined** (as `ldl`/`ldr` words); the original's call needs the size in a named
+  local (`mpps_load`, `movie_subtitle_font_load`).
+- **Runs of stores in an initialiser** may need the reverse of the original's order: the scheduler can emit blocks back
+  to front (`footprint_add`); try both.
+- **match_check counts the original's words that ours never reaches**; `cmp.py`'s "differ in place" is not the score.
 
 ## The rules (the gate fails your batch on any of these)
 
