@@ -1,4 +1,5 @@
-/* screen36_draw 0x17b1d0: draws the message box (shared by screens 0x24
+/* screen36_draw 0x17b1d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the group's clump is read through model_records, the offset the original's code shows).
+ * Draws the message box (shared by screens 0x24
  * and 0x25): runs its draw callback if it has one, the box model (group
  * 323), then, while the box is active, its text in the clip x 285-538
  * and the prompt: "More" while text remains, else the Yes / No prompt
@@ -17,7 +18,7 @@ void screen36_draw(void)
         ((void (*)(int))message_box.fourth)(1);
         view_clear_depth();
     }
-    ui_model_render(&message_box.matrix, model_groups[323].clump, 0);
+    ui_model_render(&message_box.matrix, model_records[323].clump, 0);
     if (message_box.first_copy) {
         if (message_box.zero_08) {
             message_box.zero_08 = 0;
