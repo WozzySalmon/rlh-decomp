@@ -1,4 +1,5 @@
-/* sound_duck_release 0x156150: a sound of group `slot` ends: the reverse of
+/* sound_duck_release 0x156150: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the mask shift is a signed one, as the original's srav).
+ * A sound of group `slot` ends: the reverse of
  * sound_duck_apply: duck -= duck_amount, and the other groups' sounds get
  * volume min(duck, 0) + 6 over release_ramp/30 s (verified). */
 #include "sound.h"
@@ -20,7 +21,7 @@ void sound_duck_release(int slot)
     for (g = 0; g < 32; g++) {
         int duck, level, ramp;
 
-        if (!((rule->duck_mask >> g) & 1) || g == slot)
+        if (!(((int)rule->duck_mask >> g) & 1) || g == slot)   /* signed shift, as the original's srav (verified) */
             continue;
         duck = sound_groups[g].duck - rule->duck_amount;
         sound_groups[g].duck = duck;
