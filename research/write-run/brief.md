@@ -49,6 +49,13 @@ A strict script judges the result (`research/matching-run/gate.py`), so only wha
    On DIFFERS it names the update and the memory that differed: your C does something the original doesn't. Find
    it in the disassembly and fix it (a swapped field, a wrong constant, a missed store, a float literal's last
    digit), and run it again. A file that is never SAME isn't taken: say so in your results.
+   **"The DMA sent other data this update"** (from 2026-11-12 the check also compares every packet the draw pass
+   sends, and the scratchpad): run `python3 scripts/dma_diff.py src/NAME.c --state CASE --update N` (the case and
+   update swap_check named) to see the words that differ, where they are, and both values. Then find which store
+   of yours wrote that word. (A pointer that differs, a stack address against a heap one, means your C passes a
+   local where the original passes a record, or the reverse.)
+   Run it on one or two cases first (`--state CASE --updates 60`): with `--jobs 4` the whole set takes long
+   while other helpers run. The lead reruns every file at 600 updates.
 7. The code must build (never BROKEN) and must be a correct reading of the function, not only something that
    happens to pass.
 
@@ -87,6 +94,7 @@ Unlike the matching passes, this run adds code, so it may add declarations. **On
   gp-relative data is allowed, as `include/rlh.h` says, and `static` helpers.)
 - **Never write Ghidra's names** (`FUN_...`, `DAT_...`, `LAB_...`, `PTR_...`) in code or comments: name the thing.
 - **Never `"+r"` in inline asm.** Never paste the original's instructions as inline asm.
+  An instruction this compiler can't produce from C (VU0's macro ops, the MMI packs such as `pexew`/`ppacw`, `pcpyld`) is written as a short inline asm block doing just that operation, as the game's own source must have (the lead, 2026-11-12; about 100 files already do it for VU0). The ban is on pasting ordinary instructions to force a match.
 - Never touch `../run_like_hell_bevy` (reading it is fine), any savestate, or `../RLH work`.
 
 ## Before you reply

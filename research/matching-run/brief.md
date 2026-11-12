@@ -85,6 +85,7 @@ The trial's rules (its README, "Compiler rules learned") work: read them before 
   function differs.
 - The original sometimes reads a register its caller left: inline asm may read it (as
   `src/camera_set_view_window.c` does), noted; never paste the original's instructions as asm.
+  An instruction this compiler can't produce from C (VU0's macro ops, the MMI packs such as `pexew`/`ppacw`, `pcpyld`) is written as a short inline asm block doing just that operation, as the game's own source must have (the lead, 2026-11-12; about 100 files already do it for VU0). The ban is on pasting ordinary instructions to force a match.
 - `debug_printf` and friends: write the call as the original makes it.
 - In inline asm, give every output its own operand (`"=&r"(scratch)` for a temporary): never `"+r"`. GCC 2.9's
   reload fails on an in-out operand ("impossible register constraint") at random, when any header text before the

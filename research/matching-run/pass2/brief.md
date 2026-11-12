@@ -129,6 +129,7 @@ counts the original's words ours never reaches; `cmp.py`'s "differ in place" is 
   helpers.)
 - **Never write Ghidra's names** (`FUN_...`, `DAT_...`, `LAB_...`, `PTR_...`) in code or comments.
 - **Never `"+r"` in inline asm.** Never paste the original's instructions as inline asm to force a match.
+  An instruction this compiler can't produce from C (VU0's macro ops, the MMI packs such as `pexew`/`ppacw`, `pcpyld`) is written as a short inline asm block doing just that operation, as the game's own source must have (the lead, 2026-11-12; about 100 files already do it for VU0). The ban is on pasting ordinary instructions to force a match.
 - Never touch `../run_like_hell_bevy` (reading its `docs/research/function-notes.tsv` is fine) or any savestate.
 
 ## When a header is the problem
