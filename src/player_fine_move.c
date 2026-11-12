@@ -1,10 +1,10 @@
-/* player_fine_move 0x13d320: the small steps and turns of the stick: picks the left / right turn or walk state from the buttons and turns the player by his turn rate times 1/4 (1/2 with bit 1). */
+/* player_fine_move 0x13d320: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written; turn is declared before step, which puts its 0.0 constant first). The small steps and turns of the stick: picks the left / right turn or walk state from the buttons and turns the player by his turn rate times 1/4 (1/2 with bit 1). */
 #include "player.h"
 
 void player_fine_move(Player *p, int flags)
 {
-    float step = 0.25f;
     float turn = 0.0f;
+    float step = 0.25f;
 
     if (flags & 2)
         step = 0.5f;
