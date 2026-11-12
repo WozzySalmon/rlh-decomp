@@ -1,4 +1,4 @@
-/* boss_bfg_phase2 0x10d9f0: UNCHECKED (match_check.py: NO MATCH, 481 words differ, ours 715 words, original 716; the states, calls, constants, frame layout and block order match, and the first 0xbc bytes and most of the rest are the original's apart from register numbers; what differs is a one-word shift from state 16's block that sets the move target (the original loads the health into a1 inside the block, ours in the branch's delay slot), the order of case 0's stores, and the scheduling of the loads of other files' globals).
+/* boss_bfg_phase2 0x10d9f0: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 716 words, original 716; the states, calls, constants and frame layout match, and so do the shared reset block of states 26 and 27 and state 25's clip test; what differs is where the scheduler puts a few loads and stores: state 0's last three stores, state 16's aim-at copy of the target position, the cfc2 result of the three distance copies (a0 here, v0 in the original), and state 39's direction block and last_pos stores).
  * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -15,8 +15,9 @@
  *      54, state 27, repeats = its word 11.
  *  26  clip 91 repeats; when done and out of repeats: target = player, state 16, move timer 5 s; on the event frame
  *      the weapon is told 1; near the player (under 4): state 38; else turns to the target.
- *  27  clip 54: on the event frame tells the weapon 1 and counts the repeats down (at 0: clip 1, as state 26 ends);
- *      near the player: state 38.
+ *  27  clip 54: on the event frame tells the weapon 1 and counts the repeats down (at 0: clip 1, as state 26 ends,
+ *      then the same target/state/timer block, which state 27 jumps into: one block, verified); near the player:
+ *      state 38.
  *  38  turns to the player; then clip 141, state 39.
  *  39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when within 4; else asks him 113
  *      and, within 4, pushes him back; state 22 (run timer 2 s) or 17 when the clip is done.
@@ -116,10 +117,10 @@ int boss_bfg_phase2(Creature *creature)
     case 0:
         self->flags &= 0xfeffffff;
         *(int *)(block + 0xf0) = 16;
+        boss_bfg2_health_floor = ACTOR_HEALTH(self) - 1500;
         boss_bfg_target = controlled_actor;
         boss_bfg2_move_timer = 5.0f;
         boss_bfg2_phase_timer = 30.0f;
-        boss_bfg2_health_floor = ACTOR_HEALTH(self) - 1500;
         boss_bfg2_aim_mode = rand_bell() < 0.0f ? 1 : 2;
         send_message(*(Actor **)(block + 0x74), self, 141, (int)&boss_bfg2_aim_mode, 0);
         /* fall through */
@@ -147,7 +148,9 @@ int boss_bfg_phase2(Creature *creature)
                 COPY_POS(32, boss_nearest_target);
                 COPY_POS(48, controlled_actor);
                 boss_bfg_aim_at(V(64), creature, V(32), V(48), *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
-                { RwV3d *mt_ = &MOVE_TARGET(self); mt_->x = frame[16]; mt_->y = frame[17]; mt_->z = frame[18]; }
+                /* y, x, z rather than x, y, z: this order is what makes GCC fill the jump's delay slot with the z
+                 * store and keep the end test's health load in this block, as the original's code has it (verified). */
+                { RwV3d *mt_ = &MOVE_TARGET(self); mt_->y = frame[17]; mt_->x = frame[16]; mt_->z = frame[18]; }
             }
         } else if (boss_bfg2_phase_timer <= 0.0f || !(boss_bfg2_health_floor < ACTOR_HEALTH(self))) {
             *(int *)(block + 0xf0) = 25;
@@ -171,9 +174,12 @@ int boss_bfg_phase2(Creature *creature)
             if (--boss_bfg2_repeats != 0) {
                 actor_start_clip(self, 91, 18);
             } else {
-                boss_bfg_target = controlled_actor;
+            /* State 27's last repeat jumps here too: one block in the original (both branches reach +0x458), so
+             * one label in the source (verified). Its statements are in the original's order. */
+bfg2_reset:
                 *(int *)(block + 0xf0) = 16;
                 boss_bfg2_move_timer = 5.0f;
+                boss_bfg_target = controlled_actor;
             }
         } else if (actor_clip_on_event_frame(self)) {
             send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
@@ -189,9 +195,7 @@ int boss_bfg_phase2(Creature *creature)
             send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
             if (boss_bfg2_repeats <= 0) {
                 actor_start_clip(self, 1, 17);
-                boss_bfg_target = controlled_actor;
-                *(int *)(block + 0xf0) = 16;
-                boss_bfg2_move_timer = 5.0f;
+                goto bfg2_reset;
             }
         } else if (({ float *t_ = (float *)V(64); distance_slots(V(0), V(16), V(32), V(48), t_); }) < 4.0f) {
             *(int *)(block + 0xf0) = 38;
@@ -219,8 +223,8 @@ int boss_bfg_phase2(Creature *creature)
         } else {
             send_message(controlled_actor, self, 113, (int)((char *)frame + 144), 0);
             if (*(int *)((char *)frame + 144) != 0) {
+                V(64)->y = V(48)->y - V(32)->y;   /* the original's store order, for its scheduler's layout */
                 V(64)->x = V(48)->x - V(32)->x;
-                V(64)->y = V(48)->y - V(32)->y;
                 V(64)->z = V(48)->z - V(32)->z;
                 dist = length_slots(V(64), V(80));
                 if (dist < 4.0f) {
@@ -258,15 +262,15 @@ int boss_bfg_phase2(Creature *creature)
         }
         break;
     case 25:
-        if (self->anim->clip == 229) {
-            boss_bfg2_phase_timer = boss_bfg2_phase_timer - 0.033333335f;
-            if (boss_bfg2_phase_timer <= 0.0f)
-                *(int *)(block + 0xf0) = 0;
-        } else {
+        if (self->anim->clip != 229) {
             self->flags |= 0x1000000;
             actor_start_clip(self, 229, 17);
             boss_bfg2_health_floor = ACTOR_HEALTH(self) - 1500;
             boss_bfg2_phase_timer = 10.0f;
+        } else {
+            boss_bfg2_phase_timer = boss_bfg2_phase_timer - 0.033333335f;
+            if (boss_bfg2_phase_timer <= 0.0f)
+                *(int *)(block + 0xf0) = 0;
         }
         actor_turn_toward_point(self, POSITION_OF(boss_bfg_target), 0);
         break;
