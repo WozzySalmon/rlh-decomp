@@ -208,7 +208,11 @@ void actor_set_owner(Actor *actor, Actor *owner);                    /* 0x192cb8
 Actor *actor_spawn_attached(Actor *parent, void *record);            /* 0x1933d8: returns the new actor */
 void actor_spawn_gib_burst(float scale, Actor *actor, RwV3d *position, int count);   /* 0x18d850 */
 void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
-int actor_take_damage(Actor *actor, Actor *source, int amount, int type);   /* 0x192eb0 */
+/* `armour` is the value the original reads from t0 when the actor has no armour record (0x192eec-0x192ef0: the
+ * load of the record's +2 happens in a branch-likely's delay slot, which is annulled when it is 0, so t0 keeps
+ * the caller's value); everyone but vermin_message passes 0 (verified: the jal delay slots of creature_on_hit,
+ * player_on_hit, npc_message). */
+int actor_take_damage(Actor *actor, Actor *source, int amount, int type, int armour);   /* 0x192eb0 */
 int actor_clip_done(Actor *actor);   /* 0x1920e0 */
 int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode);   /* 0x199b58 */
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: args inferred from camera_look_point's tail call; returns 1 when the joint was found, else 0 (verified: actor_send_message tests it) */

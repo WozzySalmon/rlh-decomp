@@ -194,9 +194,9 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         if ((int)behaviour->flags2 < 0)
             actor_send_message((Actor *)creature, blame, 0x66, 0, 0);
     } else if (hit->type == 11 || hit->type == 13) {
-        actor_take_damage((Actor *)creature, source, hit->damage, hit->type);
+        actor_take_damage((Actor *)creature, source, hit->damage, hit->type, 0);
     } else {
-        taken = actor_take_damage((Actor *)creature, source, hit->damage, hit->type);
+        taken = actor_take_damage((Actor *)creature, source, hit->damage, hit->type, 0);
         if (creature->flags2 & 0x200)
             creature->field_248 = 0.5f;
         else if (creature->field_240 > 0 && creature->state != STATE_HIT_FALL)

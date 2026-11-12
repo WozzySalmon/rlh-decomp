@@ -82,7 +82,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
 
     if (n->health <= 0)
         return;
-    taken = actor_take_damage(actor, sender, amount, type);
+    taken = actor_take_damage(actor, sender, amount, type, 0);
     if ((unsigned int)(n->kind - 0xc) >= 3)
         n->health = n->health + taken;
 

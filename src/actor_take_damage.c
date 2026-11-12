@@ -1,4 +1,4 @@
-/* actor_take_damage 0x192eb0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, armour has no initialiser (the original's t0 is unset without an armour record), and the type 0xb/0xd branch applies the damage and returns there, which is the original's health load after the call and its jump into the shared store).
+/* actor_take_damage 0x192eb0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, armour is a fifth argument (the original's t0, kept when there is no armour record), and the type 0xb/0xd branch applies the damage and returns there, which is the original's health load after the call and its jump into the shared store).
  * Takes `amount` of hit points off the actor
  * and returns what was taken (0 when it can't be hurt). Types 0xb and 0xd
  * are spread over updates (actor_damage_share_per_update), 0xe and hits
@@ -15,9 +15,8 @@
 #define ACTOR2_DOUBLE_ARMOUR 0x200     /* inferred */
 
 
-int actor_take_damage(Actor *actor, Actor *source, int amount, int type)
+int actor_take_damage(Actor *actor, Actor *source, int amount, int type, int armour)
 {
-    int armour;       /* open: the original leaves it unset (its t0) when there is no armour record */
 
     if (actor->flags & ACTOR_INVULNERABLE)
         return 0;

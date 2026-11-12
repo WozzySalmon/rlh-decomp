@@ -154,7 +154,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
         actor_play_sound(p->armour_sound, 0, 0, 0.0f, 0.0f, 0);
         p->saved_224 = p->saved_224 - 1;
     }
-    damage = actor_take_damage(actor, attacker, hit[0], hit[1]);
+    damage = actor_take_damage(actor, attacker, hit[0], hit[1], 0);
     hit[0] = damage;
     type = hit[1];
     if (damage == 0) {
