@@ -1,4 +1,4 @@
-/* matanim_load 0x150ea0: parses a section's material-animation data: per texture name it finds the material and reads the flip, frame, text, option, colour and link commands into the animation tables, until the "##: END" marker. */
+/* matanim_load 0x150ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a separate count local for the frame loop, copied from the frames just read, makes the copy after the blez and picks the original's s7/s8 for the two builder addresses). Parses a section's material-animation data: per texture name it finds the material and reads the flip, frame, text, option, colour and link commands into the animation tables, until the "##: END" marker. */
 #include "matanim.h"
 #include "mem.h"
 #include "system.h"
@@ -27,13 +27,15 @@ void matanim_load(char *stream, int section)
         matanim_cmd_set_flip_time(material, 1, section, matanim_stream_read_u32(stream));
         frames = matanim_stream_read_f32(stream);
         if (frames > 0) {
+            int count = frames;
+
             do {
                 name = matanim_stream_read_string(stream);
                 matanim_cmd_add_frame_texture(material, name);
                 mem_layer_push(0, 0);
                 mem_free_any(name);
                 mem_layer_pop(0);
-            } while (--frames != 0);
+            } while (--count != 0);
         }
         matanim_cmd_set_text_word(material, matanim_stream_read_u32(stream));
         name = matanim_stream_read_string(stream);
