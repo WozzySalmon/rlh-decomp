@@ -39,6 +39,14 @@ def spans(path):
     return out
 
 
+def excused(o, s):
+    """Whether swap_check's DMA log hashes both words as 0 (its DMA_MASK_AT ranges, near enough: the game's code
+    against the new code, or two stack addresses): a return address the game copied into a packet."""
+    o, s = struct.unpack("<I", o)[0], struct.unpack("<I", s)[0]
+    return (0x100000 <= o < 0x1EB748 and 0x02000000 <= s < 0x02100000) or \
+        all(0x020F0000 <= v < 0x021F0100 for v in (o, s))
+
+
 def where(at):
     return f"scratchpad 0x{0x70000000 + at - SPR_AT:x}" if SPR_AT <= at < SPR_AT + 0x4000 else f"RAM {at:#x}"
 
@@ -83,8 +91,9 @@ def main():
         for i in range(0, len(do), 4):
             if do[i:i + 4] != ds[i:i + 4] and shown < a.words:
                 fo, fs = struct.unpack_from("<f", do, i)[0], struct.unpack_from("<f", ds, i)[0]
+                note = " (a return address or a stack address: not counted)" if excused(do[i:i + 4], ds[i:i + 4]) else ""
                 print(f"  quad {i // 16} word {i % 16 // 4} ({where(at + i)}): original {do[i:i + 4][::-1].hex()} "
-                      f"({fo:.9g}), swapped {ds[i:i + 4][::-1].hex()} ({fs:.9g})")
+                      f"({fo:.9g}), swapped {ds[i:i + 4][::-1].hex()} ({fs:.9g}){note}")
                 shown += 1
     if len(orig) != len(swap):
         print(f"the chains differ in length: {len(orig)} spans against {len(swap)}")

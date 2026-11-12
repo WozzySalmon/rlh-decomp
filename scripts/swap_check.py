@@ -111,6 +111,10 @@ DMA_LOG_AT = 0x02216000                      # what the DMA channels were given 
 # transfer's data as it starts, then a count (the port's r5900 native/src/lib.rs, DMA_LOG_AT). A transfer ends as it
 # starts and the game reuses its buffers, so the memory after an update doesn't hold what was sent: a packet word
 # built wrong passed both compares above (2026-11-12, a deliberate fault in fx_static_node_render). Compared too.
+DMA_MASK_AT = DMA_LOG_AT + 16 + 2 * 1024 * 16  # after the log's records: values the log hashes as 0 (a count, then
+# [low, high) pairs; the port's r5900 DMA_MASK_AT). Set to the swapped code, old and new, and the stack: the game copies
+# a saved return address into data that it then sends (2026-11-12: weapon_message, a 660 KB upload holding one), and
+# that word can't be the same on the two machines; the RAM compare excuses it (return_addresses_alike).
 MAX_STEPS = 50_000_000
 MODE = 0x41045C                              # the front-end mode: 0 play, 2 a menu is up and the world waits
 CODE = (0x100000, 0x29C1AC)                  # game code to 0x1eb748, then the libraries
@@ -777,6 +781,10 @@ def replay(job):
     alike = set()
     olds = [(old, symbols.end(old)) for _, old in table.values()]
     back = {new: old for new, old in table.values()}
+    if DRAW:
+        masks = olds + [(CODE_AT, CODE_END), STACK_WINDOW]
+        for e in (orig, swap):
+            struct.pack_into(f"<I{2 * len(masks)}I", e.mem, DMA_MASK_AT, len(masks), *(v for m in masks for v in m))
     marks = bytes(orig.marks)
     # The two machines share nothing, and ctypes lets go of Python's lock while the machine runs: the swapped one's
     # update runs in a second thread beside the original's (2026-11-09; half the time of a replay with cores free).
