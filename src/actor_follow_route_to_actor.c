@@ -1,4 +1,5 @@
-/* actor_follow_route_to_actor 0x193da0: moves a creature along the path
+/* actor_follow_route_to_actor 0x193da0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since PREV takes the node before NODE takes next, with no local for the old node).
+ * Moves a creature along the path
  * graph toward `target`: picks its current node, runs to it, then routes
  * from there to the node nearest the target. Returns 1 while it has a way,
  * 0 when it has none or the next step is the same node (verified). */
@@ -23,10 +24,7 @@ int actor_follow_route_to_actor(Actor *actor, Actor *target)
         return 0;
     if (!next)
         return 0;
-    {
-        PathNode *old = ACTOR_ROUTE_NODE(actor);   /* the node it leaves, read before the store */
-        ACTOR_ROUTE_NODE(actor) = next;
-        ACTOR_ROUTE_PREV(actor) = old;
-    }
+    ACTOR_ROUTE_PREV(actor) = ACTOR_ROUTE_NODE(actor);
+    ACTOR_ROUTE_NODE(actor) = next;
     return 1;
 }
