@@ -1,4 +1,4 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 931 words differ, ours 961 words, original 982; every state is written and the first 0x6c bytes and the frame (0xd0, slots of 16 bytes) are the original's, but 21 words are missing and the shift puts every later word out of place: the original keeps reloading the distance temporaries after its first pointer-based store (as boss_pick_nearest_target), lays the stage test out as beq-to-body, and loads the negated right axis and the push terms in a different order per arm).
+/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 762 words differ, ours 961 words, original 982; every state and arm is written, and the first 0x6c bytes, the frame and the state 5 entry are the original's, but each of the three drags comes out 9 to 14 words shorter than the original's and the shift puts every later word out of place (the original reloads the push vector before adding, takes the last position's address, and lays out the attach tests as branch-likely inline where ours puts the non-attach arm out of line)).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * 0x24000000 (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
@@ -51,7 +51,9 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
 
     s0->x = a->x; s0->y = a->y; s0->z = a->z;
     s1->x = b->x; s1->y = b->y; s1->z = b->z;
-    ta->x = s0->x; ta->y = s0->y; ta->z = s0->z;
+    ta->x = s0->x; ta->y = s0->y;
+    __asm__ __volatile__("" : "+m"(*s0), "+m"(*s1));
+    ta->z = s0->z;
     tb->x = s1->x; tb->y = s1->y; tb->z = s1->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
@@ -72,24 +74,25 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
  * x loaded in each arm of the choice as the original does (verified: the order of its loads). */
 #define COPY_FORWARD(creature, dst, p, x) \
     do { \
-        if ((creature)->attach) { \
-            (p) = (RwV3d *)((char *)path_point_position((creature)->attach) + 32); \
+        if (!(creature)->attach) { \
+            (p) = (RwV3d *)((char *)(creature) + 128); \
             (x) = (p)->x; \
         } else { \
-            (p) = (RwV3d *)((char *)(creature) + 128); \
+            (p) = (RwV3d *)((char *)path_point_position((creature)->attach) + 32); \
             (x) = (p)->x; \
         } \
         (dst)->x = (x); (dst)->y = (p)->y; (dst)->z = (p)->z; \
+        __asm__ __volatile__("" : "+m"(*(dst))); \
     } while (0)
 
 /* The negated right axis: the attach matrix's first row, else the actor's (+0x60). */
 #define NEGATED_RIGHT(creature, dst, p) \
     do { \
-        if ((creature)->attach) { \
-            (p) = &path_point_position((creature)->attach)->right; \
+        if (!(creature)->attach) { \
+            (p) = &(creature)->back_axis; \
             (dst)->x = -(p)->x; (dst)->y = -(p)->y; (dst)->z = -(p)->z; \
         } else { \
-            (p) = &(creature)->back_axis; \
+            (p) = &path_point_position((creature)->attach)->right; \
             (dst)->x = -(p)->x; (dst)->y = -(p)->y; (dst)->z = -(p)->z; \
         } \
     } while (0)
@@ -144,8 +147,8 @@ int boss5a_update(Creature *creature, int stage)
         PHASE = 0;
     }
     boss57_last_stage = stage;
-    switch (stage) {
-    case 1:
+    if (stage != 1)
+        return 0;
     {
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     BOSS->x = p->x; BOSS->y = p->y; BOSS->z = p->z;
@@ -177,6 +180,8 @@ int boss5a_update(Creature *creature, int stage)
             PHASE = 9;
         else if (actor_clip_done(self))
             PHASE = 4;
+        else
+            actor_turn_toward_point(self, PLAYER, 0);
         break;
     case 4:
         if (boss_move_toward_target(creature, 1, 1, 1, 7.0f, 0)) {
@@ -185,7 +190,7 @@ int boss5a_update(Creature *creature, int stage)
                 actor_start_clip(self, 42, 17);
             creature->anim->rate = 1.5f;
             boss5a_timer = 2.0f;
-            boss5a_hit = 0;
+            goto clear_hit;
         }
         break;
     case 5:
@@ -216,8 +221,8 @@ int boss5a_update(Creature *creature, int stage)
                     mag = -creature->armor->field_08;
                 else
                     mag = creature->armor->field_08;
-                S(5)->x = mag * S(3)->x; S(5)->y = mag * S(3)->y; S(5)->z = mag * S(3)->z;
-                S(2)->x = S(5)->x; S(2)->y = S(5)->y; S(2)->z = S(5)->z;
+                S(2)->x = mag * S(3)->x; S(2)->y = mag * S(3)->y; S(2)->z = mag * S(3)->z;
+                S(5)->x = S(2)->x; S(5)->y = S(2)->y; S(5)->z = S(2)->z;
                 S(4)->x = S(4)->x + S(2)->x; S(4)->y = S(4)->y + S(2)->y; S(4)->z = S(4)->z + S(2)->z;
                 controlled_actor->last_pos.x = PLAYER->x;
                 controlled_actor->last_pos.y = PLAYER->y;
@@ -236,9 +241,9 @@ int boss5a_update(Creature *creature, int stage)
             boss_vu0_normalize_in_place(S(4));
             S(2)->x = S(4)->x; S(2)->y = S(4)->y; S(2)->z = S(4)->z;
             dot = S(2)->x * S(3)->x + S(2)->y * S(3)->y + S(2)->z * S(3)->z;
-            if (0.707f < (dot < 0.0f ? -dot : dot)) {
+            if (0.707f < __builtin_fabsf(dot)) {
                 if (dot < 0.0f) {
-                    S(2)->x = -S(2)->x; S(2)->y = -S(2)->y; S(2)->z = -S(2)->z;
+                    S(2)->x = -S(4)->x; S(2)->y = -S(4)->y; S(2)->z = -S(4)->z;
                     S(4)->x = S(2)->x; S(4)->y = S(2)->y; S(4)->z = S(2)->z;
                 }
                 p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
@@ -288,7 +293,7 @@ int boss5a_update(Creature *creature, int stage)
             if (actor_turn_toward_point(self, PLAYER, 0)) {
                 actor_start_clip(self, 75, 18);
                 PHASE = 10;
-                boss5a_hit = 0;
+                goto clear_hit;
             }
         }
         break;
@@ -346,10 +351,11 @@ int boss5a_update(Creature *creature, int stage)
         }
         break;
     }
+    goto tail;
+clear_hit:
+    boss5a_hit = 0;
+tail:
     boss5a_last_distance = dist;
     return 1;
-    }
-    default:
-        return 0;
     }
 }
