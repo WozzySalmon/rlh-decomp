@@ -1,4 +1,4 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 470 words differ, ours 459 words, original 480; the first 0x90 bytes match but for scheduling, then the order of the stores around the phase test and every later block differs: the reading of what it does is complete, the exact source forms (where the original keeps vec temporaries in the 0x110-byte frame) are not found).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 466 words differ, ours 456 words, original 480; the answer slot's address is now taken at the call as the original's is, but the first block's schedule still differs (it fills the attach branch's delay slot with the position pointer, ours with a later local) and every block after the phase test keeps a different register and store order: the reading of what it does is complete, the exact source forms are not found).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -101,7 +101,6 @@ void boss5c_attack(Creature *creature)
     RwV3d *p;
     float reach, radius, dist;
     Actor *found;
-    int *answer = (int *)&frame[64];
 
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     BOSS->x = p->x;
@@ -122,7 +121,7 @@ void boss5c_attack(Creature *creature)
     FORWARD->x = p->x;
     FORWARD->y = p->y;
     FORWARD->z = p->z;
-    actor_send_message(controlled_actor, self, 113, (int)answer, 0);
+    actor_send_message(controlled_actor, self, 113, (int)&frame[64], 0);
     if (*(int *)(block + 0xf0) == 3) {
         SCALED->x = FORWARD->x * 15.0f;
         SCALED->y = FORWARD->y * 15.0f;
@@ -199,7 +198,7 @@ void boss5c_attack(Creature *creature)
     self->up = START[1];
     self->forward = START[2];
     dist = distance_via(BOSS, PLAYER, V(0xe0), V(0xf0));
-    if (*answer)
+    if (*(int *)&frame[64])
         return;
     if (dist < 2.0f) {
         int *hit = (int *)&frame[48];
