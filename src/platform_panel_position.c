@@ -1,4 +1,4 @@
-/* platform_panel_position 0x1cd1b8: the world position of a platform's control panel (the model frame of id 10) into *out, returning 1; or its own position and 0 when it has no such frame. */
+/* platform_panel_position 0x1cd1b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two arms are an if/else and the copy is three float assignments, which gives the beql and the a0 base with the float copies). The world position of a platform's control panel (the model frame of id 10) into *out, returning 1; or its own position and 0 when it has no such frame. */
 #include "platform.h"
 
 int platform_panel_position(Actor *platform, RwV3d *out)
@@ -10,7 +10,12 @@ int platform_panel_position(Actor *platform, RwV3d *out)
         frame_world_position(frame, out);
         return 1;
     }
-    pos = platform->attach ? actor_target_position(platform->attach) : &platform->pos;
-    *out = *pos;
+    if (platform->attach)
+        pos = actor_target_position(platform->attach);
+    else
+        pos = &platform->pos;
+    out->x = pos->x;
+    out->y = pos->y;
+    out->z = pos->z;
     return 0;
 }
