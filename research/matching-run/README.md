@@ -159,9 +159,19 @@ limit (`429 GoUsageLimitError`) before finishing; the six files they had begun w
 partial edits are in `build/lead/failed_r11/`, not committed: no first line updated, two worse). These 17, the
 largest (405 to 5014 words off), have not had a second pass.
 
+**Round 11 again (2026-11-11), batches 105-118, after the limit reset: 1 of 17 match, 12 closer**, no header changes:
+`weapon_grip_table_init` matches (572 words: a pointer local per row's offset, then y before z in every vector);
+`boss_bfg_phase2` 481 to 82 (the move target's stores written y, x, z), `boss58_phase_hide` 482 to 266 (the jump
+table's empty cases 4 and 5), `broken_door_make_panel` 650 to 429, `fx_pipeline_node_render` 548 to 430,
+`strings_table_init` 5014 to 4549 (its 1026 stores checked to be the original's set), and seven more by 4 to 169.
+A first-pass fault fixed on the way: `fx_pipeline_node_render`'s texture reference quad is
+`{(ref << 32) | 0x50000000, 0}`. Open: `fx_mat_bridge` and `fx_pipeline_node_render` pack two colour quads with
+`mfc1`/`pexew`/`ppacw`, which this compiler never makes from C (the original's own inline asm, presumably); the
+brief bans the original's instructions as asm, so those wait for the owner. Batch 105's `player_scope_camera`
+"corrections" change no behaviour (register choice, a dead store, the same address by another name).
+
 **Where the second pass stands (2026-11-09): 935 of 1150 match**, 84 more than the first pass's 851 (the lead's
-header fixes from the helpers' proposals among them), and most of the rest are closer. Batches 001-104 are done;
-105-118 wait for the subscription's limit to reset (rerun them with the same brief and `gate.py`). Open, beyond
+header fixes from the helpers' proposals among them), and most of the rest are closer. Batches 001-118 are done (105-118 on 2026-11-11, above). Open, beyond
 those: an outer loop the original aligns yet leaves unoptimised (`grid_cell_init`, `script_effects_statics_init`;
 C++ is the untried route), `missile_heading_lamps`' shared store (17), `range_target_count`'s macro against
 `shooting_range_init` (22), and the near misses, 1 to 10 words off: `anim_reticle_pose`,

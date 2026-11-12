@@ -341,3 +341,18 @@ Asked for by the owner after a review of the workflow (done from big-boi, over s
   from the wrong start) is fixed. Left: a longer run of the 20 that came closer; the 131 more than 20 words off.
 - Proposed, **not decided**: play aimed at the 818's unreached branches (`research/status.md` lists them, the
   port's cited ones first).
+
+### 8. To the end of the functions (from 2026-11-11)
+
+The owner: "keep going till you reach the end of all functions or something huge comes up"; DeepSeek helpers
+first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Claude reset is in hand.
+
+- **Pass 2's round 11 again** (batches 105-118, the 17 largest): 1 match, 12 closer (`research/matching-run/README.md`).
+  1312 of 1503 files match.
+- **The writing run** (`research/write-run/`: `work.tsv`, `brief.md`, `results/`): the 149 functions with no C,
+  all reached by the replays, 54 batches `w01`-`w54` of neighbours. Each new file matches, or carries no verdict
+  and is SAME by `gate.py swap`. `gate.py` takes a batch `wNN`, allows the new files its list names, and merges two
+  trees' additions to one header (`--union`, a warning). `verdict.py --adopt FILE --why written` sets a new
+  file's MATCH. Tested by the lead with `camera_far` and `mem_free_any` (both MATCH).
+- **Then, the owner's order:** match the 818 the replays run only in part (closest first; the permuter on the
+  near misses), then a third pass on what still doesn't match.
