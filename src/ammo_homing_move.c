@@ -1,4 +1,4 @@
-/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 555 words differ, ours 560 words, original 577; a first translation of the four phases, the structure and calls are the original's, but the blocks differ by a few reload/forwarding words each so every offset after the first block is shifted). the step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from the words, meanings inferred):
+/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 442 words differ, ours 570 words, original 577; the head's copy, the dispatch and phase 3's shape now match; left: the register assignment (ours keeps fwd in registers where the original reloads 16/20/24(sp), and s3/s5 differ from the original's r and out) and the order of independent stores inside phases 0, 2 and 3, where ours is 7 words shorter). the step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from the words, meanings inferred):
  *  0 approach: steer at the tangent point AMMO_AIM_POINT (the point heading + 10 x forward leads to), step = unit direction x speed / 30, turning the model when flag 0x100; once the point is within 1 unit in x and z, phase 1.
  *  1 circle the homing target (record +0x94) at the average of its radius floats (+0x14, +0x18) on its centre, height from +0x1c, +0x20; then, if the real target (AMMO_TARGET) is within 30 degrees ahead (cos 0.866) and the line to it is clear of the world, phase 2 and the closest distance resets.
  *  2 attack: ammo_steer_to_target's step; within 15 units and heading within 0.9995 of the target, phase 3; and while it is closing keeps the closest distance, ending its life (life_frames = 0) once within the record's f30 and receding.
@@ -79,7 +79,9 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
     RwV3d u __attribute__((aligned(16)));
     RwV3d e __attribute__((aligned(16)));
     RwV3d g __attribute__((aligned(16)));
-    RwV3d *p, *pw, *pe, *pg;
+    RwV3d *p, *q, *ap;   /* the other vector pointers are declared in the case that uses them: one declared out
+                          * here stays live across the switch and takes a saved register the original gives to
+                          * the record and to `out` */
     float k, len, dist, h;
 
     if (ammo->attach)
@@ -89,19 +91,33 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
     pos.x = p->x;
     pos.y = p->y;
     pos.z = p->z;
-    if (ammo->attach)
-        p = (RwV3d *)((char *)path_point_position(ammo->attach) + 32);
-    else
+    /* The original reads the first word through the unadjusted pointer (32(v0) / 128(s1), then addiu v0,
+     * in the join branch's delay slot), so the load is in each arm and only the pointer becomes common. */
+    if (ammo->attach) {
+        q = path_point_position(ammo->attach);
+        fwd.x = ((RwV3d *)((char *)q + 32))->x;
+        p = (RwV3d *)((char *)q + 32);
+    } else {
+        fwd.x = ammo->forward.x;
         p = &ammo->forward;
-    fwd.x = p->x;
+    }
     fwd.y = p->y;
     fwd.z = p->z;
+    /* Says the copy is in memory here. Without it the compiler moves the phase load (lw v1,624) and the
+     * constant 1 up into the middle of the copy and puts the pending store in the first test's delay slot;
+     * the original copies all three, then tests, and fills the delay slot from case 1's first word. */
+    __asm__ __volatile__("" : : "m"(fwd));
 
     switch (AMMO_ACTOR_0X270(ammo)) {
-    case 0:
-        aim.x = AMMO_AIM_POINT(ammo).x - pos.x;
-        aim.y = AMMO_AIM_POINT(ammo).y - pos.y;
-        aim.z = AMMO_AIM_POINT(ammo).z - pos.z;
+    case 0: {
+        RwV3d *pw;
+
+        /* Through the struct's address the original builds s1+640 once and reads y and z off it (4(v0),
+         * 8(v0)) while x stays folded into the base (640(s1)); and it subtracts y and z before x. */
+        ap = &AMMO_AIM_POINT(ammo);
+        aim.y = ap->y - pos.y;
+        aim.z = ap->z - pos.z;
+        aim.x = ap->x - pos.x;
         w.x = fwd.x * 10.0f;
         w.y = fwd.y * 10.0f;
         w.z = fwd.z * 10.0f;
@@ -128,7 +144,9 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         if (fabsf(aim.x) < 1.0f && fabsf(aim.z) < 1.0f)
             AMMO_ACTOR_0X270(ammo) = 1;
         break;
+    }
     case 1: {
+        RwV3d *pw, *pe, *pg;
         Actor *target = r->homing_target;
         char *tr = (char *)target + 360;
         float ratio;
@@ -219,12 +237,15 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         }
         break;
     }
-    case 2:
+    case 2: {
+        RwV3d *pe, *pg;
+
         ammo_steer_to_target(&aim, ammo);
         step.x = aim.x;
         step.y = aim.y;
         step.z = aim.z;
         actor_send_message(AMMO_TARGET(ammo), ammo, 126, (int)&aim, 0);
+        /* Dead here (nothing reads t afterwards), but the original stores it in this phase too, so it stays. */
         t.x = aim.x - pos.x;
         t.y = aim.y - pos.y;
         t.z = aim.z - pos.z;
@@ -259,7 +280,10 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         else
             homing_closest_distance = dist;
         break;
-    case 3:
+    }
+    case 3: {
+        RwV3d *pe, *pg;
+
         k = r->speed * 0.033333335f;
         r->speed = r->speed + k;
         step.x = k * fwd.x;
@@ -269,6 +293,10 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         aim.y = step.y;
         aim.z = step.z;
         actor_send_message(AMMO_TARGET(ammo), ammo, 126, (int)&aim, 0);
+        /* Dead here (nothing reads t afterwards), but the original stores it in this phase too, so it stays. */
+        t.x = aim.x - pos.x;
+        t.y = aim.y - pos.y;
+        t.z = aim.z - pos.z;
         w.z = aim.z;
         u.x = pos.x;
         u.y = pos.y;
@@ -288,6 +316,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         else
             homing_closest_distance = dist;
         break;
+    }
     }
     out->x = step.x;
     out->y = step.y;
