@@ -1,4 +1,5 @@
-/* player_find_lock_target 0x13b060: picks the creature the player locks onto: the one in the narrow cone, or the wide one when the narrow is far (twice) away; mode bit 0 set uses the wide cone only. */
+/* player_find_lock_target 0x13b060: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the distances take the position ternaries inline as vec3_distance's arguments (each from pointer its own temporary, so the player's comes back in s2 and the second in s1), the main path as an if (narrow && wide) body so it is the fall-through with the narrow ? narrow : wide tail after it, and the wide search's 999.9f corrected from 999.8f (the disassembly's 0x4479f99a)).
+ * Picks the creature the player locks onto: the one in the narrow cone, or the wide one when the narrow is far (twice) away; mode bit 0 set uses the wide cone only. */
 #include "player.h"
 #include "path.h"
 
@@ -15,21 +16,19 @@ Actor *player_find_lock_target(Player *p, Actor *prefer, int mode, int flag)
         return actor_find_target(&p->actor, 4, prefer, mode, 180.0f, range);
     if ((mode ^ 1) & 1) {
         float d_narrow, d_wide;
-        RwV3d *from, *a, *b;
 
         narrow = actor_find_target(&p->actor, 4, prefer, mode, 180.0f, range);
         wide = actor_find_target(&p->actor, 4, prefer, mode, 360.0f, range);
-        if (narrow == 0 || wide == 0)
-            return narrow ? narrow : wide;
-        from = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
-        a = narrow->attach ? actor_target_position(narrow->attach) : &narrow->pos;
-        d_narrow = vec3_distance(from, a);
-        from = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
-        b = wide->attach ? actor_target_position(wide->attach) : &wide->pos;
-        d_wide = vec3_distance(from, b);
-        if (d_wide + d_wide < d_narrow)
-            return wide;
-        return narrow;
+        if (narrow != 0 && wide != 0) {
+            d_narrow = vec3_distance(p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos,
+                narrow->attach ? actor_target_position(narrow->attach) : &narrow->pos);
+            d_wide = vec3_distance(p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos,
+                wide->attach ? actor_target_position(wide->attach) : &wide->pos);
+            if (d_wide + d_wide < d_narrow)
+                return wide;
+            return narrow;
+        }
+        return narrow ? narrow : wide;
     }
-    return actor_find_target(&p->actor, 4, prefer, mode, 360.0f, 999.8f);
+    return actor_find_target(&p->actor, 4, prefer, mode, 360.0f, 999.9f);
 }
