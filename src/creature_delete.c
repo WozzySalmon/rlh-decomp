@@ -1,25 +1,32 @@
-/* creature_delete 0x11ec38: tears a creature down: releases a vermin group (type 0x1f), deletes
+/* creature_delete 0x11ec38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the four fields read off the +0x168 data block's base built once into s1, and the weapon in a local assigned after the vermin release so it stays in a0).
+ * Tears a creature down: releases a vermin group (type 0x1f), deletes
  * the weapon it holds, leaves its formation, spawns its death effect, clears its partner's word
- * in state 0x4000007, extinguishes its fire and gives back the live-creature count (verified: it reads and decrements creature_live_count, gp-relative). */
+ * in state 0x4000007, extinguishes its fire and gives back the live-creature count (verified: it
+ * reads and decrements creature_live_count, gp-relative). The fields it reads off the +0x168 data
+ * block are reached through that block's base, which the original builds once (verified). */
 #include "creature.h"
 #include "gameplay.h"
 
 void creature_delete(Creature *creature)
 {
+    char *data = ACTOR_DATA(creature);
+    Actor *weapon;
     void *entry;
 
     if (creature->type == 0x1f)
         creature_release_vermin(creature);
-    if (creature->weapon) {
-        actor_delete(creature->weapon);
-        creature->weapon = 0;
+    weapon = *(Actor **)(data + 0x74);
+    if (weapon) {
+        actor_delete(weapon);
+        *(Actor **)(data + 0x74) = 0;
     }
-    if (creature->formation_index >= 0)
+    if (*(int *)(data + 0xc8) >= 0)
         formation_leave(creature);
-    if (creature->link && (creature->link->actor->flags2 & CREATURE2_SHAKE_QUEUED))
+    if (*(CreatureLink **)(data + 0xe4)
+        && (*(CreatureLink **)(data + 0xe4))->actor->flags2 & CREATURE2_SHAKE_QUEUED)
         creature_death_spawn(creature);
-    if (creature->state == 0x4000007 && creature->partner)
-        creature->partner[3] = 0;
+    if (creature->state == 0x4000007 && *(int **)(data + 0xd4))
+        (*(int **)(data + 0xd4))[3] = 0;
     entry = 0;
     if (creature_burn_find(creature, &entry))
         creature_extinguish(entry);
