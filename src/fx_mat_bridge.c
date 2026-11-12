@@ -1,4 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 418 words differ, ours 541 words, original 553; the packet, the calls and the frame (272) are the original's and the quads are fused to pcpyld / sq / lq as the original's are, but the registers of the temporaries rotate from the first push (the original's cursor is in v1 and its data in v0, ours the reverse), so most words differ; the stack-slot and branch layout is the same).
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 404 words differ, ours 537 words, original 553; the push word is now in v0 and the cursor in v1 at every push as the original's are, and the constants build as its dli does, but the original packs the second colour quad into a register (mfc1 / pexew / ppacw, asm this compiler cannot emit from C) where ours goes through the stack, so every word after it shifts; the frame, the calls and the branch layout are the same).
  * Material callback slot 5 of the effects material node: builds the VU1 packet of one effects-material object (verified from the words, roles inferred). Like fx_pipeline_node_render without the skin: a 20-quad packet (cnt tag; header quad; the colour quad, the material's four colour bytes as floats; three rows of the camera-relative matrix: the atomic's world matrix, its three axes normalised, times the transposed 3x3 of the camera's, with the material's first word and fx_matrix_word in the spare slots), then the draw state (alpha flag, GS quad with the instance's draw type, colour, vector and scale, the clipper-dependent mode quads, one of three tails by the instance's word at +0x40), the reference to the mesh's texture data when it changed, and closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1 does). */
 #include "renderware.h"
@@ -11,11 +11,14 @@
 
 typedef unsigned long long u64;
 
-/* 128-bit words of the packet. GCC has no operator that joins two 64-bit halves (the game's code used a pcpyld macro, as gs_push_alpha_1 does). */
+/* 128-bit words of the packet. GCC has no operator that joins two 64-bit halves (the game's code used a pcpyld
+ * macro, as gs_push_alpha_1 does). The joined word is pinned to $2: that is the register the original keeps it in
+ * at every one of its pushes, and no source form gives it (the allocator prefers the cursor's longer range); the
+ * cursor then takes v1, as the original's (verified: the original's pushes are all pcpyld v0 / sq v0,0(v1)). */
 typedef unsigned int u128 __attribute__((mode(TI)));
 #define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
 #define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
-#define PUSH_PAIR(LO, HI) do { u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
+#define PUSH_PAIR(LO, HI) do { register u128 _w asm("$2"); MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
 #define PUSH_FLOATS(X, Y, Z, W) do { float _x = (X), _y = (Y), _z = (Z), _w = (W); float *_f = (float *)dma_cursor; _f[0] = _x; _f[1] = _y; _f[2] = _z; _f[3] = _w; dma_cursor += 2; } while (0)
@@ -106,8 +109,7 @@ int fx_mat_bridge(void *instance_arg)
     PUSH_HI(0x6c0103fb01000404ULL);
     PUSH_FLOATS(((unsigned char *)instance)[0x44] * 0.0039215689f, ((unsigned char *)instance)[0x45] * 0.0039215689f, ((unsigned char *)instance)[0x46] * 0.0039215689f, ((unsigned char *)instance)[0x47] * 0.0019700117f);
     PUSH_HI(0x6c0103fc01000404ULL);
-    data = *(float **)((char *)instance + 0x3c);
-    PUSH_FLOATS(data[0] * 255.00002f, data[1] * 255.00002f, data[2] * 255.00002f, instance->scale);
+    PUSH_FLOATS((*(float **)((char *)instance + 0x3c))[0] * 255.00002f, (*(float **)((char *)instance + 0x3c))[1] * 255.00002f, (*(float **)((char *)instance + 0x3c))[2] * 255.00002f, instance->scale);
     PUSH_HI(0x6c0303fd01000404ULL);
     mode = instance->draw_flags & 7;
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
@@ -154,7 +156,7 @@ int fx_mat_bridge(void *instance_arg)
     }
     owner = **(FxBufferOwner ***)((char *)instance + 0x30);
     buffer = &owner->uses;
-    PUSH_PAIR(((u64)buffer[2] << 32) | 0x50000000, ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000);
+    PUSH_PAIR(((u64)owner->address << 32) | 0x50000000, ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000);
     PUSH_PAIR(0xf0000000, 0);
     rwsky_dma_open_packet(1, 0);
     DIntr();
