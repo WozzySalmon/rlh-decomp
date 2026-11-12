@@ -1,7 +1,8 @@
 """gate.py: the lead's checks after a round of helpers, as one command (2026-11-09, for the second pass).
 
     gate.py snapshot               before the helpers start (the checkout clean): records the state in build/gate/
-    gate.py batch NNN              a batch's functions as they are now (a helper's list; ones that match are skipped)
+    gate.py batch NNN              a batch's functions as they are now (a helper's list; ones that match are skipped);
+                                   a batch named wNN is the writing run's (research/write-run/work.tsv, from 2026-11-11)
     gate.py self SRC [SRC ...]     a helper's own check of its files (quick, safe while others work)
     gate.py check                  after they finish: everything below; exit 0 when nothing failed
     gate.py check --commit         then commits what passed (headers, then one commit per improved function, then
@@ -30,11 +31,17 @@
 After a `check --commit` the snapshot is taken again from the check itself (no second run), when the tree is clean.
 `check --commit` reuses the last `check`'s result when nothing changed since (the tree's fingerprint).
 
+The writing run (research/write-run/, from 2026-11-11) writes the functions that have no C yet, as new files: a new
+src file is allowed when the writing run's work list names it, and it must either match (its verdict on its first
+line, as any matching file) or carry no verdict and be SAME by `gate.py swap` (as a replay-checked file whose code
+changed). Its helpers may add to include/; a change there that moves another file's code fails, as before.
+
 What `check` fails on (everything the round's README sections had the lead check by hand):
-- a changed path outside src/*.c, include/*.h and research/matching-run/pass2/ (or a deleted or new src file); with
+- a changed path outside src/*.c, include/*.h, research/matching-run/pass2/ and research/write-run/ (or a deleted
+  src file, or a new one the writing run's work list doesn't name, or one with a NO MATCH verdict); with
   --lead, Markdown files (README.md, HANDOFF.md, research/**.md) too;
-- a replay-checked file (no `match_check.py` in it) whose built code changed (`linkhash.py`), unless `gate.py swap`
-  found it SAME as it is now; or any BROKEN file;
+- a replay-checked file (no `match_check.py` in it) whose built code changed (`linkhash.py`), or a new one, unless
+  `gate.py swap` found it SAME as it is now; or any BROKEN file;
 - a file that matched and doesn't now, or a changed file further off than before (WORSE);
 - a first line that says MATCH or NO MATCH wrongly, or, in a changed file, gives the wrong count or leaves the
   verdict's parenthesis open;
@@ -60,6 +67,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 SNAP = os.path.join(REPO, "build", "gate")
 PASS2 = os.path.join("research", "matching-run", "pass2")
+WRITE = os.path.join("research", "write-run")    # the writing run (2026-11-11): batches w01, w02, ...
+PASSES = (PASS2, WRITE)
+
+
+def pass_dir(batch):
+    return WRITE if batch.startswith("w") else PASS2
+
+
+def pass_label(batch):
+    return "the writing run" if batch.startswith("w") else "matching pass 2"
 PORT = os.environ.get("RLH_PORT") or os.path.normpath(os.path.join(REPO, "..", "run_like_hell_bevy"))
 os.chdir(REPO)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
@@ -203,20 +220,31 @@ def added_lines(path, new):
 
 
 def work_rows():
-    """[(batch, name, file, words)] from pass2/work.tsv."""
+    """[(batch, name, file, words)] from pass2/work.tsv and the writing run's work.tsv (words: "" there)."""
     rows = []
     for line in open(os.path.join(PASS2, "work.tsv")):
         f = line.rstrip("\n").split("\t")
         if len(f) >= 4 and f[0].isdigit():
             rows.append((f[0], f[2], f[3], f[4] if len(f) > 4 else ""))
+    wpath = os.path.join(WRITE, "work.tsv")
+    if os.path.exists(wpath):
+        for line in open(wpath):
+            f = line.rstrip("\n").split("\t")
+            if len(f) >= 4 and re.match(r"w\d+$", f[0]):
+                rows.append((f[0], f[2], f[3], ""))
     return rows
+
+
+def write_files():
+    """{file: batch} the writing run may create."""
+    return {f: b for b, _, f, _ in work_rows() if b.startswith("w")}
 
 
 def unfinished(src_changed):
     """{file: batch} for changed src files whose batch has no results file."""
     out = {}
     for b, _, f, _ in work_rows():
-        if f in src_changed and not os.path.exists(os.path.join(PASS2, "results", f"{b}.md")):
+        if f in src_changed and not os.path.exists(os.path.join(pass_dir(b), "results", f"{b}.md")):
             out[f] = b
     return out
 
@@ -300,7 +328,8 @@ def check(commit, model, lead=None):
                          "clean tree")
 
     changed = changed_paths()
-    src_changed, inc_changed, res_changed, doc_changed = [], [], [], []
+    src_changed, inc_changed, res_changed, doc_changed, src_new = [], [], [], [], []
+    allowed_new = write_files()
     for st, p in changed:
         if p.startswith("build/"):
             continue
@@ -308,17 +337,21 @@ def check(commit, model, lead=None):
             fails.append(f"{p}: deleted")
         elif p.startswith("src/") and p.endswith(".c"):
             if st == "??":
-                fails.append(f"{p}: a new src file (the second pass only changes existing ones)")
+                if p in allowed_new:
+                    src_new.append(p)
+                    src_changed.append(p)
+                else:
+                    fails.append(f"{p}: a new src file the writing run's work list doesn't name")
             else:
                 src_changed.append(p)
         elif p.startswith("include/") and p.endswith(".h"):
             inc_changed.append((st, p))
-        elif p.startswith(PASS2 + "/"):
+        elif any(p.startswith(d + "/") for d in PASSES):
             res_changed.append(p)
         elif lead and docs_path(p):
             doc_changed.append(p)
         else:
-            fails.append(f"{p}: changed outside src/, include/ and {PASS2}/" + ("" if lead else
+            fails.append(f"{p}: changed outside src/, include/, {PASS2}/ and {WRITE}/" + ("" if lead else
                          " (the lead's Markdown goes with --lead)"))
 
     for p in src_changed + [p for _, p in inc_changed]:
@@ -348,6 +381,17 @@ def check(commit, model, lead=None):
                 swapped.append(f)
             else:
                 fails.append(f"{f}: a replay-checked file's code changed: gate.py swap {f} (or undo)")
+        elif f in src_new and "match_check.py" not in open(f, errors="replace").read():
+            if rec.get(f, {}).get("key") == swap_key(f):
+                swapped.append(f)
+            else:
+                fails.append(f"{f}: a new file that doesn't match: gate.py swap {f} (it must be SAME)")
+    for f in src_new:
+        if f not in after_h:
+            fails.append(f"{f}: new, but linkhash.py built no code for it")
+        elif first_line_claim(f)[0] == "NO MATCH":
+            fails.append(f"{f}: a new file with a NO MATCH verdict: a written function that doesn't match carries "
+                         "no verdict (it is replay-checked: gate.py swap)")
 
     print("match_check over every verdict file...", flush=True)
     files = verdict_files()
@@ -397,7 +441,8 @@ def check(commit, model, lead=None):
     for key, (s, b, a) in sorted(status.items(), key=lambda kv: kv[1][0]):
         lines.append(f"  {s:10} {key}  ({b[0]} {b[1] or ''} -> {a[0]} {a[1] or ''})")
     for f in swapped:
-        lines.append(f"  SWAP SAME  {f}  (replay-checked, its code changed; gate.py swap found it SAME)")
+        lines.append(f"  SWAP SAME  {f}  (replay-checked, " + ("new" if f in src_new else "its code changed")
+                     + "; gate.py swap found it SAME)")
     n_match = sum(v[0] == "MATCH" for v in after.values())
     lines.append(f"\n{n_match} of {len(after)} match; headers changed: {len(inc_changed)}; results: {len(res_changed)}"
                  + (f"; docs: {len(doc_changed)}" if lead else ""))
@@ -407,6 +452,7 @@ def check(commit, model, lead=None):
     result = {"fingerprint": fp, "passed": not fails, "lead": bool(lead), "snapshot": state["head"],
               "when": datetime.datetime.now().isoformat(timespec="seconds"), "report": report,
               "status": status, "src": src_changed, "inc": inc_changed, "res": res_changed, "docs": doc_changed,
+              "new": src_new, "swapped": swapped,
               "match": after, "names": names}
     json.dump(result, open(last_path, "w"), indent=0)
     if fails:
@@ -433,7 +479,8 @@ def commit_and_snapshot(result, model, lead):
         print(f"committed {len(paths)} paths as one: {run(['git', 'log', '--oneline', '-1']).stdout.strip()}")
     else:
         status = {k: tuple(v) for k, v in result["status"].items()}
-        do_commits(status, result["src"], [tuple(x) for x in result["inc"]], result["res"], model)
+        do_commits(status, result["src"], [tuple(x) for x in result["inc"]], result["res"], model,
+                   result.get("new", []), result.get("swapped", []))
     if clean():
         write_state(head(), result["match"], result["names"], os.path.join(SNAP, "linkhash-after.txt"))
         print(f"snapshot at {head()[:7]}, from this check (no second run)")
@@ -445,7 +492,7 @@ def commit_and_snapshot(result, model, lead):
 
 
 def git_commit(msg, paths, model):
-    body = msg + f"\n\nWritten by a matching-run helper ({model}); checked by research/matching-run/gate.py.\n\n" \
+    body = msg + f"\n\nWritten by a helper ({model}); checked by research/matching-run/gate.py.\n\n" \
                  + COAUTHOR
     run(["git", "add", "--"] + paths)
     r = run(["git", "commit", "-q", "-m", body, "--"] + paths)
@@ -453,28 +500,43 @@ def git_commit(msg, paths, model):
         sys.exit(f"git commit failed for {paths}: {r.stderr}")
 
 
-def do_commits(status, src_changed, inc_changed, res_changed, model):
+def do_commits(status, src_changed, inc_changed, res_changed, model, src_new=(), swapped=()):
     n = 0
+    batch_of = {f: b for b, _, f, _ in work_rows()}
     if inc_changed:
-        git_commit("headers: matching pass 2's declarations", [p for _, p in inc_changed], model)
+        labels = sorted({pass_label(batch_of.get(f, "")) for f in src_changed}) or ["matching pass 2"]
+        git_commit(f"headers: {' and '.join(labels)}'s declarations", [p for _, p in inc_changed], model)
         n += 1
     keep = set()
+    for f in sorted(src_new):
+        if f in swapped:
+            name = os.path.basename(f)[:-2]
+            git_commit(f"{name}: written, SAME on the replays (swap_check.py --reaching), the writing run", [f], model)
+            keep.add(f)
+            n += 1
     for key, (s, b, a) in sorted(status.items()):
         f, name = key.split(" ")
         if f not in src_changed or f in keep:
             continue
-        if s == "NEW MATCH":
-            git_commit(f"{name}: MATCH (match_check.py), matching pass 2", [f], model)
+        if s == "NEW MATCH" and f in src_new:
+            git_commit(f"{name}: written, MATCH (match_check.py), the writing run", [f], model)
+        elif s == "NEW MATCH":
+            git_commit(f"{name}: MATCH (match_check.py), {pass_label(batch_of.get(f, ''))}", [f], model)
         elif s == "IMPROVED":
-            git_commit(f"{name}: closer, NO MATCH ({a[1]} words differ, was {b[1]}), matching pass 2", [f], model)
+            git_commit(f"{name}: closer, NO MATCH ({a[1]} words differ, was {b[1]}), "
+                       f"{pass_label(batch_of.get(f, ''))}", [f], model)
         else:
             continue
         keep.add(f)
         n += 1
     rest = [f for f in src_changed if f not in keep]
     if res_changed:
-        git_commit("matching pass 2: the helpers' results", res_changed, model)
-        n += 1
+        for d in PASSES:
+            mine = [p for p in res_changed if p.startswith(d + "/")]
+            if mine:
+                git_commit(f"{'the writing run' if d == WRITE else 'matching pass 2'}: the helpers' results", mine,
+                           model)
+                n += 1
     print(f"committed {n}" + (f"; left uncommitted (no better than before): {' '.join(rest)}" if rest else ""))
 
 
@@ -482,17 +544,27 @@ def self_check(files):
     """A helper's quick check of its own files: verdicts, first lines, banned lines."""
     bad = 0
     res = match_all(files)
+    untracked = {p for st, p in changed_paths() if st == "??"}
     for key, (v, w) in sorted(res.items()):
         f = key.split(" ")[0]
         claim, n = first_line_claim(f)
         ok = claim == v and (v != "NO MATCH" or n is None or n == w)
+        if f in untracked and v in ("NO MATCH", "WRONG ADDRESS") and claim == "?":
+            ok = True   # the writing run: a new file that doesn't match carries no verdict (swap_check judges it)
+            print(f"{key}: {v} ({w} words differ); no verdict: a new file, judged by swap_check.py --reaching "
+                  "(it must say SAME)")
+            continue
+        if f in untracked and claim == "NO MATCH":
+            print(f"{key}: a new file with a NO MATCH verdict: take the verdict out (it is judged by swap_check)")
+            bad += 1
+            continue
         open_paren = unclosed(f)
         print(f"{key}: {v}{'' if w is None else f' ({w} words differ)'}; first line says {claim}"
               f"{'' if n is None else f' {n}'}{'' if ok else '  <- FIX THE FIRST LINE (scripts/verdict.py ' + f + ')'}"
               f"{'  <- CLOSE THE VERDICT PARENTHESIS' if open_paren else ''}")
         bad += (not ok) + open_paren
     for f in files:
-        for line in added_lines(f, False):
+        for line in added_lines(f, f in untracked):
             for rx, why in BANNED:
                 if rx.search(line):
                     print(f"{f}: {why}: {line.strip()[:100]}"); bad += 1
@@ -505,7 +577,14 @@ def self_check(files):
 def batch(nnn):
     rows = [r for r in work_rows() if r[0] == nnn]
     if not rows:
-        sys.exit(f"gate.py batch: no rows for batch {nnn} in {PASS2}/work.tsv")
+        sys.exit(f"gate.py batch: no rows for batch {nnn} in {pass_dir(nnn)}/work.tsv")
+    if nnn.startswith("w"):
+        for b, name, f, _ in rows:
+            have = os.path.exists(f)
+            r = match_all([f]).get(f"{f} {name}", ("?", None)) if have else None
+            print(f"{name}  {f}  " + ("not written yet" if not have else
+                  f"written: {r[0]}{'' if r[1] is None else f' {r[1]} words differ'}"))
+        return 0
     res = match_all([r[2] for r in rows])
     for b, name, f, words in rows:
         v = res.get(f"{f} {name}", ("?", None))
@@ -710,6 +789,13 @@ def collect(names):
                 with open(start, "wb") as f:
                     f.write(was.stdout)
                 m = subprocess.run(["git", "merge-file", "-p", p, start, theirs], capture_output=True)
+                if m.returncode and p.startswith("include/"):
+                    # the writing run: two trees added declarations at the same spot of a header; both additions
+                    # are kept (names_check.py and the rebuild in `check` catch a duplicate or a clash)
+                    m = subprocess.run(["git", "merge-file", "-p", "--union", p, start, theirs], capture_output=True)
+                    if not m.returncode:
+                        print(f"WARN {name}: {p}: additions at the same spot as another tree's, both kept "
+                              "(--union): read the merged lines")
                 os.remove(start)
                 if m.returncode:
                     problems.append(f"{p}: its change conflicts with one made here since the tree's start: {keep(p)}")
