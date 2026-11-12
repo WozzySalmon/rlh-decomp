@@ -41,7 +41,8 @@ A strict script judges the result (`research/matching-run/gate.py`), so only wha
    includes, then the function. Name every local and field for what it is. Label claims verified, inferred or open.
 4. `python3 scripts/match_check.py --show src/NAME.c` shows the diff instruction by instruction (`!` marks a
    differing word). Change the C, run again. Up to **40 match_check runs per function** (scratch builds don't count).
-5. **On MATCH:** `python3 scripts/verdict.py src/NAME.c --why "since ..."` writes the verdict into the first line.
+5. **On MATCH:** `python3 scripts/verdict.py --adopt src/NAME.c --why "written"` writes the verdict into the first
+   line (`byte for byte the original's (match_check.py: MATCH, DATE, written).`).
 6. **Not a match after 40 runs (or it is clearly far off):** keep the version that is closest, as correct C. It must
    not carry a verdict: its first line is the plain comment of step 3 (never run `verdict.py` on it). Then
    `python3 scripts/swap_check.py --reaching --jobs 4 src/NAME.c` (under a minute, mostly). **It must say SAME.**

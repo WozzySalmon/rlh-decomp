@@ -13,6 +13,8 @@ It may run on over several comment lines; the new one is written on the first li
                    every function matches as it is gets the MATCH verdict (`..., DATE, adopted`), so every path of
                    it is proven and gate.py keeps it matching; the others are left as they are. With --check:
                    lists the ones that match and don't say so. `verdict.py --adopt src/*.c` is safe at any time.
+                   With --why TEXT, TEXT stands in the verdict in place of `adopted` (the writing run's new files,
+                   2026-11-11: `--adopt src/NAME.c --why "written"`).
 
 On a new MATCH the old reason is dropped and printed: read the rest of the comment for text about it. A file that
 matched and no longer does is left as it is and reported (exit 1). BROKEN and WRONG ADDRESS are reported, not
@@ -98,7 +100,7 @@ def find(text):
     return i, end, kind, reason, count
 
 
-def adopted(text, today):
+def adopted(text, today, why=None):
     """A file's text with the MATCH verdict put after `NAME 0xADDRESS: `, for a file that has none; None when it
     doesn't start that way. The comment's own text follows as the matching run's files have it: on the next line
     of a comment that runs over several, after a space in a one-line one, its first word capitalised when it is a
@@ -112,11 +114,11 @@ def adopted(text, today):
         rest = rest[0].upper() + rest[1:]
     stop = text.find("*/", i)
     several = "\n" in text[i:stop if stop != -1 else len(text)]
-    return (text[:i] + f"byte for byte the original's (match_check.py: MATCH, {today}, adopted)."
+    return (text[:i] + f"byte for byte the original's (match_check.py: MATCH, {today}, {why or 'adopted'})."
             + ("\n * " if several else " ") + rest)
 
 
-def adopt(files, check):
+def adopt(files, check, why=None):
     """--adopt: see the docstring. Exit 1 when a file is BROKEN, gives no result or can't be written; with --check,
     when one matches and doesn't say so."""
     todo = []
@@ -145,7 +147,7 @@ def adopt(files, check):
             bad += 1
         else:
             with open(f, encoding="utf-8", newline="") as fh:
-                new = adopted(fh.read(), today)
+                new = adopted(fh.read(), today, why)
             if new is None:
                 print(f"{f}: matches, but doesn't start with `/* NAME 0xADDRESS: `: write its verdict by hand")
                 bad += 1
@@ -181,7 +183,7 @@ def main():
     if not files:
         sys.exit(__doc__)
     if adopting:
-        sys.exit(adopt(files, check))
+        sys.exit(adopt(files, check, why))
     res = results(files)
     today = datetime.date.today().isoformat()
     bad = 0
