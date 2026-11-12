@@ -92,7 +92,7 @@ void smoke_trail_emit(int handle, RwV3d *position, int count, float life, float 
         life_spread = neg_life * (rand_bell() * 0.1f + 1.0f);
         angle = rand_float_range(-360.0f, 360.0f);
         spin = rand_bell() * 30.0f;
-        particle_burst_add(trail->burst, &pos.pos, &vel.pos, &colour, 0, size_now * scale, spread * scale, life_spread, angle, spin);
+        particle_burst_add(trail->burst, &pos.pos, &vel.pos, size_now * scale, &colour, spread * scale, life_spread, angle, spin, 0);
         size_now = size_now + grow;
         colour.v[0] = colour.v[0] + rates.v[0] * step;
         colour.v[1] = colour.v[1] + rates.v[1] * step;

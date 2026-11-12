@@ -77,6 +77,6 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
         vel.y = vel.y + d->drift.y;
         vel.z = z + d->drift.z;
         rand_bell();
-        particle_burst_add(burst, &pos, &vel, &colour, 0, half, rate, 0.0f, rand_bell() * 180.0f, 45.0f);
+        particle_burst_add(burst, &pos, &vel, half, &colour, rate, 0.0f, rand_bell() * 180.0f, 45.0f, 0);
     }
 }

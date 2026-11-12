@@ -77,7 +77,7 @@ void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *ac
         v.y = (a.y * c + b.y * s) * scatter + kick;
         v.z = (a.z * c + b.z * s) * scatter;
         spin = rand_float_range(-360.0f, 360.0f);
-        particle_burst_add(handle, &pos, &v, &colour, 0, f12_out, f13_out, f14_out, spin, rand_bell() * 30.0f);
+        particle_burst_add(handle, &pos, &v, f12_out, &colour, f13_out, f14_out, spin, rand_bell() * 30.0f, 0);
         half = dt * 0.5f;
         half = half * dt;
         pos.x = pos.x + (dt * vel.x + half * accel->x);

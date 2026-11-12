@@ -124,8 +124,7 @@ void explosion_update(Actor *actor)
                 scale = 0.5f / window;
                 scale = scale * strength;
                 scale = scale * 0.5f;
-                particle_burst_add(e->burst, &position, &velocity, &colour, 0, (DT - offset) * scale, scale,
-                                   -(window - offset), 0.0f, 0.0f);
+                particle_burst_add(e->burst, &position, &velocity, (DT - offset) * scale, &colour, scale, -(window - offset), 0.0f, 0.0f, 0);
             }
         }
         particle_burst_set_colour(e->burst, &colour);

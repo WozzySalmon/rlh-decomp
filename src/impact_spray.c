@@ -79,11 +79,11 @@ void impact_spray(float degrees, RwV3d *position, RwV3d *dir, int count)
         vel.y = (vel.y + (a.y * c + b.y * s) * k) * k + 0.5f;
         vel.z = (vel.z + (a.z * c + b.z * s) * k) * k;
         vel.x = (vel.x + (a.x * c + b.x * s) * k) * k;
-        particle_burst_add(handle, &origin, &vel, &colour, 0, 0.01f, 0.0f, 0.0f, 0.0f, 0.0f);
+        particle_burst_add(handle, &origin, &vel, 0.01f, &colour, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     }
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
     handle = particle_burst_create(1, &zero, &rates, 0x33, 0x14, 6, zero.x, 0.2f);
-    particle_burst_add(handle, &origin, &zero, (Vec4f *)impact_spray_colour, 0, 0.15f, 0.0f, 0.0f, 0.0f, 0.0f);
+    particle_burst_add(handle, &origin, &zero, 0.15f, (Vec4f *)impact_spray_colour, 0.0f, 0.0f, 0.0f, 0.0f, 0);
 }

@@ -70,6 +70,6 @@ void explosion_puff_cloud_start(float size, Actor *actor, int count)
         vel.x = vel.x + e->drift.x;
         vel.y = vel.y + e->drift.y;
         vel.z = vel.z + e->drift.z;
-        particle_burst_add(burst, &pos, &vel, &col_a, 0, start, rate, 0.0f, 0.0f, 0.0f);
+        particle_burst_add(burst, &pos, &vel, start, &col_a, rate, 0.0f, 0.0f, 0.0f, 0);
     }
 }

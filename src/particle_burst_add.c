@@ -5,7 +5,7 @@
 #include "screen.h"
 #include "rand.h"
 
-void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, Vec4f *vec4, int keep_size, float f12, float size_rate, float life_spread, float f15, float f16)
+void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, float f12, Vec4f *vec4, float size_rate, float life_spread, float f15, float f16, int keep_size)
 {
     ParticleBurst *burst;
     BurstParticle *particle;

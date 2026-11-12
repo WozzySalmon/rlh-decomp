@@ -27,7 +27,7 @@ void fx_emitters_update(void)
                     v[0] *= rand_float_range(-spread, spread) + 1.0f;
                     v[1] *= rand_float_range(-spread, spread) + 1.0f;
                     v[2] *= rand_float_range(-spread, spread) + 1.0f;
-                    particle_burst_add(i, &e->spawn_position, (RwV3d *)v, (Vec4f *)e->spawn_colour, 0, e->spawn_f12, 0.0f, 0.0f, 0.0f, 0.0f);
+                    particle_burst_add(i, &e->spawn_position, (RwV3d *)v, e->spawn_f12, (Vec4f *)e->spawn_colour, 0.0f, 0.0f, 0.0f, 0.0f, 0);
                     s++;
                 } while (s < e->per_update);
             }
