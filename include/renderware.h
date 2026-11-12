@@ -310,6 +310,8 @@ typedef struct RwCamera {
 
 /* The overlay pass's RenderWare calls (ui_camera_begin, hud_end; arguments verified from the calls). */
 typedef struct RwRGBAReal { float red, green, blue, alpha; } RwRGBAReal;   /* 16 bytes */
+typedef struct RwRGBA { unsigned char red, green, blue, alpha; } RwRGBA;   /* 4 bytes, passed and returned in one register (inferred: colour_modulate_rgba spills its arguments and reads them byte by byte) */
+RwRGBA colour_modulate_rgba(RwRGBA colour, RwRGBA tint);   /* 0x189cc8: each channel scaled colour * tint / 255 and packed back into a colour (verified from its words) */
 typedef struct RwBBoxBounds { RwV3d sup; RwV3d inf; } RwBBoxBounds;       /* a world's bounds as RpWorldCreate reads them */
 void *RwRasterCreate(int width, int height, int depth, int type);
 void *RwRasterSubRaster(void *sub, void *raster, void *rect);
@@ -334,6 +336,25 @@ void *rw_im3d_transform(Im3DVertex *vertices, int count, void *matrix, int flags
 int rw_im3d_render_lines(int primitive, short *indices, int count);                  /* 0x25faa8: primitive 1 is a line list (inferred) */
 int RwIm3DEnd(void);                                                                  /* 0x260680 */
 int RwIm3DRenderPrimitive(int primitive);                                             /* 0x25fc18 (primitive 5 is a triangle strip in ring_fx_draw_quads; result unused there) */
+void *RwIm3DSetRenderPipeline(void *pipeline, int type);                             /* 0x25fd88: installs the pipeline for types 1-6, returns the type's previous pipeline (verified: the type's switch and its shared exit) */
+void *rwsky_get_default_pipeline_for_type(int type);                                 /* 0x22ad00: the library's pipeline for the type (inferred: fx_light_pipeline_restore_default hands the word back to RwIm3DSetRenderPipeline) */
+
+/* The immediate-mode 3D queue fx_im3d_queue_triangle_list fills and fx_im3d_flush submits (verified: both functions'
+ * words use these; the roles are inferred). The vertices are 36 bytes each at 0x331610, and the queue holds fewer than
+ * 199 of them: it flushes when the count reaches 197 (verified in fx_im3d_queue_triangle_list). */
+typedef struct FxIm3dRaster {    /* the render states the queued vertices were filled for (offsets verified from fx_im3d_flush; roles open) */
+    int texture;                 /* +0x00 handed to RwRenderStateSet(1, ...), the texture's raster (inferred: state 1 is the texture in effects_draw_particles) */
+    char unknown_04[0x54];
+    int state_58;                /* +0x58 the value for render state 3 (open) */
+    int state_5c;                /* +0x5c the value for render state 4 (open) */
+} FxIm3dRaster;
+typedef struct FxIm3dSource {
+    FxIm3dRaster *raster;        /* +0x00 what the queue is drawn with; 0 means fx_im3d_flush draws nothing (verified) */
+} FxIm3dSource;
+extern Im3DVertex fx_im3d_vertices[] AT_ABS(0x331610);          /* the queue's vertices (size open: fewer than 199 are used) */
+extern int fx_im3d_vertex_count AT(0x4100f8);                   /* how many of them the queue holds (verified) */
+extern FxIm3dSource *fx_im3d_source AT(0x4100fc);               /* what the queue was filled for; a change flushes it (verified use, role inferred) */
+void fx_im3d_flush(void);                                       /* 0x189dc8: draws the queued triangle list and clears the queue (verified) */
 
 
 /* ---- the raster fields text_draw_glyph reads (batch 11 of the matching run; offsets verified from its disassembly, roles inferred) ---- */
