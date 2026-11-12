@@ -1,4 +1,4 @@
-/* trigger_tick 0x19e590: re-tests a trigger for `actor`, and returns whether it changed state this update (after its delay, its type's rules and the pulse). Also keeps the zone actor. */
+/* trigger_tick 0x19e590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, changed written as inside != trigger->inside: the xor's temporary gets its own register ($2) instead of being merged into the changed variable ($17)). re-tests a trigger for `actor`, and returns whether it changed state this update (after its delay, its type's rules and the pulse). Also keeps the zone actor. */
 #include "actor.h"
 #include "trigger.h"
 #include "screen.h"
@@ -9,7 +9,7 @@ int trigger_tick(Trigger *trigger, Actor *actor)
     int inside, changed;
 
     inside = trigger_test(trigger, actor, 0);
-    changed = (inside ^ trigger->inside) != 0;
+    changed = inside != trigger->inside;
     trigger->inside = inside;
     if (0.0f < trigger->delay) {
         if (inside) {
