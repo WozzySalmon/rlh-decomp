@@ -1,4 +1,5 @@
-/* camera_message 0x115770: a scene camera's messages. 0 releases it (a
+/* camera_message 0x115770: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the message-0 and message-1 early exits share one return through a goto, whose block an empty asm keeps at its own place, and the release==0 path is its own return).
+ * A scene camera's messages. 0 releases it (a
  * camera that is not current goes idle; the current one tracks once more
  * if camera_track left a release pending, then none is current). 1 (set
  * camera) activates it, unless it is current or cinematic mode is 1 and it
@@ -10,24 +11,27 @@
 
 #define CAMERA_CLASS_H 72
 
+OWN(0x40f5dc, CameraActor *scene_camera_current);
+OWN(0x40f5e0, CameraActor *scene_camera_release);
+
 int camera_message(CameraActor *camera, int unused, int message, float *payload)
 {
     CameraWords *words = &camera->words;
     CameraActor *release;
 
     if (message == 0) {
-        if (scene_camera_current != camera) {
-            words->state = 0;
-            return 1;
-        }
-        release = scene_camera_release;
-        if (release != 0) {
+        if (scene_camera_current == camera) {
+            release = scene_camera_release;
+            if (release == 0)
+                return 1;
             scene_camera_release = 0;
             camera_track(release);
             words->state = 0;
             scene_camera_current = 0;
+        } else {
+            words->state = 0;
         }
-        return 1;
+        goto handled;
     }
     if (message == 2) {
         words->state = 0;
@@ -35,12 +39,15 @@ int camera_message(CameraActor *camera, int unused, int message, float *payload)
         trigger_set(words->flag_out, 0);
         cinematic_mode_set(2);
         camera_reselect();
+    handled:
+        /* nudge: an empty asm keeps the shared return as its own block here, where the original branches to it */
+        asm volatile("");
         return 1;
     }
     if (message != 1)
         return 0;
     if (scene_camera_current == camera)
-        return 1;
+        goto handled;
     if (words->class_id != CAMERA_CLASS_H && words->cinematic == 0 && cinematic_mode_get() == message)
         return 1;
     if (payload != 0)
