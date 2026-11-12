@@ -1,19 +1,26 @@
-/* shadow_add_spawned 0x153190: an actor of kind 5 to 7 with a shadow word
- * takes the first free spawned-shadow slot (75 to 99), recording its
- * shadow byte and the low half of its serial. */
+/* shadow_add_spawned 0x153190: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the block
+ * pointer inside the kind test keeps its addiu in the loop, and the loop keeps both the index and the slot walk).
+ * An actor of kind 5 to 7 with a shadow word takes the first free spawned-shadow slot (75 to 99), recording its
+ * shadow byte (the low byte of the kind's block word 14, at actor +0x1a0) and the low half of its serial. */
 #include "shadow.h"
 
 void shadow_add_spawned(Actor *actor)
 {
-    ShadowCaster *caster = (ShadowCaster *)actor;
     int i;
+    ShadowSlot *slot;
 
-    for (i = SHADOW_SPAWNED_FIRST; i < SHADOW_SLOTS; i++) {
-        if ((unsigned int)(actor->kind - 5) <= 2 && caster->shadow != 0 && shadow_slots[i].actor == 0) {
-            shadow_slots[i].actor = actor;
-            shadow_slots[i].shadow = *(unsigned char *)&caster->shadow;
-            shadow_slots[i].serial = actor->serial;
-            return;
+    i = SHADOW_SPAWNED_FIRST;
+    slot = &shadow_slots[i];
+    for (; i < SHADOW_SLOTS; i++, slot++) {
+        if ((unsigned int)(actor->kind - 5) <= 2) {
+            int *block = (int *)((char *)actor + 0x168);   /* the kind's block; word 14 is the shadow word (shadow.h) */
+
+            if (block[14] != 0 && slot->actor == 0) {
+                slot->actor = actor;
+                slot->shadow = *(unsigned char *)&block[14];
+                slot->serial = actor->serial;
+                return;
+            }
         }
     }
 }
