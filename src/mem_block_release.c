@@ -1,10 +1,9 @@
-/* mem_block_release 0x1bb008: marks a heap block free and merges it with a free block after it and before it. */
+/* mem_block_release 0x1bb008: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the merge's spin re-reads other->size, the field it has just stored, instead of a local). Marks a heap block free and merges it with a free block after it and before it. */
 #include "mem.h"
 
 void mem_block_release(MemBlock *block)
 {
     MemBlock *other = block->next;
-    unsigned int total;
     MemBlock *after;
 
     block->data = 0;
@@ -17,14 +16,13 @@ void mem_block_release(MemBlock *block)
     }
     other = block->prev;
     if (other && other->data == 0) {
-        total = other->size + block->size;
         after = block->next;
         other->next = after;
-        other->size = total;
+        other->size = other->size + block->size;
         if (after) {
             /* the original spins here if the heap is corrupt (verified: a loop on a
-             * compare of other + total with after, no way out) */
-            while ((char *)other + total != (char *)after)
+             * compare of other + other->size with after, no way out) */
+            while ((char *)other + other->size != (char *)after)
                 ;
             after->prev = other;
         }
