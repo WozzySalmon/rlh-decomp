@@ -1,23 +1,31 @@
-/* mem_find_free_block 0x1baf58: first free block of a heap that holds size bytes at the alignment (capped at 64), splitting off the padding in front; 0 if none. */
+/* mem_find_free_block 0x1baf58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the alignment clamp as 'a = 64' with the test in a local of its own ('small = align < 65; if (small) a = align;'), so the test is 'slti v0,align,65' on the parameter and 'movn' fills a from it, and the a+15 kept in its own local ('padded') so the rounding adds a+15 to the size instead of folding (size+15)+a; both exits 'goto done' to one 'return block', which shares the epilogue and does 'block = rest'). First free block of a heap that holds size bytes at the alignment (capped at 64), splitting off the padding in front; 0 if none. */
 #include "mem.h"
 
 MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align, int unused)
 {
-    int a = align < 65 ? align : 64;
+    int a = 64;
     MemBlock *block = heap;
     MemBlock *rest;
     MemBlock *after;
     unsigned int misalign;
     unsigned int pad;
+    unsigned int base;
+    unsigned int padded;
+    int small;
     char *payload;
 
-    size = (size + (a + 15)) & -a;
+    small = align < 65;
+    if (small)
+        a = align;
+    padded = a + 15;
+    size = (size + padded) & -a;
     while (block) {
         if (block->data == 0 && block->size >= size) {
-            misalign = ((unsigned int)block + 16) & (a - 1);
+            base = (unsigned int)block + 16;
+            misalign = base & (a - 1);
             if (misalign == 0)
-                return block;
-            payload = (char *)((((unsigned int)block + 16) + a) & -a);
+                goto done;
+            payload = (char *)((base + a) & -a);
             after = block->next;
             pad = a - misalign;
             rest = (MemBlock *)(payload - 16);
@@ -29,9 +37,11 @@ MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align, int 
                 rest->next->prev = rest;
             block->size = pad;
             block->next = rest;
-            return rest;
+            block = rest;
+            goto done;
         }
         block = block->next;
     }
-    return 0;
+done:
+    return block;
 }
