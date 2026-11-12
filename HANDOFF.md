@@ -356,3 +356,23 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   file's MATCH. Tested by the lead with `camera_far` and `mem_free_any` (both MATCH).
 - **Then, the owner's order:** match the 818 the replays run only in part (closest first; the permuter on the
   near misses), then a third pass on what still doesn't match.
+- **2026-11-12, the packet check.** The swap check now also compares the scratchpad and every DMA transfer the
+  draw pass sends (the port's r5900 DMA log, `DMA_LOG_AT`; `scripts/dma_diff.py` shows the differing words of
+  one transfer). False alarms fixed on the way, in the port (`97f6d87a`, `307020c9`): a chain walk stops on a
+  word that isn't a tag, skips spans in code, and hashes a word holding a swapped function's return address or
+  a stack address as 0 (`DMA_MASK_AT`; the game copies saved return addresses into uploaded data). Checked with
+  two deliberate packet faults in `fx_static_node_render`, both caught. **Every replay-checked file is being
+  rechecked with it** (they were proven before it existed): `build/trees/recheck`, report
+  `build/trees/recheck-report.json`.
+- **2026-11-12, the writing run's round 1:** 15 of 16 new files SAME (committed); `shadow_draw_projected` sends a
+  stack address where the original sends a record's (a helper is on it, tree `wsdp`). Round 7 mixes the two runs:
+  w15-w21 and r085-r091.
+- **2026-11-12, replay-match rounds 1-6 (r001-r084):** about 85% of the functions tried match; 1633 files match.
+- **2026-11-12, header fixes from what the helpers kept finding** (`80824d1`): `sndcmd_arg` takes a `short`;
+  `scripts/own_fix.py` declares each file's gp-relative globals `OWN` (25 more matched at once); `ACTOR_DATA` in
+  `actor.h`; `scripts/void_scan.py`. The briefs list these first.
+- **Compiler nudges (the owner, 2026-11-12):** register pins and empty `asm` statements are allowed as a last
+  resort, with a `/* nudge: ... */` comment; `status.py` counts the matches that use one, and a later pass tries
+  to replace them with plain C. Pasting the original's instructions as `asm` stays banned.
+- **`gate.py propose` merged against the wrong base** (fixed, `gate.py` 2026-11-12): a proposal from a tree started
+  before a header change undid that change. `collect` now records the tree's start in `proposal/BASE`.
