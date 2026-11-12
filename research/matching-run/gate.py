@@ -31,6 +31,10 @@
 After a `check --commit` the snapshot is taken again from the check itself (no second run), when the tree is clean.
 `check --commit` reuses the last `check`'s result when nothing changed since (the tree's fingerprint).
 
+Matching the replay-checked files (research/replay-match/, batches rNNN, from 2026-11-11): a file the replays check
+on part of its paths is kept only when it matches (its verdict by `verdict.py --adopt`); otherwise it goes back as
+it was. Its changed code without a verdict fails as any replay-checked file's (`gate.py swap`, or undo).
+
 The writing run (research/write-run/, from 2026-11-11) writes the functions that have no C yet, as new files: a new
 src file is allowed when the writing run's work list names it, and it must either match (its verdict on its first
 line, as any matching file) or carry no verdict and be SAME by `gate.py swap` (as a replay-checked file whose code
@@ -69,15 +73,17 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 SNAP = os.path.join(REPO, "build", "gate")
 PASS2 = os.path.join("research", "matching-run", "pass2")
 WRITE = os.path.join("research", "write-run")    # the writing run (2026-11-11): batches w01, w02, ...
-PASSES = (PASS2, WRITE)
+REPLAY = os.path.join("research", "replay-match")  # matching the replay-checked files (2026-11-11): r001, ...
+PASSES = (PASS2, WRITE, REPLAY)
+LABELS = {PASS2: "matching pass 2", WRITE: "the writing run", REPLAY: "matching the replay-checked"}
 
 
 def pass_dir(batch):
-    return WRITE if batch.startswith("w") else PASS2
+    return WRITE if batch.startswith("w") else REPLAY if batch.startswith("r") else PASS2
 
 
 def pass_label(batch):
-    return "the writing run" if batch.startswith("w") else "matching pass 2"
+    return LABELS[pass_dir(batch)]
 PORT = os.environ.get("RLH_PORT") or os.path.normpath(os.path.join(REPO, "..", "run_like_hell_bevy"))
 os.chdir(REPO)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
@@ -239,6 +245,12 @@ def work_rows():
             f = line.rstrip("\n").split("\t")
             if len(f) >= 4 and re.match(r"w\d+$", f[0]):
                 rows.append((f[0], f[2], f[3], ""))
+    rpath = os.path.join(REPLAY, "work.tsv")
+    if os.path.exists(rpath):
+        for line in open(rpath):
+            f = line.rstrip("\n").split("\t")
+            if len(f) >= 4 and re.match(r"r\d+$", f[0]):
+                rows.append((f[0], f[1], f[2], f[3]))
     return rows
 
 
@@ -527,6 +539,9 @@ def do_commits(status, src_changed, inc_changed, res_changed, model, src_new=(),
             continue
         if s == "NEW MATCH" and f in src_new:
             git_commit(f"{name}: written, MATCH (match_check.py), the writing run", [f], model)
+        elif s == "NEW MATCH" and batch_of.get(f, "").startswith("r"):
+            git_commit(f"{name}: MATCH (match_check.py), so every path of it is proven (it was SAME on the replays' "
+                       "paths only)", [f], model)
         elif s == "NEW MATCH":
             git_commit(f"{name}: MATCH (match_check.py), {pass_label(batch_of.get(f, ''))}", [f], model)
         elif s == "IMPROVED":
@@ -541,8 +556,7 @@ def do_commits(status, src_changed, inc_changed, res_changed, model, src_new=(),
         for d in PASSES:
             mine = [p for p in res_changed if p.startswith(d + "/")]
             if mine:
-                git_commit(f"{'the writing run' if d == WRITE else 'matching pass 2'}: the helpers' results", mine,
-                           model)
+                git_commit(f"{LABELS[d]}: the helpers' results", mine, model)
                 n += 1
     print(f"committed {n}" + (f"; left uncommitted (no better than before): {' '.join(rest)}" if rest else ""))
 
@@ -560,6 +574,19 @@ def self_check(files):
             ok = True   # the writing run: a new file that doesn't match carries no verdict (swap_check judges it)
             print(f"{key}: {v} ({w} words differ); no verdict: a new file, judged by swap_check.py --reaching "
                   "(it must say SAME)")
+            continue
+        if f not in untracked and claim == "?" and v != "MATCH":
+            changed_here = bool(run(["git", "diff", "--name-only", "HEAD", "--", f]).stdout.strip())
+            if changed_here:
+                print(f"{key}: a replay-checked file, changed, and it doesn't match ({v}): put it back exactly "
+                      f"(cp build/pass2/NNN/{os.path.basename(f)}.orig {f})")
+                bad += 1
+            else:
+                print(f"{key}: {v}; a replay-checked file, unchanged: OK")
+            continue
+        if claim == "?" and v == "MATCH":
+            print(f"{key}: MATCH; no verdict on its first line  <- scripts/verdict.py --adopt {f} --why \"...\"")
+            bad += 1
             continue
         if f in untracked and claim == "NO MATCH":
             print(f"{key}: a new file with a NO MATCH verdict: take the verdict out (it is judged by swap_check)")

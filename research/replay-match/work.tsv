@@ -1,0 +1,818 @@
+batch	name	file	words_differ	bytes	instructions_run	cited	part
+r001	creature_burn_find	src/creature_burn_find.c	1	56	11 of 14		gameplay
+r001	sound_duck_release	src/sound_duck_release.c	1	328	81 of 82	yes	(not in the notes)
+r001	screen36_draw	src/screen36_draw.c	1	408	94 of 102	yes	(not in the notes)
+r001	screen36_input	src/screen36_input.c	1	144	36 of 36	yes	(not in the notes)
+r002	anim_upper_loop_cb	src/anim_upper_loop_cb.c	1	180	39 of 45	yes	gameplay
+r002	spawn_closest_update	src/spawn_closest_update.c	2	248	60 of 62	yes	(not in the notes)
+r002	npc_pick_idle_variant	src/npc_pick_idle_variant.c	2	288	71 of 72	yes	gameplay
+r002	matanim_cmd_set_slot_option_byte	src/matanim_cmd_set_slot_option_byte.c	2	132	15 of 33		engine
+r003	sound_descriptor_priority	src/sound_descriptor_priority.c	2	28	5 of 7		gameplay
+r003	send_to_kind	src/send_to_kind.c	2	324	47 of 81	yes	gameplay
+r003	anim_clip_end_cb	src/anim_clip_end_cb.c	2	316	24 of 79		gameplay
+r003	trigger_tick	src/trigger_tick.c	2	440	74 of 110	yes	(not in the notes)
+r004	debug_printf	src/debug_printf.c	2	152	26 of 38		gameplay
+r004	mem_tracking_remove	src/mem_tracking_remove.c	2	108	27 of 27		engine
+r004	beam_release	src/beam_release.c	2	40	10 of 10		gameplay
+r004	actor_spawn_serialize	src/actor_spawn_serialize.c	3	120	25 of 30		gameplay
+r005	merge_item_message	src/merge_item_message.c	3	100	12 of 25	yes	(not in the notes)
+r005	invisible_door_update	src/invisible_door_update.c	3	376	70 of 94	yes	(not in the notes)
+r005	inv_quick_slots_active	src/inv_quick_slots_active.c	3	60	15 of 15	yes	gameplay
+r005	inv_description_active	src/inv_description_active.c	3	60	15 of 15		gameplay
+r006	formation_set_data	src/formation_set_data.c	4	44	11 of 11		gameplay
+r006	player_fine_move	src/player_fine_move.c	4	232	34 of 58	yes	(not in the notes)
+r006	weapon_delete	src/weapon_delete.c	4	64	12 of 16		gameplay
+r006	anim_find_skin_cb	src/anim_find_skin_cb.c	4	68	15 of 17		gameplay
+r007	level_choice	src/level_choice.c	4	204	37 of 51		gameplay
+r007	platform_can_go_back	src/platform_can_go_back.c	4	120	25 of 30		gameplay
+r007	model_name_get	src/model_name_get.c	4	36	7 of 9		engine
+r007	pad_set_small_motor_actuator	src/pad_set_small_motor_actuator.c	5	64	14 of 16		engine
+r008	pad_set_large_motor_actuator	src/pad_set_large_motor_actuator.c	5	64	14 of 16		engine
+r008	screen09_exit	src/screen09_exit.c	5	40	9 of 10		gameplay
+r008	actor_detach_from_parent	src/actor_detach_from_parent.c	5	36	7 of 9		gameplay
+r008	anim_clip_special_rate	src/anim_clip_special_rate.c	5	48	10 of 12		gameplay
+r009	save_buffer	src/save_buffer.c	5	136	16 of 34		gameplay
+r009	merge_item_init	src/merge_item_init.c	6	24	2 of 6		gameplay
+r009	matanim_cmd_set_text_x	src/matanim_cmd_set_text_x.c	6	24	4 of 6		engine
+r009	matanim_cmd_set_text_y	src/matanim_cmd_set_text_y.c	6	24	4 of 6		engine
+r010	matanim_cmd_set_text_align	src/matanim_cmd_set_text_align.c	6	24	4 of 6		engine
+r010	matanim_cmd_set_text_colour	src/matanim_cmd_set_text_colour.c	6	24	4 of 6		engine
+r010	journal_page_draw	src/journal_page_draw.c	6	64	9 of 16		gameplay
+r010	journal_page_input	src/journal_page_input.c	6	64	9 of 16		gameplay
+r011	effect_handle_from_ptr	src/effect_handle_from_ptr.c	6	84	19 of 21		engine
+r011	actor_keep_away	src/actor_keep_away.c	6	248	54 of 62	yes	gameplay
+r011	item_class_for_type	src/item_class_for_type.c	6	184	37 of 46		gameplay
+r011	script_resolve_label	src/script_resolve_label.c	6	96	24 of 24	yes	(not in the notes)
+r012	creature_enter_dead_state	src/creature_enter_dead_state.c	7	196	49 of 49	yes	gameplay
+r012	npc_start_clip_unless_playing	src/npc_start_clip_unless_playing.c	7	76	14 of 19	yes	gameplay
+r012	matanim_load	src/matanim_load.c	7	848	193 of 212		gameplay
+r012	sound_lip_finished	src/sound_lip_finished.c	7	48	11 of 12		gameplay
+r013	inventory_add_item	src/inventory_add_item.c	7	164	40 of 41	yes	(not in the notes)
+r013	mem_block_release	src/mem_block_release.c	7	152	38 of 38		engine
+r013	spawn_allowed	src/spawn_allowed.c	8	80	20 of 20	yes	(not in the notes)
+r013	npc_posed_state_clip	src/npc_posed_state_clip.c	8	68	5 of 17	yes	(not in the notes)
+r014	player_posed_state_clip	src/player_posed_state_clip.c	8	68	5 of 17	yes	(not in the notes)
+r014	player_fire_button_state	src/player_fire_button_state.c	8	28	7 of 7		gameplay
+r014	actor_alive	src/actor_alive.c	8	40	10 of 10	yes	(not in the notes)
+r014	sound_lip_data	src/sound_lip_data.c	8	24	4 of 6		gameplay
+r015	sound_lip_frame	src/sound_lip_frame.c	8	24	4 of 6		gameplay
+r015	sound_slot_count	src/sound_slot_count.c	8	48	10 of 12		gameplay
+r015	sndcmd_fx_on	src/sndcmd_fx_on.c	8	56	13 of 14		gameplay
+r015	ingame_menu_input	src/ingame_menu_input.c	8	216	43 of 54	yes	(not in the notes)
+r016	screen02_enter	src/screen02_enter.c	8	96	22 of 24	yes	(not in the notes)
+r016	jump_speed_for_distance	src/jump_speed_for_distance.c	9	272	44 of 68		gameplay
+r016	door_serialize	src/door_serialize.c	9	172	33 of 43		gameplay
+r016	weapon_play_impact_variant	src/weapon_play_impact_variant.c	9	72	17 of 18	yes	gameplay
+r017	soft_voice_volume_ramp_step	src/soft_voice_volume_ramp_step.c	9	156	39 of 39		engine
+r017	automap_legend_draw	src/automap_legend_draw.c	9	192	48 of 48		gameplay
+r017	checkpoint_notice_draw	src/checkpoint_notice_draw.c	9	188	46 of 47		gameplay
+r017	effect_set_scale	src/effect_set_scale.c	9	56	12 of 14	yes	gameplay
+r018	weapon_recharge	src/weapon_recharge.c	10	220	54 of 55		gameplay
+r018	card_prompt	src/card_prompt.c	10	196	39 of 49	yes	(not in the notes)
+r018	trigger_flags_serialize	src/trigger_flags_serialize.c	10	236	42 of 59		gameplay
+r018	anim_root_sample	src/anim_root_sample.c	10	136	33 of 34	yes	(not in the notes)
+r019	sndcmd_voice_key_off	src/sndcmd_voice_key_off.c	11	80	18 of 20		engine
+r019	sound_occluded	src/sound_occluded.c	11	88	20 of 22		gameplay
+r019	screen_tint_draw	src/screen_tint_draw.c	11	208	52 of 52	yes	(not in the notes)
+r019	actor_free	src/actor_free.c	11	156	35 of 39		gameplay
+r020	path_route	src/path_route.c	11	56	12 of 14	yes	gameplay
+r020	weapon_play_reload_sound	src/weapon_play_reload_sound.c	12	32	7 of 8	yes	gameplay
+r020	set_ambient_colour	src/set_ambient_colour.c	12	40	10 of 10		gameplay
+r020	sndcmd_fx_off	src/sndcmd_fx_off.c	12	72	13 of 18		gameplay
+r021	sndcmd_stream_key_on	src/sndcmd_stream_key_on.c	12	84	19 of 21		engine
+r021	sndcmd_stream_request_start	src/sndcmd_stream_request_start.c	12	84	19 of 21		engine
+r021	actor_target_position	src/actor_target_position.c	12	100	23 of 25		gameplay
+r021	anim_bind_clip_hierarchy	src/anim_bind_clip_hierarchy.c	12	608	77 of 152		gameplay
+r022	model_first_material	src/model_first_material.c	12	84	19 of 21		gameplay
+r022	vermin_group_find	src/vermin_group_find.c	13	56	13 of 14		gameplay
+r022	sound_resume_all	src/sound_resume_all.c	13	204	49 of 51		gameplay
+r022	actor_spawn_item_at	src/actor_spawn_item_at.c	13	144	35 of 36		gameplay
+r023	anim_clip_end	src/anim_clip_end.c	13	312	71 of 78	yes	(not in the notes)
+r023	examine_fire	src/examine_fire.c	14	300	51 of 75	yes	(not in the notes)
+r023	creature_set_clip	src/creature_set_clip.c	14	76	14 of 19		gameplay
+r023	npc_type_clip_entry	src/npc_type_clip_entry.c	14	76	11 of 19		gameplay
+r024	sndcmd_voice_set_pitch	src/sndcmd_voice_set_pitch.c	14	104	24 of 26		engine
+r024	sndcmd_set_file_window	src/sndcmd_set_file_window.c	14	96	23 of 24		engine
+r024	soft_voice_set_volume	src/soft_voice_set_volume.c	14	80	20 of 20		engine
+r024	wave_draw_all	src/wave_draw_all.c	14	80	15 of 20		gameplay
+r025	actor_grid_insert_new	src/actor_grid_insert_new.c	14	96	20 of 24		gameplay
+r025	model_group_anim_set	src/model_group_anim_set.c	14	172	31 of 43	yes	(not in the notes)
+r025	serialize_u32	src/serialize_u32.c	14	60	13 of 15		gameplay
+r025	save_word	src/save_word.c	14	60	13 of 15		gameplay
+r026	light_init	src/light_init.c	15	188	36 of 47	yes	(not in the notes)
+r026	invisible_door_message	src/invisible_door_message.c	15	60	7 of 15		gameplay
+r026	sound_duck_apply	src/sound_duck_apply.c	15	328	81 of 82	yes	(not in the notes)
+r026	sound_voice_mute	src/sound_voice_mute.c	15	92	22 of 23		gameplay
+r027	sound_voice_restore_pitch	src/sound_voice_restore_pitch.c	15	92	22 of 23		gameplay
+r027	hud_object	src/hud_object.c	15	60	15 of 15		gameplay
+r027	actor_grid_remove	src/actor_grid_remove.c	15	96	24 of 24		gameplay
+r027	anim_setup_callbacks	src/anim_setup_callbacks.c	15	108	27 of 27		gameplay
+r028	gamestate4a_cb2	src/gamestate4a_cb2.c	16	124	23 of 31		gameplay
+r028	persist_slot_query	src/persist_slot_query.c	16	128	29 of 32		gameplay
+r028	clock_accumulate_elapsed	src/clock_accumulate_elapsed.c	16	64	15 of 16		engine
+r028	mem_free_tracked	src/mem_free_tracked.c	16	92	19 of 23		engine
+r029	platform_panel_position	src/platform_panel_position.c	16	132	26 of 33		gameplay
+r029	spawn_copy_dead	src/spawn_copy_dead.c	17	76	19 of 19	yes	(not in the notes)
+r029	creature_type_record	src/creature_type_record.c	17	56	11 of 14		gameplay
+r029	weapon_ready	src/weapon_ready.c	17	100	17 of 25	yes	(not in the notes)
+r030	voice_over_stop	src/voice_over_stop.c	17	64	12 of 16	yes	(not in the notes)
+r030	spu_voice_alloc_range	src/spu_voice_alloc_range.c	17	112	24 of 28		gameplay
+r030	effect_name_compare	src/effect_name_compare.c	17	64	16 of 16		engine
+r030	fx_static_find_instance	src/fx_static_find_instance.c	17	76	17 of 19		engine
+r031	actor_distance	src/actor_distance.c	17	192	44 of 48	yes	gameplay
+r031	actor_play_anim	src/actor_play_anim.c	17	76	12 of 19		gameplay
+r031	path_follow_step	src/path_follow_step.c	17	288	63 of 72	yes	(not in the notes)
+r031	trigger_update	src/trigger_update.c	17	328	82 of 82	yes	(not in the notes)
+r032	item_spawn	src/item_spawn.c	17	168	33 of 42	yes	(not in the notes)
+r032	creature_attack_by_index	src/creature_attack_by_index.c	18	100	21 of 25		gameplay
+r032	scout_spawner_message	src/scout_spawner_message.c	18	148	33 of 37		gameplay
+r032	sndcmd_voice_set_pan	src/sndcmd_voice_set_pan.c	18	128	30 of 32		engine
+r033	sfx_sample_by_id	src/sfx_sample_by_id.c	18	100	23 of 25		gameplay
+r033	automap_labels_draw	src/automap_labels_draw.c	18	100	25 of 25		gameplay
+r033	effect_alive	src/effect_alive.c	18	80	20 of 20	yes	gameplay
+r033	particle_alloc	src/particle_alloc.c	18	200	47 of 50		engine
+r034	send_in_radius	src/send_in_radius.c	18	220	55 of 55	yes	gameplay
+r034	actor_follow_route_to_actor	src/actor_follow_route_to_actor.c	18	164	41 of 41	yes	gameplay
+r034	camera_set_stick_frame	src/camera_set_stick_frame.c	18	76	19 of 19	yes	gameplay
+r034	actor_copy_position	src/actor_copy_position.c	18	108	27 of 27		gameplay
+r035	door_start_open	src/door_start_open.c	19	264	56 of 66	yes	(not in the notes)
+r035	shadow_add_spawned	src/shadow_add_spawned.c	19	112	27 of 28	yes	(not in the notes)
+r035	bolt_ptr_from_handle	src/bolt_ptr_from_handle.c	19	80	20 of 20		engine
+r035	actor_delete	src/actor_delete.c	19	100	24 of 25	yes	(not in the notes)
+r036	camera_focus_reset	src/camera_focus_reset.c	19	92	21 of 23	yes	gameplay
+r036	model_find_skin	src/model_find_skin.c	19	100	23 of 25		gameplay
+r036	stream_read_range_finish	src/stream_read_range_finish.c	19	104	22 of 26		engine
+r036	door_start_close	src/door_start_close.c	20	280	59 of 70	yes	(not in the notes)
+r037	player_stick_magnitude	src/player_stick_magnitude.c	20	108	26 of 27		gameplay
+r037	sound_handle_state	src/sound_handle_state.c	20	124	27 of 31		gameplay
+r037	automap_show	src/automap_show.c	20	72	8 of 18	yes	(not in the notes)
+r037	journal_entry_view_draw	src/journal_entry_view_draw.c	20	84	21 of 21		gameplay
+r038	effect_stop	src/effect_stop.c	20	208	45 of 52	yes	gameplay
+r038	camera_shake	src/camera_shake.c	20	116	27 of 29	yes	(not in the notes)
+r038	sound_listener_from_camera	src/sound_listener_from_camera.c	20	212	53 of 53	yes	(not in the notes)
+r038	footprint_puddle_message	src/footprint_puddle_message.c	20	224	19 of 56		gameplay
+r039	inventory_count	src/inventory_count.c	20	76	19 of 19		gameplay
+r039	inner_thought_find	src/inner_thought_find.c	20	72	16 of 18		gameplay
+r039	creature_damage_factor	src/creature_damage_factor.c	21	88	20 of 22	yes	(not in the notes)
+r039	sndcmd_set_master	src/sndcmd_set_master.c	21	96	19 of 24		gameplay
+r040	fx_material_plugin_ctor	src/fx_material_plugin_ctor.c	21	88	21 of 22		engine
+r040	body_use_joint_sphere	src/body_use_joint_sphere.c	21	116	29 of 29		gameplay
+r040	inventory_find_item	src/inventory_find_item.c	21	104	25 of 26		gameplay
+r040	state_can_load	src/state_can_load.c	21	156	37 of 39	yes	(not in the notes)
+r041	model_instance_free	src/model_instance_free.c	21	120	30 of 30		gameplay
+r041	sound_voice_stop	src/sound_voice_stop.c	22	72	16 of 18		gameplay
+r041	automap_floor_sync	src/automap_floor_sync.c	22	96	24 of 24	yes	(not in the notes)
+r041	screen09_input	src/screen09_input.c	22	88	15 of 22		gameplay
+r042	screen43_input	src/screen43_input.c	22	380	75 of 95	yes	(not in the notes)
+r042	list_find	src/list_find.c	22	116	27 of 29		gameplay
+r042	effect_instance_alloc	src/effect_instance_alloc.c	22	120	28 of 30		engine
+r042	attach_to_joint	src/attach_to_joint.c	22	148	36 of 37	yes	gameplay
+r043	inventory_is_storable	src/inventory_is_storable.c	22	88	20 of 22		gameplay
+r043	inventory_pick_health	src/inventory_pick_health.c	22	104	21 of 26		gameplay
+r043	cnd_eval_health	src/cnd_eval_health.c	22	96	22 of 24		gameplay
+r043	cinematic_ready	src/cinematic_ready.c	22	104	26 of 26	yes	(not in the notes)
+r044	player_move_speed	src/player_move_speed.c	23	168	42 of 42	yes	(not in the notes)
+r044	sound_handle_stop	src/sound_handle_stop.c	23	136	30 of 34		engine
+r044	menu_model_alpha_fade	src/menu_model_alpha_fade.c	23	144	32 of 36	yes	(not in the notes)
+r044	actor_move_to_point	src/actor_move_to_point.c	23	112	25 of 28		gameplay
+r045	anim_clip_lookup	src/anim_clip_lookup.c	23	108	27 of 27	yes	(not in the notes)
+r045	pool_take	src/pool_take.c	23	132	19 of 33		engine
+r045	mem_block_claim	src/mem_block_claim.c	23	100	24 of 25		engine
+r045	item_use	src/item_use.c	24	240	60 of 60	yes	(not in the notes)
+r046	npc_talk_clip	src/npc_talk_clip.c	24	296	71 of 74	yes	(not in the notes)
+r046	npc_step_aside_clear	src/npc_step_aside_clear.c	24	184	42 of 46	yes	gameplay
+r046	weapon_init	src/weapon_init.c	24	96	20 of 24	yes	(not in the notes)
+r046	sndcmd_begin	src/sndcmd_begin.c	24	96	14 of 24		gameplay
+r047	automap_explore	src/automap_explore.c	24	116	29 of 29	yes	(not in the notes)
+r047	anim_hierarchy_record_find	src/anim_hierarchy_record_find.c	24	108	25 of 27		gameplay
+r047	text_measure_height	src/text_measure_height.c	24	116	29 of 29		gameplay
+r047	segment_cross_2d	src/segment_cross_2d.c	24	236	49 of 59		gameplay
+r048	creature_shake_slot_add	src/creature_shake_slot_add.c	25	156	39 of 39		gameplay
+r048	ammo_ballistic_speed	src/ammo_ballistic_speed.c	25	536	78 of 134		gameplay
+r048	sound_actor_playing	src/sound_actor_playing.c	25	128	30 of 32		gameplay
+r048	sound_rpc_flush_commands	src/sound_rpc_flush_commands.c	25	120	30 of 30		engine
+r049	bolt_spawn	src/bolt_spawn.c	25	240	59 of 60	yes	(not in the notes)
+r049	wave_update	src/wave_update.c	25	132	7 of 33		gameplay
+r049	anim_has_joint	src/anim_has_joint.c	25	168	38 of 42		gameplay
+r049	cnd_eval_actor_state	src/cnd_eval_actor_state.c	25	120	26 of 30	yes	(not in the notes)
+r050	creature_timeout_delete	src/creature_timeout_delete.c	26	116	17 of 29		gameplay
+r050	sound_handle_lip_data	src/sound_handle_lip_data.c	26	148	31 of 37		gameplay
+r050	sound_handle_lip_frame	src/sound_handle_lip_frame.c	26	148	31 of 37		gameplay
+r050	frontend_draw	src/frontend_draw.c	26	264	59 of 66	yes	(not in the notes)
+r051	actor_pool_alloc	src/actor_pool_alloc.c	26	104	24 of 26		gameplay
+r051	actor_grid_move	src/actor_grid_move.c	26	152	34 of 38		gameplay
+r051	anim_pool_alloc	src/anim_pool_alloc.c	26	104	24 of 26		gameplay
+r051	state_tick	src/state_tick.c	26	176	44 of 44	yes	gameplay
+r052	model_first_atomic	src/model_first_atomic.c	26	128	30 of 32		gameplay
+r052	ring_fx_update	src/ring_fx_update.c	26	104	22 of 26		gameplay
+r052	journal_entry_draw	src/journal_entry_draw.c	27	192	47 of 48	yes	(not in the notes)
+r052	attach_pool_alloc	src/attach_pool_alloc.c	27	108	25 of 27		gameplay
+r053	pad_query_mode_changed	src/pad_query_mode_changed.c	27	160	40 of 40		engine
+r053	platform_stop_position	src/platform_stop_position.c	27	148	29 of 37	yes	(not in the notes)
+r053	ambience_update	src/ambience_update.c	28	176	24 of 44	yes	(not in the notes)
+r053	npc_idle_clip	src/npc_idle_clip.c	28	116	29 of 29		gameplay
+r054	heading_step_up	src/heading_step_up.c	28	192	48 of 48	yes	(not in the notes)
+r054	sound_handle_start	src/sound_handle_start.c	28	160	38 of 40		engine
+r054	sound_handle_status	src/sound_handle_status.c	28	112	24 of 28		gameplay
+r054	cutscene_load_subtitles	src/cutscene_load_subtitles.c	28	224	56 of 56		gameplay
+r055	actor_tick	src/actor_tick.c	28	432	99 of 108	yes	(not in the notes)
+r055	pad_wait_request_done	src/pad_wait_request_done.c	28	112	28 of 28		engine
+r055	spline_load_segment	src/spline_load_segment.c	28	84	17 of 21	yes	(not in the notes)
+r055	shooting_range_update	src/shooting_range_update.c	29	296	74 of 74	yes	(not in the notes)
+r056	sound_stop_matching	src/sound_stop_matching.c	29	240	57 of 60	yes	(not in the notes)
+r056	voice_fx_off	src/voice_fx_off.c	29	184	42 of 46	yes	gameplay
+r056	anim_find_atomic_by_tag_cb	src/anim_find_atomic_by_tag_cb.c	29	120	30 of 30		engine
+r056	formation_free_slot	src/formation_free_slot.c	30	132	30 of 33		gameplay
+r057	actor_nearest_path_node_toward	src/actor_nearest_path_node_toward.c	30	128	24 of 32	yes	gameplay
+r057	anim_clip_find	src/anim_clip_find.c	30	144	36 of 36		gameplay
+r057	rumble_small_pulse	src/rumble_small_pulse.c	30	160	37 of 40		gameplay
+r057	actor_serialize	src/actor_serialize.c	30	136	34 of 34		gameplay
+r058	platform_stop_facing	src/platform_stop_facing.c	30	160	34 of 40		gameplay
+r058	creature_place_pods	src/creature_place_pods.c	31	124	27 of 31		gameplay
+r058	egg_sack_message	src/egg_sack_message.c	31	144	31 of 36		gameplay
+r058	player_pose_clip	src/player_pose_clip.c	31	128	32 of 32	yes	(not in the notes)
+r059	sndcmd_stream_set_volumes	src/sndcmd_stream_set_volumes.c	31	136	31 of 34		engine
+r059	frame_set_matrix	src/frame_set_matrix.c	31	128	30 of 32		gameplay
+r059	scene_mgr_bars_reset	src/scene_mgr_bars_reset.c	32	192	47 of 48	yes	(not in the notes)
+r059	sway_find	src/sway_find.c	32	132	30 of 33		gameplay
+r060	boss_far_point_from_target	src/boss_far_point_from_target.c	33	172	31 of 43		gameplay
+r060	vermin_message	src/vermin_message.c	33	172	16 of 43		gameplay
+r060	sound_handle_mute	src/sound_handle_mute.c	33	144	32 of 36		engine
+r060	ingame_menu_input_automap_tab	src/ingame_menu_input_automap_tab.c	33	136	29 of 34	yes	gameplay
+r061	journal_scroll_step	src/journal_scroll_step.c	33	188	33 of 47		gameplay
+r061	actor_take_damage	src/actor_take_damage.c	33	220	55 of 55	yes	(not in the notes)
+r061	item_use_on_world	src/item_use_on_world.c	33	124	25 of 31		gameplay
+r061	vec3_transform_many	src/vec3_transform_many.c	33	160	40 of 40		gameplay
+r062	path_first_link	src/path_first_link.c	33	132	32 of 33	yes	(not in the notes)
+r062	creature_gun_ready	src/creature_gun_ready.c	34	136	33 of 34	yes	gameplay
+r062	npc_clip_interruptible	src/npc_clip_interruptible.c	34	148	37 of 37		gameplay
+r062	matanim_cmd_set_flip_texture	src/matanim_cmd_set_flip_texture.c	34	236	15 of 59		engine
+r063	sndcmd_cmd43_send	src/sndcmd_cmd43_send.c	34	176	27 of 44		engine
+r063	soft_voice_update_effects	src/soft_voice_update_effects.c	34	156	34 of 39		engine
+r063	anim_hierarchy_reset	src/anim_hierarchy_reset.c	34	168	42 of 42		gameplay
+r063	triggers_update_all	src/triggers_update_all.c	34	124	31 of 31	yes	(not in the notes)
+r064	boss_find_ambush	src/boss_find_ambush.c	35	156	16 of 39		gameplay
+r064	npc_roll_idle_variant	src/npc_roll_idle_variant.c	35	152	35 of 38	yes	gameplay
+r064	player_equip_weapon	src/player_equip_weapon.c	35	140	35 of 35	yes	(not in the notes)
+r064	camera_set_focus_actor	src/camera_set_focus_actor.c	35	136	32 of 34	yes	gameplay
+r065	anim_hierarchy_detach	src/anim_hierarchy_detach.c	35	164	38 of 41		gameplay
+r065	mem_tracking_find	src/mem_tracking_find.c	35	140	30 of 35		engine
+r065	door_someone_near	src/door_someone_near.c	36	244	54 of 61	yes	(not in the notes)
+r065	armor_charger_serialize	src/armor_charger_serialize.c	36	144	28 of 36		gameplay
+r066	matanim_cmd_set_text_string	src/matanim_cmd_set_text_string.c	36	148	11 of 37		engine
+r066	actor_segment_clear	src/actor_segment_clear.c	36	300	64 of 75		gameplay
+r066	water_serialize	src/water_serialize.c	36	176	32 of 44		gameplay
+r066	examine_message	src/examine_message.c	37	176	28 of 44	yes	(not in the notes)
+r067	creature_queued_shake	src/creature_queued_shake.c	37	188	47 of 47		gameplay
+r067	sndcmd_voice_stop	src/sndcmd_voice_stop.c	37	176	25 of 44		engine
+r067	sound_voice_play	src/sound_voice_play.c	37	224	55 of 56		gameplay
+r067	actor_body_point_at_height	src/actor_body_point_at_height.c	37	176	40 of 44	yes	gameplay
+r068	voice_lip_data	src/voice_lip_data.c	37	136	33 of 34	yes	(not in the notes)
+r068	light_phase_intensity	src/light_phase_intensity.c	38	176	42 of 44	yes	(not in the notes)
+r068	automap_remove_lock	src/automap_remove_lock.c	38	228	40 of 57	yes	(not in the notes)
+r068	effect_find	src/effect_find.c	38	256	62 of 64	yes	gameplay
+r069	anim_attach_skin_to_hierarchy	src/anim_attach_skin_to_hierarchy.c	38	224	55 of 56		gameplay
+r069	collision_update	src/collision_update.c	38	208	37 of 52	yes	gameplay
+r069	creature_find_attack_target	src/creature_find_attack_target.c	39	196	48 of 49	yes	(not in the notes)
+r069	formation_leave	src/formation_leave.c	39	164	41 of 41		gameplay
+r070	egg_sack_update	src/egg_sack_update.c	39	180	43 of 45		gameplay
+r070	shooting_range_message	src/shooting_range_message.c	39	332	63 of 83	yes	(not in the notes)
+r070	atomic_apply_world_lights	src/atomic_apply_world_lights.c	39	216	49 of 54		engine
+r070	clip_event_sound	src/clip_event_sound.c	39	208	48 of 52		gameplay
+r071	hud_panel_draw	src/hud_panel_draw.c	39	288	72 of 72	yes	(not in the notes)
+r071	actor_grid_next	src/actor_grid_next.c	39	156	38 of 39		gameplay
+r071	creature_ambush_run	src/creature_ambush_run.c	40	172	40 of 43		gameplay
+r071	player_start_weapon_draw_or_stow	src/player_start_weapon_draw_or_stow.c	40	176	39 of 44	yes	gameplay
+r072	journal_serialize	src/journal_serialize.c	40	956	162 of 239		gameplay
+r072	spawn_closest2_update	src/spawn_closest2_update.c	40	196	48 of 49	yes	(not in the notes)
+r072	move_forward_step	src/move_forward_step.c	40	180	40 of 45	yes	(not in the notes)
+r072	text_layout_measure	src/text_layout_measure.c	40	164	39 of 41	yes	(not in the notes)
+r073	player_start_aim_clip	src/player_start_aim_clip.c	41	192	37 of 48	yes	gameplay
+r073	triggers_send	src/triggers_send.c	41	156	39 of 39		gameplay
+r073	shield_flash_timers_update	src/shield_flash_timers_update.c	41	164	41 of 41		gameplay
+r073	model_is_helper_atomic	src/model_is_helper_atomic.c	41	288	63 of 72	yes	(not in the notes)
+r074	beam_set_endpoints	src/beam_set_endpoints.c	41	168	42 of 42		gameplay
+r074	matanim_text_draw	src/matanim_text_draw.c	42	180	12 of 45		engine
+r074	ingame_menu_input_journal_tab	src/ingame_menu_input_journal_tab.c	42	176	40 of 44	yes	gameplay
+r074	screen65_input	src/screen65_input.c	42	244	45 of 61	yes	(not in the notes)
+r075	collision_trace_ray_surface	src/collision_trace_ray_surface.c	42	580	145 of 145	yes	gameplay
+r075	matanim_cmd_add_actor_entry	src/matanim_cmd_add_actor_entry.c	43	204	17 of 51		engine
+r075	path_spline_segment_points	src/path_spline_segment_points.c	43	172	39 of 43	yes	gameplay
+r075	cdrom_path_build	src/cdrom_path_build.c	43	236	52 of 59		engine
+r076	iris_door_serialize	src/iris_door_serialize.c	43	184	33 of 46		gameplay
+r076	player_run_pending_actions	src/player_run_pending_actions.c	44	192	36 of 48		gameplay
+r076	matanim_cmd_add_flip_entry	src/matanim_cmd_add_flip_entry.c	44	260	21 of 65		engine
+r076	sound_reap_finished	src/sound_reap_finished.c	44	188	46 of 47		gameplay
+r077	pause_poll	src/pause_poll.c	44	216	54 of 54	yes	(not in the notes)
+r077	anim_upper_reset	src/anim_upper_reset.c	44	184	42 of 46		gameplay
+r077	matrix_translate	src/matrix_translate.c	44	148	11 of 37		gameplay
+r077	mem_find_free_block	src/mem_find_free_block.c	44	172	26 of 43		engine
+r078	sound_handle_set_volume	src/sound_handle_set_volume.c	45	240	55 of 60		gameplay
+r078	list_remove	src/list_remove.c	45	196	34 of 49		gameplay
+r078	creature_hunt_step	src/creature_hunt_step.c	46	188	45 of 47		gameplay
+r078	automap_page_draw	src/automap_page_draw.c	46	328	79 of 82	yes	(not in the notes)
+r079	anim_upper_bind	src/anim_upper_bind.c	46	268	64 of 67		gameplay
+r079	anim_clone_skin_cb	src/anim_clone_skin_cb.c	46	220	54 of 55		gameplay
+r079	vermin_state_dying	src/vermin_state_dying.c	47	228	56 of 57		gameplay
+r079	weapon_alert_noise	src/weapon_alert_noise.c	47	200	48 of 50		gameplay
+r080	soft_voice_alloc	src/soft_voice_alloc.c	47	164	39 of 41		gameplay
+r080	camera_activate	src/camera_activate.c	48	220	51 of 55	yes	(not in the notes)
+r080	creature_dodge_space	src/creature_dodge_space.c	48	360	75 of 90	yes	gameplay
+r080	range_raise_random	src/range_raise_random.c	48	212	52 of 53	yes	(not in the notes)
+r081	soft_voice_release	src/soft_voice_release.c	48	176	39 of 44		engine
+r081	ingame_menu_draw	src/ingame_menu_draw.c	48	340	70 of 85	yes	gameplay
+r081	actors_serialize	src/actors_serialize.c	48	292	73 of 73	yes	(not in the notes)
+r081	actor_slide_step	src/actor_slide_step.c	48	216	43 of 54		gameplay
+r082	vermin_release_one	src/vermin_release_one.c	49	216	54 of 54		gameplay
+r082	particle_burst_create	src/particle_burst_create.c	49	232	58 of 58		gameplay
+r082	model_mesh_arrays	src/model_mesh_arrays.c	49	312	66 of 78		gameplay
+r082	automap_open	src/automap_open.c	50	204	48 of 51	yes	(not in the notes)
+r083	attach_matrix	src/attach_matrix.c	50	216	16 of 54		gameplay
+r083	actor_query_init	src/actor_query_init.c	50	216	42 of 54		gameplay
+r083	pool_release	src/pool_release.c	50	200	47 of 50		engine
+r083	path_node_run_actions	src/path_node_run_actions.c	50	240	60 of 60	yes	(not in the notes)
+r084	frame_world_position	src/frame_world_position.c	50	220	16 of 55		gameplay
+r084	camera_reselect	src/camera_reselect.c	51	228	57 of 57	yes	(not in the notes)
+r084	collision_line_hits_world	src/collision_line_hits_world.c	51	208	38 of 52		gameplay
+r084	actor_hit_side	src/actor_hit_side.c	51	264	44 of 66	yes	(not in the notes)
+r085	matanim_cmd_set_flip_time	src/matanim_cmd_set_flip_time.c	52	280	15 of 70		engine
+r085	actor_closest_body_points	src/actor_closest_body_points.c	52	248	52 of 62	yes	gameplay
+r085	letterbox_update	src/letterbox_update.c	52	204	51 of 51	yes	(not in the notes)
+r085	actor_follow_route_to_point	src/actor_follow_route_to_point.c	53	244	52 of 61	yes	gameplay
+r086	footprint_puddle_delete	src/footprint_puddle_delete.c	53	220	53 of 55		gameplay
+r086	cct_message	src/cct_message.c	54	232	44 of 58	yes	(not in the notes)
+r086	oneframetrigger_update	src/oneframetrigger_update.c	54	304	18 of 76	yes	(not in the notes)
+r086	creature_dodge	src/creature_dodge.c	54	296	70 of 74	yes	gameplay
+r087	sndcmd_voice_play	src/sndcmd_voice_play.c	54	224	54 of 56		engine
+r087	cutscene_parse_subtitle	src/cutscene_parse_subtitle.c	54	288	67 of 72		gameplay
+r087	hud_end	src/hud_end.c	54	288	66 of 72		gameplay
+r087	water_shot_ripple	src/water_shot_ripple.c	54	268	59 of 67	yes	gameplay
+r088	matanim_cmd_set_actor_entry_value	src/matanim_cmd_set_actor_entry_value.c	55	300	15 of 75		engine
+r088	iris_door_someone_near	src/iris_door_someone_near.c	55	244	21 of 61		gameplay
+r088	camera_message	src/camera_message.c	56	268	61 of 67	yes	(not in the notes)
+r088	pad_state_snapshot_save	src/pad_state_snapshot_save.c	56	276	68 of 69		engine
+r089	sound_actor_update	src/sound_actor_update.c	57	504	110 of 126	yes	(not in the notes)
+r089	sound_voice_start	src/sound_voice_start.c	57	476	112 of 119	yes	(not in the notes)
+r089	sound_stop_all	src/sound_stop_all.c	57	308	69 of 77		gameplay
+r089	creature_dead_fade_step	src/creature_dead_fade_step.c	58	260	55 of 65	yes	gameplay
+r090	movie_timer_update	src/movie_timer_update.c	58	232	29 of 58		engine
+r090	weapon_lock_reticle	src/weapon_lock_reticle.c	59	276	12 of 69	yes	(not in the notes)
+r090	trigger_fire	src/trigger_fire.c	59	344	78 of 86	yes	(not in the notes)
+r090	collision_probe_down	src/collision_probe_down.c	59	272	68 of 68	yes	gameplay
+r091	bodies_resolve_contacts	src/bodies_resolve_contacts.c	59	240	60 of 60	yes	gameplay
+r091	region_point_in_polygon	src/region_point_in_polygon.c	59	248	62 of 62	yes	(not in the notes)
+r091	path_actions_serialize	src/path_actions_serialize.c	59	232	58 of 58	yes	(not in the notes)
+r091	stream_channel_alloc	src/stream_channel_alloc.c	60	240	57 of 60		gameplay
+r092	automap_label	src/automap_label.c	60	328	74 of 82	yes	(not in the notes)
+r092	scene_mgr_struggle_step	src/scene_mgr_struggle_step.c	61	300	70 of 75	yes	(not in the notes)
+r092	sound_check_iop_error_state	src/sound_check_iop_error_state.c	61	240	21 of 60		engine
+r093	actor_face_point_full	src/actor_face_point_full.c	61	284	45 of 71		gameplay
+r093	actor_scale_to_size	src/actor_scale_to_size.c	61	280	59 of 70		gameplay
+r093	actor_route_to_node	src/actor_route_to_node.c	61	408	74 of 102	yes	(not in the notes)
+r094	serialize_block	src/serialize_block.c	61	244	33 of 61		gameplay
+r094	spawn_tick	src/spawn_tick.c	62	280	66 of 70	yes	(not in the notes)
+r094	creature_delete	src/creature_delete.c	62	252	59 of 63		gameplay
+r095	holo_target_update	src/holo_target_update.c	62	260	63 of 65	yes	(not in the notes)
+r095	npc_distance_at_least	src/npc_distance_at_least.c	62	300	67 of 75	yes	gameplay
+r095	actor_model_center	src/actor_model_center.c	62	244	51 of 61	yes	gameplay
+r096	anim_upper_start	src/anim_upper_start.c	62	492	109 of 123	yes	(not in the notes)
+r096	trigger_actor_edge	src/trigger_actor_edge.c	62	264	62 of 66	yes	(not in the notes)
+r096	collision_sweep_world	src/collision_sweep_world.c	62	276	69 of 69		gameplay
+r097	platform_route_to	src/platform_route_to.c	62	248	60 of 62	yes	(not in the notes)
+r097	player_ladder_step	src/player_ladder_step.c	63	260	60 of 65	yes	(not in the notes)
+r097	hud_death_hide_objects	src/hud_death_hide_objects.c	63	264	64 of 66		gameplay
+r098	hud_reticle_draw	src/hud_reticle_draw.c	63	264	11 of 66		gameplay
+r098	anim_crossfade_bind	src/anim_crossfade_bind.c	63	352	84 of 88		gameplay
+r098	particle_burst_set	src/particle_burst_set.c	63	336	77 of 84		gameplay
+r099	creature_side_hit_clip	src/creature_side_hit_clip.c	64	232	50 of 58	yes	gameplay
+r099	anim_crossfade_apply	src/anim_crossfade_apply.c	64	280	59 of 70		gameplay
+r099	creature_jump_update	src/creature_jump_update.c	65	396	75 of 99		gameplay
+r100	creature_weapon_lob_range	src/creature_weapon_lob_range.c	65	264	51 of 66		gameplay
+r100	actor_play_sound	src/actor_play_sound.c	65	272	68 of 68	yes	(not in the notes)
+r100	world_surface_under_segment	src/world_surface_under_segment.c	65	340	64 of 85		gameplay
+r101	ingame_menu_items_tab_draw	src/ingame_menu_items_tab_draw.c	67	384	95 of 96	yes	gameplay
+r101	actors_free_deleted	src/actors_free_deleted.c	67	268	66 of 67		gameplay
+r101	shield_flash	src/shield_flash.c	67	272	59 of 68		gameplay
+r102	biogrowth_update	src/biogrowth_update.c	68	320	12 of 80	yes	(not in the notes)
+r102	player_pick_talk_clip	src/player_pick_talk_clip.c	68	320	76 of 80	yes	gameplay
+r102	special_item_update	src/special_item_update.c	68	292	73 of 73	yes	gameplay
+r103	explosion_smoke_puffs	src/explosion_smoke_puffs.c	68	416	101 of 104		gameplay
+r103	gamestate4a_cb1	src/gamestate4a_cb1.c	69	344	46 of 86	yes	(not in the notes)
+r103	npc_set_target	src/npc_set_target.c	69	276	55 of 69		gameplay
+r104	anim_locomotion_rates	src/anim_locomotion_rates.c	69	280	65 of 70	yes	(not in the notes)
+r104	holo_target_message	src/holo_target_message.c	70	284	66 of 71	yes	(not in the notes)
+r104	player_find_lock_target	src/player_find_lock_target.c	71	452	97 of 113	yes	(not in the notes)
+r105	automap_paint	src/automap_paint.c	71	284	69 of 71	yes	(not in the notes)
+r105	path_spline_nearest_point_index	src/path_spline_nearest_point_index.c	71	304	76 of 76	yes	gameplay
+r105	anim_crossfade_start	src/anim_crossfade_start.c	71	348	81 of 87	yes	(not in the notes)
+r106	anim_find_frame_by_id	src/anim_find_frame_by_id.c	71	256	64 of 64	yes	gameplay
+r106	collision_segment_in_circle	src/collision_segment_in_circle.c	71	288	70 of 72		gameplay
+r106	player_weapon_attach	src/player_weapon_attach.c	72	320	33 of 80	yes	(not in the notes)
+r107	actor_spawn_update	src/actor_spawn_update.c	73	320	51 of 80	yes	(not in the notes)
+r107	weapon_muzzle_position	src/weapon_muzzle_position.c	73	304	69 of 76	yes	gameplay
+r107	screen00_draw	src/screen00_draw.c	73	332	42 of 83	yes	(not in the notes)
+r108	cheat_input	src/cheat_input.c	73	332	23 of 83		gameplay
+r108	path_choose_successor	src/path_choose_successor.c	73	388	94 of 97	yes	(not in the notes)
+r108	platform_summoner_message	src/platform_summoner_message.c	73	352	76 of 88	yes	(not in the notes)
+r109	cinematic_mode_set	src/cinematic_mode_set.c	73	292	73 of 73	yes	(not in the notes)
+r109	water_message	src/water_message.c	73	340	64 of 85		gameplay
+r109	creature_pick_attack	src/creature_pick_attack.c	74	340	84 of 85	yes	(not in the notes)
+r110	inv_quick_slots_draw	src/inv_quick_slots_draw.c	74	376	94 of 94	yes	gameplay
+r110	player_reload	src/player_reload.c	75	320	80 of 80	yes	(not in the notes)
+r110	player_dodge_step	src/player_dodge_step.c	75	316	70 of 79		gameplay
+r111	matanim_cmd_link_actor_entry	src/matanim_cmd_link_actor_entry.c	75	396	18 of 99		engine
+r111	sndcmd_send	src/sndcmd_send.c	75	276	53 of 69		gameplay
+r111	automap_input	src/automap_input.c	75	380	21 of 95	yes	(not in the notes)
+r112	trigger_use	src/trigger_use.c	75	308	39 of 77	yes	(not in the notes)
+r112	actor_set_body_position	src/actor_set_body_position.c	76	308	67 of 77		gameplay
+r112	timer_expire	src/timer_expire.c	77	384	71 of 96	yes	(not in the notes)
+r113	beam_trace_hit	src/beam_trace_hit.c	77	348	58 of 87		gameplay
+r113	player_weapon_hold	src/player_weapon_hold.c	77	320	78 of 80		gameplay
+r113	vermin_group_start_dive	src/vermin_group_start_dive.c	77	308	74 of 77		gameplay
+r114	shadow_render_blur_pass_second	src/shadow_render_blur_pass_second.c	77	348	86 of 87		engine
+r114	screen10_input	src/screen10_input.c	77	480	75 of 120	yes	(not in the notes)
+r114	effect_follow_update	src/effect_follow_update.c	77	368	87 of 92	yes	gameplay
+r115	actor_spawn_message	src/actor_spawn_message.c	78	672	149 of 168	yes	(not in the notes)
+r115	creature_attack_target	src/creature_attack_target.c	78	328	73 of 82	yes	(not in the notes)
+r115	creature_gun_shoot	src/creature_gun_shoot.c	78	312	69 of 78	yes	(not in the notes)
+r116	hud_fade_colour	src/hud_fade_colour.c	78	372	88 of 93	yes	(not in the notes)
+r116	screen63_input	src/screen63_input.c	78	424	49 of 106		gameplay
+r116	anim_model_instance	src/anim_model_instance.c	78	312	72 of 78		gameplay
+r117	particle_pipeline_submit	src/particle_pipeline_submit.c	80	304	70 of 76		engine
+r117	sound_master_fade_step	src/sound_master_fade_step.c	80	320	68 of 80	yes	(not in the notes)
+r117	death_push	src/death_push.c	80	320	57 of 80		gameplay
+r118	collision_circle_vs_wall	src/collision_circle_vs_wall.c	80	352	88 of 88		gameplay
+r118	cnd_test_item_in_hand	src/cnd_test_item_in_hand.c	80	328	81 of 82	yes	(not in the notes)
+r118	water_cylinder_segment_hit	src/water_cylinder_segment_hit.c	80	368	91 of 92		gameplay
+r119	matrix_turn_z	src/matrix_turn_z.c	81	356	89 of 89	yes	gameplay
+r119	boss57_muzzle_position	src/boss57_muzzle_position.c	82	340	39 of 85		gameplay
+r120	scout_pod_offset	src/scout_pod_offset.c	82	332	79 of 83		gameplay
+r120	weapon_spend_rounds	src/weapon_spend_rounds.c	82	332	81 of 83	yes	(not in the notes)
+r121	continue_screen	src/continue_screen.c	83	376	74 of 94	yes	(not in the notes)
+r121	boss57_slam_shake	src/boss57_slam_shake.c	84	436	96 of 109		gameplay
+r122	bolt_node_write_draw_params	src/bolt_node_write_draw_params.c	84	336	63 of 84		engine
+r122	card_refresh_status	src/card_refresh_status.c	84	504	95 of 126		engine
+r123	collision_line_test	src/collision_line_test.c	84	340	84 of 85	yes	(not in the notes)
+r123	text_measure_words	src/text_measure_words.c	85	372	84 of 93	yes	(not in the notes)
+r124	shadow_blend_projected	src/shadow_blend_projected.c	86	372	87 of 93		gameplay
+r124	sound_handle_set_param	src/sound_handle_set_param.c	86	608	46 of 152		gameplay
+r125	body_update_bounds	src/body_update_bounds.c	86	344	82 of 86		gameplay
+r125	scene_mgr_start	src/scene_mgr_start.c	87	352	67 of 88	yes	(not in the notes)
+r126	actor_create	src/actor_create.c	87	500	115 of 125	yes	(not in the notes)
+r126	spawn_closest_message	src/spawn_closest_message.c	88	372	84 of 93	yes	(not in the notes)
+r127	journal_list_draw	src/journal_list_draw.c	88	324	81 of 81	yes	(not in the notes)
+r127	camera_look_point	src/camera_look_point.c	89	428	86 of 107	yes	(not in the notes)
+r128	voice_over_play	src/voice_over_play.c	89	360	47 of 90	yes	(not in the notes)
+r128	rumble_large	src/rumble_large.c	89	400	99 of 100	yes	(not in the notes)
+r129	creature_first_update_gun_alt	src/creature_first_update_gun_alt.c	90	364	83 of 91		gameplay
+r129	actor_size_from_model	src/actor_size_from_model.c	91	372	90 of 93	yes	(not in the notes)
+r130	actor_tick_timers	src/actor_tick_timers.c	92	384	83 of 96		gameplay
+r130	npc_init	src/npc_init.c	93	376	66 of 94	yes	(not in the notes)
+r131	weapon_trace	src/weapon_trace.c	93	456	114 of 114	yes	(not in the notes)
+r131	triggers_serialize	src/triggers_serialize.c	93	360	85 of 90	yes	(not in the notes)
+r132	vermin_orbit_message	src/vermin_orbit_message.c	94	388	48 of 97		gameplay
+r132	ingame_menu_weapons_tab_draw	src/ingame_menu_weapons_tab_draw.c	94	380	95 of 95	yes	gameplay
+r133	screen43_draw	src/screen43_draw.c	95	572	141 of 143	yes	(not in the notes)
+r133	egg_sack_drop_one	src/egg_sack_drop_one.c	96	408	96 of 102		gameplay
+r134	ammo_cartridge_update	src/ammo_cartridge_update.c	96	396	95 of 99		gameplay
+r134	adler32	src/adler32.c	96	412	101 of 103		gameplay
+r135	rand_bell	src/rand_bell.c	96	388	25 of 97	yes	gameplay
+r135	light_current_colour	src/light_current_colour.c	96	384	65 of 96		gameplay
+r136	spawn_mode1	src/spawn_mode1.c	97	468	116 of 117		gameplay
+r136	boss_hit_message	src/boss_hit_message.c	97	400	97 of 100		gameplay
+r137	screen14_draw	src/screen14_draw.c	97	460	115 of 115	yes	(not in the notes)
+r137	ammo_create	src/ammo_create.c	98	400	77 of 100	yes	(not in the notes)
+r138	screen35_draw	src/screen35_draw.c	98	404	84 of 101	yes	(not in the notes)
+r138	segment_radius_crossing	src/segment_radius_crossing.c	98	396	97 of 99	yes	(not in the notes)
+r139	container_update	src/container_update.c	99	624	145 of 156	yes	(not in the notes)
+r139	weapon_any_actor_near	src/weapon_any_actor_near.c	99	428	43 of 107		gameplay
+r140	effects_draw_particles	src/effects_draw_particles.c	99	680	170 of 170		engine
+r140	anim_advance	src/anim_advance.c	99	712	167 of 178	yes	(not in the notes)
+r141	flash_add	src/flash_add.c	99	384	94 of 96	yes	gameplay
+r141	journal_add_record	src/journal_add_record.c	100	484	110 of 121	yes	(not in the notes)
+r142	anim_clip_bind	src/anim_clip_bind.c	100	736	172 of 184	yes	(not in the notes)
+r142	egg_sack_fall	src/egg_sack_fall.c	101	420	95 of 105		gameplay
+r143	effect_depth_sort	src/effect_depth_sort.c	101	420	104 of 105		gameplay
+r143	save_game_to_memory	src/save_game_to_memory.c	101	548	50 of 137	yes	(not in the notes)
+r144	creature_look_around	src/creature_look_around.c	102	440	98 of 110	yes	gameplay
+r144	light_make_world_light	src/light_make_world_light.c	103	512	109 of 128	yes	(not in the notes)
+r145	sound_occlusion_update	src/sound_occlusion_update.c	104	464	114 of 116		gameplay
+r145	effect_update	src/effect_update.c	104	408	93 of 102	yes	(not in the notes)
+r146	camera_set_view_window	src/camera_set_view_window.c	104	404	70 of 101	yes	(not in the notes)
+r146	matrix_look_at	src/matrix_look_at.c	104	416	90 of 104	yes	gameplay
+r147	creature_muzzle_position	src/creature_muzzle_position.c	105	428	68 of 107	yes	gameplay
+r147	sndcmd_cmd44_send	src/sndcmd_cmd44_send.c	105	432	55 of 108		engine
+r148	bolt_instance_setup	src/bolt_instance_setup.c	106	424	106 of 106		gameplay
+r148	scriptent_update_common	src/scriptent_update_common.c	107	440	102 of 110	yes	(not in the notes)
+r149	boss57_update	src/boss57_update.c	107	444	106 of 111		gameplay
+r149	creature_first_update_vermin	src/creature_first_update_vermin.c	107	568	78 of 142		gameplay
+r150	sound_surround_pan	src/sound_surround_pan.c	107	448	103 of 112	yes	(not in the notes)
+r150	matrix_translate_local	src/matrix_translate_local.c	107	400	42 of 100	yes	gameplay
+r151	prop_message	src/prop_message.c	108	652	127 of 163	yes	(not in the notes)
+r151	collision_push_out_of_walls	src/collision_push_out_of_walls.c	108	436	106 of 109		gameplay
+r152	actor_face_direction	src/actor_face_direction.c	109	448	110 of 112	yes	(not in the notes)
+r152	prop_start_turn	src/prop_start_turn.c	110	592	101 of 148		gameplay
+r153	actor_point_in_facing_cone	src/actor_point_in_facing_cone.c	110	468	105 of 117	yes	gameplay
+r153	path_step_walk	src/path_step_walk.c	110	516	93 of 129	yes	(not in the notes)
+r154	iris_door_update	src/iris_door_update.c	110	472	113 of 118	yes	(not in the notes)
+r154	player_scope_camera_end	src/player_scope_camera_end.c	111	472	12 of 118		gameplay
+r155	player_fire	src/player_fire.c	111	456	55 of 114		gameplay
+r155	actor_matrix_look_along	src/actor_matrix_look_along.c	111	452	113 of 113	yes	gameplay
+r156	npc_serialize	src/npc_serialize.c	112	464	103 of 116		gameplay
+r156	footprint_trail_for	src/footprint_trail_for.c	112	448	107 of 112		gameplay
+r157	creature_join_formation	src/creature_join_formation.c	113	464	79 of 116		gameplay
+r157	sound_stream_channel_start	src/sound_stream_channel_start.c	113	536	103 of 134		engine
+r158	effect_zone_test	src/effect_zone_test.c	113	592	136 of 148	yes	(not in the notes)
+r158	path_step_run	src/path_step_run.c	113	528	96 of 132	yes	(not in the notes)
+r159	anim_pose_bounds	src/anim_pose_bounds.c	113	428	93 of 107	yes	gameplay
+r159	creature_target_valid	src/creature_target_valid.c	114	512	105 of 128		gameplay
+r160	ingame_menu_tabs_draw	src/ingame_menu_tabs_draw.c	114	544	136 of 136	yes	(not in the notes)
+r160	actor_spawn_gibs	src/actor_spawn_gibs.c	114	508	119 of 127		gameplay
+r161	screen13_input	src/screen13_input.c	115	516	39 of 129	yes	(not in the notes)
+r161	static_overlay_draw	src/static_overlay_draw.c	115	584	144 of 146		gameplay
+r162	collision_gather_wall_segments	src/collision_gather_wall_segments.c	115	568	130 of 142	yes	(not in the notes)
+r162	creature_first_update_armed_decl	src/creature_first_update_armed_decl.c	116	472	89 of 118	yes	gameplay
+r163	mem_tracking_add	src/mem_tracking_add.c	117	484	90 of 121		engine
+r163	particle_step	src/particle_step.c	118	588	146 of 147	yes	(not in the notes)
+r164	path_farthest_clear_point	src/path_farthest_clear_point.c	118	472	116 of 118		gameplay
+r164	inventory_remove	src/inventory_remove.c	119	476	113 of 119	yes	(not in the notes)
+r165	container_give	src/container_give.c	120	596	138 of 149	yes	(not in the notes)
+r165	ingame_menu_journal_tab_draw	src/ingame_menu_journal_tab_draw.c	120	588	145 of 147	yes	gameplay
+r166	anim_frame_pose_to_keys_cb	src/anim_frame_pose_to_keys_cb.c	120	480	21 of 120		gameplay
+r166	sway_apply_to_mesh	src/sway_apply_to_mesh.c	120	612	142 of 153		gameplay
+r167	fire_init	src/fire_init.c	121	488	9 of 122	yes	(not in the notes)
+r168	water_segment_test	src/water_segment_test.c	121	512	122 of 128	yes	gameplay
+r169	creature_ambush_pose	src/creature_ambush_pose.c	122	496	38 of 124		gameplay
+r170	creature_call_for_help	src/creature_call_for_help.c	122	512	65 of 128		gameplay
+r171	weapon_hitscan	src/weapon_hitscan.c	122	480	69 of 120	yes	(not in the notes)
+r172	ingame_menu_combine_tab_draw	src/ingame_menu_combine_tab_draw.c	122	504	117 of 126	yes	gameplay
+r173	screen00_input	src/screen00_input.c	122	508	121 of 127		gameplay
+r174	effect_create	src/effect_create.c	123	556	135 of 139	yes	(not in the notes)
+r175	actor_in_view_cone	src/actor_in_view_cone.c	123	520	126 of 130	yes	(not in the notes)
+r176	anim_compressed_key_interpolate	src/anim_compressed_key_interpolate.c	123	500	124 of 125	yes	engine
+r177	spawn_mode2	src/spawn_mode2.c	124	520	108 of 130		gameplay
+r178	actor_query_state	src/actor_query_state.c	124	532	102 of 133	yes	gameplay
+r179	spawn_mode3	src/spawn_mode3.c	125	516	126 of 129		gameplay
+r180	anim_find_frame_cb	src/anim_find_frame_cb.c	125	508	108 of 127		engine
+r181	player_hit_clip	src/player_hit_clip.c	126	496	88 of 124	yes	(not in the notes)
+r182	impact_random_perpendicular_pair	src/impact_random_perpendicular_pair.c	126	532	133 of 133	yes	gameplay
+r183	random_perpendicular_basis	src/random_perpendicular_basis.c	126	532	133 of 133		gameplay
+r184	random_cross_axes	src/random_cross_axes.c	126	532	133 of 133	yes	(not in the notes)
+r185	sound_pan_step	src/sound_pan_step.c	127	548	132 of 137	yes	(not in the notes)
+r186	hud_weapon_draw	src/hud_weapon_draw.c	127	524	131 of 131	yes	(not in the notes)
+r187	creature_flee_or_hold	src/creature_flee_or_hold.c	129	532	62 of 133		gameplay
+r188	actor_follow_step	src/actor_follow_step.c	129	596	140 of 149	yes	(not in the notes)
+r189	player_add_inventory_item	src/player_add_inventory_item.c	130	588	145 of 147	yes	(not in the notes)
+r190	actor_turn_toward_point	src/actor_turn_toward_point.c	130	524	111 of 131	yes	(not in the notes)
+r191	egg_sacks_drop	src/egg_sacks_drop.c	131	532	124 of 133		gameplay
+r192	matanim_flip_update	src/matanim_flip_update.c	131	672	50 of 168		gameplay
+r193	matanim_uv_update	src/matanim_uv_update.c	131	560	59 of 140		gameplay
+r194	boss5e_turn_to_path	src/boss5e_turn_to_path.c	132	536	114 of 134		gameplay
+r195	special_item_message	src/special_item_message.c	132	580	128 of 145	yes	(not in the notes)
+r196	light_message	src/light_message.c	133	592	137 of 148	yes	(not in the notes)
+r197	level_change	src/level_change.c	133	596	127 of 149	yes	(not in the notes)
+r198	platform_in_reach	src/platform_in_reach.c	133	544	125 of 136		gameplay
+r199	world_section_at_fn	src/world_section_at_fn.c	133	580	144 of 145		gameplay
+r200	creature_jump_start	src/creature_jump_start.c	134	544	121 of 136	yes	gameplay
+r201	journal_list_input	src/journal_list_input.c	134	540	104 of 135	yes	gameplay
+r202	actor_move_to_side_of_target	src/actor_move_to_side_of_target.c	134	596	114 of 149	yes	gameplay
+r203	body_sweep_world	src/body_sweep_world.c	134	552	137 of 138		gameplay
+r204	actor_create_body	src/actor_create_body.c	139	824	176 of 206	yes	(not in the notes)
+r205	shrapnel_init	src/shrapnel_init.c	139	564	112 of 141		gameplay
+r206	npc_held_item_offset	src/npc_held_item_offset.c	140	572	63 of 143		gameplay
+r207	weapon_world_impact	src/weapon_world_impact.c	140	556	107 of 139	yes	gameplay
+r208	shadow_render_actor_silhouette	src/shadow_render_actor_silhouette.c	140	576	142 of 144	yes	engine
+r209	actor_turn_full	src/actor_turn_full.c	140	572	118 of 143		gameplay
+r210	body_place_from_actor	src/body_place_from_actor.c	140	572	139 of 143	yes	(not in the notes)
+r211	platform_message	src/platform_message.c	140	568	107 of 142		gameplay
+r212	spawn_copy	src/spawn_copy.c	141	568	122 of 142	yes	(not in the notes)
+r213	automap_locks_draw	src/automap_locks_draw.c	141	592	148 of 148		gameplay
+r214	pad_status	src/pad_status.c	141	588	72 of 147		gameplay
+r215	screen46_draw	src/screen46_draw.c	142	832	87 of 208	yes	(not in the notes)
+r216	actor_move_fire	src/actor_move_fire.c	145	556	119 of 139	yes	(not in the notes)
+r217	boss57_charge	src/boss57_charge.c	145	592	121 of 148		gameplay
+r218	vermin_state_dive	src/vermin_state_dive.c	145	672	149 of 168		gameplay
+r219	spline_polyline_nearest	src/spline_polyline_nearest.c	145	600	149 of 150	yes	(not in the notes)
+r220	inventory_combine_page_draw	src/inventory_combine_page_draw.c	146	612	113 of 153	yes	gameplay
+r221	creature_jump_land	src/creature_jump_land.c	147	604	137 of 151		gameplay
+r222	journal_rows_draw	src/journal_rows_draw.c	147	576	121 of 144	yes	(not in the notes)
+r223	container_take	src/container_take.c	148	636	140 of 159	yes	(not in the notes)
+r224	npc_target_in_range	src/npc_target_in_range.c	148	632	131 of 158		gameplay
+r225	npc_engage_unarmed	src/npc_engage_unarmed.c	148	632	144 of 158		gameplay
+r226	boss57_run_attack	src/boss57_run_attack.c	149	612	140 of 153		gameplay
+r227	creature_idle_update	src/creature_idle_update.c	149	632	114 of 158	yes	(not in the notes)
+r228	actor_light_slot_setup	src/actor_light_slot_setup.c	149	1024	206 of 256	yes	(not in the notes)
+r229	door_update	src/door_update.c	150	648	135 of 162	yes	(not in the notes)
+r230	player_chase_run	src/player_chase_run.c	150	644	137 of 161	yes	gameplay
+r231	actor_segment_iterate	src/actor_segment_iterate.c	150	652	98 of 163	yes	(not in the notes)
+r232	screen32_draw	src/screen32_draw.c	151	636	159 of 159	yes	(not in the notes)
+r233	camera_setup	src/camera_setup.c	152	640	151 of 160	yes	(not in the notes)
+r234	shadow_draw_all	src/shadow_draw_all.c	152	616	136 of 154	yes	(not in the notes)
+r235	hud_boss_bar_draw	src/hud_boss_bar_draw.c	152	616	115 of 154		gameplay
+r236	hud_health_draw	src/hud_health_draw.c	152	592	148 of 148		gameplay
+r237	actor_change_model	src/actor_change_model.c	152	520	127 of 130	yes	(not in the notes)
+r238	shadow_receivers_instance	src/shadow_receivers_instance.c	153	644	156 of 161	yes	engine
+r239	overlay_write_vu_constants	src/overlay_write_vu_constants.c	153	620	140 of 155		engine
+r240	actor_send_message	src/actor_send_message.c	153	632	126 of 158	yes	(not in the notes)
+r241	player_cycle_weapon	src/player_cycle_weapon.c	154	616	150 of 154	yes	(not in the notes)
+r242	spline_newton_crossing	src/spline_newton_crossing.c	154	624	114 of 156	yes	(not in the notes)
+r243	creature_leap_attack	src/creature_leap_attack.c	155	624	150 of 156		gameplay
+r244	save_card_name	src/save_card_name.c	157	556	70 of 139	yes	(not in the notes)
+r245	light_animate	src/light_animate.c	158	1084	200 of 271	yes	(not in the notes)
+r246	effect_start	src/effect_start.c	158	636	145 of 159	yes	(not in the notes)
+r247	actor_look_at_actor	src/actor_look_at_actor.c	158	632	141 of 158	yes	gameplay
+r248	iris_door_message	src/iris_door_message.c	158	788	52 of 197	yes	(not in the notes)
+r249	particle_upload	src/particle_upload.c	159	884	221 of 221	yes	(not in the notes)
+r250	platform_contact	src/platform_contact.c	160	656	154 of 164	yes	gameplay
+r251	spline_bisect_outside	src/spline_bisect_outside.c	160	648	132 of 162	yes	(not in the notes)
+r252	music_cues_update	src/music_cues_update.c	160	720	28 of 180		engine
+r253	examine_update	src/examine_update.c	162	796	182 of 199	yes	(not in the notes)
+r254	scout_pod_place	src/scout_pod_place.c	162	808	181 of 202		gameplay
+r255	matrix_to_quat	src/matrix_to_quat.c	162	652	123 of 163		gameplay
+r256	light_update	src/light_update.c	165	832	189 of 208	yes	(not in the notes)
+r257	npc_state_melee	src/npc_state_melee.c	165	668	156 of 167		gameplay
+r258	player_serialize	src/player_serialize.c	166	848	163 of 212	yes	(not in the notes)
+r259	ambience_message	src/ambience_message.c	167	764	25 of 191	yes	(not in the notes)
+r260	automap_reveal	src/automap_reveal.c	167	676	125 of 169	yes	(not in the notes)
+r261	scriptent_use_message	src/scriptent_use_message.c	169	740	131 of 185	yes	(not in the notes)
+r262	ui_camera_begin	src/ui_camera_begin.c	169	788	173 of 197	yes	(not in the notes)
+r263	trigger_test	src/trigger_test.c	169	716	171 of 179	yes	(not in the notes)
+r264	screen33_input	src/screen33_input.c	170	704	122 of 176	yes	(not in the notes)
+r265	spline_halley_nearest	src/spline_halley_nearest.c	170	688	126 of 172	yes	(not in the notes)
+r266	inv_items_input	src/inv_items_input.c	171	824	95 of 206	yes	(not in the notes)
+r267	anim_lip_sync	src/anim_lip_sync.c	174	772	189 of 193	yes	(not in the notes)
+r268	weapon_detonation_effects	src/weapon_detonation_effects.c	175	724	172 of 181		gameplay
+r269	creature_go_to_ambush	src/creature_go_to_ambush.c	178	732	141 of 183		gameplay
+r270	hud_lerp_colour	src/hud_lerp_colour.c	178	716	175 of 179		gameplay
+r271	cts_change_actor_state	src/cts_change_actor_state.c	182	828	122 of 207	yes	(not in the notes)
+r272	menu_draw	src/menu_draw.c	182	896	201 of 224	yes	(not in the notes)
+r273	actor_aim_at_target	src/actor_aim_at_target.c	183	764	162 of 191	yes	gameplay
+r274	weapon_fire_feedback	src/weapon_fire_feedback.c	184	732	136 of 183	yes	(not in the notes)
+r275	particle_burst_alloc	src/particle_burst_alloc.c	184	744	182 of 186	yes	(not in the notes)
+r276	creature_clip_travel_length	src/creature_clip_travel_length.c	185	568	132 of 142		gameplay
+r277	path_node_run_actions2	src/path_node_run_actions2.c	185	736	181 of 184	yes	(not in the notes)
+r278	npc_change_state	src/npc_change_state.c	187	780	112 of 195	yes	(not in the notes)
+r279	automap_room_at_player	src/automap_room_at_player.c	189	756	175 of 189	yes	(not in the notes)
+r280	rumble_envelope	src/rumble_envelope.c	189	764	33 of 191		gameplay
+r281	water_ripple_mesh	src/water_ripple_mesh.c	190	760	184 of 190		gameplay
+r282	ammo_lob_at_target	src/ammo_lob_at_target.c	191	768	163 of 192		gameplay
+r283	sound_play_descriptor	src/sound_play_descriptor.c	193	792	182 of 198	yes	(not in the notes)
+r284	particle_burst_add	src/particle_burst_add.c	194	780	167 of 195	yes	(not in the notes)
+r285	container_message	src/container_message.c	195	896	194 of 224	yes	(not in the notes)
+r286	npc_hold_item	src/npc_hold_item.c	195	788	197 of 197	yes	gameplay
+r287	creature_init	src/creature_init.c	199	804	134 of 201	yes	(not in the notes)
+r288	matanim_rgb_update	src/matanim_rgb_update.c	199	820	61 of 205		gameplay
+r289	collision_world_triangle_walls	src/collision_world_triangle_walls.c	199	824	206 of 206	yes	(not in the notes)
+r290	girder_start_fall	src/girder_start_fall.c	200	792	174 of 198	yes	(not in the notes)
+r291	collision_box_walls	src/collision_box_walls.c	202	888	181 of 222	yes	(not in the notes)
+r292	weapon_eject_shell	src/weapon_eject_shell.c	206	852	179 of 213		gameplay
+r293	beam_create	src/beam_create.c	206	676	167 of 169	yes	gameplay
+r294	automap_label_draw	src/automap_label_draw.c	207	844	211 of 211		gameplay
+r295	actor_turn_flat	src/actor_turn_flat.c	207	828	201 of 207	yes	(not in the notes)
+r296	path_find_route	src/path_find_route.c	207	836	206 of 209	yes	(not in the notes)
+r297	scout_spawner_update	src/scout_spawner_update.c	208	836	198 of 209	yes	(not in the notes)
+r298	actor_can_target	src/actor_can_target.c	208	876	188 of 219	yes	(not in the notes)
+r299	actor_find_by_route	src/actor_find_by_route.c	208	940	75 of 235		gameplay
+r300	npc_remote_input	src/npc_remote_input.c	209	868	190 of 217	yes	(not in the notes)
+r301	actor_close_in_on_target	src/actor_close_in_on_target.c	210	860	130 of 215	yes	gameplay
+r302	inventory_list_rows	src/inventory_list_rows.c	214	880	173 of 220	yes	gameplay
+r303	serialize_actor_base	src/serialize_actor_base.c	214	736	171 of 184	yes	(not in the notes)
+r304	iris_door_deform	src/iris_door_deform.c	215	996	248 of 249		gameplay
+r305	camera_follow_distance	src/camera_follow_distance.c	216	916	227 of 229	yes	(not in the notes)
+r306	weapon_update	src/weapon_update.c	216	876	145 of 219	yes	(not in the notes)
+r307	sound_out_of_range	src/sound_out_of_range.c	217	896	192 of 224		gameplay
+r308	camera_free_look	src/camera_free_look.c	218	884	58 of 221	yes	(not in the notes)
+r309	item_message	src/item_message.c	224	900	71 of 225		gameplay
+r310	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	896	190 of 224	yes	gameplay
+r311	ammo_init	src/ammo_init.c	225	1020	204 of 255		gameplay
+r312	player_aim_input	src/player_aim_input.c	227	936	206 of 234	yes	(not in the notes)
+r313	vermin_state_grow	src/vermin_state_grow.c	227	928	192 of 232		gameplay
+r314	actor_integrate	src/actor_integrate.c	231	940	197 of 235	yes	(not in the notes)
+r315	model_instance_setup	src/model_instance_setup.c	234	952	190 of 238		gameplay
+r316	overlay_node_instance	src/overlay_node_instance.c	234	972	171 of 243		engine
+r317	creature_fire	src/creature_fire.c	237	996	242 of 249	yes	(not in the notes)
+r318	path_spline_nearest	src/path_spline_nearest.c	238	1040	228 of 260	yes	(not in the notes)
+r319	impact_spark_streak_add	src/impact_spark_streak_add.c	240	960	205 of 240	yes	gameplay
+r320	door_message	src/door_message.c	241	1056	190 of 264	yes	(not in the notes)
+r321	vermin_spawn	src/vermin_spawn.c	241	1008	206 of 252		gameplay
+r322	ammo_release	src/ammo_release.c	242	972	96 of 243		gameplay
+r323	automap_persist_save	src/automap_persist_save.c	244	984	241 of 246		gameplay
+r324	actor_init	src/actor_init.c	244	1108	251 of 277	yes	(not in the notes)
+r325	actor_body_shape	src/actor_body_shape.c	244	980	177 of 245	yes	(not in the notes)
+r326	player_upper_update	src/player_upper_update.c	247	1012	227 of 253	yes	(not in the notes)
+r327	explosion_spawn	src/explosion_spawn.c	248	1084	207 of 271	yes	(not in the notes)
+r328	quat_slerp	src/quat_slerp.c	249	1024	232 of 256		gameplay
+r329	actor_segment_query	src/actor_segment_query.c	250	1008	252 of 252	yes	(not in the notes)
+r330	player_choose_idle_clip	src/player_choose_idle_clip.c	254	1072	244 of 268	yes	gameplay
+r331	collision_clip_polygon_band	src/collision_clip_polygon_band.c	254	1016	251 of 254		gameplay
+r332	iris_door_contact	src/iris_door_contact.c	260	1152	125 of 288		gameplay
+r333	npc_engage_armed	src/npc_engage_armed.c	261	1052	216 of 263		gameplay
+r334	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	1064	262 of 266	yes	gameplay
+r335	creature_choose_attack	src/creature_choose_attack.c	263	1060	243 of 265	yes	(not in the notes)
+r336	player_try_fire	src/player_try_fire.c	263	1056	229 of 264	yes	(not in the notes)
+r337	platform_keep_inside	src/platform_keep_inside.c	263	1072	170 of 268	yes	(not in the notes)
+r338	collision_sphere_triangle_cb	src/collision_sphere_triangle_cb.c	264	1056	236 of 264		gameplay
+r339	fx_emitters_update	src/fx_emitters_update.c	266	1076	194 of 269	yes	engine
+r340	path_nearest_of	src/path_nearest_of.c	267	1072	114 of 268		gameplay
+r341	boss5c_update	src/boss5c_update.c	271	1308	24 of 327		gameplay
+r342	actor_joint_world_matrix	src/actor_joint_world_matrix.c	271	1104	273 of 276		gameplay
+r343	scout_pod_create	src/scout_pod_create.c	274	1104	276 of 276		gameplay
+r344	platform_start_segment	src/platform_start_segment.c	274	1196	164 of 299		gameplay
+r345	anim_aim_pose	src/anim_aim_pose.c	277	1120	277 of 280	yes	(not in the notes)
+r346	inv_weapons_input	src/inv_weapons_input.c	279	1228	148 of 307	yes	(not in the notes)
+r347	spline_seek	src/spline_seek.c	279	1156	221 of 289	yes	(not in the notes)
+r348	boss57_gun_phase	src/boss57_gun_phase.c	282	1140	270 of 285		gameplay
+r349	npc_state_shoot	src/npc_state_shoot.c	282	1148	148 of 287		gameplay
+r350	inv_combine_input	src/inv_combine_input.c	282	1248	115 of 312	yes	(not in the notes)
+r351	vermin_state_orbit	src/vermin_state_orbit.c	284	1140	238 of 285		gameplay
+r352	creature_self_destruct	src/creature_self_destruct.c	288	1180	277 of 295	yes	(not in the notes)
+r353	actor_segment_test	src/actor_segment_test.c	290	1168	275 of 292	yes	(not in the notes)
+r354	footprint_puddle_update	src/footprint_puddle_update.c	292	1168	130 of 292		gameplay
+r355	sound_actor_active	src/sound_actor_active.c	297	1204	272 of 301	yes	(not in the notes)
+r356	actor_query_iterate	src/actor_query_iterate.c	298	1192	286 of 298	yes	gameplay
+r357	prop_update	src/prop_update.c	301	1224	265 of 306	yes	(not in the notes)
+r358	screen02_input	src/screen02_input.c	302	1208	90 of 302	yes	(not in the notes)
+r359	decal_add	src/decal_add.c	303	1216	304 of 304	yes	(not in the notes)
+r360	explosion_debris_particles	src/explosion_debris_particles.c	304	1256	310 of 314		gameplay
+r361	npc_choose_step_aside	src/npc_choose_step_aside.c	305	1228	231 of 307	yes	gameplay
+r362	actor_anim_tick	src/actor_anim_tick.c	306	1248	293 of 312	yes	(not in the notes)
+r363	water_add_ripple	src/water_add_ripple.c	306	1248	191 of 312	yes	(not in the notes)
+r364	ammo_move_ballistic	src/ammo_move_ballistic.c	309	1240	170 of 310		gameplay
+r365	collision_triangle_sphere_test	src/collision_triangle_sphere_test.c	326	1224	131 of 306		gameplay
+r366	weapon_lock_on	src/weapon_lock_on.c	328	1320	266 of 330	yes	(not in the notes)
+r367	particle_trail_emit	src/particle_trail_emit.c	329	1360	340 of 340		gameplay
+r368	anim_compressed_key_add	src/anim_compressed_key_add.c	332	1328	123 of 332		engine
+r369	automap_floor_for_player	src/automap_floor_for_player.c	334	1372	277 of 343	yes	(not in the notes)
+r370	camera_apply	src/camera_apply.c	343	1380	260 of 345	yes	(not in the notes)
+r371	shrapnel_update	src/shrapnel_update.c	343	1380	294 of 345		gameplay
+r372	creature_melee_hit	src/creature_melee_hit.c	348	1424	300 of 356	yes	(not in the notes)
+r373	camera_update	src/camera_update.c	349	1420	194 of 355	yes	(not in the notes)
+r374	scene_mgr_update	src/scene_mgr_update.c	352	1320	277 of 330	yes	(not in the notes)
+r375	ammo_defaults	src/ammo_defaults.c	353	220	30 of 55	yes	(not in the notes)
+r376	sound_track_frame	src/sound_track_frame.c	353	1420	325 of 355	yes	(not in the notes)
+r377	sound_update	src/sound_update.c	355	1480	350 of 370	yes	(not in the notes)
+r378	creature_chase_check	src/creature_chase_check.c	359	1440	327 of 360	yes	gameplay
+r379	creature_reaction_update	src/creature_reaction_update.c	359	1456	343 of 364	yes	gameplay
+r380	pad_update_ports	src/pad_update_ports.c	360	1496	237 of 374		engine
+r381	vermin_explode	src/vermin_explode.c	363	1460	199 of 365		gameplay
+r382	player_change_state	src/player_change_state.c	370	1496	237 of 374	yes	(not in the notes)
+r383	impact_spray	src/impact_spray.c	375	1528	377 of 382		gameplay
+r384	actor_find_target	src/actor_find_target.c	377	1508	317 of 377	yes	(not in the notes)
+r385	boss5e_update	src/boss5e_update.c	378	1524	173 of 381		gameplay
+r386	spawn_closest_spawn	src/spawn_closest_spawn.c	381	1532	297 of 383	yes	(not in the notes)
+r387	collision_clip_polygon_band_alt	src/collision_clip_polygon_band_alt.c	383	1532	383 of 383		gameplay
+r388	player_build_input	src/player_build_input.c	386	1696	333 of 424	yes	(not in the notes)
+r389	impact_sparks	src/impact_sparks.c	394	1600	395 of 400	yes	(not in the notes)
+r390	weapon_projectile_first_update	src/weapon_projectile_first_update.c	400	1624	189 of 406	yes	gameplay
+r391	weapon_shot_trail	src/weapon_shot_trail.c	411	1656	94 of 414	yes	(not in the notes)
+r392	card_list_save_dirs	src/card_list_save_dirs.c	412	1672	31 of 418		engine
+r393	creature_death_blast	src/creature_death_blast.c	413	1660	188 of 415	yes	(not in the notes)
+r394	prop_beam_update	src/prop_beam_update.c	415	1788	236 of 447		gameplay
+r395	player_aim_and_fire	src/player_aim_and_fire.c	417	1652	398 of 413	yes	(not in the notes)
+r396	actor_spawn_gib_burst	src/actor_spawn_gib_burst.c	419	1780	209 of 445	yes	gameplay
+r397	body_collide_walls	src/body_collide_walls.c	422	1700	391 of 425	yes	(not in the notes)
+r398	actor_joint_world_position	src/actor_joint_world_position.c	431	1724	424 of 431	yes	gameplay
+r399	creature_ambush_wait	src/creature_ambush_wait.c	433	1756	313 of 439		gameplay
+r400	creature_death_spawn	src/creature_death_spawn.c	434	1748	335 of 437		gameplay
+r401	anim_update	src/anim_update.c	440	1764	414 of 441	yes	(not in the notes)
+r402	ammo_update	src/ammo_update.c	446	2152	381 of 538	yes	(not in the notes)
+r403	sound_descriptor_volume	src/sound_descriptor_volume.c	454	1924	457 of 481	yes	(not in the notes)
+r404	spline_step_to_crossing	src/spline_step_to_crossing.c	464	1860	367 of 465	yes	(not in the notes)
+r405	ammo_move_straight	src/ammo_move_straight.c	471	1776	210 of 444	yes	(not in the notes)
+r406	sparks_update	src/sparks_update.c	477	1908	475 of 477	yes	(not in the notes)
+r407	water_update	src/water_update.c	488	1968	335 of 492	yes	(not in the notes)
+r408	cnd_combine	src/cnd_combine.c	509	2036	100 of 509	yes	(not in the notes)
+r409	shot_smoke_streak	src/shot_smoke_streak.c	512	2048	512 of 512	yes	(not in the notes)
+r410	platform_update	src/platform_update.c	513	2084	214 of 521	yes	(not in the notes)
+r411	fire_update	src/fire_update.c	521	2100	342 of 525	yes	(not in the notes)
+r412	water_surface_rebuild	src/water_surface_rebuild.c	535	2140	509 of 535	yes	(not in the notes)
+r413	ammo_message	src/ammo_message.c	550	2328	235 of 582	yes	gameplay
+r414	egg_sack_burst	src/egg_sack_burst.c	562	2264	465 of 566		gameplay
+r415	explosion_update	src/explosion_update.c	565	2268	215 of 567		gameplay
+r416	water_contact	src/water_contact.c	588	2372	430 of 593	yes	(not in the notes)
+r417	player_lockon_move	src/player_lockon_move.c	616	2520	591 of 630	yes	(not in the notes)
+r418	weapon_spawn_projectile	src/weapon_spawn_projectile.c	616	2488	405 of 622	yes	(not in the notes)
+r419	weapon_area_fire	src/weapon_area_fire.c	617	2528	466 of 632	yes	gameplay
+r420	water_ripple_step	src/water_ripple_step.c	643	2596	425 of 649	yes	(not in the notes)
+r421	lightning_update	src/lightning_update.c	649	2760	364 of 690	yes	(not in the notes)
+r422	sound_positional_falloff	src/sound_positional_falloff.c	656	2668	472 of 667	yes	(not in the notes)
+r423	boss57_melee_phase	src/boss57_melee_phase.c	657	2792	486 of 698		gameplay
+r424	creature_cover_shoot	src/creature_cover_shoot.c	672	2720	596 of 680		gameplay
+r425	body_pair_push_vector	src/body_pair_push_vector.c	674	2704	653 of 676	yes	gameplay
+r426	ammo_detonate	src/ammo_detonate.c	680	2752	426 of 688	yes	(not in the notes)
+r427	player_on_hit	src/player_on_hit.c	738	2992	621 of 748	yes	(not in the notes)
+r428	creature_patrol_attack	src/creature_patrol_attack.c	815	3308	628 of 827		gameplay
+r429	actor_turn	src/actor_turn.c	837	3380	749 of 845	yes	(not in the notes)
+r430	npc_update	src/npc_update.c	883	364	80 of 91	yes	(not in the notes)
+r431	player_message	src/player_message.c	936	3896	701 of 974	yes	(not in the notes)
+r432	creature_sight	src/creature_sight.c	1001	4324	766 of 1081	yes	(not in the notes)
+r433	body_resolve_contact	src/body_resolve_contact.c	1020	4084	914 of 1021	yes	(not in the notes)
+r434	player_state_machine	src/player_state_machine.c	1135	4656	858 of 1164	yes	(not in the notes)
+r435	collision_segment_box_entry	src/collision_segment_box_entry.c	1151	4620	1040 of 1155	yes	gameplay
+r436	weapon_message	src/weapon_message.c	1166	4728	632 of 1182	yes	(not in the notes)
+r437	npc_message	src/npc_message.c	1301	5260	962 of 1315	yes	(not in the notes)
+r438	creature_update	src/creature_update.c	1331	5700	999 of 1425	yes	(not in the notes)
+r439	creature_message	src/creature_message.c	1542	6300	928 of 1575	yes	(not in the notes)
+r440	creature_on_hit	src/creature_on_hit.c	1783	7152	1168 of 1788	yes	(not in the notes)
+r441	script_run_actions	src/script_run_actions.c	2277	9276	1564 of 2319	yes	(not in the notes)
+r442	camera_track	src/camera_track.c	3462	13940	1742 of 3485	yes	(not in the notes)
