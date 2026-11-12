@@ -1,4 +1,5 @@
-/* trigger_flags_serialize 0x193048: saves (mode bit 0 set) the 256
+/* trigger_flags_serialize 0x193048: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two loops are one if/else with one return, and debug_printf gets the flag).
+ * Saves (mode bit 0 set) the 256
  * trigger flags to a 32-byte bit array, one bit each, or loads them back
  * through trigger_set. Returns the 32 bytes used. */
 #include "trigger.h"
@@ -16,11 +17,11 @@ int trigger_flags_serialize(int mode, unsigned char *buffer)
                 buffer[i >> 3] = 0;
             if (flag)
                 buffer[i >> 3] |= 1 << (i & 7);
-            debug_printf("Trigger #%d set to %d.\n", i);
+            debug_printf("Trigger #%d set to %d.\n", i, flag);
         }
-        return 0x20;
+    } else {
+        for (i = 0; i < 256; i++)
+            trigger_set(i, buffer[i >> 3] & (1 << (i & 7)));
     }
-    for (i = 0; i < 256; i++)
-        trigger_set(i, buffer[i >> 3] & (1 << (i & 7)));
     return 0x20;
 }
