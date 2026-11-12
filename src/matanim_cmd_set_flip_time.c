@@ -1,11 +1,11 @@
-/* matanim_cmd_set_flip_time 0x1505e0: matanim loader command: sets a UV-scroll timing of the material's entry (kind 0: the least wait and the first countdown, else the random extra wait); warns when the material has no entry. */
+/* matanim_cmd_set_flip_time 0x1505e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the slot reached through MATANIM_RECORD into a local MatanimSlot pointer, and the UV fields through MATANIM_RECORD->uvs written out at each store). Matanim loader command: sets a UV-scroll timing of the material's entry (kind 0: the least wait and the first countdown, else the random extra wait); warns when the material has no entry. */
 #include "matanim.h"
 #include "system.h"
 
 void matanim_cmd_set_flip_time(void *material, int which, int section, float time)
 {
     int slot;
-    MatanimUv *uv;
+    MatanimSlot *s;
 
     if (material == 0)
         return;
@@ -14,15 +14,15 @@ void matanim_cmd_set_flip_time(void *material, int which, int section, float tim
         debug_printf("WARNING: uv frameskip specified with no type\n");
         return;
     }
-    if (matanim_slots[slot].flip == 0) {
+    s = &MATANIM_RECORD->slots[slot];
+    if (s->flip == 0) {
         debug_printf("WARNING: uv frameskip specified with no type\n");
         return;
     }
-    uv = &matanim_uvs[section][matanim_slots[slot].flip];
     if (which == 0) {
-        uv->delay_min = (int)time;
-        uv->countdown = (int)time;
+        MATANIM_RECORD->uvs[section][s->flip].delay_min = (int)time;
+        MATANIM_RECORD->uvs[section][s->flip].countdown = (int)time;
     } else {
-        uv->delay_range = (int)time;
+        MATANIM_RECORD->uvs[section][s->flip].delay_range = (int)time;
     }
 }
