@@ -1,4 +1,5 @@
-/* ingame_menu_input 0x16bb68: the in-game menu's input: the cheat-code entry
+/* ingame_menu_input 0x16bb68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the switch's journal case is written before the goals case, the layout the original has (its jump-table blocks in that order)).
+ * The in-game menu's input: the cheat-code entry
  * first, then the page's own input by the view's page (verified). */
 #include "ingame_menu.h"
 #include "journal.h"
@@ -20,13 +21,13 @@ void ingame_menu_input(MenuView *view)
     case MENU_PAGE_WEAPONS:
         screen10_input();
         break;
-    case MENU_PAGE_GOALS:
-        ingame_menu_input_goals_tab(view);
-        journal_page_input();
-        break;
     case MENU_PAGE_JOURNAL:
         journal_state_flag = 0;
         ingame_menu_input_journal_tab(view);
+        journal_page_input();
+        break;
+    case MENU_PAGE_GOALS:
+        ingame_menu_input_goals_tab(view);
         journal_page_input();
         break;
     }
