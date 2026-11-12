@@ -3,7 +3,7 @@
  * The original stores ramp_total, then the flags, then ramp_left (verified: the disassembly). */
 #include "sound.h"
 
-void soft_voice_set_volume(SoundVoice *v, int ramp, float gain)
+void soft_voice_set_volume(SoundVoice *v, float gain, int ramp)
 {
     if (v == 0)
         return;

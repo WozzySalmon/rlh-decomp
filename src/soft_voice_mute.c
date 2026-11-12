@@ -6,5 +6,5 @@ void soft_voice_mute(SoundVoice *v, int ramp)
     if (v == 0)
         return;
     v->flags |= 0x200;
-    soft_voice_set_volume(v, ramp, 0.0f);
+    soft_voice_set_volume(v, 0.0f, ramp);
 }

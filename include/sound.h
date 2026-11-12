@@ -210,7 +210,7 @@ void sound_voice_mute(SoundVoice *v);                 /* 0x161010 */
 void sound_voice_restore_pitch(SoundVoice *v);        /* 0x161070 */
 
 float sound_gain(int db, int column);                 /* 0x15e8f0: gain for a decibel step */
-void soft_voice_set_volume(SoundVoice *v, int ramp, float gain);   /* 0x15d900 */
+void soft_voice_set_volume(SoundVoice *v, float gain, int ramp);   /* 0x15d900 */
 int sound_fx_off(int voice);                          /* 0x15f678 */
 int sound_fx_on(int voice);                           /* 0x15f6b0: 0, or -4 when sound is off (was declared void; no caller in src/) */
 int sndcmd_voice_play(int a, int voice, int b, int c, int pitch, int d, int e);   /* 0x15ab40: -1 when voice > 48, else 0 */

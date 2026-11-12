@@ -156,7 +156,7 @@ void sound_update(void)
                         v->flags = (flags | 0x11) & 0x7fff;
                         v->bits_88 &= ~0x200;
                         sound_voice_stop(v);
-                        soft_voice_set_volume(v, *(int *)&sound_system.occlusion_fade, 1.0f);
+                        soft_voice_set_volume(v, 1.0f, *(int *)&sound_system.occlusion_fade);
                         v->voice2 = -1;
                         v->voice = -1;
                         goto skip;
