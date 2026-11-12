@@ -1,4 +1,4 @@
-/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1849 words differ, ours 1269 words, original 1910; the translation is complete (every path, verified by reading the original's words) and the pieces are the original's shape (axis parse, rows, rigid inverse, scale switch), but GCC merges the tails of the 11 per-group blocks in ours where the original kept them apart, its register allocation differs (g, record, hi parts in other callee-saved registers) and the name scan and inverse differ in schedule).
+/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1680 words differ, ours 1270 words, original 1910; the pieces are the original's shape (axis parse, rows, rigid inverse, scale switch) and everything up to +0x3c8 is the original's instruction for instruction apart from the record->clump load, three src/dst spill slots and the branches' offsets, but GCC shares the second and third name parses of the per-group branches in one tail where the original keeps a copy per branch (its string-pointer registers rotate per branch), so ours is 640 words short, and the inverse's schedule differs).
  * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
  * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
  * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first
@@ -57,7 +57,11 @@ typedef struct AxisMatrix {
 void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
 {
     int g;
-    ModelRecord *rec;
+    register unsigned int rec_at asm("$4");  /* pinned: a0 is the original's g x the record's size, the same
+                                             * register its mult writes; here as the address offset */
+    register ModelRecord *rec asm("$20");   /* pinned: the original keeps the record in s4 and the group array's
+                                             * base in s3; the allocator's priority order hands s3 to the record
+                                             * otherwise, and every use of either is then wrong */
     char path[208];
     RwV3d t, v, r, w, wr;
     RwV3d c0, c1, c2, n, s2, s1, p0, p1, p2;
@@ -73,20 +77,23 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     float *src;
     float *dst;
     int i;
-    AxisMatrix *m;
+    register AxisMatrix *m asm("$5");       /* pinned: the original keeps the matrix pointer in a1 and the three
+                                             * axis strings behind it in a3/t0/t1; unpinned, the allocator puts the
+                                             * matrix in a3 and the strings one register later (a4/t0/t1/t2) */
     const char *third;
 
     g = record->word[2];
-    rec = &model_records[g];
+    rec_at = g * sizeof(ModelRecord);
+    rec = (ModelRecord *)((char *)model_records + rec_at);
     if (rec->clump != 0)
         return;
     strcpy(path, (char *)record->word[0]);
     if (model_path_hook(path, model_file_extension) != 0)
         return;
-    if (chunk == 0)
-        stream = stream_open_cdrom_path(path, 1);
-    else
+    if (chunk != 0)
         stream = RwStreamOpen(3, 1, chunk);
+    else
+        stream = stream_open_cdrom_path(path, 1);
     if (stream == 0)
         return;
     layer_before = mem_layer_push(9, 0);
@@ -100,11 +107,7 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
 
     base = path;
     p = path;
-    if (*p == 0) {
-        len = strlen(base);
-    } else if (*p == '.') {
-        len = 0;
-    } else {
+    if (*p != 0 && *p != '.') {
         do {
             if (*p == '/' || *p == '\\')
                 base = p + 1;
@@ -112,17 +115,17 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
             if (*p == 0)
                 break;
         } while (*p != '.');
-        if (*p == '.')
-            len = p - base;
-        else
-            len = strlen(base);
     }
+    if (*p == '.')
+        len = p - base;
+    else
+        len = strlen(base);
     if (len > 19)
         len = 19;
     memcpy(rec->name, base, len);
-    model_load_anim.group = g;
     model_load_anim.clump = clump;
     rec->name[len] = 0;
+    model_load_anim.group = g;
     rec->frame_anims = anim_setup_callbacks(&model_load_anim);
     rec->interp = 0;
     *(int *)((char *)rec + 0x4c) = model_clump_max_morph_targets(clump) >= 2;
@@ -202,8 +205,8 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     if (g == 0x5c)
         rec->centre.z = 0.0f;
     rec->scale = rscale;
-    src = (float *)&record->word[10];
     dst = (float *)((char *)rec + 0x68);
+    src = (float *)&record->word[10];
     for (i = 2; i >= 0; i--)
         *dst++ = *src++;
     RwStreamClose(stream, chunk);
