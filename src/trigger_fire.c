@@ -1,4 +1,4 @@
-/* trigger_fire 0x19e168: a trigger changed state: writes its output flag by type and mode, on entering clears its entry flag and sends its message, then runs its actions (mask 1 entering, 2 leaving) with `actor` as owner. */
+/* trigger_fire 0x19e168: byte for byte the original's (match_check.py: MATCH, 2026-11-12, case 0 keeps its value in one local that both arms assign (one trigger_set, plain bne)). A trigger changed state: writes its output flag by type and mode, on entering clears its entry flag and sends its message, then runs its actions (mask 1 entering, 2 leaving) with `actor` as owner. */
 #include "script.h"
 #include "actor.h"
 #include "trigger.h"
@@ -9,6 +9,7 @@
 void trigger_fire(Trigger *trigger, Actor *actor)
 {
     Actor *target;
+    int value;
 
     if (trigger->type == 0x4d) {
         trigger_set(trigger->output, 1);
@@ -16,10 +17,10 @@ void trigger_fire(Trigger *trigger, Actor *actor)
     } else {
         switch (trigger->mode) {
         case 0:
+            value = trigger->inside;            /* read before the test, so the load serves both arms (verified: plain bne) */
             if (trigger->type == 0x4f)
-                trigger_set(trigger->output, trigger_get(trigger->output) == 0);
-            else
-                trigger_set(trigger->output, trigger->inside);
+                value = trigger_get(trigger->output) == 0;
+            trigger_set(trigger->output, value);
             break;
         case 1:
             trigger_set(trigger->output, trigger->inside);
