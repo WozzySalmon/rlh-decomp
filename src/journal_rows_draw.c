@@ -37,7 +37,7 @@ void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_r
         else
             text_set_colour(journal_row_colour_dim);
         if (bitmap_slots[node->value]) {   /* a texture in the value's slot: drawn as a picture */
-            screen_rect_draw(node->value, picture_rect[0], text_rect[1] + offset, picture_rect[0] + picture_width, text_rect[1] + offset + picture_height, 0, 0.0f, 0.0f, 1.0f, 1.0f);
+            screen_rect_draw(node->value, picture_rect[0], text_rect[1] + offset, picture_rect[0] + picture_width, text_rect[1] + offset + picture_height, 0.0f, 0.0f, 1.0f, 1.0f, 0);
         } else {
             sprintf(text, "%d", number);
             number++;

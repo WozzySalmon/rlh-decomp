@@ -8,5 +8,5 @@ void screen_tint_hold_draw(void)
     if (fade_active() == 1)
         return;
     screen_tint.alpha = (unsigned char)screen_tint.alpha_max;
-    screen_rect_draw(-1, 0, 0, 640, 448, &screen_tint, 0.0f, 0.0f, 1.0f, 1.0f);
+    screen_rect_draw(-1, 0, 0, 640, 448, 0.0f, 0.0f, 1.0f, 1.0f, &screen_tint);
 }

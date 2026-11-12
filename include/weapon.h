@@ -166,7 +166,7 @@ void hud_reticle_set(float closed, float f13, RwV3d *position);   /* 0x1724c8: t
 int weapon_muzzle_position(Weapon *weapon, RwV3d *out);   /* 0x1452f0: 1 if a frame gave it */
 int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *actor_point, RwV3d *point, int flag, int flag2);   /* 0x145430 */
 void weapon_play_impact(RwV3d *position, int sound);    /* 0x145660 */
-int weapon_play_impact_variant(Actor *actor, int sound);   /* 0x145618 */
+void weapon_play_impact_variant(Actor *actor, int sound);  /* 0x145618: no return value, the original ends in a tail jump to actor_play_sound (match_check) */
 void weapon_recharge(void *data);                       /* 0x145a10: takes the weapon's data block (actor +0x168) */
 void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac990 */
 
@@ -200,7 +200,7 @@ void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4);   /
 void weapon_lock_on(Weapon *weapon, Actor *hit, int a2, RwV3d *point, int a4);   /* 0x146ad8 (args inferred) */
 void weapon_lock_reticle(Weapon *weapon);                  /* 0x1480b8 */
 void weapon_muzzle_fx(Weapon *weapon, int alt);            /* 0x1479e0 */
-int weapon_play_reload_sound(Weapon *weapon);              /* 0x1456a8 */
+void weapon_play_reload_sound(Weapon *weapon);              /* 0x1456a8 */
 int weapon_ready(Weapon *weapon);                          /* 0x145af0 */
 void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point);   /* 0x146230 (args inferred) */
 void weapon_spend_rounds(Weapon *weapon);                         /* 0x148408 */
