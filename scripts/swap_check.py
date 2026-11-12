@@ -104,6 +104,13 @@ FLIP_WAIT = GP - 0x6134                      # set by a frame's end packet, clea
 IO_AT = 0x02200000                           # the EE's registers in the interpreter's memory (r5900 IO_AT)
 D_STAT = IO_AT + 0xE010                      # the DMA status register there
 INT_STACK = 0x021FFF00                       # the handlers' stack: past the stack window, not compared
+SPR_AT, SPR_SIZE = 0x02212000, 0x4000        # the 16 KB scratchpad (0x70000000) in the interpreter's memory
+# (the port's r5900 native/src/lib.rs, SPR_AT). The draw pass builds its packets there; compared with the RAM since
+# 2026-11-11 (before, a packet built wrong in the scratchpad passed: the writing run's batch w13 found two).
+DMA_LOG_AT = 0x02216000                      # what the DMA channels were given to send: a running hash of each
+# transfer's data as it starts, then a count (the port's r5900 native/src/lib.rs, DMA_LOG_AT). A transfer ends as it
+# starts and the game reuses its buffers, so the memory after an update doesn't hold what was sent: a packet word
+# built wrong passed both compares above (2026-11-12, a deliberate fault in fx_static_node_render). Compared too.
 MAX_STEPS = 50_000_000
 MODE = 0x41045C                              # the front-end mode: 0 play, 2 a menu is up and the world waits
 CODE = (0x100000, 0x29C1AC)                  # game code to 0x1eb748, then the libraries
@@ -573,6 +580,42 @@ def describe(orig, swap, symbols, limit=16, idx=None):
     return lines
 
 
+DMA_RECORDS = 1024   # the log's last transfers, one record each (the port's r5900: DMA_RECORDS)
+
+
+def first_dma_difference(orig, swap, count):
+    """Which of the last DMA_RECORDS transfers first sent other data: its number, channel (1 VIF1, 2 GIF), where
+    it started in memory (a chain's first tag) and its size, and the original's CHCR, QWC, MADR and TADR."""
+    lo = max(0, count - DMA_RECORDS)
+    for k in range(lo, count):
+        at = DMA_LOG_AT + 16 + 16 * (k % DMA_RECORDS)
+        ro, rs = struct.unpack_from("<QII", orig.mem, at), struct.unpack_from("<QII", swap.mem, at)
+        if ro != rs:
+            chcr, qwc, madr, tadr = struct.unpack_from("<IIII", orig.mem, at + 16 * DMA_RECORDS)
+            return (f"first differing transfer: number {k} of {count}, channel {ro[2] & 15}, from {ro[1]:#x} "
+                    f"({ro[2] >> 4} quadwords; swapped {rs[2] >> 4}), CHCR {chcr:#x} QWC {qwc} MADR {madr:#x} "
+                    f"TADR {tadr:#x}")
+    return f"(the first differing transfer is before the last {DMA_RECORDS})" if count > DMA_RECORDS else None
+
+
+def describe_spr(orig, swap, limit=8):
+    """The scratchpad's differing ranges, as `describe` gives the RAM's."""
+    a = np.frombuffer(orig.mem, np.uint8, count=SPR_SIZE, offset=SPR_AT)
+    b = np.frombuffer(swap.mem, np.uint8, count=SPR_SIZE, offset=SPR_AT)
+    rs = ranges(np.flatnonzero(a != b))
+    lines = []
+    for lo, hi in rs[:limit]:
+        n = min(hi - lo, 16)
+        more = "..." if hi - lo > n else ""
+        at = SPR_AT + lo
+        lines.append(f"scratchpad {0x70000000 + lo:#x} ({hi - lo} bytes): "
+                     f"original {bytes(orig.mem[at:at + n]).hex(' ')}{more}, "
+                     f"swapped {bytes(swap.mem[at:at + n]).hex(' ')}{more}")
+    if len(rs) > limit:
+        lines.append(f"... {len(rs) - limit} more scratchpad ranges, {int((a != b).sum())} bytes in all")
+    return lines
+
+
 DEAD_STACK = 0x10000   # bytes below sp cleared when a checked function returns
 # The stack, where the native scrub tracks what was written (sp starts at
 # STACK_TOP each update; a clear outside it zeroes everything, as before).
@@ -756,6 +799,16 @@ def replay(job):
             left = return_addresses_alike(orig, swap, np.flatnonzero(a != b), olds, back, alike)
             same = not len(left)
         detail = [] if same else describe(orig, swap, symbols, idx=left)
+        if DRAW and orig.mem[SPR_AT:SPR_AT + SPR_SIZE] != swap.mem[SPR_AT:SPR_AT + SPR_SIZE]:
+            detail += describe_spr(orig, swap)
+        if DRAW and orig.mem[DMA_LOG_AT:DMA_LOG_AT + 16] != swap.mem[DMA_LOG_AT:DMA_LOG_AT + 16]:
+            ho, no = struct.unpack_from("<QQ", orig.mem, DMA_LOG_AT)
+            hs, ns = struct.unpack_from("<QQ", swap.mem, DMA_LOG_AT)
+            detail.append(f"the DMA sent other data this update: original {no} transfers (hash {ho:#018x}), "
+                          f"swapped {ns} (hash {hs:#018x})")
+            first = first_dma_difference(orig, swap, no)
+            if first:
+                detail.append(first)
         for old, data in jumps:
             swap.mem[old:old + 8] = data
         v0o, v0s = orig.r[2], swap.r[2]
