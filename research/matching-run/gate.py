@@ -96,7 +96,13 @@ def run(cmd, **kw):
 
 def verdict_files():
     return sorted(os.path.join("src", f) for f in os.listdir("src")
-                  if f.endswith(".c") and "match_check.py" in open(os.path.join("src", f), errors="replace").read())
+                  if f.endswith(".c") and has_verdict(os.path.join("src", f)))
+
+
+def has_verdict(path):
+    """Whether the file's comment carries a verdict (scripts/verdict.py's form), not only a mention of match_check
+    (2026-11-12: two of the writing run's files named it in their comments and were taken for verdict files)."""
+    return verdict_tool.find(open(path, errors="replace").read()) is not None
 
 
 def match_all(files):
@@ -377,12 +383,12 @@ def check(commit, model, lead=None):
     for f, v in sorted(after_h.items()):
         if v.startswith("BROKEN"):
             fails.append(f"{f}: {v}")
-        elif f in before_h and before_h[f] != v and "match_check.py" not in open(f, errors="replace").read():
+        elif f in before_h and before_h[f] != v and not has_verdict(f):
             if rec.get(f, {}).get("key") == swap_key(f):
                 swapped.append(f)
             else:
                 fails.append(f"{f}: a replay-checked file's code changed: gate.py swap {f} (or undo)")
-        elif f in src_new and "match_check.py" not in open(f, errors="replace").read():
+        elif f in src_new and not has_verdict(f):
             if rec.get(f, {}).get("key") == swap_key(f):
                 swapped.append(f)
             else:
