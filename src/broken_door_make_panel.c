@@ -1,4 +1,4 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 650 words differ, ours 683 words, original 702; the algorithm is all there and the corner-search block matches in shape; the stack layout, register allocation and the scheduling of the grid-building loops and the hoisted addresses (the original also hoists actor+0x168 and the actor's three matrix rows before the first loop) differ).
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 429 words differ, ours 695 words, original 702; the frame is the original's 640 and the same eleven addresses are the ones hoisted into 380..420(sp); left are the float and integer register allocation of the step and grid-building loops, the original's second 4-byte copy of the panel colour, and the order of its stores into the new actor's right/up/forward rows).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
@@ -53,6 +53,8 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     float x, y, u0, v0, u1, v1;
     float step_x, step_y, step_u0, step_u1, step_v0, step_v1;
     float umin, umax;
+    BrokenDoorData *data;
+    RwV3d *right, *up, *forward, *from;
 
     model_mesh_arrays(door->anim->clump, &geometry, &vertex_count, (void **)&vertices, (void **)&normals,
                       &triangle_count, (void **)&triangles, (void **)&uvs, (void **)&matrix, 1);
@@ -99,11 +101,11 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     indices = mem_alloc_tracked(1152 * sizeof(short));
     positions = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelPosition));
     new_uvs = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelUv));
+    memcpy(colour, broken_door_panel_colour, 4);   /* before the corner loop, as the original copies it (verified: 0x4b4) */
     for (k = 0; k < 8; k++)
         RwV3dTransformPoints(&corner[k], &vertices[nearest[k]], 1, matrix);
-    memcpy(colour, broken_door_panel_colour, 4);
 
-    /* the texture coordinates of the corners 0, 1, 6 and 7 and the steps across the grid */
+    /* the range of the model's texture coordinates, then the steps across the grid from the corners 0, 1, 6 and 7 */
     umin = 100.0f;
     umax = -100.0f;
     for (i = 0; i < PANEL_FACE; i++) {
@@ -184,25 +186,36 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     rw_frame_get_root_dirty_flags(*(void **)((char *)model_find_geometry(clump) + 4));
     RpGeometryUnlock(new_geometry);
 
+    /* assigned here, not at the top: the original keeps these four addresses live across the loops, which is why it
+     * spills them (with &new_geometry, &normal0/normal1, &section_point and &m) into 380..420(sp) before the first
+     * loop; the same addresses come out when they are first used here (verified: the spill block at 0x100 and 0x20c) */
+    data = BROKEN_DOOR_DATA(actor);
+    right = &actor->right;
+    up = &actor->up;
+    forward = &actor->forward;
+    /* the original goes through one pointer for both: it loads the point's three components from the same register
+     * in both arms of the test (verified) and hands the second value straight to matrix_copy */
     if (door->attach)
-        section_point = *actor_target_position(door->attach);
+        from = actor_target_position(door->attach);
     else
-        section_point = door->pos;
-    BROKEN_DOOR_DATA(actor)->section = world_section_at_fn(&section_point, -1);
+        from = &door->pos;
+    section_point = *from;
+    data->section = world_section_at_fn(&section_point, -1);
     if (door->attach)
-        matrix_copy(&m, path_point_position(door->attach));
+        from = path_point_position(door->attach);
     else
-        matrix_copy(&m, &door->right);
-    actor->right.x = m.right.x;
-    actor->right.y = m.right.y;
-    actor->right.z = m.right.z;
+        from = &door->right;
+    matrix_copy(&m, from);
+    right->x = m.right.x;
+    right->y = m.right.y;
+    right->z = m.right.z;
     ((Body *)actor->body)->pre_cb = collision_box_walls;
-    actor->up.x = m.up.x;
-    actor->up.y = m.up.y;
-    actor->up.z = m.up.z;
-    actor->forward.x = m.at.x;
-    actor->forward.y = m.at.y;
-    actor->forward.z = m.at.z;
+    up->x = m.up.x;
+    up->y = m.up.y;
+    up->z = m.up.z;
+    forward->x = m.at.x;
+    forward->y = m.at.y;
+    forward->z = m.at.z;
     if (positions) mem_free_tracked(positions);
     if (indices) mem_free_tracked(indices);
     if (new_uvs) mem_free_tracked(new_uvs);
