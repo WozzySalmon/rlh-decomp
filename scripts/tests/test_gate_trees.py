@@ -103,6 +103,17 @@ class Trees(unittest.TestCase):
         self.assertEqual(self.read("include/a.h"),
                          HEADER.replace("int field_1;", "float field_1;").replace("int field_10;", "char field_10;"))
 
+    def test_two_trees_additions_at_one_spot_are_both_kept(self):
+        self.gate("tree", "a", "b")
+        write(os.path.join(self.tree("a"), "include/a.h"), HEADER.replace("int field_5;", "int field_5;\nint added_a;"))
+        write(os.path.join(self.tree("b"), "include/a.h"), HEADER.replace("int field_5;", "int field_5;\nint added_b;"))
+        out = self.gate("collect")
+        self.assertIn("additions at the same spot as another tree's, both kept", out)
+        merged = self.read("include/a.h")
+        self.assertIn("int added_a;", merged)
+        self.assertIn("int added_b;", merged)
+        self.assertEqual(merged.count("int field_5;"), 1)
+
     def test_what_can_t_be_taken_is_kept_and_said(self):
         self.gate("tree", "a", "b", "c")
         write(os.path.join(self.tree("a"), "include/a.h"), HEADER.replace("int field_5;", "float field_5;"))

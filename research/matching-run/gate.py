@@ -54,6 +54,7 @@ What `check` fails on (everything the round's README sections had the lead check
 - HEAD moved since the snapshot by anything but Markdown. A change in the port's checkout is only warned of.
 """
 import datetime
+import difflib
 import glob
 import hashlib
 import json
@@ -789,9 +790,11 @@ def collect(names):
                 with open(start, "wb") as f:
                     f.write(was.stdout)
                 m = subprocess.run(["git", "merge-file", "-p", p, start, theirs], capture_output=True)
-                if m.returncode and p.startswith("include/"):
+                if m.returncode and p.startswith("include/") and only_added(was.stdout, mine) \
+                        and only_added(was.stdout, their):
                     # the writing run: two trees added declarations at the same spot of a header; both additions
-                    # are kept (names_check.py and the rebuild in `check` catch a duplicate or a clash)
+                    # are kept (names_check.py and the rebuild in `check` catch a duplicate or a clash). A change
+                    # to a line that was there stays a conflict.
                     m = subprocess.run(["git", "merge-file", "-p", "--union", p, start, theirs], capture_output=True)
                     if not m.returncode:
                         print(f"WARN {name}: {p}: additions at the same spot as another tree's, both kept "
@@ -814,6 +817,12 @@ def collect(names):
         bad += bool(problems)
     print("next: gate.py check" + (" (first see to what was not taken)" if bad else ""))
     return 1 if bad else 0
+
+
+def only_added(base, new):
+    """Whether `new` (bytes) is `base` with lines added and none changed or taken out."""
+    sm = difflib.SequenceMatcher(None, base.splitlines(), new.splitlines(), autojunk=False)
+    return all(op in ("equal", "insert") for op, *_ in sm.get_opcodes())
 
 
 def drop(names):
