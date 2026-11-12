@@ -647,7 +647,8 @@ def restore_unfinished():
 
 def propose(nnn, why):
     """Batch NNN's header proposal: build/pass2/NNN/proposal/include/*.h (whole headers, changed) merged into include/
-    (three-way, against the snapshot's version, so a change made since is kept), proposal/src/*.c copied over src/,
+    (three-way, against the version the helper's tree started from, proposal/BASE, written by `collect`; else the
+    snapshot's: so a change made since is kept), proposal/src/*.c copied over src/,
     then every verdict that changed is set (scripts/verdict.py)."""
     d = os.path.join("build", "pass2", nnn, "proposal")
     headers = sorted(glob.glob(os.path.join(d, "include", "*.h")))
@@ -659,7 +660,9 @@ def propose(nnn, why):
     for theirs in headers:
         mine = os.path.join("include", os.path.basename(theirs))
         base = os.path.join(keep, os.path.basename(theirs) + ".base")
-        b = run(["git", "show", f"{state['head']}:{mine}"])
+        start = open(os.path.join(d, "BASE")).read().strip() if os.path.exists(os.path.join(d, "BASE")) \
+            else state["head"]
+        b = run(["git", "show", f"{start}:{mine}"])
         if b.returncode:
             sys.exit(f"gate.py propose: {mine} isn't in the snapshot's commit")
         open(base, "w").write(b.stdout)
@@ -842,6 +845,11 @@ def collect(names):
         scratch = os.path.join(path, "build", "pass2")
         if os.path.isdir(scratch):
             shutil.copytree(scratch, os.path.join("build", "pass2"), dirs_exist_ok=True)
+            # A proposal's headers are whole files from this tree's start: `propose` merges against that commit
+            # (2026-11-12: against the snapshot's, a header line changed since read as the helper changing it back).
+            for prop in glob.glob(os.path.join(scratch, "*", "proposal")):
+                with open(os.path.join("build", "pass2", os.path.relpath(prop, scratch), "BASE"), "w") as f:
+                    f.write(base + "\n")
         remove_tree(name)
         print(f"{name}: {len(took)} taken" + (f", {len(merged)} merged with a change made here" if merged else "")
               + (": " + " ".join(took + merged) if took or merged else ""))
