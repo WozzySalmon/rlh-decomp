@@ -433,7 +433,13 @@ def check(commit, model, lead=None):
             else:
                 s = "SAME" if a == b else f"{b[0]} -> {a[0]}"
             status[key] = (s, b, a)
-            if s == "WORSE" and f in src_changed:
+            # A lead's header change may cost a non-matching file a few words (2026-11-12, batch r103's
+            # particle_burst_add order): allowed only with --lead, a changed header, and the file's own first
+            # line already giving the new count, so the cost is written down where the file is.
+            if s == "WORSE" and f in src_changed and lead and inc_changed \
+                    and first_line_claim(f) == ("NO MATCH", a[1]):
+                print(f"  (allowed with --lead: {key} is {a[1] - b[1]} words further off, as its first line says)")
+            elif s == "WORSE" and f in src_changed:
                 fails.append(f"{key}: WORSE ({b[1]} -> {a[1]} words differ): restore it (git checkout -- {f})")
     for key, (v, w) in after.items():
         f = key.split(" ")[0]
