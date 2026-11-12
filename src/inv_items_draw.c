@@ -1,0 +1,144 @@
+/* inv_items_draw 0x176210: the items page's carousel. inventory_list_rows fills the seven entries around the cursor;
+ * the five from rows[1] to rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale,
+ * moved by the items carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its
+ * neighbour's place, the centre one (i == 2) is drawn larger and eases back as the slide settles, and the entry
+ * arriving or leaving comes in from behind and the side. The centre entry also shows its stack count and the name
+ * of its type, then inv_info_draw draws its panel.
+ *
+ * Verified from the disassembly: the loop over rows[1..5]; the message's six floats at +64 as x, y, z, (never set),
+ * scale, 0; the tests i == 2, i == 1 and i == 3; the two scale pairs, 0.025/0.05 and 0.055/0.11, each chosen by
+ * 2.0 < box_size_z / height; one more 0x24 message for rows[0] or rows[6] while the slide is not 0; and the count's
+ * -1 when the combine page holds an item. Inferred: the field names the message carries (the port's inventory.rs
+ * and inventory_combine_page_draw). Open: float data[3] is never written, so the message gets whatever the stack
+ * held there.
+ *
+ * Not yet the original's words: 367 of its 396 differ (match_check.py, 2026-11-11), every one of them a register
+ * choice or a scheduling one; the instructions and their operands are the original's. */
+#include "ui_draw.h"
+#include "inventory_menu.h"
+#include "strings.h"
+#include "container.h"
+#include "system.h"
+
+void inv_items_draw(void)
+{
+    int count = inventory_count();
+    int rows[7] = { -1, -1, -1, -1, -1, -1, -1 };
+    float positions[5] = { -0.106f, -0.08f, -0.025f, 0.03f, 0.059f };
+    float data[6];
+    char text[16];
+    int i;
+    Weapon *item;
+    float dx;
+    float dy;
+    float dz;
+
+    inventory_list_rows(rows);
+    for (i = 0; i < 5; i++) {
+        float scale;
+        float middle_scale;
+        float ratio;
+
+        item = inventory_item_at(rows[i + 1]);
+        if (!item)
+            continue;
+        ratio = item->actor.box_size_z / item->actor.height;
+        middle_scale = 0.055f;
+        dz = dy = dx = 0.0f;   /* this order of the three clears is the original's */
+        if (2.0f < ratio)
+            middle_scale = 0.11f;
+        scale = 0.025f;
+        if (2.0f < ratio)
+            scale = 0.05f;
+        if (inventory_menu.item_slide < 0.0f) {
+            if (i + 1 < 5) {
+                dy = inventory_menu.item_slide * (positions[i + 1] - positions[i]);
+            } else {
+                float back = -inventory_menu.item_slide;
+
+                dx = back * -0.15f;
+                dy = back * -0.07f;
+                dz = back * 0.3f;
+            }
+            if (i == 2) {
+                middle_scale = scale + (scale - middle_scale) * (-1.0f - inventory_menu.item_slide);
+                /* the original's constant, one unit under 0.043 (0xbd3020c4) */
+                dx = inventory_menu.item_slide * -0.042999998f;
+            }
+            if (i == 1) {
+                dx = inventory_menu.item_slide * -0.042999998f;
+                scale = middle_scale - (scale - middle_scale) * (-1.0f - inventory_menu.item_slide);
+            }
+        } else if (0.0f < inventory_menu.item_slide) {
+            if (i - 1 >= 0) {
+                dy = inventory_menu.item_slide * (positions[i] - positions[i - 1]);
+            } else {
+                dy = inventory_menu.item_slide * 0.1f;
+                dz = inventory_menu.item_slide * 0.3f;
+                dx = inventory_menu.item_slide * -0.15f;
+            }
+            if (i == 2) {
+                dx = inventory_menu.item_slide * 0.042999998f;
+                middle_scale = scale + (middle_scale - scale) * (1.0f - inventory_menu.item_slide);
+            }
+            if (i == 3) {
+                dx = inventory_menu.item_slide * 0.042999998f;
+                scale = middle_scale - (middle_scale - scale) * (1.0f - inventory_menu.item_slide);
+            }
+        }
+        data[0] = dx + -0.133f;
+        data[1] = positions[i] - dy;
+        data[2] = -0.3f - dz;
+        data[4] = scale;
+        if (i == 2) {
+            data[4] = middle_scale;
+            data[0] = -0.09f - dx;
+        }
+        data[5] = 0.0f;
+        actor_send_message(&item->actor, 0, 0x24, (int)data, 0);
+        if (i == 2) {
+            sprintf(text, "%d", item->stack_count + 1);
+            font_current = 0;
+            text_set_clip(10, 10, 438, 785);
+            text_from_fb_x(217, 312);
+            text_layout(text, 0, 0, 0, 0, 1.0f);
+            text_from_fb_x(318, 157);
+            text_layout(string_lookup(item_names, item->actor.type), 0, 0, 0, 0, 1.0f);
+            inv_info_draw();
+        }
+    }
+    if (MENU_VIEW()->page == MENU_PAGE_COMBINE && inventory_menu.part_kind[0] == 0x1c)
+        count--;
+    if (count < 4)
+        return;
+    if (inventory_menu.item_slide == 0.0f)
+        return;
+    {
+        float t;
+        float edge_scale;
+
+        if (inventory_menu.item_slide < 0.0f) {
+            item = inventory_item_at(rows[0]);
+            t = inventory_menu.item_slide + 1.0f;
+            dx = t * -0.15f;
+            dy = t * 0.1f;
+            dz = t * 0.3f;
+            edge_scale = -0.109f;
+        } else if (0.0f < inventory_menu.item_slide) {
+            item = inventory_item_at(rows[6]);
+            t = 1.0f - inventory_menu.item_slide;
+            dx = t * -0.15f;
+            dy = t * -0.07f;
+            dz = t * 0.3f;
+            edge_scale = 0.059f;
+        }
+        data[1] = edge_scale - dy;
+        data[0] = dx + -0.133f;
+        data[2] = -0.3f - dz;
+        data[4] = 0.025f;
+        if (2.0f < item->actor.box_size_z / item->actor.height)
+            data[4] = 0.05f;
+        data[5] = 0.0f;
+        actor_send_message(&item->actor, 0, 0x24, (int)data, 0);
+    }
+}
