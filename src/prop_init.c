@@ -8,7 +8,7 @@
 
 void prop_init(Actor *actor)
 {
-    PropData *p = (PropData *)((char *)actor + 0x168);
+    PropData *p = (PropData *)(ACTOR_DATA(actor));
     int *words = (int *)p;   /* words 11 (+0x2c) and 17 (+0x44) are open in PropData */
 
     if (p->clear_body_flag == 0) {

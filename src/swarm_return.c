@@ -8,7 +8,7 @@
 
 int swarm_return(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     RwV3d cur, hive, dir;
     RwV3d *p;
     register RwV3d *hp asm("$3");

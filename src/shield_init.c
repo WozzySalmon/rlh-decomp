@@ -5,7 +5,7 @@
 
 void shield_init(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
 
     *(int *)(d + 0x34) = 0;
     *(int *)(d + 0x2c) = *(int *)(d + 0x18);

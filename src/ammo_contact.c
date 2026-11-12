@@ -3,7 +3,7 @@
 
 void ammo_contact(Actor *ammo, Actor *other)
 {
-    AmmoRecord *r = (AmmoRecord *)((char *)ammo + 0x168);
+    AmmoRecord *r = (AmmoRecord *)(ACTOR_DATA(ammo));
 
     if (other == 0)
         return;

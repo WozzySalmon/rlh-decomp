@@ -25,7 +25,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
 {
     /* The original keeps these six in s0..s5 (sender, p + 0x168, p, data, message, reply), so its frame holds them at the same slots; the shell ejection's stack copy (weapon_eject_shell -> actor_create) reads those slots (verified: the replays differ otherwise). */
     register Actor *sender asm("$16") = sender_in;
-    register char *base asm("$17") = (char *)player + 0x168;
+    register char *base asm("$17") = ACTOR_DATA(player);
     register Player *p asm("$18") = player;
     register void *data asm("$19") = data_in;
     register int message asm("$20") = message_in;

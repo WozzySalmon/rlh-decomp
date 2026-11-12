@@ -5,10 +5,10 @@
 void sndcmd_register_file_by_sector(int file, unsigned int sector, unsigned int bytes, int a3, int a4)
 {
     sndcmd_begin(30);
-    sndcmd_arg((short)file);
+    sndcmd_arg(file);
     sndcmd_arg_u32(sector);
     sndcmd_arg_u32(bytes);
-    sndcmd_arg((short)a3);
+    sndcmd_arg(a3);
     sndcmd_arg_u32(a4);
     sndcmd_send();
 }

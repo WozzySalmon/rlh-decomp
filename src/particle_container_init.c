@@ -6,5 +6,5 @@
 void particle_container_init(Actor *actor)
 {
     effect_container = (EffectContainer *)actor;
-    effect_container_data = (char *)actor + 0x168;
+    effect_container_data = ACTOR_DATA(actor);
 }

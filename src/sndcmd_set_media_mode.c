@@ -5,6 +5,6 @@
 void sndcmd_set_media_mode(int mode)
 {
     sndcmd_begin(42);
-    sndcmd_arg((short)mode);
+    sndcmd_arg(mode);
     sndcmd_send();
 }

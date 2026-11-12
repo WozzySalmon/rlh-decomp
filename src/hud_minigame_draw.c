@@ -48,7 +48,7 @@ void hud_minigame_draw(void)
             font_current = 0;
             text_set_colour(0);
             text_layout(strings_res + 0x6a89, 1, 4, 1, 0, 1.0f);
-            w = (int *)((char *)scene_mgr_current + 0x168);   /* the declaration's words, the block after the actor */
+            w = (int *)(ACTOR_DATA(scene_mgr_current));   /* the declaration's words, the block after the actor */
             colour = *(Rgba *)minigame_track_colour;
             frame = *(Rgba *)minigame_frame_colour;
             width = w[17];                  /* the bar's width */
@@ -94,7 +94,7 @@ void hud_minigame_draw(void)
             unsigned int k;
 
             colour = *(Rgba *)minigame_frame_colour;
-            w = (unsigned int *)((char *)mgr + 0x168);
+            w = (unsigned int *)(ACTOR_DATA(mgr));
             memset(&black.c, 0, 4);
             zone = *(Rgba *)minigame_zone_colour;
             black.c[3] = 128;

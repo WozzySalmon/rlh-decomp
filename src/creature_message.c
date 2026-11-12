@@ -44,7 +44,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
      * created below this call (explosion_spawn from ammo_detonate), so they show in memory (verified:
      * the kind-19 actor's +0x4e8/+0x4f8). The original keeps actor+0x168 in s2 and a copy in s6
      * (world-section case, +0xf70); rec2 and frame_pad reproduce the register count and frame size. */
-    char *rec = (char *)actor + 0x168;
+    char *rec = ACTOR_DATA(actor);
     char *rec2 = rec;
     int frame_pad[4];
     int *id = (int *)data;

@@ -10,7 +10,7 @@ void sndcmd_stream_set_volumes(int channel, int left, int right, int third)
     short t = third;
 
     sndcmd_begin(58);
-    sndcmd_arg((short)channel);
+    sndcmd_arg(channel);
     sndcmd_arg(l);
     sndcmd_arg(r);
     sndcmd_arg(t);

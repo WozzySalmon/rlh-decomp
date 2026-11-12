@@ -111,7 +111,7 @@ static __inline__ RwV3d *position_of(Actor *a)
 int boss_bfg_phase3(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    char *block = (char *)creature + 0x168;
+    char *block = ACTOR_DATA(creature);
     /* The weapon's data block, pinned to $17: the original keeps it in s1, and with the pin the data block itself takes
      * s2, so both of the original's prologue loads come out through it (lw a0,240(s2), lw v0,116(s2); verified in the
      * disassembly). Unpinned, the two swap registers. */

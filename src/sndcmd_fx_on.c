@@ -4,6 +4,6 @@
 void sndcmd_fx_on(int voice)
 {
     sndcmd_begin(0x18);
-    sndcmd_arg((short)voice);
+    sndcmd_arg(voice);
     sndcmd_send();
 }

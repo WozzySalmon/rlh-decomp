@@ -26,7 +26,7 @@ typedef struct ThrownData {
 
 Actor *weapon_throw(Weapon *weapon)
 {
-    char *d = (char *)weapon + 0x168;
+    char *d = ACTOR_DATA(weapon);
     RwV3d pos;
     ThrownData rec;
     RwV3d *p;

@@ -6,6 +6,6 @@
 void holo_target_init(Actor *actor)
 {
     ACTOR_STATE(actor) = 0;
-    actor_change_model(actor, *(int *)((char *)actor + 0x168));
+    actor_change_model(actor, *(int *)(ACTOR_DATA(actor)));
     actor_start_clip(actor, 104, 2050);
 }

@@ -6,7 +6,7 @@
 
 void light_release(Actor *actor)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
 
     if (d->world_light) {
         if (world_sections[d->section].loaded)

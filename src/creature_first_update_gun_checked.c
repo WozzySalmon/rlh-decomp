@@ -7,7 +7,7 @@
 void creature_first_update_gun_checked(Actor *actor)
 {
     Creature *creature = (Creature *)actor;
-    char *data = (char *)actor + 0x168;   /* the original works from the data block's address */
+    char *data = ACTOR_DATA(actor);   /* the original works from the data block's address */
     GunFireData gun_data;
     AttackRecord *record;
     float damage;

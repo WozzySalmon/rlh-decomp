@@ -11,7 +11,7 @@ typedef struct { float x, y, z, w; } Row4;   /* a 16-byte row of temporaries (th
 
 void boss_bfg_attach_part(Creature *creature)
 {
-    char *data = (char *)creature + 0x168;   /* the original works from the data block's address */
+    char *data = ACTOR_DATA(creature);   /* the original works from the data block's address */
     Actor *weapon = actor_by_decl_index(*(int *)(data + 40));
 
     if (weapon) {

@@ -33,7 +33,7 @@ OWN(0x4111e8, float missile_floor_step);     /* the change between them (inferre
 int player_scope_camera(float fov, int zoom, int buttons)
 {
     Actor *missile = (Actor *)zoom;
-    char *md = (char *)missile + 0x168;
+    char *md = ACTOR_DATA(missile);
     float eye[4];
     float look[4];
     float probe[4];

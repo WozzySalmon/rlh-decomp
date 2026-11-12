@@ -6,7 +6,7 @@
 
 int light_message(Actor *actor, Actor *sender, int message, int *data, int data2)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
     RwV3d colour;
     Actor *linked;
     int packed;
@@ -34,7 +34,7 @@ int light_message(Actor *actor, Actor *sender, int message, int *data, int data2
                         packed = ((int)(room_ambient_colour[0] * 255.0f) & 0xff)
                             + (((int)(room_ambient_colour[1] * 255.0f) & 0xff) << 8)
                             + (((int)(room_ambient_colour[2] * 255.0f) & 0xff) << 16);
-                        ((LightData *)((char *)linked + 0x168))->colour2 = packed;
+                        ((LightData *)(ACTOR_DATA(linked)))->colour2 = packed;
                         actor_send_message(linked, actor, 1, 0, 0);
                     }
                 }

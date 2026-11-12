@@ -7,7 +7,7 @@
 
 void light_init(Actor *actor)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
 
     if (actor->type == LIGHT_TYPE_AMBIENT && (d->flags & LIGHT_FLAG_WORLD))
         debug_printf("ERROR!! Filter light set to light surroundings!");

@@ -310,7 +310,7 @@ extern unsigned short sndcmd_args[] AT(0x522340);
 extern unsigned short sndcmd_buffer[] AT(0x521b40);  /* [0] = command count; then id, argument count, arguments (verified) */
 void sndcmd_begin(int id);                           /* 0x15a660 */
 void sndcmd_send(void);                              /* 0x15a6c0 */
-void sndcmd_arg(int value);                          /* 0x15a7d8 */
+void sndcmd_arg(short value);                        /* 0x15a7d8 */
 void sndcmd_arg_u32(unsigned int value);             /* 0x15a800 */
 void sndcmd_arg_string(const char *text);              /* 0x15a838: copies the string into the argument buffer at the current word and advances the word count past it and its terminator (verified) */
 extern int sound_rpc_client[] AT(0x5212e0);   /* Sony's RPC client data; word 9 (+36) is its server pointer, 0 until bound (verified 2026-11-09: sound_rpc_init's wait loop reads lw 36; char[] made it read byte 9) */

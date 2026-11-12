@@ -9,7 +9,7 @@
 
 void npc_arm_on_first_update_alt(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     GunFireData data;
     RwV3d *pos;
     RwMatrix *at;

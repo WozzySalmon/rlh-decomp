@@ -9,7 +9,7 @@ Actor *actor_spawn_item_at(Actor *item)
 
     pos = item->attach != 0 ? actor_target_position(item->attach) : &item->pos;
     matrix = item->attach != 0 ? path_point_position(item->attach) : (RwMatrix *)&item->right;
-    copy = actor_create(item->kind, item->type, pos, matrix, (char *)item + 0x168, 0, 0);
+    copy = actor_create(item->kind, item->type, pos, matrix, ACTOR_DATA(item), 0, 0);
     copy->flags = item->flags;
     copy->flags2 = item->flags2;
     return copy;

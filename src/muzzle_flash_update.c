@@ -4,7 +4,7 @@
 
 void muzzle_flash_update(Actor *actor)
 {
-    MuzzleFlashRecord *r = (MuzzleFlashRecord *)((char *)actor + 0x168);
+    MuzzleFlashRecord *r = (MuzzleFlashRecord *)(ACTOR_DATA(actor));
     RwV3d *pos;
     RwV3d p;
     Actor *effect;

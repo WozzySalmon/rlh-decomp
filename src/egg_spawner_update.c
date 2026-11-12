@@ -40,7 +40,7 @@ void egg_spawner_update(Actor *spawner)
 
     if (spawner == egg_spawner_table[0].spawner)
         egg_spawner_manager();
-    d = (char *)spawner + 0x168;
+    d = ACTOR_DATA(spawner);
     switch ((unsigned int)ACTOR_STATE(spawner)) {
     case 1:
         return;

@@ -4,7 +4,7 @@
 
 void automap_marker_update(Actor *actor)
 {
-    int *d = (int *)((char *)actor + 0x168);
+    int *d = (int *)(ACTOR_DATA(actor));
 
     if (trigger_get(d[0x14 / 4]) && trigger_get(d[0x18 / 4]))
         automap_marker_fire(actor);

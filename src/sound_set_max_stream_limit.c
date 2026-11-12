@@ -11,7 +11,7 @@ int sound_set_max_stream_limit(unsigned int limit)
         return -1;
     sndcmd_stream_limit = limit;
     sndcmd_begin(16);
-    sndcmd_arg((short)limit);
+    sndcmd_arg(limit);
     sndcmd_send();
     return 0;
 }

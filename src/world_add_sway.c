@@ -34,7 +34,7 @@ void world_add_sway(Actor *actor)
     sway = &sway_table[i];
     memset(sway, 0, 52);
     if (actor->kind == 0x30) {
-        float *data = (float *)((char *)actor + 0x168);
+        float *data = (float *)(ACTOR_DATA(actor));
 
         actor_change_model(actor, *(int *)data);
         sway->amplitude = data[5];

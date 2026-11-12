@@ -7,7 +7,7 @@
 
 void sound_actor_init(Actor *actor)
 {
-    SoundActorData *s = (SoundActorData *)((char *)actor + 0x168);
+    SoundActorData *s = (SoundActorData *)(ACTOR_DATA(actor));
     int i;
 
     s->playing = 0;

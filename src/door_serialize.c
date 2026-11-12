@@ -7,7 +7,7 @@
 int door_serialize(Actor *actor, int mode, char *buffer)
 {
     char *start = buffer;
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
 
     buffer += serialize_u32((char *)actor + 0x17c, buffer, mode);
     buffer += serialize_u32((char *)actor + 0x190, buffer, mode);

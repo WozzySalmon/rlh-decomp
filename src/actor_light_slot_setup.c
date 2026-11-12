@@ -6,7 +6,7 @@
 float actor_light_slot_setup(int slot, Actor *actor, unsigned int tint)
 {
     LightSlot *s = &actor_light_slots[slot];
-    LightData *data = (LightData *)((char *)actor + 0x168);
+    LightData *data = (LightData *)(ACTOR_DATA(actor));
     RwMatrix *source;
     RwMatrix matrix;
     RwV3d mixed, bright, dim;

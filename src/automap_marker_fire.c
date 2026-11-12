@@ -5,7 +5,7 @@
 
 void automap_marker_fire(Actor *actor)
 {
-    int *d = (int *)((char *)actor + 0x168);
+    int *d = (int *)(ACTOR_DATA(actor));
 
     d[0x14 / 4] = 255;
     trigger_set(d[0x1c / 4], 1);

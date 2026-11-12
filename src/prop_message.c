@@ -7,7 +7,7 @@
 
 int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
 {
-    PropData *p = (PropData *)((char *)actor + 0x168);
+    PropData *p = (PropData *)(ACTOR_DATA(actor));
     float *v = (float *)data;
 
     switch (message) {

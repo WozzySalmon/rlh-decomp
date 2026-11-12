@@ -6,7 +6,7 @@
 
 void prop_start_turn(Actor *actor, float target, float rate)
 {
-    PropData *p = (PropData *)((char *)actor + 0x168);
+    PropData *p = (PropData *)(ACTOR_DATA(actor));
     RwV3d *f;
     RwV3d dir;
     float angle, speed;

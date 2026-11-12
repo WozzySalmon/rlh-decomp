@@ -16,7 +16,7 @@ OWN(0x40f5b8, Actor *boss_shield);
 
 int boss_message_hook(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply)
 {
-    char *block = (char *)creature + 0x168;
+    char *block = ACTOR_DATA(creature);
     int answer;
 
     switch (message) {

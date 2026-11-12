@@ -6,7 +6,7 @@
 
 int npc_state_crouch(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     Actor *target;
 
     if (actor->anim->clip != 134)

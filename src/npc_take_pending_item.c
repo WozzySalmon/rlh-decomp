@@ -5,7 +5,7 @@
 
 void npc_take_pending_item(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     Actor *item = actor_by_decl_index(*(int *)(d + 0x28));
 
     npc_hold_item(actor, item, 1075);

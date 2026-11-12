@@ -6,7 +6,7 @@
 
 int npc_state_reload(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
 
     if (actor->anim->clip != 57)
         actor_start_clip(actor, 57, 2);

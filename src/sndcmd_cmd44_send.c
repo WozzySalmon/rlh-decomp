@@ -1,6 +1,7 @@
-/* sndcmd_cmd44_send 0x15bb58: command 44 (stream channel << 8 | parent, SPU channel, three values, a u32); complains about a channel, parent or SPU channel out of range. */
+/* sndcmd_cmd44_send 0x15bb58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)). Command 44 (stream channel << 8 | parent, SPU channel, three values, a u32); complains about a channel, parent or SPU channel out of range. */
 #include "sound.h"
 #include "system.h"
+OWN(0x40facc, int sndcmd_stream_limit);   /* reached gp-relative in the original (own_fix.py) */
 
 void sndcmd_cmd44_send(unsigned int channel, unsigned int parent, unsigned int spu, int a, int b, int c, unsigned int d)
 {

@@ -7,7 +7,7 @@
 
 int holo_target_message(Actor *actor, int a1, int message, int *data)
 {
-    int *hits_left = (int *)((char *)actor + 0x168 + 0x2c);
+    int *hits_left = (int *)(ACTOR_DATA(actor) + 0x2c);
 
     switch (message) {
     case 1:

@@ -11,7 +11,7 @@ void creature_first_update_weapon(Actor *actor)
     RwV3d *pos;
     RwMatrix *at;
     Actor *gun;
-    char *data = (char *)actor + 0x168;   /* the original works from the data block's address */
+    char *data = ACTOR_DATA(actor);   /* the original works from the data block's address */
 
     if (actor->flags & 2) {
         memset(&gun_data, 0, 256);

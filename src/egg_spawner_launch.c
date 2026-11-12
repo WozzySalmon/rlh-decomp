@@ -14,7 +14,7 @@ typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
 
 int egg_spawner_launch(Actor *spawner, int slot)
 {
-    char *d = (char *)spawner + 0x168;
+    char *d = ACTOR_DATA(spawner);
     Actor *proto;
     Actor *egg;
     RwV3d pos;
@@ -45,7 +45,7 @@ int egg_spawner_launch(Actor *spawner, int slot)
     else
         src = (AlignedMatrix *)&spawner->right;
     mat = *src;
-    egg = actor_create(proto->kind, 0, &pos, &mat.m, (char *)proto + 0x168, 0, 0);
+    egg = actor_create(proto->kind, 0, &pos, &mat.m, ACTOR_DATA(proto), 0, 0);
     actor_start_clip(egg, 20, 1);
     actor_anim_tick(egg);
     flags = egg->flags | 0x80000;

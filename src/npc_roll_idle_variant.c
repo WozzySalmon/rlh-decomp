@@ -10,7 +10,7 @@
 int npc_roll_idle_variant(Actor *actor)
 {
     NpcClipEntry *entry;
-    NpcClipEntry **variant = (NpcClipEntry **)((char *)actor + 0x168 + 0x5c);   /* the chosen variant (inferred) */
+    NpcClipEntry **variant = (NpcClipEntry **)(ACTOR_DATA(actor) + 0x5c);   /* the chosen variant (inferred) */
 
     if (!npc_clip_interruptible(actor))
         return actor->anim->clip;

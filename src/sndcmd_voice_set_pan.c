@@ -8,9 +8,9 @@ int sndcmd_voice_set_pan(int voice, int left, int right)
     if ((unsigned int)voice > 48)
         return -1;
     sndcmd_begin(2);
-    sndcmd_arg((short)voice);
-    sndcmd_arg((short)left);
-    sndcmd_arg((short)right);
+    sndcmd_arg(voice);
+    sndcmd_arg(left);
+    sndcmd_arg(right);
     sndcmd_send();
     return 0;
 }

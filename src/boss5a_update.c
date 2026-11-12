@@ -122,7 +122,7 @@ static __inline__ void boss5a_drag(Creature *creature, RwV3d *from, RwV3d *s2, R
 int boss5a_update(Creature *creature, int stage)
 {
     Actor *self = (Actor *)creature;
-    char *data = (char *)creature + 0x168;   /* the original works from the data block's address; its word +240 is boss_phase */
+    char *data = ACTOR_DATA(creature);   /* the original works from the data block's address; its word +240 is boss_phase */
     struct { Slot s[7]; int reply[4]; } f;
 #define PHASE (*(int *)(data + 240))
 #define S(n) (&f.s[n].v)

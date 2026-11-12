@@ -5,6 +5,6 @@
 void sndcmd_alloc_sound_table(unsigned int count)
 {
     sndcmd_begin(37);
-    sndcmd_arg((short)count);
+    sndcmd_arg(count);
     sndcmd_send();
 }

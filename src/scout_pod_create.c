@@ -38,7 +38,7 @@ Creature *scout_pod_create(Actor *host, int decl, int slot)
     matrix_turn_z(&turned, &turned, (int)(rotation.z * 2048.0f / 360.0f));
     hand_frame_inverse(&hostinv, &held_frames[host->anim->group]);
     matrix_multiply(&mat, &turned, &hostinv);
-    pod = actor_create(declared->kind, 0, &offset.v, &mat, (char *)declared + 0x168, 0, 0);
+    pod = actor_create(declared->kind, 0, &offset.v, &mat, ACTOR_DATA(declared), 0, 0);
     pod->flags2 |= 0x10004;
     pod->flags |= 0x80000;
     pod->model_scale = 0.01f;

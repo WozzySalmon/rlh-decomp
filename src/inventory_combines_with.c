@@ -6,7 +6,7 @@
 
 int inventory_combines_with(Weapon *item, Weapon *weapon)
 {
-    char *data = (char *)item + 0x168;
+    char *data = ACTOR_DATA(item);
 
     if (item == 0 || weapon == 0)
         return 0;

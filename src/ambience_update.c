@@ -4,7 +4,7 @@
 
 void ambience_update(Actor *actor)
 {
-    AmbienceData *d = (AmbienceData *)((char *)actor + 0x168);
+    AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
     int should_be_on = 0;
 
     if (trigger_get(d->flag_a))

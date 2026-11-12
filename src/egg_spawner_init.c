@@ -12,7 +12,7 @@ void egg_spawner_init(Actor *spawner)
 {
     int n;
 
-    actor_change_model(spawner, *(int *)((char *)spawner + 0x168));
+    actor_change_model(spawner, *(int *)(ACTOR_DATA(spawner)));
     ACTOR_STATE(spawner) = 1;
     actor_start_clip(spawner, 1, 1);
     actor_anim_tick(spawner);

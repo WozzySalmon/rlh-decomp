@@ -7,11 +7,11 @@
 #include "item.h"
 #include "rand.h"
 
-#define EFFECT_CONTAINER_ID() (*(int *)((char *)effect_container + 0x168 + 0x2c))
+#define EFFECT_CONTAINER_ID() (*(int *)(ACTOR_DATA(effect_container) + 0x2c))
 
 void light_animate(Actor *actor)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
     RwV3d full, dim, cur, amb_a, amb_b;
     float duration, intensity, t, k, mix, diff_x, diff_y, diff_z;
     int old_phase, advance;

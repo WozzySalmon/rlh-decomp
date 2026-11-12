@@ -5,7 +5,7 @@
 
 void shield_recharge_init(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
 
     actor_change_model(actor, *(int *)d);
     *(unsigned short *)((char *)actor + 0x26c) = *(unsigned short *)(d + 0x18);

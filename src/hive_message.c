@@ -6,7 +6,7 @@
 
 int hive_message(Actor *actor, Actor *sender, int message, void *data, void *reply)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
 
     switch (message) {
     case 0x49:

@@ -29,7 +29,7 @@ static __inline__ void unit_vector(RwV3d *v)
 
 int swarm_launch(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     RwV3d cur, origin, hive, tpos;
     RwV3d *p;
     RwV3d *row;

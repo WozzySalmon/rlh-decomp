@@ -8,7 +8,7 @@ int npc_idle_clip(Actor *actor)
      * block address (actor +0x168) once and loads 0x6c (held_type), 0x74
      * (weapon) and 0xb4 (arm_state) off it, where naming the Npc fields would
      * give absolute offsets off `actor`. */
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     /* $2: the original materialises the "otherwise 1" result once, in v0, and
      * branches to the epilogue on each of the three tests; without the pin the
      * two early returns share a block of their own. */

@@ -3,7 +3,7 @@
 
 int armor_charger_serialize(Actor *actor, int mode, char *buffer)
 {
-    int *d = (int *)((char *)actor + 0x168);
+    int *d = (int *)(ACTOR_DATA(actor));
     char *start = buffer;
 
     buffer += serialize_u32(&d[0x3c / 4], buffer, mode);

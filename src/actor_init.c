@@ -34,7 +34,7 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
     }
     if (data != 0) {
         long long *src = (long long *)data;
-        long long *dst = (long long *)((char *)actor + 0x168);
+        long long *dst = (long long *)(ACTOR_DATA(actor));
         long long *end = src + 0x20;
 
         if ((((unsigned int)src | (unsigned int)dst) & 7) == 0) {

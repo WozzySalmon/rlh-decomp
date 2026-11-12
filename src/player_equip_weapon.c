@@ -7,7 +7,7 @@ void player_equip_weapon(Player *p, Weapon *weapon)
 {
     char *data;
 
-    data = (char *)p + 0x168;                     /* the player's own words */
+    data = ACTOR_DATA(p);                     /* the player's own words */
     if (weapon == 0)
         return;
     if (!actor_is_weapon(weapon))

@@ -12,7 +12,7 @@
 
 void prop_beam_update(Actor *actor)
 {
-    PropData *p = (PropData *)((char *)actor + 0x168);
+    PropData *p = (PropData *)(ACTOR_DATA(actor));
     RwV3d start, end, dir, point, normal;
     Actor *hit;
     int kind, reply;

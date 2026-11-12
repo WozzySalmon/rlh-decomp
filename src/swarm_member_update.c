@@ -9,7 +9,7 @@ enum SwarmState { STATE_ORBIT, STATE_LAUNCH, STATE_ATTACK, STATE_RETURN };
 void swarm_member_update(Actor *actor)
 {
     Vermin *m = (Vermin *)actor;
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     int reply;
 
     switch ((enum SwarmState)m->state) {

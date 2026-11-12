@@ -15,7 +15,7 @@
 
 float light_phase_intensity(Actor *actor, float seconds)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
 
     switch (d->anim) {
     case 1:

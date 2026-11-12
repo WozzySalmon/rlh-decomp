@@ -9,7 +9,7 @@
 
 void regen_point_update(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     int amount = *(int *)(d + 0x18);
     int share = amount / 30;
     RwV3d centre;

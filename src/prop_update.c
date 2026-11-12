@@ -8,7 +8,7 @@
 
 void prop_update(Actor *actor)
 {
-    PropData *p = (PropData *)((char *)actor + 0x168);
+    PropData *p = (PropData *)(ACTOR_DATA(actor));
     int state;
 
     if (p->clear_body_flag == 0 && ACTOR_BODY(actor)) {

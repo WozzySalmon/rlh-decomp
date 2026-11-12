@@ -10,7 +10,7 @@ OWN(0x40f6d8, int egg_manager_state);   /* EGG_MANAGER_* */
 
 int egg_spawner_message(Actor *spawner, Actor *sender, int message, int *data)
 {
-    int *d = (int *)((char *)spawner + 0x168);
+    int *d = (int *)(ACTOR_DATA(spawner));
     int count;
 
     switch (message) {

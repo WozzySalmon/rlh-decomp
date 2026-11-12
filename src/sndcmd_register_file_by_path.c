@@ -5,7 +5,7 @@
 void sndcmd_register_file_by_path(int file, const char *path, int a2)
 {
     sndcmd_begin(31);
-    sndcmd_arg((short)file);
+    sndcmd_arg(file);
     sndcmd_arg_u32(a2);
     sndcmd_arg_string(path);
     sndcmd_send();

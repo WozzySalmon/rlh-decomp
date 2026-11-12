@@ -13,7 +13,7 @@
 
 int player_pose_clip(Player *p)
 {
-    char *base = (char *)p + 0x168;
+    char *base = ACTOR_DATA(p);
 
     if (actor_is_weapon(PD(weapon)) && PD(upper_request) != 2 &&
         p->actor.anim->state != 2 && (PD(weapon)->mode_flags & 1)) {

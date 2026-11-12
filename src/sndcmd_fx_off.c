@@ -6,6 +6,6 @@
 void sndcmd_fx_off(int a)
 {
     sndcmd_begin(0x19);
-    sndcmd_arg((short)a);
+    sndcmd_arg(a);
     sndcmd_send();
 }

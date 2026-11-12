@@ -20,7 +20,7 @@ int boss_find_ambush(void)
     boss_ambush_group = -1;
     boss_ambush_actor = 0;
     for (actor = kind_lists[KIND_BOSS_AMBUSH].first; actor; actor = actor->next_of_kind) {
-        data = (char *)actor + 0x168;             /* the actor's own words */
+        data = ACTOR_DATA(actor);             /* the actor's own words */
         if (*(int *)(data + 0x14) != 4)           /* type, +0x17c */
             continue;
         if (*(int *)(data + 0x24) != -1)          /* node_index, +0x18c */

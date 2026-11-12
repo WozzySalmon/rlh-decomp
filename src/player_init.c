@@ -20,7 +20,7 @@ OWN(0x40f75c, Actor *talk_owner);
 void player_init(Player *p)
 {
     NpcStats *stats;
-    char *d = (char *)p + 0x168;
+    char *d = ACTOR_DATA(p);
     int model;                   /* the actor's model word and the data block's, loaded together (see the comment above) */
     int data_model;
 

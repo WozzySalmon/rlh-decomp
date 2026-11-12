@@ -8,7 +8,7 @@
 
 int shooting_range_message(Actor *actor, int a1, int message, int *data)
 {
-    float *d = (float *)((char *)actor + 0x168);
+    float *d = (float *)(ACTOR_DATA(actor));
     int i;
 
     switch (message) {

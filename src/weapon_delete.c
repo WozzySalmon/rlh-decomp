@@ -9,7 +9,7 @@
 
 void weapon_delete(Weapon *weapon)
 {
-    char *data = (char *)weapon + 0x168;
+    char *data = ACTOR_DATA(weapon);
 
     if (*(Actor **)(data + 0xd8))
         actor_delete(*(Actor **)(data + 0xd8));

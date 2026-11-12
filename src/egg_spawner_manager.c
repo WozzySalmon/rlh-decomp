@@ -32,7 +32,7 @@ void egg_spawner_manager(void)
         spawner = egg_spawner_table[pick].spawner;
         egg_spawner_table[pick].used = 1;
         egg_spawner_launch(spawner, i);
-        d = (int *)((char *)spawner + 0x168);
+        d = (int *)(ACTOR_DATA(spawner));
         if (anim_clip_lookup(d[0x18 / 4], spawner->anim->group)) {
             actor_start_clip(spawner, d[0x18 / 4], 18);
             ACTOR_STATE(spawner) = 2;

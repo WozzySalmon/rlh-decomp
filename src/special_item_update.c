@@ -6,7 +6,7 @@
 
 void special_item_update(Actor *actor)
 {
-    SpecialItemData *s = (SpecialItemData *)((char *)actor + 0x168);
+    SpecialItemData *s = (SpecialItemData *)(ACTOR_DATA(actor));
 
     if (actor->type == 0x117 && s->on) {
         Actor *holder = actor->attach ? ((Actor **)actor->attach)[4] : 0;

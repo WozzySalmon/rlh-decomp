@@ -127,7 +127,7 @@ void egg_sack_burst(Actor *actor)
                 ang.v.z = player.v.z - floor_pt.v.z;
                 camera_vu0_normalize(&ang.v);
                 matrix_from_direction(&m, &ang.v);
-                h = actor_create(decl->kind, 0, &centre.v, &m, (char *)decl + 0x168, 0, 0);
+                h = actor_create(decl->kind, 0, &centre.v, &m, ACTOR_DATA(decl), 0, 0);
                 actor_send_message(h, 0, 0x6d, (int)&floor_pt.v, 0);
                 if (egg_hatchling_callback == 0)
                     egg_hatchling_callback = h->destroy;

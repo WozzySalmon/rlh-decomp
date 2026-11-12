@@ -25,7 +25,7 @@ void biogrowth_update(Actor *actor)
         return;
     if (!actor->anim->clump)
         return;
-    d = (float *)((char *)actor + 0x168);
+    d = (float *)(ACTOR_DATA(actor));
     texture = bitmap_slots[((int *)d)[0x4c / 4]];
     g.w[0] = d[0x48 / 4];
     g.w[1] = d[0x30 / 4];

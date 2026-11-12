@@ -5,6 +5,6 @@
 
 void armor_charger_init(Actor *actor)
 {
-    actor_change_model(actor, *(int *)((char *)actor + 0x168));
+    actor_change_model(actor, *(int *)(ACTOR_DATA(actor)));
     scriptent_init_common(actor);
 }

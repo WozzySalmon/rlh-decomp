@@ -107,7 +107,8 @@ close to the original, with what still differs on its first line. **Your job: ch
   less, or a shorter live range (`ammo_steer_to_target`). `-dg` shows it: `scripts/cc.sh ee-gcc2.9-991111
   "-O2 -G8 -dg" X.i out.o` writes `X.i.greg` (each pseudo's refs, live length, priority and register).
 - **Pinning** (`register int x asm("$17");`, which writes no instruction) is allowed when nothing else gives the
-  original's register; say why in the file's comment. Pins to callee-saved (`$16`-`$23`) and float (`$f1`)
+  original's register, as a last resort (a compiler nudge: the owner, 2026-11-12; status.py counts them); say why in
+  a `/* nudge: ... */` comment on that line. Pins to callee-saved (`$16`-`$23`) and float (`$f1`)
   registers hold (`memcard_string_to_sjis`, `iris_door_init`). A pin to a caller-saved register (`$2`, `$3`) holds
   only in a small block with no call between the value's set and its use (the card object's vtable in v1 with a `$3`
   pin: `card_startup_check`, `screen62_input`; `boss_message_hook`, `world_lights_destroy`); where a call or

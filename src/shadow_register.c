@@ -31,7 +31,7 @@ void shadow_register(void)
     for (i = 0; i < count; i++) {
         actor = actor_list_at(&actor_list_pool, i);
         if ((unsigned int)(actor->kind - 5) <= 2) {
-            extra = (ShadowExtra *)((char *)actor + 0x168);
+            extra = (ShadowExtra *)(ACTOR_DATA(actor));
             if (actor->kind == 5 || extra->shadow == 3 || extra->shadow == 1) {
                 shadow_table->slots[shadow_table->count].actor = actor;
                 if (actor->kind == 5)

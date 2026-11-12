@@ -11,7 +11,7 @@ int weapon_ready(Weapon *weapon)
      * flattens those fields into Weapon, where they are +0x184 (mode_flags),
      * +0x230 (wait) and +0x234 (alt_wait), i.e. +0x1c, +0xc8 and +0xcc of
      * the block. */
-    char *data = (char *)weapon + 0x168;
+    char *data = ACTOR_DATA(weapon);
 
     if ((*(unsigned int *)(data + 0x1c) & 0x80020000) != 0x80000000)
         return *(float *)(data + 0xc8) <= 0.0f;

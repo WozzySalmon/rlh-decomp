@@ -9,7 +9,7 @@
 
 int npc_state_keep_away(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     Actor *target = *(Actor **)((char *)actor + 0x27c);
     float range;
     RwV3d point;

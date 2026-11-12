@@ -9,7 +9,7 @@
 
 int creature_gun_ready(Creature *creature)
 {
-    char *record = (char *)creature + 0x168;
+    char *record = ACTOR_DATA(creature);
     Weapon *weapon;
     char *w;
     int flags;
@@ -18,7 +18,7 @@ int creature_gun_ready(Creature *creature)
     if (!*(Weapon **)(record + 0x74) || !actor_is_weapon(*(Weapon **)(record + 0x74)))
         return creature->type != 0x1f;
     weapon = *(Weapon **)(record + 0x74);
-    w = (char *)weapon + 0x168;
+    w = ACTOR_DATA(weapon);
     flags = *(int *)(w + 0x1c);
     if (flags < 0)
         wait = *(float *)(w + 0xcc);

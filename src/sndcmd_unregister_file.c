@@ -5,6 +5,6 @@
 void sndcmd_unregister_file(int file)
 {
     sndcmd_begin(32);
-    sndcmd_arg((short)file);
+    sndcmd_arg(file);
     sndcmd_send();
 }

@@ -5,7 +5,7 @@
 
 void ambience_init(Actor *actor)
 {
-    AmbienceData *d = (AmbienceData *)((char *)actor + 0x168);
+    AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
 
     if (trigger_get(d->flag_a) && trigger_get(d->flag_b))
         actor_send_message(actor, actor, 1, 0, 0);

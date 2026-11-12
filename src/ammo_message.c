@@ -11,7 +11,7 @@
 
 
 /* A word of the effect container's record (the effect ids; at +0x168 + offset; verified offsets). */
-#define CONTAINER_WORD(off) (*(int *)((char *)effect_container + 0x168 + (off)))
+#define CONTAINER_WORD(off) (*(int *)(ACTOR_DATA(effect_container) + (off)))
 
 /* The attacher of an item: the actor it hangs on, 0 when free or when its matrix is the world one. */
 static Actor *held_by(Actor *a)

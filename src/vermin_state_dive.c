@@ -49,7 +49,7 @@ void vermin_state_dive(Actor *self)
      * the delete at the end reaches explosion_spawn, whose 256-byte template copy reads the registers saved on the way (verified). */
     register Actor *actor asm("$16") = self;
     register Actor *player asm("$17") = controlled_actor;
-    register char *record asm("$18") = (char *)self + 0x168;
+    register char *record asm("$18") = ACTOR_DATA(self);
     register RwV3d *heading asm("$17");
     DiveFrame F;
     RwV3d *p, *tp;

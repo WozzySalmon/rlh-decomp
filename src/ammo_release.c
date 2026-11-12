@@ -14,7 +14,7 @@
 
 /* A word of the effect container's record (the effect ids ammo_release
  * starts; the container actor at +0x168 + offset; verified offsets). */
-#define CONTAINER_WORD(off) (*(int *)((char *)effect_container + 0x168 + (off)))
+#define CONTAINER_WORD(off) (*(int *)(ACTOR_DATA(effect_container) + (off)))
 
 void ammo_release(Actor *actor)
 {

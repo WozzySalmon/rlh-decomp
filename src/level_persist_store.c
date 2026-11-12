@@ -43,7 +43,7 @@ void level_persist_store(int state, int next_state)
         } while ((int)slot < end);
     }
     if (next_state != 0) {
-        record = (int *)((char *)controlled_actor + 0x168);
+        record = (int *)(ACTOR_DATA(controlled_actor));
         health = *(short *)((char *)controlled_actor + 0x26c);
         armour = record[0xbc / 4];
         armour2 = record[0xc0 / 4];

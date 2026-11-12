@@ -28,7 +28,7 @@ void ambience_for_actor(Actor *actor, RoomAmbient *out)
     out->flags = 0;
     out->owner = 0;
     for (volume = kind_lists[34].first; volume != 0; volume = volume->next_of_kind) {
-        AmbienceData *d = (AmbienceData *)((char *)volume + 0x168);
+        AmbienceData *d = (AmbienceData *)(ACTOR_DATA(volume));
         RwV3d here, there;
         float radius, dist, t, intensity;
         int skip = 0;

@@ -18,7 +18,7 @@ typedef struct NpcDataTail {
 
 void npc_arm_on_first_update(Actor *actor)
 {
-    NpcDataTail *d = (NpcDataTail *)((char *)actor + 0x168);
+    NpcDataTail *d = (NpcDataTail *)(ACTOR_DATA(actor));
     GunFireData data;
     RwV3d *pos;
     RwMatrix *at;

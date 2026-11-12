@@ -28,7 +28,7 @@ typedef struct GameStateRowLeave {
 void state_leave(void)
 {
     int i;
-    char *data = (char *)controlled_actor + 0x168;   /* the player's record: its held weapon is word 29 (Player.weapon, +0x1dc) */
+    char *data = ACTOR_DATA(controlled_actor);   /* the player's record: its held weapon is word 29 (Player.weapon, +0x1dc) */
 
     if (controlled_actor) {
         if (*(Weapon **)(data + 116)) {

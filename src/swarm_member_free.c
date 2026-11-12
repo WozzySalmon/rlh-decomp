@@ -6,7 +6,7 @@
 void swarm_member_free(Actor *actor)
 {
     Vermin *m = (Vermin *)actor;
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     int reply;
     int g;
     int i;

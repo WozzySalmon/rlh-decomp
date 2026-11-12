@@ -15,7 +15,7 @@ OWN(0x40f560, int boss57_last_stage);
 
 int boss_bfg_behaviour(Creature *creature, int stage)
 {
-    char *data = (char *)creature + 0x168;
+    char *data = ACTOR_DATA(creature);
 
     if (creature->state & 0x24000000) {
         creature->anim->rate = 1.0f;

@@ -9,7 +9,7 @@
 
 int ambience_message(Actor *actor, Actor *sender, int message, AmbienceQuery *query)
 {
-    AmbienceData *d = (AmbienceData *)((char *)actor + 0x168);
+    AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
     RoomAmbient ambient;
     RwV3d p1, p2;
     Actor *target;

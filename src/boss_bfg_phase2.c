@@ -102,7 +102,7 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 #define self ((Actor *)creature)
 int boss_bfg_phase2(Creature *creature)
 {
-    char *block = (char *)creature + 0x168;
+    char *block = ACTOR_DATA(creature);
     char *weapon_block;
     float frame[40] __attribute__((aligned(16)));
     RwV3d *p;

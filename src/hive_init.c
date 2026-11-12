@@ -5,7 +5,7 @@
 
 void hive_init(Actor *actor)
 {
-    int *d = (int *)((char *)actor + 0x168);
+    int *d = (int *)(ACTOR_DATA(actor));
 
     d[0x4c / 4] = 0;
     d[0x48 / 4] = 0;

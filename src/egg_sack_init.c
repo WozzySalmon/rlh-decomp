@@ -6,7 +6,7 @@
 
 void egg_sack_init(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     int n;
     RwV3d *pos;
 

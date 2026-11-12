@@ -4,7 +4,7 @@
 
 int light_next_phase(Actor *actor)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
     int phase = 0;
 
     while (phase != d->anim) {

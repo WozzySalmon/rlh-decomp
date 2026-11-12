@@ -10,7 +10,7 @@ void script_load_world_section(int section, int previous)
     for (kind = 0; kind < 81; kind++) {
         if (kind != 9 && kind != 0x36) {
             for (actor = kind_lists[kind].first; actor; actor = actor->next_of_kind) {
-                record = (int *)((char *)actor + 0x168);
+                record = (int *)(ACTOR_DATA(actor));
                 if (record[1] == previous)
                     record[1] = section;
             }

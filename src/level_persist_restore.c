@@ -46,7 +46,7 @@ void level_persist_restore(int state)
             }
         }
         if (state != 0 && state != 74) {
-            record = (int *)((char *)controlled_actor + 0x168);
+            record = (int *)(ACTOR_DATA(controlled_actor));
             if (persist_carried_armour > 0)
                 record[0xbc / 4] = persist_carried_armour;
             if (persist_carried_armour2 > 0)

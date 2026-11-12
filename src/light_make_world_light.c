@@ -6,7 +6,7 @@
 
 int light_make_world_light(Actor *actor)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
     WorldSection *section;
     RwMatrix matrix;
     RwV3d colour;

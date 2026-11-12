@@ -16,8 +16,8 @@ void sndcmd_cmd43_send(int channel, int a, unsigned int b)
         return;
     }
     sndcmd_begin(43);
-    sndcmd_arg((short)channel);
-    sndcmd_arg((short)a);
+    sndcmd_arg(channel);
+    sndcmd_arg(a);
     sndcmd_arg_u32(b);
     sndcmd_send();
 }

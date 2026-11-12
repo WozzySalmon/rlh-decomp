@@ -8,7 +8,7 @@ int sndcmd_stream_key_on(int channel)
     if (!((unsigned int)channel < (unsigned int)sndcmd_stream_limit))
         return -1;
     sndcmd_begin(46);
-    sndcmd_arg((short)channel);
+    sndcmd_arg(channel);
     sndcmd_send();
     return 0;
 }

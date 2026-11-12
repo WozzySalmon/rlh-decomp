@@ -4,7 +4,7 @@
 
 int npc_clip_interruptible(Actor *actor)
 {
-    int type = *(int *)((char *)actor + 0x168 + 0xc);   /* character type (inferred) */
+    int type = *(int *)(ACTOR_DATA(actor) + 0xc);   /* character type (inferred) */
     NpcClipRow *row = npc_clip_table;
     int i;
 

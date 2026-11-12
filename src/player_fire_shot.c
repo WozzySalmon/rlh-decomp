@@ -37,9 +37,9 @@ static __inline__ void normalize_vu0(float v[4])
 
 int player_fire_shot(Player *p, int buttons, RwV3d *pos, float range)
 {
-    char *pd = (char *)p + 0x168;
+    char *pd = ACTOR_DATA(p);
     Weapon *w = DATA(pd, 0x74, Weapon *);
-    char *wd = (char *)w + 0x168;
+    char *wd = ACTOR_DATA(w);
     float dir[4];
     float tmp[4];
     float vec[4];
@@ -183,7 +183,7 @@ int player_fire_shot(Player *p, int buttons, RwV3d *pos, float range)
     if ((buttons & 0x20040) == 0)
         return 1;
     w = DATA(pd, 0x74, Weapon *);
-    wd = (char *)w + 0x168;
+    wd = ACTOR_DATA(w);
     alt = 0;
     if ((buttons & 0x40) == 0)
         alt = (DATA(wd, 0x1c, unsigned int) & 0x10) != 0;

@@ -28,7 +28,7 @@ OWN(0x40f6f8, float shield_flash_c);        /* 2.3 */
 int shield_message(Actor *self, Actor *sender, int message, void *data, void *reply)
 {
     register Actor *actor asm("$9") = self;   /* the original keeps the actor in t1 throughout (verified: disassembly) */
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     Actor *owner;
     RwV3d vec;
     RwV3d dir;

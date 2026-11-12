@@ -19,7 +19,7 @@ int sndcmd_voice_stop(int channel)
         sndcmd_channel_state[channel] = 3;
     }
     sndcmd_begin(5);
-    sndcmd_arg((short)channel);
+    sndcmd_arg(channel);
     sndcmd_send();
     return 0;
 }

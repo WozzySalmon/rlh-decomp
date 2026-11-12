@@ -5,6 +5,6 @@
 void sndcmd_alloc_file_table(unsigned int count)
 {
     sndcmd_begin(35);
-    sndcmd_arg((short)count);
+    sndcmd_arg(count);
     sndcmd_send();
 }

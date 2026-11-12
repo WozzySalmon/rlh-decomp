@@ -5,8 +5,8 @@
 void sndcmd_streamer_init(int a0, unsigned int stream_count, int a2)
 {
     sndcmd_begin(12);
-    sndcmd_arg((short)a0);
-    sndcmd_arg((short)stream_count);
-    sndcmd_arg((short)a2);
+    sndcmd_arg(a0);
+    sndcmd_arg(stream_count);
+    sndcmd_arg(a2);
     sndcmd_send();
 }

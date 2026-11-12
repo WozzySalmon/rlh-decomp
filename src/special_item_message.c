@@ -10,7 +10,7 @@
 
 int special_item_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
-    SpecialItemData *s = (SpecialItemData *)((char *)actor + 0x168);
+    SpecialItemData *s = (SpecialItemData *)(ACTOR_DATA(actor));
     int type = actor->type;
 
     if ((unsigned int)(type - 0x118) < 5) {

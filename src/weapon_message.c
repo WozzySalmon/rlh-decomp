@@ -312,7 +312,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
          * which swap_check counts the same as the original's. */
         register int s0 asm("$16") = data;
         register Weapon *s1 asm("$17") = w;
-        register char *s2 asm("$18") = (char *)w + 0x168;
+        register char *s2 asm("$18") = ACTOR_DATA(w);
 
         __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s2));
         weapon_eject_shell(s1);

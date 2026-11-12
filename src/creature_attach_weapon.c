@@ -9,7 +9,7 @@ typedef struct { float x, y, z, w; } Row4;   /* a 16-byte row of temporaries (th
 
 void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
 {
-    char *data = (char *)creature + 0x168;   /* the original works from the data block's address */
+    char *data = ACTOR_DATA(creature);   /* the original works from the data block's address */
 
     if (weapon) {
         RwV3d position, rotation;

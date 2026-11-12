@@ -13,7 +13,7 @@ void shadow_add_spawned(Actor *actor)
     slot = &shadow_slots[i];
     for (; i < SHADOW_SLOTS; i++, slot++) {
         if ((unsigned int)(actor->kind - 5) <= 2) {
-            int *block = (int *)((char *)actor + 0x168);   /* the kind's block; word 14 is the shadow word (shadow.h) */
+            int *block = (int *)(ACTOR_DATA(actor));   /* the kind's block; word 14 is the shadow word (shadow.h) */
 
             if (block[14] != 0 && slot->actor == 0) {
                 slot->actor = actor;

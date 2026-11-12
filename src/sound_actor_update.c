@@ -7,7 +7,7 @@
 
 void sound_actor_update(Actor *actor)
 {
-    SoundActorData *s = (SoundActorData *)((char *)actor + 0x168);
+    SoundActorData *s = (SoundActorData *)(ACTOR_DATA(actor));
     int i;
 
     if (sound_actor_active(actor)) {

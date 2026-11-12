@@ -9,7 +9,7 @@
 
 void shield_recharge_update(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     Actor *other;
     RwV3d position;
     ActorQuery query;

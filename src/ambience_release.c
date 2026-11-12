@@ -6,7 +6,7 @@
 
 void ambience_release(Actor *actor)
 {
-    AmbienceData *d = (AmbienceData *)((char *)actor + 0x168);
+    AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
 
     if (d->radius == 0.0f && d->target == -1 && d->on) {
         ambience_set_current(0, 0.0f);

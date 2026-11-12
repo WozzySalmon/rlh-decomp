@@ -24,7 +24,7 @@ int boss58_phase_hide(Creature *creature)
     RwV3d *last;
     RwV3d *up_row;
     RwV3d *fwd_row;
-    char *data = (char *)creature + 0x168;   /* the creature's data block, as the original works from it */
+    char *data = ACTOR_DATA(creature);   /* the creature's data block, as the original works from it */
     float value;
 
     boss58_point_x = boss58_point_x - 1.0f / 30.0f;

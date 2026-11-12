@@ -72,7 +72,7 @@ void inv_info_draw(void)
 
     if (item == 0)
         return;
-    block = (WeaponStats *)((char *)item + 0x168);
+    block = (WeaponStats *)(ACTOR_DATA(item));
     if (block == 0)              /* the original tests the address it just built */
         return;
 

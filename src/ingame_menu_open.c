@@ -1,8 +1,10 @@
-/* ingame_menu_open 0x172a18: opens the in-game menu: remembers the held
+/* ingame_menu_open 0x172a18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)).
+ * Opens the in-game menu: remembers the held
  * weapon, pushes screen 9 and the opening screen 0x11, starts the black
  * tint (10 frames), plays sound 0x15b and sets the pause mode 2 (verified). */
 #include "screen.h"
 #include "player.h"
+OWN(0x40fc30, unsigned char black_tint[4]);   /* reached gp-relative in the original (own_fix.py) */
 
 void ingame_menu_open(void)
 {

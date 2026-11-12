@@ -5,7 +5,7 @@
 void sndcmd_register_sound_spu_address(int sound, unsigned int address)
 {
     sndcmd_begin(28);
-    sndcmd_arg((short)sound);
+    sndcmd_arg(sound);
     sndcmd_arg_u32(address);
     sndcmd_send();
 }

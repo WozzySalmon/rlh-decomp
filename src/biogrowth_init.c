@@ -5,7 +5,7 @@
 
 void biogrowth_init(Actor *actor)
 {
-    int *d = (int *)((char *)actor + 0x168);
+    int *d = (int *)(ACTOR_DATA(actor));
 
     actor_change_model(actor, d[0]);
     if (d[0x20 / 4])

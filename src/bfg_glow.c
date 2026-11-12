@@ -10,7 +10,7 @@
 #include "attach.h"
 #include "renderware.h"
 
-#define CONTAINER_WORD(off) (*(int *)((char *)effect_container + 0x168 + (off)))
+#define CONTAINER_WORD(off) (*(int *)(ACTOR_DATA(effect_container) + (off)))
 
 void bfg_glow(Actor *actor)
 {

@@ -9,7 +9,7 @@
 void creature_first_update_vermin(Actor *actor)
 {
     Creature *creature = (Creature *)actor;
-    char *data = (char *)actor + 0x168;   /* the original works from the data block's address (its frame saves a register for it) */
+    char *data = ACTOR_DATA(actor);   /* the original works from the data block's address (its frame saves a register for it) */
     Actor *weapon;
 
     if (!trigger_get(D(int, 0xa0)))

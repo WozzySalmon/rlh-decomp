@@ -12,7 +12,7 @@ OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (
 
 void door_register_portal(Actor *door)
 {
-    DoorPortalData *data = (DoorPortalData *)((char *)door + 0x168);
+    DoorPortalData *data = (DoorPortalData *)(ACTOR_DATA(door));
     DoorPortal *slot = &door_portals[door_portal_count];
     int key;
     int a;

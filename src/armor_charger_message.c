@@ -7,7 +7,7 @@
 
 int armor_charger_message(Actor *actor, int a1, int message, void *data, void *data2)
 {
-    int *d = (int *)((char *)actor + 0x168);
+    int *d = (int *)(ACTOR_DATA(actor));
     int *charge = d + 0x3c / 4;   /* remaining charge (inferred) */
     int given = 0;
 

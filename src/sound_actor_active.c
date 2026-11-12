@@ -14,7 +14,7 @@ static RwV3d *actor_point(Actor *a)
 
 int sound_actor_active(Actor *actor)
 {
-    SoundActorData *s = (SoundActorData *)((char *)actor + 0x168);
+    SoundActorData *s = (SoundActorData *)(ACTOR_DATA(actor));
     int have_triggers, has_region, has_range, triggers_ok = 0;
     int near_actor, near_camera, result;
     int mode, mode2;

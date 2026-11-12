@@ -133,7 +133,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
             count = 10;
         attacker = *position_of(sender);
         if (sender->kind == 0x13) {
-            float *w = (float *)((char *)sender + 0x168);
+            float *w = (float *)(ACTOR_DATA(sender));
 
             if (0.0f < w[0x2c / 4])
                 far_scale = w[0x2c / 4];

@@ -49,7 +49,7 @@ void weapon_update(Weapon *weapon)
     }
     if (answer == 0) {
         if (weapon->field_224 > 0 && weapon->ammo < weapon->capacity)
-            weapon_recharge((char *)weapon + 0x168);
+            weapon_recharge(ACTOR_DATA(weapon));
         weapon->reload_pending = -1;
     }
 

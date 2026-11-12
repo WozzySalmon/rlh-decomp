@@ -11,7 +11,7 @@
 
 void range_reward(Actor *range)
 {
-    char *d = (char *)range + 0x168;
+    char *d = ACTOR_DATA(range);
     unsigned int i;
     int type;
     int count;

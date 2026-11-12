@@ -4,7 +4,7 @@
 
 void boss58_enter_retreat(Creature *creature)
 {
-    char *data = (char *)creature + 0x168;   /* the creature's data block, as the original works from it */
+    char *data = ACTOR_DATA(creature);   /* the creature's data block, as the original works from it */
 
     creature->state = 0x180001f4;
     boss58_point_x = rand_float_range(7.0f, 9.0f);

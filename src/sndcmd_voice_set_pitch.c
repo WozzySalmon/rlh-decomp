@@ -9,8 +9,8 @@ int sndcmd_voice_set_pitch(int voice, int pitch)
     if ((unsigned int)voice > 48)
         return -1;
     sndcmd_begin(3);
-    sndcmd_arg((short)voice);
-    sndcmd_arg((short)pitch);
+    sndcmd_arg(voice);
+    sndcmd_arg(pitch);
     sndcmd_send();
     return 0;
 }

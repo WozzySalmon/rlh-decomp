@@ -11,7 +11,7 @@
 
 void shield_update(Actor *actor)
 {
-    char *d = (char *)actor + 0x168;
+    char *d = ACTOR_DATA(actor);
     RwV3d pos;
     void *atomic;
 

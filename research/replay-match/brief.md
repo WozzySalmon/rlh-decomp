@@ -27,6 +27,30 @@ replay-checked file that doesn't match): there is no "closer" here.
 - Make a scratch directory `build/pass2/rNNN/` and keep every scratch file there. **Never write files anywhere
   else.** Save each file before you change it: `cp src/NAME.c build/pass2/rNNN/NAME.c.orig`.
 
+## What the first 70 batches kept finding (2026-11-12)
+
+Check these first; each was rediscovered in many batches:
+
+- **Globals the original reaches gp-relative** (one `lw`/`sw`/`addiu` off `gp`, where ours builds the address with
+  `lui`): the original file's own data, declared in the file with `OWN(address, declaration)`.
+  `python3 scripts/own_fix.py src/NAME.c` lists the OWN lines the function needs (from the original's words, with
+  the declaration copied from the header; a global reached gp-relative only in delay slots is another file's and
+  stays a plain AT). In 39 of the first 56 batches this was part of the fix.
+- **`int` where the original is `void`**: a function whose last call is a jump (`j`, a sibling call) and whose
+  callers never read v0. `python3 scripts/void_scan.py --all | grep NAME` counts how its call sites in the original
+  treat the result (dead / read / unknown). A changed return type is a header proposal.
+- **The kind's own record at +0x168**: the original often builds that base once (`addiu sN,actor,360`) and reads
+  the fields off it; write `KindData *d = (KindData *)ACTOR_DATA(actor);` (include/actor.h) and read through `d`.
+  Inline per use, GCC folds each field into one offset off the actor instead.
+- `sndcmd_arg` takes a `short` (the original sign-extends at every call); no cast needed at the call.
+- **Compiler nudges, a last resort** (the owner, 2026-11-12): a register pin (`register int x asm("$17");`) or an
+  empty `asm` statement (`asm volatile("" ::: "memory");`) writes no instruction but steers GCC. Use one only after
+  the plain C shapes above have failed, and put a comment on that line or the line before it saying why
+  (`/* nudge: ... */`). They are allowed, and counted (`scripts/status.py`: matches with a compiler nudge); a later
+  pass tries to replace them with plain C. Pasting the original's instructions as `asm` stays banned.
+- Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
+  epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
+
 ## The differences from pass 2's brief
 
 1. **Up to 40 match_check runs per function** (scratch builds and `scripts/cmp.py --show` don't count). Stop at

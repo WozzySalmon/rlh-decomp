@@ -5,7 +5,7 @@
 void sndcmd_stream_channel_buffers(int channel, unsigned int address, unsigned int size)
 {
     sndcmd_begin(13);
-    sndcmd_arg((short)channel);
+    sndcmd_arg(channel);
     sndcmd_arg_u32(address);
     sndcmd_arg_u32(size);
     sndcmd_send();

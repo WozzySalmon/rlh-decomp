@@ -8,7 +8,7 @@
 
 void light_update(Actor *actor)
 {
-    LightData *d = (LightData *)((char *)actor + 0x168);
+    LightData *d = (LightData *)(ACTOR_DATA(actor));
     int should_be_on = 0;
     RwV3d *pos;
     RwV3d moved, colour;

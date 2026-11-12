@@ -6,7 +6,7 @@ int sndcmd_voice_key_off(int voice)
     if ((unsigned int)voice > 48)
         return -1;
     sndcmd_begin(4);
-    sndcmd_arg((short)voice);
+    sndcmd_arg(voice);
     sndcmd_send();
     return 0;
 }

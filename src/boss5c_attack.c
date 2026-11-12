@@ -96,7 +96,7 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
 void boss5c_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    char *block = (char *)creature + 0x168;
+    char *block = ACTOR_DATA(creature);
     float frame[68] __attribute__((aligned(16)));
     RwV3d *p;
     float reach, radius, dist;

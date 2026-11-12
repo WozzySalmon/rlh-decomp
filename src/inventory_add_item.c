@@ -14,7 +14,7 @@ Weapon *inventory_add_item(Weapon *item)
 
     if (have) {
         /* stack_count is the word at +0x14 of the item's data block, +0x168 */
-        data = (int *)((char *)have + 0x168);
+        data = (int *)(ACTOR_DATA(have));
         data[0x14 / 4]++;
         actor_send_message(&item->actor, 0, 0x12, 0, 0);
         return 0;

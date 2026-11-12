@@ -7,7 +7,7 @@
 void gizmo_update(Actor *actor)
 {
     if (actor->flags & 2)
-        *(float *)((char *)actor + 0x168) = 1.0f;
+        *(float *)(ACTOR_DATA(actor)) = 1.0f;
     actor_rotate_y(actor, 11);
     actor_rotate_z(actor, 17);
 }

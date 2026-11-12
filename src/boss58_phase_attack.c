@@ -110,7 +110,7 @@ int boss58_phase_attack(Creature *creature)
     RwV3d *p, *q;
     EffectContainer *container;
     int *effect_block;     /* case 1: the container's data block; case 2: the effect handle (one register in the original) */
-    char *block = (char *)creature + 0x168;
+    char *block = ACTOR_DATA(creature);
     float phase_value, dist, k;
 
     boss58_point_x = boss58_point_x - 0.033333335f;
@@ -157,7 +157,7 @@ int boss58_phase_attack(Creature *creature)
         container = effect_container;
         effect_block = 0;
         if (container)
-            effect_block = (int *)((char *)container + 0x168);
+            effect_block = (int *)(ACTOR_DATA(container));
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         DIR->x = p->x;
         DIR->y = p->y;

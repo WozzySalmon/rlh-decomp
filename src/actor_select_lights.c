@@ -89,7 +89,7 @@ void actor_select_lights(Actor *self)
     actor_query_init_ret(&query, (int)self, (RwV3d *)sphere, radius, 0.0f);
     actor_query_set_kind(&query, 17);
     while ((cand = actor_query_iterate(&query)) != 0) {
-        data = (LightData *)((char *)cand + 0x168);
+        data = (LightData *)(ACTOR_DATA(cand));
         from = self->attach ? actor_target_position(self->attach) : &self->pos;
         to = cand->attach ? actor_target_position(cand->attach) : &cand->pos;
         scratch.offset.x = from->x - to->x;
@@ -139,7 +139,7 @@ void actor_select_lights(Actor *self)
         }
     }
     if ((unsigned int)(self->kind - 5) < 3) {
-        LightFollow *follow = (LightFollow *)((char *)self + 0x168);
+        LightFollow *follow = (LightFollow *)(ACTOR_DATA(self));
 
         follow->best = near[0].light;
         follow->second = 0;
