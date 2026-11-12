@@ -15,6 +15,7 @@ extern float camera_lag_distance AT(0x40f5e4);
 extern float camera_spline_start AT(0x40f650);
 
 void camera_set_far(Camera *camera, float distance);          /* 0x1a0520 */
+float camera_far(Camera *camera);                               /* 0x1a0530: the far plane camera_set_far stored (verified from the words; the camera is never read) */
 void camera_set_near(Camera *camera, float distance);         /* 0x1a0510 */
 void camera_set_word_30(Camera *camera, float value);         /* 0x1a0700 */
 void camera_set_word_38(Camera *camera, int value);           /* 0x1a0710 */
