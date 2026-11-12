@@ -59,6 +59,8 @@ void inventory_combine_attempt(void);         /* 0x177368: tries the chosen two 
 /* The combine page's refusal flags, cleared by any press there (verified: inv_combine_input; the port's notes: combine-rules.md). */
 extern int combine_limit_reached AT(0x40ff2c);   /* set by inventory_combine_attempt when the chip refuses: "Modification limit reached." */
 extern int combine_merge_failed AT(0x40ff30);    /* set by inv_combine_accept when the recipe check fails: "Merge failed." */
+extern char upgrade_value_format[] AT_ABS(0x40ff40);   /* "+ %d": a weapon's upgrade value in inv_info_draw's stat rows (verified bytes) */
+void inv_info_draw(void);                        /* 0x178820: the inventory pages' information panel: a weapon's upgrade rows, or the item's or weapon's description */
 int inv_weapons_input(void);                     /* 0x177da8: what inventory_use_selected returned on Cross, else 0 (verified) */
 void inventory_draw_hook(int a0);                /* 0x177238: an empty hook (verified: a frame of 528 bytes and nothing else); screen10_draw passes it the word at 0x30fbf0 */
 extern int inventory_draw_arg AT_ABS(0x30fbf0);      /* the word screen10_draw hands the draw hook, just past inventory_menu (role open) */

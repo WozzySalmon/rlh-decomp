@@ -10,7 +10,8 @@
 
 typedef struct ShadowSlot {     /* 0x10 bytes */
     Actor *actor;                /* +0x00 the casting actor, 0 free */
-    char unknown_04[0x08];
+    Actor *light;                /* +0x04 the light actor the projected shadow follows, 0 none (verified: shadow_draw_projected) */
+    float weight;                /* +0x08 that light's weight: 1.0 when first taken, else its distance / 5.0 at the switch (verified: shadow_draw_projected; a weight above 1.0 is held to 1.0 there) */
     unsigned short serial;       /* +0x0c the actor's serial when added (Actor.serial, low half) (verified) */
     unsigned char shadow;        /* +0x0e the actor record's shadow byte (the byte at actor +0x1a0) (verified) */
     char unknown_0f;
@@ -69,6 +70,7 @@ extern ShadowUpload shadow_upload AT(0x413300);
 extern int shadow_strength_fixed AT(0x40f9a0);     /* nonzero: the uploaded strength is 0x200 (inferred) */
 extern unsigned long long *dma_cursor AT(0x410e94);   /* where the next 128-bit packet word goes; 0 none (verified use) */
 extern unsigned int shadow_projected_count AT(0x40f988);   /* triangles gathered; its low half is the count drawn (verified: shadow_blend_projected) */
+extern int sector_receiver_plugin_offset AT(0x4110b0);   /* added to a world sector's address, the game's receiver list sits there (verified: shadow_project_onto_world reads it; what sets it is open) */
 extern void *shadow_pipeline AT(0x40f9a4);         /* the projected shadow's pipeline (inferred) */
 extern RwMatrix shadow_blend_matrix AT(0x4132c0);  /* identity, rebuilt by every shadow_blend_projected (verified) */
 extern int shadow_initialised AT(0x40f984);        /* shadow_draw_all made its targets (inferred) */
@@ -97,6 +99,16 @@ typedef struct ShadowBorderVertex {
     float v;                     /* +0x20 (verified) */
 } ShadowBorderVertex;
 
+/* The blob's own data at 0x3bc780: two words copied from the `circle` slot's texture when it changes, then
+ * the six vertices it draws (verified offsets from shadow_draw_blob's words; what reads the two words back is
+ * open). */
+typedef struct ShadowBlob {
+    void *texture_first;         /* +0x00 the texture's first word, copied with it (open) */
+    void *texture;               /* +0x04 the texture the two words hold (open) */
+    ShadowBorderVertex vertices[6];   /* +0x08 the square as two triangles, 0x24 bytes each (verified) */
+} ShadowBlob;
+extern ShadowBlob shadow_blob AT_ABS(0x3bc780);
+
 int shadow_draw_im2d_quad(float x0, float y0, float x1, float y1, float z, float rhw, float uv);   /* 0x153200 */
 void shadow_create_render_targets(void);         /* 0x1532e8 */
 void shadow_camera_create(void);                 /* 0x1533b0 */
@@ -118,6 +130,7 @@ void shadow_draw_projected(Actor *actor, int slot);  /* 0x153ca8 */
 void shadow_draw_blob(Actor *actor);             /* 0x154530 */
 void shadow_im2d_vertex_set(ShadowBorderVertex *vertex, unsigned int colour, float u, float v, float x, float y, float z);   /* 0x1544d0 */
 void shadow_draw_all(void);                      /* 0x1549b0 */
+void shadow_project_onto_world(void *world, float *planes);   /* 0x154c20: gathers the world's triangles inside the box `planes` points at (an RwBBox's six floats) into shadow_triangles (inferred: it walks the world's sectors and copies 0x30-byte triangle records; the count goes to shadow_projected_count) */
 int shadow_receivers_instance(ShadowInstance *instance);   /* 0x155080 */
 void shadow_blend_projected(void);               /* 0x155570 */
 

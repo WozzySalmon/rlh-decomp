@@ -53,6 +53,13 @@ extern unsigned long long draw_regs_a AT(0x410f08);    /* bit 0 picks the packet
 extern unsigned long long draw_regs_b AT(0x410f20);    /* a quad's low half (open) */
 extern unsigned long long draw_regs_c AT(0x410f28);    /* a quad's low half (open) */
 extern int draw_dma_ref AT(0x410fd8);                  /* the data reference last written to a packet (verified: compared, then stored) */
+extern void *draw_last_raster AT(0x410fa8);            /* the raster the GS texture state was last set from: world_material_bridge and fx_static_node_render compare it, then store it (verified use; role inferred) */
+extern unsigned long long draw_frame_word AT(0x410f00);   /* a 64-bit GS value fx_static_node_render uploads as packet word 0x4d, its high word replaced by the material's flag word (verified use; role open) */
+extern unsigned long long draw_zbuf_word AT(0x410ef8);    /* the same, uploaded as packet word 0x4f (verified use; role open) */
+extern unsigned long long draw_offset_word AT(0x410f10);  /* the same, uploaded as packet word 0x19 (verified use; role open) */
+extern int draw_colour_flag AT(0x410f54);              /* bit 0 picks one of two words the draw uploads as packet word 0x41; capture_copy_framebuffer tests it too (verified use; role open) */
+extern unsigned long long draw_colour_word_a AT(0x3e1860);   /* the word uploaded at 0x41 when bit 0 of draw_colour_flag is clear (open) */
+extern unsigned long long draw_colour_word_b AT(0x3e19d0);   /* the word uploaded at 0x41 when it is set (open) */
 void *fx_skinned_render_node_create(void);       /* 0x1813e0 */
 void *fx_skinned_instance_node_create(void *inner);   /* 0x181310: the pipeline around the node (verified) */
 void *fx_skinned_pipeline_build(void);           /* 0x181578: the skinned effects pipeline, 0 on failure (inferred from fx_pipelines_create) */
@@ -275,6 +282,8 @@ int rwsky_get_true_ts_clipper(void);                           /* 0x255870 */
 void rwsky_select_true_ts_clipper(int selected);               /* 0x255860 */
 void *rwsky_dma_open_packet(unsigned int flags, int offset);   /* 0x24adb8 (open) */
 void rw_sky2_texcache_select_raster(void *raster, int a1);     /* 0x25f068 */
+void rw_sky2_texcache_ensure_resident(void *texture);          /* 0x25f938: makes the texture's rasters resident (the argument is a texture: its +0x20 is read) */
+void rw_sky2_raster_get_tex_words(void *raster, unsigned int *word_0, unsigned int *word_1);   /* 0x25fa30: the raster's plugin words at +0xc and +8 (verified from its code) */
 
 /* A RenderWare frame: its modelling matrix at +0x10 and world matrix at
  * +0x50 (verified: shadow_camera_look_along, shadow_camera_set_origin). */

@@ -25,31 +25,43 @@ typedef struct EffectDef {
     unsigned int flags;          /* +0x28 bit 0 is copied into the instance's flags (verified); meaning open */
 } EffectDef;
 
-/* An emitter definition: 0xac bytes (verified: effect_emitter_def_by_index). */
-typedef struct EmitterDef {
-    char unknown_00[0x68];
-    float base;                  /* +0x68 first timer value, plus a random share of range (verified) */
-    float range;                 /* +0x6c (verified) */
-    char unknown_70[0x38];
-    unsigned int flags;          /* +0xa8 bit 1: the emitter starts over when its timer runs out, rather than ending (verified: effect_update) */
-} EmitterDef;
-
-/* A particle definition: 0x60 bytes (verified: effect_particle_def_by_index). */
 /* A keyframe curve: a count and the keys (8 bytes for curve_scalar: time, value; 12 for curve_range: time, a, b; 16 for curve_vector: x, y, z, time). The keys are sorted by time (verified: the three lookups). */
 typedef struct Curve {
     int count;                   /* +0x00 (verified) */
     float *keys;                 /* +0x04 (verified) */
 } Curve;
+
+/* An emitter definition: 0xac bytes (verified: effect_emitter_def_by_index). */
+typedef struct EmitterDef {
+    char unknown_00[0x20];       /* open: the pack's name (inferred) */
+    float offset[3];             /* +0x20 the emitter's place in the effect's frame (verified: emitter_spawn) */
+    Curve velocity;              /* +0x2c the particles' velocity over the run's life (verified: emitter_spawn) */
+    float velocity_jitter[3];    /* +0x34..+0x3c each velocity axis jittered this far either way (verified: emitter_spawn) */
+    Curve velocity_spread;       /* +0x40 the same random value added to all three velocity axes (verified: emitter_spawn) */
+    float box_min[3];            /* +0x48 the spawn box's first corner; with flags bit 0, +0x48 and +0x54 are a sphere's two radii (verified: emitter_spawn) */
+    float box_max[3];            /* +0x54 the other corner (verified: emitter_spawn) */
+    Curve rate;                  /* +0x60 particles a second (verified: emitter_spawn) */
+    float base;                  /* +0x68 first timer value, plus a random share of range (verified) */
+    float range;                 /* +0x6c (verified) */
+    Curve lifetime;              /* +0x70 a particle's lifetime (verified: emitter_spawn) */
+    Curve start_size;            /* +0x78 a particle's start size (verified: emitter_spawn) */
+    Curve spin;                  /* +0x80 a particle's spin, in degrees (verified: emitter_spawn) */
+    char unknown_88[0x20];       /* open */
+    unsigned int flags;          /* +0xa8 bit 0: particles start on a sphere rather than in the box; bit 1: the emitter starts over when its timer runs out, rather than ending (verified: effect_update, emitter_spawn) */
+} EmitterDef;
+
 float curve_scalar(Curve *curve, float t);                   /* 0x17de60: the value at t, interpolated between the two keys around it */
 float curve_range(Curve *curve, float t);                    /* 0x17def8: a random value between the two interpolated values (VU0's R register) */
 void curve_vector(Curve *curve, float t, float *out);        /* 0x17dfe8: out[0..2] interpolated */
 
+/* A particle definition: 0x60 bytes (verified: effect_particle_def_by_index). */
 typedef struct ParticleDef {
     char unknown_00[0x20];
     float gravity;               /* +0x20 y acceleration is -gravity x 4.9 (verified: particle_step; role inferred) */
     float unknown_24;            /* +0x24 the second component of particle_step's VU vector (its vf1.y); the drag factor (verified use, role inferred) */
     float frame_rate;            /* +0x28 frames a second, scaled by the particle's age (verified use) */
-    char unknown_2c[0x08];
+    float angle_min;             /* +0x2c the base rotation is a random value from here up to angle_max, in degrees (verified: emitter_spawn) */
+    float angle_max;             /* +0x30 (verified: emitter_spawn) */
     Curve size_curve;            /* +0x34 the size over the particle's life (count +0x34, keys +0x38; verified) */
     Curve rotation_curve;        /* +0x3c scalar curve over the life that scales the particle's rotation (verified use in particle_upload; role inferred) */
     Curve alpha_curve;           /* +0x44 scalar curve of the particle's fourth colour value (verified use; role inferred) */
@@ -104,6 +116,7 @@ typedef struct Particle {
 
 #define EFFECT_PREV_VALID 2      /* flags: prev_pos holds a position (verified: effect_set_matrix) */
 #define EFFECT_NO_SECTION 4      /* flags: made with section -1 (verified: effect_create) */
+#define EFFECT_IN_FRAME 1        /* flags: the particles stay in the effect's frame, so the instance's matrix and scale are not applied to their places (verified: effect_create copies the effect's bit 0, emitter_spawn branches on it) */
 
 /* A live effect: 0x70 bytes in the instance table. A handle is the
  * generation in the high half and the table index in the low (verified). */
@@ -156,6 +169,7 @@ extern int effect_generation AT(0x410010);
 extern int effect_solo_emitter AT(0x410028);    /* an emitter definition index; when not negative only emitters of that definition spawn particles (effect_update; verified use, role inferred) */
 extern int particle_random_seed AT(0x410004);   /* the pseudo-random seed particle_alloc steps (verified) */
 extern float particle_live AT(0x410014);        /* particle_free subtracts 1.0 from it (verified; the matching add is elsewhere) */
+extern int particle_velocity_swap AT(0x410024); /* 1, 2 or 3 swaps two of a particle's velocity axes when it spawns, 0 leaves them (verified: emitter_spawn); role open */
 
 EffectDef *effect_find(const char *name);                    /* 0x17ef80 */
 int effect_name_compare(const char *a, const char *b);       /* 0x17de20 */

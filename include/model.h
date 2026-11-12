@@ -55,6 +55,7 @@ int model_mesh_arrays(void *clump, void **geometry, int *vertex_count, void **ve
 void *model_instance_copy(void *to, void *from);                       /* 0x1c2c38: a 0xc0-byte model record */
 int model_share_texture(void *a_clump, void *b_clump);                   /* 0x1c25c8: 1 when it shared the texture, else 0 (verified); args from vermin_state_orbit: the owner's clump, then the vermin's (roles open) */
 char *model_name_get(void *object);                   /* 0x1d33c0 */
+int model_name_has_q_prefix(void *object);            /* 0x18a498: 1 when the object's model name starts with "q_" (verified from the words: it checks 'q' or 'Q', then '_') */
 
 void *model_nth_atomic_cb(void *atomic, int *search) AT(0x1709b0);   /* RpClumpForAllAtomics callback in the export's range of movie_finish_trigger (not written): for a rendered atomic with geometry, when search[1] == search[0] stores it in search[2] and stops, else counts it in search[1] (verified from the words) */
 void *model_atomic_at(void *clump, int index);   /* 0x170a00: the Nth rendered atomic of the clump, or 0 (verified) */

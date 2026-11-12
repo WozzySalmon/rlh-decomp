@@ -53,11 +53,18 @@ void hud_weapon_flash_set(int object, int on, unsigned char steps);   /* 0x169ff
 extern unsigned char hud_health_colour_full[4] AT(0x40fda0);   /* 255, 48, 0, 255 (red); hud_health_draw eases from it ... */
 extern unsigned char hud_health_colour_low[4] AT(0x40fda8);    /* ... to 48, 255, 0, 255 (green) by the health fraction (inferred) */
 extern unsigned char hud_armour_colour[4] AT(0x40fec8);        /* 163, 140, 49, 255 */
+/* The minigame HUD's colours (RGBA bytes, verified from the bytes). */
+extern unsigned char minigame_track_colour[4] AT_ABS(0x40fd78);   /* 128, 0, 0, 255: a stage's track and the struggle's meter */
+extern unsigned char minigame_frame_colour[4] AT_ABS(0x40fd80);   /* 128, 128, 0, 255: a stage's and the struggle bar's outline */
+extern unsigned char minigame_zone_colour[4] AT_ABS(0x40fd88);    /* 0, 128, 0, 255: a stage's zone */
+extern unsigned char minigame_cursor_colour[4] AT_ABS(0x40fd90);  /* 255, 255, 255, 255: a stage's cursor */
+extern int minigame_button_sprite AT(0x40ff20);   /* the button the player pressed: the sprite the choice's flash draws (stored here by hud_minigame_draw; role inferred) */
 void hud_health_draw(float y);                                   /* 0x173898 */
 void hud_armor_draw(float y);                                    /* 0x173ae8 */
 void hud_email_icon_draw(float y);                               /* 0x173d08 */
 void hud_weapon_draw(float y);                                   /* 0x172f88: y is the weapon panel height (inferred) */
 void hud_health_frame_draw(float y);                             /* 0x1735e0: y is the panel height (inferred) */
+void hud_minigame_draw(void);                                    /* 0x16f5b8: the bars scene's stages, the struggle's bar or the choice's prompt, and the pressed button */
 
 
 /* The sniper-scope HUD's model (record 372; the alternate scope's is 375): hud_scope_models_draw files the model's atomics by

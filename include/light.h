@@ -69,7 +69,9 @@ typedef struct AmbienceData {
     float intensity;             /* +0x28 word 10 (verified) */
     float radius;                /* +0x2c word 11: 0 = the whole room (verified) */
     float inner;                 /* +0x30 word 12: inner fraction (verified) */
-    char unknown_34[0x30];
+    int skip_kinds[4];           /* +0x34 words 13-16: kinds the volume does not light, 0 an unused slot (verified: ambience_for_actor) */
+    int skip_types[4];           /* +0x44 words 17-20: actor types it does not light, 0 an unused slot (verified: ambience_for_actor compares them with Actor.type) */
+    int skip_actors[4];          /* +0x54 words 21-24: declaration indices it does not light, -1 an unused slot (verified: ambience_for_actor) */
     int on;                      /* +0x64 (verified) */
 } AmbienceData;
 
@@ -133,6 +135,7 @@ void ambience_copy_default(RoomAmbient *out);                /* 0x1e8448: copies
 void ambience_set_current(int colour, float intensity);        /* 0x1e9fa0: sets the current ambience colour and intensity (arguments verified from its disassembly: a0 stored, f12 stored and passed on) */
 void ambience_init(Actor *actor);                            /* 0x128630 */
 void ambience_release(Actor *actor);                         /* 0x128a80 */
+void ambience_for_actor(Actor *actor, RoomAmbient *out);     /* 0x128b28: fills *out with the colour, the intensity at the actor and the radius of the first volume that lights it (the record is the room ambient's shape; only the first three words are read on) */
 float light_phase_duration(int phase, LightData *data);      /* 0x127698 */
 int light_next_phase(Actor *actor);                          /* 0x1276e0 */
 float light_phase_intensity(Actor *actor, float seconds);    /* 0x1277a0 */

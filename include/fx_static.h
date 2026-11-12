@@ -5,7 +5,26 @@
 #include "renderware.h"
 
 typedef struct FxStaticInstance {
-    char unknown_00[0x78];
+    char unknown_00[0x1c];
+    float step_x;                /* +0x1c added to phase_x at each draw (the model's growth word 15; verified use, role from the port's biogrowth notes) */
+    float step_y;                /* +0x20 */
+    float step_z;                /* +0x24 */
+    int *gloss_texture;          /* +0x28 the gloss pass's texture (the model's growth word 19); its first word is the raster the draw binds (verified use, role inferred) */
+    char unknown_2c[0x08];
+    float gloss_turn;            /* +0x34 the gloss offset's turn at each draw, in radians (growth word 24; verified use) */
+    char unknown_38[0x08];
+    int *mask_texture;           /* +0x40 the mask pass's texture (growth word 25); its first word is the raster (verified use, role inferred) */
+    int *highlight_texture;      /* +0x44 the highlight pass's texture (growth word 26); its first word is the raster (verified use, role inferred) */
+    char unknown_48[0x08];
+    float highlight_turn;        /* +0x50 the highlight offset's turn at each draw, in radians (growth word 31; verified use) */
+    char unknown_54[0x08];
+    float phase_x;               /* +0x5c the ripple's first phase, kept below 4 (starts at growth word 9; verified) */
+    float phase_y;               /* +0x60 */
+    float phase_z;               /* +0x64 */
+    float gloss_offset_x;        /* +0x68 the gloss offset the draws turn (starts at growth word 23; verified) */
+    float gloss_offset_y;        /* +0x6c */
+    float highlight_offset_x;    /* +0x70 the highlight offset the draws turn (starts at growth word 30; verified) */
+    float highlight_offset_y;    /* +0x74 */
     void *key;                   /* +0x78 the atomic the record belongs to (verified: fx_static_find_instance) */
 } FxStaticInstance;
 extern FxStaticInstance fx_static_instances[20] AT(0x313318);
@@ -16,8 +35,9 @@ FxStaticInstance *fx_static_find_instance(void *key);   /* 0x181790: the record 
 /* Batch 39 of the matching run (addresses from the export; roles inferred). */
 int fx_static_register_instance(void *key, void *record);   /* 0x181668: copies the 0x5c-byte record in as the next instance (key stored at +0x78); 1 when the table (20) is full, else 0 (verified) */
 extern void *fx_static_built_pipeline AT(0x410080);          /* the finished growth pipeline, kept by fx_static_pipeline_build (verified: its store; role inferred) */
-void fx_static_node_instance(void);                           /* 0x1817e0: the growth pipeline's instance callback (the export's name) */
-void fx_static_node_render(void);                             /* 0x181e10: material callback slot 5 of the growth effect's node (the export's name) */
+struct ModelInstance;
+int fx_static_node_instance(struct ModelInstance *instance, RwMatrix **matrix_out);   /* 0x1817e0: the growth pipeline's instance callback (the export's name; its body is model_instance_setup's after the growth step) */
+int fx_static_node_render(struct ModelInstance *instance);            /* 0x181e10: material callback slot 5 of the growth effect's node; takes the instance in a0 and returns 1 (verified: the words) */
 void *fx_static_pipeline_make(void);                         /* 0x182f98: creates and locks a pipeline, builds the growth node in it; 0 on failure (verified shape) */
 void *fx_static_pipeline_build(void *locked);                /* 0x182d48: builds both nodes of the growth pipeline and returns it, 0 on failure; its argument is ignored (verified: fx_static_pipeline_make passes one) */
 void *fx_static_attach(void *material, void *record);          /* 0x181618: registers the material, and when that gave 0 sets its pipeline word (+0x6c) to the growth pipeline; returns the material (verified) */

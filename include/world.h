@@ -41,7 +41,7 @@ void section_build_if_unbuilt(int section);   /* 0x1e9148: builds the section wh
 extern void *world_vu_code_array[32] AT(0x2cecc0);   /* the VU code pointers handed to the world material node (verified: 32 entries) */
 void *world_matpipe_build(void);   /* 0x1526f0: the material pipeline (id 0x114), 0 on failure (verified) */
 void *world_pipeline_build(void);   /* 0x152898: the world sector pipeline, 0 on failure (verified) */
-void world_material_bridge(void);   /* 0x151820 (callback address, role open) */
+int world_material_bridge(void *instance);   /* 0x151820: material callback slot 5 of the world pipeline; a0 is the pipeline's instance record (ModelInstance) and it returns 1 (verified: the definition reads a0 and sets v0) */
 void world_init_hook(void);   /* 0x1b36b0: empty (verified) */
 
 #endif

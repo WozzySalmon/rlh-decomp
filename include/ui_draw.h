@@ -76,6 +76,7 @@ void screen22_draw(void);                              /* 0x1667c0: the automap'
 void inventory_combine_page_draw(void);                /* 0x176840 */
 void inv_items_draw(void);                             /* 0x176210 */
 void inv_weapons_draw(void);                           /* 0x176aa8 */
+extern char inv_rounds_format[] AT_ABS(0x40ff38);      /* "%d/%d", the centre weapon's rounds loaded and in reserve (verified bytes; the address is built in a register, so AT_ABS) */
 
 /* The save list's row names (a string_lookup table, open). */
 extern char menu_row_names[] AT(0x3bd9a8);
