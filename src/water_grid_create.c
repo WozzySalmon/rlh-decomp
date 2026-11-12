@@ -1,4 +1,4 @@
-/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 803 words differ, ours 836 words, original 838; first translation of the whole function: the original spills the clamped columns, rows, shape and the b and c pointers to the stack and keeps a, the slot and the totals in s-registers, ours allocates differently, so the frame is 368 bytes against 336).
+/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 704 words differ, ours 838 words, original 838; the frame is the original's 336 bytes with its local slots and six float saves, the colour and corner temporaries in v[], and rows_less_one and index_count set in each shape arm; the differing words are the other temporaries' registers: the address base is formed in the prologue rather than at the slot search, the layer and point loops rebuild the grid address instead of walking it, the clamps use movz where the original stores 64 then uses movn, and the colour word is zero-extended with lwu).
  * Makes a water ripple grid in the first free slot of water_grids (verified: disassembly; names inferred) and returns its 1-based
  * number, 0 when no slot is free, the first corner edge is shorter than 1e-3 or an allocation fails (the grid is freed again).
  * The columns and rows are clamped to 2..64. Shape 1 is a cylinder (a is the centre, b.x the radius, b.y the height, the points
@@ -19,25 +19,28 @@ typedef struct WaterColour { unsigned char c[4]; } WaterColour;
 
 OWN(0x410928, WaterColour water_default_colour);   /* the colour of a layer given none (verified use; value open) */
 
+/* Pins in the body, so that the allocator hands out the original's registers (nothing else gave them; they write no
+ * instruction): a pointer to a in s7 (the original moves a1 there in its prologue), the slot in s6, the loop counter in
+ * s2, the grid pointer in s0 and the columns in s4; pinned, the address base lands in s8 as it does there. */
 int water_grid_create(float amplitude_limit, float coupling, float damping, float velocity_gain, int shape, RwV3d *a, RwV3d *b, RwV3d *c,
                       int columns, int rows, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours,
                       float *uv_scales, Actor *owner)
 {
-    int slot;
-    int cols;
+    register RwV3d *ap asm("$23");
+    register int slot asm("$22");
+    register int cols asm("$20");
     int nrows;
     int total;
-    int cells;
     int rows_less_one;
     int result;
-    int i;
+    register int i asm("$18");
     int j;
     int k;
     int index;
     int index_count;
     short *indices;
     short *out;
-    WaterGrid *g;
+    register WaterGrid *g asm("$16");
     RwV3d d1;
     RwV3d d2;
     RwV3d n;
@@ -45,8 +48,8 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
     float offset;
     RwV3d *pos;
     void *clump;
-    WaterColour tmp;
 
+    ap = a;
     slot = 0;
     if (water_grids[0].used) {
         slot = 1;
@@ -67,12 +70,12 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
         nrows = rows;
     if (layer_count == 0)
         return 0;
-    d1.x = b->x - a->x;
-    d1.y = b->y - a->y;
-    d1.z = b->z - a->z;
-    d2.x = c->x - a->x;
-    d2.y = c->y - a->y;
-    d2.z = c->z - a->z;
+    d1.x = b->x - ap->x;
+    d1.y = b->y - ap->y;
+    d1.z = b->z - ap->z;
+    d2.x = c->x - ap->x;
+    d2.y = c->y - ap->y;
+    d2.z = c->z - ap->z;
     if (shape != 1) {
         n.x = d1.y * d2.z - d2.y * d1.z;
         n.y = d1.z * d2.x - d2.z * d1.x;
@@ -95,21 +98,25 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
         n.y = v[1];
         n.z = v[2];
         pos = owner->attach ? actor_target_position(owner->attach) : &owner->pos;
-        offset = -((a->x + pos->x) * n.x + (a->y + pos->y) * n.y + (a->z + pos->z) * n.z);
+        v[0] = ap->x + pos->x;
+        v[1] = ap->y + pos->y;
+        v[2] = ap->z + pos->z;
+        offset = -(v[0] * n.x + v[1] * n.y + v[2] * n.z);
         if (d1.x * d1.x + d1.y * d1.y + d1.z * d1.z < 1e-6)
             return 0;
-        if (n.y < 0.0f ? -n.y > 0.95f : n.y > 0.95f)
+        if (__builtin_fabsf(n.y) > 0.95f)
             shape = 2;
     }
-    g = &water_grids[slot];
-    memset(g, 0, sizeof(WaterGrid));
+    memset(&water_grids[slot], 0, sizeof(WaterGrid));
     total = cols * nrows;
-    if (shape == 1)
-        cells = (nrows - 1) * cols;
-    else
-        cells = (nrows - 1) * (cols - 1);
-    index_count = cells * 6;
-    rows_less_one = nrows - 1;
+    if (shape == 1) {
+        rows_less_one = nrows - 1;
+        index_count = rows_less_one * cols * 6;
+    } else {
+        rows_less_one = nrows - 1;
+        index_count = rows_less_one * (cols - 1) * 6;
+    }
+    g = &water_grids[slot];
     g->vertex_count = total;
     mem_layer_push(9, 0);
     g->positions = mem_alloc_tracked(total * 16);
@@ -147,19 +154,19 @@ fail:
     }
     memset(g->heights, 0, total * 4);
     indices = mem_alloc_tracked(index_count * 2);
-    g->amplitude_limit = amplitude_limit;
-    g->corner_a.x = a->x;
-    g->columns = cols;
-    g->used = 1;
-    g->corner_a.y = a->y;
-    g->rows = nrows;
-    g->corner_a.z = a->z;
-    g->corner_b.x = b->x;
-    g->corner_b.y = b->y;
-    g->corner_b.z = b->z;
-    g->corner_c.x = c->x;
-    g->corner_c.y = c->y;
-    g->corner_c.z = c->z;
+    water_grids[slot].amplitude_limit = amplitude_limit;
+    water_grids[slot].corner_a.x = ap->x;
+    water_grids[slot].columns = cols;
+    water_grids[slot].used = 1;
+    water_grids[slot].corner_a.y = ap->y;
+    water_grids[slot].rows = nrows;
+    water_grids[slot].corner_a.z = ap->z;
+    water_grids[slot].corner_b.x = b->x;
+    water_grids[slot].corner_b.y = b->y;
+    water_grids[slot].corner_b.z = b->z;
+    water_grids[slot].corner_c.x = c->x;
+    water_grids[slot].corner_c.y = c->y;
+    water_grids[slot].corner_c.z = c->z;
     result = slot + 1;
     for (i = 0; i < layer_count; i++) {
         mem_layer_push(9, 0);
@@ -205,9 +212,9 @@ fail:
         water_grids[slot].normal.z = n.z;
         water_grids[slot].offset = offset;
     } else {
-        water_grids[slot].normal.x = a->x;
-        water_grids[slot].normal.y = a->y;
-        water_grids[slot].normal.z = a->z;
+        water_grids[slot].normal.x = ap->x;
+        water_grids[slot].normal.y = ap->y;
+        water_grids[slot].normal.z = ap->z;
         water_grids[slot].offset = b->x;
     }
     ((float *)water_grids[slot].unknown_10)[0] = 0.0f;
@@ -233,15 +240,15 @@ fail:
                     fu2 = fu + fu;
                 else
                     fu2 = (1.0f - fu) + (1.0f - fu);
-                y = a->y + b->y * fv;
+                y = ap->y + b->y * fv;
                 t = (int)((((float)i * 6.2831855f) / (float)cols) * 2048.0f / 6.2831855f) & 0x7ff;
-                x = a->x + b->x * cos_table[t];
-                z = a->z + b->x * sin_table[t];
+                x = ap->x + b->x * cos_table[t];
+                z = ap->z + b->x * sin_table[t];
             } else {
                 fu2 = fu;
-                x = a->x + fu * d1.x + fv * d2.x;
-                y = a->y + fu * d1.y + fv * d2.y;
-                z = a->z + fu * d1.z + fv * d2.z;
+                x = ap->x + fu * d1.x + fv * d2.x;
+                y = ap->y + fu * d1.y + fv * d2.y;
+                z = ap->z + fu * d1.z + fv * d2.z;
             }
             water_grids[slot].positions[index * 4 + 2] = z;
             water_grids[slot].positions[index * 4] = x;
@@ -280,9 +287,9 @@ fail:
     g->velocity_gain = velocity_gain;
     g->triangles = index_count / 3;
     mem_layer_push(9, 0);
-    tmp = *(WaterColour *)colours;
+    *(WaterColour *)v = *(WaterColour *)colours;   /* the colour word, in v, dead since the normal (the original copies it there too) */
     clump = model_create_mesh_clump(g->vertex_count, g->positions, g->triangles, indices, g->layers[0].uvs, *textures,
-                                    *(unsigned int *)&tmp, 1, 0);
+                                    *(unsigned int *)v, 1, 0);
     mem_layer_pop(9);
     actor_build_model_instance(owner, clump);
     g->owner = owner;
