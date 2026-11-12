@@ -53,6 +53,17 @@ NEAR = 20        # "close to a match": this many differing words or fewer
 LIST = 20        # rows of a work list
 
 
+
+NUDGE = re.compile(r'register[^;=]*\basm\s*\(\s*"\$|\basm\s*(?:volatile|__volatile__)?\s*\(\s*""')
+
+
+def nudge(path):
+    """Whether the file has a register pin or an empty asm statement (the status page counts them)."""
+    try:
+        return bool(NUDGE.search(open(path).read()))
+    except OSError:
+        return False
+
 def coverage():
     """{name: row} of the coverage map, the row's numbers as ints."""
     rows = {}
@@ -161,6 +172,11 @@ def markdown(table):
         if st == PROVEN[-1]:
             row("Proven on every path (the two above)", [r for r in table if r["state"] in PROVEN], bold=True)
     row("All the game's functions", table, bold=True)
+    nudged = [r for r in by["match"] if r["file"] and nudge(r["file"])]
+    lines += ["", f"Of the {len(by['match'])} that match, {len(nudged)} do so with a compiler nudge: a register pin "
+                  "(`register ... asm(\"$n\")`) or an empty `asm` statement in the file, which writes no instruction but "
+                  "steers GCC's register choice or order (allowed as a last resort, the owner 2026-11-12; a later pass "
+                  "tries to replace them with plain C)."]
     part = by["replays-part"]
     unrun = sum(r["instructions"] - r["ran"] for r in part)
     lines += ["", f"In the {len(part)} functions the replays run only in part, {unrun} of "
