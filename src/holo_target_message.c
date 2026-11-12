@@ -1,4 +1,5 @@
-/* holo_target_message 0x130630: a holo target's messages: 1 raise it (from
+/* holo_target_message 0x130630: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the case bodies in the original's layout order 1, 0xa, 2, 0x72 with a break and one return 1 after the switch (so the shared return-1 block sits before the epilogue), a HoloTargetData local for --d->hits_left (the data base built once), and default: return 0).
+ * A holo target's messages: 1 raise it (from
  * state 0), 2 lower it, 0xa a hit (the last one lowers it and tells the
  * actor it reports to, message 0x62), 0x72 asks "is it hidden" (answer in
  * the request's word). Returns 1 when handled. */
@@ -7,7 +8,7 @@
 
 int holo_target_message(Actor *actor, int a1, int message, int *data)
 {
-    int *hits_left = (int *)(ACTOR_DATA(actor) + 0x2c);
+    HoloTargetData *d = HOLO_TARGET_DATA(actor);
 
     switch (message) {
     case 1:
@@ -15,26 +16,27 @@ int holo_target_message(Actor *actor, int a1, int message, int *data)
             actor_start_clip(actor, 0x68, 0x806);
             ACTOR_STATE(actor) = message;
         }
-        return 1;
-    case 2:
-        if (ACTOR_STATE(actor) != 0)
-            holo_target_lower(actor, 0);
-        return 1;
+        break;
     case 0xa:
         if (ACTOR_STATE(actor) == 2) {
-            *hits_left = *hits_left - 1;
-            if (*hits_left <= 0) {
+            if (--d->hits_left <= 0) {
                 holo_target_lower(actor, 1);
                 if (ACTOR_OWNER(actor))
                     actor_send_message(ACTOR_OWNER(actor), actor, 0x62, 0, 0);
             }
         }
-        return 1;
+        break;
+    case 2:
+        if (ACTOR_STATE(actor) != 0)
+            holo_target_lower(actor, 0);
+        break;
     case 0x72:
         if (data[0] != 1)
             return 0;
         data[0] = (ACTOR_STATE(actor) == 0);
-        return 1;
+        break;
+    default:
+        return 0;
     }
-    return 0;
+    return 1;
 }
