@@ -12,7 +12,7 @@ typedef struct MemBlock {
     struct MemBlock *prev;       /* +0x00 the block before it in address order (verified) */
     struct MemBlock *next;       /* +0x04 the block after it (verified) */
     unsigned int size;           /* +0x08 header and payload, a multiple of 16 (verified) */
-    void *data;                  /* +0x0c the payload address while in use, 0 when free (verified) */
+    unsigned int data;           /* +0x0c the payload address while in use, 0 when free (verified) */
 } MemBlock;
 
 /* One record of the tracking hash table (12 bytes, 18000 of them; verified). */

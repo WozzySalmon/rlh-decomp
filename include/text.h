@@ -33,7 +33,7 @@ int text_code_advance(char c);                    /* 0x1b0ff0: the advance of on
 int text_line_height(void);                       /* 0x1b1028: the current font's line height + 1 */
 char *text_measure_words(char *text, unsigned short *width, int measure_trailing_spaces, float scale);   /* 0x1b1ab0 */
 char *text_layout_measure(char *text, unsigned short limit, unsigned short *width, float scale);        /* 0x1b1f30 */
-int text_measure_height(char *text, unsigned short width);   /* 0x1b22b0 */
+int text_measure_height(char *text, int width);   /* 0x1b22b0 */
 
 /* The language's text lines: a table of 0x3c-byte records, found by id
  * (inner_thought_find) and counted (language_get). Offsets verified from
