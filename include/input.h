@@ -24,6 +24,7 @@ void pad_set_small_motor_actuator(PadRecord *pad, int level);     /* 0x157cb0 */
 void pad_set_large_motor_actuator(PadRecord *pad, int level);     /* 0x157cf0 */
 void pad_update_ports(void);                                       /* 0x1ab9c8 */
 void pad_state_snapshot_save(void);                                /* 0x157e78 */
+void pad_state_snapshot_copy(void) AT(0x157e98);                    /* the snapshot's copy half; unnamed in the export (inside 0x157e78's range), no file defines it */
 
 /* One pad port's state: 0x200 bytes each from 0x34fdc0 (stride verified:
  * every routine shifts the port by 9). Only the words these routines touch

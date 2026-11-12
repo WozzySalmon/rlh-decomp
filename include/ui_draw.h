@@ -140,7 +140,7 @@ extern void *ui_saved_frame AT(0x40fef8);          /* its frame (+4) */
 extern void *ui_world AT(0x40fefc);                /* the temporary world */
 extern void *ui_saved_world AT(0x40ff00);          /* the current world (0x3dd004) before the pass */
 extern void *ui_light AT(0x40ff04);                /* the temporary light; 0 none */
-extern void *current_world AT(0x3dd004);           /* the world the game draws (open: role inferred) */
+extern void *current_world AT_ABS(0x3dd004);        /* the world the game draws (open: role inferred) */
 extern Camera ui_saved_camera AT(0x2ef870);        /* the game camera as it was before the pass (view_copy target; verified) */
 extern RwRGBAReal ui_light_colour AT(0x3f87c8);    /* the light's colour (0.11, 0.11, 0.11, 1.0; verified) */
 
