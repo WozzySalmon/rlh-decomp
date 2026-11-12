@@ -1,12 +1,15 @@
-/* cutscene_load_subtitles 0x161248: clears the subtitle table, then parses every language text line that starts "Cutscene,". */
+/* cutscene_load_subtitles 0x161248: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the -1 written through a word view of the global (the original stores sw -1) and ',' pinned to v0, which nothing else gave). Clears the subtitle table, then parses every language text line that starts "Cutscene,". */
 #include "cutscene.h"
 #include "text.h"
 
 void cutscene_load_subtitles(void)
 {
     int count, i, j;
+    register int comma asm("$2");   /* pinned: the original keeps ',' in v0 and nothing else does; set and used
+                                     * two instructions apart, with no call between (allowed then) */
 
-    cutscene_current_actor = (void *)-1;
+    *(int *)&cutscene_current_actor = -1;   /* the original stores a word -1 here, so the global is an int, not a
+                                             * pointer: written through a word view of it (inferred from the sw) */
     cutscene_audio_index = 0;
     memset(cutscene_subtitles, 0, 8000);
     count = language_get();   /* the number of text lines */
@@ -20,7 +23,8 @@ void cutscene_load_subtitles(void)
             if (*text != *key)
                 break;
             text++;
-            if (*text == ',') {
+            comma = ',';
+            if (*text == comma) {
                 cutscene_parse_subtitle(text + 1);
                 break;
             }
