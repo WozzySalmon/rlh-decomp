@@ -1,4 +1,4 @@
-/* boss_bfg_phase3 0x10e520: UNCHECKED (match_check.py: NO MATCH, 668 words differ, ours 699 words, original 718; every state is written and the frame is the original's 0x80 bytes, but the scheduling of the copies and distance temporaries and the saved registers differ throughout).
+/* boss_bfg_phase3 0x10e520: UNCHECKED (match_check.py: NO MATCH, 573 words differ, ours 713 words, original 718; the state machine, the 0x80-byte frame with its 16-byte slots, the switch's jump table and each state's code are all the original's, and so are the two separate reply words (frame +0x70 and +0x74); what differs is the scheduling and the register of the temporaries: the original's inlined position choice lands in a register of its own per site (v0, a0, v1) and keeps a redundant copy at the join, where ours reuses one temporary, and its VU0 distance reloads four of the six copied floats from their slots where ours forwards the registers (four words a site)).
  * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
  * machine on Creature.boss_phase (the data block's word +0xf0; jump table
  * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always
@@ -47,59 +47,75 @@ OWN(0x40f56c, Actor *boss_nearest_target);
 #define BOSS V(0x00)      /* the boss's position */
 #define PLAYER V(0x10)    /* the player's position */
 
-/* maths.h's vu0_distance: both points are passed by value (copied to the slots at +0x20 and +0x30, as the original does),
- * then into the aligned slots at +0x40 and +0x50 read through registers */
-static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, RwV3d *ta, RwV3d *tb)
+/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned array t, the
+ * second four floats on (as boss_bfg_phase1 has it). */
+static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
 {
+    float *tb = t + 4;
     float r;
+    int q;
 
     s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
     s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    ta->x = s0->x; ta->y = s0->y; ta->z = s0->z;
-    tb->x = s1->x; tb->y = s1->y; tb->z = s1->z;
+    t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
+    t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
     __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
+        "lqc2 $vf4, 0(%2)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
         "vsub.xyz $vf5, $vf5, $vf4\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
         "vsqrt Q, $vf4x\n\t"
         "vwaitq\n\t"
-        "cfc2 $8, $vi22\n\t"
-        "mtc1 $8, %0"
-        : "=f"(r) : "r"(ta), "r"(tb) : "$8", "memory");
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=&r"(q) : "r"(t), "r"(tb) : "memory");
     return r;
 }
-#define DISTANCE() distance_slots(BOSS, PLAYER, V(0x20), V(0x30), V(0x40), V(0x50))
+#define DISTANCE() distance_slots(BOSS, PLAYER, V(0x20), V(0x30), (float *)V(0x40))
 
-/* the length of the vector at +0x20, copied to the aligned slot at +0x30 (no fourth word) */
+/* the length of the vector at v, copied to the aligned slot t (no fourth word) */
 static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 {
     float r;
+    int q;   /* the root's bits on their way to the FPU */
 
     t->x = v->x; t->y = v->y; t->z = v->z;
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
         "vsqrt Q, $vf4x\n\t"
         "vwaitq\n\t"
-        "cfc2 $8, $vi22\n\t"
-        "mtc1 $8, %0"
-        : "=f"(r) : "r"(t) : "$8", "memory");
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=&r"(q) : "r"(t) : "memory");
     return r;
 }
 
 #define MOVE_TARGET(a) ACTOR_FIELD(a, RwV3d, 0x280)   /* Creature.move_target (verified) */
-#define POSITION_OF(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+
+/* the position an actor is drawn at: its target position when attached, else its own */
+static __inline__ RwV3d *position_of(Actor *a)
+{
+    RwV3d *q;
+
+    if (a->attach) q = actor_target_position(a->attach);
+    else q = &a->pos;
+    return q;
+}
+#define POSITION_OF(a) position_of(a)
 
 int boss_bfg_phase3(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    char *weapon_block = *(char **)((char *)creature + 0x168 + 0x74) + 0x168;
     char *block = (char *)creature + 0x168;
+    /* The weapon's data block, pinned to $17: the original keeps it in s1, and with the pin the data block itself takes
+     * s2, so both of the original's prologue loads come out through it (lw a0,240(s2), lw v0,116(s2); verified in the
+     * disassembly). Unpinned, the two swap registers. */
+    register char *weapon_block asm("$17") = *(char **)(block + 0x74) + 0x168;
     float frame[32] __attribute__((aligned(16)));
     RwV3d *p;
     float timer, dist;
@@ -120,9 +136,13 @@ int boss_bfg_phase3(Creature *creature)
         }
         break;
     case 33:
-        if (actor_clip_done(self)) {
-            self->flags &= ~0x80000;
+        if (!actor_clip_done(self)) {
+            ACTOR_TINT_RISING(self) = 0;
+            actor_clip_frame(self);
+            anim_clip_length(self->anim);
+        } else {
             self->flags2 &= ~4;
+            self->flags &= ~0x80000;
             ACTOR_TINT_RISING(self) = 0;
             *(int *)(block + 0xf0) = 17;
             boss_bfg_target = controlled_actor;
@@ -156,10 +176,6 @@ int boss_bfg_phase3(Creature *creature)
                 boss_bfg_move_mode = 3;
             }
             actor_send_message(*(Actor **)(block + 0x74), self, 141, (int)&boss_bfg_move_mode, 0);
-        } else {
-            ACTOR_TINT_RISING(self) = 0;
-            actor_clip_frame(self);
-            anim_clip_length(self->anim);
         }
         break;
     case 17:
@@ -177,13 +193,13 @@ int boss_bfg_phase3(Creature *creature)
         break;
     case 26:
         if (actor_clip_done(self)) {
-            if (--boss_bfg_clip_repeats == 0) {
+            if (--boss_bfg_clip_repeats != 0) {
+                actor_start_clip(self, 91, 18);
+            } else {
                 boss_bfg_timer = 3.0f;
                 *(int *)(block + 0xf0) = 36;
                 boss_bfg_target = controlled_actor;
                 actor_start_clip(self, 1, 17);
-            } else {
-                actor_start_clip(self, 91, 18);
             }
         } else if (actor_clip_on_event_frame(self)) {
             actor_send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
@@ -232,13 +248,13 @@ int boss_bfg_phase3(Creature *creature)
         }
         break;
     case 37:
-        if (actor_clip_done(self)) {
-            *(int *)(block + 0xf0) = 16;
-            boss_bfg_timer = 8.0f;
-        } else {
+        if (!actor_clip_done(self)) {
             actor_clip_frame(self);
             anim_clip_length(self->anim);
             ACTOR_TINT_RISING(self) = 1;
+        } else {
+            *(int *)(block + 0xf0) = 16;
+            boss_bfg_timer = 8.0f;
         }
         break;
     case 16:
@@ -277,16 +293,14 @@ int boss_bfg_phase3(Creature *creature)
         actor_turn_toward_point(self, PLAYER, 0);
         if (actor_clip_on_event_frame(self)) {
             if (DISTANCE() < 4.0f) {
-                int *hit = (int *)V(0x20);
-
-                hit[0] = 2;
-                hit[1] = 12;
-                hit[2] = 0;
-                actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+                *(int *)((char *)frame + 0x20) = 2;
+                *(int *)((char *)frame + 0x24) = 12;
+                *(int *)((char *)frame + 0x28) = 0;
+                actor_send_message(controlled_actor, self, 10, (int)V(0x20), 0);
             }
         } else {
-            actor_send_message(controlled_actor, self, 113, (int)V(0x70), 0);
-            if (*(int *)V(0x70)) {
+            actor_send_message(controlled_actor, self, 113, (int)((int *)((char *)frame + 0x74)), 0);
+            if (*(int *)((char *)frame + 0x74)) {
                 V(0x20)->x = PLAYER->x - BOSS->x;
                 V(0x20)->y = PLAYER->y - BOSS->y;
                 V(0x20)->z = PLAYER->z - BOSS->z;
