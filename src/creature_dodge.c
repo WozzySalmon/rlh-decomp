@@ -1,7 +1,8 @@
-/* creature_dodge 0x117430: if the model group has clip 230, tries a sidestep
- * of 3.5 units to a random side, then the other; on success enters state
- * 0x98000000, targets `attacker` and plays clip 230 (the -3.5 side) or 231
- * (mode 18). Returns whether it dodged. */
+/* creature_dodge 0x117430: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the p selection's member copies are base.x/y/z = p->x/y/z (lwc1/swc1, y in f1), the retry test assigns ok = 1 in its then arm and the function ends with return ok after if (ok); an empty asm nudge keeps the state store out of the branch delay slot).
+ * If the model group has clip 230, tries a sidestep of 3.5 units to a random
+ * side, then the other; on success enters state 0x98000000, targets `attacker`
+ * and plays clip 230 (the -3.5 side) or 231 (mode 18). Returns whether it
+ * dodged. */
 #include "creature.h"
 #include "rand.h"
 
@@ -15,19 +16,25 @@ int creature_dodge(Creature *creature, Actor *attacker)
         return 0;
     distance = (rand_short() & 1) ? 3.5f : -3.5f;
     p = attacker->attach ? actor_target_position(attacker->attach) : &attacker->pos;
-    base = *p;
-    ok = creature_dodge_space(creature, &base, distance);
-    if (!ok) {
+    base.x = p->x;
+    base.y = p->y;
+    base.z = p->z;
+    if (creature_dodge_space(creature, &base, distance)) {
+        ok = 1;
+    } else {
         distance = -distance;
         ok = creature_dodge_space(creature, &base, distance);
     }
-    if (!ok)
-        return ok;
-    creature->state = 0x98000000;
-    creature->target = attacker;
-    if (distance < 0.0f)
-        actor_start_clip((Actor *)creature, 230, 18);
-    else
-        actor_start_clip((Actor *)creature, 231, 18);
+    if (ok) {
+        /* nudge: without this the scheduler puts the state store's lui in the
+         * if's branch delay slot; with it the original's v0 = ok copy goes there */
+        asm volatile("" ::: "memory");
+        creature->state = 0x98000000;
+        creature->target = attacker;
+        if (distance < 0.0f)
+            actor_start_clip((Actor *)creature, 230, 18);
+        else
+            actor_start_clip((Actor *)creature, 231, 18);
+    }
     return ok;
 }
