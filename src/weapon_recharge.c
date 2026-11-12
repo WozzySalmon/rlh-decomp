@@ -1,20 +1,26 @@
-/* weapon_recharge 0x145a10: adds the weapon's per-second recharge (field_224) to its loaded rounds
+/* weapon_recharge 0x145a10: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the fields are read straight off the data block pointer, the Weapon cast inline per use).
+ * Adds the weapon's per-second recharge (field_224) to its loaded rounds
  * one thirtieth at a time, by the update counter modulo 30, capped at capacity (verified).
  * `data` is the weapon actor + 0x168, so its +0x24 is Weapon.ammo, +0x44 capacity, +0xbc field_224. */
 #include "weapon.h"
 #include "screen.h"
 
+/* The fields are Weapon's, but the caller passes the data block's address. The original adds each
+ * field offset straight to that pointer (ammo at +0x24), which GCC only does with the cast inline:
+ * a Weapon * local makes it subtract 0x168 once and add Weapon's offsets instead. */
+#define WEAPON_OF(data) ((Weapon *)((char *)(data) - 0x168))
+
 void weapon_recharge(void *data)
 {
-    Weapon *weapon = (Weapon *)((char *)data - 0x168);
     int step = update_counter % 30;
 
     if (step > 0) {
-        weapon->ammo += (int)((float)step * 0.033333335f * (float)weapon->field_224)
-                        - (int)((float)(step - 1) * 0.033333335f * (float)weapon->field_224);
+        WEAPON_OF(data)->ammo += (int)((float)step * 0.033333335f * (float)WEAPON_OF(data)->field_224)
+                                 - (int)((float)(step - 1) * 0.033333335f * (float)WEAPON_OF(data)->field_224);
     } else {
-        weapon->ammo += weapon->field_224 - (int)((float)weapon->field_224 * 0.96666664f);
+        WEAPON_OF(data)->ammo += WEAPON_OF(data)->field_224
+                                 - (int)((float)WEAPON_OF(data)->field_224 * 0.96666664f);
     }
-    if (weapon->ammo > weapon->capacity)
-        weapon->ammo = weapon->capacity;
+    if (WEAPON_OF(data)->ammo > WEAPON_OF(data)->capacity)
+        WEAPON_OF(data)->ammo = WEAPON_OF(data)->capacity;
 }
