@@ -1,4 +1,5 @@
-/* npc_pick_idle_variant 0x130c60: picks at random one entry of the type's
+/* npc_pick_idle_variant 0x130c60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the loop's start index is loaded into the induction register and decremented in place (i = count; i--) like the original's lw s0/addiu s0).
+ * Picks at random one entry of the type's
  * row of `table` that has no flag and whose clip the model group has;
  * returns its address, or 0. */
 #include "gameplay.h"
@@ -13,7 +14,9 @@ NpcClipEntry *npc_pick_idle_variant(Actor *actor, int type, NpcClipRow *table, i
         if (table->type != type)
             continue;
         n = 0;
-        for (i = table->count - 1; i != -1; i--) {
+        i = table->count;
+        i--;
+        for (; i != -1; i--) {
             if (anim_clip_lookup(table->entries[i].clip, group) && table->entries[i].flag == 0)
                 found[n++] = i;
         }
