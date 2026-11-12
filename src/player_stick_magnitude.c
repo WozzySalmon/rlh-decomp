@@ -1,17 +1,23 @@
-/* player_stick_magnitude 0x138d38: the stick's length capped at 1.0, 0
+/* player_stick_magnitude 0x138d38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the running flag is declared OWN (the original reaches it gp-relative) and the stick axes come through the pad port record (pad_ports[0].extra[2/3], the base built once and the offsets in the loads), with the cap written as an assignment to r instead of two returns).
+ * The stick's length capped at 1.0, 0
  * while running is disabled. */
 #include "player.h"
+#include "input.h"
+
+OWN(0x40f734, int player_run_disabled);   /* the header's name; gp-relative here, so this file's own (verified) */
 
 float player_stick_magnitude(void)
 {
+    PadPort *p;
     float x, y, r;
 
     if (player_run_disabled)
         return 0.0f;
-    x = pad_right_stick[0];
-    y = pad_right_stick[1];
-    r = vu0_sqrt(y * y + x * x);
+    p = &pad_ports[0];
+    x = *(float *)&p->extra[3];   /* the right stick's two axes, +0x1a4 and +0x1a0 (pad_right_stick) */
+    y = *(float *)&p->extra[2];
+    r = vu0_sqrt(x * x + y * y);
     if (1.0f < r)
-        return 1.0f;
+        r = 1.0f;
     return r;
 }
