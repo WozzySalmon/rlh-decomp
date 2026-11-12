@@ -168,7 +168,7 @@ extern void *automap_camera AT(0x40fcb8);
 void *automap_camera_init(void *camera);       /* 0x16a3d8 */
 void *game_alloc(int size);                    /* 0x1ae3b8 */
 void *automap_show(void);
-void automap_close_reset(void);
+void automap_close_reset(void *view);
 void automap_clear_flag(void);                 /* 0x165648 */
 void message_box_show(char *text, int a1, int a2, int a3, int a4);   /* 0x16a2d8: passes its arguments to message_box_set; the five-argument form is verified from callers and the definition's untouched argument registers (inferred roles) */
 void receipt_show(struct ContainerItem *items, int count);   /* 0x16a350: passes its arguments to receipt_set (inferred) */

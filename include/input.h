@@ -17,7 +17,7 @@ typedef struct PadRecord {
     char unknown_14a[0x36];      /* pads to the table's stride, 0x180 (verified: pad_set_vibration_small steps 0x180 from 0x3501c0) */
 } PadRecord;
 extern PadRecord pad_actuators[2] AT(0x3501c0);   /* one actuator record per port (verified) */
-extern int pad_state AT(0x34ff1c);   /* the pad's mode; 4 and 7 take actuator commands (inferred role) */
+extern int pad_state AT_ABS(0x34ff1c);   /* the pad's mode; 4 and 7 take actuator commands (inferred role) */
 extern int pad_saved[21] AT(0x2db7d0);   /* what pad_state_snapshot_save keeps (verified) */
 int scePadSetActDirect(int port, int slot, unsigned char *data);   /* Sony's */
 void pad_set_small_motor_actuator(PadRecord *pad, int level);     /* 0x157cb0 */

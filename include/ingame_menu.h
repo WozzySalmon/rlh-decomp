@@ -17,7 +17,7 @@ extern int menu_wait_cinematic AT(0x40fce4);
 /* Cleared by the journal tab's page (open). */
 extern int journal_state_flag AT(0x40fecc);
 /* Set to 1 while screen 9 is up, 0 after (verified: screen09_enter / exit; reader open). */
-extern int menu_screen_up AT(0x2e7560);
+extern int menu_screen_up AT_ABS(0x2e7560);
 /* The level the New Game choice asks for (verified: screen65_input; level.h's level_requested). */
 
 void *menu_object_reset(void *object);        /* 0x175c70: returns the object */

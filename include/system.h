@@ -54,7 +54,7 @@ char *strncpy(char *dst, const char *src, unsigned int count);   /* 0x28e688 */
  * verified). When debug_draw_enabled (0x342124) and debug_draw_ready (gp-0x6b18
  * = 0x410458) are both nonzero it also draws the text (inferred roles). */
 extern char debug_text[] AT(0x451ce0);
-extern int debug_draw_enabled AT(0x342124);
+extern int debug_draw_enabled AT_ABS(0x342124);
 extern int debug_draw_ready AT(0x410458);
 void debug_print_at(int x, int y, const char *format, ...);   /* 0x1b01c8 */
 struct Im3DVertex;   /* renderware.h */

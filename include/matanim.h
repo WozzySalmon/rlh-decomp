@@ -89,10 +89,10 @@ typedef struct MatanimRecord {
  * drawn onto the texture, and the flip entry being built, which
  * matanim_flip_commit copies into the section's table. */
 extern char *matanim_text AT(0x2cec00);          /* the overlay's string (menu memory) */
-extern int matanim_text_x AT(0x2cec04);
-extern int matanim_text_y AT(0x2cec08);
-extern int matanim_text_align AT(0x2cec0c);      /* 0: layout mode 6, else 4 */
-extern int matanim_text_colour AT(0x2cec10);     /* its low byte becomes the current font */
+extern int matanim_text_x AT_ABS(0x2cec04);
+extern int matanim_text_y AT_ABS(0x2cec08);
+extern int matanim_text_align AT_ABS(0x2cec0c);      /* 0: layout mode 6, else 4 */
+extern int matanim_text_colour AT_ABS(0x2cec10);     /* its low byte becomes the current font */
 extern MatanimFlip matanim_flip_builder AT(0x2cec18);   /* also holds the "text word" (period) and "option byte" (state) the command names call text settings */
 extern char matanim_uv_builder[0x1c] AT(0x2cec70);      /* cleared per texture; role open */
 extern char matanim_rgb_builder[0x1c] AT(0x2cec90);     /* cleared per texture; role open */

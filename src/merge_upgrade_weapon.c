@@ -5,7 +5,7 @@
  * answers 0. On success the chip is removed from the inventory and sent message 18; returns 1. */
 #include "item.h"
 
-int merge_upgrade_weapon(Actor *actor, Actor *sender, int message, int *data, void *reply)
+int merge_upgrade_weapon(Actor *actor, Actor *sender)
 {
     MergeItemData *d = MERGE_ITEM_DATA(actor);
     int r[3];

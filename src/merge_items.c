@@ -11,7 +11,7 @@
 
 /* weapon_slots (item_table + 40 words), ammo_reserve (+60) and weapon_class_slots (+80) follow the item table: one object in the original's code (verified: the same lui, the three tables as offsets) */
 
-int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply)
+int merge_items(Actor *actor, Actor *sender)
 {
     MergeItemData *d = MERGE_ITEM_DATA(actor);
     int type = 0;

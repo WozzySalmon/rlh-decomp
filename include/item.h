@@ -60,7 +60,7 @@ typedef struct MergeItemData {
 } MergeItemData;
 #define MERGE_ITEM_DATA(actor) ((MergeItemData *)((char *)(actor) + 0x168))
 void item_update(Actor *actor);                                   /* 0x127178: the items' empty update */
-int merge_items(Actor *actor, Actor *sender, int message, int *data, void *reply);          /* 0x129c50 */
-int merge_upgrade_weapon(Actor *actor, Actor *sender, int message, int *data, void *reply); /* 0x129ea0 */
+int merge_items(Actor *actor, Actor *sender);          /* 0x129c50 */
+int merge_upgrade_weapon(Actor *actor, Actor *sender); /* 0x129ea0 */
 
 #endif
