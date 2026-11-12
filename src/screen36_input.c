@@ -1,4 +1,5 @@
-/* screen36_input 0x17b368: the message box's input. Cross: while the text has a first character, sets the
+/* screen36_input 0x17b368: byte for byte the original's (match_check.py: MATCH, 2026-11-12, pad_pressed is copied into a signed int, as the original's sra).
+ * The message box's input. Cross: while the text has a first character, sets the
  * box's +8 flag; otherwise records the button, starts the black tint in (unless the third argument is set)
  * and pops the screen. Then the controller check (verified). */
 #include "screen.h"
@@ -6,7 +7,7 @@
 
 void screen36_input(void)
 {
-    unsigned int pressed = pad_pressed;
+    int pressed = pad_pressed;   /* int, as the original's sra (verified) */
 
     if (pressed & 0x40) {
         if (*(char *)message_box.first_copy != 0) {
