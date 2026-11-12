@@ -358,6 +358,15 @@ def check(job):
             ours = obj.text_words(v, z)
             kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
             bad, lo, lt = compare(ours, kinds, target, count)
+            span = (SYMBOLS.end(faddr) - faddr) // 4
+            if bad and count < lo <= span:
+                # the coverage map's count stops at the last `jr ra`; a function whose code goes on past it (a
+                # switch's case bodies placed after its return, each ending in a jump) is longer: ours is compared
+                # with the export's range as far as ours goes (2026-11-12: journal_page_draw, journal_page_input)
+                longer = compare(ours, kinds, ORIG.words(faddr, lo), lo)
+                if not longer[0]:
+                    count, target = lo, ORIG.words(faddr, lo)
+                    bad, lo, lt = longer
             verdict, remap = (f"MATCH ({lt} words" if not bad else None), {}
             if bad:
                 # the export's range may hold more than this function: a routine merged after it, or dead words
