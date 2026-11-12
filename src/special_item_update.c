@@ -1,4 +1,4 @@
-/* special_item_update 0x141ae0: a type 0x117 item that is switched on and held tells every kind-7 actor in a 4-unit, 90-degree cone from its joint message 10; then runs item_update. */
+/* special_item_update 0x141ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two matrices are declared frame-first (sp+0, joint at sp+64) and the type is read off the kind's data record at +0x0c (actor+0x174), as the original's addiu a0,actor,360 with lw 12(a0)/44(a0) shows). A type 0x117 item that is switched on and held tells every kind-7 actor in a 4-unit, 90-degree cone from its joint message 10; then runs item_update. */
 #include "item.h"
 #include "actor_update.h"
 #include "attach.h"
@@ -8,11 +8,12 @@ void special_item_update(Actor *actor)
 {
     SpecialItemData *s = (SpecialItemData *)(ACTOR_DATA(actor));
 
-    if (actor->type == 0x117 && s->on) {
+    /* The original reads the template id off this base, at +0x0c (actor +0x174, inventory.h), not Actor.type. */
+    if (((int *)s)[3] == 0x117 && s->on) {
         Actor *holder = actor->attach ? ((Actor **)actor->attach)[4] : 0;
 
         if (holder) {
-            RwMatrix joint, frame;
+            RwMatrix frame, joint;
             ActorQuery query;
             Actor *found;
 
