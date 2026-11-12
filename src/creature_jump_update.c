@@ -1,4 +1,5 @@
-/* creature_jump_update 0x117100: one update of a creature in its jump.
+/* creature_jump_update 0x117100: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three position updates read the record's velocity through a local pointer v = &rec->velocity (the x read folds to 32(s0), the y and z reads keep the base addiu v0,s0,32)).
+ * One update of a creature in its jump.
  * Refreshes the record's floor height when the creature is above it,
  * pulls the velocity's y down by gravity / 900, moves the position by the
  * velocity; at or below the floor it lands (creature_jump_land). Else, if
@@ -14,7 +15,7 @@ void creature_jump_update(Creature *creature)
 {
     Actor *actor = (Actor *)creature;
     JumpRecord *rec = (JumpRecord *)creature->partner;
-    RwV3d pos, probe, *p;
+    RwV3d pos, probe, *p, *v;
     float fraction;
 
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -26,9 +27,10 @@ void creature_jump_update(Creature *creature)
         rec->floor_y = collision_floor_height_below(&probe, 0, 10.0f);
     }
     rec->velocity.y = rec->velocity.y - rec->gravity * (1.0f / 30.0f) * (1.0f / 30.0f);
-    pos.x = pos.x + rec->velocity.x;
-    pos.y = pos.y + rec->velocity.y;
-    pos.z = pos.z + rec->velocity.z;
+    v = &rec->velocity;
+    pos.x = pos.x + v->x;
+    pos.y = pos.y + v->y;
+    pos.z = pos.z + v->z;
     if (pos.y <= rec->floor_y) {
         creature_jump_land(creature);
         return;
