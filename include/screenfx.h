@@ -95,7 +95,7 @@ typedef struct ScreenStatic {
 } ScreenStatic;
 extern ScreenStatic screen_static AT(0x364d60);
 void static_reset(void);   /* 0x1ba088: clears the screen static (28 bytes at 0x364d60; inferred) */
-void static_draw(void);   /* 0x1ba0a0: draws the screen static while it is active (inferred: it tests the record's +0x00 and its callers) */
+void static_draw(void);    /* 0x1ba0a0: static_overlay_draw over the record's corners with rand(), its mode and its strength, while the record's id is set; frame_draw_world calls it every draw (verified) */
 
 /* The motion blur's state (motion_blur_set 0x1ba0f8 stores it; roles inferred, offsets verified). */
 typedef struct MotionBlur {
@@ -127,6 +127,6 @@ extern short motion_blur_quad_indices[6] AT(0x3647a0);      /* its six indices (
 void motion_blur_build_quad(void *view, const int *rect);   /* 0x1ba120: fills the quad for the blur raster; rect is the sub-raster's x, y, width, height (verified) */
 typedef struct MotionBlurColour { unsigned char red, green, blue, alpha; } MotionBlurColour;   /* passed by value, spilled and read byte by byte (verified: motion_blur_draw_quad) */
 void motion_blur_draw_quad(int raster, MotionBlurColour colour);   /* 0x1ba3e0: colours the quad with colour and draws it twice (verified); raster is what RwRenderStateSet(1, ...) binds */
-void motion_blur_update(void);   /* 0x1ba630: advances the motion blur: the strength toward its target, and draws the quad while it is active (inferred from its words) */
+void motion_blur_update(void);   /* 0x1ba630: fades the blur (30 an update off the duration) and draws it in its grey with the strength as alpha; frame_draw_world calls it every draw (verified) */
 
 #endif

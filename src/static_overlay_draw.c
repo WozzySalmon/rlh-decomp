@@ -1,7 +1,7 @@
 /* static_overlay_draw 0x1839e8: draws the static overlay: stores its arguments (two 8-byte vectors, two ints and the float x 128.1 as an int) where the pipeline's callbacks read them; with no pipeline returns 1; else rebuilds an identity matrix, sets the render states (saving the old), runs the pipeline with the true tl clipper off, restores them and returns 0 (verified). */
 #include "overlay.h"
 
-int static_overlay_draw(RwV2d *a, RwV2d *b, int c, int d, float alpha)
+int static_overlay_draw(RwV2d *a, RwV2d *b, int c, float alpha, int d)
 {
     int saved[7];
     int tl_clipper;

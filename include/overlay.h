@@ -30,7 +30,7 @@ extern float *vu_constants_cursor AT(0x410d40);
 extern int vu_constants_quads AT(0x410d44);
 extern float overlay_white[4] AT(0x3e1bd0);   /* 255.0 in x, y, z (verified) */
 
-int static_overlay_draw(RwV2d *a, RwV2d *b, int c, int d, float alpha);   /* 0x1839e8: 1 when there is no pipeline, else 0 */
+int static_overlay_draw(RwV2d *a, RwV2d *b, int c, float alpha, int d);   /* 0x1839e8: 1 when there is no pipeline, else 0; the float before d (verified: static_draw's argument moves) */
 int overlay_atomic_render(RpAtomic *atomic, OverlayFlashes *source);     /* 0x183c70: returns 0 */
 void overlay_write_vu_constants(void);                                   /* 0x183cd0 */
 int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out);   /* 0x183f40: 0 for a mesh with no parts, else 1 */
