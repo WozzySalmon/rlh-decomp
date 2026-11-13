@@ -27,6 +27,7 @@ extern unsigned char text_colour_dim[4] AT(0x40fcc0);      /* (128, 128, 128, 12
 
 /* Draws an interface model (a clump) with a matrix standing in for its root frame. */
 void ui_model_render(void *matrix, void *clump, int a2);   /* 0x1cfea8 */
+void frame_assign_matrix(RwMatrix *out, RwMatrix *source);   /* 0x1cfda0: copies a matrix's rotation rows and position into another and calls RwMatrixUpdate on it (verified) */
 
 /* A screen rectangle in screen pixels with texture coordinates and a colour
  * record (the port's notes: texture slot above 0 is textured). */

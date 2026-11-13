@@ -78,6 +78,7 @@ void impact_player_hit_hook(void);                                         /* 0x
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity);   /* 0x1c4a30 */
 void impact_sparks(RwV3d *position, int count, int life, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote, float speed, float gravity);   /* 0x1c43f0: a burst of count particles (verified); incoming / surface: reflected about when both given (inferred) */
 void sparks_update(void);        /* 0x1c4df0 */
+void sparks_draw(void);          /* 0x1c5568: draws the spark trails (inferred: the caller's note) */
 void fx_emitters_update(void);   /* 0x1bd6a0 */
 
 /* A beam: 800 bytes, 32 of them in a ring (beam_create). */
@@ -117,6 +118,8 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
 int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh);   /* 0x1c5978 */
 int beam_active(int handle);   /* 0x1c6d70 */
 void beam_release(int handle);   /* 0x1c6d48 */
+void beam_update_all(void);   /* 0x1c5a28: one update of every beam slot: the strip points, colour and life (inferred from its words) */
+void beam_draw_all(void);     /* 0x1c6b88: draws every live beam, its wide strip (particle texture) then its narrow one (beam texture) */
 void fx_draw_shot_effects(void);   /* 0x1c7428: draws the shot effects: the shot trails and effects, then the spinning sparks (inferred from the two calls and the tail call it makes) */
 
 typedef struct SmokeTrailPoint {

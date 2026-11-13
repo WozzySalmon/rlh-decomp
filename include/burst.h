@@ -98,5 +98,6 @@ int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_ra
 void particle_burst_set(unsigned int index, RwV3d *position, float *size, Vec4f *rates, RwV3d *velocity, float *life);   /* 0x1bcfb8 */
 void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, float f12, Vec4f *vec4, float size_rate, float life_spread, float f15, float f16, int keep_size);   /* 0x1bd210 */
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */
+void flashes_draw(void);   /* 0x1bdf30: draws the flash records (inferred: the name and fx_draw_shot_effects' call) */
 
 #endif
