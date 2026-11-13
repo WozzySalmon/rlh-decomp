@@ -182,6 +182,7 @@ int RwStreamFindChunk(void *stream, int type, int *length, int *version);   /* 0
 void *RtAnimAnimationStreamRead(void *stream);                             /* 0x216420: reads an RtAnim animation (inferred) */                                         /* 0x21d398 */
 void *RpWorldAddClump(void *world, void *clump);                           /* 0x225628 */
 void *RpWorldRemoveClump(void *world, void *clump);                        /* 0x2256f8 */
+void *RpWorldForAllClumps(void *world, void *(*callback)(void *clump, void *data), void *data);   /* 0x2243a8: calls callback on each clump of the world until it returns 0 (inferred from section_remove_clumps) */
 void *RpSkinGeometryGetSkin(void *geometry);   /* 0x1f2d88 */
 void *rw_skin_atomic_set_pipeline_wrapper(void *atomic, int a1);          /* 0x1f2e18 */
 void *rw_frame_hanim_hierarchy(void *frame);                               /* 0x2168b0: the frame's HAnim hierarchy, 0 none (inferred) */
@@ -337,6 +338,8 @@ void rwsky_select_true_ts_clipper(int selected);               /* 0x255860 */
 void *rwsky_dma_open_packet(unsigned int flags, int offset);   /* 0x24adb8 (open) */
 void rw_sky2_texcache_select_raster(void *raster, int a1);     /* 0x25f068 */
 void rw_sky2_texcache_ensure_resident(void *texture);          /* 0x25f938: makes the texture's rasters resident (the argument is a texture: its +0x20 is read) */
+void rw_sky2_raster_set_tex_words(void *raster, unsigned int word_0, unsigned int word_1);   /* 0x25fa18: the raster's plugin words at +0xc and +8, set (verified: the pair of rw_sky2_raster_get_tex_words) */
+void rw_sky2_texcache_upload_image(int a0, int a1, void *image, int a3, int a4, int a5, int a6, int a7);   /* 0x25fa50 (eight register arguments; roles open: decal_draw passes 16, 16, the image, 0, 1, 16, the format field of the raster's word, 16) */
 void rw_sky2_raster_get_tex_words(void *raster, unsigned int *word_0, unsigned int *word_1);   /* 0x25fa30: the raster's plugin words at +0xc and +8 (verified from its code) */
 void rwsky_dma_reclaim_completed(void);                        /* 0x24afe8: frees the DMA queue entries the hardware has finished with, releasing their packet blocks and buffers (inferred from its code) */
 void rwsky_dma_wait_frame_pacing(void);                        /* 0x24d058: spins, kicking the DMA queue, until the queued frames are within one of the displayed frame counter (inferred from its code) */

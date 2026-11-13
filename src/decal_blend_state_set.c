@@ -1,0 +1,54 @@
+/* decal_blend_state_set 0x1df250: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; one register pin nudge). Sets the render states for decals, steps the decal pool (decal_update), then draws the live decals: it walks the 256 slots, groups consecutive slots that share a texture, and draws each group's six-vertex quads as one run of triangles (verified from the words; the render state numbers' meanings are open). A slot with alpha 0 ends the group's texture. The last states are reset (GS setting 1 to 1, render state 8 to 1) on the way out. */
+#include "decal.h"
+#include "renderware.h"
+#include "hud.h"
+
+void decal_blend_state_set(void)
+{
+    Decal *slot;
+    Decal *end;
+    register void *texture asm("$17") = 0;   /* nudge: makes GCC load the texture straight into s1 instead of through v0 */
+    int count = 0;
+    DecalVertex *run = 0;
+
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(12, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(11, 6);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(8, 0);
+    gs_reg_set(1, 0);
+    decal_update();
+    slot = decal_slots;
+    end = slot + 256;
+    do {
+        if (slot->alpha) {
+            if (slot->texture != texture) {
+                if (count > 0) {
+                    if (rw_im3d_transform((Im3DVertex *)run, count, 0, 1)) {
+                        RwIm3DRenderPrimitive(3);
+                        RwIm3DEnd();
+                    }
+                }
+                texture = slot->texture;
+                count = 0;
+                run = slot->vertices;
+                RwRenderStateSet(1, (int)texture);
+            }
+            count += 6;
+        } else {
+            texture = 0;
+        }
+        slot++;
+    } while ((int)slot < (int)end);
+    if (count > 0) {
+        if (rw_im3d_transform((Im3DVertex *)run, count, 0, 1)) {
+            RwIm3DRenderPrimitive(3);
+            RwIm3DEnd();
+        }
+    }
+    gs_reg_set(1, 1);
+    RwRenderStateSet(8, 1);
+}

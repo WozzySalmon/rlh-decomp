@@ -20,7 +20,7 @@ typedef struct Decal {
     void *texture;               /* +0x04 the particle texture's first word (verified) */
     unsigned char colour_a[4];   /* +0x08 the first colour as given (verified) */
     unsigned char colour_b[4];   /* +0x0c the second colour, copied only when one is given (verified) */
-    float second_scale;          /* +0x10 2.0 when a second colour is given (verified; role open) */
+    float second_scale;          /* +0x10 2.0 when a second colour is given; decal_update takes 1/30 off it each update, the colour easing from colour_a to colour_b as it falls to 0 (verified) */
     unsigned char alpha;         /* +0x14 the first colour's fourth byte (verified) */
     char unknown_15[3];
 } Decal;                         /* 0x18 bytes */
@@ -31,5 +31,8 @@ extern int decal_next AT(0x4107a0);   /* the slot the next decal takes (verified
 
 void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 (args inferred) */
 void decal_draw(void);   /* 0x1de6d0: draws the decal pool's quads */
+void decal_update(void);   /* 0x1df058: fades each live decal's colour from colour_a to colour_b over the time second_scale counts down and writes it into the six vertices (verified) */
+void decal_blend_state_set(void);   /* 0x1df250: sets the render states, steps the pool, then draws each run of live decals sharing a texture as triangles (verified) */
+extern void *decal_draw_camera AT_ABS(0x3c1050);   /* the camera decal_draw sets the clip planes of and culls by: a copy of game_view (verified) */
 void decal_clear(void);   /* 0x1deb80: memsets the 256 slots (0x1800 bytes) to 0 (verified) */
 #endif

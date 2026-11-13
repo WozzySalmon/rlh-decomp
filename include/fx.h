@@ -143,7 +143,9 @@ void particle_pool_clear(void);   /* 0x1c43d8: zeroes the 32 spark bursts, 0x120
 void beam_pool_clear(void);   /* 0x1c56b8: zeroes the 32 beams, 0x6400 bytes (verified) */
 void fx_statics_init(void);   /* 0x1c7568: the counting loop of a 10-object array constructor whose body is empty (inferred) */
 void script_effects_statics_init(void);   /* 0x1c7490: the counting loops of four array constructors (256, 32, 31 x 2, 31 x 4 objects) whose bodies are empty (inferred) */
+void fx_quads_draw(void);   /* 0x1e02b8: steps the slots (fx_quads_update) when game_sub_mode is -1 or 0, then draws every active streak whose delay is over, one batch per run of the same texture (verified) */
 void fx_quads_statics_init(void);   /* 0x1e0458: the counting loops (95 x 6) of an array constructor whose body is empty (inferred) */
+void fx_quads_update(void);   /* 0x1dfe10: steps the 96 smoke streak slots: the lock markers (slots 0 to 15) turn and follow their actors; the others (16 to 95) drift and fade (verified) */
 /* colour_ramp_fill 0x1e04a0: fills ramp[start .. end-1] (16-bit colours; start and end swapped if reversed) by interpolating each channel
  * from its first to its second value, per channel only when both are 0 or more: red bits 0-4, green 5-9, blue 10-14 (the value >> 3), alpha bit 15
  * (the value >> 7). A channel's step is its difference, or 1 when that is not above 0 (verified from the words; the colours' roles inferred). */

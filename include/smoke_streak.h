@@ -33,14 +33,17 @@ typedef struct SmokeStreak {
     SmokeStreakVelocity velocity[6];   /* +0x10 one per vertex (verified) */
     float alpha;                 /* +0x70 the colour's alpha as a float (verified) */
     float alpha_rate;            /* +0x74 the argument over 30 (inferred: alpha change per update) */
-    char unknown_78[0x0c];
+    float angle;                 /* +0x78 a lock marker's turn so far, degrees 0 to 360 (verified in lock_marker_set and fx_quads_update; the slots 0 to 15 are the lock markers') */
+    float turn;                  /* +0x7c a lock marker's turn rate, degrees a second (verified) */
+    float radius;                /* +0x80 a lock marker's distance from its actor to each corner (verified) */
     unsigned char colour[4];     /* +0x84 the colour passed in, as given (verified) */
-    char unknown_88[0x04];
+    void *target;                /* +0x88 the actor a lock marker belongs to, 0 for a free slot (verified; an Actor *) */
     int active;                  /* +0x8c set to 1 (verified) */
 } SmokeStreak;
 
 extern SmokeStreak smoke_streaks[SMOKE_STREAK_SLOTS] AT(0x4ce940);
 extern SmokeStreakQuad smoke_streak_quads[SMOKE_STREAK_SLOTS] AT(0x50ef40);
 extern int smoke_streak_next AT(0x4107a4);   /* the next slot (gp-0x67cc; verified) */
+extern int lock_marker_next AT(0x4107a8);   /* the next lock marker slot, 0 to 15 (gp-0x67c8; verified) */
 
 #endif

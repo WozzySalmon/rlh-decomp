@@ -36,9 +36,18 @@ void sections_state_init(void);   /* 0x1e8638: clears the 0x1600-byte section bl
 void section_slot_init(char *name, int section, void *pool);   /* 0x1e8ca0: fills a section slot: flags 1, loaded 0, the pool, the name copied (or emptied when 0) (verified; the third argument is the slot's +0x9c field) */
 int section_build(int section, int a1);   /* builds a section's world; the second argument 0 here (open) */
 void section_build_if_unbuilt(int section);   /* 0x1e9148: builds the section when it is a valid index (not -1) and not loaded yet (verified) */
+extern int section_stream_pending AT(0x41097c);   /* 1 while a section's stream read is in flight, else 0 (verified: set by section_request_stream_load, cleared by section_stream_load_done) */
+extern int section_stream_section AT(0x410980);   /* the section that read is for; -1 when none (verified) */
+void section_stream_load_done(int arg1, int arg2);   /* 0x1e8488: the stream read's completion callback: prints, builds the section being streamed (the two arguments sit on its stack and their address is passed on), clears section_stream_pending and sets section_stream_section to -1 (verified) */
+void section_request_stream_load(int section);   /* 0x1e84e0: finds the section's record in level_section_records (id at word 2, offset at word 3, size at word 4) and, when it has a range, starts a stream read of it from the state's level file with section_stream_load_done as the callback (verified) */
+int section_stream_load_pending(void);   /* 0x1e8608: section_stream_pending: 1 while a section stream read is in flight (verified) */
 void sections_prepare_draw(void);   /* 0x1e9630: the section draw's render states (called by actor_draw_pass on pass 0; what it sets is open) */
 void world_draw_translucent(void);   /* 0x1e9a98: the world's translucent draw: runs the section draw again for the sections drawn a second time (inferred from its section loop) */
 void sections_update_draw(void);    /* 0x1e9698: the world sections' update and draw for one pass: render states, stream loads and their completion, then the additive section pass (verified: its calls; called by game state 0's draw callback 0x1b7068) */
+void section_remove_clumps(int section);   /* 0x1e8e60: removes every clump from the section's world (verified) */
+extern void *found_section_clump AT(0x4112f8);   /* the clump clump_find_any_cb found; section_remove_clumps clears it before each search (verified) */
+void *clump_find_any_cb(void *clump, void *data) AT(0x1e8e50);   /* the last routine in section_remove_lights's export range (0x1e8e50): stores the clump in found_section_clump and returns 0, so RpWorldForAllClumps stops at the first clump (verified: disassembly) */
+void section_render_additive(int section);   /* 0x1e9448: draws the section's world in the additive pass with the game's view (verified) */
 void atomic_render_additive(void *world);   /* 0x1cff40: draws a world in the additive pass (called by section_render_additive, with the section's world) */
 void *section_read_from_archive(int section);   /* 0x1eb3f0: reads the section's data from the level archive in place and returns the address of its own data/size pair at 0x410a08 (verified: w54, its words; the port's notes said the buffer address 0xdead5947) */
 

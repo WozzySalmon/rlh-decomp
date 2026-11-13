@@ -29,6 +29,10 @@ extern unsigned char text_colour_dim[4] AT(0x40fcc0);      /* (128, 128, 128, 12
 void ui_model_render(void *matrix, void *clump, int a2);   /* 0x1cfea8 */
 void frame_assign_matrix(RwMatrix *out, RwMatrix *source);   /* 0x1cfda0: copies a matrix's rotation rows and position into another and calls RwMatrixUpdate on it (verified) */
 
+/* The colour the screen line uses when its caller passes none (white, from the bytes at 0x410668;
+ * screen_quad_draw_textured 0x1d1208 copies it too; verified: the bytes, and those two are its only readers). */
+extern RwRGBA screen_line_colour AT_ABS(0x410668);
+void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0b88: one screen-space line from (x0, y0) to (x1, y1) in the 4-byte colour, or the default when colour is null */
 /* A screen rectangle in screen pixels with texture coordinates and a colour
  * record (the port's notes: texture slot above 0 is textured). */
 void screen_rect_draw(int texture, int x0, int y0, int x1, int y1,
@@ -46,8 +50,6 @@ void screen_rect_fill_lines(int x0, int y0, int x1, int y1, const unsigned char 
 /* The one line those rectangles are filled with: its two immediate-mode vertices (0x40 bytes each, the layout in
  * renderware.h) and the colour it uses when its caller passes none (white, from the bytes at 0x410668). */
 extern RwIm2DVertex screen_line_vertices[2] AT_ABS(0x49e2e0);
-extern RwRGBA screen_line_colour AT_ABS(0x410668);
-void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0b88: one screen-space line from (x0, y0) to (x1, y1) in the 4-byte colour, or the default when colour is null */
 
 /* The in-game menu's pages: each has a list of models (0xe0-byte records,
  * ended by a zero model) and a list of text lines (12 bytes, ended by a null

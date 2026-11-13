@@ -126,9 +126,10 @@ void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 RwV3d *light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e86a0: packed colour x intensity / 255 (inferred) */
 void set_ambient_colour(int refresh, float red, float green, float blue);   /* 0x152178 */
 void set_room_ambient(RoomAmbient *record);                  /* 0x1e9fd8 */
+void light_set_ambience_colour(void *light, int colour, float intensity);   /* 0x1e93d0: when the light is not 0, gives it the colour light_current_colour makes from colour and intensity, each channel then scaled by room_ambient_colour (verified: disassembly; ambience_set_current passes the fifth world light, its colour and intensity on to it) */
+void section_remove_lights(int section);                     /* 0x1e8d98: removes and destroys every light of the section's world (verified) */
 void sections_set_ambient_light_all(int swap);               /* 0x1e8918: section_set_ambient_light for every section that has a world, with the current room ambient (argument: the flag section_set_ambient_light takes; roles inferred) */
 void section_ambient_light_create(void *world);              /* 0x1e8820: creates an ambient RenderWare light (colour black, flag byte 0) and adds it to the world (verified) */
-void section_remove_lights(int section);                     /* 0x1e8d98: removes and destroys every light of the section's world (verified) */
 void RwFrameAddChild(void *parent, void *child);             /* library 0x243558 */
 void camera_light_setup(void);                               /* 0x1e8fd0 */
 extern RoomAmbient room_ambient AT(0x517040);                /* the room ambient set_room_ambient keeps (verified: it copies its record here) */

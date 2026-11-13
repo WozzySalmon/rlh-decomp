@@ -41,9 +41,18 @@ void strings_level_table_clear(void);             /* 0x1df3e0: memsets the smoke
 /* The level's text records (strings_free_level 0x1de620 frees them from the last of level_text_count down): 52 bytes
  * each at 0x3bdc50 (size verified from the stride; count at 0x410780, which decal_draw also reads: role open). */
 typedef struct LevelTextRecord {
-    char unknown_00[0x1c];       /* +0x00 open */
-    void *buffer;                /* +0x1c a tracked allocation; freed and cleared by strings_free_level (verified) */
-    char unknown_20[0x14];       /* +0x20 open */
+    int draw_flag_0;             /* +0x00 decal_draw draws the record only when this and draw_flag_4 are nonzero (verified; roles open) */
+    int draw_flag_4;             /* +0x04 see draw_flag_0 (verified) */
+    signed char alpha_1;         /* +0x08 pushed to the GS ALPHA_1 register before the record's lines (verified; the second push of overlay_alpha_1 follows at once) */
+    char unknown_09[3];          /* +0x09 open */
+    int vertex_count;            /* +0x0c how many vertices buffer holds (verified: decal_draw's rw_im3d_transform count) */
+    int index_count;             /* +0x10 how many indices indices holds (verified: decal_draw's rw_im3d_render_lines count) */
+    void **raster_slot;          /* +0x14 points at the raster decal_draw binds (verified) */
+    void *image;                 /* +0x18 the image decal_draw uploads to the texture cache when the raster asks for it (verified; format open) */
+    void *buffer;                /* +0x1c a tracked allocation (the Im3DVertex array decal_draw draws); freed and cleared by strings_free_level (verified) */
+    short *indices;              /* +0x20 the line indices (verified: decal_draw passes it to rw_im3d_render_lines) */
+    RwV3d sphere_centre;         /* +0x24 the sphere decal_draw culls the record by (verified: passed to RwCameraFrustumTestSphere as a RwSphere) */
+    float sphere_radius;         /* +0x30 its radius (verified) */
 } LevelTextRecord;               /* 0x34 bytes */
 extern LevelTextRecord level_text_records[] AT(0x3bdc50);
 extern char *strings_file_buffer AT(0x410774);    /* strings_load's buffer for the string file (31259 bytes, layer 2, 64-aligned): the same block as strings_res (verified) */

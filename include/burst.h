@@ -7,6 +7,7 @@
 #include "rlh.h"
 #include "maths.h"
 #include "actor.h"
+#include "renderware.h"
 
 typedef struct Vec4f { float v[4]; } Vec4f;
 
@@ -108,5 +109,9 @@ struct Im3DVertex;   /* renderware.h */
  * argument and store; one call in flashes_draw). */
 void flash_quad_draw(struct Im3DVertex *vertices, int spin, RwV3d *position, Vec4f *colour, RwMatrix *matrix,
                      float size, float u0, float v0, float u1, float v1);   /* 0x1bdb00 */
+
+/* The immediate-mode vertices flashes_draw fills, six per quad (verified: it advances its write
+ * pointer 6 x 0x24 and flushes at 300). */
+extern Im3DVertex flash_vertices[] AT_ABS(0x47ef80);
 
 #endif
