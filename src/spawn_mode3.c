@@ -1,4 +1,5 @@
-/* spawn_mode3 0x1034f0: spawner mode 3, one creature at a time in turn.
+/* spawn_mode3 0x1034f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the rotation index written inline as decl[(i + k) % 4] in both places, so the compiler's own temporary is tied in place (the modulo chain in a0/v0) where a named variable got its own register; spawn_copy's result through a copy local (as spawn_mode1), the actor test as an int compare so loop2's two -1 tests share one constant and the store's pointer -1 another, the k loop a do-while with break, and the delay path a goto to loop2's shared return).
+ * Spawner mode 3, one creature at a time in turn.
  * Each slot holding a real actor (signed pointer above 0) whose creature
  * is gone (spawn_copy_dead, corpses counted) is emptied; the next slot
  * after it, going round, that has a template is marked -1 (due to fill)
@@ -13,50 +14,51 @@
 Actor *spawn_mode3(Actor *spawner)
 {
     SpawnerData *d = SPAWNER(spawner);
-    Actor *spawned = 0;
+    SpawnSlot *slots = d->slots;
+    int *decl = d->template_decl;
+    Actor *spawned = 0, *copy;
     float delay;
-    int reaped = 0, i, k, j;
+    int reaped = 0, i, j, k;
 
     for (i = 0; i < 4; i++) {
-        SpawnSlot *slots = d->slots;
-
         if ((int)slots[i].actor > 0 && spawn_copy_dead(&slots[i], 1)) {
             slots[i].actor = 0;
-            for (k = 1; k < 4; k++) {
-                j = (i + k) % 4;
-                if (d->template_decl[j] != -1) {
-                    slots[j].actor = (Actor *)-1;
+            k = 1;
+            do {
+                if (decl[(i + k) % 4] != -1) {
+                    slots[(i + k) % 4].actor = (Actor *)-1;
                     break;
                 }
-            }
+                k++;
+            } while (k < 4);
             reaped = 1;
         }
     }
     delay = d->delay;
     if (delay != 0.0f) {
-        if (d->countdown == 0.0f) {
-            if (reaped) {
-                d->countdown = delay;
-                return 0;
-            }
-        } else {
-            return spawned;
+        if (d->countdown == 0.0f && reaped) {
+            d->countdown = delay;
+            return 0;
         }
     }
+    if (delay != 0.0f && d->countdown != 0.0f)
+        goto out;
     for (j = 0; j < 4; j++) {
-        SpawnSlot *slots = d->slots;
-
-        if (d->template_decl[j] == -1 || slots[j].actor != (Actor *)-1)
+        if (decl[j] == -1)
+            continue;
+        if ((int)slots[j].actor != -1)
             continue;
         if (!spawn_allowed(spawner))
             continue;
-        spawned = spawn_copy(spawner, j);
-        slots[j].actor = spawned;
+        copy = spawn_copy(spawner, j);
+        slots[j].actor = copy;
+        spawned = copy;
         if (spawned)
             slots[j].serial = ACTOR_SERIAL(spawned);
         else
             slots[j].actor = (Actor *)-1;
-        return spawned;
+        break;
     }
+out:
     return spawned;
 }
