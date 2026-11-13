@@ -108,7 +108,8 @@ typedef struct Beam {
     float colour[4];             /* +0x68 red, green, blue, alpha (verified) */
     float colour_start[4];       /* +0x78 the colour as created, restored by beam_set_endpoints (verified) */
     float fade;                  /* +0x88 added to the alpha each update: the argument / 30 (verified) */
-    char unknown_8c[0x294];
+    SparkVertex vertices[18];    /* +0x8c the draw's vertices: the 6 of the start's square, the 6 of the end's, then the body's 6 (verified: beam_update_all writes them and beam_draw_all draws 12 then 6 of them as triangle lists) */
+    char unknown_314[0x0c];      /* +0x314 open */
 } Beam;
 
 extern Beam beams[32] AT(0x38c4c0);
@@ -116,9 +117,9 @@ extern int beam_next AT(0x410584);                     /* the next beam slot (gp
 
 int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width, float repeat, float seconds, float fade);   /* 0x1c56d0: the slot index */
 int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh);   /* 0x1c5978 */
+void beam_update_all(void);   /* 0x1c5a28: one update of every beam slot: the strip points, colour and life (inferred from its words) */
 int beam_active(int handle);   /* 0x1c6d70 */
 void beam_release(int handle);   /* 0x1c6d48 */
-void beam_update_all(void);   /* 0x1c5a28: one update of every beam slot: the strip points, colour and life (inferred from its words) */
 void beam_draw_all(void);     /* 0x1c6b88: draws every live beam, its wide strip (particle texture) then its narrow one (beam texture) */
 void fx_draw_shot_effects(void);   /* 0x1c7428: draws the shot effects: the shot trails and effects, then the spinning sparks (inferred from the two calls and the tail call it makes) */
 

@@ -299,11 +299,25 @@ void *RwRasterLockPalette(void *raster, int mode);          /* 0x245be8 */
 void *RwRasterUnlockPalette(void *raster);                  /* 0x245c20 */
 int capture_get_raster(void);                                  /* 0x18a8e8: the word at 0x410104, the screen capture's raster (verified: its definition; the name is the export's) */
 int RwIm2DRenderIndexedPrimitive(int primitive, void *vertices, int count, void *indices, int index_count);   /* 0x23b8f8 */
+/* A RenderWare immediate-mode 2D vertex: 0x40 bytes (verified from letterbox_draw's and screen_line_draw's stores:
+ * position, the near screen z, the reciprocal depth and four float colour channels). */
+typedef struct RwIm2DVertex {
+    float x, y;                  /* +0x00 screen position in pixels */
+    float z;                     /* +0x08 RwIm2DGetNearScreenZ() */
+    float unknown_0c;            /* +0x0c (the blur calls it the near plane) */
+    float u, v;                  /* +0x10 texture coordinates (unused by the letterbox and the line) */
+    float rhw;                   /* +0x18 reciprocal depth, 1 / the camera's near distance (+0x80) */
+    float unknown_1c;            /* +0x1c */
+    float colour[4];             /* +0x20 red, green, blue, alpha as 0..255 floats */
+    char unknown_30[0x10];       /* +0x30 */
+} RwIm2DVertex;
 int RwIm2DRenderPrimitive(int primitive, void *vertices, int count);   /* 0x23b8d0 */
+int RwIm2DRenderLine(void *vertices, int count, int first, int second);   /* 0x23b8a0: a line between two of the vertices */
 float RwIm2DGetFarScreenZ(void);                               /* 0x23b810 */
 float RwIm2DGetNearScreenZ(void);                              /* 0x23b800: the engine's near screen Z (0x3dd018; the port's notes) */
 int RwCameraBeginUpdate(void *camera);                         /* 0x241d20: 0 when it fails */
 void *RwCameraEndUpdate(void *camera);                         /* 0x241d40 */
+void *RwCameraShowRaster(void *camera, void *dev, unsigned int flags);   /* 0x241d98: shows the camera's raster (RwRasterShowRaster gets the camera's +0x60 raster, dev and flags) */
 void *RwCameraClear(void *camera, void *colour, int flags);    /* 0x241d60 */
 int RwCameraFrustumTestSphere(void *camera, RwSphere *sphere);   /* 0x2421f8: nonzero when the sphere is inside the camera's frustum (the export's name; camera_sphere_visible is its one game caller) */
 void *RwFrameUpdateObjects(void *frame);                       /* 0x2436a8 */

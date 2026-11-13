@@ -43,6 +43,11 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
 /* A rectangle's outline and a filled rectangle drawn as lines, in screen pixels, with a 4-byte colour (argument roles inferred from loading_progress_draw 0x1b67a0 and hud_minigame_draw). */
 void screen_rect_outline(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0e78 */
 void screen_rect_fill_lines(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0d98 */
+/* The one line those rectangles are filled with: its two immediate-mode vertices (0x40 bytes each, the layout in
+ * renderware.h) and the colour it uses when its caller passes none (white, from the bytes at 0x410668). */
+extern RwIm2DVertex screen_line_vertices[2] AT_ABS(0x49e2e0);
+extern RwRGBA screen_line_colour AT_ABS(0x410668);
+void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0b88: one screen-space line from (x0, y0) to (x1, y1) in the 4-byte colour, or the default when colour is null */
 
 /* The in-game menu's pages: each has a list of models (0xe0-byte records,
  * ended by a zero model) and a list of text lines (12 bytes, ended by a null

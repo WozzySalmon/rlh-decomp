@@ -17,6 +17,7 @@ extern float letterbox_amount AT(0x410620);
 extern float fade_time_left AT(0x41063c);
 extern int fade_out AT(0x410640);
 extern float fade_total AT(0x4112c4);
+void fade_draw(void);   /* 0x1d1798: draws the running fade over the frame (its render state calls; inferred) */
 /* Input is allowed in a cinematic (script action flag 4; cleared when the
  * mode ends; verified: gaps.md). */
 extern int cinematic_input_allowed AT(0x410300);
@@ -31,6 +32,7 @@ extern unsigned char fog_colour[3] AT(0x410630);
 extern float fog_far AT(0x410634);
 extern float fog_near AT(0x410638);
 void screen_fog_apply(void);   /* 0x1d04b8: sets the fog's render states from the fog globals (inferred from its render state calls) */
+void letterbox_draw(float amount, float total);   /* 0x1d05a0: the cinematic letterbox's two black bars, each `amount`/`total` of it (inferred from its two vertices' positions) */
 
 /* Ring effects: four slots of 0x160 bytes, a bit mask of the active ones
  * (the port's animation-rules.md: never enabled in retail). */
