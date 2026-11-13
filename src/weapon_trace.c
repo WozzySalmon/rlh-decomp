@@ -1,4 +1,4 @@
-/* weapon_trace 0x145430: a shot's line from `from` to `to`. First the
+/* weapon_trace 0x145430: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three vectors are declared hit, ray_from, ray_to in the original's slot order and the two arms reuse them, start is unsigned (so -1 is lui/ori), each arm's found path is the fall-through with a plain return after it, and each class tail is an if chain (word == 2, then word == 0, else 2)). A shot's line from `from` to `to`. First the
  * nearest actor on it (actor_segment_query, `shooter` skipped; mode
  * 0x38 | flag, plus 2 when flag2); its hit point goes to *actor_point.
  * Then the world between `from` and that point (or `to` when no actor
@@ -15,8 +15,13 @@
 
 int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *actor_point, RwV3d *point, int flag, int flag2)
 {
+    /* Three vectors, the order of their declaration the original's stack
+     * slots (+0, +16, +32): the actor arm traces ray_from -> ray_to and
+     * keeps the actor's hit point in hit, read back after the call; the
+     * world arm reuses hit and ray_from for its from -> to. */
+    RwV3d hit, ray_from, ray_to;
     int surface = 0;
-    int start;
+    unsigned int start;
     int found;
     int word;
     unsigned int mode;
@@ -26,31 +31,33 @@ int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *
     *actor_hit = (int)actor_segment_query(9.999999933815813e+36f, shooter, from, to, actor_point, mode);
     start = shooter ? actor_target_index(shooter) : -1;
     if (*actor_hit) {
-        RwV3d a, b, hit;
-
-        a.x = from->x; a.y = from->y; a.z = from->z;
-        b.x = actor_point->x; b.y = actor_point->y; b.z = actor_point->z;
+        ray_from.x = from->x; ray_from.y = from->y; ray_from.z = from->z;
         hit.x = actor_point->x; hit.y = actor_point->y; hit.z = actor_point->z;
-        found = collision_trace_ray_surface(&a, &b, actor_point, point, 0, &surface, 0, start);
-        if (!found)
-            return 1;
-        *actor_hit = 0;
-        to->x = hit.x; to->y = hit.y; to->z = hit.z;
-        word = hit_surface_word((int *)surface);
-        if (word == 2)
-            return 3;
-        return word ? 2 : 0;
+        ray_to.x = actor_point->x; ray_to.y = actor_point->y; ray_to.z = actor_point->z;
+        found = collision_trace_ray_surface(&ray_from, &ray_to, actor_point, point, 0, &surface, 0, start);
+        if (found) {
+            *actor_hit = 0;
+            to->x = hit.x; to->y = hit.y; to->z = hit.z;
+            word = hit_surface_word((int *)surface);
+            if (word == 2)
+                return 3;
+            if (word == 0)
+                return 0;
+            return 2;
+        }
+        return 1;
     } else {
-        RwV3d a, b;
-
-        a.x = from->x; a.y = from->y; a.z = from->z;
-        b.x = to->x; b.y = to->y; b.z = to->z;
-        found = collision_trace_ray_surface(&a, &b, actor_point, point, 0, &surface, 0, start);
-        if (!found)
-            return 0;
-        word = hit_surface_word((int *)surface);
-        if (word == 2)
-            return 3;
-        return word ? 2 : 4;
+        hit.x = from->x; hit.y = from->y; hit.z = from->z;
+        ray_from.x = to->x; ray_from.y = to->y; ray_from.z = to->z;
+        found = collision_trace_ray_surface(&hit, &ray_from, actor_point, point, 0, &surface, 0, start);
+        if (found) {
+            word = hit_surface_word((int *)surface);
+            if (word == 2)
+                return 3;
+            if (word == 0)
+                return 4;
+            return 2;
+        }
+        return 0;
     }
 }
