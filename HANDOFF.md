@@ -376,3 +376,20 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   to replace them with plain C. Pasting the original's instructions as `asm` stays banned.
 - **`gate.py propose` merged against the wrong base** (fixed, `gate.py` 2026-11-12): a proposal from a tree started
   before a header change undid that change. `collect` now records the tree's start in `proposal/BASE`.
+- **2026-11-12/13, what the packet recheck found: registers that leak into packets.** A draw function can spill a
+  caller-saved register into an unwritten pad word of a GS packet in the scratchpad (`0x700000xx`), or `sprintf`'s
+  varargs save area copies one there. So a function that leaves a different value in `$t3` or `s3` changes a
+  packet even when everything it means to do is the same. Fixed by making it leave the original's value (a match,
+  or a marked pin): `shadow_draw_projected` (s3), `bolt_instance_setup` and `bolt_node_write_draw_params` (`$t3`),
+  `effect_depth_sort` (`$t3` = the count), `frame_draw_world` (a helper is on it, tree `fdw1`). The briefs now say:
+  never pin a value that lives across a call to a caller-saved register (`$1`-`$15`, `$24`, `$25`, `$f0`-`$f19`).
+- **`weapon_lock_on` reads stack it never writes:** on a water hit it hands `impact_sparks` a vector it never
+  sets, so the sparks depend on old stack. It is in `swap_check.py`'s `GARBAGE_READERS` (the dead stack is
+  cleared at entry in both machines): `research/recheck/weapon-lock-on-garbage.md`.
+- **AT or AT_ABS is per global.** Two blanket switches each broke about 30 matches (all 169 candidates; the
+  colour arrays). Only the globals whose address the game builds itself take `AT_ABS`: so far
+  `water_no_hit_value`, `journal_heading_colour`, `keypad_text_colour`, `continue_colour`.
+- **A correction:** the message of `10b8c53` says "32 new functions (17 match)"; it was 26 new, 15 match.
+- **Long jobs** (over 2 hours) run as `systemd-run --unit=NAME --collect script.sh` writing a `.done` file; the
+  harness stops background shells at their time limit, with everything they started. Such a service has neither
+  `RLH_DATA` nor a GitHub login: export `RLH_DATA` in the script, and push from a normal shell.
