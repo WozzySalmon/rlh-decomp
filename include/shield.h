@@ -43,6 +43,7 @@ typedef struct ShieldEffect {
 extern ShieldEffect shield_effects[4] AT(0x3647b0);
 
 void shield_flash_timers_update(void);   /* 0x1b9ad8 */
+void shield_flash_animate(void);   /* 0x1b9b80: advances the shield flashes (called by actor_draw_pass at the end of pass 2; what it animates is open) */
 void shield_flash(Actor *actor, RwV3d *at, float a, float b, float c);   /* 0x1b9d18: starts a flash on the actor's shield effect (verified: its definition) */
 void shield_effects_clear(void);   /* 0x1b9ac0: clears the 4 effects (1456 bytes; inferred) */
 

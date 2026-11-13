@@ -114,7 +114,7 @@ void movie_clear_play_flags(void);   /* 0x1579b0 */
 void movie_init_debug_print(void);   /* 0x1579c0 */
 
 void gs_push_alpha_1(unsigned long alpha);   /* 0x159770 */
-void rwsky_dma_ensure_packet_space(int a0, int a1);   /* 0x24aa10 (arguments open: 1, -2) */
+int rwsky_dma_ensure_packet_space(int a0, int a1);   /* 0x24aa10: 0 when the DMA buffer has no room (capture_copy_framebuffer's call passes 1 and -18) */
 
 /* ASCII to Shift-JIS (memory card names; 0x1597e8-0x159978). */
 typedef struct SjisSymbol {

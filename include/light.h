@@ -136,6 +136,7 @@ void ambience_set_current(int colour, float intensity);        /* 0x1e9fa0: sets
 void ambience_init(Actor *actor);                            /* 0x128630 */
 void ambience_release(Actor *actor);                         /* 0x128a80 */
 void ambience_for_actor(Actor *actor, RoomAmbient *out);     /* 0x128b28: fills *out with the colour, the intensity at the actor and the radius of the first volume that lights it (the record is the room ambient's shape; only the first three words are read on) */
+void actor_apply_ambience(Actor *actor);                     /* 0x18eb08: gives the actor the ambience volume that lights it (ambience_for_actor, then ambience_set_current with its colour and intensity) */
 float light_phase_duration(int phase, LightData *data);      /* 0x127698 */
 int light_next_phase(Actor *actor);                          /* 0x1276e0 */
 float light_phase_intensity(Actor *actor, float seconds);    /* 0x1277a0 */

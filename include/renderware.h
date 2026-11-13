@@ -248,6 +248,25 @@ void capture_begin(void *camera);                              /* 0x18a868: with
 void capture_end(void);                                        /* 0x18a8c8: with a capture raster, unlocks it (verified from the words) */
 void capture_copy_framebuffer(void *raster, void *frame_raster);   /* 0x18aa30: builds the GS DMA packet that copies the frame buffer into the raster (the port's note; both are rasters: their +0xc and +0x10 are read with fields) */
 
+/* The draw pass's two GS state sets, at 0x3e17d0 (verified: capture_copy_framebuffer reads every field named here;
+ * it picks the pair by draw_colour_flag's bit 0, and the flag picks a's 64-bit word with b's offsets, and b's word
+ * with a's offsets). What writes them is open; draw_colour_word_a/b are the same block's +0x90 and +0x200. */
+typedef struct DrawGsState {
+    char unknown_00[0x60];
+    unsigned long long tex_state_a;   /* +0x60 (0x3e1830): bits 0-8, 16-21 and 24-29 go into TEX0's TBP0, TBW and PSM, that order (verified use; the rest is open) */
+    char unknown_68[0x18];
+    unsigned short offset_x_a;        /* +0x80 (0x3e1850): XYOFFSET's x and the sprite's first x (verified use) */
+    char unknown_82[0x02];
+    unsigned short offset_y_a;        /* +0x84 (0x3e1854): XYOFFSET's y and the sprite's first y (verified use) */
+    char unknown_86[0x14a];
+    unsigned long long tex_state_b;   /* +0x1d0 (0x3e19a0): the second set's word, same fields (verified use) */
+    char unknown_1d8[0x18];
+    unsigned short offset_x_b;        /* +0x1f0 (0x3e19c0) (verified use) */
+    char unknown_1f2[0x02];
+    unsigned short offset_y_b;        /* +0x1f4 (0x3e19c4) (verified use) */
+} DrawGsState;
+extern DrawGsState draw_gs_state AT(0x3e17d0);
+
 /* A RenderWare world (RpWorld) as the game reads it: only its bounding box is known, sup then inf at +0x50
  * (verified: fx_assign_nearest_lights_to_bounds reads both corners there; the rest of the record is open). */
 typedef struct RpWorld {

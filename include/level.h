@@ -46,6 +46,9 @@ void level_change(void);                              /* 0x1adc70: one update of
 void *level_alloc(int size);                          /* 0x1adaa0: mem_alloc_tracked(size) with layer 0 pushed, then popped (verified from the words) */
 void level_free(void *block);                         /* 0x1adae8: mem_free_tracked(block) with layer 0 pushed, then popped (verified from the words) */
 void frame_draw_world(void);                          /* 0x1ad7f8: draws the world once (name from the export; role inferred) */
+void actor_draw_pass(int pass);                       /* 0x18e618: one pass of the actors' draw over the actor pool: pass 0 the opaque actors (marking the near-camera ones), 1 the near-camera ones additively, 2 the fading and special-pipeline ones, 3 the cross-faded ones */
+void actor_draw(Actor *actor, int pass);              /* 0x18eb30: draws one actor in the given pass (arguments from actor_draw_pass's call) */
+int actor_near_camera(Actor *actor);                  /* 0x18e388: nonzero when the actor is close enough to the camera to be drawn as the additive ghost (result tested by actor_draw_pass) */
 int game_main_tick(void);                             /* 0x1adec8: one pass of the game's main loop; always returns 1 (verified from the words) */
 void game_init_hook(void);                            /* 0x1adf90: empty (verified) */
 void state_leave(void);                               /* 0x1b6c38 */

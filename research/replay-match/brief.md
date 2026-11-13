@@ -48,6 +48,11 @@ Check these first; each was rediscovered in many batches:
   the plain C shapes above have failed, and put a comment on that line or the line before it saying why
   (`/* nudge: ... */`). They are allowed, and counted (`scripts/status.py`: matches with a compiler nudge); a later
   pass tries to replace them with plain C. Pasting the original's instructions as `asm` stays banned.
+- **Never pin a value that lives across a call to a caller-saved register** (`$1`-`$15`, `$24`, `$25`, `$f0`-`$f19`;
+  2026-11-12, batch w24): GCC 2.9 assumes the pinned register survives the call, so the code after it reads what the
+  callee left there (a `$6` pin on a pointer used after two calls built a GS register from garbage in one replay).
+  Pins to `$16`-`$23` and `$f20`-`$f31` hold across calls; a caller-saved pin is safe only with no call between the
+  value's set and its last use, or in a file that MATCHes (its code is then the original's).
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
