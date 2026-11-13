@@ -361,9 +361,9 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   one transfer). False alarms fixed on the way, in the port (`97f6d87a`, `307020c9`): a chain walk stops on a
   word that isn't a tag, skips spans in code, and hashes a word holding a swapped function's return address or
   a stack address as 0 (`DMA_MASK_AT`; the game copies saved return addresses into uploaded data). Checked with
-  two deliberate packet faults in `fx_static_node_render`, both caught. **Every replay-checked file is being
-  rechecked with it** (they were proven before it existed): `build/trees/recheck`, report
-  `build/trees/recheck-report.json`.
+  two deliberate packet faults in `fx_static_node_render`, both caught. **Every replay-checked file was
+  rechecked with it** (they were proven before it existed; done 2026-11-13, `build/trees/recheck-out/`, 12 chunks of
+  60): all SAME after the fixes below; in 9 replays the original itself stops early at the step limit.
 - **2026-11-12, the writing run's round 1:** 15 of 16 new files SAME (committed); `shadow_draw_projected` sends a
   stack address where the original sends a record's (a helper is on it, tree `wsdp`). Round 7 mixes the two runs:
   w15-w21 and r085-r091.

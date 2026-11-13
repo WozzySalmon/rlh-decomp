@@ -1,4 +1,4 @@
-/* npc_serialize 0x131d28: saves or loads a character: the actor base, the held-idle actor reference (+0x220), then ten words (+0x21c, 0x194, 0x198, 0x17c, 0x184, 0x180, 0x18c, 0x1f4, 0x20c, 0x210, 0x214), copied into its stat block, then the state. When loading, a character saved in state 0 or 3 with no health goes to state 0xb through npc_change_state. Returns the bytes used. */
+/* npc_serialize 0x131d28: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the stat block's four values read off the kind's data-block base (char *d = ACTOR_DATA(actor), fields at +0x2c, +0x30, +0x1c, +0x18) and the return subtracts a second local holding the buffer (start), so the buffer base lives in its own saved register). Saves or loads a character: the actor base, the held-idle actor reference (+0x220), then ten words (+0x21c, 0x194, 0x198, 0x17c, 0x184, 0x180, 0x18c, 0x1f4, 0x20c, 0x210, 0x214), copied into its stat block, then the state. When loading, a character saved in state 0 or 3 with no health goes to state 0xb through npc_change_state. Returns the bytes used. */
 #include "npc.h"
 #include "save.h"
 
@@ -6,6 +6,8 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
 {
     Npc *npc = (Npc *)actor;
     char *p = buffer;
+    char *start = buffer;
+    char *d = ACTOR_DATA(actor);   /* the data block: npc->field_194/field_198/field_184/field_180 are d+0x2c/0x30/0x1c/0x18 */
     NpcStats *stats;
     int state;
 
@@ -23,10 +25,10 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
     p += serialize_u32(&npc->field_210, p, mode);
     p += serialize_u32(&npc->field_214, p, mode);
     stats = npc->stats;
-    stats->near_range = npc->field_194;
-    stats->far_range = npc->field_198;
-    stats->field_02 = (unsigned short)npc->field_184;
-    stats->start_health = (unsigned short)npc->field_180;
+    stats->near_range = ACTOR_FIELD(d, int, 0x2c);
+    stats->far_range = ACTOR_FIELD(d, int, 0x30);
+    stats->field_02 = (unsigned short)ACTOR_FIELD(d, int, 0x1c);
+    stats->start_health = (unsigned short)ACTOR_FIELD(d, int, 0x18);
     state = npc->state;
     p += serialize_u32(&state, p, mode);
     if (mode & 2) {
@@ -39,5 +41,5 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
             }
         }
     }
-    return p - buffer;
+    return p - start;
 }
