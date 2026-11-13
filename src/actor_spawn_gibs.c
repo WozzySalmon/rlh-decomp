@@ -1,4 +1,4 @@
-/* actor_spawn_gibs 0x18d650: makes one gib actor (kind 0x3b) at `pos` with a random chunk model, launch velocity `velocity`, a random spin and speed scale; it takes the source's matrix (its attachment's, when it has one), tint and model scale; returns it (verified). */
+/* actor_spawn_gibs 0x18d650: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the matrix copy is eight 8-byte words, the record fields are stored through a pointer to the record in the original's order, and the velocity stores come after the other fields). Makes one gib actor (kind 0x3b) at `pos` with a random chunk model, launch velocity `velocity`, a random spin and speed scale; it takes the source's matrix (its attachment's, when it has one), tint and model scale; returns it (verified). */
 #include "gib.h"
 #include "attach.h"
 #include "actor_create.h"
@@ -9,10 +9,11 @@
 
 Actor *actor_spawn_gibs(float scale, Actor *source, RwV3d *pos, RwV3d *velocity, int a3)
 {
-    GibData record;
     RwMatrix matrix;
+    GibData record;
     RwMatrix *from;
     Actor *gib;
+    GibData *rec;
     GibData *data;
     int model;
 
@@ -24,25 +25,34 @@ Actor *actor_spawn_gibs(float scale, Actor *source, RwV3d *pos, RwV3d *velocity,
         from = path_point_position(source->attach);
     else
         from = (RwMatrix *)&source->right;
-    matrix = *from;
+    /* the original copies the matrix as eight 8-byte words (a 64-byte RwMatrix) */
+    {
+        unsigned long long *dst = (unsigned long long *)&matrix;
+        unsigned long long *src = (unsigned long long *)from;
+
+        dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; dst[3] = src[3];
+        dst[4] = src[4]; dst[5] = src[5]; dst[6] = src[6]; dst[7] = src[7];
+    }
     memset(&record, 0, 0x100);
+    rec = &record;
+    /* the stores below are in the original's order */
+    rec->field_04 = -1;
     record.model = model;
-    record.field_04 = -1;
-    record.field_0c = 0;
-    record.field_08 = 0;
-    record.spin = rand_float_range(-15.0f, 15.0f);
-    record.field_14 = 0.5f;
-    record.field_28 = 0;
-    record.speed_scale = rand_bell() + 1.0f;
-    record.velocity.x = velocity->x;
-    record.velocity.y = velocity->y;
-    record.velocity.z = velocity->z;
-    record.field_34 = a3;
-    record.field_3c = 2;
-    record.field_38 = 1.0f;
-    record.gravity = 9.8f;
-    record.field_40 = 0;
-    gib = actor_create(0x3b, 0, pos, &matrix, &record, 0, 0);
+    rec->field_0c = 0;
+    rec->field_08 = 0;
+    rec->spin = rand_float_range(-15.0f, 15.0f);
+    rec->field_14 = 0.5f;
+    rec->field_28 = 0;
+    rec->speed_scale = rand_bell() + 1.0f;
+    rec->field_34 = a3;
+    rec->field_3c = 2;
+    rec->field_38 = 1.0f;
+    rec->gravity = 9.8f;
+    rec->velocity.x = velocity->x;
+    rec->velocity.y = velocity->y;
+    rec->velocity.z = velocity->z;
+    rec->field_40 = 0;
+    gib = actor_create(0x3b, 0, pos, &matrix, rec, 0, 0);
     actor_change_model(gib, record.model);
     data = GIB_DATA(gib);
     data->material = model_first_material(source->anim->clump);
