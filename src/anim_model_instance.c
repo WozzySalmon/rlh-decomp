@@ -1,4 +1,4 @@
-/* anim_model_instance 0x1c1a48: makes an actor's model instance from model group `model`: gives the group its own clump the first time, clones it, counts the user, sets up the frame-animation callbacks, adds it to the collision world, finds the animation hierarchy and clones the skins (anim_clone_skin_cb, with class_flags in anim->playing meanwhile); returns the clump. */
+/* anim_model_instance 0x1c1a48: byte for byte the original's (match_check.py: MATCH, 2026-11-12, record is a ModelRecord from model_records (clump +0x40, user_count +0x5c, start_record +0x74, so the address forms match), the record statements are written record-then-clump-then-count, and the clump's frame is its own local, loaded before the collision test (v0, not frame's s0)). Makes an actor's model instance from model group `model`: gives the group its own clump the first time, clones it, counts the user, sets up the frame-animation callbacks, adds it to the collision world, finds the animation hierarchy and clones the skins (anim_clone_skin_cb, with class_flags in anim->playing meanwhile); returns the clump. */
 #include "mem.h"
 #include "model.h"
 #include "anim_hierarchy.h"
@@ -9,22 +9,23 @@
 
 void *anim_model_instance(AnimState *anim, int model, unsigned int class_flags)
 {
-    ModelGroup *group = &model_groups[model];
-    void *clump, *instance, *frame;
+    ModelRecord *record = &model_records[model];
+    void *clump, *instance, *frame, *clump_frame;
 
     mem_layer_push(12, 0);
-    clump = group->clump;
+    clump = record->clump;
     if (!clump) {
-        model_instance_copy(MODEL_RECORD(model), MODEL_RECORD(1));
-        clump = RpClumpClone(group->clump);
-        group->clump = clump;
+        model_instance_copy(record, &model_records[1]);
+        clump = RpClumpClone(record->clump);
+        record->clump = clump;
     }
     instance = RpClumpClone(clump);
+    anim->record = record->start_record;
     anim->clump = instance;
-    anim->record = group->start_record;
-    group->user_count++;
+    record->user_count++;
     anim_setup_callbacks(anim);
-    if (collision_world && ATOMIC_FRAME(instance))   /* a clump's +4 is its frame (inferred) */
+    clump_frame = ATOMIC_FRAME(instance);            /* a clump's +4 is its frame (inferred) */
+    if (collision_world && clump_frame)
         RpWorldAddClump(collision_world, instance);
     anim->playing = class_flags;
     anim->instance = 0;
