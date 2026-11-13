@@ -67,7 +67,7 @@ int journal_serialize(char *buffer, int mode);   /* 0x17a498 */
 /* The journal's draw colours (RGBA bytes, verified bytes at each address). */
 extern unsigned char journal_row_colour_dim[4] AT(0x40ff88);      /* 128, 128, 128, 128: the rows other than the selected one */
 extern unsigned char journal_row_colour_bright[4] AT(0x40ff90);   /* 255, 255, 255, 255: the selected row and the open entry's text */
-extern unsigned char journal_heading_colour[4] AT(0x40ffa0);      /* 64, 64, 128, 255: the list's two headings */
+extern unsigned char journal_heading_colour[4] AT_ABS(0x40ffa0);      /* 64, 64, 128, 255: the list's two headings */
 extern char journal_bodies[] AT(0x3bce88);          /* the offset table string_lookup reads an open entry's text from (verified use) */
 
 void journal_entry_draw(int body, int *rect, int scroll);   /* 0x1792b8: the entry's text in the rect {x, y, width, height}, scrolled up by `scroll` */
