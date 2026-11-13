@@ -1,4 +1,4 @@
-/* anim_advance 0x19d8d8: steps an animation record's two layers by their time steps (a negative step when the mode counts down, bit 4): moves the lower and upper interpolators, clears the playing flags when a play-once clip (mode bit 2) passes its end, and updates the hierarchy's matrices (deferring the upper layer's when an instance is bound and `flag` is 0). */
+/* anim_advance 0x19d8d8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the mode and upper-mode reads moved after the early return, the mode word is read through a long view where the original uses ld, and the upper layer's 'pending 0' block is a goto to a label at the function's tail so both upper tests branch to it). Steps an animation record's two layers by their time steps (a negative step when the mode counts down, bit 4): moves the lower and upper interpolators, clears the playing flags when a play-once clip (mode bit 2) passes its end, and updates the hierarchy's matrices (deferring the upper layer's when an instance is bound and `flag` is 0). */
 #include "anim_hierarchy_types.h"
 #include "renderware.h"
 
@@ -8,10 +8,12 @@ void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
     int instance = (int)anim->instance;
     Hierarchy *interp = anim->interp, *layer;
     HierarchyRecord *record;
-    unsigned int mode = anim->mode, upper_mode = anim->upper_mode;
+    unsigned int mode, upper_mode;
 
     if (!instance && !interp)
         return;
+    mode = anim->mode;
+    upper_mode = anim->upper_mode;
     anim->mode = mode & ~ANIM_BOUND;
     anim->upper_mode = upper_mode & ~ANIM_BOUND;
     if (mode & ANIM_FROM_END)
@@ -25,7 +27,9 @@ void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
     record = anim_hierarchy_record_find(interp);
     if (dt != 0.0f) {
         layer = record->base;
-        if ((anim->mode & (ANIM_FRAME_LIMIT | ANIM_FROM_END)) == (ANIM_FRAME_LIMIT | ANIM_FROM_END)) {
+        /* the wider view gives the original's 64-bit ld of the mode word (a plain
+           view reads it with lw) */
+        if ((*(long *)&anim->mode & (ANIM_FRAME_LIMIT | ANIM_FROM_END)) == (ANIM_FRAME_LIMIT | ANIM_FROM_END)) {
             float t = layer->time + dt;
 
             if (t < 0.0f)
@@ -47,10 +51,14 @@ void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
     }
     if (!instance || flag)
         RpHAnimHierarchyUpdateMatrices(interp);
-    if (!anim->upper_playing || dt_upper == 0.0f) {
+    if (!anim->upper_playing) {
         record->upper_pending = 0;
         return;
     }
+    /* the original keeps the "pending 0" block at the function's tail, where both
+       upper tests jump; a plain return there lays it out inline instead */
+    if (dt_upper == 0.0f)
+        goto no_upper;
     layer = record->upper;
     if ((anim->upper_mode & ANIM_FROM_END) || dt_upper < 0.0f)
         RtAnimInterpolatorSubAnimTime(layer, -dt_upper);
@@ -64,8 +72,12 @@ void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
         else
             anim->upper_playing = t <= layer->anim->duration;
     }
-    if (!instance || flag)
+    if (!instance || flag) {
         RpHAnimHierarchyUpdateMatrices(layer);
-    else
-        record->upper_pending = 1;
+        return;
+    }
+    record->upper_pending = 1;
+    return;
+ no_upper:
+    record->upper_pending = 0;
 }

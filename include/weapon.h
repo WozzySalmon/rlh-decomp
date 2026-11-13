@@ -218,6 +218,7 @@ typedef struct MuzzleFlashRecord {
     float timer;                 /* +0x1c seconds left; 1/30 off per update */
 } MuzzleFlashRecord;
 void muzzle_flash_update(Actor *actor);   /* 0x14f9e0: counts the flash down; follows the attach point; on expiry flags itself and its linked actor 0xc */
+void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius, float turn);   /* 0x1dfbf8: gives an actor the lock marker (colour RGBA bytes, radius, turn rate in degrees a second) when `add` is nonzero, or finds it; called by actor_draw in pass 0 (args from that call) */
 
 
 #endif

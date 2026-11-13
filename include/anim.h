@@ -221,5 +221,6 @@ int anim_clip_lookup(int clip, int group);                 /* 0x19de48: whether 
 void *anim_find_frame_by_id(AnimState *anim, int id);      /* 0x19cf88: a joint's frame (a model frame) of the animation's clump, 0 none (verified use) */
 void frame_world_position(void *frame, RwV3d *out);        /* 0x1cfcb0: the world position of a RenderWare frame (verified: definition) */
 void anim_reset_skins(void *clump);                         /* 0x19dc80 (argument: the animation's clump, as bfg_glow passes it; role inferred) */
+void *anim_reset_skin_cb(void *atomic, void *data);          /* 0x19dc08: anim_reset_skins' RpClumpForAllAtomics callback: the atomic while it has no skin, else 0 (verified from the words; data unused) */
 
 #endif

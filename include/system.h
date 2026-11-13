@@ -31,6 +31,7 @@ float asinf(float x);                         /* libm 0x282720 */
 float sinf(float x);                          /* libm 0x281e40 */
 float cosf(float x);                          /* libm 0x281d58 */
 float tanf(float x);                          /* libm 0x281f30 */
+float expf(float x);                          /* libm 0x282948 */
 
 /* The FPU's square root as the game's compiler inlined it: sqrt.s, and
  * libm's sqrtf only for a NaN (verified: body_collide_walls). */

@@ -54,6 +54,7 @@ void camera_set_section(Camera *camera, int section);   /* 0x1a0680 */
 /* 0x19fc68: a shake of amplitude, period, decay and duration (the port's
  * sound-camera-rules.md; argument order verified from creature_queued_shake). */
 void camera_shake(Camera *camera, float amplitude, float period, float decay, float duration);
+void camera_shake_apply(Camera *camera);   /* 0x19fce0: one update of a running shake: the RenderWare camera's view offset, or 0 and the pad's motor stopped once the shake's duration is past (verified: definition) */
 
 /* A window rectangle in pixels: x, y, width, height (verified: camera_set_view_window). */
 typedef struct WindowRect { int x, y, width, height; } WindowRect;
@@ -70,5 +71,6 @@ void camera_update_view_matrix(Camera *camera);       /* 0x1a0098 */
 void view_begin_update(void);                         /* 0x1d0348: the render state the view change is made in (inferred) */
 void view_end_update(void);                           /* 0x1d0390 */
 void view_clear_depth(void);                          /* 0x1cfc98 */
+int camera_sphere_visible(Camera *camera, RwV3d *centre, int scale, float radius);   /* 0x1a01b0: 1 when the sphere is in the camera's view; a nonzero `scale` shrinks the radius by 0.82 first (the words: the argument only tests nonzero; the camera used is the global at 0x40fed4, not the argument) */
 
 #endif

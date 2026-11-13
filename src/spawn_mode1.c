@@ -1,4 +1,5 @@
-/* spawn_mode1 0x1036f8: spawner mode 1: reaps the slots whose creature is
+/* spawn_mode1 0x1036f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the early exit is a goto to one shared 'return spawned' (a direct 'return spawned' there let GCC fold it to v0=0), spawn_copy's result goes through a copy local, template_decl is a named int* base and each loop has its own counter).
+ * Spawner mode 1: reaps the slots whose creature is
  * gone; with a delay, once every emptied template slot is empty (all
  * defined slots were reaped) it starts the countdown; when there is no
  * delay or the countdown is 0, refills each empty slot with a template.
@@ -9,9 +10,10 @@ Actor *spawn_mode1(Actor *spawner)
 {
     SpawnerData *d = SPAWNER(spawner);
     SpawnSlot *slots = d->slots;
+    int *decl = d->template_decl;
     Actor *spawned = 0;
     float delay;
-    int reaped = 0, i;
+    int reaped = 0, i, j, k;
 
     for (i = 0; i < 4; i++) {
         if (slots[i].actor && spawn_copy_dead(&slots[i], d->keep_corpses == 0)) {
@@ -23,29 +25,31 @@ Actor *spawn_mode1(Actor *spawner)
     if (delay != 0.0f) {
         if (d->countdown == 0.0f && reaped != 0) {
             int empty = 0;
-            for (i = 0; i < 4; i++) {
-                if (d->template_decl[i] != -1 && slots[i].actor == 0)
+            for (j = 0; j < 4; j++) {
+                if (decl[j] != -1 && slots[j].actor == 0)
                     empty++;
             }
             if (reaped == empty)
                 d->countdown = delay;
         }
         if (delay != 0.0f && d->countdown != 0.0f)
-            return spawned;
+            goto out;
     }
-    for (i = 0; i < 4; i++) {
-        if (d->template_decl[i] == -1)
+    for (k = 0; k < 4; k++) {
+        if (decl[k] == -1)
             continue;
-        if (slots[i].actor && !spawn_copy_dead(&slots[i], d->keep_corpses == 0))
+        if (slots[k].actor && !spawn_copy_dead(&slots[k], d->keep_corpses == 0))
             continue;
         if (spawn_allowed(spawner)) {
-            spawned = spawn_copy(spawner, i);
-            slots[i].actor = spawned;
+            Actor *copy = spawn_copy(spawner, k);
+            slots[k].actor = copy;
+            spawned = copy;
             if (spawned)
-                slots[i].serial = ACTOR_SERIAL(spawned);
+                slots[k].serial = ACTOR_SERIAL(spawned);
             else
-                slots[i].serial = 0;
+                slots[k].serial = 0;
         }
     }
+out:
     return spawned;
 }

@@ -162,6 +162,7 @@ extern LightSlot actor_light_slots[4] AT(0x2b7858);
 extern void *extra_world_light AT(0x410954);   /* a fifth light world_lights_for_atomic adds after the slots' (role open) */
 
 float actor_light_slot_setup(int slot, Actor *light, unsigned int tint);   /* 0x129218: sets slot's light from the Light actor, times tint (bytes 0xBBGGRR); returns its intensity x luminance, 0 when the slot has no light of its kind (verified) */
+void actor_select_lights(Actor *self);                     /* 0x129618: chooses the lights nearest an actor's model and gives them the actor's slots (src/actor_select_lights.c) */
 void world_lights_create(void);                             /* 0x129008: makes the four slots' frame and lights when the base world is loaded (verified) */
 void world_lights_destroy(void);                            /* 0x129150: destroys them (verified) */
 void world_lights_for_atomic(RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x128f48: applies the world lights to an atomic (arguments from atomic_apply_world_lights; roles inferred) */
