@@ -36,7 +36,7 @@ extern int RemoveIntcHandler(int cause, int id);                       /* 0x295b
 
 /* The render engine's start-up (batch 30). The RenderWare calls are the export's names; argument roles from the words. */
 void render_engine_init(int create_layers);   /* 0x1d00e8: starts RenderWare with the game's allocators, picks the 32-bit 512x448 video mode and sets the pipelines, mipmapping off and the image formats (verified from the words; the argument is handed to mem_system_init and, as a flag, to RwEngineInit) */
-int screen_noop_query(void);                  /* 0x1d0020: returns the value render_engine_init gives RwEngineOpen (unnamed callee's role open) */
+int screen_noop_query(void);                  /* 0x1d0020: returns 0, the word render_engine_init gives RwEngineOpen as its open parameters (verified: two words) */
 extern int render_arena_size AT(0x411070);    /* set to 0x10000 by render_engine_init (role open) */
 extern int render_start_flag AT(0x410e20);    /* set to 1 by render_engine_init (role open) */
 extern char image_format_bmp[] AT(0x410650);  /* "bmp": the extension render_engine_init registers RtBMPImageRead / Write for (verified) */

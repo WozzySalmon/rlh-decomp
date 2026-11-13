@@ -11,10 +11,12 @@ typedef struct ShieldFlash {
     char unknown_04[0x10];
 } ShieldFlash;
 
-/* Where one flash was hit: 20 bytes each from effect +0x18, 8 of them (shield_flash; verified for the position, the other 8 bytes open). */
+/* Where one flash was hit: 20 bytes each from effect +0x18, 8 of them (shield_flash; verified for the position).
+ * The other 8 bytes are the pair shield_flash_animate interpolates each update (roles inferred). */
 typedef struct ShieldHitPoint {
     RwV3d position;
-    char unknown_0c[8];
+    float scale;                 /* +0x0c interpolated from the slot's a toward 1.038 (shield_flash_animate; role inferred) */
+    float alpha;                 /* +0x10 interpolated from the slot's b toward 0 (shield_flash_animate; role inferred) */
 } ShieldHitPoint;
 
 /* One flash's slot, 20 bytes each from effect +0xc0 (shield_flash; verified).

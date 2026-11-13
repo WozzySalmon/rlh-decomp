@@ -53,6 +53,14 @@ Check these first; each was rediscovered in many batches:
   callee left there (a `$6` pin on a pointer used after two calls built a GS register from garbage in one replay).
   Pins to `$16`-`$23` and `$f20`-`$f31` hold across calls; a caller-saved pin is safe only with no call between the
   value's set and its last use, or in a file that MATCHes (its code is then the original's).
+- **The VU0 distance** (2026-11-13, research/replay-match/results/vu0a.md): where the original copies two points
+  into stack slots and runs `lqc2`/`vsub`/`vmul`/`vaddy`/`vaddz`/`vsqrt`/`cfc2`, it uses **one** 16-byte-aligned
+  `float v[8]` (the second point at `v[4..6]`, so its stores are `16(base)`..`24(base)`), filled **through a pointer
+  pinned to a register** (`register float *pa asm("$2"); pa = v; pa[0] = a->x; ...`, the register the original's
+  stores use). The pin stops GCC's CSE from forwarding the caller's copies, so the six words are reloaded as in the
+  original. The root comes back through a hardcoded `cfc2 $2` with a `"$2"` clobber. Write it as a file-local
+  inline (see `src/scriptent_update_common.c`); `maths.h`'s `vu0_distance` stays as it is (other files match with
+  it). The pin's register differs per file.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 

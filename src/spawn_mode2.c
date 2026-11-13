@@ -1,4 +1,5 @@
-/* spawn_mode2 0x1038d0: spawner mode 2: respawns the whole group. Reaps
+/* spawn_mode2 0x1038d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the template-decl base and the re-check loop are written as the original has them and spawned stays in its stack slot, with a volatile view of it and a v0 pin on the serial).
+ * Spawner mode 2: respawns the whole group. Reaps
  * gone creatures; does nothing while any template slot still has a
  * creature; otherwise, with a delay it starts the countdown when something
  * was reaped, and when there is no delay or the countdown is 0 it refills
@@ -9,16 +10,17 @@ Actor *spawn_mode2(Actor *spawner)
 {
     SpawnerData *d = SPAWNER(spawner);
     SpawnSlot *slots = d->slots;
+    int *decl = d->template_decl;
     Actor *spawned = 0;
     float delay;
-    int reaped = 0, defined = 0, empty = 0, i;
+    int reaped = 0, defined = 0, empty = 0, i, j, k;
 
     for (i = 0; i < 4; i++) {
         if (slots[i].actor && spawn_copy_dead(&slots[i], d->keep_corpses == 0)) {
             slots[i].actor = 0;
             reaped = 1;
         }
-        if (d->template_decl[i] != -1) {
+        if (decl[i] != -1) {
             defined++;
             if (slots[i].actor == 0)
                 empty++;
@@ -27,19 +29,33 @@ Actor *spawn_mode2(Actor *spawner)
     if (empty != defined)
         return 0;
     delay = d->delay;
-    if (delay != 0.0f && d->countdown == 0.0f && reaped)
-        d->countdown = delay;   /* the original first re-checks that every template slot is empty: always true here */
+    if (delay != 0.0f && d->countdown == 0.0f && reaped) {
+        /* The original re-checks every template slot here before starting
+         * the countdown. Every template slot is empty at this point (empty
+         * counted them all), so the test never fires; it is written out
+         * because the original's code has it. */
+        for (j = 0; j < 4; j++) {
+            if (decl[j] == -1)
+                continue;
+            if (slots[j].actor)
+                return 0;
+        }
+        d->countdown = delay;
+    }
     if (delay != 0.0f && d->countdown != 0.0f)
         return spawned;
-    for (i = 0; i < 4; i++) {
-        if (d->template_decl[i] == -1)
+    for (k = 0; k < 4; k++) {
+        if (decl[k] == -1)
             continue;
-        if (slots[i].actor && !spawn_copy_dead(&slots[i], d->keep_corpses == 0))
+        if (slots[k].actor && !spawn_copy_dead(&slots[k], d->keep_corpses == 0))
             continue;
         if (spawn_allowed(spawner)) {
-            spawned = spawn_copy(spawner, i);
-            slots[i].actor = spawned;
-            slots[i].serial = ACTOR_SERIAL(spawned);   /* no null check, as the original */
+            register int serial asm("$2");   /* nudge: the original holds the serial in v0 */
+            spawned = spawn_copy(spawner, k);
+            slots[k].actor = spawned;
+            /* nudge: the volatile view makes the original's reload of spawned from its stack slot */
+            serial = OFS(*(Actor *volatile *)&spawned, int, 0x28);
+            slots[k].serial = serial;
         }
     }
     return spawned;

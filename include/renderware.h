@@ -148,7 +148,7 @@ RwMatrix *RwMatrixUpdate(RwMatrix *m);                                     /* 0x
 void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x2431f0: returns the frame (verified: disassembly) */
 void *RwFrameLoadIdentity(void *frame);                                  /* 0x243278 (the frame; its use in model_box_from_atomics, return unread) */
 void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
-void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: result unused by the game (open) */
+void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: returns the geometry; sway_apply_to_mesh stores it (into a dead slot, verified r166), other callers drop it */
 int rw_frame_get_root_dirty_flags(void *frame);                            /* 0x243828: the low two flag bits of the frame's root (frame +0xa0; byte 3 of it); the game calls it and drops the result (matching run, batch 47) */
 void RpGeometryDestroy(void *geometry);                                    /* 0x21efd8 (result unused; iris_door_release) */
 void RpMaterialDestroy(void *material);                                    /* 0x21fa20 (result unused; iris_door_release) */
@@ -279,6 +279,7 @@ typedef struct RpWorld {
 
 void *RpWorldForAllWorldSectors(void *world, void *callback, void *data);   /* 0x224578: calls callback(sector, data) on each sector of the world's tree until it returns 0 (inferred) */
 void *RpWorldSectorForAllMeshes(void *sector, void *callback, void *data);   /* 0x223158: calls callback(sector, mesh_header, data) for each mesh of the sector (inferred) */
+void *RpWorldRender(void *world);   /* 0x224618: draws the world and returns it (verified: v0 is the argument) */
 void *RwCameraCreate(void);
 void *RwCameraDestroy(void *camera);
 void *RpAtomicInstance(void *atomic);   /* builds the atomic's draw data (verified use: actor_atomic_preinstance_cb; result unused) */
@@ -322,6 +323,9 @@ void *rwsky_dma_open_packet(unsigned int flags, int offset);   /* 0x24adb8 (open
 void rw_sky2_texcache_select_raster(void *raster, int a1);     /* 0x25f068 */
 void rw_sky2_texcache_ensure_resident(void *texture);          /* 0x25f938: makes the texture's rasters resident (the argument is a texture: its +0x20 is read) */
 void rw_sky2_raster_get_tex_words(void *raster, unsigned int *word_0, unsigned int *word_1);   /* 0x25fa30: the raster's plugin words at +0xc and +8 (verified from its code) */
+void rwsky_dma_reclaim_completed(void);                        /* 0x24afe8: frees the DMA queue entries the hardware has finished with, releasing their packet blocks and buffers (inferred from its code) */
+void rwsky_dma_wait_frame_pacing(void);                        /* 0x24d058: spins, kicking the DMA queue, until the queued frames are within one of the displayed frame counter (inferred from its code) */
+int RwFrameSyncDirty(void);                                    /* 0x245ed0: resyncs every frame hierarchy in the dirty list and empties it; returns 1 (verified from its words) */
 
 /* A RenderWare frame: its modelling matrix at +0x10 and world matrix at
  * +0x50 (verified: shadow_camera_look_along, shadow_camera_set_origin). */
