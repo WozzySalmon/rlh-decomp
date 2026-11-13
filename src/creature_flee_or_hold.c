@@ -1,4 +1,5 @@
-/* creature_flee_or_hold 0x119310: the behaviour of a creature that keeps
+/* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the distance's two aligned copies are one 32-byte array filled through one pointer, the kind data base is built once (ACTOR_DATA), here and there use separate pointer locals, and a compiler nudge pins the copy pointers and the VU0 result register to v0/v1).
+ * The behaviour of a creature that keeps
  * its distance from a target. Looks for a target (any direction, within
  * 999.9, flag 1); with none it takes state 13. If the AI record's flags
  * have bit 31 (negative), and the target is nearer than 12 (10 when the
@@ -13,22 +14,47 @@
 void creature_flee_or_hold(Creature *creature)
 {
     Actor *actor = (Actor *)creature;
-    AiInfo *info = ((AiRecord *)creature->link)->info;
+    char *d = ACTOR_DATA(actor);
+    AiInfo *info;
     Actor *target;
-    RwV3d here, there, *p;
+    RwV3d here, there, *p, *q;
+    RwV3d ca __attribute__((aligned(16))), cb __attribute__((aligned(16)));
     float answer, range, distance;
+    float v[8] __attribute__((aligned(16)));
+    /* nudge: pa, pb and tmp: the original fills the two aligned copies through v0 (the first copy's address) and passes v0 / v1 to the VU0 block, then reads its result into v0; no call lies between their first use and last. The VU0 block is written out here because the original's copies are 32 bytes from one base (pa), which the shared vu0_distance helpers can't give. */
+    register float *pa asm("$2");
+    register int tmp asm("$2");
+    register float *pb asm("$3");
 
     target = actor_find_target(actor, 3, 0, 1, 360.0f, 999.9f);
+    info = (*(AiRecord **)(d + 228))->info;
     if (!target) {
         creature->state = 13;
         return;
     }
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     here.x = p->x; here.y = p->y; here.z = p->z;
-    p = target->attach ? actor_target_position(target->attach) : &target->pos;
-    there.x = p->x; there.y = p->y; there.z = p->z;
+    q = target->attach ? actor_target_position(target->attach) : &target->pos;
+    there.x = q->x; there.y = q->y; there.z = q->z;
     if ((int)info->flags < 0) {
-        distance = vu0_distance(&here, &there);
+        ca.x = here.x; ca.y = here.y; ca.z = here.z;
+        cb.x = there.x; cb.y = there.y; cb.z = there.z;
+        pa = v;
+        pa[0] = ca.x; pa[1] = ca.y; pa[2] = ca.z;
+        pa[4] = cb.x; pa[5] = cb.y; pa[6] = cb.z;
+        pb = pa + 4;
+        __asm__ __volatile__(
+            "lqc2 $vf4, 0(%2)\n\t"
+            "lqc2 $vf5, 0(%3)\n\t"
+            "vsub.xyz $vf5, $vf5, $vf4\n\t"
+            "vmul.xyz $vf4, $vf5, $vf5\n\t"
+            "vaddy.x $vf4, $vf4, $vf4\n\t"
+            "vaddz.x $vf4, $vf4, $vf4\n\t"
+            "vsqrt Q, $vf4x\n\t"
+            "vwaitq\n\t"
+            "cfc2 %1, $vi22\n\t"
+            "mtc1 %1, %0"
+            : "=f"(distance), "=r"(tmp) : "r"(pa), "r"(pb) : "memory");
         actor_send_message(actor, 0, 57, (int)&answer, 0);
         range = 12.0f;
         if (answer < 1.0f)
