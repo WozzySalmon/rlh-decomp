@@ -1,4 +1,4 @@
-/* creature_first_update_vermin 0x11dbb0: first update of a vermin-carrying creature (runs while its enable trigger is set). On the first update it takes its declared weapon (a copy when it was spawned), holds it (creature_attach_weapon, 0x3fc) and scales the weapon's two damage words by gun_damage_scale and the type's damage factor. Unless state bit 0x4000000 is set it then makes vermin (vermin_spawn) and, except in state 0x30000024 (or 0x50000007 outside phase 1), sets flags2 0x100 at a quarter of its health and clears it at full health; with 0x100 set it releases one (vermin_release_one). Ends in creature_update. */
+/* creature_first_update_vermin 0x11dbb0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the weapon's two damage words are scaled through a local data base (the original's addiu s0,s0,360 and 44/92(s0) reads), the health is read off the actor (ACTOR_HEALTH, 620(s1)), and the model word is read through a pointer type so GCC's alias sets keep the second factor call's argument load above the first damage store, as the original schedules it). First update of a vermin-carrying creature (runs while its enable trigger is set). On the first update it takes its declared weapon (a copy when it was spawned), holds it (creature_attach_weapon, 0x3fc) and scales the weapon's two damage words by gun_damage_scale and the type's damage factor. Unless state bit 0x4000000 is set it then makes vermin (vermin_spawn) and, except in state 0x30000024 (or 0x50000007 outside phase 1), sets flags2 0x100 at a quarter of its health and clears it at full health; with 0x100 set it releases one (vermin_release_one). Ends in creature_update. */
 #include "creature_update.h"
 #include "trigger.h"
 #include "weapon.h"
@@ -21,12 +21,14 @@ void creature_first_update_vermin(Actor *actor)
                 weapon = actor_spawn_item_at(weapon);
             creature_attach_weapon(creature, weapon, 0x3fc);
             if (actor_is_weapon(weapon)) {
-                ACTOR_FIELD(weapon, int, 0x194) =
-                    (int)((float)ACTOR_FIELD(weapon, int, 0x194) * D(float, 0xa4)
-                          * creature_damage_factor(D(int, 0)) + 0.5f);
-                ACTOR_FIELD(weapon, int, 0x1c4) =
-                    (int)((float)ACTOR_FIELD(weapon, int, 0x1c4) * D(float, 0xa4)
-                          * creature_damage_factor(D(int, 0)) + 0.5f);
+                char *wdata = ACTOR_DATA(weapon);   /* the original builds the weapon's data base once (addiu s0,s0,360) */
+                /* nudge: the model word is read through a pointer type so that GCC's alias sets keep the
+                   second factor call's argument load out of the damage stores' shadow, as the original's
+                   schedule has it; the word is an int (creature.h template_model), the bits are the same */
+                *(int *)(wdata + 0x2c) = (int)((float)*(int *)(wdata + 0x2c) * D(float, 0xa4)
+                                              * creature_damage_factor((int)*(void **)(data + 0)) + 0.5f);
+                *(int *)(wdata + 0x5c) = (int)((float)*(int *)(wdata + 0x5c) * D(float, 0xa4)
+                                              * creature_damage_factor((int)*(void **)(data + 0)) + 0.5f);
             }
         }
     }
@@ -34,9 +36,9 @@ void creature_first_update_vermin(Actor *actor)
         vermin_spawn(actor);
         if (creature->state != 0x30000024
             && (creature->state != 0x50000007 || D(int, 0xf0) == 1)) {
-            if ((float)D(short, 0x104) <= (float)D(unsigned int, 0x18) * 0.25f)
+            if ((float)ACTOR_HEALTH(actor) <= (float)D(unsigned int, 0x18) * 0.25f)
                 actor->flags2 |= 0x100;
-            else if (D(short, 0x104) >= (int)D(unsigned int, 0x18) - 1)
+            else if (ACTOR_HEALTH(actor) >= (int)D(unsigned int, 0x18) - 1)
                 actor->flags2 &= ~0x100u;
             if (actor->flags2 & 0x100)
                 vermin_release_one(actor);
