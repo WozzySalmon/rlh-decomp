@@ -325,6 +325,15 @@ def setup():
 
 
 def check(job):
+    # A SystemExit raised in a pool worker (swap_check's "has AT twice", say) ends the worker without a result, and
+    # pool.map then waits forever (2026-11-12: two merged headers declared one global twice, and the gate hung).
+    try:
+        return check_one(job)
+    except SystemExit as e:
+        return False, [f"{job[0]}: BROKEN ({str(e)[:200]})"]
+
+
+def check_one(job):
     src, show = job
     if SYMBOLS is None:
         setup()
