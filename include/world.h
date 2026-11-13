@@ -13,6 +13,7 @@
 #define SECTION_KEEP     0x4     /* keep loaded: a neighbour seen last frame */
 #define SECTION_DRAWN    0x8     /* drawn this frame */
 #define SECTION_SWAPPED  0x10    /* hidden by a portal swap */
+#define SECTION_PORTAL_DRAWN 0x20   /* the portal draw (sections_draw_portals) drew it this frame; world_draw_translucent clears it (verified: the flag word's bit; name inferred) */
 
 typedef struct WorldSection {    /* 0xb0 bytes (verified) */
     char name[0x64];             /* +0x00 empty: an empty world, box +-500 */
@@ -48,6 +49,8 @@ void section_remove_clumps(int section);   /* 0x1e8e60: removes every clump from
 extern void *found_section_clump AT(0x4112f8);   /* the clump clump_find_any_cb found; section_remove_clumps clears it before each search (verified) */
 void *clump_find_any_cb(void *clump, void *data) AT(0x1e8e50);   /* the last routine in section_remove_lights's export range (0x1e8e50): stores the clump in found_section_clump and returns 0, so RpWorldForAllClumps stops at the first clump (verified: disassembly) */
 void section_render_additive(int section);   /* 0x1e9448: draws the section's world in the additive pass with the game's view (verified) */
+void sections_mark_visible(int section);   /* 0x1e9c98: marks the sections visible from the given one (the camera's section); the caller sections_prepare_draw passes camera_section's result when it is not -1 (inferred: the call site; what it marks is open) */
+void sections_draw_portals(int section);   /* 0x1e9818: draws a section's translucent geometry and, through the door portals that join it to a section not yet drawn, those neighbours first; marks each SECTION_PORTAL_DRAWN (verified: the words; the argument is a section number, 31 and up are ignored) */
 void atomic_render_additive(void *world);   /* 0x1cff40: draws a world in the additive pass (called by section_render_additive, with the section's world) */
 void *section_read_from_archive(int section);   /* 0x1eb3f0: reads the section's data from the level archive in place and returns the address of its own data/size pair at 0x410a08 (verified: w54, its words; the port's notes said the buffer address 0xdead5947) */
 

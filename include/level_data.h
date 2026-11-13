@@ -181,6 +181,7 @@ void level_data_load(const char *name); /* 0x1ea250 */
 void level_world_load(const char *name);   /* 0x1eaa10 */
 void level_data_read_to_buffer(const char *name, void *dst, int size);   /* 0x1ea0e0: reads size bytes of the file at level_data_offset into dst and advances the offset (verified) */
 void level_data_read_done(int arg1, int arg2) AT(0x1ea0d8);   /* the empty completion callback level_data_read_to_buffer passes (verified; the export has no name for it) */
+void level_static_init_empty_array32(void);   /* 0x1ea0a8: static constructor of an array of 32 objects whose constructor was emptied: only its counting loop is left (inferred) */
 void level_set_load_flag(int value);                             /* 0x1ea1d8: stores its argument in the word at 0x410a18 (verified; the name is the export's) */
 
 extern int global_ctors_ran AT_ABS(0x517058);      /* 1 once crt_run_global_ctors_once has run the constructors (verified) */
