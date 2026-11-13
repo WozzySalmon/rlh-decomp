@@ -37,5 +37,6 @@ extern char stream_path_suffix[3] AT_ABS(0x410760);   /* ";1" (verified: its byt
 extern int stream_buffer_per_level AT_ABS(0x365064);   /* nonzero: the buffer is sized per level (stream_buffer_size_for_level) and made in layer 1; stream_buffer_alloc_default does nothing when 0 (verified use; role inferred; the writers are open) */
 void stream_source_callback(void) AT(0x1d9370);    /* the source stream_buffer_init gives the sound system (unnamed in the export; no file defines it; its arguments are open) */
 void stream_buffer_init(void);                      /* 0x1d9440: allocates the stream read buffer (stream_read.buffer) and installs stream_source_callback (verified) */
+int stream_buffer_usable_size(void);               /* 0x1d95a0: the stream buffer's length less 6144 bytes (verified; role inferred) */
 
 #endif
