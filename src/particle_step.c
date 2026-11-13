@@ -1,4 +1,4 @@
-/* particle_step 0x17e208: advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
+/* particle_step 0x17e208: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the flags shift and mask are split into two statements, which puts the flags in v1 and the velocity pointer in a1, and a barrier keeps the step store after v[2]). advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
 #include "effect.h"
 
 void particle_step(Particle *p, float step)
@@ -6,8 +6,8 @@ void particle_step(Particle *p, float step)
     ParticleDef *def;
     float ratio, size;
     float v[4] __attribute__((aligned(16)));
-    float h[4] __attribute__((aligned(16)));
-    unsigned int flags, kind, count;
+    unsigned int flags, kind;
+    int count;
 
     if (p->life <= 0.0f) {
         p->life = 0.0f;
@@ -22,24 +22,27 @@ void particle_step(Particle *p, float step)
     v[0] = p->size;
     v[1] = def->unknown_24;
     v[2] = -def->gravity * 4.9f;
+    __asm__ __volatile__("" ::: "memory");   /* nudge: v[3] is stored after v[2], the original's order */
     v[3] = step;
-    h[0] = 0.5f;
-    flags = def->flags;
-    kind = (flags >> 3) & 3;
+    __asm__ __volatile__("lqc2 $vf1, %0" : "+m"(v) : : "memory");
+    v[0] = 0.5f;
     __asm__ __volatile__(
-        "lqc2 $vf1, %0\n\t"
-        "lqc2 $vf2, %1\n\t"
-        "lqc2 $vf3, 0(%2)\n\t"
-        "lqc2 $vf4, 16(%2)\n\t"
-        : "+m"(v), "+m"(h) : "r"(p) : "memory");
+        "lqc2 $vf2, %0\n\t"
+        "lqc2 $vf3, 0(%1)\n\t"
+        "lqc2 $vf4, 0(%2)"
+        : "+m"(v) : "r"(&p->position), "r"(&p->velocity) : "memory");
     /* vf5.x: the size factor: x*x*y, x*y or x (vf1 = size, unknown_24, gravity term, step) */
+    flags = def->flags;
+    kind = flags >> 3;
+    kind &= 3;
     if (kind == 2)
         __asm__ __volatile__("vmulx.x $vf5, $vf1, $vf1\n\tvmuly.x $vf5, $vf5, $vf1");
     else if (kind == 1)
         __asm__ __volatile__("vmuly.x $vf5, $vf1, $vf1");
     else
         __asm__ __volatile__("vmove.x $vf5, $vf1");
-    kind = (flags >> 1) & 3;
+    kind = flags >> 1;
+    kind &= 3;
     if (kind != 0) {
         __asm__ __volatile__(
             "vmul.xyzw $vf6, $vf4, $vf4\n\t"
@@ -73,13 +76,13 @@ void particle_step(Particle *p, float step)
         "vadd.xyz $vf3, $vf7, $vf3\n\t"
         "vadd.xyz $vf4, $vf9, $vf4\n\t"
         "sqc2 $vf3, 0(%0)\n\t"
-        "sqc2 $vf4, 16(%0)"
-        : : "r"(p) : "memory");
+        "sqc2 $vf4, 0(%1)"
+        : : "r"(&p->position), "r"(&p->velocity) : "memory");
+    count = p->frames->count;
     if (flags & 0x20) {
-        p->frame = (int)((float)p->frames->count * ratio);
+        p->frame = (int)(ratio * (float)count);
     } else {
-        count = p->frames->count;
-        p->frame = (p->frame_offset + (int)((p->life_total - p->life) * def->frame_rate)) % count;
+        p->frame = (p->frame_offset + (int)((p->life_total - p->life) * def->frame_rate)) % (unsigned int)count;
     }
     p->life = p->life - step;
     if (p->life < 0.0f)
