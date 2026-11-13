@@ -1,4 +1,4 @@
-/* cinematic_mode_set 0x1d0838: switches cinematic mode (1 on, 2 ending, 0 off): on hides the player and resets pads and shake; off clears the letterbox and shows the player again. */
+/* cinematic_mode_set 0x1d0838: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since cinematic_mode is the file's own gp-relative data (OWN) and mode 0 reads controlled_actor directly, not through the shared player local). Switches cinematic mode (1 on, 2 ending, 0 off): on hides the player and resets pads and shake; off clears the letterbox and shows the player again. */
 #include "screenfx.h"
 #include "gameplay.h"
 #include "input.h"
@@ -6,6 +6,8 @@
 #include "screen.h"
 #include "cutscene.h"
 
+
+OWN(0x41061c, int cinematic_mode);
 
 #define ACTOR_HIDDEN 0x200000   /* actor +8 bit 21: hidden, also hides the HUD panel (verified: frontend-rules.md) */
 
@@ -25,9 +27,8 @@ void cinematic_mode_set(int mode)
     cinematic_mode = mode;
     if (mode == 0) {
         letterbox_amount = 0.0f;
-        player = controlled_actor;
-        if (player) {
-            player->flags &= ~ACTOR_HIDDEN;
+        if (controlled_actor) {
+            controlled_actor->flags &= ~ACTOR_HIDDEN;
             screen_set_cinematic(1);
         }
         cinematic_input_allowed = 0;
