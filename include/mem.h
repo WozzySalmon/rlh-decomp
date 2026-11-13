@@ -27,7 +27,9 @@ typedef struct MemTrackRec {
 
 typedef struct MemState {
     MemTrackRec *table;          /* +0x00 the tracking table (verified) */
-    char unknown_04[8];
+    unsigned int heap_low;       /* +0x04 the heap area's lowest address, the report's "lo:" (inferred from
+                                  * mem_report_usage's format string; roles of the rest open) */
+    char unknown_08[4];
     unsigned int total_used;     /* +0x0c bytes tracked as in use (verified) */
     unsigned int used[MEM_LAYERS];   /* +0x10 bytes in use per layer (verified) */
     unsigned int count;          /* +0x44 live tracked allocations (verified) */
@@ -50,6 +52,9 @@ extern int mem_in_alloc AT(0x41031c);        /* 1 while mem_heap_alloc_zeroed ru
 extern int mem_hash_shift AT(0x4104d0);      /* the tracking hash's shift of the pointer's high half (verified use) */
 extern int mem_high_water_layer AT(0x4104d4);   /* the layer that last raised high_water (verified) */
 extern int mem_current_layer AT(0x4112b8);   /* the layer allocations come from (verified) */
+extern const char mem_report_format[] AT_ABS(0x3fa738);   /* the report line mem_report_usage formats (verified: its bytes, in .rodata) */
+extern char mem_peak_over_mark[] AT_ABS(0x4104e0);  /* "+", the mark after a layer whose high mark passed its size (verified: its bytes) */
+extern char mem_peak_within_mark[] AT_ABS(0x4104e8);   /* " ", the same for a layer within its size (verified: its bytes) */
 
 
 void *mem_block_claim(MemBlock *block, unsigned int size, MemBlock **out);   /* 0x1baef0 */
@@ -83,6 +88,7 @@ int mem_probe_largest_heap_size(void);                      /* 0x1bbb90: binary 
 void mem_system_init(int create_layers);                    /* 0x1bbc10 (the argument's role inferred) */
 void mem_layers_reset_for_level(const int *level_sizes);    /* 0x1bbd68: sizes (x1000) of layers 7..12 are level_sizes[7..12] (inferred); level_data_load passes the level header's word 0x58, relocated */
 void mem_hooks_init(void);                                  /* 0x1bbf28 */
+void mem_report_usage(void);                                /* 0x1bbf98: prints the heap report every call its counter lets through; nothing in the game's code raises that counter (verified) */
 
 /* The four allocator functions the renderer calls (verified: mem_hooks_init sets them; mem_heap_realloc calls alloc). */
 typedef struct RenderAllocHooks {
