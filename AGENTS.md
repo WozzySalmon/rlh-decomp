@@ -16,6 +16,13 @@ behaves the same as the original's. How to build: `README.md`.
   port may cite what a function does, as it always has.
 - **For the port.** Its order of work decides which functions come first.
 
+## The end goal (the owner, 2026-11-13)
+
+- **Every function byte-matched, in the end.** First every function written and
+  working (matching, or SAME by `swap_check.py`); then go back and match the
+  ones that don't yet, the replay-checked ones included. "Behaves the same" is
+  the step on the way, not the finish.
+
 ## The functions the replays never reach (the owner, 2026-11-08)
 
 - Nothing replays them, so they are written to **match the original byte
