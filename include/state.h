@@ -26,6 +26,7 @@ void letterbox_update(void);                  /* 0x1d0768 */
 int pause_poll(void);                         /* 0x172b30: nonzero when the game paused (inferred) */
 int ingame_menu_poll(void);                   /* 0x172af0 */
 void level_choice(void);                      /* 0x1b68e8 */
+void state_draw(void);                        /* 0x1b6f70: runs the current state row's second callback (+0x20) (verified: game_state's row and jalr 32(row)) */
 int state_can_load(int state);                /* 0x1b6fa8 */
 void gamestate0b_cb0(void);                  /* 0x1b7048: empty */
 void gamestate4c_cb2(void);                  /* 0x1b7058: empty */

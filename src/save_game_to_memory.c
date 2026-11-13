@@ -1,4 +1,5 @@
-/* save_game_to_memory 0x1ccdc0: builds a save in memory. Mode 0x49 is the
+/* save_game_to_memory 0x1ccdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since checkpoint_size is the file's own gp-relative data (OWN), the loop index is unsigned (sltiu), and card_get's body is written out with its vtable pinned to $3, which gives the init call the original's v1/v0).
+ * Builds a save in memory. Mode 0x49 is the
  * automatic checkpoint (marker 0x68, inventory, the persistent data; its
  * size kept in checkpoint_size; returns 1). Any other mode is the card
  * save: a copy of the last checkpoint, then each persistence slot that
@@ -7,11 +8,13 @@
 #include "save.h"
 #include "card.h"
 
+OWN(0x4105b0, int checkpoint_size);   /* save.h names it */
+
 int save_game_to_memory(int unused, int mode)
 {
     char name[0x70];
     int size;
-    int index;
+    unsigned int index;
     char *buffer, *p;
     CardObject *card;
     int i;
@@ -39,6 +42,12 @@ int save_game_to_memory(int unused, int mode)
     index = 6;
     p += serialize_u32(&index, p, mode);
     size = p - buffer;
-    card = card_get();
+    if (!card_object) {
+        register CardVtable *vt asm("$3");   /* nudge: the original loads the vtable into v1 and the init function into v0 */
+        card_object = card_create();
+        vt = card_object->vtable;
+        vt->init.fn((char *)card_object + vt->init.adjust);
+    }
+    card = card_object;
     return card->vtable->save.fn((char *)card + card->vtable->save.adjust, name, size, buffer, 0);
 }

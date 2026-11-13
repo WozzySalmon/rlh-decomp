@@ -206,7 +206,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *normal, RwV3d *from, RwV3d *point)
 void weapon_spend_rounds(Weapon *weapon);                         /* 0x148408 */
 Actor *weapon_throw(Weapon *weapon);                       /* 0x1460b8: returns the thrown actor (verified) */
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind);   /* 0x1468a8 */
-void weapon_draw_hook(void);                               /* 0x145a08: empty (verified) */
+void weapon_draw_hook(Weapon *weapon);                    /* 0x145a08: empty (verified); the world draw passes the controlled player's held weapon, +0x1dc */
 int actor_is_weapon(void *actor);   /* 0x1b3eb8: non-null and class (+0x20) 0xc */
 Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl);   /* 0x148558 (args inferred) */
 

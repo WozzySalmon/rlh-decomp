@@ -16,7 +16,7 @@ typedef struct Keypad {
 extern Keypad keypad AT(0x41e230);
 
 /* The entered digits' text colour (RGBA 150, 255, 130, 200; verified bytes). */
-extern unsigned char keypad_text_colour[4] AT(0x40ffc8);
+extern unsigned char keypad_text_colour[4] AT_ABS(0x40ffc8);
 void screen43_draw(void);                     /* 0x17a960 */
 void keypad_view_init(void);                  /* 0x17a930 */
 int digit_count(int n);                       /* 0x17aba0: decimal digits, 0 for 0 */

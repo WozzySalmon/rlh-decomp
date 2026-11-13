@@ -138,6 +138,9 @@ typedef struct RwVideoMode { int width, height, depth, flags, refresh_rate, form
 typedef struct RwRaster { char unknown_00[0x0c]; int width, height; } RwRaster;
 /* A camera's view window: half-width and half-height tangents (inferred). */
 typedef struct RwV2d { float x, y; } RwV2d;
+/* RenderWare's sphere: a centre and a radius at +0xc, 16 bytes (layout verified: camera_sphere_visible fills
+ * one on its stack and passes it to RwCameraFrustumTestSphere). */
+typedef struct RwSphere { RwV3d center; float radius; } RwSphere;
 
 /* RenderWare functions the model code calls (names from the export). */
 RwMatrix *RwFrameGetLTM(void *frame);                                      /* 0x243668: the frame's world matrix */
@@ -300,6 +303,7 @@ float RwIm2DGetNearScreenZ(void);                              /* 0x23b800: the 
 int RwCameraBeginUpdate(void *camera);                         /* 0x241d20: 0 when it fails */
 void *RwCameraEndUpdate(void *camera);                         /* 0x241d40 */
 void *RwCameraClear(void *camera, void *colour, int flags);    /* 0x241d60 */
+int RwCameraFrustumTestSphere(void *camera, RwSphere *sphere);   /* 0x2421f8: nonzero when the sphere is inside the camera's frustum (the export's name; camera_sphere_visible is its one game caller) */
 void *RwFrameUpdateObjects(void *frame);                       /* 0x2436a8 */
 void *RpClumpRender(void *clump);                              /* 0x21d2e0 */
 RwMatrix *RwMatrixTranslate(RwMatrix *m, RwV3d *translation, int combine);   /* 0x23cb70 */

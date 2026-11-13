@@ -117,6 +117,7 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
 int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh);   /* 0x1c5978 */
 int beam_active(int handle);   /* 0x1c6d70 */
 void beam_release(int handle);   /* 0x1c6d48 */
+void fx_draw_shot_effects(void);   /* 0x1c7428: draws the shot effects: the shot trails and effects, then the spinning sparks (inferred from the two calls and the tail call it makes) */
 
 typedef struct SmokeTrailPoint {
     RwV3d pos;

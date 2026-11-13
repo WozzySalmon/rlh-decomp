@@ -1,4 +1,10 @@
-/* effect_depth_sort 0x17d468: for the effects from `first` on (along the active list, or the other chain when walk_other), moves each particle into view space on VU0 (the effect's matrix and scale when its flag bit 0 is set), takes its depth along the camera's at vector, and lists those with depth >= threshold in effect_system.sorted (depth, particle), marking their textures used. Returns the count (verified). */
+/* effect_depth_sort 0x17d468: UNCHECKED (match_check.py: NO MATCH, 101 word(s) differ, ours 101 words, original 105;
+ * the original negates the camera's at vector with a scalar copy loop and one vmulx where ours uses neg.s, and it
+ * keeps the counter in $t3 and the particle in $a3 where ours keeps them elsewhere; the VU0 matrix setup and the
+ * particle loop are the other 96 words). For the effects from `first` on (along the active list, or the other chain
+ * when walk_other), moves each particle into view space on VU0 (the effect's matrix and scale when its flag bit 0 is
+ * set), takes its depth along the camera's at vector, and lists those with depth >= threshold in
+ * effect_system.sorted (depth, particle), marking their textures used. Returns the count (verified). */
 #include "effect.h"
 
 int effect_depth_sort(float threshold, EffectInstance *e, RwMatrix *camera, long walk_other)
@@ -7,8 +13,13 @@ int effect_depth_sort(float threshold, EffectInstance *e, RwMatrix *camera, long
     float at[4] __attribute__((aligned(16)));
     float res[4] __attribute__((aligned(16)));
     float *c = (float *)camera;
-    int count = 0, i;
+    int i;
     Particle *p;
+    /* nudge: the original keeps the counter at $t3, so its every exit leaves $t3 = count (0 on the empty
+     * entry); GCC puts it at $t2 and leaves the caller's $t3 (0x3e0000, a lui page) for the draw's sprintf to
+     * spill into a packet pad word (swap_check, 2026-11-12: build/pass2/eds1). No call here, so the caller-saved
+     * pin is safe. */
+    register int count asm("$11") = 0;
 
     for (i = 0; i < 4; i++)
         neg[i] = c[12 + i] * -1.0f;

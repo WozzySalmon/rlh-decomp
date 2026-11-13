@@ -30,6 +30,7 @@ extern int stick_frame_side AT(0x410138);
 extern unsigned char fog_colour[3] AT(0x410630);
 extern float fog_far AT(0x410634);
 extern float fog_near AT(0x410638);
+void screen_fog_apply(void);   /* 0x1d04b8: sets the fog's render states from the fog globals (inferred from its render state calls) */
 
 /* Ring effects: four slots of 0x160 bytes, a bit mask of the active ones
  * (the port's animation-rules.md: never enabled in retail). */
@@ -68,6 +69,7 @@ typedef struct RingFxVertex {
 extern RingFxVertex ring_fx_vertices[4] AT(0x49fd20);
 void ring_fx_clear(void);                /* 0x1d19b8: clears the mask and the slots */
 void ring_fx_draw_quads(RingFx *slot);   /* 0x1d1b70: draws one slot as a small quad per particle (inferred) */
+void ring_fx_draw_jump(void);   /* 0x1d1ef8: a two-word jump to the ring effect's draw at 0x1d1a50, no arguments of its own (verified: j) */
 
 
 void ring_fx_update(void);
@@ -93,6 +95,7 @@ typedef struct ScreenStatic {
 } ScreenStatic;
 extern ScreenStatic screen_static AT(0x364d60);
 void static_reset(void);   /* 0x1ba088: clears the screen static (28 bytes at 0x364d60; inferred) */
+void static_draw(void);   /* 0x1ba0a0: draws the screen static while it is active (inferred: it tests the record's +0x00 and its callers) */
 
 /* The motion blur's state (motion_blur_set 0x1ba0f8 stores it; roles inferred, offsets verified). */
 typedef struct MotionBlur {
@@ -124,5 +127,6 @@ extern short motion_blur_quad_indices[6] AT(0x3647a0);      /* its six indices (
 void motion_blur_build_quad(void *view, const int *rect);   /* 0x1ba120: fills the quad for the blur raster; rect is the sub-raster's x, y, width, height (verified) */
 typedef struct MotionBlurColour { unsigned char red, green, blue, alpha; } MotionBlurColour;   /* passed by value, spilled and read byte by byte (verified: motion_blur_draw_quad) */
 void motion_blur_draw_quad(int raster, MotionBlurColour colour);   /* 0x1ba3e0: colours the quad with colour and draws it twice (verified); raster is what RwRenderStateSet(1, ...) binds */
+void motion_blur_update(void);   /* 0x1ba630: advances the motion blur: the strength toward its target, and draws the quad while it is active (inferred from its words) */
 
 #endif

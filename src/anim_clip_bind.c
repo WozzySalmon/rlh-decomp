@@ -1,4 +1,5 @@
-/* anim_clip_bind 0x19be90: binds the record's clip (+0x10) to its
+/* anim_clip_bind 0x19be90: byte for byte the original's (match_check.py: MATCH, 2026-11-12, three separate locals for the mode word (the first and third blocks' in $4, the crossfade-bind one in $5) and the clip arms in the original's order).
+ * Binds the record's clip (+0x10) to its
  * interpolator and sets the start time by the mode: a crossfade from the
  * playing clip, or a fresh start at 0, the end, the loop frame, the
  * frame counter or the last frame. The frame counter then counts from
@@ -10,6 +11,8 @@
 void anim_clip_bind(AnimState *anim)
 {
     unsigned int mode = anim->mode;
+    unsigned int bind;
+    unsigned int flags;
     Hierarchy *interp;
     HierarchyRecord *rec;
     Hierarchy *base;
@@ -24,16 +27,16 @@ void anim_clip_bind(AnimState *anim)
         anim->frame = 1;
         return;
     }
-    mode = anim->mode;
-    if (mode & ANIM_CROSSFADE_BIND) {
-        anim->mode = mode & ~ANIM_CROSSFADE;
+    bind = anim->mode;
+    if (bind & ANIM_CROSSFADE_BIND) {
+        anim->mode = bind & ~ANIM_CROSSFADE;
         anim_crossfade_bind(anim);
         anim->frame = 0;
         return;
     }
     anim_bind_instance = anim->instance;
     interp = anim->interp;
-    anim->mode = mode & ~ANIM_CROSSFADE;
+    anim->mode = bind & ~ANIM_CROSSFADE;
     if (anim->instance)
         interp = anim_hierarchy(anim);
     if (!interp)
@@ -45,21 +48,18 @@ void anim_clip_bind(AnimState *anim)
         interp = rec->base;
     }
     clip = anim_clip_find(anim->group, anim->clip, &anim->record);
-    if (!clip) {
-        anim->frame = 0;
-        anim->playing = 0;
-    } else {
+    if (clip) {
         rw_interp_set_anim(interp, clip);
         t = 0.0f;
         RtAnimInterpolatorSetAnimLoopCallBack(interp, (void *)anim_clip_end, anim);
-        mode = anim->mode;
-        if (mode & ANIM_FROM_END)
+        flags = anim->mode;
+        if (flags & ANIM_FROM_END)
             t = interp->anim->duration;
-        if (mode & ANIM_FROM_LOOP)
+        if (flags & ANIM_FROM_LOOP)
             t = (float)anim->record->loop_frame * FRAME_TIME;
-        if (mode & ANIM_FROM_FRAME)
+        if (flags & ANIM_FROM_FRAME)
             t = (float)anim->frame * FRAME_TIME;
-        if (mode & ANIM_FROM_LAST)
+        if (flags & ANIM_FROM_LAST)
             t = interp->anim->duration - FRAME_TIME;
         if (0.0f < t)
             RtAnimInterpolatorSetCurrentTime(interp, t);
@@ -71,6 +71,9 @@ void anim_clip_bind(AnimState *anim)
         }
         anim->frame = (unsigned int)(t / FRAME_TIME);
         anim->playing = 1;
+    } else {
+        anim->frame = 0;
+        anim->playing = 0;
     }
     anim->mode &= ~(ANIM_FROM_LOOP | ANIM_FROM_FRAME);
 }

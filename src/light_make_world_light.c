@@ -1,14 +1,22 @@
-/* light_make_world_light 0x127d50: makes the RenderWare light of a light
+/* light_make_world_light 0x127d50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the matrix copies through a local 8-aligned view (ld/sd pairs), the radius call is one statement reached from the point type past the cone, and the range test is two separate ifs).
+ * Makes the RenderWare light of a light
  * actor in its world section (point, spot, soft spot or directional, with
  * its colour, radius and cone), frames it on the actor's matrix and adds it
- * to the section's world. Returns 0 when the light has no loaded section. */
+ * to the section's world. Returns 0 when the light has no loaded section.
+ * The matrix goes through a local 8-aligned view because the original copies
+ * it with ld/sd pairs (verified: its 8 chunk copies), and the radius call is
+ * one statement reached from both the point type and the two spots, which the
+ * original does with a jump past the cone (verified: its beq to the radius
+ * call's address). */
 #include "light.h"
+
+/* The same 64 bytes, 8-aligned: the original copies them with ld/sd pairs. */
+typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
 
 int light_make_world_light(Actor *actor)
 {
     LightData *d = (LightData *)(ACTOR_DATA(actor));
-    WorldSection *section;
-    RwMatrix matrix;
+    AlignedMatrix matrix;
     RwV3d colour;
     void *frame, *light;
     RwMatrix *source;
@@ -29,9 +37,10 @@ int light_make_world_light(Actor *actor)
     }
     frame = RwFrameCreate();
     source = actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right;
-    matrix = *source;
-    frame_set_matrix(&matrix, (char *)frame + 0x10);
+    *(AlignedMatrix *)&matrix = *(AlignedMatrix *)source;
+    frame_set_matrix(&matrix.m, (char *)frame + 0x10);
 
+    /* The RenderWare light kind each of the game's light types makes. */
     if (d->type == LIGHT_TYPE_SPOT)
         kind = 0x81;
     else if (d->type == LIGHT_TYPE_SOFT_SPOT)
@@ -45,15 +54,19 @@ int light_make_world_light(Actor *actor)
         light_current_colour(&colour, d->colour, d->intensity);
         RpLightSetColor(light, &colour);
         ((RwObject *)light)->flags = 0;
-        if (d->type == LIGHT_TYPE_POINT) {
-            RpLightSetRadius(light, d->radius);
-        } else if (d->type > LIGHT_TYPE_POINT && d->type < 0x58) {
+        /* A point light gets only a radius; the two spots also a cone. The
+         * other types (0x54 and up from 0x58) get neither, hence the jump. */
+        if (d->type != LIGHT_TYPE_POINT) {
+            if (d->type < LIGHT_TYPE_POINT)
+                goto framed;
+            if (d->type >= 0x58)
+                goto framed;
             RpLightSetConeAngle(light, (float)d->cone);
-            RpLightSetRadius(light, d->radius);
         }
+        RpLightSetRadius(light, d->radius);
+    framed:
         rw_object_set_frame(light, frame);
-        section = &world_sections[d->section];
-        RpWorldAddLight(section->world, light);
+        RpWorldAddLight(world_sections[d->section].world, light);
     }
     d->world_light = light;
     return 1;
