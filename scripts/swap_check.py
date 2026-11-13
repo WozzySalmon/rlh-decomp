@@ -634,6 +634,7 @@ GARBAGE_READERS = {
     0x1ADB98: "sound_listener_from_camera",   # copies camera_rotation's unwritten pad words (verified)
     0x147D60: "weapon_eject_shell",             # passes actor_create a template on its stack it fills only in part (verified)
     0x1908B8: "actor_joint_world_position",     # hands RwFrameTransform a stack matrix whose pad words it never writes (verified, 2026-11-07)
+    0x146AD8: "weapon_lock_on",                 # on a water hit, hands impact_sparks a stack vector it never writes (verified, 2026-11-12: research/recheck/weapon-lock-on-garbage.md)
 }
 
 
