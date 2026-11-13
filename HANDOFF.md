@@ -393,3 +393,20 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 - **Long jobs** (over 2 hours) run as `systemd-run --unit=NAME --collect script.sh` writing a `.done` file; the
   harness stops background shells at their time limit, with everything they started. Such a service has neither
   `RLH_DATA` nor a GitHub login: export `RLH_DATA` in the script, and push from a normal shell.
+- **2026-11-13, the writing run is done: every function has C** (`dfccd65`; `research/status.md`): 2701
+  functions, 1888 match (84 with a nudge), 2096 proven on every path (78%), 405 SAME on the paths the replays
+  reach, 193 written but unchecked (the replays don't reach them and they don't match), 0 not written.
+- **The owner's end goal (2026-11-13, `AGENTS.md`):** every function byte-matched. Next: the matching run over
+  the ~800 that don't match (the 193 unchecked, the 405 checked in part, the 208 replays-all), on DeepSeek
+  helpers once the OpenCode Go limit resets (2026-11-15), about 6 at a time: more than that and pi's load
+  (~100 on 24 threads with 12 helpers each running `swap_check.py`) made replay checks take 2+ hours. Matching
+  helpers use `match_check.py` only; the gate runs `swap_check.py` for a changed file that doesn't match.
+- **Two more packet leaks of the frame_draw_world kind, both fixed:** `flashes_draw` (fld1: its frame 16 bytes
+  short, then t1 left different for beam_draw_all). A helper's sample of a few replays missed both; only the
+  gate's full `--reaching` run caught them. Never accept a SAME from a sample.
+- **`match_check.py` (04d1d83):** a file-local function right after an export function, inside its range, is
+  compared as part of it (screen_sprite_draw's sibling routine at 0x1d1160).
+- **Loose ends for later:** `actor_send_message` returns void (three files cast it); `gs_reg_set` returns int and
+  `mem_report_usage` takes two ints (w41's notes); `WorldSection.box_min`/`box_max` are RenderWare's sup/inf, the
+  other way round (w49); `Beam.zero_58`/`zero_38` and `FlashRecord.unknown_2c`/`unknown_30` are floats; 0x410a08
+  (section_read_from_archive's data/size pair) has no name.
