@@ -168,6 +168,7 @@ class Addresses:
         self.obj, self.symbols, self.own, self.orig = obj, symbols, own, original
         self.wrong, self.checked, self.unchecked = [], 0, []
         self.rodata_refs = {}        # section: sorted offsets the code or tables point at
+        self.blocks = {}             # export function: (our .text start, end) with the file-local functions after it
 
     def where(self, name):
         if name in self.own:
@@ -176,6 +177,10 @@ class Addresses:
 
     def text_address(self, off, fname, faddr, fstart, remap):
         """The game address of our .text offset OFF."""
+        block = self.blocks.get(fname)
+        if block and block[0] <= off < block[1]:
+            i = (off - fstart) // 4
+            return faddr + 4 * remap.get(i, i)
         for v, z, n in self.obj.functions:
             if v <= off < v + z:
                 if n == fname:
@@ -274,8 +279,11 @@ class Addresses:
             elif kind == "R_MIPS_26":
                 a26 = (w & 0x3FFFFFF) << 2
                 theirs = ((t & 0x3FFFFFF) << 2) | ((faddr + at + 4) & 0xF0000000)
+                local = [v for v, z, n in self.obj.functions if n == sym and n not in self.symbols.function]
                 if sym == ".text":
                     self.note(at, "jump", self.text_address(a26, fname, faddr, fstart, remap), theirs)
+                elif local:
+                    self.note(at, f"call {sym}", self.text_address(local[0] + a26, fname, faddr, fstart, remap), theirs)
                 else:
                     a = self.where(sym)
                     self.note(at, f"call {sym}", None if a is None else a + a26, theirs)
@@ -357,7 +365,22 @@ def check_one(job):
         obj = Obj(obj_path)
         addrs = Addresses(obj, SYMBOLS, own, ORIG)
         addrs.rodata_refs = rodata_refs(obj)
-        mine = [(v, z, n) for v, z, n in obj.functions if n in SYMBOLS.function]
+        mine, fns = [], obj.functions
+        for k, (v, z, n) in enumerate(fns):
+            if n not in SYMBOLS.function:
+                continue
+            # a file-local (static) function right after this one, inside its export range: the original's own
+            # routine there (one the export folds into this function's range, reached by a jump from it), so it is
+            # compared word for word as part of this function, and a jump into it resolves to that address
+            # (2026-11-13: screen_sprite_draw's sibling at 0x1d1160). Outside the range it stays unchecked, as before.
+            span_bytes = SYMBOLS.end(SYMBOLS.function[n]) - SYMBOLS.function[n]
+            end = v + z
+            for lv, lz, ln in fns[k + 1:]:
+                if ln in SYMBOLS.function or lv != end or lv + lz - v > span_bytes:
+                    break
+                end = lv + lz
+            addrs.blocks[n] = (v, end)
+            mine.append((v, end - v, n))
         if not mine:
             return False, [f"{src}: BROKEN (defines none of the export's functions)"]
         for v, z, n in mine:
