@@ -99,7 +99,9 @@ typedef struct RpAtomic {
     unsigned char flags;         /* +0x02 render flags (verified use) */
     unsigned char private_flags; /* +0x03 */
     void *frame;                 /* +0x04 (verified: model_instance_setup passes it to RwFrameGetLTM) */
-    char unknown_08[0x10];
+    char unknown_08[0x04];       /* +0x08 */
+    void *unpacked_vertices;     /* +0x0c the records rwsky_light_pipeline_build_packet unpacks, 36 bytes each (verified use, roles inferred) */
+    char unknown_10[0x08];       /* +0x10 */
     RpGeometry *geometry;        /* +0x18 (verified use) */
     char unknown_1c[0x2c];
     void (*render)(void *atomic);   /* +0x48 the atomic's own render function (verified: overlay_atomic_render calls it) */
@@ -164,7 +166,7 @@ void *RwV3dTransformPoints(RwV3d *out, RwV3d *in, int count, void *matrix);   /*
 RwBBox *RwBBoxInitialize(RwBBox *box, RwV3d *point);                       /* 0x23fa90 */
 RwBBox *RwBBoxAddPoint(RwBBox *box, RwV3d *point);                         /* 0x23fac8 */
 void RpWorldForAllMaterials(void *world, void *callback, void *data);       /* 0x224430 */
-void rw_sky2_sector_add_light_to_vu_buffer(void *light, RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x233c80 (args from world_lights_for_atomic) */
+void rw_sky2_sector_add_light_to_vu_buffer(void *light, RwMatrix *inverse, float scale, float inverse_scale, void *sphere);   /* 0x233c80 (the argument order is the order of the call's moves: inverse, scale, inverse_scale, then the sphere in the jal's delay slot) */
 void RpClumpForAllAtomics(void *clump, void *callback, void *data);        /* 0x21d230: every caller ignores the result (RenderWare returns the clump) */
 void *RpClumpStreamRead(void *stream);                                         /* 0x21c598: the clump read from the stream (inferred; model_group_load) */
 void *RpClumpClone(void *clump);                                           /* 0x21c490 */
@@ -242,6 +244,19 @@ extern void *capture_camera AT(0x410100);   /* the screen capture's camera (veri
 extern void *capture_raster AT(0x410104);   /* its raster, capture_get_raster's word (verified) */
 int capture_create(int a0, int a1, int a2);                                                         /* 0x18a8f8: makes the capture raster (a0..a2 are RwRasterCreate's first three arguments, passed on untouched; inferred), frame and camera; 0 on success, 1 on failure (verified) */
 void capture_destroy(void);                                    /* 0x18a9e0 */
+void capture_begin(void *camera);                              /* 0x18a868: with a capture raster, binds it as the render state, locks it and has the view's frame copied into it (verified from the words) */
+void capture_end(void);                                        /* 0x18a8c8: with a capture raster, unlocks it (verified from the words) */
+void capture_copy_framebuffer(void *raster, void *frame_raster);   /* 0x18aa30: builds the GS DMA packet that copies the frame buffer into the raster (the port's note; both are rasters: their +0xc and +0x10 are read with fields) */
+
+/* A RenderWare world (RpWorld) as the game reads it: only its bounding box is known, sup then inf at +0x50
+ * (verified: fx_assign_nearest_lights_to_bounds reads both corners there; the rest of the record is open). */
+typedef struct RpWorld {
+    char unknown_00[0x50];
+    RwBBox bounding_box;         /* +0x50 */
+} RpWorld;
+
+void *RpWorldForAllWorldSectors(void *world, void *callback, void *data);   /* 0x224578: calls callback(sector, data) on each sector of the world's tree until it returns 0 (inferred) */
+void *RpWorldSectorForAllMeshes(void *sector, void *callback, void *data);   /* 0x223158: calls callback(sector, mesh_header, data) for each mesh of the sector (inferred) */
 void *RwCameraCreate(void);
 void *RwCameraDestroy(void *camera);
 void *RpAtomicInstance(void *atomic);   /* builds the atomic's draw data (verified use: actor_atomic_preinstance_cb; result unused) */
@@ -302,7 +317,8 @@ typedef struct RwCamera {
     void *raster;                /* +0x60 the raster it draws into (verified: the blur passes set it) */
     char unknown_64[0x04];
     float view_window_x;         /* +0x68 (inferred: RwCameraSetViewWindow's first value) */
-    char unknown_6c[0x14];
+    float view_window_y;         /* +0x6c RwCameraSetViewWindow's second value (verified: it stores the pair at +0x68, then their reciprocals at +0x70, +0x74) */
+    char unknown_70[0x10];
     float near_plane;            /* +0x80 (verified: level.h) */
     float far_plane;             /* +0x84 (inferred: the shadow camera sets it to twice the range) */
 } RwCamera;
@@ -330,7 +346,9 @@ void *RpGeometryForAllMeshes(void *geometry, void *callback, void *data);   /* 0
 typedef struct Im3DVertex {
     RwV3d position;              /* +0x00 (verified) */
     unsigned char colour[4];     /* +0x0c blue, green, red, alpha: debug_draw_cube stores its colour's bytes 2, 1, 0, 3 (verified) */
-    char unknown_10[0x14];       /* +0x10 untouched there (open) */
+    RwV3d normal;                /* +0x10 the vertex normal (batch w21: the BSP queue copies a corner's normal here; the debug draws leave it) */
+    float u;                     /* +0x1c (batch w21, verified: the BSP queue copies a corner's u) */
+    float v;                     /* +0x20 (batch w21, verified) */
 } Im3DVertex;
 void *rw_im3d_transform(Im3DVertex *vertices, int count, void *matrix, int flags);   /* 0x2605d8: nonzero when the vertices are accepted (verified: debug_draw_cube tests it) */
 int rw_im3d_render_lines(int primitive, short *indices, int count);                  /* 0x25faa8: primitive 1 is a line list (inferred) */
@@ -350,6 +368,7 @@ typedef struct FxIm3dRaster {    /* the render states the queued vertices were f
 } FxIm3dRaster;
 typedef struct FxIm3dSource {
     FxIm3dRaster *raster;        /* +0x00 what the queue is drawn with; 0 means fx_im3d_flush draws nothing (verified) */
+    RwRGBA colour;               /* +0x04 the tint each queued corner's colour is modulated with (verified: fx_im3d_queue_triangle_list reads it) */
 } FxIm3dSource;
 extern Im3DVertex fx_im3d_vertices[] AT_ABS(0x331610);          /* the queue's vertices (size open: fewer than 199 are used) */
 extern int fx_im3d_vertex_count AT(0x4100f8);                   /* how many of them the queue holds (verified) */

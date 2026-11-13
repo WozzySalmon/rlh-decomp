@@ -17,6 +17,6 @@ void world_lights_for_atomic(RwMatrix *inverse, void *sphere, float scale, float
                 light = extra_world_light;
         }
         if (light)
-            rw_sky2_sector_add_light_to_vu_buffer(light, inverse, sphere, scale, inverse_scale);
+            rw_sky2_sector_add_light_to_vu_buffer(light, inverse, scale, inverse_scale, sphere);
     }
 }

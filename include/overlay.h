@@ -53,7 +53,7 @@ int overlay_node_fill_vertices_and_weights(ModelInstance *instance, RwMatrix **m
 extern int rp_skin_geometry_offset AT_ABS(0x3c8368);               /* the offset of the skin plugin's data in a geometry (inferred from its use as geometry + offset; unnamed in the export) */
 void rw_sky2_fill_mesh_vertex_packets_a(ModelInstance *instance);   /* 0x234db0: the library's vertex-packet fill (other arguments, if any, are not set here) */
 void rw_skin_gather_vertex_weights(void *a0, void *skin, void *a2);   /* 0x1f3938: (the instance's word at +0x2c, the geometry's skin data, the callback's second argument's word; roles open) */
-void overlay_node_render(void);                                       /* 0x184390: material callback slot 5 */
+int overlay_node_render(struct ModelInstance *instance);             /* 0x184390: material callback slot 5 of the shield-flash overlay's node: writes the object's VU1 packet and returns 1 (verified: the argument in a0, addiu v0,zero,1 before jr ra) */
 void *overlay_render_node_create(void);                               /* 0x184e40 */
 void *overlay_instance_node_create(void *inner);                      /* 0x184d70: the pipeline around the node (verified) */
 int overlay_pipeline_build(void);                                     /* 0x184fd8: builds and keeps overlay_pipeline; 0 when it exists, else 1 (verified) */

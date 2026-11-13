@@ -114,7 +114,7 @@ extern Ps2ClusterDef bolt_cluster_user2 AT(0x41eb10);
 extern Ps2ClusterDef bolt_cluster_user3 AT(0x41eb20);
 extern Ps2ClusterDef bolt_cluster_user4 AT(0x41eb30);
 extern void *bolt_vu_code_array[32] AT(0x313dd0);   /* the VU code pointers handed to the node (verified: 32 entries) */
-void bolt_node_render(void);   /* 0x1851a0 (callback address, slot 5; not yet written) */
+int bolt_node_render(struct ModelInstance *instance);   /* 0x1851a0 (callback address, slot 5): takes the instance in a0 and returns 1 (verified: the words) */
 
 /* A whole ring record as the wave_add_* functions copy it (0x80 bytes, verified from the 128-byte template copies; WaveRing above stops at +0x78). */
 typedef struct WaveRecord {

@@ -25,6 +25,8 @@ int translucent_plugin_register(void);         /* 0x18a750 */
 void *translucent_plugin_construct(void *object, int offset, int size);   /* 0x18a3f8: zeroes the section's translucent-tree pointer and count (the export's name) */
 void *translucent_plugin_destruct(void *object, int offset, int size);    /* 0x18a438: the world plugin's destructor (the export's name) */
 int RpWorldRegisterPlugin(int size, int plugin_id, void *(*constructor)(void *object, int offset, int size), void *(*destructor)(void *object, int offset, int size), void *copier);   /* 0x224768: the plugin data's offset in a world, or -1 (inferred) */
+void translucent_reset_count(void *world);     /* 0x18a690: clears the world's translucent effect chain (verified: the store) */
+void effects_bucket_by_section(void);          /* 0x18a6b8: pushes each live effect onto its section world's chain, skipping those with no world (verified) */
 int render_subsystems_init(int *capture_args);   /* 0x18a790: 0 on success, 1 after tearing everything down (a0 points at the capture's three RwRasterCreate arguments; verified) */
 int render_subsystems_shutdown(void);   /* 0x18a828: returns 0 */
 
