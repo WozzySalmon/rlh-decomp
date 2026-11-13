@@ -34,6 +34,13 @@ int text_line_height(void);                       /* 0x1b1028: the current font'
 char *text_measure_words(char *text, unsigned short *width, int measure_trailing_spaces, float scale);   /* 0x1b1ab0 */
 char *text_layout_measure(char *text, unsigned short limit, unsigned short *width, float scale);        /* 0x1b1f30 */
 int text_measure_height(char *text, int width);   /* 0x1b22b0 */
+/* A 2-short screen position: the text pen's x (in text units) and y (in framebuffer units), the 4 bytes at
+ * text_pen_x (verified: text_layout copies the pair as one 4-byte object and text_align_width is handed it by
+ * value, spilling it at entry, so the first parameter is this record, not a short). */
+typedef struct { short x, y; } TextPos;
+int text_align_width(TextPos pos, int mode);   /* 0x1b1fd8: the width a line starting at pos.x has under the
+                                                 * alignment mode: 0 to the clip's right edge, 1 back to its left
+                                                 * edge, 2 twice the nearer side, any other the clip's whole width (verified) */
 
 /* The language's text lines: a table of 0x3c-byte records, found by id
  * (inner_thought_find) and counted (language_get). Offsets verified from
@@ -56,8 +63,29 @@ char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scal
 /* ---- the text drawing state and routines (batch 11 of the matching run) ---- */
 extern short text_clip_left AT(0x4103fa);      /* the clip rectangle's left edge, set by text_set_clip (0.8 of its x argument, in pixels; verified from text_set_clip's stores) */
 extern short text_clip_right AT(0x4103fe);     /* the clip rectangle's right edge (verified: text_set_clip) */
+/* The rest of the clip's two 8-byte records, each {top, left, bottom, right} shorts. The original reaches a
+ * record's first short gp-relative (its own) and its other words from built addresses (verified: the access
+ * forms in text_set_clip 0x1b10f0 and text_layout_lines 0x1b1668), so each word is declared on its own. */
+extern short text_clip_top AT(0x4103f8);           /* the record's top edge, a framebuffer y: text_set_clip's first argument, stored raw; text_layout sets the pen's y to it (verified) */
+extern short text_clip_bottom AT(0x4103fc);        /* the record's bottom edge: the y past which text_layout stops drawing, text_set_clip's third argument (verified) */
+extern short text_clip_saved_top AT(0x410400);     /* the copy text_set_clip keeps: its top edge (verified) */
+extern short text_clip_saved_left AT(0x410402);    /* the copy's left edge (verified) */
+extern short text_clip_saved_bottom AT(0x410404);  /* the copy's bottom edge (verified) */
+extern short text_clip_saved_right AT(0x410406);   /* the copy's right edge (verified) */
+typedef struct TextClipState { short top, left, bottom, right; } TextClipState;  /* one 8-byte clip record (inferred from the 8-byte copy) */
 extern short text_pen_x AT(0x410438);          /* where the next glyph is drawn: x, set by text_from_fb_x (verified) */
 extern short text_pen_y AT(0x41043a);          /* y (verified: text_from_fb_x) */
+extern int text_held_pending AT(0x410424);     /* 1 between a '\\' and the character after it: the next character is a pad code (verified: text_layout_lines' state machine) */
+extern int text_held_scheme AT(0x410428);      /* 1 after "\\_": the next character is a digit whose pad code comes from the control scheme's table (verified: text_layout_lines) */
+extern int text_held_active AT(0x41042c);      /* 1 while a glyph drawn next gets the held colour, cleared by that draw (verified: text_layout_lines) */
+/* The character-to-glyph table, 256 bytes: glyph_codes[c] is the glyph index the font draws the character c
+ * with (the icon pad codes 1 to 7 and 10 map to glyphs 136 to 143; verified from text_layout_lines' use). */
+extern unsigned char glyph_codes[] AT_ABS(0x350798);
+/* One pad-button row of a control scheme's text table: the character a `\_N` sequence maps its digit to.
+ * The three tables at 0x350898, 0x3508b8 and 0x3508d8 hold 8 four-byte rows each (the codes 10 and 1 to 7; the
+ * second scheme swaps rows 2 and 3, the Square/Circle swap; verified data and use in text_layout_lines). */
+typedef struct PadGlyphRow { signed char glyph; char unknown_01[3]; } PadGlyphRow;
+extern PadGlyphRow *pad_glyph_rows[] AT_ABS(0x3508f8);   /* one table per control_scheme value 0 to 2 (verified) */
 int text_font_texture(int glyph);                          /* 0x1b1050: which font texture holds the glyph; always 25 (verified: it is a constant) */
 void text_draw_glyph(char c, void *raster);    /* 0x1b1178: draws one character into the raster and advances the pen; a space just advances by 8 (the arguments are inferred from text_draw_aligned's call) */
 void text_layout_lines(char c, int a1, float scale);   /* 0x1b1668: called here with the character, 1 and scale 1.0 (its other arguments are open) */
@@ -66,4 +94,13 @@ void text_draw_aligned(char *text, void *raster, int mode);   /* 0x1b1d60: draws
  * text_draw_menu_string and text_draw_hud_string copy to a local). */
 typedef struct TextColour { unsigned char r, g, b, a; } TextColour;
 extern TextColour text_default_colour AT_ABS(0x410420);
+/* The colours a laid-out glyph's quad is drawn with (4 bytes, r, g, b, a): the plain one is white, the held
+ * one grey (0xc8 in every byte); verified data, and text_layout_lines takes their addresses as the colour. */
+extern TextColour text_current_colour AT(0x410418);      /* the colour text_set_colour sets and text_layout_lines draws a plain glyph quad with (gp-relative in both: each file OWNs it) */
+extern TextColour text_layout_held_colour AT(0x410430);  /* the colour of the glyph after a `\_N` pad code (copied to a local; verified use) */
+
+/* The pen position as text_draw_run takes it, by value in one register: the pen's two words, x then y
+ * (verified: text_layout passes the 4 bytes at text_pen_x, text_draw_run reads +0). */
+typedef struct TextPen { unsigned short x, y; } TextPen;
+void text_draw_run(char *text, char *end, void *raster, int width, int mode, TextPen pen, float scale);   /* 0x1b1c28 (text_layout passes its TextPos pen as this record: the same 4 bytes) */
 #endif

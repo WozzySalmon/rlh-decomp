@@ -38,6 +38,7 @@ int section_build(int section, int a1);   /* builds a section's world; the secon
 void section_build_if_unbuilt(int section);   /* 0x1e9148: builds the section when it is a valid index (not -1) and not loaded yet (verified) */
 void sections_prepare_draw(void);   /* 0x1e9630: the section draw's render states (called by actor_draw_pass on pass 0; what it sets is open) */
 void world_draw_translucent(void);   /* 0x1e9a98: the world's translucent draw: runs the section draw again for the sections drawn a second time (inferred from its section loop) */
+void sections_update_draw(void);    /* 0x1e9698: the world sections' update and draw for one pass: render states, stream loads and their completion, then the additive section pass (verified: its calls; called by game state 0's draw callback 0x1b7068) */
 
 /* ---- the world's render pipelines (0x1526xx-0x1529xx; matching run, batch 25) ---- */
 extern void *world_vu_code_array[32] AT(0x2cecc0);   /* the VU code pointers handed to the world material node (verified: 32 entries) */
