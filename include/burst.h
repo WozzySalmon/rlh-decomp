@@ -99,5 +99,14 @@ void particle_burst_set(unsigned int index, RwV3d *position, float *size, Vec4f 
 void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, float f12, Vec4f *vec4, float size_rate, float life_spread, float f15, float f16, int keep_size);   /* 0x1bd210 */
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */
 void flashes_draw(void);   /* 0x1bdf30: draws the flash records (inferred: the name and fx_draw_shot_effects' call) */
+void particle_atlas_cell(int cell, float *u, float *v);   /* 0x1bce80: the u, v of cell (row-major, 8 cells a row) of the effects' atlas: (cell % 8) / 8 and (cell / 8) / 8 (verified: its words, one call in flashes_draw) */
+struct Im3DVertex;   /* renderware.h */
+/* One flash's billboarded quad, as six immediate-mode vertices at `vertices` (0x24 bytes each): its corners are
+ * `position` plus and minus two half axes from the camera matrix's first two columns, scaled by size times the
+ * sine and cosine of `spin` (a table step; 0 or below means sine 0, cosine 1). The colour, four floats 0 to 255
+ * each, goes in as bytes; the atlas cells are u0,v0 / u1,v0 / u1,v1 / u0,v1 (verified: the role of every
+ * argument and store; one call in flashes_draw). */
+void flash_quad_draw(struct Im3DVertex *vertices, int spin, RwV3d *position, Vec4f *colour, RwMatrix *matrix,
+                     float size, float u0, float v0, float u1, float v1);   /* 0x1bdb00 */
 
 #endif
