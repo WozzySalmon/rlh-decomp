@@ -33,6 +33,13 @@ void frame_assign_matrix(RwMatrix *out, RwMatrix *source);   /* 0x1cfda0: copies
  * record (the port's notes: texture slot above 0 is textured). */
 void screen_rect_draw(int texture, int x0, int y0, int x1, int y1,
                       float u0, float v0, float u1, float v1, const void *colour);   /* 0x1d1600 */
+/* One textured (or untextured) quad from four corner points, each a position whose x, y and z are read; texture,
+ * colour and uvs go to screen_quad_draw_textured unchanged. The texture is a pointer to a RenderWare texture whose first
+ * word is its raster, or null (verified: screen_quad_draw_points 0x1d1568 loads that word when the pointer is not null). */
+void screen_quad_draw_points(int *texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, const unsigned char *colour,
+                             float u0, float v0, float u1, float v1);   /* 0x1d1568 */
+void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, const unsigned char *colour,
+                               float u0, float v0, float u1, float v1);   /* 0x1d1208: draws one textured quad, the immediate-mode primitive 5 (verified: screen_quad_draw_textured.c) */
 /* A rectangle's outline and a filled rectangle drawn as lines, in screen pixels, with a 4-byte colour (argument roles inferred from loading_progress_draw 0x1b67a0 and hud_minigame_draw). */
 void screen_rect_outline(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0e78 */
 void screen_rect_fill_lines(int x0, int y0, int x1, int y1, const unsigned char *colour);   /* 0x1d0d98 */

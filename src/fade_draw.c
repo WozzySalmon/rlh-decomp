@@ -1,0 +1,64 @@
+/* fade_draw 0x1d1798: draws the screen fade as one black quad over the whole 512 x 448 screen, every frame. Takes 1/30 off the fade's time left (stopping at 0), works out the quad's alpha from the time left over the total (fading to black: 255 minus that share of 255; from black: that share of 255), sets the 2D render states and draws the four corners (0,448), (512,448), (512,0), (0,0) as primitive 5 with the engine's near screen z and reciprocal near distance, black with that alpha, then sets states 6 and 8 back on (verified from the words; the render states' roles inferred). Not a match yet (match_check.py: 30 of 108 words differ, from +0xb4: the compiler's order of the stores after the fourth near-z call differs from the original's, the instruction count is the same; swap_check.py --reaching: SAME). */
+#include "screenfx.h"
+#include "shadow.h"
+#include "renderware.h"
+
+OWN(0x41063c, float fade_time_left);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x410640, int fade_out);
+OWN(0x4112c4, float fade_total);
+
+void fade_draw(void)
+{
+    ShadowQuadVertex v[4];
+    float rhw, alpha;
+
+    RwRenderStateSet(14, 0);
+    fade_time_left -= 1.0f / 30.0f;
+    rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
+    if (fade_time_left < 0.0f)
+        fade_time_left = 0.0f;
+    if (fade_out)
+        alpha = 255.0f - fade_time_left / fade_total * 255.0f;
+    else
+        alpha = fade_time_left / fade_total * 255.0f;
+    v[0].position.z = RwIm2DGetNearScreenZ();
+    v[1].position.z = RwIm2DGetNearScreenZ();
+    v[2].position.z = RwIm2DGetNearScreenZ();
+    v[3].position.z = RwIm2DGetNearScreenZ();
+    v[0].colour[0] = 0.0f;
+    v[0].colour[1] = 0.0f;
+    v[0].colour[2] = 0.0f;
+    v[0].colour[3] = alpha;
+    v[0].rhw = rhw;
+    v[1].colour[0] = 0.0f;
+    v[1].colour[1] = 0.0f;
+    v[1].colour[2] = 0.0f;
+    v[1].colour[3] = alpha;
+    v[1].rhw = rhw;
+    v[2].colour[0] = 0.0f;
+    v[2].colour[1] = 0.0f;
+    v[2].colour[2] = 0.0f;
+    v[2].colour[3] = alpha;
+    v[2].rhw = rhw;
+    v[3].colour[0] = 0.0f;
+    v[3].colour[1] = 0.0f;
+    v[3].colour[2] = 0.0f;
+    v[3].colour[3] = alpha;
+    v[3].rhw = rhw;
+    v[0].position.x = 0.0f;
+    v[0].position.y = 448.0f;
+    v[1].position.x = 512.0f;
+    v[1].position.y = 448.0f;
+    v[2].position.x = 512.0f;
+    v[2].position.y = 0.0f;
+    v[3].position.x = 0.0f;
+    v[3].position.y = 0.0f;
+    RwRenderStateSet(7, 1);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(12, 1);
+    RwRenderStateSet(1, 0);
+    RwIm2DRenderPrimitive(5, v, 4);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 1);
+}
