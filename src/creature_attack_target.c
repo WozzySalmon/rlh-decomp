@@ -1,4 +1,5 @@
-/* creature_attack_target 0x117558: gives the creature `target` (0 clears
+/* creature_attack_target 0x117558: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the data block's address is built once (ACTOR_DATA) and the fields are read off it with the original's int casts, and the state and type constants are pinned to v0 and v1, which is the original's allocation).
+ * Gives the creature `target` (0 clears
  * it). In states 14 and 15 a target whose link actor lacks flags2 0x80 sends
  * state 15 back through a change-state command 17; otherwise it chooses an
  * attack and enters state 0x13 (a type 26 also sets ai_flags bit 2 or 4 on
@@ -7,15 +8,20 @@
 #include "creature.h"
 #include "rand.h"
 
+#define D(type, off) (*(type *)(data + (off)))
+
 int creature_attack_target(Creature *creature, Actor *target)
 {
+    char *data = ACTOR_DATA(creature);   /* the original works from the data block's address */
     StateCommand command;
     float roll;
+    register int next_state asm("$2");   /* nudge: the original's state constant lives in v0 */
+    register int attack_type asm("$3");  /* nudge: and its type constant in v1 */
 
     if (target) {
         int state = creature->state;
         if (state == 14 || state == 15) {
-            if (!(creature->link->actor->flags2 & 0x80) && state == 15) {
+            if (!(D(CreatureLink *, 0xe4)->actor->flags2 & 0x80) && state == 15) {
                 command.command = 17;
                 cts_change_actor_state(creature, &command);
                 target = 0;
@@ -24,18 +30,20 @@ int creature_attack_target(Creature *creature, Actor *target)
                 creature->target = target;
                 return target != 0;
             }
-        } else if (creature->type == 31 && creature->weapon == 0) {
-            creature->attack_cache = 0;
+        } else if (creature->type == 31 && D(Actor *, 0x74) == 0) {
+            D(int, 0x5c) = 0;               /* creature->attack_cache */
             target = 0;
         } else {
             creature_choose_attack(creature, target);
-            creature->state = 0x13;
-            if (creature->type == 26) {
+            next_state = 0x13;
+            creature->state = next_state;
+            attack_type = 26;
+            if (creature->type == attack_type) {
                 roll = rand_bell();
                 if (roll < -0.1f)
-                    creature->ai_flags |= 2;
+                    D(int, 0xd0) |= 2;      /* creature->ai_flags */
                 else if (roll > 0.1f)
-                    creature->ai_flags |= 4;
+                    D(int, 0xd0) |= 4;
             }
         }
     }
