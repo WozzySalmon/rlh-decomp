@@ -40,6 +40,7 @@ void sections_prepare_draw(void);   /* 0x1e9630: the section draw's render state
 void world_draw_translucent(void);   /* 0x1e9a98: the world's translucent draw: runs the section draw again for the sections drawn a second time (inferred from its section loop) */
 void sections_update_draw(void);    /* 0x1e9698: the world sections' update and draw for one pass: render states, stream loads and their completion, then the additive section pass (verified: its calls; called by game state 0's draw callback 0x1b7068) */
 void atomic_render_additive(void *world);   /* 0x1cff40: draws a world in the additive pass (called by section_render_additive, with the section's world) */
+void *section_read_from_archive(int section);   /* 0x1eb3f0: reads the section's data from the level archive in place and returns the buffer address 0xdead5947 (the port's notes, verified) */
 
 /* ---- the world's render pipelines (0x1526xx-0x1529xx; matching run, batch 25) ---- */
 extern void *world_vu_code_array[32] AT(0x2cecc0);   /* the VU code pointers handed to the world material node (verified: 32 entries) */

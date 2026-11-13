@@ -478,4 +478,8 @@ int rw_stream_write_words_swapped(void *stream, void *buffer, int size);  /* 0x2
 int rw_stream_write_data(void *stream, void *buffer, int size);           /* 0x23b350 */
 int rw_stream_write_raw(void *stream, void *buffer, int size);            /* 0x23b328 */
 
+/* The world section build's RenderWare calls (section_build; arguments verified from the words). */
+void *RpWorldStreamRead(void *stream);   /* 0x21b350: reads a world from the stream and returns it (inferred) */
+void *rw_world_calculate_bounding_box(void *world, RwBBox *box);   /* 0x223e98: works out the bounding box of a world into box (inferred; the result is not used) */
+
 #endif

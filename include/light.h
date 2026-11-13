@@ -119,6 +119,7 @@ void rw_object_set_frame(void *light, void *frame);          /* 0x2481c0 */
 void *RpWorldForAllLights(void *world, void *(*callback)(void *light, void *data), void *data);   /* 0x2244b8: calls callback on each light of the world until it returns 0 (inferred) */
 void *light_find_ambient_cb(void *light, void *data) AT(0x1e87f0);   /* the second routine in light_current_colour's export range (0x1e87f0): stores the light in found_ambient_light and returns 0 when its subtype byte (+1) is 2 (ambient, RpLightCreate(2)), else returns the light (verified: disassembly) */
 extern void *found_ambient_light AT(0x4112f4);               /* the ambient light light_find_ambient_cb found; section_set_ambient_light clears it before the search (verified) */
+void *light_find_any_cb(void *light, void *data) AT(0x1e8810);   /* the third routine in light_current_colour's export range (0x1e8810): stores the light in found_ambient_light (the same global) and returns 0, so RpWorldForAllLights stops at the first light of any kind; section_remove_lights uses it (verified: disassembly) */
 void *RpWorldAddLight(void *world, void *light);             /* 0x2257b0 */
 void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 
@@ -126,6 +127,8 @@ RwV3d *light_current_colour(RwV3d *out, int colour, float intensity);   /* 0x1e8
 void set_ambient_colour(int refresh, float red, float green, float blue);   /* 0x152178 */
 void set_room_ambient(RoomAmbient *record);                  /* 0x1e9fd8 */
 void sections_set_ambient_light_all(int swap);               /* 0x1e8918: section_set_ambient_light for every section that has a world, with the current room ambient (argument: the flag section_set_ambient_light takes; roles inferred) */
+void section_ambient_light_create(void *world);              /* 0x1e8820: creates an ambient RenderWare light (colour black, flag byte 0) and adds it to the world (verified) */
+void section_remove_lights(int section);                     /* 0x1e8d98: removes and destroys every light of the section's world (verified) */
 void RwFrameAddChild(void *parent, void *child);             /* library 0x243558 */
 void camera_light_setup(void);                               /* 0x1e8fd0 */
 extern RoomAmbient room_ambient AT(0x517040);                /* the room ambient set_room_ambient keeps (verified: it copies its record here) */
