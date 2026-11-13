@@ -6,6 +6,10 @@
 #include "rlh.h"
 #include "matanim.h"   /* RpMaterialRegisterPlugin */
 
+typedef struct ModelNameData {   /* the plugin's 8 bytes in a material, at name_plugin_offset (verified: model_name_plugin_stream_read) */
+    char *name;                  /* +0x00 the name string, from mem_alloc_tracked (verified) */
+    int surface;                 /* +0x04 the surface kind shots read: 0 no texture, 1 texture without a mask name, 2 with one, 3 mask name starting "CR_" (verified from the stores; the "CR_" tag inferred) */
+} ModelNameData;
 void *model_name_plugin_construct(void *object) AT(0x1d3168);   /* the plugin's constructor (unnamed in the export; no file defines it): argument roles open */
 void *model_name_plugin_destruct(void *object);                 /* 0x1d3180: frees the name (export's name) */
 void *model_name_plugin_stream_read(void *stream, int length, void *object);   /* 0x1d3238 (export's name; arguments inferred from the other two callbacks) */

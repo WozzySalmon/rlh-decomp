@@ -70,6 +70,7 @@ extern RingFxVertex ring_fx_vertices[4] AT(0x49fd20);
 void ring_fx_clear(void);                /* 0x1d19b8: clears the mask and the slots */
 void ring_fx_draw_quads(RingFx *slot);   /* 0x1d1b70: draws one slot as a small quad per particle (inferred) */
 void ring_fx_draw_jump(void);   /* 0x1d1ef8: a two-word jump to the ring effect's draw at 0x1d1a50, no arguments of its own (verified: j) */
+void ring_fx_draw(void);   /* 0x1d1a50: draws each active ring effect slot (verified: ring_fx_draw_quads per set bit of the mask, no arguments) */
 
 
 void ring_fx_update(void);

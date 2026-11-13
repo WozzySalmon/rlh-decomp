@@ -52,5 +52,12 @@ typedef struct CompressedKeyAnim {
 /* The stream callbacks keep the key's previous-key pointer at +0x00 (the first word, which CompressedKey calls unknown_00): on the stream it is an index. */
 CompressedKeyAnim *anim_compressed_key_stream_read(void *stream, CompressedKeyAnim *anim);    /* 0x1d2b48: allocates and reads the keys, turning each previous-key index back into a pointer; the animation, or 0 on failure (verified shape) */
 int anim_compressed_key_stream_write(CompressedKeyAnim *anim, void *stream);   /* 0x1d2cd8: writes the keys, previous-key pointers as indices; 1 on success, 0 on failure (result type inferred) */
+/* The uncompressed key a loaded animation holds, which anim_compress_keys packs: 36 bytes, RenderWare's standard hierarchical-animation key (verified: stride and field offsets from its loads). */
+typedef struct AnimSourceKey {
+    struct AnimSourceKey *prev;  /* +0x00 the previous key of the same bone, or null (verified) */
+    float time;                  /* +0x04 (verified) */
+    float quat[4];               /* +0x08 rotation, x y z w (verified) */
+    float trans[3];              /* +0x18 translation (verified) */
+} AnimSourceKey;
 
 #endif
