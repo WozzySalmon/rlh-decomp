@@ -1,4 +1,4 @@
-/* timer_expire 0x104c98: the timer fires: plays a random one of its sounds or voice-overs (or starts its movie, else ends the movie trigger), rumbles, sets its output trigger. */
+/* timer_expire 0x104c98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a local pointer to each id array (int *sounds = d->sound) makes the original's base build once into a1 (addiu a1,s0,84; addu a0,a0,a1) instead of folding the offset into the load). The timer fires: plays a random one of its sounds or voice-overs (or starts its movie, else ends the movie trigger), rumbles, sets its output trigger. */
 #include "timer.h"
 #include "system.h"
 #include "weapon.h"
@@ -12,11 +12,13 @@ void timer_expire(Actor *actor)
     int id;
 
     if (d->sound[0] || d->sound[1] || d->sound[2]) {
-        id = d->sound[rand() % 3];
+        int *sounds = d->sound;
+        id = sounds[rand() % 3];
         if (id)
             actor_play_sound(id, target, 0, 0.0f, 0.0f, 0);
     } else if (d->voice_over[0] || d->voice_over[1] || d->voice_over[2]) {
-        id = d->voice_over[rand() % 3];
+        int *voices = d->voice_over;
+        id = voices[rand() % 3];
         if (id)
             voice_over_play(id, 0, 0);
     } else if (d->movie) {
