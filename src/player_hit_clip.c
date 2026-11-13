@@ -1,4 +1,5 @@
-/* player_hit_clip 0x138b48: the clip for a hit on the player. While
+/* player_hit_clip 0x138b48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since per-arm float locals for b make the scheduler batch the loads as the original does, the a block copies x inside each arm (pinned to $f1) and pa/pb are conditional expressions).
+ * The clip for a hit on the player. While
  * stunned (0x1c) or dead (0x15) it is one of two down clips by the sign of
  * a random bell number (only if the down flag is 1 or he is dead; else 0);
  * otherwise it is the clip for the side the hit came from, 248-251.
@@ -7,11 +8,14 @@
 #include "player.h"
 #include "rand.h"
 
+OWN(0x40f728, int player_down_clips[2]);   /* player.h names it */
+OWN(0x40f750, int player_down_flag);       /* player.h names it */
+
 int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
 {
     RwV3d a, b;
-    RwV3d *pa, *pb;
-    RwV3d *v;
+    RwV3d *pa, *pb, *v;
+    register float ax asm("$f1");   /* nudge: the original keeps this value in $f1 */
     int side;
 
     if (p->state == 0x1c || p->state == 0x15) {
@@ -22,31 +26,45 @@ int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
         return player_down_clips[rand_bell() < 0.0f ? 1 : 0];
     }
 
+    /* a: the attach's path point at row +0x20, else forward */
     if (p->actor.attach) {
-        RwV3d *q = (RwV3d *)((char *)path_point_position(p->actor.attach) + 0x20);
-        a = *q;
+        v = (RwV3d *)((char *)path_point_position(p->actor.attach) + 0x20);
+        ax = v->x;
     } else {
-        a = p->actor.forward;
+        ax = p->actor.forward.x;
+        v = &p->actor.forward;
     }
+    a.x = ax;
+    a.y = v->y;
+    a.z = v->z;
+
+    /* b: minus the attach's path point at +0, else minus right */
     if (p->actor.attach) {
+        float bx, by, bz;
+
         v = path_point_position(p->actor.attach);
-        b.x = -v->x;
-        b.y = -v->y;
-        b.z = -v->z;
+        bx = -v->x;
+        by = -v->y;
+        bz = -v->z;
+        b.x = bx;
+        b.y = by;
+        b.z = bz;
     } else {
-        b.x = -p->actor.right.x;
-        b.y = -p->actor.right.y;
-        b.z = -p->actor.right.z;
+        float bx, by, bz;
+
+        v = &p->actor.right;
+        bx = -v->x;
+        by = -v->y;
+        bz = -v->z;
+        b.x = bx;
+        b.y = by;
+        b.z = bz;
     }
     vec_rotate_y_table(&a, -0.78539816f);
     vec_rotate_y_table(&b, -0.78539816f);
 
-    pa = &p->actor.pos;
-    if (p->actor.attach)
-        pa = actor_target_position(p->actor.attach);
-    pb = &from->pos;
-    if (from->attach)
-        pb = actor_target_position(from->attach);
+    pa = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
+    pb = from->attach ? actor_target_position(from->attach) : &from->pos;
     side = hit_side(pa, &a, &b, pb, 0);
     if (flag)
         *flag = 1;
