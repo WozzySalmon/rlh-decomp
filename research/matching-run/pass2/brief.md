@@ -81,7 +81,9 @@ close to the original, with what still differs on its first line. **Your job: ch
 - `for (;;) { ...; if (a || b) break; }` keeps both tests at the bottom; `do ... while (x && y)` splits them.
 
 **Branches and blocks:**
-- GCC 2.9 has no cross-jumping: a block two branches share is one label in the source, reached by `goto`.
+- GCC 2.9 does cross-jump, sometimes (verified 2026-11-14, batch r611: `music_cues_update` matched when two switch cases
+  ended in the same `step = -1` in the *then* arm of their tests, and cc1 merged them into one store block). A block two
+  branches share may be one label reached by `goto`, or two identical statements cc1 merges: try both.
 - A `switch` of five or more labels is a jump table here; for the original's compare tree with bodies out of line,
   write nested `if`s that `goto` labelled bodies, in its order (`pad_wait_state_settled`). A branch from one case
   into another's body is a missing `break` in the original.
