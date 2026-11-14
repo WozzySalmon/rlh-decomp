@@ -1,11 +1,19 @@
-/* weapon_eject_shell 0x147d60: a shot throws a spent shell casing. At the
+/* weapon_eject_shell 0x147d60: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the weapon's data block is one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test, the forward row's x is copied in each attach arm and the right row is negated through a helper that keeps its three loads apart from the negations and the stores (so the second arm's y store is the shared tail), the model id is an if/else of two stores, the shell's position is written through one base pointer, and the forward x's copy is pinned to $f1).
+ * A shot throws a spent shell casing. At the
  * weapon's ejection frame (model frame 9 when mode_flags is negative, then
  * frame 3) it makes a kind 0x1b actor with a random velocity (mostly along
  * the weapon's negated right axis), a random spin and the floor height 10
  * below, in the model 0x75 / 0x76 / 0x77 the weapon calls for, tilted about
  * X. The template record handed to actor_create is only written in part,
  * as in the original (the rest is whatever the stack held; the checker
- * clears it). */
+ * clears it).
+ *
+ * The original picks the forward row (the path point's `at`, or the
+ * actor's forward) and the right row (the path point's `right` row, or the
+ * actor's right) with two separate attach tests, and calls
+ * path_point_position for each; the two rows are copied member by member,
+ * never as a block. `angle` is not set on every path: the original reads
+ * $f23 there, the caller's value (its prologue saves $f23 for that). */
 #include "attach.h"
 #include "actor_create.h"
 #include "weapon.h"
@@ -15,6 +23,19 @@
 
 
 #define TICK 0.03333333507180214f   /* 1/30 */
+
+/* The weapon's data block at actor +0x168, the words this function reads
+ * (offsets from the block; the Weapon member's offset in the comment). */
+typedef struct ShellData {
+    char unknown_00[0x0c];
+    int kind;                    /* +0x0c kind (+0x174) */
+    char unknown_10[0x1c - 0x10];
+    unsigned int mode_flags;     /* +0x1c mode_flags (+0x184) */
+    char unknown_20[0x50 - 0x20];
+    int shell_kind;              /* +0x50 shell_kind (+0x1b8) */
+    char unknown_54[0x80 - 0x54];
+    int shell_kind_alt;          /* +0x80 shell_kind_alt (+0x1e8) */
+} ShellData;
 
 /* (Stays here: the function's own stack frame, not game data.) The local frame of the original, in one record because actor_create
  * copies 0xcc bytes from `template` and so reads past it (verified: the
@@ -47,25 +68,44 @@ typedef struct ShellFrame {
     char unknown_7c[0x04];
 } ShellFrame;
 
+/* *d = *s, member by member (a struct assignment would use ldl/ldr). */
+static __inline__ void v3copy(RwV3d *d, RwV3d *s)
+{
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
+/* *d = -*s: the three loads first, then the negations and the stores, as
+ * the original's code has them. */
+static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
+{
+    float x = s->x;
+    float y = s->y;
+    float z = s->z;
+
+    d->z = -z;
+    d->x = -x;
+    d->y = -y;
+}
+
 void weapon_eject_shell(Weapon *weapon)
 {
     Actor *actor = &weapon->actor;
+    ShellData *data = (ShellData *)ACTOR_DATA(actor);
     ShellFrame L;
     void *frame;
     Actor *shell;
     RwV3d *v;
     float angle;
+    /* nudge: the original keeps the forward x's copy in $f1; the same
+     * load and store with a plain local come out in $f0. */
+    register float fx asm("$f1");
+    RwV3d *pos;
     int model;
-    unsigned int flags;
-    float inherited;
 
-    /* f23 is not set on every path below; the original uses the caller's. */
-    __asm__ volatile("mov.s %0, $f23" : "=f"(inherited));
-    angle = inherited;
-
-    flags = weapon->mode_flags;
     frame = 0;
-    if ((int)flags < 0)
+    if ((int)data->mode_flags < 0)
         frame = anim_find_frame_by_id(actor->anim, 9);
     if (!frame) {
         frame = anim_find_frame_by_id(actor->anim, 3);
@@ -74,20 +114,24 @@ void weapon_eject_shell(Weapon *weapon)
     }
     frame_world_position(frame, &L.pos);
 
-    if (actor->attach)
-        v = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-    else
+    if (actor->attach) {
+        v = &((RwMatrix *)path_point_position(actor->attach))->at;
+        fx = v->x;
+    } else {
         v = &actor->forward;
-    L.forward.x = v->x;
+        fx = v->x;
+    }
+    L.forward.x = fx;
     L.forward.y = v->y;
     L.forward.z = v->z;
-    if (actor->attach)
-        v = path_point_position(actor->attach);
-    else
+
+    if (actor->attach) {
+        v = (RwV3d *)path_point_position(actor->attach);
+        v3neg_copy(&L.neg_right, v);
+    } else {
         v = &actor->right;
-    L.neg_right.x = -v->x;
-    L.neg_right.y = -v->y;
-    L.neg_right.z = -v->z;
+        v3neg_copy(&L.neg_right, v);
+    }
 
     memset(&L.t, 0, 52);
     L.t.velocity_x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
@@ -95,39 +139,44 @@ void weapon_eject_shell(Weapon *weapon)
     L.t.velocity_z = (L.neg_right.z + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
     L.t.word8 = 0;
     L.t.spin = rand_float_range(-15.0f, 15.0f);
-    L.probe = L.pos;
+    v3copy(&L.probe, &L.pos);
     L.t.floor_height = collision_floor_height_below(&L.probe, 0, 10.0f);
-    L.t.word1 = -1;
     L.t.word11 = -1;
+    L.t.word1 = -1;
 
-    if ((int)flags >= 0) {
-        if (flags & 0x20) {
-            if (weapon->shell_kind == 0x71) {
+    if ((int)data->mode_flags >= 0) {
+        if (data->mode_flags & 0x20) {
+            if (data->shell_kind == 0x71) {
                 model = 0x77;
                 angle = 0.0f;
             } else {
                 angle = 90.0f;
                 model = 0x75;
             }
-        } else if (weapon->kind == 0x124) {
+        } else if (data->kind == 0x124) {
             model = 0x76;
             angle = 0.0f;
         } else {
             angle = 90.0f;
             model = 0x75;
         }
-    } else if (flags & 0x40) {
-        model = (weapon->shell_kind_alt == 0x71) ? 0x77 : 0x75;
+    } else if (data->mode_flags & 0x40) {
+        model = (data->shell_kind_alt == 0x71) ? 0x77 : 0x75;
     } else {
-        model = (weapon->kind == 0x124) ? 0x76 : 0x75;
+        model = (data->kind == 0x124) ? 0x76 : 0x75;
     }
-    L.t.model_id = (model == 0x75) ? 527 : 531;
+    if (model == 0x75) {
+        L.t.model_id = 527;
+    } else {
+        L.t.model_id = 531;
+    }
 
-    shell = actor_create(0x1b, 0, &L.pos, actor->attach ? (void *)path_point_position(actor->attach) : (void *)&actor->right, &L.t, 0, 0);
+    shell = actor_create(0x1b, 0, &L.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right, &L.t, 0, 0);
     actor_change_model(shell, model);
     actor_spin_x(shell, (int)(angle * 2048.0f / 360.0f));
     shell->flags |= 0x2000000;
-    shell->pos.x = L.pos.x;
-    shell->pos.y = L.pos.y;
-    shell->pos.z = L.pos.z;
+    pos = &shell->pos;
+    pos->x = L.pos.x;
+    pos->y = L.pos.y;
+    pos->z = L.pos.z;
 }
