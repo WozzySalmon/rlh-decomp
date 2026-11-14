@@ -4,7 +4,10 @@
     gate.py batch NNN              a batch's functions as they are now (a helper's list; ones that match are skipped);
                                    a batch named wNN is the writing run's (research/write-run/work.tsv, from 2026-11-11)
     gate.py self SRC [SRC ...]     a helper's own check of its files (quick, safe while others work)
-    gate.py check                  after they finish: everything below; exit 0 when nothing failed
+    gate.py check                  after they finish: everything below; exit 0 when nothing failed. Incremental
+                                   (2026-11-13): it builds and matches only the changed src files and the users
+                                   of a changed header, the rest keeping the snapshot's result; every file when a
+                                   checking tool changed since the snapshot, or with --full
     gate.py check --commit         then commits what passed (headers, then one commit per improved function, then
                                    the results), each with the helper's model named; push is left to the caller
     gate.py check --commit --lead MESSAGE
@@ -129,9 +132,40 @@ def match_all(files):
     return out
 
 
-def linkhash(path):
-    run([sys.executable, "scripts/linkhash.py", path])
+def linkhash(path, files=()):
+    run([sys.executable, "scripts/linkhash.py", path] + list(files))
     return read_hashes(path)
+
+
+# The tools whose change can move any file's result: when one differs from the snapshot's, `check` runs over
+# every file (2026-11-13: the incremental check).
+TOOLS = ("scripts/match_check.py", "scripts/linkhash.py", "scripts/swap_check.py", "scripts/build.sh",
+         "scripts/cmp.py", "scripts/verdict.py")
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+
+
+def tools_hash():
+    h = hashlib.sha256()
+    for p in TOOLS:
+        if os.path.exists(p):
+            h.update(p.encode() + b"\0" + open(p, "rb").read())
+    return h.hexdigest()
+
+
+def header_users(headers):
+    """The src files that include any of HEADERS (include/NAME.h), directly or through other headers."""
+    direct = {}
+    for p in glob.glob("include/*.h") + glob.glob("src/*.c"):
+        direct[p] = {"include/" + os.path.basename(m) for m in INCLUDE.findall(open(p, errors="replace").read())}
+    reach = set(headers)
+    grew = True
+    while grew:                           # headers that include a changed header count as changed
+        grew = False
+        for p, inc in direct.items():
+            if p.startswith("include/") and p not in reach and inc & reach:
+                reach.add(p)
+                grew = True
+    return {p for p, inc in direct.items() if p.startswith("src/") and inc & reach}
 
 
 def read_hashes(path):
@@ -181,7 +215,8 @@ def write_state(hd, match, names, hashes_from):
     os.makedirs(SNAP, exist_ok=True)
     if os.path.abspath(hashes_from) != os.path.abspath(os.path.join(SNAP, "linkhash.txt")):
         shutil.copyfile(hashes_from, os.path.join(SNAP, "linkhash.txt"))
-    state = {"head": hd, "match": match, "names": names, "root": root_files(), "port": port_state()}
+    state = {"head": hd, "match": match, "names": names, "root": root_files(), "port": port_state(),
+             "tools": tools_hash()}
     json.dump(state, open(os.path.join(SNAP, "state.json"), "w"), indent=0)
     return state
 
@@ -319,7 +354,7 @@ def swap(files):
     return r.returncode
 
 
-def check(commit, model, lead=None):
+def check(commit, model, lead=None, full=False):
     try:
         state = json.load(open(os.path.join(SNAP, "state.json")))
     except FileNotFoundError:
@@ -386,10 +421,27 @@ def check(commit, model, lead=None):
             fails.append(f"{f}: changed, but batch {b} has no results file (its helper didn't finish): "
                          "gate.py restore-unfinished")
 
-    print("linkhash (a few minutes)...", flush=True)
+    # Incremental (2026-11-13): only the changed src files and the users of a changed header are built and
+    # matched again; every other file keeps the snapshot's result. A change to a checking tool, or --full,
+    # checks everything.
     before_h = read_hashes(os.path.join(SNAP, "linkhash.txt"))
     after_path = os.path.join(SNAP, "linkhash-after.txt")
-    after_h = linkhash(after_path)
+    if state.get("tools") != tools_hash():
+        full = True
+        print("(a checking tool changed since the snapshot: every file is checked)")
+    affected = None if full else set(src_changed) | header_users({p for _, p in inc_changed})
+    if affected is None:
+        print("linkhash, every file (a few minutes)...", flush=True)
+        after_h = linkhash(after_path)
+    else:
+        print(f"linkhash, {len(affected)} file(s) the change can touch...", flush=True)
+        part_path = os.path.join(SNAP, "linkhash-part.txt")
+        after_h = dict(before_h)
+        if affected:
+            after_h.update(linkhash(part_path, sorted(f for f in affected if os.path.exists(f))))
+        with open(after_path, "w") as out:
+            for f in sorted(after_h):
+                out.write(f"{f} {after_h[f]}\n")
     rec = swaps()
     swapped = []
     for f, v in sorted(after_h.items()):
@@ -412,9 +464,16 @@ def check(commit, model, lead=None):
             fails.append(f"{f}: a new file with a NO MATCH verdict: a written function that doesn't match carries "
                          "no verdict (it is replay-checked: gate.py swap)")
 
-    print("match_check over every verdict file...", flush=True)
     files = verdict_files()
-    after = match_all(files)
+    if affected is None:
+        print("match_check over every verdict file...", flush=True)
+        after = match_all(files)
+    else:
+        part = [f for f in files if f in affected]
+        print(f"match_check over {len(part)} verdict file(s) the change can touch...", flush=True)
+        kept = set(files) - affected
+        after = {k: tuple(v) for k, v in state["match"].items() if k.split(" ")[0] in kept}
+        after.update(match_all(part))
     before = {k: (v[0], v[1] if v[0] == "NO MATCH" else None) for k, v in state["match"].items()}
     status = {}
     for key in sorted(set(before) | set(after)):
@@ -893,7 +952,7 @@ if __name__ == "__main__":
     elif cmd == "check":
         model = os.environ.get("GATE_MODEL", "DeepSeek V4.1 Flash")
         lead = rest[rest.index("--lead") + 1] if "--lead" in rest else None
-        sys.exit(check("--commit" in rest, model, lead))
+        sys.exit(check("--commit" in rest, model, lead, "--full" in rest))
     elif cmd == "self":
         sys.exit(self_check(rest))
     elif cmd == "batch":
