@@ -66,8 +66,13 @@ Check these first; each was rediscovered in many batches:
 
 ## The differences from pass 2's brief
 
-1. **Up to 40 match_check runs per function** (scratch builds and `scripts/cmp.py --show` don't count). Stop at
-   MATCH, or at 40, or sooner when it is clearly far off (over 100 words differ after 20 runs).
+1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
+   `scripts/cmp.py --show` don't count; 2026-11-13):
+   - **60 words or fewer differ:** up to 40 runs. Stop at MATCH, or at 40.
+   - **Over 60:** up to 15 runs. If it gets to 60 or fewer in those, it may go on to 40 runs in all. If not, stop
+     at 15, put it back, and write its main difference in your results' "Far off" section. The lead groups these
+     notes: when several functions share one cause, one helper studies that cause across all of them (as the VU0
+     distance shape above was found), instead of each batch spending 40 runs on it.
 2. **On MATCH:** `python3 scripts/verdict.py --adopt src/NAME.c --why "since ..."` (what made it match) writes the
    verdict on the first line. These files have no verdict yet; that is the command that gives one.
 3. **No match:** `cp build/pass2/rNNN/NAME.c.orig src/NAME.c`, exactly. Note in your results how close you got and
@@ -97,6 +102,10 @@ Check these first; each was rediscovered in many batches:
        ## Header changes for the lead
        (each: the header, the exact old and new line, what match_check said with it, and that the proposal is in
        build/pass2/rNNN/proposal/; or "none")
+
+       ## Far off
+       (each function you stopped at 15 runs, one line: `NAME: KIND: what keeps it far off`, KIND one of stack
+       frame, block order, register choice, inlined call, switch, loop shape, float, declaration, other; or "none")
 
        ## Lessons
        (a compiler behaviour you learned that would help on other functions; or "none")

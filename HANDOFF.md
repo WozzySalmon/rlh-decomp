@@ -402,6 +402,13 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   helpers once the OpenCode Go limit resets (2026-11-15). No replay checks in it (the owner, 2026-11-13): helpers
   use `match_check.py` only, and a header proposal that changes a non-matching file's code is dropped, not
   replay-checked (`research/replay-match/brief.md`, rules 4 and 6).
+- **Matching-run tooling (2026-11-13):** `gate.py check` is incremental (only changed files and the users of a
+  changed header are rebuilt and matched; `--full` for all; 2.5 s against 38 s); `collect` drops a declaration
+  line two trees both added to a header, and the gate fails on a global declared twice. Run limit: a function
+  over 60 words off gets 15 match_check runs, not 40; helpers list those in their results' "Far off" section as
+  `NAME: KIND: ...`. **The lead's step:** after each round, group the Far off lines by KIND and cause; for a
+  cause shared by several functions, launch one helper to study it across them and write the lesson into the
+  brief (the VU0 distance shape is the model), then give those functions to a later batch.
 - **Two more packet leaks of the frame_draw_world kind, both fixed:** `flashes_draw` (fld1: its frame 16 bytes
   short, then t1 left different for beam_draw_all). A helper's sample of a few replays missed both; only the
   gate's full `--reaching` run caught them. Never accept a SAME from a sample.

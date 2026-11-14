@@ -33,7 +33,10 @@ close to the original, with what still differs on its first line. **Your job: ch
    the order of statements or of declarations, a temporary variable kept or removed, a test written another
    way (`!=` vs `==`, a `goto`, a `do ... while`), a value kept in a variable instead of reloaded, signed vs
    unsigned, a cast, a loop's shape, an `if`/`else` arm's order. Change one thing at a time; keep what helps.
-3. Up to **40 match_check runs per function** (scratch builds don't count). Stop at MATCH, or at 40.
+3. **The run limit depends on how far off the function starts** (match_check runs; scratch builds don't count;
+   2026-11-13): 60 words or fewer differ, up to **40**; over 60, up to **15**, or 40 in all if it gets to 60 or
+   fewer in those. A function stopped at 15 goes in your results' "Far off" section: the lead groups these, and
+   when several share one cause, one helper studies that cause across all of them.
 4. Keep the best version (fewest differing words) as `src/NAME.c`. **If you ended no better than you started,
    put the saved file back exactly** (`cp build/pass2/NNN/NAME.c.orig src/NAME.c`).
 5. The code must stay a correct reading of what the function does, and must build (never BROKEN).
@@ -157,7 +160,7 @@ best version without the change.
 ## The first line of each file
 
 The first line states the verdict, after `NAME 0xADDRESS: `, and the gate checks it against match_check. Set it
-with `python3 scripts/verdict.py src/NAME.c` (it runs match_check itself; that run doesn't count toward the 40):
+with `python3 scripts/verdict.py src/NAME.c` (it runs match_check itself; that run doesn't count toward the limit):
 - on a new MATCH, add `--why "since ..."` (what made it match); it writes
   `byte for byte the original's (match_check.py: MATCH, DATE, since ...).` and prints the old reason it dropped:
   take any text about that reason out of the rest of the comment;
@@ -184,6 +187,10 @@ for something you didn't check against the disassembly.
        ## Header changes for the lead
        (each: the header, the exact old and new line, what match_check said with it, and that the proposal
        is in build/pass2/NNN/proposal/; or "none")
+
+       ## Far off
+       (each function you stopped at 15 runs, one line: `NAME: KIND: what keeps it far off`, KIND one of stack
+       frame, block order, register choice, inlined call, switch, loop shape, float, declaration, other; or "none")
 
        ## Lessons
        (a compiler behaviour you learned that would help on other functions; or "none")
