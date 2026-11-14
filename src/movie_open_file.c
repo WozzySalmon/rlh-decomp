@@ -1,6 +1,6 @@
-/* movie_open_file 0x159338: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 121 words, original 121; the original fills the delay slot of the CD test with the else store (branch likely); ours branches round it).
+/* movie_open_file 0x159338: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the IOP buffer size is 0x28010 (lui 2, ori 0x8010), not 0x8010; the C had the wrong size).
  * Opens the movie `name` on the disc through the CD stream: builds the cdrom0: path, restarts the stream (stop,
- * sync, disk-ready), allocates a 0x8010-byte IOP buffer and initialises the stream with it, looks the file up
+ * sync, disk-ready), allocates a 0x28010-byte IOP buffer (verified: lui 2, ori 0x8010) and initialises the stream with it, looks the file up
  * (without its "cdrom0:" prefix) and starts the stream at its first sector. When the lookup fails it prints the
  * CD error by name and hangs forever. Returns 1. Verified: disassembly and strings; the roles inferred. */
 #include "movie.h"
@@ -25,7 +25,7 @@ int movie_open_file(MovieFile *file, const char *name)
         file->cd_lsn = 0;
     } else
         file->cd_lsn = 1;
-    iop_buffer = sceSifAllocIopHeap(0x8010);
+    iop_buffer = sceSifAllocIopHeap(0x28010);
     file->iop_buffer = iop_buffer;
     sceCdStInit(80, 5, ((unsigned int)iop_buffer + 15) / 16 * 16);
     if (sceCdSearchFile(&file->cd_lsn, path + 7) == 0) {
