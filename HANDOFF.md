@@ -409,6 +409,15 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   `NAME: KIND: ...`. **The lead's step:** after each round, group the Far off lines by KIND and cause; for a
   cause shared by several functions, launch one helper to study it across them and write the lesson into the
   brief (the VU0 distance shape is the model), then give those functions to a later batch.
+- **2026-11-13, the permuter over every function within 60 words (fast search, 268 functions, 4.9 h):** 50 matched
+  in every word and are in src/ as matches (`9310cb1`; 1938 of 2126 verdict files match). Their changes are
+  nudges, marked `/* nudge: ... */`: temporaries, empty `do { } while (0)` blocks, store order, and three
+  return types (`effects_update`, `health_item_init`, `special_item_init` are void). `gs_reg_set` really
+  returns int, but declaring it so in hud.h changes frontend_draw, screen_quad_draw_textured and sparks_draw
+  (replay-checked, not matching), so beam_draw_all and fx_quads_draw cast the call instead; the same for
+  light_current_colour (light_set_ambience_colour) and RwRenderStateSet (overlay_atomic_render). **156 more came
+  closer:** their tries are in `research/permuter/tries/NAME.c` (the words off in each file's first line), the
+  matching run's helpers start from them.
 - **Two more packet leaks of the frame_draw_world kind, both fixed:** `flashes_draw` (fld1: its frame 16 bytes
   short, then t1 left different for beam_draw_all). A helper's sample of a few replays missed both; only the
   gate's full `--reaching` run caught them. Never accept a SAME from a sample.
