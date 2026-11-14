@@ -1,4 +1,4 @@
-/* boss_bfg_aim_at 0x10c958: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 90 words, original 90; the same instructions and registers, but the argument setup for tangent_points_to_circle_xz (a1 = from, f12 = y, a0 = &p1) is scheduled between the p2.y and p2.z stores, where the original has the three p2 stores first).
+/* boss_bfg_aim_at 0x10c958: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the p2.y load comes before z's and an empty asm memory barrier (nudge) after the p2.z store keeps the call's argument setup after the three p2 stores).
  * Writes into *out one of the two tangent points from the boss's position (the attach point's when attached) to the
  * circle at `to` of radius `y` (tangent_points_to_circle_xz, the second point being the boss's position, or the
  * attach matrix's row at +32, when attached): the one nearer to `ref` in the ground plane (x and z). Returns out
@@ -25,9 +25,10 @@ RwV3d *boss_bfg_aim_at(RwV3d *out, Creature *boss, RwV3d *from, RwV3d *to, float
         x = p->x;
         p2.x = x;
     }
-    z = p->z;
     p2.y = p->y;
+    z = p->z;
     p2.z = z;
+    asm volatile("" ::: "memory"); /* nudge: keeps the three p2 stores before the call's argument setup */
     tangent_points_to_circle_xz(&p1, from, &t1, &t2, y);
     d1.x = t1.x - to->x; d1.y = t1.y - to->y; d1.z = t1.z - to->z;
     d2.x = t2.x - to->x; d2.y = t2.y - to->y; d2.z = t2.z - to->z;
