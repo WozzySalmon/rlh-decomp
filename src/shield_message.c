@@ -1,4 +1,4 @@
-/* shield_message 0x130180: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 192 words, original 189; message 10 matches word for word (with the actor pinned in t1, as the original keeps it); what still differs: (1) message 33: each reply makes its own call, ours 3 words more, where the original's 34 path jumps into the 35 path's shared call; (2) message 114: the original tests its cases with a plain beq (case 1's float load after the branch), ours with beql and the load in the delay slot)
+/* shield_message 0x130180: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the function ends in one shared return 1 (the cases break out of the switch, the default returns 0) and case 33 keeps its two calls in if/else arms).
  * The shield's messages (verified: disassembly; roles inferred from the port's note and the data offsets). Data block (+0x168):
  * +0x18 maximum strength, +0x2c current strength, +0x28 a float copied to +0x34 while the strength is above 0 (else +0x34
  * is 0), +0x38 the owner actor, found by shield_update. Message 10 (damage; data[1] is the damage type): with no strength left it
@@ -81,7 +81,7 @@ int shield_message(Actor *self, Actor *sender, int message, void *data, void *re
         } else {
             actor_send_message(sender, actor, 35, 0, 0);
         }
-        return 1;
+        break;
     case 114:
         switch (*(int *)data) {
         case 0:
@@ -96,7 +96,9 @@ int shield_message(Actor *self, Actor *sender, int message, void *data, void *re
         default:
             return 0;
         }
-        return 1;
+        break;
+    default:
+        return 0;
     }
-    return 0;
+    return 1;
 }
