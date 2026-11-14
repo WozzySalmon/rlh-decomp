@@ -1,4 +1,4 @@
-/* sound_load_bank 0x15f6e8: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 265 words, original 265; every instruction is the original's but for register allocation: the original keeps the bank in s2, its registration-loop index in s1 and &sound_system in s0, ours keeps the bank in s1, the index in s0 and the block's address in s2 (and in a temp after the loop), so every use of those three differs; the frame, the calls and the schedule are the same)
+/* sound_load_bank 0x15f6e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/sound_load_bank.c)).
  * Loads a sound bank file into `bank` (verified: disassembly; names inferred). Mutes the master, opens `name`,
  * reads the 32-byte header (word 0 must be "SFX0", word 1 the version 1.8, else a message is formed and
  * sent to sound_status_error_callback; both failures return 0), reads the sample table (count << 5 bytes,
@@ -28,6 +28,7 @@ int sound_load_bank(const char *name, SfxBank *bank)
     int t;
     short left;
     short right;
+    SoundSystem *sys;
 
     sndcmd_set_master(0, 0);
     sound_rpc_flush_commands(0);
@@ -64,10 +65,12 @@ int sound_load_bank(const char *name, SfxBank *bank)
     info.word[3] = 1;
     for (i = 0; i < SYS(stream_count); i++)
         sndcmd_register_file_by_path(i, name, 0);
+    sys = &sound_system;   /* nudge: three of the four reads below go through this pointer, as in the original */
     sound_get_last_file_info(&info);
     sound_rpc_flush_commands(0);
     wait_vblank();
-    streams_bytes = SYS(group_a_count) * SYS(group_a_buffer) + SYS(group_b_count) * SYS(group_b_buffer);
+    streams_bytes = ((SoundSetup *)sys)->group_a_count * SYS(group_a_buffer)
+                  + ((SoundSetup *)sys)->group_b_count * ((SoundSetup *)sys)->group_b_buffer;
     for (i = 0; i < bank->count; i++) {
         if (!((bank->samples[i].position >> 24) & 1))
             sndcmd_register_sound_spu_address(bank->samples[i].id, (bank->samples[i].position & 0xffffff) + streams_bytes + 0x5010);
