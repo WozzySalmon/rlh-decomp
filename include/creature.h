@@ -244,7 +244,7 @@ typedef struct CreatureTrack {
 extern CreatureTrack creature_track AT(0x2b36c0);
 
 extern int creature_live_count AT(0x41118c);   /* creature_delete decrements it while above 0 (verified; role open) */
-extern float creature_vermin_value AT(0x2b4780);   /* a type 0x1f creature_init stores its type record's word +0x14 here (verified; role open) */
+extern float creature_vermin_value[3] AT_ABS(0x2b4778);   /* the three words at 0x2b4778; a type 0x1f creature_init stores its type record's word +0x14 in the last one, 0x2b4780 (verified; the other two and the role open) */
 
 #define CLIP_DIE 108   /* default death clip (verified: ch1-rules.md) */
 
