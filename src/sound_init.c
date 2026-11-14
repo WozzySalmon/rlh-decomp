@@ -1,4 +1,4 @@
-/* sound_init 0x15ead0: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 234 words, original 234; register choice only: the first stream loop's element size (56) and its sound_streams base are in each other's registers, and one address add's operands in the second loop are the other way round)
+/* sound_init 0x15ead0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the stream address is written as stream*56 + (int)sound_streams (offset first, in both group loops) and group A's stores are channel2 (channel+1), channel, buffer_base in that order).
  * Starts the sound system (verified: disassembly; names of the configuration fields inferred). With a null
  * configuration it only calls sound_reset. Else -5 if already initialised; clears the system block and copies
  * the configuration's fields into it (the doppler scale becomes 1.0 if it was 0 or less; the stream count is the
@@ -62,12 +62,12 @@ int sound_init(SoundSetup *config)
             address = 0x5010;
             sound_streams = sound_malloc(56 * SYS(stream_count));
             for (i = 0; i < SYS(group_a_count); i++) {
-                SoundStream *st = &sound_streams[stream];
+                SoundStream *st = (SoundStream *)(stream * 56 + (int)sound_streams);
 
                 st->flags = (int)(st->flags | 2) & -2;
-                st->buffer_base = address;
-                st->channel = channel;
                 st->channel2 = channel + 1;
+                st->channel = channel;
+                st->buffer_base = address;
                 sndcmd_stream_channel_buffers(channel, address, SYS(group_a_buffer));
                 channel += 2;
                 stream++;
@@ -80,7 +80,8 @@ int sound_init(SoundSetup *config)
                 not_kind = -3;
                 sndcmd_stream_channel_buffers(channel, address, SYS(group_b_buffer));
                 address += SYS(group_b_buffer);
-                st = &sound_streams[stream++];
+                st = (SoundStream *)(stream * 56 + (int)sound_streams);
+                stream++;
                 st->channel = channel;
                 st->flags = st->flags & not_claimed & not_kind;
                 channel++;
