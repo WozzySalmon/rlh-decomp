@@ -43,7 +43,7 @@ void item_draw_viewer(float scale, Actor *item, RwV3d *position, int a3);   /* 0
 int item_serialize(Actor *actor, int mode, char *buffer);         /* 0x1275f8 */
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x126bd0 */
 void health_item_update(Actor *actor);                            /* 0x126bc8 */
-int health_item_init(Actor *actor);                               /* 0x126c40 */
+void health_item_init(Actor *actor);                              /* 0x126c40 */
 Actor *item_template_find(int type);   /* 0x1b3f90 */
 
 /* The merge items (the port's weapon-merge pickups). */

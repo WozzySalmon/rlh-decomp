@@ -243,7 +243,7 @@ int effect_random_seed(int seed);                            /* 0x17caa8: return
 void effect_sine_table_init(void);                           /* 0x17cae8: fills particle_sin_table */
 void effects_unload_assets(void);                            /* 0x17d238 */
 int effect_follow_update(void);                              /* 0x17c310: returns 0 */
-int effects_update(float step);                              /* 0x17d3d8: returns 0 */
+void effects_update(float step);                             /* 0x17d3d8 */
 extern void *particle_pipeline AT(0x40f970);                /* the particles' RenderWare pipeline; 0 until particle_pipeline_create (verified use) */
 extern Ps2ClusterDef particle_cluster_user1 AT(0x413100);   /* copies of the library's user clusters, made by particle_pipeline_create (verified) */
 extern Ps2ClusterDef particle_cluster_user2 AT(0x413110);
