@@ -1,4 +1,4 @@
-/* effect_start 0x17c480: starts the effect with this id (the level's effect table, 0x3c-byte records: name at +0, id at +8) on an actor: made with the actor's section; then either follows the actor (a free slot in the follow table at 0x41e640; none free: the effect is stopped, 0) or is placed once at the actor's matrix (or a joint's, or the attachment's), its position replaced by `position` when given, scaled when scale > 1e-6. Returns the handle, 0 when the id is unknown or it can't start. */
+/* effect_start 0x17c480: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the found code sits inside the search loop (so its test and the handle return follow it), the actor's data block is one local (addiu t2,actor,360) and the follow slot one pointer; the actor is pinned to s2, which frees s1 for the handle). Starts the effect with this id (the level's effect table, 0x3c-byte records: name at +0, id at +8) on an actor: made with the actor's section; then either follows the actor (a free slot in the follow table at 0x41e640; none free: the effect is stopped, 0) or is placed once at the actor's matrix (or a joint's, or the attachment's), its position replaced by `position` when given, scaled when scale > 1e-6. Returns the handle, 0 when the id is unknown or it can't start. */
 #include "effect.h"
 #include "path.h"
 #include "system.h"
@@ -8,56 +8,69 @@
 
 int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint)
 {
-    int handle = 0;
-    int i;
+    int handle;
+    int i, j;
     RwMatrix frame, joint_matrix;
     RwMatrix *source;
+    char *data;
+    EffectFollow *slot;
+    /* nudge: the original keeps the actor in s2 and the handle in s1; without the pin the allocator prefers the
+     * actor in s1 (its priority, 3*10/67, beats the handle's, 4*18/188) and every other word follows it. */
+    register Actor *a asm("$18");
 
+    a = actor;
+    data = ACTOR_DATA(a);
+    i = 0;
+    handle = 0;
     if (effect_record_count <= 0 || id == 0)
-        return 0;
-    for (i = 0; i < effect_record_count; i++) {
-        if (effect_records[i].id == id)
-            break;
-    }
-    if (i >= effect_record_count)
-        return 0;
-    handle = effect_create(effect_records[i].name, ACTOR_SECTION(actor));
-    if (handle == 0) {
-        printf("[StartMPEffect]\tUnable to locate effect %d!\n", id);
-        return handle;
-    }
-    if (follow == 0) {
-        if (joint == 0 || actor_joint_world_matrix(actor, joint, &joint_matrix) == 0) {
-            source = ACTOR_MATRIX(actor);
-            if (actor->attach != 0)
-                source = (RwMatrix *)path_point_position(actor->attach);
-            frame_set_matrix(source, &frame);
-        } else {
-            frame_set_matrix(&joint_matrix, &frame);
+        goto out;
+    /* The found code sits inside the loop, at the loop body's fall-through; the loop's own test (i < count &&
+     * id != 0) is then emitted after it, before `out` (verified: the original's layout). */
+    for (; i < effect_record_count && id != 0; i++) {
+        if (effect_records[i].id == id) {
+            handle = effect_create(effect_records[i].name, ACTOR_FIELD(data, int, 4));
+            if (handle != 0) {
+                if (follow == 0) {
+                    if (joint != 0 && actor_joint_world_matrix(a, joint, &joint_matrix) != 0) {
+                        frame_set_matrix(&joint_matrix, &frame);
+                    } else {
+                        /* one load of the attachment, through a local (the original tests and passes one register) */
+                        int attach = a->attach;
+                        source = (attach != 0) ? (RwMatrix *)path_point_position(attach) : ACTOR_MATRIX(a);
+                        frame_set_matrix(source, &frame);
+                    }
+                    if (position != 0) {
+                        frame.pos = *position;
+                        RwMatrixUpdate(&frame);
+                    }
+                    effect_set_matrix(handle, &frame);
+                    if (scale > 1e-6)
+                        effect_set_scale(handle, scale);
+                    return handle;
+                }
+                for (j = 0; j < 64; j++) {
+                    if (!effect_follow[j].active)
+                        break;
+                }
+                if (j == 64) {
+                    debug_printf("[StartMPEffect]\tOut of effect proxies!!!  Tell Shaun to increase the max number...\n");
+                    effect_stop(handle, 1);
+                    return 0;
+                }
+                if (scale > 1e-6)
+                    effect_set_scale(handle, scale);
+                slot = &effect_follow[j];
+                slot->active = 1;
+                slot->actor = a;
+                slot->joint = joint;
+                slot->handle = handle;
+                break;
+            } else {
+                printf("[StartMPEffect]\tUnable to locate effect %d!\n", id);
+                goto out;
+            }
         }
-        if (position != 0) {
-            frame.pos = *position;
-            RwMatrixUpdate(&frame);
-        }
-        effect_set_matrix(handle, &frame);
-        if (scale > 1e-6)
-            effect_set_scale(handle, scale);
-        return handle;
     }
-    for (i = 0; i < 64; i++) {
-        if (!effect_follow[i].active)
-            break;
-    }
-    if (i == 64) {
-        debug_printf("[StartMPEffect]\tOut of effect proxies!!!  Tell Shaun to increase the max number...\n");
-        effect_stop(handle, 1);
-        return 0;
-    }
-    if (scale > 1e-6)
-        effect_set_scale(handle, scale);
-    effect_follow[i].active = 1;
-    effect_follow[i].actor = actor;
-    effect_follow[i].joint = joint;
-    effect_follow[i].handle = handle;
+out:
     return handle;
 }
