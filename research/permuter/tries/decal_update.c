@@ -1,6 +1,6 @@
-/* decal_update: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/decal_update.c has 5.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* decal_update: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/decal_update.c had 5 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void decal_update(void)
 {
   Decal *decal;

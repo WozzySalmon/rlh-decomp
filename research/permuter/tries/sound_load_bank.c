@@ -1,6 +1,6 @@
-/* sound_load_bank: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/sound_load_bank.c has 49.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* sound_load_bank: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/sound_load_bank.c had 49 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 int sound_load_bank(const char *name, SfxBank *bank)
 {
   SoundFileInfo info;
@@ -83,7 +83,7 @@ int sound_load_bank(const char *name, SfxBank *bank)
 
   sound_rpc_flush_commands(0);
   wait_vblank();
-  sndcmd_set_bank_spu_address(streams_bytes - -0x5010);
+  sndcmd_set_bank_spu_address(streams_bytes + 0x5010);
   sndcmd_set_file_window(0, ((unsigned int *) bank)[4], ((unsigned int *) bank)[2]);
   sound_stream_channel_start(0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0, 0);
   sound_rpc_flush_commands(0);

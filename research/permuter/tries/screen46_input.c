@@ -1,6 +1,6 @@
-/* screen46_input: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/screen46_input.c has 57.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* screen46_input: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/screen46_input.c had 57 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void screen46_input(void)
 {
   switch (card_prompt_state.style)

@@ -1,6 +1,6 @@
-/* pad_clear_button_state: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/pad_clear_button_state.c has 6.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* pad_clear_button_state: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/pad_clear_button_state.c had 6 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void pad_clear_button_state(int port)
 {
   PadPort *p = &pad_ports[port];

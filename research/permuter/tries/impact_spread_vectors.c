@@ -1,6 +1,6 @@
-/* impact_spread_vectors: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/impact_spread_vectors.c has 29.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* impact_spread_vectors: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/impact_spread_vectors.c had 29 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void impact_spread_vectors(RwV3d *axis, RwV3d *a, RwV3d *b, float degrees)
 {
   float new_var;

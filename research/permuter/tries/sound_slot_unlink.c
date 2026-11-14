@@ -1,12 +1,12 @@
-/* sound_slot_unlink: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/sound_slot_unlink.c has 25.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* sound_slot_unlink: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/sound_slot_unlink.c had 25 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void sound_slot_unlink(ActiveSound *s)
 {
   ActiveSound *next = s->next;
-  ActiveSound *prev;
+  ActiveSound *prev = s->prev;
   int group;
-  if (s->next)
+  if (next)
   {
     next->prev = s->prev;
   }

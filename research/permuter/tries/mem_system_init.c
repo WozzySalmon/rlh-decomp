@@ -1,6 +1,6 @@
-/* mem_system_init: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/mem_system_init.c has 59.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* mem_system_init: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/mem_system_init.c had 59 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void mem_system_init(int create_layers)
 {
   unsigned int n;
@@ -21,10 +21,10 @@ void mem_system_init(int create_layers)
   ((unsigned int *) state)[1] = (unsigned int) block;
   state->main_heap = block;
   mem_heap_init(block, ((unsigned int *) state)[2] - 16384);
-  state->total_used = ((unsigned int *) (&mem_state))[1];
+  state->total_used = ((unsigned int *) state)[1];
   if (create_layers)
   {
-    unsigned int *peak = &(&mem_state)->peak[0];
+    unsigned int *peak = &state->peak[0];
     int *sizes = &heap_state[0];
     for (i = 0; i < 7; i++, peak++, sizes++)
     {

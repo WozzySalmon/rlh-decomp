@@ -1,6 +1,6 @@
-/* game_over_set_state: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/game_over_set_state.c has 5.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* game_over_set_state: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/game_over_set_state.c had 5 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void game_over_set_state(int r, int g, int b, int frames, int alpha, int hold, int a6)
 {
   int new_var3;
