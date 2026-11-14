@@ -1,4 +1,5 @@
-/* boss57_run_attack 0x1082f0: boss 0x57's run attack. Runs clip 42 at the
+/* boss57_run_attack 0x1082f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the length is boss.h's boss_vu0_length_in_place over the hit record's own aligned slot (copy of dir, no separate temporary), the forward's x is loaded in each arm of the attach test (pinned $f1), the forward is copied before a memory barrier, and the gun scale is read off the kind's record base).
+ * Boss 0x57's run attack. Runs clip 42 at the
  * speed of its armour record's word +0x08; on the upper clip's frame 14, if
  * the controlled actor is closer than 3x the boss's scale and in front of
  * it (dot of the boss's forward with the unit direction to it above 0.2),
@@ -8,14 +9,18 @@
 #include "attach.h"
 #include "gameplay.h"
 #include "creature_update.h"
+#include "boss.h"
 
 void boss57_run_attack(Creature *creature)
 {
     Actor *player;
     RwV3d a, b, fwd, dir, *p;
     RwMatrix *m;
-    CreatureHit hit;
+    CreatureHit hit __attribute__((aligned(16)));
+    RwV3d *tv;
+    float *d = (float *)ACTOR_DATA(creature);
     float len, range, dot;
+    register float fx asm("$f1");   /* nudge: the original loads the forward's x into $f1 (the load sits in each arm, no call after it) */
     int in_reach;
 
     actor_step_run_clip((Actor *)creature, 42, creature->armor->field_08);
@@ -27,16 +32,21 @@ void boss57_run_attack(Creature *creature)
     p = player->attach ? actor_target_position(player->attach) : &player->pos;
     b.x = p->x; b.y = p->y; b.z = p->z;
     if (creature->attach) {
-        m = path_point_position(creature->attach);
-        p = &m->at;
+        p = &path_point_position(creature->attach)->at;
+        fx = p->x;
     } else {
         p = &((Actor *)creature)->forward;
+        fx = p->x;
     }
-    fwd.x = p->x; fwd.y = p->y; fwd.z = p->z;
+    fwd.x = fx;
+    fwd.y = p->y; fwd.z = p->z;
+    asm volatile("" ::: "memory");   /* nudge: keeps the three loads of the forward together, before the direction maths, as the original has them */
     dir.x = b.x - a.x;
     dir.y = b.y - a.y;
     dir.z = b.z - a.z;
-    len = vu0_sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    tv = (RwV3d *)&hit;
+    tv->x = dir.x; tv->y = dir.y; tv->z = dir.z;
+    len = boss_vu0_length_in_place(tv);
     dir.x = dir.x / len;
     dir.y = dir.y / len;
     dir.z = dir.z / len;
@@ -50,7 +60,7 @@ void boss57_run_attack(Creature *creature)
         hit.type = 12;
         hit.joint = 0;
         actor_send_message(controlled_actor, (Actor *)creature, 10, (int)&hit, 0);
-        hit.damage = (int)(creature->gun_damage_scale * 20.0f + 0.5f);
+        hit.damage = (int)(d[41] * 20.0f + 0.5f);
         hit.type = 0;
         hit.joint = 0;
         actor_send_message(controlled_actor, (Actor *)creature, 10, (int)&hit, 0);
