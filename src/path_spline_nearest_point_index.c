@@ -4,7 +4,10 @@
  * copies that point to `out` if given (verified). */
 #include "path.h"
 
-float path_spline_nearest_point_index(RwV3d *pos, int spline, RwV3d *out)
+/* `limit` is the fourth parameter the original's callers pass (camera_setup gives
+ * it the camera's distance); no path of it reads the value (verified: every word
+ * matches without a use of $f12, match_check.py). */
+float path_spline_nearest_point_index(RwV3d *pos, int spline, RwV3d *out, float limit)
 {
     Spline *s = &camera_spline_table[spline];
     int best_index = 0, i;
