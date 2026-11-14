@@ -73,9 +73,13 @@ Check these first; each was rediscovered in many batches:
 3. **No match:** `cp build/pass2/rNNN/NAME.c.orig src/NAME.c`, exactly. Note in your results how close you got and
    what was left: the next pass starts from that.
 4. A header change that makes one match goes to the lead as a proposal (pass 2's "When a header is the problem",
-   with `build/pass2/rNNN/proposal/`). **A proposal must not change what any function does**; the lead rechecks
-   every replay-checked file whose code it changes.
+   with `build/pass2/rNNN/proposal/`). **A proposal must not change the compiled code of any file that doesn't
+   match** (files that match, or match with it, are fine): the lead drops a proposal that does, rather than
+   replay-check it (the owner, 2026-11-13).
 5. Your results file is `research/replay-match/results/rNNN.md`.
+6. **Never run `scripts/swap_check.py`** (the owner, 2026-11-13: the replay checks overloaded the machine). A byte
+   match needs no replay, and a file that doesn't match goes back as it was, so nothing in this run needs one.
+   `match_check.py` is the only check you run.
 
 ## Before you reply
 
