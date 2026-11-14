@@ -1,4 +1,4 @@
-/* overlay_atomic_render 0x183c70: draws an atomic through the overlay pipeline: records the record to draw, swaps the overlay pipeline into the atomic, sets render state 20, calls the atomic's own render function and puts its pipeline back; returns 0 (verified). */
+/* overlay_atomic_render 0x183c70: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/overlay_atomic_render.c)). Draws an atomic through the overlay pipeline: records the record to draw, swaps the overlay pipeline into the atomic, sets render state 20, calls the atomic's own render function and puts its pipeline back; returns 0 (verified). */
 #include "overlay.h"
 
 int overlay_atomic_render(RpAtomic *atomic, OverlayFlashes *source)
@@ -7,7 +7,7 @@ int overlay_atomic_render(RpAtomic *atomic, OverlayFlashes *source)
 
     overlay_source = source;
     atomic->pipeline = overlay_pipeline;
-    RwRenderStateSet(20, 1);
+    ((void (*)(int, int))RwRenderStateSet)(20, 1);   /* nudge: called as a function with no result, as the original does */
     atomic->render(atomic);
     atomic->pipeline = saved;
     return 0;
