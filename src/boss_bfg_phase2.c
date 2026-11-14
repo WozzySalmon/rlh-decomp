@@ -1,4 +1,4 @@
-/* boss_bfg_phase2 0x10d9f0: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 716 words, original 716; the states, calls, constants and frame layout match, and so do the shared reset block of states 26 and 27 and state 25's clip test; what differs is where the scheduler puts a few loads and stores: state 0's last three stores, state 16's aim-at copy of the target position, the cfc2 result of the three distance copies (a0 here, v0 in the original), and state 39's direction block and last_pos stores).
+/* boss_bfg_phase2 0x10d9f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since a two-statement empty-asm dependency makes the aim-at copy's z load wait for the y store, the distance copies' root goes to the register of their first operand, the hit block is plain frame ints, last_pos is stored through a pointer, the length copy's pointer is pinned to a1, and state 0's health floor is computed before the stores).
  * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -58,15 +58,17 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
 {
     float *tb = t + 4;
     float r;
-    int q;   /* the root's bits on their way to the FPU (a separate output: "+r" on t made GCC 2.9's reload fail
-                in the normal build when the header text above it changed, 2026-11-09) */
+    int q;   /* the root's bits on their way to the FPU: an output tied to t ("1"(t)), so cfc2 writes into t's own
+                register as the original does (a separate early-clobber output took another register; a read-write
+                operand on t made GCC 2.9's reload fail in the normal build when the header text above it changed,
+                2026-11-09) */
 
     s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
     s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
     t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
     t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
     __asm__ __volatile__(
-        "lqc2 $vf4, 0(%2)\n\t"
+        "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%3)\n\t"
         "vsub.xyz $vf5, $vf5, $vf4\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -76,18 +78,20 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
         "vwaitq\n\t"
         "cfc2 %1, $vi22\n\t"
         "mtc1 %1, %0"
-        : "=f"(r), "=&r"(q) : "r"(t), "r"(tb) : "memory");
+        : "=f"(r), "=r"(q) : "1"(t), "r"(tb) : "memory");
     return r;
 }
 
 static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 {
     float r;
-    RwV3d *tt = t;
+    int q;
+    /* nudge: t in a1 as the original keeps it (a plain pointer folds into sp+80, and then the stores and the reload of z differ) */
+    register RwV3d *tt asm("$5") = t;
 
-    t->x = v->x; t->y = v->y; t->z = v->z;
+    tt->x = v->x; tt->y = v->y; tt->z = v->z;
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -95,7 +99,7 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
         "vwaitq\n\t"
         "cfc2 %1, $vi22\n\t"
         "mtc1 %1, %0"
-        : "=f"(r), "+r"(tt) : : "memory");
+        : "=f"(r), "=&r"(q) : "r"(tt) : "memory");
     return r;
 }
 
@@ -117,10 +121,13 @@ int boss_bfg_phase2(Creature *creature)
     case 0:
         self->flags &= 0xfeffffff;
         *(int *)(block + 0xf0) = 16;
-        boss_bfg2_health_floor = ACTOR_HEALTH(self) - 1500;
+        {
+        int fl = ACTOR_HEALTH(self) - 1500;
         boss_bfg_target = controlled_actor;
         boss_bfg2_move_timer = 5.0f;
         boss_bfg2_phase_timer = 30.0f;
+        boss_bfg2_health_floor = fl;
+        }
         boss_bfg2_aim_mode = rand_bell() < 0.0f ? 1 : 2;
         send_message(*(Actor **)(block + 0x74), self, 141, (int)&boss_bfg2_aim_mode, 0);
         /* fall through */
@@ -148,9 +155,13 @@ int boss_bfg_phase2(Creature *creature)
                 COPY_POS(32, boss_nearest_target);
                 COPY_POS(48, controlled_actor);
                 boss_bfg_aim_at(V(64), creature, V(32), V(48), *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
-                /* y, x, z rather than x, y, z: this order is what makes GCC fill the jump's delay slot with the z
-                 * store and keep the end test's health load in this block, as the original's code has it (verified). */
-                { RwV3d *mt_ = &MOVE_TARGET(self); mt_->y = frame[17]; mt_->x = frame[16]; mt_->z = frame[18]; }
+                /* nudge: the two empty asm statements make the z load wait for the y store (a plain x, y, z copy hoists
+                 * the z load above the stores, and GCC then drops the end test's health load out of this block); they
+                 * emit no instruction (the output is declared but never written, so the load re-reads the same word). */
+                { RwV3d *mt_ = &MOVE_TARGET(self); mt_->x = frame[16]; mt_->y = frame[17];
+                  __asm__("" : "=m"(frame[18]) : "m"(mt_->y));
+                  __asm__("" : "=m"(frame[18]) : "m"(frame[18]));
+                  mt_->z = frame[18]; }
             }
         } else if (boss_bfg2_phase_timer <= 0.0f || !(boss_bfg2_health_floor < ACTOR_HEALTH(self))) {
             *(int *)(block + 0xf0) = 25;
@@ -213,18 +224,16 @@ bfg2_reset:
         actor_turn_toward_point(self, V(48), 0);
         if (actor_clip_on_event_frame(self)) {
             if (({ float *t_ = (float *)V(112); distance_slots(V(32), V(48), V(64), V(80), t_); }) < 4.0f) {
-                int *hit = (int *)V(64);
-
-                hit[0] = 2;
-                hit[1] = 12;
-                hit[2] = 0;
-                send_message(controlled_actor, self, 10, (int)hit, 0);
+                ((int *)frame)[16] = 2;
+                ((int *)frame)[17] = 12;
+                ((int *)frame)[18] = 0;
+                send_message(controlled_actor, self, 10, (int)((char *)frame + 64), 0);
             }
         } else {
             send_message(controlled_actor, self, 113, (int)((char *)frame + 144), 0);
             if (*(int *)((char *)frame + 144) != 0) {
-                V(64)->y = V(48)->y - V(32)->y;   /* the original's store order, for its scheduler's layout */
                 V(64)->x = V(48)->x - V(32)->x;
+                V(64)->y = V(48)->y - V(32)->y;
                 V(64)->z = V(48)->z - V(32)->z;
                 dist = length_slots(V(64), V(80));
                 if (dist < 4.0f) {
@@ -236,9 +245,7 @@ bfg2_reset:
                     V(80)->x = V(48)->x + V(64)->x;
                     V(80)->y = V(48)->y + V(64)->y;
                     V(80)->z = V(48)->z + V(64)->z;
-                    controlled_actor->last_pos.x = V(48)->x;
-                    controlled_actor->last_pos.y = V(48)->y;
-                    controlled_actor->last_pos.z = V(48)->z;
+                    { RwV3d *lp = &controlled_actor->last_pos; lp->x = V(48)->x; lp->y = V(48)->y; lp->z = V(48)->z; }
                     actor_set_body_position(controlled_actor, V(80));
                     controlled_actor->flags2 |= 0x40000;
                     break;
