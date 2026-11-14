@@ -1,7 +1,8 @@
-/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 127 words differ, ours 159 words, original 155; GCSE hoists the loop test `to_demux < 5` into the demux arm and keeps it in a callee-saved register, which the original did not; registers and the ring base hoist follow from that).
+/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 108 words differ, ours 157 words, original 155; GCSE hoists the loop test `to_demux < 5` into the demux arm and keeps it in a callee-saved register, which the original did not; registers and the ring base hoist follow from that).
  * The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass and, when a button in the
  * allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks the decoder to stop; fills
- * the file ring from the file in 64 KB reads; hands the stored bytes to sceMpegDemuxPss; pumps the soundtrack; and
+ * the file ring from the file in 64 KB reads; yields to the other threads (thread_yield) every pass, read or not
+ * (verified: the branch past the read lands on the call; the C yielded only after a read until 2026-11-14); hands the stored bytes to sceMpegDemuxPss; pumps the soundtrack; and
  * when the frame queue is full and the soundtrack ring is full for the first time, waits for the GS field and starts
  * the soundtrack. Runs until the file's bytes are all demuxed or the decoder has finished (state 3), then waits for
  * the decoder to drain and clears the play flags and closes the soundtrack. Returns 1. */
@@ -24,6 +25,8 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
     int free_bytes;
     int stored;
     int n;
+    int now;
+    int pressed;
 
     mask = 0x800;
     if (game_state == 0)
@@ -37,19 +40,20 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
             movie_result = ((pad[2] << 8) | pad[3]) ^ 0xffff;
         else
             movie_result = 0;
-        if ((previous ^ movie_result) & movie_result & mask) {
-            previous = movie_result;
+        now = movie_result;
+        pressed = (previous ^ now) & now & mask;
+        previous = now;
+        if (pressed) {
             if (mpeg->field_08 >= 11)
                 movie_state_set_stop_requested(&movie_mpeg_state);
         }
-        previous = movie_result;
         free_bytes = ring_buffer_write_span(ring, &span);
         if (to_read > 0 && free_bytes > 0xffff) {
             n = movie_read_data(file, span, 0x10000);
             to_read -= n;
             ring_buffer_commit(ring, n);
-            thread_yield();
         }
+        thread_yield();
         stored = ring_buffer_read_span(ring, &read_span);
         if (stored > 0) {
             n = sceMpegDemuxPss(mpeg, read_span, stored, ring->data, ring->size);
