@@ -9,6 +9,10 @@ results file), drops those of the batches never run (r189 to r442 of the first l
 numbered after the last batch ever listed, for every function that doesn't match (replays-part, replays-all and
 unchecked), closest first, leaving out those decomp-permuter is still on (build/permuter's rows that came closer:
 their batches come after it, from its tries). Run `scripts/status.py` first.
+
+--permuter (2026-11-14, after the permuter's second run): keeps every row as it is (batches still running keep
+their numbers) and appends batches for the functions --more left out: those the permuter came closer on that still
+don't match and are in no batch yet. Their helpers start from research/permuter/tries/NAME.c.
 """
 import csv
 import os
@@ -19,11 +23,23 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 WORK = os.path.join(HERE, "work.tsv")
 HEAD = "batch\tname\tfile\twords_differ\tbytes\tinstructions_run\tcited\tpart\n"
 more = "--more" in sys.argv[1:]
-states = ("replays-part", "replays-all", "unchecked") if more else ("replays-part",)
+permuter_only = "--permuter" in sys.argv[1:]
+states = ("replays-part", "replays-all", "unchecked") if more or permuter_only else ("replays-part",)
 rows = [r for r in csv.DictReader(open(os.path.join(REPO, "build", "status.tsv")), delimiter="\t")
         if r["state"] in states and r["words_differ"]]
 first = 1
-if more:
+if permuter_only:
+    old = [line.rstrip("\n").split("\t") for line in open(WORK)][1:]
+    first = max(int(f[0][1:]) for f in old) + 1
+    listed = {f[1] for f in old}
+    kept = old
+    closer = set()
+    for r in csv.DictReader(open(os.path.join(REPO, "build", "permuter", "results.tsv")), delimiter="\t"):
+        b, a = r.get("words_before", ""), r.get("words_best", "")
+        if b.isdigit() and a.isdigit() and 0 < int(a) < int(b):
+            closer.add(r["name"])
+    rows = [r for r in rows if r["name"] in closer and r["name"] not in listed]
+elif more:
     old = [line.rstrip("\n").split("\t") for line in open(WORK)][1:]
     first = max(int(f[0][1:]) for f in old) + 1
     done = {f[0] for f in old if os.path.exists(os.path.join(HERE, "results", f[0] + ".md"))}
@@ -49,10 +65,10 @@ if cur:
     batches.append(cur)
 with open(WORK, "w") as f:
     f.write(HEAD)
-    if more:
+    if more or permuter_only:
         f.writelines("\t".join(k) + "\n" for k in kept)
     for i, batch in enumerate(batches, first):
         for r in batch:
             f.write(f"r{i:03d}\t{r['name']}\t{r['file']}\t{r['words_differ']}\t{r['bytes']}\t"
                     f"{r['ran']} of {r['instructions']}\t{r['cited']}\t{r['part'] or r['state']}\n")
-print(f"{len(rows)} functions in {len(batches)} batches" + (f", r{first:03d} to r{first + len(batches) - 1:03d}" if more else ""))
+print(f"{len(rows)} functions in {len(batches)} batches" + (f", r{first:03d} to r{first + len(batches) - 1:03d}" if more or permuter_only else ""))
