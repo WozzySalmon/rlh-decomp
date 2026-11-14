@@ -1,4 +1,4 @@
-/* lightning_segment_hit 0x1d3620: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 78 words, original 78; one branch target: when the ray hits, the original's bnel goes to the arm's closing branch (+0xb8), ours straight to the end (+0x114)). Returns 0. Finds what a lightning segment strikes: the nearest actor on start -> end (mask 26, limit 2.0), written to *hit with its point; then a ray from start to that point against the world, and if it hits, *hit is cleared; with no actor, a ray start -> end fills point and normal (verified from the words; roles inferred). */
+/* lightning_segment_hit 0x1d3620: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the no-hit arm tests the ray's result and returns 0 either way (if (trace(...)) return 0; return 0;): the two arms' returns are then not shared, and the hit arm's skip branch goes to its closing jump as the original's does). Returns 0. Finds what a lightning segment strikes: the nearest actor on start -> end (mask 26, limit 2.0), written to *hit with its point; then a ray from start to that point against the world, and if it hits, *hit is cleared; with no actor, a ray start -> end fills point and normal (verified from the words; roles inferred). */
 #include "lightning.h"
 #include "camera_actor.h"
 #include "collision.h"
@@ -29,7 +29,10 @@ int lightning_segment_hit(Actor *actor, RwV3d *start, RwV3d *end, Actor **hit, R
         a.x = end->x;
         a.y = end->y;
         a.z = end->z;
-        collision_trace_ray_surface(&b, &a, point, normal, 0, &surface, 1, -1);
+        /* The result is tested and both ways return 0: this shape (and not a bare call) keeps the reorder pass from
+         * sharing the two arms' `return 0` and sending the hit arm's skip branch past its closing jump. */
+        if (collision_trace_ray_surface(&b, &a, point, normal, 0, &surface, 1, -1))
+            return 0;
         return 0;
     }
 }
