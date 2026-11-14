@@ -4,11 +4,6 @@
  * cheat_weapon_held does (inferred from the words). */
 #include "inventory.h"
 
-struct ItemAndWeaponTables {
-    Weapon *items[INVENTORY_ITEM_SLOTS];
-    Weapon *weapons[WEAPON_TYPE_COUNT];
-};
-
 Weapon *inventory_take_into_slot(Weapon *item, int slot)
 {
     Weapon *taken = inventory_take(item);

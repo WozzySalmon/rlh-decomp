@@ -6,11 +6,6 @@
  * (one base register, the field's 160 in the load). */
 #include "inventory.h"
 
-struct ItemAndWeaponTables {
-    Weapon *items[INVENTORY_ITEM_SLOTS];
-    Weapon *weapons[WEAPON_TYPE_COUNT];
-};
-
 int cheat_weapon_held(int index)
 {
     struct ItemAndWeaponTables *tables = (struct ItemAndWeaponTables *)item_table;
