@@ -398,9 +398,9 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   reach, 193 written but unchecked (the replays don't reach them and they don't match), 0 not written.
 - **The owner's end goal (2026-11-13, `AGENTS.md`):** every function byte-matched. Next: the matching run over
   the ~800 that don't match (the 193 unchecked, the 405 checked in part, the 208 replays-all), on DeepSeek
-  helpers once the OpenCode Go limit resets (2026-11-15), about 6 at a time: more than that and pi's load
-  (~100 on 24 threads with 12 helpers each running `swap_check.py`) made replay checks take 2+ hours. Matching
-  helpers use `match_check.py` only; the gate runs `swap_check.py` for a changed file that doesn't match.
+  helpers once the OpenCode Go limit resets (2026-11-15). No replay checks in it (the owner, 2026-11-13): helpers
+  use `match_check.py` only, and a header proposal that changes a non-matching file's code is dropped, not
+  replay-checked (`research/replay-match/brief.md`, rules 4 and 6).
 - **Two more packet leaks of the frame_draw_world kind, both fixed:** `flashes_draw` (fld1: its frame 16 bytes
   short, then t1 left different for beam_draw_all). A helper's sample of a few replays missed both; only the
   gate's full `--reaching` run caught them. Never accept a SAME from a sample.
