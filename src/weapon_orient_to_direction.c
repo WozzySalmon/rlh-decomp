@@ -1,18 +1,31 @@
-/* weapon_orient_to_direction 0x14bf20: turns the actor so its forward axis is `direction`: the first
+/* weapon_orient_to_direction 0x14bf20: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 unit vector is inline in the body with the buffer's address in a register (an asm taking the pointer plus the buffer as +m), the first axis is negated in place, and the three rows are copied through an inline pointer copy).
+ * Turns the actor so its forward axis is `direction`: the first
  * axis is the unit (-z, 0, x) of the direction, the second the cross product of that with the
  * direction, matrix_from_axes builds the three rows from them, and they replace the actor's right, up
  * and forward (verified from the disassembly). */
 #include "ammo.h"
 #include "maths.h"
 
-/* unit vector on VU0 (vrsqrt), as the original does inline (verified) */
-static void unit_vector(RwV3d *v)
+static inline void v3_copy(RwV3d *d, RwV3d *s)
 {
-    float t[4] __attribute__((aligned(16)));
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
 
-    t[0] = v->x; t[1] = v->y; t[2] = v->z;
+void weapon_orient_to_direction(Actor *actor, RwV3d *direction)
+{
+    RwV3d cross, side;
+    float t[4] __attribute__((aligned(16)));
+    RwMatrix m;
+    float *p = t;      /* the unit vector runs on VU0 (vrsqrt), inline as in the original (verified) */
+
+    side.x = -direction->z;
+    side.y = 0.0f;
+    side.z = direction->x;
+    p[0] = side.x; p[1] = side.y; p[2] = side.z;
     __asm__ __volatile__(
-        "lqc2 $vf5, %0\n\t"
+        "lqc2 $vf5, 0(%1)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -20,29 +33,17 @@ static void unit_vector(RwV3d *v)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, %0\n\t"
-        : "+m"(t));
-    v->x = t[0]; v->y = t[1]; v->z = t[2];
-}
-
-void weapon_orient_to_direction(Actor *actor, RwV3d *direction)
-{
-    RwV3d side, minus_side, cross;
-    RwMatrix m;
-    float dx = direction->x, dy = direction->y, dz = direction->z;
-
-    side.x = -dz;
-    side.y = 0.0f;
-    side.z = dx;
-    unit_vector(&side);
-    cross.x = side.y * dz - side.z * dy;
-    cross.y = side.z * dx - side.x * dz;
-    cross.z = side.x * dy - side.y * dx;
-    minus_side.x = -side.x;
-    minus_side.y = -side.y;
-    minus_side.z = -side.z;
-    matrix_from_axes(&m, &minus_side, &cross, direction);
-    actor->right.x = m.right.x; actor->right.y = m.right.y; actor->right.z = m.right.z;
-    actor->up.x = m.up.x; actor->up.y = m.up.y; actor->up.z = m.up.z;
-    actor->forward.x = m.at.x; actor->forward.y = m.at.y; actor->forward.z = m.at.z;
+        "sqc2 $vf5, 0(%1)\n\t"
+        : "+m"(t) : "r"(p));
+    side.x = p[0]; side.y = p[1]; side.z = p[2];
+    cross.x = side.y * direction->z - side.z * direction->y;
+    cross.y = side.z * direction->x - side.x * direction->z;
+    cross.z = side.x * direction->y - side.y * direction->x;
+    side.x = -side.x;
+    side.y = -side.y;
+    side.z = -side.z;
+    matrix_from_axes(&m, &side, &cross, direction);
+    v3_copy(&actor->right, &m.right);
+    v3_copy(&actor->up, &m.up);
+    v3_copy(&actor->forward, &m.at);
 }
