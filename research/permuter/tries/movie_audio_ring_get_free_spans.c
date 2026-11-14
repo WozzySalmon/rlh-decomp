@@ -1,8 +1,9 @@
-/* movie_audio_ring_get_free_spans: decomp-permuter's try (2026-11-13): 11 words differ from the original's, where src/movie_audio_ring_get_free_spans.c has 13.
+/* movie_audio_ring_get_free_spans: decomp-permuter's try (2026-11-14): 8 words differ from the original's, where src/movie_audio_ring_get_free_spans.c has 13.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, int *n2)
 {
+  int new_var;
   int fill;
   int write_pos;
   int avail;
@@ -33,9 +34,10 @@ void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, i
     else
     {
       *n1 = to_end;
-      *p1 = ring + write_pos;
+      *p1 = (avail = ring + write_pos);
+      new_var = avail - (m->ring_size - m->write_pos);
       *p2 = m->ring_data;
-      *n2 = avail - (m->ring_size - m->write_pos);
+      *n2 = new_var;
     }
   }
 }

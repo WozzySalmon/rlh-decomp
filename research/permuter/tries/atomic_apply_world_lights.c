@@ -1,4 +1,4 @@
-/* atomic_apply_world_lights: decomp-permuter's try (2026-11-13): 38 words differ from the original's, where src/atomic_apply_world_lights.c has 39.
+/* atomic_apply_world_lights: decomp-permuter's try (2026-11-14): 26 words differ from the original's, where src/atomic_apply_world_lights.c has 39.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
@@ -8,6 +8,7 @@ void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
   float new_var;
   RpGeometry *geometry;
   MeshHeader *mesh;
+  void *new_var2;
   float scale;
   float inverse_scale;
   float sum;
@@ -16,7 +17,8 @@ void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
     return;
   }
   geometry = atomic->geometry;
-  ltm = RwFrameGetLTM(atomic->frame);
+  new_var2 = atomic->frame;
+  ltm = RwFrameGetLTM(new_var2);
   RwMatrixInvert(&inverse, ltm);
   new_var = inverse.at.x;
   if ((ltm->flags & 3) == 3)
@@ -26,9 +28,17 @@ void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
   }
   else
   {
-    sum = ((new_var * new_var) + (inverse.at.y * inverse.at.y)) + (inverse.at.z * inverse.at.z);
-    asm("sqrt.s %0, %1" : "=f"(scale) : "f"(sum));
-    inverse_scale = scale;
+    if (&inverse)
+    {
+      sum = ((new_var * new_var) + (inverse.at.y * inverse.at.y)) + (inverse.at.z * inverse.at.z);
+ do { asm("sqrt.s %0, %1" : "=f"(scale) : "f"(sum)); inverse_scale = scale; } while (0);
+    }
+    else
+    {
+      sum = ((new_var * new_var) + (inverse.at.y * inverse.at.y)) + (inverse.at.z * inverse.at.z);
+      asm("sqrt.s %0, %1" : "=f"(scale) : "f"(sum));
+      inverse_scale = scale;
+    }
     if (0.0f < scale)
     {
       inverse_scale = 1.0f / scale;

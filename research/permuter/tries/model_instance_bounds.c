@@ -1,9 +1,10 @@
-/* model_instance_bounds: decomp-permuter's try (2026-11-13): 39 words differ from the original's, where src/model_instance_bounds.c has 60.
+/* model_instance_bounds: decomp-permuter's try (2026-11-14): 28 words differ from the original's, where src/model_instance_bounds.c has 60.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void *model_instance_bounds(AnimState *anim, void *out_, void *clump, unsigned int class_flags)
 {
   float *out = out_;
+  float new_var2;
   RwBBox box;
   float new_var;
   void *frame;
@@ -17,14 +18,16 @@ void *model_instance_bounds(AnimState *anim, void *out_, void *clump, unsigned i
     size->z = box.sup.z - box.inf.z;
     new_var = box.sup.x;
     asm volatile("" : "+m"(box));
+    new_var2 = box.sup.z;
     centre->x = new_var + box.inf.x;
     centre->y = box.sup.y + box.inf.y;
-    centre->z = box.sup.z + box.inf.z;
+    centre->z = new_var2 + box.inf.z;
     centre->x *= 0.5f;
     centre->y *= 0.5f;
     centre->z *= 0.5f;
   }
-  if (collision_world && (*((void **) (((char *) clump) + 0x04))))
+  out = *((void **) (((char *) clump) + 0x04));
+  if (collision_world && out)
   {
     RpWorldAddClump(collision_world, clump);
   }

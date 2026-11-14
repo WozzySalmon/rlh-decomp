@@ -1,9 +1,10 @@
-/* inventory_free_all: decomp-permuter's try (2026-11-13): 2 words differ from the original's, where src/inventory_free_all.c has 16.
+/* inventory_free_all: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/inventory_free_all.c has 16.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void inventory_free_all(void)
 {
   int i;
+  int new_var;
   int n;
   for (i = 0; i < 40; i++)
   {
@@ -24,9 +25,10 @@ void inventory_free_all(void)
     ((int *) item_table)[60 + i] = 0;
   }
 
+  new_var = -1;
   for (n = 2; n >= 0; n--)
   {
-    ((struct InventoryTables *) item_table)->classes[i = n] = -1;
+    ((struct InventoryTables *) item_table)->classes[i = n] = new_var;
   }
 
 }

@@ -1,6 +1,6 @@
-/* creature_is_down: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/creature_is_down.c had 13 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* creature_is_down: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/creature_is_down.c has 13.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 int creature_is_down(Creature *creature)
 {
   int state = creature->state;

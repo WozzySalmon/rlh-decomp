@@ -1,4 +1,4 @@
-/* boss_state_reset: decomp-permuter's try (2026-11-13): 10 words differ from the original's, where src/boss_state_reset.c has 12.
+/* boss_state_reset: decomp-permuter's try (2026-11-14): 8 words differ from the original's, where src/boss_state_reset.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void boss_state_reset(void)
@@ -19,11 +19,10 @@ void boss_state_reset(void)
   boss_reset_point.x = zero;
   boss_reset_point.y = zero;
   boss_reset_point.z = zero;
-  boss5e_start_pos.x = zero;
+  boss5e_start_pos.x = (boss58_point_x = zero);
   boss58_point_y = zero;
   boss5e_start_pos.y = zero;
   boss5e_start_pos.z = zero;
-  boss58_point_x = zero;
   boss58_point_z = zero;
   boss5c_timer = zero;
   boss_ambush_actor = 0;

@@ -1,4 +1,4 @@
-/* egg_spawner_update: decomp-permuter's try (2026-11-13): 42 words differ from the original's, where src/egg_spawner_update.c has 48.
+/* egg_spawner_update: decomp-permuter's try (2026-11-14): 42 words differ from the original's, where src/egg_spawner_update.c has 48.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void egg_spawner_update(Actor *spawner)

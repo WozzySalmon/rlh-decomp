@@ -1,4 +1,4 @@
-/* spline_walker_init: decomp-permuter's try (2026-11-13): 38 words differ from the original's, where src/spline_walker_init.c has 42.
+/* spline_walker_init: decomp-permuter's try (2026-11-14): 38 words differ from the original's, where src/spline_walker_init.c has 42.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void spline_walker_init(SplineWalker *w, Spline *spline, RwV3d *target, float from, float radius)

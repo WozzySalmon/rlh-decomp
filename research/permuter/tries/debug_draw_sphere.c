@@ -1,4 +1,4 @@
-/* debug_draw_sphere: decomp-permuter's try (2026-11-13): 26 words differ from the original's, where src/debug_draw_sphere.c has 32.
+/* debug_draw_sphere: decomp-permuter's try (2026-11-14): 20 words differ from the original's, where src/debug_draw_sphere.c has 32.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void debug_draw_sphere(RwV3d *centre, unsigned char red, unsigned char green, unsigned char blue, float radius)
@@ -12,7 +12,9 @@ void debug_draw_sphere(RwV3d *centre, unsigned char red, unsigned char green, un
   RwV3d direction;
   float uv[2];
   int lat;
+  float new_var2;
   int seg;
+  int new_var3;
   int v;
   int n;
   v = 0;
@@ -26,26 +28,28 @@ void debug_draw_sphere(RwV3d *centre, unsigned char red, unsigned char green, un
     for (seg = 0; seg < 16; seg++)
     {
       int turn = (seg << 7) & 0x7ff;
+      new_var2 = cos_lat;
       direction.y = sin_lat;
       direction.x = cos_lat * cos_table[turn];
-      direction.z = cos_lat * sin_table[turn];
+      direction.z = new_var2 * sin_table[turn];
       scaled.x = radius * direction.x;
+      new_var3 = 255;
       scaled.y = radius * direction.y;
       scaled.z = radius * direction.z;
       new_var = &vertices[v];
       position.x = centre->x + scaled.x;
-      position.y = centre->y + scaled.y;
+      position.y = scaled.y + centre->y;
       position.z = centre->z + scaled.z;
       colour[0] = red;
       colour[1] = green;
       colour[2] = blue;
-      colour[3] = 255;
+      colour[3] = new_var3;
       uv[0] = 0;
       uv[1] = 0;
       debug_line_vertex_set(new_var, colour, &position, uv);
       v++;
       indices[n] = v - 1;
-      if (seg < 15)
+      if (15 > seg)
       {
         indices[n + 1] = v;
       }

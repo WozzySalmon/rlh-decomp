@@ -1,4 +1,4 @@
-/* voice_lip_data: decomp-permuter's try (2026-11-13): 34 words differ from the original's, where src/voice_lip_data.c has 37.
+/* voice_lip_data: decomp-permuter's try (2026-11-14): 34 words differ from the original's, where src/voice_lip_data.c has 37.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int voice_lip_data(int line, int handle, LipSync *out)

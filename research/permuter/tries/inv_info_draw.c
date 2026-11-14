@@ -1,8 +1,9 @@
-/* inv_info_draw: decomp-permuter's try (2026-11-13): 7 words differ from the original's, where src/inv_info_draw.c has 12.
+/* inv_info_draw: decomp-permuter's try (2026-11-14): 5 words differ from the original's, where src/inv_info_draw.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void inv_info_draw(void)
 {
+  int new_var2;
   RwMatrix matrix;
   RwMatrix turn_x;
   int new_var;
@@ -124,10 +125,11 @@ void inv_info_draw(void)
       {
         matrix.pos.y = -0.089f;
         filled = block->burst_limit - tpl->burst_limit;
+        new_var2 = filled;
         for (i = 0; i < count; i++)
         {
           matrix.pos.x = x0 + (((float) i) * step);
-          if (i < filled)
+          if (i < new_var2)
           {
             ui_model_render(&matrix, model_records[626].clump, 1);
           }

@@ -1,4 +1,4 @@
-/* static_set: decomp-permuter's try (2026-11-13): 8 words differ from the original's, where src/static_set.c has 12.
+/* static_set: decomp-permuter's try (2026-11-14): 8 words differ from the original's, where src/static_set.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void static_set(int id, float *a, float *b, int c, float f)

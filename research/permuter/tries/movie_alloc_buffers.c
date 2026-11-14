@@ -1,4 +1,4 @@
-/* movie_alloc_buffers: decomp-permuter's try (2026-11-13): 18 words differ from the original's, where src/movie_alloc_buffers.c has 20.
+/* movie_alloc_buffers: decomp-permuter's try (2026-11-14): 18 words differ from the original's, where src/movie_alloc_buffers.c has 20.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void movie_alloc_buffers(int mode)

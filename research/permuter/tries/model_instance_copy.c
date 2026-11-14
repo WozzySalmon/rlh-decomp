@@ -1,4 +1,4 @@
-/* model_instance_copy: decomp-permuter's try (2026-11-13): 6 words differ from the original's, where src/model_instance_copy.c has 8.
+/* model_instance_copy: decomp-permuter's try (2026-11-14): 4 words differ from the original's, where src/model_instance_copy.c has 8.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void *model_instance_copy(void *to_, void *from_)
@@ -24,6 +24,7 @@ void *model_instance_copy(void *to_, void *from_)
   to_size->z = from_size->z;
   to->centre.x = from->centre.x;
   to_centre->y = from_centre->y;
+  src = from->clump;
   to_centre->z = from_centre->z;
   to->frame_anims = from->frame_anims;
   to->interp = from->interp;
@@ -32,7 +33,7 @@ void *model_instance_copy(void *to_, void *from_)
   to->root_motion = from->root_motion;
   *((int *) to->unknown_58) = *((int *) from->unknown_58);
   to->user_count = from->user_count;
-  to->clump = from->clump;
+  to->clump = src;
   *((int *) to->unknown_60) = *((int *) from->unknown_60);
   src = from->start_record;
   to->scale = from->scale;

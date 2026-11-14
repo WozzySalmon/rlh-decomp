@@ -1,10 +1,11 @@
-/* screen43_input: decomp-permuter's try (2026-11-13): 19 words differ from the original's, where src/screen43_input.c has 22.
+/* screen43_input: decomp-permuter's try (2026-11-14): 18 words differ from the original's, where src/screen43_input.c has 22.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void screen43_input(void)
 {
   float new_var;
   int digit;
+  int new_var2;
   int pressed;
   float timer;
   new_var = keypad.check_timer;
@@ -29,6 +30,7 @@ void screen43_input(void)
     screen_pop();
     return;
   }
+  new_var2 = 0xf0;
   pressed = pad_pressed;
   if (pressed & 0x800)
   {
@@ -36,20 +38,20 @@ void screen43_input(void)
     screen_pop();
     return;
   }
-  if (pressed & 0xf0)
+  if (pressed & new_var2)
   {
     if (pressed & 0x10)
     {
       digit = 4;
     }
     else
-      if (pressed & 0x20)
+      if (!(pressed & 0x20))
     {
-      digit = 3;
+      digit = (pressed & 0x80) ? (2) : (1);
     }
     else
     {
-      digit = (pressed & 0x80) ? (2) : (1);
+      digit = 3;
     }
     keypad.entered = (keypad.entered * 10) + digit;
     ui_sound_play(0x157);

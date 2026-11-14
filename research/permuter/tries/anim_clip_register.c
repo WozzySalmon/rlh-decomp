@@ -1,4 +1,4 @@
-/* anim_clip_register: decomp-permuter's try (2026-11-13): 10 words differ from the original's, where src/anim_clip_register.c has 42.
+/* anim_clip_register: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/anim_clip_register.c has 42.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void anim_clip_register(LevelRecord *record, LevelChunk *chunk)
@@ -14,12 +14,11 @@ void anim_clip_register(LevelRecord *record, LevelChunk *chunk)
   int i;
   unsigned int mem_before;
   int clip = (*record).word[2];
-  free_entry = record->word[7];
+  free_entry = (set = record->word[7]);
   if (!clip)
   {
     return;
   }
-  set = free_entry;
   set = model_group_anim_set(set);
   key = set + (clip << 16);
   free_entry = -1;

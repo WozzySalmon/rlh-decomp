@@ -1,4 +1,4 @@
-/* card_settings_store: decomp-permuter's try (2026-11-13): 8 words differ from the original's, where src/card_settings_store.c has 12.
+/* card_settings_store: decomp-permuter's try (2026-11-14): 4 words differ from the original's, where src/card_settings_store.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int card_settings_store(CardObject *card, CardSettings *out)

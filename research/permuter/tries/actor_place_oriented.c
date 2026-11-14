@@ -1,4 +1,4 @@
-/* actor_place_oriented: decomp-permuter's try (2026-11-13): 29 words differ from the original's, where src/actor_place_oriented.c has 31.
+/* actor_place_oriented: decomp-permuter's try (2026-11-14): 29 words differ from the original's, where src/actor_place_oriented.c has 31.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actor_place_oriented(Actor *actor, RwV3d *pos, RwV3d *forward, RwV3d *up)

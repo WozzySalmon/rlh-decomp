@@ -1,4 +1,4 @@
-/* collision_trace_ray_surface: decomp-permuter's try (2026-11-13): 6 words differ from the original's, where src/collision_trace_ray_surface.c has 42.
+/* collision_trace_ray_surface: decomp-permuter's try (2026-11-14): 6 words differ from the original's, where src/collision_trace_ray_surface.c has 42.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int collision_trace_ray_surface(RwV3d *from, RwV3d *to, RwV3d *out_point, RwV3d *out_normal, float *out_t, int *out_surface, int world_only, int start)

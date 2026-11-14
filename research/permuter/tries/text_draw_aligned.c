@@ -1,4 +1,4 @@
-/* text_draw_aligned: decomp-permuter's try (2026-11-13): 43 words differ from the original's, where src/text_draw_aligned.c has 59.
+/* text_draw_aligned: decomp-permuter's try (2026-11-14): 41 words differ from the original's, where src/text_draw_aligned.c has 59.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void text_draw_aligned(char *text, void *raster, int mode)
@@ -33,7 +33,7 @@ void text_draw_aligned(char *text, void *raster, int mode)
 
   }
 
-  while ((*text) && (text_pen_x < text_clip_right))
+  while ((*text) && (text_clip_right > text_pen_x))
   {
     if (raster)
     {

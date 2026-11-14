@@ -1,4 +1,4 @@
-/* automap_page_draw: decomp-permuter's try (2026-11-13): 28 words differ from the original's, where src/automap_page_draw.c has 46.
+/* automap_page_draw: decomp-permuter's try (2026-11-14): 21 words differ from the original's, where src/automap_page_draw.c has 46.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void automap_page_draw(MenuView *view)
@@ -11,6 +11,7 @@ void automap_page_draw(MenuView *view)
     {
       ui_model_render(view, model_records[menu_automap_models[i].model].clump, 1);
       i++;
+ do { } while (0);
     }
     while (menu_automap_models[i].model != 0);
   }

@@ -1,4 +1,4 @@
-/* level_persist_store: decomp-permuter's try (2026-11-13): 21 words differ from the original's, where src/level_persist_store.c has 36.
+/* level_persist_store: decomp-permuter's try (2026-11-14): 20 words differ from the original's, where src/level_persist_store.c has 36.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void level_persist_store(int state, int next_state)
@@ -16,7 +16,8 @@ void level_persist_store(int state, int next_state)
   if (((*((int *) (&(&game_state_table[state])->unknown_10[0]))) == next_state) || ((*((int *) (&(&game_state_table[state])->unknown_10[4]))) == next_state))
   {
     slot = persist_slots;
-    end = ((int) slot) + (6 * (sizeof(PersistSlot)));
+    health = (int) slot;
+    end = health + (6 * (sizeof(PersistSlot)));
     data = persist_slots[0].data;
     do
     {

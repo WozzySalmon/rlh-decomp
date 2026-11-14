@@ -1,4 +1,4 @@
-/* door_register_portal: decomp-permuter's try (2026-11-13): 46 words differ from the original's, where src/door_register_portal.c has 56.
+/* door_register_portal: decomp-permuter's try (2026-11-14): 39 words differ from the original's, where src/door_register_portal.c has 56.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void door_register_portal(Actor *door)
@@ -10,30 +10,7 @@ void door_register_portal(Actor *door)
   int a;
   int i;
   i = 0;
-  if (door_portal_count > 0)
-  {
-    key = data->key;
-    a = data->section_a;
-    next:
-    if ((door_portals[i].key == key) && (((door_portals[i].section_a == a) && (door_portals[i].section_b == data->section_b)) || ((door_portals[i].section_a == data->section_b) && (door_portals[i].section_b == a))))
-    {
-      slot->doors[slot->door_count++] = door;
-      return;
-    }
-
-    i++;
-    if (i < door_portal_count)
-    {
-      goto next;
-    }
-    slot->section_a = a;
-  }
-  else
-  {
-    key = data->key;
-    a = data->section_a;
-    slot->section_a = a;
-  }
+ do { if (door_portal_count > 0) { key = data->key; a = data->section_a; next: if ((door_portals[i].key == key) && (((door_portals[i].section_a == a) && (door_portals[i].section_b == data->section_b)) || ((door_portals[i].section_a == data->section_b) && (door_portals[i].section_b == a)))) { slot->doors[slot->door_count++] = door; return; } i++; if (i < door_portal_count) { goto next; } slot->section_a = a; } else { key = data->key; a = data->section_a; slot->section_a = a; } } while (0);
   slot->door_count = 1;
   slot->section_b = data->section_b;
   new_var = data->alt_b;

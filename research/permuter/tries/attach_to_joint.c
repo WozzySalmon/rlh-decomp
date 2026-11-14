@@ -1,4 +1,4 @@
-/* attach_to_joint: decomp-permuter's try (2026-11-13): 12 words differ from the original's, where src/attach_to_joint.c has 22.
+/* attach_to_joint: decomp-permuter's try (2026-11-14): 12 words differ from the original's, where src/attach_to_joint.c has 22.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int attach_to_joint(Actor *owner, Actor *item, int joint)

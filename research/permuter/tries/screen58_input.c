@@ -1,4 +1,4 @@
-/* screen58_input: decomp-permuter's try (2026-11-13): 8 words differ from the original's, where src/screen58_input.c has 21.
+/* screen58_input: decomp-permuter's try (2026-11-14): 5 words differ from the original's, where src/screen58_input.c has 21.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void screen58_input(void)
@@ -24,9 +24,9 @@ void screen58_input(void)
   save_set_load_mode((level == game_state) ? (3) : (2));
   card_get_now();
   card = card_object;
-  ((CardSaveEntry *) (((char *) card->vtable) + 0x38))->fn = ((CardSaveEntry *) (((char *) card->vtable) + 0x38))->fn;
   card_settings_load(card, menu_block.card_list.top + menu_block.card_list.row);
   game_sub_mode = 0;
   sound_resume_all(0);
+  ((CardSaveEntry *) (((char *) card->vtable) + 0x38))->fn = ((CardSaveEntry *) (((char *) card->vtable) + 0x38))->fn;
   screen_pop_to_game();
 }

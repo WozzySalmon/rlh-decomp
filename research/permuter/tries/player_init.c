@@ -1,4 +1,4 @@
-/* player_init: decomp-permuter's try (2026-11-13): 17 words differ from the original's, where src/player_init.c has 19.
+/* player_init: decomp-permuter's try (2026-11-14): 16 words differ from the original's, where src/player_init.c has 19.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void player_init(Player *p)
@@ -25,8 +25,7 @@ void player_init(Player *p)
   p->actor.flags |= 0x800100;
   p->actor.pre_update = player_build_input;
   asm volatile("" : : : "memory");
-  stats = (NpcStats *) p->stats;
-  stats->start_health = *((unsigned short *) (d + 0x18));
+ do { stats = (NpcStats *) p->stats; stats->start_health = *((unsigned short *) (d + 0x18)); } while (0);
   stats->field_20 = *((float *) (d + 0x20));
   p->actor.flags2 |= 0x40;
   asm volatile("" : : : "memory");

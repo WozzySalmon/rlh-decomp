@@ -1,6 +1,6 @@
-/* item_serialize: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/item_serialize.c had 34 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* item_serialize: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/item_serialize.c has 34.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 int item_serialize(Actor *actor, int mode, char *buffer)
 {
   unsigned int bits = actor->flags & 0x0d0fc8bd;

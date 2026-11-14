@@ -1,4 +1,4 @@
-/* particle_pipeline_create: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/particle_pipeline_create.c has 14.
+/* particle_pipeline_create: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/particle_pipeline_create.c has 14.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int particle_pipeline_create(void)

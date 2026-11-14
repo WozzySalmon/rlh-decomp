@@ -1,4 +1,4 @@
-/* explosion_flash_setup: decomp-permuter's try (2026-11-13): 10 words differ from the original's, where src/explosion_flash_setup.c has 29.
+/* explosion_flash_setup: decomp-permuter's try (2026-11-14): 10 words differ from the original's, where src/explosion_flash_setup.c has 29.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void explosion_flash_setup(unsigned int colour, float size, float scale)

@@ -1,10 +1,10 @@
-/* matrix_from_direction: decomp-permuter's try (2026-11-13): 45 words differ from the original's, where src/matrix_from_direction.c has 53.
+/* matrix_from_direction: decomp-permuter's try (2026-11-14): 44 words differ from the original's, where src/matrix_from_direction.c has 53.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 volatile unsigned long matrix_from_direction(RwMatrix *out, RwV3d *direction)
 {
-  float n[4] __attribute__((aligned(16)));
   RwV3d neg;
+  float n[4] __attribute__((aligned(16)));
   RwV3d c;
   float dx = direction->x;
   float dy = direction->y;

@@ -1,4 +1,4 @@
-/* camera_set_focus_actor: decomp-permuter's try (2026-11-13): 23 words differ from the original's, where src/camera_set_focus_actor.c has 35.
+/* camera_set_focus_actor: decomp-permuter's try (2026-11-14): 23 words differ from the original's, where src/camera_set_focus_actor.c has 35.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int camera_set_focus_actor(Actor *actor)

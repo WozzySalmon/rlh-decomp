@@ -1,4 +1,4 @@
-/* actor_sound_move: decomp-permuter's try (2026-11-13): 6 words differ from the original's, where src/actor_sound_move.c has 7.
+/* actor_sound_move: decomp-permuter's try (2026-11-14): 6 words differ from the original's, where src/actor_sound_move.c has 7.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actor_sound_move(int handle, RwV3d *to)

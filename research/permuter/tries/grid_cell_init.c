@@ -1,4 +1,4 @@
-/* grid_cell_init: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/grid_cell_init.c has 4.
+/* grid_cell_init: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/grid_cell_init.c has 4.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 GridCell *grid_cell_init(GridCell *cell)

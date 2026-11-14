@@ -1,4 +1,4 @@
-/* npc_take_item: decomp-permuter's try (2026-11-13): 18 words differ from the original's, where src/npc_take_item.c has 21.
+/* npc_take_item: decomp-permuter's try (2026-11-14): 2 words differ from the original's, where src/npc_take_item.c has 21.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int npc_take_item(Actor *actor, Actor *giver)
@@ -35,8 +35,8 @@ int npc_take_item(Actor *actor, Actor *giver)
   zero.y = 0.0f;
   new_var2 = &giver;
   velocity = (RwV3d *) (((char *) (*new_var2)) + 0xf0);
-  velocity->x = zero.x;
   velocity->y = zero.y;
+  velocity->x = zero.x;
   velocity->z = zero.z;
   if (giver->kind == 5)
   {

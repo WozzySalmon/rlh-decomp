@@ -1,4 +1,4 @@
-/* collision_floor_height_below: decomp-permuter's try (2026-11-13): 26 words differ from the original's, where src/collision_floor_height_below.c has 33.
+/* collision_floor_height_below: decomp-permuter's try (2026-11-14): 24 words differ from the original's, where src/collision_floor_height_below.c has 33.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 float collision_floor_height_below(RwV3d *p, int *hit, float distance)
@@ -10,10 +10,9 @@ float collision_floor_height_below(RwV3d *p, int *hit, float distance)
   int found;
   from.x = p->x;
   from.y = p->y;
-  from.z = p->z;
+  from.z = (to.z = p->z);
   to.x = p->x;
-  to.y = p->y - distance;
-  to.z = p->z;
+ to.y = p->y - distance;
   found = collision_line_nearest(world_sections[31].world, &from, &to, &t);
   if (hit)
   {

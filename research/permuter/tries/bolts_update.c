@@ -1,4 +1,4 @@
-/* bolts_update: decomp-permuter's try (2026-11-13): 3 words differ from the original's, where src/bolts_update.c has 26.
+/* bolts_update: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/bolts_update.c has 26.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 volatile short bolts_update(float step)
@@ -19,10 +19,10 @@ volatile short bolts_update(float step)
       {
         bolt->next->prev_link = bolt->prev_link;
       }
-      bolt->generation = 0;
       bolt->next = bolt_pool.free;
       bolt_pool.free = bolt;
       bolt->prev_link = 0;
+      bolt->generation = 0;
     }
   }
 

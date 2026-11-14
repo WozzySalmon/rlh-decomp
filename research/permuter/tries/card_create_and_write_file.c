@@ -1,6 +1,6 @@
-/* card_create_and_write_file: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/card_create_and_write_file.c had 46 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* card_create_and_write_file: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/card_create_and_write_file.c has 46.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 int card_create_and_write_file(CardObject *card, int port, int slot, char *name, void *data, int size)
 {
   int result = -1;
@@ -12,9 +12,9 @@ int card_create_and_write_file(CardObject *card, int port, int slot, char *name,
   tries = card->retries;
   do
   {
-    open_status = sceMcOpen(port, slot, name, 512);
+    open_status = inline_fn2(port, slot, name, 512);
     handle = open_status;
-    if (handle >= 0)
+    if (inline_fn(handle))
     {
       sceMcSync(0, 0, &open_status);
       handle = open_status;
@@ -28,7 +28,7 @@ int card_create_and_write_file(CardObject *card, int port, int slot, char *name,
     do
     {
       write_status = sceMcWrite(handle, data, size);
-      if (write_status >= 0)
+      if (inline_fn(write_status))
       {
         sceMcSync(0, 0, &write_status);
       }
@@ -40,19 +40,19 @@ int card_create_and_write_file(CardObject *card, int port, int slot, char *name,
     }
     while (tries != 0);
     result = write_status;
-    if (result >= 0)
+    if (inline_fn(result))
     {
       close_status = -1;
       tries = card->retries;
       do
       {
         close_status = sceMcClose(handle);
-        if (close_status >= 0)
+        if (inline_fn(close_status))
         {
           sceMcSync(0, 0, &close_status);
         }
         tries--;
-        if (close_status >= 0)
+        if (inline_fn(close_status))
         {
           break;
         }

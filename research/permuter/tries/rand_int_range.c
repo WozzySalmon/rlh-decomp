@@ -1,6 +1,6 @@
-/* rand_int_range: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/rand_int_range.c had 1 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* rand_int_range: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/rand_int_range.c has 1.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 int rand_int_range(int lo, int hi)
 {
   long long span = hi - lo;

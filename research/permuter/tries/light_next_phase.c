@@ -1,6 +1,6 @@
-/* light_next_phase: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/light_next_phase.c had 27 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* light_next_phase: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/light_next_phase.c has 27.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 int light_next_phase(Actor *actor)
 {
   LightData *d = (LightData *) (((char *) actor) + 0x168);

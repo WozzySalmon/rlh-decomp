@@ -1,6 +1,6 @@
-/* movie_timer_delta: decomp-permuter's try (2026-11-13): 5 words differ from the original's, where src/movie_timer_delta.c has 6.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* movie_timer_delta: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/movie_timer_delta.c had 6 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 unsigned long long movie_timer_delta(unsigned long long *last)
 {
   unsigned long long now = movie_timer_update();
@@ -12,7 +12,13 @@ unsigned long long movie_timer_delta(unsigned long long *last)
   }
   else
   {
- new_var = 0; do { *last = now; } while (new_var);
+    new_var = 0;
+    do
+    {
+      *last = now;
+    }
+    while (new_var);
+    *last = now;
   }
   return now - before;
 }

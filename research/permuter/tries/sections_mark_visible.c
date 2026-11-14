@@ -1,4 +1,4 @@
-/* sections_mark_visible: decomp-permuter's try (2026-11-13): 13 words differ from the original's, where src/sections_mark_visible.c has 30.
+/* sections_mark_visible: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/sections_mark_visible.c has 30.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void sections_mark_visible(int section)
@@ -7,10 +7,11 @@ void sections_mark_visible(int section)
   int next;
   int d;
   Actor *door;
+  d = 0;
   sections_mark_depth++;
   world_sections[section].flags = 0x2;
   i = 0;
-  if (door_portal_count > 0)
+  if (door_portal_count > d)
   {
     portal_loop:
     next = -1;
@@ -37,7 +38,43 @@ void sections_mark_visible(int section)
         next = door_portals[i].section_a;
       }
     }
- do { if (next != (-1)) { if (((game_state != 6) && (sections_mark_depth == 1)) && (world_sections[next].flags & 0x1)) { world_sections[next].flags = 0x4; } if ((!(world_sections[next].flags & 0x2)) && trigger_get(door_portals[i].key)) { d = door_portals[i].door_count; while ((--d) != (-1)) { door = door_portals[i].doors[d]; if (door->anim->clump != 0) { if (!camera_sphere_visible(&game_camera, (door->attach != 0) ? (actor_target_position(door->attach)) : (&door->pos), 0, door->bounding_radius * 2.0f)) { continue; } } if (!portal_door_open(door)) { sections_mark_visible(next); } break; } } } i++; if (i < door_portal_count) { goto portal_loop; } } while (0);
+    do
+    {
+      if (next != (-1))
+      {
+        if (((game_state != 6) && (sections_mark_depth == 1)) && (world_sections[next].flags & 0x1))
+        {
+          world_sections[next].flags = 0x4;
+        }
+        if ((!(world_sections[next].flags & 0x2)) && trigger_get(door_portals[i].key))
+        {
+          d = door_portals[i].door_count;
+          while ((--d) != (-1))
+          {
+            door = door_portals[i].doors[d];
+            if (door->anim->clump != 0)
+            {
+              if (!camera_sphere_visible(&game_camera, (door->attach != 0) ? (actor_target_position(door->attach)) : (&door->pos), 0, door->bounding_radius * 2.0f))
+              {
+                continue;
+              }
+            }
+            if (!portal_door_open(door))
+            {
+              sections_mark_visible(next);
+            }
+            break;
+          }
+
+        }
+      }
+      i++;
+      if (i < door_portal_count)
+      {
+        goto portal_loop;
+      }
+    }
+    while (0);
   }
   if (((controlled_actor != 0) && (!cinematic_mode_get())) && ((*((int *) (((char *) controlled_actor) + 0x16c))) != 31))
   {

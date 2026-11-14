@@ -1,4 +1,4 @@
-/* shield_effect_attach: decomp-permuter's try (2026-11-13): 5 words differ from the original's, where src/shield_effect_attach.c has 8.
+/* shield_effect_attach: decomp-permuter's try (2026-11-14): 5 words differ from the original's, where src/shield_effect_attach.c has 8.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void shield_effect_attach(Actor *actor, void *atomic, unsigned int colour, int count, float a, float b)

@@ -1,6 +1,6 @@
-/* anim_key_quat_write: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/anim_key_quat_write.c had 21 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* anim_key_quat_write: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/anim_key_quat_write.c has 21.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 void anim_key_quat_write(float *in, char *anim, int index)
 {
   char *new_var3;

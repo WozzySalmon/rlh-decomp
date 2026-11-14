@@ -1,4 +1,4 @@
-/* cutscene_parse_subtitle: decomp-permuter's try (2026-11-13): 21 words differ from the original's, where src/cutscene_parse_subtitle.c has 54.
+/* cutscene_parse_subtitle: decomp-permuter's try (2026-11-14): 16 words differ from the original's, where src/cutscene_parse_subtitle.c has 54.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void cutscene_parse_subtitle(char *line)
@@ -8,6 +8,7 @@ void cutscene_parse_subtitle(char *line)
   char c;
   buf[0] = ' ';
   buf[1] = ' ';
+  n = 0;
   buf[2] = ' ';
   buf[3] = ' ';
   if ((*line) == ' ')
@@ -18,7 +19,6 @@ void cutscene_parse_subtitle(char *line)
     }
     while ((*line) == ' ');
   }
-  n = 0;
   c = *line;
   if (c != ' ')
   {

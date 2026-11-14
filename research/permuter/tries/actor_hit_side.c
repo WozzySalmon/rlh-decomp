@@ -1,4 +1,4 @@
-/* actor_hit_side: decomp-permuter's try (2026-11-13): 48 words differ from the original's, where src/actor_hit_side.c has 51.
+/* actor_hit_side: decomp-permuter's try (2026-11-14): 46 words differ from the original's, where src/actor_hit_side.c has 51.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
@@ -30,7 +30,6 @@ int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
   {
     m = (RwMatrix *) path_point_position(actor->attach);
     side.x = -(*m).right.x;
-    facing = actor->forward;
     new_var = -m->right.z;
     side.y = -m->right.y;
     side.z = new_var;
@@ -42,4 +41,5 @@ int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
     side.z = -actor->right.z;
   }
   return hit_side(pos, &facing, &side, from, two_way);
+  facing = actor->forward;
 }

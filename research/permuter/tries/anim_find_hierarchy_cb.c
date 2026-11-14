@@ -1,4 +1,4 @@
-/* anim_find_hierarchy_cb: decomp-permuter's try (2026-11-13): 3 words differ from the original's, where src/anim_find_hierarchy_cb.c has 10.
+/* anim_find_hierarchy_cb: decomp-permuter's try (2026-11-14): 3 words differ from the original's, where src/anim_find_hierarchy_cb.c has 10.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void *anim_find_hierarchy_cb(void *atomic, Hierarchy **out)

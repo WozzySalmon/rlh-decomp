@@ -1,4 +1,4 @@
-/* stream_channel_alloc: decomp-permuter's try (2026-11-13): 59 words differ from the original's, where src/stream_channel_alloc.c has 60.
+/* stream_channel_alloc: decomp-permuter's try (2026-11-14): 59 words differ from the original's, where src/stream_channel_alloc.c has 60.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int stream_channel_alloc(int prefer_kind2)

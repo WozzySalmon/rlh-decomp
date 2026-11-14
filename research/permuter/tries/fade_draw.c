@@ -1,4 +1,4 @@
-/* fade_draw: decomp-permuter's try (2026-11-13): 22 words differ from the original's, where src/fade_draw.c has 30.
+/* fade_draw: decomp-permuter's try (2026-11-14): 19 words differ from the original's, where src/fade_draw.c has 30.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void fade_draw(void)
@@ -35,11 +35,26 @@ void fade_draw(void)
   v[0].rhw = rhw;
   v[1].colour[0] = 0.0f;
   v[1].colour[1] = 0.0f;
- do { v[1].colour[2] = 0.0f; v[1].colour[3] = alpha; v[1].rhw = rhw; v[2].colour[0] = 0.0f; v[2].colour[1] = 0.0f; v[2].colour[2] = 0.0f; v[2].colour[3] = alpha; v[2].rhw = rhw; v[new_var].colour[0] = 0.0f; v[3].colour[1] = 0.0f; v[new_var].colour[2] = 0.0f; } while (0);
+  do
+  {
+    v[1].colour[2] = 0.0f;
+    v[1].colour[3] = alpha;
+    v[1].rhw = rhw;
+    v[2].colour[0] = 0.0f;
+    v[2].colour[1] = 0.0f;
+    v[2].colour[2] = 0.0f;
+    v[2].colour[3] = alpha;
+    v[2].rhw = rhw;
+    v[new_var].colour[0] = 0.0f;
+    v[3].colour[1] = 0.0f;
+    v[new_var].colour[2] = 0.0f;
+  }
+  while (0);
   v[3].colour[new_var] = alpha;
   v[3].rhw = rhw;
   v[0].position.x = 0.0f;
   v[0].position.y = 448.0f;
+  v[0].colour[new_var] = alpha;
   v[1].position.x = 512.0f;
   new_var2 = 7;
   v[1].position.y = 448.0f;

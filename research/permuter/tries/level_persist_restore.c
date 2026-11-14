@@ -1,6 +1,6 @@
-/* level_persist_restore: decomp-permuter's try (2026-11-13): 10 words differ from the original's, where src/level_persist_restore.c has 13.
- * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
- * src file by hand (research/permuter/README.md). */
+/* level_persist_restore: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/level_persist_restore.c had 13 words differing.
+ * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
+ * by hand (research/permuter/README.md). */
 void level_persist_restore(int state)
 {
   char name[32];
@@ -31,8 +31,7 @@ void level_persist_restore(int state)
       card_object->vtable->init.adjust++;
       card_object->vtable->init.adjust--;
     }
-    save_game_to_memory(state, 0x49);
-    checkpoint_present = 1;
+ do { save_game_to_memory(state, 0x49); checkpoint_present = 1; } while (0);
     save_load_mode = 0;
   }
   else

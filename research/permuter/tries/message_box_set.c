@@ -1,4 +1,4 @@
-/* message_box_set: decomp-permuter's try (2026-11-13): 2 words differ from the original's, where src/message_box_set.c has 4.
+/* message_box_set: decomp-permuter's try (2026-11-14): 2 words differ from the original's, where src/message_box_set.c has 4.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void message_box_set(int first, int second, int third, int fourth, int fifth)

@@ -1,4 +1,4 @@
-/* sections_draw_portals: decomp-permuter's try (2026-11-13): 30 words differ from the original's, where src/sections_draw_portals.c has 50.
+/* sections_draw_portals: decomp-permuter's try (2026-11-14): 18 words differ from the original's, where src/sections_draw_portals.c has 50.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void sections_draw_portals(int section)
@@ -43,7 +43,43 @@ void sections_draw_portals(int section)
       }
       if ((next != (-1)) && (!(world_sections[next].flags & 0x20)))
       {
- do { if (trigger_get(door_portals[i].key)) { d = door_portals[i].door_count - 1; if (d != (-1)) { do { door = door_portals[i].doors[d]; if (door->anim->clump != 0) { if (!camera_sphere_visible(&game_camera, (door->attach != 0) ? (actor_target_position(door->attach)) : (&door->pos), 0, door->bounding_radius * 2.0f)) { d--; continue; } } if (!portal_door_open(door)) { sections_draw_portals(next); } break; } while (d != (-1)); } } } while (0);
+        do
+        {
+          if (trigger_get(door_portals[i].key))
+          {
+            d = door_portals[i].door_count - 1;
+            if (d != (-1))
+            {
+              do
+              {
+                door = door_portals[i].doors[d];
+                if (door->anim->clump != 0)
+                {
+                  if (!camera_sphere_visible(&game_camera, (door->attach != 0) ? (actor_target_position(door->attach)) : (&door->pos), 0, door->bounding_radius * 2.0f))
+                  {
+                    if (door)
+                    {
+                      d--;
+                      continue;
+                    }
+                    else
+                    {
+                      d--;
+                      continue;
+                    }
+                  }
+                }
+                if (!portal_door_open(door))
+                {
+                  sections_draw_portals(next);
+                }
+                break;
+              }
+              while (d != (-1));
+            }
+          }
+        }
+        while (0);
       }
       i++;
       if (i < door_portal_count)

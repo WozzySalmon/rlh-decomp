@@ -1,4 +1,4 @@
-/* actor_grid_query_box: decomp-permuter's try (2026-11-13): 48 words differ from the original's, where src/actor_grid_query_box.c has 52.
+/* actor_grid_query_box: decomp-permuter's try (2026-11-14): 48 words differ from the original's, where src/actor_grid_query_box.c has 52.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 Actor *actor_grid_query_box(float half, void *grid_, RwV3d *centre, void *query_)

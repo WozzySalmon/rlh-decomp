@@ -1,353 +1,353 @@
-name	file	words_before	words_best	score_base	score_best	seconds	tries	best	assembler
-actor_free_model	src/actor_free_model.c	2	0	20	10	60	39099	build/permuter/actor_free_model/output-10-1	fast
-actor_grid_link	src/actor_grid_link.c	5	0	45	0	61	61881	build/permuter/actor_grid_link/output-0-1	fast
-actor_start_clip	src/actor_start_clip.c	14	0	625	5	60	68317	build/permuter/actor_start_clip/output-5-1	fast
-ambience_update	src/ambience_update.c	28	0	1025	15	60	22254	build/permuter/ambience_update/output-15-1	fast
-anim_frames_pose_to_keys	src/anim_frames_pose_to_keys.c	8	0	870	15	61	7674	build/permuter/anim_frames_pose_to_keys/output-15-1	
-anim_key_quat_read	src/anim_key_quat_read.c	9	0	295	0	61	75879	build/permuter/anim_key_quat_read/output-0-1	fast
-anim_key_quat_write	src/anim_key_quat_write.c	21	0	635	0	61	75665	build/permuter/anim_key_quat_write/output-0-1	fast
-automap_free_room_buffers	src/automap_free_room_buffers.c	1	0	75	70	330	24957	build/permuter/automap_free_room_buffers/output-70-1	
-beam_draw_all	src/beam_draw_all.c	5	0	165	135	60	18206	build/permuter/beam_draw_all/output-135-1	fast
-bsp_tree_free	src/bsp_tree_free.c	6	0	515	55	60	49524	build/permuter/bsp_tree_free/output-55-1	fast
-camera_position	src/camera_position.c	7	0	110	0	61	68618	build/permuter/camera_position/output-0-1	fast
-capture_create	src/capture_create.c	18	0	415	65	60	6460	build/permuter/capture_create/output-65-1	
-card_create_and_write_file	src/card_create_and_write_file.c	46	0	4130	3505	61	45908	build/permuter/card_create_and_write_file/output-3505-3	fast
-card_read_file	src/card_read_file.c	18	0	140	40	60	7118	build/permuter/card_read_file/output-40-1	
-collision_body_list	src/collision_body_list.c	3	0	110	10	60	59454	build/permuter/collision_body_list/output-10-1	fast
-creature_is_down	src/creature_is_down.c	13	0	270	0	61	28235	build/permuter/creature_is_down/output-0-1	fast
-creature_table_clip_or_default	src/creature_table_clip_or_default.c	3	0	270	5	60	35859	build/permuter/creature_table_clip_or_default/output-5-1	fast
-crt_run_global_ctors	src/crt_run_global_ctors.c	10	0	95	30	60	6035	build/permuter/crt_run_global_ctors/output-30-1	
-decal_update	src/decal_update.c	5	0	235	20	60	25870	build/permuter/decal_update/output-20-1	fast
-effect_instance_free	src/effect_instance_free.c	2	0	40	10	60	30620	build/permuter/effect_instance_free/output-10-1	fast
-effects_update	src/effects_update.c	6	0	125	25	60	24876	build/permuter/effects_update/output-25-1	fast
-emitter_free	src/emitter_free.c	2	0	40	10	60	32248	build/permuter/emitter_free/output-10-1	fast
-fog_set_colour	src/fog_set_colour.c	2	0	45	25	60	51971	build/permuter/fog_set_colour/output-25-1	fast
-footprint_set_quad	src/footprint_set_quad.c	12	0	310	0	61	7326	build/permuter/footprint_set_quad/output-0-1	
-fx_emitter_disable	src/fx_emitter_disable.c	2	0	30	10	60	44769	build/permuter/fx_emitter_disable/output-10-1	fast
-fx_light_slots_apply_identity	src/fx_light_slots_apply_identity.c	29	0	845	5	60	50656	build/permuter/fx_light_slots_apply_identity/output-5-1	fast
-fx_quads_draw	src/fx_quads_draw.c	2	0	120	110	60	18389	build/permuter/fx_quads_draw/output-110-1	fast
-game_over_set_state	src/game_over_set_state.c	5	0	230	15	61	24569	build/permuter/game_over_set_state/output-15-1	fast
-grid_cell_init	src/grid_cell_init.c	4	0	60	0	61	6428	build/permuter/grid_cell_init/output-0-1	
-health_item_init	src/health_item_init.c	7	0	800	0	61	30450	build/permuter/health_item_init/output-0-1	fast
-impact_spread_vectors	src/impact_spread_vectors.c	29	0	315	15	60	65865	build/permuter/impact_spread_vectors/output-15-1	fast
-inventory_clear	src/inventory_clear.c	1	0	35	30	60	7022	build/permuter/inventory_clear/output-30-1	
-inventory_relink	src/inventory_relink.c	4	0	120	100	60	6155	build/permuter/inventory_relink/output-100-1	
-item_serialize	src/item_serialize.c	34	0	370	10	60	30741	build/permuter/item_serialize/output-10-1	fast
-keypad_setup	src/keypad_setup.c	3	0	35	20	61	65013	build/permuter/keypad_setup/output-20-1	fast
-keypad_view_init	src/keypad_view_init.c	3	0	25	10	60	72596	build/permuter/keypad_view_init/output-10-1	fast
-light_next_phase	src/light_next_phase.c	27	0	1005	5	60	21600	build/permuter/light_next_phase/output-5-1	fast
-light_set_ambience_colour	src/light_set_ambience_colour.c	11	0	135	25	60	23217	build/permuter/light_set_ambience_colour/output-25-1	fast
-list_init	src/list_init.c	3	0	15	0	61	26873	build/permuter/list_init/output-0-1	fast
-matrix_from_axes	src/matrix_from_axes.c	26	0	915	0	61	63491	build/permuter/matrix_from_axes/output-0-1	fast
-mem_system_init	src/mem_system_init.c	59	0	595	85	60	20192	build/permuter/mem_system_init/output-85-1	fast
-memcard_string_to_sjis	src/memcard_string_to_sjis.c	9	0	130	10	60	6659	build/permuter/memcard_string_to_sjis/output-10-1	
-message_box_matrix_init	src/message_box_matrix_init.c	12	0	140	15	61	8641	build/permuter/message_box_matrix_init/output-15-1	sn
-model_helper_box_from_clump	src/model_helper_box_from_clump.c	24	0	1695	20	60	43386	build/permuter/model_helper_box_from_clump/output-20-1	fast
-movie_restore_scratchpad	src/movie_restore_scratchpad.c	2	0	25	15	60	7410	build/permuter/movie_restore_scratchpad/output-15-1	
-movie_save_scratchpad	src/movie_save_scratchpad.c	2	0	25	15	60	7036	build/permuter/movie_save_scratchpad/output-15-1	
-npc_muzzle_position	src/npc_muzzle_position.c	12	0	270	20	60	6762	build/permuter/npc_muzzle_position/output-20-1	
-npc_state_keep_away	src/npc_state_keep_away.c	2	0	135	15	60	6193	build/permuter/npc_state_keep_away/output-15-1	
-overlay_atomic_render	src/overlay_atomic_render.c	2	0	35	25	60	45977	build/permuter/overlay_atomic_render/output-25-1	fast
-pad_clear_button_state	src/pad_clear_button_state.c	6	0	40	10	60	82711	build/permuter/pad_clear_button_state/output-10-1	fast
-pad_clear_connection_state	src/pad_clear_connection_state.c	4	0	30	10	60	66309	build/permuter/pad_clear_connection_state/output-10-1	fast
-pad_open_port	src/pad_open_port.c	10	0	735	245	60	6961	build/permuter/pad_open_port/output-245-1	
-particle_burst_set_colour	src/particle_burst_set_colour.c	2	0	30	10	60	7120	build/permuter/particle_burst_set_colour/output-10-1	
-particle_pipeline_create	src/particle_pipeline_create.c	14	0	270	200	60	6070	build/permuter/particle_pipeline_create/output-200-1	
-rand_index	src/rand_index.c	19	0	1015	15	60	90305	build/permuter/rand_index/output-15-1	fast
-rand_int_range	src/rand_int_range.c	1	0	25	15	60	61410	build/permuter/rand_int_range/output-15-1	fast
-scratchpad_restore_from_ram	src/scratchpad_restore_from_ram.c	2	0	25	15	60	7108	build/permuter/scratchpad_restore_from_ram/output-15-1	
-scratchpad_save_to_ram	src/scratchpad_save_to_ram.c	2	0	25	15	60	7466	build/permuter/scratchpad_save_to_ram/output-15-1	
-screen46_input	src/screen46_input.c	57	0	545	120	60	19359	build/permuter/screen46_input/output-120-1	fast
-scriptent_make_room_under_cap	src/scriptent_make_room_under_cap.c	9	0	745	145	60	6163	build/permuter/scriptent_make_room_under_cap/output-145-1	
-segment_query_reset	src/segment_query_reset.c	10	0	50	0	61	25110	build/permuter/segment_query_reset/output-0-1	fast
-sound_load_bank	src/sound_load_bank.c	49	0	1085	245	61	5446	build/permuter/sound_load_bank/output-245-1	sn
-sound_slot_unlink	src/sound_slot_unlink.c	25	0	235	15	61	56162	build/permuter/sound_slot_unlink/output-15-1	fast
-spawn_mode0	src/spawn_mode0.c	32	0	560	5	61	24167	build/permuter/spawn_mode0/output-5-1	fast
-spawner_update	src/spawner_update.c	5	0	70	40	60	5696	build/permuter/spawner_update/output-40-1	
-special_item_init	src/special_item_init.c	7	0	800	0	61	30601	build/permuter/special_item_init/output-0-1	fast
-stream_file_path_build	src/stream_file_path_build.c	7	0	70	35	60	69983	build/permuter/stream_file_path_build/output-35-1	fast
-sway_build_spline	src/sway_build_spline.c	16	0	165	55	60	6063	build/permuter/sway_build_spline/output-55-1	
-triangle_normal	src/triangle_normal.c	27	0	210	5	60	24168	build/permuter/triangle_normal/output-5-1	fast
-vec3_distance_squared_xz	src/vec3_distance_squared_xz.c	5	0	30	0	61	58017	build/permuter/vec3_distance_squared_xz/output-0-1	fast
-vec3_normalize_unguarded	src/vec3_normalize_unguarded.c	9	0	75	0	61	9019	build/permuter/vec3_normalize_unguarded/output-0-1	sn
-wave_pool_init	src/wave_pool_init.c	13	0	205	30	60	6798	build/permuter/wave_pool_init/output-30-1	
-world_lights_for_atomic	src/world_lights_for_atomic.c	23	0	340	40	60	18651	build/permuter/world_lights_for_atomic/output-40-1	fast
-actor_grid_remove	src/actor_grid_remove.c	15	1	560	5	60	55609	build/permuter/actor_grid_remove/output-5-1	fast
-actor_list_push	src/actor_list_push.c	13	1	320	200	60	55709	build/permuter/actor_list_push/output-200-1	fast
-anim_reticle_pose	src/anim_reticle_pose.c	1	1	210	210	331	30312		
-beam_segment_param	src/beam_segment_param.c	2	1	30	20	60	5825	build/permuter/beam_segment_param/output-20-1	sn
-creature_pick_idle_fidget	src/creature_pick_idle_fidget.c	11	1	325	215	60	27596	build/permuter/creature_pick_idle_fidget/output-215-1	fast
-lightning_segment_hit	src/lightning_segment_hit.c	1	1	15	15	60	6642		
-mpeg_timestamp_queue_trim	src/mpeg_timestamp_queue_trim.c	1	1	200	200	60	6805		
-segment_closest_param_xz	src/segment_closest_param_xz.c	2	1	30	20	60	5287	build/permuter/segment_closest_param_xz/output-20-1	sn
-text_draw_run	src/text_draw_run.c	50	1	480	290	60	55847	build/permuter/text_draw_run/output-290-2	fast
-anim_copy_pose	src/anim_copy_pose.c	2	2	40	40	60	6850		
-automap_material_whiten	src/automap_material_whiten.c	2	2	20	20	60	6407		
-camera_light_setup	src/camera_light_setup.c	3	2	390	255	60	5505	build/permuter/camera_light_setup/output-255-1	
-card_settings_load	src/card_settings_load.c	2	2	145	145	60	5902		
-creature_first_update_weapon	src/creature_first_update_weapon.c	2	2	230	230	60	6141		
-creature_follow_path_target	src/creature_follow_path_target.c	4	2	230	85	60	6434	build/permuter/creature_follow_path_target/output-85-1	
-egg_spawner_launch	src/egg_spawner_launch.c	2	2	65	65	60	6678		
-fx_vertex_pools_init	src/fx_vertex_pools_init.c	2	2	455	455	60	6872		
-hud_level_setup	src/hud_level_setup.c	9	2	135	90	60	5851	build/permuter/hud_level_setup/output-90-1	
-inventory_combine_attempt	src/inventory_combine_attempt.c	2	2	90	90	60	5658		
-inventory_find_weapon	src/inventory_find_weapon.c	8	2	255	215	60	45443	build/permuter/inventory_find_weapon/output-215-1	fast
-inventory_free_all	src/inventory_free_all.c	16	2	990	60	60	6738	build/permuter/inventory_free_all/output-60-1	
-inventory_weapon_by_order	src/inventory_weapon_by_order.c	8	2	255	215	60	45303	build/permuter/inventory_weapon_by_order/output-215-1	fast
-mem_tracking_remove	src/mem_tracking_remove.c	2	2	135	135	60	26136		fast
-message_box_set	src/message_box_set.c	4	2	225	215	60	56547	build/permuter/message_box_set/output-215-1	fast
-movie_run_playback	src/movie_run_playback.c	4	2	260	65	60	7778	build/permuter/movie_run_playback/output-65-1	
-platform_step_stop	src/platform_step_stop.c	2	2	135	135	60	6584		
-region_contains_point	src/region_contains_point.c	31	2	545	215	61	25218	build/permuter/region_contains_point/output-215-1	fast
-scout_pod_grow	src/scout_pod_grow.c	11	2	435	30	60	7091	build/permuter/scout_pod_grow/output-30-1	sn
-shadow_im2d_vertices_init	src/shadow_im2d_vertices_init.c	2	2	150	150	60	6766		
-special_fx_table_find	src/special_fx_table_find.c	2	2	30	30	60	7049		
-actor_clip_events	src/actor_clip_events.c	3	3	60	60	60	45380		fast
-anim_find_hierarchy_cb	src/anim_find_hierarchy_cb.c	10	3	365	215	60	47835	build/permuter/anim_find_hierarchy_cb/output-215-1	fast
-anim_set_clip	src/anim_set_clip.c	3	3	30	30	60	38160		fast
-automap_clear_flag	src/automap_clear_flag.c	3	3	110	110	60	32660		fast
-bolts_update	src/bolts_update.c	26	3	390	50	61	45326	build/permuter/bolts_update/output-50-1	fast
-curve_vector	src/curve_vector.c	9	3	250	30	61	22535	build/permuter/curve_vector/output-30-1	fast
-inventory_take_into_slot	src/inventory_take_into_slot.c	3	3	100	100	60	51469		fast
-invisible_door_init	src/invisible_door_init.c	3	3	125	125	60	6472		
-loading_screen_draw	src/loading_screen_draw.c	3	3	355	355	60	5439		
-player_walk_clip	src/player_walk_clip.c	3	3	220	220	60	31179		fast
-anim_find_upper_cb	src/anim_find_upper_cb.c	4	4	470	470	60	46701		fast
-effect_alive	src/effect_alive.c	18	4	890	45	61	24793	build/permuter/effect_alive/output-45-1	fast
-effect_ptr_from_handle	src/effect_ptr_from_handle.c	18	4	1210	420	61	25102	build/permuter/effect_ptr_from_handle/output-420-2	fast
-fade_idle	src/fade_idle.c	11	4	275	175	60	68201	build/permuter/fade_idle/output-175-1	fast
-heading_step_down	src/heading_step_down.c	37	4	405	25	61	27489	build/permuter/heading_step_down/output-25-1	fast
-hive_release_swarm	src/hive_release_swarm.c	4	4	345	345	61	6488		
-letterbox_draw	src/letterbox_draw.c	12	4	560	350	61	29366	build/permuter/letterbox_draw/output-350-1	fast
-muzzle_light_template	src/muzzle_light_template.c	15	4	160	85	61	41401	build/permuter/muzzle_light_template/output-85-1	fast
-pad_stick_dead_zone	src/pad_stick_dead_zone.c	27	4	800	210	60	68189	build/permuter/pad_stick_dead_zone/output-210-1	fast
-shield_update	src/shield_update.c	4	4	60	60	60	6012		
-sparks_draw	src/sparks_draw.c	5	4	300	110	60	20474	build/permuter/sparks_draw/output-110-1	fast
-actor_kind_counts_reset	src/actor_kind_counts_reset.c	16	5	530	45	61	6672	build/permuter/actor_kind_counts_reset/output-45-1	
-boss_bfg_aim_at	src/boss_bfg_aim_at.c	5	5	490	490	61	6102		
-camera_eye_position	src/camera_eye_position.c	8	5	130	25	61	43852	build/permuter/camera_eye_position/output-25-1	fast
-game_main_tick	src/game_main_tick.c	23	5	740	535	60	18123	build/permuter/game_main_tick/output-535-1	fast
-mem_layers_reset_for_level	src/mem_layers_reset_for_level.c	5	5	400	400	60	6281		
-movie_timer_delta	src/movie_timer_delta.c	6	5	230	40	60	7289	build/permuter/movie_timer_delta/output-40-1	
-rumble_set_level	src/rumble_set_level.c	5	5	385	385	61	80354		fast
-shield_effect_attach	src/shield_effect_attach.c	8	5	940	740	60	6223	build/permuter/shield_effect_attach/output-740-1	
-sound_init	src/sound_init.c	5	5	210	210	60	5924		
-actor_clip_on_event_frame	src/actor_clip_on_event_frame.c	6	6	115	115	60	72174		fast
-actor_sound_move	src/actor_sound_move.c	7	6	370	360	60	7034	build/permuter/actor_sound_move/output-360-1	
-actor_upper_event	src/actor_upper_event.c	6	6	115	115	60	70738		fast
-collision_trace_ray_surface	src/collision_trace_ray_surface.c	42	6	850	650	60	25743	build/permuter/collision_trace_ray_surface/output-650-1	fast
-footprint_add	src/footprint_add.c	33	6	1885	80	61	6220	build/permuter/footprint_add/output-80-1	sn
-memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	6	6	275	275	60	6854		
-model_instance_copy	src/model_instance_copy.c	8	6	455	160	61	7179	build/permuter/model_instance_copy/output-160-1	
-movie_threads_start	src/movie_threads_start.c	6	6	805	805	61	6572		
-receipt_matrix_init	src/receipt_matrix_init.c	13	6	90	50	61	76218	build/permuter/receipt_matrix_init/output-50-1	fast
-render_engine_init	src/render_engine_init.c	16	6	360	300	61	5908	build/permuter/render_engine_init/output-300-1	
-ring_buffer_consume	src/ring_buffer_consume.c	6	6	435	435	60	8164		
-spawn_closest_may_spawn	src/spawn_closest_may_spawn.c	6	6	480	480	61	22687		fast
-actor_attacked_by_type	src/actor_attacked_by_type.c	7	7	355	355	30	10375		fast
-frame_draw_world	src/frame_draw_world.c	7	7	435	435	61	16720		fast
-fx_static_find_instance	src/fx_static_find_instance.c	17	7	1290	440	61	57327	build/permuter/fx_static_find_instance/output-440-1	fast
-inv_info_draw	src/inv_info_draw.c	12	7	475	430	60	4668	build/permuter/inv_info_draw/output-430-1	sn
-player_start_clip_unless_playing	src/player_start_clip_unless_playing.c	22	7	1330	415	61	27274	build/permuter/player_start_clip_unless_playing/output-415-1	fast
-range_raise_random	src/range_raise_random.c	48	7	1380	575	61	49231	build/permuter/range_raise_random/output-575-1	fast
-screen_fade	src/screen_fade.c	7	7	130	130	60	67127		fast
-sound_gain	src/sound_gain.c	8	7	1040	240	61	67107	build/permuter/sound_gain/output-240-1	fast
-automap_load	src/automap_load.c	8	8	545	545	61	5811		
-card_settings_store	src/card_settings_store.c	12	8	760	375	61	6015	build/permuter/card_settings_store/output-375-1	
-game_init	src/game_init.c	12	8	750	730	60	4540	build/permuter/game_init/output-730-1	
-menu_model	src/menu_model.c	8	8	320	320	60	20686		fast
-screen58_input	src/screen58_input.c	21	8	745	465	60	19754	build/permuter/screen58_input/output-465-1	fast
-screen59_input	src/screen59_input.c	8	8	150	150	60	6913		
-special_fx_table_load	src/special_fx_table_load.c	8	8	905	905	61	7714		
-static_set	src/static_set.c	12	8	1880	1615	61	21152	build/permuter/static_set/output-1615-1	fast
-anim_root_sample	src/anim_root_sample.c	10	9	480	255	60	41634	build/permuter/anim_root_sample/output-255-1	fast
-bfg_fire_dart	src/bfg_fire_dart.c	10	9	775	280	61	5917	build/permuter/bfg_fire_dart/output-280-1	
-curve_scalar	src/curve_scalar.c	15	9	300	250	61	22933	build/permuter/curve_scalar/output-250-1	fast
-goal_list_draw	src/goal_list_draw.c	9	9	150	150	60	6027		
-particle_free	src/particle_free.c	9	9	475	475	60	24874		fast
-text_line_height	src/text_line_height.c	11	9	420	120	60	99060	build/permuter/text_line_height/output-120-1	fast
-anim_clip_register	src/anim_clip_register.c	42	10	1165	165	61	15753	build/permuter/anim_clip_register/output-165-1	fast
-boss_state_reset	src/boss_state_reset.c	12	10	965	770	61	6451	build/permuter/boss_state_reset/output-770-1	
-curve_range	src/curve_range.c	25	10	1050	260	61	22210	build/permuter/curve_range/output-260-1	fast
-door_init	src/door_init.c	10	10	225	225	60	5890		
-explosion_flash_setup	src/explosion_flash_setup.c	29	10	1530	615	61	39657	build/permuter/explosion_flash_setup/output-615-1	fast
-level_persist_restore	src/level_persist_restore.c	13	10	885	365	60	5751	build/permuter/level_persist_restore/output-365-1	
-rw_file_gets	src/rw_file_gets.c	27	10	800	545	61	20320	build/permuter/rw_file_gets/output-545-1	fast
-sound_slot_link	src/sound_slot_link.c	10	10	235	235	60	58672		fast
-timer_restart	src/timer_restart.c	11	10	735	490	61	38991	build/permuter/timer_restart/output-490-1	fast
-trigger_set	src/trigger_set.c	18	10	800	620	61	63924	build/permuter/trigger_set/output-620-1	fast
-game_over_set	src/game_over_set.c	11	11	335	335	60	22187		fast
-movie_audio_ring_get_free_spans	src/movie_audio_ring_get_free_spans.c	13	11	320	260	61	6856	build/permuter/movie_audio_ring_get_free_spans/output-260-1	
-player_run_clip	src/player_run_clip.c	11	11	635	635	60	27533		fast
-stick_axis_value	src/stick_axis_value.c	13	11	440	430	60	7718	build/permuter/stick_axis_value/output-430-1	sn
-actor_start_idle	src/actor_start_idle.c	16	12	635	535	60	21154	build/permuter/actor_start_idle/output-535-1	fast
-actor_target_position	src/actor_target_position.c	12	12	210	210	60	58156		fast
-attach_to_joint	src/attach_to_joint.c	22	12	805	535	61	53775	build/permuter/attach_to_joint/output-535-1	fast
-cinematic_ready	src/cinematic_ready.c	22	12	540	335	61	58623	build/permuter/cinematic_ready/output-335-1	fast
-colour_ramp_fill	src/colour_ramp_fill.c	12	12	360	360	60	6492		
-npc_delete	src/npc_delete.c	12	12	135	135	60	21016		fast
-scope_offset_gauge	src/scope_offset_gauge.c	12	12	80	80	60	5965		
-script_get_actor	src/script_get_actor.c	13	12	835	670	60	24649	build/permuter/script_get_actor/output-670-1	fast
-swarm_member_free	src/swarm_member_free.c	12	12	490	490	60	6439		
-actor_turn_at_rate	src/actor_turn_at_rate.c	13	13	1875	1875	61	21240		fast
-anim_init_record	src/anim_init_record.c	13	13	1525	1525	60	73955		fast
-camera_forward_vector	src/camera_forward_vector.c	16	13	1390	370	61	64710	build/permuter/camera_forward_vector/output-370-1	fast
-inventory_weapon_count	src/inventory_weapon_count.c	13	13	250	250	60	47252		fast
-matrix_rotation_x	src/matrix_rotation_x.c	13	13	690	690	60	60983		fast
-movie_open_file	src/movie_open_file.c	13	13	880	880	61	6882		
-npc_roll_idle_variant	src/npc_roll_idle_variant.c	35	13	1055	750	61	20190	build/permuter/npc_roll_idle_variant/output-750-1	fast
-sections_mark_visible	src/sections_mark_visible.c	30	13	410	275	61	15902	build/permuter/sections_mark_visible/output-275-1	fast
-sound_get_error_class	src/sound_get_error_class.c	13	13	1285	1285	61	7049		
-timer_on_trigger	src/timer_on_trigger.c	13	13	585	585	60	38724		fast
-vermin_state_dying	src/vermin_state_dying.c	47	13	695	110	61	41879	build/permuter/vermin_state_dying/output-110-1	fast
-actor_build_model_instance	src/actor_build_model_instance.c	14	14	115	115	60	6656		
-collision_line_nearest	src/collision_line_nearest.c	49	14	2700	15	61	51311	build/permuter/collision_line_nearest/output-15-1	fast
-debug_line_vertex_set	src/debug_line_vertex_set.c	14	14	500	500	60	6895		
-emitter_run_init	src/emitter_run_init.c	14	14	1020	1020	60	24256		fast
-matrix_rotation_y	src/matrix_rotation_y.c	15	14	705	175	61	61559	build/permuter/matrix_rotation_y/output-175-1	fast
-movie_load_subtitles	src/movie_load_subtitles.c	14	14	505	505	60	6836		
-text_code_advance	src/text_code_advance.c	14	14	420	420	60	99021		fast
-world_segment_hit_test	src/world_segment_hit_test.c	44	14	1605	15	61	49918	build/permuter/world_segment_hit_test/output-15-1	fast
-ipu_ring_get_write_spans	src/ipu_ring_get_write_spans.c	29	15	1005	305	61	55596	build/permuter/ipu_ring_get_write_spans/output-305-1	fast
-npc_init_stats	src/npc_init_stats.c	20	15	1620	515	61	19276	build/permuter/npc_init_stats/output-515-1	fast
-player_orient_to_direction	src/player_orient_to_direction.c	15	15	1010	1010	60	5964		
-script_effects_statics_init	src/script_effects_statics_init.c	17	15	260	160	60	6889	build/permuter/script_effects_statics_init/output-160-1	
-shadow_im2d_vertex_set	src/shadow_im2d_vertex_set.c	18	15	595	80	61	39882	build/permuter/shadow_im2d_vertex_set/output-80-1	fast
-spline_param_gap	src/spline_param_gap.c	15	15	160	160	60	80104		fast
-body_head_world_test_alt	src/body_head_world_test_alt.c	29	16	1765	670	61	6523	build/permuter/body_head_world_test_alt/output-670-1	sn
-body_offset_position	src/body_offset_position.c	17	16	1260	760	61	24024	build/permuter/body_offset_position/output-760-1	fast
-creature_apply_type_record	src/creature_apply_type_record.c	26	16	1690	695	61	21643	build/permuter/creature_apply_type_record/output-695-1	fast
-actor_point_ahead	src/actor_point_ahead.c	31	17	1690	380	61	24154	build/permuter/actor_point_ahead/output-380-1	fast
-bfg_make_shot_gun	src/bfg_make_shot_gun.c	18	17	445	435	61	5744	build/permuter/bfg_make_shot_gun/output-435-1	
-collision_sphere_world	src/collision_sphere_world.c	43	17	2305	1050	61	44448	build/permuter/collision_sphere_world/output-1050-1	fast
-missile_heading_lamps	src/missile_heading_lamps.c	17	17	540	540	60	6216		
-movie_player_serialize	src/movie_player_serialize.c	17	17	990	990	60	23578		fast
-player_init	src/player_init.c	19	17	1385	1365	61	5736	build/permuter/player_init/output-1365-1	
-spawn_closest2_serialize	src/spawn_closest2_serialize.c	17	17	990	990	60	21783		fast
-spawn_closest_serialize	src/spawn_closest_serialize.c	17	17	990	990	60	22036		fast
-text_align_width	src/text_align_width.c	31	17	1085	715	61	67793	build/permuter/text_align_width/output-715-1	fast
-movie_alloc_buffers	src/movie_alloc_buffers.c	20	18	445	435	60	6098	build/permuter/movie_alloc_buffers/output-435-1	
-npc_take_item	src/npc_take_item.c	21	18	240	175	60	19865	build/permuter/npc_take_item/output-175-1	fast
-player_set_breathing	src/player_set_breathing.c	21	18	585	445	60	17448	build/permuter/player_set_breathing/output-445-1	fast
-shooting_range_init	src/shooting_range_init.c	22	18	1060	575	60	50058	build/permuter/shooting_range_init/output-575-1	fast
-sound_handle_status	src/sound_handle_status.c	28	18	1595	805	61	62057	build/permuter/sound_handle_status/output-805-1	fast
-effect_instance_alloc	src/effect_instance_alloc.c	22	19	1175	835	61	24642	build/permuter/effect_instance_alloc/output-835-1	fast
-screen43_input	src/screen43_input.c	22	19	955	940	60	21389	build/permuter/screen43_input/output-940-1	fast
-sound_handle_start	src/sound_handle_start.c	28	19	2140	980	61	59784	build/permuter/sound_handle_start/output-980-1	fast
-sound_handle_state	src/sound_handle_state.c	20	19	1935	650	61	62343	build/permuter/sound_handle_state/output-650-1	fast
-voice_fx_on	src/voice_fx_on.c	31	19	1150	950	60	55549	build/permuter/voice_fx_on/output-950-1	fast
-health_item_message	src/health_item_message.c	23	20	1320	890	61	28622	build/permuter/health_item_message/output-890-1	fast
-level_data_load	src/level_data_load.c	20	20	1185	1185	61	3757		
-matrix_identity	src/matrix_identity.c	21	20	3215	1900	60	74754	build/permuter/matrix_identity/output-1900-1	fast
-player_start_weapon_draw_or_stow	src/player_start_weapon_draw_or_stow.c	40	20	2170	1415	61	26496	build/permuter/player_start_weapon_draw_or_stow/output-1415-1	fast
-sndcmd_stream_ack	src/sndcmd_stream_ack.c	23	20	460	340	60	61586	build/permuter/sndcmd_stream_ack/output-340-1	fast
-sound_iop_sync_step	src/sound_iop_sync_step.c	20	20	575	575	60	62255		fast
-actor_bounding_radius	src/actor_bounding_radius.c	21	21	120	120	60	8800		sn
-creature_alert_level	src/creature_alert_level.c	23	21	700	540	60	27346	build/permuter/creature_alert_level/output-540-1	fast
-creature_message_turn	src/creature_message_turn.c	21	21	1985	1985	60	6399		sn
-cutscene_parse_subtitle	src/cutscene_parse_subtitle.c	54	21	1860	1585	61	54917	build/permuter/cutscene_parse_subtitle/output-1585-1	fast
-girder_update	src/girder_update.c	24	21	785	690	60	48692	build/permuter/girder_update/output-690-1	fast
-level_persist_store	src/level_persist_store.c	36	21	1940	750	61	17840	build/permuter/level_persist_store/output-750-1	fast
-pad_clear_analog_state	src/pad_clear_analog_state.c	24	21	3720	2515	61	80044	build/permuter/pad_clear_analog_state/output-2515-1	fast
-actor_move_body	src/actor_move_body.c	25	22	2220	1800	61	24651	build/permuter/actor_move_body/output-1800-2	fast
-fade_draw	src/fade_draw.c	30	22	1640	410	60	6752	build/permuter/fade_draw/output-410-1	sn
-path_spline_segment_points	src/path_spline_segment_points.c	43	22	1405	905	61	24214	build/permuter/path_spline_segment_points/output-905-1	fast
-screen40_input	src/screen40_input.c	23	22	1610	1420	61	17863	build/permuter/screen40_input/output-1420-1	fast
-segment_query_init	src/segment_query_init.c	25	22	3530	3095	61	24305	build/permuter/segment_query_init/output-3095-1	fast
-actor_grid_cell	src/actor_grid_cell.c	26	23	1440	855	61	55467	build/permuter/actor_grid_cell/output-855-1	fast
-bfg_make_missile_gun	src/bfg_make_missile_gun.c	24	23	1040	1025	61	20965	build/permuter/bfg_make_missile_gun/output-1025-1	fast
-camera_set_focus_actor	src/camera_set_focus_actor.c	35	23	500	490	61	24445	build/permuter/camera_set_focus_actor/output-490-1	fast
-sound_handle_lip_data	src/sound_handle_lip_data.c	26	23	1625	1105	61	59266	build/permuter/sound_handle_lip_data/output-1105-1	fast
-sound_handle_lip_frame	src/sound_handle_lip_frame.c	26	23	1625	1110	61	59470	build/permuter/sound_handle_lip_frame/output-1110-1	fast
-sound_handle_mute	src/sound_handle_mute.c	33	23	1735	1315	60	59618	build/permuter/sound_handle_mute/output-1315-1	fast
-actor_list_unlink	src/actor_list_unlink.c	31	24	255	175	60	30264	build/permuter/actor_list_unlink/output-175-1	fast
-anim_compressed_key_to_matrix	src/anim_compressed_key_to_matrix.c	27	24	1745	860	61	56352	build/permuter/anim_compressed_key_to_matrix/output-860-1	fast
-motion_blur_draw_quad	src/motion_blur_draw_quad.c	31	24	3090	655	61	26967	build/permuter/motion_blur_draw_quad/output-655-1	fast
-trigger_init	src/trigger_init.c	27	24	320	300	60	19956	build/permuter/trigger_init/output-300-2	fast
-collision_floor_height_below	src/collision_floor_height_below.c	33	26	535	335	61	46430	build/permuter/collision_floor_height_below/output-335-1	fast
-debug_draw_sphere	src/debug_draw_sphere.c	32	26	2405	1095	61	27839	build/permuter/debug_draw_sphere/output-1095-1	fast
-frontend_draw	src/frontend_draw.c	26	26	595	595	60	16534		fast
-quat_to_matrix	src/quat_to_matrix.c	30	26	720	660	61	47261	build/permuter/quat_to_matrix/output-660-1	fast
-shadow_camera_set_origin	src/shadow_camera_set_origin.c	50	26	2795	805	61	38928	build/permuter/shadow_camera_set_origin/output-805-2	fast
-anim_upper_bind	src/anim_upper_bind.c	46	27	1760	1645	61	42527	build/permuter/anim_upper_bind/output-1645-1	fast
-collision_surface_hit_cb	src/collision_surface_hit_cb.c	27	27	465	465	60	33702		fast
-platform_stop_position	src/platform_stop_position.c	27	27	2935	2935	60	23781		fast
-actor_query_init	src/actor_query_init.c	50	28	1890	1770	61	7758	build/permuter/actor_query_init/output-1770-1	sn
-automap_add_lock	src/automap_add_lock.c	32	28	995	695	61	22450	build/permuter/automap_add_lock/output-695-1	fast
-automap_page_draw	src/automap_page_draw.c	46	28	475	395	60	16721	build/permuter/automap_page_draw/output-395-1	fast
-formation_free_slot	src/formation_free_slot.c	30	28	2280	1090	61	27156	build/permuter/formation_free_slot/output-1090-2	fast
-path_first_link	src/path_first_link.c	33	28	3130	1440	61	24622	build/permuter/path_first_link/output-1440-1	fast
-actor_place_oriented	src/actor_place_oriented.c	31	29	1990	1190	61	19612	build/permuter/actor_place_oriented/output-1190-1	fast
-camera_set_view_rows	src/camera_set_view_rows.c	30	29	1825	460	61	49188	build/permuter/camera_set_view_rows/output-460-1	fast
-screen07_draw	src/screen07_draw.c	29	29	1095	1095	61	17495		fast
-sound_actor_update	src/sound_actor_update.c	57	29	1380	1060	61	31078	build/permuter/sound_actor_update/output-1060-1	fast
-frame_copy_matrix	src/frame_copy_matrix.c	31	30	840	720	60	35237	build/permuter/frame_copy_matrix/output-720-1	fast
-mpeg_timestamp_queue_pop	src/mpeg_timestamp_queue_pop.c	30	30	1375	1375	61	43918		fast
-platform_stop_facing	src/platform_stop_facing.c	30	30	2970	2970	61	23828		fast
-sections_draw_portals	src/sections_draw_portals.c	50	30	1360	1075	61	20749	build/permuter/sections_draw_portals/output-1075-1	fast
-bodies_run_post_cb	src/bodies_run_post_cb.c	37	31	3065	2005	61	45824	build/permuter/bodies_run_post_cb/output-2005-1	fast
-collision_add_wall_segment	src/collision_add_wall_segment.c	31	31	505	505	60	46333		fast
-creature_ignite	src/creature_ignite.c	36	31	1055	520	61	22664	build/permuter/creature_ignite/output-520-1	fast
-creature_place_pods	src/creature_place_pods.c	31	31	2910	2910	61	23382		fast
-hud_email_icon_draw	src/hud_email_icon_draw.c	31	31	625	625	60	19005		fast
-armor_charger_message	src/armor_charger_message.c	36	32	1790	960	61	46418	build/permuter/armor_charger_message/output-960-1	fast
-body_sync_to_actor	src/body_sync_to_actor.c	32	32	3445	3445	61	41933		fast
-matrix_copy	src/matrix_copy.c	33	32	3700	3020	61	85092	build/permuter/matrix_copy/output-3020-2	fast
-scene_mgr_bars_reset	src/scene_mgr_bars_reset.c	32	32	2370	2370	61	51877		fast
-goal_fire	src/goal_fire.c	33	33	1990	1990	61	20058		fast
-vec3_bounce_off_plane	src/vec3_bounce_off_plane.c	39	33	2635	715	61	68349	build/permuter/vec3_bounce_off_plane/output-715-1	fast
-attach_release	src/attach_release.c	34	34	4185	4185	60	60192		fast
-bodies_run_pre_cb	src/bodies_run_pre_cb.c	37	34	3065	2325	61	45429	build/permuter/bodies_run_pre_cb/output-2325-1	fast
-bodies_sweep_all	src/bodies_sweep_all.c	37	34	3070	2330	61	45492	build/permuter/bodies_sweep_all/output-2330-1	fast
-body_ground_probe	src/body_ground_probe.c	35	34	635	140	60	7205	build/permuter/body_ground_probe/output-140-1	sn
-matanim_flip_add	src/matanim_flip_add.c	36	34	1115	810	61	45781	build/permuter/matanim_flip_add/output-810-1	fast
-merge_upgrade_weapon	src/merge_upgrade_weapon.c	34	34	2535	2535	61	26335		fast
-npc_clip_interruptible	src/npc_clip_interruptible.c	34	34	235	235	61	49783		fast
-screen_line_draw	src/screen_line_draw.c	59	34	1265	810	61	18579	build/permuter/screen_line_draw/output-810-1	fast
-segment_plane_intersect	src/segment_plane_intersect.c	38	34	1670	310	61	39955	build/permuter/segment_plane_intersect/output-310-1	fast
-voice_lip_data	src/voice_lip_data.c	37	34	1185	735	61	32353	build/permuter/voice_lip_data/output-735-1	fast
-vec3_reflect	src/vec3_reflect.c	36	35	2335	1035	61	69208	build/permuter/vec3_reflect/output-1035-1	fast
-bfg_make_dart_gun	src/bfg_make_dart_gun.c	37	37	4045	4045	61	20770		fast
-hud_panel_fade	src/hud_panel_fade.c	38	37	1140	1020	60	18679	build/permuter/hud_panel_fade/output-1020-1	fast
-pool_destroy	src/pool_destroy.c	38	37	3865	1915	61	24576	build/permuter/pool_destroy/output-1915-1	fast
-sound_reap_finished	src/sound_reap_finished.c	44	37	2630	2150	61	54470	build/permuter/sound_reap_finished/output-2150-1	fast
-static_view_frame_init	src/static_view_frame_init.c	37	37	2645	2645	61	52223		fast
-actor_step_toward_point	src/actor_step_toward_point.c	39	38	1605	1510	60	19738	build/permuter/actor_step_toward_point/output-1510-1	fast
-atomic_apply_world_lights	src/atomic_apply_world_lights.c	39	38	1295	1035	60	6449	build/permuter/atomic_apply_world_lights/output-1035-1	sn
-egg_sack_find_spot	src/egg_sack_find_spot.c	38	38	2070	2070	60	7221		sn
-journal_serialize	src/journal_serialize.c	40	38	395	385	60	17246	build/permuter/journal_serialize/output-385-1	fast
-spline_walker_init	src/spline_walker_init.c	42	38	2320	2050	61	61735	build/permuter/spline_walker_init/output-2050-1	fast
-anim_upper_reset	src/anim_upper_reset.c	44	39	2475	1955	61	46552	build/permuter/anim_upper_reset/output-1955-1	fast
-creature_ambush_run	src/creature_ambush_run.c	40	39	1505	970	61	22418	build/permuter/creature_ambush_run/output-970-2	fast
-model_instance_bounds	src/model_instance_bounds.c	60	39	1990	1625	61	6278	build/permuter/model_instance_bounds/output-1625-1	sn
-move_forward_step	src/move_forward_step.c	40	39	3025	1980	61	21156	build/permuter/move_forward_step/output-1980-1	fast
-actors_delete_level	src/actors_delete_level.c	45	40	2080	1835	61	22601	build/permuter/actors_delete_level/output-1835-1	fast
-collision_sheet_walls	src/collision_sheet_walls.c	42	40	3070	2605	61	44853	build/permuter/collision_sheet_walls/output-2605-1	fast
-bodies_run_contact_cb	src/bodies_run_contact_cb.c	49	41	3340	2150	61	39843	build/permuter/bodies_run_contact_cb/output-2150-1	fast
-iris_door_init	src/iris_door_init.c	41	41	2160	2160	61	15631		fast
-camera_init	src/camera_init.c	42	42	1475	1475	61	6863		sn
-egg_spawner_update	src/egg_spawner_update.c	48	42	705	560	60	22138	build/permuter/egg_spawner_update/output-560-1	fast
-item_init	src/item_init.c	60	42	3300	2140	61	23008	build/permuter/item_init/output-2140-1	fast
-platform_setup	src/platform_setup.c	43	43	1085	1085	60	5651		sn
-text_draw_aligned	src/text_draw_aligned.c	59	43	1260	800	61	46818	build/permuter/text_draw_aligned/output-800-1	fast
-creature_dead_fade_step	src/creature_dead_fade_step.c	58	44	1405	1005	61	25817	build/permuter/creature_dead_fade_step/output-1005-1	fast
-matrix_from_direction	src/matrix_from_direction.c	53	45	2960	2085	61	54620	build/permuter/matrix_from_direction/output-2085-1	fast
-door_register_portal	src/door_register_portal.c	56	46	1230	1000	61	40584	build/permuter/door_register_portal/output-1000-1	fast
-vec_rotate_y_table	src/vec_rotate_y_table.c	48	46	2910	2145	61	6935	build/permuter/vec_rotate_y_table/output-2145-1	sn
-actor_slide_step	src/actor_slide_step.c	48	47	3190	2615	61	20685	build/permuter/actor_slide_step/output-2615-1	fast
-creature_dodge_space	src/creature_dodge_space.c	48	47	1115	860	61	23356	build/permuter/creature_dodge_space/output-860-1	fast
-actor_grid_query_box	src/actor_grid_query_box.c	52	48	1650	1285	61	51489	build/permuter/actor_grid_query_box/output-1285-1	fast
-actor_hit_side	src/actor_hit_side.c	51	48	3250	2515	61	20696	build/permuter/actor_hit_side/output-2515-1	fast
-bsp_insert_polygon	src/bsp_insert_polygon.c	48	48	560	560	61	6311		fast
-light_mix_colour	src/light_mix_colour.c	48	48	2860	2860	61	6437		sn
-vermin_orbit_offset	src/vermin_orbit_offset.c	58	48	1860	1345	60	7006	build/permuter/vermin_orbit_offset/output-1345-1	sn
-player_reload_pending	src/player_reload_pending.c	51	50	1705	1585	61	26341	build/permuter/player_reload_pending/output-1585-1	fast
-camera_look_at	src/camera_look_at.c	51	51	2440	2440	61	43853		fast
-bodies_resolve_contacts	src/bodies_resolve_contacts.c	59	52	6340	2335	61	42310	build/permuter/bodies_resolve_contacts/output-2335-1	fast
-shadow_draw_im2d_quad	src/shadow_draw_im2d_quad.c	55	52	3700	1910	61	33967	build/permuter/shadow_draw_im2d_quad/output-1910-1	fast
-actor_sound_stop	src/actor_sound_stop.c	55	55	6035	6035	61	35867		fast
-boss_bfg_phase1_attack	src/boss_bfg_phase1_attack.c	55	55	570	570	60	6194		sn
-sound_voice_start	src/sound_voice_start.c	57	56	2145	2135	61	37940	build/permuter/sound_voice_start/output-2135-1	fast
-door_spawn_message	src/door_spawn_message.c	59	59	1535	1535	61	18659		fast
-stream_channel_alloc	src/stream_channel_alloc.c	60	59	4105	3650	61	52321	build/permuter/stream_channel_alloc/output-3650-1	fast
-decal_draw	src/decal_draw.c	21				0		the permuter can't take the file: build/permuter/decal_draw/debug.log	sn
+name	file	words_before	words_best	score_base	score_best	seconds	tries	best	assembler	start
+actor_free_model	src/actor_free_model.c	2	0	20	10	60	39099	build/permuter/actor_free_model/output-10-1	fast	
+actor_grid_link	src/actor_grid_link.c	5	0	45	0	61	61881	build/permuter/actor_grid_link/output-0-1	fast	
+actor_grid_remove	src/actor_grid_remove.c	15	0	5	0	120	91891	build/permuter/actor_grid_remove/output-0-1	fast	the last run's best try (1 words)
+actor_list_push	src/actor_list_push.c	13	0	200	0	121	100023	build/permuter/actor_list_push/output-0-1	fast	the last run's best try (1 words)
+actor_start_clip	src/actor_start_clip.c	14	0	625	5	60	68317	build/permuter/actor_start_clip/output-5-1	fast	
+ambience_update	src/ambience_update.c	28	0	1025	15	60	22254	build/permuter/ambience_update/output-15-1	fast	
+anim_clip_register	src/anim_clip_register.c	42	0	165	110	120	29343	build/permuter/anim_clip_register/output-110-1	fast	the last run's best try (10 words)
+anim_frames_pose_to_keys	src/anim_frames_pose_to_keys.c	8	0	870	15	61	7674	build/permuter/anim_frames_pose_to_keys/output-15-1		
+anim_key_quat_read	src/anim_key_quat_read.c	9	0	295	0	61	75879	build/permuter/anim_key_quat_read/output-0-1	fast	
+anim_key_quat_write	src/anim_key_quat_write.c	21	0	635	0	61	75665	build/permuter/anim_key_quat_write/output-0-1	fast	
+automap_free_room_buffers	src/automap_free_room_buffers.c	1	0	75	70	330	24957	build/permuter/automap_free_room_buffers/output-70-1		
+beam_draw_all	src/beam_draw_all.c	5	0	165	135	60	18206	build/permuter/beam_draw_all/output-135-1	fast	
+beam_segment_param	src/beam_segment_param.c	2	0	20	10	120	13111	build/permuter/beam_segment_param/output-10-1	sn	the last run's best try (1 words)
+bolts_update	src/bolts_update.c	26	0	50	15	121	87649	build/permuter/bolts_update/output-15-1	fast	the last run's best try (3 words)
+bsp_tree_free	src/bsp_tree_free.c	6	0	515	55	60	49524	build/permuter/bsp_tree_free/output-55-1	fast	
+camera_position	src/camera_position.c	7	0	110	0	61	68618	build/permuter/camera_position/output-0-1	fast	
+capture_create	src/capture_create.c	18	0	415	65	60	6460	build/permuter/capture_create/output-65-1		
+card_create_and_write_file	src/card_create_and_write_file.c	46	0	4130	3505	61	45908	build/permuter/card_create_and_write_file/output-3505-3	fast	
+card_read_file	src/card_read_file.c	18	0	140	40	60	7118	build/permuter/card_read_file/output-40-1		
+collision_body_list	src/collision_body_list.c	3	0	110	10	60	59454	build/permuter/collision_body_list/output-10-1	fast	
+creature_is_down	src/creature_is_down.c	13	0	270	0	61	28235	build/permuter/creature_is_down/output-0-1	fast	
+creature_table_clip_or_default	src/creature_table_clip_or_default.c	3	0	270	5	60	35859	build/permuter/creature_table_clip_or_default/output-5-1	fast	
+crt_run_global_ctors	src/crt_run_global_ctors.c	10	0	95	30	60	6035	build/permuter/crt_run_global_ctors/output-30-1		
+decal_update	src/decal_update.c	5	0	235	20	60	25870	build/permuter/decal_update/output-20-1	fast	
+effect_alive	src/effect_alive.c	18	0	45	10	120	49995	build/permuter/effect_alive/output-10-1	fast	the last run's best try (4 words)
+effect_instance_free	src/effect_instance_free.c	2	0	40	10	60	30620	build/permuter/effect_instance_free/output-10-1	fast	
+effects_update	src/effects_update.c	6	0	125	25	60	24876	build/permuter/effects_update/output-25-1	fast	
+emitter_free	src/emitter_free.c	2	0	40	10	60	32248	build/permuter/emitter_free/output-10-1	fast	
+fog_set_colour	src/fog_set_colour.c	2	0	45	25	60	51971	build/permuter/fog_set_colour/output-25-1	fast	
+footprint_set_quad	src/footprint_set_quad.c	12	0	310	0	61	7326	build/permuter/footprint_set_quad/output-0-1		
+fx_emitter_disable	src/fx_emitter_disable.c	2	0	30	10	60	44769	build/permuter/fx_emitter_disable/output-10-1	fast	
+fx_light_slots_apply_identity	src/fx_light_slots_apply_identity.c	29	0	845	5	60	50656	build/permuter/fx_light_slots_apply_identity/output-5-1	fast	
+fx_quads_draw	src/fx_quads_draw.c	2	0	120	110	60	18389	build/permuter/fx_quads_draw/output-110-1	fast	
+game_over_set_state	src/game_over_set_state.c	5	0	230	15	61	24569	build/permuter/game_over_set_state/output-15-1	fast	
+grid_cell_init	src/grid_cell_init.c	4	0	60	0	61	6428	build/permuter/grid_cell_init/output-0-1		
+health_item_init	src/health_item_init.c	7	0	800	0	61	30450	build/permuter/health_item_init/output-0-1	fast	
+hud_level_setup	src/hud_level_setup.c	9	0	90	80	120	23805	build/permuter/hud_level_setup/output-80-1	fast	the last run's best try (2 words)
+impact_spread_vectors	src/impact_spread_vectors.c	29	0	315	15	60	65865	build/permuter/impact_spread_vectors/output-15-1	fast	
+inventory_clear	src/inventory_clear.c	1	0	35	30	60	7022	build/permuter/inventory_clear/output-30-1		
+inventory_free_all	src/inventory_free_all.c	16	0	60	40	120	62479	build/permuter/inventory_free_all/output-40-1	fast	the last run's best try (2 words)
+inventory_relink	src/inventory_relink.c	4	0	120	100	60	6155	build/permuter/inventory_relink/output-100-1		
+ipu_ring_get_write_spans	src/ipu_ring_get_write_spans.c	29	0	305	5	120	116738	build/permuter/ipu_ring_get_write_spans/output-5-1	fast	the last run's best try (15 words)
+item_serialize	src/item_serialize.c	34	0	370	10	60	30741	build/permuter/item_serialize/output-10-1	fast	
+keypad_setup	src/keypad_setup.c	3	0	35	20	61	65013	build/permuter/keypad_setup/output-20-1	fast	
+keypad_view_init	src/keypad_view_init.c	3	0	25	10	60	72596	build/permuter/keypad_view_init/output-10-1	fast	
+level_persist_restore	src/level_persist_restore.c	13	0	365	170	120	37031	build/permuter/level_persist_restore/output-170-1	fast	the last run's best try (10 words)
+light_next_phase	src/light_next_phase.c	27	0	1005	5	60	21600	build/permuter/light_next_phase/output-5-1	fast	
+light_set_ambience_colour	src/light_set_ambience_colour.c	11	0	135	25	60	23217	build/permuter/light_set_ambience_colour/output-25-1	fast	
+list_init	src/list_init.c	3	0	15	0	61	26873	build/permuter/list_init/output-0-1	fast	
+matrix_from_axes	src/matrix_from_axes.c	26	0	915	0	61	63491	build/permuter/matrix_from_axes/output-0-1	fast	
+mem_system_init	src/mem_system_init.c	59	0	595	85	60	20192	build/permuter/mem_system_init/output-85-1	fast	
+memcard_string_to_sjis	src/memcard_string_to_sjis.c	9	0	130	10	60	6659	build/permuter/memcard_string_to_sjis/output-10-1		
+message_box_matrix_init	src/message_box_matrix_init.c	12	0	140	15	61	8641	build/permuter/message_box_matrix_init/output-15-1	sn	
+model_helper_box_from_clump	src/model_helper_box_from_clump.c	24	0	1695	20	60	43386	build/permuter/model_helper_box_from_clump/output-20-1	fast	
+movie_restore_scratchpad	src/movie_restore_scratchpad.c	2	0	25	15	60	7410	build/permuter/movie_restore_scratchpad/output-15-1		
+movie_run_playback	src/movie_run_playback.c	4	0	65	55	120	144717	build/permuter/movie_run_playback/output-55-1	fast	the last run's best try (2 words)
+movie_save_scratchpad	src/movie_save_scratchpad.c	2	0	25	15	60	7036	build/permuter/movie_save_scratchpad/output-15-1		
+movie_timer_delta	src/movie_timer_delta.c	6	0	40	5	121	65105	build/permuter/movie_timer_delta/output-5-1	fast	the last run's best try (5 words)
+npc_muzzle_position	src/npc_muzzle_position.c	12	0	270	20	60	6762	build/permuter/npc_muzzle_position/output-20-1		
+npc_state_keep_away	src/npc_state_keep_away.c	2	0	135	15	60	6193	build/permuter/npc_state_keep_away/output-15-1		
+overlay_atomic_render	src/overlay_atomic_render.c	2	0	35	25	60	45977	build/permuter/overlay_atomic_render/output-25-1	fast	
+pad_clear_button_state	src/pad_clear_button_state.c	6	0	40	10	60	82711	build/permuter/pad_clear_button_state/output-10-1	fast	
+pad_clear_connection_state	src/pad_clear_connection_state.c	4	0	30	10	60	66309	build/permuter/pad_clear_connection_state/output-10-1	fast	
+pad_open_port	src/pad_open_port.c	10	0	735	245	60	6961	build/permuter/pad_open_port/output-245-1		
+particle_burst_set_colour	src/particle_burst_set_colour.c	2	0	30	10	60	7120	build/permuter/particle_burst_set_colour/output-10-1		
+particle_pipeline_create	src/particle_pipeline_create.c	14	0	270	200	60	6070	build/permuter/particle_pipeline_create/output-200-1		
+rand_index	src/rand_index.c	19	0	1015	15	60	90305	build/permuter/rand_index/output-15-1	fast	
+rand_int_range	src/rand_int_range.c	1	0	25	15	60	61410	build/permuter/rand_int_range/output-15-1	fast	
+scout_pod_grow	src/scout_pod_grow.c	11	0	30	10	120	55057	build/permuter/scout_pod_grow/output-10-1	fast	the last run's best try (2 words)
+scratchpad_restore_from_ram	src/scratchpad_restore_from_ram.c	2	0	25	15	60	7108	build/permuter/scratchpad_restore_from_ram/output-15-1		
+scratchpad_save_to_ram	src/scratchpad_save_to_ram.c	2	0	25	15	60	7466	build/permuter/scratchpad_save_to_ram/output-15-1		
+screen46_input	src/screen46_input.c	57	0	545	120	60	19359	build/permuter/screen46_input/output-120-1	fast	
+scriptent_make_room_under_cap	src/scriptent_make_room_under_cap.c	9	0	745	145	60	6163	build/permuter/scriptent_make_room_under_cap/output-145-1		
+sections_mark_visible	src/sections_mark_visible.c	30	0	275	210	120	31921	build/permuter/sections_mark_visible/output-210-1	fast	the last run's best try (13 words)
+segment_closest_param_xz	src/segment_closest_param_xz.c	2	0	20	10	120	9679	build/permuter/segment_closest_param_xz/output-10-1	sn	the last run's best try (1 words)
+segment_query_reset	src/segment_query_reset.c	10	0	50	0	61	25110	build/permuter/segment_query_reset/output-0-1	fast	
+sound_load_bank	src/sound_load_bank.c	49	0	1085	245	61	5446	build/permuter/sound_load_bank/output-245-1	sn	
+sound_slot_unlink	src/sound_slot_unlink.c	25	0	235	15	61	56162	build/permuter/sound_slot_unlink/output-15-1	fast	
+spawn_mode0	src/spawn_mode0.c	32	0	560	5	61	24167	build/permuter/spawn_mode0/output-5-1	fast	
+spawner_update	src/spawner_update.c	5	0	70	40	60	5696	build/permuter/spawner_update/output-40-1		
+special_item_init	src/special_item_init.c	7	0	800	0	61	30601	build/permuter/special_item_init/output-0-1	fast	
+stream_file_path_build	src/stream_file_path_build.c	7	0	70	35	60	69983	build/permuter/stream_file_path_build/output-35-1	fast	
+sway_build_spline	src/sway_build_spline.c	16	0	165	55	60	6063	build/permuter/sway_build_spline/output-55-1		
+triangle_normal	src/triangle_normal.c	27	0	210	5	60	24168	build/permuter/triangle_normal/output-5-1	fast	
+vec3_distance_squared_xz	src/vec3_distance_squared_xz.c	5	0	30	0	61	58017	build/permuter/vec3_distance_squared_xz/output-0-1	fast	
+vec3_normalize_unguarded	src/vec3_normalize_unguarded.c	9	0	75	0	61	9019	build/permuter/vec3_normalize_unguarded/output-0-1	sn	
+wave_pool_init	src/wave_pool_init.c	13	0	205	30	60	6798	build/permuter/wave_pool_init/output-30-1		
+world_lights_for_atomic	src/world_lights_for_atomic.c	23	0	340	40	60	18651	build/permuter/world_lights_for_atomic/output-40-1	fast	
+anim_reticle_pose	src/anim_reticle_pose.c	1	1	210	210	331	30312			
+creature_pick_idle_fidget	src/creature_pick_idle_fidget.c	11	1	215	215	120	57776	build/permuter/creature_pick_idle_fidget/output-start	fast	the last run's best try (1 words)
+curve_scalar	src/curve_scalar.c	15	1	250	10	121	40930	build/permuter/curve_scalar/output-10-1	fast	the last run's best try (9 words)
+curve_vector	src/curve_vector.c	9	1	30	10	120	45373	build/permuter/curve_vector/output-10-1	fast	the last run's best try (3 words)
+inventory_weapon_by_order	src/inventory_weapon_by_order.c	8	1	215	210	121	78231	build/permuter/inventory_weapon_by_order/output-210-1	fast	the last run's best try (2 words)
+lightning_segment_hit	src/lightning_segment_hit.c	1	1	15	15	60	6642			
+mpeg_timestamp_queue_trim	src/mpeg_timestamp_queue_trim.c	1	1	200	200	60	6805			
+text_draw_run	src/text_draw_run.c	50	1	290	290	120	48933	build/permuter/text_draw_run/output-start	fast	the last run's best try (1 words)
+anim_copy_pose	src/anim_copy_pose.c	2	2	40	40	60	6850			
+automap_material_whiten	src/automap_material_whiten.c	2	2	20	20	60	6407			
+camera_light_setup	src/camera_light_setup.c	3	2	255	255	120	19972	build/permuter/camera_light_setup/output-start	fast	the last run's best try (2 words)
+card_settings_load	src/card_settings_load.c	2	2	145	145	60	5902			
+creature_first_update_weapon	src/creature_first_update_weapon.c	2	2	230	230	60	6141			
+creature_follow_path_target	src/creature_follow_path_target.c	4	2	85	85	120	35010	build/permuter/creature_follow_path_target/output-start	fast	the last run's best try (2 words)
+curve_range	src/curve_range.c	25	2	260	10	121	51660	build/permuter/curve_range/output-10-1	fast	the last run's best try (10 words)
+egg_spawner_launch	src/egg_spawner_launch.c	2	2	65	65	60	6678			
+fx_vertex_pools_init	src/fx_vertex_pools_init.c	2	2	455	455	60	6872			
+inventory_combine_attempt	src/inventory_combine_attempt.c	2	2	90	90	60	5658			
+inventory_find_weapon	src/inventory_find_weapon.c	8	2	215	215	120	52765	build/permuter/inventory_find_weapon/output-start	fast	the last run's best try (2 words)
+mem_tracking_remove	src/mem_tracking_remove.c	2	2	135	135	60	26136		fast	
+message_box_set	src/message_box_set.c	4	2	215	215	120	119824	build/permuter/message_box_set/output-start	fast	the last run's best try (2 words)
+muzzle_light_template	src/muzzle_light_template.c	15	2	85	75	120	82932	build/permuter/muzzle_light_template/output-75-1	fast	the last run's best try (4 words)
+npc_take_item	src/npc_take_item.c	21	2	175	30	120	38563	build/permuter/npc_take_item/output-30-1	fast	the last run's best try (18 words)
+platform_step_stop	src/platform_step_stop.c	2	2	135	135	60	6584			
+region_contains_point	src/region_contains_point.c	31	2	215	215	120	53051	build/permuter/region_contains_point/output-start	fast	the last run's best try (2 words)
+shadow_im2d_vertices_init	src/shadow_im2d_vertices_init.c	2	2	150	150	60	6766			
+special_fx_table_find	src/special_fx_table_find.c	2	2	30	30	60	7049			
+vermin_state_dying	src/vermin_state_dying.c	47	2	110	50	120	80660	build/permuter/vermin_state_dying/output-50-1	fast	the last run's best try (13 words)
+actor_clip_events	src/actor_clip_events.c	3	3	60	60	60	45380		fast	
+anim_find_hierarchy_cb	src/anim_find_hierarchy_cb.c	10	3	215	215	120	95539	build/permuter/anim_find_hierarchy_cb/output-start	fast	the last run's best try (3 words)
+anim_set_clip	src/anim_set_clip.c	3	3	30	30	60	38160		fast	
+automap_clear_flag	src/automap_clear_flag.c	3	3	110	110	60	32660		fast	
+inventory_take_into_slot	src/inventory_take_into_slot.c	3	3	100	100	60	51469		fast	
+invisible_door_init	src/invisible_door_init.c	3	3	125	125	60	6472			
+loading_screen_draw	src/loading_screen_draw.c	3	3	355	355	60	5439			
+player_walk_clip	src/player_walk_clip.c	3	3	220	220	60	31179		fast	
+rw_file_gets	src/rw_file_gets.c	27	3	545	125	120	42371	build/permuter/rw_file_gets/output-125-1	fast	the last run's best try (10 words)
+sparks_draw	src/sparks_draw.c	5	3	110	100	121	31112	build/permuter/sparks_draw/output-100-1	fast	the last run's best try (4 words)
+anim_find_upper_cb	src/anim_find_upper_cb.c	4	4	470	470	60	46701		fast	
+card_settings_store	src/card_settings_store.c	12	4	375	300	120	31888	build/permuter/card_settings_store/output-300-1	fast	the last run's best try (8 words)
+effect_ptr_from_handle	src/effect_ptr_from_handle.c	18	4	420	420	121	50093	build/permuter/effect_ptr_from_handle/output-start	fast	the last run's best try (4 words)
+fade_idle	src/fade_idle.c	11	4	175	175	120	133551	build/permuter/fade_idle/output-start	fast	the last run's best try (4 words)
+heading_step_down	src/heading_step_down.c	37	4	25	25	120	53307	build/permuter/heading_step_down/output-start	fast	the last run's best try (4 words)
+hive_release_swarm	src/hive_release_swarm.c	4	4	345	345	61	6488			
+letterbox_draw	src/letterbox_draw.c	12	4	350	350	120	58107	build/permuter/letterbox_draw/output-start	fast	the last run's best try (4 words)
+model_instance_copy	src/model_instance_copy.c	8	4	160	40	121	30378	build/permuter/model_instance_copy/output-40-1	fast	the last run's best try (6 words)
+pad_stick_dead_zone	src/pad_stick_dead_zone.c	27	4	210	210	120	116164	build/permuter/pad_stick_dead_zone/output-start	fast	the last run's best try (4 words)
+shield_update	src/shield_update.c	4	4	60	60	60	6012			
+actor_kind_counts_reset	src/actor_kind_counts_reset.c	16	5	45	45	120	42276	build/permuter/actor_kind_counts_reset/output-start	fast	the last run's best try (5 words)
+boss_bfg_aim_at	src/boss_bfg_aim_at.c	5	5	490	490	61	6102			
+camera_eye_position	src/camera_eye_position.c	8	5	25	25	120	37500	build/permuter/camera_eye_position/output-start	fast	the last run's best try (5 words)
+game_main_tick	src/game_main_tick.c	23	5	535	535	121	21660	build/permuter/game_main_tick/output-start	fast	the last run's best try (5 words)
+inv_info_draw	src/inv_info_draw.c	12	5	430	420	121	4669	build/permuter/inv_info_draw/output-420-1	sn	the last run's best try (7 words)
+mem_layers_reset_for_level	src/mem_layers_reset_for_level.c	5	5	400	400	60	6281			
+receipt_matrix_init	src/receipt_matrix_init.c	13	5	50	45	121	53764	build/permuter/receipt_matrix_init/output-45-1	fast	the last run's best try (6 words)
+rumble_set_level	src/rumble_set_level.c	5	5	385	385	61	80354		fast	
+screen58_input	src/screen58_input.c	21	5	465	450	120	28663	build/permuter/screen58_input/output-450-1	fast	the last run's best try (8 words)
+shield_effect_attach	src/shield_effect_attach.c	8	5	740	740	121	22566	build/permuter/shield_effect_attach/output-start	fast	the last run's best try (5 words)
+sound_init	src/sound_init.c	5	5	210	210	60	5924			
+actor_clip_on_event_frame	src/actor_clip_on_event_frame.c	6	6	115	115	60	72174		fast	
+actor_sound_move	src/actor_sound_move.c	7	6	360	360	120	36383	build/permuter/actor_sound_move/output-start	fast	the last run's best try (6 words)
+actor_upper_event	src/actor_upper_event.c	6	6	115	115	60	70738		fast	
+collision_trace_ray_surface	src/collision_trace_ray_surface.c	42	6	650	650	121	24329	build/permuter/collision_trace_ray_surface/output-start	fast	the last run's best try (6 words)
+footprint_add	src/footprint_add.c	33	6	80	80	120	6275	build/permuter/footprint_add/output-start	sn	the last run's best try (6 words)
+matrix_rotation_y	src/matrix_rotation_y.c	15	6	175	70	121	130213	build/permuter/matrix_rotation_y/output-70-1	fast	the last run's best try (14 words)
+memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	6	6	275	275	60	6854			
+movie_threads_start	src/movie_threads_start.c	6	6	805	805	61	6572			
+render_engine_init	src/render_engine_init.c	16	6	300	300	120	19359	build/permuter/render_engine_init/output-start	fast	the last run's best try (6 words)
+ring_buffer_consume	src/ring_buffer_consume.c	6	6	435	435	60	8164			
+spawn_closest_may_spawn	src/spawn_closest_may_spawn.c	6	6	480	480	61	22687		fast	
+actor_attacked_by_type	src/actor_attacked_by_type.c	7	7	355	355	30	10375		fast	
+frame_draw_world	src/frame_draw_world.c	7	7	435	435	61	16720		fast	
+fx_static_find_instance	src/fx_static_find_instance.c	17	7	440	440	121	42593	build/permuter/fx_static_find_instance/output-start	fast	the last run's best try (7 words)
+player_start_clip_unless_playing	src/player_start_clip_unless_playing.c	22	7	415	415	121	30292	build/permuter/player_start_clip_unless_playing/output-start	fast	the last run's best try (7 words)
+range_raise_random	src/range_raise_random.c	48	7	575	575	121	44260	build/permuter/range_raise_random/output-start	fast	the last run's best try (7 words)
+screen_fade	src/screen_fade.c	7	7	130	130	60	67127		fast	
+sound_gain	src/sound_gain.c	8	7	240	240	120	76683	build/permuter/sound_gain/output-start	fast	the last run's best try (7 words)
+trigger_set	src/trigger_set.c	18	7	620	455	120	122400	build/permuter/trigger_set/output-455-1	fast	the last run's best try (10 words)
+anim_root_sample	src/anim_root_sample.c	10	8	255	245	120	63706	build/permuter/anim_root_sample/output-245-1	fast	the last run's best try (9 words)
+automap_load	src/automap_load.c	8	8	545	545	61	5811			
+boss_state_reset	src/boss_state_reset.c	12	8	770	575	121	63190	build/permuter/boss_state_reset/output-575-2	fast	the last run's best try (10 words)
+game_init	src/game_init.c	12	8	730	730	120	16430	build/permuter/game_init/output-start	fast	the last run's best try (8 words)
+menu_model	src/menu_model.c	8	8	320	320	60	20686		fast	
+movie_audio_ring_get_free_spans	src/movie_audio_ring_get_free_spans.c	13	8	260	60	121	114180	build/permuter/movie_audio_ring_get_free_spans/output-60-1	fast	the last run's best try (11 words)
+screen59_input	src/screen59_input.c	8	8	150	150	60	6913			
+special_fx_table_load	src/special_fx_table_load.c	8	8	905	905	61	7714			
+static_set	src/static_set.c	12	8	1615	1615	121	42230	build/permuter/static_set/output-start	fast	the last run's best try (8 words)
+stick_axis_value	src/stick_axis_value.c	13	8	430	270	120	16181	build/permuter/stick_axis_value/output-270-1	sn	the last run's best try (11 words)
+bfg_fire_dart	src/bfg_fire_dart.c	10	9	280	280	121	31027	build/permuter/bfg_fire_dart/output-start	fast	the last run's best try (9 words)
+goal_list_draw	src/goal_list_draw.c	9	9	150	150	60	6027			
+particle_free	src/particle_free.c	9	9	475	475	60	24874		fast	
+text_line_height	src/text_line_height.c	11	9	120	120	120	120923	build/permuter/text_line_height/output-start	fast	the last run's best try (9 words)
+door_init	src/door_init.c	10	10	225	225	60	5890			
+explosion_flash_setup	src/explosion_flash_setup.c	29	10	615	615	121	78875	build/permuter/explosion_flash_setup/output-start	fast	the last run's best try (10 words)
+sound_slot_link	src/sound_slot_link.c	10	10	235	235	60	58672		fast	
+timer_restart	src/timer_restart.c	11	10	490	490	121	79002	build/permuter/timer_restart/output-start	fast	the last run's best try (10 words)
+actor_start_idle	src/actor_start_idle.c	16	11	535	475	121	40411	build/permuter/actor_start_idle/output-475-1	fast	the last run's best try (12 words)
+camera_forward_vector	src/camera_forward_vector.c	16	11	370	120	121	120492	build/permuter/camera_forward_vector/output-120-2	fast	the last run's best try (13 words)
+collision_sphere_world	src/collision_sphere_world.c	43	11	1050	345	121	86674	build/permuter/collision_sphere_world/output-345-1	fast	the last run's best try (17 words)
+game_over_set	src/game_over_set.c	11	11	335	335	60	22187		fast	
+player_run_clip	src/player_run_clip.c	11	11	635	635	60	27533		fast	
+script_effects_statics_init	src/script_effects_statics_init.c	17	11	160	100	120	112893	build/permuter/script_effects_statics_init/output-100-1	fast	the last run's best try (15 words)
+script_get_actor	src/script_get_actor.c	13	11	670	640	121	48774	build/permuter/script_get_actor/output-640-2	fast	the last run's best try (12 words)
+actor_target_position	src/actor_target_position.c	12	12	210	210	60	58156		fast	
+attach_to_joint	src/attach_to_joint.c	22	12	535	535	120	97185	build/permuter/attach_to_joint/output-start	fast	the last run's best try (12 words)
+cinematic_ready	src/cinematic_ready.c	22	12	335	335	120	117947	build/permuter/cinematic_ready/output-start	fast	the last run's best try (12 words)
+colour_ramp_fill	src/colour_ramp_fill.c	12	12	360	360	60	6492			
+npc_delete	src/npc_delete.c	12	12	135	135	60	21016		fast	
+scope_offset_gauge	src/scope_offset_gauge.c	12	12	80	80	60	5965			
+segment_plane_intersect	src/segment_plane_intersect.c	38	12	310	105	121	76633	build/permuter/segment_plane_intersect/output-105-1	fast	the last run's best try (34 words)
+swarm_member_free	src/swarm_member_free.c	12	12	490	490	60	6439			
+actor_point_ahead	src/actor_point_ahead.c	31	13	380	355	121	46738	build/permuter/actor_point_ahead/output-355-1	fast	the last run's best try (17 words)
+actor_turn_at_rate	src/actor_turn_at_rate.c	13	13	1875	1875	61	21240		fast	
+anim_init_record	src/anim_init_record.c	13	13	1525	1525	60	73955		fast	
+creature_apply_type_record	src/creature_apply_type_record.c	26	13	695	515	121	43550	build/permuter/creature_apply_type_record/output-515-1	fast	the last run's best try (16 words)
+inventory_weapon_count	src/inventory_weapon_count.c	13	13	250	250	60	47252		fast	
+matrix_rotation_x	src/matrix_rotation_x.c	13	13	690	690	60	60983		fast	
+movie_open_file	src/movie_open_file.c	13	13	880	880	61	6882			
+npc_init_stats	src/npc_init_stats.c	20	13	515	295	120	38893	build/permuter/npc_init_stats/output-295-2	fast	the last run's best try (15 words)
+npc_roll_idle_variant	src/npc_roll_idle_variant.c	35	13	750	750	121	39753	build/permuter/npc_roll_idle_variant/output-start	fast	the last run's best try (13 words)
+sound_get_error_class	src/sound_get_error_class.c	13	13	1285	1285	61	7049			
+timer_on_trigger	src/timer_on_trigger.c	13	13	585	585	60	38724		fast	
+actor_build_model_instance	src/actor_build_model_instance.c	14	14	115	115	60	6656			
+collision_line_nearest	src/collision_line_nearest.c	49	14	15	15	120	102269	build/permuter/collision_line_nearest/output-start	fast	the last run's best try (14 words)
+debug_line_vertex_set	src/debug_line_vertex_set.c	14	14	500	500	60	6895			
+emitter_run_init	src/emitter_run_init.c	14	14	1020	1020	60	24256		fast	
+movie_load_subtitles	src/movie_load_subtitles.c	14	14	505	505	60	6836			
+text_code_advance	src/text_code_advance.c	14	14	420	420	60	99021		fast	
+world_segment_hit_test	src/world_segment_hit_test.c	44	14	15	15	120	99708	build/permuter/world_segment_hit_test/output-start	fast	the last run's best try (14 words)
+motion_blur_draw_quad	src/motion_blur_draw_quad.c	31	15	655	220	120	54599	build/permuter/motion_blur_draw_quad/output-220-1	fast	the last run's best try (24 words)
+player_orient_to_direction	src/player_orient_to_direction.c	15	15	1010	1010	60	5964			
+shadow_im2d_vertex_set	src/shadow_im2d_vertex_set.c	18	15	80	80	120	75541	build/permuter/shadow_im2d_vertex_set/output-start	fast	the last run's best try (15 words)
+spline_param_gap	src/spline_param_gap.c	15	15	160	160	60	80104		fast	
+body_head_world_test_alt	src/body_head_world_test_alt.c	29	16	670	670	120	13782	build/permuter/body_head_world_test_alt/output-start	sn	the last run's best try (16 words)
+body_offset_position	src/body_offset_position.c	17	16	760	760	121	44220	build/permuter/body_offset_position/output-start	fast	the last run's best try (16 words)
+camera_set_view_rows	src/camera_set_view_rows.c	30	16	460	330	120	97423	build/permuter/camera_set_view_rows/output-330-1	fast	the last run's best try (29 words)
+cutscene_parse_subtitle	src/cutscene_parse_subtitle.c	54	16	1585	1365	121	115570	build/permuter/cutscene_parse_subtitle/output-1365-1	fast	the last run's best try (21 words)
+player_init	src/player_init.c	19	16	1365	1155	121	34686	build/permuter/player_init/output-1155-1	fast	the last run's best try (17 words)
+player_start_weapon_draw_or_stow	src/player_start_weapon_draw_or_stow.c	40	16	1415	1015	121	52255	build/permuter/player_start_weapon_draw_or_stow/output-1015-1	fast	the last run's best try (20 words)
+bfg_make_shot_gun	src/bfg_make_shot_gun.c	18	17	435	435	121	44265	build/permuter/bfg_make_shot_gun/output-start	fast	the last run's best try (17 words)
+missile_heading_lamps	src/missile_heading_lamps.c	17	17	540	540	60	6216			
+movie_player_serialize	src/movie_player_serialize.c	17	17	990	990	60	23578		fast	
+shadow_camera_set_origin	src/shadow_camera_set_origin.c	50	17	805	550	121	77611	build/permuter/shadow_camera_set_origin/output-550-1	fast	the last run's best try (26 words)
+spawn_closest2_serialize	src/spawn_closest2_serialize.c	17	17	990	990	60	21783		fast	
+spawn_closest_serialize	src/spawn_closest_serialize.c	17	17	990	990	60	22036		fast	
+text_align_width	src/text_align_width.c	31	17	715	715	120	142947	build/permuter/text_align_width/output-start	fast	the last run's best try (17 words)
+health_item_message	src/health_item_message.c	23	18	890	400	121	56788	build/permuter/health_item_message/output-400-1	fast	the last run's best try (20 words)
+movie_alloc_buffers	src/movie_alloc_buffers.c	20	18	435	435	120	46481	build/permuter/movie_alloc_buffers/output-start	fast	the last run's best try (18 words)
+player_set_breathing	src/player_set_breathing.c	21	18	445	445	120	35209	build/permuter/player_set_breathing/output-start	fast	the last run's best try (18 words)
+screen43_input	src/screen43_input.c	22	18	940	740	120	41078	build/permuter/screen43_input/output-740-1	fast	the last run's best try (19 words)
+sections_draw_portals	src/sections_draw_portals.c	50	18	1075	640	121	39944	build/permuter/sections_draw_portals/output-640-1	fast	the last run's best try (30 words)
+shooting_range_init	src/shooting_range_init.c	22	18	575	575	121	98401	build/permuter/shooting_range_init/output-start	fast	the last run's best try (18 words)
+sound_handle_status	src/sound_handle_status.c	28	18	805	805	120	123660	build/permuter/sound_handle_status/output-start	fast	the last run's best try (18 words)
+actor_list_unlink	src/actor_list_unlink.c	31	19	175	145	120	58991	build/permuter/actor_list_unlink/output-145-1	fast	the last run's best try (24 words)
+effect_instance_alloc	src/effect_instance_alloc.c	22	19	835	835	120	47624	build/permuter/effect_instance_alloc/output-start	fast	the last run's best try (19 words)
+fade_draw	src/fade_draw.c	30	19	410	240	120	13386	build/permuter/fade_draw/output-240-1	sn	the last run's best try (22 words)
+sound_handle_start	src/sound_handle_start.c	28	19	980	980	120	115397	build/permuter/sound_handle_start/output-start	fast	the last run's best try (19 words)
+sound_handle_state	src/sound_handle_state.c	20	19	650	650	120	120707	build/permuter/sound_handle_state/output-start	fast	the last run's best try (19 words)
+voice_fx_on	src/voice_fx_on.c	31	19	950	950	121	113383	build/permuter/voice_fx_on/output-start	fast	the last run's best try (19 words)
+debug_draw_sphere	src/debug_draw_sphere.c	32	20	1095	320	121	57050	build/permuter/debug_draw_sphere/output-320-1	fast	the last run's best try (26 words)
+level_data_load	src/level_data_load.c	20	20	1185	1185	61	3757			
+level_persist_store	src/level_persist_store.c	36	20	750	560	121	35339	build/permuter/level_persist_store/output-560-1	fast	the last run's best try (21 words)
+matrix_identity	src/matrix_identity.c	21	20	1900	1900	120	161777	build/permuter/matrix_identity/output-start	fast	the last run's best try (20 words)
+pad_clear_analog_state	src/pad_clear_analog_state.c	24	20	2515	2315	121	162884	build/permuter/pad_clear_analog_state/output-2315-1	fast	the last run's best try (21 words)
+screen_line_draw	src/screen_line_draw.c	59	20	810	300	121	36337	build/permuter/screen_line_draw/output-300-1	fast	the last run's best try (34 words)
+sndcmd_stream_ack	src/sndcmd_stream_ack.c	23	20	340	340	120	123770	build/permuter/sndcmd_stream_ack/output-start	fast	the last run's best try (20 words)
+sound_iop_sync_step	src/sound_iop_sync_step.c	20	20	575	575	60	62255		fast	
+actor_bounding_radius	src/actor_bounding_radius.c	21	21	120	120	60	8800		sn	
+automap_page_draw	src/automap_page_draw.c	46	21	395	360	120	33395	build/permuter/automap_page_draw/output-360-1	fast	the last run's best try (28 words)
+creature_alert_level	src/creature_alert_level.c	23	21	540	540	120	51172	build/permuter/creature_alert_level/output-start	fast	the last run's best try (21 words)
+creature_message_turn	src/creature_message_turn.c	21	21	1985	1985	60	6399		sn	
+girder_update	src/girder_update.c	24	21	690	690	120	95813	build/permuter/girder_update/output-start	fast	the last run's best try (21 words)
+actor_move_body	src/actor_move_body.c	25	22	1800	1800	121	48267	build/permuter/actor_move_body/output-start	fast	the last run's best try (22 words)
+path_spline_segment_points	src/path_spline_segment_points.c	43	22	905	905	121	47031	build/permuter/path_spline_segment_points/output-start	fast	the last run's best try (22 words)
+screen40_input	src/screen40_input.c	23	22	1420	1420	120	35374	build/permuter/screen40_input/output-start	fast	the last run's best try (22 words)
+segment_query_init	src/segment_query_init.c	25	22	3095	3095	121	48330	build/permuter/segment_query_init/output-start	fast	the last run's best try (22 words)
+actor_grid_cell	src/actor_grid_cell.c	26	23	855	855	120	114748	build/permuter/actor_grid_cell/output-start	fast	the last run's best try (23 words)
+anim_compressed_key_to_matrix	src/anim_compressed_key_to_matrix.c	27	23	760	745	121	15060	build/permuter/anim_compressed_key_to_matrix/output-745-1	sn	the last run's best try (24 words)
+bfg_make_missile_gun	src/bfg_make_missile_gun.c	24	23	1025	1025	120	41794	build/permuter/bfg_make_missile_gun/output-start	fast	the last run's best try (23 words)
+camera_set_focus_actor	src/camera_set_focus_actor.c	35	23	490	490	121	48026	build/permuter/camera_set_focus_actor/output-start	fast	the last run's best try (23 words)
+sound_handle_lip_data	src/sound_handle_lip_data.c	26	23	1105	1105	121	112263	build/permuter/sound_handle_lip_data/output-start	fast	the last run's best try (23 words)
+sound_handle_lip_frame	src/sound_handle_lip_frame.c	26	23	1110	1110	121	111133	build/permuter/sound_handle_lip_frame/output-start	fast	the last run's best try (23 words)
+sound_handle_mute	src/sound_handle_mute.c	33	23	1315	1315	120	116821	build/permuter/sound_handle_mute/output-start	fast	the last run's best try (23 words)
+collision_floor_height_below	src/collision_floor_height_below.c	33	24	335	330	121	92893	build/permuter/collision_floor_height_below/output-330-1	fast	the last run's best try (26 words)
+trigger_init	src/trigger_init.c	27	24	300	300	120	40213	build/permuter/trigger_init/output-start	fast	the last run's best try (24 words)
+armor_charger_message	src/armor_charger_message.c	36	25	960	860	121	90969	build/permuter/armor_charger_message/output-860-1	fast	the last run's best try (32 words)
+actor_query_init	src/actor_query_init.c	50	26	1770	1760	121	15862	build/permuter/actor_query_init/output-1760-1	sn	the last run's best try (28 words)
+atomic_apply_world_lights	src/atomic_apply_world_lights.c	39	26	1035	830	120	13177	build/permuter/atomic_apply_world_lights/output-830-1	sn	the last run's best try (38 words)
+frontend_draw	src/frontend_draw.c	26	26	595	595	60	16534		fast	
+quat_to_matrix	src/quat_to_matrix.c	30	26	660	660	121	96298	build/permuter/quat_to_matrix/output-start	fast	the last run's best try (26 words)
+anim_upper_bind	src/anim_upper_bind.c	46	27	1645	1645	120	82219	build/permuter/anim_upper_bind/output-start	fast	the last run's best try (27 words)
+collision_surface_hit_cb	src/collision_surface_hit_cb.c	27	27	465	465	60	33702		fast	
+platform_stop_position	src/platform_stop_position.c	27	27	2935	2935	60	23781		fast	
+automap_add_lock	src/automap_add_lock.c	32	28	695	695	121	44159	build/permuter/automap_add_lock/output-start	fast	the last run's best try (28 words)
+formation_free_slot	src/formation_free_slot.c	30	28	1090	1090	120	53674	build/permuter/formation_free_slot/output-start	fast	the last run's best try (28 words)
+model_instance_bounds	src/model_instance_bounds.c	60	28	1625	1305	121	38179	build/permuter/model_instance_bounds/output-1305-1	fast	the last run's best try (39 words)
+path_first_link	src/path_first_link.c	33	28	1440	1440	120	49432	build/permuter/path_first_link/output-start	fast	the last run's best try (28 words)
+actor_place_oriented	src/actor_place_oriented.c	31	29	1190	1190	121	37986	build/permuter/actor_place_oriented/output-start	fast	the last run's best try (29 words)
+frame_copy_matrix	src/frame_copy_matrix.c	31	29	720	600	120	69211	build/permuter/frame_copy_matrix/output-600-1	fast	the last run's best try (30 words)
+screen07_draw	src/screen07_draw.c	29	29	1095	1095	61	17495		fast	
+sound_actor_update	src/sound_actor_update.c	57	29	1060	1060	120	59144	build/permuter/sound_actor_update/output-start	fast	the last run's best try (29 words)
+bodies_run_post_cb	src/bodies_run_post_cb.c	37	30	2005	1190	121	88597	build/permuter/bodies_run_post_cb/output-1190-1	fast	the last run's best try (31 words)
+mpeg_timestamp_queue_pop	src/mpeg_timestamp_queue_pop.c	30	30	1375	1375	61	43918		fast	
+platform_stop_facing	src/platform_stop_facing.c	30	30	2970	2970	61	23828		fast	
+vec3_reflect	src/vec3_reflect.c	36	30	1035	765	121	126353	build/permuter/vec3_reflect/output-765-1	fast	the last run's best try (35 words)
+collision_add_wall_segment	src/collision_add_wall_segment.c	31	31	505	505	60	46333		fast	
+creature_ignite	src/creature_ignite.c	36	31	520	520	120	45150	build/permuter/creature_ignite/output-start	fast	the last run's best try (31 words)
+creature_place_pods	src/creature_place_pods.c	31	31	2910	2910	61	23382		fast	
+hud_email_icon_draw	src/hud_email_icon_draw.c	31	31	625	625	60	19005		fast	
+matrix_copy	src/matrix_copy.c	33	31	3020	2820	120	164654	build/permuter/matrix_copy/output-2820-1	fast	the last run's best try (32 words)
+body_sync_to_actor	src/body_sync_to_actor.c	32	32	3445	3445	61	41933		fast	
+hud_panel_fade	src/hud_panel_fade.c	38	32	1020	920	120	36489	build/permuter/hud_panel_fade/output-920-1	fast	the last run's best try (37 words)
+scene_mgr_bars_reset	src/scene_mgr_bars_reset.c	32	32	2370	2370	61	51877		fast	
+vec3_bounce_off_plane	src/vec3_bounce_off_plane.c	39	32	715	505	120	131336	build/permuter/vec3_bounce_off_plane/output-505-1	fast	the last run's best try (33 words)
+creature_dead_fade_step	src/creature_dead_fade_step.c	58	33	1005	965	121	47020	build/permuter/creature_dead_fade_step/output-965-1	fast	the last run's best try (44 words)
+goal_fire	src/goal_fire.c	33	33	1990	1990	61	20058		fast	
+attach_release	src/attach_release.c	34	34	4185	4185	60	60192		fast	
+bodies_run_contact_cb	src/bodies_run_contact_cb.c	49	34	2150	1700	121	80170	build/permuter/bodies_run_contact_cb/output-1700-1	fast	the last run's best try (41 words)
+bodies_run_pre_cb	src/bodies_run_pre_cb.c	37	34	2325	2325	121	88740	build/permuter/bodies_run_pre_cb/output-start	fast	the last run's best try (34 words)
+bodies_sweep_all	src/bodies_sweep_all.c	37	34	2330	2330	121	90252	build/permuter/bodies_sweep_all/output-start	fast	the last run's best try (34 words)
+body_ground_probe	src/body_ground_probe.c	35	34	140	140	120	14335	build/permuter/body_ground_probe/output-start	sn	the last run's best try (34 words)
+matanim_flip_add	src/matanim_flip_add.c	36	34	810	810	121	90298	build/permuter/matanim_flip_add/output-start	fast	the last run's best try (34 words)
+merge_upgrade_weapon	src/merge_upgrade_weapon.c	34	34	2535	2535	61	26335		fast	
+npc_clip_interruptible	src/npc_clip_interruptible.c	34	34	235	235	61	49783		fast	
+voice_lip_data	src/voice_lip_data.c	37	34	735	735	121	63801	build/permuter/voice_lip_data/output-start	fast	the last run's best try (34 words)
+actors_delete_level	src/actors_delete_level.c	45	36	1835	1730	121	42572	build/permuter/actors_delete_level/output-1730-2	fast	the last run's best try (40 words)
+actor_step_toward_point	src/actor_step_toward_point.c	39	37	1510	785	121	40088	build/permuter/actor_step_toward_point/output-785-1	fast	the last run's best try (38 words)
+bfg_make_dart_gun	src/bfg_make_dart_gun.c	37	37	4045	4045	61	20770		fast	
+pool_destroy	src/pool_destroy.c	38	37	1915	1915	121	48274	build/permuter/pool_destroy/output-start	fast	the last run's best try (37 words)
+sound_reap_finished	src/sound_reap_finished.c	44	37	2150	2150	121	108611	build/permuter/sound_reap_finished/output-start	fast	the last run's best try (37 words)
+static_view_frame_init	src/static_view_frame_init.c	37	37	2645	2645	61	52223		fast	
+egg_sack_find_spot	src/egg_sack_find_spot.c	38	38	2070	2070	60	7221		sn	
+item_init	src/item_init.c	60	38	2140	1910	121	44910	build/permuter/item_init/output-1910-1	fast	the last run's best try (42 words)
+journal_serialize	src/journal_serialize.c	40	38	385	385	120	35532	build/permuter/journal_serialize/output-start	fast	the last run's best try (38 words)
+spline_walker_init	src/spline_walker_init.c	42	38	2050	2050	120	129670	build/permuter/spline_walker_init/output-start	fast	the last run's best try (38 words)
+anim_upper_reset	src/anim_upper_reset.c	44	39	1955	1955	120	88021	build/permuter/anim_upper_reset/output-start	fast	the last run's best try (39 words)
+creature_ambush_run	src/creature_ambush_run.c	40	39	970	970	121	44838	build/permuter/creature_ambush_run/output-start	fast	the last run's best try (39 words)
+door_register_portal	src/door_register_portal.c	56	39	1000	915	121	82047	build/permuter/door_register_portal/output-915-1	fast	the last run's best try (46 words)
+move_forward_step	src/move_forward_step.c	40	39	1980	1980	121	40435	build/permuter/move_forward_step/output-start	fast	the last run's best try (39 words)
+collision_sheet_walls	src/collision_sheet_walls.c	42	40	2605	2605	121	91476	build/permuter/collision_sheet_walls/output-start	fast	the last run's best try (40 words)
+iris_door_init	src/iris_door_init.c	41	41	2160	2160	61	15631		fast	
+text_draw_aligned	src/text_draw_aligned.c	59	41	800	785	120	97890	build/permuter/text_draw_aligned/output-785-1	fast	the last run's best try (43 words)
+camera_init	src/camera_init.c	42	42	1475	1475	61	6863		sn	
+egg_spawner_update	src/egg_spawner_update.c	48	42	560	560	120	42485	build/permuter/egg_spawner_update/output-start	fast	the last run's best try (42 words)
+player_reload_pending	src/player_reload_pending.c	51	42	1585	1425	121	51463	build/permuter/player_reload_pending/output-1425-1	fast	the last run's best try (50 words)
+platform_setup	src/platform_setup.c	43	43	1085	1085	60	5651		sn	
+matrix_from_direction	src/matrix_from_direction.c	53	44	2085	1890	121	113387	build/permuter/matrix_from_direction/output-1890-1	fast	the last run's best try (45 words)
+creature_dodge_space	src/creature_dodge_space.c	48	45	860	595	121	45909	build/permuter/creature_dodge_space/output-595-2	fast	the last run's best try (47 words)
+vec_rotate_y_table	src/vec_rotate_y_table.c	48	45	2145	1715	121	13969	build/permuter/vec_rotate_y_table/output-1715-1	sn	the last run's best try (46 words)
+actor_hit_side	src/actor_hit_side.c	51	46	2515	1910	121	40927	build/permuter/actor_hit_side/output-1910-1	fast	the last run's best try (48 words)
+actor_slide_step	src/actor_slide_step.c	48	47	2615	2615	121	41291	build/permuter/actor_slide_step/output-start	fast	the last run's best try (47 words)
+bodies_resolve_contacts	src/bodies_resolve_contacts.c	59	47	2335	1720	121	77243	build/permuter/bodies_resolve_contacts/output-1720-1	fast	the last run's best try (52 words)
+actor_grid_query_box	src/actor_grid_query_box.c	52	48	1285	1285	121	108626	build/permuter/actor_grid_query_box/output-start	fast	the last run's best try (48 words)
+bsp_insert_polygon	src/bsp_insert_polygon.c	48	48	560	560	61	6311		fast	
+light_mix_colour	src/light_mix_colour.c	48	48	2860	2860	61	6437		sn	
+vermin_orbit_offset	src/vermin_orbit_offset.c	58	48	1345	1345	120	14282	build/permuter/vermin_orbit_offset/output-start	sn	the last run's best try (48 words)
+camera_look_at	src/camera_look_at.c	51	51	2440	2440	61	43853		fast	
+shadow_draw_im2d_quad	src/shadow_draw_im2d_quad.c	55	51	1910	1850	121	65495	build/permuter/shadow_draw_im2d_quad/output-1850-1	fast	the last run's best try (52 words)
+actor_sound_stop	src/actor_sound_stop.c	55	55	6035	6035	61	35867		fast	
+boss_bfg_phase1_attack	src/boss_bfg_phase1_attack.c	55	55	570	570	60	6194		sn	
+sound_voice_start	src/sound_voice_start.c	57	56	2135	2135	121	76109	build/permuter/sound_voice_start/output-start	fast	the last run's best try (56 words)
+door_spawn_message	src/door_spawn_message.c	59	59	1535	1535	61	18659		fast	
+stream_channel_alloc	src/stream_channel_alloc.c	60	59	3650	3650	121	102513	build/permuter/stream_channel_alloc/output-start	fast	the last run's best try (59 words)
+decal_draw	src/decal_draw.c	21				0		the permuter can't take the file: build/permuter/decal_draw/debug.log	sn	

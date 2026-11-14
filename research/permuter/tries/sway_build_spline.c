@@ -1,4 +1,4 @@
-/* sway_build_spline: decomp-permuter's try (2026-11-13): 0 words differ from the original's, where src/sway_build_spline.c has 16.
+/* sway_build_spline: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/sway_build_spline.c has 16.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
