@@ -1,9 +1,15 @@
-/* ring_buffer_consume 0x1cfbf0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 9 words, original 9; the original loads the used count into v0, keeps a copy for the subtraction in a2 and compares in v1; ours has the loaded count in v1, its copy in v0 and the comparison in a2). Counts up to `count` stored bytes as read: used shrinks by the smaller of the two (verified). */
+/* ring_buffer_consume 0x1cfbf0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the old count is kept in a2 (pinned, a copy made before the compare), the smaller count in v0 (pinned) and the difference is formed in the copy before the store). Counts up to `count` stored bytes as read: used shrinks by the smaller of the two (verified). */
 #include "ring_buffer.h"
 
 void ring_buffer_consume(RingBuffer *ring, int count)
 {
-    int used = ring->used;
+    register int used asm("$6");     /* nudge: the original keeps the old count in a2 (a copy made before the compare) */
+    register int n asm("$2");        /* nudge: and the smaller count in v0, which also holds the address built from the +0x50000 offset */
 
-    ring->used = used - (used < count ? used : count);
+    n = ring->used;
+    used = n;
+    if (count < n)
+        n = count;
+    used -= n;
+    ring->used = used;
 }
