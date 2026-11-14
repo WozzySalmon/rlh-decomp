@@ -1,4 +1,4 @@
-/* anim_clip_register 0x19a9c8: UNCHECKED (match_check.py: NO MATCH, 42 words differ, ours 125 words, original 124; ours uses one more saved register (s8): the original keeps the model set in the register that held the group and the clip pointer in the one that held the clip, and ours does not share them). registers a level animation clip record in the clip registry (anim_clip_registry, 512
+/* anim_clip_register 0x19a9c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since word 7 is read before the clip test, into free_entry as well as set). registers a level animation clip record in the clip registry (anim_clip_registry, 512
  * entries of 20 bytes) (verified from the words; roles inferred). Does nothing when the record has no clip (word 2 = 0)
  * or the clip of this model set is already registered (the key is set + clip x 0x10000, set from the record's group,
  * word 7). Otherwise takes the first free entry (no animation), raises clip_table_last to it, and under memory layer
@@ -27,9 +27,11 @@ void anim_clip_register(LevelRecord *record, LevelChunk *chunk)
 
     int clip = record->word[2];
 
+    /* nudge: the record's word 7 is read before the test of the clip, into free_entry as well as set (free_entry
+       is set to -1 below; this only changes how GCC shares registers, which is what the original's code shows) */
+    free_entry = (set = record->word[7]);
     if (!clip)
         return;
-    set = record->word[7];
     set = model_group_anim_set(set);
     key = set + (clip << 16);
     free_entry = -1;
