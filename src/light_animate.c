@@ -1,4 +1,5 @@
-/* light_animate 0x127910: one step of an animated light (data word +0x38 is
+/* light_animate 0x127910: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the ambient lerp keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed colour's type is read into a local first, which puts it in $a1 before the store, and a two-register nudge lands amb_b's x and y in $f3 and $f4).
+ * One step of an animated light (data word +0x38 is
  * its phase): the phase clock runs 1/30 s a step; at a phase's end the next
  * phase starts (sounds, the one-shot switch-off, the start effect); then the
  * colour of the current phase is worked out, given to the world light, and
@@ -7,15 +8,15 @@
 #include "item.h"
 #include "rand.h"
 
-#define EFFECT_CONTAINER_ID() (*(int *)(ACTOR_DATA(effect_container) + 0x2c))
-
 void light_animate(Actor *actor)
 {
     LightData *d = (LightData *)(ACTOR_DATA(actor));
-    RwV3d full, dim, cur, amb_a, amb_b;
-    float duration, intensity, t, k, mix, diff_x, diff_y, diff_z;
-    int old_phase, advance;
+    RwV3d cur, full, dim, out, amb_a, amb_b, diff;
+    float duration, intensity, t, k, mix;
+    register float bx asm("$f3"), by asm("$f4");   /* nudge: the original loads amb_b's x and y into $f3 and $f4 */
+    int old_phase, advance, type;
     Actor *linked;
+    char *cont;
     RwV3d *pos;
 
     if (!d->anim)
@@ -59,8 +60,9 @@ void light_animate(Actor *actor)
                     if (d->on_sound)
                         d->sound_handle = actor_play_sound(d->on_sound, actor, 0, 0.0f, 0.0f, 0);
                     if (d->start_effect && effect_container) {
+                        cont = ACTOR_DATA(effect_container);
                         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-                        effect_start(actor, EFFECT_CONTAINER_ID(), 0.0f, pos, 0, 0);
+                        effect_start(actor, *(int *)(cont + 0x2c), 0.0f, pos, 0, 0);
                     }
                 }
             }
@@ -77,20 +79,25 @@ void light_animate(Actor *actor)
     light_mix_colour(&full, &dim, &cur, d->exclude_word37 == 0x30, t, d->intensity, d->min_brightness);
     if (d->world_light)
         RpLightSetColor(d->world_light, &cur);
+    type = actor->type;
     d->packed_colour = ((int)(cur.x * 255.0f) & 0xff) + (((int)(cur.y * 255.0f) & 0xff) << 8)
         + (((int)(cur.z * 255.0f) & 0xff) << 16);
 
-    if (actor->type != LIGHT_TYPE_AMBIENT || !d->on)
+    if (type != LIGHT_TYPE_AMBIENT || !d->on)
         return;
     light_current_colour(&amb_a, d->colour, 1.0f);
     light_current_colour(&amb_b, d->colour2, 1.0f);
     k = d->min_brightness;
     mix = 1.0f - k;
-    diff_x = amb_a.x - amb_b.x;
-    diff_y = amb_a.y - amb_b.y;
-    diff_z = amb_a.z - amb_b.z;
+    bx = amb_b.x;
+    by = amb_b.y;
+    diff.x = amb_a.x - bx;
+    diff.y = amb_a.y - by;
+    diff.z = amb_a.z - amb_b.z;
     mix = mix * intensity;
     k = k + mix;
-    set_ambient_colour(0, (amb_b.x + diff_x * intensity) * k, (amb_b.y + diff_y * intensity) * k,
-                       (amb_b.z + diff_z * intensity) * k);
+    out.x = (bx + diff.x * intensity) * k;
+    out.y = (by + diff.y * intensity) * k;
+    out.z = (amb_b.z + diff.z * intensity) * k;
+    set_ambient_colour(0, out.x, out.y, out.z);
 }
