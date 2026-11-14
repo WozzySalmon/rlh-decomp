@@ -69,6 +69,11 @@ typedef struct MenuPageText {
 extern MenuPageModel menu_tab_models[] AT(0x2edec0);         /* the tab bar's models */
 extern MenuPageText menu_tab_texts[] AT(0x2ef118);           /* its labels */
 extern MenuPageModel menu_automap_models[] AT(0x2e75c0);
+/* The same table seen as pages of 20 records (page 0 = automap ... 5 = journal; inferred from the original's one base
+ * plus a page offset). Not a second global: asm("menu_automap_models") makes it that symbol, so 0x2e75c0 keeps its one
+ * name; the section attribute is what AT gives in the match build, written out because AT here would be read as a
+ * second name for the address. */
+extern MenuPageModel menu_page_models[][20] asm("menu_automap_models") __attribute__((section(".data")));
 extern MenuPageText menu_automap_texts[] AT(0x2ef1f0);
 extern MenuPageModel menu_combine_models[] AT(0x2e8740);
 extern MenuPageText menu_combine_texts[] AT(0x2ef2c8);
