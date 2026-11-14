@@ -174,7 +174,7 @@ void message_box_show(char *text, int a1, int a2, int a3, int a4);   /* 0x16a2d8
 void receipt_show(struct ContainerItem *items, int count);   /* 0x16a350: passes its arguments to receipt_set (inferred) */
 void keypad_open(struct Actor *target, int code);   /* 0x16a390: passes its arguments to keypad_setup (inferred) */
 /* The main menu's and the continue screen's draw state (verified addresses; roles inferred). */
-extern unsigned char menu_label_colour[4] AT(0x40fc18);   /* the main menu labels' colour; its alpha byte is rewritten for each label */
+extern unsigned char menu_label_colour[4] AT_ABS(0x40fc18);   /* the main menu labels' colour; its alpha byte is rewritten for each label */
 extern unsigned char continue_colour[4] AT_ABS(0x40fc10);     /* the continue screen's text colour (alpha rewritten) */
 extern int continue_message_id AT(0x40fc88);              /* the continue screen's message (a string_lookup id into continue_messages); 0 none */
 extern char continue_messages[] AT(0x3bdbe0);             /* the offset table string_lookup reads it from (open) */
