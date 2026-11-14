@@ -61,6 +61,9 @@ Check these first; each was rediscovered in many batches:
   original. The root comes back through a hardcoded `cfc2 $2` with a `"$2"` clobber. Write it as a file-local
   inline (see `src/scriptent_update_common.c`); `maths.h`'s `vu0_distance` stays as it is (other files match with
   it). The pin's register differs per file.
+- **A square root as one `sqrt.s` plus one NaN-test fallback block** (2026-11-14, batch r615, `matrix_to_quat`
+  matched with it; verified) is `sqrtf(x)` written directly. `fpu_sqrt` puts two `sqrt.s` in the code. Batch r588
+  found the same in `actor_segment_iterate`, and `body_collide_walls` may need it too.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
