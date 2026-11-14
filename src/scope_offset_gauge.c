@@ -1,4 +1,4 @@
-/* scope_offset_gauge 0x170cd0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 95 words, original 95; only register numbers: ours keeps the colour pointer, the 255 constant and the material pointer in a2, a1, a3 where the original has a1, a3, a2). lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model is filed
+/* scope_offset_gauge 0x170cd0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since three register pins (compiler nudge, no call in the function: the colour pointer in a1, the material pointer in a2, the 255 in a3) and the first material pointer loaded into v1 through a fourth pin). lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model is filed
  * (scope_bearing_geometry), for an aiming offset of -1 to 1. Each segment's colour bytes are those of segment 0's material (as the original
  * reads them: the colour pointer is taken once, before the loop) and its alpha is: 32 when the offset is beyond +-1; when its
  * six-fold is within +-1 (on target), 255 and white for segments 5 and 6, else 32; otherwise 128 for the segments between the centre
@@ -15,17 +15,20 @@ void scope_offset_gauge(float offset)
     int i;
 
     if (scope_bearing_geometry) {
+        register unsigned char *first asm("$3"); /* nudge: the original loads the first material pointer into v1 */
         float six = 6.0f;
         float scaled = offset * six;
         float reach = six - scaled;
         int reach_index = (int)reach;
-        unsigned char *base = scope_bearing_materials[0] + 4;
-        unsigned char full;
+        register unsigned char *base asm("$5"); /* nudge: the original keeps the colour pointer in a1, the 255 in a3 and the material in a2 */
+        register unsigned char full asm("$7");
 
+        first = scope_bearing_materials[0];
+        base = first + 4;
         i = 0;
         full = 255;
         for (; i < 12; i++) {
-            unsigned char *material = scope_bearing_materials[i];
+            register unsigned char *material asm("$6") = scope_bearing_materials[i];
             Rgba c;
             int alpha;
 
