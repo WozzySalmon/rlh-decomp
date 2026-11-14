@@ -50,7 +50,7 @@ typedef struct PathNodeTable {
     PathNode *nodes[1];
 } PathNodeTable;
 extern PathNodeTable *path_nodes AT(0x410594);
-extern float path_distance_far AT(0x4105a4);   /* the "no route yet" distance path_find_route starts from (open: its value) */
+extern float path_distance_far[1] AT_ABS(0x4105a4);   /* the "no route yet" distance path_find_route starts from (open: its value) */
 
 /* path_nearest_of's search state (gp-relative words; verified from its loads and stores): the nearest candidate found so far
  * and its distance; `first` resets them to nothing and path_nearest_of_start_distance. */
