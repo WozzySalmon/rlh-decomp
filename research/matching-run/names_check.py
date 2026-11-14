@@ -4,7 +4,8 @@
 - an address with more than one name, from the headers' AT/AT_ABS, the Ghidra export's data names and the files'
   OWN (Ghidra's own labels, PTR_/s_/DAT_..., are not counted: a real name over one is the point);
 - a function with more than one prototype in include/ (round 5's voice_line_alive and round 6's
-  mem_layers_reset_for_level had two, with different parameter types, and every file including both broke).
+  mem_layers_reset_for_level had two, with different parameter types, and every file including both broke);
+- "stop: NAME has AT twice: ...", a global declared twice; then nothing else is checked.
 
 Exit status 1 when it prints anything. ROOT defaults to this checkout (a second worktree compares a base).
 
@@ -56,7 +57,12 @@ def prototypes():
 
 def main():
     bad = 0
-    for a, ns in sorted(addresses().items()):
+    try:
+        found = addresses()
+    except SystemExit as stop:  # swap_check's "NAME has AT twice: ...", a global declared twice (2026-11-13)
+        print(f"stop: {stop}")
+        return 1
+    for a, ns in sorted(found.items()):
         if len(ns) > 1:
             bad += 1
             print(f"address {a:#x}: {' '.join(ns)}")

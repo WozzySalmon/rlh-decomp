@@ -512,9 +512,11 @@ def check(commit, model, lead=None, full=False):
         elif f in src_changed and unclosed(f):
             fails.append(f"{f}: its verdict's parenthesis is never closed: close it after the reason")
 
-    names = run([sys.executable, os.path.join(HERE, "names_check.py")]).stdout
-    for line in sorted(set(names.splitlines()) - set(state["names"].splitlines())):
+    names = run([sys.executable, os.path.join(HERE, "names_check.py")])
+    for line in sorted(set(names.stdout.splitlines()) - set(state["names"].splitlines())):
         fails.append(f"names_check.py, new: {line}")
+    if names.stderr.strip():  # it stopped with an error: its lines say nothing
+        fails.append(f"names_check.py failed: {names.stderr.strip().splitlines()[-1]}")
     new_root = sorted(set(root_files()) - set(state["root"]))
     if new_root:
         fails.append("new files at the filesystem root (a helper's scratch?): " + " ".join("/" + f for f in new_root))
@@ -537,7 +539,7 @@ def check(commit, model, lead=None, full=False):
               "when": datetime.datetime.now().isoformat(timespec="seconds"), "report": report,
               "status": status, "src": src_changed, "inc": inc_changed, "res": res_changed, "docs": doc_changed,
               "new": src_new, "swapped": swapped,
-              "match": after, "names": names}
+              "match": after, "names": names.stdout}
     json.dump(result, open(last_path, "w"), indent=0)
     if fails:
         print(f"\ngate: FAILED ({len(fails)})")
@@ -898,8 +900,11 @@ def collect(names):
                     # to a line that was there stays a conflict.
                     m = subprocess.run(["git", "merge-file", "-p", "--union", p, start, theirs], capture_output=True)
                     if not m.returncode:
+                        m.stdout, dups = drop_repeated_declarations(m.stdout, was.stdout)
                         print(f"WARN {name}: {p}: additions at the same spot as another tree's, both kept "
                               "(--union): read the merged lines")
+                        for line in dups:
+                            print(f"  dropped, the same line is already above:  {line}")
                 os.remove(start)
                 if m.returncode:
                     problems.append(f"{p}: its change conflicts with one made here since the tree's start: {keep(p)}")
@@ -923,6 +928,50 @@ def collect(names):
         bad += bool(problems)
     print("next: gate.py check" + (" (first see to what was not taken)" if bad else ""))
     return 1 if bad else 0
+
+
+DECLARATION = re.compile(rb"^\s*(extern\s|typedef\s|#define\s|[A-Za-z_][\w \t\*]*\(.*\)\s*;\s*$|[A-Za-z_][\w \t\*\[\]]*;\s*$)")
+
+
+def drop_repeated_declarations(text, base):
+    """After a --union merge: two trees often added the same declaration line. Drops a one-line declaration (it
+    ends in ';', or is a #define) that is the same, byte for byte, as a line above it, if the merge base didn't
+    already have it twice, with the comment lines right above it that the base didn't have. Only lines outside
+    any braces count. Returns (the text, the dropped lines). A declaration over several lines, or two that differ,
+    stays for names_check.py and the rebuild in `check` to report."""
+    in_base = {}
+    for line in base.splitlines():
+        in_base[line] = in_base.get(line, 0) + 1
+    seen, out, dropped = {}, [], []
+    depth, in_comment = 0, False  # the brace depth: only top-level lines count (struct fields and the lines of
+    for line in text.splitlines(keepends=True):  # an inline function repeat on purpose)
+        key = line.rstrip(b"\r\n")
+        bare = key.strip()
+        top = depth == 0
+        code, i = b"", 0
+        while i < len(key):
+            if in_comment:
+                j = key.find(b"*/", i)
+                if j < 0:
+                    break
+                in_comment, i = False, j + 2
+            elif key.startswith(b"/*", i):
+                in_comment, i = True, i + 2
+            elif key.startswith(b"//", i):
+                break
+            else:
+                code, i = code + key[i:i + 1], i + 1
+        depth = max(0, depth + code.count(b"{") - code.count(b"}"))
+        if top and bare and DECLARATION.match(key) and (bare.endswith(b";") or bare.startswith(b"#define")) \
+                and seen.get(key, 0) >= max(1, in_base.get(key, 0)):
+            # its comment goes with it: the comment lines right above, if the merge base didn't have them
+            while out and out[-1].strip().startswith((b"/*", b"*", b"//")) and out[-1].rstrip(b"\r\n") not in in_base:
+                dropped.append(out.pop().strip().decode(errors="replace"))
+            dropped.append(bare.decode(errors="replace"))
+            continue
+        seen[key] = seen.get(key, 0) + 1
+        out.append(line)
+    return b"".join(out), dropped
 
 
 def only_added(base, new):
