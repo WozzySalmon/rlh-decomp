@@ -26,6 +26,11 @@ typedef struct CheatInput {
 /* The pad's 64-bit word at 0x34fec0 is read twice: its low half is the buttons
  * held (pad_buttons, camera_actor.h) and the half at 0x34fec4 is read as a second mask (verified). */
 extern unsigned int pad_buttons_high AT(0x34fec4);
+/* The same word read whole: cheat_input reads it with one ld for both halves (verified). Not a second global:
+ * asm("pad_buttons") makes it the symbol pad_buttons (camera_actor.h), so 0x34fec0 keeps its one name. The
+ * section attribute is what AT_ABS gives (the game builds the address in full); written out because AT_ABS here
+ * would be read as a second name for the address. */
+extern unsigned long long pad_word64 asm("pad_buttons") __attribute__((section(".data")));
 
 /* The cheats' table: ten CheatEntry records (44 bytes each: ten button words, then the action), registered by cheat_register (verified: its stride and the pointers it stores). */
 extern CheatEntry cheat_table[10] AT_ABS(0x34fbd0);
