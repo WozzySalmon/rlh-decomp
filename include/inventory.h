@@ -15,12 +15,13 @@
  * used here: the template id at +0x174 and a stack count at +0x17c. */
 extern Weapon *item_table[INVENTORY_ITEM_SLOTS] AT(0x2b8a00);
 
-/* item_table and weapon_slots (0x2b8aa0, 40 words after it) as one record: cheat_weapon_held, inventory_take_into_slot
- * and inventory_weapon_count reach weapon_slots from item_table's base (one base register, the 160 in the load;
- * inferred from their words). Cast item_table to it. */
+/* item_table, weapon_slots (0x2b8aa0, 40 words after it) and ammo_reserve (0x2b8af0) as one record: cheat_weapon_held,
+ * inventory_take_into_slot, inventory_weapon_count and player_reload reach them from item_table's base (one base
+ * register, the offsets in the loads; inferred from their words). Cast item_table to it. */
 struct ItemAndWeaponTables {
     Weapon *items[INVENTORY_ITEM_SLOTS];
     Weapon *weapons[WEAPON_TYPE_COUNT];   /* weapon_slots */
+    int ammo_reserve[WEAPON_TYPE_COUNT];   /* 0x2b8af0 */
 };
 
 /* The item templates: 0x100 bytes each, the id at +0xc (verified: item_template_find). */
