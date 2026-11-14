@@ -1,4 +1,4 @@
-/* creature_clip_travel_length 0x1c1428: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the animation record's copy is the game's 8-byte-aligned ld/sd loop (the record's words), the sample buffer is 16-aligned and the length inline reads it where it is, the model record is a pointer local, and the displacement is computed in the sample buffer and copied out before the length).
+/* creature_clip_travel_length 0x1c1428: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the animation record's copies are plain struct copies, the game's 8-byte-aligned ld/sd loop (AnimState is 8-aligned in anim.h), the sample buffer is 16-aligned and the length inline reads it where it is, the model record is a pointer local, and the displacement is computed in the sample buffer and copied out before the length).
  * How far the model's root frame moves
  * across a clip: on a copy of the animation state it binds the clip, reads
  * the root position at the start and at the clip's end, then rebinds the
@@ -7,15 +7,6 @@
 #include "creature.h"
 #include "maths.h"
 #include "anim_hierarchy_types.h"
-
-/* The original's animation record was 8-byte aligned, so its whole-record copies
- * compile to the game's plain ld/sd loop; the shared record type is 4-byte aligned
- * (a header change would do it, but it also changes other files' code). The record
- * as 64-bit words gives the same loop here. */
-typedef union {
-    AnimState state;
-    long words[sizeof(AnimState) / sizeof(long)];
-} AnimStateBlock;
 
 /* The length of a 16-byte aligned vector on VU0 (the same as maths.h's
  * vu0_vec3_length, without its copy: the original reads the aligned vector
@@ -42,10 +33,10 @@ float creature_clip_travel_length(AnimState *anim, int clip)
 {
     AnimState saved;
     RwV3d start;                             /* the root position at the clip's start */
-    RwV3d moved;                             /* a second copy of the end sample that nothing reads (the original has its stores) */
+    RwV3d moved;                             /* the end sample copies here a second time and nothing reads it (the original's stores) */
     RwV3d offset;                            /* the displacement */
     RwV3d end __attribute__((aligned(16)));  /* the sample buffer, and the vector measured at the end */
-    RwV3d *out;                              /* the sample buffer, as the vector the length is taken on */
+    RwV3d *out;                              /* the sample buffer, seen as the vector the length is taken on */
     Hierarchy *interp;
     float time;
 
@@ -54,7 +45,7 @@ float creature_clip_travel_length(AnimState *anim, int clip)
     if (!record->root_motion)
         return 0.0f;
     interp = anim->interp;
-    *(AnimStateBlock *)&saved = *(AnimStateBlock *)anim;
+    saved = *anim;
     anim->clip = clip;
     anim->mode = 0;
     anim_clip_bind(anim);
@@ -78,7 +69,7 @@ float creature_clip_travel_length(AnimState *anim, int clip)
     anim->mode = saved.mode;
     anim_clip_bind(anim);
     RtAnimInterpolatorSetCurrentTime(interp, time);
-    *(AnimStateBlock *)anim = *(AnimStateBlock *)&saved;
+    *anim = saved;
     out = &end;                              /* the displacement goes back into the sample buffer */
     out->x = offset.x;
     out->y = offset.y;

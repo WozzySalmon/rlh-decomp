@@ -36,7 +36,7 @@ typedef struct AnimState {
     float upper_weight;          /* +0x6c the upper layer's blend weight, 0..1 (anim_upper_weight writes, anim_upper_blend reads; verified) */
     int has_model_flag;          /* +0x70 set to 1 when actor_change_model makes the record (verified; meaning open) */
     char unknown_74[0x0c];
-} AnimState;
+} __attribute__((aligned(8))) AnimState;   /* 8-aligned: the original copies it whole with ld/sd (creature_clip_travel_length and _offset; verified) */
 
 /* Start modes (+0x18), as anim_clip_bind reads them (verified for what
  * each does to the start time; names inferred). */
