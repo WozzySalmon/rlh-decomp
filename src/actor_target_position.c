@@ -1,4 +1,5 @@
-/* actor_target_position 0x1929b8: the world position of an attached
+/* actor_target_position 0x1929b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the child's matrix is picked by a ternary (path_point_position or &child->right) before the +pos, which gives the original's tail-duplicated +48).
+ * The world position of an attached
  * actor (the argument is its attachment record). */
 #include "attach.h"
 
@@ -10,9 +11,8 @@ RwV3d *actor_target_position(void *record)
 
     if (attach->flags & ATTACH_FOLLOW) {
         child = attach->child;
-        m = (RwMatrix *)&child->right;
-        if (child->attach != 0)
-            m = (RwMatrix *)path_point_position(child->attach);
+        m = child->attach ? (RwMatrix *)path_point_position(child->attach)
+                          : (RwMatrix *)&child->right;
         return &m->pos;
     }
     attach_world_position(attach);
