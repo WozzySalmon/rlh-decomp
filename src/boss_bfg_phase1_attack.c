@@ -1,4 +1,4 @@
-/* boss_bfg_phase1_attack 0x10c7c0: UNCHECKED (match_check.py: NO MATCH, 55 words differ, ours 97 words, original 101; the loop, message 114, both attach-point tests and the selection match; what still differs is how the two points fill the VU0 operands: the original writes them through the two stack records and reloads some of them off the records (its second operand's stores go through the first's base register), ours keeps them in float registers and is 4 words short).
+/* boss_bfg_phase1_attack 0x10c7c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 distance copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common) and the reply is tested through a v0 pin).
  * Picks, among the actors of kind 0x3a (kind_lists[0x3a]), the one closest to this boss (the VU0 distance between the
  * position the boss has, or its attach point's, and the candidate's) that answers message 114 with 0; returns it, or 0
  * (verified: disassembly; the role is inferred from the port's note). */
@@ -9,11 +9,13 @@
  * read into v0 ($2), as the original does (verified: disassembly; the shared inline reads them into $8). */
 static __inline__ float vu0_distance_v0(RwV3d *a, RwV3d *b)
 {
-    float va[8] __attribute__((aligned(16)));
+    float v[8] __attribute__((aligned(16)));
+    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 (see scriptent_update_common) */
     float r;
 
-    va[0] = a->x; va[1] = a->y; va[2] = a->z;
-    va[4] = b->x; va[5] = b->y; va[6] = b->z;
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -25,7 +27,7 @@ static __inline__ float vu0_distance_v0(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(&va[0]), "r"(&va[4]) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
     return r;
 }
 
@@ -36,15 +38,13 @@ Actor *boss_bfg_phase1_attack(Creature *creature)
     RwV3d arg_a;
     RwV3d arg_b;
     RwV3d *p;
-    /* Pinned to a0: the original keeps the candidate's position pointer in a0 across both arms of the test (the
-     * address in the branch-likely's delay slot, the call's result copied into it after), and no source form I
-     * tried put it there (verified: disassembly; the pin writes no instruction). */
-    register RwV3d *q asm("$4");
+    RwV3d *q;
     Actor *candidate;
     Actor *best;
     float best_distance;
     float distance;
     int reply;
+    register int r asm("$2");   /* nudge: the original tests the reply in v0 (no call between the load and the test) */
 
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     mine.x = p->x;
@@ -55,7 +55,8 @@ Actor *boss_bfg_phase1_attack(Creature *creature)
     for (candidate = kind_lists[0x3a].first; candidate; candidate = candidate->next_of_kind) {
         reply = 0;
         actor_send_message(candidate, (Actor *)creature, 114, (int)&reply, 0);
-        if (reply)
+        r = reply;
+        if (r)
             continue;
         if (candidate->attach)
             q = actor_target_position(candidate->attach);
