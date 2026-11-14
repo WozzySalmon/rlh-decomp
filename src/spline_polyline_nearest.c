@@ -1,53 +1,70 @@
-/* spline_polyline_nearest 0x1d8688: the parameter of the point nearest the target along the spline's control points taken as a polyline (looped if the spline loops); the start (0) if none is nearer. (verified) */
+/* spline_polyline_nearest 0x1d8688: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the helpers are file-local inlines (vector subtract reads its first operand into named floats), the points' base is read as w->spline->points at each use (not a local), and the nearest-on-segment distance is its own variable (rd) apart from the end-point distance (d2)). The parameter of the point nearest the target along the spline's control points taken as a polyline (looped if the spline loops); the start (0) if none is nearer. (verified) */
 #include "spline.h"
+
+static __inline__ void v3_sub(RwV3d *o, RwV3d *p, RwV3d *q)
+{
+    float px = p->x, py = p->y, pz = p->z;
+    o->x = px - q->x;
+    o->y = py - q->y;
+    o->z = pz - q->z;
+}
+
+static __inline__ void v3_set(RwV3d *o, RwV3d *p)
+{
+    o->x = p->x;
+    o->y = p->y;
+    o->z = p->z;
+}
+
+static __inline__ void v3_scale(RwV3d *o, RwV3d *p, float s)
+{
+    o->x = s * p->x;
+    o->y = s * p->y;
+    o->z = s * p->z;
+}
+
+static __inline__ float v3_dot(RwV3d *p, RwV3d *q)
+{
+    return (p->x * q->x + p->y * q->y) + p->z * q->z;
+}
 
 float spline_polyline_nearest(SplineWalker *w)
 {
-    char *pts = (char *)w->spline->points;   /* points are 0x20 bytes each, position first (verified) */
-#define PT(i) ((RwV3d *)(pts + (i) * 0x20))
-    RwV3d prev, a, b, seg;
+/* points are 0x20 bytes each, position first (verified) */
+#define PT(i) ((RwV3d *)((char *)w->spline->points + (i) * 0x20))
+    RwV3d prev, c, a, b, seg, r, t;
     float best, bestp = 0.0f;
     int i;
 
-    prev.x = (*PT(0)).x;
-    prev.y = (*PT(0)).y;
-    prev.z = (*PT(0)).z;
-    a.x = w->target.x - (*PT(0)).x;
-    a.y = w->target.y - (*PT(0)).y;
-    a.z = w->target.z - (*PT(0)).z;
-    best = (a.x * a.x + a.y * a.y) + a.z * a.z;
+    v3_set(&prev, PT(0));
+    v3_sub(&seg, &w->target, &prev);
+    v3_set(&a, &seg);
+    best = v3_dot(&seg, &seg);
     for (i = 1; i <= w->segments; i++) {
-        RwV3d *cur = PT(i % w->spline->count);
         float dot, d2;
 
-        seg.x = cur->x - prev.x;
-        seg.y = cur->y - prev.y;
-        seg.z = cur->z - prev.z;
-        b.x = w->target.x - cur->x;
-        b.y = w->target.y - cur->y;
-        b.z = w->target.z - cur->z;
-        dot = (a.x * seg.x + a.y * seg.y) + a.z * seg.z;
-        d2 = (b.x * b.x + b.y * b.y) + b.z * b.z;
-        if (0.0f <= dot && (b.x * seg.x + b.y * seg.y) + b.z * seg.z <= 0.0f) {
-            float s = dot / ((seg.x * seg.x + seg.y * seg.y) + seg.z * seg.z);
-            RwV3d r;
+        v3_set(&c, PT(i % w->spline->count));
+        v3_sub(&b, &w->target, &c);
+        v3_sub(&seg, &c, &prev);
+        dot = v3_dot(&a, &seg);
+        d2 = v3_dot(&b, &b);
+        if (0.0f <= dot && v3_dot(&b, &seg) <= 0.0f) {
+            float s = dot / v3_dot(&seg, &seg);
+            float rd;
 
-            r.x = a.x - s * seg.x;
-            r.y = a.y - s * seg.y;
-            r.z = a.z - s * seg.z;
-            d2 = (r.x * r.x + r.y * r.y) + r.z * r.z;
-            if (d2 < best) {
+            v3_scale(&t, &seg, s);
+            v3_sub(&r, &a, &t);
+            rd = v3_dot(&r, &r);
+            if (rd < best) {
                 bestp = (float)(i - 1) + s;
-                best = d2;
+                best = rd;
             }
         } else if (d2 < best) {
             bestp = (float)i;
             best = d2;
         }
-        prev.x = cur->x;
-        prev.y = cur->y;
-        prev.z = cur->z;
-        a = b;
+        v3_set(&prev, &c);
+        v3_set(&a, &b);
     }
     return bestp;
 }
