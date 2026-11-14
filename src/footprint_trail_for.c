@@ -1,4 +1,5 @@
-/* footprint_trail_for 0x1b2520: the footprint trail of this creature and
+/* footprint_trail_for 0x1b2520: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the loop is a goto loop with found, the oldest claim and the index pinned or steered (compiler nudges, commented), the counter read before the effect-word test, and the four footprint-effect globals declared AT_ABS (header proposal)).
+ * The footprint trail of this creature and
  * puddle: the one already tied to them, else the least recently claimed of the
  * 8, set up for them. Only the player (kind 5) and types 3, 0x19, 0x1a leave
  * prints. Returns 0 when the creature's kind has no print effect. Every trail
@@ -9,65 +10,76 @@
 FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
 {
     FootprintTrail *found = 0;
-    FootprintTrail *t;
-    unsigned int oldest = 0xffffffff;
     int oldest_index = 0;
-    int i;
+    /* nudge: the original keeps the oldest claim time in $10 and the index in $8 (t2, t0) */
+    register unsigned int oldest asm("$10") = 0xffffffff;
+    register int i asm("$8");
+    char *d; /* the puddle's record (actor +0x168), taken once as the original does */
+    int one;
+    /* nudge: the counter is read in the branch's delay slot, in $3 (v1) */
+    register unsigned int now asm("$3");
 
     if (creature->kind != 5 && creature->type != 3 && creature->type != 0x19 && creature->type != 0x1a)
         return 0;
 
-    for (i = 0; i < FOOTPRINT_TRAILS; i++) {
-        t = &footprint_trails[i];
-        if (t->claimed_at < oldest) {
-            oldest = t->claimed_at;
+    i = 0;
+    /* nudge: keeps `found` out of $6, which the loop's table base takes (so found is in $7) */
+    asm volatile("" ::: "$6");
+    /* the loop is a goto loop: the original's has no loop optimisation (the index is multiplied in the loop) */
+next:
+    {
+        if (footprint_trails[i].claimed_at < oldest) {
+            oldest = footprint_trails[i].claimed_at;
             oldest_index = i;
         }
-        if (t->creature == creature) {
-            if (t->puddle == puddle) {
-                found = t;
-                t->in_use = 1;
+        if (footprint_trails[i].creature == creature) {
+            if (footprint_trails[i].puddle == puddle) {
+                found = &footprint_trails[i];
+                found->in_use = 1;
             } else {
-                t->in_use = 0;
+                footprint_trails[i].in_use = 0;
             }
         }
-        if (found)
-            break;
+        i++;
+        if (i < FOOTPRINT_TRAILS && !found)
+            goto next;
     }
-    if (found) {
-        found->in_use = 1;
-        return found;
+    if (!found) {
+        found = &footprint_trails[oldest_index];
+        d = ACTOR_DATA(puddle);
+        found->step = *(float *)(d + 0x20);
+        found->puddle = puddle;
+        found->field_0c = *(float *)(d + 0x1c);
+        found->creature = creature;
+        found->colour_r = *(unsigned char *)(d + 0x14);
+        found->colour_g = *(unsigned char *)(d + 0x15);
+        found->colour_b = *(unsigned char *)(d + 0x16);
+        found->colour_a = *(unsigned char *)(d + 0x18);
+        if (creature->kind == 5)
+            found->print_effect = footprint_effect_player;
+        else if (creature->type == 3)
+            found->print_effect = footprint_effect_type3;
+        else if (creature->type == 0x19)
+            found->print_effect = footprint_effect_type19;
+        else if (creature->type == 0x1a)
+            found->print_effect = footprint_effect_type1a;
+        else
+            found->print_effect = 0;
+        now = level_update_counter;
+        if (!found->print_effect) {
+            found->in_use = 0;
+            found->field_1bb0 = 0;
+            return 0;
+        }
+        /* nudge: the constant 1 is loaded before the effect word is read (the empty asm is a scheduling barrier) */
+        one = 1;
+        asm volatile("");
+        found->print_effect_value = *found->print_effect;
+        found->claimed_at = now;
+        found->field_1bb0 = one;
+        found->field_1b9c = 0;
+        found->field_1ba0 = 0;
     }
-
-    t = &footprint_trails[oldest_index];
-    t->step = PUDDLE_STEP(puddle);
-    t->puddle = puddle;
-    t->field_0c = PUDDLE_FIELD_0C(puddle);
-    t->creature = creature;
-    t->colour_r = PUDDLE_COLOUR_R(puddle);
-    t->colour_g = PUDDLE_COLOUR_G(puddle);
-    t->colour_b = PUDDLE_COLOUR_B(puddle);
-    t->colour_a = PUDDLE_COLOUR_A(puddle);
-    if (creature->kind == 5)
-        t->print_effect = footprint_effect_player;
-    else if (creature->type == 3)
-        t->print_effect = footprint_effect_type3;
-    else if (creature->type == 0x19)
-        t->print_effect = footprint_effect_type19;
-    else if (creature->type == 0x1a)
-        t->print_effect = footprint_effect_type1a;
-    else
-        t->print_effect = 0;
-    if (!t->print_effect) {
-        t->field_1bb0 = 0;
-        t->in_use = 0;
-        return 0;
-    }
-    t->claimed_at = level_update_counter;
-    t->print_effect_value = *t->print_effect;
-    t->field_1bb0 = 1;
-    t->field_1b9c = 0;
-    t->field_1ba0 = 0;
-    t->in_use = 1;
-    return t;
+    found->in_use = 1;
+    return found;
 }

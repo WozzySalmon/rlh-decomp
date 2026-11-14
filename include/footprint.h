@@ -53,10 +53,10 @@ extern FootprintTrail footprint_trails[FOOTPRINT_TRAILS] AT(0x350908);
 
 /* The footprint-effect words per creature kind / type (0x3c111c...: data the
  * game fills; their meaning is open). */
-extern int *footprint_effect_player AT(0x3c111c);   /* kind 5 */
-extern int *footprint_effect_type3 AT(0x3c1120);    /* type 3 */
-extern int *footprint_effect_type1a AT(0x3c1124);   /* type 0x1a */
-extern int *footprint_effect_type19 AT(0x3c1128);   /* type 0x19 */
+extern int *footprint_effect_player AT_ABS(0x3c111c);   /* kind 5 */
+extern int *footprint_effect_type3 AT_ABS(0x3c1120);    /* type 3 */
+extern int *footprint_effect_type1a AT_ABS(0x3c1124);   /* type 0x1a */
+extern int *footprint_effect_type19 AT_ABS(0x3c1128);   /* type 0x19 */
 
 /* A vertex colour passed by value, in memory order b, g, r, a (inferred from footprint_set_quad). */
 typedef struct FootprintColour { unsigned char b, g, r, a; } FootprintColour;
