@@ -1,4 +1,4 @@
-/* bolts_draw 0x186150: draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores the states; returns 0 (verified). */
+/* bolts_draw 0x186150: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the stores sit in the order its scheduler leaves them, the last store and the list load pinned by two empty asm barriers). Draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores the states; returns 0 (verified). */
 #include "bolt.h"
 #include "renderware.h"
 
@@ -6,74 +6,83 @@ int bolts_draw(void)
 {
     int saved[7];
     Bolt *list;
-    Bolt *b;
     int tl_clipper, ts_clipper, count;
     PipelineStash *stash;
+    float zero = 0.0f;
+    float one = 1.0f;
+    register RwMatrix *m asm("$16") = &bolt_matrix; /* nudge: the original keeps the matrix base in s0 */
 
-    bolt_matrix.pos.z = 0.0f;
-    bolt_matrix.right.x = 1.0f;
-    bolt_matrix.flags |= 0x20003;
-    bolt_matrix.at.z = 1.0f;
-    bolt_matrix.up.y = 1.0f;
-    bolt_matrix.up.x = 0.0f;
-    bolt_matrix.right.z = 0.0f;
-    bolt_matrix.right.y = 0.0f;
-    bolt_matrix.at.y = 0.0f;
-    bolt_matrix.at.x = 0.0f;
-    bolt_matrix.up.z = 0.0f;
-    bolt_matrix.pos.z = 0.0f;
-    bolt_matrix.pos.y = 0.0f;
-    bolt_matrix.pos.x = 0.0f;
+    /* the store order is the original's: GCC's pre-reload scheduler moves
+       at.z, the last 1.0f store here, up to the head of the run, which puts it
+       just before up.y as the original has it */
+    m->pos.x = zero;
+    m->right.x = one;
+    m->flags |= 0x20003;
+    m->up.y = one;
+    m->up.x = zero;
+    m->right.z = zero;
+    m->right.y = zero;
+    m->at.y = zero;
+    m->at.x = zero;
+    m->up.z = zero;
+    m->pos.z = zero;
+    m->at.z = one;
+    /* nudge: without this barrier the scheduler hoists the pos.y store, the
+       last use of `zero`, above the at.z/up.y pair */
+    asm volatile("" ::: "memory");
+    m->pos.y = zero;
+    /* nudge: without this barrier the bolt_pool.active load's lui is hoisted
+       above that last store */
+    asm volatile("" ::: "memory");
     list = bolt_pool.active;
-    if (list == 0)
-        return 0;
-    RwRenderStateGet(6, &saved[0]);
-    RwRenderStateGet(8, &saved[1]);
-    RwRenderStateGet(20, &saved[2]);
-    RwRenderStateGet(10, &saved[3]);
-    RwRenderStateGet(11, &saved[4]);
-    RwRenderStateGet(12, &saved[5]);
-    RwRenderStateGet(9, &saved[6]);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(20, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 2);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, 0);
-    tl_clipper = rwsky_get_true_tl_clipper();
-    ts_clipper = rwsky_get_true_ts_clipper();
-    bolt_pool.draw_list = list;
-    stash = rw_im3d_get_stash();
-    stash->stride = 0x90;
-    stash->matrix = &bolt_matrix;
-    stash->pipeline = bolt_pool.pipeline;
-    stash->primitive = 6;
-    stash->vertices = list;
-    stash->unknown_0c = 0;
-    stash->unknown_34 = 0;
-    count = 0;
-    b = list;
-    do {
-        b = b->next;
-        count++;
-    } while (b != 0);
-    stash->index_count = count;
-    stash->count = count;
-    stash->count_38 = count;
-    rwsky_select_true_tl_clipper(0);
-    rwsky_select_true_ts_clipper(0);
-    RxPipelineExecute(bolt_pool.pipeline, &stash->unknown_0c, 1);
-    rwsky_select_true_tl_clipper(tl_clipper);
-    rwsky_select_true_ts_clipper(ts_clipper);
-    RwRenderStateSet(6, saved[0]);
-    RwRenderStateSet(8, saved[1]);
-    RwRenderStateSet(20, saved[2]);
-    RwRenderStateSet(10, saved[3]);
-    RwRenderStateSet(11, saved[4]);
-    RwRenderStateSet(12, saved[5]);
-    RwRenderStateSet(9, saved[6]);
+    if (list != 0) {
+        RwRenderStateGet(6, &saved[0]);
+        RwRenderStateGet(8, &saved[1]);
+        RwRenderStateGet(20, &saved[2]);
+        RwRenderStateGet(10, &saved[3]);
+        RwRenderStateGet(11, &saved[4]);
+        RwRenderStateGet(12, &saved[5]);
+        RwRenderStateGet(9, &saved[6]);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(8, 0);
+        RwRenderStateSet(20, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(11, 2);
+        RwRenderStateSet(12, 1);
+        RwRenderStateSet(9, 2);
+        RwRenderStateSet(8, 0);
+        RwRenderStateSet(1, 0);
+        tl_clipper = rwsky_get_true_tl_clipper();
+        ts_clipper = rwsky_get_true_ts_clipper();
+        bolt_pool.draw_list = list;
+        stash = rw_im3d_get_stash();
+        stash->stride = 0x90;
+        stash->matrix = &bolt_matrix;
+        stash->pipeline = bolt_pool.pipeline;
+        stash->primitive = 6;
+        stash->vertices = list;
+        stash->unknown_0c = 0;
+        stash->unknown_34 = 0;
+        count = 0;
+        do {
+            list = list->next;
+            count++;
+        } while (list != 0);
+        stash->count = count;
+        stash->count_38 = count;
+        stash->index_count = count;
+        rwsky_select_true_tl_clipper(0);
+        rwsky_select_true_ts_clipper(0);
+        RxPipelineExecute(bolt_pool.pipeline, &stash->unknown_0c, 1);
+        rwsky_select_true_tl_clipper(tl_clipper);
+        rwsky_select_true_ts_clipper(ts_clipper);
+        RwRenderStateSet(6, saved[0]);
+        RwRenderStateSet(8, saved[1]);
+        RwRenderStateSet(20, saved[2]);
+        RwRenderStateSet(10, saved[3]);
+        RwRenderStateSet(11, saved[4]);
+        RwRenderStateSet(12, saved[5]);
+        RwRenderStateSet(9, saved[6]);
+    }
     return 0;
 }
