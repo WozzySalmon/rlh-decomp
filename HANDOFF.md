@@ -390,9 +390,10 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   colour arrays). Only the globals whose address the game builds itself take `AT_ABS`: so far
   `water_no_hit_value`, `journal_heading_colour`, `keypad_text_colour`, `continue_colour`.
 - **A correction:** the message of `10b8c53` says "32 new functions (17 match)"; it was 26 new, 15 match.
-- **Long jobs** (over 2 hours) run as `systemd-run --unit=NAME --collect script.sh` writing a `.done` file; the
-  harness stops background shells at their time limit, with everything they started. Such a service has neither
-  `RLH_DATA` nor a GitHub login: export `RLH_DATA` in the script, and push from a normal shell.
+- **Long jobs** (over 2 hours) run as services: `scripts/bg.sh NAME COMMAND...` (log `build/bg/NAME.log`, then
+  `build/bg/NAME.done`); the harness stops background shells at their time limit, with everything they started.
+  A bare `systemd-run` service has no HOME (so no GitHub login: git can't find `/root/.gitconfig`), no `RLH_DATA`
+  and no `RLH_PORT`; `bg.sh` sets all three, so a job can push.
 - **2026-11-13, the writing run is done: every function has C** (`dfccd65`; `research/status.md`): 2701
   functions, 1888 match (84 with a nudge), 2096 proven on every path (78%), 405 SAME on the paths the replays
   reach, 193 written but unchecked (the replays don't reach them and they don't match), 0 not written.
