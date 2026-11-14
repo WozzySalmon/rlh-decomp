@@ -4,9 +4,11 @@
                                             those at most W words off; --all: every function that doesn't match,
                                             the replay-checked ones too)
     permute.py setup NAME [NAME ...]        build/permuter/NAME/: base.c, target.o, compile.sh, settings.toml
-    permute.py run NAME [NAME ...] [--seconds S] [-j N]
+    permute.py run NAME [NAME ...] [--seconds S] [-j N] [--from FILE]
                                             setup, the permuter for S seconds (default 300) on N threads (default
                                             20), then judge; a row per function in build/permuter/results.tsv
+                                            (--from, one NAME: start from FILE, a helper's closest attempt, in
+                                            place of the src file; 2026-11-14)
     permute.py judge NAME [NAME ...]        the permuter's best candidates through the match build again: the
                                             words that differ from the original's, as match_check.py counts them
     permute.py batch [--seconds S] [-j N] [--within W] [--again] [--all] [--continue]
@@ -195,10 +197,11 @@ def one_function(source, name):
         rest = rest[end:]
 
 
-def setup(name, start=None):
+def setup(name, start=None, src=None):
     """build/permuter/NAME/ as the permuter wants it; returns the directory. START: the text base.c is to have in
-    place of the src file's (a try of an earlier run, to go on from; `batch --continue`)."""
-    src = file_of(name)
+    place of the src file's (a try of an earlier run, to go on from; `batch --continue`). SRC: a C file to take
+    the function from in place of src/ (`run --from`)."""
+    src = src or file_of(name)
     d = os.path.join(WORK, name)
     os.makedirs(d, exist_ok=True)
     for old in glob.glob(os.path.join(d, "output-*")):
@@ -311,18 +314,20 @@ def judge(name, quiet=False):
     return before, best[0], best[1], best[2]
 
 
-def run(name, seconds, threads, earlier=None):
+def run(name, seconds, threads, earlier=None, src=None):
     """Setup, the permuter for SECONDS, judge; the row for results.tsv. EARLIER: (the earlier row) to go on from its
     best try instead of the src file: the row's words_before stays the src file's."""
     from_try = None
     if earlier is not None:
         with open(os.path.join(REPO, earlier["best"], "source.c")) as f:
             from_try = f.read()
-    d = setup(name, from_try)
+    d = setup(name, from_try, src)
     subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)   # kept alive: 0.08 s an assemble, not 0.8
     score = base_score(d)
     row = {"name": name, "file": file_of(name), "score_base": score, "seconds": 0, "tries": "", "best": "",
            "assembler": open(os.path.join(d, "assembler")).read().strip()}
+    if src:
+        row["start"] = os.path.relpath(os.path.abspath(src), REPO)
     if score is None:
         obj = build(d, os.path.join(d, "base.c"))
         row.update(words_before="" if obj is None else words_off(obj, name), words_best="",
@@ -445,6 +450,11 @@ def main(argv):
     if not argv or argv[0] not in ("list", "setup", "run", "judge", "batch", "report", "keep"):
         sys.exit(__doc__)
     cmd, rest = argv[0], argv[1:]
+    from_file = None
+    if "--from" in rest:
+        k = rest.index("--from")
+        from_file = os.path.abspath(rest[k + 1])
+        del rest[k:k + 2]
     opt = {"--seconds": 300, "-j": 20, "--within": 10**9}
     for o in list(opt):
         if o in rest:
@@ -489,7 +499,9 @@ def main(argv):
             print(f"{len(names)} functions, {opt['--seconds']} s each on {opt['-j']} threads: about "
                   f"{len(names) * (opt['--seconds'] + 20) / 3600:.1f} h", flush=True)
         for n in names:
-            row = run(n, opt["--seconds"], opt["-j"], rows[n] if go_on and cmd == "batch" else None)
+            if from_file and len(names) != 1:
+                sys.exit("permute.py run --from FILE: one NAME")
+            row = run(n, opt["--seconds"], opt["-j"], rows[n] if go_on and cmd == "batch" else None, from_file)
             rows[n] = row
             write_results(rows)
             print(say(row), flush=True)
