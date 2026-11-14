@@ -1,4 +1,5 @@
-/* creature_jump_land 0x116a10: ends a creature's jump. Puts it at the
+/* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the vector copies are component by component (v3_set, and x of forward stored off the actor), the unit-vector slot is filled and read back through a float pointer pinned to v0 (nudge), the dead branch is the if arm, and flags and flags2 are tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a barrier)).
+ * Ends a creature's jump. Puts it at the
  * floor height of its jump record, faces it along its flat forward (the
  * attachment's first row +0x20 when attached) with matrix_from_direction,
  * frees the record, and gives it state 13 and clip 17 if it is alive or
@@ -12,13 +13,56 @@
 #include "camera_actor.h"
 #include "attach.h"
 
+/* The flags word and flags2 after it, read together as one 64-bit word (a union, so the 32-bit and 64-bit accesses stay in order). */
+typedef union FlagsView {
+    unsigned int w;
+    unsigned long long q;
+} FlagsView;
+
+/* d = *s, one component at a time (the original's copies of a vector are lwc1/swc1 pairs, not a struct move). */
+static __inline__ void v3_set(RwV3d *d, RwV3d *s)
+{
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
+/* The unit vector of *v on VU0, on a copy in an aligned scratch slot reached through a register, and back
+ * (as camera_vu0_normalize, but the copy's pointer is a variable of its own: the original's stores go through it). */
+static __inline__ void unit_vector(RwV3d *v)
+{
+    float slot[4] __attribute__((aligned(16)));
+    register float *t asm("$2");   /* nudge: a pointer pinned to v0 for the slot: the original reaches it through v0 and keeps its loads in order with the stores (unpinned, GCC knows the slot and moves them); no call between its set and its last use */
+
+    t = slot;
+
+    t[0] = v->x;
+    t[1] = v->y;
+    t[2] = v->z;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%0)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, 0(%0)\n\t"
+        : : "r"(t) : "memory");
+    v->x = t[0];
+    v->y = t[1];
+    v->z = t[2];
+}
+
 void creature_jump_land(Creature *creature)
 {
     Actor *actor = (Actor *)creature;
+    RwV3d *fwd;
     JumpRecord *rec;
     RwV3d pos, *p;
-    RwV3d dir;
     RwMatrix m;
+    RwV3d dir;
 
     if (!creature)
         return;
@@ -32,30 +76,34 @@ void creature_jump_land(Creature *creature)
     actor->anim->rate = 1.0f;
     actor->flags |= 0x2000000;
     pos.y = rec->floor_y;
-    actor->pos.x = pos.x;
-    actor->pos.y = rec->floor_y;
-    actor->pos.z = pos.z;
-    if (actor->attach)
+    v3_set(&actor->pos, &pos);
+    if (actor->attach) {
+        fwd = &actor->forward;
         p = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-    else
-        p = &actor->forward;
-    dir.x = p->x; dir.y = 0.0f; dir.z = p->z;
-    camera_vu0_normalize(&dir);
+        dir.x = p->x; dir.y = p->y; dir.z = p->z;
+    } else {
+        fwd = &actor->forward;
+        dir.x = fwd->x; dir.y = fwd->y; dir.z = fwd->z;
+    }
+    dir.y = 0.0f;
+    unit_vector(&dir);
     matrix_from_direction(&m, &dir);
-    actor->right = m.right;
-    actor->up = m.up;
-    actor->forward = m.at;
+    v3_set(&actor->right, &m.right);
+    v3_set(&actor->up, &m.up);
+    actor->forward.x = m.at.x;
+    fwd->y = m.at.y;
+    fwd->z = m.at.z;
     rec->creature = 0;
-    if (creature->health > 0) {
+    if (creature->health <= 0) {
+        creature_enter_dead_state(creature);
+    } else {
         creature->state = 13;
         actor_start_clip(actor, 1, 17);
-    } else {
-        creature_enter_dead_state(creature);
     }
     actor->flags &= ~0x60000u;
     actor->anim->root_scale = 1.0f;
     body_set_collision_param(actor, 1);
-    actor->flags &= ~0x80000u;
-    if ((actor->flags & 0x10) || (actor->flags2 & 0x10000000))
+    ((FlagsView *)&actor->flags)->w &= ~0x80000u;
+    if (((FlagsView *)&actor->flags)->q & 0x1000000000000010ULL)
         actor_enable_gravity(actor);
 }
