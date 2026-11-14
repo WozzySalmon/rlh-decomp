@@ -53,7 +53,8 @@ TOOLS = os.path.join(port.MAIN, "compilers")          # a helper's tree links co
 WINE = dict(WINEPREFIX=os.path.join(port.MAIN, "wineprefix32"), WINEDEBUG="-all", WINEARCH="win32")
 WORK = os.path.join(REPO, "build", "permuter")
 RESULTS = os.path.join(WORK, "results.tsv")
-COLUMNS = ["name", "file", "words_before", "words_best", "score_base", "score_best", "seconds", "tries", "best"]
+COLUMNS = ["name", "file", "words_before", "words_best", "score_base", "score_best", "seconds", "tries", "best",
+           "assembler"]
 TOP = 8          # how many of the permuter's best-scoring tries `judge` builds
 RUNNING = None   # the permuter's process while `run` waits for it
 TRIES = os.path.join(HERE, "tries")
@@ -69,13 +70,30 @@ def stop(signum, frame):
 COMPILE = """#!/bin/bash
 # compile.sh INPUT.c -o OUTPUT.o (decomp-permuter's call): the match build of a file that is already preprocessed.
 # EE GCC 2.9-991111's cc1 at -O2 -G8, then the game's assembler, SN Systems' ps2eeas, under Wine (scripts/build.sh).
-tmp=$(mktemp -d --suffix=.permute)
+mkdir -p {scratch} && tmp=$(mktemp -d -p {scratch})
 trap 'rm -rf "$tmp"' EXIT
 cp "$1" "$tmp/in.i"
 {cc1} -quiet -O2 -G8 -Werror-implicit-function-declaration "$tmp/in.i" -o "$tmp/out.s" </dev/null || exit 1
 WINEPREFIX={prefix} WINEDEBUG=-all WINEARCH=win32 wine {sn} -G8 -o "$tmp/out.o" "$tmp/out.s" >"$tmp/as.err" 2>&1
 if [ ! -s "$tmp/out.o" ] || grep -q 'Error' "$tmp/as.err"; then cat "$tmp/as.err" >&2; exit 1; fi
 cp "$tmp/out.o" "$3"
+"""
+
+# The permuter's search with a native GNU assembler (2026-11-13): ps2eeas under Wine was 85 of a try's 90 ms, and
+# the permuter made about 105 tries a second on 20 threads; this makes about 500. sn_like.pl rewrites the
+# compiler's output so that GNU `as` gives ps2eeas's words; it agreed on 66 of the 84 functions of the first runs
+# (the rest: a nop ps2eeas leaves out after an mtc1 to a partner register, the order of the file's own small
+# data). `setup` uses it for a function only when both give the same words for base.c, and the verdict is never
+# its: `judge` builds with compile-sn.sh.
+COMPILE_FAST = """#!/bin/bash
+# compile.sh INPUT.c -o OUTPUT.o (decomp-permuter's call), the fast search build: cc1 as in compile-sn.sh, then
+# research/permuter/sn_like.pl and the native GNU assembler of ee-gcc2.9-991111. Only where setup found that it
+# gives compile-sn.sh's words for base.c; every verdict is compile-sn.sh's.
+mkdir -p {scratch} && tmp=$(mktemp -d -p {scratch})
+trap 'rm -rf "$tmp"' EXIT
+{cc1} -quiet -O2 -G8 -Werror-implicit-function-declaration "$1" -o "$tmp/out.s" </dev/null || exit 1
+perl {sn_like} "$tmp/out.s" > "$tmp/g.s" || exit 1
+{gas} -G8 -o "$3" "$tmp/g.s" 2>"$tmp/as.err" || {{ cat "$tmp/as.err" >&2; exit 1; }}
 """
 
 
@@ -197,24 +215,61 @@ def setup(name):
         f.writelines(f".word {w:#010x}\n" for w in target)
         f.write(f".size {name}, . - {name}\n")
     subprocess.run(["mips-linux-gnu-as", "-EL", "-o", os.path.join(d, "target.o"), os.path.join(d, "target.s")], check=True)
-    with open(os.path.join(d, "compile.sh"), "w") as f:
-        f.write(COMPILE.format(cc1=one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1")),
-                               prefix=WINE["WINEPREFIX"],
-                               sn=os.path.join(TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe")))
-    os.chmod(os.path.join(d, "compile.sh"), 0o755)
+    cc1 = one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1"))
+    write_script(os.path.join(d, "compile-sn.sh"), COMPILE.format(
+        cc1=cc1, prefix=WINE["WINEPREFIX"], scratch=scratch_dir(name),
+        sn=os.path.join(TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe")))
+    write_script(os.path.join(d, "compile-fast.sh"), COMPILE_FAST.format(
+        cc1=cc1, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"), gas=os.path.join(TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")))
+    subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)
+    sn = function_words(build(d, base, "compile-sn.sh"), name)
+    fast = function_words(build(d, base, "compile-fast.sh"), name)
+    kind = "fast" if sn is not None and sn == fast else "sn"
+    shutil.copy(os.path.join(d, f"compile-{kind}.sh"), os.path.join(d, "compile.sh"))
+    with open(os.path.join(d, "assembler"), "w") as f:
+        f.write(kind + "\n")
+    print(f"{name}: the search assembles with " + ("GNU as (fast)" if kind == "fast" else
+          "ps2eeas (GNU as gives other words for base.c)"), flush=True)
     with open(os.path.join(d, "settings.toml"), "w") as f:
         f.write(f'func_name = "{name}"\ncompiler_type = "gcc"\n'
                 'objdump_command = "mips-linux-gnu-objdump -drz -m mips:5900"\n')
     return d
 
 
-def build(d, source):
-    """The object of SOURCE (a preprocessed file) by the directory's compile.sh, or None."""
+def scratch_dir(name):
+    """Where NAME's compiles keep their files, in memory: the permuter is killed at the end of a run, and the
+    compiles it was in the middle of leave theirs behind, so `run` removes this afterwards."""
+    return f"/dev/shm/rlh-permute-{name}"
+
+
+def write_script(path, text):
+    with open(path, "w") as f:
+        f.write(text)
+    os.chmod(path, 0o755)
+
+
+def build(d, source, script="compile-sn.sh"):
+    """The object of SOURCE (a preprocessed file) by the directory's SCRIPT (by default the game's assembler,
+    the verdict's), or None."""
     obj = os.path.join(d, "judge.o")
     if os.path.exists(obj):
         os.remove(obj)
-    r = subprocess.run([os.path.join(d, "compile.sh"), source, "-o", obj], capture_output=True, text=True)
+    r = subprocess.run([os.path.join(d, script), source, "-o", obj], capture_output=True, text=True)
     return obj if r.returncode == 0 and os.path.exists(obj) else None
+
+
+def function_words(obj_path, name):
+    """NAME's words in the object with the fields a relocation fills masked out (match_check.py's MASK: the
+    linker writes them, and GNU as and ps2eeas leave different addends there), or None."""
+    if obj_path is None:
+        return None
+    obj = mc.Obj(obj_path)
+    hit = [(v, z) for v, z, n in obj.functions if n == name]
+    if not hit:
+        return None
+    v, z = hit[0]
+    kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
+    return [w & mc.MASK.get(kinds.get(i), 0xFFFFFFFF) for i, w in enumerate(obj.text_words(v, z))]
 
 
 def base_score(d):
@@ -255,7 +310,8 @@ def run(name, seconds, threads):
     d = setup(name)
     subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)   # kept alive: 0.08 s an assemble, not 0.8
     score = base_score(d)
-    row = {"name": name, "file": file_of(name), "score_base": score, "seconds": 0, "tries": "", "best": ""}
+    row = {"name": name, "file": file_of(name), "score_base": score, "seconds": 0, "tries": "", "best": "",
+           "assembler": open(os.path.join(d, "assembler")).read().strip()}
     if score is None:
         obj = build(d, os.path.join(d, "base.c"))
         row.update(words_before="" if obj is None else words_off(obj, name), words_best="",
@@ -278,6 +334,7 @@ def run(name, seconds, threads):
     text = open(log, errors="replace").read()
     tries = re.findall(r"iteration (\d+)", text)
     before, best, where, best_score = judge(name, quiet=True)
+    shutil.rmtree(scratch_dir(name), ignore_errors=True)
     row.update(words_before=before, words_best=best, score_best=best_score if best_score is not None else score,
                seconds=round(time.time() - start), tries=tries[-1] if tries else "", best=where)
     return row

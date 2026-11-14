@@ -24,9 +24,21 @@ what it found.
   game's form), with every other function of the file cut down to its declaration (the permuter's
   `strip_other_fns.py`).
 - `target.o`: the original's words for the function, as an object (`.word`s; it has no relocations).
-- `compile.sh`: the match build of an already preprocessed file: `cc1 -O2 -G8`, then the game's assembler,
+- `compile-sn.sh`: the match build of an already preprocessed file: `cc1 -O2 -G8`, then the game's assembler,
   `ps2eeas`, under Wine. `permute.py` keeps a Wine server running (`wineserver -p`), which makes an assemble
-  0.08 s instead of 0.8 s; on 20 threads the permuter makes about 110 tries a second.
+  0.08 s instead of 0.8 s. Every verdict (`judge`) is this script's.
+- `compile-fast.sh` (2026-11-13): the same `cc1`, then `sn_like.pl` and the native GNU assembler of
+  `ee-gcc2.9-991111`, 2 ms instead of 85. `sn_like.pl` rewrites the compiler's output into the forms `ps2eeas`
+  gives: another file's small global not gp-relative (the compiler writes the `.extern` lines after the code, and
+  `ps2eeas` is one-pass), except in a branch's delay slot, and `li.s` as `lui`/`ori`/`mtc1`.
+- `compile.sh`, the permuter's: a copy of `compile-fast.sh` when it gives `compile-sn.sh`'s words for `base.c`
+  (relocated fields masked), else of `compile-sn.sh`; the file `assembler` says which (`fast`, `sn`), and so does
+  the row's `assembler` column. Fast on 153 of the 162 functions within 20 words of a match, 550 of all 804 that
+  don't match (2026-11-13); what it doesn't copy is the nop `ps2eeas` leaves out after an `mtc1` to a partner
+  register, and `li.d`/`dli`. The permuter makes about 360 tries a second on 20 threads with it, 105 without
+  (the rest of a try is now the compiler's 7 ms and the permuter's own 8 ms).
+- Compiles keep their files in `/dev/shm/rlh-permute-NAME/`, which `run` removes at the end (the permuter is
+  killed, and the compiles it was in the middle of leave theirs).
 - `settings.toml`: the function, `compiler_type = "gcc"`, and objdump for the R5900 (`-m mips:5900`).
 
 ## The verdict is match_check's, not the permuter's score

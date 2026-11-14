@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -42,6 +43,7 @@ class Setup(unittest.TestCase):
         self.addCleanup(shutil.rmtree, permute.WORK, True)
 
     def directory(self, name):
+        self.addCleanup(shutil.rmtree, permute.scratch_dir(name), True)
         return permute.setup(name)
 
     def judged(self, name):
@@ -69,6 +71,53 @@ class Setup(unittest.TestCase):
 
     def test_the_permuter_takes_the_setup(self):
         self.assertIsNotNone(permute.base_score(self.directory("rw_file_close")))
+
+
+SN_CASES = """\t.text
+\t.globl\tf
+\t.ent\tf
+f:
+\tlw\t$2,small_global
+\tsw\t$2,big_global
+\t.set\tnoreorder
+\t.set\tnomacro
+\tbeq\t$3,$0,$L1
+\tsw\t$2,small_global
+\t.set\tmacro
+\t.set\treorder
+\tli.s\t$f0,1.00000000000000000000e0
+\tli.s\t$f1,5.00000007450580596924e-2
+\tli.s\t$f2,0.00000000000000000000e0
+\tli.s\t$f3,-1.00000000000000000000e0
+$L1:
+\tj\t$31
+\t.end\tf
+\t.extern\tsmall_global,4
+\t.extern\tbig_global,16
+"""
+
+
+class FastAssembler(unittest.TestCase):
+    """sn_like.pl and GNU as give ps2eeas's words for what it rewrites (the permuter's fast search, 2026-11-13).
+    The `.extern` lines come last, as the compiler writes them."""
+
+    def test_the_rewritten_cases_assemble_to_the_game_s_words(self):
+        tmp = tempfile.mkdtemp(suffix=".permute-test")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        src = os.path.join(tmp, "in.s")
+        with open(src, "w") as f:
+            f.write(SN_CASES)
+        sn = permute.one(os.path.join(permute.TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe"))
+        gas = os.path.join(permute.TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")
+        subprocess.run(["wine", sn, "-G8", "-o", os.path.join(tmp, "sn.o"), src], env=dict(os.environ, **permute.WINE),
+                       capture_output=True, check=True)
+        with open(os.path.join(tmp, "g.s"), "w") as f:
+            subprocess.run(["perl", os.path.join(REPO, "research", "permuter", "sn_like.pl"), src], stdout=f, check=True)
+        subprocess.run([gas, "-G8", "-o", os.path.join(tmp, "gnu.o"), os.path.join(tmp, "g.s")], capture_output=True,
+                       check=True)
+        words = [permute.function_words(os.path.join(tmp, o), "f") for o in ("sn.o", "gnu.o")]
+        self.assertIsNotNone(words[0])
+        self.assertEqual(words[0], words[1])
 
 
 if __name__ == "__main__":
