@@ -1,4 +1,5 @@
-/* actor_near_camera 0x18e388: whether the blended draw pass should take this actor (inferred from
+/* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0 distance copies its operands into one aligned float[8] through a pinned pointer, the camera's +0xcc word is read through a local pointer, the first branch's target pointer is its own local, and pos.y = eye.y = 0.0f shares one zero register).
+ * Whether the blended draw pass should take this actor (inferred from
  * actor_draw_pass, whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of
  * kinds and NPC types that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short
  * actor (height under 0.75) that is over 2.0 below the camera eye, and while cinematic mode is on; otherwise 0
@@ -15,10 +16,37 @@
 #include "sound.h"
 #include "weapon.h"
 
+/* The VU0 distance as scriptent_update_common inlines it: one 16-byte-aligned float[8], the operands copied into it
+ * through a pinned pointer (so the flattened copies are read back from their slots), the root's bits through v0. */
+static __inline__ float near_camera_distance(RwV3d *a, RwV3d *b)
+{
+    float v[8] __attribute__((aligned(16)));
+    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+    return r;
+}
+
 int actor_near_camera(Actor *actor)
 {
     RwV3d pos, eye, flat_pos, flat_eye;
     RwV3d *target;
+    Camera *cam;
     float dist;
 
     if (player_scope_pending_end)
@@ -35,25 +63,26 @@ int actor_near_camera(Actor *actor)
         return 0;
     if (actor->height < 0.75f) {
         int below;
+        RwV3d *low_target;
 
-        target = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+        low_target = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         camera_eye_position(&pos, &game_camera);
-        below = target->y < pos.y - 2.0f;
+        below = low_target->y < pos.y - 2.0f;
         if (below)
             return 0;
     }
     /* the script's camera-transparency action (0x34212c = the camera's +0xcc) turns the pass off when it is set */
     if (cinematic_mode_get())
         return 0;
-    if (*(int *)&game_camera.unknown_cc[0] != 0)
+    cam = &game_camera;
+    if (*(int *)&cam->unknown_cc[0] != 0)
         return 0;
     target = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     pos.x = target->x;
     pos.y = target->y;
     pos.z = target->z;
     camera_eye_position(&eye, &game_camera);
-    pos.y = 0.0f;
-    eye.y = 0.0f;
+    pos.y = eye.y = 0.0f;
     /* the copies are what the original's words do: two block copies of the flattened vectors (dead stores GCC
      * can't drop, since it keeps the vectors in memory for vu0_distance) */
     flat_pos.x = pos.x;
@@ -62,7 +91,7 @@ int actor_near_camera(Actor *actor)
     flat_eye.x = eye.x;
     flat_eye.y = eye.y;
     flat_eye.z = eye.z;
-    dist = vu0_distance(&flat_pos, &flat_eye);
+    dist = near_camera_distance(&flat_pos, &flat_eye);
     if (dist < 2.0f)
         return 1;
     return 0;
