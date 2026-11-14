@@ -1,4 +1,4 @@
-/* mpeg_timestamp_queue_trim 0x1632f8: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 91 words, original 91; the first modulo's divide-by-zero check compares the divisor with a register holding the loop's 0 where the original compares it with $zero).
+/* mpeg_timestamp_queue_trim 0x1632f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the range test's modulo is a static inline helper (ring_mod): its divide-by-zero check compares with zero, not the loop's hoisted 0 register).
  * Called under the ring's semaphore by mpeg_timestamp_queue_push with the record about to be queued: starting at the
  * oldest record (stamp_tail - stamp_head, modulo stamp_count), takes the bytes of the new record's range (position
  * field_10, length field_14) out of each record whose start lies inside it: the record's length shrinks and its
@@ -6,6 +6,13 @@
  * it was in use) and stamp_head drops by one (not below 0). Stops at the first record that starts outside the range
  * or is empty. Returns 0 (verified: disassembly; the reading is inferred). */
 #include "ipu.h"
+
+/* The range test's modulo is a small inline helper in the original: its divide-by-zero check then compares with
+ * $zero, not with the loop's hoisted 0 register (inferred; found by match_check). */
+static inline int ring_mod(int a, int n)
+{
+    return a % n;
+}
 
 int mpeg_timestamp_queue_trim(IpuRing *queue, IpuStamp *used)
 {
@@ -24,7 +31,7 @@ int mpeg_timestamp_queue_trim(IpuRing *queue, IpuStamp *used)
                 break;
             if (used->field_14 == 0)
                 break;
-            if ((rec->field_10 + size - used->field_10) % size < used->field_14) {
+            if (ring_mod(rec->field_10 + size - used->field_10, size) < used->field_14) {
                 taken = used->field_10 + used->field_14 - rec->field_10;
                 if (rec->field_14 < taken)
                     taken = rec->field_14;
