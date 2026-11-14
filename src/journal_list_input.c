@@ -1,77 +1,79 @@
-/* journal_list_input 0x179b38: the entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held, keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update; Cross opens a kind 0 entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified). */
+/* journal_list_input 0x179b38: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the file declares its own gp-relative stick counters (OWN), reads the stick and pressed bits through the pad_ports record (analog[1], word_108), uses journal_view directly instead of a pointer, writes the scroll ease as one min/max expression per direction, and a compiler barrier (nudge) after the entry load keeps the halfword stores in the original's order, with the entry id read into the same temporary as the step compare). The entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held, keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update; Cross opens a kind 0 entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified). */
 #include "screen.h"
 #include "journal.h"
+#include "input.h"
+
+OWN(0x40ffb4, int journal_stick_fresh);
+OWN(0x40ffb8, int journal_stick_frames);
 
 void journal_list_input(void)
 {
-    JournalView *view = &journal_view;
     int step;
     int first;
+    unsigned int tmp;
+    unsigned int ufirst;
     JournalNode *node;
+    JournalNode *entry;
     unsigned int pressed;
 
-    if (journal_stick_y == 0 || journal_stick_frames == 5) {
+    if (pad_ports[0].analog[1] == 0 || journal_stick_frames == 5) {
         journal_stick_frames = 0;
         journal_stick_fresh = 1;
     }
-    if (journal_stick_y != 0 && journal_stick_fresh == 0)
+    if (pad_ports[0].analog[1] != 0 && journal_stick_fresh == 0)
         journal_stick_frames = journal_stick_frames + 1;
 
     if (journal_stick_fresh != 0) {
-        if (journal_stick_y < 0) {
+        if (pad_ports[0].analog[1] < 0) {
             journal_stick_fresh = 0;
-            node = view->current;
+            node = journal_view.current;
             if (node != 0 && node->prev != 0) {
-                journal_set_current(node->prev, view->chapter);
-                step = (unsigned short)(view->selected - 1);
-                first = view->first_visible;
-                view->selected = view->selected - 1;
-                if (step < first)
-                    view->first_visible = first - 1;
+                journal_set_current(node->prev, journal_view.chapter);
+                tmp = (unsigned short)(journal_view.selected - 1);
+                ufirst = journal_view.first_visible;
+                journal_view.selected = journal_view.selected - 1;
+                if (tmp < ufirst)
+                    journal_view.first_visible = ufirst - 1;
             }
         }
     }
-    if (journal_stick_fresh != 0 && journal_stick_y > 0) {
+    if (journal_stick_fresh != 0 && pad_ports[0].analog[1] > 0) {
         journal_stick_fresh = 0;
-        node = view->current;
+        node = journal_view.current;
         if (node != 0 && node->next != 0) {
-            journal_set_current(node->next, view->chapter);
-            step = (unsigned short)(view->selected + 1);
-            first = view->first_visible;
-            view->selected = view->selected + 1;
-            if (first + 9 < step)
-                view->first_visible = first + 1;
+            journal_set_current(node->next, journal_view.chapter);
+            first = journal_view.first_visible;
+            journal_view.selected = journal_view.selected + 1;
+            if (first + 9 < journal_view.selected)
+                journal_view.first_visible = first + 1;
         }
     }
 
-    if (view->list_scroll != view->list_scroll_target) {
-        if (view->list_scroll < view->list_scroll_target) {
-            step = view->list_scroll + 20;
-            if (!(step < view->list_scroll_target))
-                step = view->list_scroll_target;
+    if (journal_view.list_scroll != journal_view.list_scroll_target) {
+        if (journal_view.list_scroll < journal_view.list_scroll_target) {
+            journal_view.list_scroll = journal_view.list_scroll + 20 < journal_view.list_scroll_target ? journal_view.list_scroll + 20 : journal_view.list_scroll_target;
         } else {
-            step = view->list_scroll - 20;
-            if (!(view->list_scroll_target < step))
-                step = view->list_scroll_target;
+            journal_view.list_scroll = journal_view.list_scroll_target < journal_view.list_scroll - 20 ? journal_view.list_scroll - 20 : journal_view.list_scroll_target;
         }
-        view->list_scroll = step;
     }
 
-    pressed = pad_pressed;
-    if (pressed & 0x40) {
-        node = view->current;
-        if (node != 0 && node->kind == 0) {
-            view->substate = JOURNAL_ENTRY;
-            view->entry_scroll = 0;
-            view->open_entry = node->extra;
-            view->entry_scroll_target = 0;
+    if (pad_ports[0].word_108 & 0x40) {
+        entry = journal_view.current;
+        if (entry != 0 && entry->kind == 0) {
+            journal_view.substate = JOURNAL_ENTRY;
+            /* nudge: keeps the three stores below after the substate store and the entry load, in the original's order (GCC alone floats the halfword stores above the load) */
+            asm volatile("" ::: "memory");
+            journal_view.entry_scroll = 0;
+            tmp = entry->extra;
+            journal_view.entry_scroll_target = 0;
+            journal_view.open_entry = tmp;
         }
     }
-    pressed = pad_pressed;
+    pressed = pad_ports[0].word_108;
     if (pressed & 0x4000)
-        view->substate = JOURNAL_GOALS;
+        journal_view.substate = JOURNAL_GOALS;
     if (pressed & 0x4)
-        view->substate = JOURNAL_LIST;
+        journal_view.substate = JOURNAL_LIST;
     if (pressed & 0x8)
-        view->substate = JOURNAL_LIST;
+        journal_view.substate = JOURNAL_LIST;
 }
