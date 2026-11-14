@@ -1,4 +1,4 @@
-/* fx_quads_draw 0x1e02b8: draws the smoke streaks (the lock markers and shot smoke, smoke_streaks). When game_sub_mode is -1 or 0 it first steps them (fx_quads_update). It sets the render states (7 to 2, 6 to 1, 8 to 0, 12 to 1, 10 to 5, 11 to 6, 9 to 2, 8 to 0) and GS setting 1 to 0, then goes over the 96 slots: an active slot with no delay left adds its quad's 6 vertices to the run being collected; a slot with another texture first sends the run (rw_im3d_transform, then triangle-list primitive 3 and RwIm3DEnd when that is accepted) and starts a new one with its texture bound (render state 1). An inactive or delayed slot only forgets the current texture (so the next slot starts a new run; the run's end is unchanged). The last run is sent, then GS setting 1 goes back to 1 and render state 8 to 1 (verified from the words; the roles of the render states are open).  Not a byte match yet: the closest attempt is 2 words off (104 words against the original's 104): the original builds the smoke_streaks base with lui in v1, ours in v0 (the lui/addiu pair); the rest, with the signed pointer compare and the delay-slot loads, is the original's. */
+/* fx_quads_draw 0x1e02b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is called as returning int (decomp-permuter, 2026-11-13)). Draws the smoke streaks (the lock markers and shot smoke, smoke_streaks). When game_sub_mode is -1 or 0 it first steps them (fx_quads_update). It sets the render states (7 to 2, 6 to 1, 8 to 0, 12 to 1, 10 to 5, 11 to 6, 9 to 2, 8 to 0) and GS setting 1 to 0, then goes over the 96 slots: an active slot with no delay left adds its quad's 6 vertices to the run being collected; a slot with another texture first sends the run (rw_im3d_transform, then triangle-list primitive 3 and RwIm3DEnd when that is accepted) and starts a new one with its texture bound (render state 1). An inactive or delayed slot only forgets the current texture (so the next slot starts a new run; the run's end is unchanged). The last run is sent, then GS setting 1 goes back to 1 and render state 8 to 1 (verified from the words; the roles of the render states are open). */
 #include "fx.h"
 #include "renderware.h"
 #include "screen.h"
@@ -26,7 +26,7 @@ void fx_quads_draw(void)
     RwRenderStateSet(11, 6);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(8, 0);
-    gs_reg_set(1, 0);
+    ((int (*)(int, int))gs_reg_set)(1, 0);   /* nudge: gs_reg_set returns an int; hud.h still says void, and changing it there changes three files that don't match yet */
     for (i = 0; i < SMOKE_STREAK_SLOTS; i++) {
         streak = &smoke_streaks[i];
         if (streak->active != 0 && streak->delay == 0) {
@@ -55,6 +55,6 @@ void fx_quads_draw(void)
             RwIm3DEnd();
         }
     }
-    gs_reg_set(1, 1);
+    ((int (*)(int, int))gs_reg_set)(1, 1);
     RwRenderStateSet(8, 1);
 }
