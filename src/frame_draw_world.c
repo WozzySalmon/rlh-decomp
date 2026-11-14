@@ -1,4 +1,5 @@
-/* frame_draw_world 0x1ad7f8: one frame's world draw.
+/* frame_draw_world 0x1ad7f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the draw-flag set to 1 is an out-of-line block after the function's end (goto yes), which stops GCC hoisting it above the test and gives the flag the loaded word's register v0).
+ * One frame's world draw.
  * Starts the frame's view (view_start_frame(1)). The world is drawn only when the game is not paused in sub-mode 3
  * or 4, the requested level is the current one and no request is pending (verified from the words: two separate
  * compares for 3 and 4, then the level compare, then the pending one, all setting one flag the draw block tests).
@@ -59,10 +60,8 @@ void frame_draw_world(void)
         draw = 0;
         goto test;
     }
-    if (level_request_pending == 0) {
-        draw = 1;
-        goto test;
-    }
+    if (level_request_pending == 0)
+        goto yes;
 no_draw:
     draw = 0;
 test:
@@ -95,4 +94,8 @@ test:
     brightness_apply(1, 1);
     if ((unsigned)(GAME_SUB_MODE_READ + 1) < 2)
         update_counter++;
+    return;
+yes:
+    draw = 1;
+    goto test;
 }
