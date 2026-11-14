@@ -1,4 +1,4 @@
-/* movie_audio_ring_get_free_spans: decomp-permuter's try (2026-11-10): 11 words differ from the original's, where src/movie_audio_ring_get_free_spans.c has 13.
+/* movie_audio_ring_get_free_spans: decomp-permuter's try (2026-11-13): 11 words differ from the original's, where src/movie_audio_ring_get_free_spans.c has 13.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, int *n2)

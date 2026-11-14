@@ -1,4 +1,4 @@
-/* movie_timer_delta: decomp-permuter's try (2026-11-10): 5 words differ from the original's, where src/movie_timer_delta.c has 6.
+/* movie_timer_delta: decomp-permuter's try (2026-11-13): 5 words differ from the original's, where src/movie_timer_delta.c has 6.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 unsigned long long movie_timer_delta(unsigned long long *last)

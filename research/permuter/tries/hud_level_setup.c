@@ -1,4 +1,4 @@
-/* hud_level_setup: decomp-permuter's try (2026-11-10): 2 words differ from the original's, where src/hud_level_setup.c has 9.
+/* hud_level_setup: decomp-permuter's try (2026-11-13): 2 words differ from the original's, where src/hud_level_setup.c has 9.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void hud_level_setup(void)

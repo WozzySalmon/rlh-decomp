@@ -1,51 +1,50 @@
-/* bfg_fire_dart: decomp-permuter's try (2026-11-10): 121 words differ from the original's, where src/bfg_fire_dart.c has 123.
+/* bfg_fire_dart: decomp-permuter's try (2026-11-13): 9 words differ from the original's, where src/bfg_fire_dart.c has 10.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void bfg_fire_dart(Actor *actor)
 {
   BfgData *d = (BfgData *) (((char *) actor) + 0x168);
-  float new_var;
   RwV3d pos;
   RwV3d direction;
+  RwV3d *new_var;
   RwV3d up;
   RwV3d unit __attribute__((aligned(16)));
-  RwV3d *v;
   Actor *gun;
   float cost;
   register float x asm("$f1");
   if (!(d->charge < (1.0f / ((float) (*((int *) (((char *) d) + 0x2c)))))))
   {
-    new_var = 0.0f;
     bfg_bone_position(&pos, actor, 2);
     if (actor->attach)
     {
-      v = (RwV3d *) (((char *) path_point_position(actor->attach)) + 0x20);
-      x = v->x;
+      new_var = (RwV3d *) (((char *) path_point_position(actor->attach)) + 0x20);
+      if (1)
+      {
+      }
+      x = new_var->x;
     }
     else
     {
-      v = &actor->forward;
-      x = v->x;
+      new_var = &actor->forward;
+      x = new_var->x;
     }
     direction.x = x;
-    direction.y = v->y;
-    direction.z = v->z;
-    set_vec(&up, new_var, 1.0f, new_var);
-    direction.y = new_var;
+    direction.y = new_var->y;
+    direction.z = new_var->z;
+    new_var = &unit;
+    set_vec(&up, 0.0f, 1.0f, 0.0f);
+    direction.y = 0.0f;
     {
-      RwV3d *u = &unit;
+      RwV3d *u = new_var;
       u->x = direction.x;
       u->y = direction.y;
       u->z = direction.z;
     }
-    unit_vector(&unit);
+    unit_vector(new_var);
     {
-      RwV3d *u = &unit;
-      if (1)
-      {
-        direction.x = u->x;
-        direction.y = u->y;
-      }
+      RwV3d *u = new_var;
+      direction.x = u->x;
+      direction.y = u->y;
       direction.z = u->z;
     }
     {
