@@ -1,8 +1,16 @@
-/* actor_create_body 0x18b1f8: gives an actor a collision body: takes one from the pool (releasing any it had), links it, chooses its callbacks by kind, snaps a ground-bound actor onto the floor below it, then lets the kind's message 0x74 adjust the body. */
+/* actor_create_body 0x18b1f8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since body_pool_take is called with 352 (a function-pointer cast, as invisible_door_panel does), the contact-callback store of zero (a differently typed store, so the kind load is kept across it) and the position copied through a pointer by a static helper). Gives an actor a collision body: takes one from the pool (releasing any it had), links it, chooses its callbacks by kind, snaps a ground-bound actor onto the floor below it, then lets the kind's message 0x74 adjust the body. */
 #include "actor_create.h"
 #include "collision.h"
 #include "effect.h"
 #include "gameplay.h"
+
+/* A position copied member by member through a pointer (inferred: the original's stores are x off the actor, y and z off a pointer to it). */
+static inline void pos_copy(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
 void actor_create_body(Actor *actor)
 {
@@ -10,7 +18,7 @@ void actor_create_body(Actor *actor)
 
     if (actor->body != 0)
         body_pool_release(actor->body);
-    body = (Body *)body_pool_take();
+    body = (Body *)((void *(*)(int))body_pool_take)(352);
     actor->body = body;
     actor->field_110 = actor->kind_record->field_40;
     actor_size_from_model(actor);
@@ -43,43 +51,42 @@ void actor_create_body(Actor *actor)
     }
     body->sweep_flag = 0;
 
-    if (collision_kind_special(actor)) {
-        body->sweep_flag = 0;
-    } else if (!(actor->flags & 0x10)) {
-        body->sweep_flag = 0;
-    } else if (actor->kind == 0xc) {
-        body->sweep_flag = 0;
-    } else if (actor->kind == 0x15 && actor->type != 0x66) {
-        body->sweep_flag = 0;
-    } else if (actor->flags & 0x60000) {
-        body->sweep_flag = 0;
+    /* The zero is stored through the contact-callback view of the field (the same word as sweep_flag): a store of another
+       type, so the compiler keeps the kind it loaded and doesn't reload it after the store (inferred). */
+    if (collision_kind_special(actor) || !(actor->flags & 0x10) || actor->kind == 0xc
+        || (actor->kind == 0x15 && actor->type != 0x66) || (actor->flags & 0x60000)) {
+        BODY_CONTACT_CB(body) = 0;
     } else if (actor->type == 0x66 || actor->kind == 5) {
         BODY_CONTACT_CB(body) = body_ground_probe;
     } else {
-        RwV3d *base = &actor->pos;
+        RwV3d *base;
         RwV3d at, from;
         int hit;
         float floor;
 
         if (actor->attach != 0)
             base = actor_target_position(actor->attach);
+        else
+            base = &actor->pos;
         at.x = base->x;
         at.y = base->y;
         at.z = base->z;
         hit = 0;
         at.y = at.y + 0.1f;
-        from = at;
+        from.x = at.x;
+        from.y = at.y;
+        from.z = at.z;
         floor = collision_floor_height_below(&from, &hit, 10.0f);
         if ((unsigned int)(actor->type - 0x19) < 2) {
             if (hit != 0) {
                 at.y = floor;
-                actor->pos = at;
+                pos_copy(&actor->pos, &at);
                 actor->flags = actor->flags | ACTOR_MOVED;
             }
             BODY_CONTACT_CB(body) = body_ground_probe;
         } else if (at.y - floor <= 0.5f && hit != 0 && actor->type != 0x29) {
             at.y = floor;
-            actor->pos = at;
+            pos_copy(&actor->pos, &at);
             actor->flags = actor->flags | ACTOR_MOVED;
             BODY_CONTACT_CB(body) = body_ground_probe;
         } else {
