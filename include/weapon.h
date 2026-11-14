@@ -152,8 +152,8 @@ extern int weapon_loop_sound AT(0x40f850);
 /* Nonzero while the scope view is on: weapon_update leaves a beam alone (inferred; was named weapon_beam_suspended). */
 extern int scope_view_active AT(0x40f738);
 /* Two 4-byte colours (RGBA) weapon_world_impact uses for hit kind 9 (verified addresses). */
-extern unsigned char impact_colour_a[4] AT(0x40f898);
-extern unsigned char impact_colour_b[4] AT(0x40f8a0);
+extern unsigned char impact_colour_a[4] AT_ABS(0x40f898);
+extern unsigned char impact_colour_b[4] AT_ABS(0x40f8a0);
 
 /* The lock reticle's memory (weapon_lock_reticle): the weapon and target it
  * is tracking and the update_counter of the last call (verified addresses). */

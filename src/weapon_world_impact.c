@@ -1,4 +1,5 @@
-/* weapon_world_impact 0x1468a8: a shot hits the world at `position` with
+/* weapon_world_impact 0x1468a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the block base at actor +0x168 gives the block-relative offsets, memset takes its size from a named local, the x copy is a pinned float with a memory barrier after the stores, and impact_colour_a/b are AT_ABS (the game builds their addresses, so the %hi parts are separate registers)).
+ * A shot hits the world at `position` with
  * surface `normal`. Unless hit_kind is 9 it leaves a decal (dark, or pale
  * and twice the size for kind 3; none for kind 4) with 40 sparks, then
  * 3 sparks thrown along the holder's forward; hit_kind 9 leaves a decal of
@@ -12,52 +13,68 @@
 
 
 
+/* The weapon's data block from +0x168 (the original builds this base once);
+ * offsets relative to the block, the Weapon offset in the comment. */
+typedef struct WeaponImpactBlock {
+    char unknown_00[0x1c];
+    unsigned int mode_flags;     /* +0x1c = Weapon.mode_flags */
+    char unknown_20[0x10];
+    int hit_kind;                /* +0x30 = Weapon.hit_kind */
+    char unknown_34[0x78];
+    int hit_sound;               /* +0xac = Weapon.hit_sound */
+    int alt_hit_sound;           /* +0xb0 = Weapon.alt_hit_sound */
+} WeaponImpactBlock;
+
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind)
 {
     Actor *actor = &weapon->actor;
+    WeaponImpactBlock *d = (WeaponImpactBlock *)ACTOR_DATA(actor);
     unsigned char colour[4];
-    unsigned char colour2[4];
     RwV3d direction;
+    unsigned char colour2[4];
     RwV3d *forward;
     float size;
+    register float fx asm("$f1");   /* nudge: the original loads this x in $f1, where GCC picks $f0 (it holds no value across a call) */
     int sound;
 
-    if (weapon->hit_kind != 9) {
+    if (d->hit_kind != 9) {
         if (kind != 4) {
-            memset(colour, 0, 4);
+            int colour_size = 4;
+            memset(colour, 0, colour_size);
             colour[3] = 255;
             size = (rand_bell() * 0.5f + 1.0f) * 0.02500000037252903f;
             if (kind == 3) {
                 size += size;
                 colour[3] = 0x40;
-                colour[2] = 255;
                 colour[0] = 255;
                 colour[1] = 255;
+                colour[2] = 255;
             }
-            decal_add(position, (weapon->mode_flags & 0x100) ? 6 : 10, normal, colour, 0, size);
+            decal_add(position, (d->mode_flags & 0x100) ? 6 : 10, normal, colour, 0, size);
             impact_sparks(position, 6, 0x28, colour, 0, 0, 1, 0.5f, 0.9810000658035278f);
         }
-        if (actor->attach)
+        if (actor->attach) {
             forward = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-        else
+            fx = forward->x;
+        } else {
             forward = &actor->forward;
-        direction.x = forward->x;
+            fx = forward->x;
+        }
+        direction.x = fx;
         direction.y = forward->y;
         direction.z = forward->z;
+        asm volatile("" ::: "memory");   /* nudge: keeps the three float stores together before the call's argument setup, as the original's order is */
         impact_sparks(position, 3, 8, 0, normal, &direction, 0, 2.0f, 4.90500020980835f);
     } else {
-        colour[0] = impact_colour_a[0]; colour[1] = impact_colour_a[1];
-        colour[2] = impact_colour_a[2]; colour[3] = impact_colour_a[3];
-        colour2[0] = impact_colour_b[0]; colour2[1] = impact_colour_b[1];
-        colour2[2] = impact_colour_b[2]; colour2[3] = impact_colour_b[3];
+        memcpy(colour, impact_colour_a, 4);
+        memcpy(colour2, impact_colour_b, 4);
         if (kind == 3) {
-            colour[2] = 255;
             colour[1] = 255;
+            colour[2] = 255;
         }
         decal_add(position, 6, normal, colour, colour2, 0.10000000149011612f);
     }
-    sound = weapon->hit_sound;
-    if ((int)weapon->mode_flags < 0 && weapon->alt_hit_sound)
-        sound = weapon->alt_hit_sound;
+    if ((int)d->mode_flags >= 0 || !(sound = d->alt_hit_sound))
+        sound = d->hit_sound;
     weapon_play_impact(position, sound);
 }
