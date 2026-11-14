@@ -1,4 +1,5 @@
-/* beam_draw_all 0x1c6b88: draws every live beam. Unless a menu is up (the
+/* beam_draw_all 0x1c6b88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is called as returning int (decomp-permuter, 2026-11-13)).
+ * Draws every live beam. Unless a menu is up (the
  * sub-mode is not 0 or -1; verified from the words) it first updates the
  * beams, then saves render state 20, sets the render states the beam draw
  * works in, and for each of the 32 slots whose life is above zero draws the
@@ -40,7 +41,7 @@ void beam_draw_all(void)
     RwRenderStateSet(11, 6);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(2, 1);
-    gs_reg_set(1, 0);
+    ((int (*)(int, int))gs_reg_set)(1, 0);   /* nudge: gs_reg_set returns an int; hud.h still says void, and changing it there changes three files that don't match yet */
     for (i = 0; i < 32; i++) {
         beam = &beams[i];
         offset = i * 800;
@@ -62,7 +63,7 @@ void beam_draw_all(void)
             RwIm3DEnd();
         }
     }
-    gs_reg_set(1, 1);
+    ((int (*)(int, int))gs_reg_set)(1, 1);
     RwRenderStateSet(8, 1);
     RwRenderStateSet(20, saved);
 }
