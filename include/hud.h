@@ -50,8 +50,8 @@ extern unsigned char hud_ammo_colour[4] AT_ABS(0x40fcf0);
 int hud_weapon_flash(int object);                               /* 0x16a078: the flash byte (+0x86) of a HUD object (function-notes) */
 void hud_weapon_flash_set(int object, int on, unsigned char steps);   /* 0x169ff8: for each of the object's ten colour entries: on sets current to 0 and fade_to to fade_from, else fade_to 0 and current fade_from; alpha = fade_from / steps (verified from the words; roles inferred) */
 /* HUD colour records (RGBA bytes, verified from the bytes). */
-extern unsigned char hud_health_colour_full[4] AT(0x40fda0);   /* 255, 48, 0, 255 (red); hud_health_draw eases from it ... */
-extern unsigned char hud_health_colour_low[4] AT(0x40fda8);    /* ... to 48, 255, 0, 255 (green) by the health fraction (inferred) */
+extern unsigned char hud_health_colour_full[4] AT_ABS(0x40fda0);   /* 255, 48, 0, 255 (red); hud_health_draw eases from it ... */
+extern unsigned char hud_health_colour_low[4] AT_ABS(0x40fda8);    /* ... to 48, 255, 0, 255 (green) by the health fraction (inferred) */
 extern unsigned char hud_armour_colour[4] AT(0x40fec8);        /* 163, 140, 49, 255 */
 /* The minigame HUD's colours (RGBA bytes, verified from the bytes). */
 extern unsigned char minigame_track_colour[4] AT_ABS(0x40fd78);   /* 128, 0, 0, 255: a stage's track and the struggle's meter */
