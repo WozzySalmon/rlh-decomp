@@ -76,7 +76,7 @@ extern float automap_scale AT(0x2e1834);          /* 0.002 (verified) */
 extern int automap_room_id AT(0x2e1838);          /* the room the player is in; 0 none (verified) */
 extern float automap_pan_x AT(0x2e183c);          /* world units (verified) */
 extern float automap_pan_y AT(0x2e1840);
-extern int automap_opened AT(0x2e1844);           /* set by automap_open (verified) */
+extern int automap_opened AT_ABS(0x2e1844);           /* set by automap_open (verified) */
 extern int automap_floor_index AT(0x2e184c);      /* the floor in view (verified) */
 extern AutomapFloor *automap_floor AT(0x2e1850);  /* &automap_floors[automap_floor_index] (verified) */
 
