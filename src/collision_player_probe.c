@@ -1,4 +1,4 @@
-/* collision_player_probe 0x1a2bc0: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 140 words, original 140; the frame, the stack layout, the line setup and the hit-point arithmetic are the original's; what still differs is the scheduling of the back offset (the original stores all three forward components and reloads them for the multiplies) and the register numbers throughout).
+/* collision_player_probe 0x1a2bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, from.z is reloaded for the multiply (an empty asm with a "+m"(from.z) operand after its store stops the compiler forwarding the register), hit2 is declared before hit (the slots), one result is returned once, and the first forward component is pinned to $f1).
  *
  * Probes the world with a vertical line (1 above and 1 below) placed `distance` behind the actor along its forward axis (y zeroed; the attached actor's matrix row at +32 when attached, else the forward at +0x80): rw_world_line_intersect with line_steep_hit_cb keeping the hit fraction in a local (-1 when none); when it is >= 0 the hit point is worked out into locals nothing reads and 1 is returned, else 0 (verified: the words; the stack locals' roles open). The forward axis is read as the attached matrix's `at` row and the line's two ends are copied through one temporary (verified: the original's lwc1/swc1 forms and its ldl/ldr copies through sp+0x50). */
 #include "collision.h"
@@ -9,23 +9,28 @@ int collision_player_probe(Player *p, float distance)
 {
     RwV3d back, from, to;
     LineIntersection line;
-    RwV3d tmp, hit, hit2, scaled, tp;
+    RwV3d tmp, hit2, hit, scaled, tp;
     RwV3d *forward;
     RwV3d *pos;
     RwMatrix *m;
+    register float fx asm("$f1");   /* nudge: the original's first forward component is in $f1 (plain C gives $f0); no call between its load and its store */
     float best;
     float t;
+    int r;
 
     if (p->actor.attach) {
         m = path_point_position(p->actor.attach);
-        from.x = m->at.x;
+        fx = m->at.x;
+        from.x = fx;
         forward = &m->at;
     } else {
-        from.x = p->actor.forward.x;
+        fx = p->actor.forward.x;
+        from.x = fx;
         forward = &p->actor.forward;
     }
     from.y = forward->y;
     from.z = forward->z;
+    asm volatile("" : "+m"(from.z));   /* nudge: the original reloads from.z for the multiply (GCC would forward the register); no instruction */
     back.y = 0.0f;
     back.x = from.x * -distance;
     back.y = -distance * back.y;
@@ -48,6 +53,7 @@ int collision_player_probe(Player *p, float distance)
     line.end = tmp = to;
     best = -1.0f;
     rw_world_line_intersect(collision_world, &line, line_steep_hit_cb, &best);
+    r = 0;
     if (0.0f <= best) {
         t = best;
         scaled.x = (1.0f - t) * from.x;
@@ -63,7 +69,7 @@ int collision_player_probe(Player *p, float distance)
         hit2.y = hit.y;
         hit2.z = hit.z;
         best = hit.y - back.y;
-        return 1;
+        r = 1;
     }
-    return 0;
+    return r;
 }
