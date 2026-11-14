@@ -1,4 +1,5 @@
-/* matanim_uv_update 0x151278: each tick scrolls the UV offsets of the
+/* matanim_uv_update 0x151278: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the hand-inlined wrap (u in each mode arm, one shared tail for v), a switch on the mode, a zero set in each arm (a local), and the add arm's dv pinned to $f12).
+ * Each tick scrolls the UV offsets of the
  * material animations of every loaded section (mode 1 adds the step, 2
  * subtracts), modulo 8 (a negative result gets 7 added, as written), with
  * optional random waits between moves. */
@@ -6,15 +7,6 @@
 #include "screen.h"
 #include "system.h"
 
-
-static float wrap8(float x)
-{
-    float r = dptofp(fmod(fptodp(x), 8.0));
-
-    if (r < 0.0f)
-        r = r + 7.0f;   /* the original adds 7, not 8 (verified) */
-    return r;
-}
 
 void matanim_uv_update(void)
 {
@@ -26,6 +18,8 @@ void matanim_uv_update(void)
         for (i = 0; i < MATANIM_ENTRIES; i++) {
             MatanimUv *e = &matanim_uvs[s][i];
             int mode;
+            float r, a, t, zero;
+            register float b asm("$f12");
 
             if (e->delay_min != 0) {
                 if (e->countdown != 0 && update_counter % e->countdown != 0)
@@ -34,13 +28,34 @@ void matanim_uv_update(void)
                     e->countdown = e->delay_min + rand() % e->delay_range;
             }
             mode = e->mode;
-            if (mode == 1) {
-                e->u = wrap8(e->u + e->du);
-                e->v = wrap8(e->v + e->dv);
-            } else if (mode == 2) {
-                e->u = wrap8(e->u - e->du);
-                e->v = wrap8(e->v - e->dv);
+            switch (mode) {
+            case 1:
+                zero = 0.0f;
+                r = dptofp(fmod(fptodp(e->u + e->du), 8.0));
+                e->u = r;
+                if (r < zero)
+                    e->u = r + 7.0f;   /* the original adds 7, not 8 (verified) */
+                a = e->v;
+                b = e->dv;   /* nudge: dv in $f12, as the original has it */
+                t = a + b;
+                break;
+            case 2:
+                zero = 0.0f;
+                r = dptofp(fmod(fptodp(e->u - e->du), 8.0));
+                e->u = r;
+                if (r < zero)
+                    e->u = r + 7.0f;
+                a = e->v;
+                t = e->dv;
+                t = a - t;
+                break;
+            default:
+                continue;
             }
+            r = dptofp(fmod(fptodp(t), 8.0));
+            e->v = r;
+            if (r < zero)
+                e->v = r + 7.0f;
         }
     }
 }
