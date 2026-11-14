@@ -1,4 +1,5 @@
-/* shrapnel_init 0x1d4a18: starts a shrapnel piece. The trail's colour range
+/* shrapnel_init 0x1d4a18: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the colours are 4-byte structs (each built in a temporary, then copied whole) and memset gets its size from a named local so it stays a call).
+ * Starts a shrapnel piece. The trail's colour range
  * runs from the base colour, each channel times a brightness (1, or the
  * actor's tone_a + tone_b when it has a model, clamped to 0..1) with alpha
  * 128, to the same colour with alpha 0; the trail is allocated for
@@ -8,13 +9,19 @@
 #include "ammo.h"
 #include "system.h"
 
+/* a colour as four bytes (r, g, b, a); copied whole like the original (verified) */
+typedef struct ShrapnelColour {
+    unsigned char c[4];
+} ShrapnelColour;
+
 void shrapnel_init(Actor *actor)
 {
     ShrapnelData *d = SHRAPNEL(actor);
-    unsigned char first[4], last[4];
+    ShrapnelColour first, t1, last, t2;
     float count, brightness;
     unsigned int colour;
     int length, red, green, blue;
+    int four = 4;   /* a named size keeps the memset calls (a constant 4 would be inlined) */
 
     count = (float)(d->trail_rate * 30);
     if (d->life < d->trail_cap)
@@ -36,15 +43,17 @@ void shrapnel_init(Actor *actor)
     green = (int)((float)((colour & 0xff00) >> 8) * brightness);
     blue = (int)((float)((colour & 0xff0000) >> 16) * brightness);
 
-    memset(first, 0, 4);
-    first[0] = red;
-    first[1] = green;
-    first[2] = blue;
-    first[3] = 128;
-    memset(last, 0, 4);
-    last[0] = red;
-    last[1] = green;
-    last[2] = blue;
-    particle_set_colour_range(first, last);
+    memset(t1.c, 0, four);
+    t1.c[0] = red;
+    t1.c[1] = green;
+    t1.c[2] = blue;
+    t1.c[3] = 128;
+    first = t1;
+    memset(t2.c, 0, four);
+    t2.c[0] = red;
+    t2.c[1] = green;
+    t2.c[2] = blue;
+    last = t2;
+    particle_set_colour_range(first.c, last.c);
     d->trail = particle_trail_alloc(length, d->life, -d->fade / d->life);
 }
