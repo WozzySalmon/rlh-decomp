@@ -46,7 +46,7 @@ void spline_load_open(SplineWalker *w) AT(0x1d70b0);
 
 void spline_point(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);     /* 0x1d88e8 */
 void spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);   /* 0x1d8a48 */
-void catmull_rom_second_derivative(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);  /* 0x1d8ba0 */
+RwV3d *catmull_rom_second_derivative(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t);  /* 0x1d8ba0 */
 void spline_advance(SplineWalker *w, float step);
 float spline_param_gap(SplineWalker *w, float p);            /* 0x1d72e8 */
 float spline_param_midpoint(SplineWalker *w, float p);       /* 0x1d7338 */
