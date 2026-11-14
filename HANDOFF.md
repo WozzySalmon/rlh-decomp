@@ -427,3 +427,18 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   `mem_report_usage` takes two ints (w41's notes); `WorldSection.box_min`/`box_max` are RenderWare's sup/inf, the
   other way round (w49); `Beam.zero_58`/`zero_38` and `FlashRecord.unknown_2c`/`unknown_30` are floats; 0x410a08
   (section_read_from_archive's data/size pair) has no name.
+- **2026-11-14, the Sonnet matching run, stopped for usage (the owner):** 2111 of 2258 verdict files match. Batches
+  r443 to r584 are done or collected (`research/replay-match/results/`); work.tsv runs to r908 (r878 to r908: the
+  permuter's 122 closer ones, start from their tries). Left unfinished, their trees kept with any half edits:
+  r577, r581, r585, r586, r587 (start a helper in the same tree, told to check the edits first; gate.py collect
+  only after a results file exists) and near1 (finding each near miss's best saved file; its list is in
+  `/tmp/claude-0/.../scratchpad/later.txt` and the 33 lines in `build/trees/near1/nearmiss-list.txt`).
+  Tooling added: `gate.py collect` skips symlinks (a helper's link loop copied 11 GB); `make_batches.py
+  --permuter`; `permute.py run NAME --from FILE` (start from a helper's best attempt: goals tab 2 words to a match).
+  Next: the permuter `--from` over the near misses (best files in build/pass2/rNNN/: screen_quad_draw_textured 9,
+  sound_occlusion_update 5, ingame_menu_journal_tab_draw 8, player_add_inventory_item 6, effect_zone_test 14,
+  ammo_steer_to_target 18, boss58_retreat_contact_bounce 28, boss58_phase_attack 24 ...). Held back: r552's hud.h
+  change (hud_lerp_colour's float third, hud_armour_colour AT_ABS) matches hud_armor_draw but changes
+  hud_health_draw; retry when that matches. Behaviour fixes found while matching (the old C was wrong):
+  swarm_launch's cosine 0.999, movie_player_loop yields every pass, ingame_menu_models_init's copy order,
+  card_build_save_slot_list's fill loop braces, screen46_draw's panel y -0.136.
