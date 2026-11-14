@@ -1,4 +1,4 @@
-/* screen46_input 0x17b930: UNCHECKED (match_check.py: NO MATCH, 57 words differ, ours 88 words, original 90; the body is the same instruction for instruction but the original keeps the prompt's hi-part (lui 0x42) in s0 and reads the pick (card_prompt_state.zero) off it while the other fields come off s1 = its full address, and the pad block is s2 hi + a transient addiu, so the saved registers and the offsets after the first branch shift; the pad read in the pick toggle is a 64-bit ld, the others lw). the memory-card prompt's input, by its style (card_prompt_state.style; verified from the words, button roles inferred):
+/* screen46_input 0x17b930: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/screen46_input.c)). the memory-card prompt's input, by its style (card_prompt_state.style; verified from the words, button roles inferred):
  *   1  a message: button 0x40 pops the screen.
  *   3  two choices: buttons 0xa000 (left/right) toggle the pick (card_prompt_state.zero); button 0x40 confirms: pick 0 pops back to the screen below the stack position of the third field's screen (screen_pop_n), pick 1 pops and pushes the fourth field's screen; button 0x10 pops back like pick 0.
  *   4  a message: button 0x40 pops the screen; button 0x10 pops back to the third field's screen.
@@ -26,7 +26,7 @@ void screen46_input(void)
                 screen_pop_n(screen_stack_position_of(card_prompt_state.third) - 1);
             }
         }
-        if (pad->word_108 & 0x10)
+        if (pad_ports->word_108 & 0x10)   /* nudge: through the global, not pad */
             screen_pop_n(screen_stack_position_of(card_prompt_state.third) - 1);
         break;
     }
