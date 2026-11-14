@@ -1,4 +1,4 @@
-/* mem_system_init 0x1bbc10: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 83 words, original 86; the same calls and stores in the same order, but the registers differ (the state pointer, the flag, the loop counters) and the original keeps a copy of the state pointer for the loop). sets up the allocator at start-up (inferred from the words): clears mem_state, counts the tracking hash's shift, probes the largest heap, memaligns it and makes it the main heap (also layer 0's, and the word at +0x0c), then, when asked, gives each of layers 0..6 its heap_state[] size (a size of 0 shares the main heap), and last allocates, records and clears the 0x34bc0-byte tracking table. */
+/* mem_system_init 0x1bbc10: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/mem_system_init.c)). sets up the allocator at start-up (inferred from the words): clears mem_state, counts the tracking hash's shift, probes the largest heap, memaligns it and makes it the main heap (also layer 0's, and the word at +0x0c), then, when asked, gives each of layers 0..6 its heap_state[] size (a size of 0 shares the main heap), and last allocates, records and clears the 0x34bc0-byte tracking table. */
 #include "mem.h"
 #include "system.h"
 
@@ -33,7 +33,7 @@ void mem_system_init(int create_layers)
                 ((MemBlock **)peak)[-39] = mem_layer_create(i, *sizes, 16);
                 mem_heap_init(((MemBlock **)peak)[-39], *sizes);
             } else {
-                ((MemBlock **)peak)[-39] = state->main_heap;
+                ((MemBlock **)peak)[-39] = mem_state.main_heap;   /* nudge: through the global, not state */
             }
             *peak = 0;
         }
