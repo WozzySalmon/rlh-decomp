@@ -914,7 +914,10 @@ def collect(names):
                 merged.append(p)
         scratch = os.path.join(path, "build", "pass2")
         if os.path.isdir(scratch):
-            shutil.copytree(scratch, os.path.join("build", "pass2"), dirs_exist_ok=True)
+            # Symlinks are left out: a helper's scratch folder that linked to its tree's root (r479, 2026-11-13)
+            # made the copy follow build/ into itself without end (11 GB before the time limit stopped it).
+            shutil.copytree(scratch, os.path.join("build", "pass2"), dirs_exist_ok=True,
+                            ignore=lambda d, names: [n for n in names if os.path.islink(os.path.join(d, n))])
             # A proposal's headers are whole files from this tree's start: `propose` merges against that commit
             # (2026-11-12: against the snapshot's, a header line changed since read as the helper changing it back).
             for prop in glob.glob(os.path.join(scratch, "*", "proposal")):
