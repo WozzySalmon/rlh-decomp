@@ -1,4 +1,4 @@
-/* bsp_insert_polygon 0x187150: UNCHECKED (match_check.py: NO MATCH, 48 words differ, ours 1212 words, original 1213; everything matches to +0x1238 except: (1) the two stores of the same/opposite case (the original stores polygon->next at +0x298 and node->polygon in the delay slot of the jump to the list check; ours the reverse); (2) the address of the zero vector (sp+144) is computed one word earlier in the original (+0x494, +0x514); (3) the final list check (+0x1240 on): the original keeps the q = node->polygon copy at the loop head after the 8-byte align nop and count = count + 1 in the back branch's delay slot, ours puts the copy before the head and the count update in the body).
+/* bsp_insert_polygon 0x187150: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the final list walk is a for loop with count++ in its step, a memory barrier keeps the same-plane case's two stores in the original's order, and &zero is taken in a pointer after the first struct copy).
  * Inserts a triangle into the plane tree (verified from the words; the names of the cases are inferred).
  * A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three corners are measured
  * against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as 0). If the triangle's plane
@@ -34,6 +34,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
     BspPolygon **near_link;
     BspPolygon **far_link;
     RwV3d zero;
+    RwV3d *zp;   /* &zero is taken after the first struct copy: the original keeps it in s7 from there to the memset */
     volatile int error;
     BspPolygon *p;
     BspPolygon *head;
@@ -50,6 +51,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
     if (same || opposite) {
         head = node->polygon;
         polygon->next = head;
+        asm volatile("" ::: "memory");   /* nudge: keeps the two stores in the original's order */
         node->polygon = polygon;
     } else {
         sides[0] = node->plane_normal.x * VERTEX(polygon, 0)->position.x + node->plane_normal.y * VERTEX(polygon, 0)->position.y
@@ -72,12 +74,13 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
         } else {
             copy_ptr = &copy;
             *copy_ptr = *polygon;
+            zp = &zero;
             c0 = VERTEX(&copy, 0);
             c1 = VERTEX(&copy, 1);
                         first = polygon;
             second = bsp_polygon_alloc();
             *second = *polygon;
-            memset(&zero, 0, 12);
+            memset(zp, 0, 12);
             VERTEX(first, 0)->position = zero;
             VERTEX(first, 1)->position = zero;
             VERTEX(first, 2)->position = zero;
@@ -162,16 +165,13 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
         }
     }
     count = 0;
-    p = node->polygon;
-    while (p != 0) {
+    for (p = node->polygon; p != 0; p = p->next, count++) {
         q = node->polygon;
         for (j = 0; j < count; j++) {
             if (p == q)
                 error = 4;
             q = q->next;
         }
-        count++;
-        p = p->next;
     }
     if (count > 1000)
         error = 4;
