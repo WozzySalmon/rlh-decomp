@@ -11,6 +11,7 @@ is still made in src/NAME.c by hand: the diff is in the permuter's formatting, m
 """
 import difflib
 import os
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -119,4 +120,8 @@ def minimise(name):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    sys.exit(max(minimise(fn) for fn in sys.argv[1:]))
+    codes = []
+    for fn in sys.argv[1:]:
+        codes.append(minimise(fn))
+        shutil.rmtree(permute.scratch_dir(fn), ignore_errors=True)   # its builds' folder (permute.py, scratch_dir)
+    sys.exit(max(codes))

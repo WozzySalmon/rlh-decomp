@@ -9,9 +9,11 @@
                                             20), then judge; a row per function in build/permuter/results.tsv
     permute.py judge NAME [NAME ...]        the permuter's best candidates through the match build again: the
                                             words that differ from the original's, as match_check.py counts them
-    permute.py batch [--seconds S] [-j N] [--within W] [--again] [--all]
+    permute.py batch [--seconds S] [-j N] [--within W] [--again] [--all] [--continue]
                                             `run` over every UNCHECKED function with no row yet (--again: all;
-                                            --within: only those at most W words off, the permuter's kind)
+                                            --within: only those at most W words off, the permuter's kind;
+                                            --continue: the rows that came closer and didn't match, each going on
+                                            from its best try, not the src file)
     permute.py report                       the rows so far: what matched, what came closer, what is left
     permute.py keep                         every try that came closer, its function alone, to
                                             research/permuter/tries/NAME.c, and the rows to
@@ -55,7 +57,7 @@ WINE = dict(WINEPREFIX=os.path.join(port.MAIN, "wineprefix32"), WINEDEBUG="-all"
 WORK = os.path.join(REPO, "build", "permuter")
 RESULTS = os.path.join(WORK, "results.tsv")
 COLUMNS = ["name", "file", "words_before", "words_best", "score_base", "score_best", "seconds", "tries", "best",
-           "assembler"]
+           "assembler", "start"]
 TOP = 8          # how many of the permuter's best-scoring tries `judge` builds
 RUNNING = None   # the permuter's process while `run` waits for it
 TRIES = os.path.join(HERE, "tries")
@@ -193,8 +195,9 @@ def one_function(source, name):
         rest = rest[end:]
 
 
-def setup(name):
-    """build/permuter/NAME/ as the permuter wants it; returns the directory."""
+def setup(name, start=None):
+    """build/permuter/NAME/ as the permuter wants it; returns the directory. START: the text base.c is to have in
+    place of the src file's (a try of an earlier run, to go on from; `batch --continue`)."""
     src = file_of(name)
     d = os.path.join(WORK, name)
     os.makedirs(d, exist_ok=True)
@@ -211,7 +214,7 @@ def setup(name):
     with open(base) as f:
         text = one_function(f.read(), name)
     with open(base, "w") as f:
-        f.write(text)
+        f.write(start if start is not None else text)
     addr, target = original(name)
     with open(os.path.join(d, "target.s"), "w") as f:
         f.write(f"# {name} {addr:#x}: the original's words\n.text\n.globl {name}\n.type {name}, @function\n{name}:\n")
@@ -308,9 +311,14 @@ def judge(name, quiet=False):
     return before, best[0], best[1], best[2]
 
 
-def run(name, seconds, threads):
-    """Setup, the permuter for SECONDS, judge; the row for results.tsv."""
-    d = setup(name)
+def run(name, seconds, threads, earlier=None):
+    """Setup, the permuter for SECONDS, judge; the row for results.tsv. EARLIER: (the earlier row) to go on from its
+    best try instead of the src file: the row's words_before stays the src file's."""
+    from_try = None
+    if earlier is not None:
+        with open(os.path.join(REPO, earlier["best"], "source.c")) as f:
+            from_try = f.read()
+    d = setup(name, from_try)
     subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)   # kept alive: 0.08 s an assemble, not 0.8
     score = base_score(d)
     row = {"name": name, "file": file_of(name), "score_base": score, "seconds": 0, "tries": "", "best": "",
@@ -339,6 +347,17 @@ def run(name, seconds, threads):
     tries = re.findall(r"iteration (\d+)", text)
     before, best, where, best_score = judge(name, quiet=True)
     shutil.rmtree(scratch_dir(name), ignore_errors=True)
+    if earlier is not None:
+        row["start"] = f"the last run's best try ({before} words)"
+        before = earlier["words_before"]
+        if where == "":
+            # nothing better: the last run's best (setup removed its directory) is kept as output-start
+            best = earlier["words_best"]
+            keep_dir = os.path.join(d, "output-start")
+            os.makedirs(keep_dir, exist_ok=True)
+            with open(os.path.join(keep_dir, "source.c"), "w") as f:
+                f.write(from_try)
+            where = os.path.relpath(keep_dir, REPO)
     row.update(words_before=before, words_best=best, score_best=best_score if best_score is not None else score,
                seconds=round(time.time() - start), tries=tries[-1] if tries else "", best=where)
     return row
@@ -433,6 +452,7 @@ def main(argv):
             opt[o] = int(rest[k + 1])
             del rest[k:k + 2]
     again = "--again" in rest
+    go_on = "--continue" in rest
     every = "--all" in rest
     names = [a for a in rest if not a.startswith("--")]
     if not os.path.exists(PYTHON):
@@ -458,11 +478,18 @@ def main(argv):
         signal.signal(signal.SIGTERM, stop)
         signal.signal(signal.SIGINT, stop)
         if cmd == "batch":
-            names = [n for _, n, w in unchecked(every) if w <= opt["--within"] and (again or n not in rows)]
+            if go_on:
+                # the rows that came closer and didn't match, their best try still on disk, fewest words first
+                names = [n for n, r in sorted(rows.items(), key=lambda kv: by_words(kv[1]))
+                         if str(r.get("words_best", "")).isdigit() and str(r.get("words_before", "")).isdigit()
+                         and 0 < int(r["words_best"]) < int(r["words_before"]) <= opt["--within"] and r.get("best")
+                         and os.path.exists(os.path.join(REPO, r["best"], "source.c"))]
+            else:
+                names = [n for _, n, w in unchecked(every) if w <= opt["--within"] and (again or n not in rows)]
             print(f"{len(names)} functions, {opt['--seconds']} s each on {opt['-j']} threads: about "
                   f"{len(names) * (opt['--seconds'] + 20) / 3600:.1f} h", flush=True)
         for n in names:
-            row = run(n, opt["--seconds"], opt["-j"])
+            row = run(n, opt["--seconds"], opt["-j"], rows[n] if go_on and cmd == "batch" else None)
             rows[n] = row
             write_results(rows)
             print(say(row), flush=True)
