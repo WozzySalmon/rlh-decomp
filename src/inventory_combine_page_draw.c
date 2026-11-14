@@ -1,4 +1,5 @@
-/* inventory_combine_page_draw 0x176840: draws the combine page after its
+/* inventory_combine_page_draw 0x176840: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the two combine flags are the file's own gp-relative data (OWN), and the tall-part scale is one local set to 0.025 then 0.05 and stored once, which gives the original's branch-likely).
+ * Draws the combine page after its
  * models: the item list rows, the draw message 0x24 to each part chosen
  * (stacked down the page, bigger when the part is tall), and the refusal
  * or failure text (verified from the disassembly; roles from the port's
@@ -6,6 +7,9 @@
 #include "ui_draw.h"
 #include "inventory_menu.h"
 #include "strings.h"
+
+OWN(0x40ff2c, int combine_limit_reached);
+OWN(0x40ff30, int combine_merge_failed);
 
 void inventory_combine_page_draw(void)
 {
@@ -28,11 +32,11 @@ void inventory_combine_page_draw(void)
             part = (Actor *)inventory_item_at(inventory_menu.part_index[i]);
         if (part) {
             float ratio = part->box_size_z / part->height;
+            float s = 0.025f;
 
-            if (!(2.0f < ratio))
-                data[4] = 0.025f;
-            else
-                data[4] = 0.05f;
+            if (2.0f < ratio)
+                s = 0.05f;
+            data[4] = s;
             actor_send_message(part, 0, 0x24, (int)data, 0);
         }
     }
