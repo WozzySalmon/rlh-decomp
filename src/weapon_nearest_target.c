@@ -1,38 +1,23 @@
-/* weapon_nearest_target 0x14a638: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 91 words, original 93, 2026-11-09; the frame, the witness pointer to the record (hoisted to s4) and the initialisation order are the original's. What still differs is the register assignment: the original holds the actor in s0 and the candidate in s1, ours the other way round (the allocator takes the candidate, 16 refs over 50, before the actor, 4 over 12), which moves every use of either; and the loop's join, where ours lets the compiler merge the store and the next-candidate load into the branches where the original does not). a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to it, 0 when the list is empty (verified from the words; the kind's role is open). */
+/* weapon_nearest_target 0x14a638: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 distance is written out in the loop with its operand pointers pinned (s0 set before the loop, s2 for the second operand), the actor and candidate pointers are separate locals, and the loop entry is guarded by an if).  a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to it, 0 when the list is empty (verified from the words; the kind's role is open). */
 #include "ammo.h"
 #include "attach.h"
 #include "maths.h"
 
-/* vu0_distance as this function inlines it: the root comes back through v0 ($2) (verified). */
-static __inline__ float distance_v0(RwV3d *a, RwV3d *b)
-{
-    float v[8] __attribute__((aligned(16)));
-    float r;
-
-    v[0] = a->x; v[1] = a->y; v[2] = a->z;
-    v[4] = b->x; v[5] = b->y; v[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(v), "r"(v + 4) : "$2", "memory");
-    return r;
-}
-
+/* The VU0 distance is written out in the loop (verified: the words are the original's): one 16-byte-aligned
+ * float[8], its operands copied into it through a pointer pinned to s0 and set before the loop, so the position
+ * copies are read back from their slots; the second operand's address is pinned to s2. Both are callee-saved,
+ * so they hold across the call to actor_target_position. */
 void weapon_nearest_target(Actor *ammo)
 {
-    RwV3d mine;
+    RwV3d mine, c, a, b;
+    RwV3d *q;
     RwV3d *p;
     Actor *cand;
     AmmoRecord *r;
     Actor *best;
+    float v[8] __attribute__((aligned(16)));
+    register float *pb asm("$18");   /* nudge: the original keeps the second operand's address in s2 */
+    register float *pa asm("$16");   /* nudge: the original reaches the first vector through s0, set before the loop */
     float best_dist;
 
     if (ammo->attach)
@@ -45,30 +30,42 @@ void weapon_nearest_target(Actor *ammo)
     r = &((Ammo *)ammo)->r;
     best = 0;
     best_dist = 1e37f;
-    for (cand = kind_lists[0x4b].first; cand != 0; cand = cand->next_of_kind) {
-        RwV3d c, a, b;
+    cand = kind_lists[0x4b].first;
+    if (cand != 0) {
+        pa = v;
+        pb = v + 4;
+    for (; cand != 0; cand = cand->next_of_kind) {
         float d;
 
-        if (cand->attach) {
-            p = actor_target_position(cand->attach);
-            c.x = p->x;
-        } else {
-            p = &cand->pos;
-            c.x = p->x;
-        }
-        c.y = p->y;
-        c.z = p->z;
+        q = cand->attach ? actor_target_position(cand->attach) : &cand->pos;
+        c.x = q->x;
+        c.y = q->y;
+        c.z = q->z;
         a.x = mine.x;
         a.y = mine.y;
         a.z = mine.z;
         b.x = c.x;
         b.y = c.y;
         b.z = c.z;
-        d = distance_v0(&a, &b);
+        v[0] = a.x; pa[1] = a.y; pa[2] = a.z;
+        pa[4] = b.x; pa[5] = b.y; pa[6] = b.z;
+        __asm__ __volatile__(
+            "lqc2 $vf4, 0(%1)\n\t"
+            "lqc2 $vf5, 0(%2)\n\t"
+            "vsub.xyz $vf5, $vf5, $vf4\n\t"
+            "vmul.xyz $vf4, $vf5, $vf5\n\t"
+            "vaddy.x $vf4, $vf4, $vf4\n\t"
+            "vaddz.x $vf4, $vf4, $vf4\n\t"
+            "vsqrt Q, $vf4x\n\t"
+            "vwaitq\n\t"
+            "cfc2 $2, $vi22\n\t"
+            "mtc1 $2, %0"
+            : "=f"(d) : "r"(pa), "r"(pb) : "$2", "memory");
         if (d < best_dist) {
             best_dist = d;
             best = cand;
         }
+    }
     }
     r->homing_target = best;
 }
