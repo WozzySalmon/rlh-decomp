@@ -432,7 +432,7 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   permuter's 122 closer ones, start from their tries). Left unfinished, their trees kept with any half edits:
   r577, r581, r585, r586, r587 (start a helper in the same tree, told to check the edits first; gate.py collect
   only after a results file exists) and near1 (finding each near miss's best saved file; its list is in
-  `/tmp/claude-0/.../scratchpad/later.txt` and the 33 lines in `build/trees/near1/nearmiss-list.txt`).
+  `build/trees/near1/later.txt` and the 33 lines in `build/trees/near1/nearmiss-list.txt`).
   Tooling added: `gate.py collect` skips symlinks (a helper's link loop copied 11 GB); `make_batches.py
   --permuter`; `permute.py run NAME --from FILE` (start from a helper's best attempt: goals tab 2 words to a match).
   Next: the permuter `--from` over the near misses (best files in build/pass2/rNNN/: screen_quad_draw_textured 9,
