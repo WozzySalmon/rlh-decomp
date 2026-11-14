@@ -319,6 +319,7 @@ def run(name, seconds, threads):
         obj = build(d, os.path.join(d, "base.c"))
         row.update(words_before="" if obj is None else words_off(obj, name), words_best="",
                    best="the permuter can't take the file: " + os.path.relpath(os.path.join(d, "debug.log"), REPO))
+        shutil.rmtree(scratch_dir(name), ignore_errors=True)
         return row
     log = os.path.join(d, "permuter.log")
     start = time.time()
