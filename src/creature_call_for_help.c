@@ -1,4 +1,4 @@
-/* creature_call_for_help 0x11ee28: the creature heads for help. If a help point (kind 0x37) exists it picks the nearest by route and sets route flag 0x20000000, its route goal and node and move target there, with the point's float at +0x17c as the radius; either way it then makes the helper (or, with none, the blamed actor or the actor its attachment hangs on) its target and move target, with radius max(its armour record's near range, 10) when no point was found, and goes to state 0x80000004 (or has that as the state to return to from states 0x8000008, 0x8000027, 0x1800000b and 0x8000026). */
+/* creature_call_for_help 0x11ee28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind's record is one base (ACTOR_DATA, radius stored through it), the move target is reached through a pointer variable per use (one in the help-point arm, one in the common tail), the first arm has its own position pointer, radius is left unset until a branch sets it, the max is a ternary, the state test is written with != so the prev_state arm comes last, and the help point's attachment is read through ACTOR_FIELD so the scheduler puts that load before the route_node store). The creature heads for help. If a help point (kind 0x37) exists it picks the nearest by route and sets route flag 0x20000000, its route goal and node and move target there, with the point's float at +0x17c as the radius; either way it then makes the helper (or, with none, the blamed actor or the actor its attachment hangs on) its target and move target, with radius max(its armour record's near range, 10) when no point was found, and goes to state 0x80000004 (or has that as the state to return to from states 0x8000008, 0x8000027, 0x1800000b and 0x8000026). */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"
@@ -7,8 +7,10 @@ void creature_call_for_help(Creature *creature, Actor *blame)
 {
     Actor *self = (Actor *)creature;
     Actor *who = 0;
-    RwV3d *p;
-    float radius = 0.0f;
+    RwV3d *p, *p1;
+    char *d = ACTOR_DATA(self);   /* the kind's own record: its float at +0x68 (= actor +0x1d0) */
+    RwV3d *mt, *mt2;
+    float radius;
 
     if (kind_lists[0x37].first) {
         who = actor_find_by_route(self, 0x37, -1, 0);
@@ -17,28 +19,31 @@ void creature_call_for_help(Creature *creature, Actor *blame)
             creature->route_flags |= 0x20000000;
             creature->route_goal = (RwV3d *)actor_nearest_path_node_toward(who, self);
             creature->route_node = actor_nearest_path_node_toward(self, who);
-            p = who->attach ? actor_target_position(who->attach) : &who->pos;
-            creature->move_target.x = p->x;
-            creature->move_target.y = p->y;
-            creature->move_target.z = p->z;
+            /* the attach read goes through ACTOR_FIELD: not a struct-member access, so the scheduler moves it ahead of the route_node store (as the original's lw before sw) */
+            p1 = ACTOR_FIELD(who, Actor *, 0xa4) ? actor_target_position(ACTOR_FIELD(who, Actor *, 0xa4)) : &who->pos;
+            mt = &creature->move_target;
+            mt->x = p1->x;
+            mt->y = p1->y;
+            mt->z = p1->z;
         }
     }
     if (who == 0) {
+        Attach *at = (Attach *)blame->attach;
         who = blame;
-        if (blame->attach && ((Attach *)blame->attach)->parent)
-            who = ((Attach *)blame->attach)->parent;
+        if (at && at->parent)
+            who = at->parent;
         radius = (float)creature->armor->field_14;
-        if (radius < 10.0f)
-            radius = 10.0f;
+        radius = radius < 10.0f ? 10.0f : radius;
     }
     p = who->attach ? actor_target_position(who->attach) : &who->pos;
-    creature->move_target.x = p->x;
+    mt2 = &creature->move_target;
+    mt2->x = p->x;
     creature->target = who;
-    creature->move_target.y = p->y;
-    creature->move_target.z = p->z;
-    ACTOR_FIELD(creature, float, 0x1d0) = radius;
-    if (creature->state == 0x8000008 || creature->state == 0x8000027 || creature->state == 0x1800000b || creature->state == 0x8000026)
-        creature->prev_state = 0x80000004;
-    else
+    mt2->y = p->y;
+    mt2->z = p->z;
+    *(float *)(d + 0x68) = radius;
+    if (creature->state != 0x8000008 && creature->state != 0x8000027 && creature->state != 0x1800000b && creature->state != 0x8000026)
         creature->state = 0x80000004;
+    else
+        creature->prev_state = 0x80000004;
 }
