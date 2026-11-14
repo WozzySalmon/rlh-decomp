@@ -1,14 +1,15 @@
 """permute.py: decomp-permuter on the functions that don't match yet (research/permuter/README.md).
 
-    permute.py list [--within W]            the UNCHECKED functions, fewest differing words first (--within: only
-                                            those at most W words off)
+    permute.py list [--within W] [--all]    the UNCHECKED functions, fewest differing words first (--within: only
+                                            those at most W words off; --all: every function that doesn't match,
+                                            the replay-checked ones too)
     permute.py setup NAME [NAME ...]        build/permuter/NAME/: base.c, target.o, compile.sh, settings.toml
     permute.py run NAME [NAME ...] [--seconds S] [-j N]
                                             setup, the permuter for S seconds (default 300) on N threads (default
                                             20), then judge; a row per function in build/permuter/results.tsv
     permute.py judge NAME [NAME ...]        the permuter's best candidates through the match build again: the
                                             words that differ from the original's, as match_check.py counts them
-    permute.py batch [--seconds S] [-j N] [--within W] [--again]
+    permute.py batch [--seconds S] [-j N] [--within W] [--again] [--all]
                                             `run` over every UNCHECKED function with no row yet (--again: all;
                                             --within: only those at most W words off, the permuter's kind)
     permute.py report                       the rows so far: what matched, what came closer, what is left
@@ -104,9 +105,11 @@ def one(pattern):
     return hits[0]
 
 
-def unchecked():
-    """[(file, function, words differing)] of the files whose first line says UNCHECKED, fewest words first."""
-    files = sorted(f for f in glob.glob("src/*.c") if "UNCHECKED (match_check.py" in open(f, errors="replace").readline())
+def unchecked(every=False):
+    """[(file, function, words differing)] of the files whose first line says UNCHECKED (EVERY: of every file,
+    the replay-checked ones too; 2026-11-13), the functions that don't match, fewest words first."""
+    files = sorted(f for f in glob.glob("src/*.c")
+                   if every or "UNCHECKED (match_check.py" in open(f, errors="replace").readline())
     r = subprocess.run([sys.executable, "scripts/match_check.py", "-j", "20"] + files, capture_output=True, text=True)
     rows = []
     for line in r.stdout.splitlines():
@@ -429,6 +432,7 @@ def main(argv):
             opt[o] = int(rest[k + 1])
             del rest[k:k + 2]
     again = "--again" in rest
+    every = "--all" in rest
     names = [a for a in rest if not a.startswith("--")]
     if not os.path.exists(PYTHON):
         sys.exit(f"permute.py: no decomp-permuter at {PERMUTER} (README.md, \"Setup\")")
@@ -437,7 +441,7 @@ def main(argv):
     if cmd == "keep":
         return keep()
     if cmd == "list":
-        for f, n, w in unchecked():
+        for f, n, w in unchecked(every):
             if w <= opt["--within"]:
                 print(f"{w}\t{n}\t{f}")
     elif cmd == "setup":
@@ -453,7 +457,7 @@ def main(argv):
         signal.signal(signal.SIGTERM, stop)
         signal.signal(signal.SIGINT, stop)
         if cmd == "batch":
-            names = [n for _, n, w in unchecked() if w <= opt["--within"] and (again or n not in rows)]
+            names = [n for _, n, w in unchecked(every) if w <= opt["--within"] and (again or n not in rows)]
             print(f"{len(names)} functions, {opt['--seconds']} s each on {opt['-j']} threads: about "
                   f"{len(names) * (opt['--seconds'] + 20) / 3600:.1f} h", flush=True)
         for n in names:
