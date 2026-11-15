@@ -299,10 +299,24 @@ def write_files():
 def unfinished(src_changed):
     """{file: batch} for changed src files whose batch has no results file."""
     out = {}
-    for b, _, f, _ in work_rows():
-        if f in src_changed and not os.path.exists(os.path.join(pass_dir(b), "results", f"{b}.md")):
+    for b, name, f, _ in work_rows():
+        if f in src_changed and not os.path.exists(os.path.join(pass_dir(b), "results", f"{b}.md")) \
+                and not in_new_results(b, name):
             out[f] = b
     return out
+
+
+def in_new_results(b, name):
+    """Whether a results file not yet committed, in batch B's run, has a table row for NAME: a batch of the lead's
+    own make-up (rperm1, rbfg3: one family or the permuter's tries) works on functions the work list puts in other
+    batches (2026-11-15)."""
+    d = os.path.join(pass_dir(b), "results")
+    new = run(["git", "status", "--porcelain", "--", d]).stdout.split("\n")
+    for line in new:
+        p = line[3:].strip()
+        if p.endswith(".md") and os.path.exists(p) and f"| {name} |" in open(p, errors="replace").read():
+            return True
+    return False
 
 
 def docs_path(p):
