@@ -1,4 +1,4 @@
-/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 264 words, original 264; the two capture-argument constants go into v1 and v0 here where the original puts the first in v0 and the second in v1, and the card object made on first use reads its vtable through v0 where the original uses v1 (the header's card_get inline, the same difference the card screens' files note)).
+/* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the card object's make-on-first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture array's 128 and 64 are pinned to $2 and $3 (compiler nudges)).
  * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from IOPRP241.IMG and loads the
  * IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
  * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads and sound down. */
@@ -30,6 +30,21 @@
 #include "creature.h"
 #include "save.h"
 #include "input.h"
+
+/* card_get's body written out so the vtable pointer can be pinned to $3 (nudge: the original loads the
+ * vtable into v1 and the init entry into v0, the header's inline gives v0 and v1; the pin writes no
+ * instruction; the same as screen62_input and card_startup_check). The pin is set and used with no call
+ * between. */
+static __inline__ CardObject *card_get_or_create(void)
+{
+    if (!card_object) {
+        register CardVtable *vt asm("$3");
+        card_object = card_create();
+        vt = card_object->vtable;
+        vt->init.fn((char *)card_object + vt->init.adjust);
+    }
+    return card_object;
+}
 
 int game_init(void)
 {
@@ -71,9 +86,16 @@ int game_init(void)
     matanim_game_init_noop();
     strings_load();
     anim_register_compressed_key_scheme();
-    capture[0] = 128;
-    capture[1] = 64;
-    capture[2] = 32;
+    {
+        /* nudge: the original puts 128 in v0 and 64 in v1; the pins write no instruction, and nothing calls between the sets and the stores */
+        register int c0 asm("$2");
+        register int c1 asm("$3");
+        c0 = 128;
+        c1 = 64;
+        capture[0] = c0;
+        capture[1] = c1;
+        capture[2] = 32;
+    }
     render_subsystems_init(capture);
     tweaker_process_script("tweaker.txt");
     cdrom_require_file("Drivers/libsd.irx");
@@ -114,8 +136,8 @@ int game_init(void)
     level_requested = 74;
     movie_table_init();
     if (level_requested != 74)
-        card_startup_check(card_get());
-    card_settings_load(card_get(), -1);
+        card_startup_check(card_get_or_create());
+    card_settings_load(card_get_or_create(), -1);
     inventory_clear();
     persist_reset();
     screen05_toggle = 0;
