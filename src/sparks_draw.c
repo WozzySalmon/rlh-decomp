@@ -1,4 +1,5 @@
-/* sparks_draw 0x1c5568: draws the live spark bursts as immediate-mode geometry:
+/* sparks_draw 0x1c5568: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the pool's address is formed in $3 and copied to the loop's index (a nudge pin) and the loop's step stays in its condition (decomp-permuter)).
+ * Draws the live spark bursts as immediate-mode geometry:
  * one line list of eight vertices per burst (a streak's four trail segments)
  * or a triangle list of six (a mote's quad), bound to the burst's raster.
  * The render states set once are the blend and depth ones; the burst's own
@@ -17,6 +18,10 @@ void sparks_draw(void)
     int burst;
     Im3DVertex *v;
     int count;
+    register int pool asm("$3");   /* nudge: the original forms the pool's address in $3 (lui v1 / addiu
+                                     * v1,v1 / daddu s0,v1,zero at +0x84); written plainly this compiler builds it
+                                     * in $2, or straight into the index with no copy. Set and read in two
+                                     * statements with no call between, so no value lives in it across a call. */
 
     RwRenderStateSet(7, 2);
     RwRenderStateSet(6, 1);
@@ -27,7 +32,8 @@ void sparks_draw(void)
     RwRenderStateSet(9, 2);
     RwRenderStateSet(8, 0);
     gs_reg_set(1, 0);
-    burst = (int)spark_bursts;
+    pool = (int)spark_bursts;
+    burst = pool;
     end = burst + 32 * (int)sizeof(SparkBurst);
     do {
         SparkBurst *b = (SparkBurst *)burst;
