@@ -42,7 +42,7 @@ typedef struct SpecialFxData {
     int unknown_0c;              /* +0x0c 0 at spawn (open) */
     char unknown_10[0x04];
     int mode;                    /* +0x14 special_fx_spawn's first integer argument: 0 faces the camera, 1 follows `source` (special_fx_update; verified use) */
-    float age;                   /* +0x18 0 at spawn; special_fx_update adds 1/120 per update and deletes the actor once it passes duration (verified) */
+    float age;                   /* +0x18 0 at spawn; special_fx_update adds 1/30 per update (0x3d088889) and deletes the actor once it passes duration (verified) */
     float duration;              /* +0x1c special_fx_spawn's float argument (verified; role inferred) */
     SpecialFxEntry *slot[8];     /* +0x20 the effect entries the actor holds: special_fx_delete releases all eight; spawn fills [6] (kind 1) and [7] (kind 4) (verified) */
     Actor *source;               /* +0x40 special_fx_spawn's last argument (verified) */
