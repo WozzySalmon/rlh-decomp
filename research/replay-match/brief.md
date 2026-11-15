@@ -88,6 +88,10 @@ Check these first; each was rediscovered in many batches:
   all in one block with no call inside; write the second pair's products in reverse order (a before c). That
   gives the original's 13 words, registers included (verified: r815, fx_pipeline_node_render +0x4f8; the code
   and the vector quad's load order are in research/replay-match/results/r815.md, Lessons).
+- The original `jal`s and then returns through one shared epilogue, where ours ends `call(); return;` with a
+  tail call (`j`) and a full epilogue of its own: a local array the code takes the address of turns tail calls
+  off for the whole function (r808, player_aim_and_fire: with the original's `float tmp[6]`, one epilogue and
+  the original's frame, 417 to 367 words).
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
