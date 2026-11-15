@@ -324,12 +324,38 @@ def rodata_refs(obj):
 
 # ---- one file
 
-SYMBOLS = ORIG = COUNTS = None
+SYMBOLS = ORIG = COUNTS = INSIDE = None
+
+
+def jump_table_cases():
+    """{case: owner} for the export's "functions" that are case bodies of another function's jump table
+    (research/status-notes.tsv: "a case of OWNER's jump table"). The export starts a new function at each, so
+    its owner's range would end at the first; they are compared as part of the owner (2026-11-15: npc_update,
+    whose range stopped at npc_state_idle after 91 of its 874 words, found by batch r861)."""
+    cases = {}
+    path = os.path.join(os.path.dirname(HERE), "research", "status-notes.tsv")
+    if os.path.exists(path):
+        for line in open(path):
+            cols = line.rstrip("\n").split("\t")
+            m = re.match(r"a case of (\w+)'s jump table", cols[2]) if len(cols) > 2 else None
+            if m:
+                cases[cols[0]] = m.group(1)
+    return cases
+
+
+def range_end(faddr, name):
+    """Where NAME's range (it starts at FADDR) ends: the next function's start, past any of NAME's own
+    jump-table cases (jump_table_cases)."""
+    end = SYMBOLS.end(faddr)
+    while any(a == end and INSIDE.get(n) == name for a, n in SYMBOLS.functions):
+        end = SYMBOLS.end(end)
+    return end
 
 
 def setup():
-    global SYMBOLS, ORIG, COUNTS
+    global SYMBOLS, ORIG, COUNTS, INSIDE
     SYMBOLS, ORIG, COUNTS = sc.Symbols(), Original(sc.ELF), instruction_counts()
+    INSIDE = jump_table_cases()
 
 
 def check(job):
@@ -373,7 +399,7 @@ def check_one(job):
             # routine there (one the export folds into this function's range, reached by a jump from it), so it is
             # compared word for word as part of this function, and a jump into it resolves to that address
             # (2026-11-13: screen_sprite_draw's sibling at 0x1d1160). Outside the range it stays unchecked, as before.
-            span_bytes = SYMBOLS.end(SYMBOLS.function[n]) - SYMBOLS.function[n]
+            span_bytes = range_end(SYMBOLS.function[n], n) - SYMBOLS.function[n]
             end = v + z
             for lv, lz, ln in fns[k + 1:]:
                 if ln in SYMBOLS.function or lv != end or lv + lz - v > span_bytes:
@@ -385,12 +411,14 @@ def check_one(job):
             return False, [f"{src}: BROKEN (defines none of the export's functions)"]
         for v, z, n in mine:
             faddr = SYMBOLS.function[n]
-            count = COUNTS.get(faddr) or (SYMBOLS.end(faddr) - faddr) // 4
+            count = COUNTS.get(faddr) or (range_end(faddr, n) - faddr) // 4
+            if range_end(faddr, n) != SYMBOLS.end(faddr):    # its jump-table cases follow: the whole routine
+                count = (range_end(faddr, n) - faddr) // 4
             target = ORIG.words(faddr, count)
             ours = obj.text_words(v, z)
             kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
             bad, lo, lt = compare(ours, kinds, target, count)
-            span = (SYMBOLS.end(faddr) - faddr) // 4
+            span = (range_end(faddr, n) - faddr) // 4
             if bad and count < lo <= span:
                 # the coverage map's count stops at the last `jr ra`; a function whose code goes on past it (a
                 # switch's case bodies placed after its return, each ending in a jump) is longer: ours is compared
