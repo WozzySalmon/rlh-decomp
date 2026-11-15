@@ -92,6 +92,10 @@ Check these first; each was rediscovered in many batches:
   tail call (`j`) and a full epilogue of its own: a local array the code takes the address of turns tail calls
   off for the whole function (r808, player_aim_and_fire: with the original's `float tmp[6]`, one epilogue and
   the original's frame, 417 to 367 words).
+- One stack slot in the original holds several variables of different types, one after another: named locals
+  never share a slot with this compiler, but the locals of an inlined `static __inline__` function are freed
+  after each inlining and reused. So such a body is a chain of file-local inline helpers, often with by-value
+  vector arguments (r807, prop_beam_update, probes in its results).
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
