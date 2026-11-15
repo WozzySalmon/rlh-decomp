@@ -1,4 +1,4 @@
-/* smoke_trail_emit 0x1c6fd0: UNCHECKED (match_check.py: NO MATCH, 247 words differ, ours 268 words, original 278; the trail-point shift, the spline and its weights, the three random velocity components, the life spread and spin and the colour step now agree instruction for instruction, but the original keeps `count` in s2 (the register `&points[2]` then reuses), `&points[0]` in s3 and `&points[1]` in s4 and spills `grow` and `neg_life` to frame slots 128 and 132, where ours keeps `count` in s5, has `&points[0]` and `&points[1]` the other way round and keeps `grow` and `neg_life` in f30 and f31, so its float registers f20 to f31 and every word after the prologue differ).
+/* smoke_trail_emit 0x1c6fd0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the shift goes through its own three point pointers (q0 to q2), p0 to p2 taking them only after it, which puts count in s2 and reuses s2 for &points[2]; the spline point is computed into vel and copied to pos; the three velocity products and the two scaled sizes are locals stored after their rand_bell calls).
  * For smoke trail `handle` (below 32): the first call after smoke_trail_alloc only sets all four trail points to `position`. Later calls shift the points (p0 = p1, p1 = p2, p2 = position) and fill the segment since the last call with `count` particles along a quadratic B-spline of p0, p1, p2 (weights 0.5 (1 - t)^2, t - t^2 + 0.5, 0.5 t^2), t from 0 to 1 in steps of 1/count. Each particle gets a random bell-shaped size scale (1 + 0.5 r), a random velocity (three separate bell randoms, scaled by half the third float), a life spread of -life x (1 + 0.1 r), a random angle and spin, and the trail colour, which steps from the start colour towards the end colour by (end - start) / life per second as the particles go (verified from the words; names and roles inferred). */
 #include "ammo.h"
 #include "burst.h"
@@ -18,7 +18,9 @@ void smoke_trail_emit(int handle, RwV3d *position, int count, float life, float 
     SmokeTrailPoint term2;
     SmokeTrail *trail;
     SmokeTrailPoint *p, *p0, *p1, *p2;
-    float fcount, step, dt, t, w0, w1, w2, size_now, jitter, grow, neg_life, scale, life_spread, angle, spin;
+    SmokeTrailPoint *q0, *q1, *q2;   /* the shift's own three point addresses, separate from p0 to p2 (verified) */
+    float fcount, step, t, w0, w1, w2, size_now, grow, neg_life, scale, life_spread, angle, spin;
+    float vx, vy, vz, size_arg, rate;
     int i;
 
     if ((unsigned int)handle >= 32)
@@ -43,18 +45,25 @@ void smoke_trail_emit(int handle, RwV3d *position, int count, float life, float 
     colour.v[2] = (trail->colour_end[2] - trail->colour_start[2]) / life;
     colour.v[3] = (trail->colour_end[3] - trail->colour_start[3]) / life;
     neg_life = -life;
-    p0 = &trail->points[0];
-    p1 = &trail->points[1];
-    p2 = &trail->points[2];
-    trail->points[0].pos.x = p1->pos.x;
-    trail->points[0].pos.y = p1->pos.y;
-    trail->points[0].pos.z = p1->pos.z;
-    trail->points[1].pos.x = p2->pos.x;
-    trail->points[1].pos.y = p2->pos.y;
-    trail->points[1].pos.z = p2->pos.z;
-    trail->points[2].pos.x = position->x;
-    trail->points[2].pos.y = position->y;
-    trail->points[2].pos.z = position->z;
+    /* The shift through its own pointers, then p0 to p2 for the loop: the original computes these three
+       addresses into temporaries for the shift and copies them into saved registers after it (verified: the
+       addiu into v0/v1/a0, then daddu s3/s4/s2 once the shift is done), which is also why count, whose last
+       use is the (float) conversion just above, and &points[2] share s2. */
+    q0 = &trail->points[0];
+    q1 = &trail->points[1];
+    q2 = &trail->points[2];
+    q0->pos.x = q1->pos.x;
+    q0->pos.y = q1->pos.y;
+    q0->pos.z = q1->pos.z;
+    q1->pos.x = q2->pos.x;
+    q1->pos.y = q2->pos.y;
+    q1->pos.z = q2->pos.z;
+    q2->pos.x = position->x;
+    q2->pos.y = position->y;
+    q2->pos.z = position->z;
+    p0 = q0;
+    p1 = q1;
+    p2 = q2;
     rates = colour;
     colour = *(Vec4f *)trail->colour_start;
     size_now = size;
@@ -79,20 +88,30 @@ void smoke_trail_emit(int handle, RwV3d *position, int count, float life, float 
         sum.pos.x = term0.pos.x + term1.pos.x;
         sum.pos.y = term0.pos.y + term1.pos.y;
         sum.pos.z = term0.pos.z + term1.pos.z;
-        pos.pos.x = sum.pos.x + term2.pos.x;
-        pos.pos.y = sum.pos.y + term2.pos.y;
-        pos.pos.z = sum.pos.z + term2.pos.z;
-        vel.pos.x = pos.pos.x;
-        vel.pos.y = pos.pos.y;
-        vel.pos.z = pos.pos.z;
+        /* the spline point goes into vel first and pos takes it from there: the original's two store groups
+           (pos at +0x20, +0x28, +0x24 then vel at +0x30, +0x34, and vel.z in the rand_bell's delay slot) come
+           out in that order only this way round (verified) */
+        vel.pos.x = sum.pos.x + term2.pos.x;
+        vel.pos.y = sum.pos.y + term2.pos.y;
+        vel.pos.z = sum.pos.z + term2.pos.z;
+        pos.pos.x = vel.pos.x;
+        pos.pos.y = vel.pos.y;
+        pos.pos.z = vel.pos.z;
         scale = rand_bell() * 0.5f + 1.0f;
-        vel.pos.x = spread * 0.5f * rand_bell();
-        vel.pos.y = spread * 0.5f * rand_bell();
-        vel.pos.z = spread * 0.5f * rand_bell();
+        vx = spread * 0.5f * rand_bell();
+        vy = spread * 0.5f * rand_bell();
+        vz = spread * 0.5f * rand_bell();
+        /* the two scaled sizes the emit takes, as locals: the original computes them here, above the later
+           rand_bell calls, not at the call site (verified) */
+        size_arg = size_now * scale;
+        rate = spread * scale;
+        vel.pos.x = vx;
+        vel.pos.y = vy;
+        vel.pos.z = vz;
         life_spread = neg_life * (rand_bell() * 0.1f + 1.0f);
         angle = rand_float_range(-360.0f, 360.0f);
         spin = rand_bell() * 30.0f;
-        particle_burst_add(trail->burst, &pos.pos, &vel.pos, size_now * scale, &colour, spread * scale, life_spread, angle, spin, 0);
+        particle_burst_add(trail->burst, &pos.pos, &vel.pos, size_arg, &colour, rate, life_spread, angle, spin, 0);
         size_now = size_now + grow;
         colour.v[0] = colour.v[0] + rates.v[0] * step;
         colour.v[1] = colour.v[1] + rates.v[1] * step;
