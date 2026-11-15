@@ -442,3 +442,25 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   hud_health_draw; retry when that matches. Behaviour fixes found while matching (the old C was wrong):
   swarm_launch's cosine 0.999, movie_player_loop yields every pass, ingame_menu_models_init's copy order,
   card_build_save_slot_list's fill loop braces, screen46_draw's panel y -0.136.
+
+### 9. The matching run on DeepSeek again (2026-11-14 to 15)
+
+- **2026-11-15: 2185 of 2701 functions match** (`research/status.md`); 509 left: 102 replays-all, 263
+  replays-part, 144 unchecked. Batches run to r822 (and the group trees `rfam1`, the node-instance family, and
+  `rpack1`, the float-quad pack group); next new batch r823.
+- **Behaviour fixes in unchecked files** (the old C was wrong; each commit names the original's address):
+  boss58_phase_hide's 0.995, particle_missile_exhaust's cosine, model_create_mesh_clump's first material,
+  iris_door_build_mesh's frame ring corners, player_scope_camera's 0.20943953. `gate.py check --behaviour-fix
+  --lead` commits such a fix in a file that doesn't match yet.
+- **Waiting on the owner:** two behaviour fixes in replay-checked files, each needing one `gate.py swap`:
+  shadow_draw_blob loads "circle.bmp" (ours "s_circle.bmp"), and sound_track_frame keeps the flags mask 0x27FF
+  (ours 0xFFFF67FF).
+- **The lead's notes moved** (2026-11-15) from `build/trees/near1/` to `build/lead/`: `later.txt` (near misses
+  with their start files in `build/nearstart2/`, the shared-cause groups, held proposals, loose ends),
+  `nearmiss-list.txt`, `rows.txt`. The packet recheck's output is now `build/lead/recheck-run/recheck-out/`.
+- **Permuter run `rlh-nearperm2`** (service; log `build/bg/nearperm2.log`, done when `build/bg/nearperm2.done`
+  exists): creature_follow_path_target matched in every word, inventory_find_weapon 8 to 2,
+  sound_occlusion_update 5 to 1. Apply those when it ends, committing the tries first.
+- **After every function matches** (the owner, 2026-11-14): a readability clean-up: name the raw numbers,
+  shorten each file's long first comment line, rename `unknown_*` fields, and replace pins, empty `asm`
+  statements and `goto`s with plain C wherever match_check.py still says MATCH.
