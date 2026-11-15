@@ -1,4 +1,4 @@
-/* iris_door_deform 0x1b5538: reshapes an iris door's mesh (rings 0 to 4 of its 6 rings of 30 points are moved; vertices 180-359, the other face, copy 0-179) for its opening, but only when the opening differs from the one last drawn (by 1e-6 or more). Ring k (0 to 4) has the radius r x (o + (1 - o) k / 4) with o the opening held to 0..0.99 (the aperture closes to a small hole, never to nothing), its points in the door plane at the blade directions, and the odd rings pushed out of the plane (vertex x) by (r / 10) o (k / 4)^2. Then the normals are rebuilt: cleared, each of the first 600 triangles adds its (unnormalised) face normal to its three vertices, and each is normalised on VU0 (vrsqrt, not guarded against zero). The geometry is locked with flags 6 around the edit (verified; the lock flags' meaning inferred). */
+/* iris_door_deform 0x1b5538: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the 0.0 clamp's goto skips the third clamp, which also makes the ring loop's entry store a copy in the branch's delay slot, and the normalize's slot is an inline that holds its address in a register). Reshapes an iris door's mesh (rings 0 to 4 of its 6 rings of 30 points are moved; vertices 180-359, the other face, copy 0-179) for its opening, but only when the opening differs from the one last drawn (by 1e-6 or more). Ring k (0 to 4) has the radius r x (o + (1 - o) k / 4) with o the opening held to 0..0.99 (the aperture closes to a small hole, never to nothing), its points in the door plane at the blade directions, and the odd rings pushed out of the plane (vertex x) by (r / 10) o (k / 4)^2. Then the normals are rebuilt: cleared, each of the first 600 triangles adds its (unnormalised) face normal to its three vertices, and each is normalised on VU0 (vrsqrt, not guarded against zero). The geometry is locked with flags 6 around the edit (verified; the lock flags' meaning inferred). */
 #include "iris_door.h"
 #include "model.h"
 #include "camera_actor.h"
@@ -10,68 +10,120 @@
 #define IRIS_VERTICES 360    /* the mesh: 6 rings of 30 on each of two faces; the outermost ring (vertices 150-179) is never moved (verified) */
 #define IRIS_TRIANGLES 600   /* fixed in the original, not the geometry's count (verified) */
 
+/* camera_vu0_normalize's instructions (verified: this function's own copy keeps no w) on a copy of `vec` in a
+ * 12-byte slot. Written as an inline with two views of the slot, as the original's code has them: x is reached off
+ * the stack, y and z through the slot's address held in a register, in both directions. */
+static __inline__ void unit_vector(RwV3d *vec, RwV3d *slot)
+{
+    RwV3d *t = slot;
+
+    /* nudge: keeps the slot's address in a register, which is how the original reaches y and z; without it every
+     * access folds to the stack and the registers come out differently. */
+    __asm__("" : "=&r"(t) : "0"(t));
+    slot->x = vec->x;
+    t->y = vec->y;
+    t->z = vec->z;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%0)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, 0(%0)\n\t"
+        : : "r"(t) : "memory");
+    vec->x = slot->x;
+    vec->y = t->y;
+    vec->z = t->z;
+}
+
 void iris_door_deform(IrisDoorDeform *deform, void *clump)
 {
     void *geometry;
+    void *geo;
     int vertex_count, triangle_count;
     RwV3d *vertices, *normals;
     unsigned short (*triangles)[4];
     float open, r10;
-    int i, ring;
+    int i, n;
+    RwV3d face;
+    RwV3d unit;
 
-    if (dpcmp(fptodp(fpu_abs(deform->opening_drawn - deform->opening)), 1e-6) < 0)
+    float before = deform->opening;
+    float diff = deform->opening_drawn - before;
+
+    if (dpcmp(fptodp(__builtin_fabsf(diff)), 1e-6) < 0)
         return;
     model_mesh_arrays(clump, &geometry, &vertex_count, (void **)&vertices, (void **)&normals,
                       &triangle_count, (void **)&triangles, 0, 0, 0);
     RpGeometryLock(geometry, 6);
 
+    n = 0;
     open = deform->opening;
     r10 = deform->radius / 10.0f;
     if (0.99f < open)
         open = 0.99f;
-    if (open < 0.0f)
+    if (open < 0.0f) {
         open = 0.0f;
+        /* open can only have shrunk, so 1.0 < open is false from here: skipping the third clamp changes nothing
+         * (and is the branch the original's code threads past it). */
+        goto clamped;
+    }
     if (1.0f < open)
         open = 1.0f;
-    for (ring = 0; ring < IRIS_RINGS; ring++) {
-        float share = (float)ring * 0.25f;
+clamped:
+    i = 0;
+    for (; i < IRIS_RINGS; i++) {
+        float share = (float)i * 0.25f;
         float radius = deform->radius * (open + (1.0f - open) * share);
-        float lift = (ring & 1) ? r10 * open * share * share : 0.0f;
+        float lift = (i & 1) ? r10 * open * share * share : 0.0f;
+        float *blade = (float *)deform;
         int j;
 
-        for (j = 0; j < IRIS_RING_POINTS; j++) {
-            RwV3d *v = &vertices[ring * IRIS_RING_POINTS + j];
-
-            v->x = lift;
-            v->y = deform->blades[j].y * radius;
-            v->z = deform->blades[j].z * radius;
+        for (j = 0; j < IRIS_RING_POINTS; n++, j++, blade += 4) {
+            vertices[n].x = lift;
+            vertices[n].y = blade[9] * radius;
+            vertices[n].z = blade[10] * radius;
         }
     }
-    for (i = 0; i < IRIS_VERTICES / 2; i++)
-        vertices[i + IRIS_VERTICES / 2] = vertices[i];
-    memset(normals, 0, IRIS_VERTICES * sizeof(RwV3d));
-    for (i = 0; i < IRIS_TRIANGLES; i++) {
-        RwV3d *a = &vertices[triangles[i][0]];
-        RwV3d *b = &vertices[triangles[i][1]];
-        RwV3d *c = &vertices[triangles[i][2]];
-        float e1x = b->x - a->x, e1y = b->y - a->y, e1z = b->z - a->z;
-        float e2x = c->x - a->x, e2y = c->y - a->y, e2z = c->z - a->z;
-        RwV3d n;
+    for (i = 0; i < IRIS_VERTICES / 2; i++) {
+        int k = i + IRIS_VERTICES / 2;
 
-        n.x = e1y * e2z - e2y * e1z;
-        n.y = e1z * e2x - e2z * e1x;
-        n.z = e1x * e2y - e2x * e1y;
-        normals[triangles[i][0]].x += n.x;
-        normals[triangles[i][0]].y += n.y;
-        normals[triangles[i][0]].z += n.z;
-        normals[triangles[i][1]].x += n.x;
-        normals[triangles[i][1]].y += n.y;
-        normals[triangles[i][1]].z += n.z;
-        normals[triangles[i][2]].x += n.x;
-        normals[triangles[i][2]].y += n.y;
-        normals[triangles[i][2]].z += n.z;
+        vertices[k] = vertices[i];
     }
-    for (i = 0; i < IRIS_VERTICES; i++)
-        camera_vu0_normalize(&normals[i]);
-    RpGeometryUnlock(geometry);
+    memset(normals, 0, IRIS_VERTICES * sizeof(RwV3d));
+    geo = geometry;
+    for (i = 0; i < IRIS_TRIANGLES; i++) {
+        int i0 = triangles[i][0];
+        int i1 = triangles[i][1];
+        int i2 = triangles[i][2];
+        float e1x = vertices[i1].x - vertices[i0].x;
+        float e1y = vertices[i1].y - vertices[i0].y;
+        float e1z = vertices[i1].z - vertices[i0].z;
+        float e2x = vertices[i2].x - vertices[i0].x;
+        float e2y = vertices[i2].y - vertices[i0].y;
+        float e2z = vertices[i2].z - vertices[i0].z;
+
+        face.x = e1y * e2z - e2y * e1z;
+        face.y = e1z * e2x - e2z * e1x;
+        face.z = e1x * e2y - e2x * e1y;
+        normals[i0].x += face.x;
+        normals[i0].y += face.y;
+        normals[i0].z += face.z;
+        normals[i1].x += face.x;
+        normals[i1].y += face.y;
+        normals[i1].z += face.z;
+        normals[i2].x += face.x;
+        normals[i2].y += face.y;
+        normals[i2].z += face.z;
+    }
+    {
+        RwV3d *v = normals;
+
+        for (i = 0; i < IRIS_VERTICES; i++)
+            unit_vector(&v[i], &unit);
+    }
+    RpGeometryUnlock(geo);
 }
