@@ -1,8 +1,4 @@
-/* screen58_input 0x175538: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 138 words, original 138; only
- * register choice is left: the card_object load of the first and of the fourth use (and the level table's base read
- * from it) lands in a2, where the original keeps the caller's variable in s1, and the two card_find_dir_entry_index
- * argument moves that follow from it are ordered differently (the original moves a0 first, a3 in the branch's delay
- * slot); the two branch displacements follow). Loads the selected save
+/* screen58_input 0x175538: byte for byte the original's (match_check.py: MATCH, 2026-11-15, card_get_saved reloads card_object inside its init block (the other path keeps s1), plus two nudges: an empty asm using card at the end keeps it in s1, a memory barrier before card_find_dir_entry_index orders its argument moves a0 first). Loads the selected save
  * (screen 58) (inferred): pauses sound, requests the level stored in the card object's table at +0xc0c for the selected
  * entry, copies the entry's directory name, and if the card finds it clears the load buffer (0x1f400 bytes) and calls
  * the card object's load entry (vtable +0x38); then sets the load mode (2 when the level differs from game_state, else
@@ -28,8 +24,8 @@ static __inline__ CardObject *card_get_saved(void)
         card_object = card;
         vt = card->vtable;
         vt->init.fn((char *)card + vt->init.adjust);
+        card = card_object;
     }
-    card = card_object;
     return card;
 }
 
@@ -70,6 +66,8 @@ void screen58_input(void)
     strcpy(name, card_dir_entry_name(card_object, menu_block.card_list.top + menu_block.card_list.row, 0));
     index = 0;
     card = card_get_saved();
+    /* nudge: an empty asm barrier here makes cc1 order the call's argument moves a0 first, as the original has them */
+    asm volatile("" ::: "memory");
     if (card_find_dir_entry_index(card, name, &index, 0)) {
         memset(card_load_buffer, 0, 0x1f400);
         CARD_VENTRY_38(card)->fn((char *)card + CARD_VENTRY_38(card)->adjust, name, 0x1f400, card_load_buffer, 0);
@@ -80,5 +78,7 @@ void screen58_input(void)
     card_settings_load(card, menu_block.card_list.top + menu_block.card_list.row);
     game_sub_mode = 0;
     sound_resume_all(0);
+    /* nudge: keeps card live to the end so it stays in s1 (the original keeps the one variable in s1 through all four uses) */
+    asm volatile("" : : "r"(card));
     screen_pop_to_game();
 }
