@@ -1,4 +1,5 @@
-/* creature_melee_hit 0x119b80: the creature's melee attack step (state 0x13),
+/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the strike test's two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are built from the record's damage first).
+ * The creature's melee attack step (state 0x13),
  * run each update while the chosen attack record (attack_cache) plays.
  * Record words (verified from this function; roles inferred): +0 clip,
  * +4 frames (low byte the strike frame, next byte a second one, negative
@@ -13,23 +14,65 @@
 #include "system.h"
 #include "cone.h"
 
+/* The distance on VU0 as this file inlines it (verified: the words are the original's): one 16-byte-
+ * aligned float[8], its two vectors copied into it through a pointer pinned to v0, so the caller's
+ * copies are read back from their slots, and the root's bits come back through v0. */
+static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
+{
+    float v[8] __attribute__((aligned(16)));
+    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 (see creature_fire) */
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+    return r;
+}
+
+/* The creature's data block (actor + 0x168), which is where the original reads its fields from
+ * (verified: the disassembly's addiu s1,actor,360 and the offsets off it): the template model at
+ * +0x00, the attack record at +0x5c, the state-command float at +0x68, the held weapon at +0x74,
+ * the damage scale at +0xa4, the AI flags at +0xd0 and the link at +0xe4. Where a call comes
+ * before a use, the attack record is read from the block again, as the original does. */
+#define CREATURE_AT(off, type) (*(type *)(d + (off)))
+#define ATTACK (CREATURE_AT(0x5c, int *))
+#define WEAPON (CREATURE_AT(0x74, Actor *))
+
 int creature_melee_hit(Creature *creature)
 {
-    int *rec = (int *)creature->attack_cache;
+    char *d = ACTOR_DATA(creature);
     Actor *target = creature->target;
+    int *rec = ATTACK;
     int upper = 0;
-    Actor *link_actor = creature->link->actor;
-    int frame, strike, strike2, cur_clip, hit_done = 0;
-    int kind;
-    /* The damage message's address is kept in the target (+0x258), so the
-     * locals are laid out as the original's frame (272 bytes): the two
-     * closest points at sp+0 and sp+16, the message at sp+32 (verified: the
-     * checker saw the stored address differ by 0x20). */
-    struct { RwV3d a; float pad_a; RwV3d b; float pad_b; int msg[3]; char frame_pad[16]; } L;
+    Actor *link_actor;
+    /* The frame's layout is the original's: the two closest points at sp+0 and sp+16, the copies
+     * the distance takes at sp+32 and sp+48 (the first of them is also where the message's three
+     * words go), its float[8] at sp+64; the frame is 272 bytes (verified from the disassembly). */
+    RwV3d a __attribute__((aligned(16)));
+    RwV3d b __attribute__((aligned(16)));
+    union { RwV3d pt; int msg[3]; } u;   /* the distance's first point and the message's three words
+                                          * are one slot in the original's frame (verified: sp+32) */
+    RwV3d vb __attribute__((aligned(16)));
+    int frame, strike, strike2, hit_done, clip_same;
 
-    __asm__ __volatile__("" : : "m"(L));
-    if (rec != 0)
-        upper = (unsigned int)(rec[0] - 0x110) < 0x1d;
+    if (rec != 0) {
+        int clip_index = rec[0] - 0x110;   /* the record's clip counted from the first upper-body clip */
+
+        upper = (unsigned int)clip_index < 0x1d;
+    }
+    link_actor = CREATURE_AT(0xe4, CreatureLink *)->actor;
     if (target == 0) {
         creature->state = 13;
         return 0;
@@ -39,11 +82,10 @@ int creature_melee_hit(Creature *creature)
 
         if (!actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->field_10))
             return 0;
-        if (creature->health < ACTOR_FIELD(creature->weapon, int, 0x190) * 2)
+        if (creature->health < ACTOR_FIELD(WEAPON, int, 0x190) * 2)
             creature->state = 13;
-        rec = (int *)creature->attack_cache;
     }
-    if (rec[5] == 6) {
+    if (ATTACK[5] == 6) {
         RwV3d *p;
 
         if (creature->flags2 & ACTOR2_WALL_STUCK) {
@@ -53,52 +95,52 @@ int creature_melee_hit(Creature *creature)
         }
         p = target->attach ? actor_target_position(target->attach) : &target->pos;
         actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->field_10);
-        rec = (int *)creature->attack_cache;
     }
-    strike = rec[1] & 0xff;
-    strike2 = (rec[1] >> 8) & 0xff;
+    hit_done = 0;
+    strike = ATTACK[1] & 0xff;
+    strike2 = (ATTACK[1] >> 8) & 0xff;
     if (upper)
         frame = actor_upper_clip_frame((Actor *)creature);
     else
         frame = actor_clip_frame((Actor *)creature);
-    rec = (int *)creature->attack_cache;
-    cur_clip = upper ? creature->anim->upper_clip : creature->anim->clip;
-    if (cur_clip != rec[0]) {
+    /* The original compares the clip as a value: xor, sltiu 1, beqz (verified from the words), so the
+     * equality is kept in its own variable. */
+    clip_same = (upper ? creature->anim->upper_clip : creature->anim->clip) == ATTACK[0];
+    if (!clip_same) {
         creature->state = 0x13;
         return 0;
     }
-    if (frame == strike || frame == strike2 || rec[5] == 6) {
-        if (creature->type == 46 && creature->weapon != 0) {
-            actor_send_message(creature->weapon, (Actor *)creature, 1, 0, 0);
-        } else if (rec[1] < 0) {
+    if (frame == strike || frame == strike2 || ATTACK[5] == 6) {
+        if (creature->type == 46 && WEAPON != 0) {
+            actor_send_message(WEAPON, (Actor *)creature, 1, 0, 0);
+        } else if (ATTACK[1] < 0) {
             creature_fire(creature, frame == strike, frame == strike2);
         } else {
             float reach;
-            int in_reach = 0;
 
-            if (rec[5] == 6) {
-                reach = 2.0f;
-            } else {
-                reach = ((float *)rec)[2];
+            if (ATTACK[5] != 6) {
+                reach = ((float *)ATTACK)[2];
                 if (dpcmp(fptodp(creature->model_scale), 1e-6) > 0)
                     reach = reach * creature->model_scale;
-            }
-            actor_closest_body_points((Actor *)creature, &L.a, target, &L.b);
-            if (vu0_distance(&L.a, &L.b) < reach && actor_in_view_cone(100.0f, (Actor *)creature, target, 0))
-                in_reach = 1;
-            if (in_reach) {
-                float factor = creature_damage_factor(creature->template_model);
-
-                kind = rec[5];
-                L.msg[1] = rec[5];
-                L.msg[2] = 0;
-                L.msg[0] = (int)((float)rec[6] * creature->gun_damage_scale * factor);
-                actor_send_message(target, (Actor *)creature, 10, (int)L.msg, 0);
-                creature->flags2 &= ~0x4000;
-                hit_done = (kind == 6);
             } else {
-                rec = (int *)creature->attack_cache;
-                if (rec[5] != 6)
+                reach = 2.0f;
+            }
+            actor_closest_body_points((Actor *)creature, &a, target, &b);
+            u.pt.x = a.x; u.pt.y = a.y; u.pt.z = a.z;
+            vb.x = b.x; vb.y = b.y; vb.z = b.z;
+            if (creature_distance(&u.pt, &vb) < reach
+                && actor_in_view_cone(100.0f, (Actor *)creature, target, 0)) {
+                float factor = creature_damage_factor(CREATURE_AT(0x00, int));
+                float damage = (float)ATTACK[6];
+
+                u.msg[1] = ATTACK[5];
+                u.msg[2] = 0;
+                u.msg[0] = (int)(damage * CREATURE_AT(0xa4, float) * factor);
+                actor_send_message(target, (Actor *)creature, 10, (int)u.msg, 0);
+                hit_done = (ATTACK[5] == 6);
+                creature->flags2 &= ~0x4000;
+            } else {
+                if (ATTACK[5] != 6)
                     actor_play_sound(creature_type_table_find(creature, creature_melee_sounds), (Actor *)creature, 0, 0.0f, 0.0f, 0);
                 if (frame == strike)
                     creature->flags2 |= 0x4000;
@@ -108,33 +150,39 @@ int creature_melee_hit(Creature *creature)
     {
         int done = upper ? actor_upper_done((Actor *)creature) : actor_clip_done((Actor *)creature);
 
-        if (done == 0 && !hit_done) {
-            if (!upper)
-                return 1;
-            creature_sight(creature);
-            return 1;
-        }
-    }
-    creature_melee_cleared = 0;
-    if (creature->type == 55) {
-        if (creature->anim->clip == 182) {
-            RwV3d *p = target->attach ? actor_target_position(target->attach) : &target->pos;
+        if (done != 0 || hit_done) {
+            creature_melee_cleared = 0;
+            if (creature->type == 55) {
+                if (creature->anim->clip == 182) {
+                    RwV3d *p, *m;
 
-            creature->state = 0x80000005;
-            creature->move_target = *p;
-            creature->field_1d0 = 0x41200000;
+                    creature->state = 0x80000005;
+                    p = target->attach ? actor_target_position(target->attach) : &target->pos;
+                    m = &creature->move_target;
+                    m->x = p->x;
+                    m->y = p->y;
+                    m->z = p->z;
+                    CREATURE_AT(0x68, float) = 10.0f;
+                    return 0;
+                }
+            }
+            if (anim_clip_lookup(143, creature->anim->group) != 0 && (CREATURE_AT(0xd0, unsigned int) & 0x20)) {
+                unsigned int ai_flags = CREATURE_AT(0xd0, unsigned int);
+
+                CREATURE_AT(0xd0, unsigned int) = ai_flags & ~0x20;
+                if (link_actor->flags2 & 0x400) {
+                    creature->state = 0xb8000002;
+                    return 0;
+                }
+            }
+            if (creature->state == 0x8000001)
+                creature_choose_attack(creature, target);
+            creature->state = 0x13;
             return 0;
         }
     }
-    if (anim_clip_lookup(143, creature->anim->group) != 0 && (creature->ai_flags & 0x20)) {
-        creature->ai_flags &= ~0x20;
-        if (link_actor->flags2 & 0x400) {
-            creature->state = 0xb8000002;
-            return 0;
-        }
-    }
-    if (creature->state == 0x8000001)
-        creature_choose_attack(creature, target);
-    creature->state = 0x13;
-    return 0;
+    if (!upper)
+        return 1;
+    creature_sight(creature);
+    return 1;
 }
