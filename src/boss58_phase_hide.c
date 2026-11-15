@@ -136,7 +136,7 @@ int boss58_phase_hide(Creature *creature)
         actor_set_body_position((Actor *)creature, &c_pos);
         creature->flags2 |= 0x40000;
         if (reply == 0) {
-            if (dir.x * forward.x + dir.y * forward.y + dir.z * forward.z > 0.99f)
+            if (dir.x * forward.x + dir.y * forward.y + dir.z * forward.z > 0.995f)   /* 0.995: the original loads 0x3f7eb852 at 0x10a15c (verified; was 0.99) */
                 *(int *)(data + 0xf0) = 2;
         }
         break;
