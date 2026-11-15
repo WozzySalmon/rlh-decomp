@@ -217,7 +217,7 @@ read_alt_wait:
 decided:
     if (reply == 0) {
         actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x60, 0, 0);
-    } else if (spent && (scope_view.target == 0 || scope_view.target->type != 6)) {
+    } else if (spent && (scope_view.target == 0 || scope_view.target->kind != 6)) {
         shot[0] = pos->x;
         shot[1] = pos->y;
         shot[2] = pos->z;
