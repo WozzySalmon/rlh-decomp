@@ -80,6 +80,9 @@ Check these first; each was rediscovered in many batches:
   in the .c file and `((void (*)(..., Rgba4, ...))explosion_spawn)(...)`. Verified 2026-11-14, batch r803
   (`weapon_shot_trail`: the exact words for `explosion_spawn` and `beam_create`). The callers of `explosion_spawn`
   (`vermin_explode`, `creature_self_destruct`, `creature_death_blast`, `ammo_detonate`, `egg_sack_burst`) need it.
+- Two identical `store; return` tails, and a branch lands on the wrong one: GCC's delay-slot pass merges
+  identical blocks and keeps the earlier one. Write the store once and `goto` it from the other arm; the pass
+  then copies the store into that jump's delay slot as the original has it (verified: r788, player_change_state).
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
