@@ -1,5 +1,4 @@
-/* footprint_add 0x1b26e0: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 285 words, original 285; four float registers
- * and the order of a few independent instructions still differ).
+/* footprint_add 0x1b26e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the permuter's pos.x/pos.z copies and pins on the two products).
  * Adds one footprint to a trail: at the creature's foot joint (0x400, or 0x436 when `data` is nonzero) it fills
  * the next print's six vertices (two triangles) with the foot's position and orientation, the colour scaled by
  * the trail's wetness and the texture half for the foot, records the print's strength and advances the trail's
@@ -11,17 +10,21 @@
  * The quad's axes are the foot matrix's right row: its x (+0) and z (+8) words, the x read once and the z read
  * once (verified: lwc1 0(sp) and lwc1 8(sp); the print runs along (right.z, -right.x) and (right.x, right.z)).
  * $f5, $f6, $f23 and $f26 are the original's registers for rz, rx, z0 and back (verified from the words); this
- * compiler puts them elsewhere in every source order tried, so those four live in pins. */
+ * compiler puts them elsewhere in every source order tried, so those four live in pins. The two products
+ * rx*back and rz*back sit in $f0/$f1 (the originals' temporaries, verified from the words), also pinned. The
+ * first print's x and z are read through copies of pos.x and pos.z that x1 shares (the permuter's finding). */
 #include "footprint.h"
 #include "attach.h"
 
 void footprint_add(Actor *creature, FootprintTrail *trail, int data)
 {
     RwMatrix matrix;
+    float pos_z_copy;           /* copies of pos.z and pos.x: the first print and x1 read these */
     RwV3d pos;
     FootprintColour colour;     /* b, g, r, a, scaled by the trail's wetness */
     FootprintColour quad;       /* the copy the six calls pass (the original copies it to a temporary each time) */
     int cursor;
+    float pos_x_copy;
     int n;                      /* the next print's first vertex, in vertices */
     float forward;              /* the print's extent along the foot's right axis */
     register float back asm("$f26");   /* ... and the other way */
@@ -32,6 +35,8 @@ void footprint_add(Actor *creature, FootprintTrail *trail, int data)
     float x0, x1, z1;
     float x2, z2;               /* the far corner: the x0/z0 corner plus the back step */
     float wetness;
+    register float rzb asm("$f1");   /* nudge: the original's products sit in $f1/$f0, not on the dead rz/rx; no call between set and use */
+    register float rxb asm("$f0");
 
     if (trail == 0)
         return;
@@ -75,12 +80,16 @@ void footprint_add(Actor *creature, FootprintTrail *trail, int data)
     colour.a = trail->colour_a * wetness;
     x0 = pos.x + rz * forward;
     z0 = pos.z - rx * forward;
-    x1 = pos.x + rx * back;
-    z1 = pos.z + rz * back;
-    z2 = z0 + rz * back;
-    x2 = x0 + rx * back;
+    pos_x_copy = pos.x;
+    pos_z_copy = pos.z;
+    rxb = rx * back;
+    rzb = rz * back;
+    x1 = pos_x_copy + rxb;
+    z1 = pos.z + rzb;
+    z2 = z0 + rzb;
+    x2 = x0 + rxb;
     quad = colour;
-    footprint_set_quad(&((FootprintVertex *)trail->prints)[n++], quad, u0 + 0.0f, 0.0f, pos.x, pos.y, pos.z);
+    footprint_set_quad(&((FootprintVertex *)trail->prints)[n++], quad, u0 + 0.0f, 0.0f, pos_x_copy, pos.y, pos_z_copy);
     quad = colour;
     footprint_set_quad(&((FootprintVertex *)trail->prints)[n++], quad, u0 + 0.5f, 0.0f, x0, pos.y, z0);
     quad = colour;
