@@ -1,4 +1,5 @@
-/* creature_fire 0x119798: the creature's shooting step. Asks its target
+/* creature_fire 0x119798: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the creature's and the weapon's data blocks are read from their bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled through a pinned pointer, the unit vector copies its two vectors through a pointer pinned to v0 and copies the result back through it (all twelve stores), the mode-flags flag is one variable whose test the original's shared clear and set stores follow, and a nudge reads the answer into v0).
+ * The creature's shooting step. Asks its target
  * for its centre (message 126). A type 31 holding a gun toggles the gun's
  * alternate-mode bit (mode_flags bit 31) by the distance to the target
  * against the gun's range window and ai_flags 0x2000 / 0x4000; a type 58
@@ -9,11 +10,30 @@
 #include "creature.h"
 #include "weapon.h"
 
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
+/* The creature's and the weapon's data blocks (actor + 0x168) are read from
+ * their bases, as the original does: its fields are at +0x14 (creature.h's
+ * field_17c), +0x74 (the held weapon), +0xd0 (ai_flags) and +0xe4 (link);
+ * the weapon's mode_flags at +0x1c, cost at +0x28, alt_cost at +0x58 and
+ * alt_field_1d0 at +0x68 (verified: the disassembly's addiu sN,actor,360). */
+#define CREATURE_AT(off, type) (*(type *)(d + (off)))
+#define WEAPON (*(Weapon **)(d + 0x74))
+#define GUN_AT(off, type) (*(type *)(w + (off)))
+
+/* The original's unit vector, as it inlines it here (verified: the words are the original's):
+ * out is 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). It is copied from
+ * in through a pointer pinned to v0, so the stores base off v0 (the first one into the slot in holds
+ * already: the volatile view keeps that store, which the original has), normalised in place, and
+ * copied back to in from the same pointer. The caller needs both: my_centre normalised and the
+ * direction it is passed as. */
+static inline void unit_vector(RwV3d *out, RwV3d *in)
 {
+    register float *p asm("$2");   /* nudge: the original reaches the vector through v0 */
+    p = (float *)out;
+    *(volatile float *)&p[0] = in->x;
+    *(volatile float *)&p[1] = in->y;
+    *(volatile float *)&p[2] = in->z;
     __asm__ __volatile__(
-        "lqc2 $vf5, %0\n\t"
+        "lqc2 $vf5, 0(%0)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -21,85 +41,121 @@ static inline void unit_vector(RwV3d *v)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, %0\n\t"
-        : "+m"(*(float (*)[4])v));
+        "sqc2 $vf5, 0(%0)\n\t"
+        : : "r"(p) : "memory");
+    in->x = p[0]; in->y = p[1]; in->z = p[2];
 }
 
-#define TYPE (*(int *)(b - 324))
-#define TARGET (*(Actor **)(b + 276))
-#define WEAPON (*(Actor **)(b + 116))
-#define FIELD_17C (*(int *)(b + 20))
-#define AI_FLAGS (*(unsigned int *)(b + 208))
-#define LINK (*(struct CreatureLink **)(b + 228))
-#define SHOOT_FROM_MUZZLE(alt) do { \
-    if (WEAPON == 0) \
-        break; \
-    if (!creature_muzzle_position(creature, alt, m)) \
-        break; \
-    my_centre.x = target_centre.x - m->x; \
-    my_centre.y = target_centre.y - m->y; \
-    my_centre.z = target_centre.z - m->z; \
-    unit_vector(&my_centre); \
-    dir = my_centre; \
-    weapon_hitscan((Weapon *)WEAPON, m, &dir, TARGET, 0); \
-} while (0)
-
-void creature_fire(Creature *creature_in, int primary_in, int secondary_in)
+/* maths.h's vu0_distance as this file inlines it (verified: the words are
+ * the original's): one 16-byte-aligned float[8], the operands copied into it
+ * through a pointer pinned to v0, so the copies read back out of their stack
+ * slots and the stores base off the first vector's address; the root's bits
+ * come back through v0. */
+static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 {
-    /* The frame's layout is the original's: dir 0, muzzle 16, target_centre 32, my_centre / d 48
-     * (verified from the disassembly); the frame is 256 bytes. */
+    float v[8] __attribute__((aligned(16)));
+    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 (see scriptent_update_common) */
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+    return r;
+}
+
+void creature_fire(Creature *creature, int primary, int secondary)
+{
+    /* The frame's layout is the original's: dir 0, muzzle 16, target_centre 32, my_centre 48,
+     * the distance's two copies at 64 and 80, its float[8] at 96 and the reply at 128; the
+     * frame is 256 bytes (verified from the disassembly). */
     RwV3d dir __attribute__((aligned(16)));
     RwV3d muzzle __attribute__((aligned(16)));
     RwV3d target_centre __attribute__((aligned(16)));
     RwV3d my_centre __attribute__((aligned(16)));
-    char pad[32] __attribute__((aligned(16)));   /* keeps the inlined VU0 temporaries at the original's 96 and 112 */
-    RwV3d *m;
-    /* The original keeps creature in s2, primary in s3, secondary in s4 and creature + 360 in s1 (it reads
-     * the fields at +20, +116, +208, +228 from it); the saved registers are copied into a shot by actor_init (verified) */
-    int primary = primary_in;
-    int secondary = secondary_in;
-    char *b = (char *)creature_in + 360;
-    Creature *creature = creature_in;
-    Weapon *gun;
-    int in_window;
-    int reply __attribute__((aligned(16)));
+    RwV3d ca __attribute__((aligned(16)));
+    RwV3d cb __attribute__((aligned(16)));
+    CreatureLink *link;
+    char *d = ACTOR_DATA(creature);
+    char *w;
+    float dist, range;
+    int set;
+    int reply;
 
-    actor_send_message(TARGET, (Actor *)creature, 126, (int)&target_centre, 0);
-    if (TYPE == 31) {
-        gun = (Weapon *)WEAPON;
-        if ((unsigned int)FIELD_17C < ACTOR_FIELD(gun, unsigned int, 0x190) + 2)
+    actor_send_message(creature->target, (Actor *)creature, 126, (int)&target_centre, 0);
+    if (creature->type == 31) {
+        w = ACTOR_DATA((Actor *)WEAPON);
+        if ((unsigned int)CREATURE_AT(0x14, int) < GUN_AT(0x28, int) + 2)
             return;
-        if (LINK->word_0c < 0 || !(gun->mode_flags & 0x10)) {
-            gun->mode_flags &= 0x7fffffff;
-        } else {
-            float dist, range;
-
+        link = CREATURE_AT(0xe4, CreatureLink *);
+        if (link->word_0c >= 0 && (GUN_AT(0x1c, unsigned int) & 0x10) != 0) {
             actor_send_message((Actor *)creature, 0, 126, (int)&my_centre, 0);
-            dist = vu0_distance(&my_centre, &target_centre);
-            range = creature_weapon_lob_range((Actor *)gun, 1);
-            in_window = ACTOR_FIELD(gun, float, 0x1d0) * 6.0f < dist && dist < range;
-            if (in_window && (unsigned int)FIELD_17C >= ACTOR_FIELD(gun, unsigned int, 0x1c0) + 2) {
-                if (AI_FLAGS & 0x4000)
-                    gun->mode_flags &= 0x7fffffff;
-                else
-                    gun->mode_flags |= 0x80000000;
-            } else {
-                if (AI_FLAGS & 0x2000)
-                    gun->mode_flags |= 0x80000000;
-                else
-                    gun->mode_flags &= 0x7fffffff;
+            ca.x = my_centre.x; ca.y = my_centre.y; ca.z = my_centre.z;
+            cb.x = target_centre.x; cb.y = target_centre.y; cb.z = target_centre.z;
+            dist = creature_distance(&ca, &cb);
+            range = creature_weapon_lob_range((Actor *)WEAPON, 1);
+            set = GUN_AT(0x68, float) * 6.0f < dist && dist < range;
+            if (set && (unsigned int)CREATURE_AT(0x14, int) < GUN_AT(0x58, int) + 2)
+                set = 0;
+            /* The original picks set with one test of the merged conditions and one shared pair of
+             * stores, which is why the "unset" case is spelled out here (verified: the words). */
+            if (set) {
+                if (!(CREATURE_AT(0xd0, unsigned int) & 0x4000)) {
+                    GUN_AT(0x1c, unsigned int) |= 0x80000000;
+                    goto out;
+                }
+                set = 0;
+            } else if (CREATURE_AT(0xd0, unsigned int) & 0x2000) {
+                set = 1;
             }
+            if (set)
+                GUN_AT(0x1c, unsigned int) |= 0x80000000;
+            else
+                GUN_AT(0x1c, unsigned int) &= 0x7fffffff;
+out:;
+        } else {
+            GUN_AT(0x1c, unsigned int) &= 0x7fffffff;
         }
-    } else if (TYPE == 58) {
+    } else if (creature->type == 58) {
         if (WEAPON) {
-            actor_send_message(WEAPON, (Actor *)creature, 73, (int)&reply, 0);
-            if (reply == 0)
+            /* nudge: the original reads the answer into v0, not v1 (no call lies between the read
+             * and its test) */
+            register int r asm("$2");
+            actor_send_message((Actor *)WEAPON, (Actor *)creature, 73, (int)&reply, 0);
+            r = reply;
+            if (r == 0)
                 return;
         }
     }
-    m = &muzzle;
-    if (primary && WEAPON)
-        SHOOT_FROM_MUZZLE(0);
-    if (secondary && WEAPON)
-        SHOOT_FROM_MUZZLE(1);
+    if (primary && WEAPON) {
+        if (creature_muzzle_position(creature, 0, &muzzle)) {
+            my_centre.x = target_centre.x - muzzle.x;
+            my_centre.y = target_centre.y - muzzle.y;
+            my_centre.z = target_centre.z - muzzle.z;
+            dir.x = my_centre.x; dir.y = my_centre.y; dir.z = my_centre.z;
+            unit_vector(&my_centre, &dir);
+            weapon_hitscan(WEAPON, &muzzle, &dir, creature->target, 0);
+        }
+    }
+    if (secondary && WEAPON) {
+        if (creature_muzzle_position(creature, 1, &muzzle)) {
+            my_centre.x = target_centre.x - muzzle.x;
+            my_centre.y = target_centre.y - muzzle.y;
+            my_centre.z = target_centre.z - muzzle.z;
+            dir.x = my_centre.x; dir.y = my_centre.y; dir.z = my_centre.z;
+            unit_vector(&my_centre, &dir);
+            weapon_hitscan(WEAPON, &muzzle, &dir, creature->target, 0);
+        }
+    }
 }
