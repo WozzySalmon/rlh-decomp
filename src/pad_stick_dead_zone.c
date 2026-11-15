@@ -1,5 +1,7 @@
-/* pad_stick_dead_zone 0x1ab938: maps a raw stick byte (centre 127.5) to a signed integer with the dead zone cut out, scaled so the edge reaches 128; written to *out as a truncated integer (verified). */
+/* pad_stick_dead_zone 0x1ab938: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the dead-zone width is the file's own gp-relative global (OWN) and the absolute value is __builtin_fabsf (abs.s)). Maps a raw stick byte (centre 127.5) to a signed integer with the dead zone cut out, scaled so the edge reaches 128; written to *out as a truncated integer (verified). */
 #include "input.h"
+
+OWN(0x4102e8, float pad_stick_dead_zone_width);
 
 void pad_stick_dead_zone(int *out, int raw)
 {
@@ -7,8 +9,7 @@ void pad_stick_dead_zone(int *out, int raw)
     float d = (float)raw - centre;
     float v;
 
-    if (d < 0.0f)
-        d = -d;
+    d = __builtin_fabsf(d);
     v = d - pad_stick_dead_zone_width;
     if (v < 0.0f)
         v = 0.0f;
