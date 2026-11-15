@@ -113,6 +113,9 @@ Check these first; each was rediscovered in many batches:
   inlines only those; plain `static` stays a call). Found again and again on 2026-11-15 (r780, r819, r828, r832,
   r847, r853: body_pair_push_vector went 450 to 600 of its 676 words on this alone). An `abs.s` in the
   original is `__builtin_fabsf(x)`.
+- A `switch` with a jump table: EE GCC 2.9 lays the case bodies out in source order, so read the table's
+  targets, sort the cases by target address, and write the cases in that order (bodies unchanged). In
+  player_message (r862) that one rewrite was worth 450 words.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
