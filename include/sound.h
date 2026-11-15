@@ -77,7 +77,7 @@ typedef struct SoundListener {
 
 void sound_listener_from_camera(void *camera, SoundListener *out);   /* 0x1adb98: nothing when camera is 0 */
 void camera_rotation(void *camera, RwMatrix *out);                   /* 0x1a0538: writes the camera's three rows, leaving the fourth words of rows 0 to 2 unwritten (verified) */
-void camera_eye_position(RwV3d *out, void *camera);                  /* 0x1a0588 */
+RwV3d *camera_eye_position(RwV3d *out, void *camera);                  /* 0x1a0588 */
 int sound_owner_present(void *owner);                                /* 0x1adb90 */
 int level_sound_occluded(RwV3d *listener, RwV3d *source, float *volume);   /* 0x1ad9b0: the occlusion test game_init registers (src/level_sound_occluded.c) */
 struct Actor;
