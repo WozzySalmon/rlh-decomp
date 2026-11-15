@@ -64,6 +64,9 @@ Check these first; each was rediscovered in many batches:
 - **A square root as one `sqrt.s` plus one NaN-test fallback block** (2026-11-14, batch r615, `matrix_to_quat`
   matched with it; verified) is `sqrtf(x)` written directly. `fpu_sqrt` puts two `sqrt.s` in the code. Batch r588
   found the same in `actor_segment_iterate`, and `body_collide_walls` may need it too.
+- **Two `return 0` guards in a row may be one `||` test** (2026-11-14, batch r726, `platform_keep_inside` matched with it;
+  verified: worth 154 words there). The original then has one shared return-0 block. A block the original schedules
+  as all loads, then the arithmetic, then all stores wants its operands read into locals first.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
