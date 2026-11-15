@@ -83,6 +83,11 @@ Check these first; each was rediscovered in many batches:
 - Two identical `store; return` tails, and a branch lands on the wrong one: GCC's delay-slot pass merges
   identical blocks and keeps the earlier one. Write the store once and `goto` it from the other arm; the pass
   then copies the store into that jump's delay slot as the original has it (verified: r788, player_change_state).
+- The `mfc1`/`pexew`/`ppacw` float quad (fx_*_render, *_bridge): pin the four values to `$f0`-`$f3`, the two
+  products to `$f5`/`$f4` (reused for the second pair), the factors to `$f6`/`$f7`, and the GPR pair to `$2`/`$3`,
+  all in one block with no call inside; write the second pair's products in reverse order (a before c). That
+  gives the original's 13 words, registers included (verified: r815, fx_pipeline_node_render +0x4f8; the code
+  and the vector quad's load order are in research/replay-match/results/r815.md, Lessons).
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
