@@ -1,4 +1,4 @@
-/* curve_vector: decomp-permuter's try (2026-11-14): 1 words differ from the original's, where src/curve_vector.c has 9.
+/* curve_vector: decomp-permuter's try (2026-11-15): 1 words differ from the original's, where src/curve_vector.c has 9.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void curve_vector(Curve *curve, float t, float *out)

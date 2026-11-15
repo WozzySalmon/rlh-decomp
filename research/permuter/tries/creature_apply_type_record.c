@@ -1,4 +1,4 @@
-/* creature_apply_type_record: decomp-permuter's try (2026-11-14): 13 words differ from the original's, where src/creature_apply_type_record.c has 26.
+/* creature_apply_type_record: decomp-permuter's try (2026-11-15): 13 words differ from the original's, where src/creature_apply_type_record.c has 26.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void creature_apply_type_record(Creature *creature, char *record, void *data)

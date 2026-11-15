@@ -1,4 +1,4 @@
-/* beam_draw_all: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/beam_draw_all.c has 5.
+/* beam_draw_all: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/beam_draw_all.c has 5.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void beam_draw_all(void)

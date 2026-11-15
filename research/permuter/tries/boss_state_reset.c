@@ -1,4 +1,4 @@
-/* boss_state_reset: decomp-permuter's try (2026-11-14): 8 words differ from the original's, where src/boss_state_reset.c has 12.
+/* boss_state_reset: decomp-permuter's try (2026-11-15): 8 words differ from the original's, where src/boss_state_reset.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void boss_state_reset(void)

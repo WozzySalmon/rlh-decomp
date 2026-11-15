@@ -1,4 +1,4 @@
-/* player_reload_pending: decomp-permuter's try (2026-11-14): 42 words differ from the original's, where src/player_reload_pending.c has 51.
+/* player_reload_pending: decomp-permuter's try (2026-11-15): 42 words differ from the original's, where src/player_reload_pending.c has 51.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int player_reload_pending(Player *p)

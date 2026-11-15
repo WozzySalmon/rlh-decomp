@@ -1,4 +1,4 @@
-/* pad_stick_dead_zone: decomp-permuter's try (2026-11-14): 4 words differ from the original's, where src/pad_stick_dead_zone.c has 27.
+/* pad_stick_dead_zone: decomp-permuter's try (2026-11-15): 4 words differ from the original's, where src/pad_stick_dead_zone.c has 27.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void pad_stick_dead_zone(int *out, int raw)

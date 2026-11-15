@@ -1,4 +1,4 @@
-/* actor_query_init: decomp-permuter's try (2026-11-14): 26 words differ from the original's, where src/actor_query_init.c has 50.
+/* actor_query_init: decomp-permuter's try (2026-11-15): 26 words differ from the original's, where src/actor_query_init.c has 50.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actor_query_init(ActorQuery *query, int a1, RwV3d *centre, float radius, float cone)

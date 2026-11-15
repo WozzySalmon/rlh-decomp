@@ -1,4 +1,4 @@
-/* footprint_add: decomp-permuter's try (2026-11-14): 6 words differ from the original's, where src/footprint_add.c has 33.
+/* footprint_add: decomp-permuter's try (2026-11-15): 6 words differ from the original's, where src/footprint_add.c has 33.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void footprint_add(Actor *creature, FootprintTrail *trail, int data)

@@ -1,4 +1,4 @@
-/* script_effects_statics_init: decomp-permuter's try (2026-11-14): 11 words differ from the original's, where src/script_effects_statics_init.c has 17.
+/* script_effects_statics_init: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/script_effects_statics_init.c has 17.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void script_effects_statics_init(void)
@@ -22,7 +22,23 @@ void script_effects_statics_init(void)
   {
     goto next_b;
   }
- do { c = 31; next_c: for (d = 1; d != (-1); d--) { do { ; } while (0); } c--; } while (0);
+  do
+  {
+    c = 31;
+    next_c:
+    for (d = 1; d != (-1); d--)
+    {
+      do
+      {
+        ;
+      }
+      while (0);
+    }
+
+
+    c--;
+  }
+  while (0);
   if (c != (-1))
   {
     goto next_c;
@@ -31,6 +47,7 @@ void script_effects_statics_init(void)
   next_e:
   f = 3;
 
+ do { } while (0);
   next_f:
   f--;
 
@@ -39,7 +56,7 @@ void script_effects_statics_init(void)
     goto next_f;
   }
   e--;
-  if (e != f)
+  if (f != e)
   {
     goto next_e;
   }

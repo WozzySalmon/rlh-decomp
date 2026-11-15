@@ -1,4 +1,4 @@
-/* actor_grid_remove: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/actor_grid_remove.c has 15.
+/* actor_grid_remove: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/actor_grid_remove.c has 15.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actor_grid_remove(ActorGrid *grid, Actor *actor)

@@ -1,4 +1,4 @@
-/* body_head_world_test_alt: decomp-permuter's try (2026-11-14): 16 words differ from the original's, where src/body_head_world_test_alt.c has 29.
+/* body_head_world_test_alt: decomp-permuter's try (2026-11-15): 16 words differ from the original's, where src/body_head_world_test_alt.c has 29.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void body_head_world_test_alt(Body *b)

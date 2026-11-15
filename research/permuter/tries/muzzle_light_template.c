@@ -1,4 +1,4 @@
-/* muzzle_light_template: decomp-permuter's try (2026-11-14): 2 words differ from the original's, where src/muzzle_light_template.c has 15.
+/* muzzle_light_template: decomp-permuter's try (2026-11-15): 2 words differ from the original's, where src/muzzle_light_template.c has 15.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void muzzle_light_template(int word8, float word10, float word12)

@@ -1,4 +1,4 @@
-/* armor_charger_message: decomp-permuter's try (2026-11-14): 25 words differ from the original's, where src/armor_charger_message.c has 36.
+/* armor_charger_message: decomp-permuter's try (2026-11-15): 25 words differ from the original's, where src/armor_charger_message.c has 36.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int armor_charger_message(Actor *actor, int a1, int message, void *data, void *data2)

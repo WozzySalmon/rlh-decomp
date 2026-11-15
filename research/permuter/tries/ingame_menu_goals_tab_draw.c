@@ -1,6 +1,6 @@
-/* ingame_menu_goals_tab_draw: the least of decomp-permuter's try that matches the original word for word (minimise.py), where src/ingame_menu_goals_tab_draw.c had 2 words differing.
- * Not a file for src/: the permuter's formatting, macros expanded, no comments. The change it shows is made in the src file
- * by hand (research/permuter/README.md). */
+/* ingame_menu_goals_tab_draw: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/ingame_menu_goals_tab_draw.c has 2.
+ * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
+ * src file by hand (research/permuter/README.md). */
 void ingame_menu_goals_tab_draw(MenuView *view)
 {
   RwMatrix place;

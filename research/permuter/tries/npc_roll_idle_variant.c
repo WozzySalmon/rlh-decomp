@@ -1,4 +1,4 @@
-/* npc_roll_idle_variant: decomp-permuter's try (2026-11-14): 13 words differ from the original's, where src/npc_roll_idle_variant.c has 35.
+/* npc_roll_idle_variant: decomp-permuter's try (2026-11-15): 13 words differ from the original's, where src/npc_roll_idle_variant.c has 35.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int npc_roll_idle_variant(Actor *actor)

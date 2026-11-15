@@ -1,4 +1,4 @@
-/* creature_follow_path_target: decomp-permuter's try (2026-11-14): 2 words differ from the original's, where src/creature_follow_path_target.c has 4.
+/* creature_follow_path_target: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/creature_follow_path_target.c has 4.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void creature_follow_path_target(Creature *creature)
@@ -51,11 +51,14 @@ void creature_follow_path_target(Creature *creature)
     float g;
     RwV3d *mt = &creature->move_target;
     f = mt->x;
- do { point.x = f; } while (0);
-    g = mt->y;
+    do
+    {
+      point.x = f;
+      g = mt->y;
+    }
+    while (0);
     point.y = g;
-    f = mt->z;
-    point.z = f;
+    f = (point.z = mt->z);
   }
   if ((*((CreatureLink **) (data + 0xe4)))->actor->unknown_00 < creature->health)
   {

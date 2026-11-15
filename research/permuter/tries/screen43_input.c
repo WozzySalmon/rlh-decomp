@@ -1,4 +1,4 @@
-/* screen43_input: decomp-permuter's try (2026-11-14): 18 words differ from the original's, where src/screen43_input.c has 22.
+/* screen43_input: decomp-permuter's try (2026-11-15): 16 words differ from the original's, where src/screen43_input.c has 22.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void screen43_input(void)
@@ -21,11 +21,11 @@ void screen43_input(void)
     if (keypad.entered != keypad.code)
     {
       keypad.check_timer = 0.0f;
+      actor_send_message(keypad.target, 0, 105, 0, 0);
       keypad.entered = 0;
       ui_sound_play(0x15a);
       return;
     }
-    actor_send_message(keypad.target, 0, 105, 0, 0);
     keypad.solved = 1;
     screen_pop();
     return;

@@ -19,9 +19,13 @@ capture_create	src/capture_create.c	18	0	415	65	60	6460	build/permuter/capture_c
 card_create_and_write_file	src/card_create_and_write_file.c	46	0	4130	3505	61	45908	build/permuter/card_create_and_write_file/output-3505-3	fast	
 card_read_file	src/card_read_file.c	18	0	140	40	60	7118	build/permuter/card_read_file/output-40-1		
 collision_body_list	src/collision_body_list.c	3	0	110	10	60	59454	build/permuter/collision_body_list/output-10-1	fast	
+creature_follow_path_target	src/creature_follow_path_target.c	4	0	85	25	900	214936	build/permuter/creature_follow_path_target/output-25-1	fast	the last run's best try (2 words)
 creature_is_down	src/creature_is_down.c	13	0	270	0	61	28235	build/permuter/creature_is_down/output-0-1	fast	
+creature_pick_idle_fidget	src/creature_pick_idle_fidget.c	11	0	215	15	901	270114	build/permuter/creature_pick_idle_fidget/output-15-1	fast	the last run's best try (1 words)
 creature_table_clip_or_default	src/creature_table_clip_or_default.c	3	0	270	5	60	35859	build/permuter/creature_table_clip_or_default/output-5-1	fast	
 crt_run_global_ctors	src/crt_run_global_ctors.c	10	0	95	30	60	6035	build/permuter/crt_run_global_ctors/output-30-1		
+curve_range	src/curve_range.c	25	0	10	0	901	193971	build/permuter/curve_range/output-0-1	fast	the last run's best try (2 words)
+curve_scalar	src/curve_scalar.c	15	0	10	0	900	195975	build/permuter/curve_scalar/output-0-1	fast	the last run's best try (1 words)
 decal_update	src/decal_update.c	5	0	235	20	60	25870	build/permuter/decal_update/output-20-1	fast	
 effect_alive	src/effect_alive.c	18	0	45	10	120	49995	build/permuter/effect_alive/output-10-1	fast	the last run's best try (4 words)
 effect_instance_free	src/effect_instance_free.c	2	0	40	10	60	30620	build/permuter/effect_instance_free/output-10-1	fast	
@@ -37,6 +41,9 @@ grid_cell_init	src/grid_cell_init.c	4	0	60	0	61	6428	build/permuter/grid_cell_in
 health_item_init	src/health_item_init.c	7	0	800	0	61	30450	build/permuter/health_item_init/output-0-1	fast	
 hud_level_setup	src/hud_level_setup.c	9	0	90	80	120	23805	build/permuter/hud_level_setup/output-80-1	fast	the last run's best try (2 words)
 impact_spread_vectors	src/impact_spread_vectors.c	29	0	315	15	60	65865	build/permuter/impact_spread_vectors/output-15-1	fast	
+ingame_menu_goals_tab_draw	src/ingame_menu_goals_tab_draw.c	2	0	170	150	300	38477	build/permuter/ingame_menu_goals_tab_draw/output-150-1	fast	build/pass2/r554/proposal/src/ingame_menu_goals_tab_draw.c
+ingame_menu_journal_tab_draw	src/ingame_menu_journal_tab_draw.c	4	0	170	150	900	117868	build/permuter/ingame_menu_journal_tab_draw/output-150-1	fast	the last run's best try (2 words)
+inv_info_draw	src/inv_info_draw.c	12	0	420	375	900	34640	build/permuter/inv_info_draw/output-375-1	sn	the last run's best try (5 words)
 inventory_clear	src/inventory_clear.c	1	0	35	30	60	7022	build/permuter/inventory_clear/output-30-1		
 inventory_free_all	src/inventory_free_all.c	16	0	60	40	120	62479	build/permuter/inventory_free_all/output-40-1	fast	the last run's best try (2 words)
 inventory_relink	src/inventory_relink.c	4	0	120	100	60	6155	build/permuter/inventory_relink/output-100-1		
@@ -49,6 +56,7 @@ light_next_phase	src/light_next_phase.c	27	0	1005	5	60	21600	build/permuter/ligh
 light_set_ambience_colour	src/light_set_ambience_colour.c	11	0	135	25	60	23217	build/permuter/light_set_ambience_colour/output-25-1	fast	
 list_init	src/list_init.c	3	0	15	0	61	26873	build/permuter/list_init/output-0-1	fast	
 matrix_from_axes	src/matrix_from_axes.c	26	0	915	0	61	63491	build/permuter/matrix_from_axes/output-0-1	fast	
+matrix_rotation_y	src/matrix_rotation_y.c	15	0	70	20	901	497846	build/permuter/matrix_rotation_y/output-20-1	fast	the last run's best try (6 words)
 mem_system_init	src/mem_system_init.c	59	0	595	85	60	20192	build/permuter/mem_system_init/output-85-1	fast	
 memcard_string_to_sjis	src/memcard_string_to_sjis.c	9	0	130	10	60	6659	build/permuter/memcard_string_to_sjis/output-10-1		
 message_box_matrix_init	src/message_box_matrix_init.c	12	0	140	15	61	8641	build/permuter/message_box_matrix_init/output-15-1	sn	
@@ -71,12 +79,15 @@ scout_pod_grow	src/scout_pod_grow.c	11	0	30	10	120	55057	build/permuter/scout_po
 scratchpad_restore_from_ram	src/scratchpad_restore_from_ram.c	2	0	25	15	60	7108	build/permuter/scratchpad_restore_from_ram/output-15-1		
 scratchpad_save_to_ram	src/scratchpad_save_to_ram.c	2	0	25	15	60	7466	build/permuter/scratchpad_save_to_ram/output-15-1		
 screen46_input	src/screen46_input.c	57	0	545	120	60	19359	build/permuter/screen46_input/output-120-1	fast	
+script_effects_statics_init	src/script_effects_statics_init.c	17	0	100	0	901	291596	build/permuter/script_effects_statics_init/output-0-1	fast	the last run's best try (11 words)
 scriptent_make_room_under_cap	src/scriptent_make_room_under_cap.c	9	0	745	145	60	6163	build/permuter/scriptent_make_room_under_cap/output-145-1		
 sections_mark_visible	src/sections_mark_visible.c	30	0	275	210	120	31921	build/permuter/sections_mark_visible/output-210-1	fast	the last run's best try (13 words)
 segment_closest_param_xz	src/segment_closest_param_xz.c	2	0	20	10	120	9679	build/permuter/segment_closest_param_xz/output-10-1	sn	the last run's best try (1 words)
 segment_query_reset	src/segment_query_reset.c	10	0	50	0	61	25110	build/permuter/segment_query_reset/output-0-1	fast	
+shield_effect_attach	src/shield_effect_attach.c	8	0	740	460	900	180001	build/permuter/shield_effect_attach/output-460-1	fast	the last run's best try (5 words)
 sound_load_bank	src/sound_load_bank.c	49	0	1085	245	61	5446	build/permuter/sound_load_bank/output-245-1	sn	
 sound_slot_unlink	src/sound_slot_unlink.c	25	0	235	15	61	56162	build/permuter/sound_slot_unlink/output-15-1	fast	
+sparks_draw	src/sparks_draw.c	5	0	100	85	900	172999	build/permuter/sparks_draw/output-85-1	fast	the last run's best try (3 words)
 spawn_mode0	src/spawn_mode0.c	32	0	560	5	61	24167	build/permuter/spawn_mode0/output-5-1	fast	
 spawner_update	src/spawner_update.c	5	0	70	40	60	5696	build/permuter/spawner_update/output-40-1		
 special_item_init	src/special_item_init.c	7	0	800	0	61	30601	build/permuter/special_item_init/output-0-1	fast	
@@ -88,111 +99,110 @@ vec3_normalize_unguarded	src/vec3_normalize_unguarded.c	9	0	75	0	61	9019	build/p
 wave_pool_init	src/wave_pool_init.c	13	0	205	30	60	6798	build/permuter/wave_pool_init/output-30-1		
 world_lights_for_atomic	src/world_lights_for_atomic.c	23	0	340	40	60	18651	build/permuter/world_lights_for_atomic/output-40-1	fast	
 anim_reticle_pose	src/anim_reticle_pose.c	1	1	210	210	331	30312			
-creature_pick_idle_fidget	src/creature_pick_idle_fidget.c	11	1	215	215	120	57776	build/permuter/creature_pick_idle_fidget/output-start	fast	the last run's best try (1 words)
-curve_scalar	src/curve_scalar.c	15	1	250	10	121	40930	build/permuter/curve_scalar/output-10-1	fast	the last run's best try (9 words)
-curve_vector	src/curve_vector.c	9	1	30	10	120	45373	build/permuter/curve_vector/output-10-1	fast	the last run's best try (3 words)
-inventory_weapon_by_order	src/inventory_weapon_by_order.c	8	1	215	210	121	78231	build/permuter/inventory_weapon_by_order/output-210-1	fast	the last run's best try (2 words)
+curve_vector	src/curve_vector.c	9	1	10	10	900	195048	build/permuter/curve_vector/output-start	fast	the last run's best try (1 words)
+inventory_weapon_by_order	src/inventory_weapon_by_order.c	8	1	210	210	900	381185	build/permuter/inventory_weapon_by_order/output-start	fast	the last run's best try (1 words)
 lightning_segment_hit	src/lightning_segment_hit.c	1	1	15	15	60	6642			
 mpeg_timestamp_queue_trim	src/mpeg_timestamp_queue_trim.c	1	1	200	200	60	6805			
+sound_occlusion_update	src/sound_occlusion_update.c	5	1	235	235	900	225697	build/permuter/sound_occlusion_update/output-start	fast	the last run's best try (1 words)
+stick_axis_value	src/stick_axis_value.c	13	1	270	220	901	57563	build/permuter/stick_axis_value/output-220-1	sn	the last run's best try (8 words)
 text_draw_run	src/text_draw_run.c	50	1	290	290	120	48933	build/permuter/text_draw_run/output-start	fast	the last run's best try (1 words)
 anim_copy_pose	src/anim_copy_pose.c	2	2	40	40	60	6850			
 automap_material_whiten	src/automap_material_whiten.c	2	2	20	20	60	6407			
-camera_light_setup	src/camera_light_setup.c	3	2	255	255	120	19972	build/permuter/camera_light_setup/output-start	fast	the last run's best try (2 words)
+camera_light_setup	src/camera_light_setup.c	3	2	255	255	900	127968	build/permuter/camera_light_setup/output-start	fast	the last run's best try (2 words)
 card_settings_load	src/card_settings_load.c	2	2	145	145	60	5902			
 creature_first_update_weapon	src/creature_first_update_weapon.c	2	2	230	230	60	6141			
-creature_follow_path_target	src/creature_follow_path_target.c	4	2	85	85	120	35010	build/permuter/creature_follow_path_target/output-start	fast	the last run's best try (2 words)
-curve_range	src/curve_range.c	25	2	260	10	121	51660	build/permuter/curve_range/output-10-1	fast	the last run's best try (10 words)
 egg_spawner_launch	src/egg_spawner_launch.c	2	2	65	65	60	6678			
 fx_vertex_pools_init	src/fx_vertex_pools_init.c	2	2	455	455	60	6872			
+health_item_message	src/health_item_message.c	23	2	400	30	901	300319	build/permuter/health_item_message/output-30-1	fast	the last run's best try (18 words)
 inventory_combine_attempt	src/inventory_combine_attempt.c	2	2	90	90	60	5658			
-inventory_find_weapon	src/inventory_find_weapon.c	8	2	215	215	120	52765	build/permuter/inventory_find_weapon/output-start	fast	the last run's best try (2 words)
+inventory_find_weapon	src/inventory_find_weapon.c	8	2	215	215	900	382678	build/permuter/inventory_find_weapon/output-start	fast	the last run's best try (2 words)
 mem_tracking_remove	src/mem_tracking_remove.c	2	2	135	135	60	26136		fast	
-message_box_set	src/message_box_set.c	4	2	215	215	120	119824	build/permuter/message_box_set/output-start	fast	the last run's best try (2 words)
-muzzle_light_template	src/muzzle_light_template.c	15	2	85	75	120	82932	build/permuter/muzzle_light_template/output-75-1	fast	the last run's best try (4 words)
-npc_take_item	src/npc_take_item.c	21	2	175	30	120	38563	build/permuter/npc_take_item/output-30-1	fast	the last run's best try (18 words)
+message_box_set	src/message_box_set.c	4	2	215	215	900	538684	build/permuter/message_box_set/output-start	fast	the last run's best try (2 words)
+muzzle_light_template	src/muzzle_light_template.c	15	2	75	75	900	294579	build/permuter/muzzle_light_template/output-start	fast	the last run's best try (2 words)
+npc_take_item	src/npc_take_item.c	21	2	30	30	900	170314	build/permuter/npc_take_item/output-start	fast	the last run's best try (2 words)
 platform_step_stop	src/platform_step_stop.c	2	2	135	135	60	6584			
+player_start_clip_unless_playing	src/player_start_clip_unless_playing.c	22	2	415	200	901	284878	build/permuter/player_start_clip_unless_playing/output-200-1	fast	the last run's best try (7 words)
 region_contains_point	src/region_contains_point.c	31	2	215	215	120	53051	build/permuter/region_contains_point/output-start	fast	the last run's best try (2 words)
 shadow_im2d_vertices_init	src/shadow_im2d_vertices_init.c	2	2	150	150	60	6766			
 special_fx_table_find	src/special_fx_table_find.c	2	2	30	30	60	7049			
+tweaker_set_creature_stat	src/tweaker_set_creature_stat.c	2	2	2405	2405	901	97637		fast	build/nearstart2/tweaker_set_creature_stat.c
 vermin_state_dying	src/vermin_state_dying.c	47	2	110	50	120	80660	build/permuter/vermin_state_dying/output-50-1	fast	the last run's best try (13 words)
 actor_clip_events	src/actor_clip_events.c	3	3	60	60	60	45380		fast	
-anim_find_hierarchy_cb	src/anim_find_hierarchy_cb.c	10	3	215	215	120	95539	build/permuter/anim_find_hierarchy_cb/output-start	fast	the last run's best try (3 words)
+anim_find_hierarchy_cb	src/anim_find_hierarchy_cb.c	10	3	215	215	900	392647	build/permuter/anim_find_hierarchy_cb/output-start	fast	the last run's best try (3 words)
 anim_set_clip	src/anim_set_clip.c	3	3	30	30	60	38160		fast	
 automap_clear_flag	src/automap_clear_flag.c	3	3	110	110	60	32660		fast	
 inventory_take_into_slot	src/inventory_take_into_slot.c	3	3	100	100	60	51469		fast	
 invisible_door_init	src/invisible_door_init.c	3	3	125	125	60	6472			
 loading_screen_draw	src/loading_screen_draw.c	3	3	355	355	60	5439			
+player_add_inventory_item	src/player_add_inventory_item.c	6	3	165	165	900	152479	build/permuter/player_add_inventory_item/output-start	fast	the last run's best try (3 words)
 player_walk_clip	src/player_walk_clip.c	3	3	220	220	60	31179		fast	
+receipt_matrix_init	src/receipt_matrix_init.c	13	3	45	40	900	581218	build/permuter/receipt_matrix_init/output-40-1	fast	the last run's best try (5 words)
 rw_file_gets	src/rw_file_gets.c	27	3	545	125	120	42371	build/permuter/rw_file_gets/output-125-1	fast	the last run's best try (10 words)
-sparks_draw	src/sparks_draw.c	5	3	110	100	121	31112	build/permuter/sparks_draw/output-100-1	fast	the last run's best try (4 words)
+timer_restart	src/timer_restart.c	11	3	490	205	901	383014	build/permuter/timer_restart/output-205-1	fast	the last run's best try (10 words)
 anim_find_upper_cb	src/anim_find_upper_cb.c	4	4	470	470	60	46701		fast	
-card_settings_store	src/card_settings_store.c	12	4	375	300	120	31888	build/permuter/card_settings_store/output-300-1	fast	the last run's best try (8 words)
-effect_ptr_from_handle	src/effect_ptr_from_handle.c	18	4	420	420	121	50093	build/permuter/effect_ptr_from_handle/output-start	fast	the last run's best try (4 words)
-fade_idle	src/fade_idle.c	11	4	175	175	120	133551	build/permuter/fade_idle/output-start	fast	the last run's best try (4 words)
+camera_eye_position	src/camera_eye_position.c	8	4	25	20	900	367552	build/permuter/camera_eye_position/output-20-1	fast	the last run's best try (5 words)
+card_settings_store	src/card_settings_store.c	12	4	300	300	900	176681	build/permuter/card_settings_store/output-start	fast	the last run's best try (4 words)
+effect_ptr_from_handle	src/effect_ptr_from_handle.c	18	4	420	420	900	246686	build/permuter/effect_ptr_from_handle/output-start	fast	the last run's best try (4 words)
+fade_idle	src/fade_idle.c	11	4	175	175	900	531944	build/permuter/fade_idle/output-start	fast	the last run's best try (4 words)
 heading_step_down	src/heading_step_down.c	37	4	25	25	120	53307	build/permuter/heading_step_down/output-start	fast	the last run's best try (4 words)
 hive_release_swarm	src/hive_release_swarm.c	4	4	345	345	61	6488			
-letterbox_draw	src/letterbox_draw.c	12	4	350	350	120	58107	build/permuter/letterbox_draw/output-start	fast	the last run's best try (4 words)
-model_instance_copy	src/model_instance_copy.c	8	4	160	40	121	30378	build/permuter/model_instance_copy/output-40-1	fast	the last run's best try (6 words)
+letterbox_draw	src/letterbox_draw.c	12	4	350	350	900	222280	build/permuter/letterbox_draw/output-start	fast	the last run's best try (4 words)
+model_instance_copy	src/model_instance_copy.c	8	4	40	40	900	268988	build/permuter/model_instance_copy/output-start	fast	the last run's best try (4 words)
 pad_stick_dead_zone	src/pad_stick_dead_zone.c	27	4	210	210	120	116164	build/permuter/pad_stick_dead_zone/output-start	fast	the last run's best try (4 words)
 shield_update	src/shield_update.c	4	4	60	60	60	6012			
-actor_kind_counts_reset	src/actor_kind_counts_reset.c	16	5	45	45	120	42276	build/permuter/actor_kind_counts_reset/output-start	fast	the last run's best try (5 words)
+actor_kind_counts_reset	src/actor_kind_counts_reset.c	16	5	45	45	900	384593	build/permuter/actor_kind_counts_reset/output-start	fast	the last run's best try (5 words)
 boss_bfg_aim_at	src/boss_bfg_aim_at.c	5	5	490	490	61	6102			
-camera_eye_position	src/camera_eye_position.c	8	5	25	25	120	37500	build/permuter/camera_eye_position/output-start	fast	the last run's best try (5 words)
-game_main_tick	src/game_main_tick.c	23	5	535	535	121	21660	build/permuter/game_main_tick/output-start	fast	the last run's best try (5 words)
-inv_info_draw	src/inv_info_draw.c	12	5	430	420	121	4669	build/permuter/inv_info_draw/output-420-1	sn	the last run's best try (7 words)
+game_main_tick	src/game_main_tick.c	23	5	535	535	900	179876	build/permuter/game_main_tick/output-start	fast	the last run's best try (5 words)
 mem_layers_reset_for_level	src/mem_layers_reset_for_level.c	5	5	400	400	60	6281			
-receipt_matrix_init	src/receipt_matrix_init.c	13	5	50	45	121	53764	build/permuter/receipt_matrix_init/output-45-1	fast	the last run's best try (6 words)
+movie_alloc_buffers	src/movie_alloc_buffers.c	20	5	435	310	900	201753	build/permuter/movie_alloc_buffers/output-310-1	fast	the last run's best try (18 words)
 rumble_set_level	src/rumble_set_level.c	5	5	385	385	61	80354		fast	
-screen58_input	src/screen58_input.c	21	5	465	450	120	28663	build/permuter/screen58_input/output-450-1	fast	the last run's best try (8 words)
-shield_effect_attach	src/shield_effect_attach.c	8	5	740	740	121	22566	build/permuter/shield_effect_attach/output-start	fast	the last run's best try (5 words)
+screen58_input	src/screen58_input.c	21	5	450	450	900	150437	build/permuter/screen58_input/output-start	fast	the last run's best try (5 words)
 sound_init	src/sound_init.c	5	5	210	210	60	5924			
 actor_clip_on_event_frame	src/actor_clip_on_event_frame.c	6	6	115	115	60	72174		fast	
-actor_sound_move	src/actor_sound_move.c	7	6	360	360	120	36383	build/permuter/actor_sound_move/output-start	fast	the last run's best try (6 words)
+actor_sound_move	src/actor_sound_move.c	7	6	360	360	900	352904	build/permuter/actor_sound_move/output-start	fast	the last run's best try (6 words)
 actor_upper_event	src/actor_upper_event.c	6	6	115	115	60	70738		fast	
+anim_root_sample	src/anim_root_sample.c	10	6	245	175	900	362452	build/permuter/anim_root_sample/output-175-1	fast	the last run's best try (8 words)
 collision_trace_ray_surface	src/collision_trace_ray_surface.c	42	6	650	650	121	24329	build/permuter/collision_trace_ray_surface/output-start	fast	the last run's best try (6 words)
 footprint_add	src/footprint_add.c	33	6	80	80	120	6275	build/permuter/footprint_add/output-start	sn	the last run's best try (6 words)
-matrix_rotation_y	src/matrix_rotation_y.c	15	6	175	70	121	130213	build/permuter/matrix_rotation_y/output-70-1	fast	the last run's best try (14 words)
 memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	6	6	275	275	60	6854			
 movie_threads_start	src/movie_threads_start.c	6	6	805	805	61	6572			
-render_engine_init	src/render_engine_init.c	16	6	300	300	120	19359	build/permuter/render_engine_init/output-start	fast	the last run's best try (6 words)
+render_engine_init	src/render_engine_init.c	16	6	300	300	900	170260	build/permuter/render_engine_init/output-start	fast	the last run's best try (6 words)
 ring_buffer_consume	src/ring_buffer_consume.c	6	6	435	435	60	8164			
 spawn_closest_may_spawn	src/spawn_closest_may_spawn.c	6	6	480	480	61	22687		fast	
 actor_attacked_by_type	src/actor_attacked_by_type.c	7	7	355	355	30	10375		fast	
 frame_draw_world	src/frame_draw_world.c	7	7	435	435	61	16720		fast	
-fx_static_find_instance	src/fx_static_find_instance.c	17	7	440	440	121	42593	build/permuter/fx_static_find_instance/output-start	fast	the last run's best try (7 words)
-player_start_clip_unless_playing	src/player_start_clip_unless_playing.c	22	7	415	415	121	30292	build/permuter/player_start_clip_unless_playing/output-start	fast	the last run's best try (7 words)
+fx_static_find_instance	src/fx_static_find_instance.c	17	7	440	440	901	446846	build/permuter/fx_static_find_instance/output-start	fast	the last run's best try (7 words)
+movie_audio_ring_get_free_spans	src/movie_audio_ring_get_free_spans.c	13	7	60	40	901	406811	build/permuter/movie_audio_ring_get_free_spans/output-40-1	fast	the last run's best try (8 words)
 range_raise_random	src/range_raise_random.c	48	7	575	575	121	44260	build/permuter/range_raise_random/output-start	fast	the last run's best try (7 words)
 screen_fade	src/screen_fade.c	7	7	130	130	60	67127		fast	
-sound_gain	src/sound_gain.c	8	7	240	240	120	76683	build/permuter/sound_gain/output-start	fast	the last run's best try (7 words)
-trigger_set	src/trigger_set.c	18	7	620	455	120	122400	build/permuter/trigger_set/output-455-1	fast	the last run's best try (10 words)
-anim_root_sample	src/anim_root_sample.c	10	8	255	245	120	63706	build/permuter/anim_root_sample/output-245-1	fast	the last run's best try (9 words)
+screen_quad_draw_textured	src/screen_quad_draw_textured.c	9	7	550	550	901	114875	build/permuter/screen_quad_draw_textured/output-start	fast	the last run's best try (7 words)
+sound_gain	src/sound_gain.c	8	7	240	240	901	531693	build/permuter/sound_gain/output-start	fast	the last run's best try (7 words)
+trigger_set	src/trigger_set.c	18	7	455	455	900	469994	build/permuter/trigger_set/output-start	fast	the last run's best try (7 words)
 automap_load	src/automap_load.c	8	8	545	545	61	5811			
-boss_state_reset	src/boss_state_reset.c	12	8	770	575	121	63190	build/permuter/boss_state_reset/output-575-2	fast	the last run's best try (10 words)
-game_init	src/game_init.c	12	8	730	730	120	16430	build/permuter/game_init/output-start	fast	the last run's best try (8 words)
+boss_state_reset	src/boss_state_reset.c	12	8	575	575	901	244224	build/permuter/boss_state_reset/output-start	fast	the last run's best try (8 words)
+game_init	src/game_init.c	12	8	730	730	900	79484	build/permuter/game_init/output-start	fast	the last run's best try (8 words)
 menu_model	src/menu_model.c	8	8	320	320	60	20686		fast	
-movie_audio_ring_get_free_spans	src/movie_audio_ring_get_free_spans.c	13	8	260	60	121	114180	build/permuter/movie_audio_ring_get_free_spans/output-60-1	fast	the last run's best try (11 words)
 screen59_input	src/screen59_input.c	8	8	150	150	60	6913			
 special_fx_table_load	src/special_fx_table_load.c	8	8	905	905	61	7714			
-static_set	src/static_set.c	12	8	1615	1615	121	42230	build/permuter/static_set/output-start	fast	the last run's best try (8 words)
-stick_axis_value	src/stick_axis_value.c	13	8	430	270	120	16181	build/permuter/stick_axis_value/output-270-1	sn	the last run's best try (11 words)
-bfg_fire_dart	src/bfg_fire_dart.c	10	9	280	280	121	31027	build/permuter/bfg_fire_dart/output-start	fast	the last run's best try (9 words)
+static_set	src/static_set.c	12	8	1615	1615	901	229577	build/permuter/static_set/output-start	fast	the last run's best try (8 words)
+bfg_fire_dart	src/bfg_fire_dart.c	10	9	280	280	900	158647	build/permuter/bfg_fire_dart/output-start	fast	the last run's best try (9 words)
+camera_forward_vector	src/camera_forward_vector.c	16	9	120	90	901	450803	build/permuter/camera_forward_vector/output-90-1	fast	the last run's best try (11 words)
 goal_list_draw	src/goal_list_draw.c	9	9	150	150	60	6027			
 particle_free	src/particle_free.c	9	9	475	475	60	24874		fast	
-text_line_height	src/text_line_height.c	11	9	120	120	120	120923	build/permuter/text_line_height/output-start	fast	the last run's best try (9 words)
+text_line_height	src/text_line_height.c	11	9	120	120	900	728283	build/permuter/text_line_height/output-start	fast	the last run's best try (9 words)
 door_init	src/door_init.c	10	10	225	225	60	5890			
 explosion_flash_setup	src/explosion_flash_setup.c	29	10	615	615	121	78875	build/permuter/explosion_flash_setup/output-start	fast	the last run's best try (10 words)
+npc_init_stats	src/npc_init_stats.c	20	10	295	285	901	202905	build/permuter/npc_init_stats/output-285-1	fast	the last run's best try (13 words)
 sound_slot_link	src/sound_slot_link.c	10	10	235	235	60	58672		fast	
-timer_restart	src/timer_restart.c	11	10	490	490	121	79002	build/permuter/timer_restart/output-start	fast	the last run's best try (10 words)
-actor_start_idle	src/actor_start_idle.c	16	11	535	475	121	40411	build/permuter/actor_start_idle/output-475-1	fast	the last run's best try (12 words)
-camera_forward_vector	src/camera_forward_vector.c	16	11	370	120	121	120492	build/permuter/camera_forward_vector/output-120-2	fast	the last run's best try (13 words)
+actor_start_idle	src/actor_start_idle.c	16	11	475	475	900	198896	build/permuter/actor_start_idle/output-start	fast	the last run's best try (11 words)
 collision_sphere_world	src/collision_sphere_world.c	43	11	1050	345	121	86674	build/permuter/collision_sphere_world/output-345-1	fast	the last run's best try (17 words)
 game_over_set	src/game_over_set.c	11	11	335	335	60	22187		fast	
 player_run_clip	src/player_run_clip.c	11	11	635	635	60	27533		fast	
-script_effects_statics_init	src/script_effects_statics_init.c	17	11	160	100	120	112893	build/permuter/script_effects_statics_init/output-100-1	fast	the last run's best try (15 words)
-script_get_actor	src/script_get_actor.c	13	11	670	640	121	48774	build/permuter/script_get_actor/output-640-2	fast	the last run's best try (12 words)
+script_get_actor	src/script_get_actor.c	13	11	640	640	900	263501	build/permuter/script_get_actor/output-start	fast	the last run's best try (11 words)
+shadow_im2d_vertex_set	src/shadow_im2d_vertex_set.c	18	11	80	70	901	331492	build/permuter/shadow_im2d_vertex_set/output-70-2	fast	the last run's best try (15 words)
 actor_target_position	src/actor_target_position.c	12	12	210	210	60	58156		fast	
-attach_to_joint	src/attach_to_joint.c	22	12	535	535	120	97185	build/permuter/attach_to_joint/output-start	fast	the last run's best try (12 words)
-cinematic_ready	src/cinematic_ready.c	22	12	335	335	120	117947	build/permuter/cinematic_ready/output-start	fast	the last run's best try (12 words)
+attach_to_joint	src/attach_to_joint.c	22	12	535	535	900	400748	build/permuter/attach_to_joint/output-start	fast	the last run's best try (12 words)
+cinematic_ready	src/cinematic_ready.c	22	12	335	335	900	437753	build/permuter/cinematic_ready/output-start	fast	the last run's best try (12 words)
 colour_ramp_fill	src/colour_ramp_fill.c	12	12	360	360	60	6492			
 npc_delete	src/npc_delete.c	12	12	135	135	60	21016		fast	
 scope_offset_gauge	src/scope_offset_gauge.c	12	12	80	80	60	5965			
@@ -205,7 +215,6 @@ creature_apply_type_record	src/creature_apply_type_record.c	26	13	695	515	121	43
 inventory_weapon_count	src/inventory_weapon_count.c	13	13	250	250	60	47252		fast	
 matrix_rotation_x	src/matrix_rotation_x.c	13	13	690	690	60	60983		fast	
 movie_open_file	src/movie_open_file.c	13	13	880	880	61	6882			
-npc_init_stats	src/npc_init_stats.c	20	13	515	295	120	38893	build/permuter/npc_init_stats/output-295-2	fast	the last run's best try (15 words)
 npc_roll_idle_variant	src/npc_roll_idle_variant.c	35	13	750	750	121	39753	build/permuter/npc_roll_idle_variant/output-start	fast	the last run's best try (13 words)
 sound_get_error_class	src/sound_get_error_class.c	13	13	1285	1285	61	7049			
 timer_on_trigger	src/timer_on_trigger.c	13	13	585	585	60	38724		fast	
@@ -217,55 +226,56 @@ movie_load_subtitles	src/movie_load_subtitles.c	14	14	505	505	60	6836
 text_code_advance	src/text_code_advance.c	14	14	420	420	60	99021		fast	
 world_segment_hit_test	src/world_segment_hit_test.c	44	14	15	15	120	99708	build/permuter/world_segment_hit_test/output-start	fast	the last run's best try (14 words)
 motion_blur_draw_quad	src/motion_blur_draw_quad.c	31	15	655	220	120	54599	build/permuter/motion_blur_draw_quad/output-220-1	fast	the last run's best try (24 words)
+player_init	src/player_init.c	19	15	1155	955	901	153673	build/permuter/player_init/output-955-1	fast	the last run's best try (16 words)
 player_orient_to_direction	src/player_orient_to_direction.c	15	15	1010	1010	60	5964			
-shadow_im2d_vertex_set	src/shadow_im2d_vertex_set.c	18	15	80	80	120	75541	build/permuter/shadow_im2d_vertex_set/output-start	fast	the last run's best try (15 words)
 spline_param_gap	src/spline_param_gap.c	15	15	160	160	60	80104		fast	
 body_head_world_test_alt	src/body_head_world_test_alt.c	29	16	670	670	120	13782	build/permuter/body_head_world_test_alt/output-start	sn	the last run's best try (16 words)
-body_offset_position	src/body_offset_position.c	17	16	760	760	121	44220	build/permuter/body_offset_position/output-start	fast	the last run's best try (16 words)
+body_offset_position	src/body_offset_position.c	17	16	760	760	900	237028	build/permuter/body_offset_position/output-start	fast	the last run's best try (16 words)
 camera_set_view_rows	src/camera_set_view_rows.c	30	16	460	330	120	97423	build/permuter/camera_set_view_rows/output-330-1	fast	the last run's best try (29 words)
 cutscene_parse_subtitle	src/cutscene_parse_subtitle.c	54	16	1585	1365	121	115570	build/permuter/cutscene_parse_subtitle/output-1365-1	fast	the last run's best try (21 words)
-player_init	src/player_init.c	19	16	1365	1155	121	34686	build/permuter/player_init/output-1155-1	fast	the last run's best try (17 words)
 player_start_weapon_draw_or_stow	src/player_start_weapon_draw_or_stow.c	40	16	1415	1015	121	52255	build/permuter/player_start_weapon_draw_or_stow/output-1015-1	fast	the last run's best try (20 words)
-bfg_make_shot_gun	src/bfg_make_shot_gun.c	18	17	435	435	121	44265	build/permuter/bfg_make_shot_gun/output-start	fast	the last run's best try (17 words)
+screen43_input	src/screen43_input.c	22	16	740	640	900	178887	build/permuter/screen43_input/output-640-1	fast	the last run's best try (18 words)
+vec2_rotate_toward	src/vec2_rotate_toward.c	16	16	175	175	900	42909		sn	build/nearstart2/vec2_rotate_toward.c
+bfg_make_shot_gun	src/bfg_make_shot_gun.c	18	17	435	435	901	159984	build/permuter/bfg_make_shot_gun/output-start	fast	the last run's best try (17 words)
 missile_heading_lamps	src/missile_heading_lamps.c	17	17	540	540	60	6216			
 movie_player_serialize	src/movie_player_serialize.c	17	17	990	990	60	23578		fast	
 shadow_camera_set_origin	src/shadow_camera_set_origin.c	50	17	805	550	121	77611	build/permuter/shadow_camera_set_origin/output-550-1	fast	the last run's best try (26 words)
 spawn_closest2_serialize	src/spawn_closest2_serialize.c	17	17	990	990	60	21783		fast	
 spawn_closest_serialize	src/spawn_closest_serialize.c	17	17	990	990	60	22036		fast	
 text_align_width	src/text_align_width.c	31	17	715	715	120	142947	build/permuter/text_align_width/output-start	fast	the last run's best try (17 words)
-health_item_message	src/health_item_message.c	23	18	890	400	121	56788	build/permuter/health_item_message/output-400-1	fast	the last run's best try (20 words)
-movie_alloc_buffers	src/movie_alloc_buffers.c	20	18	435	435	120	46481	build/permuter/movie_alloc_buffers/output-start	fast	the last run's best try (18 words)
-player_set_breathing	src/player_set_breathing.c	21	18	445	445	120	35209	build/permuter/player_set_breathing/output-start	fast	the last run's best try (18 words)
-screen43_input	src/screen43_input.c	22	18	940	740	120	41078	build/permuter/screen43_input/output-740-1	fast	the last run's best try (19 words)
+flashes_draw	src/flashes_draw.c	34	18	2275	760	601	30038	build/permuter/flashes_draw/output-760-1	sn	build/pass2/r517/flashes_draw.best34.c
+player_set_breathing	src/player_set_breathing.c	21	18	445	445	900	177168	build/permuter/player_set_breathing/output-start	fast	the last run's best try (18 words)
 sections_draw_portals	src/sections_draw_portals.c	50	18	1075	640	121	39944	build/permuter/sections_draw_portals/output-640-1	fast	the last run's best try (30 words)
-shooting_range_init	src/shooting_range_init.c	22	18	575	575	121	98401	build/permuter/shooting_range_init/output-start	fast	the last run's best try (18 words)
+shooting_range_init	src/shooting_range_init.c	22	18	575	575	901	324924	build/permuter/shooting_range_init/output-start	fast	the last run's best try (18 words)
 sound_handle_status	src/sound_handle_status.c	28	18	805	805	120	123660	build/permuter/sound_handle_status/output-start	fast	the last run's best try (18 words)
 actor_list_unlink	src/actor_list_unlink.c	31	19	175	145	120	58991	build/permuter/actor_list_unlink/output-145-1	fast	the last run's best try (24 words)
-effect_instance_alloc	src/effect_instance_alloc.c	22	19	835	835	120	47624	build/permuter/effect_instance_alloc/output-start	fast	the last run's best try (19 words)
+effect_instance_alloc	src/effect_instance_alloc.c	22	19	835	835	900	251330	build/permuter/effect_instance_alloc/output-start	fast	the last run's best try (19 words)
 fade_draw	src/fade_draw.c	30	19	410	240	120	13386	build/permuter/fade_draw/output-240-1	sn	the last run's best try (22 words)
 sound_handle_start	src/sound_handle_start.c	28	19	980	980	120	115397	build/permuter/sound_handle_start/output-start	fast	the last run's best try (19 words)
-sound_handle_state	src/sound_handle_state.c	20	19	650	650	120	120707	build/permuter/sound_handle_state/output-start	fast	the last run's best try (19 words)
+sound_handle_state	src/sound_handle_state.c	20	19	650	650	901	444548	build/permuter/sound_handle_state/output-start	fast	the last run's best try (19 words)
 voice_fx_on	src/voice_fx_on.c	31	19	950	950	121	113383	build/permuter/voice_fx_on/output-start	fast	the last run's best try (19 words)
 debug_draw_sphere	src/debug_draw_sphere.c	32	20	1095	320	121	57050	build/permuter/debug_draw_sphere/output-320-1	fast	the last run's best try (26 words)
 level_data_load	src/level_data_load.c	20	20	1185	1185	61	3757			
 level_persist_store	src/level_persist_store.c	36	20	750	560	121	35339	build/permuter/level_persist_store/output-560-1	fast	the last run's best try (21 words)
-matrix_identity	src/matrix_identity.c	21	20	1900	1900	120	161777	build/permuter/matrix_identity/output-start	fast	the last run's best try (20 words)
-pad_clear_analog_state	src/pad_clear_analog_state.c	24	20	2515	2315	121	162884	build/permuter/pad_clear_analog_state/output-2315-1	fast	the last run's best try (21 words)
+matrix_identity	src/matrix_identity.c	21	20	1900	1900	901	584817	build/permuter/matrix_identity/output-start	fast	the last run's best try (20 words)
+pad_clear_analog_state	src/pad_clear_analog_state.c	24	20	2315	2315	901	525553	build/permuter/pad_clear_analog_state/output-start	fast	the last run's best try (20 words)
 screen_line_draw	src/screen_line_draw.c	59	20	810	300	121	36337	build/permuter/screen_line_draw/output-300-1	fast	the last run's best try (34 words)
-sndcmd_stream_ack	src/sndcmd_stream_ack.c	23	20	340	340	120	123770	build/permuter/sndcmd_stream_ack/output-start	fast	the last run's best try (20 words)
+sndcmd_stream_ack	src/sndcmd_stream_ack.c	23	20	340	340	900	474758	build/permuter/sndcmd_stream_ack/output-start	fast	the last run's best try (20 words)
 sound_iop_sync_step	src/sound_iop_sync_step.c	20	20	575	575	60	62255		fast	
 actor_bounding_radius	src/actor_bounding_radius.c	21	21	120	120	60	8800		sn	
 automap_page_draw	src/automap_page_draw.c	46	21	395	360	120	33395	build/permuter/automap_page_draw/output-360-1	fast	the last run's best try (28 words)
-creature_alert_level	src/creature_alert_level.c	23	21	540	540	120	51172	build/permuter/creature_alert_level/output-start	fast	the last run's best try (21 words)
+creature_alert_level	src/creature_alert_level.c	23	21	540	540	900	280281	build/permuter/creature_alert_level/output-start	fast	the last run's best try (21 words)
 creature_message_turn	src/creature_message_turn.c	21	21	1985	1985	60	6399		sn	
-girder_update	src/girder_update.c	24	21	690	690	120	95813	build/permuter/girder_update/output-start	fast	the last run's best try (21 words)
-actor_move_body	src/actor_move_body.c	25	22	1800	1800	121	48267	build/permuter/actor_move_body/output-start	fast	the last run's best try (22 words)
+girder_update	src/girder_update.c	24	21	690	690	900	389412	build/permuter/girder_update/output-start	fast	the last run's best try (21 words)
+actor_move_body	src/actor_move_body.c	25	22	1800	1800	901	265621	build/permuter/actor_move_body/output-start	fast	the last run's best try (22 words)
+ammo_steer_to_target	src/ammo_steer_to_target.c	22	22	1140	1140	601	172640		fast	build/pass2/r487/ammo_best.c
 path_spline_segment_points	src/path_spline_segment_points.c	43	22	905	905	121	47031	build/permuter/path_spline_segment_points/output-start	fast	the last run's best try (22 words)
-screen40_input	src/screen40_input.c	23	22	1420	1420	120	35374	build/permuter/screen40_input/output-start	fast	the last run's best try (22 words)
-segment_query_init	src/segment_query_init.c	25	22	3095	3095	121	48330	build/permuter/segment_query_init/output-start	fast	the last run's best try (22 words)
+screen40_input	src/screen40_input.c	23	22	1420	1420	901	132904	build/permuter/screen40_input/output-start	fast	the last run's best try (22 words)
+segment_query_init	src/segment_query_init.c	25	22	3095	3095	901	297092	build/permuter/segment_query_init/output-start	fast	the last run's best try (22 words)
 actor_grid_cell	src/actor_grid_cell.c	26	23	855	855	120	114748	build/permuter/actor_grid_cell/output-start	fast	the last run's best try (23 words)
 anim_compressed_key_to_matrix	src/anim_compressed_key_to_matrix.c	27	23	760	745	121	15060	build/permuter/anim_compressed_key_to_matrix/output-745-1	sn	the last run's best try (24 words)
-bfg_make_missile_gun	src/bfg_make_missile_gun.c	24	23	1025	1025	120	41794	build/permuter/bfg_make_missile_gun/output-start	fast	the last run's best try (23 words)
+bfg_make_missile_gun	src/bfg_make_missile_gun.c	24	23	1025	1025	901	133341	build/permuter/bfg_make_missile_gun/output-start	fast	the last run's best try (23 words)
+boss58_retreat_contact_bounce	src/boss58_retreat_contact_bounce.c	28	23	1295	920	601	34109	build/permuter/boss58_retreat_contact_bounce/output-920-1	sn	build/pass2/r512/best_28words.c
 camera_set_focus_actor	src/camera_set_focus_actor.c	35	23	490	490	121	48026	build/permuter/camera_set_focus_actor/output-start	fast	the last run's best try (23 words)
 sound_handle_lip_data	src/sound_handle_lip_data.c	26	23	1105	1105	121	112263	build/permuter/sound_handle_lip_data/output-start	fast	the last run's best try (23 words)
 sound_handle_lip_frame	src/sound_handle_lip_frame.c	26	23	1110	1110	121	111133	build/permuter/sound_handle_lip_frame/output-start	fast	the last run's best try (23 words)
@@ -273,6 +283,7 @@ sound_handle_mute	src/sound_handle_mute.c	33	23	1315	1315	120	116821	build/permu
 collision_floor_height_below	src/collision_floor_height_below.c	33	24	335	330	121	92893	build/permuter/collision_floor_height_below/output-330-1	fast	the last run's best try (26 words)
 trigger_init	src/trigger_init.c	27	24	300	300	120	40213	build/permuter/trigger_init/output-start	fast	the last run's best try (24 words)
 armor_charger_message	src/armor_charger_message.c	36	25	960	860	121	90969	build/permuter/armor_charger_message/output-860-1	fast	the last run's best try (32 words)
+spline_halley_nearest	src/spline_halley_nearest.c	25	25	1235	1235	901	177578		fast	build/nearstart2/spline_halley_nearest.c
 actor_query_init	src/actor_query_init.c	50	26	1770	1760	121	15862	build/permuter/actor_query_init/output-1760-1	sn	the last run's best try (28 words)
 atomic_apply_world_lights	src/atomic_apply_world_lights.c	39	26	1035	830	120	13177	build/permuter/atomic_apply_world_lights/output-830-1	sn	the last run's best try (38 words)
 frontend_draw	src/frontend_draw.c	26	26	595	595	60	16534		fast	
@@ -350,4 +361,6 @@ boss_bfg_phase1_attack	src/boss_bfg_phase1_attack.c	55	55	570	570	60	6194		sn
 sound_voice_start	src/sound_voice_start.c	57	56	2135	2135	121	76109	build/permuter/sound_voice_start/output-start	fast	the last run's best try (56 words)
 door_spawn_message	src/door_spawn_message.c	59	59	1535	1535	61	18659		fast	
 stream_channel_alloc	src/stream_channel_alloc.c	60	59	3650	3650	121	102513	build/permuter/stream_channel_alloc/output-start	fast	the last run's best try (59 words)
+boss58_phase_attack	src/boss58_phase_attack.c	24				0		the permuter can't take the file: build/permuter/boss58_phase_attack/debug.log	sn	build/pass2/r509/best_boss58_24words.c
 decal_draw	src/decal_draw.c	21				0		the permuter can't take the file: build/permuter/decal_draw/debug.log	sn	
+effect_zone_test	src/effect_zone_test.c	14				0		the permuter can't take the file: build/permuter/effect_zone_test/debug.log	sn	build/pass2/r513/ez/pin4.c

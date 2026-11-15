@@ -1,4 +1,4 @@
-/* player_start_weapon_draw_or_stow: decomp-permuter's try (2026-11-14): 16 words differ from the original's, where src/player_start_weapon_draw_or_stow.c has 40.
+/* player_start_weapon_draw_or_stow: decomp-permuter's try (2026-11-15): 16 words differ from the original's, where src/player_start_weapon_draw_or_stow.c has 40.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int player_start_weapon_draw_or_stow(Player *p, int state, int check_pistol)

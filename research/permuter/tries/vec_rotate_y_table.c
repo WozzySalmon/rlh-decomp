@@ -1,4 +1,4 @@
-/* vec_rotate_y_table: decomp-permuter's try (2026-11-14): 45 words differ from the original's, where src/vec_rotate_y_table.c has 48.
+/* vec_rotate_y_table: decomp-permuter's try (2026-11-15): 45 words differ from the original's, where src/vec_rotate_y_table.c has 48.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void vec_rotate_y_table(RwV3d *v, float angle)

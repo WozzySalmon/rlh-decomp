@@ -1,4 +1,4 @@
-/* model_instance_bounds: decomp-permuter's try (2026-11-14): 28 words differ from the original's, where src/model_instance_bounds.c has 60.
+/* model_instance_bounds: decomp-permuter's try (2026-11-15): 28 words differ from the original's, where src/model_instance_bounds.c has 60.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void *model_instance_bounds(AnimState *anim, void *out_, void *clump, unsigned int class_flags)

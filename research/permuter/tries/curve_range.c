@@ -1,4 +1,4 @@
-/* curve_range: decomp-permuter's try (2026-11-14): 2 words differ from the original's, where src/curve_range.c has 25.
+/* curve_range: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/curve_range.c has 25.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 float curve_range(Curve *curve, float t)
@@ -6,7 +6,6 @@ float curve_range(Curve *curve, float t)
   float *keys = curve->keys;
   float new_var2;
   int hi = curve->count - 1;
-  int lo = 0;
   int mid = 0;
   int m;
   float *k0;
@@ -16,6 +15,7 @@ float curve_range(Curve *curve, float t)
   float r;
   float new_var;
   float v[4] __attribute__((aligned(16)));
+  int lo = 0;
   for (;;)
   {
     m = ((unsigned int) (hi + lo)) >> 1;

@@ -1,4 +1,4 @@
-/* actor_kind_counts_reset: decomp-permuter's try (2026-11-14): 5 words differ from the original's, where src/actor_kind_counts_reset.c has 16.
+/* actor_kind_counts_reset: decomp-permuter's try (2026-11-15): 5 words differ from the original's, where src/actor_kind_counts_reset.c has 16.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actor_kind_counts_reset(void)

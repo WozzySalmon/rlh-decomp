@@ -1,4 +1,4 @@
-/* debug_draw_sphere: decomp-permuter's try (2026-11-14): 20 words differ from the original's, where src/debug_draw_sphere.c has 32.
+/* debug_draw_sphere: decomp-permuter's try (2026-11-15): 20 words differ from the original's, where src/debug_draw_sphere.c has 32.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void debug_draw_sphere(RwV3d *centre, unsigned char red, unsigned char green, unsigned char blue, float radius)

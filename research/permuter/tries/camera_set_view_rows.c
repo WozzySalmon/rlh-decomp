@@ -1,4 +1,4 @@
-/* camera_set_view_rows: decomp-permuter's try (2026-11-14): 16 words differ from the original's, where src/camera_set_view_rows.c has 30.
+/* camera_set_view_rows: decomp-permuter's try (2026-11-15): 16 words differ from the original's, where src/camera_set_view_rows.c has 30.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void camera_set_view_rows(Camera *camera, RwMatrix *m)

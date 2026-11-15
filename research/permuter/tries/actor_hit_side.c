@@ -1,4 +1,4 @@
-/* actor_hit_side: decomp-permuter's try (2026-11-14): 46 words differ from the original's, where src/actor_hit_side.c has 51.
+/* actor_hit_side: decomp-permuter's try (2026-11-15): 46 words differ from the original's, where src/actor_hit_side.c has 51.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way)

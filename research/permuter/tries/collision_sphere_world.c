@@ -1,4 +1,4 @@
-/* collision_sphere_world: decomp-permuter's try (2026-11-14): 11 words differ from the original's, where src/collision_sphere_world.c has 43.
+/* collision_sphere_world: decomp-permuter's try (2026-11-15): 11 words differ from the original's, where src/collision_sphere_world.c has 43.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void collision_sphere_world(RwV3d *centre, RwV3d *out, float radius)

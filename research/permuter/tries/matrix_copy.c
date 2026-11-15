@@ -1,4 +1,4 @@
-/* matrix_copy: decomp-permuter's try (2026-11-14): 31 words differ from the original's, where src/matrix_copy.c has 33.
+/* matrix_copy: decomp-permuter's try (2026-11-15): 31 words differ from the original's, where src/matrix_copy.c has 33.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void matrix_copy(void *to, void *from)

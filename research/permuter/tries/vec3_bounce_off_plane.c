@@ -1,4 +1,4 @@
-/* vec3_bounce_off_plane: decomp-permuter's try (2026-11-14): 32 words differ from the original's, where src/vec3_bounce_off_plane.c has 39.
+/* vec3_bounce_off_plane: decomp-permuter's try (2026-11-15): 32 words differ from the original's, where src/vec3_bounce_off_plane.c has 39.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k)

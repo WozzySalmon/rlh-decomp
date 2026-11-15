@@ -1,4 +1,4 @@
-/* creature_dead_fade_step: decomp-permuter's try (2026-11-14): 33 words differ from the original's, where src/creature_dead_fade_step.c has 58.
+/* creature_dead_fade_step: decomp-permuter's try (2026-11-15): 33 words differ from the original's, where src/creature_dead_fade_step.c has 58.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void creature_dead_fade_step(Creature *creature)

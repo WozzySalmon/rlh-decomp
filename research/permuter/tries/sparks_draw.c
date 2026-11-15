@@ -1,10 +1,11 @@
-/* sparks_draw: decomp-permuter's try (2026-11-14): 3 words differ from the original's, where src/sparks_draw.c has 5.
+/* sparks_draw: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/sparks_draw.c has 5.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void sparks_draw(void)
 {
   int end;
   int burst;
+  int new_var;
   Im3DVertex *v;
   int count;
   RwRenderStateSet(7, 2);
@@ -17,7 +18,7 @@ void sparks_draw(void)
   RwRenderStateSet(8, 0);
   gs_reg_set(1, 0);
   burst = (int) spark_bursts;
-  end = burst;
+  end = (new_var = burst);
   end = end + (32 * ((int) (sizeof(SparkBurst))));
   do
   {
@@ -51,5 +52,5 @@ void sparks_draw(void)
   }
   while ((burst += (int) (sizeof(SparkBurst))) < end);
   gs_reg_set(1, 1);
-  RwRenderStateSet(8, 1);
+  RwRenderStateSet(new_var = 8, 1);
 }

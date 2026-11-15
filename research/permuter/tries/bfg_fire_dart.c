@@ -1,4 +1,4 @@
-/* bfg_fire_dart: decomp-permuter's try (2026-11-14): 9 words differ from the original's, where src/bfg_fire_dart.c has 10.
+/* bfg_fire_dart: decomp-permuter's try (2026-11-15): 9 words differ from the original's, where src/bfg_fire_dart.c has 10.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void bfg_fire_dart(Actor *actor)

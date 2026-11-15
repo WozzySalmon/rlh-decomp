@@ -1,4 +1,4 @@
-/* sound_actor_update: decomp-permuter's try (2026-11-14): 29 words differ from the original's, where src/sound_actor_update.c has 57.
+/* sound_actor_update: decomp-permuter's try (2026-11-15): 29 words differ from the original's, where src/sound_actor_update.c has 57.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void sound_actor_update(Actor *actor)

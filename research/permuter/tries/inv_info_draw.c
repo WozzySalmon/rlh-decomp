@@ -1,4 +1,4 @@
-/* inv_info_draw: decomp-permuter's try (2026-11-14): 5 words differ from the original's, where src/inv_info_draw.c has 12.
+/* inv_info_draw: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/inv_info_draw.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void inv_info_draw(void)
@@ -17,7 +17,6 @@ void inv_info_draw(void)
   float step = 0.015f;
   int degrees = 90;
   int count;
-  register int filled asm("$19");
   int i;
   register int j asm("$2");
   font_current = 0;
@@ -66,7 +65,7 @@ void inv_info_draw(void)
       count = (tpl->max_damage - tpl->damage) / 2;
       if (count > 0)
       {
-        filled = (block->damage - tpl->damage) / 2;
+        new_var2 = (block->damage - tpl->damage) / 2;
         for (i = 0; i < count; i++)
         {
           if (i < 8)
@@ -79,7 +78,7 @@ void inv_info_draw(void)
             matrix.pos.y = -0.0095f;
           }
           matrix.pos.x = x0 + (((float) j) * step);
-          if (i < filled)
+          if (i < new_var2)
           {
             ui_model_render(&matrix, model_records[625].clump, 1);
           }
@@ -99,8 +98,8 @@ void inv_info_draw(void)
       if (count > 0)
       {
         matrix.pos.y = -0.05f;
-        filled = (block->capacity - tpl->capacity) / 2;
-        new_var = filled;
+        new_var2 = (block->capacity - tpl->capacity) / 2;
+        new_var = new_var2;
         for (i = 0; i < count; i++)
         {
           matrix.pos.x = x0 + (((float) i) * step);
@@ -124,8 +123,8 @@ void inv_info_draw(void)
       if (count > 0)
       {
         matrix.pos.y = -0.089f;
-        filled = block->burst_limit - tpl->burst_limit;
-        new_var2 = filled;
+        new_var2 = block->burst_limit - tpl->burst_limit;
+        new_var2 = new_var2;
         for (i = 0; i < count; i++)
         {
           matrix.pos.x = x0 + (((float) i) * step);

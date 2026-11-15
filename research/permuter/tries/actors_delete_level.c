@@ -1,4 +1,4 @@
-/* actors_delete_level: decomp-permuter's try (2026-11-14): 36 words differ from the original's, where src/actors_delete_level.c has 45.
+/* actors_delete_level: decomp-permuter's try (2026-11-15): 36 words differ from the original's, where src/actors_delete_level.c has 45.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actors_delete_level(void)

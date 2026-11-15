@@ -1,9 +1,10 @@
-/* health_item_message: decomp-permuter's try (2026-11-14): 18 words differ from the original's, where src/health_item_message.c has 23.
+/* health_item_message: decomp-permuter's try (2026-11-15): 2 words differ from the original's, where src/health_item_message.c has 23.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
   unsigned int *new_var;
+  int new_var2;
   if (data)
   {
     new_var = &((Weapon *) actor)->mode_flags;
@@ -22,9 +23,11 @@ int health_item_message(Actor *actor, Actor *sender, int message, int data, void
     actor_send_message(actor, 0, 0x12, 0, 0);
     return 1;
   }
-  if (message == 0x23)
+  new_var2 = message;
+  if (new_var2 == 0x23)
   {
-    message = 0x20;
+    new_var2 = 0x20;
+    message = new_var2;
   }
-  return item_message(actor, sender, 0x20, data, reply);
+  return item_message(actor, sender, new_var2, data, reply);
 }

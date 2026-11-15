@@ -1,4 +1,4 @@
-/* region_contains_point: decomp-permuter's try (2026-11-14): 2 words differ from the original's, where src/region_contains_point.c has 31.
+/* region_contains_point: decomp-permuter's try (2026-11-15): 2 words differ from the original's, where src/region_contains_point.c has 31.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int region_contains_point(float height, RwV3d *point, int index)

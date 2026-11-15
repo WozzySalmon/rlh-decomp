@@ -1,4 +1,4 @@
-/* world_lights_for_atomic: decomp-permuter's try (2026-11-14): 0 words differ from the original's, where src/world_lights_for_atomic.c has 23.
+/* world_lights_for_atomic: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/world_lights_for_atomic.c has 23.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void world_lights_for_atomic(RwMatrix *inverse, void *sphere, float scale, float inverse_scale)

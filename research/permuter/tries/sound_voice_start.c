@@ -1,4 +1,4 @@
-/* sound_voice_start: decomp-permuter's try (2026-11-14): 56 words differ from the original's, where src/sound_voice_start.c has 57.
+/* sound_voice_start: decomp-permuter's try (2026-11-15): 56 words differ from the original's, where src/sound_voice_start.c has 57.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void sound_voice_start(SoundVoice *v)

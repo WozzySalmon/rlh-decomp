@@ -1,4 +1,4 @@
-/* collision_line_nearest: decomp-permuter's try (2026-11-14): 14 words differ from the original's, where src/collision_line_nearest.c has 49.
+/* collision_line_nearest: decomp-permuter's try (2026-11-15): 14 words differ from the original's, where src/collision_line_nearest.c has 49.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int collision_line_nearest(void *world, RwV3d *from, RwV3d *to, float *out)
