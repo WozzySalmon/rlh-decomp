@@ -1,4 +1,4 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 369 words differ, ours 354 words, original 391; the prologue, the three allocations, the memset and the five-ring loop now follow the words' instruction sequence (the stack offsets differ); the frame ring's four-quadrant corner logic is still a guess (the original tests the angle against three constants and keeps a corner state in a register, which is where ours is 30 words short), and the tail schedules the colour argument differently). Builds the iris
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 369 words differ, ours 378 words, original 391; the prologue, the three allocations, the memset and the five-ring loop now follow the words' instruction sequence (the stack offsets differ); the frame ring's corner rule is the original's (batch r787), and the tail schedules the colour argument differently). Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * the record's +4 float), triangle indices between
  * neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed triangles again for the
@@ -80,21 +80,34 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             float *v = vertices + vertex * 4;
             float *t = uvs + vertex * 2;
 
-            if (angle < 0.7853982f || angle > 5.497787f) {
+            /* The first point of each new sector goes on the square's corner, the rest on the sine or cosine
+             * (verified: the original keeps the last sector in t2 and tests it in each arm, +0x28c..+0x3a4).
+             * The thresholds are 7 and 5 quarter turns (0x40afede0 at +0x26c, 0x407b53d2 at +0x31c; verified). */
+            if (angle < 0.7853982f || angle > 7.0f * 0.7853982f) {
                 z = deform->radius;
-                y = half_y * sin_table[step & TURN_MASK];
+                if (region == 0)
+                    y = half_y * sin_table[step & TURN_MASK];
+                else
+                    y = -half_y;
                 region = 0;
-            } else if (angle < 2.3561945f) {
+            } else if (angle < 3.0f * 0.7853982f) {
                 y = half_y;
-                z = deform->radius * cos_table[step & TURN_MASK];
+                z = deform->radius;
+                if (region == 1)
+                    z = deform->radius * cos_table[step & TURN_MASK];
                 region = 1;
-            } else if (angle < 3.9269907f) {
+            } else if (angle < 5.0f * 0.7853982f) {
                 z = -deform->radius;
-                y = half_y * sin_table[step & TURN_MASK];
+                if (region == 2)
+                    y = half_y * sin_table[step & TURN_MASK];
+                else
+                    y = half_y;
                 region = 2;
             } else {
                 y = -half_y;
-                z = deform->radius * cos_table[step & TURN_MASK];
+                z = -deform->radius;
+                if (region == 3)
+                    z = deform->radius * cos_table[step & TURN_MASK];
                 region = 3;
             }
             v[0] = 0;
