@@ -1,4 +1,5 @@
-/* inv_info_draw 0x178820: the inventory pages' information panel. It places
+/* inv_info_draw 0x178820: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the filled chip count is a plain local that the original keeps in s3 by allocation, not a pinned one (decomp-permuter)).
+ * The inventory pages' information panel. It places
  * the menu's model matrix (a 0.2 scale of a quarter turn about x and y), then
  * for the weapon page shows the weapon's upgrade rows, Damage, Clip and Burst:
  * one chip per two points between the item template's value and its maximum,
@@ -46,9 +47,9 @@ void inv_info_draw(void)
     float step = 0.015f;         /* the chips' spacing */
     int degrees = 90;            /* the rotation, in degrees: the game's steps are 2048 to a turn */
     int count;
-    register int filled asm("$19");   /* the original keeps the filled count in s3 */
     int i;
-    register int j asm("$2");         /* and the merged chip index in v0 */
+    int filled;                  /* the chips filled up to the weapon's own value: s3 in the original */
+    register int j asm("$2");         /* nudge: the original keeps the merged chip index in v0 */
 
     font_current = 0;
     matrix_identity(&matrix);
