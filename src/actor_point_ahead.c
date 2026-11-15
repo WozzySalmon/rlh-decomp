@@ -1,4 +1,4 @@
-/* actor_point_ahead 0x192d00: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 59 words, original 59; the body from the forward copy to the offset multiplies is the original's, but the take path's first forward load and the position loads are scheduled differently: the original loads forward.x inside each arm and position.z in the call's delay slot, ours loads them at the joins, and the address-taken forward leaves from in v1 where the original uses v0).
+/* actor_point_ahead 0x192d00: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since forward.x is loaded inside each arm of the attach test (a float local pinned to $f1), forward is stored directly with a memory asm after the copy, and the position is read x, y, z into locals).
  * The point `distance` ahead of the actor: its forward vector (the attached path point's matrix row at +0x20, else
  * Actor.forward at +0x80) times the distance, added to its position (actor_target_position of the attachment,
  * else Actor.pos). Written through a0 (as a hidden struct-return pointer would be; v0 is not set) (verified from the disassembly).
@@ -13,19 +13,31 @@ void actor_point_ahead(RwV3d *out, Actor *actor, float distance)
     RwV3d offset;
     RwV3d forward;
     RwV3d *from;
-    RwV3d *f;
     RwV3d *position;
+    float pz, py, px;
+    /* nudge: the original loads this x in $f1 (y and z then take $f0 and $f1); no call between its set and its use */
+    register float fx asm("$f1");
 
-    from = actor->attach ? (RwV3d *)((char *)path_point_position(actor->attach) + 32) : &actor->forward;
-    f = &forward;
-    f->x = from->x;
-    f->y = from->y;
-    f->z = from->z;
+    if (actor->attach) {
+        from = (RwV3d *)((char *)path_point_position(actor->attach) + 32);
+        fx = from->x;
+    } else {
+        from = &actor->forward;
+        fx = from->x;
+    }
+    forward.x = fx;
+    forward.y = from->y;
+    forward.z = from->z;
+    /* nudge: stops the multiplies reusing the copied values; the original re-reads forward from the stack */
+    asm volatile("" : "=m"(forward) : "m"(forward));
     offset.x = distance * forward.x;
     offset.y = distance * forward.y;
     offset.z = distance * forward.z;
     position = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-    out->x = point.x = offset.x + position->x;
-    out->y = point.y = offset.y + position->y;
-    out->z = point.z = offset.z + position->z;
+    px = position->x;
+    py = position->y;
+    pz = position->z;
+    out->x = point.x = offset.x + px;
+    out->y = point.y = offset.y + py;
+    out->z = point.z = offset.z + pz;
 }
