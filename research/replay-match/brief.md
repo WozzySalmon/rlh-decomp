@@ -100,6 +100,10 @@ Check these first; each was rediscovered in many batches:
   used. GCC drops an unreferenced local, so keep its slot with `static __inline__ void reserved_block(float *b)
   { (void)b; }` called as `reserved_block(pad);` (skill match-ps2-stack-layout-gcc29, step 5). A plain
   `asm("" : : "m"(pad))` also keeps it but costs two words.
+- A struct parameter passed by value: EE GCC 2.9 copies it into the callee's frame, even when it is `const` and
+  only read. If the original reads it in place through `a0` (with no frame, or no copy), declare a pointer
+  and let the callers pass `&arg`: they already hand over a copy's address, so they keep their words. That is
+  a header proposal (r830, cnd_combine: 49 to 509 words, MATCH, its seven callers unchanged).
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
