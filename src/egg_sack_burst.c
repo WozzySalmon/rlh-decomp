@@ -80,7 +80,7 @@ void egg_sack_burst(Actor *actor)
             d2 = 1.0f;
         amp = (1.0f - d2 / 100.0f) * 0.05f;
         if (0.0f < amp)
-            camera_shake(&game_camera, amp, 0.1f, 0.5f, 1.0f);   /* the 4th float is whatever f15 held (1.0, the floor of d2): inferred */
+            camera_shake(&game_camera, amp, 0.1f, 0.5f, 1.0f);   /* the 4th float is a literal 1.0 (verified: lui at,0x3f80; mtc1 at,$f15 at 0x12ec44) */
     }
 
     hatch = sack->hatch_decl;
