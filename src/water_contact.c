@@ -83,7 +83,7 @@ void water_contact(Actor *water, Actor *other)
             to.x = last->x + moved.x * s;
             to.y = body_pos.y;
             to.z = last->z + moved.z * s;
-            actor_move_body(other, &to);
+            actor_move_body(other, last);   /* the original passes the last position, not `to` (verified: daddu a1,s6 at 0x1e6308, s6 = other+0xe0) */
             reply[0] = 0.0f;
             actor_send_message(other, water, 0x39, (int)reply, 0);
             if (1.5f < reply[0]) {

@@ -95,7 +95,7 @@ void ammo_move_straight(Actor *a)
         return;
     }
 
-    if (!(flags & 0x10000)) {
+    if (!(flags & 0x100000)) {
         if (hit != 4) {
             unsigned char *c1 = (unsigned char *)&S[5];
             unsigned char *c2 = (unsigned char *)&S[6];
@@ -152,7 +152,7 @@ void ammo_move_straight(Actor *a)
                 NORMALISE(S[11]);
                 S[10].v = S[11].v;
                 d = S[11].v.x * S[8].v.x + S[11].v.y * S[8].v.y + S[11].v.z * S[8].v.z;
-                if (0.866025388240814f < d) {
+                if (0.866f < d) {
                     S[8].v = S[11].v;
                     r->velocity.x = S[11].v.x * r->speed;
                     r->velocity.y = S[11].v.y * r->speed;

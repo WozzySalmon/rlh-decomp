@@ -37,7 +37,7 @@ void egg_sack_burst(Actor *actor)
         v2.v.x = 0.0f; v2.v.y = 0.5f; v2.v.z = 0.0f; v2.pad = 0.0f;
         v3.v.x = 0.0f; v3.v.y = 0.0f; v3.v.z = 0.0f; v3.pad = 0.0f;
         p2 = pos;
-        explosion_spawn(radius, 0.33333334f, 1.0f, &p2.v, 0, &v1.v, &v2.v,
+        explosion_spawn(radius, 0.333f, 1.0f, &p2.v, 0, &v1.v, &v2.v,
                         *(unsigned int *)egg_burst_colour_a, *(unsigned int *)egg_burst_colour_b, &v3.v, 0, 0);
     }
     actor_sound_stop(sack->sound, 0.0f);

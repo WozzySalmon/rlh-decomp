@@ -52,7 +52,7 @@ void body_collide_walls(Body *b)
     from.y = b->frame->pos.y + b->offset.y;
     from.z = b->frame->pos.z + b->offset.z;
     y = b->pos.y;
-    point = b->actor->attach ? &path_point_position(b->actor->attach)->pos : &b->actor->up;
+    point = b->actor->attach ? &path_point_position(b->actor->attach)->up : &b->actor->up;
     to = *point;
     top = 0.0f < to.y ? y + b->step : y - b->step;
     hit = collision_sweep_world(&from, &body_walls, &to, b->sweep_flag != 0, b->travel, y, top);

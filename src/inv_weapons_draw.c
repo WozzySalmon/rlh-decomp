@@ -63,11 +63,11 @@ void inv_weapons_draw(void)
                 dx = t * -0.15f;
             }
             if (i == 2) {
-                dx = inventory_menu.weapon_slide * -0.043f;
+                dx = inventory_menu.weapon_slide * -0.042999998f;
                 centre = side + (side - centre) * (-1.0f - inventory_menu.weapon_slide);
             }
             if (i == 1) {
-                dx = inventory_menu.weapon_slide * -0.043f;
+                dx = inventory_menu.weapon_slide * -0.042999998f;
                 side = centre - (side - centre) * (-1.0f - inventory_menu.weapon_slide);
             }
         } else if (0.0f < inventory_menu.weapon_slide) {
@@ -79,11 +79,11 @@ void inv_weapons_draw(void)
                 dx = inventory_menu.weapon_slide * -0.15f;
             }
             if (i == 2) {
-                dx = inventory_menu.weapon_slide * 0.043f;
+                dx = inventory_menu.weapon_slide * 0.042999998f;
                 centre = side + (centre - side) * (1.0f - inventory_menu.weapon_slide);
             }
             if (i == 3) {
-                dx = inventory_menu.weapon_slide * 0.043f;
+                dx = inventory_menu.weapon_slide * 0.042999998f;
                 side = centre - (centre - side) * (1.0f - inventory_menu.weapon_slide);
             }
         }

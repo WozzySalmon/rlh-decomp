@@ -48,7 +48,7 @@ void shadow_draw_blob(Actor *actor)
     if (actor->flags & 0x60000)
         return;
     if (bitmap_slots[53] == 0) {
-        bitmap_slot_load_default("s_circle.bmp", "s_circle.bmp", 53);
+        bitmap_slot_load_default("circle.bmp", "circle.bmp", 53);
         if (bitmap_slots[53] == 0)
             return;
     }
