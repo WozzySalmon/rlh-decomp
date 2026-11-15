@@ -184,7 +184,7 @@ int actor_turn(Player *p, int flags);                   /* 0x13d570 */
 void actor_rotate_y(Actor *actor, int steps);           /* 0x110040 */
 void player_fine_move(Player *p, int flags);            /* 0x13d320 */
 Actor *player_find_lock_target(Player *p, Actor *prefer, int mode, int flag);   /* 0x13b060 */
-int player_fire_button_state(void);                     /* 0x13b040 */
+int player_fire_button_state(Player *p);                /* 0x13b040 */
 void player_scope_camera_end(void);                     /* 0x13cf80 */
 float heading_step_down(float from, float to, float rate);   /* 0x13d408 */
 float heading_step_up(float from, float to, float rate);     /* 0x13d4b0 */
