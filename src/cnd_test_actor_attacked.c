@@ -20,5 +20,5 @@ int cnd_test_actor_attacked(Actor *actor, int *args)
     t.w[9] = args[12];
     t.w[10] = cnd_eval_attacked(actor, (Actor *)args[13]);
     arg = t;
-    return cnd_combine(arg) ? args[14] : args[15];
+    return cnd_combine(&arg) ? args[14] : args[15];
 }

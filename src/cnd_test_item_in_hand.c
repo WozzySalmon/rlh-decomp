@@ -1,4 +1,4 @@
-/* cnd_test_item_in_hand 0x1c8538: byte for byte the original's (match_check.py: MATCH, 2026-11-12, straight-line as the original is: memset the terms, the six terms unrolled, and the copy through the by-value argument left to the source (cnd_test_actor_attacked's shape)).
+/* cnd_test_item_in_hand 0x1c8538: byte for byte the original's (match_check.py: MATCH, 2026-11-12, straight-line as the original is: memset the terms, the six terms unrolled, and the copy handed to cnd_combine left to the source (cnd_test_actor_attacked's shape)).
  * The item-in-hand condition. Six terms
  * from cnd_eval_item_in_hand(actor, args[...], args[...]) (words +0x08/+0x0c,
  * +0x14/+0x18, ... stride 3, the third the operator), combined by
@@ -25,5 +25,5 @@ int cnd_test_item_in_hand(Actor *actor, int *args)
     t.w[9] = args[16];
     t.w[10] = cnd_eval_item_in_hand(actor, args[17], args[18]);
     arg = t;
-    return cnd_combine(arg) ? args[0x13] : args[0x14];
+    return cnd_combine(&arg) ? args[0x13] : args[0x14];
 }

@@ -8,7 +8,7 @@
 
 int cnd_test_actor_health(Actor *actor, int *args)
 {
-    CndTermsRaw u;   /* the by-value copy cnd_combine takes (declared first: the original has it below t) */
+    CndTermsRaw u;   /* the copy handed to cnd_combine (declared first: the original has it below t) */
     CndTermsRaw t = {{0}};
 
     t.w[0] = cnd_eval_health(actor, args[2], args[3]);
@@ -23,5 +23,5 @@ int cnd_test_actor_health(Actor *actor, int *args)
     t.w[9] = args[16];
     t.w[10] = cnd_eval_health(actor, args[17], args[18]);
     u = t;
-    return cnd_combine(u) ? args[0x13] : args[0x14];
+    return cnd_combine(&u) ? args[0x13] : args[0x14];
 }
