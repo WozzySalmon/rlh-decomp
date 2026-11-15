@@ -88,6 +88,11 @@ Check these first; each was rediscovered in many batches:
   all in one block with no call inside; write the second pair's products in reverse order (a before c). That
   gives the original's 13 words, registers included (verified: r815, fx_pipeline_node_render +0x4f8; the code
   and the vector quad's load order are in research/replay-match/results/r815.md, Lessons).
+- **The owner, 2026-11-15:** in this float-quad pack block only (the 13 colour/vector pack sites), the four
+  `mul.s` may go inside the block's asm with the `mfc1`/`pexew`/`ppacw`, as one asm block, because the
+  original's own source evidently was one (the same registers and load order at every site; with the `mul.s`
+  in C the four `lbu`/`mtc1`/`cvt.s.w` groups can't come out in the original's order: rpack1). Everywhere else,
+  pasting the original's instructions as asm stays banned.
 - The original `jal`s and then returns through one shared epilogue, where ours ends `call(); return;` with a
   tail call (`j`) and a full epilogue of its own: a local array the code takes the address of turns tail calls
   off for the whole function (r808, player_aim_and_fire: with the original's `float tmp[6]`, one epilogue and
