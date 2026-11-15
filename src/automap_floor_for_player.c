@@ -1,4 +1,4 @@
-/* automap_floor_for_player 0x164358: which automap floor the player is on, from the game state (0xd-0x42, a jump table) and the player's height y: each state has its own height bands (ladders of thresholds in world units); heights in no band, and other states, keep the floor in view (automap_floor_index). Compared as doubles, as the original does (verified from the disassembly; the bands' meaning inferred). */
+/* automap_floor_for_player 0x164358: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since batch r771: MATCH with automap_floor_index built as AT_ABS). Which automap floor the player is on, from the game state (0xd-0x42, a jump table) and the player's height y: each state has its own height bands (ladders of thresholds in world units); heights in no band, and other states, keep the floor in view (automap_floor_index). The height is a float, converted for each test: the bands compare against double constants, except state 0x42's first band, a single-precision test against 256 (verified from the disassembly; the bands' meaning inferred). Two bands test the negation of the complement, !(y < 252.0) and !(y > 255.0), which is the original's own form. */
 #include "automap.h"
 #include "gameplay.h"
 #include "attach.h"
@@ -6,20 +6,20 @@
 
 int automap_floor_for_player(void)
 {
-    Actor *player = controlled_actor;
     int result = automap_floor_index;
+    Actor *player = controlled_actor;
     RwV3d *position;
-    double y;
+    float y;
 
     if (player->attach != 0)
         position = actor_target_position(player->attach);
     else
         position = &player->pos;
-    y = (double)position->y;
+    y = position->y;
 
     switch (game_state) {
-    case 0x0d: case 0x20: case 0x2d: case 0x33:
-        result = y <= 255.0;
+    case 0x2f:
+        result = !(y < 252.0);
         break;
     case 0x17:
         if (y < 260.0)
@@ -28,6 +28,9 @@ int automap_floor_for_player(void)
             if (y < 270.0)
                 result = 1;
         }
+        break;
+    case 0x0d: case 0x20: case 0x2d: case 0x33:
+        result = !(y > 255.0);
         break;
     case 0x21: case 0x23:
         result = y > 254.5;
@@ -55,9 +58,6 @@ int automap_floor_for_player(void)
         else if (y > 258.0) result = 9;
         else if (y > 236.0) result = 10;
         break;
-    case 0x2f:
-        result = y >= 252.0;
-        break;
     case 0x39:
         if (y < 253.0)
             result = 0;
@@ -68,7 +68,7 @@ int automap_floor_for_player(void)
         result = y < 254.0;
         break;
     case 0x42:
-        if (y <= 256.0)
+        if (y <= 256)
             result = 0;
         else
             result = y < 265.0 ? 1 : 2;

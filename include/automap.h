@@ -77,7 +77,7 @@ extern int automap_room_id AT(0x2e1838);          /* the room the player is in; 
 extern float automap_pan_x AT(0x2e183c);          /* world units (verified) */
 extern float automap_pan_y AT(0x2e1840);
 extern int automap_opened AT_ABS(0x2e1844);           /* set by automap_open (verified) */
-extern int automap_floor_index AT(0x2e184c);      /* the floor in view (verified) */
+extern int automap_floor_index AT_ABS(0x2e184c);      /* the floor in view (verified) */
 extern AutomapFloor *automap_floor AT(0x2e1850);  /* &automap_floors[automap_floor_index] (verified) */
 
 /* Lists (the saved records): a count and a head node; a node holds a data
