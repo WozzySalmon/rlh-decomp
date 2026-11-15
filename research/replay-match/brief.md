@@ -70,6 +70,10 @@ Check these first; each was rediscovered in many batches:
 - **A `memset` the original calls (a real `jal memset`)** may need its target passed through a pointer local
   (2026-11-14, batch r743, `hud_minigame_draw`: `unsigned char *black_colour = black.c; memset(black_colour, ...)`,
   worth 139 words; verified). Given the array directly, cc1 expands a short memset into stores.
+- **Two identical switch cases that the original keeps apart** get merged by cc1 (the function comes out short and
+  every later word shifts). An empty `asm volatile("" ::: "memory");` inside one of them stops the merge and emits no
+  code (2026-11-14, batch r756, `screen02_input`: 103 to 8 words; verified). A shared tail the cases `goto` may
+  belong inside the switch body, after the last case, not after the switch.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
