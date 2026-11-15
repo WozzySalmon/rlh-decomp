@@ -1,44 +1,54 @@
-/* ingame_menu_journal_tab_draw 0x16ae98: the journal page: its models (the first two fade to 0x40, the third to full; models
+/* ingame_menu_journal_tab_draw 0x16ae98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the page is read through menu_page_models[5], its labels through menu_automap_texts[90] with a pen pointer 8 bytes into each line, and the colours are this file's own gp data (decomp-permuter)).
+ * The journal page: its models (the first two fade to 0x40, the third to full; models
  * 0x194 and 0x17f are drawn at their own places on an identity matrix, the others on the view), then the labels: the first
- * dim, the rest bright (verified from the disassembly). */
+ * dim, the rest bright (verified from the disassembly). The page's lists are the 100th model and the 90th text of the
+ * automap page's tables (the pages' tables are one array: 20 models 0xe0 bytes and 6 texts 12 bytes apart; the game indexes
+ * it so). The pen loop steps a pointer 8 bytes into each 12-byte line record (verified from the words: the string loads at
+ * -8, x at -4 and y at 0 from it), as ingame_menu_goals_tab_draw's does. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
+
+/* The two label colours are this file's own gp-relative data here (the game reaches them as addiu a0,gp). */
+OWN(0x40fcc8, unsigned char text_colour_bright[4]);
+OWN(0x40fcc0, unsigned char text_colour_dim[4]);
+
+#define JOURNAL_MODEL(i) ({ MenuPageModel *p_ = menu_page_models[0] + (i); p_[100].model; })
 
 void ingame_menu_journal_tab_draw(MenuView *view)
 {
     RwMatrix place;
+    int page;   /* nudge: the journal page's number, assigned inside the loop test; it makes the bottom test's addu put
+                 * index*224 first, as the original does (as ingame_menu_goals_tab_draw's page number) */
     int i = 0;
-    MenuPageText *line;
+    unsigned char *pen;
 
     matrix_identity(&place);
-    if (menu_journal_models[0].model != 0) {
-        do {
-            int id;
+    while (menu_page_models[page = 5][i].model != 0) {
+        int id;
 
-            if (i < 2)
-                menu_model_alpha_fade(menu_journal_models[i].model, 64, 25);
-            else if (i == 2)
-                menu_model_alpha_fade(menu_journal_models[2].model, -1, 25);
-            id = menu_journal_models[i].model;
-            if (id == 0x194) {
-                place.pos.y = 0.07f;
-                place.pos.z = -0.44f;
-                ui_model_render(&place, MODEL_CLUMP(0x194), 1);
-            } else if (id == 0x17f) {
-                place.pos.x = -0.055f;
-                place.right.x = 1.22f;
-                place.pos.y = 0.0f;
-                ui_model_render(&place, MODEL_CLUMP(0x17f), 1);
-            } else {
-                ui_model_render(view, MODEL_CLUMP(id), 1);
-            }
-            i++;
-        } while (menu_journal_models[i].model != 0);
+        if (i < 2)
+            menu_model_alpha_fade(JOURNAL_MODEL(i), 64, 25);
+        else if (i == 2)
+            menu_model_alpha_fade(menu_page_models[5][2].model, -1, 25);
+        id = JOURNAL_MODEL(i);
+        if (id == 0x194) {
+            place.pos.y = 0.07f;
+            place.pos.z = -0.44f;
+            ui_model_render(&place, MODEL_CLUMP(0x194), 1);
+        } else if (id == 0x17f) {
+            place.pos.x = -0.055f;
+            place.right.x = 1.22f;
+            place.pos.y = 0.0f;
+            ui_model_render(&place, MODEL_CLUMP(0x17f), 1);
+        } else {
+            ui_model_render(view, (model_records + id)->clump, 1);
+        }
+        i++;
     }
-    if (menu_journal_texts[0].text == 0)
-        return;
     i = 0;
-    line = menu_journal_texts;
+    if (menu_automap_texts[90].text == 0)
+        return;
+    pen = (unsigned char *)&menu_automap_texts[90] + 8;
     do {
         font_current = 0;
         text_set_clip(10, 10, 438, 630);
@@ -46,8 +56,8 @@ void ingame_menu_journal_tab_draw(MenuView *view)
         if (i <= 0)
             text_set_colour(text_colour_dim);
         i++;
-        text_from_fb_x(line->x, line->y);
-        text_layout(line->text, 0, 0, 0, 0, 1.0f);
-        line++;
-    } while (line->text != 0);
+        text_from_fb_x(*(short *)(pen - 4), *(short *)pen);
+        text_layout(*(char **)(pen - 8), 0, 0, 0, 0, 1.0f);
+        pen += 12;
+    } while (*(char **)(pen - 8) != 0);
 }
