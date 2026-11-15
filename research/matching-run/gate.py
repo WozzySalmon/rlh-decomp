@@ -49,7 +49,9 @@ What `check` fails on (everything the round's README sections had the lead check
   --lead, Markdown files (README.md, HANDOFF.md, research/**.md) too;
 - a replay-checked file (no `match_check.py` in it) whose built code changed (`linkhash.py`), or a new one, unless
   `gate.py swap` found it SAME as it is now; or any BROKEN file;
-- a file that matched and doesn't now, or a changed file further off than before (WORSE);
+- a file that matched and doesn't now, or a changed file further off than before (WORSE), unless the lead's
+  header change (--lead) or behaviour fix (--lead --behaviour-fix) caused it and the file's first line gives the
+  new count;
 - a first line that says MATCH or NO MATCH wrongly, or, in a changed file, gives the wrong count or leaves the
   verdict's parenthesis open;
 - a changed src file in a batch with no results file (its helper didn't finish: `restore-unfinished`), but not with
@@ -354,7 +356,7 @@ def swap(files):
     return r.returncode
 
 
-def check(commit, model, lead=None, full=False):
+def check(commit, model, lead=None, full=False, behaviour_fix=False):
     try:
         state = json.load(open(os.path.join(SNAP, "state.json")))
     except FileNotFoundError:
@@ -495,7 +497,10 @@ def check(commit, model, lead=None, full=False):
             # A lead's header change may cost a non-matching file a few words (2026-11-12, batch r103's
             # particle_burst_add order): allowed only with --lead, a changed header, and the file's own first
             # line already giving the new count, so the cost is written down where the file is.
-            if s == "WORSE" and f in src_changed and lead and inc_changed \
+            # A lead's behaviour fix (a constant or a step our C had wrong, verified against the original) may
+            # cost a non-matching file a few words too (2026-11-14, batch r761's particle_missile_exhaust): allowed
+            # with --lead and --behaviour-fix, on the same terms.
+            if s == "WORSE" and f in src_changed and lead and (inc_changed or behaviour_fix) \
                     and first_line_claim(f) == ("NO MATCH", a[1]):
                 print(f"  (allowed with --lead: {key} is {a[1] - b[1]} words further off, as its first line says)")
             elif s == "WORSE" and f in src_changed:
@@ -1004,7 +1009,7 @@ if __name__ == "__main__":
     elif cmd == "check":
         model = os.environ.get("GATE_MODEL", "DeepSeek V4.1 Flash")
         lead = rest[rest.index("--lead") + 1] if "--lead" in rest else None
-        sys.exit(check("--commit" in rest, model, lead, "--full" in rest))
+        sys.exit(check("--commit" in rest, model, lead, "--full" in rest, "--behaviour-fix" in rest))
     elif cmd == "self":
         sys.exit(self_check(rest))
     elif cmd == "batch":
