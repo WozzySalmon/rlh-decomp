@@ -74,6 +74,12 @@ Check these first; each was rediscovered in many batches:
   every later word shifts). An empty `asm volatile("" ::: "memory");` inside one of them stops the merge and emits no
   code (2026-11-14, batch r756, `screen02_input`: 103 to 8 words; verified). A shared tail the cases `goto` may
   belong inside the switch body, after the last case, not after the switch.
+- **A colour argument masked with a 64-bit 0xffffffff** (`addiu v0,zero,-1; dsrl32 v0,v0,0; and` before a call, after a
+  4-byte copy and `lw`) is a 4-byte struct passed by value, even when the callee's own code (and our header) take a
+  word. Keep the header and call through a cast at that call site: `typedef struct { unsigned char c[4]; } Rgba4;`
+  in the .c file and `((void (*)(..., Rgba4, ...))explosion_spawn)(...)`. Verified 2026-11-14, batch r803
+  (`weapon_shot_trail`: the exact words for `explosion_spawn` and `beam_create`). The callers of `explosion_spawn`
+  (`vermin_explode`, `creature_self_destruct`, `creature_death_blast`, `ammo_detonate`, `egg_sack_burst`) need it.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
