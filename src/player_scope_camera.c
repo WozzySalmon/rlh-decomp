@@ -171,7 +171,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
     missile_bob_count = i + 1;
     missile->flags |= 0x2000000;
     missile->pos.x = cam[0];
-    cam[1] = missile_floor + missile_hover + sin_table[(int)((float)i * 0.20943952f * 2048.0f / 6.2831855f) & 0x7ff] * 0.1f;
+    cam[1] = missile_floor + missile_hover + sin_table[(int)((float)i * 0.20943953f * 2048.0f / 6.2831855f) & 0x7ff] * 0.1f;   /* 0.20943953f: the original loads 0x3e567751 at 0x13c3fc (verified; was 0.20943952f, one bit low) */
     missile->pos.y = cam[1];
     missile->pos.z = cam[2];
     camera_place_at_point(&game_camera, (RwV3d *)cam);
