@@ -1,4 +1,4 @@
-/* bfg_fire_dart 0x106b50: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 125 words, original 125, from +0x74; the stack layout, calls, constants and the record stores match; the pointer to the forward vector is in $v1 where the original uses $v0, which also moves the address register of the VU0 copy, and the up vector's setup is scheduled before the forward vector's y and z copies where the original keeps those copies together. The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the original's allocation puts it in, and nothing else made the compiler keep it (no instruction is pasted)).
+/* bfg_fire_dart 0x106b50: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since one pointer local holds the forward vector and then the unit vector, and an empty asm (a compiler nudge, no instruction) keeps the up vector's setup after the forward vector's y and z copies). The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the original's allocation puts it in (no instruction is pasted).
  * Fires one dart burst (mode 1) when the charge is at least 1 / (the int at data +0x2c): aims along the forward axis
  * (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
  * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that
@@ -64,18 +64,21 @@ void bfg_fire_dart(Actor *actor)
         direction.x = x;
         direction.y = v->y;
         direction.z = v->z;
+        /* nudge: keeps the up vector's setup (and its 1.0f) after the forward vector's y and z copies, as the original schedules it */
+        asm volatile("" ::: "memory");
+        v = &unit;
         set_vec(&up, 0.0f, 1.0f, 0.0f);
         direction.y = 0.0f;
         {
-            RwV3d *u = &unit;
+            RwV3d *u = v;
 
             u->x = direction.x;
             u->y = direction.y;
             u->z = direction.z;
         }
-        unit_vector(&unit);
+        unit_vector(v);
         {
-            RwV3d *u = &unit;
+            RwV3d *u = v;
 
             direction.x = u->x;
             direction.y = u->y;
