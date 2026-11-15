@@ -1,7 +1,7 @@
-/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 442 words differ, ours 570 words, original 577; the head's copy, the dispatch and phase 3's shape now match; left: the register assignment (ours keeps fwd in registers where the original reloads 16/20/24(sp), and s3/s5 differ from the original's r and out) and the order of independent stores inside phases 0, 2 and 3, where ours is 7 words shorter). the step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from the words, meanings inferred):
+/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 441 words differ, ours 570 words, original 577; the head's copy, the dispatch and phase 3's shape now match; left: the register assignment (ours keeps fwd in registers where the original reloads 16/20/24(sp), and s3/s5 differ from the original's r and out) and the order of independent stores inside phases 0, 2 and 3, where ours is 7 words shorter). the step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from the words, meanings inferred):
  *  0 approach: steer at the tangent point AMMO_AIM_POINT (the point heading + 10 x forward leads to), step = unit direction x speed / 30, turning the model when flag 0x100; once the point is within 1 unit in x and z, phase 1.
  *  1 circle the homing target (record +0x94) at the average of its radius floats (+0x14, +0x18) on its centre, height from +0x1c, +0x20; then, if the real target (AMMO_TARGET) is within 30 degrees ahead (cos 0.866) and the line to it is clear of the world, phase 2 and the closest distance resets.
- *  2 attack: ammo_steer_to_target's step; within 15 units and heading within 0.9995 of the target, phase 3; and while it is closing keeps the closest distance, ending its life (life_frames = 0) once within the record's f30 and receding.
+ *  2 attack: ammo_steer_to_target's step; within 15 units and heading within 0.999 of the target (cos, the original's 0x3f7fbe77 at 0x14ce94), phase 3; and while it is closing keeps the closest distance, ending its life (life_frames = 0) once within the record's f30 and receding.
  *  3 dive: speed grows by 1/30 of itself per update, straight along the heading; the same closest-distance end test.
  * Other values leave the step unset. */
 #include "ammo.h"
@@ -229,7 +229,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         u.x = e.x;
         u.y = pe->y;
         u.z = pe->z;
-        if (0.8660254f < fwd.x * u.x + fwd.y * u.y + fwd.z * u.z) {
+        if (0.866f < fwd.x * u.x + fwd.y * u.y + fwd.z * u.z) {
             if (!collision_line_hits_world(world_sections[31].world, &pos, &w)) {
                 AMMO_ACTOR_0X270(ammo) = 2;
                 homing_closest_distance = 1e37f;
@@ -273,7 +273,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         w.x = p->x;
         w.y = p->y;
         w.z = p->z;
-        if (dist < 15.0f && 0.9995f < t.x * w.x + t.y * w.y + t.z * w.z)
+        if (dist < 15.0f && 0.999f < t.x * w.x + t.y * w.y + t.z * w.z)
             AMMO_ACTOR_0X270(ammo) = 3;
         if (dist < r->f30 && homing_closest_distance < dist)
             r->life_frames = 0;
