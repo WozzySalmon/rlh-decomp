@@ -179,7 +179,7 @@ void boss57_melee_phase(Creature *creature)
             dir.z = dir.z / len;
             dot = fwd.x * dir.x + fwd.y * dir.y + fwd.z * dir.z;
             in_reach = 0;
-            if (len < range && 0.7071f < dot)
+            if (len < range && 0.707f < dot)
                 in_reach = 1;
             if (in_reach) {
                 hit.damage = (int)(creature->gun_damage_scale * 60.0f + 0.5f);

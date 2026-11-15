@@ -137,7 +137,7 @@ float collision_segment_box_entry(Actor *box, RwV3d *from, RwV3d *to, RwV3d *hit
 
     if (!found[0] && !found[1] && !found[2] && !found[3])
         return 0.0f;
-    best = 1000000.0f;
+    best = 999999.0f;   /* the original's 0x497423f0 (verified: lui at 0x1a92d8) */
     for (i = 0; i < 4; i++) {
         if (found[i] && t[i] < best)
             best = t[i];
