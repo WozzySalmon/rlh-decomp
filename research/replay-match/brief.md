@@ -109,6 +109,10 @@ Check these first; each was rediscovered in many batches:
   only read. If the original reads it in place through `a0` (with no frame, or no copy), declare a pointer
   and let the callers pass `&arg`: they already hand over a copy's address, so they keep their words. That is
   a header proposal (r830, cnd_combine: 49 to 509 words, MATCH, its seven callers unchanged).
+- A file-local helper that the original has no `jal` to is inlined: make it `static __inline__` (EE GCC 2.9
+  inlines only those; plain `static` stays a call). Found again and again on 2026-11-15 (r780, r819, r828, r832,
+  r847, r853: body_pair_push_vector went 450 to 600 of its 676 words on this alone). An `abs.s` in the
+  original is `__builtin_fabsf(x)`.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
