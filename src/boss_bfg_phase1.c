@@ -1,4 +1,4 @@
-/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 304 words differ (300 before its distance asm got a separate output register, 2026-11-09), ours 765 words, original 767; the states, calls, constants, frame layout and block order match, and so does most of the code; what differs is the scheduling of the loads of the other files' globals (the original hoists them above the stores of the position copies), the register of a few temporaries (reply words and cfc2 results go to v0 in the original), the negated-axis copy of state 19, and the order of the two operand stores of the VU0 distance).
+/* boss_bfg_phase1 0x10cdf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each VU0 block reaches its frame slot in the register the original uses (the distance's cfc2 result is tied to the t pointer and the slot is read through v0/v1, the length slot pointers are pinned to v0 in state 19 and a1 in state 39, the normalize slot to v0), the state 19 frame test keeps 17 in one register (a named clip constant), the axis copy's three loads are held before the negations by an empty volatile asm, and last_pos is stored through a pointer).
  * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -34,25 +34,28 @@ OWN(0x40f5b8, Actor *boss_shield);
 OWN(0x40f5b0, Actor *boss_bfg_target);
 OWN(0x40f5bc, float boss_bfg_side);
 
-/* The original's locals are one 0xa0-byte frame: 16-byte vector slots, then the words of the messages (verified:
- * the offsets of the disassembly). */
+/* The original's locals are one 0xe0-byte frame (sp -= 224): 16-byte vector slots, then the words of the messages
+ * (verified: the offsets of the disassembly). */
 #define V(off) ((RwV3d *)((char *)frame + (off)))
 
 /* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned array t, the
  * second four floats on (verified: the original stores both through one base register). */
 static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
 {
+    register float *pa asm("$2");   /* nudge: the original reaches t and t+4 through v0 and v1 (verified: lqc2 0(v0),
+                                       lqc2 0(v1)) and the reloads of the copied words need the pin (vu0a study) */
     float *tb = t + 4;
     float r;
-    int q;   /* the root's bits on their way to the FPU (a separate output: "+r" on t made GCC 2.9's reload fail
-                in the normal build when the header text above it changed, 2026-11-09) */
+    int q;   /* the root's bits on their way to the FPU, tied to t's register (the original's cfc2 v0: v0 is the
+                freed t base there) */
 
+    pa = t;
     s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
     s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
-    t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
+    pa[0] = s0->x; pa[1] = s0->y; pa[2] = s0->z;
+    pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
     __asm__ __volatile__(
-        "lqc2 $vf4, 0(%2)\n\t"
+        "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%3)\n\t"
         "vsub.xyz $vf5, $vf5, $vf4\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -62,16 +65,56 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
         "vwaitq\n\t"
         "cfc2 %1, $vi22\n\t"
         "mtc1 %1, %0"
-        : "=f"(r), "=&r"(q) : "r"(t), "r"(tb) : "memory");
+        : "=f"(r), "=r"(q) : "1"(pa), "r"(tb) : "memory");
     return r;
 }
 
-static __inline__ float length_slots(RwV3d *v, RwV3d *t)
+/* The same distance, for state 39: there the original's a->x load lands in f0 (in states 19 and 23 it is f3 or
+ * f0 of another block's allocation), so this site pins the value; everything else is as above. */
+static __inline__ float distance_slots_f0(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
+{
+    register float *pa asm("$2");   /* nudge: the original reaches t and t+4 through v0 and v1 (verified: lqc2 0(v0),
+                                       lqc2 0(v1)) and the reloads of the copied words need the pin (vu0a study) */
+    float *tb = t + 4;
+    float r;
+    register float ax asm("$f0");   /* nudge: the a->x value, in the register the original loads it into here */
+    int q;   /* the root's bits on their way to the FPU, tied to t's register (the original's cfc2 v0: v0 is the
+                freed t base there) */
+
+    pa = t;
+    ax = frame_a->x;
+    s0->x = ax; s0->y = frame_a->y; s0->z = frame_a->z;
+    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
+    pa[0] = ax; pa[1] = s0->y; pa[2] = s0->z;
+    pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=r"(q) : "1"(pa), "r"(tb) : "memory");
+    return r;
+}
+
+/* maths.h's vu0_vec3_length with the point copied into the aligned slot t: the first store folds to sp, the
+ * other two go through the slot's address (verified: swc1 (sp), 4(reg), 8(reg) with the z source reloaded). The
+ * original reaches that address through a different register in each place it uses the block, so each place has its
+ * own copy pinned: v0 in state 19 (this one, whose cfc2 then reuses v0), a1 in state 39 (the next). A plain pointer
+ * local folds all three stores to sp offsets. */
+static __inline__ float length_slots_v0(RwV3d *v, RwV3d *t)
 {
     float r;
-    RwV3d *tt = t;
+    int q;   /* the root's bits on their way to the FPU: a separate output, so cfc2 gets v0 (the original's) */
+    register RwV3d *tt asm("$2");   /* nudge: the slot's address, in the register the original keeps it in */
 
-    t->x = v->x; t->y = v->y; t->z = v->z;
+    tt = t;
+    tt->x = v->x; tt->y = v->y; tt->z = v->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%1)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -81,14 +124,42 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
         "vwaitq\n\t"
         "cfc2 %1, $vi22\n\t"
         "mtc1 %1, %0"
-        : "=f"(r), "+r"(tt) : : "memory");
+        : "=f"(r), "=r"(q) : "1"(tt) : "memory");
+    return r;
+}
+
+/* The state 39 copy of the length above: the slot's address is in a1 there, and the cfc2 result in v0 (a1 is a
+ * separate output, not tied to the slot pointer). */
+static __inline__ float length_slots_a1(RwV3d *v, RwV3d *t)
+{
+    float r;
+    int q;   /* the root's bits on their way to the FPU: a separate output, so cfc2 gets v0 (the original's) */
+    register RwV3d *tt asm("$5");   /* nudge: the slot's address, in the register the original keeps it in */
+
+    tt = t;
+    tt->x = v->x; tt->y = v->y; tt->z = v->z;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=&r"(q) : "r"(tt) : "memory");
     return r;
 }
 
 /* v normalized through the aligned slot t (copied there, scaled on VU0, copied back) */
 static __inline__ void normalize_slots(RwV3d *v, RwV3d *t)
 {
-    t->x = v->x; t->y = v->y; t->z = v->z;
+    register RwV3d *tt asm("$2");   /* nudge: a pinned pointer, or the stores and the read-back fold to sp offsets
+                                       (verified: the original stores 64(sp) then 4(v0)/8(v0) and reads 64(sp) then
+                                       4(v0)/8(v0), with v0 the slot's address) */
+
+    tt = t;
+    tt->x = v->x; tt->y = v->y; tt->z = v->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%0)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -99,8 +170,8 @@ static __inline__ void normalize_slots(RwV3d *v, RwV3d *t)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)"
-        : : "r"(t) : "memory");
-    v->x = t->x; v->y = t->y; v->z = t->z;
+        : : "r"(tt) : "memory");
+    v->x = tt->x; v->y = tt->y; v->z = tt->z;
 }
 
 static __inline__ RwV3d *position_of(Actor *a)
@@ -138,10 +209,13 @@ int boss_bfg_phase1(Creature *creature)
     done = 0;
     m_weapon = 0;
     switch (*(unsigned int *)(block + 0xf0)) {
-    case 0:
+    case 0: {
+        Actor *weapon = *(Actor **)(block + 0x74);
+
         *(int *)(block + 0xf0) = 16;
         boss_bfg_target = controlled_actor;
-        send_message(*(Actor **)(block + 0x74), self, 141, (int)&m_weapon, 0);
+        send_message(weapon, self, 141, (int)&m_weapon, 0);
+        }
         /* fall through */
     case 16:
         if ((float)ACTOR_HEALTH(self) < (float)*(unsigned int *)(block + 0x18) * 0.667f) {
@@ -176,8 +250,11 @@ int boss_bfg_phase1(Creature *creature)
         break;
     case 19: {
         int frame_no = actor_clip_frame(self);
+        float ny;
+        int clip = 17;   /* the original keeps 17 in one register for both tests (li v1,17 / bne v0,v1 /
+                            slt v0,v1,v0), which a constant written twice does not give */
 
-        if (frame_no == 17) {
+        if (frame_no == clip) {
             send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
             COPY_POS(0, self);
             COPY_POS(16, boss_bfg_target);
@@ -185,17 +262,30 @@ int boss_bfg_phase1(Creature *creature)
             V(32)->y = 0.0f;
             V(32)->z = V(16)->z - V(0)->z;
             if (self->attach) {
+                register float nz asm("$f0"), nx asm("$f1"), py asm("$f2");   /* nudge: the original's three loads
+                        land in f0 (z), f1 (x) and f2 (y) and are all negated before the stores */
+
                 p = (RwV3d *)path_point_position(self->attach);
-                V(48)->z = -p->z; V(48)->x = -p->x; V(48)->y = -p->y;
+                nz = p->z; nx = p->x; py = p->y;
+                __asm__ __volatile__("" : : "f"(py));   /* nudge: with py live before it, the three loads come
+                                                           before the three negations, as the original's do */
+                V(48)->z = -nz;
+                V(48)->x = -nx;
+                ny = -py;
             } else {
-                V(48)->x = -self->right.x; V(48)->z = -self->right.z; V(48)->y = -self->right.y;
+                RwV3d *r = &self->right;
+                V(48)->x = -r->x;
+                ny = -r->y;
+                V(48)->z = -r->z;
             }
+            V(48)->y = ny;
+            __asm__ __volatile__("" ::: "memory");   /* nudge: the original stores y before the normalize copy loads */
             normalize_slots(V(32), V(64));
             if (V(32)->x * V(48)->x + V(32)->y * V(48)->y + V(32)->z * V(48)->z > 0.0f)
                 boss_bfg_side = -1.0f;
             else
                 boss_bfg_side = 1.0f;
-        } else if (frame_no > 17) {
+        } else if (clip < frame_no) {
             send_message(*(Actor **)(block + 0x74), self, 74, (int)&m_fired, 0);
             if (m_fired != 0) {
                 *(int *)(block + 0xf0) = 16;
@@ -206,7 +296,7 @@ int boss_bfg_phase1(Creature *creature)
                 V(32)->x = V(16)->x - V(0)->x;
                 V(32)->y = V(16)->y - V(0)->y;
                 V(32)->z = V(16)->z - V(0)->z;
-                dist = length_slots(V(32), V(48));
+                dist = length_slots_v0(V(32), V(48));
                 actor_rotate_y(self, (int)(boss_bfg_side * (ACTOR_ARMOR(controlled_actor)->field_08 * 0.9f) / dist * 2048.0f / 6.2831855f));
             }
         }
@@ -283,7 +373,7 @@ int boss_bfg_phase1(Creature *creature)
         actor_turn_toward_point(self, V(16), 0);
         if (actor_clip_on_event_frame(self)) {
             COPY_POS(32, boss_bfg_target);
-            if (({ float *t_ = (float *)V(80); distance_slots(V(32), V(16), V(48), V(64), t_); }) < 4.0f) {
+            if (({ float *t_ = (float *)V(80); distance_slots_f0(V(32), V(16), V(48), V(64), t_); }) < 4.0f) {
                 ((int *)V(48))[0] = 2;
                 ((int *)V(48))[1] = 12;
                 ((int *)V(48))[2] = 0;
@@ -296,7 +386,7 @@ int boss_bfg_phase1(Creature *creature)
                 V(48)->x = V(16)->x - V(32)->x;
                 V(48)->y = V(16)->y - V(32)->y;
                 V(48)->z = V(16)->z - V(32)->z;
-                dist = length_slots(V(48), V(64));
+                dist = length_slots_a1(V(48), V(64));
                 if (dist < 4.0f) {
                     float scale = ACTOR_ARMOR(self)->field_08 / dist;
 
@@ -306,9 +396,7 @@ int boss_bfg_phase1(Creature *creature)
                     V(64)->x = V(16)->x + V(48)->x;
                     V(64)->y = V(16)->y + V(48)->y;
                     V(64)->z = V(16)->z + V(48)->z;
-                    controlled_actor->last_pos.x = V(16)->x;
-                    controlled_actor->last_pos.y = V(16)->y;
-                    controlled_actor->last_pos.z = V(16)->z;
+                    { RwV3d *lp = &controlled_actor->last_pos; lp->x = V(16)->x; lp->y = V(16)->y; lp->z = V(16)->z; }
                     actor_set_body_position(controlled_actor, V(64));
                     controlled_actor->flags2 |= 0x40000;
                     break;
