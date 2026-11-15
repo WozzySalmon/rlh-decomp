@@ -1,4 +1,4 @@
-/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 337 words differ, ours 352 words, original 348; the vertex indices are read as unsigned short, which is what the original's lhu loads show (done: 345 words differ before); what is still left is mostly the frame, 240 bytes against the original's 272: the original spills donor_atomic, morph, vertices, uvs and a pointer to the bounding sphere to the stack (0x50, 0x54, 0x58, 0x5c, 0x60) where ours keeps them in registers, so its offsets and its register allocation differ throughout, and the vertex loop's copy order differs too; the original also takes colour as a 32-bit word (the header declares unsigned long; with it 32-bit the count did not change, so it is a header fix for a later pass)).
+/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 346 words differ, ours 350 words, original 348; the vertex indices are read as unsigned short, which is what the original's lhu loads show (done: 345 words differ before); what is still left is mostly the frame, 240 bytes against the original's 272: the original spills donor_atomic, morph, vertices, uvs and a pointer to the bounding sphere to the stack (0x50, 0x54, 0x58, 0x5c, 0x60) where ours keeps them in registers, so its offsets and its register allocation differ throughout, and the vertex loop's copy order differs too; the original also takes colour as a 32-bit word (the header declares unsigned long; with it 32-bit the count did not change, so it is a header fix for a later pass)).
  * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0 when the geometry could not be made (inferred from the words; roles inferred).
  * The triangle loop's second half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index load is unsigned (lhu) (verified from the words). */
 #include "model.h"
@@ -21,7 +21,7 @@ typedef struct MeshVertex16 { float x, y, z, w; } MeshVertex16;   /* a position:
 #define GEOMETRY_TRIANGLES(g) (*(char **)((char *)(g) + 0x2c))     /* +0x2c, 8 bytes each */
 #define GEOMETRY_UVS(g)      (*(float **)((char *)(g) + 0x34))     /* +0x34 first texture coordinate set */
 #define GEOMETRY_PRELIT(g)   (*(unsigned char **)((char *)(g) + 0x30))   /* +0x30 */
-#define GEOMETRY_MATERIALS(g) (*(void ****)((char *)(g) + 0x20))   /* +0x20 */
+#define GEOMETRY_MATERIALS(g) (*(void ***)((char *)(g) + 0x20))   /* +0x20: the material list; item 0 is the material (verified: lw 0(v1) then the texture at 0 and the surface at 12 of it, +0x9c) */
 #define MORPH_VERTICES(m)    (*(RwV3d **)((char *)(m) + 0x14))     /* +0x14 */
 #define MORPH_NORMALS(m)     (*(RwV3d **)((char *)(m) + 0x18))     /* +0x18 */
 #define MORPH_SPHERE(m)      (*(MeshSphere *)((char *)(m) + 0x04)) /* +0x04 */
@@ -66,7 +66,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
         skin = model_find_skin((void *)donor);
         donor_atomic = model_find_geometry((void *)donor);
         if (skin || donor_atomic) {
-            void *first = GEOMETRY_MATERIALS(ATOMIC_GEOMETRY(donor_atomic))[0][0];
+            void *first = GEOMETRY_MATERIALS(ATOMIC_GEOMETRY(donor_atomic))[0];   /* was [0][0], one load too many: a behaviour difference (batch r772) */
 
             tex = MATERIAL_TEXTURE(first);
             MATERIAL_SURFACE(material) = MATERIAL_SURFACE(first);
