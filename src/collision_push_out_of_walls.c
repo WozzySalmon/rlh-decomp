@@ -1,20 +1,25 @@
 /* collision_push_out_of_walls 0x1a35f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
  * first pass is a goto loop (no strength reduction), the second pass is a for loop whose pointer is a pinned
- * local, the pass++ test sits at the loop's top, and the old and delta points are stack structs).
+ * local, the hits test and pass++ sit at the loop's top, and the old and delta points are stack structs).
  * Pushes the circle out of every wall in the list (once ignoring end caps, then up to 6 passes with them while two
  * or more walls still push); returns whether the last pass moved it (nonzero if a wall pushed and the pass moved
- * it at least 1e-3; verified). */
+ * it at least 1e-3; verified).
+ * Three gotos stay for the layout: the first pass must be a hand-written loop (as a do loop it gets
+ * strength-reduced into a walking pointer, 24 of 109 words differ), and both ways out of the first
+ * part enter the second loop at its body, head, since its first pass runs with pass 1 and must not
+ * read the hits test (a hits = 2 setup with break differs in 107 of 111 words). */
 #include "collision.h"
 #include "system.h"
 
 int collision_push_out_of_walls(XzCircle *c, WallList *walls)
 {
     XzPoint push, old, d;
-    /* nudge: GCC gives the strength-reduced wall pointer s0 and the circle s1; the original has them the other way round. */
+    /* The second pass's wall pointer is s1 in the original, but GCC hands it s0 and the circle s1;
+     * the asm pin puts w back in s1 (without it 21 of 109 words differ). */
     register WallSegment *w asm("$17");
     int pass, hits, i;
 
-    /* The first pass is a goto loop (no loop notes, so no strength reduction and no alignment nop), as the original's is. */
+    /* A goto loop: no loop notes, so no strength reduction and no alignment nop. */
     i = 0;
     if (walls->count > 0) {
         pass = 1;
@@ -33,7 +38,7 @@ int collision_push_out_of_walls(XzCircle *c, WallList *walls)
     for (;;) {
         pass++;
         if (hits < 2)
-            goto out;
+            return hits > 0;    /* 0 or 1 here: the same value the final return gives */
     head:
         old.x = c->x;
         old.z = c->z;
@@ -50,13 +55,10 @@ int collision_push_out_of_walls(XzCircle *c, WallList *walls)
             d.x = c->x - old.x;
             d.z = c->z - old.z;
             if ((double)(d.x * d.x + d.z * d.z) < 1e-6)
-                goto zero;
+                return 0;
         }
         if (pass >= 6)
             break;
     }
-out:
     return hits > 0;
-zero:
-    return 0;
 }
