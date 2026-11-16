@@ -3,7 +3,7 @@
  * then arm and the function ends with return ok after if (ok); an empty asm nudge keeps the state store out of the
  * branch delay slot).
  * If the model group has clip 230, tries a sidestep of 3.5 units to a random
- * side, then the other; on success enters state 0x98000000, targets `attacker`
+ * side, then the other; on success enters CREATURE_STATE_DODGE, targets `attacker`
  * and plays clip 230 (the -3.5 side) or 231 (mode 18). Returns whether it
  * dodged. */
 #include "creature.h"
@@ -32,7 +32,7 @@ int creature_dodge(Creature *creature, Actor *attacker)
         /* nudge: without this the scheduler puts the state store's lui in the
          * if's branch delay slot; with it the original's v0 = ok copy goes there */
         asm volatile("" ::: "memory");
-        creature->state = 0x98000000;
+        creature->state = CREATURE_STATE_DODGE;
         creature->target = attacker;
         if (distance < 0.0f)
             actor_start_clip((Actor *)creature, 230, 18);

@@ -2,7 +2,7 @@
  * the change decomp-permuter found (its comment in the code)).
  * Before a spawn: walks the creature list (kind 7). While the live count (creature_spawned_count + spawn_list_length)
  * is above max(creature_cap - 4, 4), a spawned creature (the word at data +0x10, actor +0x178, is the spawner;
- * spawn_copy sets it) in a drawn or missing world section or in state 0xb8000001 goes into the far list, and
+ * spawn_copy sets it) in a drawn or missing world section or in CREATURE_STATE_JUMP goes into the far list, and
  * any other with +0xd0 (actor +0x238) zero is freed with its children. If the count still reaches creature_cap
  * the farthest four are freed. Returns 1 when there is room, 0 only if there is still none (verified: disassembly;
  * the roles are inferred). Its first argument to the far-list functions is the address of a 16-byte stack local that
@@ -10,6 +10,7 @@
 #include "scriptent.h"
 #include "actor_kind.h"
 #include "world.h"
+#include "creature.h"   /* CREATURE_STATE_JUMP */
 
 OWN(0x40f53c, int creature_spawned_count);   /* creature.h names it */
 OWN(0x40f540, int spawn_list_length);        /* scriptent.h names it */
@@ -29,7 +30,7 @@ int scriptent_make_room_under_cap(void)
         if (*(int *)(data + 16)) {
             if (!(world_sections[*(int *)(data + 4)].flags & SECTION_DRAWN)
                 && *(int *)(data + 4) != -1
-                && ACTOR_FIELD(creature, int, 0x270) != 0xb8000001) {
+                && ACTOR_FIELD(creature, int, 0x270) != CREATURE_STATE_JUMP) {
                 if (!*(int *)(data + 208)) {
                     scriptent_free_children(creature);
                     actor_free(creature);

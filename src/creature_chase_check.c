@@ -1,9 +1,11 @@
 /* creature_chase_check 0x117c88: per-update check of a chasing creature.
- * Drops an invalid target (state 13). A player-type (kind 6) target without
+ * Drops an invalid target (CREATURE_STATE_IDLE). A player-type (kind 6) target without
  * a weapon in clear sight is attacked at once (returns 1). A creature whose
  * AI flags are negative and flags2 has 0x100000 counts the time without
- * sight; after 3 s it goes to the search state 0x16, otherwise in states
- * 0x13 / 0x8000001 it sidesteps along its right axis. With sight and a clear
+ * sight; after 3 s it goes to the search state CREATURE_STATE_TURN_TO_POINT,
+ * otherwise in states
+ * CREATURE_STATE_ATTACK / CREATURE_STATE_MELEE it sidesteps along its right
+ * axis. With sight and a clear
  * line it returns 1; else it gives up or follows the route (returns 0). */
 #include "creature.h"
 #include "actor_kind.h"
@@ -24,7 +26,7 @@ int creature_chase_check(Creature *creature)
     int ok, flags, ai;
 
     if (!creature_target_valid(creature, target)) {
-        creature->state = 0xd;
+        creature->state = CREATURE_STATE_IDLE;
         creature->flags2 &= ~0x20000000u;
         creature->target = 0;
         return 0;
@@ -40,7 +42,7 @@ int creature_chase_check(Creature *creature)
         creature->lost_sight_timer += 0.033333335f;
         if (3.0f < creature->lost_sight_timer) {
             actor_start_idle(self);
-            creature->state = 0x16;
+            creature->state = CREATURE_STATE_TURN_TO_POINT;
             pa = self->attach ? actor_target_position(self->attach) : &self->pos;
             fwd = self->attach ? (RwV3d *)((char *)path_point_position(self->attach) + 0x20) : &self->forward;
             creature->move_target.x = pa->x - fwd->x;
@@ -51,7 +53,7 @@ int creature_chase_check(Creature *creature)
             creature->lost_sight_timer = 0.0f;
             return 0;
         }
-        if (creature->state == 0x13 || creature->state == 0x8000001) {
+        if (creature->state == CREATURE_STATE_ATTACK || creature->state == CREATURE_STATE_MELEE) {
             pa = self->attach ? actor_target_position(self->attach) : &self->pos;
             from = *pa;
             if (self->attach) {
@@ -117,6 +119,6 @@ sight:
         actor_start_idle(self);
         creature->target = 0;
     }
-    creature->state = 0xd;
+    creature->state = CREATURE_STATE_IDLE;
     return 0;
 }

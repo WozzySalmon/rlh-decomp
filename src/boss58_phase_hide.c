@@ -2,9 +2,11 @@
  * the frame (256) and the first 83 words are the original's; the four sub-phase bodies and the hit block are
  * scheduled differently and 9 words of the original's spills are missing).
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
- * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss leaves its phase: in the retreat state
- * 0x180001f4 it goes idle (sub-phase 5, with a new 7 to 9 timer, state 13) or starts clip 11 (new 1 to 2 timer,
- * sub-phase 5); in any state but 0x8000001 it calls boss58_enter_retreat. Outside the retreat state it returns 0.
+ * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
+ * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
+ * 5, with a new 7 to 9 timer, CREATURE_STATE_IDLE) or starts clip 11 (new 1
+ * to 2 timer, sub-phase 5); in any state but CREATURE_STATE_MELEE it calls
+ * boss58_enter_retreat. Outside the retreat state it returns 0.
  * Otherwise it works from the ground-plane direction to the player and its own forward axis, through the sub-phase
  * in the data word at +0x258: 0 turns to the player and starts clip 112 (clears the second timer), 1 waits for the
  * clip and starts clip 95, 2 moves along the forward axis at the armour's speed scaled by boss58_phase_value until
@@ -43,11 +45,11 @@ int boss58_phase_hide(Creature *creature)
     boss58_point_x = boss58_point_x - 1.0f / 30.0f;
     boss58_point_y = boss58_point_y + 1.0f / 30.0f;
     if (boss58_point_x < 0.0f) {
-        if (creature->state == 0x180001f4) {
+        if (creature->state == CREATURE_STATE_BOSS58_RETREAT) {
             if (*(int *)(data + 0xf0) == 5) {
                 actor_start_idle((Actor *)creature);
                 boss58_point_x = rand_float_range(7.0f, 9.0f);
-                creature->state = 13;
+                creature->state = CREATURE_STATE_IDLE;
                 creature->flags2 &= ~4;
                 creature->flags &= 0x7fffffff;
                 ((Actor *)creature)->field_c4 = 0;
@@ -59,11 +61,11 @@ int boss58_phase_hide(Creature *creature)
                 creature->flags &= 0x7fffffff;
                 ((Actor *)creature)->field_c4 = 0;
             }
-        } else if (creature->state != 0x8000001) {
+        } else if (creature->state != CREATURE_STATE_MELEE) {
             boss58_enter_retreat(creature);
         }
     }
-    if (creature->state != 0x180001f4)
+    if (creature->state != CREATURE_STATE_BOSS58_RETREAT)
         return 0;
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     c_pos.x = p->x; c_pos.y = p->y; c_pos.z = p->z;

@@ -3,7 +3,7 @@
  * scale variable (it keeps them in $f21 and $f20)).
  * per-update behaviour of boss 0x57, run by
  * creature_update with the boss stage. Sets its animation rate to 1.0;
- * while state bits 0x24000000 (dying) are set it also sets the root scale
+ * while the state has CREATURE_STATE_DEAD_MASK (dying) it also sets the root scale
  * to 1.0 and returns 0.
  * Finds the ambush point once (clearing boss57_state_flag) and arms the
  * boss (its weapon). Stage 2 runs the gun phase, 3 the melee phase (on
@@ -29,7 +29,7 @@ int boss57_update(Creature *creature, int stage)
     float scale2;
 
     creature->anim->rate = 1.0f;
-    if (creature->state & 0x24000000) {
+    if (creature->state & CREATURE_STATE_DEAD_MASK) {
         creature->anim->root_scale = 1.0f;
         return 0;
     }

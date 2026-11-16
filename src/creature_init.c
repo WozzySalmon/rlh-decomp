@@ -7,7 +7,7 @@
  * A creature starts up. By its template type word (+0x174) it picks its first-update function and sets
  * flag bits (flags 0x10000 / 0x80, flags2 0x40 / 0x1000); the type record is applied; a creature with
  * flag 0x10000 notes whether it starts level (flag 0x20000) or below its spot (0x40000); then its
- * fields start, its model is put on, state 0xd, clip 1. */
+ * fields start, its model is put on, CREATURE_STATE_IDLE, clip 1. */
 #include "creature.h"
 #include "system.h"
 #include "gameplay.h"
@@ -109,7 +109,7 @@ void creature_init(Creature *creature)
         *(int *)(data + 0xd8) = (int)((float)*(unsigned int *)(data + 0x18)     /* field_180 */
                                       * ((float)*(int *)(data + 0xb4) * 0.01f));
     actor_change_model(actor, *(int *)data);              /* template_model */
-    creature->state = 0xd;
+    creature->state = CREATURE_STATE_IDLE;
     actor_start_clip(actor, 1, 0x11);
     *(int *)(data + 0xe8) = 0;                            /* field_250 */
     *(int **)(data + 0xe4) = 0;                           /* link */

@@ -57,7 +57,7 @@ void creature_jump_start(Creature *creature, RwV3d *velocity)
         if (0.0f < speed)
             actor->anim->rate = length / (speed * 1.5f);
     }
-    creature->state = 0xb8000001;
+    creature->state = CREATURE_STATE_JUMP;
     if (rec->floor_y > rec->start_y)
         creature_jump_land(creature);
     creature_jump_next = (creature_jump_next + 1) % 32;

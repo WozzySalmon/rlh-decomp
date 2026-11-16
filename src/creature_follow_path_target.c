@@ -3,9 +3,11 @@
  * (nudges)).
  * Update of a creature following its target. (inferred: roles; verified: the branches)
  * Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its move target at the
- * radius in word +0x1d0, then idles and goes to state 0xc; with the flag set it goes to state 0xd.
+ * radius in word +0x1d0, then idles and goes to CREATURE_STATE_HEAL; with the flag set it goes to
+ * CREATURE_STATE_IDLE.
  * Any other target: takes a point (the move target when it has none, the target's attach position when it has one, else its position)
- * and keeps away from it by word +0x1d0, going to state 0xd when the hold-off is done, or at once when the first word of the
+ * and keeps away from it by word +0x1d0, going to CREATURE_STATE_IDLE when the hold-off is done, or at once
+ * when the first word of the
  * link's actor is below its health. That pointer is an AiInfo record, not an actor: CreatureLink overlies AiRecord
  * (creature.h), whose +8 is AiInfo, and every creature_ai_table entry's +8 points at the info records (verified: the
  * table's data).
@@ -36,10 +38,10 @@ void creature_follow_path_target(Creature *creature)
             if (!path_step_run(self, (PathNode *)&creature->move_target, *(float *)(data + 0x68)))
                 return;
             actor_start_idle(self);
-            creature->state = 0xc;
+            creature->state = CREATURE_STATE_HEAL;
             return;
         }
-        creature->state = 0xd;
+        creature->state = CREATURE_STATE_IDLE;
         return;
     }
     if (target) {
@@ -67,10 +69,10 @@ void creature_follow_path_target(Creature *creature)
         f = point.z = mt->z;    /* nudge: the z load feeds the store and f, as the original's single lwc1 does */
     }
     if ((*(CreatureLink **)(data + 0xe4))->actor->unknown_00 < creature->health) {
-        creature->state = 0xd;
+        creature->state = CREATURE_STATE_IDLE;
         return;
     }
     if (!actor_keep_away(self, &point, *(float *)(data + 0x68)))
         return;
-    creature->state = 0xd;
+    creature->state = CREATURE_STATE_IDLE;
 }

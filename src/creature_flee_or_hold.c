@@ -4,7 +4,7 @@
  * the VU0 result register to v0).
  * The behaviour of a creature that keeps
  * its distance from a target. Looks for a target (any direction, within
- * 999.9, flag 1); with none it takes state 13. If the AI record's flags
+ * 999.9, flag 1); with none it takes CREATURE_STATE_IDLE. If the AI record's flags
  * have bit 31 (negative), and the target is nearer than 12 (10 when the
  * creature's message 0x39 answer is under 1.0) it keeps away from it
  * (actor_keep_away, distance from the target's position) and returns; at
@@ -32,7 +32,7 @@ void creature_flee_or_hold(Creature *creature)
     target = actor_find_target(actor, 3, 0, 1, 360.0f, 999.9f);
     info = (*(AiRecord **)(d + 228))->info;
     if (!target) {
-        creature->state = 13;
+        creature->state = CREATURE_STATE_IDLE;
         return;
     }
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;

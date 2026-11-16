@@ -1,21 +1,21 @@
 /* boss5e_update 0x10bfd8: per-update behaviour of boss 0x5e, run by
  * creature_update with the boss stage; stages other than 1 return 0.
  * The first update records the boss's owner (Actor.owner) and position,
- * starts clip 229 and state 0x18000003. Returns 0 while the state has
- * 0x24000000 (dying). Phases of Creature.boss_phase (verified):
+ * starts clip 229 and CREATURE_STATE_FLEE. Returns 0 while the state has
+ * CREATURE_STATE_DEAD_MASK (dying). Phases of Creature.boss_phase (verified):
  *  0  tells the owner message 114, turns to the player (boss5e_turn_to_path);
  *     if the owner left its payload nonzero: phase 1, tells itself message
  *     63 with the player, AI flag 1 set, countdown 1.
- *  1  waits for a state 0x8000001 (an attack) to end; when the countdown is
- *     over: phase 2, state 0x8000000a. (Returns 0 until then.)
- *  2  runs back to the recorded position (radius 2.0); there: idle, state
- *     0x16, phase 3. On the way, when within 2.0 of the player: if the
+ *  1  waits for CREATURE_STATE_MELEE (an attack) to end; when the countdown is
+ *     over: phase 2, CREATURE_STATE_RUN_PATH. (Returns 0 until then.)
+ *  2  runs back to the recorded position (radius 2.0); there: idle,
+ *     CREATURE_STATE_TURN_TO_POINT, phase 3. On the way, when within 2.0 of the player: if the
  *     player (message 0x71) is not down and in front (dot with the unit
  *     direction above 0.7071) hits him twice (damage 1 type 12; damage 25
  *     type 0); if he is down and alive pushes him sideways by the armour
  *     record's +0x08 along the negated right axis (towards the side the
  *     direction leans to) and sets his flags2 0x40000.
- *  3  turns to the player; then phase 0, state 0x18000003, clip 229, tells
+ *  3  turns to the player; then phase 0, CREATURE_STATE_FLEE, clip 229, tells
  *     the owner message 1.
  * Returns 1 when it handled the update. */
 #include "creature_update.h"
@@ -41,11 +41,11 @@ int boss5e_update(Creature *creature, int stage)
         boss5e_started = 1;
         boss5e_start_pos.y = p->y;
         creature->boss_phase = 0;
-        creature->state = 0x18000003;
+        creature->state = CREATURE_STATE_FLEE;
         boss5e_start_pos.z = p->z;
         actor_start_clip(self, 229, 17);
     }
-    if (creature->state & 0x24000000)
+    if (creature->state & CREATURE_STATE_DEAD_MASK)
         return 0;
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     boss_pos.x = p->x; boss_pos.y = p->y; boss_pos.z = p->z;
@@ -55,14 +55,14 @@ int boss5e_update(Creature *creature, int stage)
 
     phase = creature->boss_phase;
     if (phase == 1) {
-        /* waits for the end of an attack (state 0x8000001) */
+        /* waits for the end of an attack (CREATURE_STATE_MELEE) */
         state = creature->state;
-        if (boss5e_last_state == 0x8000001 && state != boss5e_last_state) {
+        if (boss5e_last_state == CREATURE_STATE_MELEE && state != boss5e_last_state) {
             boss5e_countdown = boss5e_countdown - 1;
             if (boss5e_countdown <= 0) {
                 creature->boss_phase = 2;
-                creature->state = 0x8000000a;
-                boss5e_last_state = 0x8000000a;
+                creature->state = CREATURE_STATE_RUN_PATH;
+                boss5e_last_state = CREATURE_STATE_RUN_PATH;
                 return 1;
             }
         }
@@ -84,7 +84,7 @@ int boss5e_update(Creature *creature, int stage)
     if (phase == 2) {
         if (path_step_run(self, (PathNode *)&boss5e_start_pos, 2.0f)) {
             actor_start_idle(self);
-            creature->state = 0x16;
+            creature->state = CREATURE_STATE_TURN_TO_POINT;
             creature->boss_phase = 3;
             return 1;
         }
@@ -155,7 +155,7 @@ int boss5e_update(Creature *creature, int stage)
         if (!boss5e_turn_to_path(creature, &player_pos, 0))
             return 1;
         creature->boss_phase = 0;
-        creature->state = 0x18000003;
+        creature->state = CREATURE_STATE_FLEE;
         actor_start_clip(self, 229, 17);
         actor_send_message(boss5e_owner, self, MSG_START, 0, 0);
         return 1;

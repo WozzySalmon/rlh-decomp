@@ -1,17 +1,19 @@
-/* creature_ambush_wait 0x11a848: a creature lying in ambush (states 0x22 and
- * 0x23; others turn to their move target and idle). It sets the player as
- * its target and asks for the centre point (message 126) of itself (A) and
- * of the target (B), moves A half the creature's radius along
- * its heading and sees whether B is in sight: nearer than the creature's
- * sight range (field_194), no world wall between (collision_line_hits_world)
- * and no actor blocking (actor_segment_clear). Seen, or nearer than the
- * ambush point's sight range, it attacks (creature_attack_target) unless in
- * state 0x23, which attacks only when the player faces roughly along the
- * line (dot of the unit direction A to B with the player's forward above
- * 0.707).
- * In state 0x22 with its timer (Creature.field_250) run out and no wall
- * between its move target and B within range and flags2 bit 0x100 clear, it
- * rises to state 0x30000024 (phase 0); otherwise, still in 0x22, it turns
+/* creature_ambush_wait 0x11a848: a creature lying in ambush
+ * (CREATURE_STATE_AMBUSH_COVER and CREATURE_STATE_AMBUSH_BEHIND; others turn
+ * to their move target and idle). It sets the player as its target and asks
+ * for the centre point (message 126) of itself (A) and of the target (B),
+ * moves A half the creature's radius along its heading and sees whether B is
+ * in sight: nearer than the creature's sight range (field_194), no world
+ * wall between (collision_line_hits_world) and no actor blocking
+ * (actor_segment_clear). Seen, or nearer than the ambush point's sight
+ * range, it attacks (creature_attack_target) unless in
+ * CREATURE_STATE_AMBUSH_BEHIND, which attacks only when the player faces
+ * roughly along the line (dot of the unit direction A to B with the
+ * player's forward above 0.707).
+ * In CREATURE_STATE_AMBUSH_COVER with its timer (Creature.field_250) run out
+ * and no wall between its move target and B within range and flags2 bit
+ * 0x100 clear, it
+ * rises to CREATURE_STATE_COVER_SHOOT (phase 0); otherwise it turns
  * towards the point one unit from A in the direction perpendicular to A's
  * move target, on the side the player is on, and idles when turned. */
 #include "creature_update.h"
@@ -53,7 +55,7 @@ void creature_ambush_wait(Creature *creature)
             seen = !actor_segment_clear(self, &a, &b, 0, 0, 0);
     }
     if (seen || distance < point->sight_range) {
-        if (creature->state != 0x23) {
+        if (creature->state != CREATURE_STATE_AMBUSH_BEHIND) {
             creature_attack_target(creature, controlled_actor);
         } else {
             float dot;
@@ -69,7 +71,7 @@ void creature_ambush_wait(Creature *creature)
                 creature_attack_target(creature, controlled_actor);
         }
     }
-    if (creature->state == 0x22) {
+    if (creature->state == CREATURE_STATE_AMBUSH_COVER) {
         if (ACTOR_FIELD(creature, float, 0x250) <= 0.0f) {
             RwV3d from;
 
@@ -79,12 +81,12 @@ void creature_ambush_wait(Creature *creature)
             if (!collision_line_hits_world(world_sections[WORLD_BASE].world, &from, &b)
                 && distance < (float)(unsigned int)creature->field_194
                 && !(creature->flags2 & 0x100)) {
-                creature->state = 0x30000024;
+                creature->state = CREATURE_STATE_COVER_SHOOT;
                 creature->boss_phase = 0;
             }
         }
     }
-    if (creature->state == 0x22) {
+    if (creature->state == CREATURE_STATE_AMBUSH_COVER) {
         float dot;
 
         dir.x = b.x - a.x; dir.y = b.y - a.y; dir.z = b.z - a.z;

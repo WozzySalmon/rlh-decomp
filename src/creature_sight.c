@@ -206,7 +206,7 @@ int creature_sight(Creature *creature)
             } else {
                 actor_closest_body_points(self, &side, target, &tv);
                 if (fpu_abs(tv.y - side.y) > 0.5f) {
-                    creature->state = 0xd;
+                    creature->state = CREATURE_STATE_IDLE;
                     creature->target = 0;
                     moved = 0;
                     creature->ai_flags &= ~0x11u;
@@ -306,7 +306,7 @@ int creature_sight(Creature *creature)
                 return 0;
             if (!(CREATURE_TIMER_250(creature) <= 0.0f))
                 return 0;
-            if (creature->state & 0x10000000)
+            if (creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
                 return 0;
             if (!creature_dodge(creature, creature->target))
                 return 0;

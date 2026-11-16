@@ -144,14 +144,14 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
         self->speed = 1.0f;
         prev = creature->prev_state;
         creature->anim->rate = 1.0f;
-        if (prev == 0 || prev == 0x8000026)
-            creature_set_state(creature, 0xd);
+        if (prev == CREATURE_STATE_NONE || prev == CREATURE_STATE_STAGGER)
+            creature_set_state(creature, CREATURE_STATE_IDLE);
         else
             creature_set_state(creature, prev);
     } else {
         int clip;
 
-        creature->state = 0x1800000b;
+        creature->state = CREATURE_STATE_GET_UP;
         clip = creature_get_up_clip(creature);
         if (clip) {
             if (creature->type == 0x1c)

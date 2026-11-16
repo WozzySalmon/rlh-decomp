@@ -3,9 +3,11 @@
  * stack copy (a memory-barrier nudge), and three register nudges: the second VU0 operand address pinned to s4, the
  * armour pointer to v0, the forward vector's first float to f1).
  * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
- * negative), no leader, or itself the leader, it takes state 13. Otherwise it reads the leader's alert level, asks
- * formation_offsets for the squad and spacing (spacing halved), and when the leader is in state 0x8000001 or
- * 0x38000025, or came from 0x38000025, attacks the leader's target and stops. Else it takes its slot position in
+ * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
+ * Otherwise it reads the leader's alert level, asks
+ * formation_offsets for the squad and spacing (spacing halved), and when the leader is in
+ * CREATURE_STATE_MELEE or CREATURE_STATE_SELF_DESTRUCT, or came from CREATURE_STATE_SELF_DESTRUCT,
+ * attacks the leader's target and stops. Else it takes its slot position in
  * the formation (formation_slot_position; its own position stays when it has none) and walks to it
  * (path_step_walk, at alert level 0) or runs to it (path_step_run, radius the spacing). With a move target set (y
  * above -1000) it changes the formation's speed limit by (distance now - distance before + run speed) / run speed,
@@ -62,7 +64,7 @@ void creature_formation_step(Creature *creature)
 
     leader = formation_leader(creature);
     if (block[0xc8 / 4] < 0 || !leader || leader == creature) {
-        creature_set_state(creature, 13);
+        creature_set_state(creature, CREATURE_STATE_IDLE);
         return;
     }
     alert = creature_alert_level(leader);
@@ -70,7 +72,7 @@ void creature_formation_step(Creature *creature)
     slot.x = p->x; slot.y = p->y; slot.z = p->z;
     formation_offsets(block[0xc8 / 4], &squad, &spacing);
     spacing = spacing * 0.5f;
-    if (leader->state == 0x8000001 || leader->state == 0x38000025 || leader->prev_state == 0x38000025) {
+    if (leader->state == CREATURE_STATE_MELEE || leader->state == CREATURE_STATE_SELF_DESTRUCT || leader->prev_state == CREATURE_STATE_SELF_DESTRUCT) {
         creature_attack_target(creature, leader->target);
         return;
     }

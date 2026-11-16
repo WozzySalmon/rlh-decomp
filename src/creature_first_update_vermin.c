@@ -5,8 +5,10 @@
  * original schedules it).
  * First update of a vermin-carrying creature (runs while its enable trigger is set). On the first update it takes
  * its declared weapon (a copy when it was spawned), holds it (creature_attach_weapon, 0x3fc) and scales the
- * weapon's two damage words by gun_damage_scale and the type's damage factor. Unless state bit 0x4000000 is set it
- * then makes vermin (vermin_spawn) and, except in state 0x30000024 (or 0x50000007 outside phase 1), sets flags2
+ * weapon's two damage words by gun_damage_scale and the type's damage factor.
+ * Unless the state has CREATURE_STATE_DYING it
+ * then makes vermin (vermin_spawn) and, except in CREATURE_STATE_COVER_SHOOT (or
+ * CREATURE_STATE_PATROL_ATTACK outside phase 1), sets flags2
  * 0x100 at a quarter of its health and clears it at full health; with 0x100 set it releases one
  * (vermin_release_one). Ends in creature_update. */
 #include "creature_update.h"
@@ -42,10 +44,10 @@ void creature_first_update_vermin(Actor *actor)
             }
         }
     }
-    if (!(creature->state & 0x4000000)) {
+    if (!(creature->state & CREATURE_STATE_DYING)) {
         vermin_spawn(actor);
-        if (creature->state != 0x30000024
-            && (creature->state != 0x50000007 || D(int, 0xf0) == 1)) {
+        if (creature->state != CREATURE_STATE_COVER_SHOOT
+            && (creature->state != CREATURE_STATE_PATROL_ATTACK || D(int, 0xf0) == 1)) {
             if ((float)ACTOR_HEALTH(actor) <= (float)D(unsigned int, 0x18) * 0.25f)
                 actor->flags2 |= 0x100;
             else if (ACTOR_HEALTH(actor) >= (int)D(unsigned int, 0x18) - 1)

@@ -8,8 +8,9 @@
  * flag 0x20000000, its route goal and node and move target there, with the point's float at +0x17c as the radius;
  * either way it then makes the helper (or, with none, the blamed actor or the actor its attachment hangs on) its
  * target and move target, with radius max(its armour record's near range, 10) when no point was found, and goes to
- * state 0x80000004 (or has that as the state to return to from states 0x8000008, 0x8000027, 0x1800000b and
- * 0x8000026). */
+ * CREATURE_STATE_CALL_FOR_HELP (or has that as the state to return to from
+ * CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT, CREATURE_STATE_GET_UP and
+ * CREATURE_STATE_STAGGER). */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "path.h"
@@ -54,8 +55,8 @@ void creature_call_for_help(Creature *creature, Actor *blame)
     mt2->y = p->y;
     mt2->z = p->z;
     *(float *)(d + 0x68) = radius;
-    if (creature->state != 0x8000008 && creature->state != 0x8000027 && creature->state != 0x1800000b && creature->state != 0x8000026)
-        creature->state = 0x80000004;
+    if (creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT && creature->state != CREATURE_STATE_GET_UP && creature->state != CREATURE_STATE_STAGGER)
+        creature->state = CREATURE_STATE_CALL_FOR_HELP;
     else
-        creature->prev_state = 0x80000004;
+        creature->prev_state = CREATURE_STATE_CALL_FOR_HELP;
 }

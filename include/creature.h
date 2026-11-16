@@ -51,7 +51,7 @@ typedef struct Creature {
     int death_effect;            /* +0x1a8 an effect id creature_self_destruct starts instead of its explosion when nonzero (verified use; role inferred) */
     int field_1ac;               /* +0x1ac an effect id creature_on_hit starts when a type-4 death swaps the model (verified use; role open) */
     int swap_model;              /* +0x1b0 the model group a type-4 death swaps to; 0 gibs it instead (verified use; role inferred) */
-    int override_state;          /* +0x1b4 nonzero: creature_set_state always sets state 0x11 (verified; role open) */
+    int override_state;          /* +0x1b4 nonzero: creature_set_state always sets CREATURE_STATE_ACTIONS (verified; role open) */
     int actions_count;           /* +0x1b8 actions in the script list at +0x1b4 (script_run_actions' count; creature_update, verified) */
     int actions_cursor;          /* +0x1bc the cursor script_run_actions advances (verified) */
     unsigned int actions_mask;   /* +0x1c0 script_run_actions' mask; bit 0 also runs the route goal's actions when the list ends (verified use) */
@@ -63,14 +63,14 @@ typedef struct Creature {
     Actor *watched;              /* +0x1d8 the actor a state command (14) names, 0 if none or it has no health (verified; role open) */
     Actor *weapon;               /* +0x1dc the weapon it holds; creature_delete deletes it (verified) */
     char unknown_1e0[0x04];
-    Actor *held_item;            /* +0x1e4 the weapon/prop a pick-up state (0x1d, 0x1e, 0x18000020) acts on (creature_update; verified use, role inferred) */
+    Actor *held_item;            /* +0x1e4 the weapon/prop a pick-up state (CREATURE_STATE_USE_ITEM, _ALT, WEAPON_USE) acts on (creature_update; verified use, role inferred) */
     float field_1e8;             /* +0x1e8 set by state command 10 (open) */
-    int hold_trigger;            /* +0x1ec nonzero: state 0x1b also waits on this trigger (creature_update; verified use, role inferred) */
+    int hold_trigger;            /* +0x1ec nonzero: CREATURE_STATE_WAIT_TRIGGER also waits on this trigger (creature_update; verified use, role inferred) */
     char unknown_1f0[0x04];
     int field_1f4;               /* +0x1f4 saved (open) */
     int last_hit_type;           /* +0x1f8 the hit type of the latest creature_on_hit (verified) */
     char unknown_1fc[0x08];
-    int voice_handle;            /* +0x204 the voice-over state 0x19 waits on (verified use) */
+    int voice_handle;            /* +0x204 the voice-over CREATURE_STATE_VOICE waits on (verified use) */
     int enable_flag;             /* +0x208 trigger that must be set or the creature is held in clip 1 (creature_update; verified use) */
     float gun_damage_scale;      /* +0x20c multiplies a gun's attack damage in creature_first_update_gun_alt (verified use; role open) */
     int field_210;               /* +0x210 saved (open) */
@@ -84,7 +84,7 @@ typedef struct Creature {
     int formation_index;         /* +0x230 index in its formation; negative when in none (creature_delete; verified) */
     unsigned int field_234;      /* +0x234 open */
     unsigned int ai_flags;       /* +0x238 bits 0x11: creature_target_valid accepts any target (verified use; role open) */
-    int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in state 0x4000007; creature_init clears it (verified; role open) */
+    int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in CREATURE_STATE_DEAD_FADE; creature_init clears it (verified; role open) */
     int field_240;               /* +0x240 creature_init: field_180 * field_21c / 100 (open) */
     float field_244;             /* +0x244 set from field_224 by creature_on_hit's knock-down (verified use; role open) */
     float field_248;             /* +0x248 set from field_228 / 0.5 by creature_on_hit (verified use; role open) */
@@ -98,7 +98,7 @@ typedef struct Creature {
     ActorArmor *armor;           /* +0x268 the armour / type record (verified: creature_apply_type_record, creature_serialize) */
     short health;                /* +0x26c (verified) */
     char unknown_26e[0x02];
-    int state;                   /* +0x270 AI state (verified: creature_is_down) */
+    int state;                   /* +0x270 AI state, one of CREATURE_STATE_* (verified: creature_is_down) */
     int prev_state;              /* +0x274 the state to return to (cts_change_actor_state; verified use, role inferred) */
     char unknown_278[0x04];
     Actor *target;               /* +0x27c the actor it attacks / watches; 0 none (verified: creature_attack_target) */
@@ -109,6 +109,93 @@ typedef struct Creature {
     void *route_prev;            /* +0x298 the node it left; creature_patrol_attack stores the goal node here before choosing the next one (path.h's ACTOR_ROUTE_PREV; verified use) */
     unsigned int route_flags;    /* +0x29c route flags (path.h's ACTOR_ROUTE_FLAGS); creature_ambush_run clears 0x20000000 and tests 0x40000000 (verified use; roles open) */
 } Creature;
+
+/* The values of Creature.state (+0x270) and prev_state (+0x274), and the
+ * bits of the state word. The low 26 bits hold the state number and the top
+ * six the class bits the code tests; the layout is inferred from the values,
+ * the tests are verified. creature_set_state, the message handlers and the
+ * AI's own updates set them. */
+#define CREATURE_STATE_NONE 0x0                  /* no state: nothing runs, and an idle update takes a prev_state of 0 as idle (verified use) */
+#define CREATURE_STATE_ALARM 0x4                 /* the alarm: creature_alert sends the neighbours message 0x14 (verified use; nothing in src sets it) */
+#define CREATURE_STATE_FORMATION 0xa             /* a formation follower walks with its squad (creature_formation_step; verified use) */
+#define CREATURE_STATE_HEAL 0xc                  /* waits at its route end until its hit points are full, then idles (creature_update; verified) */
+#define CREATURE_STATE_IDLE 0xd                  /* idle: takes a target, follows its route or plays a fidget (creature_idle_update; verified) */
+#define CREATURE_STATE_GUARD_INACTIVE 0xe        /* at its post: cts command 0x12 ends clip 176, the transition to inactive, here (verified use; role inferred) */
+#define CREATURE_STATE_GUARD_READY 0xf           /* at its attack position, after clip 0xa9 (creature_update's case 0x1c; verified use) */
+#define CREATURE_STATE_ACTIONS 0x11              /* runs the script action list in override_state (creature_update; verified) */
+#define CREATURE_STATE_ATTACK 0x13               /* the attack state: picks attacks, sights and chases its target (creature_update; verified) */
+#define CREATURE_STATE_TURN 0x14                 /* turns in place by the armour's turn, positive, with clip 0x12 (message 0x73 bit 0x10; verified) */
+#define CREATURE_STATE_TURN_BACK 0x15            /* the same turn negated, with clip 0x11 (message 0x73 bit 0x20; verified) */
+#define CREATURE_STATE_TURN_TO_POINT 0x16        /* turns toward move_target, then idles (creature_update; verified) */
+#define CREATURE_STATE_TURN_TO_TARGET 0x17       /* turns toward its target, then clip 1 and idle (message 0x3b; verified) */
+#define CREATURE_STATE_WAIT_ATTACK 0x18          /* plays clip 1, waits out field_248, then attacks (creature_update; verified) */
+#define CREATURE_STATE_VOICE 0x19                /* waits for its voice-over to end, then returns to prev_state (creature_update; verified) */
+#define CREATURE_STATE_WAIT 0x1a                 /* waits for its clip, counting clip 0xd0's loops, then returns to prev_state (creature_update; verified) */
+#define CREATURE_STATE_WAIT_TRIGGER 0x1b         /* waits for hold_trigger or the field_1e8 timer, then returns to prev_state (creature_update; verified) */
+#define CREATURE_STATE_GUARD_ENTER 0x1c          /* waits out clip 0xae, then plays 0xa9 and reaches GUARD_READY (cts command 2; verified) */
+#define CREATURE_STATE_USE_ITEM 0x1d             /* plays clip 0x7b and sends message 1 to its held item (message 0x36; verified) */
+#define CREATURE_STATE_USE_ITEM_ALT 0x1e         /* the same with 1 as the message's data (message 0x36; verified) */
+#define CREATURE_STATE_MOVE_DIRECT 0x1f          /* moves straight to move_target within field_1d0, then idles (message 0x1c; verified) */
+#define CREATURE_STATE_AMBUSH 0x21               /* ambush: springs as soon as the player is seen or near (creature_ambush_wait; verified) */
+#define CREATURE_STATE_AMBUSH_COVER 0x22         /* ambush cover post: waits out field_250, then rises to COVER_SHOOT (creature_ambush_wait; verified) */
+#define CREATURE_STATE_AMBUSH_BEHIND 0x23        /* ambush: springs only when the player faces away (creature_ambush_wait; verified) */
+#define CREATURE_STATE_LOOK_AROUND 0x29          /* creature_look_around: idle head turns; cts command 0x2e asks for it (verified use) */
+#define CREATURE_STATE_LIE_DOWN 0x2a             /* lies down, with clip 19 or cts command 26's clip 0x13; no update (verified use) */
+
+/* The walking states: the walk bit with a number. creature_alert_level
+ * answers alert 1 while the bit is set (verified use). */
+#define CREATURE_STATE_WALK 0x40000000           /* walks: message 0x73's direction bit 8 sets it; it is also the walk class bit */
+#define CREATURE_STATE_ROUTE 0x40000001          /* follows its patrol route, walking when field_1f4 asks (creature_update; verified) */
+#define CREATURE_STATE_SEARCH 0x40000002         /* creature_search: follows the route to an alarm's point (message 0x14; verified) */
+#define CREATURE_STATE_WALK_CLIP 0x40000003      /* walks with clip 0x29 (actor_step_walk_clip; message 0x73's bit 4; verified) */
+#define CREATURE_STATE_ROUTE_WALK 0x40000004     /* follows its route walking (message 0x1b; verified) */
+#define CREATURE_STATE_WALK_TO_POINT 0x40000005  /* walks to move_target until within field_1d0 (message 0x3e; verified) */
+#define CREATURE_STATE_WALK_PATH 0x40000006      /* walks its path to move_target (messages 0x3d and 0x1c; verified) */
+
+/* The action states: the combat bit with a number. A light hit starts no
+ * light-hit clip in them (verified: creature_on_hit). */
+#define CREATURE_STATE_MELEE 0x8000001           /* the melee attack: creature_melee_hit swings (verified) */
+#define CREATURE_STATE_ALERT_CLIP 0x8000002      /* plays an alert clip, then attacks or idles (creature_play_alert_clip; verified) */
+#define CREATURE_STATE_KNOCKED 0x8000008         /* knocked down: creature_reaction_update(c, 0, 1) (verified) */
+#define CREATURE_STATE_LIGHT_HIT 0x8000010       /* the light hit's clip, then prev_state (creature_reaction_update; verified) */
+#define CREATURE_STATE_STAGGER 0x8000026         /* staggered by a hit: creature_reaction_update(c, 1, 0) (verified) */
+#define CREATURE_STATE_SIDE_HIT 0x8000027        /* felled by the side-hit clip: creature_reaction_update(c, 1, 1) (verified) */
+
+/* Orders and reactions: the top bit of the word. creature_alert_level calls
+ * these alert 2 (verified use). */
+#define CREATURE_STATE_CALL_FOR_HELP 0x80000004  /* heads for help: the help point, or the helper, as its target (creature_call_for_help; verified) */
+#define CREATURE_STATE_KEEP_AWAY_ATTACK 0x80000005 /* keeps 10 units away, then attacks (creature_melee_hit's type 0x37 path; verified) */
+#define CREATURE_STATE_RUN_CLIP 0x80000006       /* runs with clip 0x2a (message 0x73's bit 2; verified) */
+#define CREATURE_STATE_ROUTE_RUN 0x80000007      /* follows its route running (message 0x1a; verified) */
+#define CREATURE_STATE_KEEP_AWAY 0x80000008      /* runs away from a point until far enough (messages 0x4d and 0x3e; verified) */
+#define CREATURE_STATE_GO_TO_GOAL 0x80000009     /* runs the graph route to its route goal point, then idles (creature_idle_update; verified) */
+#define CREATURE_STATE_RUN_PATH 0x8000000a       /* runs its path to move_target (messages 0x3d and 0x1c; verified) */
+
+/* Dying, the bosses and the scripted states. */
+#define CREATURE_STATE_DEAD_FADE 0x04000007      /* creature_dead_fade_step: the corpse sinks or fades away (verified) */
+#define CREATURE_STATE_DEAD 0x04000028           /* dead, with no update: the death blast and the death clip end here (verified) */
+#define CREATURE_STATE_FLEE 0x18000003           /* flees from its target with clip 0xe5, then attacks or alerts (creature_update; verified) */
+#define CREATURE_STATE_GET_UP 0x1800000b         /* plays its get-up clip, then returns to prev_state (creature_reaction_update; verified) */
+#define CREATURE_STATE_WEAPON_USE 0x18000020     /* plays clip 0x62 and attaches or fires its held weapon (messages 7 and 0x4f; verified) */
+#define CREATURE_STATE_BOSS58_RETREAT 0x180001f4 /* boss 0x58's retreat (boss58_enter_retreat; verified) */
+#define CREATURE_STATE_BOSS58_ATTACK 0x180001f5  /* boss 0x58's attack phase (boss58_phase_attack; verified) */
+#define CREATURE_STATE_DEATH_CLIP 0x1c000009     /* the death clip: its end starts the death effect or the self-destruct (creature_enter_dead_state; verified) */
+#define CREATURE_STATE_COVER_SHOOT 0x30000024    /* creature_cover_shoot: pops out of cover and fires, back to AMBUSH_COVER or ATTACK (verified) */
+#define CREATURE_STATE_LEAP 0x3800000c           /* creature_leap_attack's jump at a point (verified) */
+#define CREATURE_STATE_SELF_DESTRUCT 0x38000025  /* waits out its timer or a hit point, then creature_death_blast and the actor's delete (verified) */
+#define CREATURE_STATE_PATROL_ATTACK 0x50000007  /* creature_patrol_attack: attacks along its patrol (message 0x6a; verified) */
+#define CREATURE_STATE_AMBUSH_RUN 0x9000000b     /* creature_ambush_run: runs to its ambush point (creature_go_to_ambush; verified) */
+#define CREATURE_STATE_DODGE 0x98000000          /* dodges: waits out its clip, then attacks or idles (creature_dodge; verified) */
+#define CREATURE_STATE_JUMP 0xb8000001           /* creature_jump_update: a jump in flight (creature_jump_start; verified) */
+#define CREATURE_STATE_JUMP_BACK 0xb8000002      /* the jump-back clip 0x8f, then WAIT_ATTACK (creature_melee_hit; verified) */
+#define CREATURE_STATE_FALL 0xb8000003           /* a scripted knock-down: its clip ends it, or the death clip does (cts commands 0x15-0x19; verified) */
+
+/* The class bits of the state word, as the tests read them. */
+#define CREATURE_STATE_DYING 0x04000000          /* dead or dying: creature_update enters the death only while it is clear, creature_message drops ordinary messages and no vermin spawns (verified uses) */
+#define CREATURE_STATE_COMBAT 0x08000000         /* melee or a hit reaction: a light hit starts no light-hit clip (verified: creature_on_hit) */
+#define CREATURE_STATE_UNINTERRUPTIBLE 0x10000000 /* hits do not interrupt it: no knock-down, light hit, flee, dodge or turn on the hitter (verified uses) */
+#define CREATURE_STATE_OWN_UPDATE 0x20000000     /* the state's update owns the creature: a lethal hit leaves the death to it, and creature_update and the bosses return early (verified uses) */
+#define CREATURE_STATE_DEAD_MASK 0x24000000      /* DYING | OWN_UPDATE: a state the death and the boss checks leave alone (verified) */
 
 /* The record at Creature.link: only the actor at +8 is known. */
 typedef struct CreatureLink {
@@ -478,7 +565,7 @@ extern AiRecord creature_ai_alt_c AT(0x2b3d70);
 /* An ambush point (kind 0x38): its data from +0x168 (creature_ambush_pose, creature_go_to_ambush). */
 typedef struct AmbushPointData {
     char unknown_00[0x14];
-    int pose;                    /* +0x14 which pose the creature takes: 1 state 0x22, 2 state 0x21, 3 state 0x23, 0 one of them at random (verified) */
+    int pose;                    /* +0x14 which pose the creature takes: 1 CREATURE_STATE_AMBUSH_COVER, 2 CREATURE_STATE_AMBUSH, 3 CREATURE_STATE_AMBUSH_BEHIND, 0 one of them at random (verified) */
     float wait_min;              /* +0x18 low end of the random pause creature_cover_shoot takes between volleys (verified use; role inferred) */
     float wait_max;              /* +0x1c high end of the pause (verified use) */
     float sight_range;           /* +0x20 creature_ambush_wait: a creature in an ambush attacks when the target is nearer than this (verified use; role inferred) */

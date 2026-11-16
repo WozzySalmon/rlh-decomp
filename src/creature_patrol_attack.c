@@ -213,7 +213,7 @@ retimer:
     ACTOR_FIELD(creature, float, 0x260) = rand_float_range(2.0f, 5.0f);
     goto done;
 lost:
-    creature->state = 0xd;
+    creature->state = CREATURE_STATE_IDLE;
 done:
     __asm__ __volatile__("" : "+m"(frame_pad) : : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21");
 }

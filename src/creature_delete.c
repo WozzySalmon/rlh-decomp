@@ -3,7 +3,7 @@
  * so it stays in a0).
  * Tears a creature down: releases a vermin group (type 0x1f), deletes
  * the weapon it holds, leaves its formation, spawns its death effect, clears its partner's word
- * in state 0x4000007, extinguishes its fire and gives back the live-creature count (verified: it
+ * in CREATURE_STATE_DEAD_FADE, extinguishes its fire and gives back the live-creature count (verified: it
  * reads and decrements creature_live_count, gp-relative). The fields it reads off the +0x168 data
  * block are reached through that block's base, which the original builds once (verified). */
 #include "creature.h"
@@ -27,7 +27,7 @@ void creature_delete(Creature *creature)
     if (*(CreatureLink **)(data + 0xe4)
         && (*(CreatureLink **)(data + 0xe4))->actor->flags2 & CREATURE2_SHAKE_QUEUED)
         creature_death_spawn(creature);
-    if (creature->state == 0x4000007 && *(int **)(data + 0xd4))
+    if (creature->state == CREATURE_STATE_DEAD_FADE && *(int **)(data + 0xd4))
         (*(int **)(data + 0xd4))[3] = 0;
     entry = 0;
     if (creature_burn_find(creature, &entry))

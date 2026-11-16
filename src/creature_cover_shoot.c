@@ -2,9 +2,10 @@
  * the target it attacks at once. Otherwise, by boss_phase (verified from the disassembly, roles inferred):
  * 0 walk to its move target (side-step clip 230 / 231), 1 wait for the clip, 2 turn toward the target
  * when the line is blocked-free and pick the attack (clip 112 when the segment meets a type 7 actor),
- * 3 play the attack and fire on its two frames, 4 within 5 units go back to state 0x13, else pick a point
+ * 3 play the attack and fire on its two frames, 4 within 5 units go back to
+ * CREATURE_STATE_ATTACK, else pick a point
  * beside the ambush point, 5 turn to it and walk to the ambush point, 6 wait, pause a random time and
- * idle (state 0x22). Dead at health < 2 outside phases 1 and 6. */
+ * idle (CREATURE_STATE_AMBUSH_COVER). Dead at health < 2 outside phases 1 and 6. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "collision.h"
@@ -109,7 +110,7 @@ void creature_cover_shoot(Creature *creature)
         if (creature->attack_cache == 0 || actor_clip_done(self)) {
             if (vu0_distance(&me.v, &tgt.v) < 5.0f) {
                 creature->boss_phase = 0;
-                creature->state = 0x13;
+                creature->state = CREATURE_STATE_ATTACK;
             } else {
                 RwV3d fwd, side;
 
@@ -152,7 +153,7 @@ void creature_cover_shoot(Creature *creature)
                 ACTOR_FIELD(creature, float, 0x250) = 0.5f;
             creature->boss_phase = 0;
             creature->anim->root_scale = 1.0f;
-            creature->state = 0x22;
+            creature->state = CREATURE_STATE_AMBUSH_COVER;
         }
         break;
     }

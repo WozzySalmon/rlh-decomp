@@ -5,8 +5,9 @@
  * store before the target store, and the copy handed to actor_place_oriented follows a memory barrier; the $f1
  * pin for the forward and up x is needed for the match too).
  * Sends a creature to an ambush point (kind 0x38). With no point given it finds the nearest by route, links the
- * two (route flag 0x20000000, route goal and node, move target at the point, state 0x9000000b, or that as the
- * state to return to from states 0x8000008, 0x8000027 and 0x1800000b), and returns 0 if there is none. With a
+ * two (route flag 0x20000000, route goal and node, move target at the point,
+ * CREATURE_STATE_AMBUSH_RUN, or that as the state to return to from
+ * CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT and CREATURE_STATE_GET_UP), and returns 0 if there is none. With a
  * point given it places the creature oriented at the point's position with its own heading and up, picks the
  * point's spot and poses it. Returns 1 (0 only when none was found); does nothing, returning 1, when no ambush
  * point exists. */
@@ -54,10 +55,10 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             mt->y = p->y;
             mt->z = p->z;
             *(float *)(data + 0x68) = 0.25f;
-            if (creature->state != 0x8000008 && creature->state != 0x8000027 && creature->state != 0x1800000b)
-                creature->state = 0x9000000b;
+            if (creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT && creature->state != CREATURE_STATE_GET_UP)
+                creature->state = CREATURE_STATE_AMBUSH_RUN;
             else
-                creature->prev_state = 0x9000000b;
+                creature->prev_state = CREATURE_STATE_AMBUSH_RUN;
         } else {
             RwV3d pos, fwd, up;
             RwV3d argpos, argfwd, argup;

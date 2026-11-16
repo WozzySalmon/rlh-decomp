@@ -5,7 +5,7 @@
  * body size back), the second the other way. Each is created from a copy of
  * the creature's data block (+0x168..+0x268), set to leap to a point one
  * radius further along; if a wall is in the way the dying creature goes to
- * state 13 instead. The copies are flagged not counted and take
+ * CREATURE_STATE_IDLE instead. The copies are flagged not counted and take
  * creature_split_link. (inferred from the disassembly) */
 #include "creature.h"
 #include "actor_kind.h"
@@ -32,7 +32,7 @@ static Actor *death_spawn_copy(Creature *creature, RwV3d *pos, RwV3d *to, void *
     if (collision_line_hits_world(world_sections[WORLD_BASE].world, pos, to) == 0)
         creature_leap_attack(copy, to);
     else
-        creature->state = 13;
+        creature->state = CREATURE_STATE_IDLE;
     return copy;
 }
 

@@ -3,10 +3,11 @@
  * the vector copies now; what still differs is where the scheduler puts a few stores (the root_scale store of case
  * 3 sits in the exit block here, inline in the original) and the registers of the last_pos copy and of the drag
  * block, plus a few store orders).
- * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has bits 0x24000000
+ * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
+ * CREATURE_STATE_DEAD_MASK
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
  * wait timer boss58_point_x counts down by 1/30, boss58_point_y up, boss58_point_z down (verified; roles inferred).
- * It sets the state to 0x180001f5. When the wait timer runs out outside phase 4 it goes idle and either moves from
+ * It sets the state to CREATURE_STATE_BOSS58_ATTACK. When the wait timer runs out outside phase 4 it goes idle and either moves from
  * phase 2 to 3 (flags2 bit 4 cleared) or restarts at phase 0 with a 10 s wait (verified).
  * Phases (Creature.boss_phase, verified: jump table at 0x3f57d0, 0 to 5; 5 does nothing):
  *  0  plays clip 113, goes to 1, sets boss58_point_z to 1.15 and boss58_shots to 0.
@@ -120,12 +121,12 @@ int boss58_phase_attack(Creature *creature)
     boss58_point_x = boss58_point_x - 0.033333335f;
     boss58_point_y = boss58_point_y + 0.033333335f;
     boss58_point_z = boss58_point_z - 0.033333335f;
-    if (creature->state & 0x24000000) {
+    if (creature->state & CREATURE_STATE_DEAD_MASK) {
         creature->anim->rate = 1.0f;
         creature->anim->root_scale = 1.0f;
         return 0;
     }
-    creature->state = 0x180001f5;
+    creature->state = CREATURE_STATE_BOSS58_ATTACK;
     if (boss58_point_x < 0.0f) {
         if (*(int *)(block + 0xf0) != 4) {
             actor_start_idle(self);

@@ -2,7 +2,7 @@
  * creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the strike test's
  * two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are built from the
  * record's damage first).
- * The creature's melee attack step (state 0x13),
+ * The creature's melee attack step (CREATURE_STATE_ATTACK),
  * run each update while the chosen attack record (attack_cache) plays.
  * Record words (verified from this function; roles inferred): +0 clip,
  * +4 frames (low byte the strike frame, next byte a second one, negative
@@ -11,7 +11,7 @@
  * the strike frame it finds the two bodies' closest points; if they are
  * inside the reach and in the target's view cone it sends message 10
  * (damage); else a miss sound. At the clip's end it returns to a new
- * attack choice (state 0x13 is rewritten). Returns 1 while still swinging. */
+ * attack choice (CREATURE_STATE_ATTACK is rewritten). Returns 1 while still swinging. */
 #include "creature.h"
 #include "maths.h"
 #include "system.h"
@@ -77,7 +77,7 @@ int creature_melee_hit(Creature *creature)
     }
     link_actor = CREATURE_AT(0xe4, CreatureLink *)->actor;
     if (target == 0) {
-        creature->state = 13;
+        creature->state = CREATURE_STATE_IDLE;
         return 0;
     }
     if (creature->type == 31) {
@@ -86,13 +86,13 @@ int creature_melee_hit(Creature *creature)
         if (!actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->field_10))
             return 0;
         if (creature->health < ACTOR_FIELD(WEAPON, int, 0x190) * 2)
-            creature->state = 13;
+            creature->state = CREATURE_STATE_IDLE;
     }
     if (ATTACK[5] == 6) {
         RwV3d *p;
 
         if (creature->flags2 & ACTOR2_WALL_STUCK) {
-            creature->state = 0x13;
+            creature->state = CREATURE_STATE_ATTACK;
             actor_start_clip((Actor *)creature, 42, 17);
             return 0;
         }
@@ -110,7 +110,7 @@ int creature_melee_hit(Creature *creature)
      * equality is kept in its own variable. */
     clip_same = (upper ? creature->anim->upper_clip : creature->anim->clip) == ATTACK[0];
     if (!clip_same) {
-        creature->state = 0x13;
+        creature->state = CREATURE_STATE_ATTACK;
         return 0;
     }
     if (frame == strike || frame == strike2 || ATTACK[5] == 6) {
@@ -159,7 +159,7 @@ int creature_melee_hit(Creature *creature)
                 if (creature->anim->clip == 182) {
                     RwV3d *p, *m;
 
-                    creature->state = 0x80000005;
+                    creature->state = CREATURE_STATE_KEEP_AWAY_ATTACK;
                     p = target->attach ? actor_target_position(target->attach) : &target->pos;
                     m = &creature->move_target;
                     m->x = p->x;
@@ -174,13 +174,13 @@ int creature_melee_hit(Creature *creature)
 
                 CREATURE_AT(0xd0, unsigned int) = ai_flags & ~0x20;
                 if (link_actor->flags2 & 0x400) {
-                    creature->state = 0xb8000002;
+                    creature->state = CREATURE_STATE_JUMP_BACK;
                     return 0;
                 }
             }
-            if (creature->state == 0x8000001)
+            if (creature->state == CREATURE_STATE_MELEE)
                 creature_choose_attack(creature, target);
-            creature->state = 0x13;
+            creature->state = CREATURE_STATE_ATTACK;
             return 0;
         }
     }

@@ -3,10 +3,10 @@
  * positions' pointers are separate locals (the second one gives the original's jump over its else block), the
  * cases break to one shared return 1, case 7 stores flags2 before flags, the VU0 distance is the file's own inline
  * over one aligned float[8] filled through a pinned pointer from the operands' element-wise copies, and a nudge
- * pins the new state 13 in a0).
+ * pins the new state CREATURE_STATE_IDLE in a0).
  * per-update behaviour of boss 0x5c, run by
  * creature_update with the boss stage. A creature with flag 2 (hidden)
- * restarts the machine. Returns 0 while the state has 0x24000000 (dying,
+ * restarts the machine. Returns 0 while the state has CREATURE_STATE_DEAD_MASK (dying,
  * after setting animation rate and root scale to 1.0) and for stages other
  * than 1. Phases of Creature.boss_phase (verified: jump table at 0x3f5a10):
  *  0  turns to the player; then clip 100, phase 1.
@@ -15,9 +15,9 @@
  *     boss5c_mark, phase 3.
  *  3, 4  counts the wait down calling boss5c_attack each update; then clip
  *     11, a 5 s pause, root scale 0, flags2 bit 4 cleared, phase 5.
- *  5  counts the pause down; then idle, state 13, root scale 1.0, no hits
+ *  5  counts the pause down; then idle, CREATURE_STATE_IDLE, root scale 1.0, no hits
  *     counted, phase 6.
- *  6  returns 0 until three attacks (state 0x8000001 ended) have been seen;
+ *  6  returns 0 until three attacks (CREATURE_STATE_MELEE ended) have been seen;
  *     then phase 0 when the player is more than 7.5 away, else clip 1,
  *     the glow timer cleared, phase 7.
  *  7  tint rising, flag 0x80000, flags2 bit 4, 2 s, phase 8.
@@ -70,7 +70,7 @@ int boss5c_update(Creature *creature, int stage)
     RwV3d boss_pos, player_pos, *p, *q;
     RwV3d arg_a, arg_b;         /* the distance's two operands, copied as its by-value parameters were */
     int state;
-    register int idle_state asm("$4");   /* nudge: the original keeps the new state 13 in a0 across its two stores */
+    register int idle_state asm("$4");   /* nudge: the original keeps the new CREATURE_STATE_IDLE in a0 across its two stores */
 
     if (creature->flags & 2) {
         boss5c_hits = 0;
@@ -80,7 +80,7 @@ int boss5c_update(Creature *creature, int stage)
         block[60] = 0;
     }
     state = creature->state;
-    if (state & 0x24000000) {
+    if (state & CREATURE_STATE_DEAD_MASK) {
         creature->anim->rate = 1.0f;
         creature->anim->root_scale = 1.0f;
         return 0;
@@ -137,7 +137,7 @@ int boss5c_update(Creature *creature, int stage)
         }
         actor_start_idle(self);
         block[60] = 6;
-        idle_state = 13;
+        idle_state = CREATURE_STATE_IDLE;
         creature->state = idle_state;
         creature->anim->root_scale = 1.0f;
         boss5c_last_state = idle_state;
@@ -145,7 +145,7 @@ int boss5c_update(Creature *creature, int stage)
         break;
     case 6:
         state = creature->state;
-        if (boss5c_last_state == 0x8000001 && state != boss5c_last_state) {
+        if (boss5c_last_state == CREATURE_STATE_MELEE && state != boss5c_last_state) {
             boss5c_hits = boss5c_hits + 1;
             if (boss5c_hits >= 3) {
                 arg_a.x = player_pos.x; arg_a.y = player_pos.y; arg_a.z = player_pos.z;

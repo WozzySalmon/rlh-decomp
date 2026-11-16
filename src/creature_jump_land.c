@@ -6,7 +6,7 @@
  * Ends a creature's jump. Puts it at the
  * floor height of its jump record, faces it along its flat forward (the
  * attachment's first row +0x20 when attached) with matrix_from_direction,
- * frees the record, and gives it state 13 and clip 17 if it is alive or
+ * frees the record, and gives it CREATURE_STATE_IDLE and clip 17 if it is alive or
  * the dead state if not; clears flags 0x60000 and 0x80000, root scale 1.0,
  * collision parameter back on, and re-enables gravity when flag 0x10 or
  * flags2 0x10000000 is set (verified; the checks of null creature, model
@@ -101,7 +101,7 @@ void creature_jump_land(Creature *creature)
     if (creature->health <= 0) {
         creature_enter_dead_state(creature);
     } else {
-        creature->state = 13;
+        creature->state = CREATURE_STATE_IDLE;
         actor_start_clip(actor, 1, 17);
     }
     actor->flags &= ~0x60000u;

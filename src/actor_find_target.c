@@ -7,7 +7,7 @@
  * the cone test, 8 short range; the rest go to actor_can_target.
  * The result is the farther-but-seen in-cone pick when flag 1 finds one,
  * else the nearest in-cone actor, else the nearest seen outside the cone,
- * else `prefer` (0 when it is already a type 0x4000007 mid-action).
+ * else `prefer` (0 when it is already in CREATURE_STATE_DEAD_FADE).
  * Declared with an Actor * first argument (player.h and the creature files
  * declare it with their own record types).
  * Written from the disassembly; the roles are inferred. */
@@ -17,6 +17,7 @@
 #include "cone.h"
 #include "gameplay.h"
 #include "maths.h"
+#include "creature.h"   /* CREATURE_STATE_DEAD_FADE */
 
 static Actor *find_target(Actor *self, int cls, Actor *prefer, int flag, float angle, float range, float f27_in)
 {
@@ -121,7 +122,7 @@ static Actor *find_target(Actor *self, int cls, Actor *prefer, int flag, float a
         best_far = best_cone;
     else if (best_alt != 0)
         best_far = best_alt;
-    if (best_far == 0 && prefer != 0 && ACTOR_FIELD(prefer, int, 0x270) == 0x4000007)
+    if (best_far == 0 && prefer != 0 && ACTOR_FIELD(prefer, int, 0x270) == CREATURE_STATE_DEAD_FADE)
         return 0;
     return best_far != 0 ? best_far : prefer;
 }

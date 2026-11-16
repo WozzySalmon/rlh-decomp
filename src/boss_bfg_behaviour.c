@@ -1,6 +1,6 @@
 /* boss_bfg_behaviour 0x10f058: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
  * Per-update behaviour of the BFG boss (model group 0x5b). With the dying
- * state bits (0x24000000) it sets the animation's rate and root scale to 1.0
+ * state bits (CREATURE_STATE_DEAD_MASK) it sets the animation's rate and root scale to 1.0
  * and returns 0. On its first update (verified) it attaches its part, picks
  * the nearest target and finds its shield, and stores 0.03 at creature +0x2ac
  * (role open). When the stage differs from the one it last ran, it clears
@@ -17,7 +17,7 @@ int boss_bfg_behaviour(Creature *creature, int stage)
 {
     char *data = ACTOR_DATA(creature);
 
-    if (creature->state & 0x24000000) {
+    if (creature->state & CREATURE_STATE_DEAD_MASK) {
         creature->anim->rate = 1.0f;
         creature->anim->root_scale = 1.0f;
         return 0;

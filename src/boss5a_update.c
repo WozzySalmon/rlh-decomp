@@ -5,7 +5,7 @@
  * lays out the attach tests as branch-likely inline where ours puts the non-attach arm out of line)).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
- * 0x24000000 (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
+ * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
  * player the creature's target and boss5a_counter the first actor of kind 0x48. Stage 1 takes the flat distance to the
  * player (the VU0 distance, the boss's y set to the player's) and runs the state machine on Creature.boss_phase (the
  * jump table at 0x3f57f0, 13 entries; 2 and 11 do nothing), always returning 1 (verified: disassembly; roles of the
@@ -141,7 +141,7 @@ int boss5a_update(Creature *creature, int stage)
         boss_pick_nearest_target(creature);
         boss5a_flag = 1;
     }
-    if (creature->state & 0x24000000) {
+    if (creature->state & CREATURE_STATE_DEAD_MASK) {
         creature->anim->rate = 1.0f;
         creature->anim->root_scale = 1.0f;
         return 0;

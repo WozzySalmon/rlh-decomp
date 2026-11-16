@@ -8,7 +8,7 @@
  * and collision are turned off, the next jump record is taken (landing its
  * old holder) and filled like creature_jump_start's, with the clip of the
  * type's pod attack record (creature_pod_attacks) played in mode 6 with
- * root scale 0 when anim_clip_lookup finds it; state 0x3800000c
+ * root scale 0 when anim_clip_lookup finds it; CREATURE_STATE_LEAP
  * (verified). */
 #include "creature.h"
 #include "collision.h"
@@ -84,6 +84,6 @@ void creature_leap_attack(Actor *actor, RwV3d *to)
         actor_start_clip(actor, attack->clip, 6);
         actor->anim->root_scale = 0.0f;
     }
-    creature->state = 0x3800000c;
+    creature->state = CREATURE_STATE_LEAP;
     creature_jump_next = (creature_jump_next + 1) % 32;
 }

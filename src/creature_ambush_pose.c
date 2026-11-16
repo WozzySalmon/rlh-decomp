@@ -4,8 +4,11 @@
  * scale 5.0 is a named local loaded after the heading copy, the three temporaries are declared result, offset,
  * heading, and the result is built in locals; two compiler nudges: an empty asm with a memory clobber after the
  * heading copy (the original reloads it from its stack slot) and a $f1 pin for the heading's x).
- * The creature idles and takes the pose its ambush point asks for (state 0x21, 0x22 or 0x23; random for pose 0;
- * state 0xd for a bad pose; 0x22 becomes 0x21 unless its AI info has flag 0x20), then its move target is the
+ * The creature idles and takes the pose its ambush point asks for
+ * (CREATURE_STATE_AMBUSH, CREATURE_STATE_AMBUSH_COVER or
+ * CREATURE_STATE_AMBUSH_BEHIND; random for pose 0; CREATURE_STATE_IDLE for a
+ * bad pose; CREATURE_STATE_AMBUSH_COVER becomes CREATURE_STATE_AMBUSH unless
+ * its AI info has flag 0x20), then its move target is the
  * point's spot, or five units behind its own position along its heading. */
 #include "creature_update.h"
 #include "path.h"
@@ -36,30 +39,30 @@ void creature_ambush_pose(Creature *creature, Actor *point)
         float r = rand_float_range(0.0f, 1.0f);
 
         if (r < 0.333f)
-            creature->state = 0x21;
+            creature->state = CREATURE_STATE_AMBUSH;
         else if (r < 0.667f)
-            creature->state = 0x22;
+            creature->state = CREATURE_STATE_AMBUSH_COVER;
         else
-            creature->state = 0x23;
+            creature->state = CREATURE_STATE_AMBUSH_BEHIND;
         break;
     }
     case 1:
-        creature->state = 0x22;
+        creature->state = CREATURE_STATE_AMBUSH_COVER;
         break;
     case 2:
-        creature->state = 0x21;
+        creature->state = CREATURE_STATE_AMBUSH;
         break;
     case 3:
-        creature->state = 0x23;
+        creature->state = CREATURE_STATE_AMBUSH_BEHIND;
         break;
     default:
-        creature->state = 0xd;
+        creature->state = CREATURE_STATE_IDLE;
         break;
     }
     ai = *(AiRecord **)(data + 228);
     info = ai->info;
-    if (creature->state == 0x22 && !(info->flags & 0x20))
-        creature->state = 0x21;
+    if (creature->state == CREATURE_STATE_AMBUSH_COVER && !(info->flags & 0x20))
+        creature->state = CREATURE_STATE_AMBUSH;
 
     if (d->spot) {
         v3copy(&creature->move_target, d->spot);
