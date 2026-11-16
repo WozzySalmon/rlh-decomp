@@ -52,7 +52,7 @@ void hud_minigame_draw(void)
             w = (int *)(ACTOR_DATA(scene_mgr_current));   /* the declaration's words, the block after the actor */
             colour = *(Rgba *)minigame_track_colour;
             frame = *(Rgba *)minigame_frame_colour;
-            width = w[17];                  /* the bar's width */
+            width = w[17];                  /* the bar's width (SceneMgr.struggle_bar_width) */
             progress = w[41];               /* the meter */
             goal = w[16];                   /* the meter's goal */
             x = 256 - width / 2;
@@ -71,7 +71,7 @@ void hud_minigame_draw(void)
                 screen_rect_outline(x - 1, 14, right + 1, 23, frame.c);
                 screen_rect_fill_lines(x, 15, (int)filled, 22, colour.c);
             }
-            level = w[40] - w[15];
+            level = w[40] - w[15];          /* the presses less SceneMgr.struggle_decay */
             w[40] = level;
             if (level < 0)
                 w[40] = 0;

@@ -21,9 +21,9 @@ typedef struct SceneMgr {
     int decl_c;                  /* +0x198 of actor c (verified) */
     int message_value;           /* +0x19c sent as word 3 of message 0x47 (verified) */
     int struggle_add;            /* +0x1a0 added to the struggle count per button 0x40 press (verified use) */
-    char unknown_1a4[0x04];
+    int struggle_decay;          /* +0x1a4 (word 15) taken off the struggle count at every HUD draw (verified use: hud_minigame_draw) */
     int struggle_goal;           /* +0x1a8 struggle succeeds when the count reaches this (verified use) */
-    char unknown_1ac[0x04];
+    int struggle_bar_width;      /* +0x1ac (word 17) the struggle meter's bar width in pixels (verified use: hud_minigame_draw) */
     int bar_range;               /* +0x1b0 bar random value is rand() % (this - 10) (verified use; role inferred) */
     float bar_zone_start[4];     /* +0x1b4 fraction of bar_range where the zone starts (inferred) */
     float bar_zone_length[4];    /* +0x1c4 fraction of bar_range the zone covers (inferred) */

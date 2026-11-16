@@ -10,7 +10,9 @@
 #include "cone.h"
 
 typedef struct PlatformData {
-    char unknown_00[0x14];
+    int model;                   /* +0x00 (actor +0x168) the model group (word 0), handed to actor_change_model by platform_init (verified: world-rules.md) */
+    int section;                 /* +0x04 (actor +0x16c) the actor's world section: actor_set_body_position re-finds it there; platform_setup keeps it across its body move (verified use) */
+    char unknown_08[0x0c];
     float speed;                 /* +0x14 (actor +0x17c) travel speed, per second (verified use: platform_update) */
     int travel_sound;            /* +0x18 (actor +0x180) sound played when it sets off (verified use) */
     char unknown_1c[0x04];
@@ -23,7 +25,8 @@ typedef struct PlatformData {
     int trigger_flag;            /* +0x38 (actor +0x1a0) trigger flag that raises it / lowers it when clear (verified use) */
     int done_flag;               /* +0x3c (actor +0x1a4) trigger flag set when raised, cleared when lowered (verified use) */
     int state;                   /* +0x40 (actor +0x1a8) 0 down, 1 raising, 2 up, 4 lowering (verified use) */
-    char unknown_44[0x08];
+    int raise_sound;             /* +0x44 (actor +0x1ac, word 17) the sound platform_raise starts, a sound id as travel_sound is (verified: world-rules.md) */
+    int lower_sound;             /* +0x48 (actor +0x1b0, word 18) the sound platform_lower starts (verified: world-rules.md) */
     int moving;                  /* +0x4c (actor +0x1b4) nonzero while it travels between stops (inferred) */
     Actor *previous_stop;        /* +0x50 (actor +0x1b8) (the port's notes; open here) */
     Actor *target_stop;          /* +0x54 (actor +0x1bc) the stop it is heading to, 0 none (verified use) */
@@ -36,7 +39,8 @@ typedef struct PlatformData {
 #define PLATFORM(a) ((PlatformData *)((char *)(a) + 0x168))
 
 typedef struct PlatformSummonerData {
-    char unknown_00[0x14];
+    int model;                   /* +0x00 (actor +0x168) the model group, word 0: platform_summoner_init gives it actor_change_model (verified use) */
+    char unknown_04[0x10];
     int next_link;               /* +0x14 (actor +0x17c) the next stop's link; negative at the end (verified use: platform_can_go_back) */
     int path_point;              /* +0x18 (actor +0x180) index of the stop's path point, negative none (verified: platform_stop_position) */
     float use_reach;             /* +0x1c (actor +0x184) distance a user can summon from (word 7; verified use) */

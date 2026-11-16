@@ -7,8 +7,8 @@
  * first stop already claimed by another platform and picks the unclaimed stop nearest its own position (distance
  * taken on VU0; starts from 9999.9 as the bound), and moves its body there; a turntable takes the first stop's
  * position. The nearest stop becomes current_stop (previous_stop and target_stop cleared) and is sent message 22;
- * with none it prints "Unable to find summoner for platform" (verified from the words; the world section, d+4 =
- * actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The distance
+ * with none it prints "Unable to find summoner for platform" (verified from the words; the actor's world section,
+ * d->section = actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The distance
  * block's pointers and its empty asm are shaping only: the original reloads ta.z and tb from the stack after
  * storing them, which a "" memory barrier between the stores does, and addresses va/vb through a register (sp+80,
  * 4(s1), 8(s1), 16(s1) ...), which the pointer locals do; the words they give are the original's (verified: 153 of
@@ -96,10 +96,10 @@ void platform_setup(Actor *actor)
             sd->platform = actor;
         }
     }
-    section = *(int *)((char *)d + 4);
+    section = d->section;
     actor_set_body_position(actor, &best);
     if (section != -1)
-        *(int *)((char *)d + 4) = section;
+        d->section = section;
     d->current_stop = nearest;
     d->target_stop = 0;
     d->previous_stop = 0;

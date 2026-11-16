@@ -20,7 +20,8 @@ typedef struct InventoryMenu {
     char unknown_14[0x02];
     short item_scroll;           /* +0x16 cleared when there are no items (verified; role open) */
     short weapon_scroll;         /* +0x18 set to the weapon count - 1 when it is too small for weapon_index (verified; role open) */
-    char unknown_1a[0x06];
+    char unknown_1a[0x02];
+    int items_page;              /* +0x1c nonzero: the cursor is on the item list, set by screen10_cb4 and read by inventory_weapons_refresh (inferred: the port's page flag) */
     float item_slide;            /* +0x20 the items carousel's slide, 1.0 / -1.0 after a move, eased to 0 by 0.1 an update (verified) */
     float weapon_slide;          /* +0x24 the same for the weapons carousel (verified) */
 } InventoryMenu;

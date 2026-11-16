@@ -1,8 +1,8 @@
 /* inventory_weapons_refresh 0x178600: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; from the
  * matching trial).
  * Sends message 39 to every weapon and item the
- * player carries, then message 40 to the one under the menu cursor (the item at item_index when the word at +0x1c of the
- * cursor record is set, else the weapon at weapon_index), falling back to the first one when that slot is empty. */
+ * player carries, then message 40 to the one under the menu cursor (the item at item_index while the cursor record is
+ * on the item list, else the weapon at weapon_index), falling back to the first one when that slot is empty. */
 #include "inventory_menu.h"
 #include "actor.h"
 
@@ -26,7 +26,7 @@ void inventory_weapons_refresh(void)
             actor_send_message((Actor *)entry, 0, 39, 0, 0);
     }
     cursor = &inventory_menu;
-    if (*(int *)((char *)cursor + 0x1c)) {
+    if (cursor->items_page) {
         entry = inventory_item_at(inventory_menu.item_index);
         if (!entry)
             entry = inventory_item_at(0);
