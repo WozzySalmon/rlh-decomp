@@ -1,8 +1,6 @@
-/* debug_draw_sphere 0x1ab250: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 167 words, original 167;
- * the sin/cos table order (sin first, cos second in the outer loop) and the order inside the direction vector (y,
- * x, z) fix the table registers t1/t2 and most of the body; what is left is the inner body's schedule: the
- * original loads centre->y first and centre->x/z late, keeps the colour bytes' stores together (0, 1, 2, then
- * alpha as -1), and stores direction.z after position.x/z).
+/* debug_draw_sphere 0x1ab250: UNCHECKED (match_check.py: NO MATCH, 28 words differ, ours 167 words, original 167; the inner body's schedule: the original loads centre->y first and centre->x/z late, and stores position.y, the four colour bytes, direction and position in another order).
+ * Was 32 before the inner loop's statement order (colour after direction, uv before position, position as x, z, y)
+ * and the colour array's type: it is `signed char` because the original stores the alpha byte with addiu -1.
  * The debug view's wireframe sphere (the port's note; debug_draw_sphere_white passes white): 12 latitude rings of 16 vertices each, the ring at angle
  * (lat * 500 / 12 - 230) of the 2048-step turn, vertex positions centre + radius * (cos(lat) * cos(seg), sin(lat), cos(lat) * sin(seg)) with seg = 128 steps
  * apart; each vertex is coloured (debug_line_vertex_set: the red, green, blue bytes, alpha 255, uv 0). Edges: each vertex to the next one round its ring, and
@@ -18,7 +16,7 @@ void debug_draw_sphere(RwV3d *centre, unsigned char red, unsigned char green, un
 {
     Im3DVertex vertices[192];
     short indices[736];
-    unsigned char colour[4];
+    signed char colour[4];
     RwV3d position;
     RwV3d scaled;
     RwV3d direction;
@@ -42,19 +40,19 @@ void debug_draw_sphere(RwV3d *centre, unsigned char red, unsigned char green, un
             direction.y = sin_lat;
             direction.x = cos_lat * cos_table[turn];
             direction.z = cos_lat * sin_table[turn];
-            scaled.x = radius * direction.x;
-            scaled.y = radius * direction.y;
-            scaled.z = radius * direction.z;
-            position.x = centre->x + scaled.x;
-            position.y = centre->y + scaled.y;
-            position.z = centre->z + scaled.z;
             colour[0] = red;
             colour[1] = green;
             colour[2] = blue;
             colour[3] = 255;
+            scaled.x = radius * direction.x;
+            scaled.y = radius * direction.y;
+            scaled.z = radius * direction.z;
             uv[0] = 0;
             uv[1] = 0;
-            debug_line_vertex_set(&vertices[v], colour, &position, uv);
+            position.x = centre->x + scaled.x;
+            position.z = centre->z + scaled.z;
+            position.y = centre->y + scaled.y;
+            debug_line_vertex_set(&vertices[v], (unsigned char *)colour, &position, uv);
             v++;
             indices[n] = v - 1;
             if (seg < 15)
