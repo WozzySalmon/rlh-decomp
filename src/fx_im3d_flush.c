@@ -13,11 +13,11 @@ void fx_im3d_flush(void)
 
     if ((unsigned int)(fx_im3d_vertex_count - 1) < 199 && fx_im3d_source != 0) {
         if (fx_im3d_source->raster != 0) {
-            RwRenderStateSet(1, fx_im3d_source->raster->texture);
-            RwRenderStateSet(3, fx_im3d_source->raster->state_58);
-            RwRenderStateSet(4, fx_im3d_source->raster->state_5c);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, fx_im3d_source->raster->texture);
+            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSU, fx_im3d_source->raster->state_58);
+            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, fx_im3d_source->raster->state_5c);
         } else {
-            RwRenderStateSet(1, 0);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
         }
         count = fx_im3d_vertex_count;
         if (rw_im3d_transform(fx_im3d_vertices, count, 0, 25) != 0) {

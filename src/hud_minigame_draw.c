@@ -44,7 +44,7 @@ void hud_minigame_draw(void)
             float filled;
 
             gs_reg_set(1, 0);
-            RwRenderStateSet(14, 0);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
             text_set_clip(408, 0, 448, 640);
             font_current = 0;
             text_set_colour(0);
@@ -75,7 +75,7 @@ void hud_minigame_draw(void)
             w[40] = level;
             if (level < 0)
                 w[40] = 0;
-            RwRenderStateSet(14, fog_enabled);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog_enabled);
             gs_reg_set(1, 1);
         } else if (scene_bars_current != 0 && screen_top == 0) {
             SceneMgr *mgr = scene_bars_current;

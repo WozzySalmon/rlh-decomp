@@ -239,13 +239,13 @@ void actor_draw(Actor *actor, int pass)
     }
 
     actor_select_lights(actor);
-    RwRenderStateSet(20, 1);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     if (actor->kind == KIND_ALPHA_26 || actor->kind == KIND_ALPHA_54) {
-        RwRenderStateSet(20, 2);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         gs_reg_set(1, 0);
     }
     if ((*(unsigned int *)(kind_data + 8) & KIND_DATA_STATE_20) != 0)
-        RwRenderStateSet(20, 2);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
 
     clump = actor->anim->clump;
     if (pass == 2 && actor->fx_mode != pass) {
@@ -259,10 +259,10 @@ void actor_draw(Actor *actor, int pass)
     if (pass == 2 && actor->fx_mode != pass)
         actor_fx_pipeline_restore(clump, pipeline_word);
     if ((*(unsigned int *)(kind_data + 8) & KIND_DATA_STATE_20) != 0)
-        RwRenderStateSet(20, 1);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     if (actor->kind == KIND_ALPHA_26 || actor->kind == KIND_ALPHA_54) {
         gs_reg_set(1, 1);
-        RwRenderStateSet(20, 1);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     }
 
 tail:

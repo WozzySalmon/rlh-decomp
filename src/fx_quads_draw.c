@@ -24,17 +24,17 @@ void fx_quads_draw(void)
 
     if (game_sub_mode + 1U < 2)
         fx_quads_update();
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(6, 1);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     texture = 0;
-    RwRenderStateSet(8, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     run = 0;
     count = 0;
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(8, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     ((int (*)(int, int))gs_reg_set)(1, 0);   /* nudge: gs_reg_set returns an int; hud.h still says void, and changing it there changes three files that don't match yet */
     for (i = 0; i < SMOKE_STREAK_SLOTS; i++) {
         streak = &smoke_streaks[i];
@@ -51,7 +51,7 @@ void fx_quads_draw(void)
                 texture = streak->texture;
                 count = 0;
                 run = (Im3DVertex *)streak->quad;
-                RwRenderStateSet(1, (int)texture);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)texture);
             }
             count += 6;
         } else {
@@ -65,5 +65,5 @@ void fx_quads_draw(void)
         }
     }
     ((int (*)(int, int))gs_reg_set)(1, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

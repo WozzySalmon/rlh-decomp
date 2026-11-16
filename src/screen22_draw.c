@@ -47,7 +47,7 @@ void screen22_draw(void)
         rect[1] = 53;
         rect[2] = 295;
         rect[3] = 278;
-        RwRenderStateSet(7, 2);
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
         ui_camera_begin((int)rect, 0, 0, 0, 1);
         model_render(&view, MODEL_CLUMP(automap_floor_table.floor_index + 522), 1);
 

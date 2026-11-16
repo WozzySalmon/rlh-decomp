@@ -7,15 +7,15 @@ void shadow_draw_texture_border(void)
 {
     int saved;
 
-    RwRenderStateGet(1, &saved);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(14, 0);
-    RwRenderStateSet(11, 1);
-    RwRenderStateSet(10, 2);
+    RwRenderStateGet(rwRENDERSTATETEXTURERASTER, &saved);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwIm2DRenderPrimitive(2, shadow_border_vertices, 5);
-    RwRenderStateSet(1, saved);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, saved);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
 }

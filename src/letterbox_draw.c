@@ -60,15 +60,15 @@ void letterbox_draw(float amount, float total)
     quad[6].x = 512.0f;
     quad[7].x = 0.0f;
     quad[7].y = rest;
-    RwRenderStateSet(7, 1);      /* fill mode */
-    RwRenderStateSet(6, 0);      /* shade mode */
-    RwRenderStateSet(8, 0);      /* cull mode */
-    RwRenderStateSet(12, 1);     /* vertex alpha */
-    RwRenderStateSet(14, 0);     /* fog off */
-    RwRenderStateSet(1, 0);      /* z test off */
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwIm2DRenderPrimitive(5, quad, 4);
     RwIm2DRenderPrimitive(5, &quad[4], 4);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(14, fog_enabled);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog_enabled);
 }

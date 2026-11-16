@@ -84,11 +84,11 @@ void shadow_draw_blob(Actor *actor)
     shadow_im2d_vertex_set(&shadow_blob.vertices[3], *(unsigned int *)colour.bytes, 1.0f, 0.0f, x1, centre.y, z1);
     shadow_im2d_vertex_set(&shadow_blob.vertices[4], *(unsigned int *)colour.bytes, 1.0f, 1.0f, x3, centre.y, z3);
     shadow_im2d_vertex_set(&shadow_blob.vertices[5], *(unsigned int *)colour.bytes, 0.0f, 1.0f, x2, centre.y, z2);
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(10, 1);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(1, *(void **)bitmap_slots[53]);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(void **)bitmap_slots[53]);
     if (rw_im3d_transform(shadow_blob.vertices, 6, 0, 1)) {
         RwIm3DRenderPrimitive(3);
         RwIm3DEnd();

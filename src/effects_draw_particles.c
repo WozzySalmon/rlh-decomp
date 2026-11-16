@@ -14,25 +14,25 @@ void effects_draw_particles(DepthEntry **list, int first, int count)
     DepthEntry *entries;
     int i;
 
-    RwRenderStateGet(7, &saved[0]);
-    RwRenderStateGet(6, &saved[1]);
-    RwRenderStateGet(8, &saved[2]);
-    RwRenderStateGet(20, &saved[3]);
-    RwRenderStateGet(10, &saved[4]);
-    RwRenderStateGet(11, &saved[5]);
-    RwRenderStateGet(11, &saved[5]);
-    RwRenderStateGet(12, &saved[6]);
-    RwRenderStateGet(2, &saved[7]);
-    RwRenderStateGet(9, &saved[8]);
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(20, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(2, 3);
-    RwRenderStateSet(9, 2);
+    RwRenderStateGet(rwRENDERSTATESHADEMODE, &saved[0]);
+    RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &saved[1]);
+    RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &saved[2]);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &saved[3]);
+    RwRenderStateGet(rwRENDERSTATESRCBLEND, &saved[4]);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &saved[5]);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &saved[5]);
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &saved[6]);
+    RwRenderStateGet(rwRENDERSTATETEXTUREADDRESS, &saved[7]);
+    RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &saved[8]);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     entries = *list;
     entries += first;
     for (i = 0; i < effect_system.texture_count; i++) {
@@ -60,16 +60,16 @@ void effects_draw_particles(DepthEntry **list, int first, int count)
         EffectTexture *t = &effect_system.textures[i];
 
         if (t->flags & 1)
-            RwRenderStateSet(1, t->raster);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, t->raster);
     }
     particle_pipeline_submit(entries, count);
-    RwRenderStateSet(7, saved[0]);
-    RwRenderStateSet(6, saved[1]);
-    RwRenderStateSet(8, saved[2]);
-    RwRenderStateSet(20, saved[3]);
-    RwRenderStateSet(10, saved[4]);
-    RwRenderStateSet(11, saved[5]);
-    RwRenderStateSet(12, saved[6]);
-    RwRenderStateSet(2, saved[7]);
-    RwRenderStateSet(9, saved[8]);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, saved[0]);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, saved[1]);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, saved[2]);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, saved[3]);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, saved[4]);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, saved[5]);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, saved[6]);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, saved[7]);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, saved[8]);
 }

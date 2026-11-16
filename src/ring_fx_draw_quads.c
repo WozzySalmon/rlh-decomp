@@ -6,10 +6,11 @@
  * draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with the slot's progress. The
  * first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending flag. Every call sets
  * the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour bytes 0 and alpha
- * 255, sets the render states (7, 6, 8, 12, 10, 11, 9 and texture 1 from bitmap slot 1, warning when that is
- * missing), then for each particle places the quad around origin + particle offset (y raised 0.1) with half-size
- * progress * progress * fade * particle size along x and z, and draws it when the immediate-mode transform accepts
- * it; it ends with render state 6 set to 1. Verified from the words; the state numbers' meanings are open. The
+ * 255, sets the render states (flat shading, depth test off and depth write on, vertex alpha off, the source
+ * and destination blends, linear filtering and texture 1 from bitmap slot 1, warning when that is missing),
+ * then for each particle places the quad around origin + particle offset (y raised 0.1) with half-size
+ * progress * progress * fade * particle size along x and z, and draws it when the immediate-mode transform
+ * accepts it; it ends with depth testing on (verified from the words). The
  * colour bytes are written through a `colour` pointer per vertex (that is what makes the original build each
  * vertex's colour address: verified against its words), the uvs and positions through the vertex array; in the
  * per-particle loop the vertices are indexed directly (a particle pointer local made GCC strength-reduce the loop)
@@ -83,15 +84,15 @@ void ring_fx_draw_quads(RingFx *slot)
     c[1] = 0;
     c[2] = 0;
     c[3] = 255;
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(12, 0);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(9, 2);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     if (bitmap_slots[1])
-        RwRenderStateSet(1, *(int *)bitmap_slots[1]);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int *)bitmap_slots[1]);
     else
         debug_printf("Warning!  Particles drawn without TEXTURE_PARTICLE_FX loaded.\n");
     for (i = 0; i < slot->v.count; i++) {
@@ -117,5 +118,5 @@ void ring_fx_draw_quads(RingFx *slot)
             RwIm3DEnd();
         }
     }
-    RwRenderStateSet(6, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
 }

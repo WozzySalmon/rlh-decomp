@@ -25,14 +25,14 @@ void sparks_draw(void)
                                      * in $2, or straight into the index with no copy. Set and read in two
                                      * statements with no call between, so no value lives in it across a call. */
 
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(8, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     gs_reg_set(1, 0);
     pool = (int)spark_bursts;
     burst = pool;
@@ -42,7 +42,7 @@ void sparks_draw(void)
 
         if (b->life <= 0)
             continue;
-        RwRenderStateSet(1, (int)b->raster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)b->raster);
         v = (Im3DVertex *)b->particle->segments;
         if (!b->mote)
             count = b->active * 8;
@@ -57,5 +57,5 @@ void sparks_draw(void)
         }
     } while ((burst += (int)sizeof(SparkBurst)) < end);
     gs_reg_set(1, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

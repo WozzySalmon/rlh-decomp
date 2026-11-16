@@ -18,28 +18,22 @@ OWN(0x410630, unsigned char fog_colour[3]);   /* the same bytes screenfx.h names
 OWN(0x410634, float fog_far);           /* ditto (fog_set_range) */
 OWN(0x410638, float fog_near);
 
-/* RenderWare's fog render states (inferred: the numbers are rwRenderState's order in RenderWare 3.6: the
- * enable, the colour and the type). */
-#define RW_STATE_FOGENABLE 14
-#define RW_STATE_FOGCOLOR 15
-#define RW_STATE_FOGTYPE 16
-
 void screen_fog_apply(void)
 {
     int red, green, blue;
     int rb, ag;
 
-    RwRenderStateSet(RW_STATE_FOGENABLE, fog_enabled);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog_enabled);
     if (!fog_enabled)
         return;
-    RwRenderStateSet(RW_STATE_FOGTYPE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGTYPE, rwFOGTYPELINEAR);
     /* each byte widened, scaled as a float and truncated to an int (the original's cvt.s.w and trunc.w.s) */
     red = fog_colour[0] * room_ambient_colour[0];
     green = fog_colour[1] * room_ambient_colour[1];
     blue = fog_colour[2] * room_ambient_colour[2];
     rb = (red << 16) | blue;
     ag = (green << 8) | 0xff000000;
-    RwRenderStateSet(RW_STATE_FOGCOLOR, rb | ag);
+    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, rb | ag);
     /* the camera's +0x88 takes the near distance, the GS the far distance's address (verified from the words) */
     GAME_VIEW_FIELD(float, 0x88) = fog_near;
     gs_reg_set(4, (int)&fog_far);

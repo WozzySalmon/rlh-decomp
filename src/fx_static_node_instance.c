@@ -67,11 +67,11 @@ int fx_static_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
         growth->highlight_offset_x = c * x - s * y;
     }
     if (growth->gloss_texture != 0)
-        RwRenderStateSet(1, *growth->gloss_texture);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *growth->gloss_texture);
     if (growth->mask_texture != 0)
-        RwRenderStateSet(1, *growth->mask_texture);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *growth->mask_texture);
     if (growth->highlight_texture != 0)
-        RwRenderStateSet(1, *growth->highlight_texture);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *growth->highlight_texture);
 
     geometry = atomic->geometry;
     instance->mesh = geometry->mesh;

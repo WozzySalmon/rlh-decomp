@@ -19,8 +19,8 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     int visible, i;
 
-    RwRenderStateSet(1, capture_get_raster());
-    RwRenderStateSet(9, 2);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     geometry = atomic->geometry;
     instance->mesh = geometry->mesh;
     if (geometry->morph_count != 1)

@@ -22,13 +22,13 @@ static void screen_sprite_quad_draw(int *texture)
 {
     if (texture == 0)
         return;
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 0);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(1, *texture);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *texture);
     RwIm2DRenderPrimitive(5, screen_sprite_vertices, 4);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

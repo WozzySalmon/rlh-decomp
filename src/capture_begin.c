@@ -8,7 +8,7 @@
 void capture_begin(void *camera)
 {
     if (capture_raster != 0) {
-        RwRenderStateSet(1, (int)capture_raster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)capture_raster);
         rw_sky2_texcache_lock_raster(capture_raster, 1);
         capture_copy_framebuffer(capture_raster, ((RwCamera *)camera)->raster);
     }

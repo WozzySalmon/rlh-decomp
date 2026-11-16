@@ -32,16 +32,16 @@ void beam_draw_all(void)
 
     if ((unsigned int)(game_sub_mode + 1) < 2)
         beam_update_all();
-    RwRenderStateGet(20, &saved);
-    RwRenderStateSet(20, 1);
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(2, 1);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &saved);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSWRAP);
     ((int (*)(int, int))gs_reg_set)(1, 0);   /* nudge: gs_reg_set returns an int; hud.h still says void, and changing it there changes three files that don't match yet */
     for (i = 0; i < 32; i++) {
         beam = &beams[i];
@@ -50,14 +50,14 @@ void beam_draw_all(void)
             continue;
         textured = beam->texture_raster != 0;
         if (beam->wide) {
-            RwRenderStateSet(1, (int)beam->particle_raster);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)beam->particle_raster);
             strip = (Im3DVertex *)((char *)beams + BEAM_WIDE_VERTICES + offset);
             if (rw_im3d_transform(strip, 12, 0, textured)) {
                 RwIm3DRenderPrimitive(3);
                 RwIm3DEnd();
             }
         }
-        RwRenderStateSet(1, (int)beam->texture_raster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)beam->texture_raster);
         strip = (Im3DVertex *)((char *)beams + BEAM_NARROW_VERTICES + offset);
         if (rw_im3d_transform(strip, 6, 0, textured)) {
             RwIm3DRenderPrimitive(3);
@@ -65,6 +65,6 @@ void beam_draw_all(void)
         }
     }
     ((int (*)(int, int))gs_reg_set)(1, 1);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(20, saved);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, saved);
 }

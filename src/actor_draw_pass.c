@@ -67,8 +67,8 @@ void actor_draw_pass(int pass)
     int camera;
     float fade;
 
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     if (pass == 0)
         sections_prepare_draw();
     if (pass == 2)
@@ -141,10 +141,10 @@ void actor_draw_pass(int pass)
 
     visible:
         if (pass == 1 && (a->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
-            RwRenderStateSet(10, 2);
-            RwRenderStateSet(11, 2);
-            RwRenderStateSet(20, 2);
-            RwRenderStateSet(8, 0);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         }
         if (pass == 3)
             gs_reg_set(2, ((unsigned int)(fade * 128.1f) << 24) | 0x21);
@@ -152,10 +152,10 @@ void actor_draw_pass(int pass)
             RpMaterialSetTexture(model_first_material(a->anim->clump), *(void **)GIB_DATA(a)->material);
         actor_draw(a, pass);
         if (pass == 3 || (pass == 1 && (a->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
-            RwRenderStateSet(10, 5);
-            RwRenderStateSet(11, 6);
-            RwRenderStateSet(20, 1);
-            RwRenderStateSet(8, 1);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         }
 
     next:

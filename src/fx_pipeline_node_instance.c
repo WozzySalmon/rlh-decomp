@@ -22,8 +22,8 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     int *visible_out;
     unsigned int i;
 
-    RwRenderStateSet(1, capture_get_raster());
-    RwRenderStateSet(9, 2);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     instance->mesh = *(MeshHeader **)((char *)atomic->geometry + 0x60);
     if (atomic->geometry->morph_count != 1)
         instance->cache = *rwsky_mesh_instance_cache_ensure_size((char *)atomic + atomic_instance_offset, (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count);

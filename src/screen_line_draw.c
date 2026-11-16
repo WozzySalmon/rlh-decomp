@@ -40,13 +40,13 @@ void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colou
     w->colour[2] = c[2];
     w->colour[3] = c[3];
     w->rhw = rhw;
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(1, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwIm2DRenderLine(v, 2, 0, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

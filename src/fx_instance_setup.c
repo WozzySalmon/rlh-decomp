@@ -3,9 +3,10 @@
    frame (112 bytes, `visible` in a stack slot) and the main registers now start right (instance s2, atomic s3, matrix_out
    s4, &visible s0, the two RwRenderStateSet calls first), but the instruction order through the body still differs: the
    original keeps the geometry in two registers and reads the instance's fields at other points than ours do). The effects
-   pipeline's per-atomic instance callback: model_instance_setup's body, preceded by RwRenderStateSet(1, the capture
-   raster) and RwRenderStateSet(9, 2) and without the world-lights call (verified from the words, the common part by
-   comparison with model_instance_setup). Returns 1. */
+   pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
+   RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
+   RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
+   the words, the common part by comparison with model_instance_setup). Returns 1. */
 #include "model_instance.h"
 #include "light.h"
 #include "door.h"
@@ -28,8 +29,8 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     int visible;
     int i;
 
-    RwRenderStateSet(1, capture_get_raster());
-    RwRenderStateSet(9, 2);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     atom = inst->atomic;
     geometry = atom->geometry;
     inst->mesh = geometry->mesh;

@@ -22,8 +22,8 @@ void sections_update_draw(void)
     int section;
     int drawn = 0;
 
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     if (sections_draw_enabled) {
         section = WORLD_SECTIONS - 1;
         do {

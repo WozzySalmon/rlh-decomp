@@ -6,8 +6,9 @@
  * when a texture is given), brackets the primitive with gs_reg_set(1, 0) and (1, 1) and draws it as
  * primitive 5 (verified from the words; the states' roles inferred). Not a match (match_check.py: NO MATCH, 96
  * of 216 words differ, but the same 216 words in length and the same calls, stores and branches: the original
- * schedules the two argument loads of the first RwRenderStateSet(7, 1) after the last colour store and keeps
- * the position loads behind the colour stores; ours hoists both; open: what makes it). */
+ * schedules the two argument loads of the first RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT) after
+ * the last colour store and keeps the position loads behind the colour stores; ours hoists both; open: what
+ * makes it). */
 #include "ui_draw.h"
 #include "renderware.h"
 #include "camera_scene.h"
@@ -25,7 +26,7 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
 
     fallback = screen_line_colour;
     rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
-    RwRenderStateSet(14, 0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
 
     /* The near z and the colour of all four corners first, then the rest (the original's order). */
     quad[0].position.z = RwIm2DGetNearScreenZ();
@@ -72,20 +73,21 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     quad[3].u = u0;
     quad[3].v = v0;
 
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(9, 2);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     if (texture != 0)
-        do { RwRenderStateSet(1, texture); } while (0);   /* the do-while 8-aligns the else label, as the original has */
+        /* the do-while 8-aligns the else label, as the original has */
+        do { RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture); } while (0);
     else
-        RwRenderStateSet(1, 0);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     gs_reg_set(1, 0);
     RwIm2DRenderPrimitive(5, quad, 4);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     gs_reg_set(1, 1);
     if (fog_enabled)
-        RwRenderStateSet(14, 1);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
 }

@@ -19,7 +19,7 @@ void fade_draw(void)
     ShadowQuadVertex v[4];
     float rhw, alpha;
 
-    RwRenderStateSet(14, 0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     fade_time_left -= 1.0f / 30.0f;
     rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
     if (fade_time_left < 0.0f)
@@ -60,12 +60,12 @@ void fade_draw(void)
     v[2].position.y = 0.0f;
     v[3].position.x = 0.0f;
     v[3].position.y = 0.0f;
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(1, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwIm2DRenderPrimitive(5, v, 4);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

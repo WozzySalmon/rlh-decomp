@@ -17,13 +17,13 @@ void loading_screen_draw(void)
     if (bitmap_slots[5] == 0)
         bitmap_slot_load((char *)loading_image_name, 0, 0, 0, 5, 1);
     view_start_frame(1);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(11, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
     screen_rect_draw(5, 0, 0, 512, 448, 0.0f, 0.0f, 1.0f, 1.0f, 0);
     brightness_apply(0, 1);
     view_start_frame(0);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(11, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
     screen_rect_draw(5, 0, 0, 512, 448, 0.0f, 0.0f, 1.0f, 1.0f, 0);
     brightness_apply(0, 1);
     bitmap_slot_free(5, 1);

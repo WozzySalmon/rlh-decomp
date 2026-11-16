@@ -43,8 +43,8 @@ void decal_draw(void)
     decal_draw_camera = game_view;
     RwCameraSetNearClipPlane(game_view, 0.5f);
     RwCameraSetFarClipPlane(decal_draw_camera, 1000.0f);
-    RwRenderStateSet(2, 3);
-    RwRenderStateSet(12, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     for (i = 0; i < level_text_count; i++) {
         if (level_text_records[i].draw_flag_4 == 0)
             continue;
@@ -53,7 +53,7 @@ void decal_draw(void)
         if (RwCameraFrustumTestSphere(decal_draw_camera, (RwSphere *)&level_text_records[i].sphere_centre) == 0)
             continue;
         raster = (unsigned char *)*level_text_records[i].raster_slot;
-        RwRenderStateSet(1, (int)raster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)raster);
         if (((raster[35] << 8) & 0x2000) != 0) {
             rw_sky2_raster_get_tex_words(raster, &word_0, &word_1);
             rw_sky2_texcache_upload_image(16, 16, level_text_records[i].image, 0, 1, 16, (word_0 >> 19) & 0xf, 16);
@@ -73,6 +73,6 @@ void decal_draw(void)
         RwIm3DEnd();
     }
     gs_reg_set(1, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
 }

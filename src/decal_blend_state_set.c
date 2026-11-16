@@ -16,14 +16,14 @@ void decal_blend_state_set(void)
     int count = 0;
     DecalVertex *run = 0;
 
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(11, 6);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(8, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     gs_reg_set(1, 0);
     decal_update();
     slot = decal_slots;
@@ -40,7 +40,7 @@ void decal_blend_state_set(void)
                 texture = slot->texture;
                 count = 0;
                 run = slot->vertices;
-                RwRenderStateSet(1, (int)texture);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)texture);
             }
             count += 6;
         } else {
@@ -55,5 +55,5 @@ void decal_blend_state_set(void)
         }
     }
     gs_reg_set(1, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

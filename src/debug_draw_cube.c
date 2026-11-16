@@ -23,10 +23,10 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     pos.x = centre->x;
     pos.y = centre->y;
     pos.z = centre->z;
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     corner.x = pos.x - half; corner.y = pos.y - half; corner.z = pos.z - half;
     vertices[0].position = corner;
     corner.x = pos.x + half; corner.y = pos.y - half; corner.z = pos.z - half;

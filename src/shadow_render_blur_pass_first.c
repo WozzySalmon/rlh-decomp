@@ -13,12 +13,12 @@ void shadow_render_blur_pass_first(void)
 
     shadow_state.camera->raster = shadow_state.target_c;
     if (RwCameraBeginUpdate(shadow_state.camera)) {
-        RwRenderStateSet(10, 2);
-        RwRenderStateSet(11, 1);
-        RwRenderStateSet(6, 0);
-        RwRenderStateSet(8, 0);
-        RwRenderStateSet(9, 2);
-        RwRenderStateSet(1, (int)shadow_state.target_a);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)shadow_state.target_a);
         shadow_draw_im2d_quad(0.0f, 0.0f, size, size, RwIm2DGetFarScreenZ(), rhw, half_texel);
         RwCameraEndUpdate(shadow_state.camera);
     }

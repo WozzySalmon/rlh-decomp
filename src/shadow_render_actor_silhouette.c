@@ -34,13 +34,13 @@ void shadow_render_actor_silhouette(Actor *actor)
     RwCameraClear(shadow_state.camera, &clear_colour, 1);
     if (!RwCameraBeginUpdate(shadow_state.camera))
         return;
-    RwRenderStateGet(1, &saved_state);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(11, 1);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(14, 0);
+    RwRenderStateGet(rwRENDERSTATETEXTURERASTER, &saved_state);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     first = actor->first_child;
     if (first != 0) {
         ps = &scale;
@@ -57,7 +57,7 @@ void shadow_render_actor_silhouette(Actor *actor)
     projection = &st->projection;
     dst = &st->caster_position;
     RpClumpRender(actor->anim->clump);
-    RwRenderStateSet(1, saved_state);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, saved_state);
     RwCameraEndUpdate(shadow_state.camera);
     camera = shadow_state.camera;
     frame = camera->frame;

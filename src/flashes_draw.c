@@ -55,9 +55,9 @@ void flashes_draw(void)
     FlashRecord *flashes;
 
     gs_reg_set(1, 0);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(12, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     vertices = 0;
     raster = 0;
     verts = flash_vertices;
@@ -85,7 +85,7 @@ void flashes_draw(void)
                     verts = flash_vertices;
                     vertices = 0;
                 }
-                RwRenderStateSet(1, (int)bursts[i].raster);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)bursts[i].raster);
                 raster = (int)bursts[i].raster;
             }
             if (p->life <= 0)
@@ -136,7 +136,7 @@ void flashes_draw(void)
                 verts = flash_vertices;
                 vertices = 0;
             }
-            RwRenderStateSet(1, (int)flash->raster);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)flash->raster);
             raster = (int)particle_bursts[i].raster;
         }
         quad_a.v[0] = (float)flash->colour[2];
@@ -167,6 +167,6 @@ void flashes_draw(void)
             RwIm3DEnd();
         }
     }
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     gs_reg_set(1, 1);
 }

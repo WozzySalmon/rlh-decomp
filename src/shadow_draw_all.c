@@ -18,8 +18,8 @@ void shadow_draw_all(void)
     int i;
     ShadowSlot *slot;
 
-    RwRenderStateGet(8, &saved_state);
-    RwRenderStateSet(8, saved_state);
+    RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &saved_state);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, saved_state);
     shadow_count_reset = 0;
     shadow_drawing = 1;
     if (!shadow_initialised) {
@@ -96,6 +96,6 @@ void shadow_draw_all(void)
             shadow_draw_blob(actor);
         }
     }
-    RwRenderStateSet(8, saved_state);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, saved_state);
     shadow_drawing = 0;
 }

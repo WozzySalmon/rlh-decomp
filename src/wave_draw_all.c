@@ -10,10 +10,10 @@ int wave_draw_all(void)
     WaveRing *ring;
 
     ring = wave_system.active;
-    RwRenderStateSet(8, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     while (ring != 0) {
         wave_draw(ring);
         ring = ring->next;
     }
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }

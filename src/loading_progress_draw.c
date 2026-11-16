@@ -22,9 +22,9 @@ void loading_progress_draw(int step, int total)
     if (step == loading_progress_last && step != total)
         return;
     view_start_frame(0);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(11, 1);
-    RwRenderStateSet(14, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     if (total != 0) {
         fill = loading_bar_fill_colour;
         limit = 384;

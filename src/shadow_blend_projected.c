@@ -35,12 +35,12 @@ void shadow_blend_projected(void)
     stash->count = count * 3;
     stash->count_38 = count * 3;
     stash->index_count = count * 3;
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(2, 3);
-    RwRenderStateSet(12, 1);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(10, 1);
-    RwRenderStateSet(11, 6);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     RxPipelineExecute(shadow_pipeline, &stash->unknown_0c, 1);
 }

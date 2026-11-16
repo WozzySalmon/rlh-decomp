@@ -241,6 +241,43 @@ typedef struct PipelineStash {
     unsigned int count_38;       /* +0x38 */
 } PipelineStash;
 
+/* RenderWare's render-state codes, under RenderWare 3's own names and numbers. All verified: RW 3.5's
+ * rwplcore.h has the same enum, and the PS2 Sky2 driver's rwsky_render_state_set (0x24d1e8) takes one case
+ * per code and does that state's GS work. */
+#define rwRENDERSTATETEXTURERASTER 1        /* the raster a draw is textured with */
+#define rwRENDERSTATETEXTUREADDRESS 2       /* an RwTextureAddressMode, for u and v */
+#define rwRENDERSTATETEXTUREADDRESSU 3      /* an RwTextureAddressMode, for u alone */
+#define rwRENDERSTATETEXTUREADDRESSV 4      /* an RwTextureAddressMode, for v alone */
+#define rwRENDERSTATETEXTUREPERSPECTIVE 5   /* perspective-correct texturing on/off */
+#define rwRENDERSTATEZTESTENABLE 6          /* depth test on/off */
+#define rwRENDERSTATESHADEMODE 7            /* an RwShadeMode */
+#define rwRENDERSTATEZWRITEENABLE 8         /* depth write on/off */
+#define rwRENDERSTATETEXTUREFILTER 9        /* an RwTextureFilterMode */
+#define rwRENDERSTATESRCBLEND 10            /* an RwBlendFunction for the source pixel */
+#define rwRENDERSTATEDESTBLEND 11           /* an RwBlendFunction for the destination pixel */
+#define rwRENDERSTATEVERTEXALPHAENABLE 12   /* vertex alpha blending on/off */
+#define rwRENDERSTATEFOGENABLE 14           /* fog on/off */
+#define rwRENDERSTATEFOGCOLOR 15            /* the packed fog colour */
+#define rwRENDERSTATEFOGTYPE 16             /* an RwFogType; the PS2 driver takes linear only */
+#define rwRENDERSTATECULLMODE 20            /* an RwCullMode */
+
+/* The values of the enum states above, also RenderWare 3's names and numbers. Each verified: RW 3.5's
+ * rwplcore.h has the same enum values, and the driver's own value checks take cull 1 and 2, filter 1 to 6,
+ * blend 1 to 8, texture address 1 and 3, shade mode 1 and 2, and fog type 1. */
+#define rwTEXTUREADDRESSWRAP 1              /* repeat the texture */
+#define rwTEXTUREADDRESSCLAMP 3             /* clamp to the edges */
+#define rwSHADEMODEFLAT 1                   /* one colour per triangle */
+#define rwSHADEMODEGOURAUD 2                /* the vertex colours interpolated */
+#define rwFILTERNEAREST 1                   /* point sampling */
+#define rwFILTERLINEAR 2                    /* bilinear sampling */
+#define rwBLENDZERO 1                       /* the term is dropped */
+#define rwBLENDONE 2                        /* the term is kept whole */
+#define rwBLENDSRCALPHA 5                   /* scaled by the source pixel's alpha */
+#define rwBLENDINVSRCALPHA 6                /* scaled by one minus the source pixel's alpha */
+#define rwCULLMODECULLNONE 1                /* draw both faces */
+#define rwCULLMODECULLBACK 2                /* drop back faces */
+#define rwFOGTYPELINEAR 1                   /* linear fog */
+
 /* The draw pass: render states, immediate mode, cameras and the PS2 pipeline
  * (names from the export; argument lists inferred from the calls). */
 int RwRenderStateGet(int state, void *value);                  /* 0x23b820: stores the state's value at *value */
@@ -406,10 +443,10 @@ void *rwsky_get_default_pipeline_for_type(int type);                            
  * words use these; the roles are inferred). The vertices are 36 bytes each at 0x331610, and the queue holds fewer than
  * 199 of them: it flushes when the count reaches 197 (verified in fx_im3d_queue_triangle_list). */
 typedef struct FxIm3dRaster {    /* the render states the queued vertices were filled for (offsets verified from fx_im3d_flush; roles open) */
-    int texture;                 /* +0x00 handed to RwRenderStateSet(1, ...), the texture's raster (inferred: state 1 is the texture in effects_draw_particles) */
+    int texture;                 /* +0x00 the texture's raster, for rwRENDERSTATETEXTURERASTER (inferred) */
     char unknown_04[0x54];
-    int state_58;                /* +0x58 the value for render state 3 (open) */
-    int state_5c;                /* +0x5c the value for render state 4 (open) */
+    int state_58;                /* +0x58 the value for rwRENDERSTATETEXTUREADDRESSU (open) */
+    int state_5c;                /* +0x5c the value for rwRENDERSTATETEXTUREADDRESSV (open) */
 } FxIm3dRaster;
 typedef struct FxIm3dSource {
     FxIm3dRaster *raster;        /* +0x00 what the queue is drawn with; 0 means fx_im3d_flush draws nothing (verified) */
