@@ -21,11 +21,11 @@ void player_fine_move(Player *p, int flags)
         turn = -((float *)p->stats)[4] * step;
     }
     if (flags & 8) {
-        p->state = 0x28;
+        p->state = PLAYER_WALK_BACK;
     } else if ((flags & 6) == 6) {
-        p->state = 0x34;
+        p->state = PLAYER_RUN_FORWARD;
     } else if (flags & 4) {
-        p->state = 0x2a;
+        p->state = PLAYER_WALK;
     }
     if (turn != 0.0f && (flags & 0xe))
         actor_rotate_y(&p->actor, (int)(turn * 2048.0f / 360.0f));

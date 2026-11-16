@@ -49,7 +49,7 @@ int player_try_fire(Player *p, int alt_fire)
         enabled = weapon_enabled[idx].primary;
     if (!enabled) {
         message_box_show(string_lookup(weapon_disabled_texts, weapon_enabled[idx].disabled_text_id), 0, 0, 0, 0);
-        p->actor.anim->state = 3;
+        p->actor.anim->state = UPPER_AIM;
         return 0;
     }
     if (player_fire_button_state(p))

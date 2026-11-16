@@ -79,8 +79,8 @@ int player_lockon_move(Player *p, int flags)
             dodge_vector[2] = v.z;
             mag = fpu_sqrt(nx * nx + ny * ny);
             deg = atan2f(nx / mag, ny / mag) * 57.295776f;
-            p->state = 0x39;
-            p->actor.anim->state = 1;
+            p->state = PLAYER_DODGE;
+            p->actor.anim->state = UPPER_HOLD;
             p->actor.anim->upper_playing = 0;
             if (deg < -150.0f || 150.0f <= deg) {
                 player_dodge_direction = 4;
@@ -145,15 +145,15 @@ int player_lockon_move(Player *p, int flags)
         vec3_mul_matrix(&flat, &inv, &v);
         ang = -atan2f(flat.x, flat.z);
         if (-0.43633232f <= ang && ang < 0.43633232f)
-            p->state = 0x2a;
+            p->state = PLAYER_WALK;
         else if (-2.7052603f <= ang && ang < -0.43633232f)
-            p->state = 0x2d;
+            p->state = PLAYER_SIDE_STEP_LEFT;
         else if (0.43633232f <= ang && ang < 2.7052603f)
-            p->state = 0x2f;
+            p->state = PLAYER_SIDE_STEP_RIGHT;
         else
-            p->state = 0x28;
-    } else if (p->state != 0x10 && p->state != 0x39) {
-        p->state = p->armed ? 3 : 1;
+            p->state = PLAYER_WALK_BACK;
+    } else if (p->state != PLAYER_ONESHOT_CLIP && p->state != PLAYER_DODGE) {
+        p->state = p->armed ? PLAYER_WEAPON_POSE : PLAYER_IDLE;
     }
     p->actor.speed = 1e-6f;
     return 1;

@@ -80,7 +80,7 @@ int player_fire_shot(Player *p, int buttons, RwV3d *pos, float range)
         matrix_copy(scope_saved_view, game_camera.view);
         camera_set_view_window(&game_camera, 0, range, range, 1.4285715f);
         p->actor.velocity.x = scope_start_velocity.x;
-        p->state = 1;
+        p->state = PLAYER_IDLE;
         p->actor.velocity.y = scope_start_velocity.y;
         p->actor.velocity.z = scope_start_velocity.z;
         if (p->target != 0) {

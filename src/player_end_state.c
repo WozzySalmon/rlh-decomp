@@ -1,5 +1,5 @@
 /* player_end_state 0x139828: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Ends a state: to 0xc if script actions are
+ * Ends a state: to PLAYER_SCRIPTED if script actions are
  * pending, else to `state`. */
 #include "player.h"
 

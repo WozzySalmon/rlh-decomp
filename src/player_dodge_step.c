@@ -3,7 +3,7 @@
  * member through a pointer, the two position reads are separate variables, the stack locals are v, to, move in
  * that order and the target's x, y, z are read into float locals before the adds).
  * Each update of a dodge moves the player a sixth of the dodge vector while the countdown runs; at its end returns
- * to state 1 (3 when armed). */
+ * to PLAYER_IDLE (PLAYER_WEAPON_POSE when armed). */
 #include "player.h"
 
 void player_dodge_step(Player *p)
@@ -39,5 +39,5 @@ void player_dodge_step(Player *p)
             return;
         }
     }
-    p->state = *(int *)(d + 160) ? 3 : 1;
+    p->state = *(int *)(d + 160) ? PLAYER_WEAPON_POSE : PLAYER_IDLE;
 }

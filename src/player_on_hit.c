@@ -4,7 +4,7 @@
  * both places (no pointer parameters), a separate clip variable in the death path, and rumble_small_pulse's third
  * argument (1) passed through a cast).
  * Message 10 (hit) on Nick: drains (type 9), stuns (type 0xc), lets an armour charge absorb the hit, takes the
- * damage, spawns the hit's sparks / blood, then either reacts with a hit clip (state 0x38) and rumble or, at 0 hit
+ * damage, spawns the hit's sparks / blood, then either reacts with a hit clip (PLAYER_HIT_REACTION) and rumble or, at 0 hit
  * points, starts the death (verified from the disassembly; the port's player-rules.md). */
 #include "player.h"
 #include "actor_kind.h"
@@ -145,13 +145,13 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
 
         if (p->health <= 0)
             return;
-        if (p->state == 0x1c)
+        if (p->state == PLAYER_STUNNED)
             return;
-        if (p->state == 0x15)
+        if (p->state == PLAYER_DEAD)
             return;
         anim = actor->anim;
         player_stun_timer = (float)hit[0];
-        p->state = 0x1c;
+        p->state = PLAYER_STUNNED;
         player_down_flag = 0;
         if (anim->upper_playing == 0)
             return;
@@ -305,7 +305,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
             } else {
                 clip = player_hit_clip(p, attacker, &side, &flag);
             }
-            if (clip != 0 && p->state != 0x38) {
+            if (clip != 0 && p->state != PLAYER_HIT_REACTION) {
                 int st;
                 float len;
 
@@ -316,14 +316,14 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
                 len = anim_clip_length(actor->anim);
                 screen_hit_flash_start(side, len);
                 st = p->state;
-                if (st != 0x10 && st != 0x12) {
+                if (st != PLAYER_ONESHOT_CLIP && st != PLAYER_UPPER_ONCE) {
                     if ((unsigned int)(st - 0x1f) < 7)
-                        p->state_return = 1;
+                        p->state_return = PLAYER_IDLE;
                     else
                         p->state_return = st;
                 }
-                p->state = 0x38;
-                actor->anim->state = 1;
+                p->state = PLAYER_HIT_REACTION;
+                actor->anim->state = UPPER_HOLD;
                 player_state_machine(p);
                 actor_anim_tick(actor);
             }
@@ -356,16 +356,16 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
         if (dclip != 0) {
             actor_start_clip(actor, dclip, 0x12);
         } else {
-            p->state = 1;
+            p->state = PLAYER_IDLE;
             actor_start_clip(actor, player_hit_clip(p, attacker, &side, &flag), 0x12);
         }
     }
     actor->flags |= 0x1000000;
-    actor->anim->state = 1;
+    actor->anim->state = UPPER_HOLD;
     d->script = 0;
     d->field_210 = 0;
-    p->state_return = 0x15;
-    p->state = 0x38;
+    p->state_return = PLAYER_DEAD;
+    p->state = PLAYER_HIT_REACTION;
     actor_set_chase_stick_steering(0);
     actor->flags |= 0x400000;
     player_state_machine(p);

@@ -3,7 +3,7 @@
  * the reverse) and the data block's two zero stores sit two words earlier, so the stat block's schedule is
  * shifted; from +0x70 on the words differ only in order).
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
- * differs from the actor's, makes him the controlled actor (upper-body state 1), sets the pre-update hook to
+ * differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the pre-update hook to
  * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then
  * attaches the shield effect to the model's first atomic. State and animation state are set whatever the model
  * (verified: the branch at +0x2c skips only the actor_change_model call; raw words checked with rlh-dis.sh).
@@ -35,8 +35,8 @@ void player_init(Player *p)
     PD(int, 0x7c) = 0;
     if (model != data_model)
         actor_change_model(&p->actor, data_model);
-    p->state = 1;
-    p->actor.anim->state = 1;
+    p->state = PLAYER_IDLE;
+    p->actor.anim->state = UPPER_HOLD;
     actor_set_controlled(&p->actor);
     p->actor.flags |= 0x800100;
     p->actor.pre_update = player_build_input;

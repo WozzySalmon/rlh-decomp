@@ -1,7 +1,8 @@
 /* player_run_pending_actions 0x139d48: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
  * pending-actions words read off the data block at p+0x168, with the script store through the block, which gives
  * it the lower callee-saved register as the original's has).
- * Runs the player's pending script action list; when it ends, leaves state 0xc for 1 or 0x29 and runs the path
+ * Runs the player's pending script action list; when it ends, leaves PLAYER_SCRIPTED for PLAYER_IDLE or
+ * PLAYER_FOLLOW_PATH and runs the path
  * node's actions. */
 #include "script.h"
 #include "player.h"
@@ -27,7 +28,7 @@ void player_run_pending_actions(Player *p)
         DATA_PTR(data, 0x4c) = 0;
         if (p->state == PLAYER_SCRIPTED) {
             if (DATA_WORD(data, 0x24) != -1) {
-                p->state = 0x29;
+                p->state = PLAYER_FOLLOW_PATH;
                 if (result == 0 && (DATA_WORD(data, 0x58) & 1))
                     path_node_run_actions(&p->actor, (PathNode *)p->path_node);
             } else {

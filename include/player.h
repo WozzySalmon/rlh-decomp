@@ -63,7 +63,7 @@ typedef struct Player {
     unsigned short *stats;       /* +0x268 stat block (NpcStats in npc.h; its first two shorts are written on load; verified) */
     short health;                /* +0x26c hit points; positive = alive (verified: actor_alive, player_fire; same field as Actor.health) */
     char unknown_26e[0x02];
-    int state;                   /* +0x270 player state (player-rules.md) */
+    int state;                   /* +0x270 a PLAYER_* state, the machine's case (player-rules.md; verified) */
     int state_return;            /* +0x274 the state to go back to (verified) */
     char unknown_278[0x04];
     Actor *target;               /* +0x27c the aim target (verified: sent in message 0x57) */
@@ -75,7 +75,8 @@ typedef struct Player {
     int path_node;               /* +0x294 index of the path node whose actions run when the pending list ends (verified use) */
 } Player;
 
-/* Upper-body machine modes, AnimState +0x64 (the port's player-rules.md). */
+/* The upper-body machine's modes, AnimState.state (+0x64), run by player_upper_update
+ * (the port's player-rules.md; verified). */
 #define UPPER_HOLD     1
 #define UPPER_RESTART  2
 #define UPPER_AIM      3
@@ -84,10 +85,67 @@ typedef struct Player {
 #define UPPER_RELOAD_PENDING 0x18
 #define UPPER_RELOAD   0x19
 
-/* Player states used here (player-rules.md). */
-#define PLAYER_IDLE        1
-#define PLAYER_UPPER_ONCE  0x12
-#define PLAYER_SCRIPTED    0xc
+/* Player.state (+0x270): player_state_machine's case and what p->state_return goes
+ * back to (the port's player-rules.md, verified from the switch and what each case
+ * runs; the clip ids in the notes are the executable's own names, 0x3c3668). A
+ * value nothing in the code sets or tests is left out. */
+#define PLAYER_NONE           0     /* no state: the posed commands (0x1f-0x28) leave it here and the machine does nothing (verified) */
+#define PLAYER_IDLE           1     /* idle: the idle variants or a talk clip; most states end here (verified) */
+#define PLAYER_WEAPON_POSE    3     /* holds the weapon pose clip, player_pose_clip (verified) */
+#define PLAYER_PICKUP_WEAPON  6     /* clip 0x62 (ANIM_PICKUP) once; its event frame takes the item, then back to idle (verified) */
+#define PLAYER_DROP_ITEM      7     /* puts the held item down half a body ahead, shows it and lets go (verified) */
+#define PLAYER_QUICK_TURN     0xa   /* clip 27 (ANIM_QUICK_TURN; 28 armed) turning in place, then back to idle (verified: player_quick_turn_clip) */
+#define PLAYER_SCRIPTED       0xc   /* a script action list is pending: runs it, and may go on to PLAYER_SCRIPT_ACTIONS (verified) */
+#define PLAYER_FINE_LEFT      0xd   /* the fine move's turn left: clip 18 (ANIM_IDLE_TURN_LEFT; 150 armed) (verified) */
+#define PLAYER_FINE_RIGHT     0xe   /* its turn right: clip 17 (ANIM_IDLE_TURN_RIGHT; 151 armed) (verified) */
+#define PLAYER_TURN_TO_ACTOR  0xf   /* turns to p->target, then back to idle (verified) */
+#define PLAYER_ONESHOT_CLIP   0x10  /* a clip once: player_ladder_step ends it and goes back to p->state_return (verified) */
+#define PLAYER_LADDER_STATE   PLAYER_ONESHOT_CLIP   /* the ladder code's name for it; the ladder climbs end in it too (verified) */
+#define PLAYER_UPPER_ONCE     0x12  /* one upper-body clip once: ends with it, or at draw request 3 (verified) */
+#define PLAYER_WAIT           0x13  /* waits on the clip, a trigger, seconds or updates (ladder_timer), then p->state_return (verified) */
+#define PLAYER_VOICE_WAIT     0x14  /* waits for the voice-over to end, then p->state_return (verified) */
+#define PLAYER_DEAD           0x15  /* dead: nothing but the aim flag is cleared (verified) */
+#define PLAYER_HELD_POSE      0x1a  /* a held pose: waits for its clip, then runs the pending script list (verified) */
+#define PLAYER_TYPING_WAIT    0x1b  /* PLAYER_CMD_TYPING: counts down on the typing clip's end marker, then plays PLAYER_TYPING_CLIP backwards once (verified use; role open) */
+#define PLAYER_STUNNED        0x1c  /* stunned: clip 0x17 loops, then 0x19 gets him up, then back to idle (verified) */
+#define PLAYER_USE_HIGH       0x20  /* the high operate clip, PLAYER_USE_HIGH_CLIP; message 1 to the item at its event frame (verified) */
+#define PLAYER_USE_MEDIUM     0x21  /* message 0x36 with nonzero data: the medium operate clip (0x7c with a weapon held, else 0x7b); the item's message 1 carries 0 (verified) */
+#define PLAYER_USE_MEDIUM_ALT 0x22  /* message 0x36 with data 0: the same clip; the item's message 1 carries 1, the inverse of the data (verified) */
+#define PLAYER_USE_LOW        0x23  /* the low operate clip, PLAYER_USE_LOW_CLIP; message 1 to the item at its event frame (verified) */
+#define PLAYER_PICKUP_ITEM    0x24  /* message 6 to the item, then into the inventory; back to idle (verified) */
+#define PLAYER_MELEE          0x25  /* clips 0x8c / 0x8d (ANIM_KICK / ANIM_RIFLE_BUTT): hits the nearest creature at the event frame (verified) */
+#define PLAYER_WALK_BACK      0x28  /* player_walk_back_clip backwards (verified) */
+#define PLAYER_FOLLOW_PATH    0x29  /* path_follow_step at the speed message 0x3a saved (saved_1f4); ends into idle (verified) */
+#define PLAYER_WALK           0x2a  /* player_walk_clip forward (verified) */
+#define PLAYER_PATH_WALK      0x2b  /* path_follow_step at walking speed (verified) */
+#define PLAYER_SIDE_STEP_LEFT 0x2d  /* the lock-on stick left: clip 201 (ANIM_WALK_SIDE_STEP_LEFT) at the negative run speed (verified use; side inferred from the port's test) */
+#define PLAYER_SIDESTEP       0x2e  /* player_sidestep with sidestep_direction until the probe is blocked (verified) */
+#define PLAYER_SIDE_STEP_RIGHT 0x2f /* the lock-on stick right: clip 200 (ANIM_WALK_SIDE_STEP_RIGHT) at the run speed (verified use; side inferred from the port's test) */
+#define PLAYER_STICK_MOVE     0x30  /* move_blend of the walk and run clips at the stick's magnitude (verified) */
+#define PLAYER_MOVE_WALK      0x31  /* path_step_walk to move_target, within step_radius (verified) */
+#define PLAYER_RUN_FORWARD    0x34  /* player_run_clip at the run speed; the chase and the fine move set it (verified) */
+#define PLAYER_PATH_RUN       0x35  /* path_follow_step at the run speed (verified) */
+#define PLAYER_MOVE_RUN       0x36  /* path_step_run to move_target, within step_radius (verified) */
+#define PLAYER_HIT_REACTION   0x38  /* clips 248-251, then +4 recover or +8 die once (verified) */
+#define PLAYER_DODGE          0x39  /* a dodge roll: player_dodge_step moves a sixth of dodge_vector each update (verified) */
+#define PLAYER_SCRIPT_ACTIONS 0x3a  /* script_run_actions on the pending list (verified) */
+
+/* The clips the player's states and commands play, by the executable's own clip
+ * name table (0x3c3668; the ids and names are verified there). */
+#define PLAYER_PICKUP_CLIP    0x62   /* ANIM_PICKUP: PLAYER_PICKUP_WEAPON */
+#define PLAYER_STUN_CLIP      0x17   /* ANIM_IDLE_KNOCK_DOWN: PLAYER_STUNNED's loop */
+#define PLAYER_GETUP_CLIP     0x19   /* ANIM_GET_UP_FROM_KNOCK_DOWN: PLAYER_STUNNED's get-up */
+#define PLAYER_USE_HIGH_CLIP  0x7a   /* ANIM_OPERATE_HIGH: PLAYER_USE_HIGH */
+#define PLAYER_USE_MEDIUM_CLIP 0x7b  /* ANIM_OPERATE_MEDIUM: PLAYER_USE_MEDIUM and _MEDIUM_ALT without a weapon */
+#define PLAYER_USE_MEDIUM_RIFLE_CLIP 0x7c   /* ANIM_OPERATE_MEDIUM_RIFLE: the same two with a weapon held */
+#define PLAYER_USE_LOW_CLIP   0x7d   /* ANIM_OPERATE_LOW: PLAYER_USE_LOW */
+#define PLAYER_KICK_CLIP      0x8c   /* ANIM_KICK: PLAYER_MELEE */
+#define PLAYER_RIFLE_BUTT_CLIP 0x8d  /* ANIM_RIFLE_BUTT: PLAYER_MELEE, the one for a creature over 1.0 up */
+#define PLAYER_LOOK_BACK_CLIP 0xc2   /* ANIM_NICK_LOOK_BACK: the pose PLAYER_WAIT and PLAYER_VOICE_WAIT hold */
+#define PLAYER_LADDER_LEFT_CLIP 0xce   /* ANIM_LEFTSIDE_MOUNT_LADDER: the left-side ladder mount */
+#define PLAYER_LADDER_RIGHT_CLIP 0xcf  /* ANIM_RIGHTSIDE_MOUNT_LADDER: the right-side ladder mount */
+#define PLAYER_TYPING_CLIP    0xde   /* ANIM_TYPING: PLAYER_TYPING_WAIT's clip */
+#define PLAYER_HIT_CLIP_FIRST 0xf8   /* ANIM_NICK_NEW_HIT_FRONT: the four hit clips are 0xf8-0xfb, recover +4, death +8 (verified use) */
 
 /* The enable flags of each weapon type (types 0x11f..0x132): primary and
  * alternate allowed, then the id of its disabled message (player_serialize
@@ -153,9 +211,6 @@ void matrix_copy_rows(void *frame, float *out);          /* 0x1cfd90 */
 /* ---- ladder, pending actions, aiming, scope, fire (0x139c40-0x13e2a8) ---- */
 
 #define PLAYER_LADDER_CLIP  0xd0
-#define PLAYER_LADDER_STATE 0x10
-#define PLAYER_FINE_LEFT    0xd    /* states player_fine_move sets (verified) */
-#define PLAYER_FINE_RIGHT   0xe
 #define ACTOR2_STEPPED 0x40000     /* actor flags2: set by player_dodge_step before it moves the player (open meaning) */
 
 /* Weapon mode_flags bit 0x1000: the weapon shoots; clear: a scoped weapon (verified use in player_fire; names inferred). */
@@ -243,15 +298,52 @@ extern int player_fire_started AT(0x40f770);      /* player_try_fire: the shot's
 extern char weapon_disabled_texts[] AT(0x3bdc00);   /* the table string_lookup reads the "this weapon is disabled" texts from (verified use: player_try_fire) */
 
 /* A state command (player_change_state's second argument), as npc.h's
- * NpcCommand; only the words read. */
+ * NpcCommand; only the words read. The command's number in .state is the script's
+ * state argument (arg1 of PAT_ChangeActorState, message 0x47), not a Player.state:
+ * each case picks a clip and the state to go to (the port's prologue-rules.md A2;
+ * verified from the jump table and the cases). */
 typedef struct PlayerCommand {
     char unknown_00[0x0c];
     int state;                   /* +0x0c the state wanted (verified) */
-    int weapon_type;             /* +0x10 state 0xf and 0x26: the weapon type to draw; 0 puts it away (verified) */
-    int actor_index;             /* +0x14 state 0xe: declared actor index; -1 none (verified) */
-    float radius;                /* +0x18 state 0xe: the distance to keep; must be above 0 (verified) */
-    unsigned int count;          /* +0x1c states 3, 10, 0x13: the wait / pull count, stored as a float in Player.ladder_timer (verified) */
+    int weapon_type;             /* +0x10 PLAYER_CMD_SET_WEAPON and PLAYER_CMD_WEAPON_DRAW: the weapon type; 0 puts it away (verified) */
+    int actor_index;             /* +0x14 PLAYER_CMD_FOLLOW_ACTOR: the declared actor index; -1 none (verified) */
+    float radius;                /* +0x18 PLAYER_CMD_FOLLOW_ACTOR: the distance to keep; must be above 0 (verified) */
+    unsigned int count;          /* +0x1c PLAYER_CMD_TYPING, _LADDER_UP and _LADDER_DOWN: the wait / pull count, as a float in Player.ladder_timer (verified) */
 } PlayerCommand;
+
+/* The state commands whose role is clear (prologue-rules.md A2; verified unless
+ * the note says otherwise; the clip notes are the executable's own clip names).
+ * 0x04 and 0x14 have no name here: their role is open. */
+#define PLAYER_CMD_WEAPON_POSE       0x01   /* the weapon pose clip (player_pose_clip) looped, PLAYER_WEAPON_POSE, armed (verified) */
+#define PLAYER_CMD_LADDER_DOWN       0x03   /* clip 0xd0 (ANIM_UP_LADDER) once backwards, count pulls: the level-end descent (verified: the port's measured use) */
+#define PLAYER_CMD_LADDER_LEFT_MOUNT 0x05   /* clip 0xce (ANIM_LEFTSIDE_MOUNT_LADDER) once; the port's measured climb plays it as the step off the top (verified use; left side from the clip name) */
+#define PLAYER_CMD_LADDER_RIGHT_MOUNT 0x06  /* clip 0xcf (ANIM_RIGHTSIDE_MOUNT_LADDER) once (verified use; role from the clip name) */
+#define PLAYER_CMD_LADDER_MOUNT      0x07   /* clip 0xd0 from its start to its loop start: the climb's still first second (verified: the port's measured climb) */
+#define PLAYER_CMD_LADDER_LEFT_UNMOUNT 0x08 /* clip 0xce once backwards (inferred: the left mount reversed) */
+#define PLAYER_CMD_LADDER_RIGHT_UNMOUNT 0x09 /* clip 0xcf once backwards (inferred: the right mount reversed) */
+#define PLAYER_CMD_LADDER_UP         0x0a   /* clip 0xd0 once from a stored time, count pulls: the climb (verified: the port's measured climb) */
+#define PLAYER_CMD_DIE               0x0b   /* hit points 0, PLAYER_HIT_CLIP_FIRST, PLAYER_HIT_REACTION, then PLAYER_DEAD (verified) */
+#define PLAYER_CMD_GET_UP            0x0d   /* clip 34 (ANIM_GET_UP) once, one-shot (verified) */
+#define PLAYER_CMD_FOLLOW_ACTOR      0x0e   /* keep the radius from the declared actor (follow_actor, step_radius); -1 or a radius of 0 clears (verified) */
+#define PLAYER_CMD_SET_WEAPON        0x0f   /* weapon_type 0 puts the held weapon away; else that type's weapon goes into his hand at once, no draw clip (verified) */
+#define PLAYER_CMD_HOLSTER           0x10   /* player_start_weapon_draw_or_stow with PLAYER_UPPER_ONCE: holsters on its clip (verified) */
+#define PLAYER_CMD_IDLE_HOLD         0x11   /* clears the armed flag, upper body hold, state idle (verified use; role from the port's notes) */
+#define PLAYER_CMD_IDLE_RESTART      0x12   /* clears the armed flag, upper body restart, state idle (verified use; role from the port's notes) */
+#define PLAYER_CMD_TYPING            0x13   /* PLAYER_TYPING_CLIP and PLAYER_TYPING_WAIT, count from .count (verified) */
+#define PLAYER_CMD_LAY_DOWN          0x1a   /* clip 19 (ANIM_IDLE_LAY_DOWN) looped, PLAYER_HELD_POSE (verified) */
+#define PLAYER_CMD_LOOK_BACK         0x1b   /* clip 0xc2 (ANIM_NICK_LOOK_BACK) once, one-shot (verified: the clip name) */
+#define PLAYER_CMD_LOOK_BACK_REVERSE 0x1c   /* the same clip once backwards, one-shot (verified: the clip name and mode 6) */
+#define PLAYER_CMD_POSE_OPEN_WHEEL   0x1f   /* posed on the last frame of clip 0x69 (ANIM_OPEN_WHEEL) (verified: player_posed_state_clip and the clip name) */
+#define PLAYER_CMD_POSE_PUSH         0x22   /* posed on the last frame of clip 0xb6 (ANIM_PUSH) (verified: player_posed_state_clip and the clip name) */
+#define PLAYER_CMD_TRANS_TO_WALL     0x25   /* clip 0xb1 (ANIM_TRANS_TO_WALL) once, held pose (verified) */
+#define PLAYER_CMD_WEAPON_DRAW       0x26   /* draws the weapon type, upper request 1, PLAYER_UPPER_ONCE (verified) */
+#define PLAYER_CMD_POSE_OPEN         0x27   /* posed on the last frame of clip 0x68 (ANIM_OPEN) (verified: player_posed_state_clip and the clip name) */
+#define PLAYER_CMD_POSE_OPEN_CABINET 0x28   /* posed on the last frame of clip 0x6a (ANIM_OPEN_CABINET) (verified: player_posed_state_clip and the clip name) */
+#define PLAYER_CMD_DUCK_TO_WALL      0x29   /* clip 0xee (ANIM_DUCK_TO_WALL) looped, held pose (verified) */
+#define PLAYER_CMD_NICK_TYPING       0x2a   /* clip 0xef (ANIM_NICK_TYPING) looped, held pose (verified) */
+#define PLAYER_CMD_HAND_ON_JESSIE    0x2b   /* clip 0xf0 (ANIM_NICK_HAND_ON_JESSIE) once, held pose (verified) */
+#define PLAYER_CMD_FALL_BRIDGE_DEATH 0x2c   /* clip 0xf2 (ANIM_NICK_FALL_BRIDGE_DEATH) looped and blended, held pose (verified) */
+#define PLAYER_CMD_FIX_BRIDGE        0x2d   /* clip 0xf1 (ANIM_NICK_FIX_BRIDGE) once, one-shot (verified) */
 void player_change_state(Player *p, PlayerCommand *command);   /* 0x139250 */
 
 /* ---- actor_turn 0x13d570 ---- */

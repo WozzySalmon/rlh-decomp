@@ -2,7 +2,7 @@
  * locals for b make the scheduler batch the loads as the original does, the a block copies x inside each arm
  * (pinned to $f1) and pa/pb are conditional expressions).
  * The clip for a hit on the player. While
- * stunned (0x1c) or dead (0x15) it is one of two down clips by the sign of
+ * stunned (PLAYER_STUNNED) or dead (PLAYER_DEAD) it is one of two down clips by the sign of
  * a random bell number (only if the down flag is 1 or he is dead; else 0);
  * otherwise it is the clip for the side the hit came from, 248-251.
  * *flag gets 1 when the side was worked out, *side the side (either may be
@@ -20,10 +20,10 @@ int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
     register float ax asm("$f1");   /* nudge: the original keeps this value in $f1 */
     int side;
 
-    if (p->state == 0x1c || p->state == 0x15) {
+    if (p->state == PLAYER_STUNNED || p->state == PLAYER_DEAD) {
         if (flag)
             *flag = 0;
-        if (player_down_flag != 1 && p->state != 0x15)
+        if (player_down_flag != 1 && p->state != PLAYER_DEAD)
             return 0;
         return player_down_clips[rand_bell() < 0.0f ? 1 : 0];
     }

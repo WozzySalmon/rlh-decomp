@@ -12,10 +12,10 @@ void player_aim_input(Player *p, int flags)
     float now;
     int msg[2];
 
-    if ((unsigned int)(p->state - 0xf) < 2) {
+    if ((unsigned int)(p->state - PLAYER_TURN_TO_ACTOR) < 2) {
         int st;
 
-        p->state_return = 3;
+        p->state_return = PLAYER_WEAPON_POSE;
         st = p->actor.anim->state;
         if (st == UPPER_FIRE || st == UPPER_DRAW || st == UPPER_RELOAD_PENDING || st == UPPER_RELOAD)
             return;
@@ -56,7 +56,7 @@ void player_aim_input(Player *p, int flags)
         player_aim_flag_730 = 0;
         player_aim_flag_774 = 0;
         if (actor_turn(p, flags)) {
-            p->state = 0x2a;
+            p->state = PLAYER_WALK;
         } else if (player_fine_move_enabled) {
             player_fine_move(p, flags);
         }
@@ -77,7 +77,7 @@ void player_aim_input(Player *p, int flags)
         } else {
             lock_last_target = target;
         }
-        if (p->state == PLAYER_LADDER_STATE || p->state == 0x1c) {
+        if (p->state == PLAYER_LADDER_STATE || p->state == PLAYER_STUNNED) {
             p->actor.speed = 0;
             player_dodge_timer = 0;
             lockon_move_vector[0] = p->actor.speed;

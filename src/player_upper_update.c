@@ -4,9 +4,8 @@
  * the not-firing test's state read is a volatile view (which keeps the original's annulled request clear) and the
  * pending reload clears the request before the weapon).
  * The upper-body machine, run each update by
- * the player state machine (anim +0x64): 1 hold, 2 restart the upper clip,
- * 3 aim, 0xb fire, 0x16 draw / holster, 0x18 pending reload, 0x19 reload
- * (the port's player-rules.md; verified here).
+ * the player state machine (anim +0x64): UPPER_HOLD, UPPER_RESTART, UPPER_AIM, UPPER_FIRE,
+ * UPPER_DRAW, UPPER_RELOAD_PENDING, UPPER_RELOAD (the port's player-rules.md; verified here).
  * The held weapon, the upper request and the weapon type are read off the
  * player's own data block at +0x168 (the original builds that base once:
  * addiu s1,p,360, then lw 116(s1), 164(s1), 108(s1)); his state, state
@@ -115,7 +114,7 @@ void player_upper_update(Player *p)
                 *(int *)(data + 0xa4) = 0;
             }
             p->actor.anim->upper_playing = 1;
-            if (p->state == 3) {
+            if (p->state == PLAYER_WEAPON_POSE) {
                 p->actor.anim->state = UPPER_AIM;
                 player_start_aim_clip(p);
             } else {

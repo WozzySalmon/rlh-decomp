@@ -2,10 +2,12 @@
  * arm's two paths end in one p->state = 0 store, which reorg copies into the mismatch branch's delay slot; written
  * as two stores, the branch at +0x2d8 targets the other one, 1 word different).
  * Runs a state command on the player (the script and cutscene controller's way in). command->state picks the case,
- * from a jump table of 45: the ladder states (3 to 10) turn gravity off and play the ladder clips, 0xb the death,
- * 0xe names an actor to keep a distance to, 0xf and 0x26 draw or put away a weapon, 0x11 and 0x12 reset to the
- * idle, 0x13 waits, 0x14 messages the characters around, the posed states (0x1f, 0x22, 0x27, 0x28) play the posed
- * clip, the rest play a one-off clip. Unlisted states do nothing. */
+ * from a jump table of 45 (the PLAYER_CMD_* values in player.h): the ladder commands (3 to 0xa) turn gravity off
+ * and play the ladder clips, PLAYER_CMD_DIE the death, PLAYER_CMD_FOLLOW_ACTOR names an actor to keep a distance
+ * to, PLAYER_CMD_WEAPON_AWAY and PLAYER_CMD_WEAPON_DRAW draw or put away a weapon, the two idle commands clear
+ * the armed flag and set the upper body, PLAYER_CMD_TYPING plays the typing clip and waits, 0x14 sends message 5
+ * to the actors within 2.5 (role open), the posed commands play the posed clip, the rest play a one-off clip.
+ * Unlisted states do nothing; 4 and 8 are open. */
 #include "player.h"
 #include "actor_update.h"
 #include "npc.h"
@@ -29,47 +31,47 @@ void player_change_state(Player *p, PlayerCommand *cmd)
     state = cmd->state;
 
     switch (state) {
-    case 0xb:
+    case PLAYER_CMD_DIE:
         p->health = 0;
-        actor_start_clip(actor, 0xf8, 0x812);
+        actor_start_clip(actor, PLAYER_HIT_CLIP_FIRST, 0x812);
         actor->flags |= 0x1000000;
-        p->state = 0x38;
+        p->state = PLAYER_HIT_REACTION;
         body_use_joint_sphere(actor);
-        p->state_return = 0x15;
+        p->state_return = PLAYER_DEAD;
         return;
-    case 0x11:
-    case 0x12:
+    case PLAYER_CMD_IDLE_HOLD:
+    case PLAYER_CMD_IDLE_RESTART:
         PF(armed) = 0;
-        if (state == 0x11)
-            actor->anim->state = 1;
+        if (state == PLAYER_CMD_IDLE_HOLD)
+            actor->anim->state = UPPER_HOLD;
         else
-            actor->anim->state = 2;
-        p->state = 1;
+            actor->anim->state = UPPER_RESTART;
+        p->state = PLAYER_IDLE;
         player_choose_idle_clip(p);
         return;
-    case 0x13: {
+    case PLAYER_CMD_TYPING: {
         /* The new state is asked for in $2: the original keeps it for the shared store at the end of the function
          * (verified: without the pin the function comes out 1 word longer). */
         register int st asm("$2");
 
         PF(ladder_timer) = (float)cmd->count;
-        player_start_clip_unless_playing(p, 0xde, 0x11);
-        st = 0x1b;
+        player_start_clip_unless_playing(p, PLAYER_TYPING_CLIP, 0x11);
+        st = PLAYER_TYPING_WAIT;
         p->state = st;
         return;
     }
-    case 1:
+    case PLAYER_CMD_WEAPON_POSE:
         if (!actor_is_weapon(PF(weapon)))
             return;
         PF(armed) = 1;
         actor_start_clip(actor, player_pose_clip(p), 1);
-        actor->anim->state = 3;
-        p->state = 3;
+        actor->anim->state = UPPER_AIM;
+        p->state = PLAYER_WEAPON_POSE;
         return;
-    case 0x10:
-        player_start_weapon_draw_or_stow(p, 0x12, 0);
+    case PLAYER_CMD_HOLSTER:
+        player_start_weapon_draw_or_stow(p, PLAYER_UPPER_ONCE, 0);
         return;
-    case 0xf:
+    case PLAYER_CMD_SET_WEAPON:
         if (cmd->weapon_type == 0) {
             Weapon *w;
 
@@ -87,26 +89,26 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         PF(weapon)->actor.flags &= 0xfffffff7;
         player_start_clip_unless_playing(p, 0x38, 1);
         return;
-    case 0x26:
+    case PLAYER_CMD_WEAPON_DRAW:
         if (!player_cycle_weapon(p, 0, cmd->weapon_type))
             return;
-        actor->anim->state = 0x16;
+        actor->anim->state = UPPER_DRAW;
         PF(upper_request) = 1;
-        p->state = 0x12;
+        p->state = PLAYER_UPPER_ONCE;
         player_start_clip_unless_playing(p, 0x38, 1);
         return;
-    case 0x1b:
-        actor_start_clip(actor, 0xc2, 2);
-        p->state = 0x10;
+    case PLAYER_CMD_LOOK_BACK:
+        actor_start_clip(actor, PLAYER_LOOK_BACK_CLIP, 2);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 0x1c:
-        actor_start_clip(actor, 0xc2, 6);
-        p->state = 0x10;
+    case PLAYER_CMD_LOOK_BACK_REVERSE:
+        actor_start_clip(actor, PLAYER_LOOK_BACK_CLIP, 6);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 0x1f:
-    case 0x22:
-    case 0x27:
-    case 0x28:
+    case PLAYER_CMD_POSE_OPEN_WHEEL:
+    case PLAYER_CMD_POSE_PUSH:
+    case PLAYER_CMD_POSE_OPEN:
+    case PLAYER_CMD_POSE_OPEN_CABINET:
         clip = player_posed_state_clip(cmd->state);
         next = actor->anim->clip;
         if (next != clip) {
@@ -116,9 +118,9 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         }
         /* One store for both paths: reorg copies it into the mismatch branch's delay slot and threads the jump to
          * the epilogue (verified: with two stores the branch at +0x2d8 targets that copy instead). */
-        p->state = 0;
+        p->state = PLAYER_NONE;
         return;
-    case 0xe:
+    case PLAYER_CMD_FOLLOW_ACTOR:
         if (cmd->actor_index == -1 || !(0.0f < cmd->radius)) {
             PF(follow_actor) = 0;
             return;
@@ -131,90 +133,90 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         }
         PF(follow_actor) = 0;
         return;
-    case 7:
+    case PLAYER_CMD_LADDER_MOUNT:
         PF(ladder_timer) = 0.0f;
         actor_disable_gravity(actor);
-        actor_start_clip(actor, 0xd0, 0x1002);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_CLIP, 0x1002);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 8:
+    case PLAYER_CMD_LADDER_LEFT_UNMOUNT:
         actor_disable_gravity(actor);
-        actor_start_clip(actor, 0xce, 6);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_LEFT_CLIP, 6);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 9:
+    case PLAYER_CMD_LADDER_RIGHT_UNMOUNT:
         actor_disable_gravity(actor);
-        actor_start_clip(actor, 0xcf, 6);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_RIGHT_CLIP, 6);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 5:
-        actor_disable_gravity(actor);
-        actor->anim->playing = 1;
-        actor_start_clip(actor, 0xce, 0x12);
-        p->state = 0x10;
-        return;
-    case 6:
+    case PLAYER_CMD_LADDER_LEFT_MOUNT:
         actor_disable_gravity(actor);
         actor->anim->playing = 1;
-        actor_start_clip(actor, 0xcf, 0x12);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_LEFT_CLIP, 0x12);
+        p->state = PLAYER_ONESHOT_CLIP;
+        return;
+    case PLAYER_CMD_LADDER_RIGHT_MOUNT:
+        actor_disable_gravity(actor);
+        actor->anim->playing = 1;
+        actor_start_clip(actor, PLAYER_LADDER_RIGHT_CLIP, 0x12);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
     case 4:
         PF(ladder_timer) = 0.0f;
         actor_disable_gravity(actor);
         actor->anim->playing = 1;
-        actor_start_clip(actor, 0xd0, 0x56);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_CLIP, 0x56);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 3:
+    case PLAYER_CMD_LADDER_DOWN:
         actor_disable_gravity(actor);
         PF(ladder_timer) = (float)cmd->count;
-        actor_start_clip(actor, 0xd0, 0x1006);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_CLIP, 0x1006);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 10:
+    case PLAYER_CMD_LADDER_UP:
         actor_disable_gravity(actor);
         PF(ladder_timer) = (float)cmd->count;
-        actor_start_clip(actor, 0xd0, 0x42);
-        p->state = 0x10;
+        actor_start_clip(actor, PLAYER_LADDER_CLIP, 0x42);
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
     case 0x14:
         actor_send_in_radius(actor, 5, 0, 0, 2.5f);
         return;
-    case 0x1a:
+    case PLAYER_CMD_LAY_DOWN:
         actor_start_clip(actor, 0x13, 1);
-        p->state = 0x1a;
+        p->state = PLAYER_HELD_POSE;
         return;
-    case 0xd:
+    case PLAYER_CMD_GET_UP:
         actor_start_clip(actor, 0x22, 2);
-        p->state = 0x10;
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 0x25:
+    case PLAYER_CMD_TRANS_TO_WALL:
         actor_start_clip(actor, 0xb1, 2);
-        p->state = 0x1a;
+        p->state = PLAYER_HELD_POSE;
         return;
-    case 0x29:
+    case PLAYER_CMD_DUCK_TO_WALL:
         actor_start_clip(actor, 0xee, 1);
-        p->state = 0x1a;
+        p->state = PLAYER_HELD_POSE;
         return;
-    case 0x2a:
+    case PLAYER_CMD_NICK_TYPING:
         actor_start_clip(actor, 0xef, 1);
-        p->state = 0x1a;
+        p->state = PLAYER_HELD_POSE;
         return;
-    case 0x2b:
+    case PLAYER_CMD_HAND_ON_JESSIE:
         actor_start_clip(actor, 0xf0, 2);
-        p->state = 0x10;
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
-    case 0x2c:
+    case PLAYER_CMD_FALL_BRIDGE_DEATH:
         actor_start_clip(actor, 0xf2, 0x11);
-        p->state = 0x1a;
+        p->state = PLAYER_HELD_POSE;
         return;
-    case 0x2d:
+    case PLAYER_CMD_FIX_BRIDGE:
         anim = actor->anim;
         if (anim->upper_playing && !(anim->upper_mode & 0x100))
             actor_start_clip(actor, anim->upper_clip, 0x100);
         actor_start_clip(actor, 0xf1, 2);
-        p->state = 0x10;
+        p->state = PLAYER_ONESHOT_CLIP;
         return;
     default:
         return;

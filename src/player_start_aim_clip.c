@@ -3,7 +3,7 @@
  * the return, not the original's sibling calls), and the player's and the weapon's fields go through a data-block
  * base (+0x168) as the original builds them).
  * Starts the upper-body aim clip of the
- * held weapon's type (weapon_rows). While aiming in state 3 with the
+ * held weapon's type (weapon_rows). While aiming in PLAYER_WEAPON_POSE with the
  * raised-pose flag clear, a stopped upper clip is only restarted (mode
  * 0x100); otherwise the aim clip starts unless it is already the upper
  * clip (mode 0x41 over the clip 0x9b, else 0x11).
@@ -20,7 +20,7 @@ void player_start_aim_clip(Player *p)
     int aim_clip = weapon_rows[*(int *)(body + 0x6c) - WEAPON_FIRST_TYPE].aim_clip;
     AnimState *anim;
 
-    if (p->state != 3 || (weapon_words[7] & 1)) {
+    if (p->state != PLAYER_WEAPON_POSE || (weapon_words[7] & 1)) {
         anim = p->actor.anim;
         if (anim->upper_clip == aim_clip)
             return;

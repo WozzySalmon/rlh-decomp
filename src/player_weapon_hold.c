@@ -24,9 +24,11 @@ void player_weapon_hold(Player *p)
         char *weapon_data = ACTOR_DATA(*(Weapon **)(data + 0x74));
         int state = p->state;
 
-        if (state != 0x2a && state != 0x34 && state != 0x30 && state != 0x20
-            && state != 0x21 && state != 0x22 && state != 0x23 && state != 0x25
-            && state != 0x24 && state != 0x38 && state != 0x15) {
+        if (state != PLAYER_WALK && state != PLAYER_RUN_FORWARD && state != PLAYER_STICK_MOVE
+            && state != PLAYER_USE_HIGH
+            && state != PLAYER_USE_MEDIUM && state != PLAYER_USE_MEDIUM_ALT && state != PLAYER_USE_LOW
+            && state != PLAYER_MELEE
+            && state != PLAYER_PICKUP_ITEM && state != PLAYER_HIT_REACTION && state != PLAYER_DEAD) {
             int clip = p->actor.anim->clip;
 
             if (clip != 0x9b && clip != 0xf3 && clip != 0xf4 && clip != 0xf1

@@ -4,7 +4,7 @@
  * turn in f20; ours uses s0-s6 and keeps the zoom in f20), so most words differ by a register).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
- * guiding player in state 1 with the start velocity and probes the floor under the missile; every call turns the
+ * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
  * missile by the stick (bit 0x1000) or buttons 0x10 / 0x20, zooms it, steers its velocity along its facing, hovers
  * it over the floor with a small sine bob, places the camera on it and fills the scope readouts (message 100 to
  * the controlled actor). Always returns 1. */
@@ -78,7 +78,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         camera_set_view_window(&game_camera, 0, fov, fov, 1.4285715f);
         owner = missile->owner;
         if (owner) {
-            ((Player *)owner)->state = 1;
+            ((Player *)owner)->state = PLAYER_IDLE;
             owner->velocity.x = missile_start_velocity.x;
             owner->velocity.y = missile_start_velocity.y;
             owner->velocity.z = missile_start_velocity.z;
