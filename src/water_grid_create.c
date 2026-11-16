@@ -189,9 +189,9 @@ fail:
         else
             water_grids[slot].layers[i].uv_mode = uv_modes[i];
         if (colours == 0)
-            *(WaterColour *)((char *)&water_grids[slot].layers[i] + 8) = water_default_colour;
+            *(WaterColour *)water_grids[slot].layers[i].colour = water_default_colour;
         else
-            *(WaterColour *)((char *)&water_grids[slot].layers[i] + 8) = ((WaterColour *)colours)[i];
+            *(WaterColour *)water_grids[slot].layers[i].colour = ((WaterColour *)colours)[i];
         if (uv_scales == 0)
             water_grids[slot].layers[i].uv_scale = 1.0f;
         else
@@ -201,14 +201,14 @@ fail:
         else
             *(int *)((char *)&water_grids[slot].layers[i] + 4) = layer_word_4[i];
         if (textures[i] > 0) {
-            *(void **)((char *)&water_grids[slot].layers[i] + 0x14) = bitmap_slots[textures[i]];
+            water_grids[slot].layers[i].texture = bitmap_slots[textures[i]];
             if (bitmap_slots[textures[i]] == 0)
-                *(int *)((char *)&water_grids[slot].layers[i] + 0x18) = 0;
+                water_grids[slot].layers[i].raster = 0;
             else
-                *(int *)((char *)&water_grids[slot].layers[i] + 0x18) = *(int *)bitmap_slots[textures[i]];
+                water_grids[slot].layers[i].raster = *(int *)bitmap_slots[textures[i]];
         } else {
-            *(int *)((char *)&water_grids[slot].layers[i] + 0x14) = 0;
-            *(int *)((char *)&water_grids[slot].layers[i] + 0x18) = 0;
+            water_grids[slot].layers[i].texture = 0;
+            water_grids[slot].layers[i].raster = 0;
         }
     }
     if (shape != 1) {

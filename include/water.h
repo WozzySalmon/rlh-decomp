@@ -18,10 +18,12 @@
 /* One layer of a grid's mesh (0x1c bytes; verified from water_grid_create). */
 typedef struct WaterLayer {
     int uv_mode;                 /* +0x00 1 fixed mid value, 2 normal plus scaled grid position (verified: water_ripple_mesh) */
-    char unknown_04[0x08];
+    char unknown_04[0x04];
+    unsigned char colour[4];     /* +0x08 the layer's colour bytes, from the water's word 13 or water_grid_create's colours (verified use) */
     float uv_scale;              /* +0x0c word 17 of the actor (verified: water_grid_create, water_ripple_mesh) */
     float *uvs;                  /* +0x10 (verified: water_grid_create) */
-    char unknown_14[0x08];
+    void *texture;               /* +0x14 the bitmap slot the layer takes its texture from (verified use: water_grid_create) */
+    int raster;                  /* +0x18 that texture's first word, the raster the draw binds (verified use: water_grid_create) */
 } WaterLayer;
 
 /* A water ripple grid (0xc0 bytes; offsets from water_grid_create 0x1e32d0,
@@ -73,11 +75,23 @@ extern WaterGrid water_grids[WATER_GRID_SLOTS] AT(0x514040);
 typedef struct WaterData {
     char unknown_00[0x0c];
     int type;                    /* +0x0c word 3: 0x5f..0x62 (verified) */
-    char unknown_10[0x2c];
-    int mode;                    /* +0x3c word 15: 3 uses the vertex-alpha fade (verified: water_update) */
-    char unknown_40[0x08];
+    char unknown_10[0x04];       /* +0x10 word 4 (open) */
+    float cylinder_height;       /* +0x14 word 5: height of the type 0x61 cylinder (verified: water_init) */
+    float cylinder_radius;       /* +0x18 word 6: its radius (verified: water_init) */
+    int columns;                 /* +0x1c word 7: grid points along a row, 2..64 (verified: water_init) */
+    int rows;                    /* +0x20 word 8: grid rows, 2..64 (verified: water_init) */
+    float amplitude_limit;       /* +0x24 word 9: the grid's amplitude_limit (verified: water_init) */
+    float coupling;              /* +0x28 word 10: the grid's coupling (verified: water_init) */
+    float damping;               /* +0x2c word 11: the grid's damping (verified: water_init) */
+    float velocity_gain;         /* +0x30 word 12: the grid's velocity_gain (verified: water_init) */
+    int colour;                  /* +0x34 word 13: vertex colour, red in bits 16-23, green 8-15, blue 0-7 (verified: water_init) */
+    int opacity;                 /* +0x38 word 14: alpha percent 0..100, clamped (verified: water_init) */
+    int mode;                    /* +0x3c word 15: the draw mode; 3 is the vertex-alpha fade (verified: water_init, water_update) */
+    int layer_mode;              /* +0x40 word 16: 0, 1 or else, mapped to 2, 0, 3 and stored at each layer's +0x04 (verified: water_init) */
+    float uv_scale;              /* +0x44 word 17: the grid layers' uv_scale (verified: water_init) */
     float fade_width;            /* +0x48 word 18: width of the alpha fade (verified) */
-    char unknown_4c[0x08];
+    int corner_node;             /* +0x4c word 19: the path node whose links are the corners; -1 none (verified: water_init) */
+    float fade_seconds;          /* +0x50 word 20: seconds the level takes to move; the grid's step is 1/(30 x this) (verified: water_init) */
     int trigger_a;               /* +0x54 word 21: down needs this set (verified) */
     int trigger_b;               /* +0x58 word 22: and this set (verified) */
     int trigger_c;               /* +0x5c word 23: and this clear (verified) */

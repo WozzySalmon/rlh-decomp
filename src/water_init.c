@@ -4,12 +4,17 @@
  * registers where the original reloads them from the stack and copies them through a second scratch vector, so the
  * corner block is about 21 words short, and the colour's second byte comes from a shift where the original loads
  * the byte).
- * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type 0x61 water is a cylinder: corner a is the origin, b holds the radius (word 6) and height (word 5). Any other type is a plane through the three corner nodes (word 19; -1 prints "No nodes specified"): the actor moves to the centre of the corners (the middle of the first and third for mode 3, else the mean of all three), flags |= 0x2000000, and a, b, c become the second, third and first corners relative to it. Then it builds the vertex colour from word 13's RGB and word 14's alpha percent (clamped to 0..100 and stored back), picks the texture from the mode, calls water_grid_create, stores the slot in word 32, sets the grid's level (0 when the water is already down, else 1) and step (1 / (word 20 * 30)), and sets the actor's class bits. */
+ * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
+ * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
+ * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
+ * the centre of the corners (the middle of the first and third for mode 3, else the mean of all three), flags |=
+ * 0x2000000, and a, b, c become the second, third and first corners relative to it. Then it builds the vertex
+ * colour from the colour word's RGB and the opacity percent (clamped to 0..100 and stored back), picks the texture
+ * from the mode, calls water_grid_create with the grid's amplitude_limit, coupling, damping, velocity_gain, columns
+ * and rows, stores the slot in grid, sets the grid's level (0 when the water is already down, else 1) and step
+ * (1 / (fade_seconds * 30)), and sets the actor's class bits. */
 #include "water.h"
 #include "path.h"
-
-#define WATER_WORD_INT(w, n) (*(int *)((char *)(w) + (n) * 4))
-#define WATER_WORD_FLOAT(w, n) (*(float *)((char *)(w) + (n) * 4))
 
 void water_init(Actor *actor)
 {
@@ -37,25 +42,25 @@ void water_init(Actor *actor)
     RwV3d *pos;
 
     water_grids_init();
-    uv_scale = WATER_WORD_FLOAT(w, 17);
+    uv_scale = w->uv_scale;
     type = w->type;
     cylinder = type == 0x61;
     if (cylinder) {
         a.x = a.y = a.z = 0.0f;
-        b.x = WATER_WORD_FLOAT(w, 6);
-        b.y = WATER_WORD_FLOAT(w, 5);
+        b.x = w->cylinder_radius;
+        b.y = w->cylinder_height;
         mode = w->mode;
     } else {
         RwV3d *ap = &actor->pos;
 
-        if (WATER_WORD_INT(w, 19) == -1) {
+        if (w->corner_node == -1) {
             pos = actor->attach ? actor_target_position(actor->attach) : ap;
             centre.x = pos->x;
             centre.y = pos->y;
             centre.z = pos->z;
             debug_printf("No nodes specified for the water actor at %4.2f, %4.2f, %4.2f.\n", centre.x, centre.y, centre.z);
         }
-        water_corner_points(WATER_WORD_INT(w, 19), &p0, &p1, &p2);
+        water_corner_points(w->corner_node, &p0, &p1, &p2);
         mode = w->mode;
         if (mode == 3) {
             sum.x = p0.x + p2.x;
@@ -101,16 +106,16 @@ void water_init(Actor *actor)
         b.y = origin.y;
         b.z = origin.z;
     }
-    colour[2] = WATER_WORD_INT(w, 13);
-    colour[1] = WATER_WORD_INT(w, 13) >> 8;
-    colour[0] = (unsigned int)WATER_WORD_INT(w, 13) >> 16;
-    percent = WATER_WORD_INT(w, 14);
+    colour[2] = w->colour;
+    colour[1] = w->colour >> 8;
+    colour[0] = (unsigned int)w->colour >> 16;
+    percent = w->opacity;
     if (percent < 0) {
-        WATER_WORD_INT(w, 14) = 0;
+        w->opacity = 0;
         percent = 0;
     } else if (percent > 100) {
         percent = 100;
-        WATER_WORD_INT(w, 14) = 100;
+        w->opacity = 100;
     }
     colour[3] = (int)((float)percent * 255.0f / 100.0f);
     if (mode == 1)
@@ -125,9 +130,9 @@ void water_init(Actor *actor)
         texture = -1;
     else
         texture = 0x21;
-    if (WATER_WORD_INT(w, 16) == 0)
+    if (w->layer_mode == 0)
         word_4 = 2;
-    else if (WATER_WORD_INT(w, 16) == 1)
+    else if (w->layer_mode == 1)
         word_4 = 0;
     else
         word_4 = 3;
@@ -138,11 +143,11 @@ void water_init(Actor *actor)
     else
         uv_mode = 1;
     if (w->type == 0x62) {
-        WATER_WORD_INT(w, 7) = 2;
-        WATER_WORD_INT(w, 8) = 2;
+        w->columns = 2;
+        w->rows = 2;
     }
-    slot = water_grid_create(WATER_WORD_FLOAT(w, 9), WATER_WORD_FLOAT(w, 10), WATER_WORD_FLOAT(w, 11), WATER_WORD_FLOAT(w, 12),
-                             cylinder, &a, &b, &c, WATER_WORD_INT(w, 7), WATER_WORD_INT(w, 8), 1,
+    slot = water_grid_create(w->amplitude_limit, w->coupling, w->damping, w->velocity_gain,
+                             cylinder, &a, &b, &c, w->columns, w->rows, 1,
                              &uv_mode, &word_4, &texture, colour, &uv_scale, actor);
     mode = 1;
     if (cylinder == 1)
@@ -155,7 +160,7 @@ void water_init(Actor *actor)
     else
         water_grids[slot - 1].level = 1.0f;
     w->grid = slot;
-    water_grids[slot - 1].step = 1.0f / (WATER_WORD_FLOAT(w, 20) * 30.0f);
+    water_grids[slot - 1].step = 1.0f / (w->fade_seconds * 30.0f);
     if (w->type == 0x5f) {
         actor->class_flags &= ~0x40;
         if (water_grids[slot - 1].shape != 2)

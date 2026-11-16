@@ -62,11 +62,13 @@ typedef struct PropData {
     char unknown_18[0x0c];
     int clear_body_flag;         /* +0x24 zero: prop_update clears the body's +0x10 (verified; meaning open) */
     int alt_clip;                /* +0x28 nonzero: the active clip is clip_b's, else clip_a's (verified use; meaning inferred) */
-    char unknown_2c[0x0c];
+    int sway;                    /* +0x2c word 11 nonzero: prop_init registers the prop for vertex sway (verified use) */
+    char unknown_30[0x04];
+    float sway_amplitude;        /* +0x34 word 13 the amplitude world_add_sway gives the sway record (verified use) */
     int active_trigger;          /* +0x38 the trigger that makes the prop act (verified) */
     int spline;                  /* +0x3c nonzero: a camera-spline index the prop travels along (verified use; inferred) */
     float spline_speed;          /* +0x40 units a second along it (verified use) */
-    char unknown_44[0x04];
+    int class_flag_40;           /* +0x44 word 17 nonzero: prop_init sets the actor's class flag 0x40 (verified use; what the flag draws is open) */
     int swap_model;              /* +0x48 the model group the swap trigger switches to; 0 none (verified use) */
     int swap_trigger;            /* +0x4c (verified use) */
     int has_sound;               /* +0x50 message 1 toggles only when set (inferred); prop_update runs prop_beam_update when set */
@@ -169,7 +171,9 @@ typedef struct ShootingRangeData {
     float delay_end_min;         /* +0x20 ... and at the end (inferred) */
     float delay_end_max;         /* +0x24 (inferred) */
     float pass_ratio;            /* +0x28 hit ratio that earns the reward (inferred) */
-    char unknown_2c[0x0c];
+    int item_type;               /* +0x2c the item range_reward gives (verified use; ContainerItem.type) */
+    int item_count;              /* +0x30 how many (verified use; ContainerItem.count) */
+    char unknown_34[0x04];
     float time_left;             /* +0x38 (inferred) */
     float raise_timer;           /* +0x3c (inferred) */
     int raised;                  /* +0x40 targets raised (inferred) */
@@ -179,7 +183,8 @@ typedef struct ShootingRangeData {
 
 /* The holo target's data block (actor +0x168; holo_target_update, holo_target_message). */
 typedef struct HoloTargetData {
-    char unknown_00[0x14];
+    int model;                   /* +0x00 the model group holo_target_init gives actor_change_model (verified) */
+    char unknown_04[0x10];
     int hits;                    /* +0x14 hits to lower it (inferred) */
     float time;                  /* +0x18 seconds it stays up (inferred) */
     char unknown_1c[0x10];
