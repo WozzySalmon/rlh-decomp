@@ -67,7 +67,10 @@ typedef struct Player {
     int state_return;            /* +0x274 the state to go back to (verified) */
     char unknown_278[0x04];
     Actor *target;               /* +0x27c the aim target (verified: sent in message 0x57) */
-    char unknown_280[0x10];
+    /* +0x280 the point the player's walk (state 0x31) and run (0x36) states head for; the four
+     * bytes after the point are open (verified use: the word path.h's ACTOR_MOVE_TARGET names,
+     * as Npc.move_target) */
+    char move_target[0x10];
     void *path_node_prev;        /* +0x290 a path node: message 0x2b runs its actions (mask 8) when the node is out of reach (verified use; role inferred) */
     int path_node;               /* +0x294 index of the path node whose actions run when the pending list ends (verified use) */
 } Player;
@@ -87,9 +90,14 @@ typedef struct Player {
 #define PLAYER_SCRIPTED    0xc
 
 /* The enable flags of each weapon type (types 0x11f..0x132): primary and
- * alternate allowed, then a word that is not saved (verified: player_serialize
- * packs the first two as bits; the port's player_set_weapon_enabled). */
-typedef struct WeaponEnableRow { int primary; int alternate; int unknown_08; } WeaponEnableRow;
+ * alternate allowed, then the id of its disabled message (player_serialize
+ * saves only the first two; verified, the port's player_set_weapon_enabled). */
+typedef struct WeaponEnableRow {
+    int primary;                 /* +0x00 the type may be fired with the primary button (verified: player_try_fire) */
+    int alternate;               /* +0x04 ...and with the alternate button (verified: player_try_fire) */
+    int disabled_text_id;        /* +0x08 its "disabled" message's id in weapon_disabled_texts
+                                  * (verified use: player_try_fire's string_lookup) */
+} WeaponEnableRow;
 extern WeaponEnableRow weapon_enabled[WEAPON_TYPE_COUNT] AT(0x2b8850);
 /* The talk record at 0x2b8940 as the lip-sync state (talk_active is its first word; verified: messages 0x3c, 0x43, 0x82). */
 extern LipSync talk_lip AT(0x2b8940);

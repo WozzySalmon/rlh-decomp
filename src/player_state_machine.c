@@ -473,7 +473,7 @@ void player_state_machine(Player *p)
         break;
     }
     case 0x31:
-        if (path_step_walk(&p->actor, (RwV3d *)&p->unknown_280, p->step_radius))
+        if (path_step_walk(&p->actor, (RwV3d *)&p->move_target, p->step_radius))
             player_end_state(p, 1);
         break;
     case 0x34:
@@ -484,7 +484,7 @@ void player_state_machine(Player *p)
             player_end_state(p, 1);
         break;
     case 0x36:
-        if (path_step_run(&p->actor, (PathNode *)&p->unknown_280, p->step_radius))
+        if (path_step_run(&p->actor, (PathNode *)&p->move_target, p->step_radius))
             player_end_state(p, 1);
         break;
     case 0x38:

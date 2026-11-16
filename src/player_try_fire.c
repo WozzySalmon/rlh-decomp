@@ -47,7 +47,7 @@ int player_try_fire(Player *p, int alt_fire)
     else
         enabled = weapon_enabled[idx].primary;
     if (!enabled) {
-        message_box_show(string_lookup(weapon_disabled_texts, weapon_enabled[idx].unknown_08), 0, 0, 0, 0);
+        message_box_show(string_lookup(weapon_disabled_texts, weapon_enabled[idx].disabled_text_id), 0, 0, 0, 0);
         p->actor.anim->state = 3;
         return 0;
     }
