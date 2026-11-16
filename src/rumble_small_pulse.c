@@ -23,12 +23,6 @@ void rumble_small_pulse(int port, float seconds)
     if (u < 0.0f)
         u = 0.0f;
     p->small_time = u;
-    on = 0;
-    if (u == 0.0f) {
-        if (p->small_on == 0)
-            goto out;
-    }
-    on = 1;
-out:
+    on = u != 0.0f || p->small_on != 0;
     pad_set_small_motor_actuator(&pad_actuators[port], on);
 }

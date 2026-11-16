@@ -31,27 +31,26 @@ void mem_tracking_add(unsigned int pointer, unsigned int size, int layer)
     layer_size = heap_state[layer];
     rec->layer = layer;
     mem_state.used[layer] = used_amt + size;
-    __asm__ __volatile__("" ::: "memory");   /* nudge: keeps the used store after the layer store, the original's order */
+    __asm__ __volatile__("" ::: "memory");   /* nudge: keeps the used store after the layer store,
+                                              * the original's order */
     rec->pointer = pointer;
     mem_state.total_used += size;
 
-    if (layer_size == 0) {
-        if (layer < 7)
-            goto after_peaks;
-    }
-    if (((unsigned int *)pointer)[-1] == pointer) {
-        offset = pointer + size - (unsigned int)mem_state.heaps[layer];
-        if (mem_state.peak[layer] < offset && layer_size != 0)
-            mem_state.peak[layer] = offset;
-    } else {
-        if (mem_state.peak[layer] < layer_size) {
-            next = layer_size + 1;
-            mem_state.peak[layer] = next;
+    /* Skip the peak updates for a layer with no heap, unless it is the top layer. */
+    if (layer_size != 0 || layer >= 7) {
+        if (((unsigned int *)pointer)[-1] == pointer) {
+            offset = pointer + size - (unsigned int)mem_state.heaps[layer];
+            if (mem_state.peak[layer] < offset && layer_size != 0)
+                mem_state.peak[layer] = offset;
+        } else {
+            if (mem_state.peak[layer] < layer_size) {
+                next = layer_size + 1;
+                mem_state.peak[layer] = next;
+            }
         }
+        if (mem_state.peak[layer] < mem_state.used[layer])
+            mem_state.peak[layer] = mem_state.used[layer];
     }
-    if (mem_state.peak[layer] < mem_state.used[layer])
-        mem_state.peak[layer] = mem_state.used[layer];
-after_peaks:
     end = pointer + size;
     if (layer >= 7) {
         end = (unsigned int)mem_state.heaps[7];
