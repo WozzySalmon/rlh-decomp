@@ -91,7 +91,7 @@ int section_build(int section, int chunk)
         matanim_section(section);
     used = mem_layer_pop(8) - layer_start;
     state = game_state;
-    *(int *)s->unknown_a0 = used;
+    s->build_bytes = used;
     if (state != 6)
         send_to_kind(0, 93, (int)&section, 17, 0);
 }

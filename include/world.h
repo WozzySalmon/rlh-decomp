@@ -26,7 +26,8 @@ typedef struct WorldSection {    /* 0xb0 bytes (verified) */
     unsigned short unknown_96;   /* +0x96 open */
     int loaded;                  /* +0x98 */
     void *pool;                  /* +0x9c its memory pool */
-    char unknown_a0[0x10];       /* +0xa0 open */
+    int build_bytes;             /* +0xa0 the bytes the section's build took: the memory layer's growth across section_build, cleared by section_slot_init (verified use) */
+    char unknown_a4[0x0c];       /* +0xa4 open */
 } WorldSection;
 
 /* The 32 sections, indexed by section number (verified). */

@@ -4,7 +4,7 @@
  * schedules the colour argument differently).
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
- * of 30 on a square frame of the door (radius by radius * the record's +4 float), triangle indices between
+ * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
  * neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed triangles again for the
  * back face (360 vertices, 600 triangles in all), and makes a clump from them (texture 54) and builds the
  * actor's model instance from it (inferred: function-notes; the allocation sizes, constants and calls verified from
@@ -73,7 +73,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         }
     }
     {
-        float half_y = deform->radius * *(float *)((char *)deform + 4);
+        float half_y = deform->radius * deform->ellipse_ratio;
         int region = 0;
 
         for (point = 0; point < 30; point++) {

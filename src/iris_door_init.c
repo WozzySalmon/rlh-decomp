@@ -43,7 +43,7 @@ void iris_door_init(Actor *actor)
 
     for (slot = 0; slot < 32; slot++) {
         free_slot = &iris_door_deforms[slot];
-        if (!*(int *)free_slot->unknown_200)
+        if (!free_slot->in_use)
             break;
     }
     if (actor->attach) {
@@ -83,8 +83,8 @@ void iris_door_init(Actor *actor)
     deform = &iris_door_deforms[slot];
     deform->radius = d->iris_width * 0.5f;
     words[30] = slot;
-    *(int *)deform->unknown_200 = 1;
-    *(float *)deform->unknown_04 = d->iris_height / d->iris_width;
+    deform->in_use = 1;
+    deform->ellipse_ratio = d->iris_height / d->iris_width;
     deform->opening = 0.0f;
     deform->rate = 0.033333335f / d->iris_open_time;
     deform->opening_drawn = -1.0f;
