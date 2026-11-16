@@ -89,12 +89,12 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
     if (n->health > 0) {
         int roll = rand_int_range(0, 100);
 
-        if (n->state != 0x18 && type != 0 && (unsigned int)(roll - 0x33) < 0x1d) {
+        if (n->state != NPC_STATE_MELEE && type != 0 && (unsigned int)(roll - 0x33) < 0x1d) {
             int clip = npc_hit_clip(actor, sender);
 
             if (actor->anim->clip != clip)
                 actor_start_clip(actor, clip, 0x12);
-            n->state = 5;
+            n->state = NPC_STATE_HIT;
         }
         if (actor->flags2 & 0x40)
             return;
@@ -106,12 +106,12 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
             if (owner->kind != 7)
                 return;
             n->target = owner;
-            n->state = 0x16;
+            n->state = NPC_STATE_ENGAGE;
         } else {
             n->target = owner;
-            if (n->state == 0x2d || n->state == 2)
+            if (n->state == NPC_STATE_KEEP_AWAY || n->state == NPC_STATE_CROUCH)
                 return;
-            n->state = 0x2d;
+            n->state = NPC_STATE_KEEP_AWAY;
             n->stuck_timer = 0.0f;
         }
         return;
@@ -122,7 +122,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
         /* hurt but not killed: the knock-back */
         actor_start_clip(actor, 0x6c, 0x12);
         actor->flags |= 0x1000000;
-        n->state = 3;
+        n->state = NPC_STATE_KNOCKDOWN;
         body_use_joint_sphere(actor);
     } else {
         int count = (amount * 5) / (short)n->stats->start_health + 5;
@@ -159,8 +159,8 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
             actor->flags |= 0x01200008;
             n->wait_arg = 0;
             n->timer = 1.5f;
-            n->state_return = 3;
-            n->state = 0x13;
+            n->state_return = NPC_STATE_KNOCKDOWN;
+            n->state = NPC_STATE_WAIT;
             n->wait_trigger = 0;
         }
     }
@@ -168,12 +168,12 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
         actor_send_message(actor->owner, actor, 0x62, 0, 0);
     if (n->field_218) {
         if (blame_of(sender)->kind == 5)
-            n->state = 0x1d;
+            n->state = NPC_STATE_DEAD;
     }
     npc_update(actor);
 }
 
-/* Message 0x3c, play a voice line and wait for it (state 0x14). */
+/* Message 0x3c, play a voice line and wait for it (NPC_STATE_TALK). */
 static void npc_say(Actor *actor, int *d)
 {
     Npc *n = (Npc *)actor;
@@ -188,7 +188,7 @@ static void npc_say(Actor *actor, int *d)
         n->timer = 1.0f;
         n->wait_trigger = 0xff;
         n->state_return = n->state;
-        n->state = 0x13;
+        n->state = NPC_STATE_WAIT;
         return;
     }
     if (d[7])
@@ -204,7 +204,7 @@ static void npc_say(Actor *actor, int *d)
     n->voice = handle;
     talk_line.volume = *(float *)&d[6];
     n->state_return = n->state;
-    n->state = 0x14;
+    n->state = NPC_STATE_TALK;
 }
 
 int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
@@ -229,7 +229,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         npc_remote_input(actor, d[0]);
         return 1;
     case MSG_HIT:
-        if (n->state == 2) {
+        if (n->state == NPC_STATE_CROUCH) {
             n->stuck_timer = 0.0f;
             return 1;
         }
@@ -264,7 +264,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
                      (char *)held_frames - 0x80 + actor->anim->group * 0xc0, data);
         if (!actor_route_to_node(actor, n->route_goal))
             return 1;
-        n->state = 0x23;
+        n->state = NPC_STATE_ROUTE;
         goal = ACTOR_ROUTE_GOAL(actor);
         if (goal->scale < vec3_distance(position_of(actor), &goal->pos)) {
             PathNode *node = ACTOR_ROUTE_NODE(actor);
@@ -298,10 +298,10 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         actor_sound_stop(n->voice, 0.4f);
         n->voice = -1;
         actor_give_control(actor, 0);
-        n->state = 4;
+        n->state = NPC_STATE_IDLE;
         return 1;
     case 0x1c:
-        n->state = d[4] ? 0x27 : 0x2b;
+        n->state = d[4] ? NPC_STATE_PATH_WALK : NPC_STATE_PATH_RUN;
         n->step_radius = fd[6];
         return 1;
     case 0x1d:
@@ -310,21 +310,21 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
             actor_start_clip(actor, d[0], 0x42);
         else
             actor_start_clip(actor, d[0], 2);
-        if (n->state != 0x12)
-            n->state_return = (n->state == 0xd) ? 4 : n->state;
-        n->state = 0x12;
+        if (n->state != NPC_STATE_ONE_SHOT)
+            n->state_return = (n->state == NPC_STATE_SCRIPT) ? NPC_STATE_IDLE : n->state;
+        n->state = NPC_STATE_ONE_SHOT;
         return 1;
     case 0x35:
         n->notify = sender;
-        n->state = 6;
+        n->state = NPC_STATE_USE_7A;
         return 1;
     case 0x36:
         n->notify = sender;
-        n->state = data ? 8 : 7;
+        n->state = data ? NPC_STATE_USE_7B_ALT : NPC_STATE_USE_7B;
         return 1;
     case 0x37:
         n->notify = sender;
-        n->state = 9;
+        n->state = NPC_STATE_USE_7D;
         return 1;
     case 0x34:
         n->script = (void *)d[0];
@@ -339,13 +339,13 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         n->wait_arg = d[1];
         n->wait_trigger = d[3];
         n->state_return = n->state;
-        n->state = 0x13;
+        n->state = NPC_STATE_WAIT;
         return 1;
     case 0x3c:
         npc_say(actor, d);
         return 1;
     case 0x6b:
-        if (n->state != 0x14)
+        if (n->state != NPC_STATE_TALK)
             return 1;
         if (!voice_over_is_playing(n->voice))
             return 1;
@@ -377,9 +377,9 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         int state = n->state;
         int clip = actor->anim->clip;
 
-        if ((unsigned int)(state - 0x2a) < 4 || clip == 0x2a) {
+        if ((unsigned int)(state - NPC_STATE_RUN) < 4 || clip == 0x2a) {
             *fd = 2.0f;
-        } else if ((unsigned int)(state - 0x1f) < 9 && state != 0x21) {
+        } else if ((unsigned int)(state - NPC_STATE_BACK_STEP) < 9 && state != NPC_STATE_FOLLOW) {
             *fd = 1.0f;
         } else if (clip == 0x29) {
             *fd = 1.0f;
@@ -392,9 +392,9 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         int state = n->state;
         int clip = actor->anim->clip;
 
-        if ((unsigned int)(state - 0x2a) < 4 || clip == 0x2a) {
+        if ((unsigned int)(state - NPC_STATE_RUN) < 4 || clip == 0x2a) {
             d[0] = 0;
-        } else if ((unsigned int)(state - 0x1f) < 9 && state != 0x21) {
+        } else if ((unsigned int)(state - NPC_STATE_BACK_STEP) < 9 && state != NPC_STATE_FOLLOW) {
             d[0] = 0;
         } else {
             d[0] = (clip != 0x29);
@@ -406,12 +406,12 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         return 1;
     case 0x3b:
         n->target = (Actor *)data;
-        n->state = 0x11;
+        n->state = NPC_STATE_TURN_TO_TARGET;
         return 1;
     case 0x3d:
         n->move_target = *(RwV3d *)&fd[0];
         n->step_radius = fd[4];
-        n->state = (fd[5] < 0.5f) ? 0x27 : 0x2b;
+        n->state = (fd[5] < 0.5f) ? NPC_STATE_PATH_WALK : NPC_STATE_PATH_RUN;
         return 1;
     case 0x3e:
         if (actor->flags & 0x1000001)
@@ -420,14 +420,14 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
             return 1;
         n->move_target = *(RwV3d *)&fd[0];
         n->step_radius = fd[4];
-        n->state = (fd[5] < 0.5f) ? 0x26 : 0x2c;
+        n->state = (fd[5] < 0.5f) ? NPC_STATE_WALK_TO_POINT : NPC_STATE_KEEP_AWAY_POINT;
         return 1;
     case 0x3f:
     case 0x40:
         if (npc_set_target(actor, (Actor *)data))
             return 1;
         n->route_goal = -1;
-        npc_set_state(actor, 4);
+        npc_set_state(actor, NPC_STATE_IDLE);
         return 1;
     case MSG_LOOK_AT:
         n->variant_hold = data;
@@ -456,9 +456,9 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         return 1;
     case 0x44:
         if (data)
-            n->state = 0xe;
+            n->state = NPC_STATE_SCRIPT_STEP;
         else if (n->field_22c)
-            n->state = 4;
+            n->state = NPC_STATE_IDLE;
         n->field_22c = data;
         return 1;
     case 0x46:
@@ -479,25 +479,25 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
             *(int *)reply = 0;
         return 1;
     case 9:
-        if (n->state == 0x23)
+        if (n->state == NPC_STATE_ROUTE)
             return 1;
         if (n->script)
             return 1;
-        n->state = 4;
+        n->state = NPC_STATE_IDLE;
         return 1;
     case MSG_CHANGE_STATE:
         npc_change_state(actor, (NpcCommand *)data);
         return 1;
     case MSG_CANCEL_ACTIONS:
         n->script = 0;
-        n->state = 4;
+        n->state = NPC_STATE_IDLE;
         return 1;
     case 0x89:
-        if ((unsigned int)(n->state - 0x13) >= 2)
+        if ((unsigned int)(n->state - NPC_STATE_WAIT) >= 2)
             return 1;
         if (n->wait_arg & 2)
             return 1;
-        if (n->state == 0x14)
+        if (n->state == NPC_STATE_TALK)
             voice_over_stop(n->voice);
         npc_set_state(actor, n->state_return);
         n->timer = 0.0f;
@@ -508,7 +508,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         npc_alert_flag = d[0];
         if (d[0] == 0)
             return 1;
-        n->state = 0x19;
+        n->state = NPC_STATE_RELOAD;
         return 1;
     case 0x50:
         n->field_20c = d[3];
@@ -550,10 +550,10 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         return 1;
     }
     case MSG_IS_FIRING:
-        d[0] = (n->state == 0x17);
+        d[0] = (n->state == NPC_STATE_SHOOT);
         return 1;
     case MSG_IS_DOWN:
-        d[0] = (n->state == 0x1b);
+        d[0] = (n->state == NPC_STATE_DOWNED);
         return 1;
     case 0x5b:
         d[0] = 0;
@@ -577,12 +577,12 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         return 1;
     }
     case 0x41:
-        n->state = 4;
+        n->state = NPC_STATE_IDLE;
         return 1;
     case 0x76:
         n->hold_idle = data;
-        if (n->state == 0x21 && !data)
-            n->state = 4;
+        if (n->state == NPC_STATE_FOLLOW && !data)
+            n->state = NPC_STATE_IDLE;
         return 1;
     case 0x80:
         if (!n->weapon)
@@ -600,16 +600,17 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
             return 1;
         if (actor->flags2 & 0x2000)
             return 1;
-        if (n->state != 4 && n->state != 0x22 && n->state != 0x21) {
-            if (n->state != 0x12)
+        if (n->state != NPC_STATE_IDLE && n->state != NPC_STATE_STEP_ASIDE
+            && n->state != NPC_STATE_FOLLOW) {
+            if (n->state != NPC_STATE_ONE_SHOT)
                 return 1;
             if (n->script)
                 return 1;
-            if (n->state_return != 4)
+            if (n->state_return != NPC_STATE_IDLE)
                 return 1;
         }
         if (npc_choose_step_aside(actor, sender))
-            n->state = 0x22;
+            n->state = NPC_STATE_STEP_ASIDE;
         return 1;
     case 0x86:
         if (d[3] != -1)
@@ -629,10 +630,10 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         trigger_set(n->update_trigger, 1);
         n->pending_item = -1;
         n->route_goal = -1;
-        cmd.state = 0xf;
+        cmd.state = NPC_CMD_ITEM_UNHIDE;
         *(int *)cmd.weapon_type = 0;   /* 0: put the weapon away */
         npc_change_state(actor, &cmd);
-        cmd.state = 0x11;
+        cmd.state = NPC_CMD_IDLE;
         npc_change_state(actor, &cmd);
         return 1;
     }
