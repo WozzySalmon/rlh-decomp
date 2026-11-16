@@ -1,4 +1,5 @@
-/* trigger_flags_serialize 0x193048: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two loops are one if/else with one return, and debug_printf gets the flag).
+/* trigger_flags_serialize 0x193048: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two
+ * loops are one if/else with one return, and debug_printf gets the flag).
  * Saves (mode bit 0 set) the 256
  * trigger flags to a 32-byte bit array, one bit each, or loads them back
  * through trigger_set. Returns the 32 bytes used. */

@@ -1,4 +1,6 @@
-/* light_make_world_light 0x127d50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the matrix copies through a local 8-aligned view (ld/sd pairs), the radius call is one statement reached from the point type past the cone, and the range test is two separate ifs).
+/* light_make_world_light 0x127d50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * matrix copies through a local 8-aligned view (ld/sd pairs), the radius call is one statement reached from the
+ * point type past the cone, and the range test is two separate ifs).
  * Makes the RenderWare light of a light
  * actor in its world section (point, spot, soft spot or directional, with
  * its colour, radius and cone), frames it on the actor's matrix and adds it

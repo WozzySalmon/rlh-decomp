@@ -1,4 +1,5 @@
-/* hud_minigame_draw 0x16f5b8: draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S S" and its
+/* hud_minigame_draw 0x16f5b8: draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S
+ * S" and its
  * bar (the frame in the HUD's olive, the meter's share of it in the dark red, the bar's width from the scene's word 17, its
  * meter stepping one unit an update toward word 40 and cut at the goal word 16, then word 40 drained by word 15); else, with
  * no screen stacked, the bars scene's stages (each stage's outline, its track, its zone from the word 19 start and word 23

@@ -1,4 +1,6 @@
-/* screen59_input 0x175400: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since card_get's body is written out with the vtable pointer pinned to $3 (a nudge, as screen62_input does)). Deletes the selected save (screen 59) (inferred): card_delete_save_dir on the directory
+/* screen59_input 0x175400: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since card_get's body
+ * is written out with the vtable pointer pinned to $3 (a nudge, as screen62_input does)).
+ * Deletes the selected save (screen 59) (inferred): card_delete_save_dir on the directory
  * entry at top + row; on success rebuilds the slot list and pops, otherwise pushes screen 53 (verified from the
  * disassembly). */
 #include "card_menu.h"

@@ -1,4 +1,6 @@
-/* collision_circle_oriented_rect_push 0x1aaaf8: collision_circle_rect_push for a rectangle turned to the axes (axis_x, axis_z, unit vectors in x/z): moves the circle into the rectangle's frame (rectangle centred at 0), runs the test, and turns the push direction back to world axes. Returns 1 on overlap (verified). */
+/* collision_circle_oriented_rect_push 0x1aaaf8: collision_circle_rect_push for a rectangle turned to the axes
+ * (axis_x, axis_z, unit vectors in x/z): moves the circle into the rectangle's frame (rectangle centred at 0),
+ * runs the test, and turns the push direction back to world axes. Returns 1 on overlap (verified). */
 #include "collision.h"
 
 int collision_circle_oriented_rect_push(XzPoint *circle, XzPoint *rect, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, XzPoint *push, float *depth, float radius)

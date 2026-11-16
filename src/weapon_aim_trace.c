@@ -1,4 +1,6 @@
-/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 81 words differ, ours 138 words, original 142; the stack slots and calls are the original's; the else-branch loads and stores of the start point and the scaled direction are scheduled in another order, and the final record stores use other pointer registers)
+/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 81 words differ, ours 138 words, original 142;
+ * the stack slots and calls are the original's; the else-branch loads and stores of the start point and the scaled
+ * direction are scheduled in another order, and the final record stores use other pointer registers)
  * Traces the aim ray of an aim record (message 0x64's data; verified from the disassembly, roles inferred): first asks aim_trace_find_actor (the game camera's view, the actor under the aim); when it finds one the ray from the record's start to that point is traced against the world surfaces and a nearer surface point replaces the hit point; when it finds none the ray runs 500 units along the record's direction through weapon_trace. The hit point, normal and actor go to the record, and the distance from the start to the hit point on VU0. */
 #include "weapon.h"
 #include "camera.h"

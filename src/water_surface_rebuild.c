@@ -1,4 +1,9 @@
-/* water_surface_rebuild 0x1e2a70: rebuilds a water grid model's vertex normals and texture coordinates from the ripple heights. Each triangle adds a face normal to its three vertices (from the heights for a cylinder grid or a type 0x60 water, else from the vertex positions, flipped to face the grid normal); each normal is then normalised and, if the model has texture coordinates, uv mode 1 sets (0.5 x + 0.5, 0.5 y + 0.5) and mode 2 sets (x + scale column / columns, z + scale row / rows) (verified; the camera-relative vector the original works out first is never used, so only its callee is kept). */
+/* water_surface_rebuild 0x1e2a70: rebuilds a water grid model's vertex normals and texture coordinates from the
+ * ripple heights. Each triangle adds a face normal to its three vertices (from the heights for a cylinder grid or
+ * a type 0x60 water, else from the vertex positions, flipped to face the grid normal); each normal is then
+ * normalised and, if the model has texture coordinates, uv mode 1 sets (0.5 x + 0.5, 0.5 y + 0.5) and mode 2 sets
+ * (x + scale column / columns, z + scale row / rows) (verified; the camera-relative vector the original works out
+ * first is never used, so only its callee is kept). */
 #include "water.h"
 #include "water_mesh.h"
 #include "model.h"

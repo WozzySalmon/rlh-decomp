@@ -1,4 +1,5 @@
-/* screen05_input 0x16d708: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The toggle screen's input: pad bits 0x2000 or 0x8000 (right, left) flip byte 5 of the shared menu
+/* screen05_input 0x16d708: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The toggle screen's input: pad bits 0x2000 or 0x8000 (right, left) flip byte 5 of the shared menu
  * block (menu_block.sound.level, read as a signed byte) between 0 and 1 and play sound 0x158; bit 0x10 (cancel) pops with sound 0x15a; bit 0x40
  * (confirm) stores (byte 5 == 0) into the toggle word screen05_enter reads and pops with sound 0x15a (verified from the words; roles inferred). */
 #include "screen.h"

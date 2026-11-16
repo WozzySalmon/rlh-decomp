@@ -1,4 +1,5 @@
-/* formation_free_slot 0x125f98: finds the member node (of 64) already holding the creature, else the first free one; -1 when none. */
+/* formation_free_slot 0x125f98: finds the member node (of 64) already holding the creature, else the first free
+ * one; -1 when none. */
 #include "creature.h"
 
 int formation_free_slot(Creature *creature)

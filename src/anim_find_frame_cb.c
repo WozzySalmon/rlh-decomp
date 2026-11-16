@@ -1,4 +1,8 @@
-/* anim_find_frame_cb 0x19c8e8: the recursive frame callback of the frame search. Remembers the frame it is on (anim_find_current) and, by the search's id (info->id): 0x11 stops at once; 0x12 runs the tagged-atomic search over the frame's atomics; below 16 matches the frame's user-data strings against that name of anim_frame_names (stopping on a match); 1000 and up compares the frame's HAnim node id; other ids 16-999 end this branch. Then it walks the children with itself. Returns 0 once the search is done. */
+/* anim_find_frame_cb 0x19c8e8: the recursive frame callback of the frame search. Remembers the frame it is on
+ * (anim_find_current) and, by the search's id (info->id): 0x11 stops at once; 0x12 runs the tagged-atomic search
+ * over the frame's atomics; below 16 matches the frame's user-data strings against that name of anim_frame_names
+ * (stopping on a match); 1000 and up compares the frame's HAnim node id; other ids 16-999 end this branch. Then it
+ * walks the children with itself. Returns 0 once the search is done. */
 #include "anim_frames.h"
 #include "renderware.h"
 

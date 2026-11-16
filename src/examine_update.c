@@ -1,4 +1,7 @@
-/* examine_update 0x101b48: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the nearness test and the region flash were inlined functions of their own (their locals reuse stack slots 0, 16 and 32), each copying its two points element-wise from a separate pointer, and the VU0 distance keeps its vector in a float[8] reached through a pinned v0).
+/* examine_update 0x101b48: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the nearness test and
+ * the region flash were inlined functions of their own (their locals reuse stack slots 0, 16 and 32), each copying
+ * its two points element-wise from a separate pointer, and the VU0 distance keeps its vector in a float[8] reached
+ * through a pinned v0).
  * The shared script entity update, then: with both its actors set, tells the "near"
  * actor (message 0x42, with the sent actor or none) when the watched actor enters or leaves its range (armed,
  * flags allowing); with a region set and armed and flags allowing, flashes the light while the player (or the

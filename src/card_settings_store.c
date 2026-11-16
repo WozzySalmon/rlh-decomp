@@ -1,4 +1,6 @@
-/* card_settings_store 0x1afff8: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 39 words, original 39; the two loads of the other files' words screen05_toggle and player_arm_toggle sit earlier in ours, before the first two stores, and take a1/a2 in another order; every other word matches).
+/* card_settings_store 0x1afff8: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 39 words, original 39;
+ * the two loads of the other files' words screen05_toggle and player_arm_toggle sit earlier in ours, before the
+ * first two stores, and take a1/a2 in another order; every other word matches).
  *
  * Fills the settings record `out` (CardSettings) from the live game: display brightness, the sound status block's output mode (word at +60 of the
  * 96-byte block sound_get_status_block fills; inferred) and master volume ((float at +24 * 100 + 1) / 10, truncated to a step 0..10; inferred),

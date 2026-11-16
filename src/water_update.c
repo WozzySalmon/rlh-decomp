@@ -1,4 +1,8 @@
-/* water_update 0x1e57d8: per-update step of the water actor (kind 0x18). State 0 up, 1 going down, 2 down, 4 coming up: the three triggers start a drop (trigger_out set, ripples at the corners and the actor for mode 3) or a rise; the grid's level (+0x98) moves by its step. Then it shows or hides the actor (mode 3 fades vertex alpha by distance to the level; other modes hide at random in proportion to the level), steps the ripple grid and keeps the looping sounds. */
+/* water_update 0x1e57d8: per-update step of the water actor (kind 0x18). State 0 up, 1 going down, 2 down, 4
+ * coming up: the three triggers start a drop (trigger_out set, ripples at the corners and the actor for mode 3) or
+ * a rise; the grid's level (+0x98) moves by its step. Then it shows or hides the actor (mode 3 fades vertex alpha
+ * by distance to the level; other modes hide at random in proportion to the level), steps the ripple grid and
+ * keeps the looping sounds. */
 #include "water.h"
 #include "collision.h"
 #include "model.h"

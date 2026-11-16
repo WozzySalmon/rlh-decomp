@@ -1,4 +1,5 @@
-/* matrix_rotate_x 0x1b8e70: byte for byte the original's (match_check.py: MATCH, 2026-11-08). matrix_turn_x with the angle in radians (verified: angle * 2048 / 2pi truncated, masked to the
+/* matrix_rotate_x 0x1b8e70: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * matrix_turn_x with the angle in radians (verified: angle * 2048 / 2pi truncated, masked to the
  * table): out = in with the y and z rows turned about x; the x row and the w column are copied. out may be in: the input is copied to
  * the scratch matrix first (verified from the disassembly). */
 #include "maths.h"

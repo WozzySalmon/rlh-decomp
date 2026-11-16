@@ -1,4 +1,6 @@
-/* journal_add_entry 0x17a2d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Adds an entry to the current game state's chapter list (title box 245, 90, 420 by 220); if no entry was selected yet, selects the chapter's first (verified). */
+/* journal_add_entry 0x17a2d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Adds an entry to the current game state's chapter list (title box 245, 90, 420 by 220); if no entry was selected
+ * yet, selects the chapter's first (verified). */
 #include "journal.h"
 
 void journal_add_entry(int kind, int value, int id, int kind1_extra, int kind2_extra, int kind0_extra)

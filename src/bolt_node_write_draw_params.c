@@ -1,4 +1,7 @@
-/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 84 word(s) differ, ours 69 words, original 84; the original joins the closing word with one pcpyld and reloads dma_cursor from the global for each push, where ours keeps the cursor in a local; the earlier attempt reached 64 words with the MAKE128 shape, see research/replay-match/results/r122.md).
+/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 84 word(s) differ, ours 69 words,
+ * original 84; the original joins the closing word with one pcpyld and reloads dma_cursor from the global for each
+ * push, where ours keeps the cursor in a local; the earlier attempt reached 64 words with the MAKE128 shape, see
+ * research/replay-match/results/r122.md).
    Writes the bolt draw packet at the DMA cursor: a GIF tag word, two of the constant quads (chosen by whether bit 3 of the mode, which the clippers' state may add, is set) and a closing word of the mode bits; draw_word_a is 0x20 when draw_mode is 3, else cleared (verified). The cursor is a local here and goes back to dma_cursor at the end: the original never touches $t3, which the game copies into the packet, while advancing dma_cursor after every push made GCC keep its address in that register. */
 #include "bolt.h"
 #include "renderware.h"

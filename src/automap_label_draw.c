@@ -1,4 +1,7 @@
-/* automap_label_draw 0x167168: draws one automap label at a map position (rewritten in place into the screen position): the position is shifted by 256 on x and z, z negated, moved by the floor object's frame and turned half a turn about x and then y, then put through the map's scale and pan and the game view's matrix to a frame-buffer x and y for the text. */
+/* automap_label_draw 0x167168: draws one automap label at a map position (rewritten in place into the screen
+ * position): the position is shifted by 256 on x and z, z negated, moved by the floor object's frame and turned
+ * half a turn about x and then y, then put through the map's scale and pan and the game view's matrix to a
+ * frame-buffer x and y for the text. */
 #include "automap.h"
 #include "text.h"
 #include "camera.h"

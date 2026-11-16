@@ -1,4 +1,6 @@
-/* camera_apply 0x1100c8: puts the game camera where the scene camera wants it: eases the eye, look point (or view rows) and field of view from where a blend began (smoothstep over word 21's seconds, in 1/30 steps), or sets them at once; finds the eye's world section. */
+/* camera_apply 0x1100c8: puts the game camera where the scene camera wants it: eases the eye, look point (or view
+ * rows) and field of view from where a blend began (smoothstep over word 21's seconds, in 1/30 steps), or sets
+ * them at once; finds the eye's world section. */
 #include "camera_scene.h"
 #include "camera_blend.h"
 #include "sound.h"

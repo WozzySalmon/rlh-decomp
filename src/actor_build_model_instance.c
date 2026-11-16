@@ -1,4 +1,5 @@
-/* actor_build_model_instance 0x191180: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 84 words, original 84; only the schedule of the ld/sd matrix copy against the
+/* actor_build_model_instance 0x191180: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 84 words,
+ * original 84; only the schedule of the ld/sd matrix copy against the
  * class_flags load differs, so the copy's v0/v1 alternation is shifted).
  * Like actor_change_model, but from a clump instead of a model group (verified from the disassembly): gives the
  * actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0), frees the old instance, and

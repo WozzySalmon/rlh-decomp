@@ -1,4 +1,9 @@
-/* girder_start_fall 0x1b31d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the negated vector is filled through a three-float helper (the original batches the loads, negates, then stores), the scaled vector goes through pos and is copied to the record through a pointer, each attach arm has its own negation with the else arm's base built for two loads, the pivot's zeros are a value in a register rather than a literal, the second asin's argument reuses d (d = d + drop) between the two calls, and the 64-byte matrix copy goes through an 8-aligned twin of RwMatrix).
+/* girder_start_fall 0x1b31d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the negated
+ * vector is filled through a three-float helper (the original batches the loads, negates, then stores), the scaled
+ * vector goes through pos and is copied to the record through a pointer, each attach arm has its own negation with
+ * the else arm's base built for two loads, the pivot's zeros are a value in a register rather than a literal, the
+ * second asin's argument reuses d (d = d + drop) between the two calls, and the 64-byte matrix copy goes through
+ * an 8-aligned twin of RwMatrix).
  * Takes the next of 4 fall slots for the girder
  * and works out its fall: the drop from joint 3 to the floor (at most 5), the
  * number of updates it takes (sqrt(2 x drop / 9.8066) x 15 + 0.5) and the two

@@ -1,4 +1,6 @@
-/* sound_init 0x15ead0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the stream address is written as stream*56 + (int)sound_streams (offset first, in both group loops) and group A's stores are channel2 (channel+1), channel, buffer_base in that order).
+/* sound_init 0x15ead0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the stream address
+ * is written as stream*56 + (int)sound_streams (offset first, in both group loops) and group A's stores are
+ * channel2 (channel+1), channel, buffer_base in that order).
  * Starts the sound system (verified: disassembly; names of the configuration fields inferred). With a null
  * configuration it only calls sound_reset. Else -5 if already initialised; clears the system block and copies
  * the configuration's fields into it (the doppler scale becomes 1.0 if it was 0 or less; the stream count is the

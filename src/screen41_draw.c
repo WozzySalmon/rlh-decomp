@@ -1,4 +1,5 @@
-/* screen41_draw 0x174f18: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Draws the Yes / No confirm
+/* screen41_draw 0x174f18: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * Draws the Yes / No confirm
  * prompt (screen 41) (inferred): panel models 412, 413, 333 (twice, the second 0.136 down), 332, the two choice models
  * (361, 362) faded by the choice with menu_model_alpha_fade, the prompt text and the two choice labels, the chosen one
  * drawn at alpha -1 (the full byte, 0xff) and the other at 64 (verified from the disassembly).

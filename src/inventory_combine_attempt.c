@@ -1,4 +1,5 @@
-/* inventory_combine_attempt 0x177368: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the reply word and the flag's 1 are both pinned to v0 (nudge: no call between each set and its use)).
+/* inventory_combine_attempt 0x177368: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * reply word and the flag's 1 are both pinned to v0 (nudge: no call between each set and its use)).
  *
  * Tries the two chosen combine parts: item (or weapon) of part 0 and the item of part 1, sends message 0x25 with a reply word; on a reply plays sound 344, returns to the weapons or items page and resets the cursor; on refusal sets combine_limit_reached and plays one of two voice lines (1181 or 1182 by a coin flip) (verified from the disassembly; the call of ingame_menu_mode that is made twice when its result differs from part 0 is a quirk of the original). */
 #include "inventory_menu.h"

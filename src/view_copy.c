@@ -1,4 +1,6 @@
-/* view_copy 0x175c90: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the 16 doubleword copies are 8-byte struct copies (they don't move past the word copies), y and z of the target go through RwV3d pointers, and the word at +0xc0 is read first and stored after +0xc8's copy).
+/* view_copy 0x175c90: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the 16 doubleword
+ * copies are 8-byte struct copies (they don't move past the word copies), y and z of the target go through RwV3d
+ * pointers, and the word at +0xc0 is read first and stored after +0xc8's copy).
  * Copies a camera record (Camera) word by word from
  * `src` to `dst` and returns `dst`. The words at +0x0c, +0x1c and +0x3c
  * (the vectors' fourth words) are not copied, as in the original; +0x40 to

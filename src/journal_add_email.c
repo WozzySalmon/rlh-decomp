@@ -1,4 +1,7 @@
-/* journal_add_email 0x17a3c0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Adds an email record (kind 0) to the email list in the box at (175, 60), 420 by 240; the first email also becomes the current one (verified from the disassembly; the arguments' roles as journal_add_entry's value, id and kind-0 extra, inferred). */
+/* journal_add_email 0x17a3c0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Adds an email record (kind 0) to the email list in the box at (175, 60), 420 by 240; the first email also
+ * becomes the current one (verified from the disassembly; the arguments' roles as journal_add_entry's value, id
+ * and kind-0 extra, inferred). */
 #include "journal.h"
 #include "script_actions.h"
 

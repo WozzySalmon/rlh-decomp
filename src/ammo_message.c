@@ -1,4 +1,8 @@
-/* ammo_message 0x14eb30: the projectile's message handler. Message 1 (placed / thrown) sets up the type's effects and light, then moves it to the sender's muzzle and sets its owner; 2 clears flag 0x40000000; 5 and 6 attach or pick it up (5: kills it, with message 7 to the sender, when within 1.5 of it); 32 uses the grenade types and hands the copy to the player; 46 and 47 set its position, or position and matrix; 100 aims a trace; the rest go to item_message. */
+/* ammo_message 0x14eb30: the projectile's message handler. Message 1 (placed / thrown) sets up the type's effects
+ * and light, then moves it to the sender's muzzle and sets its owner; 2 clears flag 0x40000000; 5 and 6 attach or
+ * pick it up (5: kills it, with message 7 to the sender, when within 1.5 of it); 32 uses the grenade types and
+ * hands the copy to the player; 46 and 47 set its position, or position and matrix; 100 aims a trace; the rest go
+ * to item_message. */
 #include "ammo.h"
 #include "attach.h"
 #include "gameplay.h"

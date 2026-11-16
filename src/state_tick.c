@@ -1,4 +1,6 @@
-/* state_tick 0x1b6ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, game_state and state_frame_counter are this file's own gp-relative data, and the tick callback is spelled through the table twice, not through row).
+/* state_tick 0x1b6ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, game_state and
+ * state_frame_counter are this file's own gp-relative data, and the tick callback is spelled through the table
+ * twice, not through row).
  * One update of the game state: the letterbox in
  * cinematics; while the controlled actor lives and is not flagged 0x200000,
  * polls pause and then the in-game menu; runs the state's tick callback;

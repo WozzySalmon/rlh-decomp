@@ -1,4 +1,10 @@
-/* anim_attach_skin_to_hierarchy 0x19ba20: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the hierarchy test is a single-exit if with the record's clear after it, and an empty asm scheduling barrier after the flags store stops the compiler hoisting the bind call's argument copy, so the clear fills the annulled branch delay slot (beql) and the store stays before the call). Fills a free hierarchy record from a skin's hierarchy (the atomic's when `from_atomic`, else `hierarchy`): the skin's own is the base, two copies are made (fade and live), the live one is set on `frame` and then the base is; no upper copy. With no hierarchy the record's upper copy is cleared only. */
+/* anim_attach_skin_to_hierarchy 0x19ba20: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
+ * hierarchy test is a single-exit if with the record's clear after it, and an empty asm scheduling barrier after
+ * the flags store stops the compiler hoisting the bind call's argument copy, so the clear fills the annulled
+ * branch delay slot (beql) and the store stays before the call).
+ * Fills a free hierarchy record from a skin's hierarchy (the atomic's when `from_atomic`, else `hierarchy`): the
+ * skin's own is the base, two copies are made (fade and live), the live one is set on `frame` and then the base
+ * is; no upper copy. With no hierarchy the record's upper copy is cleared only. */
 #include "anim_hierarchy.h"
 
 void anim_attach_skin_to_hierarchy(void *atomic, Hierarchy *hierarchy, void *frame, int from_atomic)

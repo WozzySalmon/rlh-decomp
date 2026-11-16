@@ -1,4 +1,10 @@
-/* weapon_grip_table_init 0x140850: byte for byte the original's (match_check.py: MATCH, 2026-11-11, each row's offset is written through a local &row->offset pointer (one addiu per row) and each vector's y before z). static constructor: fills the weapon grip fallback table (player_grip_table, 0x2b85d0: one GripRow per weapon type 0x11f-0x131) with constants (verified from the disassembly). Types 0x122, 0x123 and 0x125 are all zero. Each row is built in two 16-byte stack vectors (x stored directly, y then z through a pointer taken at the top) and copied member by member; the row's own offset goes through a local pointer (&row->offset), taken once per row. */
+/* weapon_grip_table_init 0x140850: byte for byte the original's (match_check.py: MATCH, 2026-11-11, each row's
+ * offset is written through a local &row->offset pointer (one addiu per row) and each vector's y before z).
+ * static constructor: fills the weapon grip fallback table (player_grip_table, 0x2b85d0: one GripRow per weapon
+ * type 0x11f-0x131) with constants (verified from the disassembly). Types 0x122, 0x123 and 0x125 are all zero.
+ * Each row is built in two 16-byte stack vectors (x stored directly, y then z through a pointer taken at the top)
+ * and copied member by member; the row's own offset goes through a local pointer (&row->offset), taken once per
+ * row. */
 #include "player.h"
 
 typedef struct { float x, y, z, w; } GripVec;   /* a 16-byte stack vector (the original's frame has them 16 apart) */

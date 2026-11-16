@@ -1,4 +1,6 @@
-/* ingame_menu_goals_tab_draw 0x16b0e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pages are read through menu_page_models and the loop test assigns the page number (decomp-permuter)). The goals page: its models (the first two fade to 0x40, the third to full; models 0x194 and
+/* ingame_menu_goals_tab_draw 0x16b0e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * pages are read through menu_page_models and the loop test assigns the page number (decomp-permuter)).
+ * The goals page: its models (the first two fade to 0x40, the third to full; models 0x194 and
  * 0x17f are drawn at their own places on an identity matrix, the others on the view), then the labels: the first dim, the rest
  * bright (verified from the words, as ingame_menu_journal_tab_draw). The goals page's lists are the 80th model and the 72nd text of the automap page's
  * tables (the pages' tables are one array: 20 models and 6 texts of 12 bytes apart; the game indexes it so). The pen loop steps a

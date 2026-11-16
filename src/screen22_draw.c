@@ -1,4 +1,5 @@
-/* screen22_draw 0x1667c0: draws the automap page's map: the floor's model at the automap's scale, its pan and depth 0.1;
+/* screen22_draw 0x1667c0: draws the automap page's map: the floor's model at the automap's scale, its pan and
+ * depth 0.1;
  * then the player's arrow (model group 402) at 0.1, turned to his facing, at his position on the map; the locks and the
  * labels; and, through the full-screen overlay camera, the legend. With the automap closed, or with no model for the
  * floor in view, the states that have it show "Location unknown." at (75, 200) instead (the port's automap-rules.md

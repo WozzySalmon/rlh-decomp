@@ -1,4 +1,6 @@
-/* matrix_translate 0x1b91a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the in-place path written as the fall-through after 'if (out != in) { ...; return; }', and the 64-byte copy through a locally declared 8-aligned view of the matrix, so it copies with ld/sd pairs as the original does).
+/* matrix_translate 0x1b91a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the in-place path
+ * written as the fall-through after 'if (out != in) { ...; return; }', and the 64-byte copy through a locally
+ * declared 8-aligned view of the matrix, so it copies with ld/sd pairs as the original does).
  * Out = in with (x, y, z) added to its position
  * (in the world frame). out may be in. */
 #include "maths.h"

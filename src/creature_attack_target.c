@@ -1,4 +1,6 @@
-/* creature_attack_target 0x117558: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the data block's address is built once (ACTOR_DATA) and the fields are read off it with the original's int casts, and the state and type constants are pinned to v0 and v1, which is the original's allocation).
+/* creature_attack_target 0x117558: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the data
+ * block's address is built once (ACTOR_DATA) and the fields are read off it with the original's int casts, and the
+ * state and type constants are pinned to v0 and v1, which is the original's allocation).
  * Gives the creature `target` (0 clears
  * it). In states 14 and 15 a target whose link actor lacks flags2 0x80 sends
  * state 15 back through a change-state command 17; otherwise it chooses an

@@ -1,4 +1,5 @@
-/* screen61_input 0x175760: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Formats the memory card
+/* screen61_input 0x175760: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Formats the memory card
  * (screen 61) (inferred): on failure pushes screen 56; otherwise pops and, if the screen below is 39, pushes screens 62
  * and 51 (verified from the disassembly). */
 #include "card_menu.h"

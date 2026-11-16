@@ -1,4 +1,8 @@
-/* water_serialize 0x1e51b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, p and the copy of buffer it starts from are pinned to s2/s4 and the grid address to v0, the allocator's choice being the other way round). Saves or loads a water actor: the actor base, then its state word (+0x1cc); on load, state 2 (down) clears the level of its grid. Returns the bytes used. */
+/* water_serialize 0x1e51b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, p and the copy of
+ * buffer it starts from are pinned to s2/s4 and the grid address to v0, the allocator's choice being the other way
+ * round).
+ * Saves or loads a water actor: the actor base, then its state word (+0x1cc); on load, state 2 (down) clears the
+ * level of its grid. Returns the bytes used. */
 #include "water.h"
 
 /* Three pins, each because the allocator's own choice differs from the original's and nothing in the C moved it:

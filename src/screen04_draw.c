@@ -1,4 +1,5 @@
-/* screen04_draw 0x16cde8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The sound options screen (screen 4): the panel models (412, 413), the row markers (333, at -0.136
+/* screen04_draw 0x16cde8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The sound options screen (screen 4): the panel models (412, 413), the row markers (333, at -0.136
  * and twice more at -i * 0.034), the cursor marker (332, at 0.068 - row * 0.034), the title, the footer, the three output-mode labels
  * (x 230, 370, 480 on the first row: the chosen mode in full alpha minus 100 per cursor row, the others at 64) and the volume label (alpha 255
  * on its row, else 64), all in the ammo text's colour, then the slider (audio_sliders_draw) (verified from the words; the models' roles

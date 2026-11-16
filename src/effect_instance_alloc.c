@@ -1,4 +1,5 @@
-/* effect_instance_alloc 0x17f088: takes an effect record off the free list, zeroes its whole 0x70 bytes, stamps it with the next generation (1 to 0x7fff, then back to 1); 0 when none are free. */
+/* effect_instance_alloc 0x17f088: takes an effect record off the free list, zeroes its whole 0x70 bytes, stamps it
+ * with the next generation (1 to 0x7fff, then back to 1); 0 when none are free. */
 #include "effect.h"
 
 EffectInstance *effect_instance_alloc(void)

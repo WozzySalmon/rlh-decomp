@@ -1,4 +1,5 @@
-/* bsp_tree_free 0x186d20: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/bsp_tree_free.c)).
+/* bsp_tree_free 0x186d20: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/bsp_tree_free.c)).
  * Frees a polygon tree node: each child subtree in turn (the front link, then the one at
  * +0x18), then the polygons hanging on the node's plane, one by one through bsp_polygon_free, then the node itself:
  * it becomes the free list's head through its +0x18 link (which was its second child link) and the node count, a

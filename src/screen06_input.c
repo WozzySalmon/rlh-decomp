@@ -1,4 +1,5 @@
-/* screen06_input 0x16e328: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The controls options screen's input. Up (0x1000) / down (0x4000) move the cursor row around 0..2 (wrapping)
+/* screen06_input 0x16e328: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The controls options screen's input. Up (0x1000) / down (0x4000) move the cursor row around 0..2 (wrapping)
  * and, on row 1 or 2, copy that row's value to the working byte; sound 0x158. Left or right (0xa000) flips the value of row 1 (vibration_off) or
  * row 2 (the arm toggle) and plays sound 0x157 (verified). Cancel (0x10) pops with sound 0x15a. Confirm (0x40) on row 0 pushes screen 7
  * (screen_push_enter(7, 1)); otherwise writes the scheme byte and vibration_off back to pad port 0 and player_arm_toggle from the block, pops;

@@ -1,4 +1,5 @@
-/* anim_copy_pose 0x1c18a8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 48 words, original 48; the loads at +0x48 and +0x4c are in each other's places: the original loads from->frame first, ours to->interp).
+/* anim_copy_pose 0x1c18a8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 48 words, original 48; the
+ * loads at +0x48 and +0x4c are in each other's places: the original loads from->frame first, ours to->interp).
  * Copies the playing clip's mode, clip id and frame counter from one animation (from) to another of the same model group (to), then rebinds the clip on `to` and sets its interpolator's time to frame x 1/30. Returns 1 when it did and 0 when either is null or the groups differ (inferred from the words). */
 #include "ammo.h"
 #include "anim_hierarchy_types.h"

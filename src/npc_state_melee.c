@@ -1,4 +1,11 @@
-/* npc_state_melee 0x135008: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the VU0 distance is written out in the loop with its two operand addresses pinned and set before the loop (s1, s5), the query and the position copies declared so the frame order comes out, best and best_distance assigned after the query call, and the first hit value pinned to v0). Melee state. On the clip's event frame it finds, among the characters (query filter 4) within 4 units and a 60 degree cone in front whose height span overlaps its own, the nearest, and sends it two hit messages 10 ({0x46, 0, 0} then {1, 12, 0}); otherwise it ends to state 4 when the clip is done, or turns toward its target at the stats' turn rate. */
+/* npc_state_melee 0x135008: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the VU0 distance is
+ * written out in the loop with its two operand addresses pinned and set before the loop (s1, s5), the query and
+ * the position copies declared so the frame order comes out, best and best_distance assigned after the query call,
+ * and the first hit value pinned to v0).
+ * Melee state. On the clip's event frame it finds, among the characters (query filter 4) within 4 units and a 60
+ * degree cone in front whose height span overlaps its own, the nearest, and sends it two hit messages 10 ({0x46,
+ * 0, 0} then {1, 12, 0}); otherwise it ends to state 4 when the clip is done, or turns toward its target at the
+ * stats' turn rate. */
 #include "npc.h"
 #include "actor_update.h"
 

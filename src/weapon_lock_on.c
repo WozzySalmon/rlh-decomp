@@ -1,4 +1,7 @@
-/* weapon_lock_on 0x146ad8: a shot hit `hit`. Works out where (the given point, the water's surface for water, else asks the actor by message 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus the actor's body radius and the weapon does damage: records the hit actor, then for water ripples and sparks, otherwise sparks, a hit sound and message 10 (the damage) to the actor. */
+/* weapon_lock_on 0x146ad8: a shot hit `hit`. Works out where (the given point, the water's surface for water, else
+ * asks the actor by message 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus
+ * the actor's body radius and the weapon does damage: records the hit actor, then for water ripples and sparks,
+ * otherwise sparks, a hit sound and message 10 (the damage) to the actor. */
 #include "weapon.h"
 #include "water.h"
 #include "attach.h"

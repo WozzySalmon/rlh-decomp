@@ -1,4 +1,7 @@
-/* email_list_draw 0x179758: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Draws the email list when an email is current: journal_rows_draw of the email list with no highlight, in the box at (175, 60), 420 by 240, with 20 by 20 pictures and the scroll word at journal_view +6 (verified from the disassembly; the +6 role is open). */
+/* email_list_draw 0x179758: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Draws the email list when an email is current: journal_rows_draw of the email list with no highlight, in the box
+ * at (175, 60), 420 by 240, with 20 by 20 pictures and the scroll word at journal_view +6 (verified from the
+ * disassembly; the +6 role is open). */
 #include "journal.h"
 
 void email_list_draw(void)

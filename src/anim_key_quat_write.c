@@ -1,4 +1,6 @@
-/* anim_key_quat_write 0x1d1fd8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/anim_key_quat_write.c)). Writes a quaternion into animation key `index` as four 16-bit values scaled by 16384 (truncated). */
+/* anim_key_quat_write 0x1d1fd8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/anim_key_quat_write.c)).
+ * Writes a quaternion into animation key `index` as four 16-bit values scaled by 16384 (truncated). */
 void anim_key_quat_write(float *in, char *anim, int index)
 {
     char *keys;

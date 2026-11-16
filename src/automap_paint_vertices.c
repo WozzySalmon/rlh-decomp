@@ -1,4 +1,10 @@
-/* automap_paint_vertices 0x164ff8: byte for byte the original's (match_check.py: MATCH, 2026-11-08; the export's range runs 5 words further: the second callback it merged in, 0x1650c8, not this function). A RpGeometryForAllMeshes callback: locks the geometry and, if it has vertex colours, writes the mesh's material colour (red, green, blue) into the colour of every vertex the mesh indexes; unlocks (only when it has vertex colours: the original skips the unlock otherwise; verified) and returns the mesh (disassembly; the port's note). The export's range also holds a second callback at 0x1650c8 (adds 1 to the int its third argument points to, returns the mesh; verified), which this file does not replace. */
+/* automap_paint_vertices 0x164ff8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; the export's
+ * range runs 5 words further: the second callback it merged in, 0x1650c8, not this function).
+ * A RpGeometryForAllMeshes callback: locks the geometry and, if it has vertex colours, writes the mesh's material
+ * colour (red, green, blue) into the colour of every vertex the mesh indexes; unlocks (only when it has vertex
+ * colours: the original skips the unlock otherwise; verified) and returns the mesh (disassembly; the port's note).
+ * The export's range also holds a second callback at 0x1650c8 (adds 1 to the int its third argument points to,
+ * returns the mesh; verified), which this file does not replace. */
 #include "automap.h"
 
 AutomapPart *automap_paint_vertices(AutomapPart *mesh, int unused, AutomapGeometry *geometry)

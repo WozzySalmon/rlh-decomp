@@ -1,4 +1,14 @@
-/* actor_follow_step 0x19a2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the file declares its own gp-relative distances (OWN), copies are member-wise floats into one aligned 8-float scratch reached through a pointer, the two run calls and the shared walk block are separate, and the VU0 distance is a local asm helper whose transfer register is tied to the first pointer). One step of a follower toward its leader (`leader` is passed as an int by npc_update). Without a line of sight to the leader it follows the path graph (actor_follow_route_to_actor) and returns 1. In sight: returns 0 when the follower is within max(both radii summed, follow_stand_distance) of the leader; when nearer than follow_move_on_distance it moves only if its own answer to message 0x39 is at least 1 (else returns 0); nearer than follow_walk_distance it walks, from follow_run_distance on it runs, and in between it runs only if the answer is at least 2; returns 1 after a step. The step's radius is the stand distance as computed. The distances are 3D, on VU0 (verified). */
+/* actor_follow_step 0x19a2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the file
+ * declares its own gp-relative distances (OWN), copies are member-wise floats into one aligned 8-float scratch
+ * reached through a pointer, the two run calls and the shared walk block are separate, and the VU0 distance is a
+ * local asm helper whose transfer register is tied to the first pointer).
+ * One step of a follower toward its leader (`leader` is passed as an int by npc_update). Without a line of sight
+ * to the leader it follows the path graph (actor_follow_route_to_actor) and returns 1. In sight: returns 0 when
+ * the follower is within max(both radii summed, follow_stand_distance) of the leader; when nearer than
+ * follow_move_on_distance it moves only if its own answer to message 0x39 is at least 1 (else returns 0); nearer
+ * than follow_walk_distance it walks, from follow_run_distance on it runs, and in between it runs only if the
+ * answer is at least 2; returns 1 after a step. The step's radius is the stand distance as computed. The distances
+ * are 3D, on VU0 (verified). */
 #include "npc.h"
 #include "cone.h"
 #include "path.h"

@@ -1,4 +1,7 @@
-/* actor_attacked_by_type 0x18f8c0: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 57 words, original 57; the same instructions and blocks, but in the loop body's tail ours reloads it.pool into a1 before the cursor increment where the original increments first and loads the pool after it, which moves the cursor store and the count/items loads by one slot).
+/* actor_attacked_by_type 0x18f8c0: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 57 words, original
+ * 57; the same instructions and blocks, but in the loop body's tail ours reloads it.pool into a1 before the cursor
+ * increment where the original increments first and loads the pool after it, which moves the cursor store and the
+ * count/items loads by one slot).
  * Sends message 0x5b (sender `actor`, data a stack word set to 0) to each actor in the actor list whose type
  * (+0x24) equals `type`, in turn, until the word it answers with is nonzero; returns that answer, or 0 (verified
  * from the disassembly; the port's notes call it a state query). The walk is the inlined pool iterator (pool and

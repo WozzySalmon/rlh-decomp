@@ -1,4 +1,6 @@
-/* soft_voice_alloc 0x15c798: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the counts and free list are this file's own gp-relative data (OWN), the free list store before the count store, the sound_system copies in address order, and an empty asm barrier before the last increment).
+/* soft_voice_alloc 0x15c798: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the counts and free
+ * list are this file's own gp-relative data (OWN), the free list store before the count store, the sound_system
+ * copies in address order, and an empty asm barrier before the last increment).
  * Takes a soft voice off the free list, initialises it, links it at the head of the in-use list and updates the counts; returns it or 0.
  * The three counts and the free list are this file's own gp-relative data (verified: disassembly). The empty asm
  * before the last increment is a compiler barrier: without it the scheduler hoists its load above the

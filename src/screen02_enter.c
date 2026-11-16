@@ -1,4 +1,5 @@
-/* screen02_enter 0x16eec8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, pause_banner_screen is this file's own small data (OWN), so the game's assembler reaches it gp-relative as the original does).
+/* screen02_enter 0x16eec8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, pause_banner_screen is
+ * this file's own small data (OWN), so the game's assembler reaches it gp-relative as the original does).
  * Pauses the sounds, sets the load-menu choice (1
  * before state 11, else 2) and asks the banner panel for its screen (verified). */
 #include "screen.h"

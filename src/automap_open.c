@@ -1,4 +1,7 @@
-/* automap_open 0x1675d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the page's words reached through automap_floor_table (one object), the floor record through model_records, the position copied into an RwV3d member by member (the original's four frame stores), and the record pointer pinned to $2, which the C alone would not give).
+/* automap_open 0x1675d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the page's words reached
+ * through automap_floor_table (one object), the floor record through model_records, the position copied into an
+ * RwV3d member by member (the original's four frame stores), and the record pointer pinned to $2, which the C
+ * alone would not give).
  * Opening the automap page: paints the explored
  * vertices, marks it opened and centres the pan on the player (verified).
  * The four float stores to the frame are the original's too: they are `p`,

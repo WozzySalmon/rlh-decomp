@@ -1,4 +1,7 @@
-/* shrapnel_update 0x1d4c50: one update of a shrapnel piece. Counts its life down by 1/30 (at 0 it deletes itself and its linked actor); emits trail particles; pulls its velocity down by gravity, moves it one step along a ray against the world (bouncing with 1 - bounce of the speed, or dying when bounce >= 1), spins it when it has a model, and moves the linked actor along. */
+/* shrapnel_update 0x1d4c50: one update of a shrapnel piece. Counts its life down by 1/30 (at 0 it deletes itself
+ * and its linked actor); emits trail particles; pulls its velocity down by gravity, moves it one step along a ray
+ * against the world (bouncing with 1 - bounce of the speed, or dying when bounce >= 1), spins it when it has a
+ * model, and moves the linked actor along. */
 #include "shrapnel.h"
 #include "ammo.h"
 #include "collision.h"

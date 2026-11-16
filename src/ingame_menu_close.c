@@ -1,4 +1,5 @@
-/* ingame_menu_close 0x172a90: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)).
+/* ingame_menu_close 0x172a90: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
  * Closes the in-game menu: tints back out
  * (10 frames), returns to play through screen 0x12, switches the player to
  * the remembered weapon if it differs, plays sound 0x15c (verified). */

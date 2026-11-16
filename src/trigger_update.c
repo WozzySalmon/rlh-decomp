@@ -1,4 +1,6 @@
-/* trigger_update 0x19e850: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two arms without an early return, falling to the changed test, and seen cleared after the setter so the first call's setup schedules as the original's).
+/* trigger_update 0x19e850: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two arms without
+ * an early return, falling to the changed test, and seen cleared after the setter so the first call's setup
+ * schedules as the original's).
  * One update of a trigger (the port's
  * script-rules.md, "The NPC-watching forms"): actors of a type near it,
  * or every nearby character on its own edge, or the one watched actor.

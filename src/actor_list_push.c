@@ -1,4 +1,6 @@
-/* actor_list_push 0x1956c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the next-slot pointer is a local of type struct Actor ** reused for the old first element's address, and the new first element is held in a local).
+/* actor_list_push 0x1956c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the next-slot
+ * pointer is a local of type struct Actor ** reused for the old first element's address, and the new first element
+ * is held in a local).
  * Puts an element at the front of an intrusive
  * doubly linked list and counts it. */
 #include "actor.h"

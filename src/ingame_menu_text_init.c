@@ -1,4 +1,5 @@
-/* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 263 words differ, ours 264 words, original 264; the registers the
+/* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 263 words differ, ours 264 words, original
+ * 264; the registers the
  * string constants and the record bases are built in still differ, and the scheduler interleaves the stores differently).
  * Fills the in-game menu pages' label lists (12-byte records: a string, then the pen's x and y as words) for the
  * quick slots (0x2ef040), the tab bar (0x2ef118) and the pages from the automap's (0x2ef1f0) on: automap, combine,

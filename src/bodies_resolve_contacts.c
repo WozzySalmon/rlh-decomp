@@ -1,4 +1,5 @@
-/* bodies_resolve_contacts 0x1a7380: body_resolve_contact for every pair of bodies in the pool where both have +0x14 set (verified). */
+/* bodies_resolve_contacts 0x1a7380: body_resolve_contact for every pair of bodies in the pool where both have
+ * +0x14 set (verified). */
 #include "collision.h"
 
 void bodies_resolve_contacts(void)

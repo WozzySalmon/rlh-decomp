@@ -1,4 +1,9 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 317 words, original 315; the frame, the saved registers and the head to +0x60 now match, but the registers of the loop's invariants (the original holds the source pixels in t9, the source stride in t7 and the destination stride in t8 where ours permutes them and reloads the destination stride per pixel), the scheduling of the load/convert sequence and of the pixel channels, the switch's duplicated glyph prelude, and the last call's int-to-char conversion (the original's value is already a char; ours adds sll/sra, 4 words) still differ).
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 317 words, original 315;
+ * the frame, the saved registers and the head to +0x60 now match, but the registers of the loop's invariants (the
+ * original holds the source pixels in t9, the source stride in t7 and the destination stride in t8 where ours
+ * permutes them and reloads the destination stride per pixel), the scheduling of the load/convert sequence and of
+ * the pixel channels, the switch's duplicated glyph prelude, and the last call's int-to-char conversion (the
+ * original's value is already a char; ours adds sll/sra, 4 words) still differ).
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)

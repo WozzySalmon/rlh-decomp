@@ -1,4 +1,7 @@
-/* hud_health_frame_draw 0x1735e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the four flash globals are this file's own (OWN), the colour words are pinned to v0/v1/a0/a1, the arrays come after the memset in a block (slots 16..79 with the matrix at 80), and the clump is read through model_records (base 0x3650c0)).
+/* hud_health_frame_draw 0x1735e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the four
+ * flash globals are this file's own (OWN), the colour words are pinned to v0/v1/a0/a1, the arrays come after the
+ * memset in a block (slots 16..79 with the matrix at 80), and the clump is read through model_records (base
+ * 0x3650c0)).
  * Steps the health panel's flash colours
  * (green after a heal, blue after armour, then the rest colour) and draws
  * the health frame, health icon and armour icon models at height `y`

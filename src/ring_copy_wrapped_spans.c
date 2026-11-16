@@ -1,4 +1,7 @@
-/* ring_copy_wrapped_spans 0x163e68: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Copies src1 (off bytes) then src2 (len2 bytes) as one run into a destination of two spans, dst1 (len1 bytes) then dst2 (total - len1 bytes), returning off + len2, or 0 when that is more than len1 + total (inferred: the copy cases are verified from the disassembly; parameter names inferred). */
+/* ring_copy_wrapped_spans 0x163e68: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Copies src1 (off bytes) then src2 (len2 bytes) as one run into a destination of two spans, dst1 (len1 bytes)
+ * then dst2 (total - len1 bytes), returning off + len2, or 0 when that is more than len1 + total (inferred: the
+ * copy cases are verified from the disassembly; parameter names inferred). */
 #include "movie_queue.h"
 #include "save.h"
 

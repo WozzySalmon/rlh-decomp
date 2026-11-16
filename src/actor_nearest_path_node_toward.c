@@ -1,4 +1,6 @@
-/* actor_nearest_path_node_toward 0x196638: byte for byte the original's (match_check.py: MATCH, 2026-11-12, both pointers written as an if/else of two arms, which is what gives the original's branch round a jr-free join (the init-then-override form folded the else arm into the delay slot)).
+/* actor_nearest_path_node_toward 0x196638: byte for byte the original's (match_check.py: MATCH, 2026-11-12, both
+ * pointers written as an if/else of two arms, which is what gives the original's branch round a jr-free join (the
+ * init-then-override form folded the else arm into the delay slot)).
  * The path node to walk to from
  * one actor's position toward another's, in the creatures' group (-2),
  * within the first actor's reach. */

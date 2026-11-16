@@ -1,4 +1,5 @@
-/* matanim_cmd_set_text_string 0x1507a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted). Matanim loader command: copies the text into a new menu buffer, kept for matanim_text_draw. */
+/* matanim_cmd_set_text_string 0x1507a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted).
+ * Matanim loader command: copies the text into a new menu buffer, kept for matanim_text_draw. */
 #include "matanim.h"
 #include "mem.h"
 #include "system.h"

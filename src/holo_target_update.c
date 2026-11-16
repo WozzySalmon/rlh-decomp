@@ -1,4 +1,6 @@
-/* holo_target_update 0x130528: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the state dispatch is an if chain in the order 1, 0, 2, 3 that jumps to labelled bodies in the order 0, 1, 2, 3 (a switch compiles to a slti decision tree instead)).
+/* holo_target_update 0x130528: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the state
+ * dispatch is an if chain in the order 1, 0, 2, 3 that jumps to labelled bodies in the order 0, 1, 2, 3 (a switch
+ * compiles to a slti decision tree instead)).
  * A holo target's states: 0 hidden (body bit 31
  * kept set), 1 rising (when the clip is done: state 2, the hit count and
  * timer loaded, bit 31 cleared), 2 up (the timer runs out: lowered), 3

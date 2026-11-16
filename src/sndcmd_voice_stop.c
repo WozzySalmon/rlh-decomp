@@ -1,4 +1,8 @@
-/* sndcmd_voice_stop 0x15ad08: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the outer test is written channel >= 64 with the stream path first, the inner one c > 0 with return -1 in an else arm (which lays that return out as the original's own block), and sndcmd_arg takes (short) channel). Command 5; below 64 it is a channel, from 64 a stream whose channel is looked up (-1 if none); marks it stopped. */
+/* sndcmd_voice_stop 0x15ad08: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the outer
+ * test is written channel >= 64 with the stream path first, the inner one c > 0 with return -1 in an else arm
+ * (which lays that return out as the original's own block), and sndcmd_arg takes (short) channel).
+ * Command 5; below 64 it is a channel, from 64 a stream whose channel is looked up (-1 if none); marks it stopped.
+ */
 #include "sound.h"
 
 int sndcmd_voice_stop(int channel)

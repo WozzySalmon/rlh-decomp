@@ -1,4 +1,9 @@
-/* water_ripple_step 0x1e46d0: one step of a water grid's ripple simulation. Each point pulls its eight neighbours (four straight, four at 1/sqrt 2 of the coupling; a cylinder grid wraps its columns) towards its height into an acceleration buffer; velocity += 0.02 acceleration, height += velocity + gain acceleration, then the model's vertices are moved along the normal (a cylinder: scaled about its centre) and heights damped. Tracks the amplitude and marks the grid at rest when every height is under 5e-5. Rebuilds the surface when asked, or when it has just come to rest (verified). */
+/* water_ripple_step 0x1e46d0: one step of a water grid's ripple simulation. Each point pulls its eight neighbours
+ * (four straight, four at 1/sqrt 2 of the coupling; a cylinder grid wraps its columns) towards its height into an
+ * acceleration buffer; velocity += 0.02 acceleration, height += velocity + gain acceleration, then the model's
+ * vertices are moved along the normal (a cylinder: scaled about its centre) and heights damped. Tracks the
+ * amplitude and marks the grid at rest when every height is under 5e-5. Rebuilds the surface when asked, or when
+ * it has just come to rest (verified). */
 #include "water.h"
 #include "water_mesh.h"
 

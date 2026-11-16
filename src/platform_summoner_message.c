@@ -1,4 +1,8 @@
-/* platform_summoner_message 0x1cf428: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the cases run 0x2c, 1, then the shared send, then 2/0x16/0x17; call set inside case 0x2c; pos copied member by member; the platform pointer loaded into a local before the send (puts its load in the branch's delay slot)). A summoner stop's messages. 1 arms it and calls its platform; 2 disarms; 0x16 and 0x17 set and clear its "platform here" flag; 0x2c (use) from a living actor within reach, while armed, calls the platform. */
+/* platform_summoner_message 0x1cf428: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * cases run 0x2c, 1, then the shared send, then 2/0x16/0x17; call set inside case 0x2c; pos copied member by
+ * member; the platform pointer loaded into a local before the send (puts its load in the branch's delay slot)).
+ * A summoner stop's messages. 1 arms it and calls its platform; 2 disarms; 0x16 and 0x17 set and clear its
+ * "platform here" flag; 0x2c (use) from a living actor within reach, while armed, calls the platform. */
 #include "platform.h"
 #include "trigger.h"
 

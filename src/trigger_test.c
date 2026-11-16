@@ -1,4 +1,5 @@
-/* trigger_test 0x19e2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since flags_ok is pinned into s7 and the region call's point is copied into a0 before the jal, both as the original).
+/* trigger_test 0x19e2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since flags_ok is pinned
+ * into s7 and the region call's point is copied into a0 before the jal, both as the original).
  * Whether `actor` (at `at`, or its own position)
  * meets every test the trigger has: its flags, its region, its sphere
  * and the actor's view cone. Every test is made before they are combined

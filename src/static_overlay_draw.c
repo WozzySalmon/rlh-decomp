@@ -1,4 +1,11 @@
-/* static_overlay_draw 0x1839e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the overlay globals are this file's OWN, the identity matrix is two store chains kept above the render-state gets by an empty asm, the stash fields are the pipeline call's, and the work sits in a do/while whose exit aligns the epilogue (the nop)). Draws the static overlay: stores its arguments (two 8-byte vectors, two ints and the float x 128.1 as an int) where the pipeline's callbacks read them; with no pipeline returns 1; else rebuilds an identity matrix, sets the render states (saving the old), runs the pipeline with the true tl clipper off, restores them and returns 0 (verified). */
+/* static_overlay_draw 0x1839e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the overlay
+ * globals are this file's OWN, the identity matrix is two store chains kept above the render-state gets by an
+ * empty asm, the stash fields are the pipeline call's, and the work sits in a do/while whose exit aligns the
+ * epilogue (the nop)).
+ * Draws the static overlay: stores its arguments (two 8-byte vectors, two ints and the float x 128.1 as an int)
+ * where the pipeline's callbacks read them; with no pipeline returns 1; else rebuilds an identity matrix, sets the
+ * render states (saving the old), runs the pipeline with the true tl clipper off, restores them and returns 0
+ * (verified). */
 #include "overlay.h"
 
 /* overlay.h names them; the original reaches them gp-relative, so they are this file's own for the match build */

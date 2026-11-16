@@ -1,4 +1,5 @@
-/* footprint_set_quad 0x1b24c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* footprint_set_quad 0x1b24c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  * Fills one footprint vertex (36 bytes): the position (+0), the colour bytes (+0x0c), and two floats at +0x1c and
  * +0x20 (texture coordinates; inferred). The original's stack frame keeps the colour argument's copy at 0(sp) and
  * the 12-byte position at 16(sp), copied to the vertex with ldl/ldr/sdl/sdr + lw/sw (verified: the disassembly). */

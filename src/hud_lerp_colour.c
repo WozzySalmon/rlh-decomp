@@ -1,4 +1,8 @@
-/* hud_lerp_colour 0x173198: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the source colours are copied into the two int arrays the original writes to the stack, the four channel numbers are variables (its reads are sll/addu off the work array's base), the pulse sets the alpha before storing the stepped phase, the pulse state is this file's OWN data, and the original's dead float-to-double conversion is kept as its own statement).
+/* hud_lerp_colour 0x173198: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the source
+ * colours are copied into the two int arrays the original writes to the stack, the four channel numbers are
+ * variables (its reads are sll/addu off the work array's base), the pulse sets the alpha before storing the
+ * stepped phase, the pulse state is this file's OWN data, and the original's dead float-to-double conversion is
+ * kept as its own statement).
  * Eases an RGBA colour `from` toward `to` by
  * `amount`, clamps each channel to 0..255, can pulse the alpha for a small
  * positive amount, then stores the result in `out` and/or the colour record

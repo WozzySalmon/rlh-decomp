@@ -1,4 +1,6 @@
-/* particle_burst_reset 0x1bcb30: byte for byte the original's (match_check.py: MATCH, 2026-11-08). clears the stamp of each of the 256 particle bursts (last to first) and the fresh and stamp words of the 16 flash records, and marks the particle system ready (verified from the words). */
+/* particle_burst_reset 0x1bcb30: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * clears the stamp of each of the 256 particle bursts (last to first) and the fresh and stamp words of the 16
+ * flash records, and marks the particle system ready (verified from the words). */
 #include "burst.h"
 
 /* flash is an int cursor on purpose: the original compares it signed (verified: slt). */

@@ -1,4 +1,8 @@
-/* automap_persist_load 0x1681a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Reads the automap's cache from a save buffer: returns 0 if no floor is loaded or the adler32 does not match; otherwise resets the cache and, for each state, floor, reads the state, vertex count, explored bytes, then the legend, label and lock records, making their lists; the floors of the current game state are pointed at their records. Returns the bytes used (verified: disassembly). */
+/* automap_persist_load 0x1681a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Reads the automap's cache from a save buffer: returns 0 if no floor is loaded or the adler32 does not match;
+ * otherwise resets the cache and, for each state, floor, reads the state, vertex count, explored bytes, then the
+ * legend, label and lock records, making their lists; the floors of the current game state are pointed at their
+ * records. Returns the bytes used (verified: disassembly). */
 #include "automap.h"
 #include "anim.h"
 #include "save.h"

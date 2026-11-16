@@ -1,4 +1,8 @@
-/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 102 words differ, ours 120 words, original 127; the read's arm order and its branch-likely store now match, and the scan loop is guarded as the original's is; left: the original keeps i * 40 in a mult with 40 reloaded each pass and does not strength-reduce the save-record pointer or hoist the game-state table, it stores the status field through a base of card + 0x8fc rather than 0x8f4 + 8, and it has a second copy of the loop increment on the "already status 3" path).
+/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 102 words differ, ours 120 words, original 127; the
+ * read's arm order and its branch-likely store now match, and the scan loop is guarded as the original's is; left:
+ * the original keeps i * 40 in a mult with 40 reloaded each pass and does not strength-reduce the save-record
+ * pointer or hoist the game-state table, it stores the status field through a base of card + 0x8fc rather than
+ * 0x8f4 + 8, and it has a second copy of the loop increment on the "already status 3" path).
  *
  * Scans port 0's saves: sets the saved progress to 2, deletes the entries marked bad when there are any, asks the vtable how many saves there are,
  * then for each one that is not already status 3 opens its header file, reads the 40 bytes into a stack CardSaveHeader and, when all 40 arrive,

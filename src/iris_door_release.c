@@ -1,4 +1,5 @@
-/* iris_door_release 0x1b60a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Frees an iris door (verified from the disassembly; names inferred): takes the clump's first atomic,
+/* iris_door_release 0x1b60a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Frees an iris door (verified from the disassembly; names inferred): takes the clump's first atomic,
  * and if there is one removes the clump from the base world (section 31), destroys it, forgets it, destroys the atomic's geometry and
  * that geometry's first material; then clears word 0x200 of the door's deform record (its slot in use, inferred) when the index is below 32. */
 #include "iris_door.h"

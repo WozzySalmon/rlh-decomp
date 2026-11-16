@@ -1,4 +1,6 @@
-/* sound_handle_stop 0x1604c8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the index and serial computed after the sound-system guard, the lookup written out with a candidate pointer and a result that each failing arm zeroes, and the last check as a goto to one shared return).
+/* sound_handle_stop 0x1604c8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the index and
+ * serial computed after the sound-system guard, the lookup written out with a candidate pointer and a result that
+ * each failing arm zeroes, and the last check as a goto to one shared return).
  * Sets the stop flag (0x20) on the handle's voice; -3 for an invalid handle, -4 if sound is off.
  * The voice lookup is sound_voice_of_handle (sound.h) written out against this file's own copy of the voice
  * array's pointer (the original reaches it gp-relative), with the candidate pointer and the result apart:

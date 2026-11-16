@@ -1,4 +1,12 @@
-/* fire_init 0x1b0530: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the box is one float[8] on the stack (min at 0, max at 16) with the kind's record read off one base (actor+0x168) for every field, a pointer into the box for two of its starting stores, and compiler nudges: volatile ordering of the count and starting stores, float register pins, one memory barrier before the radius). Sets up a fire. With a region (FIRE_REGION) it takes the bounding box of the region's polygon points and stores the box's middle in FIRE_REGION_CENTRE and the distance from there to the box's far corner in FIRE_REGION_RADIUS. The original writes its box as (x, z, z) and keeps the box's z in both the y and z words of the centre (verified from the disassembly: the y minimum and maximum are fed with the points' z as well); the arithmetic is copied as it is. Then clears the flags and the burn time (verified). */
+/* fire_init 0x1b0530: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the box is one
+ * float[8] on the stack (min at 0, max at 16) with the kind's record read off one base (actor+0x168) for every
+ * field, a pointer into the box for two of its starting stores, and compiler nudges: volatile ordering of the
+ * count and starting stores, float register pins, one memory barrier before the radius).
+ * Sets up a fire. With a region (FIRE_REGION) it takes the bounding box of the region's polygon points and stores
+ * the box's middle in FIRE_REGION_CENTRE and the distance from there to the box's far corner in
+ * FIRE_REGION_RADIUS. The original writes its box as (x, z, z) and keeps the box's z in both the y and z words of
+ * the centre (verified from the disassembly: the y minimum and maximum are fed with the points' z as well); the
+ * arithmetic is copied as it is. Then clears the flags and the burn time (verified). */
 #include "fire.h"
 #include "path.h"
 

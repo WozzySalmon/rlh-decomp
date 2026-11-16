@@ -1,4 +1,6 @@
-/* path_actions_serialize 0x1cbd30: byte for byte the original's (match_check.py: MATCH, 2026-11-12, path_nodes is the file's own gp-relative word (OWN), and the count test is the loop's own rotated entry test, not a second guard).
+/* path_actions_serialize 0x1cbd30: byte for byte the original's (match_check.py: MATCH, 2026-11-12, path_nodes is
+ * the file's own gp-relative word (OWN), and the count test is the loop's own rotated entry test, not a second
+ * guard).
  * Saves or loads the run state word
  * (+0x04) of every script action of every path node, in node order;
  * returns the bytes used (verified). */

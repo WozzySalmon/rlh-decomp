@@ -1,4 +1,8 @@
-/* water_contact 0x1e5f88: an actor touches the water. Works out how far the actor moved this update (VU0 distance from its previous position to its body position) and, when over 0.01, ripples the grid and plays the contact sound. For a cylinder grid it pushes the actor back out to the cylinder's radius; for a plane it pushes it back to the surface along the bounce direction. Both send message 0x39 (read back a float) and, past a limit, message 10 (a hit) to the actor. */
+/* water_contact 0x1e5f88: an actor touches the water. Works out how far the actor moved this update (VU0 distance
+ * from its previous position to its body position) and, when over 0.01, ripples the grid and plays the contact
+ * sound. For a cylinder grid it pushes the actor back out to the cylinder's radius; for a plane it pushes it back
+ * to the surface along the bounce direction. Both send message 0x39 (read back a float) and, past a limit, message
+ * 10 (a hit) to the actor. */
 #include "water.h"
 #include "collision.h"
 

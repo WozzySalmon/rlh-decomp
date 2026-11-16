@@ -1,4 +1,7 @@
-/* matanim_find_material_by_texture 0x150320: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Finds the material that uses the texture called name: in a section's world (sections below 31), else in the clumps of the level's model table. */
+/* matanim_find_material_by_texture 0x150320: byte for byte the original's (match_check.py: MATCH, 2026-11-10,
+ * adopted).
+ * Finds the material that uses the texture called name: in a section's world (sections below 31), else in the
+ * clumps of the level's model table. */
 #include "matanim.h"
 #include "renderware.h"
 #include "anim.h"

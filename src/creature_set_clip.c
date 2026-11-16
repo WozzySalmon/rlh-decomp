@@ -1,4 +1,5 @@
-/* creature_set_clip 0x1167d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since each layer's clip test moved inside its arm and the playing test is shared after them).
+/* creature_set_clip 0x1167d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since each layer's
+ * clip test moved inside its arm and the playing test is shared after them).
  * Starts a clip unless that clip is already
  * the current one in its layer and still playing (the upper layer for the
  * clips 0x110-0x12c). */

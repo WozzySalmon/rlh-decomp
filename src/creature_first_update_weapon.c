@@ -1,4 +1,10 @@
-/* creature_first_update_weapon 0x11e048: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty asm nudge (copy of the new actor's pointer) makes the type load wait a cycle, so the scheduler issues creature_update's lui before it). first update of a creature with a built-in gun: when flag 2 is set it creates the gun-fire actor (kind 12, 306) with a fixed damage of 5 (the creation data: word +0x30 1, +0x34 100.0, +0x40 0.5, fire setting 0x77), at the creature's attach point (or its own position and axes), keeps it as its weapon and records its type, installs creature_update as the update hook and runs it (verified: the stores and calls). */
+/* creature_first_update_weapon 0x11e048: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an
+ * empty asm nudge (copy of the new actor's pointer) makes the type load wait a cycle, so the scheduler issues
+ * creature_update's lui before it).
+ * first update of a creature with a built-in gun: when flag 2 is set it creates the gun-fire actor (kind 12, 306)
+ * with a fixed damage of 5 (the creation data: word +0x30 1, +0x34 100.0, +0x40 0.5, fire setting 0x77), at the
+ * creature's attach point (or its own position and axes), keeps it as its weapon and records its type, installs
+ * creature_update as the update hook and runs it (verified: the stores and calls). */
 #include "creature_update.h"
 #include "system.h"
 

@@ -1,4 +1,8 @@
-/* collision_line_hit_point 0x1a7d10: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the hit point is built through three inlined helpers (scale, add, copy), each writing a stack RwV3d, and y/z of the hit point go through a pointer). Traces from -> to through `world` with collision_surface_hit_cb; when the nearest hit is within the line (t <= 1) stores the hit point (+0x10); returns the hit flag (+0x24) (verified). */
+/* collision_line_hit_point 0x1a7d10: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * hit point is built through three inlined helpers (scale, add, copy), each writing a stack RwV3d, and y/z of the
+ * hit point go through a pointer).
+ * Traces from -> to through `world` with collision_surface_hit_cb; when the nearest hit is within the line (t <=
+ * 1) stores the hit point (+0x10); returns the hit flag (+0x24) (verified). */
 #include "collision.h"
 
 /* The original builds the hit point through three inlined vector helpers (scale, add, copy), each through a stack

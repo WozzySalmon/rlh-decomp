@@ -1,4 +1,5 @@
-/* shooting_range_message 0x130a78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the cases break to one return 1 after the switch (default returns 0), and case order 1, 2, 0x62, 0x72).
+/* shooting_range_message 0x130a78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the cases
+ * break to one return 1 after the switch (default returns 0), and case order 1, 2, 0x62, 0x72).
  * Messages: 1 start (timer loaded, state 1), 2 stop (stops every target;
  * the reward if hits/raised reach the pass ratio; state 0), 0x62 a target was
  * hit, 0x72 asks "is it idle". Every case breaks to one return 1 after the

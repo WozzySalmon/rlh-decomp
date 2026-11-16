@@ -1,4 +1,8 @@
-/* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the key fields' loads pipelined two ahead of their stores (empty asm between the statements), their temps pinned to the original's registers, out in t1). Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the result with the time into `out`. */
+/* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the
+ * key fields' loads pipelined two ahead of their stores (empty asm between the statements), their temps pinned to
+ * the original's registers, out in t1).
+ * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the result with the
+ * time into `out`. */
 #include "animkey.h"
 
 void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)

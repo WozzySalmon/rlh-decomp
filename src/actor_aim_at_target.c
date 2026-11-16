@@ -1,4 +1,7 @@
-/* actor_aim_at_target 0x196ae8: with `upper` set, aims the actor's upper body at the target (anim_aim_pose; flags2 bit 0x4000000 is set when the aim is out of reach, else cleared); with it clear, asks the target (message 0x91) whether it can be aimed at and, for the player, shows a hit flash at it. Read from the disassembly; the meanings are inferred. */
+/* actor_aim_at_target 0x196ae8: with `upper` set, aims the actor's upper body at the target (anim_aim_pose; flags2
+ * bit 0x4000000 is set when the aim is out of reach, else cleared); with it clear, asks the target (message 0x91)
+ * whether it can be aimed at and, for the player, shows a hit flash at it. Read from the disassembly; the meanings
+ * are inferred. */
 #include "npc.h"
 #include "gameplay.h"
 #include "actor_update.h"

@@ -1,4 +1,10 @@
-/* screen07_draw 0x16e798: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 195 words, original 195; was 55 before the arrow matrix's right axis was kept in its stack slot (2026-11-09). What still differs: at each text_layout call our `mov.s $f12` is the first argument move where the original's is the last (in the jal's delay slot); and in the arrow matrix the three right-axis fields load into f0/f1/f2 in x, y, z order where the original loads x, z, y into f2/f0/f1, which also leaves the last store order and a few zero stores different). Draws the control-scheme screen (screen 7): the controller diagram (model 370) at 1.2 scale, the load bar (333, at
+/* screen07_draw 0x16e798: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 195 words, original 195; was
+ * 55 before the arrow matrix's right axis was kept in its stack slot (2026-11-09). What still differs: at each
+ * text_layout call our `mov.s $f12` is the first argument move where the original's is the last (in the jal's
+ * delay slot); and in the arrow matrix the three right-axis fields load into f0/f1/f2 in x, y, z order where the
+ * original loads x, z, y into f2/f0/f1, which also leaves the last store order and a few zero stores different).
+ * Draws the control-scheme screen (screen 7): the controller diagram (model 370) at 1.2 scale, the load bar (333,
+ * at
  * -0.05, -0.22), the label model (412) twice (0.7 scale at 0.174, 0.13; then 1.2 by 0.7 at -0.11), the title text (string 0x69ec), the help
  * strip (0x79f9, at 135, 405) and the scheme's name (string_lookup in the table at 0x3bda38, by the scheme in menu_block[5]); then,
  * turned a quarter, the arrows (403 to the right while the scheme is below 2, 404 to the left while it is above 0), and the 14 rows

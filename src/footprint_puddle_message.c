@@ -1,4 +1,6 @@
-/* footprint_puddle_message 0x1b2c68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the 0x33 test wraps the body in an if (message == 0x33) with a final return 0, which puts the return-0 block after the body as the original has it).
+/* footprint_puddle_message 0x1b2c68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * 0x33 test wraps the body in an if (message == 0x33) with a final return 0, which puts the return-0 block after
+ * the body as the original has it).
  * The puddle actor's message handler. On
  * message 0x33 (a creature stepped in it) it adds a footprint for the creature,
  * uses up the trail's step of wetness and, when under 0.004 is left, zeroes it

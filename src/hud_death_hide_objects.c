@@ -1,4 +1,6 @@
-/* hud_death_hide_objects 0x170738: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the fade step is in a0 and its alpha in a1 (two pins), the comparison order it needed, and the RGBA word store from the entry pointer with the three unchanged bytes re-read in the original's order).
+/* hud_death_hide_objects 0x170738: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the fade step
+ * is in a0 and its alpha in a1 (two pins), the comparison order it needed, and the RGBA word store from the entry
+ * pointer with the three unchanged bytes re-read in the original's order).
  * Steps the fade of every colour entry of
  * the HUD objects 0x104-0x171: `current` moves toward `fade_to` by the
  * entry's step and, when it moved, the four bytes at record+4 (the RGBA the

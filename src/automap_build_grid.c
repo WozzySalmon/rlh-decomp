@@ -1,4 +1,11 @@
-/* automap_build_grid 0x165d68: UNCHECKED (match_check.py: NO MATCH, 186 words differ, ours 227 words, original 223; same shape, but the float registers of the bounds, the stack slots of the spilled values and the order of loads differ). For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices of the triangles that overlap the cell (automap_tri_box), each cell recording its first and end index. A floor without geometry only warns (verified: disassembly; the port's note). */
+/* automap_build_grid 0x165d68: UNCHECKED (match_check.py: NO MATCH, 186 words differ, ours 227 words, original
+ * 223; same shape, but the float registers of the bounds, the stack slots of the spilled values and the order of
+ * loads differ).
+ * For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell
+ * size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each
+ * cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices
+ * of the triangles that overlap the cell (automap_tri_box), each cell recording its first and end index. A floor
+ * without geometry only warns (verified: disassembly; the port's note). */
 #include "automap.h"
 #include "system.h"
 

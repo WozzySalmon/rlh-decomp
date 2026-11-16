@@ -1,4 +1,7 @@
-/* missile_lock_lamps 0x171c30: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Matched once missile_bright_alpha was declared AT, not AT_ABS (pass 2, batch 053). The bright alpha is read as the byte the lamps store, through a volatile byte view, so the load stays in its branch arm as the original's does. Sets the alpha of the missile HUD's two lock lamps (CenterRing and InnerRing materials, once both are
+/* missile_lock_lamps 0x171c30: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * Matched once missile_bright_alpha was declared AT, not AT_ABS (pass 2, batch 053). The bright alpha is read as
+ * the byte the lamps store, through a volatile byte view, so the load stays in its branch arm as the original's
+ * does. Sets the alpha of the missile HUD's two lock lamps (CenterRing and InnerRing materials, once both are
  * filed): the first is bright when `locked` is nonzero, else dim; the second likewise, but when locked it blends from dim to bright by
  * `progress` (bright from 1 up, dim up to 0) (verified from the words; roles inferred). */
 #include "hud.h"

@@ -1,4 +1,6 @@
-/* camera_message 0x115770: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the message-0 and message-1 early exits share one return through a goto, whose block an empty asm keeps at its own place, and the release==0 path is its own return).
+/* camera_message 0x115770: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the message-0
+ * and message-1 early exits share one return through a goto, whose block an empty asm keeps at its own place, and
+ * the release==0 path is its own return).
  * A scene camera's messages. 0 releases it (a
  * camera that is not current goes idle; the current one tracks once more
  * if camera_track left a release pending, then none is current). 1 (set

@@ -1,4 +1,6 @@
-/* actor_tick_timers 0x18df70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a named local zero for 0.0f assigned after the early return (the constant's mtc1 stays where the original has it) and the tint if/else arms swapped so the flags2 & 0x10 test is the original's bnezl).
+/* actor_tick_timers 0x18df70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a named local zero
+ * for 0.0f assigned after the early return (the constant's mtc1 stays where the original has it) and the tint
+ * if/else arms swapped so the flags2 & 0x10 test is the original's bnezl).
  * For the player, NPCs and creatures (kinds
  * 5 to 7) steps the cooldown (falls 1/600 a tick) and the fade-in (rises
  * 1/600 a tick), then sets the actor's tint colour and its animation rate

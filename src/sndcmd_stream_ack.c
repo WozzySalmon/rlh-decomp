@@ -1,4 +1,7 @@
-/* sndcmd_stream_ack 0x15ae08: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the file's own three globals are OWN (gp-relative) and the ack store and the return value share one $2-pinned constant (a nudge)). Command 9 (channel, value); a real channel also sets the two ack words; marks the ack sent; returns 1. */
+/* sndcmd_stream_ack 0x15ae08: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the file's
+ * own three globals are OWN (gp-relative) and the ack store and the return value share one $2-pinned constant (a
+ * nudge)).
+ * Command 9 (channel, value); a real channel also sets the two ack words; marks the ack sent; returns 1. */
 #include "sound.h"
 
 OWN(0x40fa84, int sndcmd_ack_pending);

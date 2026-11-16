@@ -1,4 +1,7 @@
-/* creature_ambush_run 0x11a798: a creature running to its ambush spot: with no target it goes to state 0xd; otherwise it follows its route, drops route flag 0x20000000 and the route node, and on reaching the end of the route runs to its move target, then idles and poses (creature_ambush_pose). Route flag 0x40000000 sends it to state 0xd instead. */
+/* creature_ambush_run 0x11a798: a creature running to its ambush spot: with no target it goes to state 0xd;
+ * otherwise it follows its route, drops route flag 0x20000000 and the route node, and on reaching the end of the
+ * route runs to its move target, then idles and poses (creature_ambush_pose). Route flag 0x40000000 sends it to
+ * state 0xd instead. */
 #include "creature_update.h"
 #include "path.h"
 

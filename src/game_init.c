@@ -1,4 +1,6 @@
-/* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the card object's make-on-first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture array's 128 and 64 are pinned to $2 and $3 (compiler nudges)).
+/* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the card object's
+ * make-on-first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture
+ * array's 128 and 64 are pinned to $2 and $3 (compiler nudges)).
  * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from IOPRP241.IMG and loads the
  * IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
  * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads and sound down. */

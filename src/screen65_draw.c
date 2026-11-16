@@ -1,4 +1,6 @@
-/* screen65_draw 0x16d7d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the colour is copied as a 4-byte struct, the 255 and 64 are named locals kept in registers, and the row byte is read off a signed char pointer to menu_block set after the models).
+/* screen65_draw 0x16d7d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the colour is
+ * copied as a 4-byte struct, the 255 and 64 are named locals kept in registers, and the row byte is read off a
+ * signed char pointer to menu_block set after the models).
  * The New Game choice (screen 65): the panel models, a row marker per choice, the cursor marker at the
  * chosen row, the title and the two choices' labels, the chosen one in full alpha and the other at 64 (verified from the
  * disassembly; the models' roles inferred). */

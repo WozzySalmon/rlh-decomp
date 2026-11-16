@@ -1,4 +1,8 @@
-/* impact_sparks 0x1c43f0: starts one spark burst of `count` particles (1 to 256) at `position`, as impact_spark_streak_add does for one: life updates, gravity -g / 900, five colour keys (alpha falling) or the defaults; each particle flies at speed / 30 in a random direction, or, when both vectors are given, in a cone of random spread about the reflection of `incoming` in `surface`. Streaks get four trail segments at the start point. */
+/* impact_sparks 0x1c43f0: starts one spark burst of `count` particles (1 to 256) at `position`, as
+ * impact_spark_streak_add does for one: life updates, gravity -g / 900, five colour keys (alpha falling) or the
+ * defaults; each particle flies at speed / 30 in a random direction, or, when both vectors are given, in a cone of
+ * random spread about the reflection of `incoming` in `surface`. Streaks get four trail segments at the start
+ * point. */
 #include "fx.h"
 #include "rand.h"
 

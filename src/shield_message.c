@@ -1,4 +1,6 @@
-/* shield_message 0x130180: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the function ends in one shared return 1 (the cases break out of the switch, the default returns 0) and case 33 keeps its two calls in if/else arms).
+/* shield_message 0x130180: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the function
+ * ends in one shared return 1 (the cases break out of the switch, the default returns 0) and case 33 keeps its two
+ * calls in if/else arms).
  * The shield's messages (verified: disassembly; roles inferred from the port's note and the data offsets). Data block (+0x168):
  * +0x18 maximum strength, +0x2c current strength, +0x28 a float copied to +0x34 while the strength is above 0 (else +0x34
  * is 0), +0x38 the owner actor, found by shield_update. Message 10 (damage; data[1] is the damage type): with no strength left it

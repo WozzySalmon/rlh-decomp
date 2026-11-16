@@ -1,4 +1,7 @@
-/* anim_reticle_pose 0x1c1278: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the a1 arm is written as time = length then time = closed * time under if (!(closed <= zero)) with the zero case in the else: that gives the original's branch kinds (the old uninitialised read was really the copy of the duration)). Poses a menu model's animation (the hud reticle's) at a time set from `closed` and refreshes the
+/* anim_reticle_pose 0x1c1278: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the a1 arm is
+ * written as time = length then time = closed * time under if (!(closed <= zero)) with the zero case in the else:
+ * that gives the original's branch kinds (the old uninitialised read was really the copy of the duration)).
+ * Poses a menu model's animation (the hud reticle's) at a time set from `closed` and refreshes the
  * hierarchy's matrices: finds the hierarchy (the instance's, else the interpolator), takes the clip's duration, and with
  * a1 set maps closed to a time of 0 (closed <= 0), the duration (closed >= 1), or closed times the duration (in
  * between), with a1 clear clamps closed to 0..duration. Sets the interpolator's time, stores the frame counter as the

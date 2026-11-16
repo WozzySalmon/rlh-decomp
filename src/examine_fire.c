@@ -1,4 +1,5 @@
-/* examine_fire 0x101968: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the random arm's 1st choice comes first, the speaker test comes before the voice test, and the WARNING string has no newline).
+/* examine_fire 0x101968: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the random arm's
+ * 1st choice comes first, the speaker test comes before the voice test, and the WARNING string has no newline).
  * The examine object fires: clears its trigger, picks a voice-over (the first on the first
  * play, then one of the other two at random, falling back to the other), plays it, and tells the receiver once
  * (message 0x42). */

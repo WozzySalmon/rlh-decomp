@@ -1,4 +1,8 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 466 words differ, ours 456 words, original 480; the answer slot's address is now taken at the call as the original's is, but the first block's schedule still differs (it fills the attach branch's delay slot with the position pointer, ours with a later local) and every block after the phase test keeps a different register and store order: the reading of what it does is complete, the exact source forms are not found).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 466 words differ, ours 456 words, original 480; the
+ * answer slot's address is now taken at the call as the original's is, but the first block's schedule still
+ * differs (it fills the attach branch's delay slot with the position pointer, ours with a later local) and every
+ * block after the phase test keeps a different register and store order: the reading of what it does is complete,
+ * the exact source forms are not found).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's

@@ -1,4 +1,5 @@
-/* anim_random_bone 0x19cf20: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). A random node of the model's skin hierarchy: returns its frame (0 when there is no hierarchy; verified). */
+/* anim_random_bone 0x19cf20: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * A random node of the model's skin hierarchy: returns its frame (0 when there is no hierarchy; verified). */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
 #include "rand.h"

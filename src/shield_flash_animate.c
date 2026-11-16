@@ -1,4 +1,5 @@
-/* shield_flash_animate 0x1b9b80: advances the flash animation of the shield effects in use: for each effect, each of
+/* shield_flash_animate 0x1b9b80: advances the flash animation of the shield effects in use: for each effect, each
+ * of
  * its flashes whose timer is below its duration has its pair interpolated by the elapsed fraction, from the slot's two
  * start values to 1.038 and 0; a flash whose timer has reached its duration is deactivated. The effect is marked
  * active again while at least one flash animates, cleared at the top, and its atomic is then drawn through the flash

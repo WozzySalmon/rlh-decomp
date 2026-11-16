@@ -1,4 +1,5 @@
-/* spawn_mode0 0x103ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/spawn_mode0.c)).
+/* spawn_mode0 0x103ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/spawn_mode0.c)).
  * Spawner mode 0: when it has no delay or its
  * countdown is 0, spawns a copy into every slot with a template, then
  * starts the countdown (the delay). Returns the last copy (0 if none). */

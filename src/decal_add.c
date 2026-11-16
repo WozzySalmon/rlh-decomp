@@ -1,4 +1,6 @@
-/* decal_add 0x1deb98: puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at `position`, facing `normal`, in the next slot of the round-robin decal pool. Nothing before the particle texture has loaded. Random axes in the surface plane orient it. */
+/* decal_add 0x1deb98: puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at
+ * `position`, facing `normal`, in the next slot of the round-robin decal pool. Nothing before the particle texture
+ * has loaded. Random axes in the surface plane orient it. */
 #include "decal.h"
 #include "fx.h"
 

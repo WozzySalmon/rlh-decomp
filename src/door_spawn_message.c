@@ -1,4 +1,5 @@
-/* door_spawn_message 0x101788: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 111 words, original 111; the branches and blocks are
+/* door_spawn_message 0x101788: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 111 words, original 111;
+ * the branches and blocks are
  * the same; the saved registers of the parameters differ: the original keeps
  * actor in s4, message in s3, data in s5, ours actor s5, message s4, data s3). Message handler of the door-spawn entity (kind 62).
  * 0x77 (119): asks to use it: *data = 0 unless both triggers are set and the blocking one is clear; otherwise

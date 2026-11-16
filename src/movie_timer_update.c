@@ -1,4 +1,8 @@
-/* movie_timer_update 0x1626b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the EE timer registers are absolute pointers (lui+ori per store), the file's own three globals are OWN, and the timer total is read twice with a barrier nudge). Reads and restarts hardware timer 0, adds its count (low 16 bits) to the running total (restarting the total from zero when movie_timer_reset is set), and returns total * 60 / 1000. */
+/* movie_timer_update 0x1626b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the EE timer
+ * registers are absolute pointers (lui+ori per store), the file's own three globals are OWN, and the timer total
+ * is read twice with a barrier nudge).
+ * Reads and restarts hardware timer 0, adds its count (low 16 bits) to the running total (restarting the total
+ * from zero when movie_timer_reset is set), and returns total * 60 / 1000. */
 #include "movie_timer.h"
 
 /* The EE timer 0 registers by absolute address: the original builds each one in

@@ -1,4 +1,6 @@
-/* set_ambient_colour 0x152178: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since both words are this file's own (OWN, one gp-relative instruction each) and the colour stores are written in the order that gives the original's stream).
+/* set_ambient_colour 0x152178: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since both words
+ * are this file's own (OWN, one gp-relative instruction each) and the colour stores are written in the order that
+ * gives the original's stream).
  * Stores the global ambient colour and the refresh flag, unless the colour is locked (verified).
  * Both words are this file's own, reached with one gp-relative instruction each (light.h names them). The original's
  * stream stores room [0], [2], [1]; this compiler's scheduler swaps the last two stores of such a run, so the source

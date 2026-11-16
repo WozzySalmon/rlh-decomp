@@ -1,4 +1,9 @@
-/* collision_segment_in_circle 0x1aa2e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the original's vectors are XzPoint locals (the struct copies and the reused slots): d, e reused for the segment, q for t times it). Whether the x/z segment a-b touches the circle (centre c, radius r): either end inside, or the circle's centre within r of the segment's infinite line (the closest point is not clamped to the ends; a segment shorter than 1e-5 squared gives 0 unless an end was inside; verified). */
+/* collision_segment_in_circle 0x1aa2e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
+ * original's vectors are XzPoint locals (the struct copies and the reused slots): d, e reused for the segment, q
+ * for t times it).
+ * Whether the x/z segment a-b touches the circle (centre c, radius r): either end inside, or the circle's centre
+ * within r of the segment's infinite line (the closest point is not clamped to the ends; a segment shorter than
+ * 1e-5 squared gives 0 unless an end was inside; verified). */
 #include "collision.h"
 
 /* The original writes its vectors as XzPoint locals: the two 8-byte struct

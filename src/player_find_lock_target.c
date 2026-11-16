@@ -1,4 +1,8 @@
-/* player_find_lock_target 0x13b060: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the distances take the position ternaries inline as vec3_distance's arguments (each from pointer its own temporary, so the player's comes back in s2 and the second in s1), the main path as an if (narrow && wide) body so it is the fall-through with the narrow ? narrow : wide tail after it, and the wide search's 999.9f corrected from 999.8f (the disassembly's 0x4479f99a)).
+/* player_find_lock_target 0x13b060: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the distances
+ * take the position ternaries inline as vec3_distance's arguments (each from pointer its own temporary, so the
+ * player's comes back in s2 and the second in s1), the main path as an if (narrow && wide) body so it is the
+ * fall-through with the narrow ? narrow : wide tail after it, and the wide search's 999.9f corrected from 999.8f
+ * (the disassembly's 0x4479f99a)).
  * Picks the creature the player locks onto: the one in the narrow cone, or the wide one when the narrow is far (twice) away; mode bit 0 set uses the wide cone only. */
 #include "player.h"
 #include "path.h"

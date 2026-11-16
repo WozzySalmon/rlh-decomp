@@ -1,4 +1,8 @@
-/* weapon_trace 0x145430: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three vectors are declared hit, ray_from, ray_to in the original's slot order and the two arms reuse them, start is unsigned (so -1 is lui/ori), each arm's found path is the fall-through with a plain return after it, and each class tail is an if chain (word == 2, then word == 0, else 2)). A shot's line from `from` to `to`. First the
+/* weapon_trace 0x145430: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three vectors
+ * are declared hit, ray_from, ray_to in the original's slot order and the two arms reuse them, start is unsigned
+ * (so -1 is lui/ori), each arm's found path is the fall-through with a plain return after it, and each class tail
+ * is an if chain (word == 2, then word == 0, else 2)).
+ * A shot's line from `from` to `to`. First the
  * nearest actor on it (actor_segment_query, `shooter` skipped; mode
  * 0x38 | flag, plus 2 when flag2); its hit point goes to *actor_point.
  * Then the world between `from` and that point (or `to` when no actor

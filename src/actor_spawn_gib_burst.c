@@ -1,4 +1,5 @@
-/* actor_spawn_gib_burst 0x18d850: a burst of gibs from a destroyed character. Plays the hit sound (0xbb) and picks a colour (for
+/* actor_spawn_gib_burst 0x18d850: a burst of gibs from a destroyed character. Plays the hit sound (0xbb) and picks
+ * a colour (for
  * kinds 5, 6 and 7: the hit colour, scaled by the actor's tint unless that is white, or a fixed 0x3f7fff when flags2 has bit 2); then
  * `count` times it takes a random joint of the model (its world position; else the model's hold matrix applied to the joint's local
  * position and the actor's matrix; else the actor's own position raised by half its height) and spawns a big gib (3 x half the body

@@ -1,4 +1,5 @@
-/* sway_sine_table_init 0x19f1e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). fills the 1024-entry sine table with sin(2 pi i / 1024) (verified from the words and the port's note). */
+/* sway_sine_table_init 0x19f1e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * fills the 1024-entry sine table with sin(2 pi i / 1024) (verified from the words and the port's note). */
 #include "sway.h"
 #include "system.h"
 

@@ -1,4 +1,5 @@
-/* actor_grid_link 0x195bb0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the cell store in a block of its own (decomp-permuter, 2026-11-13)).
+/* actor_grid_link 0x195bb0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the cell store
+ * in a block of its own (decomp-permuter, 2026-11-13)).
  * Puts an actor at the front of a grid cell's
  * chain and records the cell in the actor. */
 #include "grid.h"

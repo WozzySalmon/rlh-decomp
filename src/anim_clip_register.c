@@ -1,4 +1,6 @@
-/* anim_clip_register 0x19a9c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since word 7 is read before the clip test, into free_entry as well as set). registers a level animation clip record in the clip registry (anim_clip_registry, 512
+/* anim_clip_register 0x19a9c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since word 7 is
+ * read before the clip test, into free_entry as well as set).
+ * registers a level animation clip record in the clip registry (anim_clip_registry, 512
  * entries of 20 bytes) (verified from the words; roles inferred). Does nothing when the record has no clip (word 2 = 0)
  * or the clip of this model set is already registered (the key is set + clip x 0x10000, set from the record's group,
  * word 7). Otherwise takes the first free entry (no animation), raises clip_table_last to it, and under memory layer

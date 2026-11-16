@@ -1,4 +1,6 @@
-/* ui_camera_begin 0x16f180: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the camera's rasters and the current world read through one local base each (game_view, and render_camera's first word +4), its six world-bounds stores in reverse memory order, and the view offset cleared in the chained form (mtc1+swc1)).
+/* ui_camera_begin 0x16f180: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the camera's rasters
+ * and the current world read through one local base each (game_view, and render_camera's first word +4), its six
+ * world-bounds stores in reverse memory order, and the view offset cleared in the chained form (mtc1+swc1)).
  * Begins an overlay pass (the HUD, the menus): optionally swaps the camera's rasters for the caller's
  * (a1, a2) or for sub-rasters of its own (a0 is the sub-rectangle), clears the depth buffer (a3), saves the camera's view window,
  * frame and offset and the game camera, resets it to a 60 degree view (wide when a4), makes a temporary world with the camera in it

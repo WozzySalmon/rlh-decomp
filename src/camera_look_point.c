@@ -1,4 +1,7 @@
-/* camera_look_point 0x1108b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the out copy is three member assignments, the two caps are conditional expressions, the model-centre call is the kind check's else with a return and the y adjustment follows the if, the 0.6 factor is a local, and two nudges pin it to $f1).
+/* camera_look_point 0x1108b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the out copy
+ * is three member assignments, the two caps are conditional expressions, the model-centre call is the kind check's
+ * else with a return and the y adjustment follows the if, the 0.6 factor is a local, and two nudges pin it to
+ * $f1).
  * The point a camera looks at on `target`: a joint of it (joint 1000 or more is passed to actor_joint_world_position), else for a character (flags +0x104 & 0x87) its position with y raised by up to its eye height scaled down with the xz distance squared from the viewer (capped at 36), else its model centre.
  * The shapes the original's words show (verified from the disassembly): out is copied
  * member by member (lwc1/swc1, not a block move); the two caps are conditional

@@ -1,4 +1,10 @@
-/* mpeg_timestamp_queue_pop 0x163558: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 99 words, original 99; the instructions are the original's apart from register choice and schedule: `size` and `start` carry the original's s3 and t4 through `register ... asm` (declaration order, the loads' order and the ring's spelling were tried and moved neither); what else differs: the original re-adds (start + count) each iteration where ours re-adds (start + i) (writing the original's association makes GCC hoist the sum out of the loop), it keeps the sector_count load in a1 and shifts it into s3 where ours loads straight into s3, and it schedules `used`'s >> 3 and the two out stores on the other side of the WaitSema call).
+/* mpeg_timestamp_queue_pop 0x163558: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 99 words, original
+ * 99; the instructions are the original's apart from register choice and schedule: `size` and `start` carry the
+ * original's s3 and t4 through `register ... asm` (declaration order, the loads' order and the ring's spelling
+ * were tried and moved neither); what else differs: the original re-adds (start + count) each iteration where ours
+ * re-adds (start + i) (writing the original's association makes GCC hoist the sum out of the loop), it keeps the
+ * sector_count load in a1 and shifts it into s3 where ours loads straight into s3, and it schedules `used`'s >> 3
+ * and the two out stores on the other side of the WaitSema call).
  * Works out where the IPU has read up to in the bitstream ring (channel 4's MADR, less the 16-byte units still in the
  * IPU's FIFO per IPU_BP, plus the bytes consumed in the saved BP's current quadword, as an offset into the ring), then
  * under the ring's semaphore looks through the timestamp records (oldest first) for the one whose range

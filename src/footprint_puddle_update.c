@@ -1,4 +1,9 @@
-/* footprint_puddle_update 0x1b2d48: one update of a puddle. Its wetness falls each update; while it is wet, every player, NPC and creature (kinds 5, 6, 7) inside its region or within its range gets a trail (footprint_trail_for) and message 0x32 with the puddle, and the trail's wetness is set to the puddle's. Then every footprint of the puddle's trails ages by the trail's step: those below 0.004 are cleared, the rest get their vertex colours scaled by their age. A puddle that is dry (wetness at or under 0.004) and has no live print left deletes itself (verified from the disassembly). */
+/* footprint_puddle_update 0x1b2d48: one update of a puddle. Its wetness falls each update; while it is wet, every
+ * player, NPC and creature (kinds 5, 6, 7) inside its region or within its range gets a trail
+ * (footprint_trail_for) and message 0x32 with the puddle, and the trail's wetness is set to the puddle's. Then
+ * every footprint of the puddle's trails ages by the trail's step: those below 0.004 are cleared, the rest get
+ * their vertex colours scaled by their age. A puddle that is dry (wetness at or under 0.004) and has no live print
+ * left deletes itself (verified from the disassembly). */
 #include "footprint.h"
 #include "actor_update.h"
 #include "container.h"

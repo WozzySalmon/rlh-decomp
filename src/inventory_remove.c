@@ -1,4 +1,7 @@
-/* inventory_remove 0x1b3c80: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the weapon tables are word offsets of the item table's block (as inventory_clear), the record base at +0x168 is declared in the loop body so the original hoists it into a0, order is an int, the two weapon loops use separate counters, and n is the index of the last held item).
+/* inventory_remove 0x1b3c80: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the weapon tables
+ * are word offsets of the item table's block (as inventory_clear), the record base at +0x168 is declared in the
+ * loop body so the original hoists it into a0, order is an int, the two weapon loops use separate counters, and n
+ * is the index of the last held item).
  * Removes an item. A weapon (types 0x11e-0x133)
  * is freed and its slot and ammo reserve cleared, the later weapons' orders
  * and the class slots closing up. Another item is refused while its stack

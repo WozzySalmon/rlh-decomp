@@ -1,4 +1,8 @@
-/* iris_door_message 0x1b6220: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the case bodies are in the original's layout order 1, 0x84, 0x59, 2, 0x51, 9, 5, 0x7e, 0x69, not ascending; every case breaks to one return 1 after the switch, with default: return 0; case 0x51's answer is a local stored once, so it stays in a0; and case 5's item lookup ends in if (item) {the two sends} else {the keypad}, which puts the keypad block out of line after them).
+/* iris_door_message 0x1b6220: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the case
+ * bodies are in the original's layout order 1, 0x84, 0x59, 2, 0x51, 9, 5, 0x7e, 0x69, not ascending; every case
+ * breaks to one return 1 after the switch, with default: return 0; case 0x51's answer is a local stored once, so
+ * it stays in a0; and case 5's item lookup ends in if (item) {the two sends} else {the keypad}, which puts the
+ * keypad block out of line after them).
  * An iris door's messages. 1 and 2 open and
  * close it (not when locked, 0x8000); 5 is the player's touch on a door
  * waiting for its key (state 0x10): with the key item or weapon the door

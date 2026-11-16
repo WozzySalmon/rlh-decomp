@@ -1,4 +1,20 @@
-/* ring_fx_draw_quads 0x1d1b70: UNCHECKED (match_check.py: NO MATCH, 177 words differ, ours 224 words, original 224; the instruction count is the original's and every call, constant and store is there, but the four vertices' colour bytes go through one array base with offsets where the original gives each vertex's colour pointer its own %hi, so the init block's register allocation and store order differ, and the loop reaches the vertex addresses from one base instead of four). draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with the slot's progress. The first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending flag. Every call sets the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour bytes 0 and alpha 255, sets the render states (7, 6, 8, 12, 10, 11, 9 and texture 1 from bitmap slot 1, warning when that is missing), then for each particle places the quad around origin + particle offset (y raised 0.1) with half-size progress * progress * fade * particle size along x and z, and draws it when the immediate-mode transform accepts it; it ends with render state 6 set to 1. Verified from the words; the state numbers' meanings are open. The colour bytes are written through a `colour` pointer per vertex (that is what makes the original build each vertex's colour address: verified against its words), the uvs and positions through the vertex array; in the per-particle loop the vertices are indexed directly (a particle pointer local made GCC strength-reduce the loop) and the second to fourth corner vectors are assigned from `centre` as a whole struct, as the original copies them. */
+/* ring_fx_draw_quads 0x1d1b70: UNCHECKED (match_check.py: NO MATCH, 177 words differ, ours 224 words, original
+ * 224; the instruction count is the original's and every call, constant and store is there, but the four vertices'
+ * colour bytes go through one array base with offsets where the original gives each vertex's colour pointer its
+ * own %hi, so the init block's register allocation and store order differ, and the loop reaches the vertex
+ * addresses from one base instead of four).
+ * draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with the slot's progress. The
+ * first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending flag. Every call sets
+ * the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour bytes 0 and alpha
+ * 255, sets the render states (7, 6, 8, 12, 10, 11, 9 and texture 1 from bitmap slot 1, warning when that is
+ * missing), then for each particle places the quad around origin + particle offset (y raised 0.1) with half-size
+ * progress * progress * fade * particle size along x and z, and draws it when the immediate-mode transform accepts
+ * it; it ends with render state 6 set to 1. Verified from the words; the state numbers' meanings are open. The
+ * colour bytes are written through a `colour` pointer per vertex (that is what makes the original build each
+ * vertex's colour address: verified against its words), the uvs and positions through the vertex array; in the
+ * per-particle loop the vertices are indexed directly (a particle pointer local made GCC strength-reduce the loop)
+ * and the second to fourth corner vectors are assigned from `centre` as a whole struct, as the original copies
+ * them. */
 #include "screenfx.h"
 #include "bitmap.h"
 #include "renderware.h"

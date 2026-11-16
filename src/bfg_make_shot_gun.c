@@ -1,4 +1,6 @@
-/* bfg_make_shot_gun 0x105788: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 132 words, original 132; the creation data, the call and the record's values and instruction set match: only the schedule and registers of the projectile record's stores and the float arithmetic differ, tried by reordering the record's assignments)
+/* bfg_make_shot_gun 0x105788: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 132 words, original 132;
+ * the creation data, the call and the record's values and instruction set match: only the schedule and registers
+ * of the projectile record's stores and the float arithmetic differ, tried by reordering the record's assignments)
  * Creates the BFG's shot gun, a weapon actor (kind 12, type 0, projectile 131) at the position of model frame 2 with
  * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x20c)
  * and fills the shot projectile record (0x411720) from the BFG's shot settings; its lifetime uses the dart's range

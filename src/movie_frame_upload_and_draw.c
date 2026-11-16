@@ -1,4 +1,9 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 232 words differ, ours 287 words, original 292; the block loops, the packet calls and the sprite packet's words follow the original's order and register choices except that the original has image and width in s2/s3 (ours s3/s2) and the width and height scales in s5/s6 (ours s6/s5), fills one more delay slot in the sprite-packet branch, and keeps a dead write-only 64-bit local at sp+80 and a dead branch on movie_mode (it loads movie_mode and branches over an addiu v0,2 that is overwritten at once) that ours does not reproduce, and the registers shift).
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 232 words differ, ours 287 words,
+ * original 292; the block loops, the packet calls and the sprite packet's words follow the original's order and
+ * register choices except that the original has image and width in s2/s3 (ours s3/s2) and the width and height
+ * scales in s5/s6 (ours s6/s5), fills one more delay slot in the sprite-packet branch, and keeps a dead write-only
+ * 64-bit local at sp+80 and a dead branch on movie_mode (it loads movie_mode and branches over an addiu v0,2 that
+ * is overwritten at once) that ours does not reproduce, and the registers shift).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded

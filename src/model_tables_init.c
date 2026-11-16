@@ -1,4 +1,7 @@
-/* model_tables_init 0x1be4f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). clears the loaded-group count and the model record table (0x24480 bytes at 0x3650c0), and clears the clip table with render layer 10 current (inferred from the words). The export's range also holds the RpClumpForAllAtomics callback at 0x1be540 (model_morph_targets_cb, six words; not written here). */
+/* model_tables_init 0x1be4f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * clears the loaded-group count and the model record table (0x24480 bytes at 0x3650c0), and clears the clip table
+ * with render layer 10 current (inferred from the words). The export's range also holds the RpClumpForAllAtomics
+ * callback at 0x1be540 (model_morph_targets_cb, six words; not written here). */
 #include "model.h"
 #include "mem.h"
 #include "anim.h"

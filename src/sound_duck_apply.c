@@ -1,4 +1,7 @@
-/* sound_duck_apply 0x156008: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the shift is a signed one (srav) and the level is a separate local from a ternary, max(duck, duck_limit) as sound_duck_release's min is: the extra pseudo lets the allocator put duck in a0 and the field address in v1 as the original does).
+/* sound_duck_apply 0x156008: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the shift is a
+ * signed one (srav) and the level is a separate local from a ternary, max(duck, duck_limit) as
+ * sound_duck_release's min is: the extra pseudo lets the allocator put duck in a0 and the field address in v1 as
+ * the original does).
  * A sound of group `slot` starts: every other
  * group n named in its rule's duck_mask gets duck += duck_amount, and its
  * sounds' volume is set to max(duck_limit, duck) + 6 over duck_ramp/30 s

@@ -1,4 +1,7 @@
-/* model_name_plugin_register 0x1d3358: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Registers the 8-byte name plugin (id 0x31489fe) with its constructor, destructor and no copy, keeps the offset it gets, then registers its stream read, write and size callbacks; returns the offset (verified from the words). */
+/* model_name_plugin_register 0x1d3358: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Registers the 8-byte name plugin (id 0x31489fe) with its constructor, destructor and no copy, keeps the offset
+ * it gets, then registers its stream read, write and size callbacks; returns the offset (verified from the words).
+ */
 #include "model_name.h"
 
 OWN(0x410688, int name_plugin_offset);

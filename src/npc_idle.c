@@ -1,4 +1,6 @@
-/* npc_idle 0x134848: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's data base is taken once (char *d = ACTOR_DATA(actor)) for the three data-block reads, and the idle clip and the rolled variant share one local).
+/* npc_idle 0x134848: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's data base
+ * is taken once (char *d = ACTOR_DATA(actor)) for the three data-block reads, and the idle clip and the rolled
+ * variant share one local).
  * A character's idle step. Not the controlled actor and
  * free to look: look for a target first. Else route to its goal node
  * (state 0x23 under way); in state 4 start the idle clip (mode 0x11) and,

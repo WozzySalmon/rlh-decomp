@@ -1,4 +1,7 @@
-/* screen58_input 0x175538: byte for byte the original's (match_check.py: MATCH, 2026-11-15, card_get_saved reloads card_object inside its init block (the other path keeps s1), plus two nudges: an empty asm using card at the end keeps it in s1, a memory barrier before card_find_dir_entry_index orders its argument moves a0 first). Loads the selected save
+/* screen58_input 0x175538: byte for byte the original's (match_check.py: MATCH, 2026-11-15, card_get_saved reloads
+ * card_object inside its init block (the other path keeps s1), plus two nudges: an empty asm using card at the end
+ * keeps it in s1, a memory barrier before card_find_dir_entry_index orders its argument moves a0 first).
+ * Loads the selected save
  * (screen 58) (inferred): pauses sound, requests the level stored in the card object's table at +0xc0c for the selected
  * entry, copies the entry's directory name, and if the card finds it clears the load buffer (0x1f400 bytes) and calls
  * the card object's load entry (vtable +0x38); then sets the load mode (2 when the level differs from game_state, else

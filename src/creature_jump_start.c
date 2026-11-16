@@ -1,4 +1,7 @@
-/* creature_jump_start 0x116c70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the file's own jump counter is gp-relative (OWN), the kind data base is built once (ACTOR_DATA) and the record's address is stored through it, the velocity is copied through a pointer to the record's velocity member, the floor test is written floor_y > start_y, and start_y is stored before the probe copy).
+/* creature_jump_start 0x116c70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the file's
+ * own jump counter is gp-relative (OWN), the kind data base is built once (ACTOR_DATA) and the record's address is
+ * stored through it, the velocity is copied through a pointer to the record's velocity member, the floor test is
+ * written floor_y > start_y, and start_y is stored before the probe copy).
  * Starts a creature's jump with `velocity`.
  * Takes the next of the 32 jump records (landing the creature that still
  * holds it), turns gravity off, and fills it: the clip-187 record, the

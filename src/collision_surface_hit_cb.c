@@ -1,4 +1,9 @@
-/* collision_surface_hit_cb 0x1a7c40: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the vector is also stored to a dead local after t (the 96-byte frame), with an empty asm memory barrier before the t store). World line-intersect callback: for a hit nearer than the record's t (+0x20) it stores the triangle's surface word (+0x28) and, unless that surface's type is 3, the triangle's first vector (+0x00), the hit flag (+0x24) and the new t; returns the triangle (verified). */
+/* collision_surface_hit_cb 0x1a7c40: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * vector is also stored to a dead local after t (the 96-byte frame), with an empty asm memory barrier before the t
+ * store).
+ * World line-intersect callback: for a hit nearer than the record's t (+0x20) it stores the triangle's surface
+ * word (+0x28) and, unless that surface's type is 3, the triangle's first vector (+0x00), the hit flag (+0x24) and
+ * the new t; returns the triangle (verified). */
 #include "collision.h"
 
 void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data)

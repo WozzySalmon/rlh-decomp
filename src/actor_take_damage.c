@@ -1,4 +1,7 @@
-/* actor_take_damage 0x192eb0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, armour is a fifth argument (the original's t0, kept when there is no armour record), and the type 0xb/0xd branch applies the damage and returns there, which is the original's health load after the call and its jump into the shared store).
+/* actor_take_damage 0x192eb0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, armour is a fifth
+ * argument (the original's t0, kept when there is no armour record), and the type 0xb/0xd branch applies the
+ * damage and returns there, which is the original's health load after the call and its jump into the shared
+ * store).
  * Takes `amount` of hit points off the actor
  * and returns what was taken (0 when it can't be hurt). Types 0xb and 0xd
  * are spread over updates (actor_damage_share_per_update), 0xe and hits

@@ -1,4 +1,8 @@
-/* camera_follow_probe 0x110ee0: how close the follow camera's eye may come to its look point: line tests from the look point to the eye moved by each of the view window's four corners (widened 0.25, turned by the game camera's matrix) and by nothing, then three more at the look point's height. *out is the point on the look-to-eye line, the nearest hit's distance less 0.35 from the look point (no less than 0.35 unless `no_minimum`). Returns bits 0-4 for the first five tests that hit. */
+/* camera_follow_probe 0x110ee0: how close the follow camera's eye may come to its look point: line tests from the
+ * look point to the eye moved by each of the view window's four corners (widened 0.25, turned by the game camera's
+ * matrix) and by nothing, then three more at the look point's height. *out is the point on the look-to-eye line,
+ * the nearest hit's distance less 0.35 from the look point (no less than 0.35 unless `no_minimum`). Returns bits
+ * 0-4 for the first five tests that hit. */
 #include "camera_actor.h"
 #include "camera.h"
 #include "collision.h"

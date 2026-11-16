@@ -1,4 +1,7 @@
-/* actor_init 0x18b530: clears a fresh actor and fills it from its kind's record: position and matrix rows when given, 256 bytes of kind data copied to +0x168 (exactly as the original, which may read past the caller's template), kind, type (0 takes data+0x0c), serial, hooks, armour copy, health, animation record, model, child list, the kind's init hook and a body for animated kinds with flags 0xf0000000 (verified). */
+/* actor_init 0x18b530: clears a fresh actor and fills it from its kind's record: position and matrix rows when
+ * given, 256 bytes of kind data copied to +0x168 (exactly as the original, which may read past the caller's
+ * template), kind, type (0 takes data+0x0c), serial, hooks, armour copy, health, animation record, model, child
+ * list, the kind's init hook and a body for animated kinds with flags 0xf0000000 (verified). */
 #include "actor_create.h"
 #include "gameplay.h"
 

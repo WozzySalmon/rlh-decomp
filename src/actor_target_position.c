@@ -1,4 +1,6 @@
-/* actor_target_position 0x1929b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the child's matrix is picked by a ternary (path_point_position or &child->right) before the +pos, which gives the original's tail-duplicated +48).
+/* actor_target_position 0x1929b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * child's matrix is picked by a ternary (path_point_position or &child->right) before the +pos, which gives the
+ * original's tail-duplicated +48).
  * The world position of an attached
  * actor (the argument is its attachment record). */
 #include "attach.h"

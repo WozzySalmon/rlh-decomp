@@ -1,4 +1,5 @@
-/* beam_draw_all 0x1c6b88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is called as returning int (decomp-permuter, 2026-11-13)).
+/* beam_draw_all 0x1c6b88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is
+ * called as returning int (decomp-permuter, 2026-11-13)).
  * Draws every live beam. Unless a menu is up (the
  * sub-mode is not 0 or -1; verified from the words) it first updates the
  * beams, then saves render state 20, sets the render states the beam draw

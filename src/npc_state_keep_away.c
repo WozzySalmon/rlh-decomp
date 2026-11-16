@@ -1,4 +1,5 @@
-/* npc_state_keep_away 0x135540: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* npc_state_keep_away 0x135540: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  * Keep-away state (verified: disassembly; roles inferred from the port's note). While flags2 bit 0x100000 is set a timer (data
  * +0xc8) counts up a frame at a time and after 3 seconds the character goes idle (actor_start_idle), the timer is cleared and the
  * state is 2; otherwise (flags2 bit 0x20000 clear) the timer counts down to 0. With no target, or a target with flag 1 or

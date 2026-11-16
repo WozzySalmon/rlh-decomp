@@ -1,4 +1,7 @@
-/* npc_target_in_range 0x134970: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the flags and flags2 test is one 64-bit mask, the height test is a software double, the VU0 distance copies two aligned float[4] slots into one float[8] through a pinned pointer, the exits share one return-0 and one return-1 label (yes before none), and two empty memory barriers keep the stats pointer in v0).
+/* npc_target_in_range 0x134970: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the flags
+ * and flags2 test is one 64-bit mask, the height test is a software double, the VU0 distance copies two aligned
+ * float[4] slots into one float[8] through a pinned pointer, the exits share one return-0 and one return-1 label
+ * (yes before none), and two empty memory barriers keep the stats pointer in v0).
  * 1 when the character's target is alive
  * (not flagged 0xc / flags2 bit 0, tested as one 64-bit mask over flags and flags2, health above 0) and within reach: the
  * 3D distance (on VU0) is at most the near range, or at most the far range

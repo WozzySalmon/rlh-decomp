@@ -1,4 +1,5 @@
-/* hud_weapon_flash_set 0x169ff8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). For each of the ten colour entries of the HUD object's menu model: with `on` the entry's
+/* hud_weapon_flash_set 0x169ff8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * For each of the ten colour entries of the HUD object's menu model: with `on` the entry's
  * current value is cleared and its fade_to takes fade_from; without, fade_to is cleared and current takes fade_from; then the entry's
  * alpha (its per-update step) is fade_from / steps, a division the game traps on zero (verified from the words; roles inferred). */
 #include "hud.h"

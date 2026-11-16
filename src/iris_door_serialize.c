@@ -1,4 +1,6 @@
-/* iris_door_serialize 0x1b6160: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the state and the deform index read off the door data block base (s3 = actor+0x168), and the deform found with pointer arithmetic so the index register takes the sum).
+/* iris_door_serialize 0x1b6160: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the state and the
+ * deform index read off the door data block base (s3 = actor+0x168), and the deform found with pointer arithmetic
+ * so the index register takes the sum).
  * Saves or loads an iris door's counter
  * (+0x17c) and state (+0x190); a door loaded (mode bit 2) in state 2 (open)
  * has its opening set to 1. Returns the bytes used. */

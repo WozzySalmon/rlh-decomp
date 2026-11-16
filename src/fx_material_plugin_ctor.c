@@ -1,4 +1,8 @@
-/* fx_material_plugin_ctor 0x180480: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the file's own gp-relative offset (OWN under renderware.h's name), and the colour bytes stored in the original's order 0-3). Constructor of the effects material plugin: when the plugin is registered, clears its word and sets its four colour bytes to 0x80; returns the material. */
+/* fx_material_plugin_ctor 0x180480: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the file's
+ * own gp-relative offset (OWN under renderware.h's name), and the colour bytes stored in the original's order
+ * 0-3).
+ * Constructor of the effects material plugin: when the plugin is registered, clears its word and sets its four
+ * colour bytes to 0x80; returns the material. */
 #include "renderware.h"
 
 /* This file reaches fx_material_plugin_offset gp-relative: its OWN under renderware.h's name. */

@@ -1,4 +1,6 @@
-/* text_layout_measure 0x1b1f30: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the empty-text test is the while condition inside an if (*text != 0) guard with start = text after it, and the overflow test is if (limit < word) with the take-the-word arm first).
+/* text_layout_measure 0x1b1f30: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * empty-text test is the while condition inside an if (*text != 0) guard with start = text after it, and the
+ * overflow test is if (limit < word) with the take-the-word arm first).
  * How much of `text` fits a line of `limit`
  * pixels: adds words' widths into *width; returns where the next line starts
  * (a word that does not fit but would fit alone starts it; one wider than the

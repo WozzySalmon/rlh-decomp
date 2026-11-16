@@ -1,4 +1,8 @@
-/* particle_burst_set 0x1bcfb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the scaled velocity is stored through chained assignments into a second, unused vector, and the particle loop works from a pointer to each particle's velocity). Updates a live burst: position, the four rates, and for each of its particles the size, velocity (per second / 30) and life (seconds x 30); a null argument leaves that part alone. */
+/* particle_burst_set 0x1bcfb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the scaled
+ * velocity is stored through chained assignments into a second, unused vector, and the particle loop works from a
+ * pointer to each particle's velocity).
+ * Updates a live burst: position, the four rates, and for each of its particles the size, velocity (per second /
+ * 30) and life (seconds x 30); a null argument leaves that part alone. */
 #include "burst.h"
 
 void particle_burst_set(unsigned int index, RwV3d *position, float *size, Vec4f *rates, RwV3d *velocity, float *life)

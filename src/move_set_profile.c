@@ -1,4 +1,6 @@
-/* move_set_profile 0x126a00: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the statements are in the original's order, the 100 is one local for both stores, the second profile has its own constants in a block, and profile two's health store is written through move_profiles + 1).
+/* move_set_profile 0x126a00: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the statements
+ * are in the original's order, the 100 is one local for both stores, the second profile has its own constants in a
+ * block, and profile two's health store is written through move_profiles + 1).
  * Fills the two movement profiles (the ActorArmor templates at 0x2b5e30 and 0x2b5e70) at boot; a static initialiser
  * with no callers (verified). Each gets its health, walk and run steps, turn rate and the other numbers listed in
  * move_profile.h; the word at +0xc is the walk step unless 0.0 >= 1e-6 (verified: the original compares through the

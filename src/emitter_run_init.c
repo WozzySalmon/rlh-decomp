@@ -1,4 +1,5 @@
-/* emitter_run_init 0x17e490: takes an emitter record off the free list and zeroes its 0x20 bytes; 0 when none are free. */
+/* emitter_run_init 0x17e490: takes an emitter record off the free list and zeroes its 0x20 bytes; 0 when none are
+ * free. */
 #include "effect.h"
 
 EmitterRun *emitter_run_init(void)

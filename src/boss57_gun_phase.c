@@ -1,4 +1,9 @@
-/* boss57_gun_phase 0x109040: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the switch's bodies in the original's order (13 last, reached by a goto from 15), the data block's base in a local, the VU0 distance as a file-local inline over one pinned float[8], the original's locals reused across the cases (far_point is case 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far point and case 12's direction), two position pointers (the original keeps them in v0 and v1) and down left uninitialised (the original has no store to it before the call)).
+/* boss57_gun_phase 0x109040: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the switch's bodies
+ * in the original's order (13 last, reached by a goto from 15), the data block's base in a local, the VU0 distance
+ * as a file-local inline over one pinned float[8], the original's locals reused across the cases (far_point is
+ * case 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far point and case
+ * 12's direction), two position pointers (the original keeps them in v0 and v1) and down left uninitialised (the
+ * original has no store to it before the call)).
  * Boss 0x57's gun phase, a state machine on
  * Creature.boss_phase (verified: jump table at 0x3f5790, phases 11 to 18;
  * other values do nothing).

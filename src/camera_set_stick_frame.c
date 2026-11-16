@@ -1,4 +1,6 @@
-/* camera_set_stick_frame 0x194c60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the frame is chosen by an if/else that stores x in each arm and shares the y and z tail, with the x value pinned to $f1).
+/* camera_set_stick_frame 0x194c60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * frame is chosen by an if/else that stores x in each arm and shares the y and z tail, with the x value pinned to
+ * $f1).
  * Stores the stick direction in frame 1
  * while a refocus is under way without a hold, else in frame 0. The frame
  * is chosen in an if/else whose arms each store the direction's x, and the

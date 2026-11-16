@@ -1,4 +1,7 @@
-/* beam_segment_param 0x12c5e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the threshold and the point are copied to locals and the products are point-offset first). Where p falls along the segment a -> b in x and z (0 at a, 1 at b); 0 when the segment's squared length is under 1e-6 (verified arithmetic). */
+/* beam_segment_param 0x12c5e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * threshold and the point are copied to locals and the products are point-offset first).
+ * Where p falls along the segment a -> b in x and z (0 at a, 1 at b); 0 when the segment's squared length is under
+ * 1e-6 (verified arithmetic). */
 #include "gameplay.h"
 #include "system.h"
 

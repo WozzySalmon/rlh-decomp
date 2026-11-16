@@ -1,4 +1,5 @@
-/* static_set 0x1ba050: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since each corner pair is one 8-byte struct copy (ldl/ldr then sdl/sdr) and the scalars are stored strength then mode).
+/* static_set 0x1ba050: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since each corner pair is
+ * one 8-byte struct copy (ldl/ldr then sdl/sdr) and the scalars are stored strength then mode).
  * Stores the screen static's id, its two corners
  * (x, y of each), the int c and the strength. */
 #include "screenfx.h"

@@ -1,4 +1,6 @@
-/* egg_spawner_launch 0x12de40: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 103 words, original 103; only the message word's 18: the original materialises it in a2, ours in v0; the flag registers now match (the original ORs the flags in a1 with the constant in a0))
+/* egg_spawner_launch 0x12de40: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 103 words, original 103;
+ * only the message word's 18: the original materialises it in a2, ours in v0; the flag registers now match (the
+ * original ORs the flags in a1 with the constant in a0))
  * Launches an egg from an egg spawner into a launch slot (verified: disassembly; roles inferred). Makes the actor
  * the spawner's declaration (data +0x1c) describes, at the spawner's joint 2 (or its position / its attachment's),
  * with the spawner's matrix; starts clip 20 (play once), remembers it in the spawner's data (+0x24), hides it and

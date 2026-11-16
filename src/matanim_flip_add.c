@@ -1,4 +1,6 @@
-/* matanim_flip_add 0x14fe80: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the 16 raster words are copied by index (dst[j] = src[j], which makes the loop's two pointer copies), the rasters pointer is formed from the section offset + 4 before the table base is added, and dst is stepped before f).
+/* matanim_flip_add 0x14fe80: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the 16 raster
+ * words are copied by index (dst[j] = src[j], which makes the loop's two pointer copies), the rasters pointer is
+ * formed from the section offset + 4 before the table base is added, and dst is stepped before f).
  * Copies a texture-flip entry into the first free entry (texture 0) of the
  * section's matanim_flips table; 1 on success, 0 when the section's 16 are all in use (verified from the words: the
  * word at +0x4c, the texture, the bytes at +0x51, +0x50 and +0x44, the period, and the 16 raster words). The search

@@ -1,4 +1,9 @@
-/* impact_random_perpendicular_pair 0x1c2db8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since both VU0 normalises are inlined over one 16-byte buffer (a Slot pair: the random vector, then the buffer) whose y/z are reached through a pointer pinned to s2 and made opaque by an empty asm after the loop, with b's y/z read into locals before the copies, and len2 computed after a's stores). Two unit vectors a and b perpendicular to `axis` and to each other: a = axis x (a random vector), b = axis x a; both normalised on VU0. */
+/* impact_random_perpendicular_pair 0x1c2db8: byte for byte the original's (match_check.py: MATCH, 2026-11-14,
+ * since both VU0 normalises are inlined over one 16-byte buffer (a Slot pair: the random vector, then the buffer)
+ * whose y/z are reached through a pointer pinned to s2 and made opaque by an empty asm after the loop, with b's
+ * y/z read into locals before the copies, and len2 computed after a's stores).
+ * Two unit vectors a and b perpendicular to `axis` and to each other: a = axis x (a random vector), b = axis x a;
+ * both normalised on VU0. */
 #include "fx.h"
 #include "system.h"
 

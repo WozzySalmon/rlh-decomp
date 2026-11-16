@@ -1,4 +1,6 @@
-/* tweaker_value_for_name 0x1e0e40: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The value of the first entry whose name equals `name` (strcasecmp) in name table 0 to 7 (attack types: the index), -1 when none or the table is above 7 (verified from the words; table roles inferred). */
+/* tweaker_value_for_name 0x1e0e40: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The value of the first entry whose name equals `name` (strcasecmp) in name table 0 to 7 (attack types: the
+ * index), -1 when none or the table is above 7 (verified from the words; table roles inferred). */
 #include "creature.h"
 #include "system.h"
 

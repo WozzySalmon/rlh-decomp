@@ -1,4 +1,6 @@
-/* creature_muzzle_position 0x1195e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the a3 copy of the type is a statement of its own right after the load, not an assignment inside the 31 test, so GCC schedules it into the 55 test's delay slot).
+/* creature_muzzle_position 0x1195e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the a3
+ * copy of the type is a statement of its own right after the load, not an assignment inside the 31 test, so GCC
+ * schedules it into the 55 test's delay slot).
  * Writes the creature's muzzle world position to `out`: types 31, and 28
  * with model 92, ask their held weapon (message 126) unless `alt`;
  * otherwise a model frame by the type (bone 2 for 55 and 56, 3000 then

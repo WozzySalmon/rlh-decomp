@@ -1,4 +1,5 @@
-/* clip_table_free_group 0x19bda0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). frees every clip registry entry that belongs to the model group's animation set (the
+/* clip_table_free_group 0x19bda0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * frees every clip registry entry that belongs to the model group's animation set (the
  * low 16 bits of the key are the set; verified): destroys its animation when it has one and its size is set, clears the
  * entry's animation and key, and, if the last used entry (clip_table_last) was among them, trims the table. */
 #include "anim.h"

@@ -1,4 +1,5 @@
-/* vec2_rotate_toward 0x1e1fb8: turns v about y toward the direction of target (both flattened to xz and normalised on VU0) by at most max_angle; returns the signed angle turned. */
+/* vec2_rotate_toward 0x1e1fb8: turns v about y toward the direction of target (both flattened to xz and normalised
+ * on VU0) by at most max_angle; returns the signed angle turned. */
 #include "water.h"
 
 /* vrsqrt on VU0: v scaled by 1/sqrt(x*x+y*y+z*z) (verified). */

@@ -1,4 +1,5 @@
-/* automap_page_draw 0x16a858: the automap page: its models and labels (all bright), dithering back on, the UI camera
+/* automap_page_draw 0x16a858: the automap page: its models and labels (all bright), dithering back on, the UI
+ * camera
  * ended, then the map itself (screen22_draw) (verified from the disassembly). */
 #include "ui_draw.h"
 #include "ingame_menu.h"

@@ -1,4 +1,6 @@
-/* scriptent_update_common 0x102748: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0 distance copies its two operands into one aligned float[8] through a pinned pointer, so the caller's position copies are read back from their slots, and the caller's armour record goes through a local pointer).
+/* scriptent_update_common 0x102748: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0
+ * distance copies its two operands into one aligned float[8] through a pinned pointer, so the caller's position
+ * copies are read back from their slots, and the caller's armour record goes through a local pointer).
  * The common update of the script
  * entities that need no use message (needs_use clear): when armed (state 1)
  * and its flags allow, and either it has no range or the controlled actor

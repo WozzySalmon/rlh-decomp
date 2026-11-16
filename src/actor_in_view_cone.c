@@ -1,4 +1,7 @@
-/* actor_in_view_cone 0x1966b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is its sibling actor_point_in_facing_cone's shape (the forward vector set in both arms of the attach test and volatile, the dead y store kept by zeroing y after z, the clamp as a ternary into cosv, the x read pinned to f1) with the target attach read made volatile so the scheduler leaves that load after the forward copies).
+/* actor_in_view_cone 0x1966b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is its
+ * sibling actor_point_in_facing_cone's shape (the forward vector set in both arms of the attach test and volatile,
+ * the dead y store kept by zeroing y after z, the clamp as a ternary into cosv, the x read pinned to f1) with the
+ * target attach read made volatile so the scheduler leaves that load after the forward copies).
  * Whether `target` lies within a cone of
  * `angle` degrees (full angle; 360 or more always passes) around the
  * viewer's forward axis, judged flat on the floor plane (by the cosine

@@ -1,4 +1,12 @@
-/* anim_compress_keys 0x1d2ff0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written). A compressed copy of a loaded animation: a new animation of scheme 2 (24-byte keys, in memory layer 10) with the same key count, flags and duration, in which each key's time and previous-key link are copied, its rotation is packed to 16 bits (x16384) and its translation to 16 bits (x1024); the previous-key pointer is turned into the same index in the new array, and is 0 when the index is below 0 or above the count. Returns the new animation (verified from the words; the roles are inferred). The loop's bound and the index test read the source animation's count from memory each time (verified: the original's loop keeps a copy of it that it refreshes, which only a memory read in the loop makes). The source and destination key pointers are taken in that order (in the other order the two pointer copies before the loop come out swapped). */
+/* anim_compress_keys 0x1d2ff0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
+ * A compressed copy of a loaded animation: a new animation of scheme 2 (24-byte keys, in memory layer 10) with the
+ * same key count, flags and duration, in which each key's time and previous-key link are copied, its rotation is
+ * packed to 16 bits (x16384) and its translation to 16 bits (x1024); the previous-key pointer is turned into the
+ * same index in the new array, and is 0 when the index is below 0 or above the count. Returns the new animation
+ * (verified from the words; the roles are inferred). The loop's bound and the index test read the source
+ * animation's count from memory each time (verified: the original's loop keeps a copy of it that it refreshes,
+ * which only a memory read in the loop makes). The source and destination key pointers are taken in that order (in
+ * the other order the two pointer copies before the loop come out swapped). */
 #include "animkey.h"
 #include "mem.h"
 #include "renderware.h"

@@ -1,4 +1,6 @@
-/* sound_occlusion_update 0x15de38: every occlusion_interval updates asks the tester whether the voice is hidden, and starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a state-4 voice fades, any other jumps; steps the fade one tick; counts the update. */
+/* sound_occlusion_update 0x15de38: every occlusion_interval updates asks the tester whether the voice is hidden,
+ * and starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a
+ * state-4 voice fades, any other jumps; steps the fade one tick; counts the update. */
 #include "sound.h"
 
 void sound_occlusion_update(SoundVoice *v)

@@ -1,4 +1,6 @@
-/* anim_clip_bind 0x19be90: byte for byte the original's (match_check.py: MATCH, 2026-11-12, three separate locals for the mode word (the first and third blocks' in $4, the crossfade-bind one in $5) and the clip arms in the original's order).
+/* anim_clip_bind 0x19be90: byte for byte the original's (match_check.py: MATCH, 2026-11-12, three separate locals
+ * for the mode word (the first and third blocks' in $4, the crossfade-bind one in $5) and the clip arms in the
+ * original's order).
  * Binds the record's clip (+0x10) to its
  * interpolator and sets the start time by the mode: a crossfade from the
  * playing clip, or a fresh start at 0, the end, the loop frame, the

@@ -1,4 +1,11 @@
-/* actor_light_slot_setup 0x129218: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the matrix copy goes through an 8-byte-aligned struct (long align8[0]), the slot fields are written out per use as actor_light_slots[slot], the light-kind pointer is built as the slot-0 field address plus slot*24, the kind's data pointer is set after the matrix copy, and the no-light return 0 is after the if (light) block). Puts a Light actor's light into one of the shared slots: moves the slot's frame to the actor's matrix, sets the radius / cone of the RenderWare light of its type, enables it, mixes its colour (phase intensity, dim colour, minimum brightness) times the tint, records the packed colour in the actor, and returns intensity x luminance (0 when the slot has no light of that type). */
+/* actor_light_slot_setup 0x129218: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * matrix copy goes through an 8-byte-aligned struct (long align8[0]), the slot fields are written out per use as
+ * actor_light_slots[slot], the light-kind pointer is built as the slot-0 field address plus slot*24, the kind's
+ * data pointer is set after the matrix copy, and the no-light return 0 is after the if (light) block).
+ * Puts a Light actor's light into one of the shared slots: moves the slot's frame to the actor's matrix, sets the
+ * radius / cone of the RenderWare light of its type, enables it, mixes its colour (phase intensity, dim colour,
+ * minimum brightness) times the tint, records the packed colour in the actor, and returns intensity x luminance (0
+ * when the slot has no light of that type). */
 #include "light.h"
 #include "attach.h"
 #include "renderware.h"

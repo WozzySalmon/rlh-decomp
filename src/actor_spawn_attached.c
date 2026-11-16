@@ -1,4 +1,6 @@
-/* actor_spawn_attached 0x1933d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Makes an actor of kind 0x11 (type 0, data `record`) at the parent's position and orientation (those of its attachment when it has one), attaches it to the parent and returns it (verified). */
+/* actor_spawn_attached 0x1933d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Makes an actor of kind 0x11 (type 0, data `record`) at the parent's position and orientation (those of its
+ * attachment when it has one), attaches it to the parent and returns it (verified). */
 #include "actor.h"
 #include "actor_create.h"
 #include "attach.h"

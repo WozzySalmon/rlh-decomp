@@ -1,4 +1,7 @@
-/* body_head_world_test_alt 0x1a7140: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 59 words, original 59; the same arithmetic as body_head_world_test with a debug draw at the end, but the original loads the frame's position through one pointer (`addiu v1,v0,48`) before the first load and interleaves the loads with the subtractions differently).
+/* body_head_world_test_alt 0x1a7140: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 59 words, original
+ * 59; the same arithmetic as body_head_world_test with a debug draw at the end, but the original loads the frame's
+ * position through one pointer (`addiu v1,v0,48`) before the first load and interleaves the loads with the
+ * subtractions differently).
  *
  * Debug twin of body_head_world_test: takes the head joint's (node 1001) world position, the offset from the body frame's position scaled to length 0.1 (vu0_sqrt), and draws a white sphere of radius 0.15 at joint + offset (debug_draw_sphere_white) instead of testing (verified: the words). */
 #include "collision.h"

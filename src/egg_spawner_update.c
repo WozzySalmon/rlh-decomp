@@ -1,4 +1,8 @@
-/* egg_spawner_update 0x12e220: UNCHECKED (match_check.py: NO MATCH, 48 words differ, ours 135 words, original 135; the state machine, the prologue and the tail are the original's words; what still differs is the throw block: the original holds dir.x in f1 and dir.z in f2 (ours the other way round), stores aim.y and aim.z through the buffer's address register v0 and so reloads dir.z from its stack slot for aim.z, where ours stores them by stack offset from the registers)
+/* egg_spawner_update 0x12e220: UNCHECKED (match_check.py: NO MATCH, 48 words differ, ours 135 words, original 135;
+ * the state machine, the prologue and the tail are the original's words; what still differs is the throw block:
+ * the original holds dir.x in f1 and dir.z in f2 (ours the other way round), stores aim.y and aim.z through the
+ * buffer's address register v0 and so reloads dir.z from its stack slot for aim.z, where ours stores them by stack
+ * offset from the registers)
  * Egg spawner state machine (verified: disassembly; roles inferred). The first registered spawner runs
  * egg_spawner_manager each update. State 2 waits for the spawner's clip to finish, then goes to state 3. In state 3,
  * once it holds an egg (data +0x24), it throws it: the egg is sent message 0x6d with the point 3 units from the

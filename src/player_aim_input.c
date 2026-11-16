@@ -1,4 +1,6 @@
-/* player_aim_input 0x13e2a8: the player's aiming state each update: keeps or drops the lock target, moves toward it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the upper-body machine. */
+/* player_aim_input 0x13e2a8: the player's aiming state each update: keeps or drops the lock target, moves toward
+ * it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the
+ * upper-body machine. */
 #include "player.h"
 #include "screen.h"
 

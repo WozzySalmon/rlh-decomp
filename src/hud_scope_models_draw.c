@@ -1,4 +1,5 @@
-/* hud_scope_models_draw 0x170a48: byte for byte the original's (match_check.py: MATCH, 2026-11-08). one-time setup for the scope HUD: walks the atomics of the scope model (record 372) and files each by the
+/* hud_scope_models_draw 0x170a48: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * one-time setup for the scope HUD: walks the atomics of the scope model (record 372) and files each by the
  * name of its first material: "BearingMat<n>" (n = 1 to 12; the signed test lets n below 1 through) into scope_bearing_materials, and the atomic's geometry
  * always into scope_bearing_geometry; "PowerMat<n>" (1 to 8, unsigned test) into scope_power_materials, geometry into scope_power_geometry; "CenterRingMat" into
  * scope_ring_geometry and scope_ring_material; "Transparent" and "Opaque" keep the material's colour (+4) in scope_transparent_colour and

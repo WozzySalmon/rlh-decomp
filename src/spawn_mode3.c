@@ -1,4 +1,8 @@
-/* spawn_mode3 0x1034f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the rotation index written inline as decl[(i + k) % 4] in both places, so the compiler's own temporary is tied in place (the modulo chain in a0/v0) where a named variable got its own register; spawn_copy's result through a copy local (as spawn_mode1), the actor test as an int compare so loop2's two -1 tests share one constant and the store's pointer -1 another, the k loop a do-while with break, and the delay path a goto to loop2's shared return).
+/* spawn_mode3 0x1034f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the rotation index
+ * written inline as decl[(i + k) % 4] in both places, so the compiler's own temporary is tied in place (the modulo
+ * chain in a0/v0) where a named variable got its own register; spawn_copy's result through a copy local (as
+ * spawn_mode1), the actor test as an int compare so loop2's two -1 tests share one constant and the store's
+ * pointer -1 another, the k loop a do-while with break, and the delay path a goto to loop2's shared return).
  * Spawner mode 3, one creature at a time in turn.
  * Each slot holding a real actor (signed pointer above 0) whose creature
  * is gone (spawn_copy_dead, corpses counted) is emptied; the next slot

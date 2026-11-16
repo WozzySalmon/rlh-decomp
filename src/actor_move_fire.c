@@ -1,4 +1,7 @@
-/* actor_move_fire 0x102008: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind record is one base (ACTOR_DATA) for both actors, the position copies member by member, the matrix copy goes through an 8-aligned twin of RwMatrix (ld/sd), the probe's y is a float local (lives in $f20 across the call), and the skip test is ok = 1; if (kind 9 or 0x36) { if (decl != -1) ok = 0; }).
+/* actor_move_fire 0x102008: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind record
+ * is one base (ACTOR_DATA) for both actors, the position copies member by member, the matrix copy goes through an
+ * 8-aligned twin of RwMatrix (ld/sd), the probe's y is a float local (lives in $f20 across the call), and the skip
+ * test is ok = 1; if (kind 9 or 0x36) { if (decl != -1) ok = 0; }).
  * The actor mover fires: moves the actor named
  * by actor +0x1a0 to this entity's position (message 0x2e) and matrix
  * (0x2f), puts it in this entity's world section (or finds the section

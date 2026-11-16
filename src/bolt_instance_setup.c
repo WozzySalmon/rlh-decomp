@@ -1,4 +1,7 @@
-/* bolt_instance_setup 0x185628: UNCHECKED (match_check.py: NO MATCH, 106 word(s) differ, ours 90 words, original 106; the original's loop keeps a base, a +4 and a +12 pointer per 16-byte array where ours keeps one walked pointer, and it holds object in s0 and the pool's page in s1; the rows below say why the C must walk the end array).
+/* bolt_instance_setup 0x185628: UNCHECKED (match_check.py: NO MATCH, 106 word(s) differ, ours 90 words, original
+ * 106; the original's loop keeps a base, a +4 and a +12 pointer per 16-byte array where ours keeps one walked
+ * pointer, and it holds object in s0 and the pool's page in s1; the rows below say why the C must walk the end
+ * array).
    Instance callback for bolts: for each of the node's bolt count, from the draw list on, writes the bolt's core and edge colours (alpha scaled by the life left), start and end points, random value, jitter, shape, step base and scaled half width into the pipeline's arrays; a bolt at the end of the list is repeated for any further entries; the draw list is left at the last bolt used; returns 1 (verified). */
 #include "bolt.h"
 

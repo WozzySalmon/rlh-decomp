@@ -1,4 +1,7 @@
-/* particle_trail_emit 0x1c3e80: adds `count` particles to the trail burst `handle` along one update (1/30 s): each starts where the moving point is at its fraction of the step (position and velocity advanced by the acceleration), with a random velocity across the direction of travel scaled by its length, a random spin and the trail colour range's start colour. */
+/* particle_trail_emit 0x1c3e80: adds `count` particles to the trail burst `handle` along one update (1/30 s): each
+ * starts where the moving point is at its fraction of the step (position and velocity advanced by the
+ * acceleration), with a random velocity across the direction of travel scaled by its length, a random spin and the
+ * trail colour range's start colour. */
 #include "ammo.h"
 #include "burst.h"
 #include "rand.h"

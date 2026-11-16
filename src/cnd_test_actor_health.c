@@ -1,4 +1,5 @@
-/* cnd_test_actor_health 0x1c8680: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is written unrolled with a zeroed local t and a separate copy u passed to cnd_combine).
+/* cnd_test_actor_health 0x1c8680: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is
+ * written unrolled with a zeroed local t and a separate copy u passed to cnd_combine).
  * The actor-health condition. Six terms from
  * cnd_eval_health(actor, args[2 + 3i], args[3 + 3i]), the words +4 of each
  * triple the operator joining it to the next, combined by cnd_combine;

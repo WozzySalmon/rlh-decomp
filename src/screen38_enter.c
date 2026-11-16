@@ -1,4 +1,6 @@
-/* screen38_enter 0x17b588: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Unless the message box's third field is set, starts the screen tint (black_tint over 10 updates, hold 1); then starts menu model 0x143's clip (verified from the words). */
+/* screen38_enter 0x17b588: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Unless the message box's third field is set, starts the screen tint (black_tint over 10 updates, hold 1); then
+ * starts menu model 0x143's clip (verified from the words). */
 #include "screen.h"
 #include "message_box.h"
 

@@ -1,4 +1,5 @@
-/* footprint_add 0x1b26e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the permuter's pos.x/pos.z copies and pins on the two products).
+/* footprint_add 0x1b26e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the permuter's
+ * pos.x/pos.z copies and pins on the two products).
  * Adds one footprint to a trail: at the creature's foot joint (0x400, or 0x436 when `data` is nonzero) it fills
  * the next print's six vertices (two triangles) with the foot's position and orientation, the colour scaled by
  * the trail's wetness and the texture half for the foot, records the print's strength and advances the trail's

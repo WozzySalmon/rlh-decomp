@@ -1,4 +1,14 @@
-/* actor_find_by_route 0x197ce8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each distance is the file's v[8] inline with its first vector pinned where the original has it (v0, and a0 at the node leg), the points copied into function-scope RwV3d locals, one pointer local per leg, and count=0 after the start-node test). Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are taken) the one nearest to `actor` along the path graph, or 0. Each candidate is represented by its nearest path node (actor_nearest_path_node_toward); the search runs from the actor's own node (path_nearest_of_wrapper, which leaves the route length in *distance). With a `distance` pointer it ends as the route length plus the straight legs from the actor to its node and from the candidate's node to the candidate. The original first compares the start node with candidate_nodes[count] (one past the last candidate: a stale entry, in effect a bug); when equal it stores the straight actor-to-candidate distance instead (verified from the disassembly; kept as is). */
+/* actor_find_by_route 0x197ce8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each
+ * distance is the file's v[8] inline with its first vector pinned where the original has it (v0, and a0 at the
+ * node leg), the points copied into function-scope RwV3d locals, one pointer local per leg, and count=0 after the
+ * start-node test).
+ * Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are taken) the one nearest to
+ * `actor` along the path graph, or 0. Each candidate is represented by its nearest path node
+ * (actor_nearest_path_node_toward); the search runs from the actor's own node (path_nearest_of_wrapper, which
+ * leaves the route length in *distance). With a `distance` pointer it ends as the route length plus the straight
+ * legs from the actor to its node and from the candidate's node to the candidate. The original first compares the
+ * start node with candidate_nodes[count] (one past the last candidate: a stale entry, in effect a bug); when equal
+ * it stores the straight actor-to-candidate distance instead (verified from the disassembly; kept as is). */
 #include "path.h"
 
 /* The VU0 distance as this file inlines it (verified: the words are the original's): one 16-byte-aligned

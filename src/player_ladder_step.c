@@ -1,4 +1,5 @@
-/* player_ladder_step 0x139c40: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data block at +0x168 through its own pointer, the way the original keeps it in s1).
+/* player_ladder_step 0x139c40: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data block at
+ * +0x168 through its own pointer, the way the original keeps it in s1).
  * While the ladder clip plays (0xd0), counts the ladder timer down; while it is
  * still above 0 it keeps the climb clip going (mode 0x1006 with anim mode bit 2, else 0x42) and sets state
  * 0x10, otherwise it gives gravity back and returns to the previous state (verified from the words). */

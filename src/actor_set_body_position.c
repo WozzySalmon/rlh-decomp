@@ -1,4 +1,8 @@
-/* actor_set_body_position 0x194b10: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's data base is read through one pointer, the position is stored through a pointer, the up axis's x is read in each arm, the axis and position are copied member by member, and three compiler nudges: a $f1 pin for the axis x, a memory barrier after the axis copy (the original reloads it from the stack) and one after the position call (copy before the reload)).
+/* actor_set_body_position 0x194b10: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * kind's data base is read through one pointer, the position is stored through a pointer, the up axis's x is read
+ * in each arm, the axis and position are copied member by member, and three compiler nudges: a $f1 pin for the
+ * axis x, a memory barrier after the axis copy (the original reloads it from the stack) and one after the position
+ * call (copy before the reload)).
  * Puts the actor at `to`, flags it moved,
  * re-links its grid cell and finds the world section of its mid-height
  * point (position plus half its height along its up axis) (inferred). */

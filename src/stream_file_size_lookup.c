@@ -1,4 +1,6 @@
-/* stream_file_size_lookup 0x1d93e0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written). Looks the file `name` up on the disc and returns its size in bytes. The search is skipped when the same path was searched last; the record is kept in stream_read (verified from the words; the roles are inferred). */
+/* stream_file_size_lookup 0x1d93e0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
+ * Looks the file `name` up on the disc and returns its size in bytes. The search is skipped when the same path was
+ * searched last; the record is kept in stream_read (verified from the words; the roles are inferred). */
 #include "stream.h"
 #include "system.h"
 #include "movie.h"

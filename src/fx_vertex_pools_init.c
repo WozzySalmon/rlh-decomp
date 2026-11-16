@@ -1,4 +1,7 @@
-/* fx_vertex_pools_init 0x18a4e8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 40 words, original 40; the two are a scheduling tie at the top: the original has the node pool's lui before addiu v0,v1,17920 and addiu a1,zero,998 after it, ours puts the li first; tried the statement and declaration orders in the results file, none moved it).
+/* fx_vertex_pools_init 0x18a4e8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 40 words, original 40;
+ * the two are a scheduling tie at the top: the original has the node pool's lui before addiu v0,v1,17920 and addiu
+ * a1,zero,998 after it, ours puts the li first; tried the statement and declaration orders in the results file,
+ * none moved it).
  * Chains the 1000 polygon records and the 100 tree nodes into their free lists (each record's next field points at the following one, the last at none), and zeroes the two in-use counts (verified from the words; the counts are floats: the chained assignment is what gives the original's mtc1 + swc1 pair). The loops use a link pointer and a next pointer (verified: the original steps two pointers).
  * The last polygon's link is written through a pointer built from the pool's address held in a local (verified: that is what makes GCC build the whole +0x1c51c offset in a register -- lui 0x1, ori 0xc51c, addu -- as the original does, instead of splitting it into a register part and a store offset); the records' links are at +0x70 and the nodes' at +0x18. */
 #include "bsp.h"

@@ -1,4 +1,5 @@
-/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 130 words differ, ours 165 words, original 165; the
+/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 130 words differ, ours 165 words, original 165;
+ * the
  * words, constants and calls are the original's, but the schedule and registers still differ: the early return's
  * epilogue load is duplicated into the branch's delay slot (the original fills it with the frame argument move), the
  * forward vector's first float is in $f0 where the original uses $f1, the negated right vector's three loads and its

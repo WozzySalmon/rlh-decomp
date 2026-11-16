@@ -1,4 +1,5 @@
-/* ingame_menu_poll 0x172af0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)).
+/* ingame_menu_poll 0x172af0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
  * If the in-game menu was requested, opens it,
  * clears the request and the pressed buttons and returns 1, else 0 (verified). */
 #include "screen.h"

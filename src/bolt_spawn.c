@@ -1,4 +1,8 @@
-/* bolt_spawn 0x185c58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since bolt->random is assigned before bolt->age and the pool address is marked used in a0 so the allocator keeps it in a1 as the original does). Takes a bolt from the free list, links it at the head of the active list, stamps it with a new generation and a random 0..1, and returns its handle (0 when none are free). */
+/* bolt_spawn 0x185c58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since bolt->random is
+ * assigned before bolt->age and the pool address is marked used in a0 so the allocator keeps it in a1 as the
+ * original does).
+ * Takes a bolt from the free list, links it at the head of the active list, stamps it with a new generation and a
+ * random 0..1, and returns its handle (0 when none are free). */
 #include "bolt.h"
 #include "system.h"
 

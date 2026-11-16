@@ -1,4 +1,5 @@
-/* spline_walker_init 0x1d73b8: sets a walker on a spline at parameter `from`, with a target point and radius to find. */
+/* spline_walker_init 0x1d73b8: sets a walker on a spline at parameter `from`, with a target point and radius to
+ * find. */
 #include "spline.h"
 
 void spline_walker_init(SplineWalker *w, Spline *spline, RwV3d *target, float from, float radius)

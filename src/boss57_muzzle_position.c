@@ -1,4 +1,6 @@
-/* boss57_muzzle_position 0x107708: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the no-animation and weapon paths share a second copy of the fallback reached by a label, the type and the creature's kind record are read where the original reads them, and out sits in s1 by a pin).
+/* boss57_muzzle_position 0x107708: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
+ * no-animation and weapon paths share a second copy of the fallback reached by a label, the type and the
+ * creature's kind record are read where the original reads them, and out sits in s1 by a pin).
  * The boss's muzzle world position into
  * `out`, as creature_muzzle_position but with only the 31 / 28-model-92
  * (weapon message 126), 26 (frames 3000, 1001) and default (3001 / 3002 by

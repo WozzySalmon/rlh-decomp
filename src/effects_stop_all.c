@@ -1,4 +1,6 @@
-/* effects_stop_all 0x17d1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Walks the active effect list and stops every effect with its particles (effect_stop with particles_too 1), then empties the list (verified from the words). */
+/* effects_stop_all 0x17d1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Walks the active effect list and stops every effect with its particles (effect_stop with particles_too 1), then
+ * empties the list (verified from the words). */
 #include "effect.h"
 #include "level.h"
 

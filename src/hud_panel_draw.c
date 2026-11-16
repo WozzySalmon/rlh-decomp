@@ -1,4 +1,6 @@
-/* hud_panel_draw 0x173d88: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the page test is one else ('page > 0 && page < 4' sets shown), so fade is assigned once and wins the allocator's third slot; journal_state_flag is the file's own gp-relative data).
+/* hud_panel_draw 0x173d88: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the page test is one
+ * else ('page > 0 && page < 4' sets shown), so fade is assigned once and wins the allocator's third slot;
+ * journal_state_flag is the file's own gp-relative data).
  * Draws the HUD's panels for the player while he
  * lives and no level change is pending: the email icon, then the health
  * frame, armour, health and weapon while the panels are faded in

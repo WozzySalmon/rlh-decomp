@@ -1,4 +1,5 @@
-/* level_choice 0x1b68e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, card_get's body written out in the file with its vtable pinned to $3, the original's register, as screen58_input's does).
+/* level_choice 0x1b68e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, card_get's body written
+ * out in the file with its vtable pinned to $3, the original's register, as screen58_input's does).
  * Edits the front-end level file name of state 0
  * (the character 5 from the end of "lvl/Front_0?.psx") to '1', '2' or '3'
  * by how far the memory card's saves have progressed: progress 5-7 is '2',

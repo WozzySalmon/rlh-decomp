@@ -1,4 +1,9 @@
-/* goal_list_draw 0x1797d0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 72 words, original 72; the register choice of the constant -1 and two temporaries). Draws the goals page: from the first shown row (journal_goals_first_row) up to row 29, each row whose bit 2n of the goals bit-pairs (journal_goals) is set, as the chapter's goal text n (string_lookup of the current game state's table) in one of two colours by bit 2n+1, at the clip box (60, 175) to (300, 595) (verified from the disassembly; the bit roles are inferred). */
+/* goal_list_draw 0x1797d0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 72 words, original 72; the
+ * register choice of the constant -1 and two temporaries).
+ * Draws the goals page: from the first shown row (journal_goals_first_row) up to row 29, each row whose bit 2n of
+ * the goals bit-pairs (journal_goals) is set, as the chapter's goal text n (string_lookup of the current game
+ * state's table) in one of two colours by bit 2n+1, at the clip box (60, 175) to (300, 595) (verified from the
+ * disassembly; the bit roles are inferred). */
 #include "journal.h"
 #include "ui_draw.h"
 #include "strings.h"

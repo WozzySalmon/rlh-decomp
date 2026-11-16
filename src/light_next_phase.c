@@ -1,4 +1,5 @@
-/* light_next_phase 0x1276e0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/light_next_phase.c)).
+/* light_next_phase 0x1276e0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/light_next_phase.c)).
  * The light's next animation phase after phase 0
  * (its start phase): 1->2->3->4->1, skipping phases whose length is 0; stops at the start phase. */
 #include "light.h"

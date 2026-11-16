@@ -1,4 +1,6 @@
-/* iris_door_contact 0x1b5c28: an actor touching an iris door (closed, or open with a nonzero word 29 and not a kind-7 actor): if its body's radius reaches the door's plane and it moved across it since its last position, puts it at the bounce point (inferred). */
+/* iris_door_contact 0x1b5c28: an actor touching an iris door (closed, or open with a nonzero word 29 and not a
+ * kind-7 actor): if its body's radius reaches the door's plane and it moved across it since its last position,
+ * puts it at the bounce point (inferred). */
 #include "iris_door.h"
 #include "system.h"
 #include "maths.h"

@@ -1,4 +1,6 @@
-/* actor_grid_remove 0x195958: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty asm ("=r"(cur) : "0"(n)) makes cur a separate register holding n, so the tests read n and the load reads cur (a compiler nudge)).
+/* actor_grid_remove 0x195958: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty asm
+ * ("=r"(cur) : "0"(n)) makes cur a separate register holding n, so the tests read n and the load reads cur (a
+ * compiler nudge)).
  * Takes an actor out of the chain of its grid
  * cell (as the original walks it, including its early outs). */
 #include "grid.h"

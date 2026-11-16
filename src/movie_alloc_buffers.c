@@ -1,4 +1,5 @@
-/* movie_alloc_buffers 0x1581a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, from the permuter's try: the carve steps read through a pointer to q, and the empty asm after the memset).
+/* movie_alloc_buffers 0x1581a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, from the
+ * permuter's try: the carve steps read through a pointer to q, and the empty asm after the memset).
  * Empties RenderWare's resource arena and takes one 0x447000-byte entry (verified); when that fails, shows
  * "PlayMovie Error: RW Arena failed allocation" and goes on (verified). Clears the entry, then carves it into
  * the movie's frame images, frame records and work areas, each piece 64-aligned, kept in the movie.h globals;

@@ -1,4 +1,6 @@
-/* segment_param_xz 0x1d3758: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Where a point projects along the segment start -> end in the XZ plane, as a fraction (0 to 1 on the segment; 0 when the segment's squared length is under 1e-6) (verified from the words). */
+/* segment_param_xz 0x1d3758: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Where a point projects along the segment start -> end in the XZ plane, as a fraction (0 to 1 on the segment; 0
+ * when the segment's squared length is under 1e-6) (verified from the words). */
 #include "lightning.h"
 #include "system.h"
 

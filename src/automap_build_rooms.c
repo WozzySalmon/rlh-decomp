@@ -1,4 +1,9 @@
-/* automap_build_rooms 0x1660e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). For each loaded floor: frees its old rooms and parts buffers, counts the geometry's meshes (automap_mesh_count), allocates the parts (4 bytes per mesh) and rooms (8 bytes per material) buffers, then makes a room for every material whose name ends in "_floor" (warns about unlabelled ones): a room for a name seen before copies that room's part range; a new one collects its rim parts with automap_room_mesh_match and warns when it finds none. The rooms buffer is shrunk to the rooms made at the end (verified: disassembly; the port's note). */
+/* automap_build_rooms 0x1660e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * For each loaded floor: frees its old rooms and parts buffers, counts the geometry's meshes (automap_mesh_count),
+ * allocates the parts (4 bytes per mesh) and rooms (8 bytes per material) buffers, then makes a room for every
+ * material whose name ends in "_floor" (warns about unlabelled ones): a room for a name seen before copies that
+ * room's part range; a new one collects its rim parts with automap_room_mesh_match and warns when it finds none.
+ * The rooms buffer is shrunk to the rooms made at the end (verified: disassembly; the port's note). */
 #include "automap.h"
 #include "model.h"
 #include "system.h"

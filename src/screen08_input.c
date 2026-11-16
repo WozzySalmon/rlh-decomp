@@ -1,4 +1,6 @@
-/* screen08_input 0x1704d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Input for the debug level-select screen (screen 8). While a request is pending (debug_menu_state: 1 start, 2 cancel,
+/* screen08_input 0x1704d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Input for the debug level-select screen (screen 8). While a request is pending (debug_menu_state: 1 start, 2
+ * cancel,
  * 3 a variant of start that no code here sets) and the banner fade is over: sub-mode 0; for 1 and 3 pops to the game, requests the chosen
  * level, sets the load mode (2 for state 3, else 1) and the controlled actor's hit points to 300; otherwise pops the screen; then the request
  * is cleared. Then reads the pad: bit 0x40 starts (state 1) and bits 0x800, 0x100 and 0x10 cancel (state 2), each closing the banner panel's

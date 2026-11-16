@@ -1,4 +1,11 @@
-/* path_step_walk 0x199500: byte for byte the original's (match_check.py: MATCH, 2026-11-13, r153's shape with r158's nudge from path_step_run: the fourth local vector read back, the velocity base pointer with volatile zero stores, an empty asm holding return 0's set at the block's end). Walks the actor toward a path node (at the actor's own height; the same as path_step_run but for the walk clip, no x3 and the walk speed in the stats-less case). Within `radius` returns 1 (zeroing the velocity if the stats' turn rate is under 1e-6). Further away: with a turn rate it turns at rate x speed ramp, raises the ramp, and runs the walk clip (0x29) by min(top speed, distance); without one it sets the velocity straight at the node, top speed per second (verified). Returns 0 while still going. */
+/* path_step_walk 0x199500: byte for byte the original's (match_check.py: MATCH, 2026-11-13, r153's shape with
+ * r158's nudge from path_step_run: the fourth local vector read back, the velocity base pointer with volatile zero
+ * stores, an empty asm holding return 0's set at the block's end).
+ * Walks the actor toward a path node (at the actor's own height; the same as path_step_run but for the walk clip,
+ * no x3 and the walk speed in the stats-less case). Within `radius` returns 1 (zeroing the velocity if the stats'
+ * turn rate is under 1e-6). Further away: with a turn rate it turns at rate x speed ramp, raises the ramp, and
+ * runs the walk clip (0x29) by min(top speed, distance); without one it sets the velocity straight at the node,
+ * top speed per second (verified). Returns 0 while still going. */
 #include "npc.h"
 #include "attach.h"
 

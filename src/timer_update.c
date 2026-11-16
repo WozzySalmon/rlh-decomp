@@ -1,4 +1,6 @@
-/* timer_update 0x105000: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Goes idle unless its first two triggers are set and its third is clear, then the common scripted-entity update. */
+/* timer_update 0x105000: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Goes idle unless its first two triggers are set and its third is clear, then the common scripted-entity update.
+ */
 #include "timer.h"
 #include "scriptent.h"
 

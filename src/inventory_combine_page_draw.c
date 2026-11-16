@@ -1,4 +1,6 @@
-/* inventory_combine_page_draw 0x176840: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the two combine flags are the file's own gp-relative data (OWN), and the tall-part scale is one local set to 0.025 then 0.05 and stored once, which gives the original's branch-likely).
+/* inventory_combine_page_draw 0x176840: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * two combine flags are the file's own gp-relative data (OWN), and the tall-part scale is one local set to 0.025
+ * then 0.05 and stored once, which gives the original's branch-likely).
  * Draws the combine page after its
  * models: the item list rows, the draw message 0x24 to each part chosen
  * (stacked down the page, bigger when the part is tall), and the refusal

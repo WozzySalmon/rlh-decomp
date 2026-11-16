@@ -1,4 +1,7 @@
-/* screen_push_enter 0x16ef78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)). Pushes a screen with its exit/enter calls; a nonzero second argument pauses the sounds but the ambience (verified). */
+/* screen_push_enter 0x16ef78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
+ * Pushes a screen with its exit/enter calls; a nonzero second argument pauses the sounds but the ambience
+ * (verified). */
 #include "screen.h"
 #include "sound.h"
 OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original (own_fix.py) */

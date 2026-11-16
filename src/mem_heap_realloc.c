@@ -1,4 +1,5 @@
-/* mem_heap_realloc 0x1bb150: byte for byte the original's (match_check.py: MATCH, 2026-11-09). It passes mem_find_free_block's unread fourth argument, 0, as the original does.
+/* mem_heap_realloc 0x1bb150: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * It passes mem_find_free_block's unread fourth argument, 0, as the original does.
  * Resizes a block of a heap: a null pointer allocates (16-aligned, zeroed); a pointer that is not an in-use payload gives 0; otherwise the block is released (merging with free neighbours) and, if the merged block is too small, a free block is searched (16-aligned); with none, the renderer's allocator is asked, the new block zeroed and the old data copied (that path returns without clearing mem_in_alloc, as the original does); with one, the old data is copied into it. The block is claimed at `size` and the new tail zeroed (verified). */
 #include "mem.h"
 #include "system.h"

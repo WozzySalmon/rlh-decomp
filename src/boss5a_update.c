@@ -1,4 +1,8 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 762 words differ, ours 961 words, original 982; every state and arm is written, and the first 0x6c bytes, the frame and the state 5 entry are the original's, but each of the three drags comes out 9 to 14 words shorter than the original's and the shift puts every later word out of place (the original reloads the push vector before adding, takes the last position's address, and lays out the attach tests as branch-likely inline where ours puts the non-attach arm out of line)).
+/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 762 words differ, ours 961 words, original 982;
+ * every state and arm is written, and the first 0x6c bytes, the frame and the state 5 entry are the original's,
+ * but each of the three drags comes out 9 to 14 words shorter than the original's and the shift puts every later
+ * word out of place (the original reloads the push vector before adding, takes the last position's address, and
+ * lays out the attach tests as branch-likely inline where ours puts the non-attach arm out of line)).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * 0x24000000 (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the

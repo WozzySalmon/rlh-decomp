@@ -1,4 +1,7 @@
-/* cnd_combine 0x1c77c0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since it is the original's own tree: the five operators' tests pick one of 32 leaves, each the and-groups of that combination written with && and ||, in the original's block order; and the record is read through the pointer the caller passes, as the original does).
+/* cnd_combine 0x1c77c0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since it is the
+ * original's own tree: the five operators' tests pick one of 32 leaves, each the and-groups of that combination
+ * written with && and ||, in the original's block order; and the record is read through the pointer the caller
+ * passes, as the original does).
  * Joins a condition's six truth values: the word after each value is the
  * operator to the next, 0 = and, non-zero = or, and binds tighter than or.
  * Returns 0 or 1.

@@ -1,4 +1,9 @@
-/* lightning_segment_hit 0x1d3620: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the no-hit arm tests the ray's result and returns 0 either way (if (trace(...)) return 0; return 0;): the two arms' returns are then not shared, and the hit arm's skip branch goes to its closing jump as the original's does). Returns 0. Finds what a lightning segment strikes: the nearest actor on start -> end (mask 26, limit 2.0), written to *hit with its point; then a ray from start to that point against the world, and if it hits, *hit is cleared; with no actor, a ray start -> end fills point and normal (verified from the words; roles inferred). */
+/* lightning_segment_hit 0x1d3620: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * no-hit arm tests the ray's result and returns 0 either way (if (trace(...)) return 0; return 0;): the two arms'
+ * returns are then not shared, and the hit arm's skip branch goes to its closing jump as the original's does).
+ * Returns 0. Finds what a lightning segment strikes: the nearest actor on start -> end (mask 26, limit 2.0),
+ * written to *hit with its point; then a ray from start to that point against the world, and if it hits, *hit is
+ * cleared; with no actor, a ray start -> end fills point and normal (verified from the words; roles inferred). */
 #include "lightning.h"
 #include "camera_actor.h"
 #include "collision.h"

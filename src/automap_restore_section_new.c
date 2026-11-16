@@ -1,4 +1,8 @@
-/* automap_restore_section_new 0x167968: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Builds one floor's fresh section: game state, floor count, the geometry's vertex count (geometry +0x14), three empty lists (legend, labels, locks) and a zeroed explored set, and points the floor at it (verified: disassembly). The explored set is allocated (words << 2) | 1 bytes, as the original does (inferred as its slip). */
+/* automap_restore_section_new 0x167968: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Builds one floor's fresh section: game state, floor count, the geometry's vertex count (geometry +0x14), three
+ * empty lists (legend, labels, locks) and a zeroed explored set, and points the floor at it (verified:
+ * disassembly). The explored set is allocated (words << 2) | 1 bytes, as the original does (inferred as its slip).
+ */
 #include "automap.h"
 
 void automap_restore_section_new(int state, AutomapSection *sections, int floor)

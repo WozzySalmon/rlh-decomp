@@ -1,4 +1,5 @@
-/* vec3_normalize 0x1e1e70: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Scales v to length 1 (VU0 root), returns the length; a zero vector becomes (0,1,0), length 0. */
+/* vec3_normalize 0x1e1e70: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Scales v to length 1 (VU0 root), returns the length; a zero vector becomes (0,1,0), length 0. */
 #include "maths.h"
 
 float vec3_normalize(RwV3d *v)

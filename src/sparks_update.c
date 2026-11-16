@@ -1,4 +1,8 @@
-/* sparks_update 0x1c4df0: each update, for each of the 32 spark bursts alive: move every particle (velocity += (accel_x, gravity, accel_z), position += velocity), then rebuild its drawing vertices: a mote becomes a camera-facing quad of six vertices (0.02 across, from the view's first two columns), a streak a trail of four segments shifted along half the velocity; vertex colours come from the five colour keys, alpha scaled by the life left. */
+/* sparks_update 0x1c4df0: each update, for each of the 32 spark bursts alive: move every particle (velocity +=
+ * (accel_x, gravity, accel_z), position += velocity), then rebuild its drawing vertices: a mote becomes a
+ * camera-facing quad of six vertices (0.02 across, from the view's first two columns), a streak a trail of four
+ * segments shifted along half the velocity; vertex colours come from the five colour keys, alpha scaled by the
+ * life left. */
 #include "fx.h"
 #include "camera.h"
 

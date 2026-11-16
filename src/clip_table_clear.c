@@ -1,4 +1,5 @@
-/* clip_table_clear 0x19b8f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). clears the animation clip registry (512 entries: the animation and key words), resets
+/* clip_table_clear 0x19b8f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * clears the animation clip registry (512 entries: the animation and key words), resets
  * clip_table_last to 0, and zeroes the 128 hierarchy records of 5 words (verified from the words; roles inferred). */
 #include "anim.h"
 

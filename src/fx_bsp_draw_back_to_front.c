@@ -1,4 +1,7 @@
-/* fx_bsp_draw_back_to_front 0x18a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the draw's next-level record sits in a later block (so its slot is at sp+16, after the 8-byte list/swap slot), the plane test is computed into a float before the two stores to next, and an empty asm in each arm that reads the normal's y makes GCC give y $f6 and the plane offset $f5).
+/* fx_bsp_draw_back_to_front 0x18a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * draw's next-level record sits in a later block (so its slot is at sp+16, after the 8-byte list/swap slot), the
+ * plane test is computed into a float before the two stores to next, and an empty asm in each arm that reads the
+ * normal's y makes GCC give y $f6 and the plane offset $f5).
  * Draws a translucent BSP tree's triangles and its depth-sorted particles
  * back to front from the eye at draw->eye: splits the pair range [first, end) on each node's plane into the pairs
  * behind it (kept at the front) and in front (swapped to the back), draws the far side first, then queues the

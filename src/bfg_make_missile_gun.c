@@ -1,4 +1,7 @@
-/* bfg_make_missile_gun 0x105568: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 136 words, original 136; the creation data, the call and the record's values and instruction set match: only the schedule and registers of the projectile record's stores and the float arithmetic differ, tried by reordering the record's assignments)
+/* bfg_make_missile_gun 0x105568: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 136 words, original
+ * 136; the creation data, the call and the record's values and instruction set match: only the schedule and
+ * registers of the projectile record's stores and the float arithmetic differ, tried by reordering the record's
+ * assignments)
  * Creates the BFG's missile gun, a weapon actor (kind 12, type 0, projectile 129) at the position of model frame 8
  * with the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data
  * (+0x210) and fills the missile projectile record (0x411650) from the BFG's missile settings (verified:

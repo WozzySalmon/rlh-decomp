@@ -1,4 +1,6 @@
-/* journal_serialize 0x17a498: saves or loads the journal: the view's words, the ten chapters' entry counts, each entry (kind, value, title id, extra three times) and the 30 goal words. A load re-adds the entries with journal_add_entry, then selects the current state's chapter (verified). */
+/* journal_serialize 0x17a498: saves or loads the journal: the view's words, the ten chapters' entry counts, each
+ * entry (kind, value, title id, extra three times) and the 30 goal words. A load re-adds the entries with
+ * journal_add_entry, then selects the current state's chapter (verified). */
 #include "journal.h"
 #include "save.h"
 

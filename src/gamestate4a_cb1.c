@@ -1,4 +1,6 @@
-/* gamestate4a_cb1 0x100168: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the stage-1 branch calls intro_skip (the original tail-jumps to it) and the switch writes its empty cases 0-2 out, which is what makes the jump table).
+/* gamestate4a_cb1 0x100168: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the stage-1 branch
+ * calls intro_skip (the original tail-jumps to it) and the switch writes its empty cases 0-2 out, which is what
+ * makes the jump table).
  * The intro's update: sets the stage's timing, and when its time is up (or skipped
  * with pad bit 0x40 after the skip time) moves to the next stage, starting the movies of stages 4 and 6. */
 #include "intro.h"

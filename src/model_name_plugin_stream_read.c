@@ -1,4 +1,11 @@
-/* model_name_plugin_stream_read 0x1d3238: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written). The name plugin's stream-read callback for a RenderWare material. Reads the name's 16-bit length, allocates length + 1 bytes, reads the name into them (the chunk's size minus the 2 length bytes) and ends it with 0. Then it sets the plugin's second word, the surface kind that shots read: 0 with no texture, 1 with a texture but no mask name, 2 with a mask name, 3 when the mask name starts with "CR_" (verified from the words; the "CR_" tag is inferred from the port's impact.rs). The kind 1 is set at two branches that share one store, and kind 2 is stored before the compare, so a failed compare leaves 2 (verified). Returns the stream. */
+/* model_name_plugin_stream_read 0x1d3238: byte for byte the original's (match_check.py: MATCH, 2026-11-13,
+ * written).
+ * The name plugin's stream-read callback for a RenderWare material. Reads the name's 16-bit length, allocates
+ * length + 1 bytes, reads the name into them (the chunk's size minus the 2 length bytes) and ends it with 0. Then
+ * it sets the plugin's second word, the surface kind that shots read: 0 with no texture, 1 with a texture but no
+ * mask name, 2 with a mask name, 3 when the mask name starts with "CR_" (verified from the words; the "CR_" tag is
+ * inferred from the port's impact.rs). The kind 1 is set at two branches that share one store, and kind 2 is
+ * stored before the compare, so a failed compare leaves 2 (verified). Returns the stream. */
 #include "model_name.h"
 #include "save.h"
 #include "mem.h"

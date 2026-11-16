@@ -1,4 +1,7 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 429 words differ, ours 695 words, original 702; the frame is the original's 640 and the same eleven addresses are the ones hoisted into 380..420(sp); left are the float and integer register allocation of the step and grid-building loops, the original's second 4-byte copy of the panel colour, and the order of its stores into the new actor's right/up/forward rows).
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 429 words differ, ours 695 words, original
+ * 702; the frame is the original's 640 and the same eleven addresses are the ones hoisted into 380..420(sp); left
+ * are the float and integer register allocation of the step and grid-building loops, the original's second 4-byte
+ * copy of the panel colour, and the order of its stores into the new actor's right/up/forward rows).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the

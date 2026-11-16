@@ -1,4 +1,16 @@
-/* creature_go_to_ambush 0x11a4b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the ambush point list test is one outer `if` with the body nested and a single `return 1` after it, the "no point found" return 0 is a label (reached by `goto`) placed between the spot code and the group after it, the forward and up vectors' x is read in each arm of the attach test, the move target is built once through `mt` with the second x store before the target store, and the copy handed to actor_place_oriented follows a memory barrier; two compiler nudges: the "goto second" that keeps the return-0 block where the original has it, and a $f1 pin for the forward and up x). Sends a creature to an ambush point (kind 0x38). With no point given it finds the nearest by route, links the two (route flag 0x20000000, route goal and node, move target at the point, state 0x9000000b, or that as the state to return to from states 0x8000008, 0x8000027 and 0x1800000b), and returns 0 if there is none. With a point given it places the creature oriented at the point's position with its own heading and up, picks the point's spot and poses it. Returns 1 (0 only when none was found); does nothing, returning 1, when no ambush point exists. */
+/* creature_go_to_ambush 0x11a4b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * ambush point list test is one outer `if` with the body nested and a single `return 1` after it, the "no point
+ * found" return 0 is a label (reached by `goto`) placed between the spot code and the group after it, the forward
+ * and up vectors' x is read in each arm of the attach test, the move target is built once through `mt` with the
+ * second x store before the target store, and the copy handed to actor_place_oriented follows a memory barrier;
+ * two compiler nudges: the "goto second" that keeps the return-0 block where the original has it, and a $f1 pin
+ * for the forward and up x).
+ * Sends a creature to an ambush point (kind 0x38). With no point given it finds the nearest by route, links the
+ * two (route flag 0x20000000, route goal and node, move target at the point, state 0x9000000b, or that as the
+ * state to return to from states 0x8000008, 0x8000027 and 0x1800000b), and returns 0 if there is none. With a
+ * point given it places the creature oriented at the point's position with its own heading and up, picks the
+ * point's spot and poses it. Returns 1 (0 only when none was found); does nothing, returning 1, when no ambush
+ * point exists. */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"

@@ -1,4 +1,7 @@
-/* egg_sack_update 0x12f118: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the dispatch is the original's goto chain (a branch per state, bodies out of line in 2, 5, 6 order) on an unsigned state). Egg sack state machine. State 2 waits for its clip, then falls (5); 5 runs egg_sack_fall; 6 runs egg_sack_burst. The first sack of the table ticks the global timer down by 1/30 (verified). */
+/* egg_sack_update 0x12f118: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the dispatch is the
+ * original's goto chain (a branch per state, bodies out of line in 2, 5, 6 order) on an unsigned state).
+ * Egg sack state machine. State 2 waits for its clip, then falls (5); 5 runs egg_sack_fall; 6 runs egg_sack_burst.
+ * The first sack of the table ticks the global timer down by 1/30 (verified). */
 #include "egg.h"
 
 void egg_sack_update(Actor *sack)

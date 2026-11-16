@@ -1,4 +1,5 @@
-/* movie_run_playback 0x158d08: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the player call sits in a one-pass do-while with the state's address copied to an unused local).
+/* movie_run_playback 0x158d08: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the player
+ * call sits in a one-pass do-while with the state's address copied to an unused local).
  * Starts the movie threads on the file `name` (a0 passes straight through), runs the player loop on the MPEG state
  * with the file ring and the file record, shuts the threads down and returns the player's result word
  * (verified: disassembly; mode is passed by movie_play and unused). Trial: research/matching-trial. */

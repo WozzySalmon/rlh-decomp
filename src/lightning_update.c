@@ -1,4 +1,6 @@
-/* lightning_update 0x1d3820: one update of a Lightning actor: turns the loop sound on and off with its two trigger flags, moves the lit window along its path, and when the flicker phase passes 1 spawns a bolt for each lit path segment; with damage on, hits and pushes off every actor a segment meets. */
+/* lightning_update 0x1d3820: one update of a Lightning actor: turns the loop sound on and off with its two trigger
+ * flags, moves the lit window along its path, and when the flicker phase passes 1 spawns a bolt for each lit path
+ * segment; with damage on, hits and pushes off every actor a segment meets. */
 #include "lightning.h"
 #include "bolt.h"
 #include "body.h"

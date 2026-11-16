@@ -1,4 +1,10 @@
-/* anim_clip_end 0x19ac50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since pinning the returned handle to $17 keeps the first call's argument in the incoming a0, and &root_pos gives the y/z accesses). The lower clip's loop callback (registered by anim_clip_bind). Marks the record bound (mode bit 0x200); a play-once clip (bit 2) stops; a looping one restarts at the record's loop frame (the frame counter takes it, the interpolator goes to that frame minus one, or to 0 past the end), stepping root motion once; with no loop frame the root position is zeroed. Returns the interpolator. */
+/* anim_clip_end 0x19ac50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since pinning the
+ * returned handle to $17 keeps the first call's argument in the incoming a0, and &root_pos gives the y/z
+ * accesses).
+ * The lower clip's loop callback (registered by anim_clip_bind). Marks the record bound (mode bit 0x200); a
+ * play-once clip (bit 2) stops; a looping one restarts at the record's loop frame (the frame counter takes it, the
+ * interpolator goes to that frame minus one, or to 0 past the end), stepping root motion once; with no loop frame
+ * the root position is zeroed. Returns the interpolator. */
 #include "anim_hierarchy.h"
 
 void *anim_clip_end(void *interp_arg, AnimState *anim)

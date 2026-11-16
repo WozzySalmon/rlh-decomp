@@ -1,4 +1,7 @@
-/* player_orient_to_direction 0x13bd40: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 88 words, original 88; the matrix rows copied into the actor are scheduled in another order and take other float registers: ours loads a row's z before that row's x and y stores, the original after, and the original sinks `ld ra` into the first row's copy).
+/* player_orient_to_direction 0x13bd40: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 88 words,
+ * original 88; the matrix rows copied into the actor are scheduled in another order and take other float
+ * registers: ours loads a row's z before that row's x and y stores, the original after, and the original sinks `ld
+ * ra` into the first row's copy).
  * Turns the player so its forward axis is `direction`, as weapon_orient_to_direction does: the side vector is the unit (-z, 0, x) of the direction (normalised on VU0 by vrsqrt, inline), the up vector is its cross product with the direction, matrix_from_axes builds the rows from the negated side, the up and the direction, and they replace the actor's right, up and forward (verified from the disassembly). The third argument is passed by the one caller and never read (verified). */
 #include "player.h"
 

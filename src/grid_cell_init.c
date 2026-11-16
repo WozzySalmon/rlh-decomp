@@ -1,4 +1,5 @@
-/* grid_cell_init 0x1a9790: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* grid_cell_init 0x1a9790: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  * Static constructor of one collision grid cell (the port's notes): the member arrays' constructors were emptied and
  * leave only counting loops (a 9-count, then in one pass of an outer count two loops of 3; as anim_clip_statics_init);
  * returns the cell (verified from the words).

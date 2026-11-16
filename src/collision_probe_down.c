@@ -1,4 +1,7 @@
-/* collision_probe_down 0x1a3928: byte for byte the original's (match_check.py: MATCH, 2026-11-12, each copy of *from goes through a stack temporary). Casts a line straight down `distance` from *from through the collision hull; on a hit writes the height of the hit to *out and returns 1 (verified). */
+/* collision_probe_down 0x1a3928: byte for byte the original's (match_check.py: MATCH, 2026-11-12, each copy of
+ * *from goes through a stack temporary).
+ * Casts a line straight down `distance` from *from through the collision hull; on a hit writes the height of the
+ * hit to *out and returns 1 (verified). */
 #include "collision.h"
 
 int collision_probe_down(RwV3d *from, float *out, float distance)

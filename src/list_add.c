@@ -1,4 +1,6 @@
-/* list_add 0x17af60: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Allocates a node (tracked memory, layer 3) holding `item` and links it after `after`, or at the head when `after` is 0; -1 if the allocation fails (verified). */
+/* list_add 0x17af60: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Allocates a node (tracked memory, layer 3) holding `item` and links it after `after`, or at the head when
+ * `after` is 0; -1 if the allocation fails (verified). */
 #include "automap.h"
 
 int list_add(AutomapList *list, AutomapNode *after, void *item)

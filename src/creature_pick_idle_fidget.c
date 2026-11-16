@@ -1,4 +1,6 @@
-/* creature_pick_idle_fidget 0x116128: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the picked clip goes through an address-taken local and is read back from it (nudge: the original loads it straight into v0)).
+/* creature_pick_idle_fidget 0x116128: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
+ * picked clip goes through an address-taken local and is read back from it (nudge: the original loads it straight
+ * into v0)).
  * Outside cinematic mode, above 80 on a draw of 0..100, a fidget clip from the table for the creature; else 0. */
 #include "creature.h"
 #include "rand.h"

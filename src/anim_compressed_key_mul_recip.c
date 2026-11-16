@@ -1,4 +1,12 @@
-/* anim_compressed_key_mul_recip 0x1d2770: UNCHECKED (match_check.py: NO MATCH, 78 words differ, ours 241 words, original 246; the export's range also holds a second routine at +0x3c8, anim_compressed_key_stream_size, 4 words, which no single function here can cover; in the function itself the original keeps 1/16384 in $f20, 1/1024 in $f21 and 1.0 in $f22 and ours orders them differently, so most float registers differ). The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds a second routine at 0x1d2b38 (anim_compressed_key_stream_size, unnamed: returns the animation's key count times 22): not written here. */
+/* anim_compressed_key_mul_recip 0x1d2770: UNCHECKED (match_check.py: NO MATCH, 78 words differ, ours 241 words,
+ * original 246; the export's range also holds a second routine at +0x3c8, anim_compressed_key_stream_size, 4
+ * words, which no single function here can cover; in the function itself the original keeps 1/16384 in $f20,
+ * 1/1024 in $f21 and 1.0 in $f22 and ours orders them differently, so most float registers differ).
+ * The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions
+ * normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's
+ * RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds
+ * a second routine at 0x1d2b38 (anim_compressed_key_stream_size, unnamed: returns the animation's key count times
+ * 22): not written here. */
 #include "animkey.h"
 #include "maths.h"
 #include "system.h"

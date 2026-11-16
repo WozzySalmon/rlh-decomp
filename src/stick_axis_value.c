@@ -1,4 +1,6 @@
-/* stick_axis_value 0x1acef8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the product and the dead-zone subtraction are two statements and the sign is an if with a return in each arm, the positive one first (nudges)).
+/* stick_axis_value 0x1acef8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the product
+ * and the dead-zone subtraction are two statements and the sign is an if with a return in each arm, the positive
+ * one first (nudges)).
  * A raw stick axis (-128..127) as -1..1: |v| / 127
  * minus a 0.35 dead zone, clamped at 0, over 0.65, with the sign put back. */
 #include "input.h"

@@ -1,4 +1,9 @@
-/* motion_blur_build_quad 0x1ba120: UNCHECKED (match_check.py: NO MATCH, 88 words differ, ours 171 words, original 175; the float registers: the original keeps the quad's width in $f24 and 0.5/raster width in $f25, ours the reverse, and it keeps the quad's base in s1 with each vertex pointer derived from it (ours: s0 then s1 = s0 + 64), loading the 255.0 constant after vertex 0's stores; the vertex x fields are stored absolutely (lui + offset) and the others through the pointer in the original, and ours folds both to the pointer; about 8 variants tried (declaration order, a base pointer variable, store order)).
+/* motion_blur_build_quad 0x1ba120: UNCHECKED (match_check.py: NO MATCH, 88 words differ, ours 171 words, original
+ * 175; the float registers: the original keeps the quad's width in $f24 and 0.5/raster width in $f25, ours the
+ * reverse, and it keeps the quad's base in s1 with each vertex pointer derived from it (ours: s0 then s1 = s0 +
+ * 64), loading the 255.0 constant after vertex 0's stores; the vertex x fields are stored absolutely (lui +
+ * offset) and the others through the pointer in the original, and ours folds both to the pointer; about 8 variants
+ * tried (declaration order, a base pointer variable, store order)).
  * Fills the four vertices of the blur's full-screen quad (motion_blur_quad) for the sub-raster rect (x, y, width, height): corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera's near plane (+0x80) and its inverse; texture coordinates u, v = (corner + 0.5) / raster size, a half-texel offset (0.5 / size at the origin side); colour 255.0 each channel (verified from the words, field roles inferred). The raster's width and height convert as unsigned (verified: the bltz fix-ups). */
 #include "screenfx.h"
 #include "renderware.h"

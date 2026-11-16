@@ -1,4 +1,8 @@
-/* shadow_camera_look_along 0x153518: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 unit vector's buffer is the up vector itself (16-byte aligned, reached through a pointer, up.y stored through it), the frame's modelling matrix is a separate local, and look_at is copied through a stack temporary). Aims the shadow camera's frame along the unit vector from `from` to `to` (a look-along matrix with y up) and records the matrix's at axis in shadow_state.look_at. */
+/* shadow_camera_look_along 0x153518: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * VU0 unit vector's buffer is the up vector itself (16-byte aligned, reached through a pointer, up.y stored
+ * through it), the frame's modelling matrix is a separate local, and look_at is copied through a stack temporary).
+ * Aims the shadow camera's frame along the unit vector from `from` to `to` (a look-along matrix with y up) and
+ * records the matrix's at axis in shadow_state.look_at. */
 #include "shadow.h"
 #include "camera_actor.h"
 #include "light.h"

@@ -1,4 +1,5 @@
-/* controls_rows_draw 0x16e590: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Draws the control-scheme
+/* controls_rows_draw 0x16e590: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * Draws the control-scheme
  * screen's 14 rows: for each row it puts the text cursor at the row's x, y; clips to a box 40 high and 210 wide (300 for rows 8, 10
  * and 11); fills a 24-byte line with spaces, copies the row's prefix (controls_row_prefixes) and appends the name of the row's action
  * under the current control scheme (controls_scheme_actions[scheme][row] looked up with string_lookup in controls_action_names), and

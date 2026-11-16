@@ -1,4 +1,9 @@
-/* collision_push_out_of_walls 0x1a35f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the first pass is a goto loop (no strength reduction), the second pass is a for loop whose pointer is a pinned local, the pass++ test sits at the loop's top, and the old and delta points are stack structs). Pushes the circle out of every wall in the list (once ignoring end caps, then up to 6 passes with them while two or more walls still push); returns whether the last pass moved it (nonzero if a wall pushed and the pass moved it at least 1e-3; verified). */
+/* collision_push_out_of_walls 0x1a35f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * first pass is a goto loop (no strength reduction), the second pass is a for loop whose pointer is a pinned
+ * local, the pass++ test sits at the loop's top, and the old and delta points are stack structs).
+ * Pushes the circle out of every wall in the list (once ignoring end caps, then up to 6 passes with them while two
+ * or more walls still push); returns whether the last pass moved it (nonzero if a wall pushed and the pass moved
+ * it at least 1e-3; verified). */
 #include "collision.h"
 #include "system.h"
 

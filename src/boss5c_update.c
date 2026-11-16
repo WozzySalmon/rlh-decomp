@@ -1,4 +1,9 @@
-/* boss5c_update 0x10fa50: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the phases work from the creature's data block (word 60 is boss_phase), the four globals it reaches gp-relative are OWN, the two positions' pointers are separate locals (the second one gives the original's jump over its else block), the cases break to one shared return 1, case 7 stores flags2 before flags, the VU0 distance is the file's own inline over one aligned float[8] filled through a pinned pointer from the operands' element-wise copies, and a nudge pins the new state 13 in a0).
+/* boss5c_update 0x10fa50: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the phases work
+ * from the creature's data block (word 60 is boss_phase), the four globals it reaches gp-relative are OWN, the two
+ * positions' pointers are separate locals (the second one gives the original's jump over its else block), the
+ * cases break to one shared return 1, case 7 stores flags2 before flags, the VU0 distance is the file's own inline
+ * over one aligned float[8] filled through a pinned pointer from the operands' element-wise copies, and a nudge
+ * pins the new state 13 in a0).
  * per-update behaviour of boss 0x5c, run by
  * creature_update with the boss stage. A creature with flag 2 (hidden)
  * restarts the machine. Returns 0 while the state has 0x24000000 (dying,

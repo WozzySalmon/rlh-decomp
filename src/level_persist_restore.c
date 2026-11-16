@@ -1,4 +1,14 @@
-/* level_persist_restore 0x1cca10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the card object's adjust is raised and lowered after the non-checkpoint restore (the old C lacked it) and the checkpoint and its flag are in a one-pass do-while). arriving in level `state`. With a load mode of 2 to 4 (a card save or the checkpoint): makes the card object if needed, takes the name of the save the menu list points at (top + row), builds the card name for `state`, copies the list's name in for modes 2 and 3, restores the save (the RAM checkpoint for mode 4, else a card save), takes the automatic checkpoint (save_game_to_memory mode 0x49), marks a checkpoint present and clears the load mode. Otherwise (a normal arrival): finds the persistence slot of `state` and has persist_data_size load it (mode 22), puts the carried hit points and armour words back into the controlled actor unless `state` is 0 or 74, sets the section flag's trigger, resets the flag to 255, takes the checkpoint and marks it present (verified from the words; the roles of the carried words are inferred from the port's notes). */
+/* level_persist_restore 0x1cca10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the card
+ * object's adjust is raised and lowered after the non-checkpoint restore (the old C lacked it) and the checkpoint
+ * and its flag are in a one-pass do-while).
+ * arriving in level `state`. With a load mode of 2 to 4 (a card save or the checkpoint): makes the card object if
+ * needed, takes the name of the save the menu list points at (top + row), builds the card name for `state`, copies
+ * the list's name in for modes 2 and 3, restores the save (the RAM checkpoint for mode 4, else a card save), takes
+ * the automatic checkpoint (save_game_to_memory mode 0x49), marks a checkpoint present and clears the load mode.
+ * Otherwise (a normal arrival): finds the persistence slot of `state` and has persist_data_size load it (mode 22),
+ * puts the carried hit points and armour words back into the controlled actor unless `state` is 0 or 74, sets the
+ * section flag's trigger, resets the flag to 255, takes the checkpoint and marks it present (verified from the
+ * words; the roles of the carried words are inferred from the port's notes). */
 #include "save.h"
 #include "level.h"
 #include "card.h"

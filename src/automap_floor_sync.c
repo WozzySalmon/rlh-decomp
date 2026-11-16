@@ -1,4 +1,6 @@
-/* automap_floor_sync 0x167820: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since a local byte offset and an empty asm keep the multiply before the index store, as the original schedules them, and a table pointer local gives the single lui/addiu base and the register allocation).
+/* automap_floor_sync 0x167820: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since a local byte
+ * offset and an empty asm keep the multiply before the index store, as the original schedules them, and a table
+ * pointer local gives the single lui/addiu base and the register allocation).
  * Moves the floor in view one step toward the
  * floor the player is on (verified). */
 #include "automap.h"

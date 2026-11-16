@@ -1,4 +1,8 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 369 words differ, ours 378 words, original 391; the prologue, the three allocations, the memset and the five-ring loop now follow the words' instruction sequence (the stack offsets differ); the frame ring's corner rule is the original's (batch r787), and the tail schedules the colour argument differently). Builds the iris
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 369 words differ, ours 378 words, original
+ * 391; the prologue, the three allocations, the memset and the five-ring loop now follow the words' instruction
+ * sequence (the stack offsets differ); the frame ring's corner rule is the original's (batch r787), and the tail
+ * schedules the colour argument differently).
+ * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * the record's +4 float), triangle indices between
  * neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed triangles again for the

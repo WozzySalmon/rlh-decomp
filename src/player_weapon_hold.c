@@ -1,4 +1,7 @@
-/* player_weapon_hold 0x1390c8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the player's weapon and upper_request are read through the +0x168 base (addiu s1,p,360, lw 116(s1), lw 164(s1)) and the weapon's mode_flags through its own +0x168 base, and the tail reloads p->actor.anim after the clip tests instead of keeping the body's copy).
+/* player_weapon_hold 0x1390c8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the player's
+ * weapon and upper_request are read through the +0x168 base (addiu s1,p,360, lw 116(s1), lw 164(s1)) and the
+ * weapon's mode_flags through its own +0x168 base, and the tail reloads p->actor.anim after the clip tests instead
+ * of keeping the body's copy).
  * Keeps the weapon-hold pose on the upper
  * body. With a weapon held, outside the walking, use, melee, hit and dead
  * states and the clips 0x9b, 0xf3, 0xf4, 0xf1, with no dodge running, not

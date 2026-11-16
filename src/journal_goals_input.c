@@ -1,4 +1,6 @@
-/* journal_goals_input 0x179d58: byte for byte the original's (match_check.py: MATCH, 2026-11-08; from the matching trial). The goals page input: the right stick steps the
+/* journal_goals_input 0x179d58: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; from the
+ * matching trial).
+ * The goals page input: the right stick steps the
  * first shown row up or down one at a time (clamped 0..30); pad buttons 0x1000, 0x4, 0x8 send the journal back to the list. */
 #include "screen.h"
 #include "journal.h"

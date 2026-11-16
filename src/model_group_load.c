@@ -1,4 +1,9 @@
-/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1680 words differ, ours 1270 words, original 1910; the pieces are the original's shape (axis parse, rows, rigid inverse, scale switch) and everything up to +0x3c8 is the original's instruction for instruction apart from the record->clump load, three src/dst spill slots and the branches' offsets, but GCC shares the second and third name parses of the per-group branches in one tail where the original keeps a copy per branch (its string-pointer registers rotate per branch), so ours is 640 words short, and the inverse's schedule differs).
+/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1680 words differ, ours 1270 words, original
+ * 1910; the pieces are the original's shape (axis parse, rows, rigid inverse, scale switch) and everything up to
+ * +0x3c8 is the original's instruction for instruction apart from the record->clump load, three src/dst spill
+ * slots and the branches' offsets, but GCC shares the second and third name parses of the per-group branches in
+ * one tail where the original keeps a copy per branch (its string-pointer registers rotate per branch), so ours is
+ * 640 words short, and the inverse's schedule differs).
  * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
  * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
  * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first

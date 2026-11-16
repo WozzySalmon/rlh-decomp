@@ -1,4 +1,7 @@
-/* weapon_shot_trail 0x146230: the visible trail of a shot from the muzzle (or `from`) to `end`, by the weapon's mode_flags: 0x100 a beam (made once, then moved) and a flash at the end, 0x400 a row of smoke streaks along the shot, otherwise (every third shot) a spark streak. Weapons with neither bit leave nothing. `point`, when given, is the hit position for the flash (inferred). */
+/* weapon_shot_trail 0x146230: the visible trail of a shot from the muzzle (or `from`) to `end`, by the weapon's
+ * mode_flags: 0x100 a beam (made once, then moved) and a flash at the end, 0x400 a row of smoke streaks along the
+ * shot, otherwise (every third shot) a spark streak. Weapons with neither bit leave nothing. `point`, when given,
+ * is the hit position for the flash (inferred). */
 #include "ammo.h"
 #include "explosion.h"
 #include "weapon.h"

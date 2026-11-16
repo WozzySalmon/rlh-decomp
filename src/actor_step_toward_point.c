@@ -1,4 +1,8 @@
-/* actor_step_toward_point 0x198b50: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 61 words, original 64; the difference, its VU0 normalise and the doc are the original's words; what is left is the stack copy of the unit vector (ours writes v[2] first, the original d.z) and the tail: the original turns d.x/d.y into the products in place and reloads d.z for velocity.z, ours uses fresh registers). Sets the actor's per-update movement (velocity, +0xf0) to speed along the unit
+/* actor_step_toward_point 0x198b50: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 61 words, original
+ * 64; the difference, its VU0 normalise and the doc are the original's words; what is left is the stack copy of
+ * the unit vector (ours writes v[2] first, the original d.z) and the tail: the original turns d.x/d.y into the
+ * products in place and reloads d.z for velocity.z, ours uses fresh registers).
+ * Sets the actor's per-update movement (velocity, +0xf0) to speed along the unit
  * direction from the actor (or its attachment's position) to the point (verified shape; role inferred). */
 #include "npc.h"
 #include "path.h"

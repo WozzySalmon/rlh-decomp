@@ -1,4 +1,7 @@
-/* creature_find_attack_target 0x1176a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the link is read through the +0x168 data block (`(*(CreatureLink **)(data + 0xe4))`, as creature_follow_path_target's original), the range is 999.9f, and the type test is written constant-first (`25 == creature->type`) so the 25 loads before the type and fills the found test's delay slot).
+/* creature_find_attack_target 0x1176a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the link
+ * is read through the +0x168 data block (`(*(CreatureLink **)(data + 0xe4))`, as creature_follow_path_target's
+ * original), the range is 999.9f, and the type test is written constant-first (`25 == creature->type`) so the 25
+ * loads before the type and fills the found test's delay slot).
  * Looks for a target (actor_find_target,
  * class 3, within the type record's angle and 999.9 units) when the type
  * record has a near or sight range, drops candidates its type may not

@@ -1,4 +1,7 @@
-/* tweaker_name_for_value 0x1e0c90: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The text of the entry with the given value in name table `table` (0 to 7: anim, model, actor type, damage, attack type, set, creature, attack names): the last matching entry wins, 0 when none or the table is above 7 (verified from the words; table roles inferred from the names). */
+/* tweaker_name_for_value 0x1e0c90: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The text of the entry with the given value in name table `table` (0 to 7: anim, model, actor type, damage,
+ * attack type, set, creature, attack names): the last matching entry wins, 0 when none or the table is above 7
+ * (verified from the words; table roles inferred from the names). */
 #include "creature.h"
 
 const char *tweaker_name_for_value(int table, int value)

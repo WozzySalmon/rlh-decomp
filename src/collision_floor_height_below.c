@@ -1,4 +1,6 @@
-/* collision_floor_height_below 0x1a7b98: casts a line straight down `distance` from p through the base world; returns the height it meets, p's own height on a miss, and stores whether it hit in *hit when given (verified). */
+/* collision_floor_height_below 0x1a7b98: casts a line straight down `distance` from p through the base world;
+ * returns the height it meets, p's own height on a miss, and stores whether it hit in *hit when given (verified).
+ */
 #include "collision.h"
 
 float collision_floor_height_below(RwV3d *p, int *hit, float distance)

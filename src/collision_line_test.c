@@ -1,4 +1,6 @@
-/* collision_line_test 0x1a37d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the line copies are member by member, the hit point goes through the scaled/tp/hit locals, and the hit path sits inside if (best <= 1.0f) with the miss returning through the shared block after it).
+/* collision_line_test 0x1a37d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the line
+ * copies are member by member, the hit point goes through the scaled/tp/hit locals, and the hit path sits inside
+ * if (best <= 1.0f) with the miss returning through the shared block after it).
  * Casts the line from -> to through the collision hull; on a hit within the line (fraction <= 1) writes the hit
  * point to *out when given and the fraction to *fraction when given, and returns 1 (verified). The hit point is
  * built through the original's three stack locals (scaled, tp, hit; verified: their slots and the words). */

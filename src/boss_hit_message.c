@@ -1,4 +1,6 @@
-/* boss_hit_message 0x10c5d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 unit vector works in place on an aligned temporary (as weapon_fire_shot), a switch on the message with the 110 case written as if (phase == 0) {...} return 0, and the three differences held in locals before they are stored).
+/* boss_hit_message 0x10c5d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 unit
+ * vector works in place on an aligned temporary (as weapon_fire_shot), a switch on the message with the 110 case
+ * written as if (phase == 0) {...} return 0, and the three differences held in locals before they are stored).
  * The hit handler of an invulnerable boss
  * (stage and reply unused). While Creature.boss_phase is 0: message 10
  * (a CreatureHit) finds the struck joint's world position (0x447 when the

@@ -1,4 +1,8 @@
-/* anim_crossfade_bind 0x19b680: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the clips' tests are one if/else with the failure at the end, and the upper link is written out in anim_hierarchy_reset's shape). Binds the two crossfade clips (+0x10 and +0x44) to the base and fade hierarchies with the walk and run loop callbacks, plays the first on the live one and attaches it; playing is cleared when a clip is missing, set otherwise. */
+/* anim_crossfade_bind 0x19b680: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the clips' tests
+ * are one if/else with the failure at the end, and the upper link is written out in anim_hierarchy_reset's shape).
+ * Binds the two crossfade clips (+0x10 and +0x44) to the base and fade hierarchies with the walk and run loop
+ * callbacks, plays the first on the live one and attaches it; playing is cleared when a clip is missing, set
+ * otherwise. */
 #include "anim_hierarchy.h"
 #include "anim_walk_cb.h"
 

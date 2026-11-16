@@ -1,4 +1,7 @@
-/* bodies_sweep_all 0x1a75d0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the body pool's walk is the inlined pool iterator: pool and cursor in one stack record, and the last index (count - 1) computed before it is scaled). Runs body_sweep_world on every body whose +0x18 is set (verified). */
+/* bodies_sweep_all 0x1a75d0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the body
+ * pool's walk is the inlined pool iterator: pool and cursor in one stack record, and the last index (count - 1)
+ * computed before it is scaled).
+ * Runs body_sweep_world on every body whose +0x18 is set (verified). */
 #include "collision.h"
 #include "pool.h"
 

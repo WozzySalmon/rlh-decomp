@@ -1,4 +1,5 @@
-/* gamestate49_cb1 0x100410: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Update of game state 0x49: after 900 frames, or at once on pad bit 0x40,
+/* gamestate49_cb1 0x100410: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Update of game state 0x49: after 900 frames, or at once on pad bit 0x40,
  * restarts the frame counter and moves to the next slide (2 to 3 to 4 to 5); from slide 5 it requests game
  * state 0x4a (verified: disassembly; roles inferred). */
 #include "intro.h"

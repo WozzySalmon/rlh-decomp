@@ -1,4 +1,5 @@
-/* pad_open_port 0x157d30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* pad_open_port 0x157d30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  * sets up a pad record (PadRecord, input.h) for a port and slot: clears the actuator bytes
  * at +0x148..+0x14d (small and large motor and their neighbours) and sets +0x14e..+0x153 to 0xff, clears
  * +0x13c..+0x147, then sets +0x14e to 0 and +0x14f to 1; stores the port (+0x110) and slot (+0x114); the first

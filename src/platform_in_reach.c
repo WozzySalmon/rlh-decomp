@@ -1,4 +1,8 @@
-/* platform_in_reach 0x1cd240: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0 distance copies its operands into one aligned float[8] through a pinned pointer, the point and target copies are member by member, and the cone branch tests 0 < reach && d <= reach in one positive condition). Whether the actor is within `reach` of the point (a reach above 0); with `cone` set it must also be inside a 90 degree cone of the actor's facing toward the point. */
+/* platform_in_reach 0x1cd240: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
+ * distance copies its operands into one aligned float[8] through a pinned pointer, the point and target copies are
+ * member by member, and the cone branch tests 0 < reach && d <= reach in one positive condition).
+ * Whether the actor is within `reach` of the point (a reach above 0); with `cone` set it must also be inside a 90
+ * degree cone of the actor's facing toward the point. */
 #include "platform.h"
 #include "maths.h"
 

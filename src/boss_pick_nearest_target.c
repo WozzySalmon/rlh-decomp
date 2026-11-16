@@ -1,4 +1,6 @@
-/* boss_pick_nearest_target 0x1075a0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the candidate's x is read after the attach if/else, and the two VU0 operands go into one aligned float[8] (v[0] frame-relative, the rest through pins pa in s0 and pb in s2) from the by-value copies).
+/* boss_pick_nearest_target 0x1075a0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * candidate's x is read after the attach if/else, and the two VU0 operands go into one aligned float[8] (v[0]
+ * frame-relative, the rest through pins pa in s0 and pb in s2) from the by-value copies).
  * Picks the actor of kind 0x4b closest to this boss (the distance taken on VU0 between the boss's position, the attach
  * point's when attached, and the candidate's) and stores it in boss_nearest_target (0 when there is none). Despite
  * the port's old name it does not turn the boss (verified: disassembly; roles inferred). */

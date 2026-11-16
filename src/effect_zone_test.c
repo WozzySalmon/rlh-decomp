@@ -1,4 +1,6 @@
-/* effect_zone_test 0x17c700: whether the player is inside an effect zone: every test the zone gives must pass (both flags set; the player inside its region by the region rule; within its distance), and a zone with no test never passes. */
+/* effect_zone_test 0x17c700: whether the player is inside an effect zone: every test the zone gives must pass
+ * (both flags set; the player inside its region by the region rule; within its distance), and a zone with no test
+ * never passes. */
 #include "effect.h"
 #include "creature.h"
 #include "trigger.h"

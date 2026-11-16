@@ -1,4 +1,10 @@
-/* npc_held_item_offset 0x1310d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the zeros are chained stores (a = b = c = 0.0f), the data block base is hoisted (d = ACTOR_DATA), and the item test is a not-any-of early return before the zero/values choice). Fills in the position offset and the rotation (degrees) of an item held in a character's hand, by the character's type and the item's type. Returns 0 for an item type not supported (character types 12 and 13), 1 otherwise; for types 3 and 0x14 always 1, for the rest 1 only if the character does not already hold an item of that type. */
+/* npc_held_item_offset 0x1310d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the zeros
+ * are chained stores (a = b = c = 0.0f), the data block base is hoisted (d = ACTOR_DATA), and the item test is a
+ * not-any-of early return before the zero/values choice).
+ * Fills in the position offset and the rotation (degrees) of an item held in a character's hand, by the
+ * character's type and the item's type. Returns 0 for an item type not supported (character types 12 and 13), 1
+ * otherwise; for types 3 and 0x14 always 1, for the rest 1 only if the character does not already hold an item of
+ * that type. */
 #include "npc.h"
 
 int npc_held_item_offset(Actor *actor, Actor *item, float *position, float *rotation)

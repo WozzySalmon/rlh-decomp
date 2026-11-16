@@ -1,4 +1,6 @@
-/* shadow_blend_projected 0x155570: when shadows were gathered (shadow_projected_count), rebuilds the identity matrix, fills the pipeline stash (3 positions per triangle, 12 bytes each, from the gathered triangles) and draws them blended through the shadow pipeline. */
+/* shadow_blend_projected 0x155570: when shadows were gathered (shadow_projected_count), rebuilds the identity
+ * matrix, fills the pipeline stash (3 positions per triangle, 12 bytes each, from the gathered triangles) and
+ * draws them blended through the shadow pipeline. */
 #include "shadow.h"
 
 void shadow_blend_projected(void)

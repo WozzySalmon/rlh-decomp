@@ -1,4 +1,13 @@
-/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 87 words differ, ours 138 words, original 138; the instruction set and its count are now the original's, and the attach tests, the VU0 call and the tail are its word for word; what still differs is where the scheduler and the register allocator put the words, from the forward vector's first load on). Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter (boss58_shots & 0x7ff) through the sin and cos tables, moves the muzzle 2 along it, hitscans with the gun (boss58_weapon) and advances the counter by a random 76.5 to 102.0 (verified: the arithmetic and calls; roles inferred). */
+/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 87 words differ, ours 138 words, original 138; the
+ * instruction set and its count are now the original's, and the attach tests, the VU0 call and the tail are its
+ * word for word; what still differs is where the scheduler and the register allocator put the words, from the
+ * forward vector's first load on).
+ * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
+ * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
+ * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
+ * (boss58_shots & 0x7ff) through the sin and cos tables, moves the muzzle 2 along it, hitscans with the gun
+ * (boss58_weapon) and advances the counter by a random 76.5 to 102.0 (verified: the arithmetic and calls; roles
+ * inferred). */
 #include "creature_update.h"
 #include "weapon.h"
 #include "rand.h"

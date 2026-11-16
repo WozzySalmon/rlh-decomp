@@ -1,4 +1,6 @@
-/* actor_free_model 0x18b180: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/actor_free_model.c)). Releases an actor's collision body, model instance and armour record, clearing the links to them. */
+/* actor_free_model 0x18b180: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/actor_free_model.c)).
+ * Releases an actor's collision body, model instance and armour record, clearing the links to them. */
 #include "actor_create.h"
 
 void actor_free_model(Actor *actor)

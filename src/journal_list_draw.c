@@ -1,4 +1,6 @@
-/* journal_list_draw 0x179610: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the rects are four int assignments each, the colour is a local copied at its declaration, and journal_heading_colour is AT_ABS (the proposal)).
+/* journal_list_draw 0x179610: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the rects are
+ * four int assignments each, the colour is a local copied at its declaration, and journal_heading_colour is AT_ABS
+ * (the proposal)).
  * Draws the journal's list page: the two
  * headings, then the rows of the chapter's entries, the selected one
  * highlighted (verified from the disassembly).

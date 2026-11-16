@@ -1,4 +1,9 @@
-/* anim_crossfade_start 0x19b0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the clip test is an if/else with the playing store in each arm, the upper link is written out through the parent cast, and the mode bit is held in v1). Starts the lower clip as a crossfade: the new clip (+0x10) goes on the record's fade hierarchy (from the loop frame when mode bit 0x40) and on the live one, which gets attached to the skin; playing is set (cleared when the clip is missing). */
+/* anim_crossfade_start 0x19b0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the clip
+ * test is an if/else with the playing store in each arm, the upper link is written out through the parent cast,
+ * and the mode bit is held in v1).
+ * Starts the lower clip as a crossfade: the new clip (+0x10) goes on the record's fade hierarchy (from the loop
+ * frame when mode bit 0x40) and on the live one, which gets attached to the skin; playing is set (cleared when the
+ * clip is missing). */
 #include "anim_hierarchy.h"
 
 void anim_crossfade_start(AnimState *anim)

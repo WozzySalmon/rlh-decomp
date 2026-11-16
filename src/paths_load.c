@@ -1,4 +1,10 @@
-/* paths_load 0x1cb780: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 77 words, original 78; the same instructions in another allocation and order: the original loads the block's words in the order 2, 0, 1, keeps the base in t0 and re-reads each table pointer from a copy inside its loop). the level's paths block (three offsets: tables 0, 1 and 2) is relocated: each offset becomes a pointer (base added, zero kept), the pointers are stored (table 2 is path_nodes) and every table's entries (a count, then that many offsets) become pointers likewise (verified from the words; the first two tables have no other user, roles open). With no block the three pointers are cleared. */
+/* paths_load 0x1cb780: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 77 words, original 78; the same
+ * instructions in another allocation and order: the original loads the block's words in the order 2, 0, 1, keeps
+ * the base in t0 and re-reads each table pointer from a copy inside its loop).
+ * the level's paths block (three offsets: tables 0, 1 and 2) is relocated: each offset becomes a pointer (base
+ * added, zero kept), the pointers are stored (table 2 is path_nodes) and every table's entries (a count, then that
+ * many offsets) become pointers likewise (verified from the words; the first two tables have no other user, roles
+ * open). With no block the three pointers are cleared. */
 #include "path.h"
 #include "level_data.h"
 

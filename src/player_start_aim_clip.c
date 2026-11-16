@@ -1,4 +1,7 @@
-/* player_start_aim_clip 0x137b28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the then arm is the original's main body and its calls need an explicit return after them (without it they are jal + a jump to the return, not the original's sibling calls), and the player's and the weapon's fields go through a data-block base (+0x168) as the original builds them).
+/* player_start_aim_clip 0x137b28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the then arm is
+ * the original's main body and its calls need an explicit return after them (without it they are jal + a jump to
+ * the return, not the original's sibling calls), and the player's and the weapon's fields go through a data-block
+ * base (+0x168) as the original builds them).
  * Starts the upper-body aim clip of the
  * held weapon's type (weapon_rows). While aiming in state 3 with the
  * raised-pose flag clear, a stopped upper clip is only restarted (mode

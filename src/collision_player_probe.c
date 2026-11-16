@@ -1,4 +1,7 @@
-/* collision_player_probe 0x1a2bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, from.z is reloaded for the multiply (an empty asm with a "+m"(from.z) operand after its store stops the compiler forwarding the register), hit2 is declared before hit (the slots), one result is returned once, and the first forward component is pinned to $f1).
+/* collision_player_probe 0x1a2bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, from.z is
+ * reloaded for the multiply (an empty asm with a "+m"(from.z) operand after its store stops the compiler
+ * forwarding the register), hit2 is declared before hit (the slots), one result is returned once, and the first
+ * forward component is pinned to $f1).
  *
  * Probes the world with a vertical line (1 above and 1 below) placed `distance` behind the actor along its forward axis (y zeroed; the attached actor's matrix row at +32 when attached, else the forward at +0x80): rw_world_line_intersect with line_steep_hit_cb keeping the hit fraction in a local (-1 when none); when it is >= 0 the hit point is worked out into locals nothing reads and 1 is returned, else 0 (verified: the words; the stack locals' roles open). The forward axis is read as the attached matrix's `at` row and the line's two ends are copied through one temporary (verified: the original's lwc1/swc1 forms and its ldl/ldr copies through sp+0x50). */
 #include "collision.h"

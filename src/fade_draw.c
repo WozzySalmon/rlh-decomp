@@ -1,4 +1,11 @@
-/* fade_draw 0x1d1798: draws the screen fade as one black quad over the whole 512 x 448 screen, every frame. Takes 1/30 off the fade's time left (stopping at 0), works out the quad's alpha from the time left over the total (fading to black: 255 minus that share of 255; from black: that share of 255), sets the 2D render states and draws the four corners (0,448), (512,448), (512,0), (0,0) as primitive 5 with the engine's near screen z and reciprocal near distance, black with that alpha, then sets states 6 and 8 back on (verified from the words; the render states' roles inferred). Not a match yet (match_check.py: 30 of 108 words differ, from +0xb4: the compiler's order of the stores after the fourth near-z call differs from the original's, the instruction count is the same; swap_check.py --reaching: SAME). */
+/* fade_draw 0x1d1798: draws the screen fade as one black quad over the whole 512 x 448 screen, every frame. Takes
+ * 1/30 off the fade's time left (stopping at 0), works out the quad's alpha from the time left over the total
+ * (fading to black: 255 minus that share of 255; from black: that share of 255), sets the 2D render states and
+ * draws the four corners (0,448), (512,448), (512,0), (0,0) as primitive 5 with the engine's near screen z and
+ * reciprocal near distance, black with that alpha, then sets states 6 and 8 back on (verified from the words; the
+ * render states' roles inferred). Not a match yet (match_check.py: 30 of 108 words differ, from +0xb4: the
+ * compiler's order of the stores after the fourth near-z call differs from the original's, the instruction count
+ * is the same; swap_check.py --reaching: SAME). */
 #include "screenfx.h"
 #include "shadow.h"
 #include "renderware.h"

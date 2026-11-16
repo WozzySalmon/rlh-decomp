@@ -1,4 +1,12 @@
-/* creature_first_update_armed_decl 0x11dde8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it works from the kind's data block (ACTOR_DATA, the original's addiu s2,actor,360) for the weapon declaration, spawner, gun damage scale, weapon, weapon type and the damage factor's model word, keeps its sibling creature_first_update_gun_alt's store order in the gun data, and the group is read once into a local). First update of a creature armed from a declaration or a gun: on the first update, a model group 0x5c creature holds its declared weapon (a copy when spawned; creature_attach_weapon, 0xbba); groups 0x4b and 0x4c create a gun-fire actor (kind 12, 306) from the first record of the ranged attack table, damage scaled by gun_damage_scale and the type's damage factor, held as the weapon. It then installs creature_update as its update hook and runs it. */
+/* creature_first_update_armed_decl 0x11dde8: byte for byte the original's (match_check.py: MATCH, 2026-11-13,
+ * since it works from the kind's data block (ACTOR_DATA, the original's addiu s2,actor,360) for the weapon
+ * declaration, spawner, gun damage scale, weapon, weapon type and the damage factor's model word, keeps its
+ * sibling creature_first_update_gun_alt's store order in the gun data, and the group is read once into a local).
+ * First update of a creature armed from a declaration or a gun: on the first update, a model group 0x5c creature
+ * holds its declared weapon (a copy when spawned; creature_attach_weapon, 0xbba); groups 0x4b and 0x4c create a
+ * gun-fire actor (kind 12, 306) from the first record of the ranged attack table, damage scaled by
+ * gun_damage_scale and the type's damage factor, held as the weapon. It then installs creature_update as its
+ * update hook and runs it. */
 #include "creature_update.h"
 
 #define D(type, off) (*(type *)(data + (off)))

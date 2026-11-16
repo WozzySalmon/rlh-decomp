@@ -1,4 +1,6 @@
-/* list_remove 0x17b020: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since each arm reads the data through the list expression before copying the node into the variable the calls need, the else arm tests prev->next before assigning node and keeps node->next in a local).
+/* list_remove 0x17b020: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since each arm reads the
+ * data through the list expression before copying the node into the variable the calls need, the else arm tests
+ * prev->next before assigning node and keeps node->next in a local).
  * Unlinks the node after `prev` (the head when `prev` is 0), gives its data in *data_out, frees it and counts it off; 0 done (also for no list), -1 when the list is empty or there is no node after `prev` (verified).
  * Each arm reads the data through the list expression before it copies the node into the variable the calls
  * need: the original's unlink reads `node->data` from the register the load went into and `node->next` from the

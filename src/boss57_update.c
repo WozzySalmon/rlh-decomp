@@ -1,4 +1,6 @@
-/* boss57_update 0x1094b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the data block base in a local, OWN for the two globals the original reaches gp-relative, the stage bodies as goto labels and a second scale variable (it keeps them in $f21 and $f20)).
+/* boss57_update 0x1094b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the data block base in
+ * a local, OWN for the two globals the original reaches gp-relative, the stage bodies as goto labels and a second
+ * scale variable (it keeps them in $f21 and $f20)).
  * per-update behaviour of boss 0x57, run by
  * creature_update with the boss stage. Sets its animation rate to 1.0;
  * while state bits 0x24000000 (dying) are set it also sets the root scale

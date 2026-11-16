@@ -1,4 +1,8 @@
-/* shot_smoke_streak 0x1df3f8: starts a smoke streak, a square of two triangles across `direction` (the corners at position + direction x 0.01 plus or minus two random perpendicular axes times `size`), textured from cell (u, v) of the particle sheet, that the update then grows along its diagonals by growth / life per step. Takes the next of the slots 0x10 to 0x5f. `drift`, when given, is added (over 30 x life) to every corner's velocity (verified). */
+/* shot_smoke_streak 0x1df3f8: starts a smoke streak, a square of two triangles across `direction` (the corners at
+ * position + direction x 0.01 plus or minus two random perpendicular axes times `size`), textured from cell (u, v)
+ * of the particle sheet, that the update then grows along its diagonals by growth / life per step. Takes the next
+ * of the slots 0x10 to 0x5f. `drift`, when given, is added (over 30 x life) to every corner's velocity (verified).
+ */
 #include "ammo.h"
 #include "fx.h"
 #include "smoke_streak.h"

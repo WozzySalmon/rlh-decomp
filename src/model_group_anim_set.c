@@ -1,4 +1,8 @@
-/* model_group_anim_set 0x19a918: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the case bodies' order in the original is its source order, not ascending: 8, 55, 62, 72, 85, 65, 66, 27, 80, 30, 39, 41, 90, 42, 33). The model group whose animations this one uses: a table of groups 8 to 94 that share another's set; any other group is its own. (verified: the jump table at 0x3f93e0) */
+/* model_group_anim_set 0x19a918: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the case
+ * bodies' order in the original is its source order, not ascending: 8, 55, 62, 72, 85, 65, 66, 27, 80, 30, 39, 41,
+ * 90, 42, 33).
+ * The model group whose animations this one uses: a table of groups 8 to 94 that share another's set; any other
+ * group is its own. (verified: the jump table at 0x3f93e0) */
 #include "anim.h"
 
 int model_group_anim_set(int group)

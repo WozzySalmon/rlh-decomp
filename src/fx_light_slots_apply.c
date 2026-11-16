@@ -1,4 +1,5 @@
-/* fx_light_slots_apply 0x188fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written; rw_sky2_sector_add_light_to_vu_buffer's arguments in the original's order (batch w18)).
+/* fx_light_slots_apply 0x188fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written;
+ * rw_sky2_sector_add_light_to_vu_buffer's arguments in the original's order (batch w18)).
  * For an atomic about to be drawn, submits each of the four light slots' lights to the
  * VU buffer, or the temporary UI light in place of them all while one is set (inferred: the walk of
  * world_lights_for_atomic without its extra fifth light). The slots and their +0 light are verified in light.h.

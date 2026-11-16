@@ -1,4 +1,6 @@
-/* door_message 0x12aa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the one shared return-1 tail the original's single addiu v0,zero,1 gives needs a goto, with door_position inline, the original's case-body order and case 9's arms in the original's order).
+/* door_message 0x12aa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the one shared
+ * return-1 tail the original's single addiu v0,zero,1 gives needs a goto, with door_position inline, the
+ * original's case-body order and case 9's arms in the original's order).
  * A door's messages. 1 and 2 ask it to open or close
  * (not when locked); 5 is the player's touch (a locked door opens with its key
  * item, a keypad door opens the keypad, a plain one opens when its lock trigger

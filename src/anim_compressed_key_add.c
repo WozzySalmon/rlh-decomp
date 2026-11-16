@@ -1,4 +1,8 @@
-/* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the sum kept alive past the inline vu0_sqrt by an empty asm use, so GCC cannot tie the root to the sum's $f4 (the root lands in $f1 then $f0); the decodes' y*y and trans conversion registers pinned). Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and packs the result back. */
+/* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the sum kept
+ * alive past the inline vu0_sqrt by an empty asm use, so GCC cannot tie the root to the sum's $f4 (the root lands
+ * in $f1 then $f0); the decodes' y*y and trans conversion registers pinned).
+ * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
+ * packs the result back. */
 #include "animkey.h"
 #include "maths.h"
 #include "system.h"

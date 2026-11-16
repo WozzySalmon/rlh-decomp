@@ -1,4 +1,8 @@
-/* beam_set_endpoints 0x1c5978: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the beam's address is bound in the condition's second operand, the start and end vectors are copied float by float, end goes through its own pointer, and the colour is a 16-byte memcpy). Moves a live beam (handle 0 to 32) to new start and end points and, when `refresh` is set, restores its life and colour; returns 1, or 0 for a bad or dead beam. */
+/* beam_set_endpoints 0x1c5978: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the beam's
+ * address is bound in the condition's second operand, the start and end vectors are copied float by float, end
+ * goes through its own pointer, and the colour is a 16-byte memcpy).
+ * Moves a live beam (handle 0 to 32) to new start and end points and, when `refresh` is set, restores its life and
+ * colour; returns 1, or 0 for a bad or dead beam. */
 #include "fx.h"
 
 int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh)

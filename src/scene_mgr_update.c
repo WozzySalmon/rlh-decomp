@@ -1,4 +1,5 @@
-/* scene_mgr_update 0x141560: one update of the scene manager: waits for its trigger to start, then runs the struggle scene (mode 2) or the bars scene (mode 3: moving bars the player stops with the button). */
+/* scene_mgr_update 0x141560: one update of the scene manager: waits for its trigger to start, then runs the
+ * struggle scene (mode 2) or the bars scene (mode 3: moving bars the player stops with the button). */
 #include "scene_mgr.h"
 #include "system.h"
 #include "screen.h"

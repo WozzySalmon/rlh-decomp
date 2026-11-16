@@ -1,4 +1,5 @@
-/* ammo_move_ballistic 0x14c060: moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the step traced
+/* ammo_move_ballistic 0x14c060: moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update),
+ * the step traced
  * from where it is (or its attachment's target position) against the world and actors, then
  *   - no hit: it moves (flag 0x100 turns it along the step); its child, if any, moves with it;
  *   - flag 0x80000: it settles on the floor 0.05 above what is under it and flag 2 is set;

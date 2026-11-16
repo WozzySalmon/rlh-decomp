@@ -1,4 +1,5 @@
-/* sound_handle_lip_data 0x1605e0: marks the handle's voice as wanting lip data (flag 0x80), unless it is in state 6. */
+/* sound_handle_lip_data 0x1605e0: marks the handle's voice as wanting lip data (flag 0x80), unless it is in state
+ * 6. */
 #include "sound.h"
 
 int sound_handle_lip_data(int handle)

@@ -1,4 +1,8 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 404 words differ, ours 537 words, original 553; the push word is now in v0 and the cursor in v1 at every push as the original's are, and the constants build as its dli does, but the original packs the second colour quad into a register (mfc1 / pexew / ppacw, asm this compiler cannot emit from C) where ours goes through the stack, so every word after it shifts; the frame, the calls and the branch layout are the same).
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 404 words differ, ours 537 words, original 553; the
+ * push word is now in v0 and the cursor in v1 at every push as the original's are, and the constants build as its
+ * dli does, but the original packs the second colour quad into a register (mfc1 / pexew / ppacw, asm this compiler
+ * cannot emit from C) where ours goes through the stack, so every word after it shifts; the frame, the calls and
+ * the branch layout are the same).
  * Material callback slot 5 of the effects material node: builds the VU1 packet of one effects-material object (verified from the words, roles inferred). Like fx_pipeline_node_render without the skin: a 20-quad packet (cnt tag; header quad; the colour quad, the material's four colour bytes as floats; three rows of the camera-relative matrix: the atomic's world matrix, its three axes normalised, times the transposed 3x3 of the camera's, with the material's first word and fx_matrix_word in the spare slots), then the draw state (alpha flag, GS quad with the instance's draw type, colour, vector and scale, the clipper-dependent mode quads, one of three tails by the instance's word at +0x40), the reference to the mesh's texture data when it changed, and closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1 does). */
 #include "renderware.h"

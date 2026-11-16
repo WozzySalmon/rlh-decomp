@@ -1,4 +1,7 @@
-/* actor_joint_world_matrix 0x190468: writes the world matrix of joint `joint` (a frame of the actor's animation) to `out`: from the frame's LTM when the model's use_frame_ltm is set, else the frame's matrix through the model's joint matrix, then through the actor's (or its attachment's) matrix. Returns 0 with no frame or no output (verified). */
+/* actor_joint_world_matrix 0x190468: writes the world matrix of joint `joint` (a frame of the actor's animation)
+ * to `out`: from the frame's LTM when the model's use_frame_ltm is set, else the frame's matrix through the
+ * model's joint matrix, then through the actor's (or its attachment's) matrix. Returns 0 with no frame or no
+ * output (verified). */
 #include "joint_pose.h"
 #include "renderware.h"
 

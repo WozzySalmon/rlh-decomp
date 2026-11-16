@@ -1,4 +1,5 @@
-/* inventory_relink 0x1b43c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)). */
+/* inventory_relink 0x1b43c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)). */
 /* inventory_relink 0x1b43c0: after a level load, walks the weapon table (20) and the item table (40). A held actor
  * that has a model and an animation record gets its model bound again (actor_change_model) and a weapon is
  * attached to the player again, when its model group has a clump; with no clump it is removed from the inventory

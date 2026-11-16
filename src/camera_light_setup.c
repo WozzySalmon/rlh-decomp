@@ -1,4 +1,7 @@
-/* camera_light_setup 0x1e8fd0: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 94 words, original 94; the room ambient's colour store is scheduled before the flags constant and the swap argument load, the original schedules it after). Run once the level's world sections are loaded: makes sure the base world (section
+/* camera_light_setup 0x1e8fd0: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 94 words, original 94;
+ * the room ambient's colour store is scheduled before the flags constant and the swap argument load, the original
+ * schedules it after).
+ * Run once the level's world sections are loaded: makes sure the base world (section
  * 31) is built (building the first named section when it is not), points collision_world at it, sets the actor grid up
  * for its box, clears the door portals, and adds the extra world light (a RenderWare light of type 0x80, black, radius
  * 50, in a new frame that is a child of the camera's) to that world (created the first time only). Then resets the

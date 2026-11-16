@@ -1,4 +1,6 @@
-/* hud_end 0x16f498: byte for byte the original's (match_check.py: MATCH, 2026-11-12, with ui_draw.h's current_world declared AT_ABS (the original builds its address; the proposal beside this file), the view's rasters kept in a local base, and the replaced rasters through local temporaries).
+/* hud_end 0x16f498: byte for byte the original's (match_check.py: MATCH, 2026-11-12, with ui_draw.h's
+ * current_world declared AT_ABS (the original builds its address; the proposal beside this file), the view's
+ * rasters kept in a local base, and the replaced rasters through local temporaries).
  * Ends an overlay pass ui_camera_begin began: destroys the temporary light and world, puts back the camera's
  * rasters, the current world, the game camera, the view window, frame and offset, and starts the view update again (verified
  * from the disassembly). Matches with ui_draw.h's current_world declared AT_ABS (the original builds its address): the proposal

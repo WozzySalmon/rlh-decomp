@@ -1,4 +1,10 @@
-/* body_sweep_world 0x1a6188: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the body's difference is computed as three floats and stored after (vec_sub), the copies are inlined helpers (x off the body, y and z off a pointer), __builtin_fabsf, d.x in its own float, and the actor read as b->actor each time). Finishes a body's move. Kind 5 (the player) with a post callback and flags2 bit 8 clear: if the line from the update's start to the body's end (or back) meets the hull, the body goes back to its start and the actor to its last position (flagged moved). Otherwise the actor moves by pos - ref_pos (flagged moved) when any component exceeds 1e-6; the start becomes pos (verified). */
+/* body_sweep_world 0x1a6188: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the body's
+ * difference is computed as three floats and stored after (vec_sub), the copies are inlined helpers (x off the
+ * body, y and z off a pointer), __builtin_fabsf, d.x in its own float, and the actor read as b->actor each time).
+ * Finishes a body's move. Kind 5 (the player) with a post callback and flags2 bit 8 clear: if the line from the
+ * update's start to the body's end (or back) meets the hull, the body goes back to its start and the actor to its
+ * last position (flagged moved). Otherwise the actor moves by pos - ref_pos (flagged moved) when any component
+ * exceeds 1e-6; the start becomes pos (verified). */
 #include "collision.h"
 
 /* The three-component copy and difference, inlined as the original has them (pointer arguments give its address

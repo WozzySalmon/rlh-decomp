@@ -1,4 +1,9 @@
-/* boss_bfg_phase1 0x10cdf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each VU0 block reaches its frame slot in the register the original uses (the distance's cfc2 result is tied to the t pointer and the slot is read through v0/v1, the length slot pointers are pinned to v0 in state 19 and a1 in state 39, the normalize slot to v0), the state 19 frame test keeps 17 in one register (a named clip constant), the axis copy's three loads are held before the negations by an empty volatile asm, and last_pos is stored through a pointer).
+/* boss_bfg_phase1 0x10cdf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each VU0 block
+ * reaches its frame slot in the register the original uses (the distance's cfc2 result is tied to the t pointer
+ * and the slot is read through v0/v1, the length slot pointers are pinned to v0 in state 19 and a1 in state 39,
+ * the normalize slot to v0), the state 19 frame test keeps 17 in one register (a named clip constant), the axis
+ * copy's three loads are held before the negations by an empty volatile asm, and last_pos is stored through a
+ * pointer).
  * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages

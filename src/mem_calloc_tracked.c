@@ -1,4 +1,5 @@
-/* mem_calloc_tracked 0x1bb9d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). allocates a zeroed array from the current layer (layer 0 if that fails) and tracks it. */
+/* mem_calloc_tracked 0x1bb9d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * allocates a zeroed array from the current layer (layer 0 if that fails) and tracks it. */
 #include "mem.h"
 
 void *mem_calloc_tracked(int count, int size)

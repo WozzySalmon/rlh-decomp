@@ -1,4 +1,9 @@
-/* hit_side 0x1a3a38: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the offset d is a stack RwV3d (its stores are kept), the two-way test moved after the main block, and each side test written as if/return). Which side of an actor a point is on. d = other_pos - pos; with `arg` set (two-way) it is 0 when d.a > 0, else 1; otherwise by the larger of |d.a| and |d.b|: along a, 0 when d.a > 0 else 1; along b, 2 when d.b < 0 else 3 (verified arithmetic; the names of the sides open). */
+/* hit_side 0x1a3a38: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the offset d is a
+ * stack RwV3d (its stores are kept), the two-way test moved after the main block, and each side test written as
+ * if/return).
+ * Which side of an actor a point is on. d = other_pos - pos; with `arg` set (two-way) it is 0 when d.a > 0, else
+ * 1; otherwise by the larger of |d.a| and |d.b|: along a, 0 when d.a > 0 else 1; along b, 2 when d.b < 0 else 3
+ * (verified arithmetic; the names of the sides open). */
 #include "player.h"
 
 int hit_side(RwV3d *pos, RwV3d *a, RwV3d *b, RwV3d *other_pos, int arg)

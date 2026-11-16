@@ -1,4 +1,5 @@
-/* actor_delete_fire 0x1004a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Fires an actor-delete script entity: sends message 0x12 (delete) to the
+/* actor_delete_fire 0x1004a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Fires an actor-delete script entity: sends message 0x12 (delete) to the
  * actor with the declaration index in its data (+0x1a0), with itself as the sender, sets its own state (+0x270)
  * to 2 (done), and logs "Deleting actor %d\n" (verified: disassembly). */
 #include "scriptent.h"

@@ -1,4 +1,6 @@
-/* matrix_to_quat 0x1b7b70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since a float (*m)[4] was not it: flat m[i + i*4] indices with explicit i4/j4/k4 products, sqrtf in place of fpu_sqrt, and the reciprocal reusing s).
+/* matrix_to_quat 0x1b7b70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since a float (*m)[4]
+ * was not it: flat m[i + i*4] indices with explicit i4/j4/k4 products, sqrtf in place of fpu_sqrt, and the
+ * reciprocal reusing s).
  * The quaternion (x, y, z, w) of the rotation
  * in the matrix's 4x4 floats, m[0..15]. Trace positive: the usual
  * w-first form; else the largest diagonal entry picks the axis i (j, k

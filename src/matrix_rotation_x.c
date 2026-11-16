@@ -1,4 +1,6 @@
-/* matrix_rotation_x 0x1b88c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the statements are in the order the scheduler needs (found by search, no nudge): the zero and constant stores first, the table values later, cos loaded before sin, and the three zero words stored as ints).
+/* matrix_rotation_x 0x1b88c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * statements are in the order the scheduler needs (found by search, no nudge): the zero and constant stores first,
+ * the table values later, cos loaded before sin, and the three zero words stored as ints).
  * Sets m to a rotation about the x axis by `angle` table steps (2048 to a turn).
  * right is (1, 0, 0), up (0, cos, -sin), at (0, sin, cos) (verified: the tables and the stores). Every word of those
  * rows is written: the fourth word of each takes the zero the original has just stored at up.x (it reads that word

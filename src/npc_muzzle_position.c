@@ -1,4 +1,5 @@
-/* npc_muzzle_position 0x134310: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* npc_muzzle_position 0x134310: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  * The world position of the gun's muzzle joint into out (verified: disassembly; roles inferred from the port's note): joint 3001
  * for which != 0, 3002 for 0, returning 1; with no animation or no such joint it copies the actor's position (the attached
  * path point's when attached) and returns 0. The original repeats the position choice for the no-animation case. */

@@ -1,4 +1,7 @@
-/* segment_cross_2d 0x1b99d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the deltas declared by, bx, ax, ay give the original's float registers and load order). Intersects segment a0-a1 with a2-a3 in the X-Y plane; on a crossing writes the point to out and returns 1, else 0. */
+/* segment_cross_2d 0x1b99d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the deltas declared
+ * by, bx, ax, ay give the original's float registers and load order).
+ * Intersects segment a0-a1 with a2-a3 in the X-Y plane; on a crossing writes the point to out and returns 1, else
+ * 0. */
 #include "maths.h"
 
 int segment_cross_2d(RwV3d *a0, RwV3d *a1, RwV3d *b0, RwV3d *b1, float *out)

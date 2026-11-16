@@ -1,4 +1,5 @@
-/* card_create_and_write_file 0x1a2788: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/card_create_and_write_file.c)).
+/* card_create_and_write_file 0x1a2788: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * change decomp-permuter found (2026-11-13; research/permuter/tries/card_create_and_write_file.c)).
  *
  * Creates the file `name` (sceMcOpen mode 0x200) on the port and slot, writes size bytes of data (sceMcWrite), closes it (sceMcClose), each call retried card->retries times and finished with sceMcSync; returns the last result, -1 if the open failed, and skips the close if the write failed (verified: the words; roles inferred).
  * `handle` is the open's status re-read after its sceMcSync: the original tests that copy, not the one the call returned (verified: the `bgez` after the reload), which is also why the ``while`` tests `open_status` and not `handle` - the failed call's test only stays unthreaded if the two differ (the loop-exit shape of card_close_handle_retry, a MATCH). */

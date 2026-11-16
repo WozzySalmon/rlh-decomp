@@ -1,4 +1,5 @@
-/* actor_query_init 0x196e90: starts an actor search at a centre with a radius and a cone angle (degrees, wrapped into 0..360); every filter is cleared. */
+/* actor_query_init 0x196e90: starts an actor search at a centre with a radius and a cone angle (degrees, wrapped
+ * into 0..360); every filter is cleared. */
 #include "actor.h"
 
 void actor_query_init(ActorQuery *query, int a1, RwV3d *centre, float radius, float cone)

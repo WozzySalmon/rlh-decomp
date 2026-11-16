@@ -1,4 +1,7 @@
-/* collision_prop_bounds 0x1a7260: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 64 words, original 71; the original keeps only the frame's right row and the up row's x and y in float registers and reloads the rest from the stack copy for the second matrix write, and its two blocks of stores come out in a different order; this version is the same code with every value kept in a register).
+/* collision_prop_bounds 0x1a7260: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 64 words, original
+ * 71; the original keeps only the frame's right row and the up row's x and y in float registers and reloads the
+ * rest from the stack copy for the second matrix write, and its two blocks of stores come out in a different
+ * order; this version is the same code with every value kept in a register).
  *
  * Debug draw: refreshes the body's bounds, copies its frame's right, up and at rows through temporaries (0x10 apart on the stack), puts the body's position plus (0, size.y / 2, 0) as the centre row, and draws the oriented box (debug_draw_box) with the body's size (+0x70) (verified: the words; the argument roles are inferred). */
 #include "collision.h"

@@ -1,4 +1,5 @@
-/* sound_load_bank 0x15f6e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/sound_load_bank.c)).
+/* sound_load_bank 0x15f6e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/sound_load_bank.c)).
  * Loads a sound bank file into `bank` (verified: disassembly; names inferred). Mutes the master, opens `name`,
  * reads the 32-byte header (word 0 must be "SFX0", word 1 the version 1.8, else a message is formed and
  * sent to sound_status_error_callback; both failures return 0), reads the sample table (count << 5 bytes,

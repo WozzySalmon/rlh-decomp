@@ -1,4 +1,8 @@
-/* fx_colour_ramps_init 0x1e06d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). A boot constructor: clears the 73 bitmap slots and level_texture_dictionary, stores 0x8000 at the start of each of the four colour ramps, fills the ramps with colour_ramp_fill (1 to 256: black to red, green to yellow, black to white, white to black, all with alpha 128 to 255; verified from the words), then destroys the current texture dictionary through a tail call. Written count-up: the compiler reverses the counted loop itself. */
+/* fx_colour_ramps_init 0x1e06d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * A boot constructor: clears the 73 bitmap slots and level_texture_dictionary, stores 0x8000 at the start of each
+ * of the four colour ramps, fills the ramps with colour_ramp_fill (1 to 256: black to red, green to yellow, black
+ * to white, white to black, all with alpha 128 to 255; verified from the words), then destroys the current texture
+ * dictionary through a tail call. Written count-up: the compiler reverses the counted loop itself. */
 #include "fx.h"
 #include "bitmap.h"
 #include "level_data.h"

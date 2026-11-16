@@ -1,4 +1,6 @@
-/* item_message 0x127180: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the 0x24 arm fills mine from temps in the order y, z, x, with the scale pinned to $f12 and the middle value to $f1, as the original's three loads and two argument loads come out in that register order).
+/* item_message 0x127180: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the 0x24 arm fills
+ * mine from temps in the order y, z, x, with the scale pinned to $f12 and the middle value to $f1, as the
+ * original's three loads and two argument loads come out in that register order).
  * messages of the pickup items. 5 (touch): an item nobody holds, within 1.5
  * of the sender and in its 90 degree view, tells the sender (message 7); 6 (pick up): an item nobody
  * holds attaches to the sender; 0x24 shows it in the viewer; 0x20 uses it; 0x27/0x28 un/highlight;

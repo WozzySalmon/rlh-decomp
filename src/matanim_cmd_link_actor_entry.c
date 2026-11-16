@@ -1,4 +1,8 @@
-/* matanim_cmd_link_actor_entry 0x150d10: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since both tables are reached through the 0x2c33f8 record (MATANIM_RECORD, with the slot in a local MatanimSlot pointer) and the body stores through the record with the actor from a third actor_list_at call). Matanim loader command: links the colour entry to the light actor (kind 17) whose id word matches the value, or to none; warns when the material has no entry. */
+/* matanim_cmd_link_actor_entry 0x150d10: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
+ * both tables are reached through the 0x2c33f8 record (MATANIM_RECORD, with the slot in a local MatanimSlot
+ * pointer) and the body stores through the record with the actor from a third actor_list_at call).
+ * Matanim loader command: links the colour entry to the light actor (kind 17) whose id word matches the value, or
+ * to none; warns when the material has no entry. */
 #include "matanim.h"
 #include "light.h"
 #include "save.h"

@@ -1,4 +1,7 @@
-/* death_push 0x170840: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since screen_top is the file's own gp-relative data (OWN), the panel is passed as &banner_panel at the call rather than through a local, and the last tests are read from screen_top directly with the continue-screen push as a separate if after the game-over block and one goto out label at the end (no top local, no else-if)).
+/* death_push 0x170840: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since screen_top is the
+ * file's own gp-relative data (OWN), the panel is passed as &banner_panel at the call rather than through a local,
+ * and the last tests are read from screen_top directly with the continue-screen push as a separate if after the
+ * game-over block and one goto out label at the end (no top local, no else-if)).
  * The front end's update every frame: (front-end mode
  * 5, a dead branch, ends a cinematic), runs the HUD fades, the top screen's
  * input, the automap's exploration and the banner panel; then pushes the

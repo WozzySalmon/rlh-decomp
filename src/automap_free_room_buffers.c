@@ -1,4 +1,5 @@
-/* automap_free_room_buffers 0x1663f0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* automap_free_room_buffers 0x1663f0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the
+ * change decomp-permuter found (its comment in the code)).
  * When the automap is loaded: if a save is being loaded in mode 3 or 4 only automap_restore_vertex_colours runs
  * (tail call); otherwise, inside memory layer 3, frees each floor's original vertex colours (+0x1c4), triangle list
  * (+0x1a0), rooms (+0x1cc) and parts (+0x1d0) buffers, clears its object (+0x1b8) and geometry (+0x1bc) pointers,

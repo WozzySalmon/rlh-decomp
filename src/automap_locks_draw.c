@@ -1,4 +1,6 @@
-/* automap_locks_draw 0x166e58: draws the lock marker model (model group 364) at each position in the list: the position is shifted by 256 on x and z, z negated, moved by the floor object's frame, turned half a turn about x and then about y, and put on the screen by the automap's scale and pan. */
+/* automap_locks_draw 0x166e58: draws the lock marker model (model group 364) at each position in the list: the
+ * position is shifted by 256 on x and z, z negated, moved by the floor object's frame, turned half a turn about x
+ * and then about y, and put on the screen by the automap's scale and pan. */
 #include "automap.h"
 #include "ui_draw.h"
 

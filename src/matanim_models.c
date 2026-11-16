@@ -1,4 +1,6 @@
-/* matanim_models 0x151240: byte for byte the original's (match_check.py: MATCH, 2026-11-08; from the matching trial). Resets the ambient colour to white and loads material animation section 31 (the models section). */
+/* matanim_models 0x151240: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; from the matching
+ * trial).
+ * Resets the ambient colour to white and loads material animation section 31 (the models section). */
 #include "light.h"
 #include "matanim.h"
 

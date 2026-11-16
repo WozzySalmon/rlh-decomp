@@ -1,4 +1,10 @@
-/* triggers_serialize 0x19ed58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the list check is one if around the loop so every exit ends at the single return buffer - start (the early exits return 0 for free), the action walk steps a pointer by 0x84 under an unsigned counter, trigger_list is the file's own gp-relative data (OWN), and the re-arm clears pulse before inside). Saves (mode bit 0) or loads every trigger's state to/from the buffer: each action's event word, then the pulse counter, the output flag and the inside flag; on a load (mode bit 1) a trigger marked to re-arm is set outside and unpulsed. Returns the bytes used. */
+/* triggers_serialize 0x19ed58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the list
+ * check is one if around the loop so every exit ends at the single return buffer - start (the early exits return 0
+ * for free), the action walk steps a pointer by 0x84 under an unsigned counter, trigger_list is the file's own
+ * gp-relative data (OWN), and the re-arm clears pulse before inside).
+ * Saves (mode bit 0) or loads every trigger's state to/from the buffer: each action's event word, then the pulse
+ * counter, the output flag and the inside flag; on a load (mode bit 1) a trigger marked to re-arm is set outside
+ * and unpulsed. Returns the bytes used. */
 #include "trigger.h"
 #include "save.h"
 

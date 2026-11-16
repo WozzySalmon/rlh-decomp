@@ -1,4 +1,8 @@
-/* bolts_draw 0x186150: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the stores sit in the order its scheduler leaves them, the last store and the list load pinned by two empty asm barriers). Draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores the states; returns 0 (verified). */
+/* bolts_draw 0x186150: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the stores sit in
+ * the order its scheduler leaves them, the last store and the list load pinned by two empty asm barriers).
+ * Draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the
+ * render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores
+ * the states; returns 0 (verified). */
 #include "bolt.h"
 #include "renderware.h"
 

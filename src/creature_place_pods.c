@@ -1,4 +1,8 @@
-/* creature_place_pods 0x12c018: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the four pod calls are written out one by one (no loop), and the two final stores are volatile so their order and the epilogue's loads come out as the original's). Releases each of a scout spawner's four pods onto its host creature (scout_pod_place), then clears the host's owner link and the spawner's host. */
+/* creature_place_pods 0x12c018: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the four
+ * pod calls are written out one by one (no loop), and the two final stores are volatile so their order and the
+ * epilogue's loads come out as the original's).
+ * Releases each of a scout spawner's four pods onto its host creature (scout_pod_place), then clears the host's
+ * owner link and the spawner's host. */
 #include "scout.h"
 #include "creature_update.h"
 

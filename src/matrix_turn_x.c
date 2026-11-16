@@ -1,4 +1,6 @@
-/* matrix_turn_x 0x1b8a38: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three columns are written out instead of looped, and the scratch copy goes through an 8-aligned twin of RwMatrix so it is ld/sd pairs).
+/* matrix_turn_x 0x1b8a38: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three columns
+ * are written out instead of looped, and the scratch copy goes through an 8-aligned twin of RwMatrix so it is
+ * ld/sd pairs).
  * Out = in with its y and z rows' columns turned
  * about x by `angle` table steps (rows 4..7 and 8..11 mixed); the other rows
  * and the w column copied. out may be in: it is copied to the scratch first.

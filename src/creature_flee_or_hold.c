@@ -1,4 +1,7 @@
-/* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the distance's two aligned copies are one 32-byte array filled through one pointer, the kind data base is built once (ACTOR_DATA), here and there use separate pointer locals, and a compiler nudge pins the copy pointers and the VU0 result register to v0/v1).
+/* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * distance's two aligned copies are one 32-byte array filled through one pointer, the kind data base is built once
+ * (ACTOR_DATA), here and there use separate pointer locals, and a compiler nudge pins the copy pointers and the
+ * VU0 result register to v0/v1).
  * The behaviour of a creature that keeps
  * its distance from a target. Looks for a target (any direction, within
  * 999.9, flag 1); with none it takes state 13. If the AI record's flags

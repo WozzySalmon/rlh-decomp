@@ -1,4 +1,16 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 328 words differ, ours 355 words, original 374; ours' schedule in the mode-0 vector copies and in the spin block, and the colour fade's byte load order, still differ: the original stores the negated right vector to the pos temporary and reloads its z, ours keeps it in a register, and the original reloads 1.0 where ours keeps it in f21). Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its scale; deletes it once its age passes the duration, and adds 1/30 to the age (verified from the words; roles inferred). The original's frame (verified from the words: its 352-byte frame, the addresses its calls take and the reloads from sp+48): one matrix `a` at sp+0 holds the camera axes in its three rows and the negated temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; ours lays the same objects out the same way but keeps the two vectors in registers, so its frame is 336 (one less saved register). */
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 328 words differ, ours 355 words, original 374;
+ * ours' schedule in the mode-0 vector copies and in the spin block, and the colour fade's byte load order, still
+ * differ: the original stores the negated right vector to the pos temporary and reloads its z, ours keeps it in a
+ * register, and the original reloads 1.0 where ours keeps it in f21).
+ * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
+ * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
+ * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
+ * scale; deletes it once its age passes the duration, and adds 1/30 to the age (verified from the words; roles
+ * inferred). The original's frame (verified from the words: its 352-byte frame, the addresses its calls take and
+ * the reloads from sp+48): one matrix `a` at sp+0 holds the camera axes in its three rows and the negated
+ * temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; ours lays the
+ * same objects out the same way but keeps the two vectors in registers, so its frame is 336 (one less saved
+ * register). */
 #include "special_fx.h"
 #include "camera.h"
 #include "joint_pose.h"

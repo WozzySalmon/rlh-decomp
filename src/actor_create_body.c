@@ -1,4 +1,10 @@
-/* actor_create_body 0x18b1f8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since body_pool_take is called with 352 (a function-pointer cast, as invisible_door_panel does), the contact-callback store of zero (a differently typed store, so the kind load is kept across it) and the position copied through a pointer by a static helper). Gives an actor a collision body: takes one from the pool (releasing any it had), links it, chooses its callbacks by kind, snaps a ground-bound actor onto the floor below it, then lets the kind's message 0x74 adjust the body. */
+/* actor_create_body 0x18b1f8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since
+ * body_pool_take is called with 352 (a function-pointer cast, as invisible_door_panel does), the contact-callback
+ * store of zero (a differently typed store, so the kind load is kept across it) and the position copied through a
+ * pointer by a static helper).
+ * Gives an actor a collision body: takes one from the pool (releasing any it had), links it, chooses its callbacks
+ * by kind, snaps a ground-bound actor onto the floor below it, then lets the kind's message 0x74 adjust the body.
+ */
 #include "actor_create.h"
 #include "collision.h"
 #include "effect.h"

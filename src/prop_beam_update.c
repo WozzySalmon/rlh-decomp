@@ -1,4 +1,8 @@
-/* prop_beam_update 0x12c6a8: a prop's beam, each update while the prop has one: with the beam off it releases it; otherwise it traces 500 units from the prop's joint 2 (or its position) along its heading (beam_trace_hit), moves or creates the beam to the hit point, and at the end puts a decal and a sound (further than width^2/16 from the last decal) and sparks, and hurts and pushes aside a creature or character it hits (message 0xa with beam_damage, sounds, an optional second hit). (verified from the disassembly) */
+/* prop_beam_update 0x12c6a8: a prop's beam, each update while the prop has one: with the beam off it releases it;
+ * otherwise it traces 500 units from the prop's joint 2 (or its position) along its heading (beam_trace_hit),
+ * moves or creates the beam to the hit point, and at the end puts a decal and a sound (further than width^2/16
+ * from the last decal) and sparks, and hurts and pushes aside a creature or character it hits (message 0xa with
+ * beam_damage, sounds, an optional second hit). (verified from the disassembly) */
 #include "gameplay.h"
 #include "creature.h"
 #include "camera_actor.h"

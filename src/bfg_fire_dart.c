@@ -1,4 +1,8 @@
-/* bfg_fire_dart 0x106b50: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since one pointer local holds the forward vector and then the unit vector, and an empty asm (a compiler nudge, no instruction) keeps the up vector's setup after the forward vector's y and z copies). The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the original's allocation puts it in (no instruction is pasted).
+/* bfg_fire_dart 0x106b50: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since one pointer local
+ * holds the forward vector and then the unit vector, and an empty asm (a compiler nudge, no instruction) keeps the
+ * up vector's setup after the forward vector's y and z copies).
+ * The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the
+ * original's allocation puts it in (no instruction is pasted).
  * Fires one dart burst (mode 1) when the charge is at least 1 / (the int at data +0x2c): aims along the forward axis
  * (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
  * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that

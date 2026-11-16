@@ -1,4 +1,6 @@
-/* light_phase_intensity 0x1277a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, it is a switch (the compare tree splits at 3) whose case 1 falls through to case 2, and case 3's phase time is pinned to $f0, which keeps its multiply-divide tail apart from case 1's).
+/* light_phase_intensity 0x1277a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, it is a switch
+ * (the compare tree splits at 3) whose case 1 falls through to case 2, and case 3's phase time is pinned to $f0,
+ * which keeps its multiply-divide tail apart from case 1's).
  * The light's intensity part-way through its current phase
  * (2 full; 1 rising over `seconds`; 3 falling; else 0) as the original writes it.
  *

@@ -1,4 +1,8 @@
-/* special_item_update 0x141ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two matrices are declared frame-first (sp+0, joint at sp+64) and the type is read off the kind's data record at +0x0c (actor+0x174), as the original's addiu a0,actor,360 with lw 12(a0)/44(a0) shows). A type 0x117 item that is switched on and held tells every kind-7 actor in a 4-unit, 90-degree cone from its joint message 10; then runs item_update. */
+/* special_item_update 0x141ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two matrices
+ * are declared frame-first (sp+0, joint at sp+64) and the type is read off the kind's data record at +0x0c
+ * (actor+0x174), as the original's addiu a0,actor,360 with lw 12(a0)/44(a0) shows).
+ * A type 0x117 item that is switched on and held tells every kind-7 actor in a 4-unit, 90-degree cone from its
+ * joint message 10; then runs item_update. */
 #include "item.h"
 #include "actor_update.h"
 #include "attach.h"

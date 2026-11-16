@@ -1,4 +1,18 @@
-/* platform_setup 0x1cd7e0: UNCHECKED (match_check.py: NO MATCH, 43 words differ, ours 153 words, original 153; the code is the original's shape and the VU0 block is word for word, but the callee-saved registers are assigned differently (the original keeps the platform data in s4, the nearest stop in s5 and the vertex temporary at sp+80 in s1; ours s5, s6 and s4), which moves the same values through another register throughout). first-update setup of a platform. It walks the platform's chain of stops (first_stop, then each stop's next_link), claiming each stop for itself (the stop's platform field, +0x34); a lift (no turntable) stops at the first stop already claimed by another platform and picks the unclaimed stop nearest its own position (distance taken on VU0; starts from 9999.9 as the bound), and moves its body there; a turntable takes the first stop's position. The nearest stop becomes current_stop (previous_stop and target_stop cleared) and is sent message 22; with none it prints "Unable to find summoner for platform" (verified from the words; the world section, d+4 = actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The distance block's pointers and its empty asm are shaping only: the original reloads ta.z and tb from the stack after storing them, which a "" memory barrier between the stores does, and addresses va/vb through a register (sp+80, 4(s1), 8(s1), 16(s1) ...), which the pointer locals do; the words they give are the original's (verified: 153 of 153 instructions' shape, the distance block word for word).*/
+/* platform_setup 0x1cd7e0: UNCHECKED (match_check.py: NO MATCH, 43 words differ, ours 153 words, original 153; the
+ * code is the original's shape and the VU0 block is word for word, but the callee-saved registers are assigned
+ * differently (the original keeps the platform data in s4, the nearest stop in s5 and the vertex temporary at
+ * sp+80 in s1; ours s5, s6 and s4), which moves the same values through another register throughout).
+ * first-update setup of a platform. It walks the platform's chain of stops (first_stop, then each stop's
+ * next_link), claiming each stop for itself (the stop's platform field, +0x34); a lift (no turntable) stops at the
+ * first stop already claimed by another platform and picks the unclaimed stop nearest its own position (distance
+ * taken on VU0; starts from 9999.9 as the bound), and moves its body there; a turntable takes the first stop's
+ * position. The nearest stop becomes current_stop (previous_stop and target_stop cleared) and is sent message 22;
+ * with none it prints "Unable to find summoner for platform" (verified from the words; the world section, d+4 =
+ * actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The distance
+ * block's pointers and its empty asm are shaping only: the original reloads ta.z and tb from the stack after
+ * storing them, which a "" memory barrier between the stores does, and addresses va/vb through a register (sp+80,
+ * 4(s1), 8(s1), 16(s1) ...), which the pointer locals do; the words they give are the original's (verified: 153 of
+ * 153 instructions' shape, the distance block word for word). */
 #include "platform.h"
 #include "path.h"
 #include "player.h"

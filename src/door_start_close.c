@@ -1,4 +1,6 @@
-/* door_start_close 0x12a660: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since mode is read through a long view (the original's 64-bit load of mode and frame) and the trailing compiler barrier keeps the close sound a plain call).
+/* door_start_close 0x12a660: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since mode is read
+ * through a long view (the original's 64-bit load of mode and frame) and the trailing compiler barrier keeps the
+ * close sound a plain call).
  * Begins closing an open door. For the model
  * 0x2d3 it first checks the doorway is clear (door_blocked_check, kept in
  * word 32) and waits if not. Otherwise, if the open clip is still running

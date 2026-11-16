@@ -1,4 +1,7 @@
-/* weapon_spend_rounds 0x148408: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the block base at actor +0x168 gives the block-relative offsets, mode_flags is read twice (the second read of actor->attach becomes a copy), the else arm reloads mode_flags too (dead there, CSE drops it) so the reload keeps s1 with no join copy, and the count is pinned to $2).
+/* weapon_spend_rounds 0x148408: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the block
+ * base at actor +0x168 gives the block-relative offsets, mode_flags is read twice (the second read of
+ * actor->attach becomes a copy), the else arm reloads mode_flags too (dead there, CSE drops it) so the reload
+ * keeps s1 with no join copy, and the count is pinned to $2).
  * A shot spends its rounds. Mode_flags bit 0x4000: the rounds come from the
  * holder's reserve (message 10 with the cost); else the loaded count (+0x18c)
  * drops by the cost (+0x190, or the alternate's +0x1c0 when mode_flags is

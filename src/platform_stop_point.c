@@ -1,4 +1,6 @@
-/* platform_stop_point 0x1cd758: byte for byte the original's (match_check.py: MATCH, 2026-11-08; from the matching trial). Copies a stop's position to out: its path point
+/* platform_stop_point 0x1cd758: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; from the
+ * matching trial).
+ * Copies a stop's position to out: its path point
  * when it names one, else its attached actor's position, else its own; does nothing for a null stop. */
 #include "platform.h"
 #include "path.h"

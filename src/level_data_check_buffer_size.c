@@ -1,4 +1,5 @@
-/* level_data_check_buffer_size 0x1ea218: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
+/* level_data_check_buffer_size 0x1ea218: byte for byte the original's (match_check.py: MATCH, 2026-11-13,
+ * written).
  * Logs a warning when size is more than the largest free block (heap_state[1], 0x364ef4;
  * inferred role), then returns the stream buffer's usable size (verified: the words; the first argument is not read). */
 #include "level_data.h"

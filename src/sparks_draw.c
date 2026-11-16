@@ -1,4 +1,6 @@
-/* sparks_draw 0x1c5568: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the pool's address is formed in $3 and copied to the loop's index (a nudge pin) and the loop's step stays in its condition (decomp-permuter)).
+/* sparks_draw 0x1c5568: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the pool's address
+ * is formed in $3 and copied to the loop's index (a nudge pin) and the loop's step stays in its condition
+ * (decomp-permuter)).
  * Draws the live spark bursts as immediate-mode geometry:
  * one line list of eight vertices per burst (a streak's four trail segments)
  * or a triangle list of six (a mote's quad), bound to the burst's raster.

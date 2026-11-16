@@ -1,4 +1,13 @@
-/* model_instance_bounds 0x1c1b80: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 89 words, original 88; the box is read again for the centre after the size stores as the original's is, but the order of the loads inside the size block and of the 0.5f constant still differs, and the tail from the collision-world test is a word longer). Sets up an actor's model instance from the clump it was given (actor_build_model_instance passes &actor->field_110 as `out`): measures the box of the clump's helper atomics (model_box_from_atomics) and, when there is one, writes its size (sup - inf) to out +0x30 and its centre ((sup + inf) / 2) to out +0x10; adds the clump to the collision world when it has a frame; sets anim->instance to 0 and anim->interp to the hierarchy of the animation's frame 17 (0 when there is none); runs anim_clone_skin_cb over the atomics with the class flags in anim->playing; returns the clump (verified from the words; roles inferred).
+/* model_instance_bounds 0x1c1b80: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 89 words, original
+ * 88; the box is read again for the centre after the size stores as the original's is, but the order of the loads
+ * inside the size block and of the 0.5f constant still differs, and the tail from the collision-world test is a
+ * word longer).
+ * Sets up an actor's model instance from the clump it was given (actor_build_model_instance passes
+ * &actor->field_110 as `out`): measures the box of the clump's helper atomics (model_box_from_atomics) and, when
+ * there is one, writes its size (sup - inf) to out +0x30 and its centre ((sup + inf) / 2) to out +0x10; adds the
+ * clump to the collision world when it has a frame; sets anim->instance to 0 and anim->interp to the hierarchy of
+ * the animation's frame 17 (0 when there is none); runs anim_clone_skin_cb over the atomics with the class flags
+ * in anim->playing; returns the clump (verified from the words; roles inferred).
  * The empty asm naming `box` after the size stores is what makes the compiler read the box again for the centre: without it the loads are merged with the size's, while the original reloads them (a store through `out` may change the box). */
 #include "mem.h"
 #include "model.h"

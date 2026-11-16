@@ -1,4 +1,6 @@
-/* npc_distance_at_least 0x135828: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 distance is a file-local inline that copies both points into locals and then into one aligned float[8] through a pinned pointer).
+/* npc_distance_at_least 0x135828: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0
+ * distance is a file-local inline that copies both points into locals and then into one aligned float[8] through a
+ * pinned pointer).
  * 1 when the distance between the two
  * actors' positions (the attachment's point when it has one) is at least
  * `distance`, measured on VU0. */

@@ -1,4 +1,7 @@
-/* water_add_ripple 0x1e4150: adds a ripple of the given strength to a water grid at a point (relative to the water). A cylinder grid raises the height of its nearest point by strength times (1 - d) for each of the four smallest squared distances d under 1; a plane grid spreads it over the four points of the cell the point falls in, weighted by sqrt of the offsets (verified). Clears the grid's at-rest flag. */
+/* water_add_ripple 0x1e4150: adds a ripple of the given strength to a water grid at a point (relative to the
+ * water). A cylinder grid raises the height of its nearest point by strength times (1 - d) for each of the four
+ * smallest squared distances d under 1; a plane grid spreads it over the four points of the cell the point falls
+ * in, weighted by sqrt of the offsets (verified). Clears the grid's at-rest flag. */
 #include "water.h"
 
 int water_add_ripple(int grid_index, RwV3d *relative_position, float strength)

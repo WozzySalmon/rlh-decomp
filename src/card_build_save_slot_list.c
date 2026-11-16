@@ -1,4 +1,9 @@
-/* card_build_save_slot_list 0x174220: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the name copies index card_list_text (in-struct stores, so card_list_count stays in t0), the for loop sits outside the if (count > 0) scan, the fill loop is for (; i < 8; i++) if (i < limit + count), the table is named directly so GCSE keeps its high half in s5, the vtable and two loop values are pinned). Builds the memory-card screens' list of eight entry texts (card_list_text, 39 bytes each; verified from the words, roles inferred):
+/* card_build_save_slot_list 0x174220: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * name copies index card_list_text (in-struct stores, so card_list_count stays in t0), the for loop sits outside
+ * the if (count > 0) scan, the fill loop is for (; i < 8; i++) if (i < limit + count), the table is named directly
+ * so GCSE keeps its high half in s5, the vtable and two loop values are pinned).
+ * Builds the memory-card screens' list of eight entry texts (card_list_text, 39 bytes each; verified from the
+ * words, roles inferred):
  * clears the table, keeps the default text (string table offset 27000: the empty slot's) in a local, asks the card for the number of saves
  * (card_list_count) and a second number (the status word divided by a vtable value, card_list_limit), and when there are saves has the card
  * scan them (card_scan); then copies each save's name (vtable +8 entry: buffer, 39, index) into the table; then fills the entries from the

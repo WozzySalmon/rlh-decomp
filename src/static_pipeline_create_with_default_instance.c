@@ -1,4 +1,5 @@
-/* static_pipeline_create_with_default_instance 0x183838: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
+/* static_pipeline_create_with_default_instance 0x183838: byte for byte the original's (match_check.py: MATCH, 2026-11-08
+ * ).
  * Creates a pipeline, locks it, adds the PS2 "all" node as a fragment, unlocks it, finds the node again, gives it the sky2 begin-instance callback in slot 1 and the argument as its inner pipeline; returns the pipeline, or destroys it and returns 0 on a failure (verified words; the argument's role is inferred). */
 #include "overlay.h"
 #include "renderware.h"

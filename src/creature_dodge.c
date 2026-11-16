@@ -1,4 +1,7 @@
-/* creature_dodge 0x117430: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the p selection's member copies are base.x/y/z = p->x/y/z (lwc1/swc1, y in f1), the retry test assigns ok = 1 in its then arm and the function ends with return ok after if (ok); an empty asm nudge keeps the state store out of the branch delay slot).
+/* creature_dodge 0x117430: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the p
+ * selection's member copies are base.x/y/z = p->x/y/z (lwc1/swc1, y in f1), the retry test assigns ok = 1 in its
+ * then arm and the function ends with return ok after if (ok); an empty asm nudge keeps the state store out of the
+ * branch delay slot).
  * If the model group has clip 230, tries a sidestep of 3.5 units to a random
  * side, then the other; on success enters state 0x98000000, targets `attacker`
  * and plays clip 230 (the -3.5 side) or 231 (mode 18). Returns whether it

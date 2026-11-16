@@ -1,4 +1,8 @@
-/* anim_upper_loop_cb 0x19ad88: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the find call passes no argument (a0 still holds the interpolator) and drops its pointer result, as the original's jal does). The upper clip's loop callback. Marks the upper mode bound (0x200); a play-once clip (bit 2) stops; a looping one restarts at the record's loop frame (counter and interpolator time). Returns the interpolator. */
+/* anim_upper_loop_cb 0x19ad88: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the find
+ * call passes no argument (a0 still holds the interpolator) and drops its pointer result, as the original's jal
+ * does).
+ * The upper clip's loop callback. Marks the upper mode bound (0x200); a play-once clip (bit 2) stops; a looping
+ * one restarts at the record's loop frame (counter and interpolator time). Returns the interpolator. */
 #include "anim_hierarchy.h"
 
 /* The original's call passes nothing and drops the result: a0 still holds the interpolator from the callback's

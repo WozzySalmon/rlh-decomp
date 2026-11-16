@@ -1,4 +1,6 @@
-/* shadow_camera_set_range 0x1534b0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Sets the shadow camera's far plane to twice `range`, its near plane to range * 0.001 (0x3a83126f) and its view window to range by range. */
+/* shadow_camera_set_range 0x1534b0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Sets the shadow camera's far plane to twice `range`, its near plane to range * 0.001 (0x3a83126f) and its view
+ * window to range by range. */
 #include "shadow.h"
 
 void shadow_camera_set_range(float range)

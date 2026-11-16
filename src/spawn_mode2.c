@@ -1,4 +1,6 @@
-/* spawn_mode2 0x1038d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the template-decl base and the re-check loop are written as the original has them and spawned stays in its stack slot, with a volatile view of it and a v0 pin on the serial).
+/* spawn_mode2 0x1038d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the template-decl
+ * base and the re-check loop are written as the original has them and spawned stays in its stack slot, with a
+ * volatile view of it and a v0 pin on the serial).
  * Spawner mode 2: respawns the whole group. Reaps
  * gone creatures; does nothing while any template slot still has a
  * creature; otherwise, with a delay it starts the countdown when something

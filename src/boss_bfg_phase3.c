@@ -1,4 +1,7 @@
-/* boss_bfg_phase3 0x10e520: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since state 33's distance keeps its second lqc2 pointer in s3 (a pin in the file), so the else arm builds its own addiu s1,sp,64 then addiu s3,sp,80 at the arm's head (an empty asm holds them ahead of the copies' loads), its last load lands in $f1 (a pin), and the mode-3 arm loads x and y into two locals ahead of its stores).
+/* boss_bfg_phase3 0x10e520: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since state 33's
+ * distance keeps its second lqc2 pointer in s3 (a pin in the file), so the else arm builds its own addiu s1,sp,64
+ * then addiu s3,sp,80 at the arm's head (an empty asm holds them ahead of the copies' loads), its last load lands
+ * in $f1 (a pin), and the mode-3 arm loads x and y into two locals ahead of its stores).
  * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
  * machine on Creature.boss_phase (the data block's word +0xf0; jump table
  * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always

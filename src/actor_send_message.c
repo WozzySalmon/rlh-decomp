@@ -1,4 +1,6 @@
-/* actor_send_message 0x18fc40: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the game's file defines it void (no v0 on any path) and the centre case works through three stack vectors with the axis read back at the original's registers; the switch's cases are in its order).
+/* actor_send_message 0x18fc40: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the game's file
+ * defines it void (no v0 on any path) and the centre case works through three stack vectors with the axis read
+ * back at the original's registers; the switch's cases are in its order).
  * Delivers a message to an actor: its kind's
  * handler (Actor.message) first, unless the actor is deleted, and if the
  * handler leaves it unanswered a set of generic messages every actor

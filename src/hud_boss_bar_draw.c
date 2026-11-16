@@ -1,4 +1,5 @@
-/* hud_boss_bar_draw 0x16fc88: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the colour globals are AT_ABS and the colour copies are RwRGBA, batch r592).
+/* hud_boss_bar_draw 0x16fc88: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the colour
+ * globals are AT_ABS and the colour copies are RwRGBA, batch r592).
  * The boss health bar, only while the game sub-mode is 0 or below: the frame model, then one segment
  * (the health bar model, 367, recoloured by hud_lerp_colour between two HUD colours by the health fraction) per 1/25 of the
  * boss's full health, rounded up; and, when a second actor is set, a second row of segments (its +0x194 over +0x180, times 25,

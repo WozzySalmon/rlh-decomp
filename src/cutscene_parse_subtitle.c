@@ -1,4 +1,5 @@
-/* cutscene_parse_subtitle 0x161128: parses "<spaces><number><spaces>text" and stores a pointer to the text in the subtitle table at that number (no bounds check; verified). */
+/* cutscene_parse_subtitle 0x161128: parses "<spaces><number><spaces>text" and stores a pointer to the text in the
+ * subtitle table at that number (no bounds check; verified). */
 #include "cutscene.h"
 
 void cutscene_parse_subtitle(char *line)

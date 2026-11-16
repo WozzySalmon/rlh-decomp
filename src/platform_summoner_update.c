@@ -1,4 +1,5 @@
-/* platform_summoner_update 0x1cf3b8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). When its call flag is set, sends the platform message 1 and clears the flag. */
+/* platform_summoner_update 0x1cf3b8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * When its call flag is set, sends the platform message 1 and clears the flag. */
 #include "platform.h"
 #include "trigger.h"
 

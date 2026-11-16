@@ -1,4 +1,8 @@
-/* scout_pod_create 0x12b808: makes the pod of a slot from a declared actor. The pod starts at the slot's offset (scout_pod_offset) with the matrix turn(slot rotation) * inverse(hand frame of the host animation group); it is hidden and uncollidable (flags2 0x10004, flags 0x80000), scaled 0.01, and told state command 0x12 (message 0x47). Returns the pod, or 0 when the declared actor does not exist. (verified from the disassembly; hand frames as npc_hold_item) */
+/* scout_pod_create 0x12b808: makes the pod of a slot from a declared actor. The pod starts at the slot's offset
+ * (scout_pod_offset) with the matrix turn(slot rotation) * inverse(hand frame of the host animation group); it is
+ * hidden and uncollidable (flags2 0x10004, flags 0x80000), scaled 0.01, and told state command 0x12 (message
+ * 0x47). Returns the pod, or 0 when the declared actor does not exist. (verified from the disassembly; hand frames
+ * as npc_hold_item) */
 #include "scout.h"
 #include "npc.h"
 #include "actor_create.h"

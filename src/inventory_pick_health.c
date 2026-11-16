@@ -1,4 +1,8 @@
-/* inventory_pick_health 0x1b42b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two best values pinned to a3/a2 (the allocator ranks them below the loop counter and table pointer), and the amount test written data->amount > best_data->amount so the item's load comes first). The held item of kind 0x17 (a health item) with the greatest amount (SpecialItemData.amount, +0x184), the first of equals; 0 when none (verified). */
+/* inventory_pick_health 0x1b42b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two best
+ * values pinned to a3/a2 (the allocator ranks them below the loop counter and table pointer), and the amount test
+ * written data->amount > best_data->amount so the item's load comes first).
+ * The held item of kind 0x17 (a health item) with the greatest amount (SpecialItemData.amount, +0x184), the first
+ * of equals; 0 when none (verified). */
 #include "item.h"
 #include "player.h"
 

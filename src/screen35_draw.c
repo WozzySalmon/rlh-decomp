@@ -1,4 +1,6 @@
-/* screen35_draw 0x169290: byte for byte the original's (match_check.py: MATCH, 2026-11-13, adopted). The continue screen: its message (when continue_message_id is set) at the top, the title in large letters, and the two answers, the one the cursor is not on at alpha 64. */
+/* screen35_draw 0x169290: byte for byte the original's (match_check.py: MATCH, 2026-11-13, adopted).
+ * The continue screen: its message (when continue_message_id is set) at the top, the title in large letters, and
+ * the two answers, the one the cursor is not on at alpha 64. */
 #include "ui_draw.h"
 #include "strings.h"
 

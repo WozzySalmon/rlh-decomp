@@ -1,4 +1,5 @@
-/* atomic_apply_world_lights 0x1521a0: unless lighting is turned off, finds the atomic's world scale (the length of its inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere. */
+/* atomic_apply_world_lights 0x1521a0: unless lighting is turned off, finds the atomic's world scale (the length of
+ * its inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere. */
 #include "model_instance.h"
 #include "light.h"
 #include "renderware.h"

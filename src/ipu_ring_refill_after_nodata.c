@@ -1,4 +1,6 @@
-/* ipu_ring_refill_after_nodata 0x162c00: UNCHECKED (match_check.py: NO MATCH, 86 words differ, ours 122 words, original 120; same flow, but the original keeps the tag index in s0 straight from the division (ours copies it into a loop register) and the ring pointer in s2, the loop counter in s1).
+/* ipu_ring_refill_after_nodata 0x162c00: UNCHECKED (match_check.py: NO MATCH, 86 words differ, ours 122 words,
+ * original 120; same flow, but the original keeps the tag index in s0 straight from the division (ours copies it
+ * into a loop register) and the ring pointer in s2, the loop counter in s1).
  * The decoder ran out of data (verified: disassembly; roles inferred). Under the ring's semaphore: if the ring is not
  * active, returns 0 (without signalling the semaphore: verified). Else stops channel 4, reads its CHCR and MADR,
  * works out how many sectors the IPU consumed (the MADR's sector index less the first sector in use, modulo the

@@ -1,4 +1,7 @@
-/* boss57_charge 0x107de0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0 distance is a file-local inline over one pinned float[8] (as scriptent_update_common), the two points are copied once more into locals before it, the player's height is set before the message call, mode = 0 is set after the idle call, and the walk/run test is written as !(range * 1.2f < distance)).
+/* boss57_charge 0x107de0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0 distance
+ * is a file-local inline over one pinned float[8] (as scriptent_update_common), the two points are copied once
+ * more into locals before it, the player's height is set before the message call, mode = 0 is set after the idle
+ * call, and the walk/run test is written as !(range * 1.2f < distance)).
  * Boss 0x57 closes on the player. Asks the player
  * its state (message 0x39); the distance on the ground plane is compared
  * with 3x the boss's scale (verified). Within it and with the state under

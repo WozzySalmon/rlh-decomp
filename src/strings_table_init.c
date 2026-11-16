@@ -1,4 +1,7 @@
-/* strings_table_init 0x1d95b0: UNCHECKED (match_check.py: NO MATCH, 4549 words differ, ours 4918 words, original 5014; the store order matches for much of each table, but the original walks 14 of the 25 pointers in a stack slot and its scheduler hoists offsets far ahead of their store, so the two schedules drift apart and ours is 96 instructions shorter).
+/* strings_table_init 0x1d95b0: UNCHECKED (match_check.py: NO MATCH, 4549 words differ, ours 4918 words, original
+ * 5014; the store order matches for much of each table, but the original walks 14 of the 25 pointers in a stack
+ * slot and its scheduler hoists offsets far ahead of their store, so the two schedules drift apart and ours is 96
+ * instructions shorter).
  *
  * Boot-time static constructor, no calls (verified from the disassembly): fills the game's string pointer tables
  * with strings_res plus a fixed offset per entry. The 1026 stores, their (table, offset) pairs and the order they

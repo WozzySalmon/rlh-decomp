@@ -1,4 +1,9 @@
-/* card_refresh_status 0x1a2158: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two compare trees written with goto'd out-of-line bodies in the original's order, the retry counter decremented before the result test, and the three field addresses pinned to s6, s5 and s4). Asks sceMcGetInfo about every port and slot (retrying while it fails, finishing the call with sceMcSync) and rebuilds each status flag word: 0x100 formatted; 0x20 / 0x40 / 0x80 / 0x200 by card type 1 / 2 / 3 / other; 1, 2, 4 or 0x10 by the call's result -1, -2, 0 or anything else (the flags' meanings are inferred). */
+/* card_refresh_status 0x1a2158: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two compare
+ * trees written with goto'd out-of-line bodies in the original's order, the retry counter decremented before the
+ * result test, and the three field addresses pinned to s6, s5 and s4).
+ * Asks sceMcGetInfo about every port and slot (retrying while it fails, finishing the call with sceMcSync) and
+ * rebuilds each status flag word: 0x100 formatted; 0x20 / 0x40 / 0x80 / 0x200 by card type 1 / 2 / 3 / other; 1,
+ * 2, 4 or 0x10 by the call's result -1, -2, 0 or anything else (the flags' meanings are inferred). */
 #include "card.h"
 
 void card_refresh_status(CardObject *card)

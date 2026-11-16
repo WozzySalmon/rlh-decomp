@@ -1,4 +1,5 @@
-/* actor_start_clip 0x192070: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/actor_start_clip.c)).
+/* actor_start_clip 0x192070: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/actor_start_clip.c)).
  * Starts `clip` on the actor. The clips
  * 0x110-0x12c are upper-body ones and get mode bit 0x80 (verified); a
  * play-once start (mode bit 2) of a lower clip sets ACTOR_CLIP_ONCE. */

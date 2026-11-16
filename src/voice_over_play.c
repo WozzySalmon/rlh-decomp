@@ -1,4 +1,6 @@
-/* voice_over_play 0x155b70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since its flags are written as bitfield stores into a 64-bit unit at +0x10, each branch has its own call so GCC's cross-jumping merges only the tail, and sound_serial++ is passed straight in).
+/* voice_over_play 0x155b70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since its flags are
+ * written as bitfield stores into a 64-bit unit at +0x10, each branch has its own call so GCC's cross-jumping
+ * merges only the tail, and sound_serial++ is passed straight in).
  * Starts voice-over `id` (sound 6000 + id, group
  * 0x1f), stopping the one playing. With a position it plays there; with an
  * actor (and no position) it plays on the actor, owned by the actor's

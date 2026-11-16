@@ -1,4 +1,11 @@
-/* decal_update 0x1df058: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty statement before the last colour store (decomp-permuter, 2026-11-13)). For each decal whose second_scale is above 0 (a second colour was given): takes 1/30 off it; at 0 or below, sets it to 0 and uses the second colour; otherwise eases each colour byte from colour_a toward colour_b by 1 - second_scale / 2, rounded to nearest. Then writes the colour into the six vertices of the decal's quad (verified from the words). Closest attempt, unchecked: 5 words differ from the original (match_check.py 2026-11-13, written): the vertex loop's counter step is scheduled after the first store here, after the pointer step in the original. */
+/* decal_update 0x1df058: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty statement
+ * before the last colour store (decomp-permuter, 2026-11-13)).
+ * For each decal whose second_scale is above 0 (a second colour was given): takes 1/30 off it; at 0 or below, sets
+ * it to 0 and uses the second colour; otherwise eases each colour byte from colour_a toward colour_b by 1 -
+ * second_scale / 2, rounded to nearest. Then writes the colour into the six vertices of the decal's quad (verified
+ * from the words). Closest attempt, unchecked: 5 words differ from the original (match_check.py 2026-11-13,
+ * written): the vertex loop's counter step is scheduled after the first store here, after the pointer step in the
+ * original. */
 #include "decal.h"
 #include "system.h"
 

@@ -1,4 +1,7 @@
-/* light_update 0x128010: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the position test is a static inline returning the && chain, called with its ternary inline (the original's a0 flag), the translate block gives its ternary its own local, the world-light colour goes through moved (the translate vector's slot) and the packed colour reads x + (y << 8) + (z << 16)).
+/* light_update 0x128010: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the position test
+ * is a static inline returning the && chain, called with its ternary inline (the original's a0 flag), the
+ * translate block gives its ternary its own local, the world-light colour goes through moved (the translate
+ * vector's slot) and the packed colour reads x + (y << 8) + (z << 16)).
  * One update of a light. Switches itself on or off
  * (messages 1 and 2) as its two triggers change; a moved light drags its
  * RenderWare light along, changing section when it crosses one (and

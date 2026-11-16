@@ -1,4 +1,8 @@
-/* creature_first_update_gun 0x11d608: byte for byte the original's (match_check.py: MATCH, 2026-11-08). First update of a gun-armed creature: when flag 2 is set it creates the gun-fire actor (kind 12, 306) from the first record of the ranged attack table 0x2b47b8, with damage scaled by gun_damage_scale and the type's damage factor and fire setting 0x77, holds it as the weapon (it records the creature as its owner) and records its type, installs creature_update as the update hook, and runs it (verified: the stores and calls). */
+/* creature_first_update_gun 0x11d608: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * First update of a gun-armed creature: when flag 2 is set it creates the gun-fire actor (kind 12, 306) from the
+ * first record of the ranged attack table 0x2b47b8, with damage scaled by gun_damage_scale and the type's damage
+ * factor and fire setting 0x77, holds it as the weapon (it records the creature as its owner) and records its
+ * type, installs creature_update as the update hook, and runs it (verified: the stores and calls). */
 #include "creature_update.h"
 #include "system.h"
 

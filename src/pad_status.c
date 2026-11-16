@@ -1,4 +1,11 @@
-/* pad_status 0x1abfa0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each case and the exit rebuild the port's address in their own pointer (p0, p2, p6, pe) as the original's blocks do, the cases in the original's order (7, 0, 1, 5, 2, 6), result set before the hold test, and modes[1] read into a local before the first pad_handle_state_change call). Polls one port's pad state and returns the port's status code (0 none, 2 just disconnected, 4 ready, 1 otherwise), kept in PadPort.status; re-queries the mode (and runs pad_handle_state_change) on a stable or ready pad whose mode changed. While status_hold is nonzero it counts down and returns the old status (verified; the state numbers are libpad's scePadState*). */
+/* pad_status 0x1abfa0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each case and the
+ * exit rebuild the port's address in their own pointer (p0, p2, p6, pe) as the original's blocks do, the cases in
+ * the original's order (7, 0, 1, 5, 2, 6), result set before the hold test, and modes[1] read into a local before
+ * the first pad_handle_state_change call).
+ * Polls one port's pad state and returns the port's status code (0 none, 2 just disconnected, 4 ready, 1
+ * otherwise), kept in PadPort.status; re-queries the mode (and runs pad_handle_state_change) on a stable or ready
+ * pad whose mode changed. While status_hold is nonzero it counts down and returns the old status (verified; the
+ * state numbers are libpad's scePadState*). */
 #include "input.h"
 #include "system.h"
 

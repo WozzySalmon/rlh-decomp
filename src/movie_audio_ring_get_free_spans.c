@@ -1,4 +1,6 @@
-/* movie_audio_ring_get_free_spans 0x156788: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 40 words, original 40; the if-arm's prefix pointer adds 4 to m where the original adds it to the fill, and the ring pointer's register and the wrap arm's load order still differ).
+/* movie_audio_ring_get_free_spans 0x156788: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 40 words,
+ * original 40; the if-arm's prefix pointer adds 4 to m where the original adds it to the fill, and the ring
+ * pointer's register and the wrap arm's load order still differ).
  * Where the next bytes of the movie audio go: before the ring is primed (state 0), the rest of the 40-byte prefix
  * and then the whole ring; afterwards the free space, as one span or, when it wraps, two (verified from the words;
  * the names are inferred). Results: pointer 1 and length 1, pointer 2 and length 2 (0 when unused). */

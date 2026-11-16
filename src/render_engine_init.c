@@ -1,4 +1,12 @@
-/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 139 words, original 139; the order in which the four allocator-function addresses are built and stored, and the register for the image-format symbols). starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the render DMA, opens the engine with the game's tracked allocators, attaches the plugins, opens it and looks through the video modes for the first exclusive 32-bit 512x448 one (flag 0x10 set, 0x4 clear; the count itself if none), selects the current sub-system and that mode, starts the engine, sets the atomic and world default pipelines and the skin pipeline callback, turns mipmapping off and registers the bmp and png image formats, sets the resource arena to 0x460000 bytes (verified from the words; the flag names are inferred from RwVideoMode). */
+/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 139 words, original 139;
+ * the order in which the four allocator-function addresses are built and stored, and the register for the
+ * image-format symbols).
+ * starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the
+ * render DMA, opens the engine with the game's tracked allocators, attaches the plugins, opens it and looks
+ * through the video modes for the first exclusive 32-bit 512x448 one (flag 0x10 set, 0x4 clear; the count itself
+ * if none), selects the current sub-system and that mode, starts the engine, sets the atomic and world default
+ * pipelines and the skin pipeline callback, turns mipmapping off and registers the bmp and png image formats, sets
+ * the resource arena to 0x460000 bytes (verified from the words; the flag names are inferred from RwVideoMode). */
 #include "engine_init.h"
 #include "mem.h"
 #include "renderware.h"

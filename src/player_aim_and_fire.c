@@ -1,4 +1,6 @@
-/* player_aim_and_fire 0x13e650: the player's whole input handler (message 0x73 with the input bits): the screen buttons, the health item, the reload button, the chase run, then by state the dodge / stun / fire / aim paths, the use buttons and the weapon switch (verified from the disassembly; the port's player-rules.md). */
+/* player_aim_and_fire 0x13e650: the player's whole input handler (message 0x73 with the input bits): the screen
+ * buttons, the health item, the reload button, the chase run, then by state the dodge / stun / fire / aim paths,
+ * the use buttons and the weapon switch (verified from the disassembly; the port's player-rules.md). */
 #include "player.h"
 #include "screen.h"
 #include "screenfx.h"

@@ -1,4 +1,11 @@
-/* path_step_run 0x1991f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the fourth local vector (the scaled velocity stored and read back), the velocity base pointer with volatile zero stores in the near block, to.y from from.y, the clip speed written out twice, and an empty asm keeping the last return's value set at the block's end (so the base takes v0 and the near test is bgezl)). Runs the actor toward a path node (at the actor's own height). Within `radius` returns 1 (zeroing the velocity if the stats' turn rate is under 1e-6). Further away: with a turn rate it turns at rate x 3 x speed ramp, raises the ramp, and runs the run clip (0x2a) by min(top speed, distance); without one it sets the velocity straight at the node, top speed per second (verified). Returns 0 while still going. */
+/* path_step_run 0x1991f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the fourth local vector
+ * (the scaled velocity stored and read back), the velocity base pointer with volatile zero stores in the near
+ * block, to.y from from.y, the clip speed written out twice, and an empty asm keeping the last return's value set
+ * at the block's end (so the base takes v0 and the near test is bgezl)).
+ * Runs the actor toward a path node (at the actor's own height). Within `radius` returns 1 (zeroing the velocity
+ * if the stats' turn rate is under 1e-6). Further away: with a turn rate it turns at rate x 3 x speed ramp, raises
+ * the ramp, and runs the run clip (0x2a) by min(top speed, distance); without one it sets the velocity straight at
+ * the node, top speed per second (verified). Returns 0 while still going. */
 #include "npc.h"
 #include "attach.h"
 

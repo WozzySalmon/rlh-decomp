@@ -1,4 +1,6 @@
-/* sound_stop_matching 0x155e28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file's own gp-relative active_sound_count (OWN), an unsigned countdown compared with 0xffffffff, and i loaded before the ms conversion and decremented after it).
+/* sound_stop_matching 0x155e28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file's
+ * own gp-relative active_sound_count (OWN), an unsigned countdown compared with 0xffffffff, and i loaded before
+ * the ms conversion and decremented after it).
  * For each active sound whose owner is `owner`
  * (0 = any) and category is `category` (0x265 = any), stops it, fading over
  * `seconds` when that is at least a millisecond, and releases its group's

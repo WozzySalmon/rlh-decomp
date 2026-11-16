@@ -1,4 +1,7 @@
-/* creature_clip_travel_length 0x1c1428: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the animation record's copies are plain struct copies, the game's 8-byte-aligned ld/sd loop (AnimState is 8-aligned in anim.h), the sample buffer is 16-aligned and the length inline reads it where it is, the model record is a pointer local, and the displacement is computed in the sample buffer and copied out before the length).
+/* creature_clip_travel_length 0x1c1428: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the
+ * animation record's copies are plain struct copies, the game's 8-byte-aligned ld/sd loop (AnimState is 8-aligned
+ * in anim.h), the sample buffer is 16-aligned and the length inline reads it where it is, the model record is a
+ * pointer local, and the displacement is computed in the sample buffer and copied out before the length).
  * How far the model's root frame moves
  * across a clip: on a copy of the animation state it binds the clip, reads
  * the root position at the start and at the clip's end, then rebinds the

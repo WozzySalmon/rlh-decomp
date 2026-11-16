@@ -1,4 +1,9 @@
-/* explosion_update 0x1d5f90: one update of an explosion actor. It first follows its source (the actor or joint it was made on): the particle burst and the actor move by how far the source moved. Then by type: 0 fades the flash actor out over `lead` seconds and, when the ramp ends, stops the puffs growing; 2 to 4 stop the puffs growing and fade them out when the ramp ends; 5 adds four fire particles each update from curves of time. At the end it deletes the actor once its life has passed and adds 1/30 to its time. Written from the disassembly; roles inferred. */
+/* explosion_update 0x1d5f90: one update of an explosion actor. It first follows its source (the actor or joint it
+ * was made on): the particle burst and the actor move by how far the source moved. Then by type: 0 fades the flash
+ * actor out over `lead` seconds and, when the ramp ends, stops the puffs growing; 2 to 4 stop the puffs growing
+ * and fade them out when the ramp ends; 5 adds four fire particles each update from curves of time. At the end it
+ * deletes the actor once its life has passed and adds 1/30 to its time. Written from the disassembly; roles
+ * inferred. */
 #include "explosion.h"
 #include "burst.h"
 #include "rand.h"

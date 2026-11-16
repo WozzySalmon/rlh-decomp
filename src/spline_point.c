@@ -1,4 +1,9 @@
-/* spline_point 0x1d88e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it writes each control point's scaled vector to the stack, sums them in the compiler's own statement order, and returns out (a header proposal: spline_point returns RwV3d *)). The Catmull-Rom point at t (0..1) between p1 and p2, from four control points: each control point scaled by its weight into its own vector, then summed in order, as the original does on the stack. Returns out (inferred: v0 = a0 at the return). (verified) */
+/* spline_point 0x1d88e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it writes each
+ * control point's scaled vector to the stack, sums them in the compiler's own statement order, and returns out (a
+ * header proposal: spline_point returns RwV3d *)).
+ * The Catmull-Rom point at t (0..1) between p1 and p2, from four control points: each control point scaled by its
+ * weight into its own vector, then summed in order, as the original does on the stack. Returns out (inferred: v0 =
+ * a0 at the return). (verified) */
 #include "spline.h"
 
 RwV3d *spline_point(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t)

@@ -1,4 +1,8 @@
-/* vermin_spawn 0x1435a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the group and slot scans are single while loops from 0 (the original's peel comes from GCC's rotation), the record is addressed as vermin_groups[index].<field> with no group pointer, the two random offsets stay in locals, the model scale is an if/else, and the block's model id is read into a local before the flags, which puts the model_swap load before the flag store and the flag store in actor_change_model's delay slot).
+/* vermin_spawn 0x1435a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the group and slot scans
+ * are single while loops from 0 (the original's peel comes from GCC's rotation), the record is addressed as
+ * vermin_groups[index].<field> with no group pointer, the two random offsets stay in locals, the model scale is an
+ * if/else, and the block's model id is read into a local before the flags, which puts the model_swap load before
+ * the flag store and the flag store in actor_change_model's delay slot).
  * Makes one more vermin of a creature's swarm. The creature owns one of the four
  * groups (the first free one is taken if it has none); a group holds two vermin and makes a new one at
  * most every 10 s (spawn_time, in seconds from the update counter). The vermin (kind 8, type 0x3b,

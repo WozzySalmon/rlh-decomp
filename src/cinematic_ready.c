@@ -1,4 +1,5 @@
-/* cinematic_ready 0x1d0968: 1 only in cinematic mode 1 with the letterbox fully in, no fade, no chase-camera frame and no struggle running. */
+/* cinematic_ready 0x1d0968: 1 only in cinematic mode 1 with the letterbox fully in, no fade, no chase-camera frame
+ * and no struggle running. */
 #include "screenfx.h"
 #include "scene_mgr.h"   /* scene_mgr_current: a struggle (a bars scene) is running */
 

@@ -1,4 +1,6 @@
-/* player_message 0x13f878: the player's message handler. A dead player (no hit points) answers only messages 0x70 and up and 0x73. Each case sets his state, fields or answers (data = the message's block, reply = where an answer goes); the cases are noted by message number. Unlisted messages return 0, handled ones 1. */
+/* player_message 0x13f878: the player's message handler. A dead player (no hit points) answers only messages 0x70
+ * and up and 0x73. Each case sets his state, fields or answers (data = the message's block, reply = where an
+ * answer goes); the cases are noted by message number. Unlisted messages return 0, handled ones 1. */
 #include "player.h"
 #include "attach.h"
 #include "inventory.h"

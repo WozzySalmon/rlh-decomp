@@ -1,4 +1,7 @@
-/* iris_door_update 0x1b5a18: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dispatch is the original's compare tree over the state written as nested ifs with the case bodies after it (this compiler turns a switch of five labels into a jump table), the state 0x10 arm placed in the tree's upper half, and the deform record taken from the door data block base (+0x78)).
+/* iris_door_update 0x1b5a18: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dispatch
+ * is the original's compare tree over the state written as nested ifs with the case bodies after it (this compiler
+ * turns a switch of five labels into a jump table), the state 0x10 arm placed in the tree's upper half, and the
+ * deform record taken from the door data block base (+0x78)).
  * One update of an iris door (state in word 10).
  * Closed: opens (sound, open trigger set) when both triggers are set or
  * someone is near. Opening: the opening grows by the rate to 1, then open.

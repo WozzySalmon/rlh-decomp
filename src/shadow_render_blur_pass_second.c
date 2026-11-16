@@ -1,4 +1,9 @@
-/* shadow_render_blur_pass_second 0x153908: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the 64x64 quad size is a named local (64.0f), which the compiler materialises straight into the argument register for each call instead of keeping a constant in a saved float, so the frame stays 64 bytes with only two saved floats). Draws the second target into the third, then the third into the second with the texture border outline; the camera's raster is the first target again afterwards. */
+/* shadow_render_blur_pass_second 0x153908: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
+ * the 64x64 quad size is a named local (64.0f), which the compiler materialises straight into the argument
+ * register for each call instead of keeping a constant in a saved float, so the frame stays 64 bytes with only two
+ * saved floats).
+ * Draws the second target into the third, then the third into the second with the texture border outline; the
+ * camera's raster is the first target again afterwards. */
 #include "shadow.h"
 
 void shadow_render_blur_pass_second(void)

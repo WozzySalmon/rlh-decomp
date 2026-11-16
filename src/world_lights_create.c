@@ -1,4 +1,6 @@
-/* world_lights_create 0x129008: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 80 words, original 82; the original builds the loop's light pointer with a multiply-accumulate (mtlo/madd) and keeps three constants in registers; ours schedules the pointers differently).
+/* world_lights_create 0x129008: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 80 words, original 82;
+ * the original builds the loop's light pointer with a multiply-accumulate (mtlo/madd) and keeps three constants in
+ * registers; ours schedules the pointers differently).
  * When the base world is loaded, makes the four light slots' frame and four RenderWare lights (point 0x80, spot 0x81,
  * soft spot 0x82, directional 1), frames each light and clears its flags byte, and clears the slot's current light
  * (verified: disassembly). */

@@ -1,4 +1,16 @@
-/* camera_init 0x115060: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the state test is two ifs (state != 2 sets 0, then class 0x44 sets 1: the class test is not skipped for state 2), x of the forward vector pinned to f1, a memory barrier before the aligned copy, and the VU0 length's pointer tied to its cfc2 scratch register). init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position it starts at into words 46-48 (the attached point's, or its own), takes the pitch of its forward axis (the attached matrix's third row, or its own) as asinf(y / length) in degrees into word 49, then sets the state to 0 (unless it is 2, disabled), then to 1 for class 0x44 'D' whatever it was (the original's skip over the state = 0 store does not skip the class test), and when the state is 1 sets itself up (camera_setup). Always: word 44 takes word 1, no scene camera is in force or released, and a blend is finished at once (verified: the stores, the branches and calls; roles inferred). The $f1 pins, the memory barrier after the forward vector's y and z and the aligned copy's pointer tied to the asm's scratch register are compiler nudges (what the original's registers and load order need). */
+/* camera_init 0x115060: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the state test is
+ * two ifs (state != 2 sets 0, then class 0x44 sets 1: the class test is not skipped for state 2), x of the forward
+ * vector pinned to f1, a memory barrier before the aligned copy, and the VU0 length's pointer tied to its cfc2
+ * scratch register).
+ * init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position it starts at into
+ * words 46-48 (the attached point's, or its own), takes the pitch of its forward axis (the attached matrix's third
+ * row, or its own) as asinf(y / length) in degrees into word 49, then sets the state to 0 (unless it is 2,
+ * disabled), then to 1 for class 0x44 'D' whatever it was (the original's skip over the state = 0 store does not
+ * skip the class test), and when the state is 1 sets itself up (camera_setup). Always: word 44 takes word 1, no
+ * scene camera is in force or released, and a blend is finished at once (verified: the stores, the branches and
+ * calls; roles inferred). The $f1 pins, the memory barrier after the forward vector's y and z and the aligned
+ * copy's pointer tied to the asm's scratch register are compiler nudges (what the original's registers and load
+ * order need). */
 #include "camera_actor.h"
 #include "camera_blend.h"
 #include "system.h"

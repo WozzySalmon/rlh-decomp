@@ -1,4 +1,6 @@
-/* screen12_input 0x179e98: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The journal screen's input: sub-page 1 runs the list input, 2 the scroll step; then Start (pad bit 0x100) pushes screen 29 with sound paused (a1 = 1) (verified from the disassembly). */
+/* screen12_input 0x179e98: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The journal screen's input: sub-page 1 runs the list input, 2 the scroll step; then Start (pad bit 0x100) pushes
+ * screen 29 with sound paused (a1 = 1) (verified from the disassembly). */
 #include "journal.h"
 #include "screen.h"
 

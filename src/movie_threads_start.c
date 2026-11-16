@@ -1,4 +1,5 @@
-/* movie_threads_start 0x159000: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 156 words, original 156; the order of the first thread block's stores and the gp constant set-up).
+/* movie_threads_start 0x159000: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 156 words, original 156;
+ * the order of the first thread block's stores and the gp constant set-up).
  * Starts the movie playback of the file `name` (verified: disassembly): clears the vsync handler's words, enables the
  * DMAC and clears its channel 2 flag, initialises the file ring, the MPEG library and decoder state (with the buffers
  * movie_alloc_buffers made), the soundtrack stream and the video decoder (and the audio one when the movie has a

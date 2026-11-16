@@ -1,4 +1,10 @@
-/* egg_sack_find_spot 0x12f3c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since c is copied member by member after found = 0, and the point is worked out in c (c.x += ix, c.z += iz) and then copied to *out, which leaves the original's two stores back into c). Picks a random cell of a 31 by 31 grid (unit cells, offsets -15..15 times a bell-shaped random times `scale`, rounded away from zero) around `centre` that the stack bitmask has not used yet, marks it and writes the point to *out. `reset` clears the mask first; otherwise the original reads what the previous call left in that stack slot (inferred: nothing else writes it), which the checker's stack scrub zeroes (verified idea, not checked). */
+/* egg_sack_find_spot 0x12f3c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since c is copied
+ * member by member after found = 0, and the point is worked out in c (c.x += ix, c.z += iz) and then copied to
+ * *out, which leaves the original's two stores back into c).
+ * Picks a random cell of a 31 by 31 grid (unit cells, offsets -15..15 times a bell-shaped random times `scale`,
+ * rounded away from zero) around `centre` that the stack bitmask has not used yet, marks it and writes the point
+ * to *out. `reset` clears the mask first; otherwise the original reads what the previous call left in that stack
+ * slot (inferred: nothing else writes it), which the checker's stack scrub zeroes (verified idea, not checked). */
 #include "egg.h"
 #include "rand.h"
 #include "system.h"

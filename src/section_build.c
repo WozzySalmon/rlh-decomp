@@ -1,4 +1,6 @@
-/* section_build 0x1e89b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; the x parts of the centre sums read the slot's fields, y and z through pointers (the shape of an inlined vector helper), game_state read into a local before the store).
+/* section_build 0x1e89b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; the x parts of
+ * the centre sums read the slot's fields, y and z through pointers (the shape of an inlined vector helper),
+ * game_state read into a local before the store).
  * Builds section `section`'s RenderWare world and works out its bounds. `chunk` is where the
  * section's data is in memory, or 0 to read it from the level archive (section_read_from_archive). Inside the
  * section's memory layer (layer 8, pushed with the section's pool): a section with a name streams its world from

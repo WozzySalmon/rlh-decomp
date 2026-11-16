@@ -1,4 +1,8 @@
-/* model_instance_free 0x1c1ce0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since a ModelRecord pointer local keeps the record's field offset in the load, 92(a0), instead of folding it into the base). Frees an actor's model instance: takes one from its group's user count, removes the clump from the collision world, frees the animation hierarchy, destroys the clump and clears anim->clump. */
+/* model_instance_free 0x1c1ce0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since a
+ * ModelRecord pointer local keeps the record's field offset in the load, 92(a0), instead of folding it into the
+ * base).
+ * Frees an actor's model instance: takes one from its group's user count, removes the clump from the collision
+ * world, frees the animation hierarchy, destroys the clump and clears anim->clump. */
 #include "model.h"
 #include "collision.h"
 #include "anim.h"

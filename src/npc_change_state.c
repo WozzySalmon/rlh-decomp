@@ -1,4 +1,7 @@
-/* npc_change_state 0x1323e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the switch's cases are in the original's block order, the kind's data base is one $17 variable for the four data-block fields while health and state go off the actor, and three empty asm nudges stop the cross-jumps the original does not make).
+/* npc_change_state 0x1323e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the switch's
+ * cases are in the original's block order, the kind's data base is one $17 variable for the four data-block fields
+ * while health and state go off the actor, and three empty asm nudges stop the cross-jumps the original does not
+ * make).
  * Carries out a state command on a character: by the wanted state (command->state, 1..0x30) it starts the clip of that state and sets state (and sometimes state_return or arm_state). States: 1 and 0x10 / 0x26 raise or lower the gun (need a held item and an arm state), 0xb dies (health 0, clip 0x6c), 0xe names the actor to keep a distance from, 0xf unhides the held item, 0x14 tells everyone near (message 5), 0x1f / 0x22 / 0x27 / 0x28 hold a posed clip, the rest play a clip and go to state 0x12 / 0x1a / 4.
  * The switch's cases are in the original's block order, and the kind's own record (the data block at actor
  * +0x168, ACTOR_DATA) is one base while health, state and state_return are read off the actor: that split is

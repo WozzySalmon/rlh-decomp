@@ -1,4 +1,6 @@
-/* explosion_puff_cloud_start 0x1d5228: starts an explosion's puff cloud: a particle burst of 2 x count puffs, the first at the explosion's point, the rest along random directions; the colour fades from colour A to colour B over the ramp. */
+/* explosion_puff_cloud_start 0x1d5228: starts an explosion's puff cloud: a particle burst of 2 x count puffs, the
+ * first at the explosion's point, the rest along random directions; the colour fades from colour A to colour B
+ * over the ramp. */
 #include "explosion.h"
 #include "burst.h"
 #include "maths.h"

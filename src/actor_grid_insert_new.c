@@ -1,4 +1,6 @@
-/* actor_grid_insert_new 0x195860: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since position is set in both arms of the if instead of starting at &actor->pos, which gives the original's second copy of the grid move).
+/* actor_grid_insert_new 0x195860: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since position
+ * is set in both arms of the if instead of starting at &actor->pos, which gives the original's second copy of the
+ * grid move).
  * Links a new actor into the grid cell
  * of its position (its attachment's target if attached). */
 #include "grid.h"

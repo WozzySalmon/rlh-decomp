@@ -1,4 +1,5 @@
-/* door_spawn_update 0x101550: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Update of the door-spawn entity (kind 62). The spawn actor is shown
+/* door_spawn_update 0x101550: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Update of the door-spawn entity (kind 62). The spawn actor is shown
  * (flags 0xc cleared) while both triggers are set, else hidden. Runs door_spawn_setup while the actor's flag 2 is
  * set. While the timer is above the period it waits for every listed actor to answer message 0x72 (114) with a
  * nonzero value, then sends the spawn message 0x26 (38), clears its flag 0x80000 and sets the timer to the period.

@@ -1,4 +1,5 @@
-/* collision_line_nearest 0x1a7ad0: traces the line from -> to through `world`; writes the nearest hit's fraction to *out (32768 when none) and returns whether anything was hit (verified). */
+/* collision_line_nearest 0x1a7ad0: traces the line from -> to through `world`; writes the nearest hit's fraction
+ * to *out (32768 when none) and returns whether anything was hit (verified). */
 #include "collision.h"
 
 int collision_line_nearest(void *world, RwV3d *from, RwV3d *to, float *out)

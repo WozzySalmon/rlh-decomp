@@ -1,4 +1,7 @@
-/* actor_matrix_look_along 0x18c0a0: builds an orientation looking along `forward` with `up` as a hint: side = forward x up, up = side x forward. Normalises *forward in place and overwrites *up with the new up. Fills m: right = -side, up = new up, at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7 long (verified). */
+/* actor_matrix_look_along 0x18c0a0: builds an orientation looking along `forward` with `up` as a hint: side =
+ * forward x up, up = side x forward. Normalises *forward in place and overwrites *up with the new up. Fills m:
+ * right = -side, up = new up, at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7
+ * long (verified). */
 #include "maths.h"
 
 int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up)

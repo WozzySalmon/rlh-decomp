@@ -1,4 +1,5 @@
-/* send_in_radius 0x18feb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the owner test comes first and the attach and parent locals are declared inside the loop body).
+/* send_in_radius 0x18feb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the owner test
+ * comes first and the attach and parent locals are declared inside the loop body).
  * Sends a message to every actor of query class 10
  * within `radius` of the source (and a cone of cone_units x 360/2048
  * degrees; 0 is none) except the source's own and those attached to it;

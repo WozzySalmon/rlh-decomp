@@ -1,4 +1,7 @@
-/* sound_surround_pan 0x1595b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the two table rows copied as 8-byte structs, the clamp's else arm (a = 0 in the branch delay slot), a separate 360 constant, the p-only and p+q negate arms written as two if/else arms, and next as a byte offset so the scale precedes the wrap's movz).
+/* sound_surround_pan 0x1595b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the two table rows
+ * copied as 8-byte structs, the clamp's else arm (a = 0 in the branch delay slot), a separate 360 constant, the
+ * p-only and p+q negate arms written as two if/else arms, and next as a byte offset so the scale precedes the
+ * wrap's movz).
  * Interpolates sound_pan_table (one row per
  * degree) at `angle` (clamped 0..360); writes the two results to out_a and
  * out_b. The sign flips for degree 359 and the `flip` case are the original's

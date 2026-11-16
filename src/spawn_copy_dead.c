@@ -1,4 +1,5 @@
-/* spawn_copy_dead 0x103218: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the dead label sits between the two tests and dead is pinned to v0).
+/* spawn_copy_dead 0x103218: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the dead label
+ * sits between the two tests and dead is pinned to v0).
  * Whether a spawner slot's creature is gone: the
  * slot is empty, its record was reused (serial differs), its actor has
  * flag 1 set, or (health_counts) its health is 0 or less. Returns 1/0.

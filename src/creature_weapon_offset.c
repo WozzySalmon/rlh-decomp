@@ -1,4 +1,6 @@
-/* creature_weapon_offset 0x11d148: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Gives the position and rotation offsets (pos, rot) of the weapon a creature holds, by the creature's type (and, for type 28, its model 92): zero for any other (verified: the switch and the constants). */
+/* creature_weapon_offset 0x11d148: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Gives the position and rotation offsets (pos, rot) of the weapon a creature holds, by the creature's type (and,
+ * for type 28, its model 92): zero for any other (verified: the switch and the constants). */
 #include "creature.h"
 
 void creature_weapon_offset(Actor *creature, int unused, RwV3d *pos, RwV3d *rot)

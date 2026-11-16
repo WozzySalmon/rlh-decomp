@@ -1,4 +1,7 @@
-/* player_weapon_attach 0x1384c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three axis copies are one inline helper (to the actor's right, up and forward, then the negated position), the matrix is a RwMatrix local, the temporaries are declared negated before moved, and the up and forward source rows go through pins in a2 and a3).
+/* player_weapon_attach 0x1384c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three
+ * axis copies are one inline helper (to the actor's right, up and forward, then the negated position), the matrix
+ * is a RwMatrix local, the temporaries are declared negated before moved, and the up and forward source rows go
+ * through pins in a2 and a3).
  * Puts a weapon in the player's hand: takes
  * the weapon model's joint 5 frame as its matrix (a position in the hand,
  * rotated as the original does), else a fallback grip, then attaches it to

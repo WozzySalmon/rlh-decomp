@@ -1,4 +1,5 @@
-/* screen03_draw 0x16c6b0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The brightness screen (screen 3): the panel models (412, 413), the slider's frame marker (333, drawn
+/* screen03_draw 0x16c6b0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The brightness screen (screen 3): the panel models (412, 413), the slider's frame marker (333, drawn
  * twice: at -0.136 and at 0) and the cursor marker (332, at 0.068), the title and the two labels in the ammo text's colour, then the
  * slider (video_slider_draw) (verified from the words; the models' roles inferred). */
 #include "ui_draw.h"

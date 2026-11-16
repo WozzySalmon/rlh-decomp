@@ -1,4 +1,5 @@
-/* inv_info_draw 0x178820: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the filled chip count is a plain local that the original keeps in s3 by allocation, not a pinned one (decomp-permuter)).
+/* inv_info_draw 0x178820: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the filled chip
+ * count is a plain local that the original keeps in s3 by allocation, not a pinned one (decomp-permuter)).
  * The inventory pages' information panel. It places
  * the menu's model matrix (a 0.2 scale of a quarter turn about x and y), then
  * for the weapon page shows the weapon's upgrade rows, Damage, Clip and Burst:

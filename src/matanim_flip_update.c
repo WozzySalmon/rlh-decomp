@@ -1,4 +1,6 @@
-/* matanim_flip_update 0x14fbe0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the cases follow the original's block order (5-8, 9, 2, 3, 1), and two register pins: rand()'s result in v0 and the constant 2 in v1).
+/* matanim_flip_update 0x14fbe0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the cases
+ * follow the original's block order (5-8, 9, 2, 3, 1), and two register pins: rand()'s result in v0 and the
+ * constant 2 in v1).
  * Each tick steps the texture-flip entries of
  * every loaded world section: state 1 cycles the frames with the update
  * counter, state 2 waits for a random flicker (to frame 1), 3 flickers

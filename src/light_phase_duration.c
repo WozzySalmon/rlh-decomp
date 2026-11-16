@@ -1,4 +1,5 @@
-/* light_phase_duration 0x127698: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The length in seconds of animation phase 1..4 of a light; 0 for any other phase. */
+/* light_phase_duration 0x127698: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The length in seconds of animation phase 1..4 of a light; 0 for any other phase. */
 #include "light.h"
 
 float light_phase_duration(int phase, LightData *data)

@@ -1,4 +1,6 @@
-/* card_settings_load 0x1afef0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 66 words, original 66; the stores of the pad's byte at +0x1c0 and word at +0x1c4 come out in the other order: the original stores the byte first, ours the word first).
+/* card_settings_load 0x1afef0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 66 words, original 66;
+ * the stores of the pad's byte at +0x1c0 and word at +0x1c4 come out in the other order: the original stores the
+ * byte first, ours the word first).
  *
  * Applies the settings record of save number `index` (0..7) in the card object (CardSettings at card +0xc10 + index * 0x28, copied to the stack first)
  * to the live game: display brightness, sound output mode, master volume (volume / 10), the pad's control-scheme byte and vibration word,

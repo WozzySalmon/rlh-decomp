@@ -1,4 +1,8 @@
-/* debug_draw_sphere 0x1ab250: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 167 words, original 167; the sin/cos table order (sin first, cos second in the outer loop) and the order inside the direction vector (y, x, z) fix the table registers t1/t2 and most of the body; what is left is the inner body's schedule: the original loads centre->y first and centre->x/z late, keeps the colour bytes' stores together (0, 1, 2, then alpha as -1), and stores direction.z after position.x/z).
+/* debug_draw_sphere 0x1ab250: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 167 words, original 167;
+ * the sin/cos table order (sin first, cos second in the outer loop) and the order inside the direction vector (y,
+ * x, z) fix the table registers t1/t2 and most of the body; what is left is the inner body's schedule: the
+ * original loads centre->y first and centre->x/z late, keeps the colour bytes' stores together (0, 1, 2, then
+ * alpha as -1), and stores direction.z after position.x/z).
  * The debug view's wireframe sphere (the port's note; debug_draw_sphere_white passes white): 12 latitude rings of 16 vertices each, the ring at angle
  * (lat * 500 / 12 - 230) of the 2048-step turn, vertex positions centre + radius * (cos(lat) * cos(seg), sin(lat), cos(lat) * sin(seg)) with seg = 128 steps
  * apart; each vertex is coloured (debug_line_vertex_set: the red, green, blue bytes, alpha 255, uv 0). Edges: each vertex to the next one round its ring, and

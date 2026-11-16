@@ -1,4 +1,11 @@
-/* player_fire 0x13d158: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the player's and the weapon's data blocks (+0x168) go through their own base pointers (s1, s3), the shooting test is written positive with the fire code as its then-arm, the segment vectors are 16 bytes each (the second at sp+0x10) and written component by component, one load of the weapon's height fills both seg[1].y and seg[0].y through a named temp, and the weapon pointer is read before the flags test (which puts the base in the prologue and the load in the bne's delay slot)). The fire action: shoots with a shooting weapon (once the aim clip is past its loop frame), enters the scope view for a scoped one, else ends the scope view. */
+/* player_fire 0x13d158: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the player's and
+ * the weapon's data blocks (+0x168) go through their own base pointers (s1, s3), the shooting test is written
+ * positive with the fire code as its then-arm, the segment vectors are 16 bytes each (the second at sp+0x10) and
+ * written component by component, one load of the weapon's height fills both seg[1].y and seg[0].y through a named
+ * temp, and the weapon pointer is read before the flags test (which puts the base in the prologue and the load in
+ * the bne's delay slot)).
+ * The fire action: shoots with a shooting weapon (once the aim clip is past its loop frame), enters the scope view
+ * for a scoped one, else ends the scope view. */
 #include "player.h"
 #include "collision.h"
 

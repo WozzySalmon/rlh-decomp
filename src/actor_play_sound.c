@@ -1,4 +1,6 @@
-/* actor_play_sound 0x195028: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the file's own globals are OWN (actor_next_serial, sound_track_count), the track taken as &sound_tracks[sound_track_count++], flags updated as one 64-bit word, and the position copied through a pointer pv = &t->pos).
+/* actor_play_sound 0x195028: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the file's own
+ * globals are OWN (actor_next_serial, sound_track_count), the track taken as &sound_tracks[sound_track_count++],
+ * flags updated as one 64-bit word, and the position copied through a pointer pv = &t->pos).
  * Queues a sound for an actor: the first sound
  * record with the key and a track takes the next free sound track (50 at
  * most); returns the track's serial, 0 when nothing was queued. */

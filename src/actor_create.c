@@ -1,4 +1,10 @@
-/* actor_create 0x18b988: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the up row is selected into a pointer in both arms, so the else reads 20(base) off +0x60, the capped probe height is its own local stored after the if/else, and the call goes through a function-pointer cast because pool.h declares actor_pool_take(void) while the original passes the actor size, 0x2c0, in a0). Makes an actor of a kind: refuses (or frees the kind's oldest) when the kind is full, initialises it, links it into its kind list and the actor grid, finds its world section when none was given, sets the owner and a white tint. */
+/* actor_create 0x18b988: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the up row is
+ * selected into a pointer in both arms, so the else reads 20(base) off +0x60, the capped probe height is its own
+ * local stored after the if/else, and the call goes through a function-pointer cast because pool.h declares
+ * actor_pool_take(void) while the original passes the actor size, 0x2c0, in a0).
+ * Makes an actor of a kind: refuses (or frees the kind's oldest) when the kind is full, initialises it, links it
+ * into its kind list and the actor grid, finds its world section when none was given, sets the owner and a white
+ * tint. */
 #include "pool.h"
 #include "actor_create.h"
 #include "grid.h"

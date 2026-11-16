@@ -1,4 +1,8 @@
-/* curve_scalar 0x17de60: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since mid is declared before lo, and the key's second word is read first off an address-taken keys pointer (nudges: the original's addu takes the scaled index first)). The value of a keyframe curve (8-byte keys: time, value) at t, found by bisection and interpolated linearly between the two keys around t (verified). */
+/* curve_scalar 0x17de60: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since mid is declared
+ * before lo, and the key's second word is read first off an address-taken keys pointer (nudges: the original's
+ * addu takes the scaled index first)).
+ * The value of a keyframe curve (8-byte keys: time, value) at t, found by bisection and interpolated linearly
+ * between the two keys around t (verified). */
 #include "effect.h"
 
 float curve_scalar(Curve *curve, float t)

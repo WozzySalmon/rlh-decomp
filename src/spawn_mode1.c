@@ -1,4 +1,6 @@
-/* spawn_mode1 0x1036f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the early exit is a goto to one shared 'return spawned' (a direct 'return spawned' there let GCC fold it to v0=0), spawn_copy's result goes through a copy local, template_decl is a named int* base and each loop has its own counter).
+/* spawn_mode1 0x1036f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the early exit is a
+ * goto to one shared 'return spawned' (a direct 'return spawned' there let GCC fold it to v0=0), spawn_copy's
+ * result goes through a copy local, template_decl is a named int* base and each loop has its own counter).
  * Spawner mode 1: reaps the slots whose creature is
  * gone; with a delay, once every emptied template slot is empty (all
  * defined slots were reaped) it starts the countdown; when there is no

@@ -1,4 +1,7 @@
-/* actor_point_in_facing_cone 0x1968c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the flat-floor zero comes after the z difference (so the dead y store stays), the forward vector is set in both arms of the attach test and is volatile (the original re-reads it for the dot product), the acosf clamp is a nested ternary into its own float, the constant is 57.295776f, and the x read is pinned to f1).
+/* actor_point_in_facing_cone 0x1968c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the
+ * flat-floor zero comes after the z difference (so the dead y store stays), the forward vector is set in both arms
+ * of the attach test and is volatile (the original re-reads it for the dot product), the acosf clamp is a nested
+ * ternary into its own float, the constant is 57.295776f, and the x read is pinned to f1).
  * Whether a point lies within a cone of `angle` degrees (full angle; 360 or
  * more always passes) around the actor's forward axis, flat on the floor
  * plane (the angle by acosf, not the cosine table). Outside, *behind is set

@@ -1,4 +1,6 @@
-/* crt_run_global_ctors 0x1eb648: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)). Calls the static constructors of global_ctor_table, last first. When word 0
+/* crt_run_global_ctors 0x1eb648: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
+ * Calls the static constructors of global_ctor_table, last first. When word 0
  * is -1 the count is not stored: it is the index of the last nonzero word (verified). */
 #include "level_data.h"
 

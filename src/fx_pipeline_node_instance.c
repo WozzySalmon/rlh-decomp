@@ -1,4 +1,8 @@
-/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 170 words differ, ours 241 words, original 242; the flow, the frame (112) and nearly every instruction are the original's, but the original's cache-lookup if/else is laid out differently (its atomic arm is placed after the early `return 0` and jumps back to the shared call, ours before the call), the registers of the temporaries rotate from there, and ours is one word short).
+/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 170 words differ, ours 241 words,
+ * original 242; the flow, the frame (112) and nearly every instruction are the original's, but the original's
+ * cache-lookup if/else is laid out differently (its atomic arm is placed after the early `return 0` and jumps back
+ * to the shared call, ours before the call), the registers of the temporaries rotate from there, and ours is one
+ * word short).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture raster and render state 9; finds the mesh's cached data; notes what changed since the last draw; multiplies the atomic's world matrix by the camera's view matrix into *matrix_out; builds the draw flags and type from the mesh header and a frustum test of the atomic's sphere. Returns 0 for a mesh with no parts, else 1 (verified from the words; roles inferred). */
 #include "overlay.h"
 #include "renderware.h"

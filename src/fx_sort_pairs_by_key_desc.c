@@ -1,4 +1,5 @@
-/* fx_sort_pairs_by_key_desc 0x18a0b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a local pointer p = &pairs[j] set after the pivot store and a local n = j + 1 for the second call's count).
+/* fx_sort_pairs_by_key_desc 0x18a0b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a
+ * local pointer p = &pairs[j] set after the pivot store and a local n = j + 1 for the second call's count).
  * Sorts `count` depth/particle pairs by depth, descending, with the last pair
  * as the pivot: walks the pairs from the front, moving each pair whose depth is below the pivot to the back and
  * leaving the ones at or above it in place, puts the pivot between the two parts and sorts each part (inferred

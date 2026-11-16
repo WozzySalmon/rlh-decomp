@@ -1,4 +1,10 @@
-/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 193 words differ, ours 249 words, original 250; the frame (352), the six saved registers, the prologue, the cur/origin values' one load per component and the calls are the original's; what differs is the store order of the cur/origin copy (the original 0, 4, 16, 20, 24, 8 of the frame, ours 0, 16, 4, 20, 8, 24), the hive's y written twice by the original (the copy, then the copy plus the scale), where the pointer to the forward axis is materialised, the side-axis copy's load/negate/store grouping, the slots (the length helper's aligned temporary at sp+112, pull at 128, the matrix at 144; ours 192, 112, 128) and some temporary registers (f2/f3)).
+/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 193 words differ, ours 249 words, original 250; the
+ * frame (352), the six saved registers, the prologue, the cur/origin values' one load per component and the calls
+ * are the original's; what differs is the store order of the cur/origin copy (the original 0, 4, 16, 20, 24, 8 of
+ * the frame, ours 0, 16, 4, 20, 8, 24), the hive's y written twice by the original (the copy, then the copy plus
+ * the scale), where the pointer to the forward axis is materialised, the side-axis copy's load/negate/store
+ * grouping, the slots (the length helper's aligned temporary at sp+112, pull at 128, the matrix at 144; ours 192,
+ * 112, 128) and some temporary registers (f2/f3)).
  * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"

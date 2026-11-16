@@ -1,4 +1,5 @@
-/* screens_leave_all 0x172d98: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Calls the leave callback (slot 7, +0x1c) of each of the 69 screens of the screen
+/* screens_leave_all 0x172d98: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Calls the leave callback (slot 7, +0x1c) of each of the 69 screens of the screen
  * table that has one, then zeroes the HUD's two flash timers (verified from the words). */
 #include "level.h"
 #include "screen.h"

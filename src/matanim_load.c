@@ -1,4 +1,8 @@
-/* matanim_load 0x150ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a separate count local for the frame loop, copied from the frames just read, makes the copy after the blez and picks the original's s7/s8 for the two builder addresses). Parses a section's material-animation data: per texture name it finds the material and reads the flip, frame, text, option, colour and link commands into the animation tables, until the "##: END" marker. */
+/* matanim_load 0x150ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a separate count local
+ * for the frame loop, copied from the frames just read, makes the copy after the blez and picks the original's
+ * s7/s8 for the two builder addresses).
+ * Parses a section's material-animation data: per texture name it finds the material and reads the flip, frame,
+ * text, option, colour and link commands into the animation tables, until the "##: END" marker. */
 #include "matanim.h"
 #include "mem.h"
 #include "system.h"

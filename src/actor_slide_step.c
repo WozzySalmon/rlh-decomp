@@ -1,4 +1,5 @@
-/* actor_slide_step 0x198800: adds a step along the actor's negated right axis (the path point's first row, when attached) to its per-update velocity (+0xf0). */
+/* actor_slide_step 0x198800: adds a step along the actor's negated right axis (the path point's first row, when
+ * attached) to its per-update velocity (+0xf0). */
 #include "npc.h"
 
 void actor_slide_step(Actor *actor, float step)

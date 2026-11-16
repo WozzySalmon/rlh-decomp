@@ -1,4 +1,5 @@
-/* particle_free 0x17e1c0: unlinks a particle from its instance's list and puts it on the free list; the live count (a float) drops by 1 (verified). */
+/* particle_free 0x17e1c0: unlinks a particle from its instance's list and puts it on the free list; the live count
+ * (a float) drops by 1 (verified). */
 #include "effect.h"
 
 void particle_free(Particle *particle)

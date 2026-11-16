@@ -1,4 +1,5 @@
-/* inventory_clear 0x1b39c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* inventory_clear 0x1b39c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  * Empties the item table (40 slots), the weapon table and its parallel ammo reserve (20 each) and sets the three
  * weapon-class slots to -1, without freeing any actor (inferred: function-notes; the counts and tables are
  * verified from the words). The original reaches the weapon tables as offsets from the item table's base (one

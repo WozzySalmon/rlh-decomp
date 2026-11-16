@@ -1,4 +1,7 @@
-/* level_change 0x1adc70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it is plain C: the loop is gotos (the entry test jumps into the pending test), view_depth_max is read once into a local, and the leave test is an else-if chain whose zero block is jumped into from the later arms (so no setcc), with view_depth_max and view_depth_min as the file's own OWN data).
+/* level_change 0x1adc70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it is plain C: the
+ * loop is gotos (the entry test jumps into the pending test), view_depth_max is read once into a local, and the
+ * leave test is an else-if chain whose zero block is jumped into from the later arms (so no setcc), with
+ * view_depth_max and view_depth_min as the file's own OWN data).
  * One update of the level (the checker's entry). Sets
  * the fog constants, carries out a pending level change, then, while the game
  * is running and the screen has faded in, steps the state and the world;

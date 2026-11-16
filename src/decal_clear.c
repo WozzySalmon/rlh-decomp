@@ -1,4 +1,5 @@
-/* decal_clear 0x1deb80: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Clears the decal pool (verified). */
+/* decal_clear 0x1deb80: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Clears the decal pool (verified). */
 #include "decal.h"
 #include "system.h"
 

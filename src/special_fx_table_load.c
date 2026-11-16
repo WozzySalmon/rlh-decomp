@@ -1,4 +1,7 @@
-/* special_fx_table_load 0x1c2978: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 59 words, original 59; the loop body's last four words are rotated: the original loads the command's key into a2 before the kind_map call and stores it in the call's delay slot, ours loads and stores it after the call, so the table base, the kind load and the count store each move one slot).
+/* special_fx_table_load 0x1c2978: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 59 words, original 59;
+ * the loop body's last four words are rotated: the original loads the command's key into a2 before the kind_map
+ * call and stores it in the call's delay slot, ours loads and stores it after the call, so the table base, the
+ * kind load and the count store each move one slot).
  * Appends the entries of a tweaker command to the special-effect table: for each of the count (command +0x0c) records of 0x20 bytes from command +0x10 it stores the command's key (+0x08), the record's kind mapped by special_fx_kind_map, and copies the record's 28 bytes after its kind. Returns 0. There is no check against the table's 64 entries (verified from the words). */
 #include "special_fx.h"
 

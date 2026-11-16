@@ -1,4 +1,13 @@
-/* colour_ramp_fill 0x1e04a0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 142 words, original 142; the original schedules the `end - start` subtraction right after the first of the four step fix-ups (ours puts it after all four) and sets the divide's zero register before the acc/k/pointer set-up (ours after it); the rest, including every loop body, is word for word). Fills ramp[start .. end-1], 16-bit colours, swapping start and end when reversed: each channel (red bits 0-4, green 5-9, blue 10-14, each value >> 3, alpha bit 15, value >> 7) is interpolated from its first to its second value by a running sum of the step (the difference, or 1 when it is not above 0) divided by the length, only when both ends are 0 or more (verified from the words; roles inferred). The running sum `acc` is pinned to a1 (the original's register every loop; the pin writes no instruction) and initialised after i and k, which is what puts the loop set-up in the original's order. */
+/* colour_ramp_fill 0x1e04a0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 142 words, original 142;
+ * the original schedules the `end - start` subtraction right after the first of the four step fix-ups (ours puts
+ * it after all four) and sets the divide's zero register before the acc/k/pointer set-up (ours after it); the
+ * rest, including every loop body, is word for word).
+ * Fills ramp[start .. end-1], 16-bit colours, swapping start and end when reversed: each channel (red bits 0-4,
+ * green 5-9, blue 10-14, each value >> 3, alpha bit 15, value >> 7) is interpolated from its first to its second
+ * value by a running sum of the step (the difference, or 1 when it is not above 0) divided by the length, only
+ * when both ends are 0 or more (verified from the words; roles inferred). The running sum `acc` is pinned to a1
+ * (the original's register every loop; the pin writes no instruction) and initialised after i and k, which is what
+ * puts the loop set-up in the original's order. */
 #include "fx.h"
 
 void colour_ramp_fill(unsigned short *ramp, int start, int end, int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1)

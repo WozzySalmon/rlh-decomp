@@ -1,4 +1,5 @@
-/* weapon_area_fire 0x147000: a shot that hurts everything in front of the weapon (the flamethrower / shotgun-style area attack;
+/* weapon_area_fire 0x147000: a shot that hurts everything in front of the weapon (the flamethrower / shotgun-style
+ * area attack;
  * `alt` picks the alternate fire's numbers). Actors within range (lock_range) and the cone (fire_range, degrees) with a clear
  * line of sight (no wall, no door / pillar / kind 0x44 actor between) are hurt by message 10 (damage, hit_kind, 0): the full damage
  * out to alt_field_1d0, less (distance - that) x field_1a4 beyond, with the hit sound; water (kind 0x18) gets a ripple instead.

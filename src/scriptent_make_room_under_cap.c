@@ -1,4 +1,5 @@
-/* scriptent_make_room_under_cap 0x1030a8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* scriptent_make_room_under_cap 0x1030a8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since
+ * the change decomp-permuter found (its comment in the code)).
  * Before a spawn: walks the creature list (kind 7). While the live count (creature_spawned_count + spawn_list_length)
  * is above max(creature_cap - 4, 4), a spawned creature (the word at data +0x10, actor +0x178, is the spawner;
  * spawn_copy sets it) in a drawn or missing world section or in state 0xb8000001 goes into the far list, and

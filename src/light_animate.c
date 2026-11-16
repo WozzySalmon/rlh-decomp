@@ -1,4 +1,7 @@
-/* light_animate 0x127910: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the ambient lerp keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed colour's type is read into a local first, which puts it in $a1 before the store, and a two-register nudge lands amb_b's x and y in $f3 and $f4).
+/* light_animate 0x127910: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the ambient lerp
+ * keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed
+ * colour's type is read into a local first, which puts it in $a1 before the store, and a two-register nudge lands
+ * amb_b's x and y in $f3 and $f4).
  * One step of an animated light (data word +0x38 is
  * its phase): the phase clock runs 1/30 s a step; at a phase's end the next
  * phase starts (sounds, the one-shot switch-off, the start effect); then the

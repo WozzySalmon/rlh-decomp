@@ -1,4 +1,7 @@
-/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 495 words, original 495; the ten header copies before the spline test keep their load order and registers partly out of reach, and a movie record's two stores swap with the branch delay slot). Loads a level's data file: reads the 16-byte start, allocates the whole header
+/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 495 words, original 495;
+ * the ten header copies before the spline test keep their load order and registers partly out of reach, and a
+ * movie record's two stores swap with the branch delay slot).
+ * Loads a level's data file: reads the 16-byte start, allocates the whole header
  * block in memory layer 2, reads the rest into it, then turns every offset in the header into a pointer (adds the block's
  * address), points the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds,
  * movies, lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the

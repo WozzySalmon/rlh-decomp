@@ -1,4 +1,12 @@
-/* actor_turn_full 0x18c8c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the tail (forward copy) is written in both arms so the compiler merges it, the vector copies are inline helpers with pointer parameters, the facing vector shares the target quaternion's 16-byte slot, and the vector subtraction's loads are in the original's order). Turns the actor's whole orientation toward `point` (away: from it) by at most `step` radians. The target orientation comes from actor_face_point_full; the angle between the current facing (the attachment's path point +0x20 or the actor's forward) and the direction is compared with `step`: within it the target matrix is copied in and 1 returned, else both orientations become quaternions and are slerped by step/angle (verified from the disassembly). Writes the rows at actor+0x60/0x70/0x80. Returns 0 when actor_face_point_full fails. */
+/* actor_turn_full 0x18c8c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the tail
+ * (forward copy) is written in both arms so the compiler merges it, the vector copies are inline helpers with
+ * pointer parameters, the facing vector shares the target quaternion's 16-byte slot, and the vector subtraction's
+ * loads are in the original's order).
+ * Turns the actor's whole orientation toward `point` (away: from it) by at most `step` radians. The target
+ * orientation comes from actor_face_point_full; the angle between the current facing (the attachment's path point
+ * +0x20 or the actor's forward) and the direction is compared with `step`: within it the target matrix is copied
+ * in and 1 returned, else both orientations become quaternions and are slerped by step/angle (verified from the
+ * disassembly). Writes the rows at actor+0x60/0x70/0x80. Returns 0 when actor_face_point_full fails. */
 #include "npc.h"
 #include "attach.h"
 

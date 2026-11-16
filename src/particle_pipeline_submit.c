@@ -1,4 +1,5 @@
-/* particle_pipeline_submit 0x152f58: draws `count` particle entries through the particle pipeline (stash filled, true-TL clipper off while it runs); makes the identity matrix it draws with on first use. */
+/* particle_pipeline_submit 0x152f58: draws `count` particle entries through the particle pipeline (stash filled,
+ * true-TL clipper off while it runs); makes the identity matrix it draws with on first use. */
 #include "effect.h"
 
 void particle_pipeline_submit(DepthEntry *list, int count)

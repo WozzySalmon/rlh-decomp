@@ -1,4 +1,8 @@
-/* screen_quad_draw_points 0x1d1568: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written). Copies the x, y and z of four corner points into a 16-byte-stride frame array and draws them as one quad with screen_quad_draw_textured; the texture is the raster (first word) of the texture it is given, or 0 when it gets none, and the colour and the four uv floats pass through in the registers they came in (verified from the words; the pass-through reading inferred from the callee's prototype). */
+/* screen_quad_draw_points 0x1d1568: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
+ * Copies the x, y and z of four corner points into a 16-byte-stride frame array and draws them as one quad with
+ * screen_quad_draw_textured; the texture is the raster (first word) of the texture it is given, or 0 when it gets
+ * none, and the colour and the four uv floats pass through in the registers they came in (verified from the words;
+ * the pass-through reading inferred from the callee's prototype). */
 #include "ui_draw.h"
 
 typedef struct QuadPoint {

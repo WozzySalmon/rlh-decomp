@@ -1,4 +1,6 @@
-/* sndcmd_voice_play 0x15ab40: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the play volume d + e*256 computed in a local before sndcmd_begin, which keeps one saved register fewer). Marks the SPU voice used and sends the play command (0); -1 for a voice above 48. */
+/* sndcmd_voice_play 0x15ab40: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the play volume d +
+ * e*256 computed in a local before sndcmd_begin, which keeps one saved register fewer).
+ * Marks the SPU voice used and sends the play command (0); -1 for a voice above 48. */
 #include "sound.h"
 
 int sndcmd_voice_play(int a, int voice, int b, int c, int pitch, int d, int e)

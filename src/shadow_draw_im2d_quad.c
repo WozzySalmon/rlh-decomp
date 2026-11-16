@@ -1,4 +1,5 @@
-/* shadow_draw_im2d_quad 0x153200: fills four 2D vertices (corners x0,y0 to x1,y1 at depth z with reciprocal depth rhw, white, uvs uv to uv + 1) and draws them as a triangle strip; returns 1. */
+/* shadow_draw_im2d_quad 0x153200: fills four 2D vertices (corners x0,y0 to x1,y1 at depth z with reciprocal depth
+ * rhw, white, uvs uv to uv + 1) and draws them as a triangle strip; returns 1. */
 #include "shadow.h"
 
 int shadow_draw_im2d_quad(float x0, float y0, float x1, float y1, float z, float rhw, float uv)

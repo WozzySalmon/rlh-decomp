@@ -1,4 +1,5 @@
-/* tweaker_process_script 0x1e1350: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Runs the debug tweaker script `name`:
+/* tweaker_process_script 0x1e1350: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * Runs the debug tweaker script `name`:
  * loads the file (-1 if it can't be opened), drops its carriage returns and walks the text word by word (verified from the words).
  * A ';' at a word start skips the rest of the line. Braces nest: depth 0 reads a packet's header (packet type from name table 6,
  * then the template type from table 2 unless the type is 1, then the model from table 1), '{' at depth 0 starts the commands,

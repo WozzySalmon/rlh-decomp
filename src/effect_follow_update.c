@@ -1,4 +1,10 @@
-/* effect_follow_update 0x17c310: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the loop is indexed (for i, all fields through effect_follow[i]), which gives the original's two stride-16 induction variables and its signed test, the dead-effect arm is an if/else instead of a continue, and both matrix sources are an if/else with the actor's matrix second). For each effect in the follow table, drops the entry when the effect is dead, else moves the effect to its actor's matrix (a weapon's: the position its message 126 gives; or the joint's, or the attachment's) (verified). */
+/* effect_follow_update 0x17c310: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the loop
+ * is indexed (for i, all fields through effect_follow[i]), which gives the original's two stride-16 induction
+ * variables and its signed test, the dead-effect arm is an if/else instead of a continue, and both matrix sources
+ * are an if/else with the actor's matrix second).
+ * For each effect in the follow table, drops the entry when the effect is dead, else moves the effect to its
+ * actor's matrix (a weapon's: the position its message 126 gives; or the joint's, or the attachment's) (verified).
+ */
 #include "effect.h"
 #include "attach.h"
 #include "renderware.h"

@@ -1,4 +1,6 @@
-/* world_section_at 0x1a0698: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Finds the world section holding the camera's eye (the old one as the hint) and stores it, except that -1 is stored only while scene cameras are suspended. */
+/* world_section_at 0x1a0698: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Finds the world section holding the camera's eye (the old one as the hint) and stores it, except that -1 is
+ * stored only while scene cameras are suspended. */
 #include "camera_scene.h"
 #include "path.h"
 

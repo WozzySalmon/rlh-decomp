@@ -1,4 +1,10 @@
-/* spline_bisect_outside 0x1d80f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the probe is a 0x60-byte walker copy filled field by field through a pointer-taking copy helper, the two-point blend is spline_walker_point with its points held as pointers, the difference computes its three values before storing them, and param has a working copy). Up to ten bisections between the walker's parameter and `param` (to where the spline is inside the radius of the target), leaving the walker at the last parameter still outside it; stops when the two are within `tolerance`. (verified) */
+/* spline_bisect_outside 0x1d80f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the probe
+ * is a 0x60-byte walker copy filled field by field through a pointer-taking copy helper, the two-point blend is
+ * spline_walker_point with its points held as pointers, the difference computes its three values before storing
+ * them, and param has a working copy).
+ * Up to ten bisections between the walker's parameter and `param` (to where the spline is inside the radius of the
+ * target), leaving the walker at the last parameter still outside it; stops when the two are within `tolerance`.
+ * (verified) */
 #include "spline.h"
 
 /* The walker through `looped`, the part the probe holds: 0x60 bytes (the

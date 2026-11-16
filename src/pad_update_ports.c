@@ -1,4 +1,8 @@
-/* pad_update_ports 0x1ab9c8: the per-frame pad update. For each enabled port: a failed request clears its state and after 16 failures closes and reopens the port; a pad that is not ready clears its state (and runs the controller-removed screen check); a ready one is read with scePadRead, its button word remapped for modes 5 and 2, its sticks and pressure stored, and the button edges, rumble and stick floats worked out (verified from the disassembly). */
+/* pad_update_ports 0x1ab9c8: the per-frame pad update. For each enabled port: a failed request clears its state
+ * and after 16 failures closes and reopens the port; a pad that is not ready clears its state (and runs the
+ * controller-removed screen check); a ready one is read with scePadRead, its button word remapped for modes 5 and
+ * 2, its sticks and pressure stored, and the button edges, rumble and stick floats worked out (verified from the
+ * disassembly). */
 #include "input.h"
 #include "system.h"
 #include "screen.h"

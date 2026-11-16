@@ -1,4 +1,7 @@
-/* body_head_world_test 0x1a7008: the post callback of a joint-sphere body. Takes the head joint's (node 1001) world position; the offset from the body frame's position, scaled to a length of 0.1, moves a 0.15 sphere through collision_sphere_world; the body's position (+0xc0) takes the push and the actor is flagged as moved (verified). */
+/* body_head_world_test 0x1a7008: the post callback of a joint-sphere body. Takes the head joint's (node 1001)
+ * world position; the offset from the body frame's position, scaled to a length of 0.1, moves a 0.15 sphere
+ * through collision_sphere_world; the body's position (+0xc0) takes the push and the actor is flagged as moved
+ * (verified). */
 #include "collision.h"
 #include "attach.h"
 

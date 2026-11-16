@@ -1,4 +1,9 @@
-/* camera_set_view_window 0x19fdf0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, its own gp-relative game_view; a 16-byte video-mode buffer (the original's frame); the rect test written width > height; local.y = 0 before local.x = 0). Sets the game view's window from two angles in degrees (the tangents of half of each) and either an aspect ratio (video mode flag 1) or a rectangle (`rect`: x, y, width, height; null: the raster's), the longer side keeping the first tangent. */
+/* camera_set_view_window 0x19fdf0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, its own
+ * gp-relative game_view; a 16-byte video-mode buffer (the original's frame); the rect test written width > height;
+ * local.y = 0 before local.x = 0).
+ * Sets the game view's window from two angles in degrees (the tangents of half of each) and either an aspect ratio
+ * (video mode flag 1) or a rectangle (`rect`: x, y, width, height; null: the raster's), the longer side keeping
+ * the first tangent. */
 #include "camera.h"
 #include "system.h"
 #include "renderware.h"

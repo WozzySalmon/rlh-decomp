@@ -1,4 +1,5 @@
-/* weapon_ready 0x145af0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the waits and the flags are read from the weapon's data block at +0x168, as the original addresses them).
+/* weapon_ready 0x145af0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the waits and the
+ * flags are read from the weapon's data block at +0x168, as the original addresses them).
  * 1 when the weapon's wait is over: the alternate
  * fire's (+0x234) when mode_flags has bit 0x80000000 and not bit 0x20000,
  * else the normal one (+0x230). */

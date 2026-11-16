@@ -1,4 +1,6 @@
-/* automap_input 0x1676a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the pad word is read as pad_ports[0].buttons (the big array's address built in v0, its +0x100 folded into the load), and the player position is copied into a local RwV3d member by member before the pan is computed).
+/* automap_input 0x1676a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the pad word is
+ * read as pad_ports[0].buttons (the big array's address built in v0, its +0x100 folded into the load), and the
+ * player position is copied into a local RwV3d member by member before the pan is computed).
  * The automap page's input: each held D-pad bit
  * moves the pan by 0.005 / scale; Circle (0x20) centres it on the player
  * as automap_open does (verified). */

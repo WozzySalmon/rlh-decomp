@@ -1,4 +1,9 @@
-/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 293 words differ, ours 563 words, original 573; the first +0x64 now matches (the bar totals' association and the loads feeding them) and the structure matches throughout (every call, loop and branch is in place), but register numbers differ in places and 10 words are missing: the duplicated 'next = 1' set-up at the model and animation loops' skip paths and the loop-head alignment nops that follow from them, and the 60/30 bar loops' countdown shape (the original clamps the counter with slt/movz); the jump-threaded movie_playing test is not reproduced either).
+/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 293 words differ, ours 563 words, original 573;
+ * the first +0x64 now matches (the bar totals' association and the loads feeding them) and the structure matches
+ * throughout (every call, loop and branch is in place), but register numbers differ in places and 10 words are
+ * missing: the duplicated 'next = 1' set-up at the model and animation loops' skip paths and the loop-head
+ * alignment nops that follow from them, and the 60/30 bar loops' countdown shape (the original clamps the counter
+ * with slt/movz); the jump-threaded movie_playing test is not reproduced either).
  * loading bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
  * loads the texture dictionary, loads the bitmap slots, builds the world sections (then camera_light_setup), loads the
  * model groups and animation clips in batches that fit the stream buffer ("model blocks" and "anim blocks" in the debug

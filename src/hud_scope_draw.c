@@ -1,4 +1,14 @@
-/* hud_scope_draw 0x170ed8: UNCHECKED (match_check.py: NO MATCH, 168 words differ, ours 368 words, original 370; the prologue and the first 162 words are the original's, and what still differs is the aim-vector block from +0x288: the original rebuilds &scope_view in each path to the scope_ready_bar call and keeps from in s0, where ours keeps that address in s1 for the whole block (so ours is a word short there and the tail shifts), and the copies of to_target, forward and side after each VU0 normalise are scheduled in another order; the two 1.0 constants are pinned ($f3 before the acosf comparison, $f0 in the clamp) because the original loads each afresh and anything else lets GCC merge them into one callee-saved register and a 416-byte frame; scope_opaque_colour is this file's own small data (OWN, as the two other files that hold it declare it), so byte 0 comes out gp-relative and bytes 1 to 3 absolute, as the original's assembler expands them). draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it draws
+/* hud_scope_draw 0x170ed8: UNCHECKED (match_check.py: NO MATCH, 168 words differ, ours 368 words, original 370;
+ * the prologue and the first 162 words are the original's, and what still differs is the aim-vector block from
+ * +0x288: the original rebuilds &scope_view in each path to the scope_ready_bar call and keeps from in s0, where
+ * ours keeps that address in s1 for the whole block (so ours is a word short there and the tail shifts), and the
+ * copies of to_target, forward and side after each VU0 normalise are scheduled in another order; the two 1.0
+ * constants are pinned ($f3 before the acosf comparison, $f0 in the clamp) because the original loads each afresh
+ * and anything else lets GCC merge them into one callee-saved register and a 416-byte frame; scope_opaque_colour
+ * is this file's own small data (OWN, as the two other files that hold it declare it), so byte 0 comes out
+ * gp-relative and bytes 1 to 3 absolute, as the original's assembler expands them).
+ * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
+ * draws
  * the scope model (372) on the reticle matrix moved to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's
  * rounds (message 19: two counts, shown as "%5d/%5d" with the second added to the first) at 10, 408, the zoom ("%4.1fx" below 10, else
  * "%4.0fx") at 452, 73, the two angle readouts at 477, 20 and 477, 35, the name of the target in the sights (string_lookup in item_names) at

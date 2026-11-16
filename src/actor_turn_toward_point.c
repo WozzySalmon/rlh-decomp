@@ -1,4 +1,12 @@
-/* actor_turn_toward_point 0x198fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0 normalize is inlined with the offset computed inside it (block filled through a laundered pointer), the three left values are negated in float registers pinned in place with the y store shared by both arms, the three offsets are loaded into pinned float registers, and the answer read goes through a v0 pin with a goto to the shared return 0). Turns the actor toward a point (at the actor's own height) at its stats' turn rate; 1 when the turn reaches it. Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the negated right axis with the direction), and returns 0. */
+/* actor_turn_toward_point 0x198fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
+ * normalize is inlined with the offset computed inside it (block filled through a laundered pointer), the three
+ * left values are negated in float registers pinned in place with the y store shared by both arms, the three
+ * offsets are loaded into pinned float registers, and the answer read goes through a v0 pin with a goto to the
+ * shared return 0).
+ * Turns the actor toward a point (at the actor's own height) at its stats' turn rate; 1 when the turn reaches it.
+ * Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered
+ * non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the
+ * negated right axis with the direction), and returns 0. */
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"

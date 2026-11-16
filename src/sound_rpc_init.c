@@ -1,4 +1,5 @@
-/* sound_rpc_init 0x15a4e0: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since sound_rpc_client is int[]: the wait loop reads the client's server word at +36, where char[] read byte 9; pass 2, batch 042).
+/* sound_rpc_init 0x15a4e0: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since sound_rpc_client
+ * is int[]: the wait loop reads the client's server word at +36, where char[] read byte 9; pass 2, batch 042).
  * Starts the IOP side of the sound driver (verified: the words). Clears a word at 0x521240, then for each of the 48 voices and
  * stream channels zeroes the channel state, channel flags, the unnamed per-channel byte table, the voice state and sets
  * the voice's stream to 0xff; initialises the SIF RPC client and binds it to the IOP's sound server (RPC id 0x12345).

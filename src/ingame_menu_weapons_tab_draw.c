@@ -1,4 +1,5 @@
-/* ingame_menu_weapons_tab_draw 0x16ad18: the weapons page: its models (the ninth, the other page's tab, fades to 0x40),
+/* ingame_menu_weapons_tab_draw 0x16ad18: the weapons page: its models (the ninth, the other page's tab, fades to
+ * 0x40),
  * the weapon carousel, and unless the quick slots are showing its labels: the first dim, the rest bright (verified). */
 #include "ui_draw.h"
 #include "ingame_menu.h"

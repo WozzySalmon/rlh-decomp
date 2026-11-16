@@ -1,4 +1,5 @@
-/* fx_static_node_instance 0x1817e0: instance callback of the growth effect's pipeline (it is callback slot 1 of the PS2
+/* fx_static_node_instance 0x1817e0: instance callback of the growth effect's pipeline (it is callback slot 1 of
+ * the PS2
  * all node that fx_static_pipeline_build builds). Steps the growth record of the atomic being drawn: each of the three
  * phases adds its step and drops by 4 while it is at 4 or more, then the gloss's and the highlight's offsets turn by
  * their angles, taken as steps of the 2048-entry sine and cosine tables. Then it binds the three passes' rasters and

@@ -1,4 +1,7 @@
-/* soft_voice_init 0x15c4a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the flag words at +0x80/+0x88 are 1-bit fields of two 64-bit units (cleared one by one, one ld/sd each), through a struct that starts at the voice; the -1 stores in the original's order). Resets a 0xb0-byte soft voice record to its defaults (zeros, 1.0 floats, 0xff ids, -1 stream, -1.0 at +0xa4). */
+/* soft_voice_init 0x15c4a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the flag words
+ * at +0x80/+0x88 are 1-bit fields of two 64-bit units (cleared one by one, one ld/sd each), through a struct that
+ * starts at the voice; the -1 stores in the original's order).
+ * Resets a 0xb0-byte soft voice record to its defaults (zeros, 1.0 floats, 0xff ids, -1 stream, -1.0 at +0xa4). */
 #include "sound.h"
 
 /* Fields of the record not yet named in SoundVoice (offsets verified from the stores). */

@@ -1,4 +1,5 @@
-/* screen33_enter 0x169ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)).
+/* screen33_enter 0x169ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
  * Entering the main menu: clears the idle clock
  * and the sub-mode, and shows the labels (verified). */
 #include "screen.h"

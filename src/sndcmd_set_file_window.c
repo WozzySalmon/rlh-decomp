@@ -1,4 +1,5 @@
-/* sndcmd_set_file_window 0x15b9d8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file number goes as short, giving the original's sll/sra sign extension).
+/* sndcmd_set_file_window 0x15b9d8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file
+ * number goes as short, giving the original's sll/sra sign extension).
  * Command 41 (file, offset, length): the byte range of the file the next load or stream uses.
  * The original sign-extends the file number from 16 bits at the call (sll then sra 16), so it goes as short
  * (verified: the disassembly). */

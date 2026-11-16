@@ -1,4 +1,7 @@
-/* inner_thought_find 0x1eb5a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the array form text_lines[i] in a plain for loop, which gives the strength-reduced pointer the original has, and the two globals declared OWN: the original reaches them gp-relative, so they are this file's own small data). The text of the line whose id is `id` (its record's word at +0x08), or 0 if there is none. */
+/* inner_thought_find 0x1eb5a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the array form
+ * text_lines[i] in a plain for loop, which gives the strength-reduced pointer the original has, and the two
+ * globals declared OWN: the original reaches them gp-relative, so they are this file's own small data).
+ * The text of the line whose id is `id` (its record's word at +0x08), or 0 if there is none. */
 #include "text.h"
 #include "cutscene.h"
 

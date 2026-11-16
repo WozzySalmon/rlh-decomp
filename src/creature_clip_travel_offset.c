@@ -1,4 +1,6 @@
-/* creature_clip_travel_offset 0x1c1660: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the animation record is 8-aligned in the original (it copies the state with plain ld/sd, ours checks for 4 with ldl/ldr), the header change proposed in build/pass2/r654/proposal/include/anim.h).
+/* creature_clip_travel_offset 0x1c1660: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * animation record is 8-aligned in the original (it copies the state with plain ld/sd, ours checks for 4 with
+ * ldl/ldr), the header change proposed in build/pass2/r654/proposal/include/anim.h).
  * How far the model's root frame moves
  * across a clip, as a vector: on a copy of the animation state it binds the
  * clip, reads the root position at the start and at the clip's end, then

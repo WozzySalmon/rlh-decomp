@@ -1,4 +1,6 @@
-/* matrix_copy 0x1b79f8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the 16 copies are written out straight (no loop): the original is fully unrolled). Copies 16 floats, one word at a time through the FPU. */
+/* matrix_copy 0x1b79f8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the 16 copies are
+ * written out straight (no loop): the original is fully unrolled).
+ * Copies 16 floats, one word at a time through the FPU. */
 #include "maths.h"
 
 void matrix_copy(void *to, void *from)

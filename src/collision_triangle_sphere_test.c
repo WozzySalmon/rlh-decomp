@@ -1,4 +1,5 @@
-/* collision_triangle_sphere_test 0x1aa418: sphere against a prepared triangle: the face plane band, then each edge's outside region; writes the contact normal and depth. */
+/* collision_triangle_sphere_test 0x1aa418: sphere against a prepared triangle: the face plane band, then each
+ * edge's outside region; writes the contact normal and depth. */
 #include "collision.h"
 #include "maths.h"
 

@@ -1,4 +1,5 @@
-/* squad_load 0x126020: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Resets the 32 formation rows
+/* squad_load 0x126020: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Resets the 32 formation rows
  * (squad 0, spacing and speed 1.0, no members) and the 64 member nodes (verified), and when no table is loaded yet reads
  * the squad text: from the level's table at level_table_d0 word 0 when there is one, else the disc file "squad.txt"
  * through a 4096-byte buffer that is freed before it is parsed (verified from the words; the original reads it after the

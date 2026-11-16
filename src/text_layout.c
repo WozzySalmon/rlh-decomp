@@ -1,4 +1,7 @@
-/* text_layout 0x1b2078: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pen's by-value copies are block-local records assigned inside the call's argument (slot at 32(sp) after width), text_pen_x/y are not the file's own gp data, and the loop's y store is a volatile store that stays out of the branch's delay slot).
+/* text_layout 0x1b2078: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pen's by-value
+ * copies are block-local records assigned inside the call's argument (slot at 32(sp) after width), text_pen_x/y
+ * are not the file's own gp data, and the loop's y store is a volatile store that stays out of the branch's delay
+ * slot).
  * Lays out a string and draws it through text_draw_run.
  *
  * With a3 == 0 the whole string is one run: the limit is the font's line height times its length, so nothing wraps,

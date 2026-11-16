@@ -1,4 +1,5 @@
-/* voice_over_tick 0x155d18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)).
+/* voice_over_tick 0x155d18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
  * Once the current voice-over's sound handle no
  * longer reports playing, stops the voice-over (verified). */
 #include "sound.h"

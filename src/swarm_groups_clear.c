@@ -1,4 +1,5 @@
-/* swarm_groups_clear 0x143ba8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). clears the four swarm groups: owner, count and the sixteen member slots (verified). */
+/* swarm_groups_clear 0x143ba8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * clears the four swarm groups: owner, count and the sixteen member slots (verified). */
 #include "vermin.h"
 
 void swarm_groups_clear(void)

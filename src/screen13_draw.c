@@ -1,4 +1,8 @@
-/* screen13_draw 0x168ba0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)). The CCT menu: the frame model (415) and four models (357 to 360) a little lower, the four rows' texts (Ventilation, Robot, Security Field in the valid or the invalid colour, Exit always valid), the cursor model (355) at the picked row's height, then the overlay pass ends. */
+/* screen13_draw 0x168ba0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
+ * The CCT menu: the frame model (415) and four models (357 to 360) a little lower, the four rows' texts
+ * (Ventilation, Robot, Security Field in the valid or the invalid colour, Exit always valid), the cursor model
+ * (355) at the picked row's height, then the overlay pass ends. */
 #include "cct.h"
 #include "ui_draw.h"
 OWN(0x40fbe8, unsigned char cct_colour_row[4]);   /* reached gp-relative in the original (own_fix.py) */

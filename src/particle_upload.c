@@ -1,4 +1,6 @@
-/* particle_upload 0x152980: for each particle of the submitted list, writes its position, colour, rotation and size and a packet tag with its texture's words into the pipeline's output arrays, then closes the draw with two DMA packet calls and three quadwords in the packet buffer. Returns 1. */
+/* particle_upload 0x152980: for each particle of the submitted list, writes its position, colour, rotation and
+ * size and a packet tag with its texture's words into the pipeline's output arrays, then closes the draw with two
+ * DMA packet calls and three quadwords in the packet buffer. Returns 1. */
 #include "effect.h"
 #include "renderware.h"
 #include "shadow.h"

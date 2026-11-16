@@ -1,4 +1,8 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 476 words differ, ours 530 words, original 504; the same algorithm, but GCC's loop strength reduction and register allocation differ: the original walks face-0 vertices by pointer and face-1 ones by an index it multiplies by 12 in each branch, spills one more value, and unrolls the 3 x 3 z adjustments with all addresses computed first; the dent loops and the normals loops are laid out like the original's).
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 476 words differ, ours 530 words, original 504;
+ * the same algorithm, but GCC's loop strength reduction and register allocation differ: the original walks face-0
+ * vertices by pointer and face-1 ones by an index it multiplies by 12 in each branch, spills one more value, and
+ * unrolls the 3 x 3 z adjustments with all addresses computed first; the dent loops and the normals loops are laid
+ * out like the original's).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by

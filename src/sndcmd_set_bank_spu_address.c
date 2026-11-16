@@ -1,4 +1,6 @@
-/* sndcmd_set_bank_spu_address 0x15b000: byte for byte the original's (match_check.py: MATCH, 2026-11-08; from the matching trial). Remembers the SPU address in this file's
+/* sndcmd_set_bank_spu_address 0x15b000: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; from the
+ * matching trial).
+ * Remembers the SPU address in this file's
  * own word and sends sound command 14 carrying it. */
 #include "sound.h"
 

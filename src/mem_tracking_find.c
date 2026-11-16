@@ -1,4 +1,8 @@
-/* mem_tracking_find 0x1bb4e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since mem_hash_shift is this file's own gp-relative word (OWN) and the body sits under if (pointer != 0), so the 0 return shares the epilogue). Probes the 18000-slot hash table from the pointer's hash for the first record whose pointer field is key (0 finds an empty slot); 0 if none. */
+/* mem_tracking_find 0x1bb4e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
+ * mem_hash_shift is this file's own gp-relative word (OWN) and the body sits under if (pointer != 0), so the 0
+ * return shares the epilogue).
+ * Probes the 18000-slot hash table from the pointer's hash for the first record whose pointer field is key (0
+ * finds an empty slot); 0 if none. */
 #include "mem.h"
 
 OWN(0x4104d0, int mem_hash_shift);   /* mem.h names it */

@@ -1,4 +1,5 @@
-/* inv_quick_slots_draw 0x16b338: the weapons page's quick slots: the label of each empty slot (scale 1.2, at x 200 and
+/* inv_quick_slots_draw 0x16b338: the weapons page's quick slots: the label of each empty slot (scale 1.2, at x 200
+ * and
  * y 172, 148, 124), the quick-slot model (414), then the page's labels: the first dim, the rest bright (verified). */
 #include "ui_draw.h"
 #include "ingame_menu.h"

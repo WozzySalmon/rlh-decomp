@@ -1,4 +1,6 @@
-/* attach_world_matrix 0x1924f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the transform is an inlined scale and two adds, each result written through three float locals before its stores, and the position's own copy of it adds the parent's position vector).
+/* attach_world_matrix 0x1924f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * transform is an inlined scale and two adds, each result written through three float locals before its stores,
+ * and the position's own copy of it adds the parent's position vector).
  * The attached actor's world matrix: its three axes and position carried
  * through the cached parent matrix, into the attachment's world matrix
  * (only the xyz words are written). The original inlines the transform as

@@ -1,4 +1,15 @@
-/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 164 words, original 164; the instruction set and its count are the original's, and every word from the muzzle actor's attach test to the return is its word for word; what still differs is the order the compiler's scheduler puts the frame fill, the unit vector and the velocity in). a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, life = life seconds x 30 + 0.5 frames, and the velocity: the throw vector made horizontal, normalised and scaled by speed x cos 45 degrees, with y = speed x sin 45 degrees (cos_table / sin_table entry 256). The actor (kind 19) is created at the creature's attach position (or its own) with the attach matrix (or the creature's rows) and owned by the creature; its model scale and pose copy the creature's; `del` (t0) deletes the creature afterwards. Returns the new actor (verified from the words; the argument roles inferred). */
+/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 164 words, original
+ * 164; the instruction set and its count are the original's, and every word from the muzzle actor's attach test to
+ * the return is its word for word; what still differs is the order the compiler's scheduler puts the frame fill,
+ * the unit vector and the velocity in).
+ * a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the
+ * creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the
+ * length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, life = life
+ * seconds x 30 + 0.5 frames, and the velocity: the throw vector made horizontal, normalised and scaled by speed x
+ * cos 45 degrees, with y = speed x sin 45 degrees (cos_table / sin_table entry 256). The actor (kind 19) is
+ * created at the creature's attach position (or its own) with the attach matrix (or the creature's rows) and owned
+ * by the creature; its model scale and pose copy the creature's; `del` (t0) deletes the creature afterwards.
+ * Returns the new actor (verified from the words; the argument roles inferred). */
 #include "ammo.h"
 #include "attach.h"
 #include "actor_create.h"

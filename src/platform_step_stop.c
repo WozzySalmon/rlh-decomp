@@ -1,4 +1,5 @@
-/* platform_step_stop 0x1cd558: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the end-of-chain store tests done before index < 0).
+/* platform_step_stop 0x1cd558: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * end-of-chain store tests done before index < 0).
  * Walks the platform's chain of stops (first_stop, then each stop's next_link) to the stop it is at and stores the stops around it.
  * Forward (back == 0) target_stop = the stop after it (0 at the end of the chain); backward target_stop = the stop before it (with
  * previous_stop 0 too when it is the first). previous_stop is the stop the walk ends at: forward, the first stop after the one found

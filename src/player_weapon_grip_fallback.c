@@ -1,4 +1,7 @@
-/* player_weapon_grip_fallback 0x138218: sets a weapon actor's matrix and position from a grip record when it has no joint to follow: the turn from `rotation` (degrees about x, y, z), then the model's hand frame (held_frames) inverted, as npc_hold_item builds it. The weapon's position becomes `position`; flags bit 0x2000000 (moved) is set. (The same arithmetic as npc_hold_item; verified.) */
+/* player_weapon_grip_fallback 0x138218: sets a weapon actor's matrix and position from a grip record when it has
+ * no joint to follow: the turn from `rotation` (degrees about x, y, z), then the model's hand frame (held_frames)
+ * inverted, as npc_hold_item builds it. The weapon's position becomes `position`; flags bit 0x2000000 (moved) is
+ * set. (The same arithmetic as npc_hold_item; verified.) */
 #include "player.h"
 #include "npc.h"
 

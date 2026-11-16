@@ -1,4 +1,5 @@
-/* translucent_plugin_construct 0x18a3f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written).
+/* translucent_plugin_construct 0x18a3f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12,
+ * written).
  * When the translucent plugin is registered, zeroes the tree pointer and the
  * count of the world section's plugin data, then returns the object (verified from the words; roles inferred). */
 #include "engine_init.h"

@@ -1,4 +1,6 @@
-/* text_align_width 0x1b1fd8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the clip's edges are read at their literal addresses (so no load fills a branch delay slot) and the cases are written in the original's block order 0, 2, 1).
+/* text_align_width 0x1b1fd8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the clip's
+ * edges are read at their literal addresses (so no load fills a branch delay slot) and the cases are written in
+ * the original's block order 0, 2, 1).
  * The width a line has from the pen's x under an alignment mode: 0 to the clip's right
  * edge, 1 back to the clip's left edge, 2 twice the nearer side (so a centred line stays inside the clip), any other
  * mode the clip's whole width. The pen comes in as the 2-short record text_layout copies from the pen globals, and

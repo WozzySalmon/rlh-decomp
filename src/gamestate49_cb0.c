@@ -1,4 +1,5 @@
-/* gamestate49_cb0 0x1003a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Enter of game state 0x49 (the splash slides): loads the "title" bitmap into
+/* gamestate49_cb0 0x1003a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Enter of game state 0x49 (the splash slides): loads the "title" bitmap into
  * slot 5, makes slide 5 the current one, sets sprite slot 5 to the 512x448 screen with the full texture and
  * zeroes the frame counter (verified: disassembly; roles inferred). */
 #include "intro.h"

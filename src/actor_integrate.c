@@ -1,4 +1,7 @@
-/* actor_integrate 0x18d2a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since every record is reached through a pointer local of its own (last_pos, the probe's position, velocity, the moved position), the two position ternaries and the third one are separate variables, probe.y is a float local in $f20, the velocity test is __builtin_fabsf plus a double compare, and the moved test is one same flag).
+/* actor_integrate 0x18d2a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since every record is
+ * reached through a pointer local of its own (last_pos, the probe's position, velocity, the moved position), the
+ * two position ternaries and the third one are separate variables, probe.y is a float local in $f20, the velocity
+ * test is __builtin_fabsf plus a double compare, and the moved test is one same flag).
  * Moves an actor by its velocity (x 1/30 when flags & 0x40000000), flags it moved,
  * updates the actor grid when its position changed and finds its world section again (kind 0xb never; doors and
  * kind 0x36 only while door_state is -1). A velocity component under 1e-6 is zeroed.

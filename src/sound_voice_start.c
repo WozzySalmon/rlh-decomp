@@ -1,4 +1,6 @@
-/* sound_voice_start 0x15ccb0: starts a voice's sample streaming from the disc: sets the file window to the sample's data, starts the stream channel on the SPU voice, and for a two-channel stream sample (position bit 25) also the second channel on the second voice; then requests the start of each channel. */
+/* sound_voice_start 0x15ccb0: starts a voice's sample streaming from the disc: sets the file window to the
+ * sample's data, starts the stream channel on the SPU voice, and for a two-channel stream sample (position bit 25)
+ * also the second channel on the second voice; then requests the start of each channel. */
 #include "sound.h"
 
 void sound_voice_start(SoundVoice *v)

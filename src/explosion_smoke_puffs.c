@@ -1,4 +1,5 @@
-/* explosion_smoke_puffs 0x1d5d50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, particle_burst_add's parameters in the original's order: the size float 4th, keep_size last (batch r103)).
+/* explosion_smoke_puffs 0x1d5d50: byte for byte the original's (match_check.py: MATCH, 2026-11-12,
+ * particle_burst_add's parameters in the original's order: the size float 4th, keep_size last (batch r103)).
  * Adds four smoke puffs to a new particle
  * burst, each at the explosion's point (its attached actor's position when
  * it has one) offset by three bell-shaped random amounts times `size`;

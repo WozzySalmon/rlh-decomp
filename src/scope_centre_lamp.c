@@ -1,4 +1,5 @@
-/* scope_centre_lamp 0x170e50: byte for byte the original's (match_check.py: MATCH, 2026-11-08). sets the alpha of the scope HUD's centre ring material (scope_ring_material, once filed): the ring takes the
+/* scope_centre_lamp 0x170e50: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * sets the alpha of the scope HUD's centre ring material (scope_ring_material, once filed): the ring takes the
  * lamp colour when `on` is nonzero, else the opaque colour, with alpha 64 when the offset is above 1, else 64 + 191 times (1 - |offset|)
  * (verified from the words; roles inferred). */
 #include "hud.h"

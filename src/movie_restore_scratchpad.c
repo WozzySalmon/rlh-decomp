@@ -1,4 +1,5 @@
-/* movie_restore_scratchpad 0x158100: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since FlushCache is declared void (scratchpad.h); found by decomp-permuter).
+/* movie_restore_scratchpad 0x158100: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since
+ * FlushCache is declared void (scratchpad.h); found by decomp-permuter).
  * Copies the saved 16 KB scratchpad image (0x418fc0) back byte by byte to the scratchpad (0x70000000),
  * flushing the data cache before and after (verified: disassembly). */
 #include "movie.h"

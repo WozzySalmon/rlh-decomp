@@ -1,4 +1,6 @@
-/* creature_jump_update 0x117100: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three position updates read the record's velocity through a local pointer v = &rec->velocity (the x read folds to 32(s0), the y and z reads keep the base addiu v0,s0,32)).
+/* creature_jump_update 0x117100: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three
+ * position updates read the record's velocity through a local pointer v = &rec->velocity (the x read folds to
+ * 32(s0), the y and z reads keep the base addiu v0,s0,32)).
  * One update of a creature in its jump.
  * Refreshes the record's floor height when the creature is above it,
  * pulls the velocity's y down by gravity / 900, moves the position by the

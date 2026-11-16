@@ -1,4 +1,7 @@
-/* effect_ptr_from_handle 0x17cbc0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the generation is read at the top and an empty asm memory statement before the return stops cc1 turning the last test into movz/movn). The effect record a handle names, or 0 when the index is out of range or the generation is stale or zero. */
+/* effect_ptr_from_handle 0x17cbc0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
+ * generation is read at the top and an empty asm memory statement before the return stops cc1 turning the last
+ * test into movz/movn).
+ * The effect record a handle names, or 0 when the index is out of range or the generation is stale or zero. */
 #include "effect.h"
 
 EffectInstance *effect_ptr_from_handle(int handle)

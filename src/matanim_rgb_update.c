@@ -1,4 +1,7 @@
-/* matanim_rgb_update 0x1514b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the wrap is a static inline writing through its pointer (a store, and a second store when the result is negative), the mode test is a switch, a mode-3 colour goes through two 16-byte locals, and the brightest channel is MAX(MAX(red, green), blue) written out).
+/* matanim_rgb_update 0x1514b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the wrap is
+ * a static inline writing through its pointer (a store, and a second store when the result is negative), the mode
+ * test is a switch, a mode-3 colour goes through two 16-byte locals, and the brightest channel is MAX(MAX(red,
+ * green), blue) written out).
  * Each tick animates the material colour
  * entries of every loaded section: modes 1 and 2 add or subtract a step
  * per channel modulo 1 (a negative result gets 1 added); mode 3 takes the

@@ -1,4 +1,6 @@
-/* weapon_detonation_effects 0x14a7b0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the query reads back the stored position (one load per component serves both stores), the mark block's unnamed words are zeroed, the owner is a conditional expression, and the up vector's middle word stores through its base).
+/* weapon_detonation_effects 0x14a7b0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the query
+ * reads back the stored position (one load per component serves both stores), the mark block's unnamed words are
+ * zeroed, the owner is a conditional expression, and the up vector's middle word stores through its base).
  * A blast with no target: it makes the kind 0x35 actor on the floor below the shot (0.15 above
  * it, sized by its radius), then 2 to 5 smoke streaks at random spots around it (verified from the
  * disassembly; roles inferred).

@@ -1,4 +1,8 @@
-/* creature_gun_shoot 0x11d8e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the weapon and its type are written and read through the data block's address (ACTOR_DATA, offsets 0x74 and 0x6c) with the same int casts as creature_first_update_gun, and word_0c is set before word_04). First update of a gun creature: when flag 2 is set it creates the gun-fire actor (kind 12, type 306, damage 10) at its attach point, holds it as the weapon, installs creature_update as the update hook, and runs it. */
+/* creature_gun_shoot 0x11d8e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the weapon and its
+ * type are written and read through the data block's address (ACTOR_DATA, offsets 0x74 and 0x6c) with the same int
+ * casts as creature_first_update_gun, and word_0c is set before word_04).
+ * First update of a gun creature: when flag 2 is set it creates the gun-fire actor (kind 12, type 306, damage 10)
+ * at its attach point, holds it as the weapon, installs creature_update as the update hook, and runs it. */
 #include "creature.h"
 
 #define D(type, off) (*(type *)(data + (off)))

@@ -1,4 +1,7 @@
-/* actor_model_center 0x194a18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the position pointer is pinned to v1 (unpinned, GCC keeps the call's result in v0 and branches around the else) and the matrix pointer m is reused for the box centre's address, which gives the centre's x folded off the actor and v0 for its address).
+/* actor_model_center 0x194a18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the position
+ * pointer is pinned to v1 (unpinned, GCC keeps the call's result in v0 and branches around the else) and the
+ * matrix pointer m is reused for the box centre's address, which gives the centre's x folded off the actor and v0
+ * for its address).
  * The centre of the actor's model box: its
  * position plus the box centre (+0x120), minus it instead when the actor
  * is upside down (its matrix's up axis points down) (verified). */

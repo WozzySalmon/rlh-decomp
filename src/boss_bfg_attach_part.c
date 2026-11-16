@@ -1,4 +1,8 @@
-/* boss_bfg_attach_part 0x10cac0: UNCHECKED (match_check.py: NO MATCH, 195 words differ, ours 205 words, original 203; the call sequence and the stack layout of the locals are the original's, but ours keeps six callee-saved floats ($f20 to $f25, the original only $f20 and $f21) because it does not reuse the partial sums' registers for the sums, so the frame is 432 bytes against 400; the rotation's y and z are stored through the register that holds its address in the original).
+/* boss_bfg_attach_part 0x10cac0: UNCHECKED (match_check.py: NO MATCH, 195 words differ, ours 205 words, original
+ * 203; the call sequence and the stack layout of the locals are the original's, but ours keeps six callee-saved
+ * floats ($f20 to $f25, the original only $f20 and $f21) because it does not reuse the partial sums' registers for
+ * the sums, so the frame is 432 bytes against 400; the rotation's y and z are stored through the register that
+ * holds its address in the original).
  * Attaches the BFG boss's part (the actor the declaration index at data block +0x28, creature +0x190, names) to joint 4:
  * its matrix is the rotation (49.9, -23.0, 75.6 degrees) turned onto the identity and multiplied by the inverse of
  * the hand frame of its model (held_frames: the 3x3 transposed, the position undone), its position (0.75, 1.15, -0.73);

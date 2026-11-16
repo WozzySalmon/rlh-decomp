@@ -1,4 +1,6 @@
-/* motion_blur_draw_quad 0x1ba3e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since each vertex group is in its own do { } while (0) and the third vertex's second byte is pinned to a0 (a nudge), which puts its pointer in a1).
+/* motion_blur_draw_quad 0x1ba3e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since each
+ * vertex group is in its own do { } while (0) and the third vertex's second byte is pinned to a0 (a nudge), which
+ * puts its pointer in a1).
  * Colours the four vertices with the packed colour's bytes (as 0..255 floats), then draws the quad twice with indexed
  * triangles: first with render state 9 on, 14/6/8 off, the raster bound (state 1), 12 on and blend modes 5/6 (states
  * 10/11); after it 14 off, 6 and 8 on, no raster, 12 off, the same blend modes (verified from the calls; the states'

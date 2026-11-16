@@ -1,4 +1,12 @@
-/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 112 words differ, ours 174 words, original 182; the frame (256) and the stack slots are the original's, the VU0 length and the second half are close, but the first loads and stores are scheduled differently and the copies of the three axis rows differ). Boss 0x58's contact callback while it retreats (installed at Actor.field_c4 by boss58_enter_retreat): when `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its body's goal to a point 2 x (radius + 0.5) from the other along that heading, with the slide direction the line and the slide count 10, then flag 0x2000000 (verified: the arithmetic and stores; roles inferred from the port's note). */
+/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 112 words differ, ours 174 words,
+ * original 182; the frame (256) and the stack slots are the original's, the VU0 length and the second half are
+ * close, but the first loads and stores are scheduled differently and the copies of the three axis rows differ).
+ * Boss 0x58's contact callback while it retreats (installed at Actor.field_c4 by boss58_enter_retreat): when
+ * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
+ * reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its
+ * body's goal to a point 2 x (radius + 0.5) from the other along that heading, with the slide direction the line
+ * and the slide count 10, then flag 0x2000000 (verified: the arithmetic and stores; roles inferred from the port's
+ * note). */
 #include "creature_update.h"
 #include "body.h"
 

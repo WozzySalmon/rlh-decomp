@@ -1,4 +1,9 @@
-/* effect_set_matrix 0x17d910: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the flags word is read and written as the 64-bit word it shares with section (the original's ld/dli/dsll32), the position copy is a count-down pointer loop, 1.0 is set before the stores, and compiler barriers (nudges) keep the original's store/load order). Sets a live effect's matrix (w column 0, 0, 0, 1), keeping the position of the update before; when the position moved, asks for the world section it is in. 0, or 2 for a dead handle. */
+/* effect_set_matrix 0x17d910: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the flags
+ * word is read and written as the 64-bit word it shares with section (the original's ld/dli/dsll32), the position
+ * copy is a count-down pointer loop, 1.0 is set before the stores, and compiler barriers (nudges) keep the
+ * original's store/load order).
+ * Sets a live effect's matrix (w column 0, 0, 0, 1), keeping the position of the update before; when the position
+ * moved, asks for the world section it is in. 0, or 2 for a dead handle. */
 #include "effect.h"
 #include "path.h"
 

@@ -1,4 +1,7 @@
-/* effects_shutdown 0x17d328: byte for byte the original's (match_check.py: MATCH, 2026-11-08). unloads the assets, frees the particle pool and its sort array, the emitter pool and the instance pool (each pointer and size cleared), destroys the particle pipeline and clears the active and free-list heads (verified from the words). */
+/* effects_shutdown 0x17d328: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * unloads the assets, frees the particle pool and its sort array, the emitter pool and the instance pool (each
+ * pointer and size cleared), destroys the particle pipeline and clears the active and free-list heads (verified
+ * from the words). */
 #include "effect.h"
 #include "level.h"
 #include "save.h"

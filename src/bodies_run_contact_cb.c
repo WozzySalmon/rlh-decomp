@@ -1,4 +1,5 @@
-/* bodies_run_contact_cb 0x1a7470: calls each body's contact callback (+0x1c) when it has one, its actor moved this update (flags & 0x2000000) and the actor's flags2 bit 8 is clear (verified). */
+/* bodies_run_contact_cb 0x1a7470: calls each body's contact callback (+0x1c) when it has one, its actor moved this
+ * update (flags & 0x2000000) and the actor's flags2 bit 8 is clear (verified). */
 #include "collision.h"
 
 void bodies_run_contact_cb(void)

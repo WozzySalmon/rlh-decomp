@@ -1,4 +1,11 @@
-/* journal_list_input 0x179b38: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the file declares its own gp-relative stick counters (OWN), reads the stick and pressed bits through the pad_ports record (analog[1], word_108), uses journal_view directly instead of a pointer, writes the scroll ease as one min/max expression per direction, and a compiler barrier (nudge) after the entry load keeps the halfword stores in the original's order, with the entry id read into the same temporary as the step compare). The entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held, keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update; Cross opens a kind 0 entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified). */
+/* journal_list_input 0x179b38: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the file
+ * declares its own gp-relative stick counters (OWN), reads the stick and pressed bits through the pad_ports record
+ * (analog[1], word_108), uses journal_view directly instead of a pointer, writes the scroll ease as one min/max
+ * expression per direction, and a compiler barrier (nudge) after the entry load keeps the halfword stores in the
+ * original's order, with the entry id read into the same temporary as the step compare).
+ * The entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held,
+ * keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update; Cross opens a kind 0
+ * entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified). */
 #include "screen.h"
 #include "journal.h"
 #include "input.h"

@@ -1,4 +1,5 @@
-/* spawner_update 0x12d798: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since actor_spawn_from_record is called as returning a value; found by decomp-permuter).
+/* spawner_update 0x12d798: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since
+ * actor_spawn_from_record is called as returning a value; found by decomp-permuter).
  * Timed spawner (verified: disassembly): with a controlled actor it is started while that actor is within its reach
  * (when above 0) and stopped otherwise; started, it waits its cooldown, then spawns the declared actor from the
  * declaration record (0x130 bytes each) `count` times, reloading the cooldown from the interval, and deletes itself

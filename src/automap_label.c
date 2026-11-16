@@ -1,4 +1,9 @@
-/* automap_label 0x165250: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor pointer is the floor table's own member (automap_floor_table.floor, one base for the whole function), automap_loaded is this file's gp-relative data (OWN), and the label's position is written through a pointer to it (RwV3d *pos = &label->position), so its address is formed once). When the automap is loaded, adds a label (name from the label table, position, id) to the floor's label list, and its legend entry (name, text, kind, id) if the legend has none of that name. */
+/* automap_label 0x165250: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor pointer
+ * is the floor table's own member (automap_floor_table.floor, one base for the whole function), automap_loaded is
+ * this file's gp-relative data (OWN), and the label's position is written through a pointer to it (RwV3d *pos =
+ * &label->position), so its address is formed once).
+ * When the automap is loaded, adds a label (name from the label table, position, id) to the floor's label list,
+ * and its legend entry (name, text, kind, id) if the legend has none of that name. */
 #include "automap.h"
 
 OWN(0x40fbb0, int automap_loaded);   /* automap.h names it */

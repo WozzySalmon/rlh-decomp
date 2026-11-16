@@ -1,4 +1,6 @@
-/* beam_trace_hit 0x12a048: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three vectors are copied component by component, the first hit-point copy written before the second, and the no-hit return is a goto to a label after the surface class).
+/* beam_trace_hit 0x12a048: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three
+ * vectors are copied component by component, the first hit-point copy written before the second, and the no-hit
+ * return is a goto to a label after the surface class).
  * Traces a beam from `from` to `to`. If an actor is met first (actor_segment_query, limit 2, mode 26; stored in *hit_actor, the hit point in hit_point) it checks for a wall between `from` and that point: none gives 1, a wall clears *hit_actor and is classed below. With no actor it traces the world; no wall gives 0. The wall's surface class: type 2 gives 3, type 0 gives 4, any other 2.
  * Its vectors are three locals copied component by component (`lwc1` / `swc1`), the hit-point one twice: the first copy's words are never read (verified in the words), and the two arms use different ones (the actor arm traces a -> c, the world arm b -> a). The no-hit return is a `goto` to a label after the class, which is where the original's branch-likely to the epilogue comes from. */
 #include "gameplay.h"

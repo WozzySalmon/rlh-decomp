@@ -1,4 +1,6 @@
-/* mpeg_timestamp_queue_trim 0x1632f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the range test's modulo is a static inline helper (ring_mod): its divide-by-zero check compares with zero, not the loop's hoisted 0 register).
+/* mpeg_timestamp_queue_trim 0x1632f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * range test's modulo is a static inline helper (ring_mod): its divide-by-zero check compares with zero, not the
+ * loop's hoisted 0 register).
  * Called under the ring's semaphore by mpeg_timestamp_queue_push with the record about to be queued: starting at the
  * oldest record (stamp_tail - stamp_head, modulo stamp_count), takes the bytes of the new record's range (position
  * field_10, length field_14) out of each record whose start lies inside it: the record's length shrinks and its

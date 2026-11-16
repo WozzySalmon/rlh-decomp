@@ -1,4 +1,6 @@
-/* player_state_machine 0x139e10: Nick's state machine, run each update: picks up a carried item, counts his timers, runs the upper body, then does the current state (idle, talk, wait, stun, use, melee, walks, turns, ladder, script); at the end plays the breath effect on its timer. */
+/* player_state_machine 0x139e10: Nick's state machine, run each update: picks up a carried item, counts his
+ * timers, runs the upper body, then does the current state (idle, talk, wait, stun, use, melee, walks, turns,
+ * ladder, script); at the end plays the breath effect on its timer. */
 #include "sound.h"
 #include "player.h"
 #include "path.h"

@@ -1,4 +1,7 @@
-/* footprint_trail_for 0x1b2520: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the loop is a goto loop with found, the oldest claim and the index pinned or steered (compiler nudges, commented), the counter read before the effect-word test, and the four footprint-effect globals declared AT_ABS (header proposal)).
+/* footprint_trail_for 0x1b2520: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the loop is
+ * a goto loop with found, the oldest claim and the index pinned or steered (compiler nudges, commented), the
+ * counter read before the effect-word test, and the four footprint-effect globals declared AT_ABS (header
+ * proposal)).
  * The footprint trail of this creature and
  * puddle: the one already tied to them, else the least recently claimed of the
  * 8, set up for them. Only the player (kind 5) and types 3, 0x19, 0x1a leave

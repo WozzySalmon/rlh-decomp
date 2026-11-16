@@ -1,4 +1,9 @@
-/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 704 words differ, ours 838 words, original 838; the frame is the original's 336 bytes with its local slots and six float saves, the colour and corner temporaries in v[], and rows_less_one and index_count set in each shape arm; the differing words are the other temporaries' registers: the address base is formed in the prologue rather than at the slot search, the layer and point loops rebuild the grid address instead of walking it, the clamps use movz where the original stores 64 then uses movn, and the colour word is zero-extended with lwu).
+/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 704 words differ, ours 838 words, original 838;
+ * the frame is the original's 336 bytes with its local slots and six float saves, the colour and corner
+ * temporaries in v[], and rows_less_one and index_count set in each shape arm; the differing words are the other
+ * temporaries' registers: the address base is formed in the prologue rather than at the slot search, the layer and
+ * point loops rebuild the grid address instead of walking it, the clamps use movz where the original stores 64
+ * then uses movn, and the colour word is zero-extended with lwu).
  * Makes a water ripple grid in the first free slot of water_grids (verified: disassembly; names inferred) and returns its 1-based
  * number, 0 when no slot is free, the first corner edge is shorter than 1e-3 or an allocation fails (the grid is freed again).
  * The columns and rows are clamped to 2..64. Shape 1 is a cylinder (a is the centre, b.x the radius, b.y the height, the points

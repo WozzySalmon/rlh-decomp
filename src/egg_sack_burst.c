@@ -1,4 +1,11 @@
-/* egg_sack_burst 0x12e840: a landed egg sack bursts. It starts its effect (or an explosion of its radius), stops its sound and plays the burst sound, sets flag 0x80, and sends hit message 10 (burst_damage, type 4) to every actor of filter 0xa7 within its radius that has a clear line (the height clamped into the actor's). The camera shakes by how close it is. If it has a hatchling declaration and fewer than hatch_limit hatchlings exist, it makes up to hatch_count of them in a ring 1.5 round the sack, each only where the player can see it (clear lines), facing the player, told message 0x6d with its spot, destroyed through egg_hatchling_delete. Last it puts the sack back at its start, marks it moved, clears its table slot's dropped word and sets state 1. (verified from the disassembly) */
+/* egg_sack_burst 0x12e840: a landed egg sack bursts. It starts its effect (or an explosion of its radius), stops
+ * its sound and plays the burst sound, sets flag 0x80, and sends hit message 10 (burst_damage, type 4) to every
+ * actor of filter 0xa7 within its radius that has a clear line (the height clamped into the actor's). The camera
+ * shakes by how close it is. If it has a hatchling declaration and fewer than hatch_limit hatchlings exist, it
+ * makes up to hatch_count of them in a ring 1.5 round the sack, each only where the player can see it (clear
+ * lines), facing the player, told message 0x6d with its spot, destroyed through egg_hatchling_delete. Last it puts
+ * the sack back at its start, marks it moved, clears its table slot's dropped word and sets state 1. (verified
+ * from the disassembly) */
 #include "egg.h"
 #include "creature.h"
 #include "camera.h"

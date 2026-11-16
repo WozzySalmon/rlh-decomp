@@ -1,4 +1,11 @@
-/* hud_missile_draw 0x171e60: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the frame is one 224-byte buffer of 16-byte slots (the position copies take the slots the last matrices reuse), the two matrices are 8-aligned structs so the copy is ld/sd, the distance fills its array through a pinned base so four words read back from the slots, each position choice is one conditional expression, the projectile record is built once off ACTOR_DATA, the else arm adds to missile_spin in its own register, and the blend is 1 - |next - heading| / 60 (only the subtraction is hoisted out of the fold loop)). Draws the guided-missile HUD (shown while the player flies a guided projectile): the first time it files the model's
+/* hud_missile_draw 0x171e60: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the frame is
+ * one 224-byte buffer of 16-byte slots (the position copies take the slots the last matrices reuse), the two
+ * matrices are 8-aligned structs so the copy is ld/sd, the distance fills its array through a pinned base so four
+ * words read back from the slots, each position choice is one conditional expression, the projectile record is
+ * built once off ACTOR_DATA, the else arm adds to missile_spin in its own register, and the blend is 1 - |next -
+ * heading| / 60 (only the subtraction is hoisted out of the fold loop)).
+ * Draws the guided-missile HUD (shown while the player flies a guided projectile): the first time it files the
+ * model's
  * materials (hud_missile_models_draw); then it draws the missile model (373) on the reticle matrix scaled by 2.5 and moved to z -0.1,
  * lights the heading lamps from the view heading (-scope_view.zoom; -999.9 or less means none): the heading is wrapped to within 60 of the spin
  * (missile_spin), the spin steps toward it by at most 2 a draw (missile_spin_step is its direction), the lamp is chosen by the heading modulo

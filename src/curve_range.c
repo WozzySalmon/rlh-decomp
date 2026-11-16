@@ -1,4 +1,7 @@
-/* curve_range 0x17def8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the lookup reads the keys through an address-taken pointer and the y share is computed before the z one (nudges)). A random value between the two values (key words 1 and 2 of 12-byte keys: time, a, b) a curve has at t; the random share comes from VU0's R register (vrnext), as the original (verified). */
+/* curve_range 0x17def8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the lookup reads
+ * the keys through an address-taken pointer and the y share is computed before the z one (nudges)).
+ * A random value between the two values (key words 1 and 2 of 12-byte keys: time, a, b) a curve has at t; the
+ * random share comes from VU0's R register (vrnext), as the original (verified). */
 #include "effect.h"
 
 float curve_range(Curve *curve, float t)

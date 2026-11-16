@@ -1,4 +1,6 @@
-/* text_draw_aligned 0x1b1d60: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 115 words, original 115; the original keeps the string in s1, the raster in s2 and the mode in s0, ours the string in s0 and the mode in s1, and its case 3 stores the pen x in the jump's delay slot where ours shares the cases' stores).
+/* text_draw_aligned 0x1b1d60: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 115 words, original 115;
+ * the original keeps the string in s1, the raster in s2 and the mode in s0, ours the string in s0 and the mode in
+ * s1, and its case 3 stores the pen x in the jump's delay slot where ours shares the cases' stores).
  *
  * Draws one line of text: the advance per character is the font's line height - 5; the pen x is first moved by the mode (0 as it is, 1 ending at the
  * pen, 2 centred on it, 3 at the clip's left, 4 centred in the clip, 5 ending at the clip's right); then each character is drawn with

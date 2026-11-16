@@ -1,4 +1,6 @@
-/* clip_event_sound 0x155f18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, unsigned countdown (--i != -1 with 0xffffffff) and active_sound_count declared OWN, so it loads gp-relative, with i assigned before ms).
+/* clip_event_sound 0x155f18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, unsigned countdown
+ * (--i != -1 with 0xffffffff) and active_sound_count declared OWN, so it loads gp-relative, with i assigned before
+ * ms).
  * Sets the volume (param 6, ramp in ms) of every active sound whose owner is
  * `sound` (0 = any) and category is `id` (0x265 = any) (verified).
  * `i` is unsigned and counted down with `--i != -1`, so -1 is 0xffffffff

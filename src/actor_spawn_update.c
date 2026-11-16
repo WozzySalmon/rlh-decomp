@@ -1,4 +1,7 @@
-/* actor_spawn_update 0x103f50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the flag bits are two statements (ori 0xc, then or 0x1000000) and the message sender is called through a void cast). First time through, hides the actors it will spawn from and clears their state; then spawns while its triggers allow, else (once idle) restarts its count; then the common update. */
+/* actor_spawn_update 0x103f50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the flag
+ * bits are two statements (ori 0xc, then or 0x1000000) and the message sender is called through a void cast).
+ * First time through, hides the actors it will spawn from and clears their state; then spawns while its triggers
+ * allow, else (once idle) restarts its count; then the common update. */
 #include "spawner.h"
 
 /* The original calls the message sender as a function returning nothing (verified: the reply word is read into v0

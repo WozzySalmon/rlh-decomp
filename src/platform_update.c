@@ -1,4 +1,7 @@
-/* platform_update 0x1ce150: one update of a platform (lift or turntable). While it has a target stop it moves (or turns) one step, carrying along the actors standing on it (actors with flags2 bit 3 within its radius), and starts the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger flag. */
+/* platform_update 0x1ce150: one update of a platform (lift or turntable). While it has a target stop it moves (or
+ * turns) one step, carrying along the actors standing on it (actors with flags2 bit 3 within its radius), and
+ * starts the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger
+ * flag. */
 #include "platform.h"
 #include "maths.h"
 #include "player.h"

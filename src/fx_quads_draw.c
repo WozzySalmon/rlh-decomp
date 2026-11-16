@@ -1,4 +1,13 @@
-/* fx_quads_draw 0x1e02b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is called as returning int (decomp-permuter, 2026-11-13)). Draws the smoke streaks (the lock markers and shot smoke, smoke_streaks). When game_sub_mode is -1 or 0 it first steps them (fx_quads_update). It sets the render states (7 to 2, 6 to 1, 8 to 0, 12 to 1, 10 to 5, 11 to 6, 9 to 2, 8 to 0) and GS setting 1 to 0, then goes over the 96 slots: an active slot with no delay left adds its quad's 6 vertices to the run being collected; a slot with another texture first sends the run (rw_im3d_transform, then triangle-list primitive 3 and RwIm3DEnd when that is accepted) and starts a new one with its texture bound (render state 1). An inactive or delayed slot only forgets the current texture (so the next slot starts a new run; the run's end is unchanged). The last run is sent, then GS setting 1 goes back to 1 and render state 8 to 1 (verified from the words; the roles of the render states are open). */
+/* fx_quads_draw 0x1e02b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is
+ * called as returning int (decomp-permuter, 2026-11-13)).
+ * Draws the smoke streaks (the lock markers and shot smoke, smoke_streaks). When game_sub_mode is -1 or 0 it first
+ * steps them (fx_quads_update). It sets the render states (7 to 2, 6 to 1, 8 to 0, 12 to 1, 10 to 5, 11 to 6, 9 to
+ * 2, 8 to 0) and GS setting 1 to 0, then goes over the 96 slots: an active slot with no delay left adds its quad's
+ * 6 vertices to the run being collected; a slot with another texture first sends the run (rw_im3d_transform, then
+ * triangle-list primitive 3 and RwIm3DEnd when that is accepted) and starts a new one with its texture bound
+ * (render state 1). An inactive or delayed slot only forgets the current texture (so the next slot starts a new
+ * run; the run's end is unchanged). The last run is sent, then GS setting 1 goes back to 1 and render state 8 to 1
+ * (verified from the words; the roles of the render states are open). */
 #include "fx.h"
 #include "renderware.h"
 #include "screen.h"

@@ -1,4 +1,10 @@
-/* flash_add 0x1bd520: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file declares particle_system_ready and flash_next OWN (the original reaches them gp-relative), the owner search is one loop from slot 0 (GCC peels its first test off the top), the notes texture is bitmap_slots[68] (the original builds the array base and loads at 0x110), a position pointer makes the member address, the round-robin stores flash_next before the record's owner, and the six tail stores are in the source order that compiles to theirs). Adds or refreshes the flash owned by actor (one of 16 records: position, strength, colour, the notes texture); a new owner takes the slots round-robin. */
+/* flash_add 0x1bd520: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file declares
+ * particle_system_ready and flash_next OWN (the original reaches them gp-relative), the owner search is one loop
+ * from slot 0 (GCC peels its first test off the top), the notes texture is bitmap_slots[68] (the original builds
+ * the array base and loads at 0x110), a position pointer makes the member address, the round-robin stores
+ * flash_next before the record's owner, and the six tail stores are in the source order that compiles to theirs).
+ * Adds or refreshes the flash owned by actor (one of 16 records: position, strength, colour, the notes texture); a
+ * new owner takes the slots round-robin. */
 #include "burst.h"
 #include "screen.h"
 #include "bitmap.h"

@@ -1,4 +1,5 @@
-/* body_sync_to_actor 0x1a9468: puts a body at its frame's position plus its offset (+0xf0) and makes that the start of the update too (verified arithmetic). */
+/* body_sync_to_actor 0x1a9468: puts a body at its frame's position plus its offset (+0xf0) and makes that the
+ * start of the update too (verified arithmetic). */
 #include "collision.h"
 #include "gameplay.h"
 

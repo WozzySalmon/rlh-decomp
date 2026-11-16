@@ -1,4 +1,6 @@
-/* sound_actor_playing 0x156420: byte for byte the original's (match_check.py: MATCH, 2026-11-12, i counted down from a separate active_sound_count decrement as unsigned gives the original's -1 constant, and the count is the file's own gp-relative data (OWN)).
+/* sound_actor_playing 0x156420: byte for byte the original's (match_check.py: MATCH, 2026-11-12, i counted down
+ * from a separate active_sound_count decrement as unsigned gives the original's -1 constant, and the count is the
+ * file's own gp-relative data (OWN)).
  * The handle status of the last active sound whose
  * owner is `owner`; 0 for no owner or none found (verified). */
 #include "sound.h"

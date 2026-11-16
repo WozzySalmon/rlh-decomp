@@ -1,4 +1,6 @@
-/* actor_body_point_at_height 0x194350: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since all three copies are written member by member (a struct assignment gives ldl/ldr) and pos->y is held in a local so the clamp adds it again instead of reloading it).
+/* actor_body_point_at_height 0x194350: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since all
+ * three copies are written member by member (a struct assignment gives ldl/ldr) and pos->y is held in a local so
+ * the clamp adds it again instead of reloading it).
  * Writes to `out` the actor's position
  * with its height replaced by the height of `point` clamped to the
  * actor's body, up from its feet by its height (used for reach tests);

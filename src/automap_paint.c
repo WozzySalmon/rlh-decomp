@@ -1,4 +1,7 @@
-/* automap_paint 0x165440: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor is read through automap_floor_table at each use, i / 32 divides signed, and the shifted word is held in v0). When the floor has geometry whose vertex colours can be locked, colours every explored vertex blue (0, 0, 200, 255), prints how many, and unlocks. */
+/* automap_paint 0x165440: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor is read
+ * through automap_floor_table at each use, i / 32 divides signed, and the shifted word is held in v0).
+ * When the floor has geometry whose vertex colours can be locked, colours every explored vertex blue (0, 0, 200,
+ * 255), prints how many, and unlocks. */
 #include "automap.h"
 #include "system.h"
 

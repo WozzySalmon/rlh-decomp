@@ -1,4 +1,6 @@
-/* scriptent_use_message 0x102460: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the 0x12 arm as a positive if with braces (not a negative early return), which keeps it a block of its own and drops a0 from reorg's live set at the shared return 1, so the cone branch's slot takes a0 = actor as the original does).
+/* scriptent_use_message 0x102460: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the 0x12 arm as
+ * a positive if with braces (not a negative early return), which keeps it a block of its own and drops a0 from
+ * reorg's live set at the shared return 1, so the cone branch's slot takes a0 = actor as the original does).
  * The "use" entity's message handler.
  * 0x2c (the player uses it): when armed (state 1) and needing a use, with
  * the right user type, its two flags set and its blocking flag clear, and

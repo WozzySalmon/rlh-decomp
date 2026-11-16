@@ -1,4 +1,5 @@
-/* door_spawn_setup 0x101338: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Door-spawn setup: counts the kind-1 actors whose declaration index (+0x1d8)
+/* door_spawn_setup 0x101338: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Door-spawn setup: counts the kind-1 actors whose declaration index (+0x1d8)
  * names this actor, allocates a list for that many, fills it with the kind-1 actors that answer message 0x78
  * (120) with a nonzero value, then makes the item-0x2a actor (kind 7) at the attached position (or the actor's),
  * sends it messages 0x7d (125) and 0x26 (38, 5000), keeps it in the data and sets flag 0x80000 on it

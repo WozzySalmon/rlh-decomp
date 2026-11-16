@@ -1,4 +1,6 @@
-/* path_node_actions_finished 0x1c7688: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Runs a path node's action list for an actor (mode 1 arriving, 2 leaving); returns 1 when the node has no actions, 0 when the run's result is non-zero, or else whether the actor's route node is still that node. */
+/* path_node_actions_finished 0x1c7688: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Runs a path node's action list for an actor (mode 1 arriving, 2 leaving); returns 1 when the node has no
+ * actions, 0 when the run's result is non-zero, or else whether the actor's route node is still that node. */
 #include "script.h"
 #include "path.h"
 

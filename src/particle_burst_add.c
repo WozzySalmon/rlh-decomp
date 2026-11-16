@@ -1,4 +1,8 @@
-/* particle_burst_add 0x1bd210: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the scaled velocity goes through a stack RwV3d copied field by field through the field's own base, the size arms each store and merge, and the burst is reached by the array expression in the size arm and the tail). Fills the burst's next particle (position, velocity per second / 30, a vec4, life, spin, size) and advances the burst's cursor round its run. */
+/* particle_burst_add 0x1bd210: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the scaled
+ * velocity goes through a stack RwV3d copied field by field through the field's own base, the size arms each store
+ * and merge, and the burst is reached by the array expression in the size arm and the tail).
+ * Fills the burst's next particle (position, velocity per second / 30, a vec4, life, spin, size) and advances the
+ * burst's cursor round its run. */
 #include "burst.h"
 #include "system.h"
 #include "creature.h"

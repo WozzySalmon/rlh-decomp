@@ -1,4 +1,5 @@
-/* loading_image 0x1b6580: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Picks the loading screen's picture for the current game state (verified from the jump table): states
+/* loading_image 0x1b6580: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Picks the loading screen's picture for the current game state (verified from the jump table): states
  * 13, 16, 19, 26, 33, 40, 47 and 59 (chapter openings) have a picture of their own, H_PR_01.BMP and H_01_01.BMP to H_07_01.BMP; any other
  * state takes one of four default pictures by the update counter's low two bits. Stores the name and returns it. */
 #include "screen.h"

@@ -1,4 +1,5 @@
-/* particle_burst_alloc 0x1bcb98: takes a burst slot (a free one, else the oldest not locked) and a run of count particles from the ring, and sets the burst up; returns the slot. */
+/* particle_burst_alloc 0x1bcb98: takes a burst slot (a free one, else the oldest not locked) and a run of count
+ * particles from the ring, and sets the burst up; returns the slot. */
 #include "burst.h"
 #include "fx.h"
 #include "screen.h"

@@ -1,4 +1,5 @@
-/* screen24_input 0x178458: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Steps menu model animations
+/* screen24_input 0x178458: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Steps menu model animations
  * 269 to 289; once the model 289 clip has stopped, pops the screen after the update (verified from the disassembly). */
 #include "inventory_menu.h"
 

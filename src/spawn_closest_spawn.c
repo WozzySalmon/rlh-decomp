@@ -1,4 +1,9 @@
-/* spawn_closest_spawn 0x104228: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the distance is a macro that pastes the actor in (six position reads per distance), the two seed slots are filled by a counting-up loop, the coin flip keeps its rand() draw in a named local with best[0] in the else arm, and the two tail tests are inverted (chosen != 0, last != 0)). Asks one listed actor to spawn (message 1): a random one, or one of the two nearest the player (random between them when the second is under 100 squared units away); remembers what it made. */
+/* spawn_closest_spawn 0x104228: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * distance is a macro that pastes the actor in (six position reads per distance), the two seed slots are filled by
+ * a counting-up loop, the coin flip keeps its rand() draw in a named local with best[0] in the else arm, and the
+ * two tail tests are inverted (chosen != 0, last != 0)).
+ * Asks one listed actor to spawn (message 1): a random one, or one of the two nearest the player (random between
+ * them when the second is under 100 squared units away); remembers what it made. */
 #include "spawner.h"
 #include "system.h"
 

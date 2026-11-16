@@ -1,4 +1,6 @@
-/* sections_mark_visible 0x1e9c98: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the door counter is set to 0 first and compared with the portal count, and the far-section test, step and loop jump sit in a one-pass do-while).
+/* sections_mark_visible 0x1e9c98: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the door
+ * counter is set to 0 first and compared with the portal count, and the far-section test, step and loop jump sit
+ * in a one-pass do-while).
  * Marks a world section needed and, recursively, the sections seen through the door
  * portals that join it to others. It counts its recursion depth. For each portal it finds the section on the far side
  * (the alternate pair while the portal's swap trigger is set, else the normal pair; none when this section is in

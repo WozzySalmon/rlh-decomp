@@ -1,4 +1,5 @@
-/* actor_damage_share_per_update 0x192df0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+/* actor_damage_share_per_update 0x192df0: byte for byte the original's (match_check.py: MATCH, 2026-11-10,
+ * adopted).
  * The part of `amount` dealt in
  * this update when it is spread over 30 updates by the update counter
  * (verified). */

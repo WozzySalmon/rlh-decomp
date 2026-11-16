@@ -1,4 +1,8 @@
-/* actor_joint_world_position 0x1908b8: writes the world position of joint `joint` to `out`. While flags2 bit 31 is clear it first rebuilds the model frame from the actor's (or attachment's) matrix through the model's joint matrix, scaled by model_scale when that is above 1e-6, and sets the bit. Then the joint frame's LTM position, or its position through the joint matrix and the actor's matrix. Returns 0 with no animation/clump, frame or output (verified). */
+/* actor_joint_world_position 0x1908b8: writes the world position of joint `joint` to `out`. While flags2 bit 31 is
+ * clear it first rebuilds the model frame from the actor's (or attachment's) matrix through the model's joint
+ * matrix, scaled by model_scale when that is above 1e-6, and sets the bit. Then the joint frame's LTM position, or
+ * its position through the joint matrix and the actor's matrix. Returns 0 with no animation/clump, frame or output
+ * (verified). */
 #include "joint_pose.h"
 #include "renderware.h"
 #include "system.h"

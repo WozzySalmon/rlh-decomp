@@ -1,4 +1,8 @@
-/* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the vector copies are component by component (v3_set, and x of forward stored off the actor), the unit-vector slot is filled and read back through a float pointer pinned to v0 (nudge), the dead branch is the if arm, and flags and flags2 are tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a barrier)).
+/* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the vector
+ * copies are component by component (v3_set, and x of forward stored off the actor), the unit-vector slot is
+ * filled and read back through a float pointer pinned to v0 (nudge), the dead branch is the if arm, and flags and
+ * flags2 are tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a
+ * barrier)).
  * Ends a creature's jump. Puts it at the
  * floor height of its jump record, faces it along its flat forward (the
  * attachment's first row +0x20 when attached) with matrix_from_direction,

@@ -1,4 +1,6 @@
-/* creature_queued_shake 0x115ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the four camera_shake arguments are written as creature_shake_slots[i].a..d each time: GCC 2.9 does not merge the four slot addresses, which gives the original's copies of it to v1/a1/a2 and its base in s1).
+/* creature_queued_shake 0x115ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the four
+ * camera_shake arguments are written as creature_shake_slots[i].a..d each time: GCC 2.9 does not merge the four
+ * slot addresses, which gives the original's copies of it to v1/a1/a2 and its base in s1).
  * Plays the camera shake queued for a
  * creature, frees its slot and clears its flag; nothing queued: nothing. */
 #include "creature.h"

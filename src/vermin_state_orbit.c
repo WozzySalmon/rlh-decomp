@@ -1,4 +1,9 @@
-/* vermin_state_orbit 0x142800: an orbiting vermin. On its first update (flag 2) it shares its creature's clump texture (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least 2) and its scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own position (vermin_orbit_offset, speed x its scale, along the creature-side axes), pulled back to within 1.25 x the creature's bounding radius of the creature, turns to face along its flat step, then runs vermin_update (verified from the disassembly). */
+/* vermin_state_orbit 0x142800: an orbiting vermin. On its first update (flag 2) it shares its creature's clump
+ * texture (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least
+ * 2) and its scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own
+ * position (vermin_orbit_offset, speed x its scale, along the creature-side axes), pulled back to within 1.25 x
+ * the creature's bounding radius of the creature, turns to face along its flat step, then runs vermin_update
+ * (verified from the disassembly). */
 #include "vermin.h"
 #include "attach.h"
 #include "model.h"

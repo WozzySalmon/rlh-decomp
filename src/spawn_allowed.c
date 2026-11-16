@@ -1,4 +1,5 @@
-/* spawn_allowed 0x1034a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the flag is set after the lookup call, not at its declaration).
+/* spawn_allowed 0x1034a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the flag is set
+ * after the lookup call, not at its declaration).
  * Asks the actor named by the spawner's +0x1d8
  * (message 0x77, a flag preset to 1) whether spawning is allowed. Returns
  * the flag: 1 when there is no such actor or it leaves it set. */

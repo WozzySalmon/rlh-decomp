@@ -1,4 +1,7 @@
-/* weapon_world_impact 0x1468a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the block base at actor +0x168 gives the block-relative offsets, memset takes its size from a named local, the x copy is a pinned float with a memory barrier after the stores, and impact_colour_a/b are AT_ABS (the game builds their addresses, so the %hi parts are separate registers)).
+/* weapon_world_impact 0x1468a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the block
+ * base at actor +0x168 gives the block-relative offsets, memset takes its size from a named local, the x copy is a
+ * pinned float with a memory barrier after the stores, and impact_colour_a/b are AT_ABS (the game builds their
+ * addresses, so the %hi parts are separate registers)).
  * A shot hits the world at `position` with
  * surface `normal`. Unless hit_kind is 9 it leaves a decal (dark, or pale
  * and twice the size for kind 3; none for kind 4) with 40 sparks, then

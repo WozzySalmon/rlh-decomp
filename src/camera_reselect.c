@@ -1,4 +1,8 @@
-/* camera_reselect 0x19ec70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since trigger_list is this file's own gp-relative word (OWN) and the watched actor's lookup result is kept in one local for trigger_test). For the first trigger that is inside, has a message actor and watches the controlled actor, and is still passing its test, sends that message again to its actor (so a new camera sees it). */
+/* camera_reselect 0x19ec70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since trigger_list is
+ * this file's own gp-relative word (OWN) and the watched actor's lookup result is kept in one local for
+ * trigger_test).
+ * For the first trigger that is inside, has a message actor and watches the controlled actor, and is still passing
+ * its test, sends that message again to its actor (so a new camera sees it). */
 #include "actor.h"
 #include "trigger.h"
 #include "gameplay.h"

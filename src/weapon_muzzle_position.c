@@ -1,4 +1,6 @@
-/* weapon_muzzle_position 0x1452f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since own_position is inlined, the weapon data block is built once for mode_flags, and the second no-frame copy is the out-of-line own0 block).
+/* weapon_muzzle_position 0x1452f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
+ * own_position is inlined, the weapon data block is built once for mode_flags, and the second no-frame copy is the
+ * out-of-line own0 block).
  * Writes the world position of the
  * weapon's muzzle frame (frame id 8 first when mode_flags is negative,
  * else 2, else 8) to `out` and returns 1. With no animation or model, or

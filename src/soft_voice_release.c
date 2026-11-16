@@ -1,4 +1,8 @@
-/* soft_voice_release 0x15c840: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the free counts are updated in place, the voice is a plain parameter, and a memory clobber keeps v->prev = 0 above them). Takes the voice off the in-use list, pushes it on the free list and updates the counts (and the system's copies); 0 for a null voice, else 1. The memory clobber after v->prev = 0 holds that store where the original has it: without it the scheduler moves it below the count updates. */
+/* soft_voice_release 0x15c840: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the free
+ * counts are updated in place, the voice is a plain parameter, and a memory clobber keeps v->prev = 0 above them).
+ * Takes the voice off the in-use list, pushes it on the free list and updates the counts (and the system's
+ * copies); 0 for a null voice, else 1. The memory clobber after v->prev = 0 holds that store where the original
+ * has it: without it the scheduler moves it below the count updates. */
 #include "sound.h"
 
 OWN(0x40fb2c, SoundVoice *soft_voice_free_list);

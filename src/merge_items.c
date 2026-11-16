@@ -1,4 +1,6 @@
-/* merge_items 0x129c50: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three weapon tables are one record from item_table's base, the taken item reuses the item variable, the loop ends with i = 3, and 'return 0' is the last block (the type test wraps the body)).
+/* merge_items 0x129c50: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three weapon
+ * tables are one record from item_table's base, the taken item reuses the item variable, the loop ends with i = 3,
+ * and 'return 0' is the last block (the type test wraps the body)).
  * Merges two items (verified: disassembly): finds what the other item (sender) makes with this one from the two
  * partner words; a weapon result is spawned, takes its inventory slot (or is deleted if the type is already held), is
  * attached to the controlled actor; any other result is spawned, attached and replaces this item in the inventory.

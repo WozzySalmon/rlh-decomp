@@ -1,4 +1,6 @@
-/* special_item_message 0x141c08: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the holder test is if(!attach)/else-if arms, the data block pointer is assigned inside the type test of the 0x8f and 0x90 cases, the amount is read off the actor inline, and item_screen_record is the file's own gp-relative OWN).
+/* special_item_message 0x141c08: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the holder
+ * test is if(!attach)/else-if arms, the data block pointer is assigned inside the type test of the 0x8f and 0x90
+ * cases, the amount is read off the actor inline, and item_screen_record is the file's own gp-relative OWN).
  * Messages of the special items. Types
  * 0x118-0x11c: on message 6 (picked up) with no holder, gives the player
  * the item's amount (message 0x26), tells the sender the pickup's template

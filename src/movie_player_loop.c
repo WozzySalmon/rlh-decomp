@@ -1,4 +1,6 @@
-/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 108 words differ, ours 157 words, original 155; GCSE hoists the loop test `to_demux < 5` into the demux arm and keeps it in a callee-saved register, which the original did not; registers and the ring base hoist follow from that).
+/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 108 words differ, ours 157 words, original 155;
+ * GCSE hoists the loop test `to_demux < 5` into the demux arm and keeps it in a callee-saved register, which the
+ * original did not; registers and the ring base hoist follow from that).
  * The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass and, when a button in the
  * allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks the decoder to stop; fills
  * the file ring from the file in 64 KB reads; yields to the other threads (thread_yield) every pass, read or not

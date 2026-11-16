@@ -1,4 +1,6 @@
-/* container_update 0x100c50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two vector copies written through a pointer (so the stores base off the first slot and b is read back for the second) and the VU0 distance as this file inlines it, its operand addresses in registers and its root through v0).
+/* container_update 0x100c50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two vector
+ * copies written through a pointer (so the stores base off the first slot and b is read back for the second) and
+ * the VU0 distance as this file inlines it, its operand addresses in registers and its root through v0).
  * Once its opening clip is done it gives the items (state 2); while closed and its
  * flags allow, a user of the right type triggers container_give when it has no range; and it tells the receiver
  * (message 0x42, with the pending actor or none) when the player enters or leaves its range. */

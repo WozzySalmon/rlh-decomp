@@ -1,4 +1,8 @@
-/* npc_idle_clip 0x134108: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the data block is read by byte offset off actor+0x168, $2 pins the shared 'otherwise 1' result to v0, and a named 0x38 gives the tail's movn (not movz)). The clip a character idles in: the playing one if it must not be interrupted, else 0x38 when it holds a gun (other than type 0x132) and its arm state is 0, otherwise 1. */
+/* npc_idle_clip 0x134108: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the data block is
+ * read by byte offset off actor+0x168, $2 pins the shared 'otherwise 1' result to v0, and a named 0x38 gives the
+ * tail's movn (not movz)).
+ * The clip a character idles in: the playing one if it must not be interrupted, else 0x38 when it holds a gun
+ * (other than type 0x132) and its arm state is 0, otherwise 1. */
 #include "npc.h"
 #include "weapon.h"
 

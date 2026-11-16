@@ -1,4 +1,10 @@
-/* actor_back_away_step 0x199808: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 162 words, original 172; the original reloads the copied facing vector from the stack for the subtraction and the halving and hoists one load into each arm of the attach ternary (a branch-likely with the load in its delay slot), where ours forwards the copied values in registers; the type-31 block is the same statement for statement but laid out differently). * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed ramp, and, for
+/* actor_back_away_step 0x199808: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 162 words, original
+ * 172; the original reloads the copied facing vector from the stack for the subtraction and the halving and hoists
+ * one load into each arm of the attach ternary (a branch-likely with the load in its delay slot), where ours
+ * forwards the copied values in registers; the type-31 block is the same statement for statement but laid out
+ * differently).
+ * * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed ramp, and,
+ * for
  * type 31 (inferred), looks along its facing for something behind it (a wall line test, then an actor segment query):
  * if the way is blocked its state (+0x270) becomes 13 and it returns 0; else it plays the backstep clip 43
  * (actor_play_and_back_step at the armour record's +0xc speed) and returns 0. */

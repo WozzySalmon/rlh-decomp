@@ -1,4 +1,6 @@
-/* weapon_lock_reticle 0x1480b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data block is read through ACTOR_DATA, the three globals are OWN, the vector copy is per field, and the lock counter is read a second time for reticle_tick).
+/* weapon_lock_reticle 0x1480b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data block is
+ * read through ACTOR_DATA, the three globals are OWN, the vector copy is per field, and the lock counter is read a
+ * second time for reticle_tick).
  * A weapon with mode_flags bit 0x10000 and a
  * lock target shows its lock reticle. The timer (+0x25c) restarts at the
  * lock duration (+0x228) when the weapon or target differs from the last

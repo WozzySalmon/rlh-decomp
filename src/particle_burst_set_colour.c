@@ -1,4 +1,7 @@
-/* particle_burst_set_colour 0x1bd108: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)). Copies a 16-byte colour (vec4) into every particle of a live burst (index up to 256, stamp nonzero, count above 0; inferred from the words).
+/* particle_burst_set_colour 0x1bd108: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the
+ * change decomp-permuter found (its comment in the code)).
+ * Copies a 16-byte colour (vec4) into every particle of a live burst (index up to 256, stamp nonzero, count above
+ * 0; inferred from the words).
  *
  * The copies are the 8-word ldl/ldr/sdl/sdr pair. The count is tested once, before the loop (blez), and
  * again at its foot, so the body is a do ... while. `b` is the loop's own name for the burst: the original

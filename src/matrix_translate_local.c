@@ -1,4 +1,6 @@
-/* matrix_translate_local 0x1b9238: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the 64-byte copy through an 8-aligned view of the matrix (ld/sd), the scratch built from the matrix base rather than its pos member, and the four fourth-words copied with lwc1/swc1 as the original does).
+/* matrix_translate_local 0x1b9238: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the 64-byte
+ * copy through an 8-aligned view of the matrix (ld/sd), the scratch built from the matrix base rather than its pos
+ * member, and the four fourth-words copied with lwc1/swc1 as the original does).
  * Out = in with (x, y, z) moved along its own rows: pos += x right + y up
  * + z at. When out is in, the new position is built in the shared scratch
  * matrix's position first (verified: left there in memory), then copied.

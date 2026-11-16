@@ -1,4 +1,5 @@
-/* script_effects_statics_init 0x1c7490: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the unoptimised loops' 8-byte label alignment comes from three empty do-while statements (decomp-permuter)).
+/* script_effects_statics_init 0x1c7490: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
+ * unoptimised loops' 8-byte label alignment comes from three empty do-while statements (decomp-permuter)).
  * Static constructor of the script-effect arrays of 256, 32, 32 x 2 and 32 x 4
  * objects whose constructors were emptied: only the counting loops are left (inferred from the port's note; the loops
  * are verified from the words).

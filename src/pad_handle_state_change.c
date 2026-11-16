@@ -1,4 +1,10 @@
-/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 204 words differ, ours 351 words, original 344; the case tree, every case's calls, strings and branch shapes, the two retry loops and the store order are the original's, and the three registers its prologue fixes are pinned (the port in s2 by the compiler, the id in s1, the third argument in s5, the retry count in s1 where the id is dead); what differs is the join's base register (the original rebuilds pad_ports into s3 in the case exits' delay slots, ours uses v0), the address copies the scheduler makes in the analog-button case (the original keeps one in v1) and the resulting branch offsets).
+/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 204 words differ, ours 351 words,
+ * original 344; the case tree, every case's calls, strings and branch shapes, the two retry loops and the store
+ * order are the original's, and the three registers its prologue fixes are pinned (the port in s2 by the compiler,
+ * the id in s1, the third argument in s5, the retry count in s1 where the id is dead); what differs is the join's
+ * base register (the original rebuilds pad_ports into s3 in the case exits' delay slots, ours uses v0), the
+ * address copies the scheduler makes in the analog-button case (the original keeps one in v1) and the resulting
+ * branch offsets).
  * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term id (`id`) and the second argument, logs
  * which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON,
  * 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog mode (scePadSetMainMode,

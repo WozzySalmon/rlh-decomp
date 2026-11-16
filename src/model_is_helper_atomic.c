@@ -1,4 +1,7 @@
-/* model_is_helper_atomic 0x1be590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, i is 16 bits (the original masks the index with andi 0xffff), the first vertex is transformed and the pointer stepped before the loop with the rest stepped by the loop's own increment, and the null vertices test jumps to a label after the return 1, which is where the original's return-0 block sits).
+/* model_is_helper_atomic 0x1be590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, i is 16 bits
+ * (the original masks the index with andi 0xffff), the first vertex is transformed and the pointer stepped before
+ * the loop with the rest stepped by the loop's own increment, and the null vertices test jumps to a label after
+ * the return 1, which is where the original's return-0 block sits).
  * For an atomic with geometry, a first material that isn't pure green (0,255,0) and morph vertices, builds *out as the box of its vertices in world space and returns 1; otherwise 0.
  * i is 16 bits: the original masks the incremented index (andi s1,v1,0xffff). The first vertex is transformed before
  * the loop and the pointer is stepped once there, the rest by the loop's own increment (i++, vertices++), which is

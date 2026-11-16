@@ -1,4 +1,6 @@
-/* actor_point_ahead 0x192d00: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since forward.x is loaded inside each arm of the attach test (a float local pinned to $f1), forward is stored directly with a memory asm after the copy, and the position is read x, y, z into locals).
+/* actor_point_ahead 0x192d00: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since forward.x is
+ * loaded inside each arm of the attach test (a float local pinned to $f1), forward is stored directly with a
+ * memory asm after the copy, and the position is read x, y, z into locals).
  * The point `distance` ahead of the actor: its forward vector (the attached path point's matrix row at +0x20, else
  * Actor.forward at +0x80) times the distance, added to its position (actor_target_position of the attachment,
  * else Actor.pos). Written through a0 (as a hidden struct-return pointer would be; v0 is not set) (verified from the disassembly).

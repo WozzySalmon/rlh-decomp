@@ -1,4 +1,7 @@
-/* player_equip_weapon 0x138ab8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the player's own words are read through a base at +0x168 computed before the checks (the original's addiu s0,s2,360 then lw 116(s0)), and the held-weapon store is written before the draw request so the two stores come out in the original's order).
+/* player_equip_weapon 0x138ab8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * player's own words are read through a base at +0x168 computed before the checks (the original's addiu s0,s2,360
+ * then lw 116(s0)), and the held-weapon store is written before the draw request so the two stores come out in the
+ * original's order).
  * Makes `weapon` (a weapon actor) the one he holds: hides the old one (flags bit 3), records the new one's type, sets the animation record's state word to 22 and the upper-body request to 1 (draw). Nothing happens for a null or non-weapon actor, or while player_switch_lock is set.
  * The original works from the player's own words, past the Actor (Player.weapon_type, .weapon and .upper_request at +0x168 + 0x6c / 0x74 / 0xa4: addiu s0,s2,360 then lw 116(s0)), so they are read as offsets here (verified). */
 #include "player.h"

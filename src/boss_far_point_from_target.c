@@ -1,4 +1,6 @@
-/* boss_far_point_from_target 0x1074f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since boss_ambush_group is the file's own small data, out is pinned to s0 with the call's result in v0, and the empty asm before return keeps the epilogue's loads after the stores).
+/* boss_far_point_from_target 0x1074f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
+ * boss_ambush_group is the file's own small data, out is pinned to s0 with the call's result in v0, and the empty
+ * asm before return keeps the epilogue's loads after the stores).
  * A path point of the ambush group that is clear and farthest from
  * `target`, into `out`; the target's own position when there is none.
  * Returns out (verified). */

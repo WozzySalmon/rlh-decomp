@@ -1,4 +1,5 @@
-/* hud_scope_alt_draw 0x171538: byte for byte the original's (match_check.py: MATCH, 2026-11-08). draws the alternate scope HUD. The first time it files the model's shaft atomic (hud_scope_alt_models_draw)
+/* hud_scope_alt_draw 0x171538: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * draws the alternate scope HUD. The first time it files the model's shaft atomic (hud_scope_alt_models_draw)
  * and starts its sway (sway_add_scope on model 375); then it draws the scope model (375) on the reticle matrix moved to z -0.14 with the
  * sway applied, the range ("%5.1fm", "999.9m" from 1000 up) at 10, 10, the held weapon's rounds (message 19) at 10, 408, the zoom
  * ("%5.1fx") at 492, 10, the two angle readouts at 492, 25 and 492, 40, and the name of the target in the sights (string_lookup in

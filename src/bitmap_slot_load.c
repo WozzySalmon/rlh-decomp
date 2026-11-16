@@ -1,4 +1,9 @@
-/* bitmap_slot_load 0x1e0840: byte for byte the original's (match_check.py: MATCH, 2026-11-08). When slot `slot` of bitmap_slots is empty: in memory layer `flags` (the sixth argument is the layer: bitmap_slot_load_default passes 7), with the image path "Textures/", reads the texture `name` (extension cut off at its last dot) with the optional mask texture (the third argument, a char *: strrchr and strcpy take it as a string; the header declares it int) through RwTextureRead into the slot, and logs "Can't load texture" when that fails (verified from the words; roles inferred). The chunk and extra arguments are not used. */
+/* bitmap_slot_load 0x1e0840: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * When slot `slot` of bitmap_slots is empty: in memory layer `flags` (the sixth argument is the layer:
+ * bitmap_slot_load_default passes 7), with the image path "Textures/", reads the texture `name` (extension cut off
+ * at its last dot) with the optional mask texture (the third argument, a char *: strrchr and strcpy take it as a
+ * string; the header declares it int) through RwTextureRead into the slot, and logs "Can't load texture" when that
+ * fails (verified from the words; roles inferred). The chunk and extra arguments are not used. */
 #include "level_data.h"
 #include "bitmap.h"
 #include "matanim.h"

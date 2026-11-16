@@ -1,4 +1,9 @@
-/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 197 words, original 216; the vertices and indices are written through advancing pointers as the original does (Im3DVertex is 0x24 bytes, so each pass writes the vertex pair ending at its t1 pointer, at t1 - 0x24 and t1) and the frame is the original's 624 bytes, but ours hoists right.y/z, up.y/z, at.y/z and pos.y/z into callee-saved f20 to f27 (saved and restored) where the original reads the y and z components through its row pointers inside the loop and saves no float register, so its registers and scheduling differ throughout).
+/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 197 words, original 216;
+ * the vertices and indices are written through advancing pointers as the original does (Im3DVertex is 0x24 bytes,
+ * so each pass writes the vertex pair ending at its t1 pointer, at t1 - 0x24 and t1) and the frame is the
+ * original's 624 bytes, but ours hoists right.y/z, up.y/z, at.y/z and pos.y/z into callee-saved f20 to f27 (saved
+ * and restored) where the original reads the y and z components through its row pointers inside the loop and saves
+ * no float register, so its registers and scheduling differ throughout).
  * The debug view's oriented wireframe box (the port's note; collision_prop_bounds calls it with a matrix copy and the body's size): builds the 8 corners of a
  * box of size `size` about the matrix's centre row (x and y from the signs table, z from -0.5, scaled by the size, turned by the matrix's three axis rows and
  * moved by its position row; each corner pair is the near corner and the same plus size.z along the at axis), gives each vertex colour 255 and uv 0, builds

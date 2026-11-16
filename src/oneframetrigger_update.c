@@ -1,4 +1,6 @@
-/* oneframetrigger_update 0x102910: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the watched-actor test is written the positive way (if (watched) { if (mode == 0xb) ... } else ok = 0), which puts the ok=0 arm out of line after the mode 0xb block).
+/* oneframetrigger_update 0x102910: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * watched-actor test is written the positive way (if (watched) { if (mode == 0xb) ... } else ok = 0), which puts
+ * the ok=0 arm out of line after the mode 0xb block).
  * A one-frame trigger. Idle (state 0): when flags +0x14 and +0x18 are set and
  * +0x20 clear, and its mode condition holds, it clears the two flags, sets its
  * output (+0x1c), clears +0x20 and goes to state 1; next update (state 1) it

@@ -1,4 +1,10 @@
-/* creature_join_formation 0x126280: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the formation index is read through the +0x168 data block (data[50]), the first test is written with the chain as its then arm (which gives the original's bnel into the delay-slot store), the insertion is one at pointer with no head local, and the move target is copied through a local vector via a pointer kept live by a dead store). Puts the creature in its formation's member list (a free node of the 64): out of any list it was in, in rank order after the run of consecutive ranks from the head; 0 when no node is free or its formation index is out of range. */
+/* creature_join_formation 0x126280: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the formation
+ * index is read through the +0x168 data block (data[50]), the first test is written with the chain as its then arm
+ * (which gives the original's bnel into the delay-slot store), the insertion is one at pointer with no head local,
+ * and the move target is copied through a local vector via a pointer kept live by a dead store).
+ * Puts the creature in its formation's member list (a free node of the 64): out of any list it was in, in rank
+ * order after the run of consecutive ranks from the head; 0 when no node is free or its formation index is out of
+ * range. */
 #include "creature_update.h"
 #include "creature.h"
 

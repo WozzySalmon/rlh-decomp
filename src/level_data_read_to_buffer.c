@@ -1,4 +1,5 @@
-/* level_data_read_to_buffer 0x1ea0e0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Reads size bytes of the level data file from the current offset
+/* level_data_read_to_buffer 0x1ea0e0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Reads size bytes of the level data file from the current offset
  * through the stream buffer (stream_read_range_request returns the buffer; _wait waits for it), copies them to dst and advances the offset
  * (verified; the first call's argument is the file as passed in). */
 #include "level_data.h"

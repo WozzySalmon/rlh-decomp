@@ -1,4 +1,6 @@
-/* platform_route_to 0x1cd460: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the stop's own +0x168 record built once, the early return's two stores written in the original's order, and the next_link test written as the positive one).
+/* platform_route_to 0x1cd460: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the stop's own
+ * +0x168 record built once, the early return's two stores written in the original's order, and the next_link test
+ * written as the positive one).
  * Sets the platform's next stop on the way to
  * `target`, a stop. At the target already: no target stop, no destination.
  * Else it walks the platform's chain of stops (first_stop, then each stop's

@@ -1,4 +1,8 @@
-/* scene_mgr_start 0x1413f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the manager's own data block is one base at (char *)mgr + 0x168 with the fields read off it, scene_struggle_flag is this file's gp-relative data (OWN), and the message buffer is 32 bytes in the frame). Starts the scene by mode: 1 runs the instant hook and sets a trigger, 2 the struggle (finds its actors, tells them 0x47), 3 resets the bars; then marks it started. */
+/* scene_mgr_start 0x1413f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the manager's
+ * own data block is one base at (char *)mgr + 0x168 with the fields read off it, scene_struggle_flag is this
+ * file's gp-relative data (OWN), and the message buffer is 32 bytes in the frame).
+ * Starts the scene by mode: 1 runs the instant hook and sets a trigger, 2 the struggle (finds its actors, tells
+ * them 0x47), 3 resets the bars; then marks it started. */
 #include "scene_mgr.h"
 #include "trigger.h"
 

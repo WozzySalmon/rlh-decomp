@@ -1,4 +1,6 @@
-/* player_set_weapon_enabled 0x140818: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Script action PAT_DisableWeapon: sets the primary and alternate allowed flags of weapon type 0x11f..0x132; other types are ignored (verified). */
+/* player_set_weapon_enabled 0x140818: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Script action PAT_DisableWeapon: sets the primary and alternate allowed flags of weapon type 0x11f..0x132; other
+ * types are ignored (verified). */
 #include "player.h"
 #include "script_actions.h"
 

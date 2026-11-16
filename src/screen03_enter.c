@@ -1,4 +1,5 @@
-/* screen03_enter 0x16c9b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Entering the brightness screen: clamps the display brightness to 78..178, remembers it
+/* screen03_enter 0x16c9b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Entering the brightness screen: clamps the display brightness to 78..178, remembers it
  * (menu_block.brightness.saved), sets the slider's level to (brightness - 78) / 10, and in a level (game_state nonzero) starts the screen
  * tint (verified from the words). */
 #include "screen.h"

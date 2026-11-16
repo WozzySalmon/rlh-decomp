@@ -1,4 +1,6 @@
-/* actor_grid_next 0x195aa0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the row's end is one variable reset at the loop's tail from a saved copy of query->end, and is pinned to $6 because the allocator otherwise puts the cell pointer there).
+/* actor_grid_next 0x195aa0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the row's end is one
+ * variable reset at the loop's tail from a saved copy of query->end, and is pinned to $6 because the allocator
+ * otherwise puts the cell pointer there).
  * The head of the next non-empty cell of a box
  * walk (rows of 32 cells), or 0 when the walk is done. row_end is pinned
  * to $6: the original keeps the row's end in a2 and the cell pointer in

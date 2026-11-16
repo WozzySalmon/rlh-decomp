@@ -1,4 +1,17 @@
-/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 492 words, original 501; the frame (256) and the first 83 words are the original's; the four sub-phase bodies and the hit block are scheduled differently and 9 words of the original's spills are missing). Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the second (boss58_point_y) rises by 1/30. When the first is under 0 the boss leaves its phase: in the retreat state 0x180001f4 it goes idle (sub-phase 5, with a new 7 to 9 timer, state 13) or starts clip 11 (new 1 to 2 timer, sub-phase 5); in any state but 0x8000001 it calls boss58_enter_retreat. Outside the retreat state it returns 0. Otherwise it works from the ground-plane direction to the player and its own forward axis, through the sub-phase in the data word at +0x258: 0 turns to the player and starts clip 112 (clears the second timer), 1 waits for the clip and starts clip 95, 2 moves along the forward axis at the armour's speed scaled by boss58_phase_value until the player is behind it (then 3), 3 turns toward the player (15 x forward + direction, normalised, the boss's three axes rebuilt) and moves at 0.8 of that speed until it faces the player (then 2). Last, with the blend value over 1e-6 and the player within 2.5, it hits the player (messages 10 twice: {3, 12, 0}, then damage 80 x the gun damage scale + 0.5) and keeps the first timer at 4 or more; returns 1.
+/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 492 words, original 501;
+ * the frame (256) and the first 83 words are the original's; the four sub-phase bodies and the hit block are
+ * scheduled differently and 9 words of the original's spills are missing).
+ * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
+ * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss leaves its phase: in the retreat state
+ * 0x180001f4 it goes idle (sub-phase 5, with a new 7 to 9 timer, state 13) or starts clip 11 (new 1 to 2 timer,
+ * sub-phase 5); in any state but 0x8000001 it calls boss58_enter_retreat. Outside the retreat state it returns 0.
+ * Otherwise it works from the ground-plane direction to the player and its own forward axis, through the sub-phase
+ * in the data word at +0x258: 0 turns to the player and starts clip 112 (clears the second timer), 1 waits for the
+ * clip and starts clip 95, 2 moves along the forward axis at the armour's speed scaled by boss58_phase_value until
+ * the player is behind it (then 3), 3 turns toward the player (15 x forward + direction, normalised, the boss's
+ * three axes rebuilt) and moves at 0.8 of that speed until it faces the player (then 2). Last, with the blend
+ * value over 1e-6 and the player within 2.5, it hits the player (messages 10 twice: {3, 12, 0}, then damage 80 x
+ * the gun damage scale + 0.5) and keeps the first timer at 4 or more; returns 1.
 
 The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through three pointer locals because the original keeps all three row addresses in registers at once (verified: v0, v1 and a0 hold +0x60, +0x70 and +0x80 before the stores). Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
 #include "creature_update.h"

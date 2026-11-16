@@ -1,4 +1,5 @@
-/* memcard_string_to_sjis 0x1598d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since it is declared void; found by decomp-permuter).
+/* memcard_string_to_sjis 0x1598d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since it is
+ * declared void; found by decomp-permuter).
  * Converts a text string to Shift-JIS, one character at a time with memcard_ascii_to_sjis, storing each code with its
  * two bytes swapped (the memory card's order, inferred), then a zero terminator (verified: disassembly). The return
  * value (the terminator's address shifted right 16, which looks odd) is ignored by its one caller, card_icon_load. */

@@ -1,4 +1,5 @@
-/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 235 words differ, ours 244 words, original 248; the
+/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 235 words differ, ours 244 words, original 248;
+ * the
    frame (112 bytes, `visible` in a stack slot) and the main registers now start right (instance s2, atomic s3, matrix_out
    s4, &visible s0, the two RwRenderStateSet calls first), but the instruction order through the body still differs: the
    original keeps the geometry in two registers and reads the instance's fields at other points than ours do). The effects

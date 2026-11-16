@@ -1,4 +1,6 @@
-/* bitmap_slot_free 0x1e09c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Frees the slot's texture inside memory layer `layer` and empties the slot; nothing happens if the slot is empty. */
+/* bitmap_slot_free 0x1e09c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Frees the slot's texture inside memory layer `layer` and empties the slot; nothing happens if the slot is empty.
+ */
 #include "bitmap.h"
 
 void bitmap_slot_free(int slot, int layer)

@@ -1,4 +1,6 @@
-/* screen28_enter 0x179ff0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Starts the clips of menu models 290 to 293 at mode 0 and sets model 290's weapon flash off for 5 steps (verified from the disassembly). */
+/* screen28_enter 0x179ff0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Starts the clips of menu models 290 to 293 at mode 0 and sets model 290's weapon flash off for 5 steps (verified
+ * from the disassembly). */
 #include "screen.h"
 #include "hud.h"
 #include "ingame_menu.h"

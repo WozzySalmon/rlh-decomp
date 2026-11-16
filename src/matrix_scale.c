@@ -1,4 +1,5 @@
-/* matrix_scale 0x1b93c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Scales the 3x3 rotation part of a matrix by a factor into a destination, copying the rest (the
+/* matrix_scale 0x1b93c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Scales the 3x3 rotation part of a matrix by a factor into a destination, copying the rest (the
  * position and the w column); in place (out == in) it only scales the nine floats (verified from the disassembly). */
 #include "maths.h"
 

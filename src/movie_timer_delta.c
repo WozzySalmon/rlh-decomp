@@ -1,4 +1,5 @@
-/* movie_timer_delta 0x162798: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the else arm stores in a once-run do-while and again after it).
+/* movie_timer_delta 0x162798: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the else arm
+ * stores in a once-run do-while and again after it).
  * Reads the movie clock (movie_timer_update) and stores it in *last; an if/else whose two arms end up storing the
  * same value (the original's source, inferred) leaves the dead `sltu now < before` the original computes before the
  * subtract, and returns the change since the value that was there (verified: disassembly; the unsigned compare

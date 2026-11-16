@@ -1,4 +1,9 @@
-/* egg_sack_drop_one 0x12f228: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's record is read through one base as floats (d[19..23]), the start is copied through a stack temporary, and direction.y is stored through a pointer (statement order: colour, direction, flags2, position x z y)). Drops one egg sack at `spot`: remembers where it started, starts its clip 0x68 at a random rate (0.8 to 1.2) and state 2 when the model has the clip (else state 5), places its body at the spot, flags it (flags2 0x40000) and spawns a smoke streak there at the ground height (inferred roles; the sequence verified). */
+/* egg_sack_drop_one 0x12f228: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's
+ * record is read through one base as floats (d[19..23]), the start is copied through a stack temporary, and
+ * direction.y is stored through a pointer (statement order: colour, direction, flags2, position x z y)).
+ * Drops one egg sack at `spot`: remembers where it started, starts its clip 0x68 at a random rate (0.8 to 1.2) and
+ * state 2 when the model has the clip (else state 5), places its body at the spot, flags it (flags2 0x40000) and
+ * spawns a smoke streak there at the ground height (inferred roles; the sequence verified). */
 #include "egg.h"
 #include "player.h"
 #include "rand.h"

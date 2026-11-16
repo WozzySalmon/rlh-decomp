@@ -1,4 +1,8 @@
-/* muzzle_flash_update 0x14f9e0: byte for byte the original's (match_check.py: MATCH, 2026-11-08). per-update step of a muzzle flash actor. The timer (record +0x1c) loses 1/30 s; when it is no longer above 0 the actor is flagged 0xc and so is its linked actor, which is first sent message 2 (verified from the words). Otherwise the weapon's effect actor is moved to the flash's attach point (the position actor_target_position gives for the attach record, else the actor's own) and flagged moved (verified). */
+/* muzzle_flash_update 0x14f9e0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * per-update step of a muzzle flash actor. The timer (record +0x1c) loses 1/30 s; when it is no longer above 0 the
+ * actor is flagged 0xc and so is its linked actor, which is first sent message 2 (verified from the words).
+ * Otherwise the weapon's effect actor is moved to the flash's attach point (the position actor_target_position
+ * gives for the attach record, else the actor's own) and flagged moved (verified). */
 #include "weapon.h"
 #include "actor.h"
 

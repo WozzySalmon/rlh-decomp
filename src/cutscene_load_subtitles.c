@@ -1,4 +1,7 @@
-/* cutscene_load_subtitles 0x161248: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the -1 written through a word view of the global (the original stores sw -1) and ',' pinned to v0, which nothing else gave). Clears the subtitle table, then parses every language text line that starts "Cutscene,". */
+/* cutscene_load_subtitles 0x161248: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the -1
+ * written through a word view of the global (the original stores sw -1) and ',' pinned to v0, which nothing else
+ * gave).
+ * Clears the subtitle table, then parses every language text line that starts "Cutscene,". */
 #include "cutscene.h"
 #include "text.h"
 

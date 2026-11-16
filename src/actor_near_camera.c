@@ -1,4 +1,7 @@
-/* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0 distance copies its operands into one aligned float[8] through a pinned pointer, the camera's +0xcc word is read through a local pointer, the first branch's target pointer is its own local, and pos.y = eye.y = 0.0f shares one zero register).
+/* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0 distance
+ * copies its operands into one aligned float[8] through a pinned pointer, the camera's +0xcc word is read through
+ * a local pointer, the first branch's target pointer is its own local, and pos.y = eye.y = 0.0f shares one zero
+ * register).
  * Whether the blended draw pass should take this actor (inferred from
  * actor_draw_pass, whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of
  * kinds and NPC types that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short

@@ -1,4 +1,6 @@
-/* timer_restart 0x104e18: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the counted branch keeps its own timer reload instead of sharing the tail). Reloads the timer's period; a counted timer uses up one repeat, or finishes when none is left. */
+/* timer_restart 0x104e18: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the counted
+ * branch keeps its own timer reload instead of sharing the tail).
+ * Reloads the timer's period; a counted timer uses up one repeat, or finishes when none is left. */
 #include "timer.h"
 
 void timer_restart(Actor *actor)

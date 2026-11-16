@@ -1,4 +1,8 @@
-/* container_give 0x1009f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the empty check is one for loop whose own counter ends it (`n < 6 && !any`), the sprintf's string_lookup is inline (so strings + 0x6a24, container_text and the format sit in saved registers before the call), ammo_reserve[12] is read off item_table's base (item_table[72]), and the item list is fetched before the exclusive test, which gives the original's addiu v1,d,92 then daddu s0,v1,zero).
+/* container_give 0x1009f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the empty check
+ * is one for loop whose own counter ends it (`n < 6 && !any`), the sprintf's string_lookup is inline (so strings +
+ * 0x6a24, container_text and the format sit in saved registers before the call), ammo_reserve[12] is read off
+ * item_table's base (item_table[72]), and the item list is fetched before the exclusive test, which gives the
+ * original's addiu v1,d,92 then daddu s0,v1,zero).
  * A use of the container: in the one-at-a-time mode a container with nothing left
  * becomes empty (state 3) and shows the "nothing left" message; otherwise, if it is unlocked (the key item held),
  * and not refused (it holds an item the player already has, in the exclusive mode), it starts to open (clip 0x68,

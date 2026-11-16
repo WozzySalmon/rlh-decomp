@@ -1,4 +1,5 @@
-/* script_get_actor 0x1c76f8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the result is a local set to 0 after the actor lookup, then 1 by one || test, one return).
+/* script_get_actor 0x1c76f8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the result is
+ * a local set to 0 after the actor lookup, then 1 by one || test, one return).
  * Resolves an action's actor argument. A
  * declaration index other than -1 replaces *actor with that declared actor
  * (-1 keeps the caller's). Returns 1 if there is none, it has no hit

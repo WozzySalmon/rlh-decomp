@@ -1,4 +1,7 @@
-/* world_lights_for_atomic 0x128f48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/world_lights_for_atomic.c)). Adds each of the four light slots' lights (or the temporary UI light, in each of the five rounds, when one is set) and then the extra world light to the VU buffer for an atomic about to be drawn. */
+/* world_lights_for_atomic 0x128f48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * change decomp-permuter found (2026-11-13; research/permuter/tries/world_lights_for_atomic.c)).
+ * Adds each of the four light slots' lights (or the temporary UI light, in each of the five rounds, when one is
+ * set) and then the extra world light to the VU buffer for an atomic about to be drawn. */
 #include "light.h"
 #include "ui_draw.h"
 #include "renderware.h"

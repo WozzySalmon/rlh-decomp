@@ -1,4 +1,8 @@
-/* water_ripple_mesh 0x1e2778: byte for byte the original's (match_check.py: MATCH, 190 words, 7 addresses right, 2026-11-14, with empty-asm nudges: the loop's grid pointer copied into $18, the uv walker in $16, the count read in $2). Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
+/* water_ripple_mesh 0x1e2778: byte for byte the original's (match_check.py: MATCH, 190 words, 7 addresses right,
+ * 2026-11-14, with empty-asm nudges: the loop's grid pointer copied into $18, the uv walker in $16, the count read
+ * in $2).
+ * Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the
+ * grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
 #include "water.h"
 #include "model.h"
 #include "water_mesh.h"

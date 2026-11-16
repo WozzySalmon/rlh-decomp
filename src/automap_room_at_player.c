@@ -1,4 +1,6 @@
-/* automap_room_at_player 0x1656a0: finds the room the player stands in: from the player's position (x - 256, 256 - z) takes the floor's grid cell, tests each triangle of the cell with region_point_in_polygon and, on the first hit, stores the triangle's material in automap_room_id (nothing outside the floor's bounds). */
+/* automap_room_at_player 0x1656a0: finds the room the player stands in: from the player's position (x - 256, 256 -
+ * z) takes the floor's grid cell, tests each triangle of the cell with region_point_in_polygon and, on the first
+ * hit, stores the triangle's material in automap_room_id (nothing outside the floor's bounds). */
 #include "automap.h"
 #include "gameplay.h"
 #include "path.h"

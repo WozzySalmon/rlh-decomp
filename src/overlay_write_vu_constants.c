@@ -1,4 +1,7 @@
-/* overlay_write_vu_constants 0x183cd0: appends the shield-flash overlay's constants to the VU stream: a matrix of 16 words (4 quads), sets the white 255.0 vector, then for a negative flash count one quad pair (1, 1, 1, int 2), else two quads per flash from the record (a value and 128; three of another and a third), and a closing quad (1, 1, 1, 0) that is left unconsumed (verified). */
+/* overlay_write_vu_constants 0x183cd0: appends the shield-flash overlay's constants to the VU stream: a matrix of
+ * 16 words (4 quads), sets the white 255.0 vector, then for a negative flash count one quad pair (1, 1, 1, int 2),
+ * else two quads per flash from the record (a value and 128; three of another and a third), and a closing quad (1,
+ * 1, 1, 0) that is left unconsumed (verified). */
 #include "overlay.h"
 
 void overlay_write_vu_constants(void)

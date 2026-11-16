@@ -1,4 +1,5 @@
-/* girder_fall_step 0x1b34f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the pivot is read through a local pointer to f->pivot (pv->x, pv->y, pv->z), which GCC keeps in its own saved register).
+/* girder_fall_step 0x1b34f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the pivot is
+ * read through a local pointer to f->pivot (pv->x, pv->y, pv->z), which GCC keeps in its own saved register).
  * One update of a girder's fall: refreshes joints
  * 2 and 3, turns it about the pivot by the slot's z angle and then its y
  * angle (degrees to 2048ths, truncated), counts down; returns 1 once the

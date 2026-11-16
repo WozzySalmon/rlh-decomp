@@ -1,4 +1,5 @@
-/* move_forward_step 0x198748: adds step x the actor's facing axis (the path point's, when attached) to its per-update velocity (+0xf0). */
+/* move_forward_step 0x198748: adds step x the actor's facing axis (the path point's, when attached) to its
+ * per-update velocity (+0xf0). */
 #include "npc.h"
 
 void move_forward_step(Actor *actor, float step)

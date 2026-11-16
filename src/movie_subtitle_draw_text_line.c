@@ -1,4 +1,7 @@
-/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 405 words differ, ours 404 words, original 428; the structure is the original's but the register allocation differs (the original keeps the box width, colour, alignment, font, counters and previous character in stack slots) and the original reloads the glyph block pointer before every glyph field where ours reads it once).
+/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 405 words differ, ours 404 words,
+ * original 428; the structure is the original's but the register allocation differs (the original keeps the box
+ * width, colour, alignment, font, counters and previous character in stack slots) and the original reloads the
+ * glyph block pointer before every glyph field where ours reads it once).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),

@@ -1,4 +1,5 @@
-/* timer_serialize 0x105070: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Saves or loads the timer's repeats left, countdown and state. */
+/* timer_serialize 0x105070: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Saves or loads the timer's repeats left, countdown and state. */
 #include "timer.h"
 
 int timer_serialize(Actor *actor, int mode, char *buffer)

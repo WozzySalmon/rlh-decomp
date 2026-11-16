@@ -1,4 +1,8 @@
-/* automap_state_find 0x167d10: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Finds the cached section array of the current game state; when a save is loading in mode 3 or 4 it only looks it up. Otherwise, if none exists it allocates a zeroed array (one 0x40 record per floor) and adds it. *out gets the list node; returns 1 if it already existed (or a save is loading), else 0 (verified: disassembly). The first argument is not used (inferred). */
+/* automap_state_find 0x167d10: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Finds the cached section array of the current game state; when a save is loading in mode 3 or 4 it only looks it
+ * up. Otherwise, if none exists it allocates a zeroed array (one 0x40 record per floor) and adds it. *out gets the
+ * list node; returns 1 if it already existed (or a save is loading), else 0 (verified: disassembly). The first
+ * argument is not used (inferred). */
 #include "automap.h"
 #include "level.h"
 #include "screen.h"

@@ -1,4 +1,7 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 71 words, original 71; the first block's two loads come in the other order (ours the actor's model then the data block's word, the original the reverse) and the data block's two zero stores sit two words earlier, so the stat block's schedule is shifted; from +0x70 on the words differ only in order).
+/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 71 words, original 71; the
+ * first block's two loads come in the other order (ours the actor's model then the data block's word, the original
+ * the reverse) and the data block's two zero stores sit two words earlier, so the stat block's schedule is
+ * shifted; from +0x70 on the words differ only in order).
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
  * differs from the actor's, makes him the controlled actor (upper-body state 1), sets the pre-update hook to
  * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then

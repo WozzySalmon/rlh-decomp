@@ -1,4 +1,8 @@
-/* creature_fire 0x119798: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the creature's and the weapon's data blocks are read from their bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled through a pinned pointer, the unit vector copies its two vectors through a pointer pinned to v0 and copies the result back through it (all twelve stores), the mode-flags flag is one variable whose test the original's shared clear and set stores follow, and a nudge reads the answer into v0).
+/* creature_fire 0x119798: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the creature's and the
+ * weapon's data blocks are read from their bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled
+ * through a pinned pointer, the unit vector copies its two vectors through a pointer pinned to v0 and copies the
+ * result back through it (all twelve stores), the mode-flags flag is one variable whose test the original's shared
+ * clear and set stores follow, and a nudge reads the answer into v0).
  * The creature's shooting step. Asks its target
  * for its centre (message 126). A type 31 holding a gun toggles the gun's
  * alternate-mode bit (mode_flags bit 31) by the distance to the target

@@ -1,4 +1,6 @@
-/* player_hit_clip 0x138b48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since per-arm float locals for b make the scheduler batch the loads as the original does, the a block copies x inside each arm (pinned to $f1) and pa/pb are conditional expressions).
+/* player_hit_clip 0x138b48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since per-arm float
+ * locals for b make the scheduler batch the loads as the original does, the a block copies x inside each arm
+ * (pinned to $f1) and pa/pb are conditional expressions).
  * The clip for a hit on the player. While
  * stunned (0x1c) or dead (0x15) it is one of two down clips by the sign of
  * a random bell number (only if the down flag is 1 or he is dead; else 0);

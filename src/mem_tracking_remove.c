@@ -1,4 +1,5 @@
-/* mem_tracking_remove 0x1bb758: clears a pointer's tracking record and takes its size off the totals; returns its layer, 13 if it was not tracked. */
+/* mem_tracking_remove 0x1bb758: clears a pointer's tracking record and takes its size off the totals; returns its
+ * layer, 13 if it was not tracked. */
 #include "mem.h"
 
 int mem_tracking_remove(unsigned int pointer)

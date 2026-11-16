@@ -1,4 +1,7 @@
-/* creature_follow_path_target 0x11c828: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the move-target arm's load/store pairs are held apart by a one-pass do-while and the z pair is one assignment (nudges)). Update of a creature following its target. (inferred: roles; verified: the branches)
+/* creature_follow_path_target 0x11c828: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
+ * move-target arm's load/store pairs are held apart by a one-pass do-while and the z pair is one assignment
+ * (nudges)).
+ * Update of a creature following its target. (inferred: roles; verified: the branches)
  * Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its move target at the
  * radius in word +0x1d0, then idles and goes to state 0xc; with the flag set it goes to state 0xd.
  * Any other target: takes a point (the move target when it has none, the target's attach position when it has one, else its position)

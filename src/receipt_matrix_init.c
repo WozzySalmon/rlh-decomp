@@ -1,4 +1,8 @@
-/* receipt_matrix_init 0x178ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the four constants are named locals and the stores go 0x48, 0x40, 0x44, 0x10, 0x24, 0x38 (the scheduler then emits 0x38 first)). Sets six floats of the receipt model's matrix block (receipt_state.model, 0x41e1f0) (verified offsets; roles open). */
+/* receipt_matrix_init 0x178ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the four
+ * constants are named locals and the stores go 0x48, 0x40, 0x44, 0x10, 0x24, 0x38 (the scheduler then emits 0x38
+ * first)).
+ * Sets six floats of the receipt model's matrix block (receipt_state.model, 0x41e1f0) (verified offsets; roles
+ * open). */
 #include "receipt.h"
 
 void receipt_matrix_init(void)

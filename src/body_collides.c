@@ -1,4 +1,5 @@
-/* body_collides 0x1a94f0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Whether the actor has a body with a post callback (+0x10) set (verified). */
+/* body_collides 0x1a94f0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Whether the actor has a body with a post callback (+0x10) set (verified). */
 #include "collision.h"
 #include "gameplay.h"
 

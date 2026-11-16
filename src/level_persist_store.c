@@ -1,4 +1,13 @@
-/* level_persist_store 0x1ccbc8: UNCHECKED (match_check.py: NO MATCH, 36 words differ, ours 74 words, original 74; the same instructions apart from register choice and schedule: the original keeps `state` in a0 and the slot pointer in a1 with the end in a2 and -1 in a3, ours copies `state` to a2 and uses v1, a1, a0, and the original clamps health with slti/movn where ours gets slt/movz). Leaving level `state` for `next_state`. When the state table's two words at +0x10 and +0x14 name the level requested (the levels this one keeps its data for; role inferred), the level's actor data is stored in its persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size mode 21, the size kept; otherwise all six slots are emptied. Then, unless no level is requested, the controlled actor's hit points (kept only above 0) and its words +0x224 and +0x228 (kept only above -1) are stored for level_persist_restore (verified from the words; the roles are inferred from the port's notes). */
+/* level_persist_store 0x1ccbc8: UNCHECKED (match_check.py: NO MATCH, 36 words differ, ours 74 words, original 74;
+ * the same instructions apart from register choice and schedule: the original keeps `state` in a0 and the slot
+ * pointer in a1 with the end in a2 and -1 in a3, ours copies `state` to a2 and uses v1, a1, a0, and the original
+ * clamps health with slti/movn where ours gets slt/movz).
+ * Leaving level `state` for `next_state`. When the state table's two words at +0x10 and +0x14 name the level
+ * requested (the levels this one keeps its data for; role inferred), the level's actor data is stored in its
+ * persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size mode 21, the
+ * size kept; otherwise all six slots are emptied. Then, unless no level is requested, the controlled actor's hit
+ * points (kept only above 0) and its words +0x224 and +0x228 (kept only above -1) are stored for
+ * level_persist_restore (verified from the words; the roles are inferred from the port's notes). */
 #include "save.h"
 #include "level.h"
 #include "state.h"

@@ -1,4 +1,6 @@
-/* adler32 0x1641b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since zlib's 16-byte unrolled block (DO16), k as int with the ternary's unsigned arms (sltiu+movn), and the return as (s2 << 16) | s1). zlib's Adler-32 checksum (moduli 65521, blocks of 5552 bytes); data == 0 gives 1. */
+/* adler32 0x1641b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since zlib's 16-byte unrolled
+ * block (DO16), k as int with the ternary's unsigned arms (sltiu+movn), and the return as (s2 << 16) | s1).
+ * zlib's Adler-32 checksum (moduli 65521, blocks of 5552 bytes); data == 0 gives 1. */
 #include "automap.h"
 
 unsigned int adler32(unsigned int adler, const void *data, int length)

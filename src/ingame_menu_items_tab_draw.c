@@ -1,4 +1,5 @@
-/* ingame_menu_items_tab_draw 0x16ab98: the items page: its models (the ninth, the other page's tab, fades to 0x40), the item
+/* ingame_menu_items_tab_draw 0x16ab98: the items page: its models (the ninth, the other page's tab, fades to
+ * 0x40), the item
  * list (inv_items_draw), then the labels: the first dim, the rest bright (verified). */
 #include "ui_draw.h"
 #include "ingame_menu.h"

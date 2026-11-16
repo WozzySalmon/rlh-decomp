@@ -1,4 +1,6 @@
-/* camera_rotation 0x1a0538: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The view's 3x3 part transposed into a matrix's x, y and z words; the fourth word of each row is not written (verified; sound_listener_from_camera reads them). */
+/* camera_rotation 0x1a0538: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The view's 3x3 part transposed into a matrix's x, y and z words; the fourth word of each row is not written
+ * (verified; sound_listener_from_camera reads them). */
 #include "sound.h"
 #include "camera.h"
 

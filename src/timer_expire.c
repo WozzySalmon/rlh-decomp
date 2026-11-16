@@ -1,4 +1,8 @@
-/* timer_expire 0x104c98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a local pointer to each id array (int *sounds = d->sound) makes the original's base build once into a1 (addiu a1,s0,84; addu a0,a0,a1) instead of folding the offset into the load). The timer fires: plays a random one of its sounds or voice-overs (or starts its movie, else ends the movie trigger), rumbles, sets its output trigger. */
+/* timer_expire 0x104c98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a local pointer to each
+ * id array (int *sounds = d->sound) makes the original's base build once into a1 (addiu a1,s0,84; addu a0,a0,a1)
+ * instead of folding the offset into the load).
+ * The timer fires: plays a random one of its sounds or voice-overs (or starts its movie, else ends the movie
+ * trigger), rumbles, sets its output trigger. */
 #include "timer.h"
 #include "system.h"
 #include "weapon.h"

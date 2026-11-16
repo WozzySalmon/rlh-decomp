@@ -1,4 +1,7 @@
-/* screen00_input 0x1727e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the six HUD globals are the file's own gp-relative data (OWN), the player's weapon and saved word are read off the record base the original builds once (ACTOR_DATA), and the message call goes through the void cast the original's registers show).
+/* screen00_input 0x1727e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the six HUD globals
+ * are the file's own gp-relative data (OWN), the player's weapon and saved word are read off the record base the
+ * original builds once (ACTOR_DATA), and the message call goes through the void cast the original's registers
+ * show).
  * The gameplay screen's per-update HUD bookkeeping:
  * leaves the pause mode when no fade runs (unless it is 1, -1 or 5), counts
  * the two 20-update flash timers down, and restarts them when the held

@@ -1,4 +1,7 @@
-/* stream_buffer_init 0x1d9440: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Makes the stream read buffer: with stream_buffer_per_level set, in layer 1 (allocated, kept in stream_read.buffer and freed at once), else in layer 5, 64-aligned; then installs stream_source_callback as the sound system's stream source (verified from the words; roles inferred). */
+/* stream_buffer_init 0x1d9440: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Makes the stream read buffer: with stream_buffer_per_level set, in layer 1 (allocated, kept in
+ * stream_read.buffer and freed at once), else in layer 5, 64-aligned; then installs stream_source_callback as the
+ * sound system's stream source (verified from the words; roles inferred). */
 #include "stream.h"
 #include "mem.h"
 #include "sound.h"

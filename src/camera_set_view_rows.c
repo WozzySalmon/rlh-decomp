@@ -1,4 +1,7 @@
-/* camera_set_view_rows 0x1a0208: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the x multiply comes after the nine row copies and y, z go through a pointer to the target (a local RwV3d *)). Copies the matrix's rows into the view's rows as columns (transposed, the 3x3 part), and zeroes the target (by multiplying it by 0.0). */
+/* camera_set_view_rows 0x1a0208: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the x
+ * multiply comes after the nine row copies and y, z go through a pointer to the target (a local RwV3d *)).
+ * Copies the matrix's rows into the view's rows as columns (transposed, the 3x3 part), and zeroes the target (by
+ * multiplying it by 0.0). */
 #include "camera.h"
 
 void camera_set_view_rows(Camera *camera, RwMatrix *m)

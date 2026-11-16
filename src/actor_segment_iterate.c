@@ -1,4 +1,6 @@
-/* actor_segment_iterate 0x197a58: the next actor along a segment search: the zone actor first (once), then the actors of the grid cells around the segment's bounding sphere (radius + 4 after the first call), each kept when actor_segment_test accepts it. Returns 0 when done. */
+/* actor_segment_iterate 0x197a58: the next actor along a segment search: the zone actor first (once), then the
+ * actors of the grid cells around the segment's bounding sphere (radius + 4 after the first call), each kept when
+ * actor_segment_test accepts it. Returns 0 when done. */
 #include "path.h"
 #include "trigger.h"
 #include "system.h"

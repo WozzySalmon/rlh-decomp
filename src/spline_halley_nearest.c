@@ -1,4 +1,5 @@
-/* spline_halley_nearest 0x1d7e40: up to ten Halley steps along the walker's spline toward where its distance to the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
+/* spline_halley_nearest 0x1d7e40: up to ten Halley steps along the walker's spline toward where its distance to
+ * the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
 #include "spline.h"
 
 void spline_halley_nearest(SplineWalker *w, float tolerance)

@@ -1,4 +1,6 @@
-/* player_pick_talk_clip 0x1379e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, one 'pick' local holds anim->clip from the top: the first loop compares it and the random loop re-tests it before reassigning, and the C first loop test is pick == clip (the original's bne s1,s0)).
+/* player_pick_talk_clip 0x1379e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, one 'pick'
+ * local holds anim->clip from the top: the first loop compares it and the random loop re-tests it before
+ * reassigning, and the C first loop test is pick == clip (the original's bne s1,s0)).
  * Nick's next talking clip from
  * player_talk_clips: 0 while one of them still plays (not done and not yet
  * bound), 1 when his model has none of them, else a random one the model

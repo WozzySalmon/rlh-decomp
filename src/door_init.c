@@ -1,4 +1,5 @@
-/* door_init 0x12a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty memory-clobber asm after the dir.z store keeps the q address setup after the reloads).
+/* door_init 0x12a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty
+ * memory-clobber asm after the dir.z store keeps the q address setup after the reloads).
  * Starts a door (verified: disassembly): gives it its model, copies its position (or its attachment's) to the spawn
  * position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If the world section words
  * (data words 1 and 14) are unset it finds them: the sections at the door's centre one unit ahead and behind along

@@ -1,4 +1,6 @@
-/* actor_closest_body_points 0x194400: byte for byte the original's (match_check.py: MATCH, 2026-11-12, member-by-member position copies (lwc1/swc1, not a 3-word struct copy) and a local for b's y that the two comparisons reuse).
+/* actor_closest_body_points 0x194400: byte for byte the original's (match_check.py: MATCH, 2026-11-12,
+ * member-by-member position copies (lwc1/swc1, not a 3-word struct copy) and a local for b's y that the two
+ * comparisons reuse).
  * The nearest points of two actors' vertical body segments: `out_a` and
  * `out_b` get both positions, the lower one's height raised toward the
  * other's, within its own height (verified). */

@@ -1,4 +1,7 @@
-/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-15, the posed arm's mismatch path goto's to one p->state = 0 shared with its other path: reorg copies the store into that jump's delay slot and threads it to the epilogue, where two separate identical stores get merged and the branch at +0x2d8 lands on the wrong one).
+/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-15, the posed arm's
+ * mismatch path goto's to one p->state = 0 shared with its other path: reorg copies the store into that jump's
+ * delay slot and threads it to the epilogue, where two separate identical stores get merged and the branch at
+ * +0x2d8 lands on the wrong one).
  * Runs a state command on the player (the script
  * and cutscene controller's way in). command->state picks the case, from a jump
  * table of 45: the ladder states (3 to 10) turn gravity off and play the ladder

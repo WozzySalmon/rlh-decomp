@@ -1,4 +1,7 @@
-/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 149 words, original 149; the tail from +0x1b0: ours copies the search-centre pointer to v0 for the stores where the original keeps it in a0, which shifts the last two subtractions and their compare). prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
+/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 149 words, original 149; the
+ * tail from +0x1b0: ours copies the search-centre pointer to v0 for the stores where the original keeps it in a0,
+ * which shifts the last two subtractions and their compare).
+ * prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
  * sphere's x/z extent (radius x 1.1) around the position when it has a radius, grown over the region's polygon

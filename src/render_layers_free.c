@@ -1,4 +1,8 @@
-/* render_layers_free 0x1bc8c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). frees the level's texture memory (inferred from the words). With the shared 32 MB block (mem_state.texture_heap) it frees that block's chain, releases the block, clears the heap pointers of layers 7..12 and the block pointer; otherwise it frees each of layers 7..12's chain and destroys the layer if it has a heap, clearing its heap pointer and bytes in use. */
+/* render_layers_free 0x1bc8c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * frees the level's texture memory (inferred from the words). With the shared 32 MB block (mem_state.texture_heap)
+ * it frees that block's chain, releases the block, clears the heap pointers of layers 7..12 and the block pointer;
+ * otherwise it frees each of layers 7..12's chain and destroys the layer if it has a heap, clearing its heap
+ * pointer and bytes in use. */
 #include "mem.h"
 
 void render_layers_free(void)

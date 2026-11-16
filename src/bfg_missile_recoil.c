@@ -1,4 +1,8 @@
-/* bfg_missile_recoil 0x106720: UNCHECKED (match_check.py: NO MATCH, 68 words differ, ours 109 words, original 116; the control flow, calls, constants and the colour copies are the original's; the forward vector is scaled by -4.0 / 2.0 where the original divides at run time, the unit vector is built from different loads (the original reloads the three floats from the stack and addresses its copy through a register), and the first float of the vector is loaded in $f0 where the original uses $f1).
+/* bfg_missile_recoil 0x106720: UNCHECKED (match_check.py: NO MATCH, 68 words differ, ours 109 words, original 116;
+ * the control flow, calls, constants and the colour copies are the original's; the forward vector is scaled by
+ * -4.0 / 2.0 where the original divides at run time, the unit vector is built from different loads (the original
+ * reloads the three floats from the stack and addresses its copy through a register), and the first float of the
+ * vector is loaded in $f0 where the original uses $f1).
  * BFG state 3 (missile recoil). While clip 0x99 plays: at the clip's event frame it sets the overcharge-effect handle
  * (+0x98) to -1; before it (frame below the event frame) it emits a missile-exhaust trail from model frame 4: the
  * unit forward axis (the attach point's, else the actor's) scaled by -2 is the direction, two colours from 0x40f550

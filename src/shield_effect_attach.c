@@ -1,4 +1,6 @@
-/* shield_effect_attach 0x1b9e28: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the second to fourth colour bytes' offsets are added to the table's address at run time through an inlined helper (the original rematerialises %lo from $t6), and the second float's offset is a variable (decomp-permuter)).
+/* shield_effect_attach 0x1b9e28: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the second
+ * to fourth colour bytes' offsets are added to the table's address at run time through an inlined helper (the
+ * original rematerialises %lo from $t6), and the second float's offset is a variable (decomp-permuter)).
  * Binds a shield effect to an actor (verified from the disassembly; names inferred): takes the
  * effect slot already owned by the actor, else the first free of the 4 (printing an error when all are taken), and stores the two floats,
  * the atomic, the colour's four bytes as floats, the flash count (twice), the owner, and marks it active. A null atomic only prints an error.

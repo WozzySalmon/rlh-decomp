@@ -1,4 +1,8 @@
-/* player_upper_update 0x139848: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the player's data block at +0x168 is built once (ACTOR_DATA) for the weapon, the upper request and the weapon type, the switch's case 0 is written out (the original's table covers 0..25) with its arms in the original's order, the not-firing test's state read is a volatile view (which keeps the original's annulled request clear) and the pending reload clears the request before the weapon).
+/* player_upper_update 0x139848: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * player's data block at +0x168 is built once (ACTOR_DATA) for the weapon, the upper request and the weapon type,
+ * the switch's case 0 is written out (the original's table covers 0..25) with its arms in the original's order,
+ * the not-firing test's state read is a volatile view (which keeps the original's annulled request clear) and the
+ * pending reload clears the request before the weapon).
  * The upper-body machine, run each update by
  * the player state machine (anim +0x64): 1 hold, 2 restart the upper clip,
  * 3 aim, 0xb fire, 0x16 draw / holster, 0x18 pending reload, 0x19 reload

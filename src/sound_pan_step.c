@@ -1,4 +1,6 @@
-/* sound_pan_step 0x15ca88: moves the voice's current pan (+0x10/+0x12, left and right) toward its target (+0x00/+0x02) by at most sound_pan_speed (flag 0x10 jumps straight there), then sends it: on its SPU voice, and on its stream channel(s) when it has a stream (stereo: one side to each voice). */
+/* sound_pan_step 0x15ca88: moves the voice's current pan (+0x10/+0x12, left and right) toward its target
+ * (+0x00/+0x02) by at most sound_pan_speed (flag 0x10 jumps straight there), then sends it: on its SPU voice, and
+ * on its stream channel(s) when it has a stream (stereo: one side to each voice). */
 #include "sound.h"
 
 void sound_pan_step(SoundVoice *v)

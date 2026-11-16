@@ -1,4 +1,5 @@
-/* screen32_draw 0x1695a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since screen.h's menu_label_colour is AT_ABS, so its address is built in two registers as the original's is).
+/* screen32_draw 0x1695a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since screen.h's
+ * menu_label_colour is AT_ABS, so its address is built in two registers as the original's is).
  * The main menu: fades its three label models (326 to 328) toward alpha 64 unless picked, draws them and model 329, and, while menu_labels_shown, the three labels (the picked one at its flash alpha, the others at 64), then the overlay pass ends.
  *
  * The write forms the original's words show (verified): the fade argument is `menu_row == N ? -1 : 64`, which this

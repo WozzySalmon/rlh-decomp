@@ -1,4 +1,6 @@
-/* water_cylinder_segment_hit 0x1e2510: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the miss test as b2 * b2 < a4 * c, b2 before c, the direction, step and point each a stack struct, and the miss stores written z, y, x; with water.h's water_no_hit_value AT_ABS).
+/* water_cylinder_segment_hit 0x1e2510: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the miss
+ * test as b2 * b2 < a4 * c, b2 before c, the direction, step and point each a stack struct, and the miss stores
+ * written z, y, x; with water.h's water_no_hit_value AT_ABS).
  * The first crossing of the line from
  * `from` through `to` with the upright cylinder of radius `offset` about
  * `centre` (x and z only). The point (height by the same fraction) goes to

@@ -1,4 +1,8 @@
-/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 72 words differ, ours 205 words, original 205; the instructions are the original's, but the four stack slots and so every (sp) offset differ - the original's frame is 384 bytes with the space width at 160, tbp at 176, the height at 192 and the data offset at 208 in 16-byte slots, ours 336 with them at 132, 144, 160 and 128 - and our fonts-table base load and the second copy's 8192 add are scheduled in the other order).
+/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 72 words differ, ours 205 words,
+ * original 205; the instructions are the original's, but the four stack slots and so every (sp) offset differ -
+ * the original's frame is 384 bytes with the space width at 160, tbp at 176, the height at 192 and the data offset
+ * at 208 in 16-byte slots, ours 336 with them at 132, 144, 160 and 128 - and our fonts-table base load and the
+ * second copy's 8192 add are scheduled in the other order).
  * Loads a subtitle font file into slot `index` of the font table and uploads its image to the GS (verified:
  * disassembly; roles inferred). Reads the header (width, height, point size with a 0x40000000 flag, data size), notes
  * the flag in the slot, allocates the slot's 8192-byte glyph table (64-aligned, in memory layer 1) and copies it from

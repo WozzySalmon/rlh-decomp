@@ -1,4 +1,6 @@
-/* beam_create 0x1c56d0: takes the next slot of the 32-beam ring and sets a beam from `start` to `end`: widths, a life of seconds x 30 + 0.5 updates, the 0xAARRGGBB colour as floats (kept twice), the texture row (clamped to 0 or 1) and a per-update alpha change of fade / 30; returns the slot. */
+/* beam_create 0x1c56d0: takes the next slot of the 32-beam ring and sets a beam from `start` to `end`: widths, a
+ * life of seconds x 30 + 0.5 updates, the 0xAARRGGBB colour as floats (kept twice), the texture row (clamped to 0
+ * or 1) and a per-update alpha change of fade / 30; returns the slot. */
 #include "fx.h"
 
 int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width, float repeat, float seconds, float fade)

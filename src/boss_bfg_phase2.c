@@ -1,4 +1,7 @@
-/* boss_bfg_phase2 0x10d9f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since a two-statement empty-asm dependency makes the aim-at copy's z load wait for the y store, the distance copies' root goes to the register of their first operand, the hit block is plain frame ints, last_pos is stored through a pointer, the length copy's pointer is pinned to a1, and state 0's health floor is computed before the stores).
+/* boss_bfg_phase2 0x10d9f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since a two-statement
+ * empty-asm dependency makes the aim-at copy's z load wait for the y store, the distance copies' root goes to the
+ * register of their first operand, the hit block is plain frame ints, last_pos is stored through a pointer, the
+ * length copy's pointer is pinned to a1, and state 0's health floor is computed before the stores).
  * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages

@@ -1,4 +1,6 @@
-/* anim_step_interp 0x19ae40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). Steps a loop callback's interpolator by `dt`: with a frame counter, `flag` sets its time to counter x dt; with root motion and `flag`, adds dt. */
+/* anim_step_interp 0x19ae40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * Steps a loop callback's interpolator by `dt`: with a frame counter, `flag` sets its time to counter x dt; with
+ * root motion and `flag`, adds dt. */
 #include "anim_hierarchy.h"
 
 void anim_step_interp(Hierarchy *interp, AnimState *anim, int flag, float dt)

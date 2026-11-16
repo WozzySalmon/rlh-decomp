@@ -1,4 +1,7 @@
-/* sound_out_of_range 0x15da18: the voice's distance from the listener against its audible range, giving an attenuation 0..1 by the voice's falloff kind (bits_84 bits 28-29: 1 a straight line from 0.2 of the range, 0 and 2/3 a power-of-two curve, the latter two measured from the far end); returns 1 when that is 0 (too far to hear), or for a null voice. */
+/* sound_out_of_range 0x15da18: the voice's distance from the listener against its audible range, giving an
+ * attenuation 0..1 by the voice's falloff kind (bits_84 bits 28-29: 1 a straight line from 0.2 of the range, 0 and
+ * 2/3 a power-of-two curve, the latter two measured from the far end); returns 1 when that is 0 (too far to hear),
+ * or for a null voice. */
 #include "sound.h"
 #include "system.h"
 

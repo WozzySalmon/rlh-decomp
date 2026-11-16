@@ -1,4 +1,5 @@
-/* text_draw_run 0x1b1c28: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the clip's edges are read at their literal addresses, as text_align_width does).
+/* text_draw_run 0x1b1c28: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the clip's edges
+ * are read at their literal addresses, as text_align_width does).
  * Draws the characters of a run, or only lays them out when there is no raster,
  * glyph by glyph, from text up to end; first moves the pen's x by the mode (0 to the anchor, 1 ending at
  * it, 2 centred on it, 3 to the clip's left, 4 centred in the clip, 5 ending at the clip's right).

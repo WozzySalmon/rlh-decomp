@@ -1,4 +1,10 @@
-/* npc_remote_input 0x131fb8: drives a character from the stick/button bits of a controller (a remote-controlled character). Returns at once if the free-look camera is on, the character is mid-clip, in state 3, 0xb or 0x12 and so on; otherwise it stops it, turns it with actor_turn (state 0x2a when that moves it) or sets the move state from the bits (npc_remote_move_state), sends use messages (bit 0x10000000: broadcast 44, and in state 4 an area message 5; bit 0x80000: broadcast 45), gun messages (0x8f / 0x90 by bit 0x40), and on bit 0x400 for the controlled character lets go of the held item and gives control back. A kind-12 character that was walking or backing and now stands plays its stop sound. */
+/* npc_remote_input 0x131fb8: drives a character from the stick/button bits of a controller (a remote-controlled
+ * character). Returns at once if the free-look camera is on, the character is mid-clip, in state 3, 0xb or 0x12
+ * and so on; otherwise it stops it, turns it with actor_turn (state 0x2a when that moves it) or sets the move
+ * state from the bits (npc_remote_move_state), sends use messages (bit 0x10000000: broadcast 44, and in state 4 an
+ * area message 5; bit 0x80000: broadcast 45), gun messages (0x8f / 0x90 by bit 0x40), and on bit 0x400 for the
+ * controlled character lets go of the held item and gives control back. A kind-12 character that was walking or
+ * backing and now stands plays its stop sound. */
 #include "npc.h"
 #include "camera_actor.h"
 #include "screenfx.h"

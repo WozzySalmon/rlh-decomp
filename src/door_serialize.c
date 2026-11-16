@@ -1,4 +1,6 @@
-/* door_serialize 0x12aea8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, without the asm that forced d into a register: GCC makes d the pointer at actor+0x168 itself and gives actor s2 and d s3 as the original does).
+/* door_serialize 0x12aea8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, without the asm that
+ * forced d into a register: GCC makes d the pointer at actor+0x168 itself and gives actor s2 and d s3 as the
+ * original does).
  * Saves or loads a door's counter (+0x17c) and
  * state (+0x190); a door loaded in state 2 that has a model restarts
  * clip 0x68 (open). Returns the bytes used. */

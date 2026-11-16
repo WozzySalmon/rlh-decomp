@@ -1,4 +1,5 @@
-/* actor_route_to_node 0x194000: byte for byte the original's (match_check.py: MATCH, 2026-11-12). sets path node `index` (-1 clears) as the
+/* actor_route_to_node 0x194000: byte for byte the original's (match_check.py: MATCH, 2026-11-12 ).
+ * sets path node `index` (-1 clears) as the
  * actor's goal. In clear line from its model centre at the goal's x/z it
  * runs straight to it; else a start node by its radius, then a route with
  * its flags. Returns 0 when it has no way or is already within its radius

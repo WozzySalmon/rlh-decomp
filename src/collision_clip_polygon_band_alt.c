@@ -1,4 +1,8 @@
-/* collision_clip_polygon_band_alt 0x1a9cd0: clips the closed polygon (16-byte vertices, height at +4) to low <= y <= high edge by edge as collision_clip_polygon_band does, but flattens each clipped point to y = 0 and keeps only the two extreme points along the first segment found: *a and *b. Returns 0 (no point), 1 (one point, in *a, or all within 1e-5 squared) or 2 (a segment a-b) (verified from the disassembly; the empty loop at the start does nothing). */
+/* collision_clip_polygon_band_alt 0x1a9cd0: clips the closed polygon (16-byte vertices, height at +4) to low <= y
+ * <= high edge by edge as collision_clip_polygon_band does, but flattens each clipped point to y = 0 and keeps
+ * only the two extreme points along the first segment found: *a and *b. Returns 0 (no point), 1 (one point, in *a,
+ * or all within 1e-5 squared) or 2 (a segment a-b) (verified from the disassembly; the empty loop at the start
+ * does nothing). */
 #include "collision.h"
 
 /* 0 below the band, 1 inside, 2 above */

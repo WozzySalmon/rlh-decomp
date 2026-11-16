@@ -1,4 +1,8 @@
-/* body_ground_probe 0x1a6a58: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the two vector bases are locals (p = &b->pos, o = &b->from_actor) read for y and z, as the original keeps them in v0/v1). Puts the body on the ground a cast 3 down finds (from 1 above its position less its offset); skipped, and the flag at +0x150 cleared, when that flag was set (verified). */
+/* body_ground_probe 0x1a6a58: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the two
+ * vector bases are locals (p = &b->pos, o = &b->from_actor) read for y and z, as the original keeps them in
+ * v0/v1).
+ * Puts the body on the ground a cast 3 down finds (from 1 above its position less its offset); skipped, and the
+ * flag at +0x150 cleared, when that flag was set (verified). */
 #include "collision.h"
 
 void body_ground_probe(Body *b)

@@ -1,4 +1,5 @@
-/* video_slider_draw 0x16c468: byte for byte the original's (match_check.py: MATCH, 2026-11-08). The brightness slider (screen 3): ten ticks 0.008 apart from x 0.1 (model 365 for the ticks below
+/* video_slider_draw 0x16c468: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * The brightness slider (screen 3): ten ticks 0.008 apart from x 0.1 (model 365 for the ticks below
  * the level, 366 for the rest), then the slider's end caps on a rotated matrix: model 403 (x 0.045) while the level is below 10 and
  * 404 (x 0.16) once it is above 0 (verified from the words; the models' roles inferred). */
 #include "ui_draw.h"

@@ -1,4 +1,7 @@
-/* ingame_menu_models_init 0x16b4b0: UNCHECKED (match_check.py: NO MATCH, 142 words differ, ours 131 words, original 148; same stores, but the game keeps one base register per entry (symbol + 224 i) with the page offset (4480 p) as the displacement and interleaves the pages in an order the source cannot be recovered from). Fills the in-game menu pages' model lists (menu_automap_models and the tab bar's menu_tab_models,
+/* ingame_menu_models_init 0x16b4b0: UNCHECKED (match_check.py: NO MATCH, 142 words differ, ours 131 words,
+ * original 148; same stores, but the game keeps one base register per entry (symbol + 224 i) with the page offset
+ * (4480 p) as the displacement and interleaves the pages in an order the source cannot be recovered from).
+ * Fills the in-game menu pages' model lists (menu_automap_models and the tab bar's menu_tab_models,
  * which follow it: 20 entries of 224 bytes a page, in the order automap, combine, items, weapons, goals, journal, tab bar) with the
  * models each page draws (indices into model_groups), each list ended by a 0 (the tab bar's by its fifth entry's 0) (verified from the words:
  * 62 word stores; the first entries of the combine and journal pages are copies of other pages' entries). The page and entry

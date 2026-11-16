@@ -1,4 +1,7 @@
-/* mem_tracking_add 0x1bb570: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a named temp for the used count keeps the layer store before the used store, with register nudges for the layer size and the next peak). records an allocation in the tracking table and updates the per-layer used, peak and high-water statistics. */
+/* mem_tracking_add 0x1bb570: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a named temp
+ * for the used count keeps the layer store before the used store, with register nudges for the layer size and the
+ * next peak).
+ * records an allocation in the tracking table and updates the per-layer used, peak and high-water statistics. */
 #include "mem.h"
 
 OWN(0x4104d4, int mem_high_water_layer);   /* mem.h names it */

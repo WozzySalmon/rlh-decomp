@@ -1,4 +1,7 @@
-/* actor_face_direction 0x18c268: builds an orientation from a facing `direction` and an `up` axis (the vector read first, which is normalised in place and becomes out->up): side = direction x up; fills out: right = -side, up = the normalised up, at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when up or the side is under 1e-7 long (verified from the disassembly and the replays). */
+/* actor_face_direction 0x18c268: builds an orientation from a facing `direction` and an `up` axis (the vector read
+ * first, which is normalised in place and becomes out->up): side = direction x up; fills out: right = -side, up =
+ * the normalised up, at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when
+ * up or the side is under 1e-7 long (verified from the disassembly and the replays). */
 #include "maths.h"
 
 int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)

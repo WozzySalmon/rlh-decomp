@@ -1,4 +1,6 @@
-/* sound_positional_falloff 0x15ce90: works out a voice's loudness for the left and right sides (pan_target[0..3], or the current pan too for a flat sound) from its volume, its distance from the listener (falloff curve by bits_84 bits 28-29, range by bit 30) and, with output_mode 1 or 2, the direction it comes from. */
+/* sound_positional_falloff 0x15ce90: works out a voice's loudness for the left and right sides (pan_target[0..3],
+ * or the current pan too for a flat sound) from its volume, its distance from the listener (falloff curve by
+ * bits_84 bits 28-29, range by bit 30) and, with output_mode 1 or 2, the direction it comes from. */
 #include "sound.h"
 #include "system.h"
 #include "renderware.h"

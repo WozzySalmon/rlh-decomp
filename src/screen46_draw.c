@@ -1,4 +1,12 @@
-/* screen46_draw 0x17b5f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the models are read with MODEL_CLUMP (the record base 0x40 lower), the style tests are a switch (cases 1, 3, 4, in that order: a compare tree), the panel's y is -0.136f, and the second choice's fade is written (zero ^ 1) == 0 ? -1 : 64, which gives the original's movn). Draws the memory-card message (screen 0x2e): the panel model (group 413), a second one (333) unless the prompt's style is 0 or 2, the prompt's text, and by style the buttons: style 1 "Continue"; style 3 the two choice models (groups 362 and 361, faded by which is picked) with their labels; style 4 a line chosen by whether the game state is 0x4a; ends by turning a controller_state of 1 into 2 (verified from the disassembly; roles inferred). */
+/* screen46_draw 0x17b5f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the models are
+ * read with MODEL_CLUMP (the record base 0x40 lower), the style tests are a switch (cases 1, 3, 4, in that order:
+ * a compare tree), the panel's y is -0.136f, and the second choice's fade is written (zero ^ 1) == 0 ? -1 : 64,
+ * which gives the original's movn).
+ * Draws the memory-card message (screen 0x2e): the panel model (group 413), a second one (333) unless the prompt's
+ * style is 0 or 2, the prompt's text, and by style the buttons: style 1 "Continue"; style 3 the two choice models
+ * (groups 362 and 361, faded by which is picked) with their labels; style 4 a line chosen by whether the game
+ * state is 0x4a; ends by turning a controller_state of 1 into 2 (verified from the disassembly; roles inferred).
+ */
 #include "ui_draw.h"
 #include "hud.h"
 #include "screen.h"

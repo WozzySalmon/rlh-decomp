@@ -1,4 +1,6 @@
-/* screen10_input 0x178278: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the page dispatch is a switch with its cases in value order, both carousel slides ease into one next and store it in each arm, and one count variable serves both list counts).
+/* screen10_input 0x178278: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the page
+ * dispatch is a switch with its cases in value order, both carousel slides ease into one next and store it in each
+ * arm, and one count variable serves both list counts).
  * The inventory screen's input: keeps the item and
  * weapon cursors inside their lists, eases both carousel slides toward 0 by
  * 0.1 an update, then runs the page's input (combine, items or weapons)

@@ -1,4 +1,6 @@
-/* sound_listener_from_camera 0x1adb98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three x/y/z+1 fourth words are copied through float views (the original's lwc1/swc1) and the eye's four stores are written x, y, z, then w).
+/* sound_listener_from_camera 0x1adb98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * three x/y/z+1 fourth words are copied through float views (the original's lwc1/swc1) and the eye's four stores
+ * are written x, y, z, then w).
  * The listener's matrix from the camera:
  * its eye, then the camera matrix's rows 0 and 1 and row 2 negated. The
  * fourth words of the rows come straight from the local matrix, which

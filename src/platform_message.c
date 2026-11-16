@@ -1,4 +1,10 @@
-/* platform_message 0x1cf038: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the original reuses message for the 'back' flag (5 saved registers) and copies the panel point field by field into a second local before platform_in_reach (the header takes a pointer; the original passes a by-value copy); cases ordered 1, 0x2c, 2, 0x12, default, 0x2d). A platform's messages. 1 sets off for a stop (the sender's, one along the chain for a player or NPC, or the payload's) and tells the old stop it was left (0x17); 2 disables it; 0x12 deletes it; 0x2c (use) from a living rider within reach of its panel sends it message 1. */
+/* platform_message 0x1cf038: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the original
+ * reuses message for the 'back' flag (5 saved registers) and copies the panel point field by field into a second
+ * local before platform_in_reach (the header takes a pointer; the original passes a by-value copy); cases ordered
+ * 1, 0x2c, 2, 0x12, default, 0x2d).
+ * A platform's messages. 1 sets off for a stop (the sender's, one along the chain for a player or NPC, or the
+ * payload's) and tells the old stop it was left (0x17); 2 disables it; 0x12 deletes it; 0x2c (use) from a living
+ * rider within reach of its panel sends it message 1. */
 #include "platform.h"
 
 int platform_message(Actor *actor, Actor *sender, int message, int data, void *reply)

@@ -1,4 +1,5 @@
-/* actors_delete_level 0x18bed8: on a level change deletes every actor with no health left (health <= 0) unless flags 0x1000001 mark it kept (inferred meaning, verified code). */
+/* actors_delete_level 0x18bed8: on a level change deletes every actor with no health left (health <= 0) unless
+ * flags 0x1000001 mark it kept (inferred meaning, verified code). */
 #include "actor.h"
 #include "gameplay.h"
 #include "pool.h"

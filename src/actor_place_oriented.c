@@ -1,4 +1,7 @@
-/* actor_place_oriented 0x18d1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the three axis copies are one inline helper copy_axis(to, from) (x, y, z through the two pointers)). Puts the actor at `pos` facing `forward` with `up` as its up axis (right = up x forward), then re-links its body (verified). */
+/* actor_place_oriented 0x18d1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the three
+ * axis copies are one inline helper copy_axis(to, from) (x, y, z through the two pointers)).
+ * Puts the actor at `pos` facing `forward` with `up` as its up axis (right = up x forward), then re-links its body
+ * (verified). */
 #include "player.h"
 #include "scriptent.h"
 

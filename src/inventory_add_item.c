@@ -1,4 +1,5 @@
-/* inventory_add_item 0x1b3bd8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the stack count is reached through a pointer to the item's data block at +0x168, its word at +0x14).
+/* inventory_add_item 0x1b3bd8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the stack
+ * count is reached through a pointer to the item's data block at +0x168, its word at +0x14).
  * Puts an item in the inventory. One of a type
  * already held only raises that item's stack count and the new one is told
  * message 0x12 (returns 0); else it takes the first free slot and is

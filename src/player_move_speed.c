@@ -1,4 +1,5 @@
-/* player_move_speed 0x138da8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the return-0.0f case is the fallthrough of one OR test and the walk block carries both the 1.0f and stick returns).
+/* player_move_speed 0x138da8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the return-0.0f
+ * case is the fallthrough of one OR test and the walk block carries both the 1.0f and stick returns).
  * How fast the player is moving, in walk units: 2 while running (states 0x34-0x36 or a run clip),
  * 1 + stick length in state 0x30 on a walk clip, 1 for other walking states, else 0. The walk range
  * and the two walk clips share one block that ends in the 1.0f return; only the stick return calls. */

@@ -1,4 +1,8 @@
-/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 526 words, original 526; the control flow, the calls, the constants, the frame and the register choice of s0 to s2 match, and so do the vector copies now; what still differs is where the scheduler puts a few stores (the root_scale store of case 3 sits in the exit block here, inline in the original) and the registers of the last_pos copy and of the drag block, plus a few store orders).
+/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 526 words, original
+ * 526; the control flow, the calls, the constants, the frame and the register choice of s0 to s2 match, and so do
+ * the vector copies now; what still differs is where the scheduler puts a few stores (the root_scale store of case
+ * 3 sits in the exit block here, inline in the original) and the registers of the last_pos copy and of the drag
+ * block, plus a few store orders).
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has bits 0x24000000
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
  * wait timer boss58_point_x counts down by 1/30, boss58_point_y up, boss58_point_z down (verified; roles inferred).

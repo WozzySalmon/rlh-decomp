@@ -1,4 +1,6 @@
-/* random_perpendicular_basis 0x1d5650: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three rand() values sit in a local vector r, the cross products come before len2, and the VU0 buffer is filled and read through a pointer while the asm names the array).
+/* random_perpendicular_basis 0x1d5650: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * three rand() values sit in a local vector r, the cross products come before len2, and the VU0 buffer is filled
+ * and read through a pointer while the asm names the array).
  * The same routine as random_cross_axes 0x1de968, a second copy in the
  * explosion code: two unit vectors a and b perpendicular to `dir` and to each other: a = dir x (a random vector),
  * b = dir x a, redrawn while the random vector's squared length is under 1e-6; both normalised on VU0 (verified).

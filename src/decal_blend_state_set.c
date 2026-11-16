@@ -1,4 +1,9 @@
-/* decal_blend_state_set 0x1df250: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; one register pin nudge). Sets the render states for decals, steps the decal pool (decal_update), then draws the live decals: it walks the 256 slots, groups consecutive slots that share a texture, and draws each group's six-vertex quads as one run of triangles (verified from the words; the render state numbers' meanings are open). A slot with alpha 0 ends the group's texture. The last states are reset (GS setting 1 to 1, render state 8 to 1) on the way out. */
+/* decal_blend_state_set 0x1df250: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; one
+ * register pin nudge).
+ * Sets the render states for decals, steps the decal pool (decal_update), then draws the live decals: it walks the
+ * 256 slots, groups consecutive slots that share a texture, and draws each group's six-vertex quads as one run of
+ * triangles (verified from the words; the render state numbers' meanings are open). A slot with alpha 0 ends the
+ * group's texture. The last states are reset (GS setting 1 to 1, render state 8 to 1) on the way out. */
 #include "decal.h"
 #include "renderware.h"
 #include "hud.h"

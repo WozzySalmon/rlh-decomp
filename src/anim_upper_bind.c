@@ -1,4 +1,6 @@
-/* anim_upper_bind 0x19b250: binds the upper clip (+0x50) to the model's live hierarchy (and to the upper copy when mode bit 0x10), attaches it to the skin and sets upper_playing; stays 0 when the clip or hierarchy is missing. */
+/* anim_upper_bind 0x19b250: binds the upper clip (+0x50) to the model's live hierarchy (and to the upper copy when
+ * mode bit 0x10), attaches it to the skin and sets upper_playing; stays 0 when the clip or hierarchy is missing.
+ */
 #include "anim_hierarchy.h"
 
 void anim_upper_bind(AnimState *anim)

@@ -1,4 +1,5 @@
-/* screen_stack_position_of 0x16f080: byte for byte the original's (match_check.py: MATCH, 2026-11-08). how far down the screen stack a screen is, counting the top as 1; screen_count when it is not stacked.
+/* screen_stack_position_of 0x16f080: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * how far down the screen stack a screen is, counting the top as 1; screen_count when it is not stacked.
  * A negative screen number returns 1 minus it (verified from the words). */
 #include "screen.h"
 

@@ -1,4 +1,5 @@
-/* body_place_from_matrix 0x1a5c28: places a body from its frame: from_actor = local_offset turned by the frame's rows, pos = the frame's position + from_actor, and ref_pos = pos (verified). */
+/* body_place_from_matrix 0x1a5c28: places a body from its frame: from_actor = local_offset turned by the frame's
+ * rows, pos = the frame's position + from_actor, and ref_pos = pos (verified). */
 #include "collision.h"
 
 void body_place_from_matrix(Body *b)

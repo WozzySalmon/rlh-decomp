@@ -1,4 +1,10 @@
-/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 161 words differ, ours 216 words, original 221; the calls, the four retry loops, the stack slots and the file loop (card + (i << 6) recomputed every pass, the index copied through a temporary) now follow the original's, and so do the three registers the original's prologue fixes (pinned: the name in s0, the port in s7, the running result in s5); what differs is the scheduler's place for the index's zeroing (ours after the lookup's argument moves, the original in the branch's delay slot, which shifts every later word), the temporaries of the first two retry loops (ours s5/s1, the original s1/s2) and the save record's address arithmetic).
+/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 161 words differ, ours 216 words, original
+ * 221; the calls, the four retry loops, the stack slots and the file loop (card + (i << 6) recomputed every pass,
+ * the index copied through a temporary) now follow the original's, and so do the three registers the original's
+ * prologue fixes (pinned: the name in s0, the port in s7, the running result in s5); what differs is the
+ * scheduler's place for the index's zeroing (ours after the lookup's argument moves, the original in the branch's
+ * delay slot, which shifts every later word), the temporaries of the first two retry loops (ours s5/s1, the
+ * original s1/s2) and the save record's address arithmetic).
  * Deletes the save directory `name` on `port` (verified: the words): needs the card ready (flag 4) and the name in
  * the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" + region prefix + game code + name the
  * current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8 entries) and marks the save's slot record

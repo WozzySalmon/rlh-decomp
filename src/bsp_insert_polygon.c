@@ -1,4 +1,6 @@
-/* bsp_insert_polygon 0x187150: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the final list walk is a for loop with count++ in its step, a memory barrier keeps the same-plane case's two stores in the original's order, and &zero is taken in a pointer after the first struct copy).
+/* bsp_insert_polygon 0x187150: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the final
+ * list walk is a for loop with count++ in its step, a memory barrier keeps the same-plane case's two stores in the
+ * original's order, and &zero is taken in a pointer after the first struct copy).
  * Inserts a triangle into the plane tree (verified from the words; the names of the cases are inferred).
  * A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three corners are measured
  * against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as 0). If the triangle's plane

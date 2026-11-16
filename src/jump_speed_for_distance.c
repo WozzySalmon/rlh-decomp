@@ -1,4 +1,6 @@
-/* jump_speed_for_distance 0x1168e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the subtraction is written as the expression (y0 - y1) in both arms, not a named variable, so GCC's CSE temporary takes f0 as the original's does).
+/* jump_speed_for_distance 0x1168e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
+ * subtraction is written as the expression (y0 - y1) in both arms, not a named variable, so GCC's CSE temporary
+ * takes f0 as the original's does).
  * A jump speed from height y0 to y1
  * (gravity g = 9.8066) with a second term `speed`: 0 when y0 is below y1;
  * with speed under 1e-6 (as a double), sqrt(2 (y0 - y1) * 0.5 * g);

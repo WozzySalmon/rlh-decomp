@@ -1,4 +1,7 @@
-/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the strike test's two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are built from the record's damage first).
+/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the strike test's
+ * two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are built from the
+ * record's damage first).
  * The creature's melee attack step (state 0x13),
  * run each update while the chosen attack record (attack_cache) plays.
  * Record words (verified from this function; roles inferred): +0 clip,

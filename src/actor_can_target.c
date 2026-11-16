@@ -1,4 +1,8 @@
-/* actor_can_target 0x195cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the kind record's base is built once (ACTOR_DATA) before the model test, the position pointers are ternaries (which is where the original's jump over the else block and its duplicated load come from), the actor's flags2 is shifted as an int in three steps, and the VU0 distance is the file's own inline with one aligned float[8] filled through a pinned pointer).
+/* actor_can_target 0x195cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the kind record's
+ * base is built once (ACTOR_DATA) before the model test, the position pointers are ternaries (which is where the
+ * original's jump over the else block and its duplicated load come from), the actor's flags2 is shifted as an int
+ * in three steps, and the VU0 distance is the file's own inline with one aligned float[8] filled through a pinned
+ * pointer).
  * Whether `self` can target `target` within
  * max_distance: the target has a model, one of the sections it is in is
  * needed or drawn, it passes the optional flag tests, is alive and is not

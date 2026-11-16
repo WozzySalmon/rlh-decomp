@@ -1,4 +1,10 @@
-/* rumble_large 0x1ac990: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the values the original keeps in fresh registers are fresh variables (max by ?:, the clamped time stored first), a second pointer q is kept apart from p by an empty asm that sets p, and the peak and decay are pinned to $f1 and $f2). Unless the port's vibration is off, keeps the larger of each large motor figure (time left, peak level, decay) and sets the large actuator to the byte level or the peak, whichever is higher; with time left, counts 1/30 s off and the decay off the peak, and at the end resets to idle (-1.0 time); with no time, writes the stored byte (verified). */
+/* rumble_large 0x1ac990: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the values the
+ * original keeps in fresh registers are fresh variables (max by ?:, the clamped time stored first), a second
+ * pointer q is kept apart from p by an empty asm that sets p, and the peak and decay are pinned to $f1 and $f2).
+ * Unless the port's vibration is off, keeps the larger of each large motor figure (time left, peak level, decay)
+ * and sets the large actuator to the byte level or the peak, whichever is higher; with time left, counts 1/30 s
+ * off and the decay off the peak, and at the end resets to idle (-1.0 time); with no time, writes the stored byte
+ * (verified). */
 #include "input.h"
 #include "weapon.h"
 

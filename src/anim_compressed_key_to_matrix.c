@@ -1,4 +1,8 @@
-/* anim_compressed_key_to_matrix 0x1d2e38: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the stack buffer is volatile (a compiler nudge): its stores keep source order, so each lh is scheduled after the previous sw as in the original). Turns one compressed key (16-bit quaternion and translation) into a matrix on VU0 and marks the matrix's word 3 as 2. */
+/* anim_compressed_key_to_matrix 0x1d2e38: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since
+ * the stack buffer is volatile (a compiler nudge): its stores keep source order, so each lh is scheduled after the
+ * previous sw as in the original).
+ * Turns one compressed key (16-bit quaternion and translation) into a matrix on VU0 and marks the matrix's word 3
+ * as 2. */
 #include "animkey.h"
 
 void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key)

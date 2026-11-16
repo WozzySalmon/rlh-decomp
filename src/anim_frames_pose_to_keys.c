@@ -1,4 +1,5 @@
-/* anim_frames_pose_to_keys 0x19cc30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* anim_frames_pose_to_keys 0x19cc30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the
+ * change decomp-permuter found (its comment in the code)).
  * Walks the child frames of the clump's root frame (clump +4) with anim_frame_pose_to_keys_cb, whose data
  * {from, to, root_frame} is built on the stack from the arguments (verified). The export names this address
  * anim_frames_pose_to_keys. */

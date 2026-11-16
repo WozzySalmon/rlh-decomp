@@ -1,4 +1,18 @@
-/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 306 words differ, ours 367 words, original 368; the same instruction sequence to within about 60 words, but the register allocation differs (the original keeps position, the burst handle and the output vectors' addresses in s7, s2, s3, s4 to s6, and addresses the two colour-range arrays from one lui each, ours uses a third) and a few loads and the sqrt check are scheduled in other places; 2 more words off since particle_burst_add took the original's parameter order (batch r103)). adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does (random vectors until their cross product with the direction is not tiny), a second one is the direction crossed with it, both are made unit length and scaled by |direction| sin(cone); the cone's axis part is direction x cos(cone). Each particle takes a random angle, a random radius in 0.125 to 1 and a random distance along the direction up to 1/30, and starts at position + that distance x direction, with velocity axis part + radius x (a cos + b sin of its angle), the trail's start colour, and the sizes `size` and `size_rate` (verified from the words; the names are the port's note, roles inferred). Returns the burst. */
+/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 306 words differ, ours 367 words,
+ * original 368; the same instruction sequence to within about 60 words, but the register allocation differs (the
+ * original keeps position, the burst handle and the output vectors' addresses in s7, s2, s3, s4 to s6, and
+ * addresses the two colour-range arrays from one lui each, ours uses a third) and a few loads and the sqrt check
+ * are scheduled in other places; 2 more words off since particle_burst_add took the original's parameter order
+ * (batch r103)).
+ * adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
+ * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
+ * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
+ * (random vectors until their cross product with the direction is not tiny), a second one is the direction crossed
+ * with it, both are made unit length and scaled by |direction| sin(cone); the cone's axis part is direction x
+ * cos(cone). Each particle takes a random angle, a random radius in 0.125 to 1 and a random distance along the
+ * direction up to 1/30, and starts at position + that distance x direction, with velocity axis part + radius x (a
+ * cos + b sin of its angle), the trail's start colour, and the sizes `size` and `size_rate` (verified from the
+ * words; the names are the port's note, roles inferred). Returns the burst. */
 #include "ammo.h"
 #include "fx.h"
 #include "burst.h"

@@ -1,4 +1,5 @@
-/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 241 words, original 241; every
+/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 241 words, original 241;
+ * every
  * instruction is the original's, but three blocks are scheduled differently: the join after the up-vector copy (ours
  * reloads up.x for the abs earlier and builds the deform record's address in v1, the original reloads it after the
  * y and z stores and builds the address in v0), the floor-snap stores (pos.x, flags, p.y, pos.y, pos.z in the

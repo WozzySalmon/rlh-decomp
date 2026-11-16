@@ -1,4 +1,11 @@
-/* scout_pod_place 0x12bcf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pod's own record is one ACTOR_DATA base, each position pointer is a local of its own, the unit vectors work in a declared 16-byte block and (for the heading) in the dead flat's, the landing point is also stored into that block before land, and the frame keeps the 32 bytes the original reserves under land). Lets a grown pod go: detaches it from its host and puts it either on its landing path node or a body radius from the host, facing along the host's heading; scales it by the host, sends it message 0x6d with the landing point, clears flags2 0x10004 and makes the host's owner its owner (counting it in pods_live, with scout_pod_destroy as its destroy hook). */
+/* scout_pod_place 0x12bcf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pod's own
+ * record is one ACTOR_DATA base, each position pointer is a local of its own, the unit vectors work in a declared
+ * 16-byte block and (for the heading) in the dead flat's, the landing point is also stored into that block before
+ * land, and the frame keeps the 32 bytes the original reserves under land).
+ * Lets a grown pod go: detaches it from its host and puts it either on its landing path node or a body radius from
+ * the host, facing along the host's heading; scales it by the host, sends it message 0x6d with the landing point,
+ * clears flags2 0x10004 and makes the host's owner its owner (counting it in pods_live, with scout_pod_destroy as
+ * its destroy hook). */
 #include "scout.h"
 #include "attach.h"
 #include "grid.h"

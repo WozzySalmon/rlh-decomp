@@ -1,4 +1,8 @@
-/* sound_descriptor_volume 0x15fca0: makes a sound voice from a descriptor (the one sound_play starts): reuses a playing voice of the same key and sound if flag 8 says so, else takes a soft voice; fills in its sound, flags (positional, range, falloff kind, stereo, doppler...), random delay, pitch, volume and pans from the descriptor and its sample; returns the handle (serial << 16 | index), -1 with no voice, -2 for no sound or sample, -4 if sound is off. */
+/* sound_descriptor_volume 0x15fca0: makes a sound voice from a descriptor (the one sound_play starts): reuses a
+ * playing voice of the same key and sound if flag 8 says so, else takes a soft voice; fills in its sound, flags
+ * (positional, range, falloff kind, stereo, doppler...), random delay, pitch, volume and pans from the descriptor
+ * and its sample; returns the handle (serial << 16 | index), -1 with no voice, -2 for no sound or sample, -4 if
+ * sound is off. */
 #include "sound.h"
 #include "system.h"
 

@@ -1,4 +1,8 @@
-/* scene_mgr_bars_reset 0x141338: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the data block base is one pointer (+0x168) for the scalar fields and the three bar arrays step as pointers started from pinned temporaries set before the count test (a compiler nudge)). Restarts the bars scene: every bar is switched on, takes the scene's value, and gets a random start in 0 .. bar_range - 11. */
+/* scene_mgr_bars_reset 0x141338: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the data
+ * block base is one pointer (+0x168) for the scalar fields and the three bar arrays step as pointers started from
+ * pinned temporaries set before the count test (a compiler nudge)).
+ * Restarts the bars scene: every bar is switched on, takes the scene's value, and gets a random start in 0 ..
+ * bar_range - 11. */
 #include "scene_mgr.h"
 #include "system.h"
 

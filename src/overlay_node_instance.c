@@ -1,4 +1,8 @@
-/* overlay_node_instance 0x183f40: instance callback of the overlay pipeline: sets the capture raster and render state 9, finds the mesh's cached data (as model_instance_setup does) and notes what changed since the last draw, builds the draw flags and type from the mesh header and a frustum test of the atomic's sphere, then writes the VU constants; returns 0 for a mesh with no parts, else 1. (Unlike model_instance_setup it does not clear the geometry's lock flags or the atomic's instance flag, and applies no world lights.) */
+/* overlay_node_instance 0x183f40: instance callback of the overlay pipeline: sets the capture raster and render
+ * state 9, finds the mesh's cached data (as model_instance_setup does) and notes what changed since the last draw,
+ * builds the draw flags and type from the mesh header and a frustum test of the atomic's sphere, then writes the
+ * VU constants; returns 0 for a mesh with no parts, else 1. (Unlike model_instance_setup it does not clear the
+ * geometry's lock flags or the atomic's instance flag, and applies no world lights.) */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"

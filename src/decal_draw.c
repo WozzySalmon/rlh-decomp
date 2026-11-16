@@ -1,4 +1,14 @@
-/* decal_draw 0x1de6d0: draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's frustum, it binds the record's raster (uploading the record's image to the texture cache first when the raster's flag bit asks for it), pushes two ALPHA_1 values and draws the record's vertices as a line list. Near clip 0.5, far clip 1000; the fog-free states are set before the loop and put back after it (verified from the words; the roles of the records are inferred). Closest attempt, unchecked: 21 words differ from the original (match_check.py 2026-11-13, written), all in the texture-upload packet at +0x180-+0x1dc (which registers hold the two 128-bit words and the schedule of the second word's loads); every other word is the original's. The replays run only the first 25 of its 166 instructions (the early return), so only a match would prove the rest. */
+/* decal_draw 0x1de6d0: draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
+ * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of
+ * them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's
+ * frustum, it binds the record's raster (uploading the record's image to the texture cache first when the raster's
+ * flag bit asks for it), pushes two ALPHA_1 values and draws the record's vertices as a line list. Near clip 0.5,
+ * far clip 1000; the fog-free states are set before the loop and put back after it (verified from the words; the
+ * roles of the records are inferred). Closest attempt, unchecked: 21 words differ from the original
+ * (match_check.py 2026-11-13, written), all in the texture-upload packet at +0x180-+0x1dc (which registers hold
+ * the two 128-bit words and the schedule of the second word's loads); every other word is the original's. The
+ * replays run only the first 25 of its 166 instructions (the early return), so only a match would prove the rest.
+ */
 #include "decal.h"
 #include "strings.h"
 #include "world.h"

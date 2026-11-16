@@ -1,4 +1,7 @@
-/* actor_query_state 0x18fa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the answer is its own local (v0) and the result is pinned to v1, the shared tails are labels reached by goto (one/answer, compare, zero, store, yes), message 0x39's value is read into a local before the shared compare, and flags with flags2 are read as one 64-bit word).
+/* actor_query_state 0x18fa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the answer is
+ * its own local (v0) and the result is pinned to v1, the shared tails are labels reached by goto (one/answer,
+ * compare, zero, store, yes), message 0x39's value is read into a local before the shared compare, and flags with
+ * flags2 are read as one 64-bit word).
  * Answers a numbered state question about an
  * actor and writes the answer over the number (message 0x39's value tests,
  * message 0x5a, attacked-by kinds 7, 6, 5, a flag test, a clip test; the

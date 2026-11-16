@@ -1,4 +1,6 @@
-/* voice_lip_data 0x1eb518: looks a voice line up in the level's lip table; when found fills *out (levels, step 0, length or 99999, the handle), pauses the voice (sound_lip_data) and returns 1; else clears out->levels and returns 0. */
+/* voice_lip_data 0x1eb518: looks a voice line up in the level's lip table; when found fills *out (levels, step 0,
+ * length or 99999, the handle), pauses the voice (sound_lip_data) and returns 1; else clears out->levels and
+ * returns 0. */
 #include "anim_frames.h"
 #include "sound.h"
 

@@ -1,4 +1,7 @@
-/* collision_clip_polygon_band 0x1a98d8: Sutherland-Hodgman clip of a closed polygon (16-byte vertices; height is the second float) to the band low <= y <= high. Each edge, from the previous vertex to this one, adds the points where it crosses the planes it passes and then this vertex when it is inside. Writes the points to `out` (x, y, z only), the count to *out_count (kept up to date) and returns it (verified). */
+/* collision_clip_polygon_band 0x1a98d8: Sutherland-Hodgman clip of a closed polygon (16-byte vertices; height is
+ * the second float) to the band low <= y <= high. Each edge, from the previous vertex to this one, adds the points
+ * where it crosses the planes it passes and then this vertex when it is inside. Writes the points to `out` (x, y,
+ * z only), the count to *out_count (kept up to date) and returns it (verified). */
 #include "collision.h"
 
 /* 0 below the band, 1 inside, 2 above */

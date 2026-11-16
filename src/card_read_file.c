@@ -1,4 +1,5 @@
-/* card_read_file 0x1a2058: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* card_read_file 0x1a2058: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
  *
  * Reads size bytes from the open file into buffer: asserts a port is open (CurrentPort>=0, line 947), refreshes the
  * status, and when the handle is valid and the slot's flag 4 is set calls sceMcRead (retrying, finishing with

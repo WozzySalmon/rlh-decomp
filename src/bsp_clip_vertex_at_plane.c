@@ -1,4 +1,6 @@
-/* bsp_clip_vertex_at_plane 0x186ec0: UNCHECKED (match_check.py: NO MATCH, 86 words differ, ours 164 words, original 164; same instructions, but our schedule starts with the plane loads where the original starts with the b - a subtraction and stores the first out position after the division).
+/* bsp_clip_vertex_at_plane 0x186ec0: UNCHECKED (match_check.py: NO MATCH, 86 words differ, ours 164 words,
+ * original 164; same instructions, but our schedule starts with the plane loads where the original starts with the
+ * b - a subtraction and stores the first out position after the division).
  * Finds where the edge from a to b crosses the plane, t = (d - n.a) / (n.(b - a)), and writes the vertex there: position a + (b - a) t, normal blended the same way and renormalised, colour bytes and u v blended by t (verified words; roles inferred). */
 #include "bsp.h"
 

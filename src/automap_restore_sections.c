@@ -1,4 +1,8 @@
-/* automap_restore_sections 0x167a88: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Builds the new state's section records from the marker's saved ones: with no marker, all fresh; with the same floor count, all from the saved; with fewer saved floors, those from the saved and the rest fresh; with more, the first floors from the saved. Then the marker's node is removed from the cache and its sections freed (verified: disassembly). */
+/* automap_restore_sections 0x167a88: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Builds the new state's section records from the marker's saved ones: with no marker, all fresh; with the same
+ * floor count, all from the saved; with fewer saved floors, those from the saved and the rest fresh; with more,
+ * the first floors from the saved. Then the marker's node is removed from the cache and its sections freed
+ * (verified: disassembly). */
 #include "automap.h"
 
 void automap_restore_sections(int state, AutomapNode *node, AutomapNode *marker)

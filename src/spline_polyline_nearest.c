@@ -1,4 +1,9 @@
-/* spline_polyline_nearest 0x1d8688: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the helpers are file-local inlines (vector subtract reads its first operand into named floats), the points' base is read as w->spline->points at each use (not a local), and the nearest-on-segment distance is its own variable (rd) apart from the end-point distance (d2)). The parameter of the point nearest the target along the spline's control points taken as a polyline (looped if the spline loops); the start (0) if none is nearer. (verified) */
+/* spline_polyline_nearest 0x1d8688: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * helpers are file-local inlines (vector subtract reads its first operand into named floats), the points' base is
+ * read as w->spline->points at each use (not a local), and the nearest-on-segment distance is its own variable
+ * (rd) apart from the end-point distance (d2)).
+ * The parameter of the point nearest the target along the spline's control points taken as a polyline (looped if
+ * the spline loops); the start (0) if none is nearer. (verified) */
 #include "spline.h"
 
 static __inline__ void v3_sub(RwV3d *o, RwV3d *p, RwV3d *q)

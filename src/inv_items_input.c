@@ -1,4 +1,8 @@
-/* inv_items_input 0x177590: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pressed word is read as pad_ports[0].word_108 (the port record's base built once, +0x108), not the flat pad_pressed with an address of its own, and the combine block records the old index as part_index[0] straight after loading it as an unsigned short, before it advances item_index (that statement order is what puts the part_index store in the branch's delay slot)).
+/* inv_items_input 0x177590: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pressed
+ * word is read as pad_ports[0].word_108 (the port record's base built once, +0x108), not the flat pad_pressed with
+ * an address of its own, and the combine block records the old index as part_index[0] straight after loading it as
+ * an unsigned short, before it advances item_index (that statement order is what puts the part_index store in the
+ * branch's delay slot)).
  * The items page's input. The pressed word is the live pad port's +0x108
  * (screen.h's pad_pressed): bit 4 goes to the map page, 8 to the journal,
  * 0x8000 to the weapons page (sound 0x158); Up (0x1000) and Down (0x4000)

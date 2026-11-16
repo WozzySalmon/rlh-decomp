@@ -1,4 +1,11 @@
-/* prop_start_turn 0x12d2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dir copy is reloaded (asm +m on dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, the pointer is pinned to v0 and x to f1, the x load sits in each arm, and fabsf is used). Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target (turn_target), the signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle), and sets turning. */
+/* prop_start_turn 0x12d2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dir copy is
+ * reloaded (asm +m on dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, the
+ * pointer is pinned to v0 and x to f1, the x load sits in each arm, and fabsf is used).
+ * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in
+ * degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or
+ * more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target
+ * (turn_target), the signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle),
+ * and sets turning. */
 #include "gameplay.h"
 #include "attach.h"
 #include "camera_actor.h"

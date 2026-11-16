@@ -1,4 +1,5 @@
-/* level_world_release 0x1eb308: byte for byte the original's (match_check.py: MATCH, 2026-11-08). At level end frees the level's header block (and the texture dictionary when
+/* level_world_release 0x1eb308: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * At level end frees the level's header block (and the texture dictionary when
  * the header names one), clears every table pointer and count the level loader set, and closes the level file
  * (verified from the code; the roles of the tables are in level_data.h). */
 #include "level_data.h"

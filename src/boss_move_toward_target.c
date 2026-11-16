@@ -1,4 +1,17 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 318 words, original 352; the first 0xf0 bytes match, the avoidance arithmetic is scheduled differently and the original has temporaries ours lacks). Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or, with `use_path` clear, actor_keep_away / actor_walk_until_distance; the result is the step's. Without them it goes round the nearest candidate target (boss_nearest_target): it takes the ground-plane direction from that actor to the boss, the two points 2 to either side of the boss across it, picks one by which is nearer the target (swapped by use_path), and steps toward the point (nearest + half the sum of its two floats at +0x17c and +0x180) along that side's direction, at speed 1.0; it returns 0 when `use_path` is set, else 1 when the boss is the speed's distance or further from the target (verified: the arithmetic and calls; the meanings of the parameters and floats inferred). Without a line of sight it returns 1 at once when `avoid` is clear and `use_path` set (verified branch). */
+/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 318 words,
+ * original 352; the first 0xf0 bytes match, the avoidance arithmetic is scheduled differently and the original has
+ * temporaries ours lacks).
+ * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
+ * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
+ * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
+ * with `use_path` clear, actor_keep_away / actor_walk_until_distance; the result is the step's. Without them it
+ * goes round the nearest candidate target (boss_nearest_target): it takes the ground-plane direction from that
+ * actor to the boss, the two points 2 to either side of the boss across it, picks one by which is nearer the
+ * target (swapped by use_path), and steps toward the point (nearest + half the sum of its two floats at +0x17c and
+ * +0x180) along that side's direction, at speed 1.0; it returns 0 when `use_path` is set, else 1 when the boss is
+ * the speed's distance or further from the target (verified: the arithmetic and calls; the meanings of the
+ * parameters and floats inferred). Without a line of sight it returns 1 at once when `avoid` is clear and
+ * `use_path` set (verified branch). */
 #include "creature_update.h"
 #include "cone.h"
 #include "path.h"

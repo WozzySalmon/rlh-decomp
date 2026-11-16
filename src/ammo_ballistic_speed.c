@@ -1,4 +1,6 @@
-/* ammo_ballistic_speed 0x14e618: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the angle tests as angle < 1.0f, the step tables masked inside the index, and the root folded into the tail expression give the original's registers).
+/* ammo_ballistic_speed 0x14e618: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the angle tests
+ * as angle < 1.0f, the step tables masked inside the index, and the root folded into the tail expression give the
+ * original's registers).
  * The launch speed that makes a shot at `angle` degrees cover `range`
  * and drop `height` under gravity 9.8 (verified from the disassembly). A near-level target
  * (|height| < 1) has the closed form sqrt(range x 9.8 / sin 2a), 0 below 1 degree; a high target

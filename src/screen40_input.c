@@ -1,4 +1,5 @@
-/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 160 words, original 160, 2026-11-09,
+/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 160 words, original 160,
+ * 2026-11-09,
  * with the game's assembler; every word outside the down-step block (+0x130 to +0x1a0) is the original's. There, the
  * original loads top with lbu, keeps that byte in a3 so its sign-extension is computed from it and the same byte serves
  * `top + 1` later, and its if/else is one `bne` to the join with the then-store in the delay slot; ours has the cast

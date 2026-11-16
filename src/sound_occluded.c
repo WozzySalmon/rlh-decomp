@@ -1,4 +1,8 @@
-/* sound_occluded 0x15e008: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two early returns are one guarded body with `return 0` after it, and sound_occlusion_test is this file's own gp-relative data, declared OWN). Asks the registered occlusion tester whether the voice's position is hidden from the listener; 0 for a null voice or when occlusion is not enabled (system flag bit 8). */
+/* sound_occluded 0x15e008: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two early
+ * returns are one guarded body with `return 0` after it, and sound_occlusion_test is this file's own gp-relative
+ * data, declared OWN).
+ * Asks the registered occlusion tester whether the voice's position is hidden from the listener; 0 for a null
+ * voice or when occlusion is not enabled (system flag bit 8). */
 #include "sound.h"
 
 /* The original file's own small data: the tester sound_register_occlusion_test stores, which the original reaches

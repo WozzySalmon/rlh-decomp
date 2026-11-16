@@ -1,4 +1,5 @@
-/* matrix_from_axes 0x1b89a0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/matrix_from_axes.c)).
+/* matrix_from_axes 0x1b89a0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/matrix_from_axes.c)).
  * The three axes become the right, up and at
  * rows; the w column zero and pos_w 1.0; the position is left as it was. */
 #include "maths.h"

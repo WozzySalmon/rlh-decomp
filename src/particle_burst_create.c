@@ -1,4 +1,6 @@
-/* particle_burst_create 0x1bced0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, burst_ring_next and burst_alt_next declared OWN (the original reaches them gp-relative, so they are this file's own), and the two flag-byte stores written locked then unknown_94 to come out in the original's order).
+/* particle_burst_create 0x1bced0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, burst_ring_next
+ * and burst_alt_next declared OWN (the original reaches them gp-relative, so they are this file's own), and the
+ * two flag-byte stores written locked then unknown_94 to come out in the original's order).
  * Allocates a burst of `count` particles
  * (particle_burst_alloc with the two floats and no extra arguments), puts
  * its particles in the second 128-entry ring instead of the main one

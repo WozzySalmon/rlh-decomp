@@ -1,4 +1,8 @@
-/* collision_segment_closest 0x1a32f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dot product reads the segment's vector from b and a again (not dx, dz), and the original's three XzPoint stack structs (result, t times the direction, the direction's copy) are locals). The point of the x/z segment a-b nearest p, clamped to the ends, into *out; returns the fraction along a-b before clamping (0 for a degenerate segment, whose point is a; verified). */
+/* collision_segment_closest 0x1a32f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * dot product reads the segment's vector from b and a again (not dx, dz), and the original's three XzPoint stack
+ * structs (result, t times the direction, the direction's copy) are locals).
+ * The point of the x/z segment a-b nearest p, clamped to the ends, into *out; returns the fraction along a-b
+ * before clamping (0 for a degenerate segment, whose point is a; verified). */
 #include "collision.h"
 #include "system.h"
 

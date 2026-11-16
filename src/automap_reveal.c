@@ -1,4 +1,6 @@
-/* automap_reveal 0x165998: byte for byte the original's (match_check.py: MATCH, 2026-11-14, a local RwV3d centre keeps the map position in the frame, the type letter is a signed char in a switch (the original's jump table), and each case reads the part back through a pointer to its slot in the parts array).
+/* automap_reveal 0x165998: byte for byte the original's (match_check.py: MATCH, 2026-11-14, a local RwV3d centre
+ * keeps the map position in the frame, the type letter is a signed char in a switch (the original's jump table),
+ * and each case reads the part back through a pointer to its slot in the parts array).
  * Marks as explored the vertices of the player's
  * room's parts: for a part of type D/H (radius) the vertices within 6 units
  * of (x - 255, 255 - z); for type R the whole part (verified).

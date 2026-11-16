@@ -1,4 +1,12 @@
-/* creature_ambush_pose 0x11a2c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind data base (ACTOR_DATA) is built once and the creature's AI record is read off it before the state test, the pose switch lists its cases 0,1,2,3,default, the heading copy puts the x load in each arm of the attach test, the scale 5.0 is a named local loaded after the heading copy, the three temporaries are declared result, offset, heading, and the result is built in locals; two compiler nudges: an empty asm with a memory clobber after the heading copy (the original reloads it from its stack slot) and a $f1 pin for the heading's x). The creature idles and takes the pose its ambush point asks for (state 0x21, 0x22 or 0x23; random for pose 0; state 0xd for a bad pose; 0x22 becomes 0x21 unless its AI info has flag 0x20), then its move target is the point's spot, or five units behind its own position along its heading. */
+/* creature_ambush_pose 0x11a2c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind
+ * data base (ACTOR_DATA) is built once and the creature's AI record is read off it before the state test, the pose
+ * switch lists its cases 0,1,2,3,default, the heading copy puts the x load in each arm of the attach test, the
+ * scale 5.0 is a named local loaded after the heading copy, the three temporaries are declared result, offset,
+ * heading, and the result is built in locals; two compiler nudges: an empty asm with a memory clobber after the
+ * heading copy (the original reloads it from its stack slot) and a $f1 pin for the heading's x).
+ * The creature idles and takes the pose its ambush point asks for (state 0x21, 0x22 or 0x23; random for pose 0;
+ * state 0xd for a bad pose; 0x22 becomes 0x21 unless its AI info has flag 0x20), then its move target is the
+ * point's spot, or five units behind its own position along its heading. */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"

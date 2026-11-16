@@ -1,4 +1,6 @@
-/* hive_release_swarm 0x144e48: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 179 words, original 179; in the member-add the `addiu count+1` and `addu` of the slot address are in the other order, and the two have swapped places)
+/* hive_release_swarm 0x144e48: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 179 words, original 179;
+ * in the member-add the `addiu count+1` and `addu` of the slot address are in the other order, and the two have
+ * swapped places)
  * Releases one swarm member from a hive (verified from the disassembly; roles inferred). It fills a 0x40-byte
  * record (model 712, type 63, the hive, a random orbit angle and +-25 step, a speed of 1/12, and the call's
  * arguments), makes the actor (kind 8, type 63) at the hive's position lifted by `b`, owned by the hive, gives

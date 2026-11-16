@@ -1,4 +1,5 @@
-/* state_leave 0x1b6c38: byte for byte the original's (match_check.py: MATCH, 2026-11-08). Tears down the current game state when leaving it (verified from the disassembly; names inferred):
+/* state_leave 0x1b6c38: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * Tears down the current game state when leaving it (verified from the disassembly; names inferred):
  * hides the controlled player's held weapon (sets flag 8 on it and forgets it), stores the level's persistent data for the state being
  * left and the one asked for, runs the state's leave callback (row +0x24), then frees the sound, effects, screens, lights, actors,
  * portals, inventory animations and strings. When a save is loading (mode 3 or 4) it only unloads the world sections 29 down to 0 and

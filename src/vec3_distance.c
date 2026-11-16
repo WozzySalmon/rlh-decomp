@@ -1,4 +1,5 @@
-/* vec3_distance 0x1e1f60: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted). The distance between two points. */
+/* vec3_distance 0x1e1f60: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
+ * The distance between two points. */
 #include "maths.h"
 
 float vec3_distance(RwV3d *a, RwV3d *b)

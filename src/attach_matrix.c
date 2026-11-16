@@ -1,4 +1,6 @@
-/* attach_matrix 0x192418: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two mode arms each read the parent's attachment record into one variable that feeds both the test and the path_point_position argument, and the 64-byte copy goes through an 8-aligned twin of RwMatrix (ld/sd pairs)).
+/* attach_matrix 0x192418: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two mode arms
+ * each read the parent's attachment record into one variable that feeds both the test and the path_point_position
+ * argument, and the 64-byte copy goes through an 8-aligned twin of RwMatrix (ld/sd pairs)).
  * Refreshes an attachment's cached parent matrix:
  * the parent's joint (mode 1), else the parent's own matrix (mode 2),
  * else the identity. The two modes each pick the parent's matrix through

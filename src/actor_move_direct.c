@@ -1,4 +1,5 @@
-/* actor_move_direct 0x199ab8: byte for byte the original's (match_check.py: MATCH, 2026-11-08). 1 when the actor is within `distance` of the point; otherwise steps it straight toward
+/* actor_move_direct 0x199ab8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+ * 1 when the actor is within `distance` of the point; otherwise steps it straight toward
  * the point by at most its armour record's +4 speed (the distance left if that is less) and returns 0 (inferred
  * from the words; the callee actor_step_toward_point sets the velocity). */
 #include "npc.h"

@@ -1,4 +1,6 @@
-/* matanim_text_draw 0x150a00: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted). Draws the stored text overlay onto the material's texture raster, clipped to the raster, at the stored position, font and alignment. */
+/* matanim_text_draw 0x150a00: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted).
+ * Draws the stored text overlay onto the material's texture raster, clipped to the raster, at the stored position,
+ * font and alignment. */
 #include "matanim.h"
 #include "text.h"
 #include "renderware.h"

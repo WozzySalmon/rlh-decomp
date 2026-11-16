@@ -1,4 +1,7 @@
-/* collision_box_walls 0x1a5d60: places the body from its frame, then adds the walls of its box: half lengths box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6 makes it a single wall along the other axis; both under makes none; otherwise four segments round the corners (verified). */
+/* collision_box_walls 0x1a5d60: places the body from its frame, then adds the walls of its box: half lengths
+ * box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6
+ * makes it a single wall along the other axis; both under makes none; otherwise four segments round the corners
+ * (verified). */
 #include "collision.h"
 
 #define SIDE_MIN 1e-6   /* a double (verified) */

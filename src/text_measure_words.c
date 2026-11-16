@@ -1,4 +1,5 @@
-/* text_measure_words 0x1b1ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since end is set only when !measure_trailing_spaces, next = end + 1 feeds the ternary, and the measure path returns text last).
+/* text_measure_words 0x1b1ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since end is set
+ * only when !measure_trailing_spaces, next = end + 1 feeds the ternary, and the measure path returns text last).
  * Measures the word at `text` (the advances of its characters x scale, truncated each) into *width, then the
  * spaces after it (8 x scale each). With measure_trailing_spaces the spaces are added as they are passed and the
  * end of the spaces is returned; without, one space is added and the character after the word's end is returned

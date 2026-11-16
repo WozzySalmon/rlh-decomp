@@ -1,4 +1,10 @@
-/* missile_heading_lamps 0x171b60: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dim level is read as a zero-extended byte into an int before the selection test (kept inside the loop by an empty asm memory barrier, a compiler nudge), the blend value overwrites it, and one shared store writes either, so no andi). The bright level is read through a volatile byte view, as in missile_lock_lamps, which keeps its load in its own arm; the bright arm jumps past the shared store. Sets the alpha of the missile HUD's three heading lamps (missile_spinners 0 to 2): every lamp
+/* missile_heading_lamps 0x171b60: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dim
+ * level is read as a zero-extended byte into an int before the selection test (kept inside the loop by an empty
+ * asm memory barrier, a compiler nudge), the blend value overwrites it, and one shared store writes either, so no
+ * andi).
+ * The bright level is read through a volatile byte view, as in missile_lock_lamps, which keeps its load in its own
+ * arm; the bright arm jumps past the shared store. Sets the alpha of the missile HUD's three heading lamps
+ * (missile_spinners 0 to 2): every lamp
  * is dim (missile_dim_alpha) unless it is the selected one (below 4); that one is bright (missile_bright_alpha) when blend is above 1,
  * else blended from dim by `blend` (verified from the words; roles inferred). */
 #include "hud.h"

@@ -1,4 +1,5 @@
-/* particle_pipeline_create 0x152cf8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)).
+/* particle_pipeline_create 0x152cf8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the
+ * change decomp-permuter found (its comment in the code)).
  * Builds the particles' RenderWare pipeline: creates and locks a pipeline, adds the PS2 manager fragment, copies the
  * library's user clusters into this file's four (user3 and user4 get flags 0x6c00000d), unlocks, hands the clusters
  * to the node as VU code arrays in slots 5 to 8, sets the VU buffer sizes (4, 32, 10), then the node's private words

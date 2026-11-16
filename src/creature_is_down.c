@@ -1,4 +1,5 @@
-/* creature_is_down 0x116790: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change decomp-permuter found (2026-11-13; research/permuter/tries/creature_is_down.c)).
+/* creature_is_down 0x116790: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
+ * decomp-permuter found (2026-11-13; research/permuter/tries/creature_is_down.c)).
  * Whether the AI state is a hit reaction or
  * fall (0x8000008, 0x8000027, 0x1800000b). */
 #include "creature.h"

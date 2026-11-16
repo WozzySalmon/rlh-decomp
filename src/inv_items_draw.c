@@ -1,4 +1,5 @@
-/* inv_items_draw 0x176210: the items page's carousel. inventory_list_rows fills the seven entries around the cursor;
+/* inv_items_draw 0x176210: the items page's carousel. inventory_list_rows fills the seven entries around the
+ * cursor;
  * the five from rows[1] to rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale,
  * moved by the items carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its
  * neighbour's place, the centre one (i == 2) is drawn larger and eases back as the slide settles, and the entry

@@ -1,4 +1,5 @@
-/* player_try_fire 0x137be8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since batch r723: MATCH with player_fire_button_state taking the Player it is passed).
+/* player_try_fire 0x137be8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since batch r723:
+ * MATCH with player_fire_button_state taking the Player it is passed).
  * The upper-body fire step of a held button
  * (alt_fire for the alternate). Asks the weapon for its rounds (message 0x13),
  * refuses with a message box when the weapon type is disabled, then checks the

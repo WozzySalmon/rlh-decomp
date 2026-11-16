@@ -1,4 +1,6 @@
-/* ingame_menu_input 0x16bb68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the switch's journal case is written before the goals case, the layout the original has (its jump-table blocks in that order)).
+/* ingame_menu_input 0x16bb68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the switch's
+ * journal case is written before the goals case, the layout the original has (its jump-table blocks in that
+ * order)).
  * The in-game menu's input: the cheat-code entry
  * first, then the page's own input by the view's page (verified). */
 #include "ingame_menu.h"

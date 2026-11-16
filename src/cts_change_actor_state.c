@@ -1,4 +1,7 @@
-/* cts_change_actor_state 0x121298: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the switch cases are in the original's order (11, 17, 18, 2, 14, 12, 21-25, 20, 10, 46, 26, 13), the kind record is one ACTOR_DATA base for watched/field_1d0/field_1e8 (field_1d0 stored as a float), and case 17's arms 2 and 3 share one state/prev_state tail inside the state==0xe block while arm 1's follows the chain).
+/* cts_change_actor_state 0x121298: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * switch cases are in the original's order (11, 17, 18, 2, 14, 12, 21-25, 20, 10, 46, 26, 13), the kind record is
+ * one ACTOR_DATA base for watched/field_1d0/field_1e8 (field_1d0 stored as a float), and case 17's arms 2 and 3
+ * share one state/prev_state tail inside the state==0xe block while arm 1's follows the chain).
  * A script's change-state step on a creature (the command id is
  * command->command, 2..46): starts the clip and AI state that command asks for, e.g. 2 clip 0xae
  * state 0x1c; 10 floats (gravity off); 11 kills it; 12 jumps; 13 state 0x8000008; 14 watches an

@@ -1,4 +1,5 @@
-/* stream_channel_alloc 0x15c328: claims a stream (sets bit 0 of its flags): the first free one, or with a nonzero argument the first whose flags & 3 == 2; returns its index, -1 none, -4 sound not initialised. */
+/* stream_channel_alloc 0x15c328: claims a stream (sets bit 0 of its flags): the first free one, or with a nonzero
+ * argument the first whose flags & 3 == 2; returns its index, -1 none, -4 sound not initialised. */
 #include "sound.h"
 
 int stream_channel_alloc(int prefer_kind2)

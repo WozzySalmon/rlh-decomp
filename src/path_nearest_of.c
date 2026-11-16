@@ -1,4 +1,8 @@
-/* path_nearest_of 0x1cb8b8: depth-first search outward along the node links from `from` for the nearest of `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only when its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with `first` they restart. Returns the nearest candidate node found so far (0 none); *index gets its index, *distance the best distance. */
+/* path_nearest_of 0x1cb8b8: depth-first search outward along the node links from `from` for the nearest of
+ * `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only
+ * when its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with
+ * `first` they restart. Returns the nearest candidate node found so far (0 none); *index gets its index, *distance
+ * the best distance. */
 #include "path.h"
 #include "script.h"
 

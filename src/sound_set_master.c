@@ -1,4 +1,5 @@
-/* sound_set_master 0x15f3d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08, with the game's assembler).
+/* sound_set_master 0x15f3d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08, with the game's
+ * assembler).
  * Sets the master volume at once (verified: disassembly): the volume is clamped 0..1 and stored as both the
  * current master volume and the fade's end; a running fade (flag 0x20) is cancelled; the volume x 16383
  * (clamped 0..16383) is sent to both channels with sndcmd_set_master. Returns 0. Unlike the other two it

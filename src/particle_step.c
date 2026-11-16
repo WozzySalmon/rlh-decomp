@@ -1,4 +1,8 @@
-/* particle_step 0x17e208: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the flags shift and mask are split into two statements, which puts the flags in v1 and the velocity pointer in a1, and a barrier keeps the step store after v[2]). advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
+/* particle_step 0x17e208: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the flags shift
+ * and mask are split into two statements, which puts the flags in v1 and the velocity pointer in a1, and a barrier
+ * keeps the step store after v[2]).
+ * advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and
+ * gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
 #include "effect.h"
 
 void particle_step(Particle *p, float step)

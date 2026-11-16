@@ -1,4 +1,6 @@
-/* hud_weapon_draw 0x172f88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the model pointers are read as model_records[n].clump (base 0x3650c0, the offsets 0x7d00 / 0x7c40), the held weapon and its ammo through the record at +0x168).
+/* hud_weapon_draw 0x172f88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the model
+ * pointers are read as model_records[n].clump (base 0x3650c0, the offsets 0x7d00 / 0x7c40), the held weapon and
+ * its ammo through the record at +0x168).
  * Draws the held weapon on the HUD at height `y`:
  * sends it the draw message 0x24 (position and scale), prints its loaded
  * rounds in the ammo colour and draws the ammo frame and icon models

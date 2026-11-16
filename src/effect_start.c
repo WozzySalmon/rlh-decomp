@@ -1,4 +1,11 @@
-/* effect_start 0x17c480: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the found code sits inside the search loop (so its test and the handle return follow it), the actor's data block is one local (addiu t2,actor,360) and the follow slot one pointer; the actor is pinned to s2, which frees s1 for the handle). Starts the effect with this id (the level's effect table, 0x3c-byte records: name at +0, id at +8) on an actor: made with the actor's section; then either follows the actor (a free slot in the follow table at 0x41e640; none free: the effect is stopped, 0) or is placed once at the actor's matrix (or a joint's, or the attachment's), its position replaced by `position` when given, scaled when scale > 1e-6. Returns the handle, 0 when the id is unknown or it can't start. */
+/* effect_start 0x17c480: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the found code
+ * sits inside the search loop (so its test and the handle return follow it), the actor's data block is one local
+ * (addiu t2,actor,360) and the follow slot one pointer; the actor is pinned to s2, which frees s1 for the handle).
+ * Starts the effect with this id (the level's effect table, 0x3c-byte records: name at +0, id at +8) on an actor:
+ * made with the actor's section; then either follows the actor (a free slot in the follow table at 0x41e640; none
+ * free: the effect is stopped, 0) or is placed once at the actor's matrix (or a joint's, or the attachment's), its
+ * position replaced by `position` when given, scaled when scale > 1e-6. Returns the handle, 0 when the id is
+ * unknown or it can't start. */
 #include "effect.h"
 #include "path.h"
 #include "system.h"

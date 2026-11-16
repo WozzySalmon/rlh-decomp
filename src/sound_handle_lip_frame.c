@@ -1,4 +1,5 @@
-/* sound_handle_lip_frame 0x160678: marks the handle's voice as wanting a lip frame (flag 0x100), only while it is in state 6. */
+/* sound_handle_lip_frame 0x160678: marks the handle's voice as wanting a lip frame (flag 0x100), only while it is
+ * in state 6. */
 #include "sound.h"
 
 int sound_handle_lip_frame(int handle)

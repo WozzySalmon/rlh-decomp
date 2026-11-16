@@ -1,4 +1,5 @@
-/* ingame_menu_open 0x172a18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative globals declared OWN (own_fix.py)).
+/* ingame_menu_open 0x172a18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
+ * globals declared OWN (own_fix.py)).
  * Opens the in-game menu: remembers the held
  * weapon, pushes screen 9 and the opening screen 0x11, starts the black
  * tint (10 frames), plays sound 0x15b and sets the pause mode 2 (verified). */

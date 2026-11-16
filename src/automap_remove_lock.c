@@ -1,4 +1,7 @@
-/* automap_remove_lock 0x165560: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor pointer is the floor table's own member (automap_floor_table.floor: one lui+addiu base for the whole function) and automap_loaded is this file's gp-relative data (OWN)). When the automap is loaded, removes the lock at `position` from the floor's lock list if it is there. */
+/* automap_remove_lock 0x165560: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor
+ * pointer is the floor table's own member (automap_floor_table.floor: one lui+addiu base for the whole function)
+ * and automap_loaded is this file's gp-relative data (OWN)).
+ * When the automap is loaded, removes the lock at `position` from the floor's lock list if it is there. */
 #include "automap.h"
 
 OWN(0x40fbb0, int automap_loaded);   /* automap.h names it */

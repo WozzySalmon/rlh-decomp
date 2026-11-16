@@ -1,4 +1,5 @@
-/* vec3_bounce_off_plane 0x1b9778: out = v + (2 - k) n (-(n . v)): a velocity bounced off a surface normal with restitution k (verified: the normal is a1, the velocity a2). */
+/* vec3_bounce_off_plane 0x1b9778: out = v + (2 - k) n (-(n . v)): a velocity bounced off a surface normal with
+ * restitution k (verified: the normal is a1, the velocity a2). */
 #include "maths.h"
 
 RwV3d *vec3_bounce_off_plane(RwV3d *out, RwV3d *normal, RwV3d *v, float k)

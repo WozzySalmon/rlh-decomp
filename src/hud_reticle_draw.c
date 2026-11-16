@@ -1,4 +1,6 @@
-/* hud_reticle_draw 0x172590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the file declares hud_reticle_frame, hud_reticle_closed and hud_reticle_clip_started OWN, and reads x and y through the one record at 0x41dfc0 (RETICLE)).
+/* hud_reticle_draw 0x172590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the file declares
+ * hud_reticle_frame, hud_reticle_closed and hud_reticle_clip_started OWN, and reads x and y through the one record
+ * at 0x41dfc0 (RETICLE)).
  * The lock-on reticle, only when hud_reticle_set was called in the last two updates: the reticle model
  * (363) on its base matrix moved to the projected screen position, then (starting its clip, 167, the first time) its pose from the
  * closed fraction (verified from the disassembly). */

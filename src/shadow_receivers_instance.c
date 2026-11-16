@@ -1,4 +1,7 @@
-/* shadow_receivers_instance 0x155080: instance callback of the projected shadow's pipeline: selects the third shadow target's raster, copies the gathered triangles' positions (9 floats each, from 0x30-byte records) into the instance's vertex buffer, then writes the DMA packet that uploads the projection matrix, the caster's position, `at` and the strength (0x200 while shadow_strength_fixed); returns 1. */
+/* shadow_receivers_instance 0x155080: instance callback of the projected shadow's pipeline: selects the third
+ * shadow target's raster, copies the gathered triangles' positions (9 floats each, from 0x30-byte records) into
+ * the instance's vertex buffer, then writes the DMA packet that uploads the projection matrix, the caster's
+ * position, `at` and the strength (0x200 while shadow_strength_fixed); returns 1. */
 #include "shadow.h"
 
 int shadow_receivers_instance(ShadowInstance *instance)

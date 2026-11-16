@@ -1,4 +1,18 @@
-/* inv_weapons_input 0x177da8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the pressed word is read off the pad record (pad_ports[0].word_108) so its base is built once with 264 in the loads, the weapon's kind, mode_flags, ammo, capacity and slot come off one data block at ACTOR_DATA, ammo_reserve and the class slots hang off item_table's base, the reload's amount is the in-memory local initialised before the clamp, part_count's store follows part_index's, each quick-slot arm assigns the slot before its sound call, the menu view goes to inv_quick_slots_active through a function-pointer cast (the original's lw a0,0(v0)), and one shared return keeps gcse from folding the last return to 0). The weapons page's input. Without the quick-slot modifier held: Square-side bits 4 and 8 go to the map and journal pages, 0x2000 to the items page (sound 0x158); Up (0x1000) and Down (0x4000) move the centre weapon (messages 0x27 to the old and 0x28 to the new, slide +-1, sound 0x157; 2 or 3 weapons stop at the ends, 4 or more wrap); 0x20 reloads the centre weapon from the reserve (message 0x19 with the amount, sound 0x157) unless its mode_flags bit 0x4000 is set; Cross uses and equips unless the switch lock is set; 0x80 starts a combine from the weapon; 0x10 closes the menu (sound 0x15a). With the modifier held, bits 0x10, 0x80 and 0x40 put the weapon in quick slot 2, 1 or 0 (clearing the same weapon from the other slots). Returns what Cross used, else 0 (verified). */
+/* inv_weapons_input 0x177da8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the pressed word is
+ * read off the pad record (pad_ports[0].word_108) so its base is built once with 264 in the loads, the weapon's
+ * kind, mode_flags, ammo, capacity and slot come off one data block at ACTOR_DATA, ammo_reserve and the class
+ * slots hang off item_table's base, the reload's amount is the in-memory local initialised before the clamp,
+ * part_count's store follows part_index's, each quick-slot arm assigns the slot before its sound call, the menu
+ * view goes to inv_quick_slots_active through a function-pointer cast (the original's lw a0,0(v0)), and one shared
+ * return keeps gcse from folding the last return to 0).
+ * The weapons page's input. Without the quick-slot modifier held: Square-side bits 4 and 8 go to the map and
+ * journal pages, 0x2000 to the items page (sound 0x158); Up (0x1000) and Down (0x4000) move the centre weapon
+ * (messages 0x27 to the old and 0x28 to the new, slide +-1, sound 0x157; 2 or 3 weapons stop at the ends, 4 or
+ * more wrap); 0x20 reloads the centre weapon from the reserve (message 0x19 with the amount, sound 0x157) unless
+ * its mode_flags bit 0x4000 is set; Cross uses and equips unless the switch lock is set; 0x80 starts a combine
+ * from the weapon; 0x10 closes the menu (sound 0x15a). With the modifier held, bits 0x10, 0x80 and 0x40 put the
+ * weapon in quick slot 2, 1 or 0 (clearing the same weapon from the other slots). Returns what Cross used, else 0
+ * (verified). */
 #include "inventory_menu.h"
 #include "gameplay.h"
 #include "input.h"

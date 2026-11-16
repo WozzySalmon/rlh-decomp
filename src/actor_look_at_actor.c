@@ -1,4 +1,13 @@
-/* actor_look_at_actor 0x19a518: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the direction is normalised in place through a helper that fills its aligned block through a pointer register, the forward axis is copied by a macro that reads the axis x inside each arm of the attach test and reads the copy back from the stack, from.x is pinned to f2 and the axis x to f1, and the turn-clip word is read inside the test rather than before it). Turns the actor to face another. The directions are flat (y zeroed) between the two body-centre points (message 0x7e). Facing within 0.999 of exactly returns 1 after starting the idle clip; otherwise, when the facing is outside the `degrees` tolerance or a turn clip (0x11 / 0x12) is playing, turns toward the target (actor_close_in_on_target mode 0) and returns 1 (idling) once that turn reaches it; else 0. (verified from the disassembly; the roles are inferred) */
+/* actor_look_at_actor 0x19a518: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+ * direction is normalised in place through a helper that fills its aligned block through a pointer register, the
+ * forward axis is copied by a macro that reads the axis x inside each arm of the attach test and reads the copy
+ * back from the stack, from.x is pinned to f2 and the axis x to f1, and the turn-clip word is read inside the test
+ * rather than before it).
+ * Turns the actor to face another. The directions are flat (y zeroed) between the two body-centre points (message
+ * 0x7e). Facing within 0.999 of exactly returns 1 after starting the idle clip; otherwise, when the facing is
+ * outside the `degrees` tolerance or a turn clip (0x11 / 0x12) is playing, turns toward the target
+ * (actor_close_in_on_target mode 0) and returns 1 (idling) once that turn reaches it; else 0. (verified from the
+ * disassembly; the roles are inferred) */
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"

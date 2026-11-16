@@ -1,4 +1,6 @@
-/* player_lockon_move 0x13b368: the player's movement while locked on a target: faces the target, turns the lock view's direction, starts a dodge roll from the stick, or steps 0.1 along the camera-relative right stick and picks the strafe state. */
+/* player_lockon_move 0x13b368: the player's movement while locked on a target: faces the target, turns the lock
+ * view's direction, starts a dodge roll from the stick, or steps 0.1 along the camera-relative right stick and
+ * picks the strafe state. */
 #include "player.h"
 #include "input.h"
 #include "camera_actor.h"

@@ -1,4 +1,5 @@
-/* cct_setup 0x169098: copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu and cursor matrices and the rows' heights. */
+/* cct_setup 0x169098: copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu
+ * and cursor matrices and the rows' heights. */
 #include "cct.h"
 
 void cct_setup(Actor *cct)

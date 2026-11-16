@@ -1,4 +1,7 @@
-/* actor_body_shape 0x18cd10: fits the actor's collision body to its box: body +0x30/+0x34/+0x38 take the box size, +0x40.. the box centre, then size and centre are trimmed per actor kind and model group (a smaller footprint for most actors, a lower centre for kinds 9/0x36/0x18, ...) and the body's reach (+0x50) is set from the footprint. The numbers are the original's (verified from the disassembly); what each trim means is open. */
+/* actor_body_shape 0x18cd10: fits the actor's collision body to its box: body +0x30/+0x34/+0x38 take the box size,
+ * +0x40.. the box centre, then size and centre are trimmed per actor kind and model group (a smaller footprint for
+ * most actors, a lower centre for kinds 9/0x36/0x18, ...) and the body's reach (+0x50) is set from the footprint.
+ * The numbers are the original's (verified from the disassembly); what each trim means is open. */
 #include "body.h"
 
 /* The length of v taken on VU0 as the original does here: lqc2, vmul, vaddy/vaddz, vsqrt (verified). */

@@ -1,4 +1,9 @@
-/* vermin_explode 0x141f08: a vermin (or a type 0x3d actor) goes off. It spawns an explosion (type 0x3d: a big one of damage 400, near 7, falloff 20, radius 5; otherwise size `scale`, radius 2 x scale, falloff 5, the vermin's bounding radius as the blast's size), sets flag 0x80 and sends hit message 10 (hit type 4) to every actor of filter 3 within the radius that has a clear line (height clamped into the actor's): the full damage within the near distance, less (distance - near) x falloff beyond it, nothing at or under 0. (verified from the disassembly)
+/* vermin_explode 0x141f08: a vermin (or a type 0x3d actor) goes off. It spawns an explosion (type 0x3d: a big one
+ * of damage 400, near 7, falloff 20, radius 5; otherwise size `scale`, radius 2 x scale, falloff 5, the vermin's
+ * bounding radius as the blast's size), sets flag 0x80 and sends hit message 10 (hit type 4) to every actor of
+ * filter 3 within the radius that has a clear line (height clamped into the actor's): the full damage within the
+ * near distance, less (distance - near) x falloff beyond it, nothing at or under 0. (verified from the
+ * disassembly)
  *
  * explosion_spawn's actor copies 256 bytes of explosion_spawn's own frame, which holds the callee-saved registers
  * this function has at the call: they are pinned to the original's (s0 and s8 the damage, s3 the vermin, s5 / s6 /

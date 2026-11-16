@@ -1,4 +1,6 @@
-/* effect_depth_sort 0x17d468: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the camera vector is negated by a copy loop and one vmulx, the effect matrix loads once per effect, the flag test is a 64-bit load, the saved word and res share a memory local, and sorted is read as an int).
+/* effect_depth_sort 0x17d468: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the camera
+ * vector is negated by a copy loop and one vmulx, the effect matrix loads once per effect, the flag test is a
+ * 64-bit load, the saved word and res share a memory local, and sorted is read as an int).
  * For the effects from `first` on (along the active list, or the other chain when walk_other), moves each particle
  * into view space on VU0 (the effect's matrix and scale when its flag bit 0 is set), takes its depth along the
  * camera's at vector, and lists those with depth >= threshold in effect_system.sorted (depth, particle), marking

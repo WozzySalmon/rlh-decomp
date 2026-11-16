@@ -1,4 +1,5 @@
-/* collision_sheet_walls 0x1a60d8: places the body from its frame, then adds one wall segment from pos - half_size to pos + half_size (x and z), kind +0x154, between pos.y and pos.y + step (verified). */
+/* collision_sheet_walls 0x1a60d8: places the body from its frame, then adds one wall segment from pos - half_size
+ * to pos + half_size (x and z), kind +0x154, between pos.y and pos.y + step (verified). */
 #include "collision.h"
 
 void collision_sheet_walls(Body *b)

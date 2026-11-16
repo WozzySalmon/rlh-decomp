@@ -1,4 +1,6 @@
-/* actor_tick 0x18e0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the tint branch stores the new amount before clamping it, into a limit local and a result local, and three pinned locals give the original's float registers ($f0 amount, $f1 rate) and the veto flag's $v0).
+/* actor_tick 0x18e0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the tint branch
+ * stores the new amount before clamping it, into a limit local and a result local, and three pinned locals give
+ * the original's float registers ($f0 amount, $f1 rate) and the veto flag's $v0).
  * One update of an actor: message 0x7b may veto it,
  * then the timers, the kind's hooks and update function, the animation,
  * the move, message 0x43 for characters, its attached children and the

@@ -1,4 +1,8 @@
-/* sound_iop_report_handler 0x15b038: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 365 words, original 365; the word indices, the buffer's address and the loops are the original's now (each word read at its byte offset, ((i) << 2), not as an int index; one counter for the three small loops); what differs is register allocation - the original keeps the report loop's word in t2 and its channel in t7, ours t7 and t5 - and the scheduling of the report loop's body and the final block's loads).
+/* sound_iop_report_handler 0x15b038: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 365 words,
+ * original 365; the word indices, the buffer's address and the loops are the original's now (each word read at its
+ * byte offset, ((i) << 2), not as an int index; one counter for the three small loops); what differs is register
+ * allocation - the original keeps the report loop's word in t2 and its channel in t7, ours t7 and t5 - and the
+ * scheduling of the report loop's body and the final block's loads).
  * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
  * [0] the number of channel reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
  * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0 and voice->stream

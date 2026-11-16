@@ -1,4 +1,7 @@
-/* scout_pod_offset 0x12b6b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two vector clears are chained assignments ($f4 gets the float zero and each store is a swc1) where three separate 0.0f statements fold to integer sw zero). For pod slot 0 to 3, the pod's offset from its joint and its rotation in degrees (zeros for any other slot). */
+/* scout_pod_offset 0x12b6b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two vector
+ * clears are chained assignments ($f4 gets the float zero and each store is a swc1) where three separate 0.0f
+ * statements fold to integer sw zero).
+ * For pod slot 0 to 3, the pod's offset from its joint and its rotation in degrees (zeros for any other slot). */
 #include "scout.h"
 
 void scout_pod_offset(int slot, RwV3d *offset, RwV3d *rotation)

@@ -1,4 +1,5 @@
-/* screen36_draw 0x17b1d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the group's clump is read through model_records, the offset the original's code shows).
+/* screen36_draw 0x17b1d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the group's clump is
+ * read through model_records, the offset the original's code shows).
  * Draws the message box (shared by screens 0x24
  * and 0x25): runs its draw callback if it has one, the box model (group
  * 323), then, while the box is active, its text in the clip x 285-538

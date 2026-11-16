@@ -1,4 +1,6 @@
-/* ring_fx_update 0x1d19e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the loop counts down over the slots with the bit shifted and the slot pointer stepped, and an empty compiler barrier before the call keeps GCC 2.9's first scheduler from hoisting the two updates and the call's argument move above the test).
+/* ring_fx_update 0x1d19e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the loop counts
+ * down over the slots with the bit shifted and the slot pointer stepped, and an empty compiler barrier before the
+ * call keeps GCC 2.9's first scheduler from hoisting the two updates and the call's argument move above the test).
  * Advances each active ring-effect slot (mask bit set) by one step: the loop counts down over the four
  * slots, shifting the mask bit and stepping the slot pointer. The empty asm inside the `if` writes no
  * instruction; it is a compiler barrier, and without it the scheduler moves the loop's two updates and the

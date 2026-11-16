@@ -1,4 +1,6 @@
-/* sway_build_spline 0x19ef40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change decomp-permuter found (its comment in the code)). for `count` vertices builds a table of the distinct positions (two positions are the
+/* sway_build_spline 0x19ef40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
+ * decomp-permuter found (its comment in the code)).
+ * for `count` vertices builds a table of the distinct positions (two positions are the
  * same when every component differs by under 1e-6) and a remap from each vertex to the first vertex that has its
  * position; welded vertices then move together (verified from the words; the name is the export's, roles inferred).
  * The found flag is cleared at the top of the inner loop as well as before it: the original does that (verified,

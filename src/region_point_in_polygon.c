@@ -1,4 +1,6 @@
-/* region_point_in_polygon 0x1b9588: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the numerator is a local computed before the zero test, i = next at the loop bottom keeps points[i*2] indexed rather than a walking pointer, and three register pins for the crossing count, 1/denom and second*inv).
+/* region_point_in_polygon 0x1b9588: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the numerator
+ * is a local computed before the zero test, i = next at the loop bottom keeps points[i*2] indexed rather than a
+ * walking pointer, and three register pins for the crossing count, 1/denom and second*inv).
  * crossing-number test of (x, z) against a
  * polygon of `count` (x, z) pairs: a ray of length 100000 - z from the
  * point is intersected with each edge by Cramer's rule; an odd number of crossings

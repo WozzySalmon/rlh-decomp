@@ -1,4 +1,5 @@
-/* path_find_route 0x1cb1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since path_distance_far is AT_ABS and the VU0 distance is two file-local copies, batch r674).
+/* path_find_route 0x1cb1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since
+ * path_distance_far is AT_ABS and the VU0 distance is two file-local copies, batch r674).
  * Finds the next node to head for on a route
  * from `from` to `to` over the path graph, depth first with `from`'s
  * flag bit 0 marking visited. A neighbour qualifies if unvisited, in

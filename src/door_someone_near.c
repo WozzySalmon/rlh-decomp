@@ -1,4 +1,6 @@
-/* door_someone_near 0x12a398: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the radius guard wraps the loop with one return 0, and inside it the person check is if (!requested) { if (kind == PLAYER) return 0; } return 1;, one shared return 1 reached by the word-10 test, so no if-conversion).
+/* door_someone_near 0x12a398: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the radius
+ * guard wraps the loop with one return 0, and inside it the person check is if (!requested) { if (kind == PLAYER)
+ * return 0; } return 1;, one shared return 1 reached by the word-10 test, so no if-conversion).
  * Whether an actor within the door's reach (word 11) of its spawn position
  * should open it: any non-player when the door is automatic (word 16), the
  * player when word 17 is set, otherwise a player, NPC or type 0x1c actor

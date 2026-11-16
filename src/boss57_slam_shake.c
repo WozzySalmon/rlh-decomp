@@ -1,4 +1,7 @@
-/* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the distance's operands go into one aligned float[8] through a pinned pointer, a/b and the eye/delta share frame slots through block scopes (the hit record sits in a's slot), and the root, the falloff squared, the 1.0 and the squared x distance are pinned to the original's float registers).
+/* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * distance's operands go into one aligned float[8] through a pinned pointer, a/b and the eye/delta share frame
+ * slots through block scopes (the hit record sits in a's slot), and the root, the falloff squared, the 1.0 and the
+ * squared x distance are pinned to the original's float registers).
  * Boss 0x57's ground slam at `slam`. If
  * `target_pos` is within `radius` of it (3D), the controlled actor takes a
  * hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.

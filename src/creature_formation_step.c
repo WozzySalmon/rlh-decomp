@@ -1,4 +1,19 @@
-/* creature_formation_step 0x123500: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0 helper is a plain block (a do-while loop 8-aligned the label after it), the forward vector is reloaded from its stack copy (a memory-barrier nudge), and three register nudges: the second VU0 operand address pinned to s4, the armour pointer to v0, the forward vector's first float to f1). The per-update step of a formation follower (verified from the words; names inferred). With no formation (index negative), no leader, or itself the leader, it takes state 13. Otherwise it reads the leader's alert level, asks formation_offsets for the squad and spacing (spacing halved), and when the leader is in state 0x8000001 or 0x38000025, or came from 0x38000025, attacks the leader's target and stops. Else it takes its slot position in the formation (formation_slot_position; its own position stays when it has none) and walks to it (path_step_walk, at alert level 0) or runs to it (path_step_run, radius the spacing). With a move target set (y above -1000) it changes the formation's speed limit by (distance now - distance before + run speed) / run speed, the distances to the slot taken on VU0 from the previous position (+0xe0) and from the current one. When the step returned nonzero at alert 0 it turns toward its own position plus the leader's forward vector; once the turn is done it plays clip 1 (mode 17) or, when clip 1 already plays with nothing watched, an idle fidget (mode 18). The move target ends as the slot position. The block at +0x168 is addressed through one base register (formation index +0xc8, watched actor +0x70), as the original does. */
+/* creature_formation_step 0x123500: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
+ * helper is a plain block (a do-while loop 8-aligned the label after it), the forward vector is reloaded from its
+ * stack copy (a memory-barrier nudge), and three register nudges: the second VU0 operand address pinned to s4, the
+ * armour pointer to v0, the forward vector's first float to f1).
+ * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
+ * negative), no leader, or itself the leader, it takes state 13. Otherwise it reads the leader's alert level, asks
+ * formation_offsets for the squad and spacing (spacing halved), and when the leader is in state 0x8000001 or
+ * 0x38000025, or came from 0x38000025, attacks the leader's target and stops. Else it takes its slot position in
+ * the formation (formation_slot_position; its own position stays when it has none) and walks to it
+ * (path_step_walk, at alert level 0) or runs to it (path_step_run, radius the spacing). With a move target set (y
+ * above -1000) it changes the formation's speed limit by (distance now - distance before + run speed) / run speed,
+ * the distances to the slot taken on VU0 from the previous position (+0xe0) and from the current one. When the
+ * step returned nonzero at alert 0 it turns toward its own position plus the leader's forward vector; once the
+ * turn is done it plays clip 1 (mode 17) or, when clip 1 already plays with nothing watched, an idle fidget (mode
+ * 18). The move target ends as the slot position. The block at +0x168 is addressed through one base register
+ * (formation index +0xc8, watched actor +0x70), as the original does. */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"

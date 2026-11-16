@@ -1,4 +1,5 @@
-/* shield_update 0x130098: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a $2 pin on the flags2 or-value (nudge) gives the original's v0/v1 split).
+/* shield_update 0x130098: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a $2 pin on the
+ * flags2 or-value (nudge) gives the original's v0/v1 split).
  * Per-frame update of a shield actor (verified: disassembly; roles inferred from the port's note). On the first update
  * (flag 2) it finds its owner by the declared index in data +0x14 (-1: none) into data +0x38 and attaches a shield effect to
  * the owner's first atomic. With no owner it deletes itself. Otherwise it asks the owner for its position (message 126),

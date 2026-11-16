@@ -1,4 +1,5 @@
-/* path_spline_walk 0x193c78: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the point is copied float by float and wrapped is set after the call (so it is not kept in a saved register across it)).
+/* path_spline_walk 0x193c78: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the point is
+ * copied float by float and wrapped is set after the call (so it is not kept in a saved register across it)).
  * The point at `*time` seconds into segment
  * `*index` of camera spline `spline`, then steps the time on by 1/30 and
  * the index at a segment's end. Returns 0 when the walk wrapped past the

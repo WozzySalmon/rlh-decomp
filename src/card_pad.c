@@ -1,4 +1,7 @@
-/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 201 words, original 197; a first translation only, written with gotos from the original's block order: the register assignment differs from the first instruction (the original keeps the "Filler" address in s7 across the calls), and the failure handlers' blocks are not in the original's order).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 201 words, original 197; a first
+ * translation only, written with gotos from the original's block order: the register assignment differs from the
+ * first instruction (the original keeps the "Filler" address in s7 across the calls), and the failure handlers'
+ * blocks are not in the original's order).
  *
  * Pads the save `name` (port `port`) with a "Filler" file of 0xff bytes until the card's free clusters are used up: returns 0 when fewer than
  * 2 clusters would be left to fill; otherwise makes the file (a first 1024 bytes), then writes (free - used) / 24 chunks of 0x6000 bytes at the end of the file

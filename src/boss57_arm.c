@@ -1,4 +1,7 @@
-/* boss57_arm 0x108030: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Boss 0x57 makes the gun-fire actor (kind 12, 306) it fires with, at its attach point (or its own position and axes), with damage 75 and fire setting 127, keeps it in boss57_weapon and makes itself its owner (verified: the stores and calls). */
+/* boss57_arm 0x108030: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * Boss 0x57 makes the gun-fire actor (kind 12, 306) it fires with, at its attach point (or its own position and
+ * axes), with damage 75 and fire setting 127, keeps it in boss57_weapon and makes itself its owner (verified: the
+ * stores and calls). */
 #include "creature_update.h"
 #include "system.h"
 

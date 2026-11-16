@@ -1,4 +1,7 @@
-/* wave_draw 0x1864c8: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 190 words, original 190; the ring pointer and the wave-system address swap callee-saved registers (s1/s2) because our compile hoists the address add to the top of the loop where the original has it in the call's delay slot, and some float registers and the order of the three scale stores differ).
+/* wave_draw 0x1864c8: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 190 words, original 190; the ring
+ * pointer and the wave-system address swap callee-saved registers (s1/s2) because our compile hoists the address
+ * add to the top of the loop where the original has it in the call's delay slot, and some float registers and the
+ * order of the three scale stores differ).
  * Draws one expanding shockwave ring as a run of copies of the ring-wave model, from w = 1 down to 0 in steps of 1/steps (shrunk by the decay factor each copy): each copy's colour has its alpha lerped between the start and end values and faded by the ring's progress (clamped 0..255, grey 0x808080), its scale lerped between the start and end values, grown with progress and wobbled by the sine table, and its position moved from the ring's position toward the ring's local point (0, -offset, 0) (verified words; roles inferred). */
 #include "bolt.h"
 #include "maths.h"

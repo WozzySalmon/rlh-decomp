@@ -1,4 +1,6 @@
-/* creature_delete 0x11ec38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the four fields read off the +0x168 data block's base built once into s1, and the weapon in a local assigned after the vermin release so it stays in a0).
+/* creature_delete 0x11ec38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the four fields read
+ * off the +0x168 data block's base built once into s1, and the weapon in a local assigned after the vermin release
+ * so it stays in a0).
  * Tears a creature down: releases a vermin group (type 0x1f), deletes
  * the weapon it holds, leaves its formation, spawns its death effect, clears its partner's word
  * in state 0x4000007, extinguishes its fire and gives back the live-creature count (verified: it

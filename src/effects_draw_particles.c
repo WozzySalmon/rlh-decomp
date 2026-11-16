@@ -1,4 +1,10 @@
-/* effects_draw_particles 0x17db78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the used-bit loops keep the texture table's base load inside the loop (an empty asm memory barrier stops GCC hoisting it; the bitfield reading does not), the texture loop reads the element through a pointer local so its address adds base plus offset, and the mask as a signed -2 gives addiu where an unsigned view builds lui+ori). Draws `count` of the depth-sorted particles from `first` on: sets the render states for particles (saving the old), clears the "used" bit of every texture, sets it for those the particles use, binds each used texture's raster in turn, submits the batch through the particle pipeline, and restores the states (verified). */
+/* effects_draw_particles 0x17db78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * used-bit loops keep the texture table's base load inside the loop (an empty asm memory barrier stops GCC
+ * hoisting it; the bitfield reading does not), the texture loop reads the element through a pointer local so its
+ * address adds base plus offset, and the mask as a signed -2 gives addiu where an unsigned view builds lui+ori).
+ * Draws `count` of the depth-sorted particles from `first` on: sets the render states for particles (saving the
+ * old), clears the "used" bit of every texture, sets it for those the particles use, binds each used texture's
+ * raster in turn, submits the batch through the particle pipeline, and restores the states (verified). */
 #include "effect.h"
 #include "renderware.h"
 

@@ -1,4 +1,16 @@
-/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 139 words, original 137; every word from the record's f54 on is the original's, in order, and the head's two flag tests match; left: the callee-saved pair is swapped (the original keeps `out` in s1 and the record pointer r in s2, ours the other way), which moves the a0 copy and r's `addiu` in the prologue and the argument setup of actor_send_message; and ours reloads n.y and n.z from the stack in the +w block (two extra words). The record pointer's live range is one word short of out's in the compiler's register priority (5 refs / 114 words against 4 / 91: out needs 113 or r 92 to win s1)). The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54, normalises the sum, turns the projectile to it with weapon_orient_to_direction when flag 0x100 is set, and writes the step (that direction x speed / 30) to `out`. Returns `out` (verified from the words; the roles inferred). `fwd.x` is set inside both arms: that is what makes the original's per-arm x load. */
+/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 139 words, original
+ * 137; every word from the record's f54 on is the original's, in order, and the head's two flag tests match; left:
+ * the callee-saved pair is swapped (the original keeps `out` in s1 and the record pointer r in s2, ours the other
+ * way), which moves the a0 copy and r's `addiu` in the prologue and the argument setup of actor_send_message; and
+ * ours reloads n.y and n.z from the stack in the +w block (two extra words). The record pointer's live range is
+ * one word short of out's in the compiler's register priority (5 refs / 114 words against 4 / 91: out needs 113 or
+ * r 92 to win s1)).
+ * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
+ * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
+ * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
+ * normalises the sum, turns the projectile to it with weapon_orient_to_direction when flag 0x100 is set, and
+ * writes the step (that direction x speed / 30) to `out`. Returns `out` (verified from the words; the roles
+ * inferred). `fwd.x` is set inside both arms: that is what makes the original's per-arm x load. */
 #include "ammo.h"
 #include "attach.h"
 #include "maths.h"

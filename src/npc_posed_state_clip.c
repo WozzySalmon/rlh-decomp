@@ -1,4 +1,5 @@
-/* npc_posed_state_clip 0x132398: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the clip is a register variable pinned to $2).
+/* npc_posed_state_clip 0x132398: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the clip
+ * is a register variable pinned to $2).
  * The clip of a posed state: 0x27 -> 0x68, 0x28 -> 0x6a, 0x22 -> 0xb6, 0x1f -> 0x69, any other 1.
  * The clip is a register variable pinned to $2, the return register, as the original computes it: with a plain
  * local the compiler put it in a1 and copied it to $2 at the end, where the original materialises both the 0xb6 and

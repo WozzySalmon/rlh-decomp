@@ -1,4 +1,5 @@
-/* card_read_save_file 0x1af800: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Reading the result
+/* card_read_save_file 0x1af800: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
+ * Reading the result
  * into `result` before the if/else (not `result = 0` and a `!=` test) is what defeats GCC's conditional move: the
  * original keeps the card in s1 and the name in s0, and sets the result in the branch's delay slot
  * (`beq v0,s3; daddu s4,zero,zero; addiu s4,zero,-5`).

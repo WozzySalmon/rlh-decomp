@@ -1,4 +1,7 @@
-/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 342 words differ, ours 315 words, original 375; the original composes the model's joint matrix with the actor's through RwV3d temporaries (three scaled copies of a matrix row stored to the stack, then added) that a flat expression does not give; the effect calls, bones and handles follow the original's order).
+/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 342 words differ, ours 315 words, original 375; the
+ * original composes the model's joint matrix with the actor's through RwV3d temporaries (three scaled copies of a
+ * matrix row stored to the stack, then added) that a flat expression does not give; the effect calls, bones and
+ * handles follow the original's order).
  * Keeps the BFG's looping glow effects on its model bones: poses the model (the actor's matrix, or its attached
  * point's, through the model's joint matrix, set on the clump's frame), then keeps the glow effect (+0x90 of the data)
  * on bone 3, sized 0.1 + 0.6 x charge, starting it when it has none; and while the overcharge is above 0 keeps the

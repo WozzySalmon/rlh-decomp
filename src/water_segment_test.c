@@ -1,4 +1,5 @@
-/* water_segment_test 0x1e6bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a shared fail label before the body, the grid as (water_grids + i)->field, and the plane centre in a block of its own).
+/* water_segment_test 0x1e6bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a shared
+ * fail label before the body, the grid as (water_grids + i)->field, and the plane centre in a block of its own).
  * Tests the segment from -> to against a water actor (kind 0x18, not down): a cylinder (grid shape 1) by water_cylinder_segment_hit, else the grid's plane by water_plane_segment_hit limited to its rectangle (the hit's offset from the actor, projected on two sides, within 0..1). Writes the hit; 1 on a hit.
  *
  * The shapes the original's code fixes: every failure jumps to one `fail:` label just before the body, where the

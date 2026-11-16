@@ -1,4 +1,9 @@
-/* spawn_closest_message 0x1049b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two message cases are one chain whose one, zero and common blocks are shared gotos (the compiler forks the shared zero store into the branch delays), the last actor is read once into a local, and the 0x12 loop hoists d->list). 0x12 passes the message on to each listed actor and answers handled when mode is set; 0x72 asks "is it done spawning" (no spawns left, or its last one is dead); others go to the common handler. The one and zero blocks are shared by the arms of each chain, so every arm jumps to them. */
+/* spawn_closest_message 0x1049b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two
+ * message cases are one chain whose one, zero and common blocks are shared gotos (the compiler forks the shared
+ * zero store into the branch delays), the last actor is read once into a local, and the 0x12 loop hoists d->list).
+ * 0x12 passes the message on to each listed actor and answers handled when mode is set; 0x72 asks "is it done
+ * spawning" (no spawns left, or its last one is dead); others go to the common handler. The one and zero blocks
+ * are shared by the arms of each chain, so every arm jumps to them. */
 #include "spawner.h"
 
 int spawn_closest_message(Actor *actor, int a1, int message, int *data, int *reply)
