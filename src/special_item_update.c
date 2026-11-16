@@ -12,8 +12,8 @@ void special_item_update(Actor *actor)
 {
     SpecialItemData *s = (SpecialItemData *)(ACTOR_DATA(actor));
 
-    /* The original reads the template id off this base, at +0x0c (actor +0x174, inventory.h), not Actor.type. */
-    if (((int *)s)[3] == 0x117 && s->on) {
+    /* The original reads the template type off this base, at +0x0c (actor +0x174, inventory.h), not Actor.type. */
+    if (s->template_type == 0x117 && s->on) {
         Actor *holder = actor->attach ? ((Actor **)actor->attach)[4] : 0;
 
         if (holder) {

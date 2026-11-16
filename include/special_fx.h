@@ -37,7 +37,7 @@ void special_fx_slot_release(SpecialFxEntry *data);   /* 0x1c2ba0: frees the slo
 /* Batch 44 of the matching run: the special-fx actor (kind 0x4d). Its data (actor +0x168) is the 0x44-byte record special_fx_spawn builds on its stack and hands to actor_create (verified: offsets from the words; roles inferred). */
 typedef struct SpecialFxData {
     int model;                   /* +0x00 the model group special_fx_spawn gives actor_change_model (its second argument; verified) */
-    int unknown_04;              /* +0x04 -1 at spawn (verified; role open) */
+    int world_section;           /* +0x04 the actor's world section word (actor.h's ACTOR_WORLD_SECTION, actor +0x16c); -1 at spawn (verified: the spawn's store, and actor_integrate sets it once placed) */
     int unknown_08;              /* +0x08 0 at spawn (open) */
     int unknown_0c;              /* +0x0c 0 at spawn (open) */
     char unknown_10[0x04];

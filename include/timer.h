@@ -17,9 +17,13 @@ typedef struct TimerData {
     char unknown_00[0x14];
     int trigger_a;               /* +0x14 must be set or the timer goes idle (verified: timer_update) */
     int trigger_b;               /* +0x18 likewise; also cleared when finished (verified) */
-    char unknown_1c[0x04];
+    int output_set;              /* +0x1c the trigger the shared script-entity update sets when it fires (verified: scriptent_update_common reads it as ScriptEntData.output_set) */
     int trigger_c;               /* +0x20 must be clear (verified: timer_update) */
-    char unknown_24[0x14];
+    int output_clear;            /* +0x24 the trigger that same update clears (verified: ScriptEntData.output_clear) */
+    float range;                 /* +0x28 the player must be this near to fire it; 0 anywhere (verified: ScriptEntData.range) */
+    int needs_use;               /* +0x2c nonzero: only a use message fires it (verified: ScriptEntData.needs_use) */
+    int user_type;               /* +0x30 the actor type that may use it (verified: ScriptEntData.user_type) */
+    unsigned int cone;           /* +0x34 its use view cone, degrees (verified: ScriptEntData.cone) */
     int trigger_out;             /* +0x38 set when the timer fires (verified: timer_expire) */
     int movie;                   /* +0x3c index in the movie name list; 0 none (inferred) */
     char unknown_40[0x04];

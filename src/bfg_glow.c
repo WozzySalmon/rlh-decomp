@@ -13,8 +13,6 @@
 #include "attach.h"
 #include "renderware.h"
 
-#define CONTAINER_WORD(off) (*(int *)(ACTOR_DATA(effect_container) + (off)))
-
 void bfg_glow(Actor *actor)
 {
     BfgData *d = BFG(actor);
@@ -49,7 +47,7 @@ void bfg_glow(Actor *actor)
             frame_world_position(frame, &pos);
             handle = d->glow_effect;
             if (handle == -1) {
-                d->glow_effect = effect_start(actor, CONTAINER_WORD(56), 0.1f, &pos, 0, 0);
+                d->glow_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &pos, 0, 0);
             } else {
                 mat = &pose;
                 if (actor->attach)
@@ -69,7 +67,7 @@ void bfg_glow(Actor *actor)
                 handle = d->overcharge_effect;
                 if (handle == -1) {
                     if (effect_container)
-                        d->overcharge_effect = effect_start(actor, CONTAINER_WORD(56), 0.1f, &pos, 0, 0);
+                        d->overcharge_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &pos, 0, 0);
                 } else {
                     mat = &pose;
                     if (actor->attach)

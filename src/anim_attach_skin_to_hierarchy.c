@@ -29,7 +29,7 @@ void anim_attach_skin_to_hierarchy(void *atomic, Hierarchy *hierarchy, void *fra
         RpHAnimFrameSetHierarchy(frame, rec->live);
         rw_hanim_hierarchy_bind_frames(rec->live);
         RpHAnimFrameSetHierarchy(frame, hierarchy);
-        rec->live->unknown_34 = hierarchy->unknown_34;
+        rec->live->frame = hierarchy->frame;
     }
     rec->upper = 0;
 }

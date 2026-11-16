@@ -16,7 +16,7 @@ Actor *special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d 
 
     memset(&data, 0, sizeof(data));
     data.model = fx_a;
-    data.unknown_04 = -1;
+    data.world_section = -1;
     data.duration = scale;
     data.mode = fx_b;
     data.source = source;

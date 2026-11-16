@@ -12,7 +12,9 @@
 /* The data block of a special item, from actor +0x168. Only type 0x117 uses
  * the sound and effect fields (verified: special_item_message). */
 typedef struct SpecialItemData {
-    char unknown_00[0x1c];
+    char unknown_00[0x0c];       /* +0x00 the item's model and its kind record's first words (weapon.h's view); the game code does not read them through this type */
+    int template_type;           /* +0x0c (actor +0x174) the item template's type: special_item_update tests it for 0x117 (verified use); the same word Weapon.kind holds (weapon.h) */
+    char unknown_10[0x0c];
     int amount;                  /* +0x1c (actor +0x184) sent to the player with message 0x26 when picked up (verified; role inferred) */
     int start_sound;             /* +0x20 played when switched on, message 0x8f (verified) */
     int stop_sound;              /* +0x24 played when switched off, message 0x90 (verified) */
@@ -21,9 +23,22 @@ typedef struct SpecialItemData {
     int effect_handle;           /* +0x30 the running effect (verified) */
 } SpecialItemData;
 
-/* The global effect actor (the Particle Container; the port's weapon-rules-2.md),
- * whose word at +0x188 is the effect special_item_message starts. */
-typedef struct EffectContainer { char unknown_00[0x188]; int effect; char unknown_18c[0x24]; int breath_effect; /* +0x1b0 the effect player_state_machine starts at joint 3000 for Nick's breath (verified use; role inferred) */ int hit_effect; /* +0x1b4 the effect npc_message starts on a wounded character (verified use; role inferred) */ int blood_effect; /* +0x1b8 the effect creature_on_hit starts on a wounded creature (verified use; role inferred) */ } EffectContainer;
+/* The global effect actor (the Particle Container; the port's weapon-rules-2.md): an overlay of the
+ * whole actor, whose data block from +0x168 holds effect ids by word (word 8 at +0x188).
+ * The words with a use of their own are named; the projectile effect ids between them are
+ * read through raw offsets and stay unnamed. */
+typedef struct EffectContainer {
+    char unknown_00[0x188];      /* the actor, and its data block's words 0 to 7 */
+    int effect;                  /* +0x188 word 8: the effect special_item_message starts for a type 0x117 item (verified use) */
+    char unknown_18c[0x08];      /* +0x18c words 9 and 10: projectile effect ids read through raw offsets (open) */
+    int light_on_effect;         /* +0x194 word 11: the effect a Light starts each time it comes on (verified use: light_animate reads it; C0D04A's word 11 is RLH_SPARKS) */
+    char unknown_198[0x08];      /* +0x198 words 12 and 13: projectile effect ids read through raw offsets (open) */
+    int bfg_glow_effect;         /* +0x1a0 word 14: the effect the BFG's glow and overcharge glow start (verified use: bfg_glow reads it) */
+    char unknown_1a4[0x0c];      /* +0x1a4 words 15 to 17: projectile effect ids read through raw offsets (open) */
+    int breath_effect;           /* +0x1b0 word 18: the effect player_state_machine starts at joint 3000 for Nick's breath (verified use; role inferred) */
+    int hit_effect;              /* +0x1b4 word 19: the effect npc_message starts on a wounded character (verified use; role inferred) */
+    int blood_effect;            /* +0x1b8 word 20: the effect creature_on_hit starts on a wounded creature (verified use; role inferred) */
+} EffectContainer;
 extern EffectContainer *effect_container AT(0x40f6fc);
 extern void *effect_container_data AT(0x40f6cc);   /* the container actor's data block (actor +0x168; particle_container_init; verified store, readers open) */
 

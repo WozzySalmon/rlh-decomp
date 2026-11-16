@@ -23,7 +23,13 @@ typedef struct Hierarchy {
     char *matrices;              /* +0x28 matrix array, 0x40 bytes each (inferred) */
     char unknown_2c[0x04];
     char *node_info;             /* +0x30 node info array, 0x10 bytes each (inferred) */
-    int unknown_34;              /* +0x34 copied from the skin's hierarchy to the live copy (open) */
+    int frame;                   /* +0x34 the RenderWare frame the hierarchy is attached to:
+                                  * RpHAnimFrameSetHierarchy 0x216880 stores the frame here and
+                                  * clears the old hierarchy's; rw_hanim_hierarchy_bind_frames
+                                  * 0x2167d0 reads it as a frame (verified from both).
+                                  * anim_attach_skin_to_hierarchy copies it to the live copy,
+                                  * since RpHAnimHierarchyCreateFromHierarchy does not
+                                  * (verified: its words) */
     char unknown_38[0x18];
     struct Hierarchy *parent;    /* +0x50 the hierarchy an upper one hangs on (inferred) */
     int start_index;             /* +0x54 its first node in the parent's arrays (inferred) */
