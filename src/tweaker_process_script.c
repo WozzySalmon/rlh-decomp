@@ -1,15 +1,23 @@
 /* tweaker_process_script 0x1e1350: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * Runs the debug tweaker script `name`:
- * loads the file (-1 if it can't be opened), drops its carriage returns and walks the text word by word (verified from the words).
- * A ';' at a word start skips the rest of the line. Braces nest: depth 0 reads a packet's header (packet type from name table 6,
- * then the template type from table 2 unless the type is 1, then the model from table 1), '{' at depth 0 starts the commands,
- * depth 1 reads a command name (table 5), depth 2 a parameter name (table 7) and its value: which parameters a command takes is
- * its stat number's switch (stats 0 to 4 and 6; 5 takes none), values are an animation (table 0), an attack type (table 3), an
- * int, a float stored as its bits, or four floats packed as 0xAABBGGRR bytes; '}' at depth 2 ends a command, at depth 1 runs the
- * packet through tweaker_dispatch_command (verified). Any error prints and stops reading, the summary still prints (verified).
- * Roles of the names in the packet and of each stat's fields are inferred from the strings (SET_DAMAGE, SET_ATTACK_RANGE,
- * SET_DAMAGE_TYPE, SET_DAMAGE_SCALE, DISPLACEMENT_MAP, TRANSFORM) and from tweaker_set_creature_stat. It returns 0, or -1
- * when the file can't be opened (verified). */
+ * Runs the debug tweaker script `name`: loads the file (-1 if it can't be opened), drops its carriage returns and
+ * walks the text word by word (verified from the words). A ';' at a word start skips the rest of the line. Braces
+ * nest. At depth 0 it reads a packet's header: the packet type from name table 6, then the template type from
+ * table 2 unless the type is 1, then the model from table 1. A '{' at depth 0 starts the commands; at depth 1 it
+ * reads a command name (table 5), at depth 2 a parameter name (table 7) and its value. Which parameters a command
+ * takes is its stat number's switch (stats 0 to 4 and 6; 5 takes none). A value is an animation (table 0), an
+ * attack type (table 3), an int, a float stored as its bits, or four floats packed as 0xAABBGGRR bytes. A '}' at
+ * depth 2 ends a command, at depth 1 runs the packet through tweaker_dispatch_command (verified). Any error prints
+ * and stops reading; the summary still prints (verified). It returns 0, or -1 when the file can't be opened
+ * (verified).
+ *
+ * The 11 `goto done`s stay, all of them error exits: each prints its message and jumps to the one epilogue after
+ * the read loop. They sit one to three switches inside the loop; `break` leaves only its own switch, and `return`
+ * would skip the epilogue. With a flag variable instead, 597 of 672 words differ: the original's error path is one
+ * branch with no store, and its loop test has no test for an error.
+ *
+ * The roles of the names in the packet and of each stat's fields are inferred from the strings (SET_DAMAGE,
+ * SET_ATTACK_RANGE, SET_DAMAGE_TYPE, SET_DAMAGE_SCALE, DISPLACEMENT_MAP, TRANSFORM) and from
+ * tweaker_set_creature_stat. */
 #include "game_init.h"
 #include "tweaker.h"
 #include "creature.h"
@@ -40,7 +48,7 @@ int tweaker_process_script(const char *name)
     char *end, *text, *src, *dst;
     int packets, depth, state, commands;
     int value, param;
-    float flt;         /* the float read, kept apart from `bits` (it changes the register choice; verified) */
+    float flt;         /* the float read, kept apart from `bits`: it changes the register choice (verified) */
     union { int i; float f; } bits;
 
     debug_printf("\n[TweakerProcessScript]\tReading tweaker script...\n");
