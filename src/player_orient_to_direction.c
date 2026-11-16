@@ -1,18 +1,21 @@
-/* player_orient_to_direction 0x13bd40: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 88 words,
- * original 88; the matrix rows copied into the actor are scheduled in another order and take other float
- * registers: ours loads a row's z before that row's x and y stores, the original after, and the original sinks `ld
- * ra` into the first row's copy).
+/* player_orient_to_direction 0x13bd40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the three actor rows are copied through an inline v3_copy, as weapon_orient_to_direction's matched source does).
  * Turns the player so its forward axis is `direction`, as weapon_orient_to_direction does: the side vector is the unit (-z, 0, x) of the direction (normalised on VU0 by vrsqrt, inline), the up vector is its cross product with the direction, matrix_from_axes builds the rows from the negated side, the up and the direction, and they replace the actor's right, up and forward (verified from the disassembly). The third argument is passed by the one caller and never read (verified). */
 #include "player.h"
+
+static inline void v3_copy(RwV3d *d, RwV3d *s)
+{
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
 
 void player_orient_to_direction(Actor *actor, RwV3d *direction, RwV3d *up)
 {
     RwV3d cross, d, side;
-    RwV3d *r, *u, *f;
     RwV3d t __attribute__((aligned(16)));
     RwV3d *tp = &t;
     RwMatrix m;
-    float x, y, z;
 
     cross.x = 0.0f;
     d.x = direction->x;
@@ -47,16 +50,7 @@ void player_orient_to_direction(Actor *actor, RwV3d *direction, RwV3d *up)
     side.y = -side.y;
     side.z = -side.z;
     matrix_from_axes(&m, &side, &cross, &d);
-    /* Rows copied member by member through a pointer to each and one set of float temporaries: the
-     * original takes each row's base from a register (`addiu v0,s0,96`) and reuses two or three float
-     * registers for the load/store pairs (verified). */
-    r = &actor->right;
-    x = m.right.x; y = m.right.y; z = m.right.z;
-    r->x = x; r->y = y; r->z = z;
-    u = &actor->up;
-    x = m.up.x; y = m.up.y; z = m.up.z;
-    u->x = x; u->y = y; u->z = z;
-    f = &actor->forward;
-    x = m.at.x; y = m.at.y; z = m.at.z;
-    f->x = x; f->y = y; f->z = z;
+    v3_copy(&actor->right, &m.right);
+    v3_copy(&actor->up, &m.up);
+    v3_copy(&actor->forward, &m.at);
 }

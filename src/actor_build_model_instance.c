@@ -1,6 +1,4 @@
-/* actor_build_model_instance 0x191180: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 84 words,
- * original 84; only the schedule of the ld/sd matrix copy against the
- * class_flags load differs, so the copy's v0/v1 alternation is shifted).
+/* actor_build_model_instance 0x191180: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 84 words, original 84; one schedule swap: the matrix copy's second ld and the call's daddu a0,anim).
  * Like actor_change_model, but from a clump instead of a model group (verified from the disassembly): gives the
  * actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0), frees the old instance, and
  * with a clump makes the instance (model_instance_bounds, which also measures into actor +0x110), clears
@@ -12,17 +10,17 @@
 #include "actor_create.h"
 #include "anim.h"
 
-/* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original. */
-typedef struct AlignedMatrix {
-    long align8[0];
+/* The 64 bytes of an RwMatrix, 8-aligned so that whole 8-byte words are ld/sd as in the original. */
+typedef union MatrixCopy {
     RwMatrix matrix;
-} AlignedMatrix;
+    long w[8];
+} MatrixCopy;
 
 void actor_build_model_instance(Actor *actor, void *clump)
 {
     RwV3d start;
-    AlignedMatrix matrix;
-    AlignedMatrix *src;
+    MatrixCopy matrix;
+    MatrixCopy *src;
     AnimState *anim;
     unsigned int class_flags;
 
@@ -39,10 +37,26 @@ void actor_build_model_instance(Actor *actor, void *clump)
         return;
     start.x = 0; start.y = 0; start.z = 0;
     if (actor->attach != 0)
-        src = (AlignedMatrix *)path_point_position(actor->attach);
+        src = (MatrixCopy *)path_point_position(actor->attach);
     else
-        src = (AlignedMatrix *)&actor->right;
-    matrix = *src;
+        src = (MatrixCopy *)&actor->right;
+    /* The original copies the 64 bytes as eight ld/sd word pairs whose temporary alternates $2, $3 from the
+     * third word on, and $2 does the first two (`ld v0,0` / `ld v0,8`); a 64-byte struct copy here always
+     * alternates from the first word, so the copy is written word by word with its two temporaries pinned.
+     * The pins are compiler nudges only: nothing else gave the original's $2/$3 pattern. */
+    {
+        register long a asm("$2");   /* nudge: the original's first copy temporary */
+        register long b asm("$3");   /* nudge: the original's second copy temporary */
+
+        a = src->w[0]; matrix.w[0] = a;
+        a = src->w[1]; matrix.w[1] = a;
+        b = src->w[2]; matrix.w[2] = b;
+        a = src->w[3]; matrix.w[3] = a;
+        b = src->w[4]; matrix.w[4] = b;
+        a = src->w[5]; matrix.w[5] = a;
+        b = src->w[6]; matrix.w[6] = b;
+        a = src->w[7]; matrix.w[7] = a;
+    }
     anim = actor->anim;
     class_flags = actor->class_flags;
     actor->model = 0;
