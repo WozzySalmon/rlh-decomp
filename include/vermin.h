@@ -7,13 +7,14 @@
 #include "gameplay.h"
 
 /* A vermin: an Actor, then its data block from +0x168. Other fields are
- * open until a function names them: split unknown_16c. */
+ * open until a function names them. */
 typedef struct Vermin {
     Actor actor;
     int model_swap;              /* +0x168 a model group vermin_update switches to on the first update; 0 none (verified use) */
     char unknown_16c[0x14];
     unsigned int max_health;     /* +0x180 the health it grows to; vermin_spawn stores 25; also the size argument vermin_explode gets (verified use) */
-    char unknown_184[0x04];
+    int armour;                  /* +0x184 damage taken off each hit: passed as actor_take_damage's fifth
+                                  * argument when the vermin has no armour record (verified use; role inferred) */
     float timer;                 /* +0x188 seconds: counts up while orbiting or growing (grown at 5), down while diving; the group release picks the oldest by it (verified use) */
     Actor *owner_creature;       /* +0x18c the creature whose swarm it is (verified) */
     float orbit_angle;           /* +0x190 degrees, 0 to 360 (vermin_spawn: random; vermin_orbit_offset steps it; verified) */

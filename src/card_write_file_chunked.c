@@ -10,7 +10,7 @@ int card_write_file_chunked(CardObject *card, void *data, int size)
     unsigned int flags;
     char *src;
 
-    if (CARD_CURRENT_PORT(card) < 0)
+    if (card->current_port < 0)
         __assert(memcard_source_file, 1053, "CurrentPort>=0");
     if (!data)
         __assert(memcard_source_file, 1054, "buffer");
@@ -23,14 +23,14 @@ int card_write_file_chunked(CardObject *card, void *data, int size)
     flags = card_get_status_flags(card, 0);
     result = -1;
     written = 0;
-    if (card->status[CARD_CURRENT_PORT(card)][card->slot].free_blocks << 10 < remaining) {
+    if (card->status[card->current_port][card->slot].free_blocks << 10 < remaining) {
         return -1;
     } else {
-        if (CARD_HANDLE(card) >= 0 && (flags & 4)) {
+        if (card->handle >= 0 && (flags & 4)) {
             tries = card->retries;
             do {
                 if (flags & 4) {
-                    handle = CARD_HANDLE(card);
+                    handle = card->handle;
                     src = (char *)data + written;
                     status = -1;
                     tries2 = card->retries;
@@ -50,7 +50,7 @@ int card_write_file_chunked(CardObject *card, void *data, int size)
                         remaining -= result;
                         chunk = size - written < result ? remaining : result;
                     } else {
-                        seek_handle = CARD_HANDLE(card);
+                        seek_handle = card->handle;
                         seek_status = -1;
                         tries2 = card->retries;
                         do {
@@ -70,7 +70,7 @@ int card_write_file_chunked(CardObject *card, void *data, int size)
             } while ((flags & 4) && result > 0 && written != size && tries != 0);
         }
         if (result >= 0) {
-            flush_handle = CARD_HANDLE(card);
+            flush_handle = card->handle;
             flush_status = -1;
             tries2 = card->retries;
             do {

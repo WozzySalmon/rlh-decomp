@@ -23,7 +23,11 @@
 #define DOOR_LOCKED_CLOSING 0x8004
 
 typedef struct DoorData {
-    char unknown_00[0x14];
+    char unknown_00[0x04];
+    int world_section_ahead;     /* +0x04 word 1: the world section one unit ahead of the door, -1 unset;
+                                  * door_init and iris_door_init find it when either one is unset and the
+                                  * portal compares it with the behind one (verified use; role inferred) */
+    char unknown_08[0x0c];
     int flag_a;                  /* +0x14 word 5: trigger that must be set to open (verified) */
     int flag_b;                  /* +0x18 word 6 (verified) */
     int open_flag;               /* +0x1c word 7: trigger set while open (verified) */
@@ -33,7 +37,7 @@ typedef struct DoorData {
     float reach;                 /* +0x2c word 11: radius of the someone-near test (verified) */
     int open_sound;              /* +0x30 word 12 (verified) */
     int close_sound;             /* +0x34 word 13 (verified) */
-    char unknown_38[0x04];
+    int world_section_behind;    /* +0x38 word 14: the world section one unit behind, -1 unset (as above) */
     int linked_door;             /* +0x3c word 15: declaration index sent message 1 when opening; -1 none (verified) */
     int automatic;               /* +0x40 word 16: opens for anyone but the player (verified) */
     int player_opens;            /* +0x44 word 17: opens for the player (verified) */
@@ -41,7 +45,13 @@ typedef struct DoorData {
     int keypad_code;             /* +0x4c word 19: nonzero: a keypad door; passed to keypad_open (verified use, role inferred) */
     char unknown_50[0x10];
     int solid_body;              /* +0x60 word 24: while open the body's flag bits 0x70000000 are set (verified; role open) */
-    char unknown_64[0x0c];
+    float iris_height;           /* +0x64 word 25: half of it lifts an iris door that snaps to its floor; with
+                                  * iris_width it is the blades' aperture ratio (verified use: iris_door_init;
+                                  * role inferred) */
+    float iris_width;            /* +0x68 word 26: twice the deform record's radius (verified use: iris_door_init;
+                                  * role inferred) */
+    float iris_open_time;        /* +0x6c word 27: 1/30 over it is the deform record's rate (verified use:
+                                  * iris_door_init; role inferred) */
     RwV3d spawn_pos;             /* +0x70 word 28..30: the centre of the someone-near test, actor +0x1d8 (verified) */
     char unknown_7c[0x04];
     int blocked;                 /* +0x80 word 32: door_blocked_check found something in the doorway (verified) */

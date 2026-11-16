@@ -1,9 +1,9 @@
 /* door_init 0x12a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty
  * memory-clobber asm after the dir.z store keeps the q address setup after the reloads).
  * Starts a door (verified: disassembly): gives it its model, copies its position (or its attachment's) to the spawn
- * position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If the world section words
- * (data words 1 and 14) are unset it finds them: the sections at the door's centre one unit ahead and behind along
- * its forward axis. Registers the portal unless the trigger is 255 or both sections are equal.
+ * position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If world_section_ahead or
+ * world_section_behind (data words 1 and 14) is unset it finds them: the sections at the door's centre one unit
+ * ahead and behind along its forward axis. Registers the portal unless the trigger is 255 or both are equal.
  *
  * Three forms here are the original's instruction stream, not style (all write no instruction, or write the same
  * values): the forward axis is copied into a volatile RwV3d, so the compiler stores it and reloads it for the sums
@@ -18,7 +18,6 @@
 void door_init(Actor *actor)
 {
     DoorData *d = DOOR_DATA(actor);
-    int *words = (int *)d;   /* the data block as words: word 1 and word 14 are the two world sections the portal test compares (verified use; the DoorData fields are open) */
     RwV3d *pos;
     RwV3d *dst;
     RwV3d *pos2;
@@ -39,7 +38,7 @@ void door_init(Actor *actor)
         trigger_set(d->open_flag, 1);
     else
         trigger_set(d->open_flag, 0);
-    if (words[1] == -1 || words[14] == -1) {
+    if (d->world_section_ahead == -1 || d->world_section_behind == -1) {
         pos2 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         p.x = pos2->x;
         p.y = pos2->y;
@@ -62,12 +61,12 @@ void door_init(Actor *actor)
         q.x = *(volatile float *)&p.x + off.x;
         q.y = *(volatile float *)&p.y + off.y;
         q.z = *(volatile float *)&p.z + off.z;
-        words[1] = world_section_at_fn(&q, -1);
+        d->world_section_ahead = world_section_at_fn(&q, -1);
         q.x = p.x - off.x;
         q.y = p.y - off.y;
         q.z = p.z - off.z;
-        words[14] = world_section_at_fn(&q, -1);
+        d->world_section_behind = world_section_at_fn(&q, -1);
     }
-    if (d->open_flag != 255 && words[1] != words[14])
+    if (d->open_flag != 255 && d->world_section_ahead != d->world_section_behind)
         door_register_portal(actor);
 }

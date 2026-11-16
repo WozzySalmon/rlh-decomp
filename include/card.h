@@ -51,15 +51,29 @@ typedef struct CardSaveInfo {
     char pad_27;
 } CardSaveInfo;
 
+/* One of the three 0x30-byte icon records at card +0x49c: a save slot record, a word and the view.icn data pointer
+ * (the stride and the offsets are verified: card_object_state_init clears three of them, card_icon_load fills the
+ * first one's name, size and data pointer). */
+typedef struct CardIconSlot {
+    CardSaveInfo info;           /* +0x00 the slot's words: size at +0x04, name at +0x0c (verified use) */
+    int flag;                    /* +0x28 set to 1 by card_object_state_init (verified store; role open) */
+    char *icon_data;             /* +0x2c the address of the view.icn bytes card_icon_load read; their size goes in
+                                  * info.size (verified: card_write_save_header_files writes the file from both) */
+} CardIconSlot;
+
 typedef struct CardObject {
     McTable dirs[10];            /* +0x000 sceMcGetDir's table for the game's directories (verified: card_list_save_dirs) */
     McTable contents[8];         /* +0x280 sceMcGetDir's table for one save's directory (verified) */
-    char unknown_480[4];
+    int handle;                  /* +0x480 the open file's handle, -1 when none (verified: card_open_file,
+                                  * card_close_handle_retry) */
     int save_count[2];           /* +0x484 per port: saves found that are good (verified) */
     int corrupt_count[2];        /* +0x48c per port: corrupt saves found (verified) */
-    char unknown_494[4];
+    int current_port;            /* +0x494 the port of the open file, -1 when none (verified: card_open_file stores it,
+                                  * card_read_file / card_write_file_chunked assert it is not negative) */
     int slot;                    /* +0x498 the slot card_get_status_flags reads (inferred) */
-    char unknown_49c[0x454];
+    CardIconSlot icons[3];       /* +0x49c the three icon records card_object_state_init clears (see the type) */
+    char icon_sys[0x3c4];        /* +0x52c the disc's icon.sys, 964 bytes: the title at +0xc0 and two of its
+                                  * file names at +0x144 and +0x184 (verified: card_icon_load) */
     int retries;                 /* +0x8f0 how many times card_refresh_status asks sceMcGetInfo (verified use) */
     CardSaveInfo saves[2][8];    /* +0x8f4 per port (0x140) and save (0x28) */
     CardStatus status[2][4];     /* +0xb74 per port (0x40) and slot (0x10); the table's extent is inferred, ports and slots are bounded by card_port_count / card_slot_count */
@@ -128,9 +142,7 @@ int card_save_entry_label(CardObject *card, char *text, int unused, int index, i
 extern char card_data_name[5] AT_ABS(0x410380);                   /* "Data": the name of a save's data file (verified: its bytes) */
 extern char card_filler_name[7] AT_ABS(0x410388);                 /* "Filler": the name of the padding file (verified: its bytes) */
 int card_create_dir(CardObject *card, char *name, int port);     /* 0x1a0cf8: makes the save directory `name`; negative on failure (inferred) */
-int card_close_handle_retry(CardObject *card);                   /* 0x1a0c70: closes the open file (the handle at card +0x480), retrying; returns sceMcClose's last result (verified: disassembly) */
-#define CARD_HANDLE(card) (*(int *)((char *)(card) + 0x480))   /* the open file's handle, -1 when none (verified: card_close_handle_retry, card_read_file) */
-#define CARD_CURRENT_PORT(card) (*(int *)((char *)(card) + 0x494))   /* the port of the open file, -1 when none (verified: card_open_file stores it, and card_read_file / card_write_file_chunked assert CurrentPort>=0 on it) */
+int card_close_handle_retry(CardObject *card);                   /* 0x1a0c70: closes the open file (card->handle), retrying; returns sceMcClose's last result (verified: disassembly) */
 int card_find_entry_value_by_name(CardObject *card, char *name, int port);   /* 0x1a1c78: the size of port's save called name (word at saves[port][i].size), -1 if none (inferred) */
 int card_open_file(CardObject *card, char *dir_name, char *file_name, int mode, int port);   /* 0x1a1ec8: opens file_name in the save directory dir_name; mode 1 read, 514 write/create (inferred); negative on failure */
 int card_mkdir(CardObject *card, char *name, int port);   /* 0x1a1da8: makes the save directory BA + game code + name on the port's card (cited by the port as the save's directory); returns sceMcMkdir's result, or -1 when the card isn't ready (flag 4 clear) (inferred: disassembly) */
@@ -147,7 +159,7 @@ typedef struct CardSaveHeader {
 } CardSaveHeader;
 #define CARD_HEADERS_OFFSET 0xc04    /* where card_scan keeps each save's header in the card object (verified) */
 int card_delete_marked_entries(CardObject *card, int port);    /* 0x1aea70: deletes the port's entries marked bad (inferred); returns how many marked ones are left (verified) */
-int card_icon_load(CardObject *card, char *title);   /* 0x1aeb70: reads drivers/icon.sys (964 bytes, into the card object at +0x52c) and, when that opened, converts the title to Shift-JIS at +0x5ec; then reads drivers/view.icn (at most 0x14000 bytes) into card_icon_data, and names three icon-file fields "view.icn"; 0, or -1 for a short read, an unopened view.icn or a too large one (verified: disassembly) */
+int card_icon_load(CardObject *card, char *title);   /* 0x1aeb70: reads drivers/icon.sys (964 bytes, into card->icon_sys) and, when that opened, converts the title to Shift-JIS at icon_sys + 0xc0; then reads drivers/view.icn (at most 0x14000 bytes) into card_icon_data, and names three icon-file fields "view.icn"; 0, or -1 for a short read, an unopened view.icn or a too large one (verified: disassembly) */
 extern char card_icon_data[0x14000] AT_ABS(0x43d950);   /* the view.icn icon file's bytes (verified: the address and size limit) */
 int card_scan(CardObject *card);   /* 0x1aef78: reads every save's header file on port 0 into the card object; returns how many were good (inferred) */
 int card_pad(CardObject *card, char *name, int port);   /* 0x1af8e0: pads the save `name` with a filler file of 0xff bytes until the card's free clusters are used up; 0 or the last result (inferred) */
@@ -172,7 +184,7 @@ int sceMcWrite(int fd, const void *buffer, int size);   /* 0x1f1990: Sony's (car
 int sceMcFlush(int fd);   /* 0x1f2360: Sony's (card_write_file_chunked) */
 int sceMcClose(int fd);   /* 0x1f1650: Sony's (card_create_and_write_file) */
 int card_create_and_write_file(CardObject *card, int port, int slot, char *name, void *data, int size);   /* 0x1a2788: creates the file `name` in the current directory (mode 0x200), writes size bytes of data, closes it, retrying each call; returns the last result, negative on failure (inferred: disassembly) */
-int card_write_save_header_files(CardObject *card, char *dir_name, int port);   /* 0x1a2618: makes the card's current directory the save's, then writes the icon.sys file (964 bytes from card +0x52c) and the second file from the card's +0x4a8 (inferred: disassembly); 0 or the failing result, -1 when the card isn't ready */
+int card_write_save_header_files(CardObject *card, char *dir_name, int port);   /* 0x1a2618: makes the card's current directory the save's, then writes the icon.sys file (964 bytes from card->icon_sys) and the second file from card->icons[0] (inferred: disassembly); 0 or the failing result, -1 when the card isn't ready */
 
 /* card_list_save_dirs's strings and library calls (verified). */
 extern char *card_region_prefix AT(0x410334);   /* points at "BA" */

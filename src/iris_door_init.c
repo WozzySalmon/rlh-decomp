@@ -6,10 +6,10 @@
  * original against pos.x, pos.z, flags, pos.y, p.y in ours) and the first right-vector arm (the original loads all
  * three of its components before storing any)). Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
  * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
- * plus half its word 25) and sets flag 0x2000000, stores the radius (half of word 26), the slot in word 30, the opening 0, the
- * aperture ratio word25 / word26 and the rate (1/30 over word 27) in the record, precomputes the blade directions, builds the mesh
+ * plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in word 30, the opening 0, the
+ * aperture ratio iris_height / iris_width and the rate (1/30 over iris_open_time) in the record, precomputes the blade directions, builds the mesh
  * (alpha 128 when word 28 is set, else 255; it prints a note first when the Bio door texture is not in the level), then finds the two world
- * sections either side of the door along its x axis (words 1 and 14, when either is unset) and registers the portal unless the trigger
+ * sections either side of the door along its x axis (world_section_ahead and world_section_behind, when either is unset) and registers the portal unless the trigger
  * word 7 is 255 or the two sections are the same.
  *
  * Detail the match needs (verified by match_check): the up vector's x load in the two arms is pinned to $f1. With the
@@ -27,7 +27,7 @@
 void iris_door_init(Actor *actor)
 {
     DoorData *d = DOOR_DATA(actor);
-    int *words = (int *)d;   /* the data block as words (the DoorData fields past +0x50 are open) */
+    int *words = (int *)d;   /* the data block as words: word 28 (spawn_pos.x) and word 30 (spawn_pos.z) are reused here (verified use) */
     IrisDoorDeform *deform;
     IrisDoorDeform *free_slot;
     RwV3d up;
@@ -74,25 +74,25 @@ void iris_door_init(Actor *actor)
         q.y = p.y;
         q.z = p.z;
         floor_y = collision_floor_height_below(&q, 0, 10.0f);
-        p.y = floor_y + *(float *)&words[25] * 0.5f;
+        p.y = floor_y + d->iris_height * 0.5f;
         actor->flags |= 0x2000000;
         actor->pos.x = p.x;
         pos->y = p.y;
         pos->z = p.z;
     }
     deform = &iris_door_deforms[slot];
-    deform->radius = *(float *)&words[26] * 0.5f;
+    deform->radius = d->iris_width * 0.5f;
     words[30] = slot;
     *(int *)deform->unknown_200 = 1;
-    *(float *)deform->unknown_04 = *(float *)&words[25] / *(float *)&words[26];
+    *(float *)deform->unknown_04 = d->iris_height / d->iris_width;
     deform->opening = 0.0f;
-    deform->rate = 0.033333335f / *(float *)&words[27];
+    deform->rate = 0.033333335f / d->iris_open_time;
     deform->opening_drawn = -1.0f;
     iris_door_blade_dirs(deform);
     if (!bitmap_slots[54])
         debug_printf("Bio door texture, filename p_d_bio1.bmp, handle TEXTURE_BIO_DOOR not included in level.");
     iris_door_build_mesh(actor, deform, words[28] ? 128 : 255);
-    if (words[1] == -1 || words[14] == -1) {
+    if (d->world_section_ahead == -1 || d->world_section_behind == -1) {
         v = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         centre.x = v->x;
         centre.y = v->y;
@@ -121,12 +121,12 @@ void iris_door_init(Actor *actor)
         q.x = centre.x + p.x;
         q.y = centre.y + p.y;
         q.z = centre.z + p.z;
-        words[1] = world_section_at_fn(&q, -1);
+        d->world_section_ahead = world_section_at_fn(&q, -1);
         q.x = centre.x - p.x;
         q.y = centre.y - p.y;
         q.z = centre.z - p.z;
-        words[14] = world_section_at_fn(&q, -1);
+        d->world_section_behind = world_section_at_fn(&q, -1);
     }
-    if (words[7] != 255 && words[1] != words[14])
+    if (words[7] != 255 && d->world_section_ahead != d->world_section_behind)
         door_register_portal(actor);
 }

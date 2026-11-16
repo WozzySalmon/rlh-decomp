@@ -16,13 +16,13 @@ int card_read_file(CardObject *card, void *buffer, int size)
     int result;
     int handle, tries;
 
-    if (CARD_CURRENT_PORT(card) < 0)
+    if (card->current_port < 0)
         __assert(memcard_source_file, 947, "CurrentPort>=0");
     result = -1;
     card_refresh_status(card);
-    handle = CARD_HANDLE(card);
+    handle = card->handle;
     if (handle >= 0
-        && (card->status[CARD_CURRENT_PORT(card)][card->slot].flags & 4)) {
+        && (card->status[card->current_port][card->slot].flags & 4)) {
         status = result;
         tries = card->retries;
         do {

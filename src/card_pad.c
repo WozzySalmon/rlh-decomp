@@ -48,7 +48,7 @@ int card_pad(CardObject *card, char *name, int port)
         printf("****MEMCARD PAD_SIZE = %d****\n", chunks);
         return result;
     }
-    handle = CARD_HANDLE(card);
+    handle = card->handle;
     status = -1;
     done = 0;
     tries = card->retries;

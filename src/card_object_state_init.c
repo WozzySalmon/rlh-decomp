@@ -1,17 +1,12 @@
 /* card_object_state_init 0x1a0b18: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
  * Sets up the card object's state (verified: disassembly), called by card_object_init: installs the base vtable, no
- * open file (handle and port -1), slot 0, clears the three 0x30-byte records at +0x49c (a save slot record and a word
- * set to 1 each: roles open; card_write_save_header_files reads the first one's name), 3 retries, clears the 16 save
- * slot records, zeroes the 8 status entries, and clears the two good-save counts and two corrupt-save counts.
- * Returns the card.
+ * open file (handle and port -1), slot 0, clears the three 0x30-byte icon records at +0x49c (each one's save slot
+ * record and its used word 1), 3 retries, clears the 16 save slot records, zeroes the 8 status entries, and clears
+ * the two good-save counts and two corrupt-save counts. Returns the card.
  * The three loops are `while (n--)` over pointers, each with its own counter: with one shared index or `for (i...)` the compiler counts down with `bgez` and recomputes addresses.
  */
 #include "card.h"
 #include "system.h"
-
-/* CardObject.unknown_49c's records (inferred): a save slot record and a word. */
-typedef struct CardIconSlot { CardSaveInfo info; int flag; int pad; } CardIconSlot;
-#define CARD_ICON_SLOTS(card) ((CardIconSlot *)((char *)(card) + 0x49c))
 
 CardObject *card_object_state_init(CardObject *card)
 {
@@ -24,10 +19,10 @@ CardObject *card_object_state_init(CardObject *card)
     int n, q;
 
     card->vtable = &card_base_vtable;
-    CARD_HANDLE(card) = -1;
-    CARD_CURRENT_PORT(card) = -1;
+    card->handle = -1;
+    card->current_port = -1;
     card->slot = 0;
-    icon = CARD_ICON_SLOTS(card);
+    icon = card->icons;
     i = 3;
     while (i--) {
         card_slot_clear(&icon->info);
