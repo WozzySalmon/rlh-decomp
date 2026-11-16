@@ -41,19 +41,19 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
 
     switch (message) {
     case MSG_PICK_UP:
-        if (p->state != 1)
+        if (p->state != PLAYER_IDLE)
             return 1;
         PF(item) = sender;
-        p->state = 0x24;
+        p->state = PLAYER_PICKUP_ITEM;
         break;
     case 9:
-        if (p->state == 0x29)
+        if (p->state == PLAYER_FOLLOW_PATH)
             return 1;
         if (PF(script) != 0)
             return 1;
         PF(armed) = 0;
-        p->state = 1;
-        p->actor.anim->state = 1;
+        p->state = PLAYER_IDLE;
+        p->actor.anim->state = UPPER_HOLD;
         p->actor.speed = 0.0f;
         player_aim_flag_730 = 0;
         return 1;
@@ -61,12 +61,12 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         player_on_hit(p, sender, data, reply);
         return 1;
     case 0xb:
-        p->actor.anim->state = 0xb;
+        p->actor.anim->state = UPPER_FIRE;
         break;
     case 0x10:
         if (inventory_find(sender->type)) {
             PF(item) = (Actor *)data;
-            player_start_weapon_draw_or_stow(p, 7, 1);
+            player_start_weapon_draw_or_stow(p, PLAYER_DROP_ITEM, 1);
             *r = 1;
         }
         break;
@@ -79,7 +79,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         if (sender != owner)
             return 1;
         PF(item) = held;
-        p->state = 6;
+        p->state = PLAYER_PICKUP_WEAPON;
         break;
     }
     case 0x15: {
@@ -133,15 +133,15 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         break;
     }
     case 0x1a:
-        p->state = 0x35;
+        p->state = PLAYER_PATH_RUN;
         p->actor.flags &= 0xffbfffff;
         break;
     case 0x1b:
-        p->state = 0x2b;
+        p->state = PLAYER_PATH_WALK;
         p->actor.flags &= 0xffbfffff;
         break;
     case 0x1c:
-        p->state = d[4] != 0 ? 0x31 : 0x36;
+        p->state = d[4] != 0 ? PLAYER_MOVE_WALK : PLAYER_MOVE_RUN;
         PF(step_radius) = f[6];
         break;
     case 0x1d:
@@ -149,19 +149,19 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         int clip = d[0];
         int state;
 
-        if (clip == 123 && actor_is_weapon(PF(weapon)))
-            clip = 124;
+        if (clip == PLAYER_USE_MEDIUM_CLIP && actor_is_weapon(PF(weapon)))
+            clip = PLAYER_USE_MEDIUM_RIFLE_CLIP;
         if (message == 0x1e)
             actor_start_clip(&p->actor, clip, 0x42);
         else
             actor_start_clip(&p->actor, clip, 2);
         state = p->state;
-        if (state != 0x10 && state != 0x12)
-            p->state_return = state == 0xc ? 1 : state;
-        if (clip == 124)
-            p->state = 0x12;
+        if (state != PLAYER_ONESHOT_CLIP && state != PLAYER_UPPER_ONCE)
+            p->state_return = state == PLAYER_SCRIPTED ? PLAYER_IDLE : state;
+        if (clip == PLAYER_USE_MEDIUM_RIFLE_CLIP)
+            p->state = PLAYER_UPPER_ONCE;
         else
-            p->state = (unsigned int)(clip - 272) > 28 ? 0x10 : 0x12;
+            p->state = (unsigned int)(clip - 272) > 28 ? PLAYER_ONESHOT_CLIP : PLAYER_UPPER_ONCE;
         break;
     }
     case 0x1f:
@@ -193,7 +193,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         if (actor_route_to_node(&p->actor, PF(path_state))) {
             RwV3d *pos;
 
-            p->state = 0x29;
+            p->state = PLAYER_FOLLOW_PATH;
             pos = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
             if (((float *)p->path_node)[4] < vec3_distance(pos, (RwV3d *)p->path_node))
                 script_run_actions(&p->actor, (char *)p->path_node_prev + 0x30, *(int *)((char *)p->path_node_prev + 0x14), 8, 0);
@@ -246,11 +246,12 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     case 0x37:
         PF(item) = sender;
         if (message != 0x36) {
-            player_start_weapon_draw_or_stow(p, message != 0x35 ? 0x23 : 0x20, 0);
+            player_start_weapon_draw_or_stow(p, message != 0x35 ? PLAYER_USE_LOW : PLAYER_USE_HIGH, 0);
             return 1;
         }
-        actor_start_clip(&p->actor, actor_is_weapon(PF(weapon)) ? 124 : 123, 0x12);
-        p->state = data != 0 ? 0x21 : 0x22;
+        actor_start_clip(&p->actor, actor_is_weapon(PF(weapon)) ? PLAYER_USE_MEDIUM_RIFLE_CLIP
+                                                               : PLAYER_USE_MEDIUM_CLIP, 0x12);
+        p->state = data != 0 ? PLAYER_USE_MEDIUM : PLAYER_USE_MEDIUM_ALT;
         break;
     case 0x38:
         PF(ladder_timer) = f[4];
@@ -259,7 +260,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         PF(wait_flags) = d[1];
         PF(wait_trigger) = d[3];
         p->state_return = p->state;
-        p->state = 0x13;
+        p->state = PLAYER_WAIT;
         break;
     case MSG_MOVE_SPEED:
         f[0] = player_move_speed(p);
@@ -269,7 +270,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         break;
     case 0x3b:
         p->target = (Actor *)data;
-        p->state = 0xf;
+        p->state = PLAYER_TURN_TO_ACTOR;
         break;
     case 0x3c: {
         int line = d[3];
@@ -282,7 +283,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         if (handle == 0) {
             PF(wait_flags) = 0;
             state = p->state;
-            p->state = 0x13;
+            p->state = PLAYER_WAIT;
             PF(ladder_timer) = 1.0f;
             PF(wait_trigger) = 0xff;
             p->state_return = state;
@@ -299,7 +300,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         PF(voice_over) = handle;
         talk_scale = f[6];
         state = p->state;
-        p->state = 0x14;
+        p->state = PLAYER_VOICE_WAIT;
         p->state_return = state;
         break;
     }
@@ -330,7 +331,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
             }
         }
         state = p->state;
-        actor_aim_at_target(&p->actor, state != 0x10 ? aim : 0, PF(armed));
+        actor_aim_at_target(&p->actor, state != PLAYER_ONESHOT_CLIP ? aim : 0, PF(armed));
         if (talk_active) {
             anim_lip_sync(p->actor.anim, &talk_lip);
             return 1;
@@ -339,9 +340,9 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     }
     case 0x44:
         if (data != 0)
-            p->state = 0x3a;
+            p->state = PLAYER_SCRIPT_ACTIONS;
         else if (PF(field_210) != 0)
-            p->state = 1;
+            p->state = PLAYER_IDLE;
         PF(field_210) = (int)data;
         break;
     case 0x46: {
@@ -364,17 +365,17 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         return 1;
     case MSG_CANCEL_ACTIONS:
         PF(script) = 0;
-        p->state = 1;
+        p->state = PLAYER_IDLE;
         return 1;
     case 0x87: {
         PlayerCommand command;
 
         PF(saved_190) = -1;
         PF(path_state) = -1;
-        command.state = 0xf;
+        command.state = PLAYER_CMD_SET_WEAPON;
         command.weapon_type = 0;
         player_change_state(p, &command);
-        command.state = 0x11;
+        command.state = PLAYER_CMD_IDLE_HOLD;
         player_change_state(p, &command);
         return 1;
     }
@@ -432,7 +433,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         if (sender != talk_owner)
             return 1;
         talk_owner = 0;
-        if (p->state == 0x1c || p->state == 0x15)
+        if (p->state == PLAYER_STUNNED || p->state == PLAYER_DEAD)
             player_timer_764 = 1.0f;
         else
             player_timer_764 = 0.1f;
@@ -461,7 +462,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     case 0x6b: {
         int handle;
 
-        if (p->state != 0x14)
+        if (p->state != PLAYER_VOICE_WAIT)
             return 1;
         handle = PF(voice_over);
         if (voice_over_is_playing(handle)) {
@@ -476,7 +477,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         d[0] = (double)player_move_speed(p) < 1.0e-6;
         break;
     case MSG_IS_DOWN:
-        d[0] = p->state == 0x1c || p->state == 0x15;
+        d[0] = p->state == PLAYER_STUNNED || p->state == PLAYER_DEAD;
         break;
     case 0x73:
         player_aim_and_fire(p, d[0]);
@@ -550,11 +551,11 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         p->stats[1] = PF(saved_184);
         break;
     case 0x89:
-        if ((unsigned int)(p->state - 0x13) >= 2)
+        if ((unsigned int)(p->state - PLAYER_WAIT) >= 2)
             return 1;
         if (PF(wait_flags) & 2)
             return 1;
-        if (p->state == 0x14)
+        if (p->state == PLAYER_VOICE_WAIT)
             voice_over_stop(PF(voice_over));
         player_end_state(p, p->state_return);
         PF(ladder_timer) = 0.0f;

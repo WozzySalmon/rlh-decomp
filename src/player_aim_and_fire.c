@@ -34,8 +34,8 @@ void player_aim_and_fire(Player *p, int flags)
     }
     state = p->state;
     if ((flags & 0x800000)
-        && state != 0x39 && !(actor->flags & 0x200000)
-        && actor->anim->state != 3 && actor->anim->state != 0xb) {
+        && state != PLAYER_DODGE && !(actor->flags & 0x200000)
+        && actor->anim->state != UPPER_AIM && actor->anim->state != UPPER_FIRE) {
         Weapon *w = ((Player *)controlled_actor)->weapon;
 
         if (!w)
@@ -56,31 +56,31 @@ void player_aim_and_fire(Player *p, int flags)
         return;
     }
     state = p->state;
-    if (state == 0x15)
+    if (state == PLAYER_DEAD)
         return;
     if (stick_frame_side) {
         if (player_chase_run(actor)) {
             state = p->state;
-            if (state == 0x10)
+            if (state == PLAYER_ONESHOT_CLIP)
                 return;
             if (actor->flags & 0x400000)
                 return;
-            if (state == 0xc)
+            if (state == PLAYER_SCRIPTED)
                 return;
-            if (state == 0x3a)
+            if (state == PLAYER_SCRIPT_ACTIONS)
                 return;
             if (p->health <= 0)
                 return;
-            p->state = 0x34;
+            p->state = PLAYER_RUN_FORWARD;
             return;
         }
         state = p->state;
     }
-    if (state == 0x39) {
+    if (state == PLAYER_DODGE) {
         player_dodge_step(p);
         return;
     }
-    if (state == 0x1c) {
+    if (state == PLAYER_STUNNED) {
         player_scope_camera_end();
         if (player_down_flag != 1)
             return;
@@ -89,11 +89,12 @@ void player_aim_and_fire(Player *p, int flags)
         player_stun_timer = player_stun_timer - 0.13333334f;
         return;
     }
-    if (state == 0x10 || state == 0x12 || state == 0x38 || state == 7)
+    if (state == PLAYER_ONESHOT_CLIP || state == PLAYER_UPPER_ONCE || state == PLAYER_HIT_REACTION
+        || state == PLAYER_DROP_ITEM)
         return;
     if (actor->flags & 0x400000)
         return;
-    if (state == 10 || state == 0xc)
+    if (state == PLAYER_QUICK_TURN || state == PLAYER_SCRIPTED)
         return;
     if (actor->flags & 0x200000)
         return;
@@ -136,7 +137,7 @@ void player_aim_and_fire(Player *p, int flags)
             player_scope_camera_end();
             if (flags & 0x40000000) {
                 anim = actor->anim;
-                if ((unsigned int)(anim->clip - 0x8c) >= 2) {
+                if ((unsigned int)(anim->clip - PLAYER_KICK_CLIP) >= 2) {
                     int old;
 
                     if (anim->upper_playing && !(anim->upper_mode & 0x100))
@@ -145,7 +146,7 @@ void player_aim_and_fire(Player *p, int flags)
                     old = anim->state;
                     anim->state = UPPER_HOLD;
                     anim->fire_mode = old;
-                    p->state = 0x25;
+                    p->state = PLAYER_MELEE;
                     return;
                 }
             }
@@ -167,13 +168,13 @@ void player_aim_and_fire(Player *p, int flags)
     actor->speed = 0;
     player_aim_flag_730 = 0;
     player_aim_flag_774 = 0;
-    if (anim->state == 3 || (anim->state == 0xb && anim->fire_mode != 0x18))
+    if (anim->state == UPPER_AIM || (anim->state == UPPER_FIRE && anim->fire_mode != 0x18))
         anim->state = UPPER_HOLD;
     actor->velocity.x = 0.0f;
     actor->velocity.y = 0.0f;
     actor->velocity.z = 0.0f;
     if (actor_turn(p, flags))
-        p->state = 0x30;
+        p->state = PLAYER_STICK_MOVE;
     else if (player_fine_move_enabled)
         player_fine_move(p, flags);
     anim = actor->anim;
@@ -185,12 +186,12 @@ void player_aim_and_fire(Player *p, int flags)
             actor_send_in_radius(actor, 5, 0, 0, 2.5f);
             send_to_kind_in_radius(actor, 0x2c, 0, KIND_NPC, 0, 1.5f);
             send_to_kind_in_radius(actor, 0x2c, 0, KIND_CREATURE, 0, 1.5f);
-        } else if ((flags & 0x80000) && p->state == 1) {
+        } else if ((flags & 0x80000) && p->state == PLAYER_IDLE) {
             use_broadcast(actor, 0x2d);
         }
     }
     anim = actor->anim;
-    if ((anim->state == 1 || anim->state == 3) && (flags & 0x180) && !player_switch_lock) {
+    if ((anim->state == UPPER_HOLD || anim->state == UPPER_AIM) && (flags & 0x180) && !player_switch_lock) {
         if (player_cycle_weapon(p, flags & 0x100, 0)) {
             p->upper_request = 1;
             actor->anim->state = UPPER_DRAW;
