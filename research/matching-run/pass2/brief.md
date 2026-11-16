@@ -6,6 +6,16 @@ close to the original, with what still differs on its first line. **Your job: ch
 `scripts/match_check.py` says MATCH, or at least until fewer words differ.** A strict script judges the result
 (`research/matching-run/gate.py`), so only real progress counts.
 
+## Batches 119 and up: the last 128 (2026-11-16)
+
+These batches hold the 128 functions the replays never reach that still don't match, after the first pass, this
+pass's batches 001-118 and a permuter run. Every one has been tried at least twice, so the easy causes are gone.
+Before your first run on a function, read what the earlier helpers found: `grep -n NAME
+research/matching-run/pass2/results/*.md research/matching-run/results/*.md` (what was tried, what was left).
+Don't repeat a change they say didn't help. Look first at the causes they didn't try, and at a declaration
+(below, "When a header is the problem"): a wrong prototype or field type is the most common cause of a few words
+that won't go. The run limits are the same as above.
+
 ## Before you start
 
 - Working directory: **your own tree**, the path your task names (`/root/projects/rlh-decomp/build/trees/NNN`;
