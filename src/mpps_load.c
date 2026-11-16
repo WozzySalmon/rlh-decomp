@@ -87,25 +87,25 @@ int mpps_load(char *data)
     for (i = 0; i < effect_system.effect_count; i++)
         effect_system.effects[i].parts = (EffectPart *)(base + (int)effect_system.effects[i].parts);
     for (i = 0; i < effect_system.texture_count; i++) {
-        int *texture = (int *)&effect_system.textures[i];
-        char *pixels = data + texture[0];
+        EffectTexture *texture = &effect_system.textures[i];
+        char *pixels = data + texture->raster;
         RwImage *image;
         void *raster;
 
-        image = RwImageCreate(texture[1], texture[2], texture[3]);
-        image->stride = texture[1] * (texture[3] >> 3);
-        if (texture[3] == 8) {
+        image = RwImageCreate(texture->width, texture->height, texture->depth);
+        image->stride = texture->width * (texture->depth >> 3);
+        if (texture->depth == 8) {
             image->palette = (unsigned char *)pixels;
             image->pixels = (unsigned char *)pixels + 1024;
-            raster = RwRasterCreate(texture[1], texture[2], 8, 9476);
+            raster = RwRasterCreate(texture->width, texture->height, 8, 9476);
             RwRasterLockPalette(raster, 1);
         } else {
             image->pixels = (unsigned char *)pixels;
-            raster = RwRasterCreate(texture[1], texture[2], texture[3], 1284);
+            raster = RwRasterCreate(texture->width, texture->height, texture->depth, 1284);
         }
         RwRasterLock(raster, 0, 1);
         RwRasterSetFromImage(raster, image);
-        if (texture[3] == 8)
+        if (texture->depth == 8)
             RwRasterUnlockPalette(raster);
         RwRasterUnlock(raster);
         RwImageDestroy(image);
@@ -113,7 +113,7 @@ int mpps_load(char *data)
            another alias set, and GCC then hoists effect_system.textures out of the loop and fills the
            loop branch's delay slot with the reload, where the original reloads it at the loop head
            and puts this store in the delay slot (verified from the words). */
-        *(void **)texture = raster;
+        *(void **)&texture->raster = raster;
     }
     mem_layer_pop(11);
     return 0;

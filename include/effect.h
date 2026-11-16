@@ -46,7 +46,7 @@ typedef struct EmitterDef {
     Curve lifetime;              /* +0x70 a particle's lifetime (verified: emitter_spawn) */
     Curve start_size;            /* +0x78 a particle's start size (verified: emitter_spawn) */
     Curve spin;                  /* +0x80 a particle's spin, in degrees (verified: emitter_spawn) */
-    char unknown_88[0x20];       /* open */
+    char unknown_88[0x20];       /* +0x88 open: mpps_load relocates two key offsets in here, at +0x8c and +0x94, so it holds two more curves (verified: its calls with emitter + 136 and + 144); what they curve is open */
     unsigned int flags;          /* +0xa8 bit 0: particles start on a sphere rather than in the box; bit 1: the emitter starts over when its timer runs out, rather than ending (verified: effect_update, emitter_spawn) */
 } EmitterDef;
 
@@ -56,9 +56,9 @@ void curve_vector(Curve *curve, float t, float *out);        /* 0x17dfe8: out[0.
 
 /* A particle definition: 0x60 bytes (verified: effect_particle_def_by_index). */
 typedef struct ParticleDef {
-    char unknown_00[0x20];
+    char unknown_00[0x20];       /* open: the pack's name, as the emitter's +0x00 (inferred; nothing reads it) */
     float gravity;               /* +0x20 y acceleration is -gravity x 4.9 (verified: particle_step; role inferred) */
-    float unknown_24;            /* +0x24 the second component of particle_step's VU vector (its vf1.y); the drag factor (verified use, role inferred) */
+    float drag;                  /* +0x24 the drag factor: particle_step loads it into its VU vector's second word (vf1.y), and the size factor (flags bits 3-4) times it scales the velocity (verified use; role inferred from the port's mpps.rs) */
     float frame_rate;            /* +0x28 frames a second, scaled by the particle's age (verified use) */
     float angle_min;             /* +0x2c the base rotation is a random value from here up to angle_max, in degrees (verified: emitter_spawn) */
     float angle_max;             /* +0x30 (verified: emitter_spawn) */
@@ -83,10 +83,12 @@ typedef struct EmitterRun {
 } EmitterRun;
 
 /* A live particle: only the link is known (verified: effect_stop). */
-/* A texture record of the effect system: 20 bytes. */
+/* A texture record of the effect system: 20 bytes, one from the pack's texture table. */
 typedef struct EffectTexture {
-    int raster;                  /* +0x00 what RwRenderStateSet(1, ...) binds (verified: effects_draw_particles) */
-    char unknown_04[0x0c];
+    int raster;                  /* +0x00 the pack's pixel offset until mpps_load stores the raster there; what RwRenderStateSet(1, ...) binds after that (verified: mpps_load, effects_draw_particles) */
+    int width;                   /* +0x04 pixels (verified: mpps_load's RwImageCreate and stride) */
+    int height;                  /* +0x08 (verified: the same) */
+    int depth;                   /* +0x0c bits a pixel; 8 means indices after a 0x400-byte palette (verified: mpps_load) */
     unsigned int flags;          /* +0x10 bit 0: used by a visible particle this frame (verified) */
 } EffectTexture;
 

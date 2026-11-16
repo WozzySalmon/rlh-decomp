@@ -22,13 +22,16 @@ typedef struct SparkParticle {
     char unknown_24[0x0c];
 } SparkParticle;
 
-/* A streak's trail segment: two vertices of 0x24 bytes (only the position
- * is known), 0x48 bytes; four per particle. */
+/* A streak's trail segment: two vertices of 0x24 bytes, 0x48 bytes; four per
+ * particle. A vertex's colour is the first word of the 0x18 bytes after its
+ * position, which sparks_update writes through a SparkVertex cast (verified);
+ * the rest of those bytes is its normal and texture coordinates, which a trail
+ * leaves alone (inferred from Im3DVertex's layout). */
 typedef struct SparkSegment {
     RwV3d from;                  /* +0x00 set to the start point (verified) */
-    char unknown_0c[0x18];
+    char unknown_0c[0x18];       /* +0x0c the vertex's colour, normal and texture coordinates (inferred) */
     RwV3d to;                    /* +0x24 set to the start point (verified) */
-    char unknown_30[0x18];
+    char unknown_30[0x18];       /* +0x30 the same, for the segment's second vertex (inferred) */
 } SparkSegment;
 
 /* A vertex of a spark's trail or quad: 0x24 bytes (the RenderWare immediate
@@ -36,7 +39,7 @@ typedef struct SparkSegment {
 typedef struct SparkVertex {
     RwV3d position;              /* +0x00 */
     unsigned char colour[4];     /* +0x0c red, green, blue, alpha bytes */
-    char unknown_10[0x0c];
+    char unknown_10[0x0c];       /* +0x10 the vertex normal, as Im3DVertex's at the same offset (inferred: the two are the same 36-byte record); nothing writes it */
     float u;                     /* +0x1c set for a mote's quad: 0 or 0.25 (inferred as texture coordinates) */
     float v;                     /* +0x20 likewise */
 } SparkVertex;

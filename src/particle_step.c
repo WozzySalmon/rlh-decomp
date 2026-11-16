@@ -24,7 +24,7 @@ void particle_step(Particle *p, float step)
     if (size < 0.0f)
         p->size = 0.0f;
     v[0] = p->size;
-    v[1] = def->unknown_24;
+    v[1] = def->drag;
     v[2] = -def->gravity * 4.9f;
     __asm__ __volatile__("" ::: "memory");   /* nudge: v[3] is stored after v[2], the original's order */
     v[3] = step;
@@ -35,7 +35,7 @@ void particle_step(Particle *p, float step)
         "lqc2 $vf3, 0(%1)\n\t"
         "lqc2 $vf4, 0(%2)"
         : "+m"(v) : "r"(&p->position), "r"(&p->velocity) : "memory");
-    /* vf5.x: the size factor: x*x*y, x*y or x (vf1 = size, unknown_24, gravity term, step) */
+    /* vf5.x: the size factor: x*x*y, x*y or x (vf1 = size, drag, gravity term, step) */
     flags = def->flags;
     kind = flags >> 3;
     kind &= 3;
