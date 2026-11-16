@@ -49,14 +49,17 @@ void scriptent_init_common(Actor *actor);     /* 0x102900: sets the state (+0x27
 void movie_player_fire(Actor *actor);                /* 0x102280 */
 void actor_move_fire(Actor *actor);                  /* 0x102008 */
 
-/* Spawner: data block at actor +0x168 (offsets from there); four slots. */
+/* Spawner: data block at actor +0x168 (offsets from there); four slots. spawner.h's ActorSpawnData is a second
+ * view of the same block, the one the spawner's update and message hooks use; it names +0x14, +0x18 and +0x20
+ * trigger_a, trigger_b and trigger_c, which the common update reads as ScriptEntData's flag_a, flag_b and
+ * flag_blocked (open: the two views name them differently). */
 typedef struct SpawnSlot {
     Actor *actor;                /* the creature spawned into it; 0 empty (verified) */
     int serial;                  /* its ACTOR_SERIAL when spawned; a different one later means the record was reused (verified: spawn_copy_dead) */
 } SpawnSlot;
 
 typedef struct SpawnerData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38: +0x14..+0x38 is the common block (see the note above) */
     int clip_pending;            /* +0x38 nonzero: the next spawn plays clip 0x68 on the spawner once (verified) */
     int template_decl[4];        /* +0x3c declaration index of the actor copied into each slot; -1 none (verified) */
     float delay;                 /* +0x4c respawn delay in seconds; 0: no delay mode (verified) */
@@ -66,7 +69,9 @@ typedef struct SpawnerData {
     int at_template;             /* +0x68 nonzero: spawn at the template's position, else at the spawner's (verified) */
     int keep_corpses;            /* +0x6c zero: a slot also counts as gone when its creature's health is 0 or less (inferred) */
     int allowed_decl;            /* +0x70 declaration index of the actor asked (message 0x77) whether spawning is allowed (verified) */
-    char unknown_74[0x0c];
+    char unknown_74[0x04];       /* +0x74 open */
+    int initialised;             /* +0x78 = ActorSpawnData.initialised: the first update hid the pending actors (verified: actor_spawn_update) */
+    Actor *last_spawn;           /* +0x7c = ActorSpawnData.last_spawn: the controlled actor it last spawned; 0 none (inferred: actor_spawn_message reads it and clears it) */
     float countdown;             /* +0x80 seconds to the next respawn; falls by 1/30 per tick (verified) */
     int total;                   /* +0x84 spawns so far (verified) */
     SpawnSlot *slots;            /* +0x88 the four slots (verified) */
@@ -109,7 +114,7 @@ extern int one_frame_flag AT(0x40f538);                    /* set by a one-frame
 
 /* The actor-delete entity's data block (actor +0x168). */
 typedef struct ActorDeleteData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int target_decl;             /* +0x38 declaration index of the actor to delete (verified: actor_delete_fire) */
 } ActorDeleteData;
 
@@ -120,7 +125,7 @@ void actor_delete_ent_init(Actor *actor);                                       
 
 /* The assign-voice-over entity's data block (actor +0x168). */
 typedef struct AssignVoData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int target_decl;             /* +0x38 declaration index of the actor sent message 0x50 (verified: assign_vo_fire) */
     int values[3];               /* +0x3c three values sent with it; message 0x88 asks whether one equals its query (verified) */
 } AssignVoData;
@@ -136,9 +141,9 @@ typedef struct DoorSpawnData {
     char unknown_00[0x14];
     int flag_a;                  /* +0x14 trigger: the spawn shows while it and flag_b are set, else it is hidden (verified: door_spawn_update) */
     int flag_b;                  /* +0x18 second trigger (verified) */
-    char unknown_1c[0x04];
+    char unknown_1c[0x04];       /* +0x1c = ScriptEntData.output_set, set by scriptent_update_common (verified: door_spawn_update calls it) */
     int flag_blocked;            /* +0x20 trigger that must be clear for message 0x77 to count a use (verified) */
-    char unknown_24[0x14];
+    char unknown_24[0x14];       /* +0x24..+0x38 = ScriptEntData's output_clear, range, needs_use, user_type and cone (verified: door_spawn_update calls the common update, door_spawn_message the use message) */
     int period;                  /* +0x38 seconds (as an int) the timer is set to (verified) */
     int spawn_value;             /* +0x3c sent as the reply argument of message 0x7d to the spawn actor (verified use; role open) */
     int max_count;               /* +0x40 uses allowed before the timer starts (verified) */
@@ -158,26 +163,26 @@ int door_spawn_message(Actor *actor, Actor *sender, int message, int *data, int 
 /* Batch 23 of the matching run: the small scripted entities (fire / message / update / init). Their data blocks sit at
  * actor +0x168; offsets are from there (verified: disassembly) unless marked. */
 typedef struct GoalData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int number;                  /* +0x38 goal number n: its two bits are n*2 and n*2+1 of journal_goals (verified: goal_fire) */
     int completed;               /* +0x3c zero: set the first bit (assigned); nonzero: the second (completed) (verified use; roles inferred) */
 } GoalData;
 
 typedef struct ResetPatrolidData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int target_decl;             /* +0x38 declaration index of the actor sent message 0x2b (verified) */
     int patrol_id;               /* +0x3c the value it is sent (verified; role inferred) */
 } ResetPatrolidData;
 
 typedef struct JournalEmailData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int arg1;                    /* +0x38 journal_add_email's 2nd argument (verified; role open) */
     int arg0;                    /* +0x3c its 1st argument (verified; role open) */
     int arg2;                    /* +0x40 its 3rd argument (verified; role open) */
 } JournalEmailData;
 
 typedef struct JournalEntryData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int kind;                    /* +0x38 journal_add_entry's 1st argument (verified) */
     int id;                      /* +0x3c its 3rd (verified) */
     int value;                   /* +0x40 its 2nd (verified) */
@@ -187,7 +192,7 @@ typedef struct JournalEntryData {
 } JournalEntryData;
 
 typedef struct MessageBoxEntData {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
     int text_id;                 /* +0x38 the string_lookup id of the text shown (verified) */
 } MessageBoxEntData;
 
