@@ -268,7 +268,9 @@ extern AttackRow creature_get_up_clips[] AT(0x2b5510);
 /* The eight-slot burning-effect table, 52 bytes a slot (creature_burn_find; verified). */
 typedef struct BurnEntry {
     Creature *creature;          /* +0x00 the burning creature (verified) */
-    char unknown_04[0x30];
+    int count;                   /* +0x04 how many effects the entry runs (creature_ignite; verified store, use inferred) */
+    int handles[10];             /* +0x08 the running effect handles, one per effect (verified stores) */
+    int in_use;                  /* +0x30 cleared while free (verified) */
 } BurnEntry;
 extern BurnEntry creature_burn_table[8] AT(0x2b5690);
 extern int creature_burn_joints[] AT(0x3f6070);   /* joint ids of the fire effects creature_ignite starts, one per effect (inferred) */
