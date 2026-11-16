@@ -17,7 +17,7 @@ typedef struct MatanimFlip {
     unsigned char count;         /* +0x44 frames */
     char unknown_45[3];
     float period;                /* +0x48 updates per frame (modes 1) or between random flickers (2, 3), converted to an integer */
-    char unknown_4c[4];
+    char unknown_4c[4];          /* +0x4c copied with the entry by matanim_flip_add; no code sets it (verified) */
     unsigned char state;         /* +0x50 1 cycle, 2 wait for a random flicker, 3 flicker through the frames, 5-8 hold (counts up), 9 reset to frame 0 (inferred names, verified branches) */
     unsigned char index;         /* +0x51 current frame in state 3 */
     char unknown_52[2];
@@ -63,11 +63,11 @@ void matanim_models(void);   /* 0x151240: white ambient, then material animation
  * slot (its index is kept in the material by the plugin). The bytes the
  * handlers use are verified; the rest open. */
 typedef struct MatanimSlot {
-    char unknown_00[3];
+    char used[3];                /* +0x00 its first halfword is 0 while the slot is free and 1 once taken (verified: matanim_slot_alloc and the plugin's destructor at 0x1501d0 read and write it as a halfword); the third byte is open */
     unsigned char flip;          /* +0x03 index of the material's flip / UV entry in its section's tables; 0 none (verified) */
     unsigned char actor;         /* +0x04 index of its colour / actor entry (matanim_rgbs); 0 none (verified) */
     unsigned char option;        /* +0x05 byte set by matanim_cmd_set_slot_option_byte (verified; role open) */
-    char unknown_06[2];
+    char section[2];             /* +0x06 its first byte is the world section the slot was allocated for (verified: matanim_slot_alloc stores its section argument there); the second byte is open */
 } MatanimSlot;
 extern MatanimSlot matanim_slots[0x800] AT(0x2c33fc);
 extern int matanim_stream_offset AT_ABS(0x2c33f8);    /* read offset into the data being loaded; matanim_load clears it (verified) */
