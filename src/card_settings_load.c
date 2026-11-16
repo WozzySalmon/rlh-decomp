@@ -24,7 +24,7 @@ int card_settings_load(CardObject *card, int index)
         sound_set_output_mode(s.sound_mode);
         sound_set_master(s.volume / 10.0f);
         screen05_toggle = s.word_18 != 0;
-        pad_ports[0].unknown_1c0[0] = s.scheme;
+        pad_ports[0].control_scheme = s.scheme;
         pad_ports[0].vibration_off = s.vibration;
         player_arm_toggle = s.arm_toggle != 0;
     } else {
@@ -33,7 +33,7 @@ int card_settings_load(CardObject *card, int index)
         sound_set_master(1.0f);
         screen05_toggle = 0;
         player_arm_toggle = 0;
-        pad_ports[0].unknown_1c0[0] = 0;
+        pad_ports[0].control_scheme = 0;
         pad_ports[0].vibration_off = 0;
     }
 }

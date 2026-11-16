@@ -40,12 +40,17 @@ typedef struct PadPort {
     int analog[16];              /* +0x118..+0x154 sticks, pressure, rumble words: pad_clear_analog_state zeroes them (verified; roles open) */
     int disabled;                /* +0x158 nonzero: the port is not used (verified: pad_init_ports, pad_wait_all_ports_settled) */
     int mode_id;                 /* +0x15c the pad mode id (-1 on disconnect; compared by pad_query_mode_changed; inferred) */
-    char unknown_160[4];
+    char unknown_160[4];         /* +0x160 a word set to the state change's third argument (a second mode read)
+                                    and cleared before a mode switch; nothing reads it (open) */
     int connection[4];           /* +0x164..+0x170 zeroed by pad_clear_connection_state (verified; roles open) */
     int phase;                   /* +0x174 1 or 2: which mode query ran (inferred) */
     int status;                  /* +0x178 pad_status's last result, 0 to 4 (verified) */
     unsigned char mode_changed;  /* +0x17c 1 after a disconnect (verified; role inferred) */
-    char unknown_17d[0x17];
+    char unknown_17d[6];
+    char act_align[6];           /* +0x183 the six alignment bytes scePadSetActAlign sends: 0, 1, then four
+                                    0xff (verified: the stores and the call); the 0 and the 1 are the small and
+                                    the large motor (inferred: libpad's alignment data) */
+    char unknown_189[0x0b];
     int status_hold;        /* +0x194 frames to keep returning the old status (verified) */
     int extra[4];                /* +0x198..+0x1a4 zeroed by pad_clear_analog_state (verified; roles open) */
     int small_on;                /* +0x1a8 small motor steady flag (verified) */
@@ -55,7 +60,11 @@ typedef struct PadPort {
     float large_time;            /* +0x1b4 large motor time left; -1.0 when idle (verified) */
     float large_level_f;         /* +0x1b8 large motor peak level (inferred) */
     float large_decay;           /* +0x1bc large motor decay per frame (inferred) */
-    char unknown_1c0[4];
+    unsigned char control_scheme;  /* +0x1c0 the control scheme, 0 to 2: the byte pad_input.h's control_scheme
+                                      names at 0x34ff80 (verified: card_settings_load, screen06_input and
+                                      screen07_input write it; card_settings_store, screen06_enter, screen06_draw
+                                      and controls_rows_draw read it) */
+    char unknown_1c1[3];
     int vibration_off;           /* +0x1c4 nonzero: vibration disabled for the port (verified) */
     char unknown_1c8[0x38];
 } PadPort;

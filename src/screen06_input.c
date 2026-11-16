@@ -51,7 +51,7 @@ void screen06_input(void)
         if (menu_block.controls.row == 0) {
             screen_push_enter(7, 1);
         } else {
-            *(unsigned char *)pad_ports[0].unknown_1c0 = menu_block.controls.scheme;
+            pad_ports[0].control_scheme = menu_block.controls.scheme;
             pad_ports[0].vibration_off = menu_block.controls.vibration_off;
             if (menu_block.controls.arm_toggle != 0)
                 player_arm_toggle = 1;

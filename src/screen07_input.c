@@ -11,14 +11,14 @@ void screen07_input(void)
         menu_block.brightness.level--;
         if (menu_block.brightness.level < 0)
             menu_block.brightness.level++;
-        pad_ports[0].unknown_1c0[0] = menu_block.brightness.level;
+        pad_ports[0].control_scheme = menu_block.brightness.level;
         ui_sound_play(343);
     }
     if (pad_ports[0].word_108 & 0x2000) {
         menu_block.brightness.level++;
         if (menu_block.brightness.level >= 3)
             menu_block.brightness.level--;
-        pad_ports[0].unknown_1c0[0] = menu_block.brightness.level;
+        pad_ports[0].control_scheme = menu_block.brightness.level;
         ui_sound_play(343);
     }
     if (pad_ports[0].word_108 & 0x10) {

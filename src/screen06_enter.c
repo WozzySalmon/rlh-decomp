@@ -12,7 +12,7 @@ void screen06_enter(void)
 {
     if (scheme_picker_returned == 0) {
         menu_block.sound.volume = pad_ports[0].vibration_off;
-        menu_block.sound.mode = *(unsigned char *)pad_ports[0].unknown_1c0;
+        menu_block.sound.mode = pad_ports[0].control_scheme;
         menu_block.sound.level = menu_block.sound.volume;
         menu_block.sound.word_10 = player_arm_toggle;
         menu_block.sound.row = 0;

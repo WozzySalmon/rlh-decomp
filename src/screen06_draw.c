@@ -58,7 +58,7 @@ void screen06_draw(void)
     text_from_fb_x(470, 181);
     colour.c[3] = (menu_block.controls.row == 0) ? lit : dim;
     text_set_colour(colour.c);
-    layout(string_lookup(controls_scheme_names, (unsigned char)pad_ports[0].unknown_1c0[0]), 0, 0, 1, 0, 1.0f);
+    layout(string_lookup(controls_scheme_names, pad_ports[0].control_scheme), 0, 0, 1, 0, 1.0f);
     text_from_fb_x(200, 216);
     colour.c[3] = (menu_block.controls.row == 1) ? lit : dim;
     text_set_colour(colour.c);

@@ -5,8 +5,8 @@
  * under the current control scheme (controls_scheme_actions[scheme][row] looked up with string_lookup in controls_action_names), and
  * lays it out at scale 0.85 (verified from the words; roles inferred).
  * The write forms the original used, which the words show (verified): the default width is assigned first and the 300 case overwrites
- * it; the pad byte is the port struct's unknown_1c0 byte read as unsigned char (a plain char would make the load `lb`; verified:
- * with unsigned char in input.h the words match too); the blank fill counts up from 0 to 24 (the compiler turns it into the
+ * it; the pad byte is the port struct's control_scheme, an unsigned char so the load is `lbu` (verified: a plain
+ * char would make it `lb`); the blank fill counts up from 0 to 24 (the compiler turns it into the
  * decrementing pointer loop the original has); and `row` is stepped inside the body, so the loop-core's back edge is a plain
  * compare at the bottom. */
 #include "ui_draw.h"
@@ -43,7 +43,7 @@ void controls_rows_draw(void)
         for (i = 0; i < 24; i++)
             line[i] = ' ';
         strcpy(line, controls_row_prefixes[row]);
-        strcat(line, string_lookup(controls_action_names, controls_scheme_actions[(unsigned char)pad_ports[0].unknown_1c0[0]][row]));
+        strcat(line, string_lookup(controls_action_names, controls_scheme_actions[pad_ports[0].control_scheme][row]));
         row++;
         text_layout(line, 0, 0, 1, 0, 0.85f);
     }

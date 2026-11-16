@@ -147,12 +147,12 @@ void pad_handle_state_change(int port, int i, int f)
 
         debug_printf("CTRL%d: ACTUATOR(S) FOUND {ASSUMING 2}\n", port);
         errors = 0;
-        p->unknown_17d[7] = 1;
-        p->unknown_17d[6] = 0;
+        p->act_align[1] = 1;
+        p->act_align[0] = 0;
         for (i = 3; i >= 0; i--)
-            p->unknown_17d[8 + 3 - i] = 255;
+            p->act_align[2 + 3 - i] = 255;
         do {
-            result = scePadSetActAlign(port, 0, &p->unknown_17d[6]);
+            result = scePadSetActAlign(port, 0, (unsigned char *)p->act_align);
             ok = pad_wait_request_done(port);
             if (!ok)
                 errors++;

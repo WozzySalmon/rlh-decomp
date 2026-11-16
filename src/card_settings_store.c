@@ -21,7 +21,7 @@ int card_settings_store(CardObject *card, CardSettings *out)
     out->sound_mode = ((int *)status)[15];
     out->volume = (int)((status[6] * 100.0f + 1.0f) / 10.0f);
     out->word_18 = screen05_toggle;
-    out->scheme = (unsigned char)pad_ports[0].unknown_1c0[0];
+    out->scheme = pad_ports[0].control_scheme;
     out->vibration = pad_ports[0].vibration_off;
     out->arm_toggle = player_arm_toggle;
 }
