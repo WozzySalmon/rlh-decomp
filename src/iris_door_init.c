@@ -1,10 +1,10 @@
-/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 241 words, original 241;
- * every
- * instruction is the original's, but three blocks are scheduled differently: the join after the up-vector copy (ours
- * reloads up.x for the abs earlier and builds the deform record's address in v1, the original reloads it after the
- * y and z stores and builds the address in v0), the floor-snap stores (pos.x, flags, p.y, pos.y, pos.z in the
- * original against pos.x, pos.z, flags, pos.y, p.y in ours) and the first right-vector arm (the original loads all
- * three of its components before storing any)). Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
+/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 241 words, original 241;
+ * every instruction is the original's, but four blocks are ordered differently: the up-vector join (the original
+ * stores up.y and up.z first and reloads up.x for the abs after them, ours computes the abs between them), the
+ * floor-snap stores (the original reloads p.z for pos->z after the store through pos->y), the attach arm of the
+ * right-vector copy (the original loads its z, x and y in that order, ours y, z and x) and the other arm (the
+ * original builds the base of actor->right in $v0 and loads y and z off it, ours uses the actor's own offsets)).
+ * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
  * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
  * plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in word 30, the opening 0, the
  * aperture ratio iris_height / iris_width and the rate (1/30 over iris_open_time) in the record, precomputes the blade directions, builds the mesh
@@ -16,7 +16,8 @@
  * free choice this compiler puts it in $f0 and the register of every value in the join block after it shifts; the pin
  * writes no instruction (card_startup_check needs the same for $3). The right vector is copied to a second local (p)
  * before it is added and subtracted, and the record's opening is stored after its aperture ratio, as the original has
- * those. */
+ * those. The up vector's y copy sits before the abs and its z copy after it: of the orders tried that is the only one
+ * that gives the original's join schedule (the abs reading the reloaded up.x between the two stores). */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"
@@ -61,8 +62,8 @@ void iris_door_init(Actor *actor)
         v = &actor->up;
     }
     up.y = v->y;
-    up.z = v->z;
     vertical = fpu_abs(up.x) > 0.1f;
+    up.z = v->z;
     iris_door_deforms[slot].contact_off = vertical;
     if (!vertical) {
         pos = &actor->pos;
