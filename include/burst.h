@@ -18,8 +18,8 @@ typedef struct BurstParticle {
     RwV3d velocity;              /* +0x10 per update: per-second values / 30 (verified) */
     float unknown_1c;
     Vec4f vec4;                  /* +0x20 copied from the argument, role open */
-    float unknown_30;            /* +0x30 the first float argument (verified; role open) */
-    float size;                  /* +0x34 (inferred) */
+    float current_size;          /* +0x30 the particle's size now: particle_burst_add starts it at its first float argument, fx_emitters_update adds `size` to it every update and kills the particle once it is below 0, and flashes_draw draws its quad with it (verified use) */
+    float size;                  /* +0x34 the step current_size gains every update (verified: fx_emitters_update) */
     short life;                  /* +0x38 updates (verified) */
     short life_start;            /* +0x3a a copy of life at the start (verified) */
     short spin_a;                /* +0x3c (inferred: degrees x 2048 / 360) */
@@ -55,11 +55,11 @@ typedef struct ParticleBurst {
     float unknown_6c;
     float spread;                /* +0x70 emitter: degrees; each velocity component is scaled by 1 + a random in +-spread/180 (verified use) */
     float spawn_f12;             /* +0x74 emitter: the first float argument handed to particle_burst_add (verified use; role open) */
-    float unknown_78;            /* +0x78 particle_burst_add's size when no size_rate is given (verified use; role open) */
+    float size_step;             /* +0x78 the size step a spawned particle gets when particle_burst_add is given no size rate (verified use); nothing decompiled writes it (open) */
     float spawn_colour[4];       /* +0x7c emitter: the vec4 handed to particle_burst_add (verified use; role open) */
     char unknown_8c[4];
     float drag;                  /* +0x90 particle_burst_alloc's last argument (arg_e there); fx_emitters_update scales each velocity by 1 - drag every update (verified use) */
-    char unknown_94;
+    char atlas_first_cell;       /* +0x94 the burst texture's first atlas cell: flashes_draw adds it to the cell a particle's age picks, and particle_burst_create sets it from its first flag byte (verified). The cell count that goes with it is `locked` at +0x95 for a flash burst; particle_burst_alloc only tests that byte as nonzero (verified use) */
     signed char locked;          /* +0x95 nonzero: the slot is never reused (inferred) */
     char unknown_96[0x0a];
 } ParticleBurst;
@@ -79,10 +79,10 @@ typedef struct FlashRecord {
     unsigned char colour[4];     /* +0x20 (verified) */
     unsigned int stamp;          /* +0x24 update_counter at the last add (verified) */
     void *raster;                /* +0x28 the notes texture's first word (verified) */
-    int unknown_2c;              /* +0x2c cleared (verified) */
-    int unknown_30;              /* +0x30 cleared (verified) */
-    float unknown_34;            /* +0x34 1.0 (verified) */
-    float unknown_38;            /* +0x38 1.0 (verified) */
+    int tex_u0;                  /* +0x2c the flash quad's first texture corner, u0: flash_add clears it, and flashes_draw reads it as a float and passes it in flash_quad_draw's $f13 (verified: the call's words, which take +0x2c, +0x30, +0x34 and +0x38 as u0, v0, u1, v1) */
+    int tex_v0;                  /* +0x30 v0, cleared the same way (verified) */
+    float tex_u1;                /* +0x34 u1: 1.0, the far corner of the notes texture (verified) */
+    float tex_v1;                /* +0x38 v1: 1.0 (verified) */
     float strength;              /* +0x3c (verified) */
     int fresh;                   /* +0x40 set to 5 when the last add was older than the previous update (verified) */
     char unknown_44[0x0c];

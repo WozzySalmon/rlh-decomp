@@ -46,8 +46,8 @@ void fx_emitters_update(void)
             p->life = life;
             if (life < 0)
                 continue;
-            p->unknown_30 = p->unknown_30 + p->size;
-            if (p->unknown_30 < 0.0f) {
+            p->current_size = p->current_size + p->size;
+            if (p->current_size < 0.0f) {
                 p->life = -1;
                 continue;
             }

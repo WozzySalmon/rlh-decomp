@@ -37,7 +37,7 @@ void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, fl
         pv->y = vel.y;
         pv->z = vel.z;
     }
-    particle->unknown_30 = f12;
+    particle->current_size = f12;
     particle->vec4 = *vec4;
     if (life_spread > 1e-6) {
         particle->life = (int)(rand_bell() * life_spread * (float)burst->life + (float)burst->life + 0.5f);
@@ -53,9 +53,9 @@ void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, fl
         if (__builtin_fabsf(size_rate) > 1e-6)
             particle->size = size_rate * 0.033333335f;
         else
-            particle->size = (particle_bursts + index)->unknown_78;   /* the array again, not the burst local: the original recomputes 160 * index here (verified) */
+            particle->size = (particle_bursts + index)->size_step;   /* the array again, not the burst local: the original recomputes 160 * index here (verified) */
     } else {
-        particle->size = (particle->size - 1.0f) * particle->unknown_30 / (float)(short)particle->life_start;
+        particle->size = (particle->size - 1.0f) * particle->current_size / (float)(short)particle->life_start;
     }
     {
         /* the tail too: the original recomputes the burst's address from index

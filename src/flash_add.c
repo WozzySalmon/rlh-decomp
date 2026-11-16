@@ -48,10 +48,10 @@ void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour)
     flash->strength = strength;
     *(Rgba *)flash->colour = *(Rgba *)colour;
     /* The six stores from here are in the order that comes out as the original's: GCC reorders independent stores. */
-    flash->unknown_2c = 0;
-    flash->unknown_30 = 0;
-    flash->unknown_34 = 1.0f;
+    flash->tex_u0 = 0;
+    flash->tex_v0 = 0;
+    flash->tex_u1 = 1.0f;
     flash->raster = *(void **)bitmap_slots[68];   /* slot 68 is the notes texture: its address is burst.h's notes_texture (verified) */
     flash->stamp = now;
-    flash->unknown_38 = 1.0f;
+    flash->tex_v1 = 1.0f;
 }

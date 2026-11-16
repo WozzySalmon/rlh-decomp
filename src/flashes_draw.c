@@ -96,7 +96,7 @@ void flashes_draw(void)
 
                 if (cell > bursts[i].locked - 1)
                     cell = bursts[i].locked - 1;
-                particle_atlas_cell(cell + bursts[i].unknown_94, &u, &v);
+                particle_atlas_cell(cell + bursts[i].atlas_first_cell, &u, &v);
                 u1 = u + 0.125f;
                 v1 = v + 0.125f;
             }
@@ -105,7 +105,7 @@ void flashes_draw(void)
             quad_a.v[2] = p->position.z;
             quad_b = p->vec4;
             flash_quad_draw(verts, p->spin_a, (RwV3d *)&quad_a, &quad_b, (RwMatrix *)&game_camera.view[0][0],
-                            p->unknown_30, u, v, u1, v1);
+                            p->current_size, u, v, u1, v1);
             verts += 6;
             vertices += 6;
         }
@@ -123,10 +123,10 @@ void flashes_draw(void)
                 continue;
         }
         flash = &flashes[i];
-        f2c = *(float *)&flash->unknown_2c;
-        f30 = *(float *)&flash->unknown_30;
-        f34 = flash->unknown_34;
-        f38 = flash->unknown_38;
+        f2c = *(float *)&flash->tex_u0;
+        f30 = *(float *)&flash->tex_v0;
+        f34 = flash->tex_u1;
+        f38 = flash->tex_v1;
         if (vertices >= 300 || flash->raster != (void *)raster) {
             if (vertices > 0) {
                 if (rw_im3d_transform(flash_vertices, vertices, 0, 1)) {
@@ -153,8 +153,9 @@ void flashes_draw(void)
         quad_b.v[0] = flash->position.x;
         quad_b.v[1] = flash->position.y;
         quad_b.v[2] = flash->position.z;
-        /* +0x2c and +0x30 hold no float (flash_add clears them) but the original reads them as
-         * floats here, and flash_quad_draw takes them as floats (verified from its words). */
+        /* tex_u0 and tex_v0 (+0x2c, +0x30) are cleared, not set, in flash_add, but they are the
+         * quad's first texture corner and the original reads them as floats here: flash_quad_draw
+         * takes all four fields as its u0, v0, u1, v1 (verified from its words). */
         flash_quad_draw(verts, 1792, (RwV3d *)&quad_b, &quad_a, (RwMatrix *)&game_camera.view[0][0], flash->strength,
                         f2c, f30, f34, f38);
         verts += 6;
