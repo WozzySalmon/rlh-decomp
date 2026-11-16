@@ -1,7 +1,7 @@
 /* anim_pose_bounds 0x19dc90: byte for byte the original's (match_check.py: MATCH, 2026-11-13, one anim_hierarchy
- * call shared by both paths (GCC 2.9 has no cross-jumping, so a goto), the min/max copies written member by member
- * (a struct copy gives ldl/ldr), and first set after the hierarchy check so its constant sinks into the branch's
- * delay slot).
+ * call shared by both paths: GCC 2.9 has no cross-jumping, so the goto stays (without it 2 words differ), the
+ * min/max copies are written member by member (a struct copy gives ldl/ldr), and first is set after the hierarchy
+ * check so its constant sinks into the branch's delay slot).
  * Writes the minimum and maximum corner of the world positions of the hierarchy nodes with ids 1000 to 1104 (a
  * pose's extent). Finds the hierarchy through the instance, or through the clump's skin when there is none. */
 #include "anim_hierarchy_types.h"
@@ -22,7 +22,8 @@ void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max)
         if (!anim_bind_instance) {
             if (!hierarchy)
                 return;
-            /* one anim_hierarchy call for both paths: GCC 2.9 has no cross-jumping. */
+            /* one anim_hierarchy call for both paths: GCC 2.9 has no cross-jumping, and
+               without the goto 2 words differ. */
             goto have_hierarchy;
         }
     }

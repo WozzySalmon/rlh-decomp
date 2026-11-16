@@ -1,8 +1,10 @@
-/* anim_locomotion_rates 0x19b7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the one shared
- * return frames behind a goto out (the original's early exit returns the same frames register), and each time
- * value built in its own variable (t = weight x k + c, then t *= rate x FRAME_TIME) so the computation stays
- * before the if (h) call guard; a nudge pins the rec->fade temp to v1).
- * Advances the base hierarchy by the walk rate and the fade one by the run rate (each (weight x k + c) x record rate / 30, from blend weight +0x40 and rate +0x48); returns the fade hierarchy's time (+0xc) in frames (0 with no hierarchy). */
+/* anim_locomotion_rates 0x19b7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
+ * early exit jumps to the shared return of `frames` (a plain `return frames` comes out 4 words different, so the
+ * goto out stays) and each time value is built in its own variable (t = weight x k + c, then t *= rate x
+ * FRAME_TIME) so the computation stays before the if (h) call guard; a nudge keeps the rec->fade temp in v1).
+ * Advances the base hierarchy by the walk rate and the fade one by the run rate (each (weight x k + c) x record
+ * rate / 30, from blend weight +0x40 and rate +0x48); returns the fade hierarchy's time (+0xc) in frames (0 with
+ * no hierarchy). */
 #include "anim_hierarchy.h"
 
 int anim_locomotion_rates(AnimState *anim)
@@ -15,7 +17,7 @@ int anim_locomotion_rates(AnimState *anim)
 
     if (!instance) {
         if (!h)
-            goto out;
+            goto out;   /* needed for the match: without it 4 words differ */
     } else {
         h = anim_hierarchy(anim);
     }

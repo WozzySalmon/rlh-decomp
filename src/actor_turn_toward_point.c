@@ -1,7 +1,7 @@
 /* actor_turn_toward_point 0x198fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
  * normalize is inlined with the offset computed inside it (block filled through a laundered pointer), the three
- * left values are negated in place with the y store shared by both arms, &to is pinned to s0, and the answer
- * read goes through a v0 pin with a goto to the shared return 0).
+ * left values are negated in place with the y store shared by both arms, the answer read goes through a v0 pin,
+ * and the clip work sits inside if (ans) so the shared return 0 stays at the tail).
  * Turns the actor toward a point (at the actor's own height) at its stats' turn rate; 1 when the turn reaches it.
  * Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered
  * non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the
@@ -12,14 +12,18 @@
 
 #define MSG_ASK_TURN_CLIPS 0x6e
 
-/* dir = the unit vector of to - pos on VU0, as camera_vu0_normalize does, but taking the offset itself, filling the 16-byte block through a pointer register (the empty asm hides that it is the block's address, so two of the words are stored off that register as in the original) and leaving its fourth word unwritten (as the original does). */
+/* dir = the unit vector of to - pos on VU0, as camera_vu0_normalize does, but taking the offset itself: it fills
+ * the 16-byte block through a pointer register (the empty asm hides that it is the block's address, so two of the
+ * words are stored off that register as in the original) and leaves its fourth word unwritten (as the original
+ * does). */
 static __inline__ void turn_direction(RwV3d *dir, RwV3d *to, RwV3d *pos)
 {
     float t[4] __attribute__((aligned(16)));
     float *pa;
     float dx, dy, dz;
 
-    __asm__("" : "=r"(pa) : "0"(t)); /* nudge: GCC must not fold the block's address; the original fills it through a pointer register */
+    /* nudge: GCC must not fold the block's address; the original fills it through a pointer register */
+    __asm__("" : "=r"(pa) : "0"(t));
     dx = to->x - pos->x; dy = to->y - pos->y; dz = to->z - pos->z;
     dir->z = dz;
     dir->x = dx;
@@ -45,7 +49,7 @@ int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2)
 {
     RwV3d to, dir;
     RwV3d *pos, *pos0, *axis;
-    register RwV3d *tp asm("$16"); /* nudge: the original keeps &to in s0, shared with a2's register */
+    RwV3d *tp;      /* nudge: the original keeps &to in s0, shared with a2's register; passing &to changes that */
     int answer, clip;
     register int ans asm("$2"); /* nudge: the original reads the answer into v0 */
     float ty;
@@ -65,40 +69,39 @@ int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2)
         return 1;
     actor_send_message(actor, 0, MSG_ASK_TURN_CLIPS, (int)&answer, 0);
     ans = answer;
-    if (!ans)
-        goto done;
-    tp = &to;
-    pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-    turn_direction(&dir, tp, pos);
-    {
-        RwV3d left;
-        float nz;
-        float nx;
-        float ny;
-        float ex;
-        float ez;
+    if (ans) {
+        tp = &to;
+        pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+        turn_direction(&dir, tp, pos);
+        {
+            RwV3d left;
+            float nz;
+            float nx;
+            float ny;
+            float ex;
+            float ez;
 
-        if (actor->attach) {
-            axis = path_point_position(actor->attach);
-            nx = -axis->x;
-            ny = -axis->y;
-            nz = -axis->z;
-            left.z = nz;
-            left.x = nx;
-            left.y = ny;
-        } else {
-            axis = &actor->right;
-            ex = -actor->right.x;
-            ny = -axis->y;
-            ez = -axis->z;
-            left.x = ex;
-            left.z = ez;
-            left.y = ny;
+            if (actor->attach) {
+                axis = path_point_position(actor->attach);
+                nx = -axis->x;
+                ny = -axis->y;
+                nz = -axis->z;
+                left.z = nz;
+                left.x = nx;
+                left.y = ny;
+            } else {
+                axis = &actor->right;
+                ex = -actor->right.x;
+                ny = -axis->y;
+                ez = -axis->z;
+                left.x = ex;
+                left.z = ez;
+                left.y = ny;
+            }
+            clip = (0.0f <= left.x * dir.x + left.y * dir.y + left.z * dir.z) ? 17 : 18;
         }
-        clip = (0.0f <= left.x * dir.x + left.y * dir.y + left.z * dir.z) ? 17 : 18;
+        if (actor->anim->clip != clip)
+            actor_start_clip(actor, clip, 1);
     }
-    if (actor->anim->clip != clip)
-        actor_start_clip(actor, clip, 1);
-done:
     return 0;
 }

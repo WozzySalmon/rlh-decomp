@@ -5,7 +5,7 @@
  * Destroys the hierarchy copies the record holds (live, fade, upper) and
  * clears the record's live, base, fade and upper words. With no hierarchy
  * found the original writes those four zero words through its uninitialised
- * record pointer, the caller's s0 (verified from the disassembly); the goto
+ * record pointer, the caller's s0 (verified from the disassembly); the code
  * below keeps that path (open in C: rec is used uninitialised there). */
 #include "anim_hierarchy.h"
 
@@ -20,16 +20,15 @@ void anim_hierarchy_detach(AnimState *anim)
     } else {
         h = anim_hierarchy(anim);
     }
-    if (!h)
-        goto clear;
-    rec = anim_hierarchy_record_find(h);
-    if (rec->live)
-        RpHAnimHierarchyDestroy(rec->live);
-    if (rec->fade)
-        RpHAnimHierarchyDestroy(rec->fade);
-    if (rec->upper)
-        RpHAnimHierarchyDestroy(rec->upper);
-clear:
+    if (h) {
+        rec = anim_hierarchy_record_find(h);
+        if (rec->live)
+            RpHAnimHierarchyDestroy(rec->live);
+        if (rec->fade)
+            RpHAnimHierarchyDestroy(rec->fade);
+        if (rec->upper)
+            RpHAnimHierarchyDestroy(rec->upper);
+    }
     rec->live = 0;
     rec->base = 0;
     rec->fade = 0;
