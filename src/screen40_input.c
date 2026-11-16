@@ -1,13 +1,10 @@
-/* screen40_input 0x174c98: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 160 words, original 160,
- * 2026-11-09,
- * with the game's assembler; every word outside the down-step block (+0x130 to +0x1a0) is the original's. There, the
- * original loads top with lbu, keeps that byte in a3 so its sign-extension is computed from it and the same byte serves
- * `top + 1` later, and its if/else is one `bne` to the join with the then-store in the delay slot; ours has the cast
- * folded into an lb, reloads the byte for `top + 1`, and so needs a second, unconditional branch). The save list's input
- * (screen 40) (inferred). The same card-status check as screen39_input; D-pad up/down move the row and top entry with
- * their own limits (count at 0x40fed4); 0x10 pops; 0x80 pushes screen 47 when an entry is selected and plays sound 343;
- * 0x40 on an entry clears the choice and pushes screen 41, otherwise pushes screen 60 (verified from the disassembly;
- * meanings of the screens inferred). */
+/* screen40_input 0x174c98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the up-step has the
+ * down-step's shape: store row + 1, test it (the original's bne to the join, the store in its delay slot) and restore
+ * from the field; the tail reads the fields too, so a loaded byte stays in one register). The save list's input (screen
+ * 40) (inferred). The same card-status check as screen39_input; D-pad up/down move the row and the first entry shown,
+ * the up-step limited by the count at 0x40fed4 and the selected-entry checks by the count at 0x40fed0; 0x10 pops; 0x80
+ * pushes screen 47 when an entry is selected and plays sound 343; 0x40 on an entry clears the choice and pushes screen
+ * 41, otherwise pushes screen 60 (verified from the disassembly; meanings of the screens inferred). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "input.h"
@@ -45,21 +42,15 @@ void screen40_input(void)
     }
     if (pad_ports[0].word_108 & 0x4000) {
         unsigned char row = menu_block.card_list.row;
-        unsigned char top = menu_block.card_list.top;
 
-        signed char next = row + 1;
-
-        if (next < (signed char)top + card_list_limit)
-            menu_block.card_list.row = next;
-        else
+        menu_block.card_list.row = row + 1;
+        if (!((signed char)(row + 1) < (signed char)menu_block.card_list.top + card_list_limit))
             menu_block.card_list.row = row;
         if (menu_block.card_list.row >= 4) {
-            unsigned char shown = menu_block.card_list.row;
-
-            menu_block.card_list.top = top + 1;
-            if (!(menu_block.card_list.top < 5))
-                menu_block.card_list.top = top;
-            menu_block.card_list.row = shown - 1;
+            menu_block.card_list.top = menu_block.card_list.top + 1;
+            if (menu_block.card_list.top >= 5)
+                menu_block.card_list.top = menu_block.card_list.top - 1;
+            menu_block.card_list.row = menu_block.card_list.row - 1;
         }
         ui_sound_play(344);
     }

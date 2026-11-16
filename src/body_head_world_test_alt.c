@@ -1,7 +1,4 @@
-/* body_head_world_test_alt 0x1a7140: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 59 words, original
- * 59; the same arithmetic as body_head_world_test with a debug draw at the end, but the original loads the frame's
- * position through one pointer (`addiu v1,v0,48`) before the first load and interleaves the loads with the
- * subtractions differently).
+/* body_head_world_test_alt 0x1a7140: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 59 words, original 59; the offsets in y, x, z order give the original's float registers for the offsets, squares and scale; the joint components are loaded in a different order and land in f6, f7, f5 instead of the original's f8, f7, f6, which moves the three probe adds and stores).
  *
  * Debug twin of body_head_world_test: takes the head joint's (node 1001) world position, the offset from the body frame's position scaled to length 0.1 (vu0_sqrt), and draws a white sphere of radius 0.15 at joint + offset (debug_draw_sphere_white) instead of testing (verified: the words). */
 #include "collision.h"
@@ -17,8 +14,8 @@ void body_head_world_test_alt(Body *b)
     if (!actor_joint_world_position(b->actor, 1001, &joint))
         return;
     frame_pos = &b->frame->pos;
-    offset.x = joint.x - frame_pos->x;
     offset.y = joint.y - frame_pos->y;
+    offset.x = joint.x - frame_pos->x;
     offset.z = joint.z - frame_pos->z;
     scale = 0.1f / vu0_sqrt(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
     push.x = scale * offset.x;
