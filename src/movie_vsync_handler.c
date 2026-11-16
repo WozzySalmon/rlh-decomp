@@ -5,10 +5,9 @@
  * whose result it keeps in movie_vsync_word_d8) and, when idle, takes the next decoded frame from the queue: with none ready it
  * counts a missed frame, calls EIntr and returns. Otherwise it sets the GS half offset for the field (the draw
  * environment at 0x2dc130 for field 1, 0x2dc040 for field 0, as uncached addresses) and, for field 0 with the
- * frame in state 2 (ready), swaps the double buffer to 0, waits for idle, sends the frame's top-field packet
- * (frame + 0x40) on DMA channel 2 and sets state 1; for field 1 with state 1, swaps to 1, sends the bottom-field
- * packet (frame + 0x26740), clears the state and sets movie_frame_release_pending for
- * movie_vblank_end_handler. Every other path ends with `sync; ei`. The original's v0 is free after the sceDmaSend
+ * frame in state 2 (ready), swaps the double buffer to 0, waits for idle, sends the frame's top-field packet on
+ * DMA channel 2 and sets state 1; for field 1 with state 1, swaps to 1, sends the bottom-field packet, clears the
+ * state and sets movie_frame_release_pending for movie_vblank_end_handler. Every other path ends with `sync; ei`. The original's v0 is free after the sceDmaSend
  * call (the constant 1 it stores next is in v0), which only a void sceDmaSend gives (verified: the match; dma.h
  * declares it void since 2026-11-09). */
 #include "movie.h"
@@ -44,12 +43,12 @@ int movie_vsync_handler(void)
             if (movie_vsync_word_d4 == 0 && frame->state == 2) {
                 sceGsSwapDBuff(movie_gs_dbuff, 0);
                 dma_wait_vif1_gif_idle(0, 0);
-                sceDmaSend(channel, (char *)frame + 0x40);
+                sceDmaSend(channel, frame->top_field_packet);
                 frame->state = 1;
             } else if (movie_vsync_word_d4 == 1 && (state = frame->state) == 1) {
                 sceGsSwapDBuff(movie_gs_dbuff, 1);
                 dma_wait_vif1_gif_idle(0, 0);
-                sceDmaSend(channel, (char *)frame + 0x26740);
+                sceDmaSend(channel, frame->bottom_field_packet);
                 frame->state = 0;
                 movie_frame_release_pending = state;
             }

@@ -23,11 +23,11 @@ void mem_system_init(int create_layers)
         n >>= 1;
     } while (n > 256);
     state = &mem_state;
-    ((unsigned int *)state)[2] = mem_probe_largest_heap_size();
-    block = memalign(64, ((unsigned int *)state)[2] - 16384);
+    state->largest_heap_size = mem_probe_largest_heap_size();
+    block = memalign(64, state->largest_heap_size - 16384);
     ((unsigned int *)state)[1] = (unsigned int)block;
     state->main_heap = block;
-    mem_heap_init(block, ((unsigned int *)state)[2] - 16384);
+    mem_heap_init(block, state->largest_heap_size - 16384);
     state->total_used = ((unsigned int *)state)[1];
     if (create_layers) {
         unsigned int *peak = &state->peak[0];

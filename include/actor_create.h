@@ -14,7 +14,8 @@
 typedef struct KindLimit {
     int max;                     /* +0x00 actor_create acts when the kind's count equals it (verified) */
     int mode;                    /* +0x04 1: refuse (return 0); 2: free the kind's oldest actor first; else make it anyway (verified) */
-    char unknown_08[0x08];
+    int kind;                    /* +0x08 the kind this record belongs to: actor_kind_counts_reset stores the loop's index (verified store; never read) */
+    char unknown_0c[0x04];
 } KindLimit;
 extern KindLimit kind_limits[] AT(0x33d4d0);
 

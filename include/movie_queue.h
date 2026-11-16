@@ -5,10 +5,17 @@
 #define MOVIE_QUEUE_H
 #include "rlh.h"
 
-/* A frame record, 0x4ce40 bytes each; only the state word is used here. */
+/* A frame record, 0x4ce40 bytes each: a state word and the two GIF packet buffers the decode loop builds the
+ * frame's packets in. */
 typedef struct MovieFrameRecord {
     int state;                            /* +0x00 0 empty (movie_frame_queue_init), 2 ready (movie_frame_queue_push) (verified) */
-    char unknown_04[0x4ce3c];    /* open */
+    char unknown_04[0x3c];       /* +0x04 open */
+    char top_field_packet[0x26700];    /* +0x40 the top field's GIF packet: the frame's texture upload plus
+                                        * its sprite (verified: movie_vsync_handler sends it for that field and
+                                        * movie_decode_loop builds it with whole_frame 0) */
+    char bottom_field_packet[0x26700]; /* +0x26740 the bottom field's: the sprite alone (verified: the send
+                                        * and the whole_frame 1 call). Each buffer is the space between those
+                                        * offsets that the record's 0x4ce40 leaves (inferred) */
 } MovieFrameRecord;
 
 /* The ring of decoded frames: record slots and image buffers, 0x14 bytes. */

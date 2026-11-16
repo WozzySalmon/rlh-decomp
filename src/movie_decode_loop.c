@@ -49,10 +49,10 @@ int movie_decode_loop(MovieMpeg *mpeg)
             height = mpeg->height;
             for (i = 0; i < movie_frame_queue.capacity; i++) {
                 packets[n++] = movie_frame_upload_and_draw(
-                    (unsigned int)movie_frame_queue.records + i * 0x4ce40 + 64,
+                    (unsigned int)movie_frame_queue.records[i].top_field_packet,
                     (unsigned char *)movie_frame_queue.images + i * 0x195000, 0, width, height);
                 packets[n++] = movie_frame_upload_and_draw(
-                    (unsigned int)movie_frame_queue.records + i * 0x4ce40 + 0x26740,
+                    (unsigned int)movie_frame_queue.records[i].bottom_field_packet,
                     (unsigned char *)movie_frame_queue.images + i * 0x195000, 1, width, height);
             }
             if (screen05_toggle) {

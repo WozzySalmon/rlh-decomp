@@ -29,7 +29,8 @@ typedef struct MemState {
     MemTrackRec *table;          /* +0x00 the tracking table (verified) */
     unsigned int heap_low;       /* +0x04 the heap area's lowest address, the report's "lo:" (inferred from
                                   * mem_report_usage's format string; roles of the rest open) */
-    char unknown_08[4];
+    unsigned int largest_heap_size;   /* +0x08 what mem_probe_largest_heap_size found; the main heap is
+                                       * this less 16384 bytes (verified: mem_system_init stores it) */
     unsigned int total_used;     /* +0x0c bytes tracked as in use (verified) */
     unsigned int used[MEM_LAYERS];   /* +0x10 bytes in use per layer (verified) */
     unsigned int count;          /* +0x44 live tracked allocations (verified) */
@@ -42,7 +43,10 @@ typedef struct MemState {
     char unknown_a0[0x34];
     int layer_counter[MEM_LAYERS];   /* +0xd4 cleared by mem_layer_push for layers above 0 (verified; role open) */
     unsigned int peak[MEM_LAYERS];   /* +0x108 per-layer high marks (inferred) */
-    char unknown_13c[4];
+    int per_level_heaps;         /* +0x13c nonzero: the level's memory is laid out per level (verified: the
+                                  * load that picks mem_layers_reset_for_level's path). The same word stream.h
+                                  * names stream_buffer_per_level at 0x365064; mem_heap_init sets it to 1,
+                                  * the original's only writer, and nothing clears it (verified). Name inferred. */
     unsigned int fallback_total; /* +0x140 bytes that fell back to layer 0 (verified) */
     MemBlock *texture_heap;      /* +0x144 the 32 MB texture area claimed from the main heap, 0 until mem_layers_reset_for_level makes it (inferred); the struct is 0x148 bytes (mem_system_init clears 328) */
 } MemState;

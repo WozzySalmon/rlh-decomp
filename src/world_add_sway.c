@@ -55,13 +55,13 @@ void world_add_sway(Actor *actor)
         sway->hook = actor->update;
         actor->update = sway_update_actor;
     }
-    if (ACTOR_FIELD(actor, void *, 0xcc) != sway_remove) {
-        *(void **)((char *)sway + 0x20) = ACTOR_FIELD(actor, void *, 0xcc);
-        ACTOR_FIELD(actor, void *, 0xcc) = sway_remove;
+    if (actor->destroy != sway_remove) {
+        sway->destroy_hook = actor->destroy;
+        actor->destroy = sway_remove;
     }
-    if (ACTOR_FIELD(actor, void *, 0xc8) != sway_remove_alt) {
-        *(void **)((char *)sway + 0x24) = ACTOR_FIELD(actor, void *, 0xc8);
-        ACTOR_FIELD(actor, void *, 0xc8) = sway_remove_alt;
+    if (actor->free_hook != sway_remove_alt) {
+        sway->free_hook = actor->free_hook;
+        actor->free_hook = sway_remove_alt;
     }
     skin = model_find_skin(actor->anim->clump);
     atomic = model_first_atomic(actor->anim->clump);

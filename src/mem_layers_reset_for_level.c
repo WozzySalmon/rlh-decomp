@@ -16,7 +16,7 @@ void mem_layers_reset_for_level(const int *level_sizes)
     int size;
     MemState *state = &mem_state;
 
-    if (level_sizes && *(int *)state->unknown_13c) {
+    if (level_sizes && state->per_level_heaps) {
         MemBlock **heap = &state->heaps[7];
 
         for (i = 7; i < 13; heap++, i++) {

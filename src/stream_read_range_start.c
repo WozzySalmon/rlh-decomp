@@ -20,7 +20,7 @@ char *stream_read_range_start(const char *name, unsigned int offset, unsigned in
         strcpy(stream_read.file_name, path);
         sceCdSearchFile(&stream_read.file_sector, path);
     }
-    stream_read.unknown_04 = sound_stream_open(stream_read.file_sector + (offset >> 11), (size >> 11) + 2, (unsigned int)stream_read.buffer);
+    stream_read.stream_index = sound_stream_open(stream_read.file_sector + (offset >> 11), (size >> 11) + 2, (unsigned int)stream_read.buffer);
     data = stream_read.buffer + (offset & 0x7ff);
     stream_read.done_arg2 = size;
     stream_read.done_arg1 = (int)data;

@@ -7,9 +7,9 @@
 
 void stream_read_range_wait(void)
 {
-    if (stream_read.unknown_04 != 0) {
+    if (stream_read.stream_index != 0) {
         debug_printf("WARNING: Blocking stream\n");
-        sound_stream_wait(stream_read.unknown_04);
+        sound_stream_wait(stream_read.stream_index);
         stream_read_range_finish();
     }
 }

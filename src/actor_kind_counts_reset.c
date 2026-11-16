@@ -22,6 +22,6 @@ void actor_kind_counts_reset(void)
             limits[i].mode = 1;
             limits[i].max = 400;
         }
-        *(int *)limits[i].unknown_08 = i;
+        limits[i].kind = i;
     }
 }

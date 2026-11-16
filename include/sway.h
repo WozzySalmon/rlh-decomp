@@ -9,14 +9,19 @@
  * sway_find and sway_update_actor). */
 typedef struct SwayRecord {
     int used;                    /* +0x00 nonzero: the slot is in use (verified: sway_find) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 set to 1 by world_add_sway and 0 by sway_add_scope; never read (open) */
     int tick;                    /* +0x08 updates run, counted by sway_update_actor (verified) */
     float amplitude;             /* +0x0c (verified) */
     float rate_a;                /* +0x10 the first phase's step per tick (verified) */
     float rate_b;                /* +0x14 the second phase's (verified) */
     Actor *actor;                /* +0x18 the actor whose mesh sways (verified: sway_find) */
     void (*hook)(Actor *);       /* +0x1c the actor's previous update hook; 0 none (verified use) */
-    char unknown_20[0x08];
+    void (*destroy_hook)(Actor *);   /* +0x20 the actor's teardown hook (Actor.destroy, +0xcc) as it was
+                                      * before world_add_sway put sway_remove there; sway_remove calls
+                                      * it (verified) */
+    void (*free_hook)(Actor *);      /* +0x24 the actor's free hook (Actor.free_hook, +0xc8) as it was
+                                      * before world_add_sway put sway_remove_alt there; sway_remove_alt
+                                      * calls it (verified) */
     int *weld;                   /* +0x28 per vertex: the vertex it is welded to (itself when free) (verified) */
     float *last;                 /* +0x2c per vertex: the last displacement (verified) */
     void *mesh;                  /* +0x30 an object whose +0x18 is the geometry; 0: use the actor's clump (verified) */
