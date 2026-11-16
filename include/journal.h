@@ -26,7 +26,13 @@ typedef struct JournalView {
     unsigned short chapter;      /* +0x00 the list shown (verified) */
     unsigned short list_scroll;  /* +0x02 the list's pixel offset, eased 20 an update toward list_scroll_target (verified) */
     unsigned short list_scroll_target;   /* +0x04 (verified) */
-    char unknown_06[0x04];
+    /* The e-mail list's scroll (inferred): email_list_draw passes this
+     * halfword to journal_rows_draw, where journal_list_draw passes
+     * list_scroll. The original's only reference to +0x06 is that read; no
+     * code stores to it apart from the whole view's 192-byte clears, and
+     * +0x08 beside it is untouched, maybe its target, by the pair the two
+     * other scrolls form (verified: Ghidra's xrefs). */
+    char email_scroll[0x04];
     unsigned short entry_scroll; /* +0x0a the open entry's offset, eased 40 an update toward the target (verified) */
     unsigned short entry_scroll_target;  /* +0x0c (verified) */
     unsigned short first_visible;/* +0x0e the first row shown (verified) */
@@ -43,7 +49,7 @@ typedef struct JournalView {
     JournalNode *email_list;     /* +0x8c first email node (verified: journal_add_email) */
     char unknown_90[0x24];
     int substate;                /* +0xb4 JOURNAL_LIST, ENTRY or GOALS (verified) */
-    int unknown_b8;              /* +0xb8 saved (open) */
+    int active;                  /* +0xb8 1 while screen 12 is up: screen12_enter sets it, screen12_exit clears it, screen12_draw draws only while it is set (verified); saved */
     int unknown_bc;              /* +0xbc saved (open) */
 } JournalView;
 extern JournalView journal_view AT(0x30fc88);

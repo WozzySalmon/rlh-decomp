@@ -21,7 +21,7 @@ int journal_serialize(char *buffer, int mode)
     buffer += serialize_u32(&journal_view.unknown_14, buffer, mode);
     buffer += serialize_u32(&journal_view.unknown_18, buffer, mode);
     buffer += serialize_u32(&journal_view.open_entry, buffer, mode);
-    buffer += serialize_u32(&journal_view.unknown_b8, buffer, mode);
+    buffer += serialize_u32(&journal_view.active, buffer, mode);
     buffer += serialize_u32(&journal_view.unknown_bc, buffer, mode);
     for (i = 0; i < 10; i++) {
         if (load) {
