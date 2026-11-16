@@ -14,15 +14,6 @@
 #include "rand.h"
 #include "ammo.h"
 
-#define STATE_KNOCKED      0x8000008
-#define STATE_SIDE_HIT     0x8000027
-#define STATE_HIT_FALL     0x1800000b
-#define STATE_LIGHT_HIT    0x8000010
-#define STATE_STAGGER      0x8000026
-#define STATE_FLEE         0x18000003
-#define STATE_DODGE        0x98000000
-#define STATE_ALERT        0x8000001
-
 /* Creature fields the header keeps as ints, used as floats here. */
 #define FLOAT_FIELD(x) (*(float *)&(x))
 
@@ -124,7 +115,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         return;
     if ((creature->flags2 & 0x10004) == 0x10004)
         return;
-    if (creature->state == 0x29 && hit->type == 15) {
+    if (creature->state == CREATURE_STATE_LOOK_AROUND && hit->type == 15) {
         creature_attack_target(creature, source);
         creature_play_alert_clip(creature, 100);
         return;
@@ -179,15 +170,15 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         if (1.0f <= f) {
             actor_send_message((Actor *)creature, blame, 0x66, 0, 0);
             creature->field_1cc = 0;
-        } else if (!(creature->state & 0x8000000)) {
+        } else if (!(creature->state & CREATURE_STATE_COMBAT)) {
             clip = creature_light_hit_clip(creature);
             if (clip != 0 && creature->anim->upper_playing == 0) {
                 actor_start_clip((Actor *)creature, clip, 2);
                 if ((unsigned int)(clip - 272) >= 29) {
-                    if (creature->state != STATE_KNOCKED && creature->state != STATE_SIDE_HIT
-                        && creature->state != STATE_HIT_FALL && creature->state != STATE_LIGHT_HIT)
+                    if (creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT
+                        && creature->state != CREATURE_STATE_GET_UP && creature->state != CREATURE_STATE_LIGHT_HIT)
                         creature->prev_state = creature->state;
-                    creature->state = STATE_LIGHT_HIT;
+                    creature->state = CREATURE_STATE_LIGHT_HIT;
                 }
             }
         }
@@ -200,7 +191,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         taken = actor_take_damage((Actor *)creature, source, hit->damage, hit->type, 0);
         if (creature->flags2 & 0x200)
             creature->field_248 = 0.5f;
-        else if (creature->field_240 > 0 && creature->state != STATE_HIT_FALL)
+        else if (creature->field_240 > 0 && creature->state != CREATURE_STATE_GET_UP)
             creature->field_240 = creature->field_240 - taken;
         if (taken == 0) {
             /* nothing taken: sparks 0.4 along the direction off the hit point */
@@ -256,13 +247,13 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                 if (!creature_is_down(creature)) {
                     if (behaviour->flags2 & 0x100) {
                         if (FLOAT_FIELD(creature->field_250) <= 0.0f
-                            && !(creature->state & 0x10000000) && !(creature->flags2 & 0x10000)
+                            && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE) && !(creature->flags2 & 0x10000)
                             && health_ratio < 0.6f && 0.2f < health_ratio) {
                             f = (1.0f - health_ratio) * 0.5f;
                             if (rand_float_range(0.0f, 1.0f) <= f
                                 && anim_clip_lookup(229, creature->anim->group) != 0) {
                                 creature->flags2 = creature->flags2 | 0x20000000;
-                                creature->state = STATE_FLEE;
+                                creature->state = CREATURE_STATE_FLEE;
                                 creature->field_248 = 0.5f;
                                 creature->target = blame;
                             }
@@ -270,7 +261,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                     }
                     if (behaviour->flags2 & 0x200) {
                         if (FLOAT_FIELD(creature->field_250) <= 0.0f
-                            && !(creature->state & 0x10000000) && !(creature->flags2 & 0x10000)
+                            && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE) && !(creature->flags2 & 0x10000)
                             && health_ratio < 0.75f && 0.2f < health_ratio
                             && creature->anim->clip != 88) {
                             f = 1.0f - health_ratio;
@@ -285,8 +276,8 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
 
     /* A knock (types 4, 7, 8) out of a state that can take one. */
     if ((hit->type == 4 || hit->type == 7 || hit->type == 8)
-        && !(creature->state & 0x10000000)
-        && creature->state != STATE_KNOCKED && creature->state != STATE_SIDE_HIT
+        && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
+        && creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT
         && creature->link->word_0c != 3) {
         float reach, distance;
         RwV3d hitter, body_point;
@@ -322,12 +313,12 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                     actor_start_clip((Actor *)creature, clip, 18);
                     creature->prev_state = creature->state;
                     if (hit->type == 7) {
-                        creature->state = STATE_STAGGER;
+                        creature->state = CREATURE_STATE_STAGGER;
                         creature->anim->rate = 1.0f;
                     } else {
                         creature->field_244 = (float)creature->field_224;
                         creature->field_248 = (float)creature->field_228;
-                        creature->state = STATE_KNOCKED;
+                        creature->state = CREATURE_STATE_KNOCKED;
                         creature->anim->rate = creature->armor->field_28;
                     }
                     f = 0.0f;
@@ -345,7 +336,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         }
     }
 
-    if (creature->state & 0x20000000) {
+    if (creature->state & CREATURE_STATE_OWN_UPDATE) {
         if (creature->health > 0)
             return;
         creature->flags = creature->flags | 0x1000000;
@@ -382,7 +373,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                     actor_play_sound(187, (Actor *)creature, 0, 0.0f, 0.0f, 0);
                     actor_change_model((Actor *)creature, creature->swap_model);
                     anim_set_clip(creature->anim, 223, 2);
-                    creature->state = 0x1c000009;
+                    creature->state = CREATURE_STATE_DEATH_CLIP;
                     creature->flags = creature->flags | 0x1000000;
                     if (creature->field_1ac != 0)
                         effect_start((Actor *)creature, creature->field_1ac, 0.0f, &scratch, 0, 0);
@@ -425,7 +416,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                 scratch.x = ((Actor *)creature)->velocity.x * 0.5f;
                 scratch.y = ((Actor *)creature)->velocity.y * 0.5f;
                 scratch.z = ((Actor *)creature)->velocity.z * 0.5f;
-                if (creature->state == (int)0xb8000001)
+                if (creature->state == CREATURE_STATE_JUMP)
                     return;
                 creature_jump_start(creature, &scratch);
                 return;
@@ -437,10 +428,10 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
 
     /* Alive: the light reaction or knock-down, then the turn on the hitter. */
     if (creature->field_21c != 0 && !(creature->field_240 > 0)
-        && !(creature->state & 0x10000000) && creature->link->word_0c != 3) {
+        && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE) && creature->link->word_0c != 3) {
         if (creature->flags & 0x40000) {
             launch_away(creature, source, 5.0f);
-        } else if (creature->state == STATE_KNOCKED || creature->state == STATE_SIDE_HIT) {
+        } else if (creature->state == CREATURE_STATE_KNOCKED || creature->state == CREATURE_STATE_SIDE_HIT) {
             if (actor_clip_done((Actor *)creature)) {
                 actor_start_clip((Actor *)creature, 0x47, 18);
                 creature->field_248 = (float)creature->field_228;
@@ -449,15 +440,15 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
             clip = creature_side_hit_clip(creature, source);
             actor_start_clip((Actor *)creature, clip, 18);
             creature->prev_state = creature->state;
-            creature->state = STATE_KNOCKED;
+            creature->state = CREATURE_STATE_KNOCKED;
             creature->field_244 = (float)creature->field_224;
             creature->field_248 = (float)creature->field_228;
             *(int *)&creature->partner = (int)turn_from_hit(creature, source);
         }
     } else if (creature->flags2 & 0x200) {
         if ((float)creature->health / (float)creature->armor->max_health < 0.1f)
-            creature->state = 0xd;
-    } else if (!(creature->state & 0x8000000) && hit->type != 0 && hit->type != 12
+            creature->state = CREATURE_STATE_IDLE;
+    } else if (!(creature->state & CREATURE_STATE_COMBAT) && hit->type != 0 && hit->type != 12
                && !(creature->flags2 & 4)) {
         rolled = rand_int_range(0, 100);
         clip = creature_light_hit_clip(creature);
@@ -465,10 +456,10 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
             && ((unsigned int)(rolled - 61) < 19 || creature->type == 0x21 || creature->type == 0x23)) {
             actor_start_clip((Actor *)creature, clip, 2);
             if ((unsigned int)(clip - 272) >= 29) {
-                if (creature->state != STATE_KNOCKED && creature->state != STATE_SIDE_HIT
-                    && creature->state != STATE_HIT_FALL && creature->state != STATE_LIGHT_HIT)
+                if (creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT
+                    && creature->state != CREATURE_STATE_GET_UP && creature->state != CREATURE_STATE_LIGHT_HIT)
                     creature->prev_state = creature->state;
-                creature->state = STATE_LIGHT_HIT;
+                creature->state = CREATURE_STATE_LIGHT_HIT;
             }
         }
     }
@@ -477,7 +468,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         creature->target = 0;
         return;
     }
-    if (creature->state & 0x10000000)
+    if (creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
         return;
     if ((behaviour->flags2 & 0x1f) == 0 && creature->link->word_0c >= 0) {
         if ((int)behaviour->flags2 >= 0)
@@ -489,18 +480,18 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         int st = creature->state;
         int not_busy = 0, wanted = 0, keep;
 
-        if (st == STATE_FLEE || st == STATE_DODGE)
+        if (st == CREATURE_STATE_FLEE || st == CREATURE_STATE_DODGE)
             return;
-        if (st != STATE_ALERT)
-            not_busy = st != 0x13;
+        if (st != CREATURE_STATE_MELEE)
+            not_busy = st != CREATURE_STATE_ATTACK;
         if (hit->type == 15)
             wanted = creature->type == 0x19;
         if ((unsigned int)(blame->kind - KIND_PLAYER) < 2 && (not_busy || wanted) && creature->health > 0) {
-            keep = (st & 0x8000000) != 0 || st == STATE_SIDE_HIT;
+            keep = (st & CREATURE_STATE_COMBAT) != 0 || st == CREATURE_STATE_SIDE_HIT;
             creature_attack_target(creature, blame);
             if (keep) {
                 creature->state = st;
-                creature->prev_state = 0x13;
+                creature->prev_state = CREATURE_STATE_ATTACK;
             } else {
                 creature->route_node = 0;
                 creature->ai_flags = creature->ai_flags | 1;
@@ -509,9 +500,9 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                 creature->flags = creature->flags | 0x4000;
             return;
         }
-        if (st == STATE_ALERT || st == 0x13) {
+        if (st == CREATURE_STATE_MELEE || st == CREATURE_STATE_ATTACK) {
             if (creature->target == 0)
-                creature->state = 0xd;
+                creature->state = CREATURE_STATE_IDLE;
             else if (creature->target->kind != KIND_PLAYER)
                 creature->target = blame;
         }

@@ -57,7 +57,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
 
     __asm__("" : "+r"(rec2));
     __asm__("" : : "r"(frame_pad) : "memory");
-    if (!trigger_get(F(int, 0x208)) || (creature->state & 0x4000000)) {
+    if (!trigger_get(F(int, 0x208)) || (creature->state & CREATURE_STATE_DYING)) {
         if (message < 0x70)
             return 1;
     }
@@ -104,7 +104,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (creature->health > 0) {
             void *node = data;
 
-            if (creature->state != 0xd && creature->state != 0x40000001)
+            if (creature->state != CREATURE_STATE_IDLE && creature->state != CREATURE_STATE_ROUTE)
                 return 1;
             if (!node) {
                 node = actor_nearest_path_node_toward(sender, self);
@@ -116,7 +116,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             creature->route_node = actor_nearest_path_node_toward(self, sender);
             p = TARGET_POS(sender);
             creature->move_target.x = p->x;
-            creature->state = 0x40000002;
+            creature->state = CREATURE_STATE_SEARCH;
             creature->move_target.y = p->y;
             creature->move_target.z = p->z;
         }
@@ -125,18 +125,18 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         actor_delete(self);
         return 1;
     case 0x1a:
-        creature->state = 0x80000007;
+        creature->state = CREATURE_STATE_ROUTE_RUN;
         creature->flags &= 0xffbfffff;
         return 1;
     case 0x1b:
-        creature->state = 0x40000004;
+        creature->state = CREATURE_STATE_ROUTE_WALK;
         creature->flags &= 0xffbfffff;
         return 1;
     case 0x1c:
         if (id[5] == 0)
-            creature->state = id[4] ? 0x40000006 : 0x8000000a;
+            creature->state = id[4] ? CREATURE_STATE_WALK_PATH : CREATURE_STATE_RUN_PATH;
         else
-            creature->state = 0x1f;
+            creature->state = CREATURE_STATE_MOVE_DIRECT;
         F(float, 0x1d0) = fd[6];
         return 1;
     case 0x1d:
@@ -145,13 +145,13 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             actor_start_clip(self, id[0], 0x42);
         else
             actor_start_clip(self, id[0], 2);
-        if (creature->state != 0x1a) {
-            if (creature->state == 0x11)
-                creature->prev_state = 0xd;
+        if (creature->state != CREATURE_STATE_WAIT) {
+            if (creature->state == CREATURE_STATE_ACTIONS)
+                creature->prev_state = CREATURE_STATE_IDLE;
             else
                 creature->prev_state = creature->state;
         }
-        creature->state = 0x1a;
+        creature->state = CREATURE_STATE_WAIT;
         if (reply && rep[4]) {
             creature_shake_slot_add(creature, ((float *)reply)[6], ((float *)reply)[7], ((float *)reply)[8], ((float *)reply)[5]);
             return 1;
@@ -163,7 +163,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (actor_route_to_node(self, creature->field_18c)) {
             RwV3d *route;
 
-            creature->state = 0x40000001;
+            creature->state = CREATURE_STATE_ROUTE;
             p = TARGET_POS(creature);
             route = creature->route_goal;
             if (*(float *)((char *)route + 0x10) < vec3_distance(p, route)) {
@@ -212,7 +212,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         F(int, 0x1f0) = id[1];
         F(int, 0x1ec) = id[3];
         creature->prev_state = creature->state;
-        creature->state = 0x1b;
+        creature->state = CREATURE_STATE_WAIT_TRIGGER;
         return 1;
     case 0x3c: {
         int handle;
@@ -221,7 +221,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (!handle) {
             F(int, 0x1f0) = 0;
             creature->prev_state = creature->state;
-            creature->state = 0x1b;
+            creature->state = CREATURE_STATE_WAIT_TRIGGER;
             F(float, 0x1e8) = 1.0f;
             F(int, 0x1ec) = 255;
             return 1;
@@ -239,13 +239,13 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         F(int, 0x204) = handle;
         TRACK(int, 0x18) = id[6];
         creature->prev_state = creature->state;
-        creature->state = 0x19;
+        creature->state = CREATURE_STATE_VOICE;
         return 1;
     }
     case 0x6b: {
         int handle;
 
-        if (creature->state != 0x19)
+        if (creature->state != CREATURE_STATE_VOICE)
             return 1;
         handle = F(int, 0x204);
         if (voice_over_is_playing(handle)) {
@@ -279,7 +279,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         return 1;
     case 0x3b:
         creature->target = (Actor *)data;
-        creature->state = 0x17;
+        creature->state = CREATURE_STATE_TURN_TO_TARGET;
         return 1;
     case 0x3d:
         creature->move_target.x = fd[0];
@@ -287,9 +287,9 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         creature->move_target.z = fd[2];
         F(float, 0x1d0) = fd[4];
         if (fd[5] < 0.5f)
-            creature->state = 0x40000006;
+            creature->state = CREATURE_STATE_WALK_PATH;
         else
-            creature->state = 0x8000000a;
+            creature->state = CREATURE_STATE_RUN_PATH;
         return 1;
     case 0x3e:
         if (creature->flags & 0x1000001)
@@ -299,9 +299,9 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         creature->move_target.z = fd[2];
         F(float, 0x1d0) = fd[4];
         if (fd[5] < 0.5f)
-            creature->state = 0x40000005;
+            creature->state = CREATURE_STATE_WALK_TO_POINT;
         else
-            creature->state = 0x80000008;
+            creature->state = CREATURE_STATE_KEEP_AWAY;
         return 1;
     case 0x3f:
     case 0x40:
@@ -395,7 +395,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             Actor *who;
             float reach;
 
-            if (creature->state != 0xd && creature->state != 0x40000001)
+            if (creature->state != CREATURE_STATE_IDLE && creature->state != CREATURE_STATE_ROUTE)
                 return 1;
             p = TARGET_POS(creature);
             v.x = p->x;
@@ -415,7 +415,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
                 if (owner)
                     who = owner;
             }
-            creature->state = 0x16;
+            creature->state = CREATURE_STATE_TURN_TO_POINT;
             p = TARGET_POS(who);
             creature->move_target.x = p->x;
             creature->move_target.y = p->y;
@@ -430,7 +430,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         p = TARGET_POS(sender);
         v.x = p->x;
         creature->flags |= 0x8000;
-        creature->state = 0x80000008;
+        creature->state = CREATURE_STATE_KEEP_AWAY;
         v.y = p->y;
         v.z = p->z;
         creature->move_target.x = v.x;
@@ -446,15 +446,15 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         return 1;
     case MSG_CANCEL_ACTIONS:
         creature->override_state = 0;
-        creature->state = 0xd;
+        creature->state = CREATURE_STATE_IDLE;
         return 1;
     case 0x89:
         r = creature->state;
-        if (r != 0x19 && r != 0x1b)
+        if (r != CREATURE_STATE_VOICE && r != CREATURE_STATE_WAIT_TRIGGER)
             return 1;
         if (F(int, 0x1f0) & 2)
             return 1;
-        if (r == 0x19)
+        if (r == CREATURE_STATE_VOICE)
             voice_over_stop(F(int, 0x204));
         creature_set_state(creature, creature->prev_state);
         F(int, 0x1e8) = 0;
@@ -520,7 +520,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             actor_send_message(F(Actor *, 0x1e0), self, MSG_FOOTSTEP, (int)data, 0);
         return 1;
     case MSG_IS_FIRING:
-        *id = creature->state == 0x8000001;
+        *id = creature->state == CREATURE_STATE_MELEE;
         return 1;
     case 0x5b:
         r = 0;
@@ -562,7 +562,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     }
     case 0x36:
         F(Actor *, 0x1e4) = sender;
-        creature->state = id[0] ? 0x1e : 0x1d;
+        creature->state = id[0] ? CREATURE_STATE_USE_ITEM_ALT : CREATURE_STATE_USE_ITEM;
         return 1;
     case 0x7d:
         if ((int)data == 4) {
@@ -573,11 +573,11 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x4f:
     common_4f:
         r = creature->state;
-        if (r & 0x4000000)
+        if (r & CREATURE_STATE_DYING)
             return 1;
-        if (r != 0x18000020) {
+        if (r != CREATURE_STATE_WEAPON_USE) {
             if (creature->anim->clip != 0x62) {
-                creature->state = 0x18000020;
+                creature->state = CREATURE_STATE_WEAPON_USE;
                 F(Actor *, 0x1e4) = sender;
                 creature->prev_state = r;
                 return 1;
@@ -587,13 +587,13 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         return 1;
     case MSG_PICK_UP:
         F(Actor *, 0x1e4) = sender;
-        creature->state = 0x18000020;
+        creature->state = CREATURE_STATE_WEAPON_USE;
         return 1;
     case 0x83:
         *rep = creature->last_hit_type == id[0];
         return 1;
     case 0x4b:
-        if (creature->state != 0x8000001)
+        if (creature->state != CREATURE_STATE_MELEE)
             return 1;
         creature->ai_flags |= 0x20;
         return 1;
@@ -602,7 +602,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             return 1;
         if (creature->target != ((Creature *)sender)->target)
             return 1;
-        if (creature->state != 0x13)
+        if (creature->state != CREATURE_STATE_ATTACK)
             return 1;
         creature->ai_flags |= 0x40;
         return 1;
@@ -632,7 +632,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         return 1;
     }
     case 0x66:
-        if (creature->state == 0x38000025) {
+        if (creature->state == CREATURE_STATE_SELF_DESTRUCT) {
             RwV3d *f = FWD(sender);
             RwV3d dir;
 
@@ -645,7 +645,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             weapon_lob_for_creature(F(float, 0x250), 1.5f, 2.5f, creature, &dir, 20, 5, 1);
             return 1;
         }
-        if (creature->state & 0x10000000)
+        if (creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
             return 1;
         if (AI(creature)->word_0c != 3) {
             int clip, newstate, degrees;
@@ -658,9 +658,9 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
                 clip = creature_light_hit_clip(creature);
                 if (!clip)
                     return 1;
-                newstate = 0x8000026;
+                newstate = CREATURE_STATE_STAGGER;
             } else {
-                newstate = 0x8000027;
+                newstate = CREATURE_STATE_SIDE_HIT;
             }
             creature->state = newstate;
             actor_start_clip(self, clip, 0x12);
@@ -721,24 +721,24 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         *fd = *fd * rand_float_range(0.95f, 1.0f);
         return 1;
     case 0x6a:
-        if (creature->state == 0x50000007) {
+        if (creature->state == CREATURE_STATE_PATROL_ATTACK) {
             if (id[0] == -1) {
                 creature->field_18c = id[0];
-                creature->state = 0xd;
+                creature->state = CREATURE_STATE_IDLE;
                 return 1;
             }
             if (id[0] == creature->field_18c)
                 return 1;
-        } else if (creature->state == 0x18000020) {
+        } else if (creature->state == CREATURE_STATE_WEAPON_USE) {
             if (id[0] == creature->field_18c)
                 return 1;
         }
         creature->field_18c = id[0];
-        creature->state = 0x50000007;
+        creature->state = CREATURE_STATE_PATROL_ATTACK;
         F(int, 0x258) = 0;
         return 1;
     case 0x41:
-        creature->state = 0xd;
+        creature->state = CREATURE_STATE_IDLE;
         return 1;
     case 0x6d:
         v.x = fd[0];
