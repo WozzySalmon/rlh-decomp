@@ -1,10 +1,15 @@
-/* frame_draw_world 0x1ad7f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the draw-flag
- * set to 1 is an out-of-line block after the function's end (goto yes), which stops GCC hoisting it above the test
- * and gives the flag the loaded word's register v0).
+/* frame_draw_world 0x1ad7f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the draw
+ * flag's 1 stays a block of its own after the return, reached by the two gotos left; written in place it becomes a
+ * compare of the flag in v0).
  * One frame's world draw.
  * Starts the frame's view (view_start_frame(1)). The world is drawn only when the game is not paused in sub-mode 3
  * or 4, the requested level is the current one and no request is pending (verified from the words: two separate
  * compares for 3 and 4, then the level compare, then the pending one, all setting one flag the draw block tests).
+ * The two gotos left both serve that flag: `goto yes` skips the 0 store when every test passes, and the block it
+ * jumps to, after the return, ends with `goto test` back to the draw test (needed for the match: the flag's 1
+ * written in place makes GCC fold it into the compare instead, and the function comes out 104 words against the
+ * original's 107, 101 of them different). The tests are nested ifs for the match too: any `&&` or `||` joining
+ * the 3 and 4 compares makes GCC one range test.
  * The draw blocks pass 0 to 3 with the state's own draw, shadows and decals between them and a ring effect draw
  * before pass 2; then the controlled actor's held weapon draw hook when it is the player (kind 5), the effect
  * follow and effect updates with a 1/30 step while the sub-mode is 0 or -1, the screen fog, the translucent world,
@@ -36,9 +41,9 @@
  * each global's `%hi` page constant in a saved register from its first use to its last across the calls between
  * them (`$s0` for game_sub_mode's, `$s1` for game_state's, `mask 0x80030000`), which grows the frame from 16
  * bytes to 48; every callee's stack addresses then sit 0x20 lower, and a draw packet's unwritten pad word that
- * holds one comes out different in swap_check. The later
- * reads name the address the header gives them (include/screen.h), which the compiler cannot share with the first
- * read; the instructions generated per site are the same as the symbol's. The match build declares the two
+ * holds one comes out different in swap_check. The later reads name the address the header gives them
+ * (include/screen.h), which the compiler cannot share with the first read; the instructions generated per site
+ * are the same as the symbol's. The match build declares the two
  * globals as the game's own `lw $N,symbol` (include/rlh.h's own form), which has no page constant to share, so
  * there the names are used as they are. */
 #ifdef MATCH_BUILD
@@ -54,17 +59,15 @@ void frame_draw_world(void)
     int draw;
 
     view_start_frame(1);
-    if (game_sub_mode == 3)
-        goto no_draw;
-    if (game_sub_mode == 4)
-        goto no_draw;
-    if (level_requested != game_state) {
-        draw = 0;
-        goto test;
+    if (game_sub_mode != 3) {
+        if (game_sub_mode != 4) {
+            if (level_requested == game_state) {
+                if (level_request_pending == 0) {
+                    goto yes;
+                }
+            }
+        }
     }
-    if (level_request_pending == 0)
-        goto yes;
-no_draw:
     draw = 0;
 test:
     if (draw) {

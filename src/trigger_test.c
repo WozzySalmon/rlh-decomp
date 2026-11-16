@@ -1,10 +1,11 @@
-/* trigger_test 0x19e2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since flags_ok is pinned
- * into s7 and the region call's point is copied into a0 before the jal, both as the original).
- * Whether `actor` (at `at`, or its own position)
- * meets every test the trigger has: its flags, its region, its sphere
- * and the actor's view cone. Every test is made before they are combined
- * (verified). The sphere is measured from the trigger's own position,
- * the view cone toward its path point when it has one (verified). */
+/* trigger_test 0x19e2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since three nudges are
+ * needed: flags_ok in s7, the distance's first vector reached through v0, and the region call's point moved to a0
+ * before its jal).
+ * Whether `actor` (at `at`, or its own position) meets every test the trigger has: its flags, its region, its
+ * sphere and the actor's view cone. Every test is made before they are combined (verified). The sphere is
+ * measured from the trigger's own position, the view cone toward its path point when it has one (verified).
+ * The body runs only when the trigger has at least one test, and the tests' results are combined by one `if` that
+ * leaves r at 0. No goto is needed for that. */
 #include "actor.h"
 #include "cone.h"
 #include "trigger.h"
@@ -61,46 +62,39 @@ int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
     point.y = from->y;
     point.z = from->z;
     r = 0;
-    if (!by_flags && !by_region && !by_sphere && !by_facing)
-        goto out;
-    if (!at) {
-        at = &actor->pos;
-        if (actor->attach)
-            at = actor_target_position(actor->attach);
+    if (by_flags || by_region || by_sphere || by_facing) {
+        if (!at) {
+            at = &actor->pos;
+            if (actor->attach)
+                at = actor_target_position(actor->attach);
+        }
+        a.x = trigger->pos.x; a.y = trigger->pos.y; a.z = trigger->pos.z;
+        b.x = at->x; b.y = at->y; b.z = at->z;
+        distance = trigger_distance(&a, &b);
+        height = actor->height + actor->height;
+        if (REGION_TALLEST < height)
+            height = actor->height;
+        flags_ok = 0;
+        if (by_flags) {
+            if (trigger_get(trigger->flag_set) && trigger_get(trigger->flag_set2))
+                flags_ok = !trigger_get(trigger->flag_clear);
+        }
+        in_region = 0;
+        if (by_region) {
+            register RwV3d *p asm("$4");   /* nudge: the original sets the call's a0 before the jal */
+            p = at;
+            in_region = region_contains_point(height, p, trigger->region) != 0;
+        }
+        in_sphere = 0;
+        if (by_sphere && distance <= trigger->radius)
+            in_sphere = 1;
+        facing = 0;
+        if (by_facing)
+            facing = actor_point_in_facing_cone(trigger->facing, actor, &point, 0) != 0;
+        r = 0;   /* nudge: the original stores r again here, after the tests' calls (41 words without it) */
+        if (!(by_flags && !flags_ok) && !(by_region && !in_region)
+            && !(by_sphere && !in_sphere) && !(by_facing && !facing))
+            r = 1;
     }
-    a.x = trigger->pos.x; a.y = trigger->pos.y; a.z = trigger->pos.z;
-    b.x = at->x; b.y = at->y; b.z = at->z;
-    distance = trigger_distance(&a, &b);
-    height = actor->height + actor->height;
-    if (REGION_TALLEST < height)
-        height = actor->height;
-    flags_ok = 0;
-    if (by_flags) {
-        if (trigger_get(trigger->flag_set) && trigger_get(trigger->flag_set2))
-            flags_ok = !trigger_get(trigger->flag_clear);
-    }
-    in_region = 0;
-    if (by_region) {
-        register RwV3d *p asm("$4");   /* nudge: the original sets the call's a0 before the jal */
-        p = at;
-        in_region = region_contains_point(height, p, trigger->region) != 0;
-    }
-    in_sphere = 0;
-    if (by_sphere && distance <= trigger->radius)
-        in_sphere = 1;
-    facing = 0;
-    if (by_facing)
-        facing = actor_point_in_facing_cone(trigger->facing, actor, &point, 0) != 0;
-    r = 0;
-    if (by_flags && !flags_ok)
-        goto out;
-    if (by_region && !in_region)
-        goto out;
-    if (by_sphere && !in_sphere)
-        goto out;
-    if (by_facing && !facing)
-        goto out;
-    r = 1;
-out:
     return r;
 }
