@@ -20,8 +20,8 @@ void debug_line_vertex_set(Im3DVertex *vertex, unsigned char *colour, RwV3d *pos
     c[3] = 255;
     c[2] = blue;
     c[1] = green;
-    *(float *)((char *)vertex + 0x1c) = uv[0];
-    *(float *)((char *)vertex + 0x20) = uv[1];
+    vertex->u = uv[0];
+    vertex->v = uv[1];
     copy.x = position->x;
     copy.y = position->y;
     copy.z = position->z;

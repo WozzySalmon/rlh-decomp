@@ -1,6 +1,6 @@
 /* biogrowth_update 0x12f888: once, when the Biogrowth is shown (flag 2) and
  * has a clump, gives the clump its growth parameters (the actor's words from
- * +0x168 on, see the port's biogrowth.md) and sets +0x54 to 3. */
+ * +0x168 on, see the port's biogrowth.md) and sets the actor's fx_mode to 3. */
 #include "bitmap.h"
 #include "gameplay.h"
 
@@ -51,5 +51,5 @@ void biogrowth_update(Actor *actor)
     g.w[0x54 / 4] = d[0x70 / 4];
     g.w[0x58 / 4] = d[0x74 / 4];
     model_apply_growth(actor->anim->clump, &g, texture);
-    *(int *)((char *)actor + 0x54) = 3;
+    actor->fx_mode = 3;
 }

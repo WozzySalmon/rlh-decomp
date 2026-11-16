@@ -15,7 +15,7 @@
 float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d *trail)
 {
     RwV3d e, end, step, dir;
-    void *hit;
+    Actor *hit;
     unsigned int count;
     int near_hit = 0, eases_in;
     float d, g, eased, result, ease;
@@ -35,7 +35,7 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     hit = actor_segment_query(camera->words.distance + 0.5f, 0, look, &end, &e, 108);
     if (hit) {
         near_hit = 1;
-        if (*(int *)((char *)hit + 0x20) == KIND_DOOR)
+        if (hit->kind == KIND_DOOR)
             eases_in = 0;
     }
     d = vu0_distance(look, &e);

@@ -42,11 +42,11 @@ int effect_create(const char *name, int section)
         "sqc2 $vf1, 32(%0)\n\t"
         "sqc2 $vf0, 48(%0)"
         : : "r"(instance->matrix) : "memory");
-    /* nudge: untyped stores to emitters (+0x54), scale (+0x50) and particles (+0x58): typed field stores let GCC
+    /* nudge: untyped stores to emitters, scale and particles (+0x54, +0x50, +0x58): typed field stores let GCC
      * move the 64-bit load below above them (inferred) */
-    *(int *)((char *)instance + 84) = 0;
-    ((EffU *)((char *)instance + 80))->f = 1.0f;
-    *(int *)((char *)instance + 88) = 0;
+    *(int *)&instance->emitters = 0;
+    ((EffU *)&instance->scale)->f = 1.0f;
+    *(int *)&instance->particles = 0;
     tail = (EffectTail *)&instance->section;
     tail->in_frame = def->flags & 1;
     tail->prev_valid = 0;
@@ -91,11 +91,11 @@ int effect_create(const char *name, int section)
         run->timer_a = timer;
         run->timer_b = timer;
     }
-    /* nudge: untyped stores to the old head's prev (+0x60) and the new one's next (+0x5c): the original reloads
+    /* nudge: untyped stores to the old head's prev and the new one's next (+0x60, +0x5c): the original reloads
      * effect_system.active after the first one, which a typed store lets GCC skip (inferred) */
     if (effect_system.active != 0)
-        *(EffectInstance **)((char *)effect_system.active + 96) = instance;
-    *(EffectInstance **)((char *)instance + 92) = effect_system.active;
+        *(EffectInstance **)&effect_system.active->prev = instance;
+    *(EffectInstance **)&instance->next = effect_system.active;
     instance->prev = 0;
     effect_system.active = instance;
     return effect_handle_from_ptr(instance);

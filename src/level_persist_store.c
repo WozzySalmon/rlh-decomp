@@ -36,6 +36,7 @@ void level_persist_store(int state, int next_state)
         do {
             if (slot->state == state || slot->state == -1) {
                 slot->state = state;
+                /* the slot's size (PersistSlot.size), through the data pointer the original keeps */
                 *(int *)(data + 0x6000) = persist_data_size(data, 0x6000, 21);
                 break;
             }
@@ -52,8 +53,10 @@ void level_persist_store(int state, int next_state)
         } while ((int)slot < end);
     }
     if (next_state != 0) {
+        /* the data block's words +0xbc and +0xc0 are Player.saved_224 and saved_228: the field form
+           adds 0x224 to the actor instead of 0xbc to the block, which changes the built code */
         record = (int *)(ACTOR_DATA(controlled_actor));
-        health = *(short *)((char *)controlled_actor + 0x26c);
+        health = ACTOR_HEALTH(controlled_actor);
         armour = record[0xbc / 4];
         armour2 = record[0xc0 / 4];
         if (health <= 0)

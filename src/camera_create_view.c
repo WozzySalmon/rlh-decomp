@@ -13,7 +13,7 @@ OWN(0x410244, void *game_view);
 #define VIEW ((RwCamera *)game_view)
 /* RwCamera.unknown_64: the depth raster (inferred: set to the type-1 raster). Written as an int, and kept in an int
  * local: a pointer-typed store would make the compiler reload game_view after it, which the original does not. */
-#define VIEW_DEPTH_RASTER(v) (*(int *)((char *)(v) + 0x64))
+#define VIEW_DEPTH_RASTER(v) (*(int *)(v)->unknown_64)
 
 void camera_create_view(Camera *camera)
 {
@@ -32,7 +32,7 @@ void camera_create_view(Camera *camera)
     rw_object_set_frame(game_view, RwFrameCreate());
     VIEW->raster = RwRasterCreate(512, 448, 0, 2);
     depth = (int)RwRasterCreate(512, 448, 0, 1);
-    VIEW_DEPTH_RASTER(game_view) = depth;
+    VIEW_DEPTH_RASTER(VIEW) = depth;
     if (!VIEW->frame)
         return;
     if (!VIEW->raster)

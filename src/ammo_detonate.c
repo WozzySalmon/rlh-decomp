@@ -123,7 +123,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         if (flags & 4) {
             RwV3d *f;
 
-            f = a->attach ? (RwV3d *)((char *)path_point_position(a->attach) + 0x20) : &a->forward;
+            f = a->attach ? &path_point_position(a->attach)->at : &a->forward;
             V3COPY(VEC(176), f);
             VEC(144)->x = pos->x - VEC(176)->x * 0.10000000149011612f;
             VEC(144)->y = pos->y - VEC(176)->y * 0.10000000149011612f;
@@ -152,7 +152,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         RwV3d *f;
 
         TINT_COLOURS();
-        f = a->attach ? (RwV3d *)((char *)path_point_position(a->attach) + 0x20) : &a->forward;
+        f = a->attach ? &path_point_position(a->attach)->at : &a->forward;
         FL(52) = 0.0f;
         V3COPY(VEC(176), f);
         {

@@ -1,5 +1,5 @@
 /* fx_static_register_instance 0x181668: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers a growth effect: when the table (20 records of 0x7c bytes) has room, copies the 0x5c-byte input record into the next one, copies the vector at its +0x10 to +0x5c, stores the key at +0x78, sets +0x68 and +0x70 from the input's floats at +0x30 and +0x4c and clears +0x6c and +0x74, and returns 0; returns 1 when the table is full (verified from the words; roles open). */
+ * Registers a growth effect: when the table (20 records of 0x7c bytes) has room, copies the 0x5c-byte input record into the next one, copies the input's phase_start vector (+0x10) to the record's copy (+0x5c), stores the key at +0x78, sets the record's +0x68 and +0x70 from the input's gloss and highlight offset starts (+0x30 and +0x4c) and clears +0x6c and +0x74, and returns 0; returns 1 when the table is full (verified from the words; roles open). */
 #include "fx_static.h"
 
 /* The record's layout as this function writes it (offsets verified; roles open). */
@@ -33,10 +33,10 @@ int fx_static_register_instance(void *key, void *record)
     d->source.b = in->b;
     d->source.c = in->c;
     d->source.e = in->e;
-    d->copy = *(RwV3d *)((char *)d + 0x10);
+    d->copy = ((FxStaticInstance *)d)->phase_start;
     d->key = key;
-    d->from_30 = *(float *)((char *)d + 0x30);
-    d->from_4c = *(float *)((char *)d + 0x4c);
+    d->from_30 = ((FxStaticInstance *)d)->gloss_offset_start_x;
+    d->from_4c = ((FxStaticInstance *)d)->highlight_offset_start_x;
     d->clear_74 = 0;
     d->clear_6c = 0;
     return 0;

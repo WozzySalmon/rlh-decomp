@@ -21,7 +21,7 @@ void letterbox_draw(float amount, float total)
 
     top = &quad[0];
     bottom = &quad[4];
-    rhw = 1.0f / *(float *)((char *)game_view + 0x80);
+    rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
     for (i = 3; i >= 0; i--) {
         top->z = RwIm2DGetNearScreenZ();
         top->colour[0] = 0.0f;

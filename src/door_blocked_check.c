@@ -9,7 +9,7 @@ int door_blocked_check(Actor *actor)
 {
     ActorQuery query;
     float push_a[4], push_b[4];
-    void *atomic;
+    RpAtomic *atomic;
     float *sphere;
     Actor *candidate;
 
@@ -21,7 +21,7 @@ int door_blocked_check(Actor *actor)
     sphere = rw_bounding_sphere_world(atomic);
     if (!sphere)
         return 0;
-    if (*(int *)((char *)atomic + 0x18) == 0)   /* the atomic's geometry (inferred) */
+    if (atomic->geometry == 0)   /* no geometry: nothing to walk (inferred) */
         return 0;
     actor_query_init_ret(&query, (int)actor, (RwV3d *)sphere, sphere[3], 0.0f);
     while ((candidate = actor_query_iterate(&query)) != 0) {

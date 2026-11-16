@@ -1,14 +1,15 @@
 /* lightning_init 0x1d3520: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
  * The original loads the eight colour words into locals first and stores them word 21 first, then 14 to 20.
- * Initialises a Lightning actor's data: phase 0, window head 1000 and tail 999, the window speed 1 / (the float at
- * +0x70) or 1000 when that is 0 (compared with the phase just cleared, as the words do), each of the eight colour
- * words clamped to 255 when it is 256 or more, and was_on cleared (verified from the words; roles open). */
+ * Initialises a Lightning actor's data: phase 0, window head 1000 and tail 999, the window
+ * speed 1 / (the float at +0x70, unknown_70) or 1000 when that is 0 (compared with the phase
+ * just cleared, as the words do), each of the eight colour words clamped to 255 when it is
+ * 256 or more, and was_on cleared (verified from the words; roles open). */
 #include "lightning.h"
 
 void lightning_init(Actor *actor)
 {
     LightningData *d = LIGHTNING(actor);
-    float length = *(float *)((char *)d + 0x70);   /* LightningData calls +0x70 unknown_70 (open) */
+    float length = *(float *)d->unknown_70;   /* the word at +0x70, a float the header leaves unnamed (open) */
     int *word = (int *)d;   /* the colour words are words 14 to 21 */
 
     d->phase = 0;

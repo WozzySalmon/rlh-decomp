@@ -29,7 +29,7 @@ void invisible_door_update(Actor *actor)
         body = (Body *)ACTOR_BODY(actor);
         if (body->pre_cb) {
             body->pre_cb = 0;
-            *(int *)((char *)actor + 0x104) = 0;
+            actor->class_flags = 0;
         }
         return;
     }
@@ -49,7 +49,7 @@ void invisible_door_update(Actor *actor)
         }
         body = (Body *)ACTOR_BODY(actor);
         if (body->pre_cb == 0) {
-            *(int *)((char *)actor + 0x104) = 0x20;
+            actor->class_flags = 0x20;
             body->pre_cb = collision_box_walls;
         }
         return;

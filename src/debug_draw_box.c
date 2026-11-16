@@ -57,8 +57,8 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
         vertex->colour[1] = 255;
         vertex->colour[2] = 255;
         vertex->colour[3] = 255;
-        *(float *)((char *)vertex + 0x1c) = 0;
-        *(float *)((char *)vertex + 0x20) = 0;
+        vertex->u = 0;
+        vertex->v = 0;
         vertex++;
         p.x = p.x + size->z * axes->at.x;
         p.y = p.y + size->z * axes->at.y;
@@ -68,8 +68,8 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
         vertex->colour[1] = 255;
         vertex->colour[2] = 255;
         vertex->colour[3] = 255;
-        *(float *)((char *)vertex + 0x1c) = 0;
-        *(float *)((char *)vertex + 0x20) = 0;
+        vertex->u = 0;
+        vertex->v = 0;
         vertex++;
         index[0] = n;
         index[1] = n + 1;

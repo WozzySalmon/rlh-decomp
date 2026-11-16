@@ -1,7 +1,7 @@
 /* egg_spawner_init 0x12e078: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
  * Egg spawner init (verified: disassembly): sets the model from the data block's first word, state 1, starts clip 1
  * and ticks the animation, and registers the spawner in egg_spawner_table (not in use) while fewer than 32 are
- * registered. Clears the word at +0x4c of its animation record. */
+ * registered. Clears the word at +0x4c of its animation record (root_scale). */
 #include "egg.h"
 #include "gameplay.h"
 #include "actor_update.h"
@@ -22,5 +22,5 @@ void egg_spawner_init(Actor *spawner)
         egg_spawner_table[n].used = 0;
         egg_spawner_count = n + 1;
     }
-    *(int *)((char *)spawner->anim + 0x4c) = 0;
+    *(int *)&spawner->anim->root_scale = 0;   /* the word at +0x4c, a float the original clears as a word */
 }

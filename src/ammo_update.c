@@ -126,7 +126,7 @@ void ammo_update(Actor *a)
             p = POSITION(a);
             M->right.x = p->x; M->right.y = p->y; M->right.z = p->z;
             if (a->attach)
-                p = (RwV3d *)((char *)path_point_position(a->attach) + 0x20);
+                p = &path_point_position(a->attach)->at;
             else
                 p = &a->forward;
             M->pos.x = p->x; M->pos.y = p->y; M->pos.z = p->z;
@@ -156,7 +156,7 @@ void ammo_update(Actor *a)
 
         M = (RwMatrix *)&L;   /* as above: right = position, up = camera point, at = offset, pos = forward */
         if (a->attach)
-            p = (RwV3d *)((char *)path_point_position(a->attach) + 0x20);
+            p = &path_point_position(a->attach)->at;
         else
             p = &a->forward;
         M->pos.x = p->x; M->pos.y = p->y; M->pos.z = p->z;
@@ -174,8 +174,8 @@ void ammo_update(Actor *a)
     if (!(flags & 0x40000000) && r->life_frames != 0)
         return;
     if (flags & 2) {
-        void *attach = a->attach;
-        int has = attach ? *(int *)((char *)attach + 0x10) : 0;
+        Attach *attach = a->attach;
+        int has = attach ? (int)attach->parent : 0;
 
         if (has || a->owner) {
             float y = a->pos.y;
