@@ -58,7 +58,7 @@ static inline void unit_vector(RwV3d *out, RwV3d *in)
 static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 (see scriptent_update_common) */
+    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
     float r;
 
     pa = v;
@@ -112,22 +112,20 @@ void creature_fire(Creature *creature, int primary, int secondary)
             set = GUN_AT(0x68, float) * 6.0f < dist && dist < range;
             if (set && (unsigned int)CREATURE_AT(0x14, int) < GUN_AT(0x58, int) + 2)
                 set = 0;
-            /* The original picks set with one test of the merged conditions and one shared pair of
-             * stores, which is why the "unset" case is spelled out here (verified: the words). */
-            if (set) {
-                if (!(CREATURE_AT(0xd0, unsigned int) & 0x4000)) {
-                    GUN_AT(0x1c, unsigned int) |= 0x80000000;
-                    goto out;
-                }
-                set = 0;
-            } else if (CREATURE_AT(0xd0, unsigned int) & 0x2000) {
-                set = 1;
-            }
-            if (set)
+            /* The original tests ai_flags 0x4000 once and shares one OR/AND pair for the rest, so the
+             * cases are written as this if/else (verified: the words). */
+            if (set && !(CREATURE_AT(0xd0, unsigned int) & 0x4000)) {
                 GUN_AT(0x1c, unsigned int) |= 0x80000000;
-            else
-                GUN_AT(0x1c, unsigned int) &= 0x7fffffff;
-out:;
+            } else {
+                if (set)          /* ai_flags 0x4000 blocked the direct set: the shared pair clears it */
+                    set = 0;
+                else if (CREATURE_AT(0xd0, unsigned int) & 0x2000)
+                    set = 1;
+                if (set)
+                    GUN_AT(0x1c, unsigned int) |= 0x80000000;
+                else
+                    GUN_AT(0x1c, unsigned int) &= 0x7fffffff;
+            }
         } else {
             GUN_AT(0x1c, unsigned int) &= 0x7fffffff;
         }

@@ -5,22 +5,21 @@
  * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
- * (141, 1, 10 and 113 here). Each update two timers count down by 1/30 and the boss's and the player's positions are
- * copied to the frame (verified). When the update ends with the boss's health under 0.333 of the armour's count
- * it tells the world message 140 {3}, goes idle and restarts at state 0 (verified).
+ * (141, 1, 10 and 113 here). Each update two timers count down by 1/30 and the boss's and the player's
+ * positions are copied to the frame (verified). When the update ends with the boss's health under 0.333 of the
+ * armour's count it tells the world message 140 {3}, goes idle and restarts at state 0 (verified).
  *  0   clears flag 0x1000000, target = the player, move timer 5 s, phase timer 30 s, health floor = health - 1500,
  *      aim mode 1 or 2 by the sign of rand_bell(), tells the weapon 141, then runs state 16.
  *  16  moves toward the target (run, speed 30). When the phase timer has run out or the health is not above the
  *      floor: state 25. When the move timer has run out: idle, state 17 and the move target is the target's
  *      position (or, with the target out of sight, the point round the nearest target, boss_bfg_aim_at).
  *      Else turns toward the target (idle first when the clip is 41).
- *  17  turns to the move target; then aim mode 2: clip 91, state 26, repeats = the weapon's data word 25; else clip
- *      54, state 27, repeats = its word 11.
- *  26  clip 91 repeats; when done and out of repeats: target = player, state 16, move timer 5 s; on the event frame
- *      the weapon is told 1; near the player (under 4): state 38; else turns to the target.
- *  27  clip 54: on the event frame tells the weapon 1 and counts the repeats down (at 0: clip 1, as state 26 ends,
- *      then the same target/state/timer block, which state 27 jumps into: one block, verified); near the player:
- *      state 38.
+ *  17  turns to the move target; then aim mode 2: clip 91, state 26, repeats = the weapon's data word 25; else
+ *      clip 54, state 27, repeats = its word 11.
+ *  26  clip 91 repeats; when done and out of repeats: target = player, state 16, move timer 5 s; on the event
+ *      frame the weapon is told 1; near the player (under 4): state 38; else turns to the target.
+ *  27  clip 54: on the event frame tells the weapon 1 and counts the repeats down (at 0: clip 1, then the same
+ *      target/state/timer block that ends state 26, one block in the original); near the player: state 38.
  *  38  turns to the player; then clip 141, state 39.
  *  39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when within 4; else asks him 113
  *      and, within 4, pushes him back; state 22 (run timer 2 s) or 17 when the clip is done.
@@ -45,18 +44,22 @@ OWN(0x40f5cc, int boss_bfg2_repeats);
 OWN(0x40f5d0, int boss_bfg2_health_floor);
 OWN(0x411134, int boss_bfg2_aim_mode);
 
-/* The original's locals are one 0xa0-byte frame of 16-byte vector slots (verified: the offsets of the disassembly). */
+/* The original's locals are one 0xa0-byte frame of 16-byte vector slots (verified: the offsets of the
+ * disassembly). */
 #define V(off) ((RwV3d *)((char *)frame + (off)))
-#define COPY_POS(off, a) { RwV3d *q_; if ((a)->attach) q_ = actor_target_position((a)->attach); else q_ = &(a)->pos; V(off)->x = q_->x; V(off)->y = q_->y; V(off)->z = q_->z; }
+#define COPY_POS(off, a) { RwV3d *q_; \
+    if ((a)->attach) q_ = actor_target_position((a)->attach); else q_ = &(a)->pos; \
+    V(off)->x = q_->x; V(off)->y = q_->y; V(off)->z = q_->z; }
 #define MOVE_TARGET(a) ACTOR_FIELD(a, RwV3d, 0x280)   /* Creature.move_target (verified) */
-#define SET_MOVE_TARGET(src) { RwV3d *mt_; p = (src); mt_ = &MOVE_TARGET(self); mt_->x = p->x; mt_->y = p->y; mt_->z = p->z; }
-/* The original calls actor_send_message as a function returning nothing (verified: a reply word is read into v0 right after the
- * call, which GCC does only for a void callee); the cast keeps the one prototype. */
+#define SET_MOVE_TARGET(src) { RwV3d *mt_; p = (src); \
+    mt_ = &MOVE_TARGET(self); mt_->x = p->x; mt_->y = p->y; mt_->z = p->z; }
+/* The original calls actor_send_message as a function returning nothing (verified: a reply word is read into
+ * v0 right after the call, which GCC does only for a void callee); the cast keeps the one prototype. */
 #define send_message ((void (*)(Actor *, Actor *, int, int, void *))actor_send_message)
 #define POSITION_OF(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned array t, the
- * second four floats on (verified: the original stores both through one base register). */
+/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned
+ * array t, the second four floats on (verified: the original stores both through one base register). */
 static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
 {
     float *tb = t + 4;
@@ -89,7 +92,8 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 {
     float r;
     int q;
-    /* nudge: t in a1 as the original keeps it (a plain pointer folds into sp+80, and then the stores and the reload of z differ) */
+    /* nudge: t in a1 as the original keeps it (a plain pointer folds into sp+80, and then the stores and the
+     * reload of z differ) */
     register RwV3d *tt asm("$5") = t;
 
     tt->x = v->x; tt->y = v->y; tt->z = v->z;
@@ -157,10 +161,12 @@ int boss_bfg_phase2(Creature *creature)
             } else {
                 COPY_POS(32, boss_nearest_target);
                 COPY_POS(48, controlled_actor);
-                boss_bfg_aim_at(V(64), creature, V(32), V(48), *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
-                /* nudge: the two empty asm statements make the z load wait for the y store (a plain x, y, z copy hoists
-                 * the z load above the stores, and GCC then drops the end test's health load out of this block); they
-                 * emit no instruction (the output is declared but never written, so the load re-reads the same word). */
+                boss_bfg_aim_at(V(64), creature, V(32), V(48),
+                                *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
+                /* nudge: the two empty asm statements make the z load wait for the y store (a plain x, y, z
+                 * copy hoists the z load above the stores, and GCC then drops the end test's health load out
+                 * of this block); they emit no instruction (the output is declared but never written, so the
+                 * load re-reads the same word). */
                 { RwV3d *mt_ = &MOVE_TARGET(self); mt_->x = frame[16]; mt_->y = frame[17];
                   __asm__("" : "=m"(frame[18]) : "m"(mt_->y));
                   __asm__("" : "=m"(frame[18]) : "m"(frame[18]));
@@ -188,9 +194,6 @@ int boss_bfg_phase2(Creature *creature)
             if (--boss_bfg2_repeats != 0) {
                 actor_start_clip(self, 91, 18);
             } else {
-            /* State 27's last repeat jumps here too: one block in the original (both branches reach +0x458), so
-             * one label in the source (verified). Its statements are in the original's order. */
-bfg2_reset:
                 *(int *)(block + 0xf0) = 16;
                 boss_bfg2_move_timer = 5.0f;
                 boss_bfg_target = controlled_actor;
@@ -209,7 +212,10 @@ bfg2_reset:
             send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
             if (boss_bfg2_repeats <= 0) {
                 actor_start_clip(self, 1, 17);
-                goto bfg2_reset;
+                /* state 26's three lines again: GCC merges the two ends into the original's one block */
+                *(int *)(block + 0xf0) = 16;
+                boss_bfg2_move_timer = 5.0f;
+                boss_bfg_target = controlled_actor;
             }
         } else if (({ float *t_ = (float *)V(64); distance_slots(V(0), V(16), V(32), V(48), t_); }) < 4.0f) {
             *(int *)(block + 0xf0) = 38;
@@ -248,7 +254,8 @@ bfg2_reset:
                     V(80)->x = V(48)->x + V(64)->x;
                     V(80)->y = V(48)->y + V(64)->y;
                     V(80)->z = V(48)->z + V(64)->z;
-                    { RwV3d *lp = &controlled_actor->last_pos; lp->x = V(48)->x; lp->y = V(48)->y; lp->z = V(48)->z; }
+                    { RwV3d *lp = &controlled_actor->last_pos;
+                      lp->x = V(48)->x; lp->y = V(48)->y; lp->z = V(48)->z; }
                     actor_set_body_position(controlled_actor, V(80));
                     controlled_actor->flags2 |= 0x40000;
                     break;

@@ -1,9 +1,9 @@
 /* boss57_gun_phase 0x109040: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the switch's bodies
- * in the original's order (13 last, reached by a goto from 15), the data block's base in a local, the VU0 distance
- * as a file-local inline over one pinned float[8], the original's locals reused across the cases (far_point is
- * case 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far point and case
- * 12's direction), two position pointers (the original keeps them in v0 and v1) and down left uninitialised (the
- * original has no store to it before the call)).
+ * in the original's order (13 last, 15 repeating its two lines), the data block's base in a local, the VU0
+ * distance as a file-local inline over one pinned float[8], the original's locals reused across the cases
+ * (far_point is case 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far
+ * point and case 12's direction), two position pointers (the original keeps them in v0 and v1) and down left
+ * uninitialised (the original has no store to it before the call)).
  * Boss 0x57's gun phase, a state machine on
  * Creature.boss_phase (verified: jump table at 0x3f5790, phases 11 to 18;
  * other values do nothing).
@@ -21,11 +21,12 @@
  *     else turns to the player at the armour's rate; when the clip is done
  *     plays clips 1 and 113 and goes to 13.
  * 13, 15: 15 plays clip 100 first; when the clip is done, 18.
- * The switch's bodies are in the original's order, so 13 is last and 15 reaches
- * it with a goto; the original's locals are one set reused across the cases
- * (far_point is case 11's copy and case 12's muzzle position, `a` is case 18's
- * first vector, its second far point and case 12's direction), and it keeps the
- * two position pointers in separate variables (v0 and v1). */
+ * The switch's bodies are in the original's order, so 13 is last and 15 repeats
+ * its two lines: GCC merges the two ends into the one block the original has.
+ * The original's locals are one set reused across the cases (far_point is case
+ * 11's copy and case 12's muzzle position, `a` is case 18's first vector, its
+ * second far point and case 12's direction), and it keeps the two position
+ * pointers in separate variables (v0 and v1). */
 #include "creature_update.h"
 #include "path.h"
 #include "rand.h"
@@ -35,8 +36,8 @@ OWN(0x40f588, float boss57_gun_timer);
 OWN(0x40f58c, int boss57_gun_started);
 
 /* The VU0 distance as this file inlines it (verified: the words are the original's, the same shape as
- * scriptent_update_common): one 16-byte-aligned float[8] with the second point at v[4..6], filled through a pointer
- * pinned to the register the original's stores use. */
+ * scriptent_update_common): one 16-byte-aligned float[8] with the second point at v[4..6], filled through a
+ * pointer pinned to the register the original's stores use. */
 static __inline__ float boss57_gun_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
@@ -80,7 +81,10 @@ void boss57_gun_phase(Creature *creature)
             actor_start_clip(self, 100, 18);
             return;
         }
-        goto clip_done;
+        /* the clip is done: the same two lines as case 13 (the joint tail is one block in the original) */
+        if (actor_clip_done(self))
+            block[60] = 18;
+        return;
     case 18:
         {
             float distance;
@@ -158,7 +162,6 @@ void boss57_gun_phase(Creature *creature)
         }
         return;
     case 13:
-clip_done:
         if (actor_clip_done(self))
             block[60] = 18;
         return;
