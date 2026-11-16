@@ -20,7 +20,7 @@ typedef struct ActorList {
     int count;                   /* +0x00 elements (actor_list_push / actor_list_unlink; verified) */
     struct Actor *first;         /* +0x04 the first actor (actor_release_children; verified) */
     struct Actor *last;          /* +0x08 the last (verified) */
-    int link_offset;             /* +0x0c added to an element's address to reach its links: the previous at -1 and the next at +3 from the sum (0x41 for actor children: the next is Actor.next_child at +0x44; verified) */
+    int link_offset;             /* +0x0c added to an element's address to reach its links: the previous at -1 and the next at +3 from the sum (0x41 for actor children: the next is Actor.next_child at +0x44; 0x31 for a kind's list: the previous is Actor.prev_of_kind at +0x30 and the next Actor.next_of_kind at +0x34; verified) */
 } ActorList;
 
 struct ActorKindRecord;
@@ -38,9 +38,9 @@ typedef struct Actor {
     int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
     int serial;                  /* +0x28 changes when the record is reused (scriptent.h); actor_clip_events passes it to sound_track_frame (verified use) */
     int field_2c;                /* +0x2c -1 for an object that is already an inventory copy: inventory_take copies the actor unless it is -1 (verified branch; role inferred) */
-    char unknown_30[0x04];
+    char prev_of_kind[0x04];     /* +0x30 the previous actor of its kind's list: the kind list's link offset (49) puts an actor's previous link at +0x30 and its next at +0x34, next_of_kind (actor_list_push / actor_list_unlink; verified) */
     struct Actor *next_of_kind;  /* +0x34 next actor of the same kind (actor_of_kind_type walks it; verified) */
-    char unknown_38[0x0c];
+    char unknown_38[0x0c];       /* +0x38..+0x43: the last word (+0x40) is a child actor's previous link, which the children list's link offset (0x41) puts there (actor_init, actor_list_push; verified) */
     struct Actor *next_child;    /* +0x44 next actor attached to the same parent (actor_release_children; verified) */
     struct Actor *grid_next;  /* +0x48 next actor in the same actor-grid cell (actor_segment_iterate, actor_grid_remove's notes; verified) */
     int grid_cell;               /* +0x4c the grid cell index (the port's notes on actor_grid_link; inferred) */
@@ -138,7 +138,7 @@ typedef struct KindList {
     int count;                   /* +0x00 actors of the kind (verified: actor_create) */
     struct Actor *first;
     struct Actor *last;          /* +0x08 the oldest (actor_create frees it when the kind is full in mode 2; verified) */
-    char unknown_0c[0x04];
+    char link_offset[0x04];      /* +0x0c the list's link offset, 49 (0x31): an actor's previous link is at +0x30 and its next at +0x34, next_of_kind; persist_slots_clear stores it and actor_list_push reads it (verified) */
 } KindList;
 extern KindList kind_lists[] AT(0x33d9e0);
 

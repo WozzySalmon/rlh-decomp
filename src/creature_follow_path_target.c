@@ -6,7 +6,9 @@
  * radius in word +0x1d0, then idles and goes to state 0xc; with the flag set it goes to state 0xd.
  * Any other target: takes a point (the move target when it has none, the target's attach position when it has one, else its position)
  * and keeps away from it by word +0x1d0, going to state 0xd when the hold-off is done, or at once when the first word of the
- * link's actor is below its health.
+ * link's actor is below its health. That pointer is an AiInfo record, not an actor: CreatureLink overlies AiRecord
+ * (creature.h), whose +8 is AiInfo, and every creature_ai_table entry's +8 points at the info records (verified: the
+ * table's data).
  *
  * The move-target arm reads the point through a pointer into two temporaries, x and z in one and y in the other: that
  * gives the original's registers (x in f1, y in f0, z in f1 again) and its base register for the y and z loads, with
