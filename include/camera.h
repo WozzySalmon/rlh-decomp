@@ -16,9 +16,14 @@ typedef struct Camera {
     char unknown_3c[0x44];
     float view[4][4];            /* +0x80 the view's rows (verified: rlh_trace's camera rows) */
     int section;                 /* +0xc0 the world section the camera is in, -1 none (verified: camera_place_at returns it) */
-    char unknown_c4[0x04];
+    int debug_draw_enabled;      /* +0xc4 the debug overlay's switch, the word system.h declares AT_ABS(0x342124):
+                                  * 1 once the view exists (camera_create_view), 0 after a reset
+                                  * (verified: both stores, and debug_printf's read) */
     int placed;                  /* +0xc8 camera_place_at sets it to 1 (verified: stored; role open) */
-    char unknown_cc[0x04];
+    int near_actors_solid;       /* +0xcc nonzero keeps actors near the camera out of the blended draw pass:
+                                  * the script's ChangeCameraTransparentState (action 32) stores (arg0 == 0)
+                                  * here and actor_near_camera gives up while it is set (verified: the store
+                                  * at 0x34212c = the camera's +0xcc and its one reader) */
     float shake_amplitude;       /* +0xd0 camera_shake's amplitude (verified: stored; role inferred) */
     float shake_period;          /* +0xd4 (verified: stored) */
     float shake_decay;           /* +0xd8 (verified: stored) */
@@ -37,7 +42,7 @@ extern Camera game_camera AT(0x342060);
 void camera_create_view(Camera *camera);   /* 0x19ff88: makes the RenderWare camera the game draws with (src/camera_create_view.c) */
 
 void camera_update_eye_offset(Camera *camera);       /* 0x1a0400 */
-Camera *camera_reset_menu(Camera *camera);            /* 0x19fb80: returns camera (verified); resets the camera for a menu view and clears its field at +0xc4 (the port's notes: inferred) */
+Camera *camera_reset_menu(Camera *camera);            /* 0x19fb80: returns camera (verified); resets the camera for a menu view and clears debug_draw_enabled (verified: its store) */
 void camera_set_view_rows(Camera *camera, RwMatrix *m);   /* 0x1a0208: the view's rows from m, transposed */
 int camera_place_at(Camera *camera, float x, float y, float z);   /* 0x1a0358: returns the section */
 int camera_place_at_point(Camera *camera, RwV3d *point);   /* 0x1a03a0 */

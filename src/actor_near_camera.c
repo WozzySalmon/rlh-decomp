@@ -1,14 +1,15 @@
 /* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0 distance
- * copies its operands into one aligned float[8] through a pinned pointer, the camera's +0xcc word is read through
- * a local pointer, the first branch's target pointer is its own local, and pos.y = eye.y = 0.0f shares one zero
- * register).
+ * copies its operands into one aligned float[8] through a pinned pointer, the camera's
+ * near_actors_solid word is read through a local pointer, the first branch's target pointer is
+ * its own local, and pos.y = eye.y = 0.0f shares one zero register).
  * Whether the blended draw pass should take this actor (inferred from
  * actor_draw_pass, whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of
  * kinds and NPC types that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short
  * actor (height under 0.75) that is over 2.0 below the camera eye, and while cinematic mode is on; otherwise 0
- * until the script's camera-transparency action has left the camera's +0xcc word 0, then 1 when the actor's
- * horizontal distance to the camera eye is under 2.0. The two heights are taken from the actor's attached target
- * when it has one, else from its own position (verified: the attach test and actor_target_position's call). */
+ * until the script's ChangeCameraTransparentState action has left the camera's near_actors_solid word 0, then
+ * 1 when the actor's horizontal distance to the camera eye is under 2.0. The two heights are taken from the
+ * actor's attached target when it has one, else from its own position (verified: the attach test and
+ * actor_target_position's call). */
 #include "actor.h"
 #include "attach.h"
 #include "camera.h"
@@ -74,11 +75,12 @@ int actor_near_camera(Actor *actor)
         if (below)
             return 0;
     }
-    /* the script's camera-transparency action (0x34212c = the camera's +0xcc) turns the pass off when it is set */
+    /* the script's ChangeCameraTransparentState action sets near_actors_solid (0x34212c = the camera's +0xcc) and
+     * the pass is off while it is set */
     if (cinematic_mode_get())
         return 0;
     cam = &game_camera;
-    if (*(int *)&cam->unknown_cc[0] != 0)
+    if (cam->near_actors_solid != 0)
         return 0;
     target = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     pos.x = target->x;

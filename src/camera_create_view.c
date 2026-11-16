@@ -2,7 +2,7 @@
  * Makes the RenderWare camera the game draws with (verified: disassembly): in memory layer 4, a camera, its frame and
  * a 512 by 448 colour raster (type 2) and depth raster (type 1) (type numbers: inferred); on any failure it returns
  * leaving `game_view` as it was made. Then the file's near and far planes, a 60 degree window (aspect 1.4286 =
- * 0x3fb6db6e) through camera_set_view_window, and marks the camera (+0xc4 = 1, +0xc8 = 0). */
+ * 0x3fb6db6e) through camera_set_view_window, and marks the camera (debug_draw_enabled = 1, placed = 0). */
 #include "camera.h"
 #include "mem.h"
 #include "renderware.h"
@@ -42,6 +42,6 @@ void camera_create_view(Camera *camera)
     RwCameraSetFarClipPlane(game_view, game_far_plane);
     RwCameraSetNearClipPlane(game_view, game_near_plane);
     camera_set_view_window(camera, 0, 60.0f, 60.0f, 1.4285715f);
-    *(int *)((char *)camera + 0xc4) = 1;
+    camera->debug_draw_enabled = 1;
     mem_layer_pop(4);
 }

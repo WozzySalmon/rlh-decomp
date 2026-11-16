@@ -8,7 +8,8 @@
 #include "scriptent.h"
 
 typedef struct CctData {
-    char unknown_00[0x14];
+    int model;                   /* +0x00 the model group handed to actor_change_model (verified: cct_init reads the block's first word) */
+    char unknown_04[0x10];
     int flag_use;                /* +0x14 the entity's use trigger (ScriptEntData.flag_a); cct_setup keeps it, screen13_exit clears that flag (verified) */
     char unknown_18[0x20];
     int flag_a;                  /* +0x38 menu row 1's trigger flag (Ventilation; set by message 0xc from payload word 3; inferred role) */
@@ -55,5 +56,5 @@ void screen13_exit(void);                   /* 0x169030 */
 void cct_open(Actor *cct);                  /* 0x16a318 (argument inferred) */
 int cct_message(Actor *actor, Actor *sender, int message, int *data, void *reply);   /* 0x100658 */
 void cct_update(Actor *actor);              /* 0x100740 */
-void cct_init(Actor *actor);                   /* 0x100748: scriptent_init_common, then actor_change_model with the first word of its data (verified) */
+void cct_init(Actor *actor);                   /* 0x100748: scriptent_init_common, then actor_change_model with CctData.model (verified) */
 #endif
