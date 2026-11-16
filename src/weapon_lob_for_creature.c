@@ -4,11 +4,12 @@
  * the unit vector and the velocity in).
  * a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the
  * creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the
- * length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, life = life
- * seconds x 30 + 0.5 frames, and the velocity: the throw vector made horizontal, normalised and scaled by speed x
- * cos 45 degrees, with y = speed x sin 45 degrees (cos_table / sin_table entry 256). The actor (kind 19) is
- * created at the creature's attach position (or its own) with the attach matrix (or the creature's rows) and owned
- * by the creature; its model scale and pose copy the creature's; `del` (t0) deletes the creature afterwards.
+ * length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, the life in
+ * updates (life_frames = life x 30 + 0.5) and in seconds (+0x40), and the velocity: the throw vector made
+ * horizontal, normalised and scaled by speed x cos 45 degrees, with y = speed x sin 45 degrees (cos_table /
+ * sin_table entry 256). The actor (kind 19) is created at the creature's attach position (or its own) with
+ * the attach matrix (or the creature's rows) and owned by the creature; its model scale and pose copy the
+ * creature's; `del` (t0) deletes the creature afterwards.
  * Returns the new actor (verified from the words; the argument roles inferred). */
 #include "ammo.h"
 #include "attach.h"
@@ -86,7 +87,7 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     horiz.x = direction->x;
     horiz.y = vec.y;
     horiz.z = vec.z;
-    *(float *)&record.unknown_40 = life;
+    *(float *)&record.life_seconds = life;
     record.flags = 0x80081;
     record.life_frames = (int)(life * 30.0f + 0.5f);
     record.trail = -1;

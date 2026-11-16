@@ -1,5 +1,5 @@
 /* weapon_detonation_effects 0x14a7b0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the query
- * reads back the stored position (one load per component serves both stores), the mark block's unnamed words are
+ * reads back the stored position (one load per component serves both stores), the mark block's cleared words are
  * zeroed, the owner is a conditional expression, and the up vector's middle word stores through its base).
  * A blast with no target: it makes the kind 0x35 actor on the floor below the shot (0.15 above
  * it, sized by its radius), then 2 to 5 smoke streaks at random spots around it (verified from the
@@ -9,10 +9,10 @@
  * more than its 0x5c, so the words of the frame after it (saved registers) end up in the new actor.
  * The block sits at sp+0x20 and the frame is 0x140 bytes with every callee-saved register saved.
  *
- * Words the header leaves unnamed are written through casts: the original zeroes them (verified:
- * zero stores at the block's +0x14, +0x18, +0x20, +0x28, +0x38 and +0x44). The up vector's middle
- * word is the original's one store through its base register (verified: 4(s3) at +0x1b4, sp-relative
- * for x and z), so up is assigned and only that word goes through it. */
+ * The words the header keeps as byte blocks are written through casts: the original clears +0x14, +0x18,
+ * +0x20, +0x28, +0x38 and +0x44 (verified). The up vector's middle word is the original's one store
+ * through its base register (verified: 4(s3) at +0x1b4, sp-relative for x and z), so up is assigned and
+ * only that word goes through it. */
 #include "ammo.h"
 #include "actor_create.h"
 #include "attach.h"
@@ -62,17 +62,17 @@ void weapon_detonation_effects(Actor *actor)
     memset(&F.data, 0, 0x5c);
     *(int *)&F.data.unknown_00[0x14] = 0;
     *(int *)&F.data.unknown_00[0x18] = 0;
-    F.data.word_1c = 0xff;
-    *(int *)&F.data.unknown_20[0] = 0;
-    F.data.radius = r->f2c;
-    *(int *)&F.data.unknown_28[0] = 0;
-    F.data.life = (int)((float)r->w1c / 5.0f * 2.0f + 0.5f);
-    F.data.word_30 = 11;
-    F.data.word_34 = 1.0f;
+    F.data.trigger_c = 0xff;
+    *(int *)&F.data.alarm_radius[0] = 0;
+    F.data.heat_radius = r->f2c;
+    *(int *)&F.data.region[0] = 0;
+    F.data.burn_count = (int)((float)r->w1c / 5.0f * 2.0f + 0.5f);
+    F.data.burn_value = 11;
+    F.data.lifetime = 1.0f;
     *(int *)&F.data.unknown_38[0] = 0;
-    F.data.word_40 = 15;
-    *(int *)&F.data.unknown_44[0] = 0;
-    F.data.word_48 = 4.0f;
+    F.data.class_mask = 15;
+    *(int *)&F.data.ramp_up[0] = 0;
+    F.data.duration = 4.0f;
     owner = actor->attach ? *(int *)((char *)actor->attach + 0x10) : 0;
 
     actor_create(0x35, 0, &F.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right,

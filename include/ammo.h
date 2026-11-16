@@ -26,7 +26,7 @@ typedef struct AmmoRecord {
     int w34;                     /* +0x34 ammo_defaults (0, 15 or 20); role open */
     int range;                   /* +0x38 how far it flies (units); ammo_init: life in updates = range / speed * 30 (inferred) */
     float speed;                 /* +0x3c speed (verified use: velocity = speed * direction) */
-    char unknown_40[0x04];
+    char life_seconds[0x04];     /* +0x40 the shot's life in seconds, a float word: weapon_lob_for_creature stores its life argument here and, as updates, in life_frames; nothing reads it (inferred) */
     unsigned int flags;          /* +0x44 behaviour bits: 1 aimed along the holder's forward (with 8: a bell-curve arc 45 degrees up, else 15), 2 no velocity, 0x80 no life limit, 0x800 sets class bit 0x40 on the actor (verified tests; meanings inferred) */
     unsigned int tint;           /* +0x48 packed colour the shot carries: the weapon's tint, or 0xffffff for a plain one (weapon_spawn_projectile; verified, role inferred) */
     float f4c;                   /* +0x4c ammo_defaults (15 to 45); role open */
@@ -141,22 +141,28 @@ void ammo_lob_at_target(Actor *actor, Actor *target);   /* 0x14e830: aims the lo
 int particle_trail_alloc(int count, float life, float size_rate);   /* 0x1c3d78: a particle_burst_alloc slot of `count` particles whose colour steps go from the colour range's start to its end over `life` (verified: its definition) */
 void impact_spray(float degrees, RwV3d *position, RwV3d *dir, int count);   /* 0x1c30f8: a spray of `count` particles from position around dir within a cone of `degrees`, then a flash (verified: its definition) */
 
-/* The data block weapon_detonation_effects hands actor_create for the kind 0x35 actor it
- * makes at a blast (0x5c bytes; only the written words are named; roles open). */
+/* The data block weapon_detonation_effects hands actor_create for the kind 0x35 actor it makes at a
+ * blast (0x5c bytes). Kind 0x35 is the Fire (verified: the class table at 0x2b7710, +0x35 x 4, points
+ * to the record at 0x2b6fe0 named "Fire", init fire_init and update fire_update), so the block is a
+ * fire's record: fire.h's FIRE_ macros name the same words at +0x168 from the actor, and fire_update
+ * reads every one of them (verified: its disassembly). The mark is a fire that burns for one second,
+ * fades over the next four and then deletes itself: it deals 2/5 of the shot's damage an update to
+ * Nick, characters, creatures and vermin within the blast radius, and has no region, no spline and no
+ * alarm radius. */
 typedef struct DetonationMarkData {
-    char unknown_00[0x1c];
-    int word_1c;                 /* +0x1c 0xff (verified) */
-    char unknown_20[0x04];
-    float radius;                /* +0x24 the shot's blast radius f2c (verified) */
-    char unknown_28[0x04];
-    int life;                    /* +0x2c w1c / 5 x 2 rounded (verified) */
-    int word_30;                 /* +0x30 11 (verified) */
-    float word_34;               /* +0x34 1.0 (verified) */
-    char unknown_38[0x08];
-    int word_40;                 /* +0x40 15 (verified) */
-    char unknown_44[0x04];
-    float word_48;               /* +0x48 4.0 (verified) */
-    char unknown_4c[0x10];
+    char unknown_00[0x1c];       /* +0x00 unnamed; +0x14 and +0x18 are the fire's triggers A and B, 0 = always set (verified: trigger_get) */
+    int trigger_c;               /* +0x1c the fire's trigger C, which must be clear: 0xff = never set (verified: fire_update) */
+    char alarm_radius[0x04];     /* +0x20 the fire's alarm radius, a float word: 0, so no creature is alarmed (verified: fire_update) */
+    float heat_radius;           /* +0x24 the fire's heat radius: the shot's blast radius f2c, the reach that burns (verified) */
+    char region[0x04];           /* +0x28 the fire's region id: 0, so it burns by radius (verified: fire_update) */
+    int burn_count;              /* +0x2c the fire's damage an update: w1c / 5 x 2 rounded (verified: FIRE_BURN_COUNT) */
+    int burn_value;              /* +0x30 the second word of its message 10: 11, the hit type (verified: FIRE_BURN_VALUE) */
+    float lifetime;              /* +0x34 seconds it burns before it fades: 1.0 (verified: FIRE_LIFETIME) */
+    char unknown_38[0x08];       /* +0x38 the fire's spline, cleared (it does not travel); +0x3c its speed (FIRE_SPLINE, FIRE_SPEED) */
+    int class_mask;              /* +0x40 the classes it burns: 15 = Nick, characters, creatures, vermin (verified: FIRE_CLASS_MASK) */
+    char ramp_up[0x04];          /* +0x44 the ramp-up seconds, a float word: 0, so it starts at full strength (verified: FIRE_RAMP_UP) */
+    float duration;              /* +0x48 seconds of the fade: 4.0 (verified: FIRE_DURATION) */
+    char unknown_4c[0x10];       /* +0x4c the fire's timer, flags, spline point and burn time, cleared (FIRE_TIMER etc.) */
 } DetonationMarkData;
 
 float ammo_ballistic_speed(float max_speed, float range, float angle, float height);   /* 0x14e618: the launch speed that covers `range` with the target `height` below the shooter at `angle` degrees under gravity 9.8, by bisection below max_speed (verified) */
