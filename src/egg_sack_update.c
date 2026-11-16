@@ -8,8 +8,8 @@ void egg_sack_update(Actor *sack)
 {
     unsigned int state = ACTOR_STATE(sack);
 
-    /* the original's dispatch: a goto per state (2's body first, then 5, 6),
-     * unsigned, so below 3 nothing happens (verified: the original's layout) */
+    /* The dispatch needs its gotos: each test jumps forward, and the compiler puts the bodies after the whole
+     * dispatch in 2, 5, 6 order (verified). A plain if/else chain puts each body inline and 38 words differ. */
     if (state == 2)
         goto clip;
     if (state < 3)
