@@ -5,8 +5,9 @@
  * refuses with a message box when the weapon type is disabled, then checks the
  * burst limit and the weapon's answer to message 0x49. With enough rounds it
  * plays the fire clip, and on the event frame sends the weapon message 1 (fire);
- * short of rounds it plays the dry-fire sound once and sends message 0x60. At the
- * clip's end frame it sends message 0x61. Returns 1 while the fire cycle is done.
+ * short of rounds it plays the dry-fire sound once and sends message 0x60. When
+ * the clip reaches the row's eject frame it sends message 0x61. Returns 1 while
+ * the fire cycle is done.
  * The original reaches the player's and the weapon's data block through a base (p + 0x168, weapon + 0x168):
  * the player's weapon type and weapon are at +0x6c and +0x74 of that base, and the weapon's cost, limits and
  * counters at +0x28, +0x48, +0x58, +0x78, +0xd0 and +0xd4 of its own (verified in this function and
@@ -105,7 +106,8 @@ int player_try_fire(Player *p, int alt_fire)
         }
         player_fire_cycle_done = actor_upper_done(&p->actor);
     }
-    if (actor_upper_clip_frame(&p->actor) >= weapon_rows[*(int *)(body + 0x6c) - WEAPON_FIRST_TYPE].unknown_1c && player_fire_started) {
+    if (actor_upper_clip_frame(&p->actor) >=
+        weapon_rows[*(int *)(body + 0x6c) - WEAPON_FIRST_TYPE].eject_frame && player_fire_started) {
         if (*(Weapon **)(body + 0x74))
             actor_send_message(&(*(Weapon **)(body + 0x74))->actor, &p->actor, 0x61, 0, 0);
         player_fire_started = 0;

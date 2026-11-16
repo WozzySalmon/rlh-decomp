@@ -95,7 +95,7 @@ typedef struct WeaponRow {
     int attach_frame;            /* +0x10 frame at which a drawn weapon attaches to the hand (verified) */
     int hide_frame;              /* +0x14 frame at which a holstered weapon is hidden (verified) */
     int pending_reload;          /* +0x18 the count a pending reload sends (verified: player_reload_pending) */
-    int unknown_1c;              /* +0x1c */
+    int eject_frame;             /* +0x1c the fire clip frame at or after which a shot's spent shell is ejected: player_try_fire sends the weapon message 0x61 once the upper clip reaches it (verified use; role inferred from weapon_eject_shell) */
 } WeaponRow;
 
 extern WeaponRow weapon_rows[WEAPON_TYPE_COUNT] AT(0x2b82a0);
