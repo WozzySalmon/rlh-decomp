@@ -1,14 +1,11 @@
-/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-15, the posed arm's
- * mismatch path goto's to one p->state = 0 shared with its other path: reorg copies the store into that jump's
- * delay slot and threads it to the epilogue, where two separate identical stores get merged and the branch at
- * +0x2d8 lands on the wrong one).
- * Runs a state command on the player (the script
- * and cutscene controller's way in). command->state picks the case, from a jump
- * table of 45: the ladder states (3 to 10) turn gravity off and play the ladder
- * clips, 0xb the death, 0xe names an actor to keep a distance to, 0xf and 0x26
- * draw or put away a weapon, 0x11 and 0x12 reset to the idle, 0x13 waits, 0x14
- * messages the characters around, the posed states (0x1f, 0x22, 0x27, 0x28) play
- * the posed clip, the rest play a one-off clip. Unlisted states do nothing. */
+/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the posed
+ * arm's two paths end in one p->state = 0 store, which reorg copies into the mismatch branch's delay slot; written
+ * as two stores, the branch at +0x2d8 targets the other one, 1 word different).
+ * Runs a state command on the player (the script and cutscene controller's way in). command->state picks the case,
+ * from a jump table of 45: the ladder states (3 to 10) turn gravity off and play the ladder clips, 0xb the death,
+ * 0xe names an actor to keep a distance to, 0xf and 0x26 draw or put away a weapon, 0x11 and 0x12 reset to the
+ * idle, 0x13 waits, 0x14 messages the characters around, the posed states (0x1f, 0x22, 0x27, 0x28) play the posed
+ * clip, the rest play a one-off clip. Unlisted states do nothing. */
 #include "player.h"
 #include "actor_update.h"
 #include "npc.h"
@@ -51,7 +48,8 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         player_choose_idle_clip(p);
         return;
     case 0x13: {
-        /* nudge: the original's ask is in $2, which merges its store with the shared one at the end */
+        /* The new state is asked for in $2: the original keeps it for the shared store at the end of the function
+         * (verified: without the pin the function comes out 1 word longer). */
         register int st asm("$2");
 
         PF(ladder_timer) = (float)cmd->count;
@@ -113,16 +111,11 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         next = actor->anim->clip;
         if (next != clip) {
             actor_start_clip(actor, clip, 0x802);
-            goto posed_done;
-        }
-        if (actor_clip_done(actor))
+        } else if (actor_clip_done(actor)) {
             actor_start_clip(actor, next, 0x42);
-    posed_done:
-        /* One store for both paths: the mismatch path's jump gets a copy of
-         * it in its delay slot and is threaded to the epilogue, the way the
-         * original's two identical `sw zero,624(s0)` blocks come out (verified:
-         * two separate stores make reorg merge them and the branch at +0x2d8
-         * lands on the wrong one). */
+        }
+        /* One store for both paths: reorg copies it into the mismatch branch's delay slot and threads the jump to
+         * the epilogue (verified: with two stores the branch at +0x2d8 targets that copy instead). */
         p->state = 0;
         return;
     case 0xe:
