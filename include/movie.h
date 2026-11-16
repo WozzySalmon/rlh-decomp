@@ -5,6 +5,7 @@
 #include "rlh.h"
 #include "ring_buffer.h"
 #include "movie_queue.h"
+#include "ipu.h"
 
 /* Callees in the movie code, named by the export (addresses in the comments). */
 void thread_yield(void);   /* 0x158fc0: rotates the ready queue of priority 1 (verified) */
@@ -76,9 +77,13 @@ typedef struct MovieFile {
 
 /* The MPEG decoder state (0x2dbec0, 0xb8 bytes seen; movie_mpeg_init's first argument). */
 typedef struct MovieMpeg {
-    char unknown_00[8];      /* open */
+    int width;               /* +0x00 the decoded picture's width in pixels (verified: movie_decode_loop passes it to
+                              * movie_frame_upload_and_draw) */
+    int height;              /* +0x04 its height (verified: the same call) */
     int field_08;            /* +0x08 movie_player_loop asks whether it is at least 11 before requesting a stop (verified; role open) */
-    char unknown_0c[0x9c];   /* open */
+    char unknown_0c[0x3c];   /* open */
+    IpuRing stream_ring;     /* +0x48 the bitstream ring, 0x60 bytes up to the state word (verified: ipu_ring_init at
+                              * movie_mpeg_init, and the ring helpers' mpeg + 0x48) */
     int state;               /* +0xa8 movie_state_get / set_stop_requested / exchange (3 = decode finished; verified from the loop) */
     char unknown_ac[4];      /* open */
     int dmac_handler_id;     /* +0xb0 AddDmacHandler's result (verified: movie_threads_start / shutdown) */
@@ -195,8 +200,8 @@ int movie_subtitle_font_load(void *font_file, int index, int a2, int a3);   /* 0
 extern int movie_display_base AT(0x40fa28);   /* the display buffer address worked out from the GS display register (inferred) */
 extern void *movie_font_buffer AT(0x40fa2c);   /* the subtitle font file's tracked buffer (verified: allocated, loaded, freed in turn) */
 
-/* Batch 56 (matching run): the MPEG decoder glue, 0x1636e8-0x163e20. The bitstream ring is the IpuRing at MovieMpeg + 0x48
- * (ipu.h; verified), and the timestamp queue at 0x2dbf08 is that same ring (movie_mpeg_state + 0x48). */
+/* Batch 56 (matching run): the MPEG decoder glue, 0x1636e8-0x163e20. The bitstream ring is MovieMpeg.stream_ring, the
+ * IpuRing at +0x48 (ipu.h; verified), and the timestamp queue at 0x2dbf08 is that same ring (movie_mpeg_state + 0x48). */
 int sceMpegCreate(MovieMpeg *mpeg, void *buffer, int buffer_size);   /* 0x2798b0: Sony's (arguments inferred from movie_mpeg_init) */
 int sceMpegAddCallback(MovieMpeg *mpeg, int type, int (*callback)(), void *data);   /* 0x279c18: Sony's; type 0 error, 1 no data, 2 stop DMA, 3 restart DMA, 5 timestamp (verified: movie_mpeg_init) */
 int sceMpegAddStrCallback(MovieMpeg *mpeg, int type, int channel, int (*put)(void *, MovieChunk *, RingBuffer *), RingBuffer *ring);   /* 0x278fd0: Sony's */

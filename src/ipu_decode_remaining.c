@@ -25,7 +25,7 @@ int ipu_decode_remaining(MovieMpeg *mpeg)
                                      (char *)((unsigned int)ptr2 & 0xfffffff | 0x20000000), len2,
                                      code.bytes, 4, 0, 0);
     movie_stream_ring_commit_bytes(&movie_mpeg_state, copied);
-    ipu_ring_round_up_2k((IpuRing *)((char *)mpeg + 0x48));
+    ipu_ring_round_up_2k(&mpeg->stream_ring);
     if (mpeg->state == 0)
         mpeg->state = 2;
     return 1;

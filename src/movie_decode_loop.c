@@ -45,8 +45,8 @@ int movie_decode_loop(MovieMpeg *mpeg)
             thread_yield();
         sceMpegGetPicture(mpeg, slot, 1620);
         if (mpeg->field_08 == 0) {
-            width = *(int *)mpeg;
-            height = *((int *)mpeg + 1);
+            width = mpeg->width;
+            height = mpeg->height;
             for (i = 0; i < movie_frame_queue.capacity; i++) {
                 packets[n++] = movie_frame_upload_and_draw(
                     (unsigned int)movie_frame_queue.records + i * 0x4ce40 + 64,

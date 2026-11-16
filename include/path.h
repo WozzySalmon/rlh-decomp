@@ -37,7 +37,8 @@ typedef struct PathNode {
     int action_count;            /* +0x14 number of script actions at +0x30 (verified) */
     char unknown_18[0x02];
     short group;                 /* +0x1a routes stay within one group (verified: path_find_route) */
-    char unknown_1c[0x02];
+    unsigned short index;        /* +0x1c the node's own number in the level's path table (inferred: npc_set_target
+                                  * copies it into an NPC's route goal, itself an index into path_nodes) */
     unsigned short flags;        /* +0x1e bit 0 is set on a node while path_find_route is on it (visited); the rest must be a subset of the walker's route flags (verified) */
     short links[8];              /* +0x20 neighbour node indices, -1 none (verified) */
     char actions[0x10];          /* +0x30 the node's script actions, action_count of 0x84 bytes (the record is longer than this struct) */

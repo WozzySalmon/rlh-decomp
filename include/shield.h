@@ -39,7 +39,9 @@ typedef struct ShieldEffect {
     ShieldFlash flashes[1];      /* +0xc8 flash_count of them, 20 bytes each (verified; the array's real size is open) */
     char unknown_dc[0x160 - 0xdc];
     int active;                  /* +0x160 nonzero while the effect is in use (verified) */
-    char unknown_164[4];
+    char atomic[4];              /* +0x164 the RpAtomic the effect draws, four bytes read through
+                                  * SHIELD_EFFECT_ATOMIC (verified: shield_effect_attach stores it, shield_flash_animate
+                                  * passes it to overlay_atomic_render) */
     Actor *owner;                /* +0x168 the actor whose shield it is (shield_flash; verified) */
 } ShieldEffect;
 extern ShieldEffect shield_effects[4] AT(0x3647b0);
@@ -57,6 +59,6 @@ typedef struct ShieldEffectParams {
 } ShieldEffectParams;
 #define SHIELD_EFFECT_PARAMS(effect) ((ShieldEffectParams *)(effect))
 #define SHIELD_EFFECT_B(effect) (*(float *)((char *)(effect) + 0xb8))      /* the second float argument (role open) */
-#define SHIELD_EFFECT_ATOMIC(effect) (*(void **)((char *)(effect) + 0x164))   /* the atomic given to shield_effect_attach (verified store; use open) */
+#define SHIELD_EFFECT_ATOMIC(effect) (*(void **)((effect)->atomic))   /* the atomic given to shield_effect_attach (verified store and use) */
 
 #endif

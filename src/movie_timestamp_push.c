@@ -9,7 +9,7 @@ void movie_timestamp_push(MovieMpeg *mpeg, long long first, long long second, in
     IpuStamp stamp;
     stamp.first = first;
     stamp.second = second;
-    stamp.field_10 = position - (int)((IpuRing *)((char *)mpeg + 0x48))->buffer;
+    stamp.field_10 = position - (int)mpeg->stream_ring.buffer;
     stamp.field_14 = length;
     mpeg_timestamp_queue_push((IpuRing *)mpeg_timestamp_queue, &stamp);
 }

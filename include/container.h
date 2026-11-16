@@ -26,7 +26,9 @@ typedef struct ContainerItem {
 } ContainerItem;
 
 typedef struct ContainerData {
-    char unknown_00[0x14];
+    int model;                   /* +0x00 the model group container_init changes the actor to when it differs
+                                  * (verified: container_init's first-word read) */
+    char unknown_04[0x10];
     int flag_a;                  /* +0x14 trigger that must be set */
     int flag_b;                  /* +0x18 second trigger that must be set */
     int output_set;              /* +0x1c trigger set when opened */

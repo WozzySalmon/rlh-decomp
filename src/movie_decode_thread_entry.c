@@ -6,7 +6,7 @@
 
 void movie_decode_thread_entry(MovieMpeg *mpeg)
 {
-    ipu_ring_reset((IpuRing *)((char *)mpeg + 0x48));
+    ipu_ring_reset(&mpeg->stream_ring);
     movie_frame_queue_reset(&movie_frame_queue);
     movie_decode_loop(mpeg);
     while (movie_frame_queue.count != 0)

@@ -33,7 +33,7 @@ int npc_set_target(Actor *actor, Actor *target)
 
                 ACTOR_ROUTE_NODE(actor) = node;
                 if (node != 0)
-                    *(int *)(d + 0x24) = *(unsigned short *)((char *)node + 0x1c);
+                    *(int *)(d + 0x24) = node->index;
             }
         }
         npc->state = 0x16;

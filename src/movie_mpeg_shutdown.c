@@ -7,7 +7,7 @@
 
 int movie_mpeg_shutdown(MovieMpeg *mpeg)
 {
-    ipu_ring_shutdown((IpuRing *)((char *)mpeg + 0x48));
+    ipu_ring_shutdown(&mpeg->stream_ring);
     mpeg_stub_return_true(mpeg);
     if (movie_subtitle_packet) {
         mem_free_tracked(movie_subtitle_packet);
