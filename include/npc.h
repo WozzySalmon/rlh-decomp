@@ -123,7 +123,9 @@ extern NpcClipRow npc_armed_clip_table[] AT(0x2b8238);   /* the armed characters
 typedef struct NpcCommand {
     char unknown_00[0x0c];
     int state;                   /* +0x0c the state wanted (verified) */
-    char unknown_10[0x04];
+    char weapon_type[0x04];      /* +0x10 a word: the weapon type to draw, 0 puts it away (inferred from the
+                                  * player's command word at the same offset, which player_change_state reads,
+                                  * verified there; message 0x87 writes 0 and no character function reads it) */
     int actor_index;             /* +0x14 declared actor index for state 0xe; -1 none (verified) */
     float radius;                /* +0x18 state 0xe: the distance to keep; must be above 0 (verified) */
 } NpcCommand;

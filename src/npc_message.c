@@ -630,7 +630,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         n->pending_item = -1;
         n->route_goal = -1;
         cmd.state = 0xf;
-        *(int *)cmd.unknown_10 = 0;
+        *(int *)cmd.weapon_type = 0;   /* 0: put the weapon away */
         npc_change_state(actor, &cmd);
         cmd.state = 0x11;
         npc_change_state(actor, &cmd);
