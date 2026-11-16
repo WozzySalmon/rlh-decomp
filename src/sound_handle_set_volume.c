@@ -6,9 +6,8 @@
  * flag 0x200; ramp must be nonzero. -4 if sound is off, -2 for a zero ramp or a voice flagged 0x200, -3 for a bad
  * handle.
  * The voice lookup is sound_voice_of_handle (sound.h) written out against this file's own copy of the voice
- * array's pointer (the original reaches it gp-relative), with the candidate pointer and the result apart: each
- * failing path leaves the result 0 and the last check shares one return (verified: disassembly, the same shape as
- * sound_handle_stop). */
+ * array's pointer (the original reaches it gp-relative): v starts 0, and only a found voice that is non-null,
+ * serial-matching and active replaces it (verified: disassembly, the same shape as sound_handle_stop). */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (verified: gp-relative here; the header's name) */
@@ -43,13 +42,9 @@ int sound_handle_set_volume(int handle, int db, int ramp)
         SoundVoice *found = sound_voices + index;
 
         v = 0;
-        if (found == 0)
-            goto check;
-        if (found->serial != (int)serial)
-            goto check;
-        v = found->active ? found : 0;
+        if (found != 0 && found->serial == (int)serial)
+            v = found->active ? found : 0;
     }
-check:
     if (v != 0) {
         if (v->flags & 0x200)
             return -2;

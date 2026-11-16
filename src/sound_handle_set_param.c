@@ -7,7 +7,7 @@
  * itself). */
 #include "sound.h"
 
-OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (gp-relative here) */
+OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (verified: gp-relative here; the header's name) */
 
 int sound_handle_set_param(int handle, int param, void *value)
 {
@@ -27,13 +27,9 @@ int sound_handle_set_param(int handle, int param, void *value)
         SoundVoice *found = sound_voices + index;
 
         v = 0;
-        if (found == 0)
-            goto check;
-        if (found->serial != (int)serial)
-            goto check;
-        v = found->active ? found : 0;
+        if (found != 0 && found->serial == (int)serial)
+            v = found->active ? found : 0;
     }
-check:
     if (v == 0)
         return -3;
     if (value == 0)
