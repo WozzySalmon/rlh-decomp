@@ -1,6 +1,7 @@
 /* actor_follow_step 0x19a2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the file
  * declares its own gp-relative distances (OWN), copies are member-wise floats into one aligned 8-float scratch
- * reached through a pointer, the two run calls and the shared walk block are separate, and the VU0 distance is a
+ * reached through a pointer, the two run calls and the shared walk block are separate (the two `goto walk` are
+ * needed: with the walk block written out at each site the function is 7 words longer), and the VU0 distance is a
  * local asm helper whose transfer register is tied to the first pointer).
  * One step of a follower toward its leader (`leader` is passed as an int by npc_update). Without a line of sight
  * to the leader it follows the path graph (actor_follow_route_to_actor) and returns 1. In sight: returns 0 when
@@ -18,7 +19,8 @@ OWN(0x41016c, float follow_stand_distance);
 OWN(0x410170, float follow_run_distance);
 OWN(0x410174, float follow_walk_distance);
 
-/* The distance from *a to *b on VU0 (the boss_vu0_distance_in_place of boss.h), with the transfer register left to the compiler. */
+/* The distance from *a to *b on VU0 (the boss_vu0_distance_in_place of boss.h), with the transfer register left
+ * to the compiler. */
 static __inline__ float follow_vu0_distance(RwV3d *a, RwV3d *b)
 {
     float r;

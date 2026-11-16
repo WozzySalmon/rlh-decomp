@@ -1,5 +1,6 @@
 /* anim_aim_pose 0x19d088: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since every
- * vector is a 16-byte frame block a VU0 operand is reached through and the elevation is its own variable).
+ * vector is a 16-byte frame block a VU0 operand is reached through, the elevation is its own variable, and the two
+ * early exits are the enclosing ifs: a `return result` there adds two words).
  * Turns a model's aim joint (hierarchy node 0x447) about x by the angle that
  * vec2_rotate_toward turned `facing` toward the target, and blends the upper body's aim-up / aim-down
  * clip (0x116 / 0x117) in by the pitch / 35 degrees. Returns 0 when the pitch was clamped, else 1.
@@ -54,99 +55,98 @@ int anim_aim_pose(AnimState *anim, RwV3d *origin, RwV3d *facing, RwV3d *target)
     void *clip;
 
     anim_bind_instance = anim->instance;
-    if (!anim->instance)
-        goto out;
-    pa = block.v;
-    dir.x = target->x - origin->x;
-    dir.y = target->y - origin->y;
-    dir.z = target->z - origin->z;
-    block.v[0] = dir.x;
-    pa[1] = dir.y;
-    pa[2] = dir.z;
-    AIM_UNIT(pa, block);
-    dir.x = block.v[0];
-    dir.y = pa[1];
-    dir.z = pa[2];
-    anim_find_frame_by_id(anim, 0x415);
-    block.v[0] = facing->x;
-    block.v[1] = facing->y;
-    block.v[2] = facing->z;
-    turned = vec2_rotate_toward((RwV3d *)pa, &dir, 180.0f);
-    hier = anim_hierarchy(anim);
-    if (!hier)
-        goto out;
-    rec = anim_hierarchy_record_find(hier);
-    if (rec->upper) {
-        AIM_BLOCK(full);
-        AIM_BLOCK(flat);
-        AIM_BLOCK(t);
-        float *bp;
-        float horiz, elev, dx, dy, dz, dot, angle, deg;
+    if (anim->instance) {
+        pa = block.v;
+        dir.x = target->x - origin->x;
+        dir.y = target->y - origin->y;
+        dir.z = target->z - origin->z;
+        block.v[0] = dir.x;
+        pa[1] = dir.y;
+        pa[2] = dir.z;
+        AIM_UNIT(pa, block);
+        dir.x = block.v[0];
+        dir.y = pa[1];
+        dir.z = pa[2];
+        anim_find_frame_by_id(anim, 0x415);
+        block.v[0] = facing->x;
+        block.v[1] = facing->y;
+        block.v[2] = facing->z;
+        turned = vec2_rotate_toward((RwV3d *)pa, &dir, 180.0f);
+        hier = anim_hierarchy(anim);
+        if (hier) {
+            rec = anim_hierarchy_record_find(hier);
+            if (rec->upper) {
+                AIM_BLOCK(full);
+                AIM_BLOCK(flat);
+                AIM_BLOCK(t);
+                float *bp;
+                float horiz, elev, dx, dy, dz, dot, angle, deg;
 
-        elev = target->y;
-        elev -= origin->y;
-        horiz = vu0_sqrt((target->x - origin->x) * (target->x - origin->x) +
-                         (target->z - origin->z) * (target->z - origin->z));
-        atan2f(elev, horiz);    /* the result is unused (verified) */
-        dx = target->x - origin->x;
-        dy = target->y - origin->y;
-        dz = target->z - origin->z;
-        bp = t.v;
-        full.v[0] = dx;
-        full.v[1] = dy;
-        full.v[2] = dz;
-        flat.v[0] = dx;
-        flat.v[1] = 0.0f;
-        flat.v[2] = dz;
-        t.v[0] = full.v[0];
-        bp[1] = full.v[1];
-        bp[2] = full.v[2];
-        AIM_UNIT(bp, t);
-        full.v[0] = t.v[0];
-        full.v[1] = bp[1];
-        full.v[2] = bp[2];
-        t.v[0] = flat.v[0];
-        bp[1] = flat.v[1];
-        bp[2] = flat.v[2];
-        AIM_UNIT(bp, t);
-        flat.v[0] = t.v[0];
-        flat.v[1] = bp[1];
-        flat.v[2] = bp[2];
-        dot = flat.v[0] * full.v[0] + flat.v[1] * full.v[1] + flat.v[2] * full.v[2];
-        angle = dot > 1.0f ? 0.0f : acosf(dot);
-        deg = angle * 57.295776f;
-        if (target->y < origin->y)
-            deg = -deg;
-        pitch = deg / 35.0f;
-        if (pitch < -1.0f) {
-            pitch = -1.0f;
-            result = 0;
-        } else if (pitch > 1.0f) {
-            pitch = 1.0f;
-            result = 0;
-        }
-        clip = anim_clip_find(anim->group, pitch < 0.0f ? 0x117 : 0x116, 0);
-        if (clip) {
-            if (!aim_blend_interp)
-                aim_blend_interp = rw_interp_sub_create(hier, rw_hanim_id_to_index(hier, 0x447),
-                                                        *(int *)hier, 0x24);
-            rw_interp_set_anim(aim_blend_interp, clip);
-            rw_interp_blend(rec->upper, rec->upper, aim_blend_interp, __builtin_fabsf(pitch));
-        }
-        hier = rec->upper;
-    }
-    {
-        AIM_BLOCK(quat);
-        int node;
+                elev = target->y;
+                elev -= origin->y;
+                horiz = vu0_sqrt((target->x - origin->x) * (target->x - origin->x) +
+                                 (target->z - origin->z) * (target->z - origin->z));
+                atan2f(elev, horiz);    /* the result is unused (verified) */
+                dx = target->x - origin->x;
+                dy = target->y - origin->y;
+                dz = target->z - origin->z;
+                bp = t.v;
+                full.v[0] = dx;
+                full.v[1] = dy;
+                full.v[2] = dz;
+                flat.v[0] = dx;
+                flat.v[1] = 0.0f;
+                flat.v[2] = dz;
+                t.v[0] = full.v[0];
+                bp[1] = full.v[1];
+                bp[2] = full.v[2];
+                AIM_UNIT(bp, t);
+                full.v[0] = t.v[0];
+                full.v[1] = bp[1];
+                full.v[2] = bp[2];
+                t.v[0] = flat.v[0];
+                bp[1] = flat.v[1];
+                bp[2] = flat.v[2];
+                AIM_UNIT(bp, t);
+                flat.v[0] = t.v[0];
+                flat.v[1] = bp[1];
+                flat.v[2] = bp[2];
+                dot = flat.v[0] * full.v[0] + flat.v[1] * full.v[1] + flat.v[2] * full.v[2];
+                angle = dot > 1.0f ? 0.0f : acosf(dot);
+                deg = angle * 57.295776f;
+                if (target->y < origin->y)
+                    deg = -deg;
+                pitch = deg / 35.0f;
+                if (pitch < -1.0f) {
+                    pitch = -1.0f;
+                    result = 0;
+                } else if (pitch > 1.0f) {
+                    pitch = 1.0f;
+                    result = 0;
+                }
+                clip = anim_clip_find(anim->group, pitch < 0.0f ? 0x117 : 0x116, 0);
+                if (clip) {
+                    if (!aim_blend_interp)
+                        aim_blend_interp = rw_interp_sub_create(hier, rw_hanim_id_to_index(hier, 0x447),
+                                                                *(int *)hier, 0x24);
+                    rw_interp_set_anim(aim_blend_interp, clip);
+                    rw_interp_blend(rec->upper, rec->upper, aim_blend_interp, __builtin_fabsf(pitch));
+                }
+                hier = rec->upper;
+            }
+            {
+                AIM_BLOCK(quat);
+                int node;
 
-        node = rw_hanim_id_to_index(hier, 0x447);
-        anim_key_quat_read(quat.v, (char *)hier, node);
-        RtQuatRotate(quat.v, unit_axis_x, turned * 57.295776f, 2);
-        anim_key_quat_write(quat.v, (char *)hier, node);
-        anim_key_quat_read(quat.v, (char *)hier, node);
-        anim_key_quat_write(quat.v, (char *)hier, node);
-        RpHAnimHierarchyUpdateMatrices(hier);
+                node = rw_hanim_id_to_index(hier, 0x447);
+                anim_key_quat_read(quat.v, (char *)hier, node);
+                RtQuatRotate(quat.v, unit_axis_x, turned * 57.295776f, 2);
+                anim_key_quat_write(quat.v, (char *)hier, node);
+                anim_key_quat_read(quat.v, (char *)hier, node);
+                anim_key_quat_write(quat.v, (char *)hier, node);
+                RpHAnimHierarchyUpdateMatrices(hier);
+            }
+        }
     }
-out:
     return result;
 }

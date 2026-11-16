@@ -1,6 +1,6 @@
 /* weapon_muzzle_position 0x1452f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * own_position is inlined, the weapon data block is built once for mode_flags, and the second no-frame copy is the
- * out-of-line own0 block).
+ * own_position is inlined, the weapon data block is built once for mode_flags, and the no-frame return is the one
+ * tail block after the frame's own return 1).
  * Writes the world position of the
  * weapon's muzzle frame (frame id 8 first when mode_flags is negative,
  * else 2, else 8) to `out` and returns 1. With no animation or model, or
@@ -12,7 +12,7 @@
 
 
 /* Inlined at its three call sites, as the original has it (verified: its code writes the position at each one,
- * and the two `return 0` sites share one copy of it). */
+ * and the two `return 0` sites share its tail). */
 static inline void own_position(Weapon *weapon, RwV3d *out)
 {
     RwV3d *p;
@@ -41,21 +41,17 @@ int weapon_muzzle_position(Weapon *weapon, RwV3d *out)
     frame = 0;
     if (d[7] < 0)
         frame = anim_find_frame_by_id(actor->anim, 8);
-    if (!frame) {
+    if (!frame)
         frame = anim_find_frame_by_id(actor->anim, 2);
-        if (!frame) {
-            frame = anim_find_frame_by_id(actor->anim, 8);
-            if (!frame)
-                goto own0;
-        }
+    if (!frame)
+        frame = anim_find_frame_by_id(actor->anim, 8);
+    if (frame) {
+        if (!(actor->flags & 0x400))
+            own_position(weapon, out);
+        else
+            frame_world_position(frame, out);
+        return 1;
     }
-    if (!(actor->flags & 0x400))
-        own_position(weapon, out);
-    else
-        frame_world_position(frame, out);
-    return 1;
-
-own0:   /* the second `no frame` copy, out of line at the end as the original has it (verified) */
     own_position(weapon, out);
     return 0;
 }

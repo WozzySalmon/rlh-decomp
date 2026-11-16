@@ -2,7 +2,8 @@
  * written inline as decl[(i + k) % 4] in both places, so the compiler's own temporary is tied in place (the modulo
  * chain in a0/v0) where a named variable got its own register; spawn_copy's result through a copy local (as
  * spawn_mode1), the actor test as an int compare so loop2's two -1 tests share one constant and the store's
- * pointer -1 another, the k loop a do-while with break, and the delay path a goto to loop2's shared return).
+ * pointer -1 another, the k loop a do-while with break, and the delay path one guarded refill loop: an early
+ * `return spawned` there adds two words, as GCC returns a literal zero).
  * Spawner mode 3, one creature at a time in turn.
  * Each slot holding a real actor (signed pointer above 0) whose creature
  * is gone (spawn_copy_dead, corpses counted) is emptied; the next slot
@@ -39,30 +40,27 @@ Actor *spawn_mode3(Actor *spawner)
         }
     }
     delay = d->delay;
-    if (delay != 0.0f) {
-        if (d->countdown == 0.0f && reaped) {
-            d->countdown = delay;
-            return 0;
+    if (delay != 0.0f && d->countdown == 0.0f && reaped) {
+        d->countdown = delay;
+        return 0;
+    }
+    if (delay == 0.0f || d->countdown == 0.0f) {
+        for (j = 0; j < 4; j++) {
+            if (decl[j] == -1)
+                continue;
+            if ((int)slots[j].actor != -1)
+                continue;
+            if (!spawn_allowed(spawner))
+                continue;
+            copy = spawn_copy(spawner, j);
+            slots[j].actor = copy;
+            spawned = copy;
+            if (spawned)
+                slots[j].serial = ACTOR_SERIAL(spawned);
+            else
+                slots[j].actor = (Actor *)-1;
+            break;
         }
     }
-    if (delay != 0.0f && d->countdown != 0.0f)
-        goto out;
-    for (j = 0; j < 4; j++) {
-        if (decl[j] == -1)
-            continue;
-        if ((int)slots[j].actor != -1)
-            continue;
-        if (!spawn_allowed(spawner))
-            continue;
-        copy = spawn_copy(spawner, j);
-        slots[j].actor = copy;
-        spawned = copy;
-        if (spawned)
-            slots[j].serial = ACTOR_SERIAL(spawned);
-        else
-            slots[j].actor = (Actor *)-1;
-        break;
-    }
-out:
     return spawned;
 }
