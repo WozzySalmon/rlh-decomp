@@ -1,11 +1,9 @@
-/* scriptent_update_common 0x102748: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0
- * distance copies its two operands into one aligned float[8] through a pinned pointer, so the caller's position
- * copies are read back from their slots, and the caller's armour record goes through a local pointer).
- * The common update of the script
- * entities that need no use message (needs_use clear): when armed (state 1)
- * and its flags allow, and either it has no range or the controlled actor
- * has its user type and is within range, it sends itself message 0x29
- * (fire), sets its output flag and clears the other. */
+/* scriptent_update_common 0x102748: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+ * VU0 distance fills one aligned float[8] through a pinned pointer, so the actor position copies are read back
+ * from their stack slots, and each position reaches its copy through a local pointer).
+ * The common update of the script entities that need no use message (needs_use clear): when armed (state 1) and
+ * its flags allow, and either it has no range or the controlled actor has its user type and is within range, it
+ * sends itself message 0x29 (fire), sets its output flag and clears the other. */
 #include "scriptent.h"
 
 /* The VU0 distance as this file inlines it (verified: the words are the original's): one 16-byte-aligned
@@ -48,22 +46,17 @@ void scriptent_update_common(Actor *actor)
     if (!trigger_get(d->flag_a) || !trigger_get(d->flag_b) || trigger_get(d->flag_blocked))
         return;
     fire = (d->needs_use == 0);
-    if (d->range == 0.0f)
-        goto test;
-    if (d->needs_use != 0) {
-        fire = 0;
-        goto test;
+    if (d->range != 0.0f) {
+        if (d->needs_use == 0 && d->user_type == controlled_actor->type) {
+            p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+            a.x = p->x; a.y = p->y; a.z = p->z;
+            q = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+            b.x = q->x; b.y = q->y; b.z = q->z;
+            fire = scriptent_distance(&a, &b) <= d->range;
+        } else {
+            fire = 0;
+        }
     }
-    if (d->user_type != controlled_actor->type) {
-        fire = 0;
-        goto test;
-    }
-    p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-    a.x = p->x; a.y = p->y; a.z = p->z;
-    q = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-    b.x = q->x; b.y = q->y; b.z = q->z;
-    fire = scriptent_distance(&a, &b) <= d->range;
-test:
     if (fire) {
         actor_send_message(actor, 0, 0x29, 0, 0);
         trigger_set(d->output_set, 1);

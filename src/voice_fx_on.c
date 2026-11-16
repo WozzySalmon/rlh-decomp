@@ -17,18 +17,15 @@ static __inline__ SoundVoice *voice_of_handle(int handle)
     SoundVoice *v;
     SoundVoice *w;
 
+    /* v is cleared in both arms: each clear is one of the original's branch delay slots. */
     if (sound_system.voice_count * 176 < index) {
         v = 0;
-        goto done;
+    } else {
+        w = sound_voices + index;
+        v = 0;
+        if (w != 0 && w->serial == serial)
+            v = w->active ? w : 0;
     }
-    w = sound_voices + index;
-    v = 0;
-    if (w == 0)
-        goto done;
-    if (w->serial != serial)
-        goto done;
-    v = w->active ? w : 0;
-done:
     return v;
 }
 
