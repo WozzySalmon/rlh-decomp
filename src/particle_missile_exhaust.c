@@ -39,7 +39,7 @@ static __inline__ void normalize_in_place(RwV3d *v)
     v->x = t[0]; v->y = t[1]; v->z = t[2];
 }
 
-int particle_missile_exhaust(RwV3d *position, RwV3d *direction, int count, int handle, float cone, float life, float size, float size_rate)
+int particle_missile_exhaust(float cone, float life, float size, float size_rate, RwV3d *position, RwV3d *direction, int count, int handle)
 {
     Vec4f rates;
     Vec4f tmp;   /* the colour steps first, then the random vector (rx, ry, rz) */
