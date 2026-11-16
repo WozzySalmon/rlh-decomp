@@ -1,12 +1,10 @@
-/* camera_setup 0x110630: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the follow-mode
- * test is a two-compare goto chain - GCC folds `== 2 || == 3` into a range test - the class 'C' test keeps both of
- * its arms calling camera_set_near, the start position and the spline result are copied with x off the actor and
- * y, z through a pos pointer that the has_start arm sets before the follow test and the target arm sets after it,
- * the spline search is written in both arms of the has_start if (one call, its arguments set in each arm), it takes
- * the camera's distance as a fourth float parameter the header was missing, and camera_lag_distance is this file's
- * own gp-relative data). Applies a scene camera's settings to the game camera when it is activated: follow target,
- * clip planes, fog, view window, start position (and, for classes 'E' / 'F', the nearest spline point), blend and
- * shake. A disabled camera (state 2) does nothing. */
+/* camera_setup 0x110630: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the follow-target test
+ * is a three-compare `||` chain, the class 'C' test keeps both arms calling camera_set_near, the spline search is
+ * written in both arms of the has_start if, the camera's distance is a fourth float parameter, and
+ * camera_lag_distance is this file's own gp-relative data).
+ * Applies a scene camera's settings to the game camera when it is activated: follow target, clip planes, fog,
+ * view window, start position (and, for classes 'E' / 'F', the nearest spline point), blend and shake. A
+ * disabled camera (state 2) does nothing. */
 #include "camera_scene.h"
 #include "gameplay.h"
 
@@ -27,19 +25,11 @@ void camera_setup(CameraActor *camera)
     if (w->state == 2)
         return;
     target = actor_by_decl_index(w->target_decl);
-    /* the two follow modes share one assignment, reached by two compares: GCC
-     * folds `== 2 || == 3` into a range test, which the original doesn't have */
-    if (target == 0) {
+    /* the controlled actor takes over as follow target when the scene names none,
+     * or for follow modes 2 and 3: three separate compares, one assignment. The
+     * modes' pair alone (`== 2 || == 3`) would fold to a range test. */
+    if (target == 0 || w->follow_mode == 2 || w->follow_mode == 3)
         target = controlled_actor;
-        goto have_target;
-    }
-    if (w->follow_mode == 2)
-        goto set_target;
-    if (w->follow_mode != 3)
-        goto have_target;
-set_target:
-    target = controlled_actor;
-have_target:;
     camera_set_follow_target(target);
     if (camera_scene_suspended)
         return;
