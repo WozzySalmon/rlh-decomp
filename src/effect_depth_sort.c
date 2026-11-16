@@ -11,9 +11,9 @@
  * (the flags are its top half-word, bit 48); the particle's word at +0x2c is saved in a local that lives in memory
  * beside res (the vector store overwrites it); `sorted` is read as an int, which keeps the original's order of
  * loads and stores (a pointer-typed load is scheduled above the texture flag store).
- * nudge: the original keeps the counter at $t3, so its every exit leaves $t3 = count (0 on the empty entry);
- * GCC puts it at $t2 and leaves the caller's $t3 (0x3e0000, a lui page) for the draw's sprintf to spill into a
- * packet pad word (swap_check, 2026-11-12: build/pass2/eds1). No call here, so the caller-saved pin is safe. */
+ * The original keeps the counter at $t3, so its every exit leaves $t3 = count (0 on the empty entry); the draw's
+ * sprintf later spills that $t3 into a packet pad word (swap_check, 2026-11-12: build/pass2/eds1). The file had a
+ * pin for it; without the pin it still matches (clean-up pass, 2026-11-16), so $t3 is the same. */
 #include "effect.h"
 
 #define EFFECT_FLAG(e) (*(unsigned long *)&(e)->section & (1UL << 48))
@@ -33,7 +33,7 @@ int effect_depth_sort(float threshold, EffectInstance *first, RwMatrix *camera, 
     Particle *p;
     DepthEntry *d;
     /* nudge: the counter lives in $t3 as in the original (see the comment at the top) */
-    register int count asm("$11") = 0;
+    int count = 0;
 
     np = neg;
     i = 3;

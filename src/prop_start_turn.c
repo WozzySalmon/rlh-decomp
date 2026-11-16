@@ -1,6 +1,6 @@
 /* prop_start_turn 0x12d2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dir copy is
- * reloaded (asm +m on dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, the
- * pointer is pinned to v0 and x to f1, the x load sits in each arm, and fabsf is used).
+ * reloaded (asm +m on dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, x is
+ * pinned to f1, the x load sits in each arm, and fabsf is used).
  * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in
  * degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or
  * more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target
@@ -38,7 +38,7 @@ static __inline__ void prop_vu0_normalize(RwV3d *v)
 void prop_start_turn(Actor *actor, float target, float rate)
 {
     PropData *p = (PropData *)(ACTOR_DATA(actor));
-    register RwV3d *f asm("$2"); /* nudge: the original keeps this pointer in v0, with no call between its set and last use */
+    RwV3d *f;
     RwV3d dir;
     register float fx asm("$f1"); /* nudge: the original loads x into f1, no call between its set and its store */
     float angle;

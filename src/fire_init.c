@@ -24,10 +24,10 @@ void fire_init(Actor *actor)
         unsigned int i;
         float *mx;
         RwV3d *centre;
-        /* nudge: float pins ($f0-$f3) give the original's registers; no call lies between their set and use (vu0_sqrt is inline) */
+        /* nudge: float pins ($f2, $f3) give the original's registers; no call lies between their set and use (vu0_sqrt is inline) */
         register float ly asm("$f3");
-        register float hy asm("$f0");
-        register float vy asm("$f1");
+        float hy;
+        float vy;
         register float vz asm("$f2");
 
         box[0] = 999999.0f;

@@ -1,6 +1,6 @@
-/* scope_offset_gauge 0x170cd0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since three
- * register pins (compiler nudge, no call in the function: the colour pointer in a1, the material pointer in a2,
- * the 255 in a3) and the first material pointer loaded into v1 through a fourth pin).
+/* scope_offset_gauge 0x170cd0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since two
+ * register pins (compiler nudges, no call in the function): the 255 in a3, and the first material pointer loaded
+ * into v1).
  * lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model is filed
  * (scope_bearing_geometry), for an aiming offset of -1 to 1. Each segment's colour bytes are those of segment 0's material (as the original
  * reads them: the colour pointer is taken once, before the loop) and its alpha is: 32 when the offset is beyond +-1; when its
@@ -23,7 +23,7 @@ void scope_offset_gauge(float offset)
         float scaled = offset * six;
         float reach = six - scaled;
         int reach_index = (int)reach;
-        register unsigned char *base asm("$5"); /* nudge: the original keeps the colour pointer in a1, the 255 in a3 and the material in a2 */
+        unsigned char *base;
         register unsigned char full asm("$7");
 
         first = scope_bearing_materials[0];
@@ -31,7 +31,7 @@ void scope_offset_gauge(float offset)
         i = 0;
         full = 255;
         for (; i < 12; i++) {
-            register unsigned char *material asm("$6") = scope_bearing_materials[i];
+            unsigned char *material = scope_bearing_materials[i];
             Rgba c;
             int alpha;
 

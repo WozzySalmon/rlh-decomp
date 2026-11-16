@@ -1,6 +1,6 @@
 /* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the sum kept
  * alive past the inline vu0_sqrt by an empty asm use, so GCC cannot tie the root to the sum's $f4 (the root lands
- * in $f1 then $f0); the decodes' y*y and trans conversion registers pinned).
+ * in $f1 then $f0); the decodes' w, x, y, z, sum, y*y and trans conversion registers pinned).
  * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
  * packs the result back. */
 #include "animkey.h"
@@ -13,12 +13,12 @@ static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
     register float x __asm__("$f8");    /* nudge: the original keeps x in $f8 */
     register float y __asm__("$f7");    /* nudge: the original keeps y in $f7 */
     register float z __asm__("$f6");    /* nudge: the original keeps z in $f6 */
-    register float qs __asm__("$f20");  /* nudge: the original keeps 1/16384 in $f20 */
-    register float ts __asm__("$f21");  /* nudge: the original keeps 1/1024 in $f21 */
-    register float one __asm__("$f22"); /* nudge: the original keeps 1.0 in $f22 */
+    float qs;
+    float ts;
+    float one;
     register float inv __asm__("$f4");   /* nudge: the original keeps the reciprocal in $f4 */
     register float d __asm__("$f4");     /* nudge: the original sums the squares in $f4 */
-    register int i0 __asm__("$4");   /* nudge: the original converts trans[0] here */
+    int i0;
     register int i1 __asm__("$5");   /* nudge: trans[1] here */
     register int i2 __asm__("$2");   /* nudge: trans[2] here */
     register float p2 __asm__("$f3");   /* nudge: the original keeps y*y in $f3 */
@@ -54,12 +54,12 @@ static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
 static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
 {
     register float w __asm__("$f1");     /* nudge: the original keeps this key's w here */
-    register float x __asm__("$f8");    /* nudge: the original keeps x in $f8 */
-    register float y __asm__("$f7");    /* nudge: the original keeps y in $f7 */
-    register float z __asm__("$f6");    /* nudge: the original keeps z in $f6 */
-    register float qs __asm__("$f20");  /* nudge: the original keeps 1/16384 in $f20 */
-    register float ts __asm__("$f21");  /* nudge: the original keeps 1/1024 in $f21 */
-    register float one __asm__("$f22"); /* nudge: the original keeps 1.0 in $f22 */
+    float x;
+    float y;
+    float z;
+    float qs;
+    float ts;
+    float one;
     register float inv __asm__("$f4");   /* nudge: the original keeps the reciprocal in $f4 */
     register float d __asm__("$f4");     /* nudge: the original sums the squares in $f4 */
     register int i0 __asm__("$5");   /* nudge: the original converts trans[0] here */

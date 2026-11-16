@@ -47,8 +47,7 @@ OWN(0x40f5bc, float boss_bfg_side);
  * second four floats on (verified: the original stores both through one base register). */
 static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
 {
-    register float *pa asm("$2");   /* nudge: the original reaches t and t+4 through v0 and v1 (verified: lqc2 0(v0),
-                                       lqc2 0(v1)) and the reloads of the copied words need the pin (vu0a study) */
+    float *pa;
     float *tb = t + 4;
     float r;
     int q;   /* the root's bits on their way to the FPU, tied to t's register (the original's cfc2 v0: v0 is the
@@ -74,15 +73,15 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
     return r;
 }
 
-/* The same distance, for state 39: there the original's a->x load lands in f0 (in states 19 and 23 it is f3 or
- * f0 of another block's allocation), so this site pins the value; everything else is as above. */
+/* The same distance, for state 39 (the original's a->x load lands in f0 there; in states 19 and 23 it is f3 or
+ * f0 of another block's allocation), so this one reads a->x once into a local and stores it in both places;
+ * everything else is as above. */
 static __inline__ float distance_slots_f0(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
 {
-    register float *pa asm("$2");   /* nudge: the original reaches t and t+4 through v0 and v1 (verified: lqc2 0(v0),
-                                       lqc2 0(v1)) and the reloads of the copied words need the pin (vu0a study) */
+    float *pa;
     float *tb = t + 4;
     float r;
-    register float ax asm("$f0");   /* nudge: the a->x value, in the register the original loads it into here */
+    float ax;
     int q;   /* the root's bits on their way to the FPU, tied to t's register (the original's cfc2 v0: v0 is the
                 freed t base there) */
 
@@ -267,8 +266,7 @@ int boss_bfg_phase1(Creature *creature)
             V(32)->y = 0.0f;
             V(32)->z = V(16)->z - V(0)->z;
             if (self->attach) {
-                register float nz asm("$f0"), nx asm("$f1"), py asm("$f2");   /* nudge: the original's three loads
-                        land in f0 (z), f1 (x) and f2 (y) and are all negated before the stores */
+                float nz, nx, py;
 
                 p = (RwV3d *)path_point_position(self->attach);
                 nz = p->z; nx = p->x; py = p->y;

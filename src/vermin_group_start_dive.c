@@ -20,8 +20,7 @@ void vermin_group_start_dive(Actor *creature)
     VerminGroup *group;
     Actor **slot;
     int dive_flags;
-    /* nudge: the original keeps the slot count in s2 and the creature in s3 */
-    register int i asm("$18");
+    int i;   /* the slot count (s2 in the original) */
 
     if (index == VERMIN_GROUP_COUNT)
         return;

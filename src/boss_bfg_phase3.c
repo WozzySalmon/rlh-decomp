@@ -1,7 +1,6 @@
 /* boss_bfg_phase3 0x10e520: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since state 33's
  * distance keeps its second lqc2 pointer in s3 (a pin in the file), so the else arm builds its own addiu s1,sp,64
- * then addiu s3,sp,80 at the arm's head (an empty asm holds them ahead of the copies' loads), its last load lands
- * in $f1 (a pin), and the mode-3 arm loads x and y into two locals ahead of its stores).
+ * then addiu s3,sp,80 at the arm's head (an empty asm holds them ahead of the copies' loads), and the mode-3 arm loads x and y into two locals ahead of its stores).
  * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
  * machine on Creature.boss_phase (the data block's word +0xf0; jump table
  * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always
@@ -144,7 +143,7 @@ int boss_bfg_phase3(Creature *creature)
 {
     /* nudge: the original keeps the actor in s0 and its data block in s2 from the prologue on */
     register Actor *self asm("$16") = (Actor *)creature;
-    register char *block asm("$18") = ACTOR_DATA(self);
+    char *block = ACTOR_DATA(self);
     char *weapon_block;
     float frame[32] __attribute__((aligned(16)));
     RwV3d *p;
@@ -183,20 +182,13 @@ int boss_bfg_phase3(Creature *creature)
             if (line_of_sight(self, controlled_actor, 0, 0) &&
                 ({ distance_slots_state33(V(0x00), V(0x10), V(0x20), V(0x30), (float *)V(0x40)); }) < 30.0f) {
                 { RwV3d *mt_;
-                  /* nudge: this arm's position pointer is a0 in the original (the beql's delay slot builds it, and the
-                   * call's result is copied into it); it is set after the call, so a caller-saved pin is safe here */
-                  register RwV3d *q_ asm("$4");
+                  RwV3d *q_;
                   if (boss_bfg_target->attach) q_ = actor_target_position(boss_bfg_target->attach);
                   else q_ = &boss_bfg_target->pos;
                   mt_ = &MOVE_TARGET(self);
                   mt_->x = q_->x; mt_->y = q_->y;
-                  /* nudge: the original keeps this arm's last store to itself (cc1 cross-jumps the two arms'
-                   * identical "store z" tails, leaving the function two words short); the empty asm emits nothing */
                   boss_bfg_move_mode = 2;
-                  __asm__ __volatile__("" ::: "memory");
-                  /* nudge: the original's last load of this arm lands in $f1, not in the $f0 the two before it use; it
-                   * is loaded just above its store with no call between, so a caller-saved pin is safe here */
-                  { register float fz_ asm("$f1"); fz_ = q_->z; mt_->z = fz_; } }
+                  mt_->z = q_->z; }
             } else {
                 /* the two segment ends, whose addresses the original builds at the head of this arm (they live across
                  * the two copies' calls, so the allocator keeps them in s1 and s3) */

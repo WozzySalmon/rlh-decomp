@@ -1,5 +1,5 @@
 /* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the
- * key fields' loads pipelined two ahead of their stores (empty asm between the statements), their temps pinned to
+ * key fields' loads pipelined two ahead of their stores (empty asm between the statements), some of their temps pinned to
  * the original's registers, out in t1).
  * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the result with the
  * time into `out`. */
@@ -9,22 +9,22 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
 {
     register CompressedKey *o __asm__("$9");   /* nudge: the original keeps out in t1, freeing a0 */
     int v[24] __attribute__((aligned(16)));
-    register int flag __asm__("$2");   /* nudge: the original tests the VU0 flag bit in v0 */
+    int flag;
     register int q0 __asm__("$2");   /* nudge: the original unpacks quat[0] into v0 */
-    register int q1 __asm__("$3");   /* nudge: and quat[1] into v1 */
+    int q1;
     int q2, q3, q4, q5, q6;
     float ta, tb;
     float f16, f20, f21;
     register float f17 __asm__("$f0");   /* nudge: the original keeps 1/1024 in $f0 */
 
     /* the a and b key fields, each read a few instructions before it is stored (the original's registers) */
-    register int qa0 __asm__("$3");   /* nudge: the original reads quat[0], quat[3] and trans[2] of a in v1 */
+    int qa0;
     register int qa1 __asm__("$7");   /* nudge: and quat[1] of a in a3 */
     register int qa2 __asm__("$2");   /* nudge: quat[2] and trans[1] of a in v0 */
     register int qa3 __asm__("$4");   /* nudge: trans[0] of a in a0 */
     register int qb0 __asm__("$2");   /* nudge: quat[0], quat[3] and trans[2] of b in v0 */
-    register int qb1 __asm__("$3");   /* nudge: quat[1] and trans[0] of b in v1 */
-    register int qb2 __asm__("$4");   /* nudge: quat[2] and trans[1] of b in a0 */
+    int qb1;
+    int qb2;
 
     qa0 = a->quat[0];
     qa1 = a->quat[1];

@@ -1,5 +1,5 @@
 /* movie_alloc_buffers 0x1581a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, from the
- * permuter's try: the carve steps read through a pointer to q, and the empty asm after the memset).
+ * permuter's try: the carve steps read through a pointer to q).
  * Empties RenderWare's resource arena and takes one 0x447000-byte entry (verified); when that fails, shows
  * "PlayMovie Error: RW Arena failed allocation" and goes on (verified). Clears the entry, then carves it into
  * the movie's frame images, frame records and work areas, each piece 64-aligned, kept in the movie.h globals;
@@ -9,8 +9,7 @@
  * - `step` points at q, and each step's length is read back through it: this gives the original's registers
  *   (plain q: 28 words differ).
  * - t is the first step's temporary, on its own: the original makes that add in the constant's register.
- * - The empty asm after the memset is a compiler barrier. It writes no instruction; it keeps the carving after
- *   the call, in the original's order (at the end of the function instead: 29 words differ). */
+ */
 #include "movie.h"
 #include "system.h"
 #include "mem.h"
@@ -33,7 +32,6 @@ void movie_alloc_buffers(int mode)
     p = (long)movie_res_entry + 24;
     step = &q;
     memset((void *)p, 0, 0x447000);
-    asm volatile("" ::: "memory");
     p = (p + 63) & -64;
     movie_frame_images = p;
     t = p + 0x32a000;

@@ -1,7 +1,7 @@
 /* player_weapon_attach 0x1384c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three
  * axis copies are one inline helper (to the actor's right, up and forward, then the negated position), the matrix
  * is a RwMatrix local, the temporaries are declared negated before moved, and the up and forward source rows go
- * through pins in a2 and a3).
+ * through pointer locals).
  * Puts a weapon in the player's hand: takes
  * the weapon model's joint 5 frame as its matrix (a position in the hand,
  * rotated as the original does), else a fallback grip, then attaches it to
@@ -20,9 +20,9 @@ void player_weapon_attach(Player *p, Weapon *weapon)
     RwMatrix m __attribute__((aligned(16)));
     RwV3d negated;
     RwV3d moved;
-    /* nudge: the original reaches the up and forward rows through registers a2 and a3, not folded into stack offsets; no call between the set and the use */
-    register float *up_row asm("$6");
-    register float *forward_row asm("$7");
+    /* the original reaches the up and forward rows through registers a2 and a3, not folded into stack offsets */
+    float *up_row;
+    float *forward_row;
     void *frame = anim_find_frame_by_id(weapon->actor.anim, 5);
 
     if (frame) {

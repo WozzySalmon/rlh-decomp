@@ -70,8 +70,9 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
          * write to *data). The axis goes through memory and is read back for
          * the scaling; the sum's components are computed into floats.
          * Nudges below: this compiler has to be kept from forwarding the
-         * stores into the reads and from choosing other float registers
-         * (caller-saved, with no call between their set and last use). */
+         * stores into the reads and, for the axis, from choosing another
+         * float register (caller-saved, with no call between its set and
+         * last use). */
         RwV3d pos;
         RwV3d offset;
         RwV3d axis;
@@ -79,11 +80,11 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         RwV3d *o;
         float *p;
         register float ax asm("$f1");    /* nudge: the axis's first word crosses the arm */
-        register float mx asm("$f4");    /* nudge: the scaled axis, in the original's registers */
-        register float my asm("$f5");    /* nudge: as above */
-        register float mz asm("$f2");    /* nudge: as above */
-        register float tx asm("$f0");    /* nudge: the sum's three components */
-        register float ty asm("$f1");    /* nudge: as above */
+        float mx;
+        float my;
+        float mz;
+        float tx;
+        float ty;
         register float tz asm("$f3");    /* nudge: as above */
         float half;
 
@@ -121,7 +122,6 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         tz += offset.z;
         asm volatile("" : "+f"(tx), "+f"(ty), "+f"(tz));   /* nudge: keeps the three registers */
         o->z = tz;
-        asm volatile("" ::: "memory");   /* nudge: the three centre stores stay in this order */
         o->x = tx;
         asm volatile("" ::: "memory");   /* nudge: as above */
         o->y = ty;

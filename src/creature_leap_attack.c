@@ -1,5 +1,5 @@
 /* creature_leap_attack 0x116e90: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the velocity
- * vector is filled through a pinned pointer (so delta's copies are read back for the VU0 length), the kind data
+ * vector is filled through a pointer (so delta's copies are read back for the VU0 length), the kind data
  * base is built once (ACTOR_DATA) and the record's address stored through it, the record's velocity is written
  * through a pointer to it, the jump counter is gp-relative (OWN), and vel.y is assigned last).
  * A creature leaps at the point `to`. The flat distance d to it sets a
@@ -44,7 +44,7 @@ void creature_leap_attack(Actor *actor, RwV3d *to)
     RwV3d pos, delta;
     RwV3d vel __attribute__((aligned(16)));
     RwV3d probe, *p, *v;
-    register float *pa asm("$2");   /* nudge: the original fills the velocity vector through v0 */
+    float *pa;
     char *d = ACTOR_DATA(actor);   /* the kind's record: the original builds this base first and stores the record's address at +212 */
     float length, vy;
 

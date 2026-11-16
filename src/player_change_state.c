@@ -27,8 +27,7 @@ void player_change_state(Player *p, PlayerCommand *cmd)
     AnimState *anim;
     int clip, next;
     Actor *found;
-    /* nudge: the original keeps the command's state in a1 through the jump table, for the 0x11/0x12 test */
-    register int state asm("$5");
+    int state;
 
     state = cmd->state;
 

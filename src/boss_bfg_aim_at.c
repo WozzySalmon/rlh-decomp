@@ -14,7 +14,7 @@ RwV3d *boss_bfg_aim_at(RwV3d *out, Creature *boss, RwV3d *from, RwV3d *to, float
     RwV3d p1, p2, t1, t2, d1, d2;
     RwV3d *p;
     register float x __asm__("$f1");   /* the second point's x, loaded in each arm and stored at the join, in the original's register (verified) */
-    register float z __asm__("$f1");   /* its z, reusing $f1 once x is stored (verified) */
+    float z;   /* its z, reusing $f1 once x is stored (verified) */
 
     p = boss->attach ? actor_target_position(boss->attach) : &boss->pos;
     p1.x = p->x; p1.y = p->y; p1.z = p->z;

@@ -1,6 +1,6 @@
 /* weapon_nearest_target 0x14a638: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0
- * distance is written out in the loop with its operand pointers pinned (s0 set before the loop, s2 for the second
- * operand), the actor and candidate pointers are separate locals, and the loop entry is guarded by an if).
+ * distance is written out in the loop with its operand pointers in s0 (set before the loop) and s2 (pinned, the
+ * second operand), the actor and candidate pointers are separate locals, and the loop entry is guarded by an if).
  * a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the
  * projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to
  * it, 0 when the list is empty (verified from the words; the kind's role is open). */
@@ -9,9 +9,9 @@
 #include "maths.h"
 
 /* The VU0 distance is written out in the loop (verified: the words are the original's): one 16-byte-aligned
- * float[8], its operands copied into it through a pointer pinned to s0 and set before the loop, so the position
- * copies are read back from their slots; the second operand's address is pinned to s2. Both are callee-saved,
- * so they hold across the call to actor_target_position. */
+ * float[8], its operands copied into it through a pointer set before the loop (s0), so the position copies are
+ * read back from their slots; the second operand's address is pinned to s2 (callee-saved, so it holds across the
+ * call to actor_target_position). */
 void weapon_nearest_target(Actor *ammo)
 {
     RwV3d mine, c, a, b;
@@ -22,7 +22,7 @@ void weapon_nearest_target(Actor *ammo)
     Actor *best;
     float v[8] __attribute__((aligned(16)));
     register float *pb asm("$18");   /* nudge: the original keeps the second operand's address in s2 */
-    register float *pa asm("$16");   /* nudge: the original reaches the first vector through s0, set before the loop */
+    float *pa;
     float best_dist;
 
     if (ammo->attach)

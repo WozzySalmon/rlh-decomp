@@ -7,10 +7,8 @@
 void anim_hierarchy_reset(AnimState *anim)
 {
     /* The original keeps the hierarchy in a0: the interp load lands in a0 and
-     * the call's result is copied into it (verified: the words). Without the
-     * pin GCC gives it v0 and cannot fill the branch's delay slot with the
-     * load. */
-    register Hierarchy *h asm("$4") = anim->interp;
+     * the call's result is copied into it (verified: the words). */
+    Hierarchy *h = anim->interp;
     HierarchyRecord *rec;
     Hierarchy *base, *upper;
     char *node_info, *matrices;

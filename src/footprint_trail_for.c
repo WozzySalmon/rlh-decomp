@@ -1,5 +1,5 @@
 /* footprint_trail_for 0x1b2520: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the loop is
- * a goto loop with found, the oldest claim and the index pinned or steered (compiler nudges, commented), the
+ * a goto loop with found, the oldest claim and the counter pinned or steered (compiler nudges, commented), the
  * counter read before the effect-word test, and the four footprint-effect globals declared AT_ABS (header
  * proposal)).
  * The footprint trail of this creature and
@@ -14,9 +14,9 @@ FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
 {
     FootprintTrail *found = 0;
     int oldest_index = 0;
-    /* nudge: the original keeps the oldest claim time in $10 and the index in $8 (t2, t0) */
+    /* nudge: the original keeps the oldest claim time in $10 (t2) */
     register unsigned int oldest asm("$10") = 0xffffffff;
-    register int i asm("$8");
+    int i;
     char *d; /* the puddle's record (actor +0x168), taken once as the original does */
     int one;
     /* nudge: the counter is read in the branch's delay slot, in $3 (v1) */

@@ -1,5 +1,5 @@
 /* boss_far_point_from_target 0x1074f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * boss_ambush_group is the file's own small data, out is pinned to s0 with the call's result in v0, and the empty
+ * boss_ambush_group is the file's own small data, out is pinned to s0, and the empty
  * asm before return keeps the epilogue's loads after the stores).
  * A path point of the ambush group that is clear and farthest from
  * `target`, into `out`; the target's own position when there is none.
@@ -16,8 +16,7 @@ RwV3d *boss_far_point_from_target(RwV3d *out, Actor *target)
     register RwV3d *o asm("$16") = out;   /* the original keeps `out` in s0 and `target` in s1;
                                             `target` has the higher allocator priority, so unpinned
                                             `out` takes s1 (verified with -dg) */
-    register RwV3d *r asm("$2");          /* the call's result stays in v0, as the original tests and
-                                            copies through v0 with no move */
+    RwV3d *r;
     RwV3d from, *p;
 
     p = target->attach ? actor_target_position(target->attach) : &target->pos;

@@ -1,5 +1,5 @@
 /* hud_death_hide_objects 0x170738: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the fade step
- * is in a0 and its alpha in a1 (two pins), the comparison order it needed, and the RGBA word store from the entry
+ * is in a0 and its alpha in a1 (the alpha pinned), the comparison order it needed, and the RGBA word store from the entry
  * pointer with the three unchanged bytes re-read in the original's order).
  * Steps the fade of every colour entry of
  * the HUD objects 0x104-0x171: `current` moves toward `fade_to` by the
@@ -11,8 +11,8 @@
  * stack word (lwl/lwr, swl/swr) with the unchanged three read in this order
  * (4, 6, 5) and the record pointer read again for the store; `changed` is
  * cleared once per object, not per entry, as the original's flag is (it
- * re-stores an unchanged value); and the two pins only name the registers
- * the original's allocator gave these two values. */
+ * re-stores an unchanged value); and the pin only names the register
+ * the original's allocator gave the alpha. */
 #include "screen.h"
 
 typedef struct { unsigned char c[4]; } Rgba;   /* the colour word the store copies */
@@ -30,7 +30,7 @@ void hud_death_hide_objects(void)
             continue;
         changed = 0;
         for (i = 0; i < 10; i++) {
-            register int next asm("$4");        /* nudge: the original computes next in a0, current's register */
+            int next;
             register int alpha asm("$5");       /* nudge: and the step in a1 */
 
             if (model->colours[i].colour == 0)

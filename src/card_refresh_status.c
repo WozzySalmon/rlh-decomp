@@ -1,6 +1,6 @@
 /* card_refresh_status 0x1a2158: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two compare
  * trees written with goto'd out-of-line bodies in the original's order, the retry counter decremented before the
- * result test, and the three field addresses pinned to s6, s5 and s4).
+ * result test, and the format field's address pinned to s4).
  * Asks sceMcGetInfo about every port and slot (retrying while it fails, finishing the call with sceMcSync) and
  * rebuilds each status flag word: 0x100 formatted; 0x20 / 0x40 / 0x80 / 0x200 by card type 1 / 2 / 3 / other; 1,
  * 2, 4 or 0x10 by the call's result -1, -2, 0 or anything else (the flags' meanings are inferred). */
@@ -15,10 +15,10 @@ void card_refresh_status(CardObject *card)
             CardStatus *status = &card->status[port][slot];
             int tries = card->retries;
             int result = -1;
-            /* nudges: the original keeps the three field addresses in s6, s5 and s4, which leaves s3 for
-               the port counter; without the pins GCC hands the shorter-lived format address s3 and the port s4 */
-            register int *p_type asm("$22");
-            register int *p_free asm("$21");
+            /* nudge: the original keeps the three field addresses in s6, s5 and s4, which leaves s3 for
+               the port counter; without the pin GCC hands the shorter-lived format address s3 and the port s4 */
+            int *p_type;
+            int *p_free;
             register int *p_format asm("$20");
 
             p_type = &status->type;

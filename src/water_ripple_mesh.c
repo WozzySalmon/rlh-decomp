@@ -1,6 +1,5 @@
 /* water_ripple_mesh 0x1e2778: byte for byte the original's (match_check.py: MATCH, 190 words, 7 addresses right,
- * 2026-11-14, with empty-asm nudges: the loop's grid pointer copied into $18, the uv walker in $16, the count read
- * in $2).
+ * 2026-11-14, with empty-asm nudges: the loop's grid pointer copied into $18, the count read in $2).
  * Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the
  * grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
 #include "water.h"
@@ -22,7 +21,7 @@ void water_ripple_mesh(int grid_index, void *model)
     WaterMeshGeometry *geometry;
     RwV3d *positions;
     float *uvs;
-    register float *uv asm("$16");   /* nudge: the original's uv walker is $16 once the grid is dead */
+    float *uv;
     float k;
     float len;
     int i;
@@ -41,7 +40,7 @@ void water_ripple_mesh(int grid_index, void *model)
     n.y = normal->y;
     n.z = normal->z;
     {   /* the unit normal, by vrsqrt on VU0 (verified) */
-        register float *pv asm("$3");   /* nudge: the original's buffer address is in $3 */
+        float *pv;
         pv = t;
         t[0] = n.x; pv[1] = n.y; pv[2] = n.z;
         __asm__ __volatile__(

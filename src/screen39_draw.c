@@ -4,9 +4,8 @@
  * 35 pixels apart) of the save slot table at 0x41e0a8 (verified from the disassembly; the screen's role is inferred).
  * The clamp's arm also resets the loop counter: that store is dead (the for loop sets it) and is there to keep GCC's
  * jump pass from turning the clamp into a conditional move, which the original's branch shows it did not (inferred:
- * the source form; verified: the branch). Pinning the three locals is a matching aid that writes no instruction of its
- * own: the original keeps the 0.068 and 0.034 steps in $f21 and $f20 and the cursor row's y in $f0, and no unpinned
- * source shape gave those registers or the constants' load order. */
+ * the source form; verified: the branch). The original keeps the 0.068 and 0.034 steps in
+ * $f21 and $f20 and the cursor row's y in $f0 (verified from the words). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "card_menu.h"
@@ -19,9 +18,9 @@ void screen39_draw(void)
     struct { unsigned char c[4]; } colour;
     int rows = card_list_count;
     int i;
-    register float top asm("$f21");
-    register float step asm("$f20");
-    register float y asm("$f0");
+    float top;
+    float step;
+    float y;
 
     if (rows > 4) {
         rows = 4;

@@ -1,7 +1,7 @@
 /* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
  * distance's two aligned copies are one 32-byte array filled through one pointer, the kind data base is built once
- * (ACTOR_DATA), here and there use separate pointer locals, and a compiler nudge pins the copy pointers and the
- * VU0 result register to v0/v1).
+ * (ACTOR_DATA), here and there use separate pointer locals, and a compiler nudge pins the first copy pointer and
+ * the VU0 result register to v0).
  * The behaviour of a creature that keeps
  * its distance from a target. Looks for a target (any direction, within
  * 999.9, flag 1); with none it takes state 13. If the AI record's flags
@@ -24,10 +24,10 @@ void creature_flee_or_hold(Creature *creature)
     RwV3d ca __attribute__((aligned(16))), cb __attribute__((aligned(16)));
     float answer, range, distance;
     float v[8] __attribute__((aligned(16)));
-    /* nudge: pa, pb and tmp: the original fills the two aligned copies through v0 (the first copy's address) and passes v0 / v1 to the VU0 block, then reads its result into v0; no call lies between their first use and last. The VU0 block is written out here because the original's copies are 32 bytes from one base (pa), which the shared vu0_distance helpers can't give. */
+    /* nudge: pa and tmp (pinned) and pb: the original fills the two aligned copies through v0 (the first copy's address) and passes v0 / v1 to the VU0 block, then reads its result into v0; no call lies between their first use and last. The VU0 block is written out here because the original's copies are 32 bytes from one base (pa), which the shared vu0_distance helpers can't give. */
     register float *pa asm("$2");
     register int tmp asm("$2");
-    register float *pb asm("$3");
+    float *pb;
 
     target = actor_find_target(actor, 3, 0, 1, 360.0f, 999.9f);
     info = (*(AiRecord **)(d + 228))->info;

@@ -1,5 +1,5 @@
 /* npc_state_melee 0x135008: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the VU0 distance is
- * written out in the loop with its two operand addresses pinned and set before the loop (s1, s5), the query and
+ * written out in the loop with its two operand addresses set before the loop (s1, s5), the query and
  * the position copies declared so the frame order comes out, best and best_distance assigned after the query call,
  * and the first hit value pinned to v0).
  * Melee state. On the clip's event frame it finds, among the characters (query filter 4) within 4 units and a 60
@@ -10,9 +10,8 @@
 #include "actor_update.h"
 
 /* The VU0 distance is written out in the loop (verified: the words are the original's): one 16-byte-aligned
- * float[8], its operands copied into it through a pointer pinned to s1 and set before the loop, so the position
- * copies are read back from their slots; the second operand's address is pinned to s5. Both are callee-saved,
- * so they hold across the loop's calls. */
+ * float[8], its operands copied into it through a pointer set before the loop (s1 in the original), so the
+ * position copies are read back from their slots; the second operand's address is in s5. */
 void npc_state_melee(Actor *actor)
 {
     Npc *npc = (Npc *)actor;
@@ -36,8 +35,8 @@ void npc_state_melee(Actor *actor)
         {
             RwV3d there, a, b;
             float v[8] __attribute__((aligned(16)));
-            register float *pb asm("$21");   /* nudge: the original keeps the second operand's address in s5 */
-            register float *pa asm("$17");   /* nudge: the original reaches the first vector through s1, set before the loop */
+            float *pb;
+            float *pa;
 
             pa = v;
             pb = v + 4;

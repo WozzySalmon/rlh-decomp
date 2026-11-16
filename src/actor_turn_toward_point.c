@@ -1,8 +1,7 @@
 /* actor_turn_toward_point 0x198fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
  * normalize is inlined with the offset computed inside it (block filled through a laundered pointer), the three
- * left values are negated in float registers pinned in place with the y store shared by both arms, the three
- * offsets are loaded into pinned float registers, and the answer read goes through a v0 pin with a goto to the
- * shared return 0).
+ * left values are negated in place with the y store shared by both arms, &to is pinned to s0, and the answer
+ * read goes through a v0 pin with a goto to the shared return 0).
  * Turns the actor toward a point (at the actor's own height) at its stats' turn rate; 1 when the turn reaches it.
  * Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered
  * non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the
@@ -49,10 +48,10 @@ int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2)
     register RwV3d *tp asm("$16"); /* nudge: the original keeps &to in s0, shared with a2's register */
     int answer, clip;
     register int ans asm("$2"); /* nudge: the original reads the answer into v0 */
-    register float ty asm("$f1"); /* nudge: the original loads y into f1, z into f2 and x into f0 (no call between the loads and the stores) */
-    register float tz asm("$f2");
-    register float tx asm("$f0");
-    register RwV3d *pt asm("$18"); /* nudge: the original keeps the point in s2 */
+    float ty;
+    float tz;
+    float tx;
+    RwV3d *pt;
 
     pt = point;
     pos0 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -73,11 +72,11 @@ int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2)
     turn_direction(&dir, tp, pos);
     {
         RwV3d left;
-        register float nz asm("$f0"); /* nudge: the original negates each in place: z in f0, x in f1, y in f2 */
-        register float nx asm("$f1");
-        register float ny asm("$f2");
-        register float ex asm("$f0"); /* nudge: the else arm has x in f0, z in f1 */
-        register float ez asm("$f1");
+        float nz;
+        float nx;
+        float ny;
+        float ex;
+        float ez;
 
         if (actor->attach) {
             axis = path_point_position(actor->attach);

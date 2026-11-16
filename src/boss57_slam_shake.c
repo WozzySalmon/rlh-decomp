@@ -1,7 +1,7 @@
 /* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
  * distance's operands go into one aligned float[8] through a pinned pointer, a/b and the eye/delta share frame
- * slots through block scopes (the hit record sits in a's slot), and the root, the falloff squared, the 1.0 and the
- * squared x distance are pinned to the original's float registers).
+ * slots through block scopes (the hit record sits in a's slot), and the root and the squared x distance are pinned
+ * to the original's float registers).
  * Boss 0x57's ground slam at `slam`. If
  * `target_pos` is within `radius` of it (3D), the controlled actor takes a
  * hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.
@@ -58,8 +58,8 @@ void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius
         float amount;
         /* nudge: the original's float registers for the falloff squared (f5, also the quotient), the 1.0 (f4)
          * and the squared x distance (f7); no call between each value's set and its last use. */
-        register float fo asm("$f5");
-        register float one asm("$f4");
+        float fo;
+        float one;
         register float dx2 asm("$f7");
         camera_eye_position(&eye, &game_camera);
         delta.x = slam->x - eye.x; delta.y = slam->y - eye.y; delta.z = slam->z - eye.z;

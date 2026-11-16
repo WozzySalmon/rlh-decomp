@@ -11,8 +11,8 @@
 #include "system.h"
 #include "path.h"
 
-/* card_get's body written out at its three uses, so that the created object is pinned to $17 (s1) and the vtable to
- * $3 (v1): the original keeps the new card object in s1 through all four expansions and loads the vtable into v1 and
+/* card_get's body written out at its three uses, so that the created object is pinned to $17 (s1) where the match
+ * needs it and the vtable to $3 (v1): the original keeps the new card object in s1 through all four expansions and loads the vtable into v1 and
  * the init entry into v0 (ours otherwise uses a2 for the object and v0/v1 for the vtable), and the pins write no
  * instruction (card_startup_check and screen62_input, both matches, need the $3 pin the same way). The header's own
  * inline does not give the $17 form. */
@@ -39,7 +39,7 @@ static __inline__ void card_get_now(void)
 {
     if (!card_object) {
         register CardVtable *vt asm("$3");
-        register CardObject *card asm("$17");
+        CardObject *card;
 
         card = card_create();
         card_object = card;

@@ -62,7 +62,7 @@ void container_update(Actor *actor)
     near = 1;
     if (d->range != 0.0f) {
         RwV3d a, b, *p;
-        register RwV3d *q asm("$4");   /* nudge: the original keeps the receiver's position pointer in a0 */
+        RwV3d *q;
 
         p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         a.x = p->x; a.y = p->y; a.z = p->z;

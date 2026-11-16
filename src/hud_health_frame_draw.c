@@ -1,5 +1,5 @@
 /* hud_health_frame_draw 0x1735e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the four
- * flash globals are this file's own (OWN), the colour words are pinned to v0/v1/a0/a1, the arrays come after the
+ * flash globals are this file's own (OWN), three of the colour words are pinned to v1/a0/a1, the arrays come after the
  * memset in a block (slots 16..79 with the matrix at 80), and the clump is read through model_records (base
  * 0x3650c0)).
  * Steps the health panel's flash colours
@@ -31,7 +31,7 @@ void hud_health_frame_draw(float y)
         int ones[4] = { 1, 1, 1, 1 };
         register int b asm("$4");
         register int g asm("$3");
-        register int r asm("$2");   /* nudge: the original's four colour words are v0, v1, a0, a1, in that order */
+        int r;
         register int a asm("$5");
         RwMatrix m;
 

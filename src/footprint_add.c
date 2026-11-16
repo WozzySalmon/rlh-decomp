@@ -1,5 +1,5 @@
 /* footprint_add 0x1b26e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the permuter's
- * pos.x/pos.z copies and pins on the two products).
+ * pos.x/pos.z copies).
  * Adds one footprint to a trail: at the creature's foot joint (0x400, or 0x436 when `data` is nonzero) it fills
  * the next print's six vertices (two triangles) with the foot's position and orientation, the colour scaled by
  * the trail's wetness and the texture half for the foot, records the print's strength and advances the trail's
@@ -10,10 +10,9 @@
  * call (verified: lwl/lwr/swl/swr of sp+80 to sp+96; a plain `colour` argument emits only the lw).
  * The quad's axes are the foot matrix's right row: its x (+0) and z (+8) words, the x read once and the z read
  * once (verified: lwc1 0(sp) and lwc1 8(sp); the print runs along (right.z, -right.x) and (right.x, right.z)).
- * $f5, $f6, $f23 and $f26 are the original's registers for rz, rx, z0 and back (verified from the words); this
- * compiler puts them elsewhere in every source order tried, so those four live in pins. The two products
- * rx*back and rz*back sit in $f0/$f1 (the originals' temporaries, verified from the words), also pinned. The
- * first print's x and z are read through copies of pos.x and pos.z that x1 shares (the permuter's finding). */
+ * $f5, $f6, $f23 and $f26 are the original's registers for rz, rx, z0 and back, and $f0/$f1 its temporaries
+ * for the products rx*back and rz*back (verified from the words); the file once pinned all six, and since the
+ * permuter's copies it matches without the pins (clean-up pass, 2026-11-16). The first print's x and z are read through copies of pos.x and pos.z that x1 shares (the permuter's finding). */
 #include "footprint.h"
 #include "attach.h"
 
@@ -28,16 +27,16 @@ void footprint_add(Actor *creature, FootprintTrail *trail, int data)
     float pos_x_copy;
     int n;                      /* the next print's first vertex, in vertices */
     float forward;              /* the print's extent along the foot's right axis */
-    register float back asm("$f26");   /* ... and the other way */
+    float back;   /* ... and the other way */
     float u0;
-    register float rz asm("$f5");   /* the foot matrix's right axis (x = $f6, z = $f5; read once) */
-    register float rx asm("$f6");
-    register float z0 asm("$f23");
+    float rz;   /* the foot matrix's right axis (x = $f6, z = $f5; read once) */
+    float rx;
+    float z0;
     float x0, x1, z1;
     float x2, z2;               /* the far corner: the x0/z0 corner plus the back step */
     float wetness;
-    register float rzb asm("$f1");   /* nudge: the original's products sit in $f1/$f0, not on the dead rz/rx; no call between set and use */
-    register float rxb asm("$f0");
+    float rzb;
+    float rxb;
 
     if (trail == 0)
         return;
