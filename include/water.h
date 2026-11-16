@@ -4,6 +4,7 @@
 #define WATER_H
 #include "attach.h"   /* path_point_position */
 #include "rlh.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 #include "maths.h"
 #include "renderware.h"
@@ -12,7 +13,6 @@
 #include "camera.h"
 #include "body.h"
 
-#define KIND_WATER 0x18          /* the Water actor's kind (verified) */
 #define WATER_GRID_SLOTS 64      /* ripple grids: 64 slots of 0xc0 bytes at 0x514040 (the port's world-rules.md; verified) */
 
 /* One layer of a grid's mesh (0x1c bytes; verified from water_grid_create). */

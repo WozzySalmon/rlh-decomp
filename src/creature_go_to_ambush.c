@@ -11,6 +11,7 @@
  * point's spot and poses it. Returns 1 (0 only when none was found); does nothing, returning 1, when no ambush
  * point exists. */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "path.h"
 #include "attach.h"
 #include "player.h"
@@ -22,11 +23,11 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
     RwV3d *p;
     RwV3d *mt;
 
-    if (kind_lists[0x38].first != 0) {
+    if (kind_lists[KIND_BOSS_AMBUSH].first != 0) {
         if (point == 0) {
             AmbushPointData *d;
 
-            point = actor_find_by_route((Actor *)creature, 0x38, -1, 0);
+            point = actor_find_by_route((Actor *)creature, KIND_BOSS_AMBUSH, -1, 0);
             if (point != 0) {
                 d = AMBUSH_POINT_DATA(point);
                 creature->route_flags |= 0x20000000;

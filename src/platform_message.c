@@ -6,6 +6,7 @@
  * payload's) and tells the old stop it was left (0x17); 2 disables it; 0x12 deletes it; 0x2c (use) from a living
  * rider within reach of its panel sends it message 1. */
 #include "platform.h"
+#include "actor_kind.h"
 
 int platform_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
@@ -23,13 +24,13 @@ int platform_message(Actor *actor, Actor *sender, int message, int data, void *r
             return 1;
         if (sender != d->current_stop)
             d->sound_handle = actor_play_sound(d->travel_sound, actor, 0, 0.0f, 0.0f, 0);
-        if (sender->kind == 0x40) {
+        if (sender->kind == KIND_PLATFORM_SUMMONER) {
             platform_route_to(sender, actor);
             platform_start_segment(actor, d->target_stop);
-        } else if ((unsigned int)(sender->kind - 5) < 2) {
+        } else if ((unsigned int)(sender->kind - KIND_PLAYER) < 2) {
             platform_step_stop(actor, data != 0);
             platform_start_segment(actor, d->target_stop);
-        } else if (data && ((Actor *)data)->kind == 0x40) {
+        } else if (data && ((Actor *)data)->kind == KIND_PLATFORM_SUMMONER) {
             platform_route_to((Actor *)data, actor);
             platform_start_segment(actor, d->target_stop);
         }

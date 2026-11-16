@@ -4,6 +4,7 @@
  * A type 0x117 item that is switched on and held tells every kind-7 actor in a 4-unit, 90-degree cone from its
  * joint message 10; then runs item_update. */
 #include "item.h"
+#include "actor_kind.h"
 #include "actor_update.h"
 #include "attach.h"
 #include "light.h"
@@ -25,7 +26,7 @@ void special_item_update(Actor *actor)
             frame_set_matrix(&joint, &frame);
             actor_query_around(&query, actor->attach ? ((Actor **)actor->attach)[4] : 0, 4.0f, 90.0f);
             actor_query_set_filter(&query, 4);
-            actor_query_set_kind(&query, 7);
+            actor_query_set_kind(&query, KIND_CREATURE);
             actor_query_set_field_28(&query, 0x19);
             while ((found = actor_query_iterate(&query)) != 0) {
                 int data[3];

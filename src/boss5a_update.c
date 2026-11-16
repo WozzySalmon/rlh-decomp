@@ -32,6 +32,7 @@
  * 12  the timer runs down; at 0 clip 1 and state 0; with the flag set the player within 3.75 is dragged again, or
  *     the flag cleared when he is not caught. */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "path.h"
 #include "player.h"
 #include "anim.h"
@@ -147,7 +148,7 @@ int boss5a_update(Creature *creature, int stage)
     }
     if (boss57_last_stage != stage) {
         creature->target = controlled_actor;
-        boss5a_counter = (int)kind_lists[0x48].first;
+        boss5a_counter = (int)kind_lists[KIND_EGG_SACK].first;
         PHASE = 0;
     }
     boss57_last_stage = stage;

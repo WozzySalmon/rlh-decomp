@@ -11,6 +11,7 @@
  * state 0x80000004 (or has that as the state to return to from states 0x8000008, 0x8000027, 0x1800000b and
  * 0x8000026). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "path.h"
 #include "attach.h"
 
@@ -23,8 +24,8 @@ void creature_call_for_help(Creature *creature, Actor *blame)
     RwV3d *mt, *mt2;
     float radius;
 
-    if (kind_lists[0x37].first) {
-        who = actor_find_by_route(self, 0x37, -1, 0);
+    if (kind_lists[KIND_REGENERATION_POINT].first) {
+        who = actor_find_by_route(self, KIND_REGENERATION_POINT, -1, 0);
         if (who) {
             radius = ACTOR_FIELD(who, float, 0x17c);
             creature->route_flags |= 0x20000000;

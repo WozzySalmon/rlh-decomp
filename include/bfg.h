@@ -6,10 +6,9 @@
 #define BFG_H
 #include "rlh.h"
 #include "actor.h"
+#include "actor_kind.h"
 #include "effect.h"
 #include "anim.h"
-
-#define KIND_BFG 0x4a
 
 typedef struct BfgData {
     char unknown_00[0x18];

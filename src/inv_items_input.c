@@ -14,6 +14,7 @@
  * and counts the part; Triangle (0x10) closes the menu. Returns 1 if Cross
  * used something (verified). */
 #include "inventory_menu.h"
+#include "actor_kind.h"
 
 int inv_items_input(void)
 {
@@ -73,7 +74,7 @@ int inv_items_input(void)
             ui_sound_play(0x15a);
         }
     }
-    if ((pad_ports[0].word_108 & 0x80) && count >= 2 && current->actor.kind == 0x1c) {
+    if ((pad_ports[0].word_108 & 0x80) && count >= 2 && current->actor.kind == KIND_MERGE_ITEM) {
         unsigned short old_index;
 
         inventory_cursor_reset();

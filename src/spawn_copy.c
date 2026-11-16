@@ -6,10 +6,10 @@
  * the slot's value; the spawner's counters rise and its pending clip plays.
  * Returns the copy, or 0 when refused. */
 #include "scriptent.h"
+#include "actor_kind.h"
 #include "screen.h"
 #include "shadow.h"
 
-#define KIND_CREATURE 7
 
 Actor *spawn_copy(Actor *spawner, int slot)
 {

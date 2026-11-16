@@ -7,6 +7,7 @@
  * or failure text (verified from the disassembly; roles from the port's
  * combine-rules.md). */
 #include "ui_draw.h"
+#include "actor_kind.h"
 #include "inventory_menu.h"
 #include "strings.h"
 
@@ -28,7 +29,7 @@ void inventory_combine_page_draw(void)
         data[1] = 0.012f - (float)i * 0.03f;
         data[2] = -0.3f;
         data[5] = 0.0f;
-        if (inventory_menu.part_kind[i] == 12)
+        if (inventory_menu.part_kind[i] == KIND_WEAPON)
             part = (Actor *)inventory_weapon_by_order(inventory_menu.part_index[i]);
         else
             part = (Actor *)inventory_item_at(inventory_menu.part_index[i]);

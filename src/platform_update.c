@@ -3,6 +3,7 @@
  * starts the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger
  * flag. */
 #include "platform.h"
+#include "actor_kind.h"
 #include "maths.h"
 #include "player.h"
 #include "spline.h"
@@ -82,7 +83,7 @@ void platform_update(Actor *actor)
                     pos.x = op->x + move.x;
                     pos.y = op->y + move.y;
                     pos.z = op->z + move.z;
-                    if (other->kind == 5)
+                    if (other->kind == KIND_PLAYER)
                         pos.y = cur.y + move.y + platform_rider_lift;
                     actor_set_body_position(other, &pos);
                     actor_move_body(other, &pos);

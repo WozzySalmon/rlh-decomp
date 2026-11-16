@@ -5,6 +5,7 @@
  * differs from the current stop's, rate = the signed speed per update, the short way round. Then takes the height
  * of the last player (class bit 8, kind 5) within reach above the platform into platform_rider_lift. */
 #include "platform.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "player.h"
 #include "system.h"
@@ -88,7 +89,7 @@ void platform_start_segment(Actor *platform, Actor *target)
     actor_query_set_filter(&query, 0xa7);
     actor_query_set_options(&query, 1);
     while ((found = actor_query_iterate(&query)) != 0) {
-        if ((found->flags2 & 8) && found->kind == 5) {
+        if ((found->flags2 & 8) && found->kind == KIND_PLAYER) {
             float y = found->attach ? actor_target_position(found->attach)->y : found->pos.y;
 
             platform_rider_lift = y - here.y;

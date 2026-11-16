@@ -6,6 +6,7 @@
  * creature's attach point (or its own position and axes), keeps it as its weapon and records its type, installs
  * creature_update as the update hook and runs it (verified: the stores and calls). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "system.h"
 
 #define D(type, off) (*(type *)(data + (off)))
@@ -37,7 +38,7 @@ void creature_first_update_weapon(Actor *actor)
         gun_data.fire_setting = 0x77;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
-        gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+        gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         /* nudge: an empty asm that copies the new actor's pointer (no instruction: both are v0) makes the load of its
          * type wait one cycle behind the asm, so the scheduler issues the lui of creature_update first, as the original
          * does; plain C always put the load first (lw, lui, addiu). */

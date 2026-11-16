@@ -14,6 +14,7 @@
  * for the products rx*back and rz*back (verified from the words); the file once pinned all six, and since the
  * permuter's copies it matches without the pins (clean-up pass, 2026-11-16). The first print's x and z are read through copies of pos.x and pos.z that x1 shares (the permuter's finding). */
 #include "footprint.h"
+#include "actor_kind.h"
 #include "attach.h"
 
 void footprint_add(Actor *creature, FootprintTrail *trail, int data)
@@ -57,7 +58,7 @@ void footprint_add(Actor *creature, FootprintTrail *trail, int data)
     n = cursor * 6;
     rz = matrix.right.z;
     rx = matrix.right.x;
-    if (creature->kind == 5) {
+    if (creature->kind == KIND_PLAYER) {
         forward = 0.157f;
         back = -0.335f;
     } else if (creature->type == 3) {

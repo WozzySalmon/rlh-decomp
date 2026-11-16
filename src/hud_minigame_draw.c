@@ -8,6 +8,7 @@
  * for 10 updates after a choice, the button the player pressed. A one-frame trigger draws one more text (verified from the
  * words; the roles of the scene's words are the port's). The states are the player's 0x3a (choosing, the port's) and 14 (open). */
 #include "ui_draw.h"
+#include "actor_kind.h"
 #include "scene_mgr.h"
 #include "gameplay.h"
 #include "screen.h"
@@ -29,8 +30,8 @@ void hud_minigame_draw(void)
         Rgba colour;              /* the outline's and the fills' colour: the stages' frame, the struggle's track */
         int choose = 0;
 
-        if ((act->kind == 5 && ACTOR_STATE(act) == 0x3a)
-            || (act->kind == 6 && ACTOR_STATE(act) == 0xe))
+        if ((act->kind == KIND_PLAYER && ACTOR_STATE(act) == 0x3a)
+            || (act->kind == KIND_NPC && ACTOR_STATE(act) == 0xe))
             choose = 1;
         if (scene_mgr_current != 0) {
             Rgba frame;

@@ -8,6 +8,7 @@
  * state 13 instead. The copies are flagged not counted and take
  * creature_split_link. (inferred from the disassembly) */
 #include "creature.h"
+#include "actor_kind.h"
 #include "collision.h"
 #include "world.h"
 #include "system.h"
@@ -23,7 +24,7 @@ static void back_vector(Creature *creature, RwV3d *out)
 
 static Actor *death_spawn_copy(Creature *creature, RwV3d *pos, RwV3d *to, void *buf, float size)
 {
-    Actor *copy = actor_create(7, creature->type, pos,
+    Actor *copy = actor_create(KIND_CREATURE, creature->type, pos,
                                (RwMatrix *)(creature->attach ? (void *)path_point_position(creature->attach) : (void *)&creature->back_axis),
                                buf, 0, 0);
 

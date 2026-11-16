@@ -4,6 +4,7 @@
  * nonzero value and sets the list's count to those (verified: disassembly; roles inferred). The same walk as
  * door_spawn_setup. */
 #include "spawner.h"
+#include "actor_kind.h"
 
 /* The original ignores actor_send_message's result (as door_spawn_setup.c notes). */
 #define send_message ((void (*)(Actor *, Actor *, int, int, void *))actor_send_message)
@@ -16,7 +17,7 @@ void spawn_closest_setup(Actor *actor)
     Actor **list;
 
     for (i = 0; i < *actor_list_count; i++) {
-        if (actor_list_at(&actor_list_pool, i)->kind == 1) {
+        if (actor_list_at(&actor_list_pool, i)->kind == KIND_ACTOR_SPAWN) {
             if (actor_by_decl_index(ACTOR_FIELD(actor_list_at(&actor_list_pool, i), int, 0x1d8)) == actor)
                 count++;
         }
@@ -26,7 +27,7 @@ void spawn_closest_setup(Actor *actor)
     d->list = list;
     count = 0;
     for (i = 0; i < *actor_list_count; i++) {
-        if (actor_list_at(&actor_list_pool, i)->kind == 1) {
+        if (actor_list_at(&actor_list_pool, i)->kind == KIND_ACTOR_SPAWN) {
             int answer = 0;
 
             send_message(actor_list_at(&actor_list_pool, i), actor, 120, (int)&answer, 0);

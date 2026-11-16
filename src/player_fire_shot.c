@@ -6,6 +6,7 @@
  * buttons 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the scope readout block
  * (scope_view) and tells the weapon (messages 0x13, 100, and 99 to fire, 0x60 when it can't). Always returns 1. */
 #include "player.h"
+#include "actor_kind.h"
 #include "light.h"
 #include "chase.h"
 #include "input.h"
@@ -223,7 +224,7 @@ read_alt_wait:
 decided:
     if (reply == 0) {
         actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x60, 0, 0);
-    } else if (spent && (scope_view.target == 0 || scope_view.target->kind != 6)) {
+    } else if (spent && (scope_view.target == 0 || scope_view.target->kind != KIND_NPC)) {
         shot[0] = pos->x;
         shot[1] = pos->y;
         shot[2] = pos->z;

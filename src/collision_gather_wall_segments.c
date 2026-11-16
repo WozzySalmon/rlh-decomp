@@ -8,6 +8,7 @@
  * 0x41, kind 0x13 the sign bit), whose height band overlaps y .. y + step and whose segment touches the circle of
  * radius `reach` round `at` (verified). */
 #include "collision.h"
+#include "actor_kind.h"
 #include "screen.h"
 
 void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, float step, float reach)
@@ -20,22 +21,22 @@ void collision_gather_wall_segments(Actor *actor, RwV3d *at, WallList *walls, fl
     centre.z = at->z;
     for (i = 0; i < frame_walls.count; i++) {
         switch (actor->kind) {
-        case 7:
+        case KIND_CREATURE:
             if (frame_walls.kind[i] & 0x10000000) {
                 if (actor->type == 0x1c && actor->model == 0x5c && game_state == 0x41)
                     break;
                 continue;
             }
             break;
-        case 5:
+        case KIND_PLAYER:
             if (frame_walls.kind[i] & 0x20000000)
                 continue;
             break;
-        case 6:
+        case KIND_NPC:
             if (frame_walls.kind[i] & 0x40000000)
                 continue;
             break;
-        case 0x13:
+        case KIND_AMMO:
             if (frame_walls.kind[i] < 0)
                 continue;
             break;

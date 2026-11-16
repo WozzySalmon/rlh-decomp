@@ -4,6 +4,7 @@
  * The held item of kind 0x17 (a health item) with the greatest amount (SpecialItemData.amount, +0x184), the first
  * of equals; 0 when none (verified). */
 #include "item.h"
+#include "actor_kind.h"
 #include "player.h"
 
 #define ITEM_DATA(a) ((SpecialItemData *)((char *)(a) + 0x168))
@@ -24,7 +25,7 @@ Actor *inventory_pick_health(void)
         Actor *item = (Actor *)item_table[i];
         SpecialItemData *data;
 
-        if (item == 0 || item->kind != 0x17)
+        if (item == 0 || item->kind != KIND_HEALTH_ITEM)
             continue;
         data = ITEM_DATA(item);
         if (best == 0 || data->amount > best_data->amount) {

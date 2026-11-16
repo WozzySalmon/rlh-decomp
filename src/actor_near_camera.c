@@ -11,6 +11,7 @@
  * actor's attached target when it has one, else from its own position (verified: the attach test and
  * actor_target_position's call). */
 #include "actor.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "camera.h"
 #include "camera_actor.h"
@@ -57,13 +58,13 @@ int actor_near_camera(Actor *actor)
         return 0;
     if (scope_view_active)
         return 0;
-    if (actor->kind == 5 || actor->kind == 26
+    if (actor->kind == KIND_PLAYER || actor->kind == KIND_MUZZLE_FLASH
         || actor->type == 12 || actor->type == 13 || actor->type == 14
-        || actor->kind == 27 || actor->kind == 63 || actor->kind == 48
-        || actor->kind == 9 || actor->kind == 24)
+        || actor->kind == KIND_AMMO_CARTRIDGE || actor->kind == KIND_PLATFORM || actor->kind == KIND_BIOGROWTH
+        || actor->kind == KIND_DOOR || actor->kind == KIND_WATER)
         return 0;
     /* the kind 0x15 record's +0x30 word (the invisible door's panel height): 0 means nothing to blend */
-    if (actor->kind == 21 && ACTOR_FIELD(actor, int, 0x198) == 0)
+    if (actor->kind == KIND_PROP && ACTOR_FIELD(actor, int, 0x198) == 0)
         return 0;
     if (actor->height < 0.75f) {
         int below;

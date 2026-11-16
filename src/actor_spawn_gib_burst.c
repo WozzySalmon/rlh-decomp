@@ -7,6 +7,7 @@
  * scale x (1 + 0.5 x a bell-shaped random). The second argument (a position the callers pass) is not read.
  * Verified from the disassembly; roles inferred. */
 #include "actor.h"
+#include "actor_kind.h"
 #include "anim_hierarchy_types.h"
 #include "attach.h"
 #include "body.h"
@@ -41,7 +42,7 @@ void actor_spawn_gib_burst(float scale, Actor *a, RwV3d *position, int count)
         body_centre(a, &S[0].v);
     actor_play_sound(0xbb, a, 0, 0.0f, 0.0f, 0);
     colour = 0;
-    if (a->kind == 7 || a->kind == 5 || a->kind == 6) {
+    if (a->kind == KIND_CREATURE || a->kind == KIND_PLAYER || a->kind == KIND_NPC) {
         if (a->flags2 & 2) {
             colour = 0x3f7fff;
         } else {

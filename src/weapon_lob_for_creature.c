@@ -12,6 +12,7 @@
  * creature's; `del` (t0) deletes the creature afterwards.
  * Returns the new actor (verified from the words; the argument roles inferred). */
 #include "ammo.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "actor_create.h"
 #include "creature.h"
@@ -111,7 +112,7 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     horiz.y = p->y;
     horiz.z = p->z;
     matrix_copy(&matrix, ((Actor *)creature)->attach ? path_point_position(((Actor *)creature)->attach) : (void *)&((Actor *)creature)->right);
-    shot = actor_create(19, r->type, &horiz, &matrix, &record, (int)creature, 0);
+    shot = actor_create(KIND_AMMO, r->type, &horiz, &matrix, &record, (int)creature, 0);
     shot->model_scale = ((Actor *)creature)->model_scale;
     anim_copy_pose(((Actor *)creature)->anim, shot->anim);
     if (del)

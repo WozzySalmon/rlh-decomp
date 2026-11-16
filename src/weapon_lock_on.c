@@ -3,6 +3,7 @@
  * the actor's body radius and the weapon does damage: records the hit actor, then for water ripples and sparks,
  * otherwise sparks, a hit sound and message 10 (the damage) to the actor. */
 #include "weapon.h"
+#include "actor_kind.h"
 #include "water.h"
 #include "attach.h"
 #include "body.h"
@@ -30,7 +31,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
     float body_radius, lock_range;
 
     if (point == 0 || a4 == 0) {
-        if (hit->kind == 0x18) {                       /* water */
+        if (hit->kind == KIND_WATER) {
             if (point) {
                 p = *point;
             } else {
@@ -85,7 +86,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
             impact_sparks(&p, 3, 8, 0, &q, &r, 0, 2.0f, 4.905000209808350f);
         return;
     }
-    if (hit->kind != 7 && hit->kind != 5 && hit->kind != 6 && hit->kind != 8
+    if (hit->kind != KIND_CREATURE && hit->kind != KIND_PLAYER && hit->kind != KIND_NPC && hit->kind != KIND_VERMIN
         && weapon->hit_kind != 9) {
         r = *forward_of(actor);
         impact_sparks(&p, 3, 8, 0, &r, &r, 0, 2.0f, 4.905000209808350f);

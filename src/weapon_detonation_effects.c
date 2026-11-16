@@ -14,6 +14,7 @@
  * through its base register (verified: 4(s3) at +0x1b4, sp-relative for x and z), so up is assigned and
  * only that word goes through it. */
 #include "ammo.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "attach.h"
 #include "collision.h"
@@ -75,7 +76,7 @@ void weapon_detonation_effects(Actor *actor)
     F.data.duration = 4.0f;
     owner = actor->attach ? (int)((Attach *)actor->attach)->parent : 0;
 
-    actor_create(0x35, 0, &F.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right,
+    actor_create(KIND_FIRE, 0, &F.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right,
                  &F.data, owner, 0);
 
     F.q.colour[0] = 0;

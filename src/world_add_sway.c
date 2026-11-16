@@ -2,6 +2,7 @@
  * Registers an actor for vertex sway (verified: disassembly); a kind 0x15 prop's amplitude is its
  * sway_amplitude (verified use). */
 #include "gameplay.h"
+#include "actor_kind.h"
 #include "sway.h"
 #include "system.h"
 #include "mem.h"
@@ -34,14 +35,14 @@ void world_add_sway(Actor *actor)
         return;
     sway = &sway_table[i];
     memset(sway, 0, 52);
-    if (actor->kind == 0x30) {
+    if (actor->kind == KIND_BIOGROWTH) {
         float *data = (float *)(ACTOR_DATA(actor));
 
         actor_change_model(actor, *(int *)data);
         sway->amplitude = data[5];
         sway->rate_a = 1024.0f / (data[6] * 30.0f);
         sway->rate_b = 1024.0f / (data[7] * 30.0f);
-    } else if (actor->kind == 0x15) {
+    } else if (actor->kind == KIND_PROP) {
         sway->amplitude = ((PropData *)ACTOR_DATA(actor))->sway_amplitude;
         sway->rate_a = 1.7964913f;
         sway->rate_b = 9.006157f;

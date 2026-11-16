@@ -7,6 +7,7 @@
  * state, not by line of sight (read from the disassembly; the meanings are
  * inferred). Actors with flags 0x100000d are skipped (verified). */
 #include "path.h"
+#include "actor_kind.h"
 #include "collision.h"
 #include "water.h"
 
@@ -40,15 +41,15 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
             continue;
         actor_model_center(actor, &centre);
         kind = ACTOR_KIND(actor);
-        if (!(far && kind == 9)) {
+        if (!(far && kind == KIND_DOOR)) {
             if (!collision_line_clear(p0, &centre))
                 continue;
             kind = ACTOR_KIND(actor);
         }
-        if (!far && (kind == 9 || kind == 0x36)) {
+        if (!far && (kind == KIND_DOOR || kind == KIND_IRIS_DOOR)) {
             if (OFS(actor, int, 0x190) == 2)
                 continue;
-        } else if (kind == 0x18) {
+        } else if (kind == KIND_WATER) {
             if (OFS(actor, int, 0x1cc) == 2 || OFS(actor, int, 0x174) == 0x62 || !(mode & 8))
                 continue;
             if (!water_segment_test(actor, p0, p1, &hit))
@@ -66,10 +67,10 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
                 if (!body || OFS(body, int, 0x154) < 0)
                     continue;
             }
-            if (kind == 0x44) {
+            if (kind == KIND_INVISIBLE_DOOR) {
                 if (far && OFS(actor, int, 0x19c))
                     continue;
-            } else if (kind == 9) {
+            } else if (kind == KIND_DOOR) {
                 if (far && OFS(actor, int, 0x1c8) && OFS(actor, int, 0x270) == 2)
                     continue;
             } else {

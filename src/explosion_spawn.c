@@ -5,6 +5,7 @@
  * The record's zeroing and the two packed colour words are written in the original's order too: other orders give the same values but other instructions.
  * The switch's bodies are in the original's layout order, 4, 3, 0, 5, then 1 and 2. */
 #include "ammo.h"
+#include "actor_kind.h"
 #include "creature.h"
 #include "explosion.h"
 #include "system.h"
@@ -87,7 +88,7 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
         F.data.follow_pos.y = F.p.y;
         F.data.follow_pos.z = F.p.z;
     }
-    actor = actor_create(61, 0, pos, &F.matrix, &F.data, 0, 0);
+    actor = actor_create(KIND_EXPLOSION, 0, pos, &F.matrix, &F.data, 0, 0);
     switch (F.data.kind) {
     case 4:
         F.p.x = v3->x;
@@ -114,7 +115,7 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
         explosion_puff_cloud_start(radius * 1.25f, actor, 10);
         explosion_smoke_puffs(actor, radius, F.data.lead);
         explosion_flash_setup(0xffffff, 2.5f, radius + radius);
-        flash = actor_create(17, explosion_flash_record.type, pos, &F.matrix, &explosion_flash_record, 0, 0);
+        flash = actor_create(KIND_LIGHT, explosion_flash_record.type, pos, &F.matrix, &explosion_flash_record, 0, 0);
         d->flash = flash;
         ACTOR_FIELD(flash, int, 0x1c0) = 1;
         break;

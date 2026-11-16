@@ -7,6 +7,7 @@
  * rather than the local the owner test used: the compiler then loads it once and copies it to a second register (the
  * original's a1) instead of merging the two tests. */
 #include "weapon.h"
+#include "actor_kind.h"
 #include "player.h"
 #include "actor_create.h"
 #include "attach.h"
@@ -45,7 +46,7 @@ Actor *weapon_throw(Weapon *weapon)
     owner = weapon->actor.attach ? ((Attach *)weapon->actor.attach)->parent : 0;
     parent = ((Attach *)weapon->actor.attach) ? ((Attach *)weapon->actor.attach)->parent : 0;
     matrix = parent->attach ? path_point_position(parent->attach) : (RwMatrix *)&parent->right;
-    thrown = actor_create(19, 0, &pos, matrix, &rec, (int)owner, 0);
+    thrown = actor_create(KIND_AMMO, 0, &pos, matrix, &rec, (int)owner, 0);
     switch (*(int *)(d + 12)) {
     case 0x125:
         rec.spin = rand_float_range(-15.0f, 15.0f);

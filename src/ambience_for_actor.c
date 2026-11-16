@@ -15,6 +15,7 @@
  * the arithmetic and the branch order are the words' (verified); the record
  * is a room ambient's shape, whose +0xc is the intensity the fade goes to. */
 #include "light.h"
+#include "actor_kind.h"
 #include "maths.h"
 
 void ambience_for_actor(Actor *actor, RoomAmbient *out)
@@ -27,7 +28,7 @@ void ambience_for_actor(Actor *actor, RoomAmbient *out)
     out->intensity2 = 0.0f;
     out->flags = 0;
     out->owner = 0;
-    for (volume = kind_lists[34].first; volume != 0; volume = volume->next_of_kind) {
+    for (volume = kind_lists[KIND_AMBIENCE].first; volume != 0; volume = volume->next_of_kind) {
         AmbienceData *d = (AmbienceData *)(ACTOR_DATA(volume));
         RwV3d here, there;
         float radius, dist, t, intensity;
@@ -96,7 +97,7 @@ void ambience_for_actor(Actor *actor, RoomAmbient *out)
         out->radius = d->radius;
         break;
     }
-    if (actor->kind == 27 && out->intensity < 0.5f) {
+    if (actor->kind == KIND_AMMO_CARTRIDGE && out->intensity < 0.5f) {
         out->intensity = 0.5f;
         out->intensity2 = 0.5f;
         out->colour = 0xffffff;

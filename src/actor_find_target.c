@@ -12,6 +12,7 @@
  * declare it with their own record types).
  * Written from the disassembly; the roles are inferred. */
 #include "actor.h"
+#include "actor_kind.h"
 #include "actor_update.h"
 #include "cone.h"
 #include "gameplay.h"
@@ -91,7 +92,7 @@ static Actor *find_target(Actor *self, int cls, Actor *prefer, int flag, float a
             in_cone = actor_in_view_cone(angle, self, cand, &behind);
         if (flag & 2)
             behind = 0;
-        if (cand->kind == 6) {
+        if (cand->kind == KIND_NPC) {
             if (ACTOR_FIELD(cand, int, 0x1dc) == 0)
                 dist = dist + wide;
             else if (ACTOR_FIELD(cand, Actor *, 0x27c) == self)

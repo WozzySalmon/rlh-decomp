@@ -6,13 +6,14 @@
  * (verified from the disassembly; roles inferred from the port's notes).
  * On any other page the original uses leftover registers: here they are 0. */
 #include "inventory_menu.h"
+#include "actor_kind.h"
 #include "weapon.h"
 
 /* Combine page: step over the entry that is the first chosen part (an item). */
 static int combine_skip(int value, int step)
 {
     if (MENU_VIEW()->page == MENU_PAGE_COMBINE) {
-        if (inventory_menu.part_kind[0] == 0x1c) {
+        if (inventory_menu.part_kind[0] == KIND_MERGE_ITEM) {
             if (value == inventory_menu.part_index[0])
                 value = value + step;
         }
@@ -38,7 +39,7 @@ void inventory_list_rows(int *list)
         last = count - 1;
         list[3] = inventory_menu.item_index;
         shown = last;
-        if (inventory_menu.part_kind[0] != 0x1c)
+        if (inventory_menu.part_kind[0] != KIND_MERGE_ITEM)
             shown = count;
         small = shown < 4;
     } else if (page == MENU_PAGE_WEAPONS) {

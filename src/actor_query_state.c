@@ -9,6 +9,7 @@
  * 3 and in case 2 87, goto yes 106, goto store from case 5 38 and case 6 34. The result pin stays too: without it
  * the answer and the result trade v0 and v1 (34 words differ). */
 #include "actor_update.h"
+#include "actor_kind.h"
 
 #define CLIP_QUERIED 0xe5   /* the animation clip question 8 asks for (verified) */
 
@@ -77,17 +78,17 @@ void actor_query_state(Actor *actor, int *question)
         result = q.answer;
         break;
     case 5:    /* attacked by a kind 7, 6 or 5 actor (the first to answer) */
-        a = persist_slot_query(actor, 7);
+        a = persist_slot_query(actor, KIND_CREATURE);
         q.answer = a;
         result = a;
         if (result)
             break;
-        a = persist_slot_query(actor, 6);
+        a = persist_slot_query(actor, KIND_NPC);
         q.answer = a;
         result = a;
         if (result)
             break;
-        a = persist_slot_query(actor, 5);
+        a = persist_slot_query(actor, KIND_PLAYER);
         result = a;
         goto store;
     case 6:    /* flags2 has bit 2 and not bit 0x10 (read with flags as one 64-bit word) */

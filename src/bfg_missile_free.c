@@ -3,6 +3,7 @@
  * missiles-in-flight count, then frees the projectile as any ammo (a tail call of ammo_release) (verified:
  * disassembly). */
 #include "bfg.h"
+#include "actor_kind.h"
 #include "ammo.h"
 
 void bfg_missile_free(Actor *missile)

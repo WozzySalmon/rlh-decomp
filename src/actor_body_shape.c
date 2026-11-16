@@ -3,6 +3,7 @@
  * most actors, a lower centre for kinds 9/0x36/0x18, ...) and the body's reach (+0x50) is set from the footprint.
  * The numbers are the original's (verified from the disassembly); what each trim means is open. */
 #include "body.h"
+#include "actor_kind.h"
 
 /* The length of v taken on VU0 as the original does here: lqc2, vmul, vaddy/vaddz, vsqrt (verified). */
 static float vu0_length(RwV3d *v)
@@ -50,7 +51,7 @@ void actor_body_shape(Actor *actor)
     body->centre.y = actor->field_124;
     body->centre.z = actor->box_centre_z;
     kind = actor->kind;
-    if (kind == 9 || kind == 0x36 || kind == 0x18) {
+    if (kind == KIND_DOOR || kind == KIND_IRIS_DOOR || kind == KIND_WATER) {
         body->centre.y = body->centre.y - (body->step * 0.5f - 0.1f);
     } else if (anim && anim->group == 16) {
         float y = body->centre.y;
@@ -63,7 +64,7 @@ void actor_body_shape(Actor *actor)
         body->centre.y = 0.1f;
         body->step = h - 0.1f;
     }
-    if (kind == 0x3f) {
+    if (kind == KIND_PLATFORM) {
         body->box_half_x *= 0.5f;
         body->box_half_z *= 0.5f;
         actor->height = 2.0f;
@@ -71,12 +72,12 @@ void actor_body_shape(Actor *actor)
     } else {
         float f;
 
-        if (kind == 5) {
+        if (kind == KIND_PLAYER) {
             f = 0.5f;
         } else if (anim && (unsigned int)(anim->group - 141) < 2) {
             actor->box_size_z = actor->box_size_z - 0.6f;
             goto after_trim;
-        } else if (kind == 9 || kind == 0x36 || kind == 0x18 || kind == 0x44) {
+        } else if (kind == KIND_DOOR || kind == KIND_IRIS_DOOR || kind == KIND_WATER || kind == KIND_INVISIBLE_DOOR) {
             f = 0.5f;
         } else {
             f = 0.375f;
@@ -98,10 +99,10 @@ after_trim:
         if (clamped && body->radius > 0.8f)
             body->radius = 0.8f;
     }
-    if (kind == 5 || kind == 6) {
+    if (kind == KIND_PLAYER || kind == KIND_NPC) {
         body->step = body->step - 0.27f;
         body->centre.y = body->centre.y + 0.27f;
-    } else if (kind == 7) {
+    } else if (kind == KIND_CREATURE) {
         int model = actor->model;
 
         body->centre.y = body->centre.y + 0.2f;

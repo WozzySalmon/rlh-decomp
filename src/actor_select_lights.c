@@ -12,6 +12,7 @@
  * the disassembly; that the light's +0x30 field is its radius is inferred (the
  * port's lighting code reads it so). */
 #include "light.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "renderware.h"
 #include "model.h"
@@ -87,7 +88,7 @@ void actor_select_lights(Actor *self)
     if (radius < sphere[3])
         radius = sphere[3];
     actor_query_init_ret(&query, (int)self, (RwV3d *)sphere, radius, 0.0f);
-    actor_query_set_kind(&query, 17);
+    actor_query_set_kind(&query, KIND_LIGHT);
     while ((cand = actor_query_iterate(&query)) != 0) {
         data = (LightData *)(ACTOR_DATA(cand));
         from = self->attach ? actor_target_position(self->attach) : &self->pos;
@@ -138,7 +139,7 @@ void actor_select_lights(Actor *self)
             }
         }
     }
-    if ((unsigned int)(self->kind - 5) < 3) {
+    if ((unsigned int)(self->kind - KIND_PLAYER) < 3) {
         LightFollow *follow = (LightFollow *)(ACTOR_DATA(self));
 
         follow->best = near[0].light;

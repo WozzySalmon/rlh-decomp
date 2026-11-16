@@ -5,6 +5,7 @@
  * forgets the robot if the sender is it; the rest are the shared script
  * entity's. Returns 1 for those it handles. */
 #include "cct.h"
+#include "actor_kind.h"
 
 int cct_message(Actor *actor, Actor *sender, int message, int *data, void *reply)
 {
@@ -12,7 +13,7 @@ int cct_message(Actor *actor, Actor *sender, int message, int *data, void *reply
 
     switch (message) {
     case 0x29:
-        if (controlled_actor->kind == 5 && ACTOR_STATE(controlled_actor) == 1)
+        if (controlled_actor->kind == KIND_PLAYER && ACTOR_STATE(controlled_actor) == 1)
             cct_open(actor);
         break;
     case 0x62:

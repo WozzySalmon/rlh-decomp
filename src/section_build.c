@@ -13,6 +13,7 @@
  * kind 17 (the lights) with the section number's address as the data (verified: disassembly; what message 93 does:
  * open). */
 #include "world.h"
+#include "actor_kind.h"
 #include "light.h"
 #include "mem.h"
 #include "matanim.h"
@@ -93,5 +94,5 @@ int section_build(int section, int chunk)
     state = game_state;
     s->build_bytes = used;
     if (state != 6)
-        send_to_kind(0, 93, (int)&section, 17, 0);
+        send_to_kind(0, 93, (int)&section, KIND_LIGHT, 0);
 }

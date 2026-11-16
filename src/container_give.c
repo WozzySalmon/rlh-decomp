@@ -8,6 +8,7 @@
  * and not refused (it holds an item the player already has, in the exclusive mode), it starts to open (clip 0x68,
  * message 7 to the user, its sound), or when it has no model gives the items at once. */
 #include "container.h"
+#include "actor_kind.h"
 #include "system.h"
 
 void container_give(Actor *container, Actor *user)
@@ -36,7 +37,7 @@ void container_give(Actor *container, Actor *user)
         return;
     }
     if (d->locked) {
-        if (user->kind != 5)
+        if (user->kind != KIND_PLAYER)
             return;
         if (!inventory_find_item(d->key_item))
             return;

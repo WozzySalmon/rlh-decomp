@@ -8,6 +8,7 @@
  * fraction and hit point and asks the actor (message 0x84) unless mode bit
  * 3 is set; returns the actor, else 0. */
 #include "creature.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "body.h"
 #include "collision.h"
@@ -60,7 +61,7 @@ int actor_segment_test(SegmentQuery *query)
         }
         return 0;
     }
-    if (a->kind == 0x18) {
+    if (a->kind == KIND_WATER) {
         if (!water_segment_test(a, &query->from, &query->to, &hit))
             return 0;
         query->fraction = segment_closest_param_xz(&query->from, &query->to, &hit);

@@ -16,7 +16,7 @@ void actor_tick_timers(Actor *actor)
     ActorFadeData *d = ACTOR_FADE(actor);
     float zero;
 
-    if ((unsigned int)(actor->kind - 5) >= 3)
+    if ((unsigned int)(actor->kind - KIND_PLAYER) >= 3)
         return;
     zero = 0.0f;
     if (d->cooldown > zero) {

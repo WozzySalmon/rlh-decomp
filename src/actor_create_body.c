@@ -6,6 +6,7 @@
  * by kind, snaps a ground-bound actor onto the floor below it, then lets the kind's message 0x74 adjust the body.
  */
 #include "actor_create.h"
+#include "actor_kind.h"
 #include "collision.h"
 #include "effect.h"
 #include "gameplay.h"
@@ -39,7 +40,7 @@ void actor_create_body(Actor *actor)
     else
         body->post_cb = 0;
 
-    if (actor->kind == 9) {
+    if (actor->kind == KIND_DOOR) {
         body->sweep_enabled = 0;
         body->pre_cb = collision_box_walls;
     } else {
@@ -48,7 +49,7 @@ void actor_create_body(Actor *actor)
     }
 
     if (collision_kind_special(actor)) {
-        if (actor->kind == 9)
+        if (actor->kind == KIND_DOOR)
             body->in_contact_list = 1;
         else
             body->in_contact_list = 0;
@@ -59,10 +60,10 @@ void actor_create_body(Actor *actor)
 
     /* The zero is stored through the contact-callback view of the field (the same word as sweep_flag): a store of another
        type, so the compiler keeps the kind it loaded and doesn't reload it after the store (inferred). */
-    if (collision_kind_special(actor) || !(actor->flags & 0x10) || actor->kind == 0xc
-        || (actor->kind == 0x15 && actor->type != 0x66) || (actor->flags & 0x60000)) {
+    if (collision_kind_special(actor) || !(actor->flags & 0x10) || actor->kind == KIND_WEAPON
+        || (actor->kind == KIND_PROP && actor->type != 0x66) || (actor->flags & 0x60000)) {
         BODY_CONTACT_CB(body) = 0;
-    } else if (actor->type == 0x66 || actor->kind == 5) {
+    } else if (actor->type == 0x66 || actor->kind == KIND_PLAYER) {
         BODY_CONTACT_CB(body) = body_ground_probe;
     } else {
         RwV3d *base;
@@ -101,7 +102,7 @@ void actor_create_body(Actor *actor)
     }
 
     body->init_cb = body_place_from_actor;
-    if (actor->kind == 0x15)
+    if (actor->kind == KIND_PROP)
         body->bounds_cb = collision_prop_bounds;
     else
         body->bounds_cb = collision_cylinder_bounds;

@@ -9,6 +9,7 @@
  * death_push, the stream finish and the frame counter run every call.
  * Plain C: the frame is the original's 0x10 bytes. */
 #include "level.h"
+#include "actor_kind.h"
 #include "system.h"
 #include "bitmap.h"
 #include "matanim.h"
@@ -68,7 +69,7 @@ void level_change(void)
         triggers_update_all();
         collision_update();
         ring_fx_update_jump();
-        actors_update_kind(0xb);
+        actors_update_kind(KIND_CAMERA);
         actors_delete_level();
         actors_free_deleted();
         shield_flash_timers_update();

@@ -5,6 +5,7 @@
  * and speed scale; it takes the source's matrix (its attachment's, when it has one), tint and model scale; returns
  * it (verified). */
 #include "gib.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "actor_create.h"
 #include "gameplay.h"
@@ -57,7 +58,7 @@ Actor *actor_spawn_gibs(float scale, Actor *source, RwV3d *pos, RwV3d *velocity,
     rec->velocity.y = velocity->y;
     rec->velocity.z = velocity->z;
     rec->field_40 = 0;
-    gib = actor_create(0x3b, 0, pos, &matrix, rec, 0, 0);
+    gib = actor_create(KIND_SHRAPNEL, 0, pos, &matrix, rec, 0, 0);
     actor_change_model(gib, record.model);
     data = GIB_DATA(gib);
     data->material = model_first_material(source->anim->clump);

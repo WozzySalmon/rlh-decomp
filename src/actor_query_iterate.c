@@ -6,6 +6,7 @@
  * the viewer's forward axis (water, kind 0x18, by a segment test instead).
  * Returns 0 when the walk is done. */
 #include "actor.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "grid.h"
 #include "path.h"
@@ -120,7 +121,7 @@ Actor *actor_query_iterate(ActorQuery *query)
             if (!(query->radius < dist)) {
                 if (!use_cone || query->viewer == 0)
                     return a;
-                if (a->kind == 0x18) {
+                if (a->kind == KIND_WATER) {
                     if (water_segment_test(a, &query->centre, &endp, &hit))
                         return a;
                 } else {

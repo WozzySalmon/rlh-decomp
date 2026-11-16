@@ -4,6 +4,7 @@
  * 0x78 (word +0x20 127). Creates the gun-fire actor (kind 12, 306), holds it as the weapon (it records the
  * creature as its owner) and its type, installs creature_update and runs it (verified: the stores and calls). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "system.h"
 
 #define D(type, off) (*(type *)(data + (off)))
@@ -41,7 +42,7 @@ void creature_first_update_gun_checked(Actor *actor)
         gun_data.fire_setting = 0x78;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
-        gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+        gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         D(int, 0x74) = (int)gun;
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
         actor->update = creature_update;

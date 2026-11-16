@@ -7,6 +7,7 @@
  * it the swarm_member_update / swarm_message / swarm_member_free hooks and `c` as health, claims a swarm group
  * for the hive if it has none, adds the member to the group (up to 16), starts clip 1 and sets its state to 0. */
 #include "vermin.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "attach.h"
 #include "rand.h"
@@ -72,7 +73,7 @@ void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e)
             swarm_groups[g].owner = hive;
     }
     matrix = hive->attach ? path_point_position(hive->attach) : (RwMatrix *)&hive->right;
-    member = actor_create(8, 63, &pos, matrix, &rec, (int)hive, 0);
+    member = actor_create(KIND_VERMIN, 63, &pos, matrix, &rec, (int)hive, 0);
     actor_change_model(member, rec.model_swap);
     member->flags |= 2;
     ACTOR_HEALTH(member) = (short)rec.max_health;

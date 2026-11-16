@@ -7,6 +7,7 @@
  * damage, spawns the hit's sparks / blood, then either reacts with a hit clip (state 0x38) and rumble or, at 0 hit
  * points, starts the death (verified from the disassembly; the port's player-rules.md). */
 #include "player.h"
+#include "actor_kind.h"
 #include "joint_pose.h"
 #include "fx.h"
 #include "attach.h"
@@ -109,7 +110,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
     int joint, damage, react, clip;
 
     src = hit_source(attacker);
-    if (src->kind == 6 && src->type != 0xc)
+    if (src->kind == KIND_NPC && src->type != 0xc)
         return;
     joint = hit[2];
     if (!joint)

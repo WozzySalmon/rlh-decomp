@@ -5,6 +5,7 @@
  * ("%5.1fx") at 492, 10, the two angle readouts at 492, 25 and 492, 40, and the name of the target in the sights (string_lookup in
  * item_names) at 10, 25, in red for target kind 6 (verified from the words; roles inferred). */
 #include "hud.h"
+#include "actor_kind.h"
 #include "ui_draw.h"
 #include "screen.h"
 #include "text.h"
@@ -58,7 +59,7 @@ void hud_scope_alt_draw(void)
     text_draw_hud_string(line, 492, 40, colour, 1);
     target = scope_view.target;
     if (target != 0 && (target->flags2 & 0x40)) {
-        if (target->kind == 6)
+        if (target->kind == KIND_NPC)
             text_draw_hud_string(string_lookup(item_names, target->type), 10, 25, red, 0);
         else
             text_draw_hud_string(string_lookup(item_names, target->type), 10, 25, colour, 0);

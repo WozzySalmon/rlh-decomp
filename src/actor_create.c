@@ -6,6 +6,7 @@
  * into its kind list and the actor grid, finds its world section when none was given, sets the owner and a white
  * tint. */
 #include "pool.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "grid.h"
 #include "effect.h"
@@ -27,7 +28,7 @@ Actor *actor_create(int kind, int type, RwV3d *pos, RwMatrix *matrix, void *data
     actor_list_push((ActorList *)&kind_lists[kind], actor);
     d = ACTOR_DATA(actor);
     actor_grid_insert_new(&actor_grid, actor);
-    if (ACTOR_FIELD(d, int, 4) == -1 && kind != 0xb) {
+    if (ACTOR_FIELD(d, int, 4) == -1 && kind != KIND_CAMERA) {
         RwV3d *base = &actor->pos;
         RwV3d *up;
         RwV3d probe;
@@ -53,7 +54,7 @@ Actor *actor_create(int kind, int type, RwV3d *pos, RwMatrix *matrix, void *data
             cap = y + -1.0f;
         probe.y = cap;
         look = 1;
-        if (actor->kind == 9 || actor->kind == 0x36) {
+        if (actor->kind == KIND_DOOR || actor->kind == KIND_IRIS_DOOR) {
             if (ACTOR_FIELD(d, int, 0x38) != -1)
                 look = 0;
         }

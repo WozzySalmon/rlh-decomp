@@ -3,6 +3,7 @@
  * reply of 1.0 or more to message 57, 0.45 + 0.2 * (reply - 1.0); for any other actor the radius of its body
  * (+0x50) or, with none, its bounding radius. */
 #include "collision.h"
+#include "actor_kind.h"
 #include "screenfx.h"
 #include "creature.h"
 
@@ -10,7 +11,7 @@ float body_radius(Actor *actor)
 {
     float reply;
 
-    if (actor->kind == 5) {
+    if (actor->kind == KIND_PLAYER) {
         if (stick_frame_side > 0)
             return 0.4f;
         reply = 0.0f;

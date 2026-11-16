@@ -5,6 +5,7 @@
  * reticle's projection, then the scope, the missile view or the panels
  * (verified from the disassembly; roles inferred from the port's notes). */
 #include "hud.h"
+#include "actor_kind.h"
 #include "actor.h"
 #include "gameplay.h"
 #include "weapon.h"
@@ -23,7 +24,7 @@ void screen00_draw(void)
 {
     if (!controlled_actor)
         return;
-    if (controlled_actor->kind != 5)
+    if (controlled_actor->kind != KIND_PLAYER)
         return;
     if (update_counter - hud_reticle_frame < 2)
         hud_reticle_project();

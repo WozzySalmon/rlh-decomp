@@ -16,6 +16,7 @@
  * Not yet the original's words: 367 of its 396 differ (match_check.py, 2026-11-11), every one of them a register
  * choice or a scheduling one; the instructions and their operands are the original's. */
 #include "ui_draw.h"
+#include "actor_kind.h"
 #include "inventory_menu.h"
 #include "strings.h"
 #include "container.h"
@@ -108,7 +109,7 @@ void inv_items_draw(void)
             inv_info_draw();
         }
     }
-    if (MENU_VIEW()->page == MENU_PAGE_COMBINE && inventory_menu.part_kind[0] == 0x1c)
+    if (MENU_VIEW()->page == MENU_PAGE_COMBINE && inventory_menu.part_kind[0] == KIND_MERGE_ITEM)
         count--;
     if (count < 4)
         return;

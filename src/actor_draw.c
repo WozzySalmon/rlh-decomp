@@ -23,6 +23,7 @@
  * offsets are the words' (verified); the roles are inferred. */
 
 #include "actor.h"
+#include "actor_kind.h"
 #include "actor_update.h"
 #include "attach.h"
 #include "camera.h"
@@ -39,9 +40,6 @@
 #include "system.h"
 #include "weapon.h"
 
-#define KIND_NODE_LINE 11        /* the node lines' kind, not drawn here (inferred: the trigger list's companion) */
-#define KIND_ALPHA_26 26         /* the kinds whose draw brackets the GS ALPHA register (verified: the kind tests) */
-#define KIND_ALPHA_54 54
 
 /* Actor flags (+0x08) this function reads and writes. */
 #define ACTOR_FLAG_MODEL_FRAME 0x8u   /* give the clump's frame the matrix instead of drawing (inferred: the branch) */
@@ -127,8 +125,8 @@ void actor_draw(Actor *actor, int pass)
 
     if ((actor->flags & 0x1u) != 0)
         return;
-    if (actor->kind == KIND_NODE_LINE || actor->kind == KIND_TRIGGER_LIST)
-        return;
+    if (actor->kind == KIND_CAMERA || actor->kind == KIND_AREA)
+        return;   /* the node-line and trigger kinds are not drawn */
     if ((actor->flags2 & ACTOR2_NEVER_DRAWN) != 0)
         return;
 
@@ -240,7 +238,8 @@ void actor_draw(Actor *actor, int pass)
 
     actor_select_lights(actor);
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
-    if (actor->kind == KIND_ALPHA_26 || actor->kind == KIND_ALPHA_54) {
+    /* the Muzzle Flash and Iris Door draws bracket the GS ALPHA register and the cull mode */
+    if (actor->kind == KIND_MUZZLE_FLASH || actor->kind == KIND_IRIS_DOOR) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         gs_reg_set(1, 0);
     }
@@ -260,7 +259,7 @@ void actor_draw(Actor *actor, int pass)
         actor_fx_pipeline_restore(clump, pipeline_word);
     if ((*(unsigned int *)(kind_data + 8) & KIND_DATA_STATE_20) != 0)
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
-    if (actor->kind == KIND_ALPHA_26 || actor->kind == KIND_ALPHA_54) {
+    if (actor->kind == KIND_MUZZLE_FLASH || actor->kind == KIND_IRIS_DOOR) {
         gs_reg_set(1, 1);
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     }
@@ -273,7 +272,7 @@ tail:
     actor->flags2 |= ACTOR2_CHILDREN_DRAWN;
     for (child = actor->first_child; child != 0; child = child->next_child) {
         child->tint = actor->tint;
-        if (actor->kind == 5) {
+        if (actor->kind == KIND_PLAYER) {
             child->flags &= ~ACTOR_FLAG_NEAR;
         } else if (ghost) {
             child->flags |= ACTOR_FLAG_NEAR;

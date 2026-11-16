@@ -4,6 +4,7 @@
  * mode 2) and kind 59 (max 25, mode 2) (verified from the disassembly); the third word of each gets the kind's
  * number (verified; role open). */
 #include "actor_create.h"
+#include "actor_kind.h"
 
 void actor_kind_counts_reset(void)
 {
@@ -12,12 +13,12 @@ void actor_kind_counts_reset(void)
 
     limits = kind_limits;
     for (i = 0; i < 81; i++) {
-        if (i == 27) {
-            limits[27].mode = 2;
-            limits[27].max = 8;
-        } else if (i == 59) {
-            limits[59].mode = 2;
-            limits[59].max = 25;
+        if (i == KIND_AMMO_CARTRIDGE) {
+            limits[KIND_AMMO_CARTRIDGE].mode = 2;
+            limits[KIND_AMMO_CARTRIDGE].max = 8;
+        } else if (i == KIND_SHRAPNEL) {
+            limits[KIND_SHRAPNEL].mode = 2;
+            limits[KIND_SHRAPNEL].max = 25;
         } else {
             limits[i].mode = 1;
             limits[i].max = 400;

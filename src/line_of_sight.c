@@ -3,6 +3,7 @@
  * ends come from messages 0x7f / 0x7e, no wall between them, and no actor
  * the segment search meets. */
 #include "path.h"
+#include "actor_kind.h"
 #include "cone.h"
 #include "collision.h"
 
@@ -24,7 +25,7 @@ int line_of_sight(Actor *from, Actor *to, int a2, int a3)
         excluded = 0x540;
     if (a3 != 0)
         excluded |= 0x200;
-    if (from->kind == 7)
+    if (from->kind == KIND_CREATURE)
         excluded |= 0x800;
     segment_query_set_field_44(&query, excluded);
     segment_query_set_field_60(&query, from->flags2 & 0x800);

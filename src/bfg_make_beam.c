@@ -3,6 +3,7 @@
  * attached point's matrix when attached), from creation data filled out of the BFG's settings (damage, stun, colour,
  * width), and keeps it in the BFG's data (+0x204) (verified: disassembly; roles inferred, bfg.h). */
 #include "bfg.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "gameplay.h"
 #include "attach.h"
@@ -40,5 +41,5 @@ void bfg_make_beam(Actor *actor)
     else
         src = (BfgAlignedMatrix *)&actor->right;
     matrix = *src;
-    d->beam = actor_create(21, 0, &pos, &matrix.matrix, &data, 0, 0);
+    d->beam = actor_create(KIND_PROP, 0, &pos, &matrix.matrix, &data, 0, 0);
 }

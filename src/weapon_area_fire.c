@@ -7,6 +7,7 @@
  * alternate) rays with a bell-shaped spread leave sparks and a decal where they strike the world. Verified from the
  * disassembly; roles inferred. */
 #include "weapon.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "bolt.h"
 #include "camera_actor.h"
@@ -78,10 +79,10 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
         if (!collision_line_clear(&target, &pos))
             continue;
         blocker = actor_segment_query(huge_limit(), 0, POSITION(a), POSITION(t), &point, 56);
-        if (blocker && blocker != t && (blocker->kind == 9 || blocker->kind == 0x18 || blocker->kind == 0x44))
+        if (blocker && blocker != t && (blocker->kind == KIND_DOOR || blocker->kind == KIND_WATER || blocker->kind == KIND_INVISIBLE_DOOR))
             continue;
         dist = vu0_distance(&pos, &target);
-        if (t->kind == 0x18 && water_segment_test(t, &pos, &end, &point)) {
+        if (t->kind == KIND_WATER && water_segment_test(t, &pos, &end, &point)) {
             float strength;
 
             if (dist < inner) {

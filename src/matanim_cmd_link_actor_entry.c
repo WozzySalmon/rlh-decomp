@@ -4,6 +4,7 @@
  * Matanim loader command: links the colour entry to the light actor (kind 17) whose id word matches the value, or
  * to none; warns when the material has no entry. */
 #include "matanim.h"
+#include "actor_kind.h"
 #include "light.h"
 #include "save.h"
 #include "system.h"
@@ -26,7 +27,7 @@ void matanim_cmd_link_actor_entry(void *material, int section, float id)
         return;
     }
     for (i = 0; i < *actor_list_count; i++) {
-        if (actor_list_at(&actor_list_pool, i)->kind == 17 &&
+        if (actor_list_at(&actor_list_pool, i)->kind == KIND_LIGHT &&
             ((LightData *)((char *)actor_list_at(&actor_list_pool, i) + 0x168))->link_id == (int)id) {
             MATANIM_RECORD->rgbs[section][s->actor].light = actor_list_at(&actor_list_pool, i);
             return;

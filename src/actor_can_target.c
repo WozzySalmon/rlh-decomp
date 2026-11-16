@@ -11,6 +11,7 @@
  * `flags` (verified from the disassembly): 4 skips the height test, 0x10
  * skips a target whose flags2 bit 12 is set, 0x20 skips type 0x19. */
 #include "path.h"
+#include "actor_kind.h"
 #include "cone.h"
 #include "world.h"
 #include "system.h"
@@ -66,7 +67,7 @@ int actor_can_target(float max_distance, Actor *self, Actor *target, float *dist
     if (section != -1) {
         seen = SECTION_FLAGS(section);
         if (!seen) {
-            if (self->kind == 9 || self->kind == 0x36) {
+            if (self->kind == KIND_DOOR || self->kind == KIND_IRIS_DOOR) {
                 seen = SECTION_FLAGS(OFS(data, int, 0x38));
                 if (!seen) {
                     section = OFS(data, int, 0x54);
@@ -84,7 +85,7 @@ int actor_can_target(float max_distance, Actor *self, Actor *target, float *dist
     if (!seen)
         return 0;
     ok = 1;
-    if (target->kind == 7)
+    if (target->kind == KIND_CREATURE)
         ok = trigger_get(OFS(target, int, 0x208));
     if (ok) {
         if (!(flags & 4)) {

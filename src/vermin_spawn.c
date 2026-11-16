@@ -11,6 +11,7 @@
  * creature's model scale (1 when that is not above 1e-6), and the orbit / dying / message hooks
  * (verified from the disassembly). */
 #include "vermin.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "attach.h"
 #include "rand.h"
@@ -117,7 +118,7 @@ void vermin_spawn(Actor *creature)
         matrix = path_point_position(creature->attach);
     else
         matrix = (RwMatrix *)&creature->right;
-    *slot = actor_create(8, 0x3b, &pos, matrix, &block, (int)creature, 0);
+    *slot = actor_create(KIND_VERMIN, 0x3b, &pos, matrix, &block, (int)creature, 0);
     model = block.model_swap;
     (*slot)->flags |= 2;
     actor_change_model(*slot, model);

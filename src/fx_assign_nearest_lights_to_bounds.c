@@ -5,6 +5,7 @@
  * and the slot walk are verified from the words; the union of the search's vector with the clearing colour is the
  * original's (both live at sp+0xa0). */
 #include "light.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "renderware.h"
 #include "actor_update.h"
@@ -64,7 +65,7 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
         near[i].score = 0.0f;
     }
     actor_query_init_ret(&query, 0, &centre, radius, 0.0f);
-    actor_query_set_kind(&query, 17);
+    actor_query_set_kind(&query, KIND_LIGHT);
     while ((cand = actor_query_iterate(&query)) != 0) {
         data = (LightData *)(ACTOR_DATA(cand));
         skip = (LitSkip *)((char *)data + 0x88);
@@ -82,7 +83,7 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
         lit = (data->flags & 1) != 1;
         if (lit)
             continue;
-        if (skip->kinds[3] == 0x30)
+        if (skip->kinds[3] == KIND_BIOGROWTH)
             lit = 1;
         if (lit)
             continue;

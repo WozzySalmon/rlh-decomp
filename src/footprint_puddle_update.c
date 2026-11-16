@@ -5,6 +5,7 @@
  * their vertex colours scaled by their age. A puddle that is dry (wetness at or under 0.004) and has no live print
  * left deletes itself (verified from the disassembly). */
 #include "footprint.h"
+#include "actor_kind.h"
 #include "actor_update.h"
 #include "container.h"
 #include "gameplay.h"
@@ -14,7 +15,7 @@
 void footprint_puddle_update(Actor *puddle)
 {
     int remove = 0;
-    int kinds[3] = { 5, 6, 7 };
+    int kinds[3] = { KIND_PLAYER, KIND_NPC, KIND_CREATURE };
     int i, k, j;
 
     PUDDLE_WETNESS(puddle) = PUDDLE_WETNESS(puddle) - PUDDLE_DECAY(puddle);

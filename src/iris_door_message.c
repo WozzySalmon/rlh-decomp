@@ -10,6 +10,7 @@
  * 9 locks or unlocks; 0x51 answers whether it can be opened by hand; 0x59
  * sets the state; 0x69 unlocks it; 0x7e and 0x84 hand out values. */
 #include "iris_door.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 #include "screen.h"
 #include "inventory.h"
@@ -51,7 +52,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
     case 0x51: {
         int can = 0;
         if (d->requested != DOOR_OPEN && !d->automatic)
-            can = sender->kind != 7;
+            can = sender->kind != KIND_CREATURE;
         out[0] = can;
         break;
     }

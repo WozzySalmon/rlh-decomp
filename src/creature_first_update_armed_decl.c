@@ -8,6 +8,7 @@
  * gun_damage_scale and the type's damage factor, held as the weapon. It then installs creature_update as its
  * update hook and runs it. */
 #include "creature_update.h"
+#include "actor_kind.h"
 
 #define D(type, off) (*(type *)(data + (off)))
 
@@ -54,7 +55,7 @@ void creature_first_update_armed_decl(Actor *actor)
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach)
                                            : (RwV3d *)((char *)creature + 0x60));
-        gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+        gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         D(int, 0x74) = (int)gun;
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
         D(int, 0x6c) = ((Actor *)D(int, 0x74))->type;

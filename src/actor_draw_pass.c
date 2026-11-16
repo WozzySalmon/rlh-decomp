@@ -18,6 +18,7 @@
  * two uses here. */
 
 #include "actor.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "anim.h"
 #include "bolt.h"
@@ -45,10 +46,6 @@
 /* The kind data's word at +8: bit 2 asks for the atomics to be instanced before the draw (inferred from its clear here). */
 #define KIND_DATA_INSTANCE 0x4u
 
-#define KIND_PLAYER 5       /* the controlled actor is left out of pass 1 (verified: the kind test there) */
-#define KIND_DOOR 9         /* doors and door-like actors also test their other sections (verified: the kind tests) */
-#define KIND_DOOR_LIKE 0x36
-#define KIND_GIB 0x3b       /* its first material gets the stored material's texture before the draw (verified) */
 
 /* A world section's flags that make it visible: needed or drawn (world.h). */
 #define SECTION_VISIBLE_FLAGS (SECTION_NEEDED | SECTION_DRAWN)
@@ -127,7 +124,7 @@ void actor_draw_pass(int pass)
                 goto next;
             if (section_visible(ACTOR_WORLD_SECTION(a)))
                 goto visible;
-            if (a->kind == KIND_DOOR || a->kind == KIND_DOOR_LIKE) {
+            if (a->kind == KIND_DOOR || a->kind == KIND_IRIS_DOOR) {
                 /* the door's own section (actor +0x1a0) and its two other section indices (open: +0x1bc, +0x1c0) */
                 if (section_visible(*(int *)(d + 0x38)))
                     goto visible;
@@ -148,7 +145,7 @@ void actor_draw_pass(int pass)
         }
         if (pass == 3)
             gs_reg_set(2, ((unsigned int)(fade * 128.1f) << 24) | 0x21);
-        if (a->kind == KIND_GIB)
+        if (a->kind == KIND_SHRAPNEL)
             RpMaterialSetTexture(model_first_material(a->anim->clump), *(void **)GIB_DATA(a)->material);
         actor_draw(a, pass);
         if (pass == 3 || (pass == 1 && (a->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {

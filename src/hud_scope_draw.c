@@ -17,6 +17,7 @@
  * the dot product with the first vector, times 10, capped at 1, negative when the dot product with the second is), the lamp is on when
  * the target is kind 6; with none the gauge gets 1000 (verified from the words; roles inferred). */
 #include "hud.h"
+#include "actor_kind.h"
 #include "ui_draw.h"
 #include "screen.h"
 #include "text.h"
@@ -100,7 +101,7 @@ void hud_scope_draw(void)
     text_draw_hud_string(line, 477, 35, colour, 1);
     target = scope_view.target;
     if (target != 0 && (target->flags2 & 0x40)) {
-        if (target->kind == 6)
+        if (target->kind == KIND_NPC)
             text_draw_hud_string(string_lookup(item_names, target->type), 25, 35, red, 0);
         else
             text_draw_hud_string(string_lookup(item_names, target->type), 25, 35, colour, 0);
@@ -164,7 +165,7 @@ void hud_scope_draw(void)
         if (side_dot < 0.0f)
             offset = -offset;
         scope_offset_gauge(offset);
-        scope_centre_lamp(scope_view.target->kind == 6, offset);
+        scope_centre_lamp(scope_view.target->kind == KIND_NPC, offset);
     } else {
         offset = 1000.0f;
         scope_offset_gauge(offset);

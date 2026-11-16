@@ -8,6 +8,7 @@
  * from a point just above/below it when this one has none), clears its
  * flag 8 and syncs this entity's body. */
 #include "scriptent.h"
+#include "actor_kind.h"
 #include "system.h"
 #include "screen.h"
 
@@ -44,7 +45,7 @@ void actor_move_fire(Actor *actor)
 
     if (OFS(d, int, 4) != -1) {
         OFS(td, int, 4) = OFS(d, int, 4);
-    } else if (ACTOR_KIND(actor) != 0xb) {
+    } else if (ACTOR_KIND(actor) != KIND_CAMERA) {
         p = target->attach ? actor_target_position(target->attach) : &target->pos;
         probe.x = p->x;
         y = p->y;
@@ -53,7 +54,7 @@ void actor_move_fire(Actor *actor)
         r = target->attach ? (float *)path_point_position(target->attach) : (float *)&target->right;
         probe.y = y + ((r[5] >= 0.0f) ? 1.0f : -1.0f);   /* a point one unit along the target's up axis */
         ok = 1;
-        if (ACTOR_KIND(target) == 9 || ACTOR_KIND(target) == 0x36)
+        if (ACTOR_KIND(target) == KIND_DOOR || ACTOR_KIND(target) == KIND_IRIS_DOOR)
             if (OFS(td, int, 0x38) != -1)
                 ok = 0;
         if (ok)

@@ -4,6 +4,7 @@
  * Sends a message to every actor of one kind; kind 0x51 means every kind from 0x50 down to 0 (the triggers go in
  * before kind 10's actors) and then the node lines. Returns how many actors got it. */
 #include "actor_update.h"
+#include "actor_kind.h"
 
 int send_to_kind(Actor *source, int message, int data, int kind, void *reply)
 {

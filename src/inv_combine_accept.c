@@ -10,6 +10,7 @@
  * reaches the same fail block, the words are the original's but for the two registers holding the weapon flag and
  * the menu base. 8 words differ. */
 #include "inventory_menu.h"
+#include "actor_kind.h"
 #include "rand.h"
 #include "sound.h"
 
@@ -23,7 +24,7 @@ int inv_combine_accept(void)
 
     if (inventory_menu.part_count < 2)
         return 0;
-    if (inventory_menu.part_kind[0] == 0x1c)
+    if (inventory_menu.part_kind[0] == KIND_MERGE_ITEM)
         first = inventory_item_at(inventory_menu.part_index[0]);
     else {
         is_weapon = 1;

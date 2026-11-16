@@ -8,6 +8,7 @@
  * prints. Returns 0 when the creature's kind has no print effect. Every trail
  * the search passes without a match has in_use cleared, the match has it set. */
 #include "footprint.h"
+#include "actor_kind.h"
 #include "level.h"
 
 FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
@@ -22,7 +23,7 @@ FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
     /* nudge: the counter is read in the branch's delay slot, in $3 (v1): unpinned, 4 words differ */
     register unsigned int now asm("$3");
 
-    if (creature->kind != 5 && creature->type != 3 && creature->type != 0x19 && creature->type != 0x1a)
+    if (creature->kind != KIND_PLAYER && creature->type != 3 && creature->type != 0x19 && creature->type != 0x1a)
         return 0;
 
     i = 0;
@@ -61,7 +62,7 @@ next:
         found->colour_g = *(unsigned char *)(d + 0x15);
         found->colour_b = *(unsigned char *)(d + 0x16);
         found->colour_a = *(unsigned char *)(d + 0x18);
-        if (creature->kind == 5)
+        if (creature->kind == KIND_PLAYER)
             found->print_effect = footprint_effect_player;
         else if (creature->type == 3)
             found->print_effect = footprint_effect_type3;

@@ -8,6 +8,7 @@
  * actors of kind 0x4f (the first at kind_lists[0x4f], then Actor.next_of_kind) as its targets, at most 16: each goes into
  * range_targets with its second word 0, range_target_count counts them, and each target's owner (+0xa0) is the range. */
 #include "gameplay.h"
+#include "actor_kind.h"
 
 void shooting_range_init(Actor *range)
 {
@@ -16,7 +17,7 @@ void shooting_range_init(Actor *range)
 
     ACTOR_STATE(range) = 0;
     i = 0;
-    target = kind_lists[0x4f].first;
+    target = kind_lists[KIND_HOLO_TARGET].first;
     range_target_count = 0;
     while (target && i < 16) {
         range_targets[i].actor = target;

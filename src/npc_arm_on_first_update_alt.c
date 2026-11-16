@@ -2,6 +2,7 @@
  * The same for the second armed kind (verified: disassembly, roles inferred): damage 5, fire setting 119, scale word 0.5; the gun's
  * owner is not set. */
 #include "npc.h"
+#include "actor_kind.h"
 #include "creature.h"
 #include "actor_create.h"
 #include "attach.h"
@@ -32,7 +33,7 @@ void npc_arm_on_first_update_alt(Actor *actor)
         data.fire_setting = 119;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : (RwV3d *)((char *)actor + 0x60));
-        gun = actor_create(12, 306, pos, at, &data, (int)actor, 0);
+        gun = actor_create(KIND_WEAPON, 306, pos, at, &data, (int)actor, 0);
         *(Actor **)(d + 0x74) = gun;
         actor->update = npc_update;
         *(int *)(d + 0x6c) = gun->type;

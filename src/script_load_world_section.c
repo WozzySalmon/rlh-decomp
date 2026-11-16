@@ -3,6 +3,7 @@
  * (+0x16c) from `previous` to `section` (verified from the words and the port's note; the name's meaning is the
  * export's, inferred). */
 #include "script_actions.h"
+#include "actor_kind.h"
 
 void script_load_world_section(int section, int previous)
 {
@@ -11,7 +12,7 @@ void script_load_world_section(int section, int previous)
     int *record;
 
     for (kind = 0; kind < 81; kind++) {
-        if (kind != 9 && kind != 0x36) {
+        if (kind != KIND_DOOR && kind != KIND_IRIS_DOOR) {
             for (actor = kind_lists[kind].first; actor; actor = actor->next_of_kind) {
                 record = (int *)(ACTOR_DATA(actor));
                 if (record[1] == previous)

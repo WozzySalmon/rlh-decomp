@@ -2,6 +2,7 @@
  * kind-7 actor): if its body's radius reaches the door's plane and it moved across it since its last position,
  * puts it at the bounce point (inferred). */
 #include "iris_door.h"
+#include "actor_kind.h"
 #include "system.h"
 #include "maths.h"
 #include "water.h"
@@ -20,7 +21,7 @@ void iris_door_contact(Actor *door, Actor *other)
     if (d->requested == DOOR_OPEN) {
         if (*(int *)&d->spawn_pos.y == 0)   /* word 29 (open) */
             return;
-        if (other->kind == 7)
+        if (other->kind == KIND_CREATURE)
             return;
     }
     other_pos = other->attach ? actor_target_position(other->attach) : &other->pos;

@@ -6,14 +6,12 @@
 #include "attach.h"   /* path_point_position */
 #include "rlh.h"
 #include "actor.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 
 /* Every actor of a kind is on a list (kind_lists in actor.h; the kinds run 0 to 0x50). */
 /* The actor made for each declaration of the level (verified: actor_by_decl_index). */
 extern Actor *decl_actors[] AT(0x41eb60);
-
-#define KIND_ALL 0x51   /* send_to_kind: every kind, the triggers and the node lines (verified) */
-#define KIND_TRIGGER_LIST 10   /* send_to_kind sends to the triggers after the actors of this kind (verified) */
 
 /* The fade data of kinds 5 to 7 (player, NPC, creature), from actor +0x168. */
 typedef struct ActorFadeData {

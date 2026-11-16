@@ -4,6 +4,7 @@
  * and sends each message 33 with its share of the rate in data +0x1c (points a second): update_counter % 30 spreads the
  * rate over the 30 frames of a second, giving the difference of the whole points reached at this frame and the one before. */
 #include "gameplay.h"
+#include "actor_kind.h"
 #include "actor_update.h"
 #include "screen.h"
 
@@ -24,7 +25,7 @@ void shield_recharge_update(Actor *actor)
     position.y = p->y;
     position.z = p->z;
     actor_query_init_ret(&query, (int)actor, &position, *(float *)(d + 0x20), 0.0f);
-    actor_query_set_kind(&query, 57);
+    actor_query_set_kind(&query, KIND_SHIELD);
     while ((other = actor_query_iterate(&query)) != 0) {
         frame = update_counter % 30;
         if (frame > 0) {

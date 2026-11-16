@@ -6,6 +6,7 @@
  * and fills the shot projectile record (0x411720) from the BFG's shot settings; its lifetime uses the dart's range
  * and speed (verified: disassembly; roles inferred, bfg.h). */
 #include "bfg.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "gameplay.h"
 #include "attach.h"
@@ -45,7 +46,7 @@ void bfg_make_shot_gun(Actor *actor)
     else
         src = (BfgAlignedMatrix *)&actor->right;
     matrix = *src;
-    d->shot_gun = actor_create(12, 0, &pos, &matrix.matrix, &data, 0, 0);
+    d->shot_gun = actor_create(KIND_WEAPON, 0, &pos, &matrix.matrix, &data, 0, 0);
     bfg_shot_record.model = 0;
     bfg_shot_record.word_31 = 0;
     bfg_shot_record.damage = d->shot_damage;

@@ -3,6 +3,7 @@
  * knock-down or light-hit clip, the death (boss bar, gibs, model swap,
  * dead state) and last the turn on a player or NPC that hit it. */
 #include "creature.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "fx.h"
 #include "item.h"
@@ -148,7 +149,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
 
     /* The blame: the source when it is a player or NPC (kinds 5-7), else
      * the actor it is attached to, else its owner, else the source. */
-    if ((unsigned int)(source->kind - 5) < 3) {
+    if ((unsigned int)(source->kind - KIND_PLAYER) < 3) {
         blame = source;
     } else {
         blame = 0;
@@ -291,12 +292,12 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         RwV3d hitter, body_point;
 
         hitter = *position_of(source);
-        if (source->kind == 12) {
+        if (source->kind == KIND_WEAPON) {
             reach = ACTOR_FIELD(source, float, 0x1a0);
             actor_joint_world_position(source, 2, &hitter);
         } else {
             reach = 3.0f;
-            if (source->kind == 19)
+            if (source->kind == KIND_AMMO)
                 reach = ACTOR_FIELD(source, float, 0x198);
         }
         actor_body_point_at_height(&body_point, (Actor *)creature, &hitter);
@@ -395,7 +396,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                         count = 10;
                     p = position_of(source);
                     scratch = *p;
-                    if (source->kind == 19) {
+                    if (source->kind == KIND_AMMO) {
                         if (0.0f < ACTOR_FIELD(source, float, 0x194))
                             far_range = ACTOR_FIELD(source, float, 0x194);
                         if (0.0f < ACTOR_FIELD(source, float, 0x198))
@@ -494,7 +495,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
             not_busy = st != 0x13;
         if (hit->type == 15)
             wanted = creature->type == 0x19;
-        if ((unsigned int)(blame->kind - 5) < 2 && (not_busy || wanted) && creature->health > 0) {
+        if ((unsigned int)(blame->kind - KIND_PLAYER) < 2 && (not_busy || wanted) && creature->health > 0) {
             keep = (st & 0x8000000) != 0 || st == STATE_SIDE_HIT;
             creature_attack_target(creature, blame);
             if (keep) {
@@ -511,7 +512,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         if (st == STATE_ALERT || st == 0x13) {
             if (creature->target == 0)
                 creature->state = 0xd;
-            else if (creature->target->kind != 5)
+            else if (creature->target->kind != KIND_PLAYER)
                 creature->target = blame;
         }
     }

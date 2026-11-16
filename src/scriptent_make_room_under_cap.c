@@ -8,6 +8,7 @@
  * the roles are inferred). Its first argument to the far-list functions is the address of a 16-byte stack local that
  * they ignore (verified: they never read a0). */
 #include "scriptent.h"
+#include "actor_kind.h"
 #include "world.h"
 
 OWN(0x40f53c, int creature_spawned_count);   /* creature.h names it */
@@ -21,7 +22,7 @@ int scriptent_make_room_under_cap(void)
     char ok;   /* a char: as an int the test is normalised again before the return (decomp-permuter, 2026-11-10) */
 
     scriptent_far_list_reset(scratch);
-    for (creature = kind_lists[7].first; creature; creature = creature->next_of_kind) {
+    for (creature = kind_lists[KIND_CREATURE].first; creature; creature = creature->next_of_kind) {
         if (!(creature_spawned_count + spawn_list_length > (creature_cap - 4 > 3 ? creature_cap - 4 : 4)))
             return 1;
         data = ACTOR_DATA(creature);

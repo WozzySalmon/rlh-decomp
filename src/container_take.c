@@ -2,6 +2,7 @@
  * one-at-a-time mode, noting them in the receipt), shows the receipt, sets/clears its output triggers, tells
  * the receiver (message 0x42) once, and sets the container's state (re-armed, closed for good, or re-opening). */
 #include "container.h"
+#include "actor_kind.h"
 
 void container_take(Actor *container, Actor *taker)
 {
@@ -17,7 +18,7 @@ void container_take(Actor *container, Actor *taker)
         ContainerItem *item = &d->items[i];
         int type = item->type;
 
-        if (type == 0 || controlled_actor->kind != 5)
+        if (type == 0 || controlled_actor->kind != KIND_PLAYER)
             continue;
         if (!d->one_at_a_time) {
             n = 0;

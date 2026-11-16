@@ -12,6 +12,7 @@
  * listener's matrix). Cases the export names nowhere are written here too
  * (verified from the disassembly, jump table 0x3f64a0). */
 #include "npc.h"
+#include "actor_kind.h"
 #include "trigger.h"
 #include "screen.h"
 #include "collision.h"
@@ -56,7 +57,7 @@ void npc_update(Actor *actor)
         actor->flags2 |= 0x800000;
     }
     if (actor == controlled_actor) {
-        Npc *player = (Npc *)actor_of_kind_type(5, 1);
+        Npc *player = (Npc *)actor_of_kind_type(KIND_PLAYER, 1);
 
         if (player->health <= 0)
             actor_give_control(actor, 0);

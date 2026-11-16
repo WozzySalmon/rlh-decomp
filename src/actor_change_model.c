@@ -6,13 +6,13 @@
  * instance, asks the actor (message 0x75) about the group's scale, makes the new instance and
  * root matrix, then sizes the actor or makes its body. */
 #include "attach.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 #include "system.h"
 #include "actor_create.h"
 
 
 #define ACTOR_FLAGS_LIVE 0xf0000000u   /* the flags the original tests before making a body (meaning open) */
-#define KIND_MODEL_KEEP 0x44   /* with model 0 this kind keeps its flags (open) */
 
 /* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original. */
 typedef struct AlignedMatrix {
@@ -48,7 +48,7 @@ void actor_change_model(Actor *actor, int model)
         actor->model_scale = 0;
 
     if (model == 0) {
-        if (actor->kind != KIND_MODEL_KEEP)
+        if (actor->kind != KIND_INVISIBLE_DOOR)
             actor->flags &= 0xfffffff;
     } else {
         actor->anim->clump = anim_model_instance(actor->anim, actor->model, actor->class_flags);

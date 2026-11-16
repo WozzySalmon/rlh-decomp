@@ -5,6 +5,7 @@
  * immovable side keeps a slide direction instead). Flags below are
  * inferred from the code and the port's collision-research.md. */
 #include "collision.h"
+#include "actor_kind.h"
 #include "system.h"
 #include "gameplay.h"
 
@@ -14,10 +15,6 @@
 #define STATIC_MASS     999.0f
 #define MOVE_MIN        1e-6         /* double, verified */
 #define SLIDE_UPDATES   10
-#define KIND_PLAYER     5
-#define KIND_DOOR       9
-#define KIND_PROP       21
-#define KIND_CREATURE   7
 #define TYPE_RIDER      102
 #define TYPE_RIDER_TOO  103
 #define TYPE_PROP_MOVER 25

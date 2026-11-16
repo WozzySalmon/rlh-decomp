@@ -5,13 +5,14 @@
  * No / Yes choice; Cross accepts on Yes, returns to the weapons (first part a weapon) or items page on No; Square makes a kind 0x1c centre
  * the second part (choice No); Triangle returns. Returns 0. Verified from the disassembly. */
 #include "inventory_menu.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 
 int inv_combine_input(void)
 {
     Weapon *current = inventory_item_at(inventory_menu.item_index);
     int count = inventory_count();
-    int n = inventory_menu.part_kind[0] == 0x1c ? count - 1 : count;   /* the entries a move can reach */
+    int n = inventory_menu.part_kind[0] == KIND_MERGE_ITEM ? count - 1 : count;   /* the entries a move can reach */
 
     if (pad_pressed != 0 && (combine_limit_reached != 0 || combine_merge_failed != 0)) {
         combine_limit_reached = 0;
@@ -30,7 +31,7 @@ int inv_combine_input(void)
 
         if (!(next < count) && n >= 4)
             next = 0;
-        if (next == inventory_menu.part_index[0] && inventory_menu.part_kind[0] == 0x1c)
+        if (next == inventory_menu.part_index[0] && inventory_menu.part_kind[0] == KIND_MERGE_ITEM)
             next++;
         if (!(next < count) && n >= 4)
             next = 0;
@@ -50,7 +51,7 @@ int inv_combine_input(void)
 
         if (next < 0 && n >= 4)
             next = count - 1;
-        if (next == inventory_menu.part_index[0] && inventory_menu.part_kind[0] == 0x1c)
+        if (next == inventory_menu.part_index[0] && inventory_menu.part_kind[0] == KIND_MERGE_ITEM)
             next--;
         if (next < 0 && n >= 4)
             next = count - 1;
@@ -83,7 +84,7 @@ int inv_combine_input(void)
         if (MENU_VIEW()->choice == 1) {
             inv_combine_accept();
         } else if (MENU_VIEW()->choice == 0) {
-            if (inventory_menu.part_kind[0] == 0xc) {
+            if (inventory_menu.part_kind[0] == KIND_WEAPON) {
                 inventory_cursor_reset();
                 MENU_VIEW()->page = MENU_PAGE_WEAPONS;
             } else {
@@ -94,7 +95,7 @@ int inv_combine_input(void)
         }
     }
     if (pad_pressed & 0x80) {
-        if (current->actor.kind == 0x1c) {
+        if (current->actor.kind == KIND_MERGE_ITEM) {
             MenuView *view = MENU_VIEW();
 
             inventory_menu.part_kind[1] = current->actor.kind;
@@ -105,7 +106,7 @@ int inv_combine_input(void)
         ui_sound_play(0x157);
     }
     if (pad_pressed & 0x10) {
-        if (inventory_menu.part_kind[0] == 0xc) {
+        if (inventory_menu.part_kind[0] == KIND_WEAPON) {
             inventory_cursor_reset();
             MENU_VIEW()->page = MENU_PAGE_WEAPONS;
         } else {

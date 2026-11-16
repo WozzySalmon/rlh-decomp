@@ -14,6 +14,7 @@
 #include "automap.h"
 #include "scriptent.h"
 #include "actor.h"
+#include "actor_kind.h"
 #include "anim.h"
 #include "cone.h"
 
@@ -117,7 +118,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
             out[0] = 0;
         } else if (sender == 0) {
             out[0] = 0;
-        } else if ((unsigned int)(sender->kind - 5) < 2) {
+        } else if ((unsigned int)(sender->kind - KIND_PLAYER) < 2) {
             out[0] = 0;
         } else if (sender->type == 0x1c) {
             out[0] = 0;

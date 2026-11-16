@@ -18,6 +18,7 @@
  *   0x7a / 0x7c answers; 0x7d raises a limit; 0x7e the muzzle position.
  * Everything else goes to item_message. */
 #include "weapon.h"
+#include "actor_kind.h"
 #include "ammo.h"
 #include "attach.h"
 #include "item.h"
@@ -118,7 +119,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                     locked = hit_actor;
                     if (hit_actor) {
                         weapon_lock_on(w, hit_actor, alt, &end, 0);
-                    } else if (target->kind != 0x4f && target->field_110 == 1) {
+                    } else if (target->kind != KIND_HOLO_TARGET && target->field_110 == 1) {
                         end = start;
                         weapon_lock_on(w, target, alt, &end, 0);
                         hit_actor = target;

@@ -7,6 +7,7 @@
  * input, the automap's exploration and the banner panel, and pushes the continue screen 0x23 when the player
  * reaches state 0x15 or a game over was requested (verified; frontend-rules.md). */
 #include "screen.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 #include "automap.h"
 #include "camera_actor.h"
@@ -38,7 +39,7 @@ void death_push(void)
     if (!player)
         return;
     if (!game_over_flag
-        && screen_top != 0x23 && player->kind == 5 && ACTOR_STATE(player) == 0x15) {
+        && screen_top != 0x23 && player->kind == KIND_PLAYER && ACTOR_STATE(player) == 0x15) {
         game_over_set(1, 0, -1);
         screen_push_enter(0x23, 1);
     } else if (game_over_flag && screen_top != 0x23 && screen_top != 0x3f) {

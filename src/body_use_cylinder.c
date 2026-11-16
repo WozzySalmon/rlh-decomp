@@ -6,6 +6,7 @@
  * the actor for the init callback: the compiler makes one load of the two, but the second use gets its own
  * register, the original's `daddu` copy (inferred from the words). */
 #include "collision.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 
 void body_use_cylinder(Actor *actor)
@@ -19,7 +20,7 @@ void body_use_cylinder(Actor *actor)
     body->init_cb = body_place_from_actor;
     body->in_contact_list = 1;
     body->sweep_enabled = 1;
-    if (kind == 5)
+    if (kind == KIND_PLAYER)
         body->sweep_flag = (int)body_ground_probe;
     else
         body->sweep_flag = 0;

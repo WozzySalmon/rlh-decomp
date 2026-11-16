@@ -5,6 +5,7 @@
  * projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to
  * it, 0 when the list is empty (verified from the words; the kind's role is open). */
 #include "ammo.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "maths.h"
 
@@ -35,7 +36,7 @@ void weapon_nearest_target(Actor *ammo)
     r = &((Ammo *)ammo)->r;
     best = 0;
     best_dist = 1e37f;
-    cand = kind_lists[0x4b].first;
+    cand = kind_lists[KIND_BOGUSACTOR_4B].first;
     if (cand != 0) {
         pa = v;
         pb = v + 4;

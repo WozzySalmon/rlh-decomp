@@ -2,6 +2,7 @@
  * buttons, the health item, the reload button, the chase run, then by state the dodge / stun / fire / aim paths,
  * the use buttons and the weapon switch (verified from the disassembly; the port's player-rules.md). */
 #include "player.h"
+#include "actor_kind.h"
 #include "screen.h"
 #include "screenfx.h"
 #include "chase.h"
@@ -182,8 +183,8 @@ void player_aim_and_fire(Player *p, int flags)
         } else if (flags & 0x10000000) {
             use_broadcast(actor, 0x2c);
             actor_send_in_radius(actor, 5, 0, 0, 2.5f);
-            send_to_kind_in_radius(actor, 0x2c, 0, 6, 0, 1.5f);
-            send_to_kind_in_radius(actor, 0x2c, 0, 7, 0, 1.5f);
+            send_to_kind_in_radius(actor, 0x2c, 0, KIND_NPC, 0, 1.5f);
+            send_to_kind_in_radius(actor, 0x2c, 0, KIND_CREATURE, 0, 1.5f);
         } else if ((flags & 0x80000) && p->state == 1) {
             use_broadcast(actor, 0x2d);
         }

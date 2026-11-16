@@ -6,6 +6,7 @@
  * should open it: for an automatic door (word 16) any non-player, else
  * any actor of kind 7. 0 when the reach is not positive. */
 #include "iris_door.h"
+#include "actor_kind.h"
 
 int iris_door_someone_near(Actor *actor)
 {
@@ -24,7 +25,7 @@ int iris_door_someone_near(Actor *actor)
     actor_query_init_ret(&query, (int)actor, &centre, d->reach, 0.0f);
     actor_query_set_filter(&query, QUERY_CHARACTERS);
     while ((candidate = actor_query_iterate(&query)) != 0) {
-        if ((d->automatic && candidate->kind != DOOR_KIND_PLAYER) || candidate->kind == 7)
+        if ((d->automatic && candidate->kind != DOOR_KIND_PLAYER) || candidate->kind == KIND_CREATURE)
             return 1;
     }
     return 0;

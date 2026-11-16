@@ -6,6 +6,7 @@
  * that finish a walk set state 0xd (idle). Labels: verified from the
  * disassembly unless marked. */
 #include "script.h"
+#include "actor_kind.h"
 #include "sound.h"
 #include "creature_update.h"
 #include "anim.h"
@@ -346,7 +347,7 @@ void creature_update(Actor *actor)
         if (!actor_clip_done(actor))
             return;
         if (actor->owner) {
-            if (actor->owner->kind == 3 && *(Actor **)((char *)actor->owner + 0x1d8) == actor)
+            if (actor->owner->kind == KIND_SCOUT_SPAWNER && *(Actor **)((char *)actor->owner + 0x1d8) == actor)
                 creature_place_pods(actor->owner);
         }
         ai = creature_ai_record(c->type, c->anim->group);

@@ -3,6 +3,7 @@
  * sound source (raised 0.5) is blocked by the level or by a door (the kind-9
  * actors); if so it zeroes *volume and returns 1. */
 #include "sound.h"
+#include "actor_kind.h"
 #include "actor.h"
 #include "collision.h"
 
@@ -21,7 +22,7 @@ int level_sound_occluded(RwV3d *listener, RwV3d *source, float *volume)
         *volume = 0.0f;
         return 1;
     }
-    for (door = kind_lists[9].first; door; door = door->next_of_kind) {
+    for (door = kind_lists[KIND_DOOR].first; door; door = door->next_of_kind) {
         if (collision_segment_box_entry(door, &from, &to, &hit) != 0.0f) {
             *volume = 0.0f;
             return 1;

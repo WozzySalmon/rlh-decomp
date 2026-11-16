@@ -6,6 +6,7 @@
  * then, with an effect id in death_effect, starts that effect (the fade
  * rate doubled), else spawns an explosion half a unit below it. */
 #include "creature.h"
+#include "actor_kind.h"
 #include "maths.h"
 #include "collision.h"
 
@@ -62,7 +63,7 @@ void creature_self_destruct(Creature *creature)
     L.data.word_20 = 0.1f;
     L.data.word_28 = 1.0f;
     L.data.word_30 = 1.0f;
-    blast = actor_create(0x19, 99, &L.pos, &L.matrix, &L.data, 0, 0);
+    blast = actor_create(KIND_FOOTPRINT_PUDDLE, 99, &L.pos, &L.matrix, &L.data, 0, 0);
     fade = (DeadFade *)creature->partner;
     radius = ACTOR_FIELD(creature, float, 0x130);
     fade->depth = height;

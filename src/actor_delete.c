@@ -3,13 +3,14 @@
  * Marks an actor deleted (flag 1) the first time and runs its destroy hook; first takes one off the
  * busy count (inferred) of the kind-1 spawner at +0x178. */
 #include "actor_create.h"
+#include "actor_kind.h"
 #include "spawner.h"
 
 void actor_delete(Actor *actor)
 {
     Actor *spawner = SPAWNED_BY(actor);   /* the spawn that made it (inferred) */
 
-    if (spawner != 0 && spawner->kind == 1) {
+    if (spawner != 0 && spawner->kind == KIND_ACTOR_SPAWN) {
         ActorSpawnData *d = ACTOR_SPAWN_DATA(spawner);
         d->busy = d->busy - 1;
     }

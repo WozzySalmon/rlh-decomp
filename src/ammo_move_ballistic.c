@@ -8,6 +8,7 @@
  *     and keeps flying from the hit point; without them its life ends there.
  * Verified from the disassembly; roles inferred. */
 #include "ammo.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "collision.h"
 #include "gameplay.h"
@@ -62,7 +63,7 @@ void ammo_move_ballistic(Actor *a)
     S[0].v = S[5].v;
     if (!(r->flags & 0x100))
         actor_spin_x(a, (int)(AMMO_SPIN(r) * 2048.0f / 360.0f));
-    owner_is_kind7 = a->owner && a->owner->kind == 7;
+    owner_is_kind7 = a->owner && a->owner->kind == KIND_CREATURE;
     flag = owner_is_kind7 || !scope_view_active;
     if (!weapon_trace(a, &S[1].v, &S[2].v, (int *)&S[9], &S[3].v, &S[4].v, 0, flag)) {
         Actor *child;
@@ -93,7 +94,7 @@ void ammo_move_ballistic(Actor *a)
     } else {
         int kind = hit->kind;
 
-        if (kind == 0x18 || kind == 7 || (owner_is_kind7 && (kind == 5 || kind == 6))) {
+        if (kind == KIND_WATER || kind == KIND_CREATURE || (owner_is_kind7 && (kind == KIND_PLAYER || kind == KIND_NPC))) {
             AMMO_TARGET(a) = hit;
             r->life_frames = 0;
             return;

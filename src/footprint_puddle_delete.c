@@ -4,6 +4,7 @@
  * Clears every footprint trail tied to the puddle, and the wet-feet flag of
  * the creature (kind 5, 6 or 7) that owned it. */
 #include "footprint.h"
+#include "actor_kind.h"
 #include "save.h"
 
 void footprint_puddle_delete(Actor *puddle)
@@ -14,13 +15,13 @@ void footprint_puddle_delete(Actor *puddle)
         if (footprint_trails[i].puddle != puddle)
             continue;
         switch (footprint_trails[i].creature->kind) {
-        case 5:
+        case KIND_PLAYER:
             ACTOR_WET_FEET(footprint_trails[i].creature) = 0;
             break;
-        case 6:
+        case KIND_NPC:
             ACTOR_WET_FEET(footprint_trails[i].creature) = 0;
             break;
-        case 7:
+        case KIND_CREATURE:
             ACTOR_WET_FEET(footprint_trails[i].creature) = 0;
             break;
         }

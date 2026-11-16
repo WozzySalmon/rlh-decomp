@@ -7,6 +7,7 @@
  * inferred from the setters they drive: skip_props excludes category 0x40, no include_controlled sets query word
  * +0x34 to 5, skip_characters excludes 0x87. */
 #include "path.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 
 #define SEGMENT_SKIP_FLAGS 0x0100000d   /* verified: the test; roles of the bits open */
@@ -26,7 +27,7 @@ int actor_segment_clear(Actor *ignore, RwV3d *from, RwV3d *to, int skip_props, i
     if (skip_characters)
         segment_query_set_field_44(&query, 0x87);
     if (!include_controlled)
-        segment_query_set_field_34(&query, 5);
+        segment_query_set_field_34(&query, KIND_PLAYER);
     if (skip_props)
         segment_query_set_field_44(&query, 0x40);
     while ((actor = actor_segment_iterate(&query)) != 0) {
@@ -34,10 +35,10 @@ int actor_segment_clear(Actor *ignore, RwV3d *from, RwV3d *to, int skip_props, i
             continue;
         if (actor->flags & SEGMENT_SKIP_FLAGS)
             continue;
-        if (actor->kind == 9 || actor->kind == 0x36) {
+        if (actor->kind == KIND_DOOR || actor->kind == KIND_IRIS_DOOR) {
             if (ACTOR_FIELD(actor, int, 0x190) != 2)   /* the door's state: 2 is open */
                 return 1;
-        } else if (actor->kind == 0x18) {
+        } else if (actor->kind == KIND_WATER) {
             if (ACTOR_FIELD(actor, int, 0x1cc) != 2)   /* the water's state: 2 is down */
                 return 1;
         } else {

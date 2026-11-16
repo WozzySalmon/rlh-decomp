@@ -11,6 +11,7 @@
  * about X and the moved flag at the frame's position. Same record as weapon_eject_shell (verified: disassembly;
  * roles inferred). Does nothing when the actor has no such frame. */
 #include "bfg.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "actor_create.h"
 #include "collision.h"
@@ -98,7 +99,7 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     L.t.word1 = -1;
     L.t.word11 = -1;
 
-    shell = actor_create(0x1b, 0, &L.pos, actor->attach ? (void *)path_point_position(actor->attach) : (void *)&actor->right, &L.t, 0, 0);
+    shell = actor_create(KIND_AMMO_CARTRIDGE, 0, &L.pos, actor->attach ? (void *)path_point_position(actor->attach) : (void *)&actor->right, &L.t, 0, 0);
     actor_change_model(shell, model);
     turn = angle * 2048.0f / 360.0f;
     actor_spin_x(shell, (int)turn);

@@ -4,6 +4,7 @@
  * actor of kind 5 to 7 that is the player (kind 5, shadow byte 3) or whose shadow word is 3 or 1 (the byte is
  * kept) (verified from the words; the meaning of the values is open). */
 #include "shadow.h"
+#include "actor_kind.h"
 #include "save.h"
 #include "system.h"
 
@@ -30,11 +31,11 @@ void shadow_register(void)
     memset(shadow_table->slots, 0, 1600);
     for (i = 0; i < count; i++) {
         actor = actor_list_at(&actor_list_pool, i);
-        if ((unsigned int)(actor->kind - 5) <= 2) {
+        if ((unsigned int)(actor->kind - KIND_PLAYER) <= 2) {
             extra = (ShadowExtra *)(ACTOR_DATA(actor));
-            if (actor->kind == 5 || extra->shadow == 3 || extra->shadow == 1) {
+            if (actor->kind == KIND_PLAYER || extra->shadow == 3 || extra->shadow == 1) {
                 shadow_table->slots[shadow_table->count].actor = actor;
-                if (actor->kind == 5)
+                if (actor->kind == KIND_PLAYER)
                     shadow_table->slots[shadow_table->count].shadow = 3;
                 else
                     shadow_table->slots[shadow_table->count].shadow = (unsigned char)extra->shadow;

@@ -15,6 +15,7 @@
  * the x load folded back to the direct offset. Its two load/store pairs are held apart by a one-pass do-while
  * (inferred from the words; verified: every word). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "path.h"
 
 void creature_follow_path_target(Creature *creature)
@@ -26,7 +27,7 @@ void creature_follow_path_target(Creature *creature)
     RwV3d *source;
 
     target = creature->target;
-    if (target->kind == 0x37) {
+    if (target->kind == KIND_REGENERATION_POINT) {
         if (!path_follow_step(self, 0))
             return;
         creature->route_flags &= ~0x20000000u;

@@ -7,6 +7,7 @@
  * (+0x210) and fills the missile projectile record (0x411650) from the BFG's missile settings (verified:
  * disassembly; roles inferred, bfg.h). */
 #include "bfg.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "gameplay.h"
 #include "attach.h"
@@ -47,7 +48,7 @@ void bfg_make_missile_gun(Actor *actor)
     else
         src = (BfgAlignedMatrix *)&actor->right;
     matrix = *src;
-    d->missile_gun = actor_create(12, 0, &pos, &matrix.matrix, &data, 0, 0);
+    d->missile_gun = actor_create(KIND_WEAPON, 0, &pos, &matrix.matrix, &data, 0, 0);
     bfg_missile_record.damage2 = 1;
     bfg_missile_record.damage = d->missile_damage;
     bfg_missile_record.blast_radius = d->missile_radius;

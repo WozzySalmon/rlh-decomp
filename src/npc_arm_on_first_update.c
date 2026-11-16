@@ -3,6 +3,7 @@
  * 306) from a 256-byte data block (damage 75, fire setting 120, three more words at +0xa0, +0xac, +0xb4), holds it as the weapon
  * (data +0x74, held type +0x6c from its type), makes it owned by the character, installs npc_update as the update hook and runs it. */
 #include "npc.h"
+#include "actor_kind.h"
 #include "creature.h"
 #include "actor_create.h"
 #include "attach.h"
@@ -44,7 +45,7 @@ void npc_arm_on_first_update(Actor *actor)
         *(int *)((char *)&data + 0xb4) = 405;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : (RwV3d *)((char *)actor + 0x60));
-        gun = actor_create(12, 306, pos, at, &data, (int)actor, 0);
+        gun = actor_create(KIND_WEAPON, 306, pos, at, &data, (int)actor, 0);
         d->weapon = gun;
         ACTOR_OWNER(gun) = actor;
         actor->update = npc_update;

@@ -10,6 +10,7 @@
  * (BossAmbushPoint's fields at +0x168 + 0x14 / 0x24 / 0x2c: addiu s1,s0,360
  * then lw 20(s1)), so they are read as offsets here (verified). */
 #include "boss.h"
+#include "actor_kind.h"
 
 OWN(0x40f564, int boss_ambush_group);     /* boss.h names them; the original reaches both gp-relative */
 OWN(0x40f568, Actor *boss_ambush_actor);

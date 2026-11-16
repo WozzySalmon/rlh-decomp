@@ -5,6 +5,7 @@
  * the collision world and the base world's pointer when this was the collision world, and logs it (verified: disassembly;
  * what message 94 and kind 17 mean: open). */
 #include "world.h"
+#include "actor_kind.h"
 #include "light.h"
 #include "collision.h"
 #include "matanim.h"
@@ -22,7 +23,7 @@ void section_unload(int section)
     if (world) {
         matanim_section_table_release(section);
         if (game_state != 6)
-            send_to_kind(0, 94, (int)&section, 17, 0);
+            send_to_kind(0, 94, (int)&section, KIND_LIGHT, 0);
         section_remove_clumps(section);
         section_remove_lights(section);
         RpWorldDestroy(world);

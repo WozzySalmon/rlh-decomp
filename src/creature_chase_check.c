@@ -6,6 +6,7 @@
  * 0x13 / 0x8000001 it sidesteps along its right axis. With sight and a clear
  * line it returns 1; else it gives up or follows the route (returns 0). */
 #include "creature.h"
+#include "actor_kind.h"
 #include "collision.h"
 #include "cone.h"
 #include "world.h"
@@ -28,7 +29,7 @@ int creature_chase_check(Creature *creature)
         creature->target = 0;
         return 0;
     }
-    if (target->kind == 6 && creature->type != 25 && ACTOR_FIELD(target, int, 0x1dc) == 0) {
+    if (target->kind == KIND_NPC && creature->type != 25 && ACTOR_FIELD(target, int, 0x1dc) == 0) {
         if (line_of_sight(self, controlled_actor, 1, 0)) {
             creature_attack_target(creature, controlled_actor);
             return 1;

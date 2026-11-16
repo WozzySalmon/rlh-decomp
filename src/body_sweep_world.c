@@ -6,6 +6,7 @@
  * last position (flagged moved). Otherwise the actor moves by pos - ref_pos (flagged moved) when any component
  * exceeds 1e-6; the start becomes pos (verified). */
 #include "collision.h"
+#include "actor_kind.h"
 
 /* The three-component copy and difference, inlined as the original has them (pointer arguments give its address
  * registers: x off the body, y and z off a pointer). The difference computes all three values first and stores
@@ -36,7 +37,7 @@ void body_sweep_world(Body *b)
 
     vec_sub(&d, &b->pos, &b->ref_pos);
     actor = b->actor;
-    if (actor->kind == 5 && !(actor->flags2 & 8) && ((Body *)actor->body)->post_cb) {
+    if (actor->kind == KIND_PLAYER && !(actor->flags2 & 8) && ((Body *)actor->body)->post_cb) {
         vec_copy(&saved, &b->start);
         if (collision_line_hits_world(world_sections[WORLD_BASE].world, &saved, &b->pos)
             || collision_line_hits_world(world_sections[WORLD_BASE].world, &b->pos, &saved)) {

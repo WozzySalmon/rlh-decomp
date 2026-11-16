@@ -20,6 +20,7 @@
  * never as a block. `angle` is not set on every path: the original reads
  * $f23 there, the caller's value (its prologue saves $f23 for that). */
 #include "attach.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "weapon.h"
 #include "collision.h"
@@ -176,7 +177,7 @@ void weapon_eject_shell(Weapon *weapon)
         L.t.model_id = 531;
     }
 
-    shell = actor_create(0x1b, 0, &L.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right, &L.t, 0, 0);
+    shell = actor_create(KIND_AMMO_CARTRIDGE, 0, &L.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right, &L.t, 0, 0);
     actor_change_model(shell, model);
     actor_spin_x(shell, (int)(angle * 2048.0f / 360.0f));
     shell->flags |= 0x2000000;

@@ -5,6 +5,7 @@
  * position the boss has, or its attach point's, and the candidate's) that answers message 114 with 0; returns it, or 0
  * (verified: disassembly; the role is inferred from the port's note). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "maths.h"
 
 /* The VU0 distance of maths.h's vu0_distance, but with the two operands' addresses in registers and the root's bits
@@ -54,7 +55,7 @@ Actor *boss_bfg_phase1_attack(Creature *creature)
     mine.z = p->z;
     best = 0;
     best_distance = 1.0e37f;
-    for (candidate = kind_lists[0x3a].first; candidate; candidate = candidate->next_of_kind) {
+    for (candidate = kind_lists[KIND_SHIELD_RECHARGE_POINT].first; candidate; candidate = candidate->next_of_kind) {
         reply = 0;
         actor_send_message(candidate, (Actor *)creature, MSG_QUERY_STATE, (int)&reply, 0);
         r = reply;

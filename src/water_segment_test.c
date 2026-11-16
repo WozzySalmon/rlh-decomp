@@ -11,6 +11,7 @@
  * the plane path's copy of the centre uses a pointer of its own inside a block, which is what puts the centre in
  * a0 with the branch-likely. */
 #include "water.h"
+#include "actor_kind.h"
 
 int water_segment_test(Actor *water, RwV3d *from, RwV3d *to, RwV3d *hit)
 {

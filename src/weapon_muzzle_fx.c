@@ -4,6 +4,7 @@
  * alternate shot): optionally a smoke streak (0x800), a flash light actor
  * (made once, then moved and re-fired), and the muzzle effect. */
 #include "effect.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "attach.h"
 #include "ammo.h"
@@ -83,7 +84,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         where = &actor->right;
         if (actor->attach)
             where = path_point_position(actor->attach);
-        light = actor_create(0x11, muzzle_light_record.kind, &muzzle, where, &muzzle_light_record, 0, 0);
+        light = actor_create(KIND_LIGHT, muzzle_light_record.kind, &muzzle, where, &muzzle_light_record, 0, 0);
         ACTOR_FIELD(light, int, 0x21c) = -1;
         ACTOR_FIELD(light, int, 0x1c0) = 1;
         weapon->effect_actor = light;

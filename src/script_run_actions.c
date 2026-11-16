@@ -7,6 +7,7 @@
  * (the list, count, mask, cursor) to the last actor addressed. Returns that
  * actor, or 0. */
 #include "actor.h"
+#include "actor_kind.h"
 #include "script.h"
 #include "script_actions.h"
 #include "sound.h"
@@ -159,7 +160,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 16:
                     NEED_ACTOR(3);
-                    if (e0->kind == 5) {
+                    if (e0->kind == KIND_PLAYER) {
                         if (act[4] == 0)
                             e0->flags2 &= ~0x2000000;
                         else
@@ -241,7 +242,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                 case 28:
                     NEED_ACTOR(3);
                     actor_change_model(e0, act[4]);
-                    if (e0->kind == 5)
+                    if (e0->kind == KIND_PLAYER)
                         shield_effect_attach(e0, model_first_atomic(e0->anim->clump), 0x80ffa0a0, 8, 0.03f, 0.2f);
                     anim_set_clip(e0->anim, 1, 1);
                     break;
@@ -319,7 +320,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 46:    /* delete every actor of kind 19 whose flag 2 (+0x1ac) is clear */
                     {
-                        Actor *a = kind_lists[19].first;
+                        Actor *a = kind_lists[KIND_AMMO].first;
                         if (a == 0)
                             break;
                         while (a != 0) {
@@ -374,7 +375,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 56:
                     if (act[3] == -1) {
-                        Actor *a = kind_lists[7].first;
+                        Actor *a = kind_lists[KIND_CREATURE].first;
                         if (a == 0)
                             break;
                         for (; a != 0; a = a->next_of_kind) {
@@ -392,8 +393,8 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                         Actor *t, *a;
                         if (script_get_actor(act[3], &t) != 0)
                             goto skipped;
-                        if ((unsigned int)(t->kind - 1) < 2) {
-                            a = kind_lists[7].first;
+                        if ((unsigned int)(t->kind - KIND_ACTOR_SPAWN) < 2) {
+                            a = kind_lists[KIND_CREATURE].first;
                             if (a == 0)
                                 break;
                             for (; a != 0; a = a->next_of_kind) {
@@ -418,7 +419,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 57:
                     NEED_ACTOR(3);
-                    if (e0->kind != 7)
+                    if (e0->kind != KIND_CREATURE)
                         goto skipped;
                     SEND(0x93, args);
                     break;
@@ -560,7 +561,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 75:
                     NEED_ACTOR(3);
-                    if (e0->kind != 0x15)
+                    if (e0->kind != KIND_PROP)
                         goto skipped;
                     actor_send_message(e0, 0, 0x6c, (int)&act[4], &act[5]);
                     break;
@@ -625,7 +626,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     Actor *t = actor_by_decl_index(act[3]);
                     if (t == 0)
                         break;
-                    if ((unsigned int)(t->kind - 5) < 3)
+                    if ((unsigned int)(t->kind - KIND_PLAYER) < 3)
                         ACTOR_FIELD(t, int, 0x1a0) = act[4];
                     break;
                 }
@@ -672,7 +673,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 93:
                     NEED_ACTOR(3);
-                    if (e0->kind != 7)
+                    if (e0->kind != KIND_CREATURE)
                         goto skipped;
                     SEND(0x6a, &act[4]);
                     break;

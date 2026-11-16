@@ -4,11 +4,12 @@
  * items; the answer goes into *data and the message is handled. Everything
  * else is the plain item's. */
 #include "item.h"
+#include "actor_kind.h"
 
 int merge_item_message(Actor *actor, Actor *sender, int message, int *data, void *reply)
 {
     if (message == 0x25) {
-        if (sender->kind == 0xc)
+        if (sender->kind == KIND_WEAPON)
             *data = merge_upgrade_weapon(actor, sender);
         else
             *data = merge_items(actor, sender);

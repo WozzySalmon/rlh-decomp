@@ -12,6 +12,7 @@
  * writes to *out where to put it back (inferred role; verified flow). Returns 1
  * when *out is set. */
 #include "platform.h"
+#include "actor_kind.h"
 #include "body.h"
 #include "maths.h"
 
@@ -75,7 +76,7 @@ int platform_keep_inside(Actor *rider, void *frame, RwV3d *centre, RwV3d *size, 
         else if ((local.z - radius) - margin_z < -hz)
             local.z = -hz + radius + margin_z;
     } else {
-        if (rider->kind == 7 && !(rider->flags2 & 8) && __builtin_fabsf(local.y - centre->y) > 0.5f) {
+        if (rider->kind == KIND_CREATURE && !(rider->flags2 & 8) && __builtin_fabsf(local.y - centre->y) > 0.5f) {
             actor_delete(rider);
             return 0;
         }

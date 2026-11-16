@@ -9,8 +9,8 @@
  * least 0.25. The eye is placed that far from the look point along the
  * look-to-desired-eye direction. Returns the distance. */
 #include "camera_actor.h"
+#include "actor_kind.h"
 
-#define KIND_DOOR 9   /* actor kind of a door (verified: findings.md) */
 
 float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d *trail)
 {

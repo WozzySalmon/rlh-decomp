@@ -2,6 +2,7 @@
  * and up and 0x73. Each case sets his state, fields or answers (data = the message's block, reply = where an
  * answer goes); the cases are noted by message number. Unlisted messages return 0, handled ones 1. */
 #include "player.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "inventory.h"
 #include "cutscene.h"
@@ -527,7 +528,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
                 d[0] = 0;
                 return 1;
             }
-            if (!((sender->kind == 7 && *(int *)((char *)sender->body + 0x10) == 0) || sender->kind == 9)) {
+            if (!((sender->kind == KIND_CREATURE && *(int *)((char *)sender->body + 0x10) == 0) || sender->kind == KIND_DOOR)) {
                 d[0] = 0;
                 return 1;
             }

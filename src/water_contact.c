@@ -4,6 +4,7 @@
  * to the surface along the bounce direction. Both send message 0x39 (read back a float) and, past a limit, message
  * 10 (a hit) to the actor. */
 #include "water.h"
+#include "actor_kind.h"
 #include "collision.h"
 
 static RwV3d *position_of(Actor *a)
@@ -39,7 +40,7 @@ void water_contact(Actor *water, Actor *other)
 
     if (w->state == 2)
         return;
-    if (w->contact_flag == 0 && other->kind == 7)
+    if (w->contact_flag == 0 && other->kind == KIND_CREATURE)
         return;
 
     p = position_of(other);
@@ -124,7 +125,7 @@ void water_contact(Actor *water, Actor *other)
         d_last = water_plane_distance(last, &g->normal, g->offset);
         d_now = water_plane_distance(position_of(other), &g->normal, g->offset);
         radius = body_radius(other);
-        if (other->kind == 5 && ACTOR_FIELD(other, int, 0x208) != 0) {
+        if (other->kind == KIND_PLAYER && ACTOR_FIELD(other, int, 0x208) != 0) {
             float proj;
             if (nrm.x * dir.x + nrm.y * dir.y + nrm.z * dir.z < 0.0f) {
                 nrm.x = -nrm.x; nrm.y = -nrm.y; nrm.z = -nrm.z;

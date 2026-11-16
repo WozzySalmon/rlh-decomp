@@ -5,6 +5,7 @@
  * sends it messages 0x7d (125) and 0x26 (38, 5000), keeps it in the data and sets flag 0x80000 on it
  * (verified: disassembly; roles inferred). */
 #include "scriptent.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "item.h"
 #include "mem.h"
@@ -26,7 +27,7 @@ void door_spawn_setup(Actor *actor)
     void *matrix;
 
     for (i = 0; i < *actor_list_count; i++) {
-        if (actor_list_at(&actor_list_pool, i)->kind == 1) {
+        if (actor_list_at(&actor_list_pool, i)->kind == KIND_ACTOR_SPAWN) {
             if (actor_by_decl_index(ACTOR_FIELD(actor_list_at(&actor_list_pool, i), int, 0x1d8)) == actor)
                 count++;
         }
@@ -36,7 +37,7 @@ void door_spawn_setup(Actor *actor)
     d->list = list;
     n = 0;
     for (i = 0; i < *actor_list_count; i++) {
-        if (actor_list_at(&actor_list_pool, i)->kind == 1) {
+        if (actor_list_at(&actor_list_pool, i)->kind == KIND_ACTOR_SPAWN) {
             int answer = 0;
 
             send_message(actor_list_at(&actor_list_pool, i), actor, 120, (int)&answer, 0);
@@ -54,7 +55,7 @@ void door_spawn_setup(Actor *actor)
         matrix = path_point_position(actor->attach);
     else
         matrix = &actor->right;
-    spawn = actor_create(7, 42, pos, matrix, item_template_find(42), 0, 0);
+    spawn = actor_create(KIND_CREATURE, 42, pos, matrix, item_template_find(42), 0, 0);
     send_message(spawn, actor, 125, 4, (void *)d->spawn_value);
     send_message(spawn, actor, MSG_SET_ARMOR, 5000, 0);
     d->spawn = spawn;

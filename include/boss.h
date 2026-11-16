@@ -4,6 +4,7 @@
 #define BOSS_H
 #include "rlh.h"
 #include "actor.h"
+#include "actor_kind.h"
 #include "path.h"
 
 /* A boss ambush point: an actor of kind 0x38 (kind_lists[0x38]) whose own
@@ -18,8 +19,6 @@ typedef struct BossAmbushPoint {
     char unknown_190[0x04];
     PathNode *node;              /* +0x194 the node, resolved by boss_find_ambush (verified) */
 } BossAmbushPoint;
-
-#define KIND_BOSS_AMBUSH 0x38    /* the actor kind of a BossAmbushPoint (inferred from kind_lists[0x38]) */
 
 extern int boss_ambush_group AT(0x40f564);     /* the ambush node's group; -1 none (boss_find_ambush; verified) */
 extern Actor *boss_ambush_actor AT(0x40f568);  /* the ambush point found; 0 none (verified) */

@@ -6,6 +6,7 @@
  * detonates, deletes it and plays its impact sound (verified from the
  * disassembly; roles of the tests inferred). */
 #include "ammo.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "camera.h"
 #include "gameplay.h"
@@ -99,7 +100,7 @@ void ammo_update(Actor *a)
         }
         s3 = 0;
         if (a->owner)
-            s3 = a->owner->kind == 7;
+            s3 = a->owner->kind == KIND_CREATURE;
         if (!(flags & 0x80)) {
             s4 = 0;
             p = POSITION(a);
@@ -200,7 +201,7 @@ void ammo_update(Actor *a)
         Actor *target = AMMO_TARGET(a);
         int sound;
 
-        if (target && (unsigned int)(target->kind - 6) < 2 && ((r->w98 && r->wa8) || r->wa4)) {
+        if (target && (unsigned int)(target->kind - KIND_NPC) < 2 && ((r->w98 && r->wa8) || r->wa4)) {
             sound = (r->w98 && r->wa8) ? r->wa8 : r->wa4;
             weapon_play_impact_variant(target, sound);
         } else {

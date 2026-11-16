@@ -4,6 +4,7 @@
  * First update of a gun creature: when flag 2 is set it creates the gun-fire actor (kind 12, type 306, damage 10)
  * at its attach point, holds it as the weapon, installs creature_update as the update hook, and runs it. */
 #include "creature.h"
+#include "actor_kind.h"
 
 #define D(type, off) (*(type *)(data + (off)))
 
@@ -34,7 +35,7 @@ void creature_gun_shoot(Actor *actor)
         gun_data.word_a0 = 315;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
-        gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+        gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         D(int, 0x74) = (int)gun;                  /* creature->weapon */
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;  /* gun->owner */
         actor->update = creature_update;

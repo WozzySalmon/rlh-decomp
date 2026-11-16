@@ -3,6 +3,7 @@
  * parent and placed at the hand (npc_hand_position, hand 0): its position, flag 0x2000000, and its body's position at +0xe0
  * (verified: disassembly; roles inferred from the port's note). */
 #include "npc.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 
 void npc_held_items_follow_hand(Actor *actor)
@@ -13,7 +14,7 @@ void npc_held_items_follow_hand(Actor *actor)
     RwV3d *at;
 
     for (item = actor->first_child; item; item = item->next_child) {
-        if ((unsigned int)(item->kind - 5) < 2) {
+        if ((unsigned int)(item->kind - KIND_PLAYER) < 2) {
             actor_detach_from_parent(item);
             npc_hand_position(actor, 0, &pos);
             at = &item->pos;

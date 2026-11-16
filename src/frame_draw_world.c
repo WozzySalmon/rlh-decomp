@@ -20,6 +20,7 @@
  * No open questions: the weapon draw hook's argument is the player's held weapon (+0x1dc, verified: the
  * original's `jal 0x145a08` with `lw a0,476(a0)` in its delay slot). */
 #include "level.h"
+#include "actor_kind.h"
 #include "screen.h"
 #include "screenfx.h"
 #include "camera_actor.h"
@@ -79,7 +80,7 @@ test:
         ring_fx_draw_jump();
         actor_draw_pass(2);
         actor_draw_pass(3);
-        if (controlled_actor && controlled_actor->kind == 5)
+        if (controlled_actor && controlled_actor->kind == KIND_PLAYER)
             weapon_draw_hook(((Player *)controlled_actor)->weapon);
         if ((unsigned)(GAME_SUB_MODE_READ + 1) < 2) {
             effect_follow_update();

@@ -6,6 +6,7 @@
  * beside the ambush point, 5 turn to it and walk to the ambush point, 6 wait, pause a random time and
  * idle (state 0x22). Dead at health < 2 outside phases 1 and 6. */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "collision.h"
 #include "world.h"
 #include "rand.h"
@@ -81,7 +82,7 @@ void creature_cover_shoot(Creature *creature)
 
             creature->boss_phase = 3;
             blocker = actor_segment_query(1.0f, self, &me.v, &tgt.v, &hit.v, 8);
-            if (blocker && blocker->kind == 7) {
+            if (blocker && blocker->kind == KIND_CREATURE) {
                 actor_start_clip(self, 0x70, 0x12);
                 creature->boss_phase = 4;
             } else {

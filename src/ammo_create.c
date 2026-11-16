@@ -8,6 +8,7 @@
  * 119->116, 129->127, 293->113, else 0) and hands it to actor_create. Type
  * 118 also sets the actor's +0x14 to 0.75. Returns the actor, 0 on failure. */
 #include "actor_create.h"
+#include "actor_kind.h"
 #include "ammo.h"
 
 
@@ -37,7 +38,7 @@ Actor *ammo_create(int type, RwV3d *position, void *matrix)
     case 119: frame.rec.shape = 116; break;
     default: shape_p->shape = 0; break;
     }
-    actor = actor_create(0x13, type, position, matrix, &frame.rec, 0, 0);
+    actor = actor_create(KIND_AMMO, type, position, matrix, &frame.rec, 0, 0);
     if (actor && 0.0f < scale)
         actor->model_scale = scale;
     return actor;

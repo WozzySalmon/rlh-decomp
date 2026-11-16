@@ -3,6 +3,7 @@
  * duration = the float argument, source actor), gives it its model, looks up its kind 1 and kind 4 entries in the
  * model's table (slots 6 and 7) and returns the actor (verified from the words; the field roles are inferred). */
 #include "special_fx.h"
+#include "actor_kind.h"
 #include "ammo.h"         /* its prototype */
 #include "actor_create.h"
 #include "gameplay.h"
@@ -23,7 +24,7 @@ Actor *special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d 
     data.unknown_0c = 0;
     data.unknown_08 = 0;
     data.age = 0.0f;
-    actor = actor_create(77, 0, position, (RwMatrix *)matrix, &data, 0, 0);
+    actor = actor_create(KIND_SPECIAL_FX, 0, position, (RwMatrix *)matrix, &data, 0, 0);
     actor_change_model(actor, data.model);
     d = SPECIAL_FX(actor);
     d->slot[6] = special_fx_table_find((int *)actor->anim, 1, 0);

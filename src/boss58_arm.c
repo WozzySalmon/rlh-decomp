@@ -5,6 +5,7 @@
  * scheduled after the epilogue loads, the block copy's comes before the owner store as the original's does
  * (verified: both, by compiling them; the original's source is unknown). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "system.h"
 
 OWN(0x40f59c, Actor *boss58_weapon);
@@ -32,7 +33,7 @@ void boss58_arm(Creature *creature)
     gun_data.damage = 75;
     pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
-    gun = actor_create(12, 306, pos, at, &gun_data, (int)creature, 0);
+    gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
     memcpy(&boss58_weapon, &gun, sizeof(gun));
     gun->owner = (Actor *)creature;
 }

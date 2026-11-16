@@ -6,6 +6,7 @@
  * fills the dart projectile record (0x411580) from the BFG's dart settings (verified: disassembly; roles inferred,
  * bfg.h). */
 #include "bfg.h"
+#include "actor_kind.h"
 #include "actor_create.h"
 #include "gameplay.h"
 #include "attach.h"
@@ -46,7 +47,7 @@ void bfg_make_dart_gun(Actor *actor)
     else
         src = (BfgAlignedMatrix *)&actor->right;
     matrix = *src;
-    d->dart_gun = actor_create(12, 0, &pos, &matrix.matrix, &data, 0, 0);
+    d->dart_gun = actor_create(KIND_WEAPON, 0, &pos, &matrix.matrix, &data, 0, 0);
     bfg_dart_record.blast_radius = 0;
     bfg_dart_record.word_01 = -1;
     bfg_dart_record.model = 0;

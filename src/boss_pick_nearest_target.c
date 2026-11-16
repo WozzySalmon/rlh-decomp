@@ -5,6 +5,7 @@
  * point's when attached, and the candidate's) and stores it in boss_nearest_target (0 when there is none). Despite
  * the port's old name it does not turn the boss (verified: disassembly; roles inferred). */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "boss.h"
 #include "maths.h"
 #include "path.h"
@@ -38,7 +39,7 @@ void boss_pick_nearest_target(Creature *creature)
     mine.z = p->z;
     best = 0;
     best_distance = 1.0e37f;
-    candidate = kind_lists[0x4b].first;
+    candidate = kind_lists[KIND_BOGUSACTOR_4B].first;
     if (candidate) {
         pa = v;
         pb = pa + 4;

@@ -17,14 +17,12 @@
  * the library compare against 1e-6; the 1/30 step's multiply runs before the position sum), and the two "did not
  * move" exits test the local kind where the moved exit re-reads actor->kind (a call may have changed it). */
 #include "actor_update.h"
+#include "actor_kind.h"
 #include "path.h"
 #include "system.h"
 
 #define VELOCITY_MIN 1e-6    /* a double (verified: 0x3eb0c6f7a0b5ed8d) */
 #define ACTOR_SLOW_STEP 0x40000000   /* velocity is per second: scale by 1/30 (inferred) */
-#define KIND_DOOR 9
-#define KIND_NO_SECTION 0xb
-#define KIND_DOOR_LIKE 0x36
 #define MODEL_NO_SECTION 0x288   /* a model that never looks up its section (verified use) */
 
 void actor_integrate(Actor *actor)
@@ -54,7 +52,7 @@ void actor_integrate(Actor *actor)
 
     kind = actor->kind;
     ok = 1;
-    if (kind == KIND_DOOR || kind == KIND_DOOR_LIKE)
+    if (kind == KIND_DOOR || kind == KIND_IRIS_DOOR)
         if (OFS(d, int, 0x38) != -1)   /* door_state */
             ok = 0;
     if (actor->model == MODEL_NO_SECTION)
@@ -77,7 +75,7 @@ void actor_integrate(Actor *actor)
     if (zeros == 3) {
         if (OFS(d, int, 4) != -1)   /* world_section */
             return;
-        if (kind == KIND_NO_SECTION)
+        if (kind == KIND_CAMERA)
             return;
         if (ok)
             OFS(d, int, 4) = world_section_at_fn(&probe, -1);
@@ -105,14 +103,14 @@ void actor_integrate(Actor *actor)
         same = pq->x == lp2->x && pq->y == lp2->y && pq->z == lp2->z;
         if (!same) {
             actor_grid_move(&actor_grid, actor);
-            if (actor->kind == KIND_NO_SECTION)
+            if (actor->kind == KIND_CAMERA)
                 return;
             if (ok)
                 OFS(d, int, 4) = world_section_at_fn(&probe, OFS(d, int, 4));
         } else {
             if (OFS(d, int, 4) != -1)
                 return;
-            if (actor->kind == KIND_NO_SECTION)
+            if (actor->kind == KIND_CAMERA)
                 return;
             if (ok)
                 OFS(d, int, 4) = world_section_at_fn(&probe, -1);

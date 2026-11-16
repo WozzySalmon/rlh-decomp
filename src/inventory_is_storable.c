@@ -4,13 +4,14 @@
  * 1 if the actor's kind is one an inventory
  * holds (0x1c, 0x17, 0x1d-0x20, 0x32, 0x13; inferred from the callers). */
 #include "inventory.h"
+#include "actor_kind.h"
 
 int inventory_is_storable(Actor *actor)
 {
     int kind = actor->kind;
 
-    if (kind == 0x1c || kind == 0x17 || kind == 0x1d || kind == 0x1e
-        || kind == 0x1f || kind == 0x20 || kind == 0x32 || kind == 0x13)
+    if (kind == KIND_MERGE_ITEM || kind == KIND_HEALTH_ITEM || kind == KIND_KEY_ITEM || kind == KIND_THROW_ITEM
+        || kind == KIND_ARMOR_ITEM || kind == KIND_SPECIAL_ITEM || kind == KIND_CLIP || kind == KIND_AMMO)
         return 1;
     return 0;
 }

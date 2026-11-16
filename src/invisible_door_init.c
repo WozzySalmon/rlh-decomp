@@ -9,6 +9,7 @@
  * the option word at data +0x28 (bit 0 clear, bit 1, 2 and 0x10 set turn bits off). Starting open it also clears
  * the actor's class flags and the body's pre callback. */
 #include "collision.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 #include "door.h"
 #include "actor_create.h"
@@ -52,7 +53,7 @@ void invisible_door_init(Actor *actor)
     body->post_cb = 0;
     body->in_contact_list = 0;
     body->sweep_flag = 0;
-    if (kind == 0x15)
+    if (kind == KIND_PROP)
         body->bounds_cb = collision_prop_bounds;
     else
         body->bounds_cb = collision_cylinder_bounds;
