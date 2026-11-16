@@ -1,10 +1,9 @@
 /* creature_go_to_ambush 0x11a4b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
  * ambush point list test is one outer `if` with the body nested and a single `return 1` after it, the "no point
- * found" return 0 is a label (reached by `goto`) placed between the spot code and the group after it, the forward
- * and up vectors' x is read in each arm of the attach test, the move target is built once through `mt` with the
- * second x store before the target store, and the copy handed to actor_place_oriented follows a memory barrier;
- * two compiler nudges: the "goto second" that keeps the return-0 block where the original has it, and a $f1 pin
- * for the forward and up x).
+ * found" return 0 is its own block placed between the spot code and the group after it, the forward and up
+ * vectors' x is read in each arm of the attach test, the move target is built once through `mt` with the second x
+ * store before the target store, and the copy handed to actor_place_oriented follows a memory barrier; the $f1
+ * pin for the forward and up x is needed for the match too).
  * Sends a creature to an ambush point (kind 0x38). With no point given it finds the nearest by route, links the
  * two (route flag 0x20000000, route goal and node, move target at the point, state 0x9000000b, or that as the
  * state to return to from states 0x8000008, 0x8000027 and 0x1800000b), and returns 0 if there is none. With a
@@ -28,29 +27,26 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             AmbushPointData *d;
 
             point = actor_find_by_route((Actor *)creature, 0x38, -1, 0);
-            if (point == 0)
-                goto none;
-            d = AMBUSH_POINT_DATA(point);
-            creature->route_flags |= 0x20000000;
-            creature->route_goal = (RwV3d *)actor_nearest_path_node_toward(point, self);
-            creature->route_node = actor_nearest_path_node_toward(self, point);
-            /* the attach reads go through ACTOR_FIELD: not a struct-member access, so the scheduler moves the load
-               ahead of the route_node store (as the original's lw before sw) */
-            p = ACTOR_FIELD(point, Actor *, 0xa4) ? actor_target_position(ACTOR_FIELD(point, Actor *, 0xa4)) : &point->pos;
-            mt = &creature->move_target;
-            creature->move_target.x = p->x;
-            mt->y = p->y;
-            mt->z = p->z;
-            if (d->node_index != -1)
-                d->spot = (RwV3d *)path_node_by_index(d->node_index);
-            else
-                d->spot = creature->route_goal;
-            /* nudge: the original's return-0 block is its own block laid out between the spot code and the group
-               below; the jump over it keeps that order */
-            goto second;
-        none:
-            return 0;
-        second:
+            if (point != 0) {
+                d = AMBUSH_POINT_DATA(point);
+                creature->route_flags |= 0x20000000;
+                creature->route_goal = (RwV3d *)actor_nearest_path_node_toward(point, self);
+                creature->route_node = actor_nearest_path_node_toward(self, point);
+                /* the attach reads go through ACTOR_FIELD: not a struct-member access, so the scheduler moves the
+                   load ahead of the route_node store (as the original's lw before sw) */
+                p = ACTOR_FIELD(point, Actor *, 0xa4) ? actor_target_position(ACTOR_FIELD(point, Actor *, 0xa4)) : &point->pos;
+                mt = &creature->move_target;
+                creature->move_target.x = p->x;
+                mt->y = p->y;
+                mt->z = p->z;
+                if (d->node_index != -1)
+                    d->spot = (RwV3d *)path_node_by_index(d->node_index);
+                else
+                    d->spot = creature->route_goal;
+            } else {
+                /* no point on this route: nothing to do */
+                return 0;
+            }
             p = ACTOR_FIELD(point, Actor *, 0xa4) ? actor_target_position(ACTOR_FIELD(point, Actor *, 0xa4)) : &point->pos;
             creature->move_target.x = p->x;
             creature->target = point;
@@ -66,14 +62,15 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             RwV3d argpos, argfwd, argup;
             AmbushPointData *d;
             RwV3d *a, *b, *c;
-            register float fx asm("$f1");   /* nudge: the original loads the forward's and the up vector's x into $f1 in each arm */
+            /* needed for the match: each arm's x load lands in $f1 (6 words differ without it) */
+            register float fx asm("$f1");
 
             d = AMBUSH_POINT_DATA(point);
             a = point->attach ? actor_target_position(point->attach) : &point->pos;
             pos.x = a->x;
             pos.y = a->y;
             pos.z = a->z;
-            /* nudge: the original loads the forward's x in each arm of the attach test (creature_ambush_pose's shape) */
+            /* the forward's x is read in each arm of the attach test, as creature_ambush_pose does */
             if (self->attach) {
                 b = &path_point_position(self->attach)->at;
                 fx = b->x;
@@ -84,7 +81,7 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             fwd.x = fx;
             fwd.y = b->y;
             fwd.z = b->z;
-            /* nudge: the up vector's x is read in each arm too, into the same $f1 */
+            /* the up vector's x likewise, into the same $f1 */
             if (self->attach) {
                 c = &path_point_position(self->attach)->up;
                 fx = c->x;
@@ -95,7 +92,8 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             up.x = fx;
             up.y = c->y;
             up.z = c->z;
-            /* nudge: the fills must be in memory before the copies are made, as the original's */
+            /* needed for the match: the fills must be in memory before the copies are made (54 words differ
+               without it) */
             asm volatile("" ::: "memory");
             /* the original hands actor_place_oriented its own copy of each vector, written out here */
             argpos.x = pos.x;

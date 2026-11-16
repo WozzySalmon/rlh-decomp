@@ -32,8 +32,9 @@ void *anim_find_frame_by_id(AnimState *anim, int id)
             if (!anim_bind_instance) {
                 if (!h)
                     goto ret;
-                /* one anim_hierarchy call for both paths: GCC 2.9 has no
-                 * cross-jumping, so the original shares it with a goto. */
+                /* Both gotos are needed for the match: one anim_hierarchy call serves both paths (GCC 2.9 has no
+                 * cross-jumping, so the original shares it with `goto have`), and a plain `return` for the exit
+                 * above inverts its branch instead (4 words differ). */
                 goto have;
             }
         }
