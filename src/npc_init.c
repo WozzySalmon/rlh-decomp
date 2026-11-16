@@ -1,13 +1,15 @@
 /* npc_init 0x131b18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data-block base kept in
- * a register, the switch written as the original's compare tree with its bodies in its block order, and its 17/20
- * compares through a copy of the kind (a nudge pinning that copy to a1)).
+ * a register, the dispatch written as the original's compare tree with its four bodies after it, and types 17 and
+ * 20 tested through a long copy of the kind, which GCC keeps in a1).
  * A character starts up: its model, then by its type the
  * hooks (types 12 and 20 take player_build_input as pre-update and
  * npc_update; 13 and 17 their own first-update functions and
  * npc_delete_with_weapon) and flags, then the type's stats, state 4 and
  * clip 1. The character's data block (+0x168: model +0x00, kind +0x0c,
- * +0x60, voice +0xc0; the original works from that base) and its dispatch
- * tree, whose cases 17 and 20 sit through a second copy of the kind. */
+ * +0x60, voice +0xc0; the original works from that base).
+ * The dispatch's 8 gotos stay: the original has its four bodies after the
+ * tests, which plain C cannot place there (a switch gets the same tree and
+ * bodies but tests every type in one register: 4 words differ). */
 #include "npc.h"
 
 void npc_init(Actor *actor)
@@ -15,8 +17,8 @@ void npc_init(Actor *actor)
     Npc *npc = (Npc *)actor;
     char *d = ACTOR_DATA(actor);   /* +0x00 npc->model, +0x0c npc->kind, +0x60 npc->field_1c8, +0xc0 npc->voice */
     int kind;
-    /* nudge: the original compares the 17/20 group through a copy of the kind in a1 */
-    register int high asm("$5");
+    /* a 64-bit copy of the kind (an int copy is folded into kind's register); the original keeps it in a1 */
+    long high;
     char *record = npc_type_stats(*(int *)(d + 0x0c));
 
     actor_change_model(actor, *(int *)d);
@@ -29,12 +31,11 @@ void npc_init(Actor *actor)
     if (kind < 14) {
         if (kind == 12)
             goto set_update;
-        goto set_default;
-    }
-    if (high == 17)
+    } else if (high == 17) {
         goto set_arm;
-    if (high == 20)
+    } else if (high == 20) {
         goto set_update;
+    }
     goto set_default;
 set_arm:   /* 17 */
     actor->update = npc_arm_on_first_update;
