@@ -17,7 +17,8 @@ extern Actor *decl_actors[] AT(0x41eb60);
 
 /* The fade data of kinds 5 to 7 (player, NPC, creature), from actor +0x168. */
 typedef struct ActorFadeData {
-    char unknown_00[0x60];
+    char unknown_00[0x60];       /* +0x00..+0x5f open: the part of the kinds' data block before the two floats below; no src file reaches it
+                                    through this view (player.h, npc.h and creature.h name their own fields there) */
     float fade_in;               /* +0x60 0..1: rises 1/600 per update, hides the actor at 0 (actor_tick_timers; verified use, role inferred) */
     float cooldown;              /* +0x64 falls 1/600 per update to 0 (verified use, role inferred) */
 } ActorFadeData;

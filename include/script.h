@@ -17,7 +17,8 @@ typedef struct ScriptAction {
     int mask;                    /* +0x04 event mask and run state (port's notes) */
     int flags;                   /* +0x08 */
     int label;                   /* +0x0c first argument; for a label the label number (verified) */
-    char unknown_10[SCRIPT_ACTION_SIZE - 0x10];
+    char unknown_10[SCRIPT_ACTION_SIZE - 0x10];   /* +0x10..+0x83 open: the rest of the 30 argument words that start at +0x0c; script_run_actions
+                                                   runs them through an int pointer, not through this type */
 } ScriptAction;
 
 /* A condition's six terms: each a truth value and the operator joining it

@@ -9,7 +9,9 @@
 typedef struct SmokeStreakVertex {
     RwV3d position;              /* +0x00 */
     unsigned char colour[4];     /* +0x0c blue, green, red, alpha (the colour passed in is red, green, blue, alpha) (verified) */
-    char unknown_10[0x0c];       /* +0x10 not written here */
+    RwV3d normal;                /* +0x10 the normal slot of the Im3D vertex these quads are drawn as (inferred:
+                                    fx_quads_draw hands the quad to rw_im3d_transform as Im3DVertex, whose +0x10 is
+                                    its normal); the smoke code never writes it */
     float u;                     /* +0x1c */
     float v;                     /* +0x20 */
 } SmokeStreakVertex;

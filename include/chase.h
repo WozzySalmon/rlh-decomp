@@ -11,7 +11,7 @@
  * (flattened by the chase run), 16 bytes. */
 typedef struct StickFrame {
     RwV3d direction;
-    float unknown_0c;            /* open */
+    float unknown_0c;            /* +0x0c open: no src file reads or writes it (inferred: padding that makes a frame 16 bytes, as stick_frames[1] at +0x10 shows) */
 } StickFrame;
 extern StickFrame stick_frames[2] AT(0x33d4b0);   /* [0] the one actor_chase_stick_frame returns and the chase run reads; [1] used while a refocus is under way without a hold (inferred) */
 

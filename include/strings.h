@@ -44,7 +44,7 @@ typedef struct LevelTextRecord {
     int draw_flag_0;             /* +0x00 decal_draw draws the record only when this and draw_flag_4 are nonzero (verified; roles open) */
     int draw_flag_4;             /* +0x04 see draw_flag_0 (verified) */
     signed char alpha_1;         /* +0x08 pushed to the GS ALPHA_1 register before the record's lines (verified; the second push of overlay_alpha_1 follows at once) */
-    char unknown_09[3];          /* +0x09 open */
+    char unknown_09[3];          /* +0x09 open: no src file reads or writes it */
     int vertex_count;            /* +0x0c how many vertices buffer holds (verified: decal_draw's rw_im3d_transform count) */
     int index_count;             /* +0x10 how many indices indices holds (verified: decal_draw's rw_im3d_render_lines count) */
     void **raster_slot;          /* +0x14 points at the raster decal_draw binds (verified) */

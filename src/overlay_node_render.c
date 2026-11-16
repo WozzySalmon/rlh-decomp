@@ -6,7 +6,7 @@
  * v0,zero,1 before jr ra).
  * It opens a packet of bone_quads + 24 quads (bone_quads = 4 x bones + 1, the bone matrices' one header quad and
  * four quads each) whose count tag holds bone_quads + 21, and pushes: the count tag; a header quad; the overlay
- * record's floats at +0x04 to +0x10 and a quad holding the floats at +0xb8 and +0; the camera's matrix transposed and
+ * record's colour floats and a quad holding the floats at +0xb8 and a; the camera's matrix transposed and
  * orthonormalised; for a skinned atomic the bone matrices; the draw state (the alpha flag and bit 6 of
  * draw_state_bits, the GS quad with the instance's draw type, its colour bytes as floats, its vector scaled to
  * 0-255 with its scale, the mode quads the clipper selection picks); one of three tails chosen by the instance's
@@ -20,8 +20,8 @@
  * are four float stores here, the same 16 bytes of the packet.
  * The 128-bit words are built with a pcpyld macro where the original uses one (GCC has no operator that joins two
  * 64-bit halves, as gs_push_alpha_1 does).
- * The overlay record (overlay_source, an OverlayFlashes): its head (+0 to +0x13) and the float at +0xb8 are read by
- * offset here, because overlay.h names only its count and words array.
+ * The overlay record (overlay_source, an OverlayFlashes): overlay.h names its head (a and colour), so only the float
+ * at +0xb8 is read by offset here (shield.h names that word through SHIELD_EFFECT_B).
  * The prototype: include/overlay.h's `void overlay_node_render(void)` is wrong twice: the original takes the
  * instance record in a0 (daddu s4,a0,zero at the top) and returns 1 (addiu v0,zero,1 before jr ra, both verified).
  * This version is the proposal (build/pass2/w15/proposal/); src/overlay_node_render.c keeps the header's
@@ -121,15 +121,15 @@ int overlay_node_render(ModelInstance *instance)
     m.at.z = camera_ltm->at.z;
     RwMatrixMultiply(&m, &ortho, &m);
     source = overlay_source;
-    head.f[0] = *(float *)((char *)source + 0x04);
-    head.f[1] = *(float *)((char *)source + 0x08);
-    head.f[2] = *(float *)((char *)source + 0x0c);
-    head.f[3] = *(float *)((char *)source + 0x10);
+    head.f[0] = source->colour[0];
+    head.f[1] = source->colour[1];
+    head.f[2] = source->colour[2];
+    head.f[3] = source->colour[3];
     PUSH_QUAD(&head.q);
     head.w[0] = 0;
     head.w[1] = 0;
     head.f[2] = *(float *)((char *)source + 0xb8);
-    head.f[3] = *(float *)source;
+    head.f[3] = source->a;
     PUSH_QUAD(&head.q);
     PUSH_QUAD((BoltQuad *)&m.right);
     PUSH_QUAD((BoltQuad *)&m.up);

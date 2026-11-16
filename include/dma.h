@@ -6,7 +6,7 @@
 
 typedef struct SceDmaChan {
     unsigned int chcr;  /* +0x00 the channel's control word; the game sets bit 6 (0x40) before a send (verified: automap_init_render_state) */
-    char unknown_04[0x1c];       /* open */
+    char unknown_04[0x1c];       /* open: no src file reads or writes it (the game sets only chcr) */
 } SceDmaChan;
 
 SceDmaChan *sceDmaGetChan(int channel);               /* 0x278180 */

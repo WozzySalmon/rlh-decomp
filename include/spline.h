@@ -18,7 +18,7 @@ typedef struct ControlPoint { RwV3d pos; float pad; } ControlPoint;
 
 typedef struct SplineWalker {
     Spline *spline;              /* +0x00 */
-    char unknown_04[0x0c];
+    char unknown_04[0x0c];       /* +0x04 open: no src file reads or writes it (the walker copies in spline_bisect_outside and spline_step_to_crossing leave it out) */
     ControlPoint control[4];     /* +0x10 the current segment's p0..p3 (verified) */
     float t;                     /* +0x50 share along the segment (verified) */
     int segment;                 /* +0x54 (verified) */

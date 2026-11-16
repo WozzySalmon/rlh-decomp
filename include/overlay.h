@@ -16,10 +16,14 @@ extern int static_overlay_d AT(0x4100a8);                  /* the fourth argumen
 extern void *static_overlay_pipeline AT(0x4100ac);         /* 0 until it is created; static_overlay_draw does nothing then (verified) */
 extern RwMatrix static_overlay_matrix AT(0x41ea60);        /* identity, rebuilt by every static_overlay_draw (verified) */
 
-/* The shield-flash overlay: the record being drawn (set by overlay_atomic_render) and its pipeline. */
+/* The shield-flash overlay: the record being drawn (set by overlay_atomic_render) and its pipeline. The record is a
+ * shield effect (shield_flash_animate hands its ShieldEffect over), so its head is the one shield.h's
+ * ShieldEffectParams names: the same words at the same offsets (verified: shield_effect_attach's stores, and
+ * overlay_node_render reads all five as floats). */
 typedef struct OverlayFlashes {
-    char unknown_00[0x14];
-    int count;                   /* +0x14 flashes; negative: the quad pair of a lone effect is written instead (verified: overlay_write_vu_constants) */
+    float a;                     /* +0x00 the effect's first float (shield.h's ShieldEffectParams.a; role open) */
+    float colour[4];             /* +0x04..+0x13 the colour's four bytes as floats, the low byte first (verified: shield_effect_attach's stores) */
+    int count;                   /* +0x14 the effect's flash count (shield.h's flash_count_copy); negative: the quad pair of a lone effect is written instead (verified: overlay_write_vu_constants) */
     float words[1];              /* +0x18 the flash values, 20 bytes apart: flash i's are at record offsets 0x18, 0x28 and 0x24 + 20 i (roles open) */
 } OverlayFlashes;
 extern OverlayFlashes *overlay_source AT(0x4100b8);

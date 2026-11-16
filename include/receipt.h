@@ -10,7 +10,7 @@ typedef struct ReceiptState {
     void *items;                 /* +0x00 receipt_set's 1st argument: the items shown (inferred from receipt_show's caller in container.h) */
     int count;                   /* +0x04 receipt_set's 2nd argument (inferred: item count) */
     int active;                  /* +0x08 1 while screen 14 is up (screen14_enter / exit) */
-    char unknown_0c[0x04];
+    char unknown_0c[0x04];       /* +0x0c open: no src file reads or writes it (inferred: padding before model at +0x10) */
     float model[0x14];           /* +0x10..+0x5f the receipt model's matrix block; receipt_matrix_init sets +0x10, +0x24, +0x38, +0x40, +0x44, +0x48 (roles open); the rest is not touched by decompiled code */
 } ReceiptState;
 typedef char receipt_state_size_check[sizeof(ReceiptState) == 0x60 ? 1 : -1];
