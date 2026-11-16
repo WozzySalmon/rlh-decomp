@@ -1,25 +1,25 @@
-/* actor_query_state 0x18fa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the answer is
- * its own local (v0) and the result is pinned to v1, the shared tails are labels reached by goto (one/answer,
- * compare, zero, store, yes), message 0x39's value is read into a local before the shared compare, and flags with
- * flags2 are read as one 64-bit word).
- * Answers a numbered state question about an
- * actor and writes the answer over the number (message 0x39's value tests,
- * message 0x5a, attacked-by kinds 7, 6, 5, a flag test, a clip test; the
- * roles of the numbers are inferred, the logic verified). */
+/* actor_query_state 0x18fa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the answer
+ * keeps its own local (v0), the result is pinned to v1, six gotos with four labels stay, and flags with flags2
+ * are read as one 64-bit word).
+ * Answers a numbered state question about an actor and writes the answer over the number: message 0x39's value
+ * tests (0, at least 1 and under 2, 2), message 0x5a, the attacked-by query for kinds 7, 6 and 5, a flags test and
+ * an animation clip test. The roles of the numbers are inferred, the logic verified.
+ *
+ * Six gotos stay, each needed for the match (words that differ without it): goto answer 83, goto zero in case 0
+ * 3 and in case 2 87, goto yes 106, goto store from case 5 38 and case 6 34. The result pin stays too: without it
+ * the answer and the result trade v0 and v1 (34 words differ). */
 #include "actor_update.h"
 
 #define MESSAGE_VALUE 0x39
 #define MESSAGE_STATE 0x5a
-/* The labels are the original's shared tails: `one` and `answer` (cases 0 and 2), `compare` (cases 1 and 3),
- * `zero`, `store` and `yes`. */
 #define CLIP_QUERIED 0xe5   /* the animation clip question 8 asks for (verified) */
 
 void actor_query_state(Actor *actor, int *question)
 {
     struct { float value; int answer; } q;
     int a;          /* the answer written to q.answer */
-    float value;    /* message 0x39's value, read before the shared compare */
-    register int result asm("$3");   /* nudge: the original keeps the result in v1 (it never lives across a call) */
+    float value;    /* message 0x39's value, read before the compare */
+    register int result asm("$3");   /* the original keeps the result in v1; it never lives across a call */
     float threshold;
 
     q.answer = 0;
@@ -27,9 +27,7 @@ void actor_query_state(Actor *actor, int *question)
     switch (*question) {
     case 0:    /* dead or deleted */
         q.answer = 0;
-        if (ACTOR_HEALTH(actor) <= 0)
-            goto one;
-        if (actor->flags & 1) {
+        if (ACTOR_HEALTH(actor) <= 0 || (actor->flags & 1)) {
             a = 1;
             result = 1;
             goto answer;
@@ -40,17 +38,23 @@ void actor_query_state(Actor *actor, int *question)
         value = q.value;
         a = 1;
         threshold = 0.0f;
-        goto compare;
+        q.answer = a;
+        if (value == threshold) {
+            result = 1;
+            break;
+        }
+        q.answer = 0;
+        result = 0;
+        break;
     case 2:    /* it is at least 1 and under 2 */
         actor_send_message(actor, 0, MESSAGE_VALUE, (int)&q, 0);
         q.answer = 0;
         if (!(q.value >= 1.0f))
             goto zero;
         if (q.value < 2.0f) {
-        one:
             a = 1;
             result = 1;
-        answer:
+        answer:                 /* case 0's yes path lands here */
             q.answer = a;
             break;
         }
@@ -61,13 +65,12 @@ void actor_query_state(Actor *actor, int *question)
         value = q.value;
         a = 1;
         threshold = 2.0f;
-    compare:
         q.answer = a;
         if (value == threshold)
             goto yes;
         q.answer = 0;
     default:
-    zero:
+    zero:                       /* the shared no answer (default, cases 0 and 2) */
         result = 0;
         break;
     case 4:    /* message 0x5a answers */
@@ -98,10 +101,10 @@ void actor_query_state(Actor *actor, int *question)
         if (actor->anim)
             a = actor->anim->clip == CLIP_QUERIED;
         result = a;
-    store:
+    store:                      /* cases 5, 6 and 8 write the answer */
         q.answer = a;
         break;
-    yes:
+    yes:                        /* case 3's value was 2 */
         result = 1;
     }
     *question = result;
