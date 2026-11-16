@@ -1,6 +1,6 @@
-/* door_message 0x12aa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the one shared
- * return-1 tail the original's single addiu v0,zero,1 gives needs a goto, with door_position inline, the
- * original's case-body order and case 9's arms in the original's order).
+/* door_message 0x12aa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, no gotos: every case
+ * breaks to one shared return 1 after the switch, with door_position inline, the original's case-body order and
+ * case 9's arms in the original's order).
  * A door's messages. 1 and 2 ask it to open or close
  * (not when locked); 5 is the player's touch (a locked door opens with its key
  * item, a keypad door opens the keypad, a plain one opens when its lock trigger
@@ -33,12 +33,12 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
     case 1:
         if (!(ACTOR_STATE(actor) & 0x8000))
             d->requested = message;
-        goto done;
+        break;
     case 2:
         if (ACTOR_STATE(actor) & 0x8000)
-            goto done;
+            break;
         d->requested = DOOR_CLOSING;
-        goto done;
+        break;
     case 9:
         if (data) {
             d->requested = 0;
@@ -46,67 +46,67 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
             anim_clip_start(actor->anim, 0);
             d->requested = 0x8000;
         }
-        goto done;
+        break;
     case 5:
         if (d->requested == 0x10) {
             automap_add_lock(door_position(actor));
             if (sender->kind != DOOR_KIND_PLAYER)
-                goto done;
+                break;
             if (!trigger_get(d->lock_flag))
-                goto done;
+                break;
             if (!(d->reach > 0.0f))
-                goto done;
+                break;
             dist = actor_distance(actor, sender);
             if (!(dist <= d->reach))
-                goto done;
+                break;
             if (!actor_in_view_cone(90.0f, sender, actor, 0))
-                goto done;
+                break;
             if (inventory_find_item(d->key_item) || inventory_find_weapon(d->key_item)) {
                 automap_remove_lock(door_position(actor));
                 d->requested = 0;
                 actor_send_message(actor, actor, 1, 0, 0);
-                goto done;
+                break;
             }
             if (d->keypad_code == 0)
-                goto done;
+                break;
             if (screen_top == 0x2b)
-                goto done;
+                break;
             keypad_open(actor, d->keypad_code);
-            goto done;
+            break;
         }
         if (d->automatic) {
             if (sender->kind != message)
-                goto done;
+                break;
         }
         if (d->requested)
-            goto done;
+            break;
         if (!(d->reach > 0.0f))
-            goto done;
+            break;
         if (!trigger_get(d->lock_flag))
-            goto done;
+            break;
         dist = actor_distance(actor, sender);
         if (!(dist <= d->reach))
-            goto done;
+            break;
         if (!actor_in_view_cone(90.0f, sender, actor, 0))
-            goto done;
+            break;
         actor_send_message(actor, sender, 1, 0, 0);
-        goto done;
+        break;
     case 0x74:
         *(float *)out = d->value_24;
-        goto done;
+        break;
     case 0x12:
         actor_delete(actor);
-        goto done;
+        break;
     case 0x1d:
         if (actor->model)
             actor_start_clip(actor, out[0], 2);
-        goto done;
+        break;
     case 0x84:
         out[0] = d->requested != DOOR_OPEN;
-        goto done;
+        break;
     case 0x47:
         door_change_state(actor, out);
-        goto done;
+        break;
     case 0x51: {
         int r = d->requested;
         if (r == DOOR_OPEN || r == DOOR_LOCKED_OPENING) {
@@ -124,29 +124,30 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
         } else {
             out[0] = 1;
         }
-        goto done;
+        break;
     }
     case 0x59:
         d->requested = out[0];
-        goto done;
+        break;
     case 0x7e: {
         float *dst = (float *)out;
         float *src = (float *)reply;
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];
-        goto done;
+        break;
     }
     case 0x69:
         automap_remove_lock(door_position(actor));
         d->requested = 0;
         actor_send_message(actor, actor, 1, 0, 0);
-        goto done;
+        break;
+    default:
+        return 0;
     }
-    return 0;
-/* One shared return-1 tail: the original sets the 1 once, right before the
- * epilogue, and every case's return branches into it (verified: the single
- * addiu v0,zero,1 at +0x404, 0x12ae2c). */
-done:
+    /* One shared return-1 tail, the last block before the epilogue (verified:
+     * the li v0,1 at +0x404, 0x12ae2c, falls into 0x12ae30's ld ra,48(sp);
+     * the exits that branch straight to 0x12ae30 carry a copy of the 1 in
+     * their delay slot). */
     return 1;
 }
