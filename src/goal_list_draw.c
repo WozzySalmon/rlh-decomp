@@ -1,5 +1,4 @@
-/* goal_list_draw 0x1797d0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 72 words, original 72; the
- * register choice of the constant -1 and two temporaries).
+/* goal_list_draw 0x1797d0: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 72 words, original 72; the register of the constant -1 the signed divide by 16 materialises: the original keeps it in a1 and the divide's result in v0, ours in v1, with the index pinned to v0).
  * Draws the goals page: from the first shown row (journal_goals_first_row) up to row 29, each row whose bit 2n of
  * the goals bit-pairs (journal_goals) is set, as the chapter's goal text n (string_lookup of the current game
  * state's table) in one of two colours by bit 2n+1, at the clip box (60, 175) to (300, 595) (verified from the
@@ -23,8 +22,11 @@ void goal_list_draw(void)
     text_from_fb_x(175, 60);
     for (i = journal_goals_first_row; i < 30; i++) {
         int shift = i * 2;
-        int word = journal_goals[i / 16];
+        register int index asm("$2");   /* nudge: the divide's result in v0 and the word in v1, as the original keeps them; without the pin the whole index chain and the -1 sit one register apart */
+        int word;
 
+        index = i / 16;
+        word = journal_goals[index];
         if ((word >> shift) & 1) {
             colour = goal_colour_done;
             if (((word >> (shift + 1)) & 1) == 0)
