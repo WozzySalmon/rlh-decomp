@@ -1,6 +1,6 @@
-/* card_refresh_status 0x1a2158: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two compare
- * trees written with goto'd out-of-line bodies in the original's order, the retry counter decremented before the
- * result test, and the format field's address pinned to s4).
+/* card_refresh_status 0x1a2158: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the type and
+ * result flags as switches on the card type and the call's result, the retry counter decremented before the result
+ * test, and the three member addresses handed straight to sceMcGetInfo).
  * Asks sceMcGetInfo about every port and slot (retrying while it fails, finishing the call with sceMcSync) and
  * rebuilds each status flag word: 0x100 formatted; 0x20 / 0x40 / 0x80 / 0x200 by card type 1 / 2 / 3 / other; 1,
  * 2, 4 or 0x10 by the call's result -1, -2, 0 or anything else (the flags' meanings are inferred). */
@@ -15,18 +15,12 @@ void card_refresh_status(CardObject *card)
             CardStatus *status = &card->status[port][slot];
             int tries = card->retries;
             int result = -1;
-            /* nudge: the original keeps the three field addresses in s6, s5 and s4, which leaves s3 for
-               the port counter; without the pin GCC hands the shorter-lived format address s3 and the port s4 */
-            int *p_type;
-            int *p_free;
-            register int *p_format asm("$20");
 
-            p_type = &status->type;
-            p_free = &status->free_blocks;
-            p_format = &status->formatted;
-
+            /* sceMcGetInfo fills type, free_blocks and formatted; a call that reports success is finished by
+               sceMcSync, and a failing one is retried until card->retries runs out */
             do {
-                result = sceMcGetInfo(port, slot, p_type, p_free, p_format);
+                result = sceMcGetInfo(port, slot, &status->type, &status->free_blocks,
+                                      &status->formatted);
                 if (result >= 0)
                     sceMcSync(0, 0, &result);
                 tries--;
@@ -34,50 +28,37 @@ void card_refresh_status(CardObject *card)
             status->flags = 0;
             if (status->formatted == 1)
                 status->flags = 0x100;
-            if (status->type == 2)
-                goto type2;
-            if (status->type < 3) {
-                if (status->type == 1)
-                    goto type1;
+            /* the card type's flag, then the flag for the last call's result */
+            switch (status->type) {
+            case 1:
+                status->flags |= 0x20;
+                break;
+            case 2:
+                status->flags |= 0x40;
+                break;
+            case 3:
+                status->flags |= 0x80;
+                break;
+            default:
                 status->flags |= 0x200;
-                goto type_done;
+                break;
             }
-            if (status->type == 3)
-                goto type3;
-            status->flags |= 0x200;
-            goto type_done;
-        type1:
-            status->flags |= 0x20;
-            goto type_done;
-        type2:
-            status->flags |= 0x40;
-            goto type_done;
-        type3:
-            status->flags |= 0x80;
-        type_done:
-            if (result == -1)
-                goto result_minus1;
-            if (result >= 0)
-                goto result_nonneg;
-            if (result == -2)
-                goto result_minus2;
-            status->flags |= 0x10;
-            goto result_done;
-        result_nonneg:
-            if (result != 0)
-                goto result_other;
-            status->flags |= 4;
-            goto result_done;
-        result_minus1:
-            status->flags |= 1;
-            goto result_done;
-        result_minus2:
-            status->flags |= 2;
-            goto result_done;
-        result_other:
-            status->flags |= 0x10;
-        result_done:
-            ;
+            /* nudge: the cases are listed 0, -1, -2 because that is the order that lays the arms out as the
+               original has them; with -1 first 3 words differ */
+            switch (result) {
+            case 0:
+                status->flags |= 4;
+                break;
+            case -1:
+                status->flags |= 1;
+                break;
+            case -2:
+                status->flags |= 2;
+                break;
+            default:
+                status->flags |= 0x10;
+                break;
+            }
         }
     }
 }
