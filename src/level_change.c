@@ -1,7 +1,8 @@
-/* level_change 0x1adc70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it is plain C: the
- * loop is gotos (the entry test jumps into the pending test), view_depth_max is read once into a local, and the
- * leave test is an else-if chain whose zero block is jumped into from the later arms (so no setcc), with
- * view_depth_max and view_depth_min as the file's own OWN data).
+/* level_change 0x1adc70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it is plain C:
+ * the level-change block repeats under one while test, view_depth_max is read once into a local, and the leave
+ * test keeps sub_mode 3 and 4 as two separate compares (a `== 3 || == 4` pair folds into a range check) with one
+ * zero arm shared by the later conditions, so leaving stays 0 or 1 and is not a setcc; view_depth_max and
+ * view_depth_min are the file's own OWN data).
  * One update of the level (the checker's entry). Sets
  * the fog constants, carries out a pending level change, then, while the game
  * is running and the screen has faded in, steps the state and the world;
@@ -28,27 +29,21 @@ void level_change(void)
     GAME_VIEW_FIELD(float, 0x8c) = k;
     GAME_VIEW_FIELD(float, 0x90) = depth_max - near * k;
 
-    if (level_requested == game_state)
-        goto check_pending;
-again:
-    if (state_can_load(level_requested)) {
-        debug_printf(level_change_format, game_state_table[level_requested].name);
-        level_request_pending = 0;
-        state_leave();
-        level_load();
-    } else {
-        level_request_pending = 0;
-        level_requested = game_state;
+    while (level_requested != game_state || level_request_pending) {
+        if (state_can_load(level_requested)) {
+            debug_printf(level_change_format, game_state_table[level_requested].name);
+            level_request_pending = 0;
+            state_leave();
+            level_load();
+        } else {
+            level_request_pending = 0;
+            level_requested = game_state;
+        }
+        if (level_opening_movie) {
+            level_opening_movie = 0;
+            movie_play(level_opening_movie_name, 1);
+        }
     }
-    if (level_opening_movie) {
-        level_opening_movie = 0;
-        movie_play(level_opening_movie_name, 1);
-    }
-    if (level_requested != game_state)
-        goto again;
-check_pending:
-    if (level_request_pending)
-        goto again;
 
     bitmap_slot_free(5, 7);
     pad_state_snapshot_save();
@@ -57,15 +52,12 @@ check_pending:
         int leaving;
 
         state_tick();
-        if (game_sub_mode == 3) {
-stay:
+        if (game_sub_mode == 3)
             leaving = 0;
-        } else if (game_sub_mode == 4)
-            goto stay;
-        else if (level_requested != game_state)
-            goto stay;
-        else if (level_request_pending)
-            goto stay;
+        else if (game_sub_mode == 4)
+            leaving = 0;
+        else if (level_requested != game_state || level_request_pending)
+            leaving = 0;
         else
             leaving = 1;
         if (leaving)
