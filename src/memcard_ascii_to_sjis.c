@@ -1,12 +1,12 @@
-/* memcard_ascii_to_sjis 0x1597e8: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 59 words, original 59;
- * the original keeps `offset = 0` right after the character's mask and puts the first group's `kind = 0` in the
- * branch's delay slot where ours defers `offset = 0` into it, and it schedules the symbol table's `lui` before
- * `subu c - bias` where ours does that after: both are the scheduler, the instructions are the same).
+/* memcard_ascii_to_sjis 0x1597e8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 59 words, original 59; ours schedules the symbol table's lui one slot after subu c - bias, the original before it: the same instructions, order only).
  * Maps one ASCII character to its Shift-JIS full-width code, 0 when it has none (verified: disassembly). The
  * punctuation groups (0x20-0x2f, 0x3a-0x40, 0x5b-0x60, 0x7b-0x7e) are looked up in memcard_sjis_symbols by their
  * running index; digits, upper and lower case are a range base plus the offset in the group (memcard_sjis_ranges).
  * `kind` and the symbol index's `bias` are held in the original's registers (a0 and v0) by pinning them, which
- * writes no instruction: no source shape reached those two registers.
+ * writes no instruction: no source shape reached those two registers. `offset` and `kind` are initialised in their
+ * declarations (not by assignments later): that is what keeps `offset = 0` at the top of the function and puts the
+ * first group's `kind = 0` in its branch's delay slot, as the original has them (pass 2, batch 121: 6 words were
+ * left with the assignments, and this took them). The first group's `kind = 0` is then dead but harmless.
  * memcard_sjis_ranges is at 0x2dda98, the original's `lui v1,0x2e` / `addiu v1,v1,-9576`, where the three {first,
  * ascii} records sit in the file (verified: the ELF's bytes); the header said 0x2db4a8 (zeros) until pass 2, batch 038. */
 #include "movie.h"
@@ -14,11 +14,10 @@
 unsigned short memcard_ascii_to_sjis(unsigned char ch)
 {
     int c;
-    int offset;
-    register int kind asm("$4");     /* the original's a0 */
+    int offset = 0;
+    register int kind asm("$4") = 0;     /* the original's a0 */
 
     c = ch;
-    offset = 0;
     if ((unsigned int)(c - 32) < 16) {
         kind = 0;
         offset = 1;
