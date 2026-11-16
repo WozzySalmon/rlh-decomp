@@ -1,7 +1,4 @@
-/* level_persist_store 0x1ccbc8: UNCHECKED (match_check.py: NO MATCH, 36 words differ, ours 74 words, original 74;
- * the same instructions apart from register choice and schedule: the original keeps `state` in a0 and the slot
- * pointer in a1 with the end in a2 and -1 in a3, ours copies `state` to a2 and uses v1, a1, a0, and the original
- * clamps health with slti/movn where ours gets slt/movz).
+/* level_persist_store 0x1ccbc8: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 74 words, original 74; the same instructions in another register map: the level row comes out in a2 with the table in v0 where the original has the product in a2, the row in v0 and the table in a3, the slot walk is in a1 with -1 in v1 where the original has -1 in a3, the data-size call's 21 goes into the delay slot where the original puts its 0x6000, and the health clamp is slt/movz where the original has slti/movn).
  * Leaving level `state` for `next_state`. When the row's two neighbours (row +0x10 and +0x14) name the level
  * requested (the levels this one keeps its data for; role inferred), the level's actor data is stored in its
  * persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size mode 21, the
@@ -20,7 +17,6 @@ OWN(0x410604, int persist_carried_armour2);   /* save.h names it */
 void level_persist_store(int state, int next_state)
 {
     GameStateRow *row;
-    PersistSlot *slot;
     int *record;
     int end;
     char *data;
@@ -28,14 +24,18 @@ void level_persist_store(int state, int next_state)
     int armour;
     int armour2;
 
-    row = &game_state_table[state];
+    register PersistSlot *slot asm("$5");   /* nudge: the original walks the slots in a1 */
+    register int st asm("$4");   /* nudge: the original keeps state whole in a0 (the product in a2) */
+
+    st = state;
+    row = &game_state_table[st];
     if (row->neighbours[0] == next_state || row->neighbours[1] == next_state) {
         slot = persist_slots;
         end = (int)slot + 6 * sizeof(PersistSlot);
         data = persist_slots[0].data;
         do {
-            if (slot->state == state || slot->state == -1) {
-                slot->state = state;
+            if (slot->state == st || slot->state == -1) {
+                slot->state = st;
                 /* the slot's size (PersistSlot.size), through the data pointer the original keeps */
                 *(int *)(data + 0x6000) = persist_data_size(data, 0x6000, 21);
                 break;
