@@ -93,11 +93,12 @@ typedef struct ModelRecord {
     void *clump;                 /* +0x40 the group's loaded clump; 0 when none (verified: automap_explore, automap_open test it) */
     int frame_anims;             /* +0x44 the clump has frame animations (inferred: anim_update) */
     int interp;                  /* +0x48 it has an interpolator (inferred) */
-    char unknown_4c[0x08];
+    int multi_morph;             /* +0x4c 1 when the clump has two or more morph targets, else 0 (verified store: model_group_load; no reader found) */
+    char unknown_50[0x04];
     int root_motion;             /* +0x54 the root-motion flag (verified: anim_update); the same word actor_joint_world_matrix / _position test as "the joint's world pose is the frame's LTM" (verified branch, role inferred) */
-    char unknown_58[0x04];
+    char unknown_58[0x04];       /* model_group_free frees the group only while this word is 0, and nothing in the image writes it nonzero (inferred: only three functions touch +0x58); role open */
     int user_count;              /* +0x5c instances alive: anim_model_instance adds 1, model_instance_free takes 1 (verified) */
-    char unknown_60[0x04];
+    int load_bytes;              /* +0x60 the bytes the model's load took from memory layer 9 (verified: model_group_load stores the layer's use after the load minus before) */
     float scale;                 /* +0x64 the group's scale (verified: actor_size_from_model, actor_change_model) */
     char unknown_68[0x0c];
     void *start_record;          /* +0x74 copied into AnimState.record when anim_bind_clip_hierarchy finishes (verified use; meaning open) */
@@ -118,11 +119,12 @@ typedef struct ModelGroup {
     void *clump;                 /* record +0x40 clump */
     int frame_anims;             /* +0x04 = record +0x44 */
     int interp;                  /* +0x08 = record +0x48 */
-    char unknown_0c[0x08];
+    int multi_morph;             /* +0x0c = record +0x4c multi_morph */
+    char unknown_10[0x04];       /* +0x10 = record +0x50 */
     int root_motion;             /* +0x14 = record +0x54 root_motion */
     char unknown_18[0x04];
     int user_count;              /* +0x1c = record +0x5c */
-    char unknown_20[0x04];
+    int load_bytes;              /* +0x20 = record +0x60 load_bytes */
     float scale;                 /* +0x24 = record +0x64 */
     char unknown_28[0x0c];
     void *start_record;          /* +0x34 = record +0x74 */

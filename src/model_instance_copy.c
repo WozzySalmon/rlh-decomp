@@ -33,13 +33,13 @@ void *model_instance_copy(void *to_, void *from_)
     to_centre->z = from_centre->z;
     to->frame_anims = from->frame_anims;
     to->interp = from->interp;
-    *(int *)&to->unknown_4c[0] = *(int *)&from->unknown_4c[0];
-    *(int *)&to->unknown_4c[4] = *(int *)&from->unknown_4c[4];
+    to->multi_morph = from->multi_morph;
+    *(int *)to->unknown_50 = *(int *)from->unknown_50;
     to->root_motion = from->root_motion;
     *(int *)to->unknown_58 = *(int *)from->unknown_58;
     to->user_count = from->user_count;
     to->clump = from->clump;
-    *(int *)to->unknown_60 = *(int *)from->unknown_60;
+    to->load_bytes = from->load_bytes;
     to->scale = from->scale;
     {
         float *d = to_extra;

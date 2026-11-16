@@ -133,12 +133,12 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     model_load_anim.group = g;
     rec->frame_anims = anim_setup_callbacks(&model_load_anim);
     rec->interp = 0;
-    *(int *)((char *)rec + 0x4c) = model_clump_max_morph_targets(clump) >= 2;
+    rec->multi_morph = model_clump_max_morph_targets(clump) >= 2;
     frame = anim_find_frame_by_id(&model_load_anim, 0x11);
     rec->root_motion = 0;
     if (frame != 0)
         rec->root_motion = rw_frame_hanim_hierarchy(frame) != 0;
-    *(int *)((char *)rec + 0x58) = 0;
+    *(int *)rec->unknown_58 = 0;
 
     if (g == 0x86 || g == 0x2b4 || g == 0x7f) {
         m = (AxisMatrix *)model_groups[g].frame;
@@ -210,12 +210,12 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     if (g == 0x5c)
         rec->centre.z = 0.0f;
     rec->scale = rscale;
-    dst = (float *)((char *)rec + 0x68);
+    dst = (float *)rec->unknown_68;
     src = (float *)&record->word[10];
     for (i = 2; i >= 0; i--)
         *dst++ = *src++;
     RwStreamClose(stream, chunk);
-    *(int *)((char *)rec + 0x60) = mem_layer_pop(9) - layer_before;
+    *(int *)((char *)rec + 0x60) = mem_layer_pop(9) - layer_before;   /* rec->load_bytes; through a cast: the field's form reorders the stores */
     model_groups_loaded++;
 
     scale = 1.0f;
