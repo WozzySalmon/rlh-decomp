@@ -129,7 +129,10 @@ extern int level_table_20_count AT(0x41094c);            /* header +0x24 (verifi
 extern int level_font_word AT(0x41040c);                 /* header +0x3c (verified; role open) */
 extern char *decl_table AT(0x41014c);                                 /* header +0x18: the level's actor declarations (the export names it) */
 
-/* One actor declaration of decl_table, 0x130 bytes (the fields the spawners read; verified from actor_spawn_from_record and actor_spawn_level_declarations, the rest open). */
+/* One actor declaration of decl_table, 0x130 bytes (the fields the spawners read; verified from
+ * actor_spawn_from_record and actor_spawn_level_declarations, the rest open). Its bytes from +0x30 to the end are
+ * the 0x100-byte kind data template actor_create copies to the actor's data block (+0x168): the spawner passes
+ * that address and actor_init copies 0x100 bytes from it (verified use), so the template ends at +0x12f. */
 typedef struct ActorDeclaration {
     float rotation[4];           /* +0x00 the orientation quaternion (quat_to_matrix's input; verified) */
     RwV3d position;              /* +0x10 (verified: passed as actor_create's position) */
@@ -137,9 +140,9 @@ typedef struct ActorDeclaration {
     int kind;                    /* +0x20 the actor's kind (verified: actor_create's first argument) */
     unsigned int flags;          /* +0x24 bit 0 set: never created (verified: actor_spawn_level_declarations) */
     char unknown_28[0x08];
-    char data[0x0c];             /* +0x30 the kind data actor_create copies (its address is passed; length open) */
-    int exclusion;               /* +0x3c the second argument actor_declaration_excluded is given (verified use; role open) */
-    char unknown_40[0xf0];
+    char data[0x0c];             /* +0x30 the template's first 0x0c bytes; its address is actor_create's data (verified use) */
+    int exclusion;               /* +0x3c the template's type word: actor_init reads template +0x0c as the actor's type when actor_create's type is 0, as the declaration spawner passes it (verified); also the second argument actor_declaration_excluded is given, which the callee ignores */
+    char kind_data_rest[0xf0];   /* +0x40 the template's remaining 0xf0 bytes (inferred from the verified use: actor_init's 0x100-byte copy ends at +0x12f) */
 } ActorDeclaration;              /* 0x130 bytes (verified: the loop stride) */
 
 void triggers_load(int offset, int count, void *base);   /* 0x19ead0: sets up the trigger list from the block at offset (arguments from level_data_load; roles inferred) */
