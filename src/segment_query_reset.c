@@ -6,11 +6,11 @@
 void segment_query_reset(SegmentQuery *query)
 {
     query->mode = 0;
-    *(int *)&query->unknown_30[0] = 0;
-    *(int *)&query->unknown_30[4] = 0;
-    *(int *)&query->unknown_30[8] = 0;
+    *(int *)&query->kind_type_tests[0] = 0;
+    *(int *)&query->kind_type_tests[4] = 0;
+    *(int *)&query->kind_type_tests[8] = 0;
     do {   /* nudge: a block of its own keeps the original's store order */
-        *(int *)&query->unknown_30[12] = 0;
+        *(int *)&query->kind_type_tests[12] = 0;
         query->categories = 0;
         query->excluded = 0;
         query->current = 0;

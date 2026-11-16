@@ -307,7 +307,7 @@ typedef struct SegmentQuery {
     char unknown_1c[0x04];
     RwV3d to;                    /* +0x20 (verified) */
     char unknown_2c[0x04];
-    char unknown_30[0x10];       /* +0x30 four type/class filters (inferred: 0x1975c8); segment_query_set_field_34 writes the word at +0x34 */
+    char kind_type_tests[0x10];  /* +0x30 four words, 0 = no test: kind it must be, kind it must not be, type it must be, type it must not be (verified: actor_segment_test; segment_query_set_field_34 writes +0x34) */
     unsigned int categories;     /* +0x40 actor categories (+0x104) it must share (verified) */
     unsigned int excluded;       /* +0x44 categories it must not share (verified; segment_query_set_field_44) */
     float fraction;              /* +0x48 where along the segment the hit is, 0..1 (inferred) */
@@ -513,7 +513,8 @@ extern float creature_weapon_offset_z AT_ABS(0x40f680);   /* type 48's weapon po
 
 
 /* A creature type record, 0x40 bytes, 17 of them from creature_default_type_record (0x411ed0) on, written by
- * creature_type_records_init (verified from the words; roles from the port's gaps.md, inferred). */
+ * creature_type_records_init (verified from the words; roles from the port's gaps.md and from the code that reads
+ * them through the actor's armour record, inferred). */
 typedef struct CreatureTypeRecord {
     short max_hit_points;        /* +0x00 (the declaration's word 6 overrides it at creature init) */
     short armour;                /* +0x02 */
@@ -525,12 +526,12 @@ typedef struct CreatureTypeRecord {
     int alarm_radius;            /* +0x18 */
     int unknown_1c;              /* +0x1c */
     float unknown_20;            /* +0x20 */
-    short unknown_24;            /* +0x24 */
+    short reaction_rate_frames;  /* +0x24 frames of the hit-reaction clip that play at reaction_rate; then rate 1.0 (verified use: creature_reaction_update) */
     short pad_26;
-    float unknown_28;            /* +0x28 1.0 or 2.5 */
-    short unknown_2c;            /* +0x2c the hit-reaction frame limit (creature_reaction_update) */
+    float reaction_rate;         /* +0x28 the hit-reaction clip's playback rate a knock-down starts it at (verified: creature_on_hit, as anim->rate) */
+    short reaction_slide_frames; /* +0x2c the hit-reaction clip's frame limit: the slide along the push runs while the frame is below it (verified use: creature_reaction_update) */
     short pad_2e;
-    float unknown_30;            /* +0x30 1.0 or 2.0 */
+    float knockback_scale;       /* +0x30 multiplies the knock-back push of a hit (verified use: creature_on_hit, creature_message) */
     int pad_34;
     float walk_arc;              /* +0x38 walk * 360 / turn: the distance covered while turning a full circle (inferred) */
     float run_arc;               /* +0x3c run * 360 / turn (inferred) */
