@@ -17,7 +17,7 @@ void automap_restore_vertex_colours(void)
 
             if (RpGeometryLock(automap_floor_table.floors[i].geometry, 8)) {
                 if (colours)
-                    memcpy(colours, *(void **)automap_floor_table.floors[i].unknown_1c4, automap_floor_table.floors[i].vertex_count * 4);
+                    memcpy(colours, *(void **)automap_floor_table.floors[i].saved_colours, automap_floor_table.floors[i].vertex_count * 4);
             }
             RpGeometryUnlock(automap_floor_table.floors[i].geometry);
         }

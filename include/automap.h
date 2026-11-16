@@ -62,7 +62,10 @@ typedef struct AutomapFloor {
     RpAtomic *object;            /* +0x1b8 an object of the floor whose frame's matrix turns and shifts labels and locks (automap_label_draw reads +4 and then the frame's modelling matrix; inferred) */
     AutomapGeometry *geometry;   /* +0x1bc the floor's geometry; 0 when none (verified) */
     RwV3d *vertices;             /* +0x1c0 raw geometry vertices, 12 bytes each (verified) */
-    char unknown_1c4[0x04];      /* the original vertex colours (open) */
+    /* +0x1c4 a 4-byte slot that holds the pointer to the copy of the geometry's prelit vertex colours, made when
+     * the floors load and put back by automap_restore_vertex_colours (verified: automap_save_vertex_colours writes
+     * it, automap_restore_vertex_colours and automap_free_room_buffers read it, all as a void **). */
+    char saved_colours[0x04];
     unsigned int *explored;      /* +0x1c8 explored bit set, one bit per vertex (verified) */
     AutomapRoom *rooms;          /* +0x1cc (verified) */
     AutomapPart **parts;         /* +0x1d0 (verified) */
