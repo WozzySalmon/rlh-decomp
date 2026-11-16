@@ -27,7 +27,7 @@ void scope_offset_gauge(float offset)
         register unsigned char full asm("$7");
 
         first = scope_bearing_materials[0];
-        base = first + 4;
+        base = (unsigned char *)&((RpMaterial *)first)->color;
         i = 0;
         full = 255;
         for (; i < 12; i++) {
@@ -66,7 +66,7 @@ void scope_offset_gauge(float offset)
                     alpha = 128;
             }
             c.a = alpha;
-            *(Rgba *)(material + 4) = c;
+            *(Rgba *)&((RpMaterial *)material)->color = c;
         }
     }
 }

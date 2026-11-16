@@ -68,9 +68,9 @@ void world_add_sway(Actor *actor)
     atomic = model_first_atomic(actor->anim->clump);
     if (skin || atomic) {
         char *geometry = ATOMIC_GEOMETRY(atomic);
-        int count = *(int *)(geometry + 0x14);
+        int count = ((RpGeometry *)geometry)->numVertices;
 
-        sway_build_spline(count, *(RwV3d **)(*(char **)(geometry + 0x68) + 0x14), &sway->weld);
+        sway_build_spline(count, ((RpGeometry *)geometry)->morphTarget->verts, &sway->weld);
         sway->last = mem_alloc_tracked(count * 4);
         memset(sway->last, 0, count * 4);
     }

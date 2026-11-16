@@ -126,9 +126,9 @@ void water_update(Actor *actor)
         actor->class_flags |= 0x40;
         atomic = (char *)model_first_atomic(*(void **)((char *)actor->anim + 4));
         geom = *(char **)(atomic + 0x18);
-        colors = *(char **)(geom + 0x30);
-        count = *(int *)(geom + 0x14);
-        verts = *(char **)(*(char **)(geom + 0x68) + 0x14);
+        colors = (char *)((RpGeometry *)geom)->preLitLum;
+        count = ((RpGeometry *)geom)->numVertices;
+        verts = (char *)((RpGeometry *)geom)->morphTarget->verts;
         d.x = g->corner_b.x - g->corner_a.x;
         d.y = g->corner_b.y - g->corner_a.y;
         d.z = g->corner_b.z - g->corner_a.z;

@@ -8,12 +8,6 @@
 #include "model.h"
 #include "system.h"
 
-/* The geometry's material count, in the part of AutomapGeometry that automap.h leaves open (+0x24; verified). */
-typedef struct AutomapGeometryMaterials {
-    char unknown_00[0x24];       /* open */
-    int material_count;          /* +0x24 (verified) */
-} AutomapGeometryMaterials;
-
 /* The floor's part count: AutomapRoomBuild's last field, in the 2 bytes AutomapFloor leaves open at +0x1d6 (verified). */
 #define PART_COUNT (((AutomapRoomBuild *)&floor->rooms)->part_count)
 
@@ -33,7 +27,7 @@ void automap_build_rooms(void)
             debug_printf("Warning: no material table generated for map %d\n", i);
             continue;
         }
-        material_count = ((AutomapGeometryMaterials *)geometry)->material_count;
+        material_count = ((RpGeometry *)geometry)->numMaterials;
         if (floor->rooms) {
             mem_free_tracked(floor->rooms);
             floor->rooms = 0;

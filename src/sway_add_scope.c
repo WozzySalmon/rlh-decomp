@@ -29,9 +29,9 @@ void sway_add_scope(void *clump, void *shaft, float a, float b, float c)
     sway->rate_b = 1024.0f / (c * 30.0f);
     if (shaft) {
         char *geometry = *(char **)((char *)shaft + 0x18);
-        int count = *(int *)(geometry + 0x14);
+        int count = ((RpGeometry *)geometry)->numVertices;
 
-        sway_build_spline(count, *(RwV3d **)(*(char **)(geometry + 0x68) + 0x14), &sway->weld);
+        sway_build_spline(count, ((RpGeometry *)geometry)->morphTarget->verts, &sway->weld);
         sway->last = mem_alloc_tracked(count * 4);
         memset(sway->last, 0, count * 4);
     }

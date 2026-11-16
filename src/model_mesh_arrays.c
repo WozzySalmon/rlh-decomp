@@ -24,21 +24,21 @@ int model_mesh_arrays(void *clump, void **geometry_out, int *vertex_count, void 
     if (geometry_out)
         *geometry_out = geometry;
     {
-        int count = *(int *)((char *)geometry + 0x14);   /* read before the test: the original's load is unconditional too */
+        int count = ((RpGeometry *)geometry)->numVertices;   /* read before the test: the original's load is unconditional too */
 
         if (vertex_count)
             *vertex_count = count;
     }
     if (triangle_count)
-        *triangle_count = *(int *)((char *)geometry + 0x10);
+        *triangle_count = ((RpGeometry *)geometry)->numTriangles;
     if (normals)
-        *normals = *(void **)(*(char **)((char *)geometry + 0x68) + 0x18);
+        *normals = ((RpGeometry *)geometry)->morphTarget->normals;
     if (vertices)
-        *vertices = *(void **)(*(char **)((char *)geometry + 0x68) + 0x14);
+        *vertices = ((RpGeometry *)geometry)->morphTarget->verts;
     if (triangles)
-        *triangles = *(void **)((char *)geometry + 0x2c);
+        *triangles = ((RpGeometry *)geometry)->triangles;
     if (tex_coords)
-        *tex_coords = *(void **)((char *)geometry + 0x34);
+        *tex_coords = ((RpGeometry *)geometry)->texCoords[0];
     if (matrix)
         *matrix = &((RwFrame *)ATOMIC_FRAME(atomic))->modelling;
     return 1;

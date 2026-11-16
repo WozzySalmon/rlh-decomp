@@ -14,7 +14,7 @@ void hud_scope_alt_models_draw(void)
     unsigned char *atomic;
 
     while ((atomic = model_atomic_at(clump, index++)) != 0) {
-        void *material = rw_material_list_get_material(ATOMIC_GEOMETRY(atomic) + 32, 0);
+        void *material = rw_material_list_get_material((void *)&((RpGeometry *)ATOMIC_GEOMETRY(atomic))->materials, 0);
 
         if (strcasecmp(model_name_get(material), "HUDshaft") == 0)
             scope_alt_shaft = atomic;

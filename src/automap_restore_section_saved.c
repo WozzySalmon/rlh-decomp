@@ -15,7 +15,8 @@ void automap_restore_section_saved(int state, AutomapSection *saved, AutomapSect
 
     section->floor_count = table->floor_count;
     section->state = state;
-    section->vertex_count = *(unsigned short *)((char *)table->floors[floor].geometry + 0x14);
+    /* the vertex count's low half, as the original's lhu reads it */
+    section->vertex_count = *(unsigned short *)&((RpGeometry *)table->floors[floor].geometry)->numVertices;
     section->explored = mem_alloc_tracked(((section->vertex_count / 32) * 4) | 1);
     memset(section->explored, 0, ((section->vertex_count >> 5) + 1) << 2);
     section->legend = old->legend;

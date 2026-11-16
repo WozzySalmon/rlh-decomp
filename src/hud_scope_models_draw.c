@@ -31,7 +31,7 @@ void hud_scope_models_draw(void)
 
         index++;
         geometry = ATOMIC_GEOMETRY(atomic);
-        material = rw_material_list_get_material((char *)geometry + 32, 0);
+        material = rw_material_list_get_material((void *)&((RpGeometry *)geometry)->materials, 0);
         name = model_name_get(material);
 
         if (strncasecmp(name, "BearingMat", 10) == 0) {
@@ -50,9 +50,9 @@ void hud_scope_models_draw(void)
             scope_ring_geometry = (int)geometry;
             scope_ring_material = material;
         } else if (strcasecmp(name, "Transparent") == 0) {
-            *(Rgba *)scope_transparent_colour = *(Rgba *)(material + 4);
+            *(Rgba *)scope_transparent_colour = *(Rgba *)&((RpMaterial *)material)->color;
         } else if (strcasecmp(name, "Opaque") == 0) {
-            *(Rgba *)scope_opaque_colour = *(Rgba *)(material + 4);
+            *(Rgba *)scope_opaque_colour = *(Rgba *)&((RpMaterial *)material)->color;
         }
     }
 }

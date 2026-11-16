@@ -36,6 +36,6 @@ int anim_has_joint(AnimState *anim, int id)
         } while (0);
     }
     anim_find_done = 0;
-    RwFrameForAllChildren(*(void **)((char *)anim->clump + 4), (void *)anim_find_frame_cb, &search);
+    RwFrameForAllChildren(((RpClump *)anim->clump)->frame, (void *)anim_find_frame_cb, &search);
     return anim_find_done;
 }

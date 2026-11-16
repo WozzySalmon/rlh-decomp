@@ -27,7 +27,7 @@ void hud_missile_models_draw(void)
         char *name;
 
         index++;
-        material = rw_material_list_get_material((char *)ATOMIC_GEOMETRY(atomic) + 32, 0);
+        material = rw_material_list_get_material((void *)&((RpGeometry *)ATOMIC_GEOMETRY(atomic))->materials, 0);
         name = model_name_get(material);
 
         if (strncasecmp(name, "Spinner", 7) == 0) {
@@ -44,11 +44,11 @@ void hud_missile_models_draw(void)
         } else if (strcasecmp(name, "InnerRing") == 0) {
             missile_inner_ring = material;
         } else if (strcasecmp(name, "Transparent") == 0) {
-            *(Rgba *)missile_dim_colour = *(Rgba *)(material + 4);
-            missile_dim_alpha = material[7];
+            *(Rgba *)missile_dim_colour = *(Rgba *)&((RpMaterial *)material)->color;
+            missile_dim_alpha = ((RpMaterial *)material)->color.alpha;
         } else if (strcasecmp(name, "Opaque") == 0) {
-            *(Rgba *)missile_bright_colour = *(Rgba *)(material + 4);
-            missile_bright_alpha = material[7];
+            *(Rgba *)missile_bright_colour = *(Rgba *)&((RpMaterial *)material)->color;
+            missile_bright_alpha = ((RpMaterial *)material)->color.alpha;
         }
     }
     clump = MODEL_CLUMP(374);
@@ -58,7 +58,7 @@ void hud_missile_models_draw(void)
         char *name;
 
         index++;
-        material = rw_material_list_get_material((char *)ATOMIC_GEOMETRY(atomic) + 32, 0);
+        material = rw_material_list_get_material((void *)&((RpGeometry *)ATOMIC_GEOMETRY(atomic))->materials, 0);
         name = model_name_get(material);
 
         if (strncasecmp(name, "Spinner", 7) == 0) {
@@ -75,11 +75,11 @@ void hud_missile_models_draw(void)
         } else if (strcasecmp(name, "InnerRing") == 0) {
             missile_inner_ring = material;
         } else if (strcasecmp(name, "Transparent") == 0) {
-            *(Rgba *)missile_dim_colour = *(Rgba *)(material + 4);
-            missile_dim_alpha = material[7];
+            *(Rgba *)missile_dim_colour = *(Rgba *)&((RpMaterial *)material)->color;
+            missile_dim_alpha = ((RpMaterial *)material)->color.alpha;
         } else if (strcasecmp(name, "Opaque") == 0) {
-            *(Rgba *)missile_bright_colour = *(Rgba *)(material + 4);
-            missile_bright_alpha = material[7];
+            *(Rgba *)missile_bright_colour = *(Rgba *)&((RpMaterial *)material)->color;
+            missile_bright_alpha = ((RpMaterial *)material)->color.alpha;
         }
     }
 }

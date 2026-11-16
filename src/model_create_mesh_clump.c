@@ -6,7 +6,7 @@
  * throughout, and the vertex loop's copy order differs too; the original also takes colour as a 32-bit word (the
  * header declares unsigned long; with it 32-bit the count did not change, so it is a header fix for a later
  * pass)).
- * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0 when the geometry could not be made (inferred from the words; roles inferred).
+ * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its filter mode, at +0x54, set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0 when the geometry could not be made (inferred from the words; roles inferred).
  * The triangle loop's second half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index load is unsigned (lhu) (verified from the words). */
 #include "model.h"
 #include "bitmap.h"
@@ -14,24 +14,10 @@
 #include "system.h"
 #include "renderware.h"
 
-/* The RenderWare record fields used here, by offset (verified from the loads; roles inferred). */
-typedef struct MeshSurface { float ambient, specular, diffuse; } MeshSurface;
-typedef struct MeshRgba { unsigned char red, green, blue, alpha; } MeshRgba;
-typedef struct MeshSphere { float x, y, z, radius; } MeshSphere;
 typedef struct MeshVertex16 { float x, y, z, w; } MeshVertex16;   /* a position: 16 bytes a slot */
 
-#define MATERIAL_TEXTURE(m)  (*(void **)(m))                       /* +0x00 */
-#define MATERIAL_COLOUR(m)   (*(MeshRgba *)((char *)(m) + 0x04))   /* +0x04 */
-#define MATERIAL_SURFACE(m)  (*(MeshSurface *)((char *)(m) + 0x0c))   /* +0x0c */
-#define TEXTURE_FLAGS(t)     (*(int *)((char *)(t) + 0x54))        /* +0x54 */
-#define GEOMETRY_MORPHS(g)   (*(char **)((char *)(g) + 0x68))      /* +0x68 morph target array */
-#define GEOMETRY_TRIANGLES(g) (*(char **)((char *)(g) + 0x2c))     /* +0x2c, 8 bytes each */
-#define GEOMETRY_UVS(g)      (*(float **)((char *)(g) + 0x34))     /* +0x34 first texture coordinate set */
-#define GEOMETRY_PRELIT(g)   (*(unsigned char **)((char *)(g) + 0x30))   /* +0x30 */
-#define GEOMETRY_MATERIALS(g) (((RpGeometry *)(g))->materials)   /* the material list; item 0 is the material (verified: lw 0(v1) then the texture at 0 and the surface at 12 of it, +0x9c) */
-#define MORPH_VERTICES(m)    (*(RwV3d **)((char *)(m) + 0x14))     /* +0x14 */
-#define MORPH_NORMALS(m)     (*(RwV3d **)((char *)(m) + 0x18))     /* +0x18 */
-#define MORPH_SPHERE(m)      (*(MeshSphere *)((char *)(m) + 0x04)) /* +0x04 */
+/* RpMaterial, RpGeometry and RpMorphTarget, which renderware.h describes (offsets verified from the loads). */
+#define GEOMETRY_MATERIALS(g) (((RpGeometry *)(g))->materials)   /* item 0 is the material (verified: lw 0(v1) then the texture at 0 and the surface at 12 of it, +0x9c) */
 
 /* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
 static inline void unit_vector(RwV3d *v)
@@ -58,7 +44,8 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     void *clump, *frame, *atomic, *child;
     void *skin, *donor_atomic = 0;
     void *tex = 0;
-    char *morph, *triangle;
+    RpMorphTarget *morph;
+    char *triangle;
     RwV3d *vertices, *normals;
     float *texcoords = 0;
     unsigned char *prelit;
@@ -75,21 +62,21 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
         if (skin || donor_atomic) {
             void *first = GEOMETRY_MATERIALS(ATOMIC_GEOMETRY(donor_atomic))[0];   /* was [0][0], one load too many: a behaviour difference (batch r772) */
 
-            tex = MATERIAL_TEXTURE(first);
-            MATERIAL_SURFACE(material) = MATERIAL_SURFACE(first);
+            tex = ((RpMaterial *)first)->texture;
+            ((RpMaterial *)material)->surfaceProps = ((RpMaterial *)first)->surfaceProps;
         }
     }
     if (!tex) {
-        MeshSurface surface;
+        RwSurfaceProperties surface;
 
         surface.ambient = 1.0f;
         surface.specular = 0.05f;
         surface.diffuse = 1.0f;
-        MATERIAL_SURFACE(material) = surface;
+        ((RpMaterial *)material)->surfaceProps = surface;
         if (texture >= 0) {
             tex = bitmap_slots[texture];
             if (tex)
-                TEXTURE_FLAGS(tex) = 2;
+                ((RwTexture *)tex)->filter_mode = 2;
         }
     }
     RpMaterialSetTexture(material, tex);
@@ -99,21 +86,21 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     geometry = RpGeometryCreate(vertex_count, triangle_count, flags);
     if (!geometry)
         return 0;
-    morph = GEOMETRY_MORPHS(geometry);
-    vertices = MORPH_VERTICES(morph);
-    triangle = GEOMETRY_TRIANGLES(geometry);
-    normals = MORPH_NORMALS(morph);
+    morph = ((RpGeometry *)geometry)->morphTarget;
+    vertices = morph->verts;
+    triangle = (char *)((RpGeometry *)geometry)->triangles;
+    normals = morph->normals;
     if (tex)
-        texcoords = GEOMETRY_UVS(geometry);
-    prelit = GEOMETRY_PRELIT(geometry);
+        texcoords = (float *)((RpGeometry *)geometry)->texCoords[0];
+    prelit = (unsigned char *)((RpGeometry *)geometry)->preLitLum;
     if (!prelit) {
-        MeshRgba rgba;
+        RwRGBA rgba;
 
         rgba.red = colour_bytes[2];
         rgba.blue = colour_bytes[1];
         rgba.green = colour_bytes[0];
         rgba.alpha = colour_bytes[3];
-        MATERIAL_COLOUR(material) = rgba;
+        ((RpMaterial *)material)->color = rgba;
     }
     memset(normals, 0, vertex_count * 12);
     for (i = 0, j = 0; i < triangle_count; i++) {
@@ -160,16 +147,16 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
         normals[k] = unit;
     }
     {
-        MeshSphere sphere;
+        RwSphere sphere;
 
         rw_vertices_bounding_sphere(morph, &sphere);
-        MORPH_SPHERE(morph) = sphere;
+        morph->boundingSphere = sphere;
     }
     RpGeometryUnlock(geometry);
     clump = RpClumpCreate();
     frame = RwFrameCreate();
     RwFrameLoadIdentity(frame);
-    *(void **)((char *)clump + 4) = frame;
+    ((RpClump *)clump)->frame = frame;
     atomic = RpAtomicCreate();
     if (donor_atomic)
         child = RwFrameCreate();
@@ -178,6 +165,6 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     RpAtomicSetFrame(atomic, child);
     RpAtomicSetGeometry(atomic, geometry, 0);
     RpClumpAddAtomic(clump, atomic);
-    RwFrameAddChild(*(void **)((char *)clump + 4), child);
+    RwFrameAddChild(((RpClump *)clump)->frame, child);
     return clump;
 }

@@ -14,7 +14,7 @@ AutomapPart *automap_paint_vertices(AutomapPart *mesh, int unused, AutomapGeomet
     int i;
 
     RpGeometryLock(geometry, 8);
-    colour = (unsigned char *)mesh->material + 4;
+    colour = (unsigned char *)&((RpMaterial *)mesh->material)->color;
     colours = geometry->colours;
     if (colours) {
         for (i = 0; i < mesh->count; i++) {

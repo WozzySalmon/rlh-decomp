@@ -47,7 +47,7 @@ void *anim_find_frame_by_id(AnimState *anim, int id)
                 anim_find_current = HIERARCHY_NODE_FRAME(h, index);
         }
     } else {
-        RwFrameForAllChildren(*(void **)((char *)anim->clump + 4), (void *)anim_find_frame_cb, &search);
+        RwFrameForAllChildren(((RpClump *)anim->clump)->frame, (void *)anim_find_frame_cb, &search);
         if (!anim_find_done)
             anim_find_current = 0;
     }

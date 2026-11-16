@@ -132,10 +132,10 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                             void *texture;
                             RwV3d v0, v1, v2;
 
-                            if (material[7] != 255)          /* the material's alpha (verified) */
+                            if (((RpMaterial *)material)->color.alpha != 255)   /* the material's alpha (verified) */
                                 continue;
-                            texture = *(void **)material;
-                            if (texture != 0 && *(char *)((char *)texture + 0x30) != 0)
+                            texture = ((RpMaterial *)material)->texture;
+                            if (texture != 0 && ((RwTexture *)texture)->mask[0] != 0)
                                 continue;                    /* a mask name: a cut-out (verified) */
                             v0 = vertices[triangle->vertex[0]];
                             v1 = vertices[triangle->vertex[1]];

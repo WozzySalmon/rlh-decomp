@@ -22,17 +22,17 @@ int model_is_helper_atomic(void *atomic, RwBBox *out)
     if (!geometry)
         return 0;
     materials = ((RpGeometry *)geometry)->materials;
-    material = *materials;
+    material = (unsigned char *)*materials;
     if (material) {
-        unsigned char *colour = material + 4;   /* RwRGBA: red, green, blue, alpha (verified offsets) */
+        unsigned char *colour = (unsigned char *)&((RpMaterial *)material)->color;
 
         if (colour[0] == 0 && colour[1] == 255 && colour[2] == 0)
             return 0;
     }
-    count = *(int *)((char *)geometry + 0x14);
+    count = ((RpGeometry *)geometry)->numVertices;
     if (!count)
         return 0;
-    vertices = *(RwV3d **)(*(char **)((char *)geometry + 0x68) + 0x14);
+    vertices = ((RpGeometry *)geometry)->morphTarget->verts;
     matrix = RwFrameGetLTM(ATOMIC_FRAME(atomic));
     if (vertices) {
         RwV3dTransformPoints(&point, vertices, 1, matrix);

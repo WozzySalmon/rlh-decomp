@@ -6,7 +6,7 @@
 
 int model_box_from_atomics(void *clump, RwBBox *box)
 {
-    RwFrame *frame = *(RwFrame **)((char *)clump + 4);
+    RwFrame *frame = ((RpClump *)clump)->frame;
     RwMatrix saved;
     int found;
 

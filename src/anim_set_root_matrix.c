@@ -11,5 +11,5 @@ void anim_set_root_matrix(AnimState *anim, RwMatrix *m)
     RwMatrix local;
 
     frame_set_matrix(m, &local);
-    RwFrameTransform(*(void **)((char *)anim->clump + 4), &local, 0);
+    RwFrameTransform(((RpClump *)anim->clump)->frame, &local, 0);
 }

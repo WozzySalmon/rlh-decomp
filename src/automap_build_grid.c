@@ -42,8 +42,7 @@ void automap_build_grid(void)
             if (max_y < vertices[v].y)
                 max_y = vertices[v].y;
         }
-        /* the geometry's triangle count: model.h's note, no header field yet */
-        tri_count = *(int *)((char *)geometry + 16);
+        tri_count = ((RpGeometry *)geometry)->numTriangles;
         triangles = geometry->triangles;
         floor->min_x = min_x;
         floor->max_x = max_x;

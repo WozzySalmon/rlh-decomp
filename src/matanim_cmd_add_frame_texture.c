@@ -4,13 +4,14 @@
  * that texture's first word as frame 0, and counts it. Does nothing for a null material (verified from the words;
  * the field roles from matanim.h). */
 #include "matanim.h"
+#include "renderware.h"
 
 void matanim_cmd_add_frame_texture(void *material, char *name)
 {
     if (material) {
         if (matanim_flip_builder.count == 0) {
-            void *texture = *(void **)material;
-            void *first = *(void **)texture;
+            void *texture = ((RpMaterial *)material)->texture;
+            void *first = ((RwTexture *)texture)->raster;
 
             matanim_flip_builder.texture = texture;
             matanim_flip_builder.rasters[0] = first;

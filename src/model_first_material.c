@@ -12,6 +12,6 @@ void *model_first_material(void *clump)
     void *atomic = model_find_geometry(clump);
 
     if (skin || atomic)
-        return **(void ***)((char *)ATOMIC_GEOMETRY(atomic) + 0x20);
+        return *((RpGeometry *)ATOMIC_GEOMETRY(atomic))->materials;
     return 0;
 }

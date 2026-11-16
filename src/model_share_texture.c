@@ -10,7 +10,7 @@ int model_share_texture(void *a_clump, void *b_clump)
 
     if (!a || !b)
         return 0;
-    texture = *a;
+    texture = ((RpMaterial *)a)->texture;
     if (!texture)
         return 0;
     return RpMaterialSetTexture(b, texture) != 0;

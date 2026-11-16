@@ -21,7 +21,7 @@ int anim_setup_callbacks(AnimState *anim)
          * the original keeps the store as the last of the three instructions
          * before the call, so it lands in the delay slot */
         *(volatile void **)&anim_end_callback_target = clump;
-        RwFrameForAllChildren(*(void **)((char *)clump + 4), (void *)anim_set_end_callbacks_frame, anim);
+        RwFrameForAllChildren(((RpClump *)clump)->frame, (void *)anim_set_end_callbacks_frame, anim);
     }
     return anim_end_callback_set;
 }

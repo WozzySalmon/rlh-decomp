@@ -10,7 +10,7 @@ RpAtomic *actor_atomic_preinstance_cb(RpAtomic *atomic)
     RpGeometry *geometry;
 
     geometry = atomic->geometry;
-    if (geometry != 0 && *(int *)((char *)geometry + 0x14) != 0 && geometry->morph_count == 1)
+    if (geometry != 0 && geometry->numVertices != 0 && geometry->morph_count == 1)
         RpAtomicInstance(atomic);
     return atomic;
 }

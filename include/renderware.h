@@ -78,6 +78,74 @@ typedef struct RwBBox {
     RwV3d inf;                   /* +0x0c */
 } RwBBox;
 
+/* RenderWare's colour: four bytes, 0xffffffff at creation (verified: RpMaterialCreate writes them with one
+ * swl/swr pair, and the material code reads the alpha byte at +0x07). */
+typedef struct RwRGBA {
+    unsigned char red, green, blue, alpha;   /* +0x00 */
+} RwRGBA;
+
+/* RenderWare's sphere: a centre and a radius at +0xc, 16 bytes (layout verified: camera_sphere_visible fills one
+ * on its stack for RwCameraFrustumTestSphere, and rw_vertices_bounding_sphere writes one into a morph target). */
+typedef struct RwSphere {
+    RwV3d center;                /* +0x00 */
+    float radius;                /* +0x0c */
+} RwSphere;
+
+/* A texture coordinate pair, 8 bytes a vertex (verified: RpGeometryCreate lays out `numTexCoordSets` sets of 8 bytes
+ * a vertex, and model_create_mesh_clump fills two floats a vertex). */
+typedef struct RwTexCoords {
+    float u, v;                  /* +0x00, +0x04 */
+} RwTexCoords;
+
+/* RenderWare's surface properties (verified: RpMaterialCreate copies all three from its defaults at +0x0c, +0x10 and
+ * +0x14, and model_create_mesh_clump replaces all three on a new material). */
+typedef struct RwSurfaceProperties {
+    float ambient;               /* +0x00 */
+    float specular;              /* +0x04 */
+    float diffuse;               /* +0x08 */
+} RwSurfaceProperties;
+
+/* A texture as the game reads it (offsets verified from RwTextureCreate, RwTextureSetName, RwTextureSetMaskName and
+ * RpMaterialSetTexture; roles inferred where marked). */
+typedef struct RwTexture {
+    struct RwRaster *raster;     /* +0x00 the raster RwTextureCreate was given (verified) */
+    char unknown_04[0x0c];       /* +0x04 the dictionary and the two list links (verified use: RwTextureDestroy) */
+    char name[32];               /* +0x10 RwTextureSetName clears all 32 bytes (verified) */
+    char mask[32];               /* +0x30 RwTextureSetMaskName clears all 32 bytes; a nonzero first byte makes a cut-out (verified) */
+    int ref_count;               /* +0x50 1 at creation; RpMaterialSetTexture adds one and RwTextureDestroy takes one (verified) */
+    int filter_mode;             /* +0x54 2 = linear; model_create_mesh_clump sets 2, the native texture stream packs it in bits 0-7 (verified use; name inferred) */
+    int u_address_mode;          /* +0x58 the u addressing mode, 3 = clamp; the native texture stream packs it in bits 8-11 (verified use; name inferred) */
+    int v_address_mode;          /* +0x5c the v addressing mode; the native texture stream packs it in bits 12-15 (verified use; name inferred) */
+} RwTexture;
+
+/* A material as the game reads it: what RpMaterialCreate fills (verified offsets; the plugin data follows this
+ * part). */
+typedef struct RpMaterial {
+    RwTexture *texture;          /* +0x00 swapped by RpMaterialSetTexture, which adds to its ref count (verified) */
+    RwRGBA color;                /* +0x04 0xffffffff from RpMaterialCreate (verified) */
+    void *callback;              /* +0x08 cleared by RpMaterialCreate (inferred) */
+    RwSurfaceProperties surfaceProps;   /* +0x0c (verified) */
+    unsigned short ref_count;    /* +0x18 1 at creation, added to when the material joins a list (verified) */
+    char unknown_1a[0x02];
+} RpMaterial;
+
+/* A geometry triangle: the three vertex indices, then the material list index (8 bytes; verified: RpGeometryCreate
+ * strides 8 and writes -1 to the last halfword, RpGeometryTriangleSetVertexIndices writes the three). */
+typedef struct RpTriangle {
+    unsigned short vertex[3];    /* +0x00 */
+    short material;              /* +0x06 */
+} RpTriangle;
+
+/* A morph target: 0x1c bytes, the geometry's vertices and normals (verified: RpGeometryAddMorphTargets strides
+ * 0x1c and fills these words). */
+struct RpGeometry;
+typedef struct RpMorphTarget {
+    struct RpGeometry *parentGeom;   /* +0x00 the geometry it belongs to (verified) */
+    RwSphere boundingSphere;     /* +0x04 filled by rw_vertices_bounding_sphere (verified) */
+    RwV3d *verts;                /* +0x14 12 bytes a vertex (verified) */
+    RwV3d *normals;              /* +0x18 12 bytes a vertex, cleared by RpGeometryCreate (verified) */
+} RpMorphTarget;
+
 /* The fields of a RenderWare atomic and its geometry the game reads
  * (offsets verified from the loads in anim_find_atomic_by_tag_cb; model.h's
  * ATOMIC_* macros and water_mesh.h's WaterMeshAtomic read more of the same
@@ -86,13 +154,33 @@ typedef struct RpGeometry {
     char unknown_00[0x08];
     unsigned int flags;          /* +0x08 geometry flags: bit 24 set: model_instance_setup skips the change check; bit 6 passed to the instance (low byte & 0x9f joins its packed word; verified use, roles inferred) */
     unsigned short lock_flags;   /* +0x0c set by RpGeometryLock, cleared by model_instance_setup after it notes them (inferred) */
-    char unknown_0e[0x0a];
-    int morph_count;             /* +0x18 morph targets (1 or more; its low byte joins model_instance_setup's packed word; verified use, role inferred) */
-    char unknown_1c[0x04];
-    unsigned char ***materials;  /* +0x20 the material list (inferred) */
-    char unknown_24[0x3c];
+    char unknown_0e[0x02];
+    int numTriangles;            /* +0x10 the triangle count (verified: RpGeometryCreate stores its second argument there) */
+    int numVertices;             /* +0x14 the vertex count (verified: RpGeometryCreate stores its first argument there) */
+    int morph_count;             /* +0x18 how many morph targets (RpGeometryAddMorphTargets stores the count; its low byte joins model_instance_setup's packed word) */
+    int numTexCoordSets;         /* +0x1c how many texCoords entries are filled (verified: RpGeometryCreate takes it from the format) */
+    unsigned char ***materials;  /* +0x20 the material list's array: the head of RenderWare's RpMaterialList (verified: rw_material_list_get_material loads through it) */
+    int numMaterials;            /* +0x24 the list's count (verified: rw_material_list_initialize's list at +0x20 keeps it at +0x24) */
+    int material_space;          /* +0x28 the list's allocated room (verified by the same list layout; role inferred) */
+    RpTriangle *triangles;       /* +0x2c the triangle array, 8 bytes a triangle (verified: RpGeometryCreate's allocation) */
+    RwRGBA *preLitLum;           /* +0x30 the per-vertex prelit colours, 4 bytes a vertex, or 0 (verified: RpGeometryCreate) */
+    RwTexCoords *texCoords[8];   /* +0x34 the texture coordinate sets (verified: RpGeometryCreate clears 8 pointers and fills the sets the format names) */
+    char unknown_54[0x0c];
     struct MeshHeader *mesh;     /* +0x60 the PS2 mesh header (verified: model_instance_setup; role inferred) */
+    char unknown_64[0x04];
+    RpMorphTarget *morphTarget;  /* +0x68 the morph target array, morph_count entries of 0x1c bytes (verified: RpGeometryAddMorphTargets) */
 } RpGeometry;
+
+/* A clump as the game reads it: its frame at +0x04 (verified: RpClumpCreate clears it and
+ * model_create_mesh_clump stores one). */
+typedef struct RpClump {
+    unsigned char type;          /* +0x00 RwObject type: 2 = clump (verified: RpClumpCreate) */
+    unsigned char sub_type;      /* +0x01 */
+    unsigned char flags;         /* +0x02 */
+    unsigned char private_flags; /* +0x03 */
+    struct RwFrame *frame;       /* +0x04 the clump's frame (verified use) */
+    char unknown_08[0x14];       /* +0x08 the atomic list, the world links and the callback (verified from RpClumpCreate; roles open) */
+} RpClump;
 typedef struct RpAtomic {
     unsigned char type;          /* +0x00 RwObject type: 1 = atomic (verified) */
     unsigned char sub_type;      /* +0x01 */
@@ -138,9 +226,6 @@ typedef struct RwVideoMode { int width, height, depth, flags, refresh_rate, form
 typedef struct RwRaster { char unknown_00[0x0c]; int width, height; } RwRaster;
 /* A camera's view window: half-width and half-height tangents (inferred). */
 typedef struct RwV2d { float x, y; } RwV2d;
-/* RenderWare's sphere: a centre and a radius at +0xc, 16 bytes (layout verified: camera_sphere_visible fills
- * one on its stack and passes it to RwCameraFrustumTestSphere). */
-typedef struct RwSphere { RwV3d center; float radius; } RwSphere;
 
 /* RenderWare functions the model code calls (names from the export). */
 RwMatrix *RwFrameGetLTM(void *frame);                                      /* 0x243668: the frame's world matrix */
@@ -407,8 +492,7 @@ typedef struct RwCamera {
 
 
 /* The overlay pass's RenderWare calls (ui_camera_begin, hud_end; arguments verified from the calls). */
-typedef struct RwRGBAReal { float red, green, blue, alpha; } RwRGBAReal;   /* 16 bytes */
-typedef struct RwRGBA { unsigned char red, green, blue, alpha; } RwRGBA;   /* 4 bytes, passed and returned in one register (inferred: colour_modulate_rgba spills its arguments and reads them byte by byte) */
+typedef struct RwRGBAReal { float red, green, blue, alpha; } RwRGBAReal;   /* 16 bytes; RwRGBA is above the geometry */
 RwRGBA colour_modulate_rgba(RwRGBA colour, RwRGBA tint);   /* 0x189cc8: each channel scaled colour * tint / 255 and packed back into a colour (verified from its words) */
 typedef struct RwBBoxBounds { RwV3d sup; RwV3d inf; } RwBBoxBounds;       /* a world's bounds as RpWorldCreate reads them */
 void *RwRasterCreate(int width, int height, int depth, int type);

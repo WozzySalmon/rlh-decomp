@@ -26,13 +26,13 @@ void *model_name_plugin_stream_read(void *stream, int length, void *object)
     plugin->name = mem_alloc_tracked(name_length + 1);
     RwStreamRead(stream, plugin->name, length);
     plugin->name[length] = 0;
-    texture = *(char **)object;
+    texture = (char *)((RpMaterial *)object)->texture;
     object = (char *)object + name_plugin_offset;
     data = (ModelNameData *)object;
     if (texture == 0) {
         data->surface = 0;
     } else {
-        mask = texture + 48;
+        mask = ((RwTexture *)texture)->mask;
         if (mask == 0 || *mask == 0) {
             data->surface = 1;
         } else {

@@ -197,7 +197,7 @@ void actor_draw(Actor *actor, int pass)
         }
         if (actor->model_scale > 0.000001)
             actor_draw_model_scale(&dst, actor->model_scale);
-        RwFrameTransform(*(void **)((char *)actor->anim->clump + 4), &dst, 0);
+        RwFrameTransform(((RpClump *)actor->anim->clump)->frame, &dst, 0);
         goto tail;
     }
 

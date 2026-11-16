@@ -17,7 +17,7 @@ RpAtomic *anim_find_atomic_by_tag_cb(RpAtomic *atomic, const unsigned char *tag)
     if ((type = atomic->type) == 1 && atomic->geometry != 0) {
         bytes = (unsigned char *)*(void **)atomic->geometry->materials;
         if (bytes != 0) {
-            material = bytes + 4;
+            material = (unsigned char *)&((RpMaterial *)bytes)->color;
             if (material[0] == tag[0] && material[1] == tag[1] && material[2] == tag[2]) {
                 atomic->flags &= 0xfa;
                 anim_find_done = type;

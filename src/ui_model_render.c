@@ -20,7 +20,7 @@ void ui_model_render(void *matrix, void *clump, int a2)
         *(void **)(engine + 4) = world_sections[WORLD_BASE].world;
     if (matrix) {
         frame_assign_matrix(&local, matrix);
-        RwFrameTransform(*(void **)((char *)clump + 4), &local, 0);
+        RwFrameTransform(((RpClump *)clump)->frame, &local, 0);
     }
     RpClumpRender(clump);
     if (a2)

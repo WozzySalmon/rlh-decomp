@@ -59,7 +59,7 @@ void weapon_projectile_first_update(Actor *a)
                     int i;
 
                     RpGeometryLock(geometry, 8);
-                    colours = *(unsigned char **)((char *)geometry + 0x30);
+                    colours = (unsigned char *)((RpGeometry *)geometry)->preLitLum;
                     if (colours && count > 0) {
                         for (i = 0; i < count; i++) {
                             colours[0] = s4;

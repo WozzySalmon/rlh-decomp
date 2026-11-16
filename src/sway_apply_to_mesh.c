@@ -19,10 +19,10 @@ void sway_apply_to_mesh(void *clump, SwayRecord *sway)
         return;
     if (sway->mesh) {
         char *g = *(char **)((char *)sway->mesh + 0x18);   /* the geometry (inferred) */
-        char *morph = *(char **)(g + 0x68);                /* its first morph target (inferred) */
-        int n = *(int *)(g + 0x14);                        /* the vertex count (from the words) */
-        RwV3d *nm = *(RwV3d **)(morph + 0x18);
-        RwV3d *p = *(RwV3d **)(morph + 0x14);
+        RpMorphTarget *morph = ((RpGeometry *)g)->morphTarget;   /* its first morph target (inferred) */
+        int n = ((RpGeometry *)g)->numVertices;            /* the vertex count (from the words) */
+        RwV3d *nm = morph->normals;
+        RwV3d *p = morph->verts;
 
         count = n;
         normals = nm;

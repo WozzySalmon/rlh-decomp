@@ -83,7 +83,7 @@ int world_material_bridge(void *instance_arg)
     material = *(void **)((char *)instance + 0x40);
     texture = 0;
     if (material != 0)
-        texture = *(void **)material;
+        texture = ((RpMaterial *)material)->texture;
     if (texture != draw_last_raster) {
         draw_last_raster = texture;
         draw_state_a = 0;

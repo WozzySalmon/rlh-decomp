@@ -21,8 +21,8 @@ void scope_ready_bar(float fill)
             int alpha;
             float level = fill * 8.0f - (float)i;
 
-            c.r = material[4];
-            colour = material + 4;
+            c.r = ((RpMaterial *)material)->color.red;
+            colour = (unsigned char *)&((RpMaterial *)material)->color;
             c.b = colour[2];
             c.g = colour[1];
             if (level < 0.0f)
@@ -32,7 +32,7 @@ void scope_ready_bar(float fill)
             else
                 alpha = (int)(level * 222.0f) + 32;
             c.a = alpha;
-            *(Rgba *)(material + 4) = c;
+            *(Rgba *)&((RpMaterial *)material)->color = c;
         }
     }
 }
