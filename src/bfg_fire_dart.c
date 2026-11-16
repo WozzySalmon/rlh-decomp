@@ -3,7 +3,7 @@
  * up vector's setup after the forward vector's y and z copies).
  * The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the
  * original's allocation puts it in (no instruction is pasted).
- * Fires one dart burst (mode 1) when the charge is at least 1 / (the int at data +0x2c): aims along the forward axis
+ * Fires one dart burst (mode 1) when the charge is at least 1 / darts_per_charge: aims along the forward axis
  * (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
  * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that
  * share, hitscans with the gun and the dart record (0x411580) at the player (controlled_actor) and enters state 1
@@ -56,7 +56,7 @@ void bfg_fire_dart(Actor *actor)
     float cost;
     register float x __asm__("$f1");   /* the forward vector's x, in the original's register (verified) */
 
-    if (!(d->charge < 1.0f / (float)*(int *)((char *)d + 0x2c))) {
+    if (!(d->charge < 1.0f / (float)d->darts_per_charge)) {
         bfg_bone_position(&pos, actor, 2);
         if (actor->attach) {
             v = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
@@ -99,7 +99,7 @@ void bfg_fire_dart(Actor *actor)
         copy_vec(&gun->forward, &matrix.at);
         copy_vec(&gun->pos, &pos);
         }
-        cost = 1.0f / (float)*(int *)((char *)d + 0x2c);
+        cost = 1.0f / (float)d->darts_per_charge;
         d->charge = d->charge - cost;
         weapon_hitscan((Weapon *)gun, &pos, &direction, controlled_actor, (int)&bfg_dart_record);
         ACTOR_STATE(actor) = 1;

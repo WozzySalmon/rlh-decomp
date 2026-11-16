@@ -12,12 +12,16 @@
 #define KIND_BFG 0x4a
 
 typedef struct BfgData {
-    char unknown_00[0x1c];
+    char unknown_00[0x18];
+    float beam_charge_time;      /* +0x18 word 6: the charge's fill time in mode 0, seconds; also the overcharge's (verified use) */
     int beam_damage;             /* +0x1c word 7: the beam's damage per update (inferred) */
     int beam_stun;               /* +0x20 word 8: the beam's stun (inferred) */
     int beam_colour;             /* +0x24 word 9: the beam effect's colour (inferred) */
     float beam_width;            /* +0x28 word 10: half the beam's effect size (inferred) */
-    char unknown_2c[0x10];
+    int darts_per_charge;        /* +0x2c word 11: darts a full charge gives; a dart's cost and the fire threshold are 1/this (verified use) */
+    char unknown_30[0x04];
+    float other_charge_time;     /* +0x34 word 13: the charge's fill time in modes other than 0, seconds (verified use) */
+    char unknown_38[0x04];
     int dart_damage;             /* +0x3c word 15 (verified use: copied into the dart gun and its record) */
     int dart_damage2;            /* +0x40 word 16: the dart's second damage (inferred) */
     int dart_tint;               /* +0x44 word 17: the dart record's tint, also the dart gun's word 8 (inferred) */

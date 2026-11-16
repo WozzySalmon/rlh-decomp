@@ -1,13 +1,11 @@
 /* bfg_message 0x1071c0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
  * Message handler of the BFG. 1 fires the gun of the current mode (0 beam, 1 dart, 2 shot, 3 missile); 0x49 answers
  * bfg_ready into *data; 0x4a (when data is not 0) answers whether the BFG is idle: modes 0 and 1 state == 1, mode 2
- * state == 0, mode 3 state == 0 and no missiles in flight; 0x57 in mode 0 sets the overcharge to 1/30 over the +0x18
- * time; 0x8d sets the mode from *data, tells the beam message 1 when in state 2, and sets the state to 1 for modes 0
- * and 1, else 0. Returns 1 for these, 0 for others (verified: disassembly; roles inferred). */
+ * state == 0, mode 3 state == 0 and no missiles in flight; 0x57 in mode 0 sets the overcharge to 1/30 over the
+ * beam_charge_time; 0x8d sets the mode from *data, tells the beam message 1 when in state 2, and sets the state to 1
+ * for modes 0 and 1, else 0. Returns 1 for these, 0 for others (verified: disassembly; roles inferred). */
 #include "bfg.h"
 #include "gameplay.h"
-
-#define BFG_WORD_F(d, off) (*(float *)((char *)(d) + (off)))
 
 int bfg_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
@@ -63,7 +61,7 @@ int bfg_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         break;
     case 0x57:
         if (d->mode == 0)
-            d->overcharge = FRAME_TIME / BFG_WORD_F(d, 0x18);
+            d->overcharge = FRAME_TIME / d->beam_charge_time;
         return 1;
     default:
         return 0;
