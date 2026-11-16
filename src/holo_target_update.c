@@ -1,10 +1,11 @@
 /* holo_target_update 0x130528: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the state
  * dispatch is an if chain in the order 1, 0, 2, 3 that jumps to labelled bodies in the order 0, 1, 2, 3 (a switch
  * compiles to a slti decision tree instead)).
- * A holo target's states: 0 hidden (body bit 31
- * kept set), 1 rising (when the clip is done: state 2, the hit count and
- * timer loaded, bit 31 cleared), 2 up (the timer runs out: lowered), 3
- * lowered (when its clip is done: state 0). */
+ * Advances a holo target by its state: 0 hidden keeps bit 31 of the body's word set, 1 rising waits for its clip,
+ * then sets state 2, clears that bit and loads the stand time and the hit count, 2 up counts the timer down and
+ * lowers the target when it runs out, and 3 lowered goes back to state 0 once its clip is done.
+ * The four gotos stay for the match: the bodies have to come after the dispatch in the order 0, 1, 2, 3, and an
+ * if/else chain that puts each body under its own test differs in 56 words. */
 #include "gameplay.h"
 
 

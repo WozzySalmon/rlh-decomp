@@ -1,16 +1,15 @@
-/* script_effects_statics_init 0x1c7490: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
- * unoptimised loops' 8-byte label alignment comes from three empty do-while statements (decomp-permuter)).
- * Static constructor of the script-effect arrays of 256, 32, 32 x 2 and 32 x 4
- * objects whose constructors were emptied: only the counting loops are left (inferred from the port's note; the loops
- * are verified from the words).
- * The export's range runs on into another routine after the return (0x1c7558, not compared).
- * Its later loops are `goto` loops: the original keeps their -1 inside the loop, as a loop that loop.c never optimised
- * does; a `for` loop's -1 is hoisted (lead, pass 2: the static-init family; why the original's later loops weren't
- * optimised is open, likely the C++ static initialisers these were made from). The last outer test compares with the
- * inner loop's counter, which is -1 there, as the original does.
- * The three nudge comments mark where the original's alignment nops are: loop.c left these loops unoptimised, so the
- * 8-byte alignment of their labels comes from an empty do-while statement in the source, not from loop notes
- * (verified: each one added by decomp-permuter takes away the words that differed). */
+/* script_effects_statics_init 0x1c7490: byte for byte the original's (match_check.py: MATCH, 2026-11-15, with the
+ * unoptimised loops' alignment nops reproduced by empty do-while statements).
+ * Static constructor of the script-effect arrays of 256, 32, 32 x 2 and 32 x 4 objects whose constructors were
+ * emptied, so only the counting loops are left (inferred from the port's note; the loops are verified from the
+ * words).
+ * The b and c loops and the nested e/f loop are `goto` loops, which the loop optimiser never saw, so their -1
+ * stays inside the loop. A do-while of the same shape hoists it into a preheader and loses the match (34 words
+ * differ for b, 23 for c, 12 for e/f). The last outer test compares e with the inner loop's counter, which is -1
+ * there, as the original does.
+ * Each nudge comment marks an alignment nop of the original. An unoptimised loop gets none from the optimiser, so
+ * an empty do-while in the source supplies it (verified: without the one before next_c, 4 words differ).
+ * The export's range runs on into another routine after the return (0x1c7558, not compared). */
 #include "fx.h"
 
 void script_effects_statics_init(void)

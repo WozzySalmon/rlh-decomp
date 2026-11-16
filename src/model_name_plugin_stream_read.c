@@ -1,11 +1,10 @@
 /* model_name_plugin_stream_read 0x1d3238: byte for byte the original's (match_check.py: MATCH, 2026-11-13,
  * written).
- * The name plugin's stream-read callback for a RenderWare material. Reads the name's 16-bit length, allocates
- * length + 1 bytes, reads the name into them (the chunk's size minus the 2 length bytes) and ends it with 0. Then
- * it sets the plugin's second word, the surface kind that shots read: 0 with no texture, 1 with a texture but no
- * mask name, 2 with a mask name, 3 when the mask name starts with "CR_" (verified from the words; the "CR_" tag is
- * inferred from the port's impact.rs). The kind 1 is set at two branches that share one store, and kind 2 is
- * stored before the compare, so a failed compare leaves 2 (verified). Returns the stream. */
+ * The name plugin's stream-read callback for a RenderWare material. It reads the name's 16-bit length, allocates
+ * length + 1 bytes, reads the chunk's size minus the 2 length bytes into them and ends the name with 0. Then it
+ * sets the plugin's second word, the surface kind that shots read: 0 with no texture, 1 when the texture's mask
+ * name is missing or empty, 2 with a mask name, and 3 when that name starts with "CR_" (verified from the words;
+ * the tag is inferred from the port's impact.rs). It returns the stream. */
 #include "model_name.h"
 #include "save.h"
 #include "mem.h"
@@ -21,7 +20,6 @@ void *model_name_plugin_stream_read(void *stream, int length, void *object)
     unsigned short name_length;
     char *texture;
     char *mask;
-    int kind;
 
     RwStreamRead(stream, &name_length, 2);
     length -= 2;
@@ -33,23 +31,15 @@ void *model_name_plugin_stream_read(void *stream, int length, void *object)
     data = (ModelNameData *)object;
     if (texture == 0) {
         data->surface = 0;
-        goto out;
+    } else {
+        mask = texture + 48;
+        if (mask == 0 || *mask == 0) {
+            data->surface = 1;
+        } else {
+            data->surface = 2;
+            if (strncasecmp(mask, "CR_", 3) == 0)
+                data->surface = 3;
+        }
     }
-    mask = texture + 48;
-    if (mask == 0) {
-        kind = 1;
-        goto store;
-    }
-    if (*mask == 0) {
-        kind = 1;
-        goto store;
-    }
-    data->surface = 2;
-    if (strncasecmp(mask, "CR_", 3) != 0)
-        goto out;
-    kind = 3;
-store:
-    data->surface = kind;
-out:
     return stream;
 }
