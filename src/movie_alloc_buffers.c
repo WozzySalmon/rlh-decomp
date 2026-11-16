@@ -1,14 +1,15 @@
-/* movie_alloc_buffers 0x1581a8: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 105 words, original 105; only 20 words are not the original's (first at +0x98): the (int) conversions of the first two pieces take other registers (ours a2 and a0, original a3 and a2), the 0xc000 step's temporary sits in a3 where the original materialises the constant in a0 and adds in place, and the mem_layer_push argument setup is hoisted earlier (ours +0x124, original +0x134), which moves the last two stores: ours stores the mpeg work-2 word before the call with a `lui at`, the original in the call's delay slot, gp-relative).
+/* movie_alloc_buffers 0x1581a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, from the permuter's try: the carve steps read through a pointer to q, and the empty asm after the memset).
  * Empties RenderWare's resource arena and takes one 0x447000-byte entry (verified); when that fails, shows
- * "PlayMovie Error: RW Arena failed allocation" and goes on (verified). Clears the entry, then carves it (each
- * piece 64-aligned; each step's length is added to a temporary of its own, which is what keeps the running
- * value in t0 and the 64-byte mask in a1 as the original has them, and the first step's temporary is a variable
- * of its own, which puts that add in the constant's register: verified from the words) into the movie's frame
- * images, frame records and work areas, kept in the movie.h globals; then allocates three tracked blocks on
- * memory layer 1 (verified). The caller passes its mode in a0; unused here (verified).
- * The trailing empty asm is a compiler barrier: without it GCC ends the function with a sibling call to
- * mem_layer_pop (j instead of jal and jr ra, 104 words); the original makes a plain call, so the barrier keeps
- * the call a call. It writes no instruction (verified: only the call's shape changes). */
+ * "PlayMovie Error: RW Arena failed allocation" and goes on (verified). Clears the entry, then carves it into
+ * the movie's frame images, frame records and work areas, each piece 64-aligned, kept in the movie.h globals;
+ * then allocates three tracked blocks on memory layer 1 (verified). The caller passes its mode in a0; unused
+ * here (verified).
+ * Matching tricks, for the clean-up pass (each one tested 2026-11-16: without it, no match):
+ * - `step` points at q, and each step's length is read back through it: this gives the original's registers
+ *   (plain q: 28 words differ).
+ * - t is the first step's temporary, on its own: the original makes that add in the constant's register.
+ * - The empty asm after the memset is a compiler barrier. It writes no instruction; it keeps the carving after
+ *   the call, in the original's order (at the end of the function instead: 29 words differ). */
 #include "movie.h"
 #include "system.h"
 #include "mem.h"
@@ -17,6 +18,7 @@ OWN(0x40f9e8, void *movie_res_entry);
 
 void movie_alloc_buffers(int mode)
 {
+    long *step;  /* points at q: each carve step reads its length through it (the permuter's form) */
     long p;
     long q;      /* a carve step's length added to the running value */
     long t;      /* the first step's, on its own: the original makes that add in the constant's register */
@@ -28,31 +30,33 @@ void movie_alloc_buffers(int mode)
         brightness_apply(1, 1);
     }
     p = (long)movie_res_entry + 24;
+    step = &q;
     memset((void *)p, 0, 0x447000);
+    asm volatile("" ::: "memory");
     p = (p + 63) & -64;
     movie_frame_images = p;
     t = p + 0x32a000;
     p = (t + 63) & -64;
     movie_frame_records = p;
     q = p + 0x99c80;
-    p = (q + 63) & -64;
+    q = *step + 63;
+    p = *step & -64;
     movie_mpeg_work = p;
     q = p + 4112;
-    p = (q + 63) & -64;
+    p = (*step + 63) & -64;
     movie_idle_stack = p;
     q = p + 2048;
-    p = (q + 63) & -64;
+    p = (*step + 63) & -64;
     movie_audio_ring_data = p;
     q = p + 0xc000;
-    p = (q + 63) & -64;
+    p = (*step + 63) & -64;
     movie_decode_stack = p;
     q = p + 0x4000;
-    p = (q + 63) & -64;
+    p = (*step + 63) & -64;
     movie_mpeg_work2 = p;
     mem_layer_push(1, 0);
     movie_mpeg_buffer = mem_alloc_tracked(0x13c768);
     movie_ring = mem_alloc_tracked(0x5000c);
     movie_bitstream_buffer = mem_alloc_tracked(0x80000);
     mem_layer_pop(1);
-    asm volatile("" ::: "memory");
 }
