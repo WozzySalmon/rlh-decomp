@@ -46,7 +46,7 @@ void hive_update(Actor *actor)
         }
     }
     if (trigger_get(*(int *)(d + 0x40))) {
-        actor_send_message(controlled_actor, actor, 0x71, (int)&reply, 0);
+        actor_send_message(controlled_actor, actor, MSG_IS_DOWN, (int)&reply, 0);
         {
             register int replied asm("$2");
 

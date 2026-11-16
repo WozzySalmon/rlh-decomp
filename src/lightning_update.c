@@ -153,14 +153,14 @@ void lightning_update(Actor *actor)
                         data[0] = (int)d->damage;
                         data[1] = 2;
                         data[2] = 0x446;
-                        actor_send_message(hit, actor, 0x71, (int)&reply, 0);
+                        actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
                         if (!reply && (hit->kind - 5U < 2 || (hit->kind == 7 && hit->type != 0x29))) {
                             RwV3d *hp, *lp;
                             RwV3d pos, closest, push;
                             float v[4] __attribute__((aligned(16)));
                             float radius;
 
-                            actor_send_message(hit, actor, 10, (int)data, 0);
+                            actor_send_message(hit, actor, MSG_HIT, (int)data, 0);
                             hp = hit->attach ? actor_target_position(hit->attach) : &hit->pos;
                             pos.x = hp->x;
                             pos.y = hp->y;

@@ -11,11 +11,11 @@
 int egg_sack_message(Actor *sack, Actor *sender, int message, int *data)
 {
     switch (message) {
-    case 1:
+    case MSG_START:
         if (egg_sacks_pending > 0)
             egg_sacks_drop();
         return 1;
-    case 0x72:
+    case MSG_QUERY_STATE:
         switch (*data) {
         case 0:
             *data = (egg_sacks_pending == 0);

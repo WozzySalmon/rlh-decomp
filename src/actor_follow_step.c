@@ -55,7 +55,7 @@ int actor_follow_step(Actor *actor, int a1)
         goal.x = p->x; goal.y = p->y; goal.z = p->z;
         p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         there.x = p->x; there.y = p->y; there.z = p->z;
-        actor_send_message(actor, 0, 0x39, (int)&answer, 0);
+        actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&answer, 0);
         if (fpu_abs(goal.y - there.y) > 0.1f)
             return 0;
         here.x = there.x; here.y = there.y; here.z = there.z;

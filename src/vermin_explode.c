@@ -120,7 +120,7 @@ void vermin_explode(float scale, Actor *vermin, int damage)
                 else
                     IN(32) = (int)(unsigned int)(full - (d - near) * falloff);
                 if (IN(32) > 0)
-                    actor_send_message(other, self, 10, (int)VEC(32), 0);
+                    actor_send_message(other, self, MSG_HIT, (int)VEC(32), 0);
             }
         }
     }

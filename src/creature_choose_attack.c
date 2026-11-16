@@ -22,7 +22,7 @@ int creature_choose_attack(Creature *creature, Actor *target)
             return 0;
         goto fallback;
     }
-    actor_send_message(target, (Actor *)creature, 0x71, (int)&answer, 0);
+    actor_send_message(target, (Actor *)creature, MSG_IS_DOWN, (int)&answer, 0);
     if (answer != 0)
         creature->attack_cache = (int)creature_pick_attack(creature->type, creature_attacks_msg71, creature->anim->group);
     if (creature->attack_cache != 0)
@@ -60,7 +60,7 @@ int creature_choose_attack(Creature *creature, Actor *target)
         creature->attack_cache = (int)creature_pick_attack(creature->type, creature_attacks_approach, creature->anim->group);
         if (creature->attack_cache != 0) {
             reply[0] = 0.0f;
-            actor_send_message(target, (Actor *)creature, 0x39, (int)reply, 0);
+            actor_send_message(target, (Actor *)creature, MSG_MOVE_SPEED, (int)reply, 0);
             damage = ((float *)creature->attack_cache)[2];
             if (dpcmp(fptodp(creature->model_scale), 1e-6) > 0)
                 damage *= creature->model_scale;

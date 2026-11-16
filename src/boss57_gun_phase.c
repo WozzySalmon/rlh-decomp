@@ -138,7 +138,7 @@ void boss57_gun_phase(Creature *creature)
             if (actor_turn_toward_point(self, &player_pos, 0))
                 actor_start_idle(self);
             boss57_gun_timer = boss57_gun_timer - 0.033333335f;
-            actor_send_message(controlled_actor, self, 113, (int)&down, 0);
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
             if (boss57_gun_timer <= 0.0f && !down) {
                 actor_start_clip(self, 93, 18);
                 block[60] = 12;

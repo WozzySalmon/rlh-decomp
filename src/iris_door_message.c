@@ -23,7 +23,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
     float dist;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         if (d->requested == 0x8000)
             break;
         if (d->requested != DOOR_CLOSED)
@@ -33,13 +33,13 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
         actor_play_sound(d->open_sound, actor, 0, 0.0f, 0.0f, 0);
         iris_door_update(actor);
         break;
-    case 0x84:
+    case MSG_NOT_FLAG:
         out[0] = d->requested != DOOR_OPEN;
         break;
     case 0x59:
         d->requested = out[0];
         break;
-    case 2:
+    case MSG_STOP:
         if (d->requested == 0x8000)
             break;
         if (d->requested != DOOR_OPEN)
@@ -80,7 +80,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
             item = inventory_find_weapon(d->key_item);
         if (item) {
             d->requested = 0;
-            actor_send_message((Actor *)item, 0, 0x12, 0, 0);
+            actor_send_message((Actor *)item, 0, MSG_DELETE, 0, 0);
             actor_send_message(sender, actor, 0x45, 0, 0);
         } else {
             if (d->keypad_code == 0)
@@ -91,7 +91,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
             break;
         }
         break;
-    case 0x7e: {
+    case MSG_AIM_POINT: {
         float *dst = (float *)out;
         float *src = (float *)reply;
         if (data == 0)
@@ -105,7 +105,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
     }
     case 0x69:
         d->requested = 0;
-        actor_send_message(actor, actor, 1, 0, 0);
+        actor_send_message(actor, actor, MSG_START, 0, 0);
         break;
     default:
         return 0;

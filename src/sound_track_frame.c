@@ -112,7 +112,7 @@ void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int fram
     if (mask != 0 && owner != 0) {
         Actor *a = (Actor *)owner;
 
-        actor_send_message(a, 0, 0x33, mask == 2, 0);
+        actor_send_message(a, 0, MSG_FOOTSTEP, mask == 2, 0);
         if (ACTOR_FIELD(a, int, 0x174) == 0x19 && mask == 3) {
             RwV3d eye, *p;
             float dx, dz, d2;

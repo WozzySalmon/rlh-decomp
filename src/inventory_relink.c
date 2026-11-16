@@ -26,7 +26,7 @@ void inventory_relink(void)
                 player_weapon_attach((Player *)controlled_actor, w);
             } else {
                 inventory_remove(w);
-                actor_send_message(&w->actor, &w->actor, 18, 0, 0);
+                actor_send_message(&w->actor, &w->actor, MSG_DELETE, 0, 0);
             }
         }
     }
@@ -39,7 +39,7 @@ void inventory_relink(void)
                 player_weapon_attach((Player *)controlled_actor, w);
             } else {
                 inventory_remove(w);
-                actor_send_message(&w->actor, &w->actor, 18, 0, 0);
+                actor_send_message(&w->actor, &w->actor, MSG_DELETE, 0, 0);
             }
         }
     }

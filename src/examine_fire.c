@@ -47,7 +47,7 @@ void examine_fire(Actor *actor)
         target = actor_by_decl_index(d->near_decl);
         if (!target)
             return;
-        actor_send_message(target, 0, 0x42, 0, 0);
+        actor_send_message(target, 0, MSG_LOOK_AT, 0, 0);
         d->sent_decl = -1;
     }
 }

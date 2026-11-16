@@ -67,11 +67,11 @@ int inv_weapons_input(void)
             next = 0;
         if (inventory_weapon_by_order(next)) {
             if (current)
-                actor_send_message(&current->actor, 0, 0x27, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_UNHIGHLIGHT, 0, 0);
             inventory_set_weapon_cursor(next);
             current = inventory_weapon_by_order(inventory_menu.weapon_index);
             if (current)
-                actor_send_message(&current->actor, 0, 0x28, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_HIGHLIGHT, 0, 0);
             inventory_menu.weapon_slide = 1.0f;
             ui_sound_play(0x157);
         }
@@ -83,11 +83,11 @@ int inv_weapons_input(void)
             next = weapon_count - 1;
         if (inventory_weapon_by_order(next)) {
             if (current)
-                actor_send_message(&current->actor, 0, 0x27, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_UNHIGHLIGHT, 0, 0);
             inventory_set_weapon_cursor(next);
             current = inventory_weapon_by_order(inventory_menu.weapon_index);
             if (current)
-                actor_send_message(&current->actor, 0, 0x28, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_HIGHLIGHT, 0, 0);
             inventory_menu.weapon_slide = -1.0f;
             ui_sound_play(0x157);
         }
@@ -111,7 +111,7 @@ int inv_weapons_input(void)
                     if (amount != 0) {
                         if (type != 0x120 && type != 0x121)
                             TABLES->ammo_reserve[index] -= amount - d->ammo;
-                        actor_send_message(&current->actor, controlled_actor, 0x19, (int)&amount, 0);
+                        actor_send_message(&current->actor, controlled_actor, MSG_SET_AMMO, (int)&amount, 0);
                     }
                 }
             }

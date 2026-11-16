@@ -12,7 +12,7 @@ int inventory_select_item(Actor *item)
     if (reply)
         ingame_menu_set_mode_alt(item);
     else
-        actor_send_message(item, 0, 0x20, 0, &reply);
+        actor_send_message(item, 0, MSG_USE, 0, &reply);
     ui_sound_play(0x158);
     return reply;
 }

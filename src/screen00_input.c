@@ -57,7 +57,7 @@ void screen00_input(void)
     } else {
         int ammo[2];   /* message 0x13 fills the loaded and reserve rounds (inferred) */
 
-        send_message(weapon, 0, 0x13, (int)&ammo[0], &ammo[1]);
+        send_message(weapon, 0, MSG_AMMO, (int)&ammo[0], &ammo[1]);
         if (weapon != hud_last_weapon || ammo[0] + ammo[1] != hud_last_ammo)
             hud_weapon_timer = 20.0f;
         hud_last_ammo = ammo[0] + ammo[1];

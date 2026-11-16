@@ -199,7 +199,7 @@ int boss_bfg_phase2(Creature *creature)
                 boss_bfg_target = controlled_actor;
             }
         } else if (actor_clip_on_event_frame(self)) {
-            send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
+            send_message(*(Actor **)(block + 0x74), self, MSG_START, 0, 0);
         } else if (({ float *t_ = (float *)V(80); distance_slots(V(0), V(16), V(32), V(48), t_); }) < 4.0f) {
             *(int *)(block + 0xf0) = 38;
         } else {
@@ -209,7 +209,7 @@ int boss_bfg_phase2(Creature *creature)
     case 27:
         if (actor_clip_on_event_frame(self)) {
             boss_bfg2_repeats = boss_bfg2_repeats - 1;
-            send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
+            send_message(*(Actor **)(block + 0x74), self, MSG_START, 0, 0);
             if (boss_bfg2_repeats <= 0) {
                 actor_start_clip(self, 1, 17);
                 /* state 26's three lines again: GCC merges the two ends into the original's one block */
@@ -236,10 +236,10 @@ int boss_bfg_phase2(Creature *creature)
                 ((int *)frame)[16] = 2;
                 ((int *)frame)[17] = 12;
                 ((int *)frame)[18] = 0;
-                send_message(controlled_actor, self, 10, (int)((char *)frame + 64), 0);
+                send_message(controlled_actor, self, MSG_HIT, (int)((char *)frame + 64), 0);
             }
         } else {
-            send_message(controlled_actor, self, 113, (int)((char *)frame + 144), 0);
+            send_message(controlled_actor, self, MSG_IS_DOWN, (int)((char *)frame + 144), 0);
             if (*(int *)((char *)frame + 144) != 0) {
                 V(64)->x = V(48)->x - V(32)->x;
                 V(64)->y = V(48)->y - V(32)->y;

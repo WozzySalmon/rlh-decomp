@@ -84,7 +84,7 @@ int boss58_phase_hide(Creature *creature)
     u->x = dir.x; u->y = dir.y; u->z = dir.z;
     boss_vu0_normalize_in_place(u);
     dir.x = u->x; dir.y = u->y; dir.z = u->z;
-    actor_send_message(controlled_actor, (Actor *)creature, 113, (int)&reply, 0);
+    actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply, 0);
     value = 0.0f;
     switch (*(int *)(data + 0xf0)) {
     case 0:
@@ -163,16 +163,16 @@ int boss58_phase_hide(Creature *creature)
         m.right.x = unit.x; m.right.y = unit.y; m.right.z = unit.z;
         m.up.x = turn.x; m.up.y = turn.y; m.up.z = turn.z;
         if (boss_vu0_distance_in_place(&m.right, &m.up) < 2.5f) {
-            actor_send_message(controlled_actor, (Actor *)creature, 113, (int)&reply2, 0);
+            actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
             if (reply2 == 0) {
                 ((int *)&unit)[0] = 3;
                 ((int *)&unit)[1] = 12;
                 ((int *)&unit)[2] = 0;
-                actor_send_message(controlled_actor, (Actor *)creature, 10, (int)&unit, 0);
+                actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&unit, 0);
                 ((int *)&unit)[0] = (int)(*(float *)(data + 0xa4) * 80.0f + 0.5f);
                 ((int *)&unit)[1] = 0;
                 ((int *)&unit)[2] = 0;
-                actor_send_message(controlled_actor, (Actor *)creature, 10, (int)&unit, 0);
+                actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&unit, 0);
                 if (boss58_point_x < 4.0f)
                     boss58_point_x = 4.0f;
             }

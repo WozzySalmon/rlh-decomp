@@ -36,7 +36,7 @@ void actor_spawn_update(Actor *actor)
     if (trigger_get(d->trigger_a) && trigger_get(d->trigger_b) && !trigger_get(d->trigger_c)) {
         spawn_tick(actor);
     } else {
-        send_message(actor, actor, 0x72, (int)&idle, 0);
+        send_message(actor, actor, MSG_QUERY_STATE, (int)&idle, 0);
         if (idle && d->limit_count != 0)
             d->spawned = 0;
     }

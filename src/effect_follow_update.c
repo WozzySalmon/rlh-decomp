@@ -25,7 +25,7 @@ int effect_follow_update(void)
         if (effect_alive(effect_follow[i].handle) == 0) {
             actor = effect_follow[i].actor;
             if (actor->kind == 12) {
-                actor_send_message(actor, actor, 126, (int)&pos, 0);
+                actor_send_message(actor, actor, MSG_AIM_POINT, (int)&pos, 0);
                 if (actor->attach != 0)
                     source = path_point_position(actor->attach);
                 else

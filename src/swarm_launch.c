@@ -61,7 +61,7 @@ int swarm_launch(Actor *actor)
         actor_set_body_position(actor, &cur);
         done = 0;
     }
-    actor_send_message(((Vermin *)actor)->attack_target, actor, 126, (int)&tpos, 0);
+    actor_send_message(((Vermin *)actor)->attack_target, actor, MSG_AIM_POINT, (int)&tpos, 0);
     {
         RwV3d dir;
 

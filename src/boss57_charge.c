@@ -58,7 +58,7 @@ int boss57_charge(Creature *creature)
     player_pos.y = boss_pos.y;      /* the plane test: the player's height is the boss's */
     range = creature->model_scale * 3.0f;
     state = 0.0f;
-    actor_send_message(player, (Actor *)creature, 57, (int)&state, 0);
+    actor_send_message(player, (Actor *)creature, MSG_MOVE_SPEED, (int)&state, 0);
     /* inferred: the original copies both points once more before the distance (its copies sit at sp+32 and sp+48) */
     a.x = boss_pos.x; a.y = boss_pos.y; a.z = boss_pos.z;
     b.x = player_pos.x; b.y = player_pos.y; b.z = player_pos.z;

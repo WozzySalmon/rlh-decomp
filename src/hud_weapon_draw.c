@@ -39,7 +39,7 @@ void hud_weapon_draw(float y)
     if (weapon->actor.type == 0x129 || weapon->actor.type == 0x12b)
         data[4] = 0.03f;
     data[5] = 0.0f;
-    actor_send_message(&weapon->actor, 0, 0x24, (int)data, 0);
+    actor_send_message(&weapon->actor, 0, MSG_SHOW, (int)data, 0);
     weapon_data = ACTOR_DATA(weapon);
     colour = *(HudColour *)hud_ammo_colour;
     text_set_colour(colour.c);

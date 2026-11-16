@@ -35,7 +35,7 @@ void shield_update(Actor *actor)
         actor_delete(actor);
         return;
     }
-    (void)actor_send_message(OWNER, actor, 126, (int)&pos, 0);
+    (void)actor_send_message(OWNER, actor, MSG_AIM_POINT, (int)&pos, 0);
     {
         register unsigned int fl asm("$2"); /* nudge: original ors in v0 */
         fl = actor->flags2;

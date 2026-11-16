@@ -54,8 +54,8 @@ void creature_cover_shoot(Creature *creature)
     struct { RwV3d v; float pad[8]; } hit;
     RwV3d *p;
 
-    actor_send_message(self, self, 0x7e, (int)&me, 0);
-    actor_send_message(creature->target, self, 0x7e, (int)&tgt, 0);
+    actor_send_message(self, self, MSG_AIM_POINT, (int)&me, 0);
+    actor_send_message(creature->target, self, MSG_AIM_POINT, (int)&tgt, 0);
     p = post->attach ? actor_target_position(post->attach) : &post->pos;
     post_pos = *p;
     if (vu0_distance(&me.v, &tgt.v) < 2.0f)

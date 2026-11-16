@@ -56,7 +56,7 @@ void door_spawn_setup(Actor *actor)
         matrix = &actor->right;
     spawn = actor_create(7, 42, pos, matrix, item_template_find(42), 0, 0);
     send_message(spawn, actor, 125, 4, (void *)d->spawn_value);
-    send_message(spawn, actor, 38, 5000, 0);
+    send_message(spawn, actor, MSG_SET_ARMOR, 5000, 0);
     d->spawn = spawn;
     spawn->flags |= 0x80000;
 }

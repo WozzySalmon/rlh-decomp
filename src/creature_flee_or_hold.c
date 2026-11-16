@@ -58,7 +58,7 @@ void creature_flee_or_hold(Creature *creature)
             "cfc2 %1, $vi22\n\t"
             "mtc1 %1, %0"
             : "=f"(distance), "=r"(tmp) : "r"(pa), "r"(pb) : "memory");
-        actor_send_message(actor, 0, 57, (int)&answer, 0);
+        actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&answer, 0);
         range = 12.0f;
         if (answer < 1.0f)
             range = 10.0f;

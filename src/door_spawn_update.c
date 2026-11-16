@@ -33,12 +33,12 @@ void door_spawn_update(Actor *actor)
         for (i = 0; i < d->list_count; i++) {
             int answer = 0;
 
-            send_message(list[i], actor, 114, (int)&answer, 0);
+            send_message(list[i], actor, MSG_QUERY_STATE, (int)&answer, 0);
             if (!answer)
                 all = 0;
         }
         if (all) {
-            send_message(d->spawn, actor, 38, 0, 0);
+            send_message(d->spawn, actor, MSG_SET_ARMOR, 0, 0);
             d->spawn->flags &= ~0x80000;
             d->timer = (float)d->period;
         }
@@ -47,12 +47,12 @@ void door_spawn_update(Actor *actor)
         if (d->timer <= 0.0f) {
             d->count = 0;
             d->timer = 0.0f;
-            send_message(d->spawn, actor, 38, 5000, 0);
+            send_message(d->spawn, actor, MSG_SET_ARMOR, 5000, 0);
             d->spawn->flags |= 0x80000;
         } else if (d->spawn && ACTOR_STATE(d->spawn) == 0x4000007) {
             trigger_set(d->output_trigger, 1);
-            send_message(d->spawn, actor, 18, 0, 0);
-            send_message(actor, actor, 18, 0, 0);
+            send_message(d->spawn, actor, MSG_DELETE, 0, 0);
+            send_message(actor, actor, MSG_DELETE, 0, 0);
         }
     }
     scriptent_update_common(actor);

@@ -4,7 +4,7 @@
 
 int automap_marker_message(Actor *actor, Actor *sender, int message, void *data, void *reply)
 {
-    if (message != 1)
+    if (message != MSG_START)
         return 0;
     automap_marker_fire(actor);
     return 1;

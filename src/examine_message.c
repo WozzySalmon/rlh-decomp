@@ -15,7 +15,7 @@ int examine_message(Actor *actor, Actor *sender, int message, int *data, int *re
     case 0x29:
         examine_fire(actor);
         break;
-    case 1:
+    case MSG_START:
         d->armed = message;
         break;
     case 0x88: {
@@ -25,7 +25,7 @@ int examine_message(Actor *actor, Actor *sender, int message, int *data, int *re
             *reply = 1;
         break;
     }
-    case 2:
+    case MSG_STOP:
         d->armed = 0;
         break;
     default:

@@ -86,7 +86,7 @@ void hud_scope_draw(void)
         sprintf(line, "999.99m");
     text_draw_hud_string(line, 25, 20, colour, 0);
     if (((Player *)controlled_actor)->weapon != 0)
-        actor_send_message((Actor *)((Player *)controlled_actor)->weapon, 0, 19, &rounds[0], &rounds[1]);
+        actor_send_message((Actor *)((Player *)controlled_actor)->weapon, 0, MSG_AMMO, &rounds[0], &rounds[1]);
     sprintf(line, "%5d/%5d", rounds[0], rounds[0] + rounds[1]);
     text_draw_hud_string(line, 10, 408, colour, 0);
     if (scope_view.zoom < 10.0f)

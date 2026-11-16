@@ -38,7 +38,7 @@ int player_try_fire(Player *p, int alt_fire)
         cost = wd[10];
     else
         cost = wd[22];
-    actor_send_message(&weapon->actor, &p->actor, 0x13, (int)&ammo, 0);
+    actor_send_message(&weapon->actor, &p->actor, MSG_AMMO, (int)&ammo, 0);
     m = wd[7];
     if (!(m & 0x10))
         alt_fire = 0;
@@ -101,7 +101,7 @@ int player_try_fire(Player *p, int alt_fire)
             if (!(p->actor.flags2 & 0x4000000))
                 target = p->target;
             if (*(Weapon **)(body + 0x74))
-                actor_send_message(&(*(Weapon **)(body + 0x74))->actor, &p->actor, 1, (int)target, 0);
+                actor_send_message(&(*(Weapon **)(body + 0x74))->actor, &p->actor, MSG_START, (int)target, 0);
             player_fire_started = 1;
         }
         player_fire_cycle_done = actor_upper_done(&p->actor);

@@ -38,7 +38,7 @@ void bfg_fire_beam(Actor *actor)
         copy_vec(&beam->forward, &matrix.matrix.at);
         beam->flags |= ACTOR_MOVED;
         copy_vec(&beam->pos, &pos);
-        actor_send_message(beam, actor, 1, 0, 0);
+        actor_send_message(beam, actor, MSG_START, 0, 0);
         {
             register int state asm("$2");
 

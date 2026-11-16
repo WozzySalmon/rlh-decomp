@@ -96,7 +96,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         light->pos.x = muzzle.x;
         light->pos.y = muzzle.y;
         light->pos.z = muzzle.z;
-        actor_send_message(light, light, 1, 0, 0);
+        actor_send_message(light, light, MSG_START, 0, 0);
     }
     weapon->effect_timer = 0.13333334028720856f;
     effect_stop(weapon->effect_handle, 0);

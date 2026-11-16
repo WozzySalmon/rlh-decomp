@@ -19,7 +19,7 @@ int spawn_closest_message(Actor *actor, int a1, int message, int *data, int *rep
     int i;
 
     switch (message) {
-    case 0x72: {
+    case MSG_QUERY_STATE: {
         Actor *last = d->last;
 
         if (d->max_spawns <= 0 || d->spawned < d->max_spawns || last == 0)
@@ -35,14 +35,14 @@ int spawn_closest_message(Actor *actor, int a1, int message, int *data, int *rep
         *data = 0;
         goto handled;
     }
-    case 0x12:
+    case MSG_DELETE:
         list = d->list;
         for (i = 0; i < d->list_count; i++) {
             if (list[i]) {
                 if (d->mode)
-                    actor_send_message(list[i], actor, 0x12, 0, 0);
+                    actor_send_message(list[i], actor, MSG_DELETE, 0, 0);
                 else
-                    actor_send_message(list[i], actor, 0x12, 1, 0);
+                    actor_send_message(list[i], actor, MSG_DELETE, 1, 0);
             }
         }
         if (d->mode == 0)

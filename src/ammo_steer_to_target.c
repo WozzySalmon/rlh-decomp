@@ -59,7 +59,7 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     }
     fwd.y = p->y;
     fwd.z = p->z;
-    actor_send_message(AMMO_TARGET(ammo), ammo, 0x7e, (int)&aim, 0);
+    actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
     diff.x = aim.x - pos.x;
     diff.y = aim.y - pos.y;
     diff.z = aim.z - pos.z;

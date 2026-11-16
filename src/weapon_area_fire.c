@@ -111,7 +111,7 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
                         sound = weapon->alt_hit_sound;
                     weapon_play_impact(&where, sound);
                 }
-                actor_send_message(t, a, 10, (int)&hit, 0);
+                actor_send_message(t, a, MSG_HIT, (int)&hit, 0);
             }
         }
         hits++;

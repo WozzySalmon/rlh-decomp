@@ -16,11 +16,11 @@ int light_message(Actor *actor, Actor *sender, int message, int *data, int data2
     int on;
 
     if ((unsigned int)(message - 1) < 2) {
-        on = message == 1;
+        on = message == MSG_START;
         d->on = on;
         if (d->world_light)
             ((RwObject *)d->world_light)->flags = on << 1;
-        if (message == 2 && d->sound_handle) {
+        if (message == MSG_STOP && d->sound_handle) {
             actor_sound_stop(d->sound_handle, 0.5f);
             d->sound_handle = 0;
         }
@@ -40,7 +40,7 @@ int light_message(Actor *actor, Actor *sender, int message, int *data, int data2
                             + (((int)(room_ambient_colour[1] * 255.0f) & 0xff) << 8)
                             + (((int)(room_ambient_colour[2] * 255.0f) & 0xff) << 16);
                         ((LightData *)(ACTOR_DATA(linked)))->colour2 = packed;
-                        actor_send_message(linked, actor, 1, 0, 0);
+                        actor_send_message(linked, actor, MSG_START, 0, 0);
                     }
                 }
             }

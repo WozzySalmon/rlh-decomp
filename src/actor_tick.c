@@ -7,9 +7,6 @@
  * tint fade (message and flag roles inferred; the control flow verified). */
 #include "actor_update.h"
 
-#define TICK_VETO_MESSAGE 0x7b
-#define MESSAGE_CHARACTER_TICK 0x43
-
 void actor_tick(Actor *actor)
 {
     /* Pin (a declaration, not code): the original loads the veto flag in $v0;
@@ -24,7 +21,7 @@ void actor_tick(Actor *actor)
     unsigned int flags;
     register int veto asm("$2");
 
-    actor_send_message(actor, actor, TICK_VETO_MESSAGE, (int)&vetoed, 0);
+    actor_send_message(actor, actor, MSG_TICK_VETO, (int)&vetoed, 0);
     veto = vetoed;
     if (veto)
         return;
@@ -51,7 +48,7 @@ void actor_tick(Actor *actor)
         actor_anim_tick(actor);
     actor_integrate(actor);
     if (actor->class_flags & 0x87)
-        actor_send_message(actor, 0, MESSAGE_CHARACTER_TICK, 0, 0);
+        actor_send_message(actor, 0, MSG_CHARACTER_TICK, 0, 0);
     actor->flags &= ~0x400;   /* (open: bit 0x400 is set elsewhere and cleared each tick) */
     for (child = actor->first_child; child; child = child->next_child)
         actor_tick(child);

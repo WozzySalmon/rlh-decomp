@@ -31,14 +31,14 @@ int platform_summoner_message(Actor *actor, Actor *sender, int message, int data
         plat = d->platform;
         /* needed for the match: with the send written out here as well, 14 words differ */
         goto send;
-    case 1:
+    case MSG_START:
         plat = d->platform;
         if (d->enabled == 0)
             d->enabled = 1;
     send:
-        actor_send_message(plat, actor, 1, 0, 0);
+        actor_send_message(plat, actor, MSG_START, 0, 0);
         return 1;
-    case 2:
+    case MSG_STOP:
         d->enabled = 0;
         break;
     case 0x16:

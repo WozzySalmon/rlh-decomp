@@ -21,8 +21,6 @@
 #define TYPE_RIDER      102
 #define TYPE_RIDER_TOO  103
 #define TYPE_PROP_MOVER 25
-#define MSG_PLAYER_CONTACT 0x85
-#define MSG_PUSHED      0x65
 
 /* Words of the Prop's record past the actor (verified use here, meaning open). */
 #define PROP_MOVABLE(a)   ACTOR_FIELD(a, int, 0x184)

@@ -107,7 +107,7 @@ void boss57_melee_phase(Creature *creature)
         body_enable_collision(self);
         actor_enable_gravity(self);
         down = 0;
-        actor_send_message(controlled_actor, self, 113, (int)&down, 0);
+        actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
         creature->boss_phase = down ? 6 : 3;
         boss57_melee_attacks = 0;
         return;
@@ -123,7 +123,7 @@ void boss57_melee_phase(Creature *creature)
         if (!actor_upper_done(self))
             return;
         down = 0;
-        actor_send_message(controlled_actor, self, 113, (int)&down, 0);
+        actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
         if (boss57_melee_attacks > 0 || down) {
             creature->boss_phase = 8;
         } else {
@@ -135,7 +135,7 @@ void boss57_melee_phase(Creature *creature)
         float reach = creature->model_scale + creature->model_scale;
 
         down = 0;
-        actor_send_message(controlled_actor, self, 113, (int)&down, 0);
+        actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
         if (!down)
             creature->boss_phase = 3;
         if (!actor_close_in_on_target(self, controlled_actor, reach, 0.0f, 1))
@@ -185,7 +185,7 @@ void boss57_melee_phase(Creature *creature)
                 hit.damage = (int)(creature->gun_damage_scale * 60.0f + 0.5f);
                 hit.type = 2;
                 hit.joint = 0;
-                actor_send_message(controlled_actor, self, 10, (int)&hit, 0);
+                actor_send_message(controlled_actor, self, MSG_HIT, (int)&hit, 0);
             }
         }
         if (actor_clip_done(self))
@@ -261,7 +261,7 @@ void boss57_melee_phase(Creature *creature)
             actor_start_idle(self);
         boss57_melee_timer = boss57_melee_timer - 0.033333335f;
         down = 0;
-        actor_send_message(controlled_actor, self, 113, (int)&down, 0);
+        actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
         if (boss57_melee_timer <= 0.0f && !down) {
             actor_start_clip(self, 93, 18);
             creature->boss_phase = 12;

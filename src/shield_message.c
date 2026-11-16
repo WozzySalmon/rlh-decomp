@@ -42,7 +42,7 @@ int shield_message(Actor *self, Actor *sender, int message, void *data, void *re
     RwV3d *to;
 
     switch (message) {
-    case 10:
+    case MSG_HIT:
         if (STRENGTH > 0) {
             if (!shield_type_counts(((int *)data)[1]))
                 return 1;
@@ -76,7 +76,7 @@ int shield_message(Actor *self, Actor *sender, int message, void *data, void *re
             ((int (*)(Actor *, Actor *, int, int))actor_send_message)(*(Actor **)(d + 0x38), sender, 10, (int)data);
         }
         return 1;
-    case 33:
+    case MSG_HEAL:
         if (STRENGTH < MAX) {
             STRENGTH = STRENGTH + (int)data < MAX ? STRENGTH + (int)data : MAX;
             actor_send_message(sender, actor, 34, 0, 0);
@@ -84,7 +84,7 @@ int shield_message(Actor *self, Actor *sender, int message, void *data, void *re
             actor_send_message(sender, actor, 35, 0, 0);
         }
         break;
-    case 114:
+    case MSG_QUERY_STATE:
         switch (*(int *)data) {
         case 0:
             *(int *)data = STRENGTH < 1;

@@ -12,8 +12,6 @@
 #include "attach.h"
 #include "camera_actor.h"
 
-#define MSG_CENTRE_A 0x7e
-
 /* dir = its own unit vector on VU0, as camera_vu0_normalize does, but filling the 16-byte block through
  * a pointer register and leaving the block's fourth word unwritten (verified: the original does both). */
 static __inline__ void normalize_dir(RwV3d *dir)
@@ -70,8 +68,8 @@ int actor_look_at_actor(Actor *actor, Actor *target, float degrees)
     register float fx asm("$f2"); /* nudge: the original loads from.x into f2 */
 
     cos_tolerance = cos_table[(int)(degrees * 2048.0f / 360.0f) & TURN_MASK];
-    actor_send_message(actor, actor, MSG_CENTRE_A, (int)&from, 0);
-    actor_send_message(target, actor, MSG_CENTRE_A, (int)&to, 0);
+    actor_send_message(actor, actor, MSG_AIM_POINT, (int)&from, 0);
+    actor_send_message(target, actor, MSG_AIM_POINT, (int)&to, 0);
     fx = from.x;
     dir.x = to.x - fx;
     dir.y = 0.0f;

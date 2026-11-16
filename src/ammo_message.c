@@ -48,14 +48,14 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
     offset[2] = 0.0f;
 
     switch (message) {
-    case 6:
+    case MSG_TAKE_ITEM:
         if (held_by(actor) != 0)
             return item_message(actor, sender, message, data, reply);
         attach_to_actor(actor, sender);
         actor->flags |= 8;
         return 1;
 
-    case 2:
+    case MSG_STOP:
         r->flags &= 0xbfffffff;
         return 1;
 
@@ -73,7 +73,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
                 return item_message(actor, sender, message, data, reply);
         }
         r->life_frames = -1;
-        actor_send_message(sender, actor, 7, 0, 0);
+        actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
         return 1;
 
     case 46:
@@ -102,7 +102,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         weapon_aim_trace((void *)data);
         return 1;
 
-    case 32: {
+    case MSG_USE: {
         int local = 0;
         Actor *item;
 
@@ -114,16 +114,16 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         actor_send_message(controlled_actor, actor, 16, (int)item, &local);
         if (local != 0) {
             inventory_remove((Weapon *)actor);
-            actor_send_message(actor, 0, 18, 0, 0);
+            actor_send_message(actor, 0, MSG_DELETE, 0, 0);
             if (reply != 0)
                 *(int *)reply = 1;
             return 1;
         }
-        actor_send_message(item, actor, 18, 0, 0);
+        actor_send_message(item, actor, MSG_DELETE, 0, 0);
         return 1;
     }
 
-    case 1:
+    case MSG_START:
         break;
 
     default:

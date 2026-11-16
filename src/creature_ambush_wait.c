@@ -36,8 +36,8 @@ void creature_ambush_wait(Creature *creature)
     int seen;
 
     creature->target = controlled_actor;
-    actor_send_message(self, self, 126, (int)&a, 0);
-    actor_send_message(creature->target, self, 126, (int)&b, 0);
+    actor_send_message(self, self, MSG_AIM_POINT, (int)&a, 0);
+    actor_send_message(creature->target, self, MSG_AIM_POINT, (int)&b, 0);
     distance = vu0_distance(&a, &b);
     point = AMBUSH_POINT_DATA(creature->ambush_target);
     offset = self->bounding_radius * 0.5f;

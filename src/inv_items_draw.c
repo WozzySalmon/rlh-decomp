@@ -96,7 +96,7 @@ void inv_items_draw(void)
             data[0] = -0.09f - dx;
         }
         data[5] = 0.0f;
-        actor_send_message(&item->actor, 0, 0x24, (int)data, 0);
+        actor_send_message(&item->actor, 0, MSG_SHOW, (int)data, 0);
         if (i == 2) {
             sprintf(text, "%d", item->stack_count + 1);
             font_current = 0;
@@ -140,6 +140,6 @@ void inv_items_draw(void)
         if (2.0f < item->actor.box_size_z / item->actor.height)
             data[4] = 0.05f;
         data[5] = 0.0f;
-        actor_send_message(&item->actor, 0, 0x24, (int)data, 0);
+        actor_send_message(&item->actor, 0, MSG_SHOW, (int)data, 0);
     }
 }

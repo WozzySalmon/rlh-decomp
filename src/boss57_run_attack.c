@@ -62,10 +62,10 @@ void boss57_run_attack(Creature *creature)
         hit.damage = 3;
         hit.type = 12;
         hit.joint = 0;
-        actor_send_message(controlled_actor, (Actor *)creature, 10, (int)&hit, 0);
+        actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&hit, 0);
         hit.damage = (int)(d[41] * 20.0f + 0.5f);
         hit.type = 0;
         hit.joint = 0;
-        actor_send_message(controlled_actor, (Actor *)creature, 10, (int)&hit, 0);
+        actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&hit, 0);
     }
 }

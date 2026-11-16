@@ -14,7 +14,7 @@ int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
     void *arg2 = data2;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         if (p->has_sound) {
             p->sound_on = (p->sound_on == 0);
             if (p->sound_on) {
@@ -30,7 +30,7 @@ int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
     case 0x74:
         *(float *)data = p->message_74_value;
         break;
-    case 0x12:
+    case MSG_DELETE:
         actor_delete(actor);
         break;
     case 0x2e: {
@@ -64,7 +64,7 @@ int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
         d2->z = s2->z;
         break;
     }
-    case 0x47:
+    case MSG_CHANGE_STATE:
         prop_change_state(actor, data);
         break;
     case 0x6c:

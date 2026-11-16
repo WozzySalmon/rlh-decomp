@@ -30,7 +30,7 @@ int player_reload(Player *p)
         if (amount != 0) {
             if ((unsigned int)(kind - 0x120) >= 2)
                 ((struct ItemAndWeaponTables *)item_table)->ammo_reserve[slot] -= amount - wd[9];
-            actor_send_message(&w->actor, controlled_actor, 0x19, (int)&amount, 0);
+            actor_send_message(&w->actor, controlled_actor, MSG_SET_AMMO, (int)&amount, 0);
         }
     }
     if (actor_upper_done(&p->actor)) {

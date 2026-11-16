@@ -17,7 +17,7 @@ int cnd_eval_actor_state(Actor *actor, int decl_index, int state)
         script_get_actor(decl_index, who);
         if (who[0]) {
             answer[0] = state;
-            actor_send_message(who[0], 0, 0x72, (int)answer, 0);
+            actor_send_message(who[0], 0, MSG_QUERY_STATE, (int)answer, 0);
             return answer[0];
         }
         if (state == 0)

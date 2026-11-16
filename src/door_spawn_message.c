@@ -37,13 +37,13 @@ int door_spawn_message(Actor *actor, Actor *sender, int message, int *data, int 
             *data = 0;
         }
         return 1;
-    case 18: {
+    case MSG_DELETE: {
         Actor **p = d->list;
         int i;
 
         for (i = 0; i < d->list_count; i++, p++) {
             if (*p)
-                send_message(*p, actor, 18, 1, 0);
+                send_message(*p, actor, MSG_DELETE, 1, 0);
         }
         break;
     }

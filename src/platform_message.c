@@ -14,7 +14,7 @@ int platform_message(Actor *actor, Actor *sender, int message, int data, void *r
     int has_panel;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         if (d->enabled == 0) {
             d->enabled = 1;
             return 1;
@@ -51,12 +51,12 @@ int platform_message(Actor *actor, Actor *sender, int message, int data, void *r
         reach_pt.y = panel.y;
         reach_pt.z = panel.z;
         if (platform_in_reach(&reach_pt, sender, has_panel, d->reach))
-            actor_send_message(actor, sender, 1, message, 0);
+            actor_send_message(actor, sender, MSG_START, message, 0);
         return 1;
-    case 2:
+    case MSG_STOP:
         d->enabled = 0;
         return 1;
-    case 0x12:
+    case MSG_DELETE:
         actor_delete(actor);
         return 1;
     default:

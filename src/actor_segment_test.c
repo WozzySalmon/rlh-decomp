@@ -54,7 +54,7 @@ int actor_segment_test(SegmentQuery *query)
             query->hit.z = hit.z;
             if (query->mode & 8)
                 return (int)query->current;
-            actor_send_message(query->current, query->ignore, 0x84, (int)&reply, 0);
+            actor_send_message(query->current, query->ignore, MSG_NOT_FLAG, (int)&reply, 0);
             if (reply != 0)
                 return (int)query->current;
         }
@@ -127,7 +127,7 @@ int actor_segment_test(SegmentQuery *query)
         query->hit.x = closest.x;
         query->hit.y = closest.y;
         query->hit.z = closest.z;
-        actor_send_message(query->current, query->ignore, 0x84, (int)&reply, 0);
+        actor_send_message(query->current, query->ignore, MSG_NOT_FLAG, (int)&reply, 0);
         if (reply == 0)
             return 0;
         return (int)query->current;

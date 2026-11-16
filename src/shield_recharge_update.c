@@ -35,6 +35,6 @@ void shield_recharge_update(Actor *actor)
         } else {
             amount = (int)((float)*(int *)(d + 0x1c) * FRAME_TIME);
         }
-        actor_send_message(other, actor, 33, amount, 0);
+        actor_send_message(other, actor, MSG_HEAL, amount, 0);
     }
 }

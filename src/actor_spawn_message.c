@@ -21,22 +21,22 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
             *data = r;
         return 1;
     }
-    if (message == 0x12) {
+    if (message == MSG_DELETE) {
         if (d->target_decl && actor_by_decl_index(d->target_decl) && data)
             actor_send_message(actor_by_decl_index(d->target_decl), actor, 0x79, 0, 0);
         if (d->last_spawn && d->last_spawn == controlled_actor) {
-            actor_send_message(d->last_spawn, sender, 0x12, 0, 0);
+            actor_send_message(d->last_spawn, sender, MSG_DELETE, 0, 0);
             d->last_spawn = 0;
         } else {
             for (i = 0; i < *actor_list_count; i++) {
                 a = actor_list_at(&actor_list_pool, i);
                 if (SPAWNED_BY(a) == actor && ((a->flags ^ 1) & 1))
-                    actor_send_message(a, sender, 0x12, 0, 0);
+                    actor_send_message(a, sender, MSG_DELETE, 0, 0);
             }
         }
         if (!data)
             return 1;
-    } else if (message == 0x72) {
+    } else if (message == MSG_QUERY_STATE) {
         if (!(d->limit_count > 0 && d->spawned < d->limit_count) && !d->busy) {
             *data = 1;
             return 1;
@@ -49,7 +49,7 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
         else
             *data = 0;
         return 1;
-    } else if (message == 1) {
+    } else if (message == MSG_START) {
         *reply = spawn_copy(actor, (int)data);
     } else if (d->busy) {
         for (i = 0; i < *actor_list_count; i++) {

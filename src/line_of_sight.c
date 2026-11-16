@@ -12,8 +12,8 @@ int line_of_sight(Actor *from, Actor *to, int a2, int a3)
     SegmentQuery query;
     unsigned int excluded;
 
-    actor_send_message(from, from, 0x7f, (int)&start, 0);
-    actor_send_message(to, from, 0x7e, (int)&end, 0);
+    actor_send_message(from, from, MSG_LOOK_POINT, (int)&start, 0);
+    actor_send_message(to, from, MSG_AIM_POINT, (int)&end, 0);
     if (!collision_line_clear(&start, &end))
         return 0;
     segment_query_init(&query, &start, &end);

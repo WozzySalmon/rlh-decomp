@@ -40,14 +40,14 @@ int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, 
     char *d = ACTOR_DATA(creature);
 
     switch (message) {
-    case 10:
+    case MSG_HIT:
         if (*(int *)(d + 240) != 0)
             return 0;
         joint = ((CreatureHit *)data)->joint;
         if (joint == 0)
             joint = 0x447;
         if (!actor_joint_world_position((Actor *)creature, joint, &joint_pos))
-            actor_send_message((Actor *)creature, sender, 126, (int)&joint_pos, 0);
+            actor_send_message((Actor *)creature, sender, MSG_AIM_POINT, (int)&joint_pos, 0);
         p = sender->attach ? actor_target_position(sender->attach) : &sender->pos;
         dx = p->x - joint_pos.x;
         dy = p->y - joint_pos.y;
@@ -68,7 +68,7 @@ int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, 
         n.z = -dir.z;
         impact_sparks(&joint_pos, 3, 8, 0, &dir, &n, 0, 2.0f, 4.905f);
         return 1;
-    case 110:
+    case MSG_CAN_TURN:
         if (*(int *)(d + 240) == 0) {
             *(int *)data = 0;
             return 1;

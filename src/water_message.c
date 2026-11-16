@@ -13,7 +13,7 @@ int water_message(Actor *actor, Actor *sender, int message, int *data, int data2
     RwV3d *at;
 
     switch (message) {
-    case 0x84:
+    case MSG_NOT_FLAG:
         if (block->type == 0x62) {
             data[0] = 0;
             break;
@@ -22,7 +22,7 @@ int water_message(Actor *actor, Actor *sender, int message, int *data, int data2
     case 0x51:
         data[0] = block->state != 2;
         break;
-    case 10:
+    case MSG_HIT:
         actor_play_sound(block->hit_sound, actor, 0, 0.0f, 0.0f, 0);
         strength = (float)data[0] / 20.0f;
         if (20.0f < strength)
@@ -35,7 +35,7 @@ int water_message(Actor *actor, Actor *sender, int message, int *data, int data2
             at = &sender->pos;
         water_shot_ripple(actor, at, strength);
         return 0;
-    case 0x12:
+    case MSG_DELETE:
         actor_delete(actor);
         break;
     }

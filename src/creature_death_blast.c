@@ -39,7 +39,7 @@ void creature_death_blast(Creature *creature)
     __asm__ __volatile__("mov.s %0, $f22" : "=f"(falloff));
     __asm__ __volatile__("move %0, $21" : "=r"(damage));
 
-    actor_send_message(self, self, 0x7e, (int)VEC(16), 0);
+    actor_send_message(self, self, MSG_AIM_POINT, (int)VEC(16), 0);
     if (creature->field_1ac) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         effect_start(self, creature->field_1ac, 0.0f, p, 0, 0);
@@ -150,7 +150,7 @@ void creature_death_blast(Creature *creature)
             else
                 IN(32) = fptoui((float)damage - (dist - inner) * falloff);
             if (IN(32) > 0)
-                actor_send_message(t, self, 10, (int)VEC(32), 0);
+                actor_send_message(t, self, MSG_HIT, (int)VEC(32), 0);
         }
     }
     creature->health = 0;

@@ -96,11 +96,11 @@ void inv_weapons_draw(void)
             data[0] = -0.09f - dx;
         }
         data[5] = 0.0f;
-        actor_send_message((Actor *)w, 0, 0x24, (int)data, 0);
+        actor_send_message((Actor *)w, 0, MSG_SHOW, (int)data, 0);
         if (i != 2)
             continue;
         rounds = 0;
-        actor_send_message((Actor *)w, 0, 0x13, (int)&rounds, 0);
+        actor_send_message((Actor *)w, 0, MSG_AMMO, (int)&rounds, 0);
         if (w->actor.type == 0x126)
             rounds /= 10;
         sprintf(text, inv_rounds_format, rounds, ammo_reserve[w->actor.type - WEAPON_FIRST_TYPE]);
@@ -137,7 +137,7 @@ void inv_weapons_draw(void)
         if (1.7605634f < ratio)
             data[4] = 0.06f;
         data[5] = 0.0f;
-        actor_send_message((Actor *)w, 0, 0x24, (int)data, 0);
+        actor_send_message((Actor *)w, 0, MSG_SHOW, (int)data, 0);
     }
     /* The original makes the menu view here and hands it to the check, which does not read it
      * (screen.h declares no parameter): kept for its side effect. */
@@ -158,6 +158,6 @@ void inv_weapons_draw(void)
         if (1.95f < ratio)
             data[4] = 0.039f;
         data[5] = 0.0f;
-        actor_send_message((Actor *)w, 0, 0x24, (int)data, 0);
+        actor_send_message((Actor *)w, 0, MSG_SHOW, (int)data, 0);
     }
 }

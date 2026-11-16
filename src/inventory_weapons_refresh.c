@@ -17,13 +17,13 @@ void inventory_weapons_refresh(void)
     for (i = 0; i < count; i++) {
         entry = inventory_weapon_by_order(i);
         if (entry)
-            actor_send_message((Actor *)entry, 0, 39, 0, 0);
+            actor_send_message((Actor *)entry, 0, MSG_UNHIGHLIGHT, 0, 0);
     }
     count = inventory_count();
     for (i = 0; i < count; i++) {
         entry = inventory_item_at(i);
         if (entry)
-            actor_send_message((Actor *)entry, 0, 39, 0, 0);
+            actor_send_message((Actor *)entry, 0, MSG_UNHIGHLIGHT, 0, 0);
     }
     cursor = &inventory_menu;
     if (cursor->items_page) {
@@ -31,12 +31,12 @@ void inventory_weapons_refresh(void)
         if (!entry)
             entry = inventory_item_at(0);
         if (entry)
-            actor_send_message((Actor *)entry, 0, 40, 0, 0);
+            actor_send_message((Actor *)entry, 0, MSG_HIGHLIGHT, 0, 0);
     } else {
         entry = inventory_weapon_by_order(cursor->weapon_index);
         if (!entry)
             entry = inventory_weapon_by_order(0);
         if (entry)
-            actor_send_message((Actor *)entry, 0, 40, 0, 0);
+            actor_send_message((Actor *)entry, 0, MSG_HIGHLIGHT, 0, 0);
     }
 }

@@ -18,7 +18,7 @@ int special_item_message(Actor *actor, Actor *sender, int message, int data, voi
     int type = actor->type;
 
     if ((unsigned int)(type - 0x118) < 5) {
-        if (message == 6) {
+        if (message == MSG_TAKE_ITEM) {
             int holder;
             unsigned int *attach = actor->attach;
 
@@ -31,14 +31,14 @@ int special_item_message(Actor *actor, Actor *sender, int message, int data, voi
             if (!holder) {
                 Actor *template;
 
-                actor_send_message(controlled_actor, actor, 0x26, ((SpecialItemData *)ACTOR_DATA(actor))->amount, 0);
+                actor_send_message(controlled_actor, actor, MSG_SET_ARMOR, ((SpecialItemData *)ACTOR_DATA(actor))->amount, 0);
                 template = item_template_find(0x14a);
                 actor_send_message(sender, actor, 0x8e, *(int *)((char *)template + 0x3c), 0);
                 actor_delete(actor);
                 return 1;
             }
         }
-    } else if (message == 0x20) {
+    } else if (message == MSG_USE) {
         char *record = 0;
 
         if (type == 0x111)

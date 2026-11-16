@@ -228,7 +228,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
     case 0x73:
         npc_remote_input(actor, d[0]);
         return 1;
-    case 0xa:
+    case MSG_HIT:
         if (n->state == 2) {
             n->stuck_timer = 0.0f;
             return 1;
@@ -275,7 +275,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         }
         return 1;
     }
-    case 0x12:
+    case MSG_DELETE:
         actor_delete(actor);
         if (actor == controlled_actor) {
             actor_sound_stop(n->voice, 0.4f);
@@ -373,7 +373,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         talk_line.active = d[5];
         return 1;
     }
-    case 0x39: {
+    case MSG_MOVE_SPEED: {
         int state = n->state;
         int clip = actor->anim->clip;
 
@@ -388,7 +388,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         }
         return 1;
     }
-    case 0x6e: {
+    case MSG_CAN_TURN: {
         int state = n->state;
         int clip = actor->anim->clip;
 
@@ -429,11 +429,11 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         n->route_goal = -1;
         npc_set_state(actor, 4);
         return 1;
-    case 0x42:
+    case MSG_LOOK_AT:
         n->variant_hold = data;
         n->step_radius = 0.0f;
         return 1;
-    case 0x43:
+    case MSG_CHARACTER_TICK:
         if (n->variant_hold) {
             Actor *aim = (Actor *)n->variant_hold;
 
@@ -485,10 +485,10 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
             return 1;
         n->state = 4;
         return 1;
-    case 0x47:
+    case MSG_CHANGE_STATE:
         npc_change_state(actor, (NpcCommand *)data);
         return 1;
-    case 0x48:
+    case MSG_CANCEL_ACTIONS:
         n->script = 0;
         n->state = 4;
         return 1;
@@ -549,10 +549,10 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         n->field_20c = 0;
         return 1;
     }
-    case 0x5a:
+    case MSG_IS_FIRING:
         d[0] = (n->state == 0x17);
         return 1;
-    case 0x71:
+    case MSG_IS_DOWN:
         d[0] = (n->state == 0x1b);
         return 1;
     case 0x5b:
@@ -560,7 +560,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         if (n->target == sender)
             d[0] = (sender->class_flags & 4) != 0;
         return 1;
-    case 6: {
+    case MSG_TAKE_ITEM: {
         Actor *item = (Actor *)data;
         int joint;
 
@@ -593,7 +593,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
     case 0x83:
         *(int *)reply = (n->last_damage_type == d[0]);
         return 1;
-    case 0x65:
+    case MSG_PUSHED:
         if (sender != controlled_actor)
             return 1;
         if (actor->type == 0xc || actor->type == 0x14)
@@ -640,15 +640,15 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         if (n->field_20c == d[0] || n->field_210 == d[0] || n->field_214 == d[0])
             *(int *)reply = 1;
         return 1;
-    case 0x32:
+    case MSG_SET_LISTENER:
         n->forward_to = (Actor *)data;
         return 1;
-    case 0x33:
+    case MSG_FOOTSTEP:
         if (!n->forward_to)
             return 1;
-        actor_send_message(n->forward_to, actor, 0x33, data, 0);
+        actor_send_message(n->forward_to, actor, MSG_FOOTSTEP, data, 0);
         return 1;
-    case 0x7a:
+    case MSG_KNOCKBACK:
         *fd = 0.15f;
         return 1;
     }

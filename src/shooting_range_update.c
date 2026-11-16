@@ -30,6 +30,6 @@ void shooting_range_update(Actor *actor)
             } while (d->raise_timer <= 0.0f);
         }
         if (d->time_left <= 0.0f)
-            actor_send_message(actor, actor, 2, 0, 0);
+            actor_send_message(actor, actor, MSG_STOP, 0, 0);
     }
 }

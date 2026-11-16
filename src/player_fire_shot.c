@@ -83,7 +83,7 @@ int player_fire_shot(Player *p, int buttons, RwV3d *pos, float range)
         p->actor.velocity.y = scope_start_velocity.y;
         p->actor.velocity.z = scope_start_velocity.z;
         if (p->target != 0) {
-            actor_send_message(p->target, (Actor *)p, 0x7e, (int)tmp, 0);
+            actor_send_message(p->target, (Actor *)p, MSG_AIM_POINT, (int)tmp, 0);
             vec[0] = tmp[0] - pos->x;
             vec[1] = tmp[1] - pos->y;
             vec[2] = tmp[2] - pos->z;
@@ -180,7 +180,7 @@ int player_fire_shot(Player *p, int buttons, RwV3d *pos, float range)
     scope_view.angle_a = scope_pitch;
     scope_view.angle_b = 180.0f - atan2f(scope_forward[0], scope_forward[2]) * 57.295776f;
     reply = 0;
-    actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x13, (int)&reply, 0);
+    actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, MSG_AMMO, (int)&reply, 0);
     if (reply > 0)
         scope_view.ready = 1.0f - DATA(wd, 0xc8, float) * DATA(wd, 0x40, float);
     else

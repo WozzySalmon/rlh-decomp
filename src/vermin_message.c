@@ -15,11 +15,11 @@ int vermin_message(Actor *vermin, Actor *sender, int message, void *data, void *
     int *hit = (int *)data;
 
     switch (message) {
-    case 10: {
+    case MSG_HIT: {
         Attach *attach = (Attach *)vermin->attach;
 
         if (attach && attach->parent) {
-            actor_send_message(attach->parent, vermin, 10, (int)data, reply);
+            actor_send_message(attach->parent, vermin, MSG_HIT, (int)data, reply);
             return 1;
         }
         actor_take_damage(vermin, sender, hit[0], hit[1], ((Vermin *)vermin)->armour);
@@ -27,7 +27,7 @@ int vermin_message(Actor *vermin, Actor *sender, int message, void *data, void *
             actor_delete(vermin);
         return 1;
     }
-    case 18:
+    case MSG_DELETE:
         actor_delete(vermin);
         return 1;
     }

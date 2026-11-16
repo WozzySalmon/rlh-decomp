@@ -50,7 +50,7 @@ void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius
              * frame is 128 bytes and the hit is at 0(sp); a local CreatureHit gets the slot v had instead. */
             CreatureHit *hit = (CreatureHit *)&a;
             hit->type = 12; hit->joint = 0; hit->damage = (int)(damage + 0.5f);
-            actor_send_message(controlled_actor, boss, 10, (int)hit, 0);
+            actor_send_message(controlled_actor, boss, MSG_HIT, (int)hit, 0);
         }
     }
     {

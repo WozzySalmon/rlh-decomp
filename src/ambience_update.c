@@ -13,13 +13,13 @@ void ambience_update(Actor *actor)
         should_be_on = trigger_get(d->flag_b) != 0;
     if (should_be_on) {
         if (!d->on) {
-            actor_send_message(actor, actor, 1, 0, 0);
+            actor_send_message(actor, actor, MSG_START, 0, 0);
             /* nudge: no effect (the compiler drops both); without it this message is sent as a tail call, which
              * the original's isn't */
             d->on++;
             d->on--;
         }
     } else if (d->on) {
-        actor_send_message(actor, actor, 2, 0, 0);
+        actor_send_message(actor, actor, MSG_STOP, 0, 0);
     }
 }

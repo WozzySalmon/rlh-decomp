@@ -13,7 +13,7 @@ int footprint_puddle_message(Actor *puddle, Actor *creature, int message, int da
 {
     FootprintTrail *trail;
 
-    if (message == 0x33) {
+    if (message == MSG_FOOTSTEP) {
         trail = footprint_trail_for(creature, puddle);
         if (!trail)
             return 1;
@@ -21,7 +21,7 @@ int footprint_puddle_message(Actor *puddle, Actor *creature, int message, int da
         trail->wetness -= trail->step;
         if ((double)trail->wetness < 0.004) {
             trail->wetness = 0.0f;
-            actor_send_message(creature, puddle, 0x32, 0, 0);
+            actor_send_message(creature, puddle, MSG_SET_LISTENER, 0, 0);
         }
         return 1;
     }

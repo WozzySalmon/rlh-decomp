@@ -79,7 +79,7 @@ int creature_sight(Creature *creature)
         }
     }
     reply = 0.0f;
-    actor_send_message(target, self, 0x39, (int)&reply, 0);
+    actor_send_message(target, self, MSG_MOVE_SPEED, (int)&reply, 0);
     cache = (AttackRecord *)creature->attack_cache;
     near_attack = 0;
     if (cache == 0) {

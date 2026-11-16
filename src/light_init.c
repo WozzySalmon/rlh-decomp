@@ -19,5 +19,5 @@ void light_init(Actor *actor)
         return;
     if (!trigger_get(d->flag_b))
         return;
-    actor_send_message(actor, actor, 1, 0, 0);
+    actor_send_message(actor, actor, MSG_START, 0, 0);
 }

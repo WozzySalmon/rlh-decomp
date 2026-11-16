@@ -97,14 +97,14 @@ void creature_fire(Creature *creature, int primary, int secondary)
     int set;
     int reply;
 
-    actor_send_message(creature->target, (Actor *)creature, 126, (int)&target_centre, 0);
+    actor_send_message(creature->target, (Actor *)creature, MSG_AIM_POINT, (int)&target_centre, 0);
     if (creature->type == 31) {
         w = ACTOR_DATA((Actor *)WEAPON);
         if ((unsigned int)CREATURE_AT(0x14, int) < GUN_AT(0x28, int) + 2)
             return;
         link = CREATURE_AT(0xe4, CreatureLink *);
         if (link->word_0c >= 0 && (GUN_AT(0x1c, unsigned int) & 0x10) != 0) {
-            actor_send_message((Actor *)creature, 0, 126, (int)&my_centre, 0);
+            actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&my_centre, 0);
             ca.x = my_centre.x; ca.y = my_centre.y; ca.z = my_centre.z;
             cb.x = target_centre.x; cb.y = target_centre.y; cb.z = target_centre.z;
             dist = creature_distance(&ca, &cb);

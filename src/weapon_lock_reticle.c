@@ -50,7 +50,7 @@ void weapon_lock_reticle(Weapon *weapon)
         d->lock_timer = 0.0f;
     }
     reticle_tick = update_counter;   /* a second read: the original loads the counter twice (verified) */
-    actor_send_message(reticle_target, reticle_target, 0x7e, (int)&position, 0);
+    actor_send_message(reticle_target, reticle_target, MSG_AIM_POINT, (int)&position, 0);
     copy.x = position.x;
     copy.y = position.y;
     copy.z = position.z;

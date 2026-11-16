@@ -8,7 +8,7 @@ void platform_summoner_update(Actor *actor)
     PlatformSummonerData *d = PLATFORM_SUMMONER(actor);
 
     if (trigger_get(d->call_flag)) {
-        actor_send_message(d->platform, actor, 1, 0, 0);
+        actor_send_message(d->platform, actor, MSG_START, 0, 0);
         trigger_set(d->call_flag, 0);
     }
 }

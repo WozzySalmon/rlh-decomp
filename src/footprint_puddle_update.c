@@ -36,7 +36,7 @@ void footprint_puddle_update(Actor *puddle)
                 if (in_region || in_range) {
                     trail = footprint_trail_for(creature, puddle);
                     if (trail) {
-                        actor_send_message(creature, puddle, 0x32, (int)puddle, 0);
+                        actor_send_message(creature, puddle, MSG_SET_LISTENER, (int)puddle, 0);
                         trail->wetness = PUDDLE_WETNESS(puddle);
                     }
                 }

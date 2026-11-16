@@ -14,7 +14,7 @@ float body_radius(Actor *actor)
         if (stick_frame_side > 0)
             return 0.4f;
         reply = 0.0f;
-        actor_send_message(actor, 0, 57, (int)&reply, 0);
+        actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&reply, 0);
         if (reply < 1.0f)
             return 0.375f;
         return (reply - 1.0f) * 0.2f + 0.45f;

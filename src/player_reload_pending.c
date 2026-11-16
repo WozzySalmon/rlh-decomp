@@ -12,7 +12,7 @@ int player_reload_pending(Player *p)
         actor_start_clip(&p->actor, row->reload_clip, 2);
     if (actor_upper_event(&p->actor)) {
         count = row->pending_reload;
-        actor_send_message(&p->weapon->actor, &p->actor, 0x19, (int)&count, 0);
+        actor_send_message(&p->weapon->actor, &p->actor, MSG_SET_AMMO, (int)&count, 0);
     }
     if (actor_upper_done(&p->actor)) {
         p->actor.anim->upper_playing = 1;

@@ -16,7 +16,7 @@ int vermin_orbit_message(Actor *actor, Actor *sender, int message, void *data, v
     char *record = ACTOR_DATA(actor);
 
     switch (message) {
-    case 10:
+    case MSG_HIT:
         {
             short health;
 
@@ -39,10 +39,10 @@ int vermin_orbit_message(Actor *actor, Actor *sender, int message, void *data, v
                 value = (int)((float)armor->max_health * 10.0f + 0.5f);
             else
                 value = ACTOR_HEALTH(actor);
-            actor_send_message(sender, actor, 0x21, value, 0);
+            actor_send_message(sender, actor, MSG_HEAL, value, 0);
             break;
         }
-    case 0x12:
+    case MSG_DELETE:
     case 0x22:
         actor_delete(actor);
         break;

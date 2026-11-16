@@ -55,7 +55,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                 p = r;
             }
         } else if (point == 0 || (hit->class_flags & 0x87) != 0) {
-            actor_send_message(hit, actor, 0x7e, (int)&p, point);
+            actor_send_message(hit, actor, MSG_AIM_POINT, (int)&p, point);
         } else {
             p = *point;
         }
@@ -117,5 +117,5 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
             sound = weapon->hit_sound;
         weapon_play_impact(&s, sound);
     }
-    actor_send_message(hit, actor, 10, (int)&r, 0);
+    actor_send_message(hit, actor, MSG_HIT, (int)&r, 0);
 }

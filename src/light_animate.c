@@ -33,13 +33,13 @@ void light_animate(Actor *actor)
         if (d->on && d->one_shot) {
             if (d->off_sound)
                 actor_play_sound(d->off_sound, actor, 0, 0.0f, 0.0f, 0);
-            actor_send_message(actor, actor, 2, 0, 0);
+            actor_send_message(actor, actor, MSG_STOP, 0, 0);
             if (d->link < 0)
                 return;
             linked = actor_by_decl_index(d->link);
             if (!linked)
                 return;
-            actor_send_message(linked, actor, 1, 0, 0);
+            actor_send_message(linked, actor, MSG_START, 0, 0);
         }
         advance = 1;
         if (d->flicker)

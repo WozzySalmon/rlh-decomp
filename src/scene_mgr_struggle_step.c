@@ -28,10 +28,10 @@ void scene_mgr_struggle_step(SceneMgr *mgr, int a1)
             return;
         data[3] = *(int *)(block + 0x34);
         scene_struggle_flag = 0;
-        actor_send_message(*(Actor **)(block + 0x94), &mgr->actor, 0x47, (int)data, 0);
+        actor_send_message(*(Actor **)(block + 0x94), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
         if (actor_alive(*(Actor **)(block + 0x98)))
-            actor_send_message(*(Actor **)(block + 0x98), &mgr->actor, 0x47, (int)data, 0);
+            actor_send_message(*(Actor **)(block + 0x98), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
         if (actor_alive(*(Actor **)(block + 0x9c)))
-            actor_send_message(*(Actor **)(block + 0x9c), &mgr->actor, 0x47, (int)data, 0);
+            actor_send_message(*(Actor **)(block + 0x9c), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
     }
 }

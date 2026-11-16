@@ -115,7 +115,7 @@ int creature_melee_hit(Creature *creature)
     }
     if (frame == strike || frame == strike2 || ATTACK[5] == 6) {
         if (creature->type == 46 && WEAPON != 0) {
-            actor_send_message(WEAPON, (Actor *)creature, 1, 0, 0);
+            actor_send_message(WEAPON, (Actor *)creature, MSG_START, 0, 0);
         } else if (ATTACK[1] < 0) {
             creature_fire(creature, frame == strike, frame == strike2);
         } else {
@@ -139,7 +139,7 @@ int creature_melee_hit(Creature *creature)
                 u.msg[1] = ATTACK[5];
                 u.msg[2] = 0;
                 u.msg[0] = (int)(damage * CREATURE_AT(0xa4, float) * factor);
-                actor_send_message(target, (Actor *)creature, 10, (int)u.msg, 0);
+                actor_send_message(target, (Actor *)creature, MSG_HIT, (int)u.msg, 0);
                 hit_done = (ATTACK[5] == 6);
                 creature->flags2 &= ~0x4000;
             } else {

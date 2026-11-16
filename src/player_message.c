@@ -39,7 +39,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         return 1;
 
     switch (message) {
-    case 7:
+    case MSG_PICK_UP:
         if (p->state != 1)
             return 1;
         PF(item) = sender;
@@ -56,7 +56,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         p->actor.speed = 0.0f;
         player_aim_flag_730 = 0;
         return 1;
-    case 10:
+    case MSG_HIT:
         player_on_hit(p, sender, data, reply);
         return 1;
     case 0xb:
@@ -166,7 +166,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     case 0x1f:
         player_equip_weapon(p, (Weapon *)data);
         return 1;
-    case 0x21: {
+    case MSG_HEAL: {
         int health = p->health;
         int max = PF(saved_180);
 
@@ -183,7 +183,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         actor_send_message(sender, &p->actor, 0x23, 0, 0);
         return 1;
     }
-    case 0x26:
+    case MSG_SET_ARMOR:
         PF(saved_228) = (unsigned int)data;
         break;
     case 0x2b:
@@ -226,13 +226,13 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         p->actor.forward.y = f[9];
         p->actor.forward.z = f[10];
         break;
-    case 0x32:
+    case MSG_SET_LISTENER:
         PF(listener) = (Actor *)data;
         break;
-    case 0x33:
+    case MSG_FOOTSTEP:
         if (PF(listener) == 0)
             break;
-        actor_send_message(PF(listener), &p->actor, 0x33, (int)data, 0);
+        actor_send_message(PF(listener), &p->actor, MSG_FOOTSTEP, (int)data, 0);
         return 1;
     case 0x34:
         PF(script) = (void *)d[0];
@@ -260,7 +260,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         p->state_return = p->state;
         p->state = 0x13;
         break;
-    case 0x39:
+    case MSG_MOVE_SPEED:
         f[0] = player_move_speed(p);
         break;
     case 0x3a:
@@ -302,11 +302,11 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         p->state_return = state;
         break;
     }
-    case 0x42:
+    case MSG_LOOK_AT:
         PF(follow_actor) = (Actor *)data;
         PF(step_radius) = 0.0f;
         break;
-    case 0x43: {
+    case MSG_CHARACTER_TICK: {
         Actor *aim = PF(follow_actor);
         int state;
 
@@ -358,10 +358,10 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
             p->actor.flags2 |= 0x800;
         break;
     }
-    case 0x47:
+    case MSG_CHANGE_STATE:
         player_change_state(p, (PlayerCommand *)data);
         return 1;
-    case 0x48:
+    case MSG_CANCEL_ACTIONS:
         PF(script) = 0;
         p->state = 1;
         return 1;
@@ -393,7 +393,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
                     int answer[4];
 
                     answer[0] = 0;
-                    actor_send_message(talk_owner, 0, 0x7b, (int)answer, 0);
+                    actor_send_message(talk_owner, 0, MSG_TICK_VETO, (int)answer, 0);
                     if (answer[0] != 0)
                         talk_owner = 0;
                     if (talk_owner != 0) {
@@ -436,7 +436,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         else
             player_timer_764 = 0.1f;
         break;
-    case 0x5a:
+    case MSG_IS_FIRING:
         d[0] = player_fire_flags != 0;
         break;
     case 0x5b: {
@@ -471,10 +471,10 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         }
         return 1;
     }
-    case 0x6e:
+    case MSG_CAN_TURN:
         d[0] = (double)player_move_speed(p) < 1.0e-6;
         break;
-    case 0x71:
+    case MSG_IS_DOWN:
         d[0] = p->state == 0x1c || p->state == 0x15;
         break;
     case 0x73:
@@ -483,10 +483,10 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     case 0x74:
         f[0] = PF(field_1a4);
         break;
-    case 0x7a:
+    case MSG_KNOCKBACK:
         f[0] = 0.1f;
         break;
-    case 0x7f: {
+    case MSG_LOOK_POINT: {
         void *frame = anim_find_frame_by_id(p->actor.anim, 1001);
 
         if (frame == 0)
@@ -521,7 +521,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     case 0x83:
         *r = PF(last_hit_type) == d[0];
         break;
-    case 0x85:
+    case MSG_PLAYER_CONTACT:
         if (!(p->actor.flags2 & ACTOR_MOVED)) {
             if (sender == 0) {
                 d[0] = 0;

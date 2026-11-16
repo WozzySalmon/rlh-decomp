@@ -20,7 +20,7 @@ int cnd_eval_health(Actor *actor, int decl_index, int value)
         s.actor = actor;
         script_get_actor(decl_index, &s.actor);
         if (s.actor != 0)
-            actor_send_message(s.actor, 0, 0x81, (int)&s.value, &s.result);
+            actor_send_message(s.actor, 0, MSG_HEALTH_BELOW, (int)&s.value, &s.result);
         else
             s.result = 1;
     }

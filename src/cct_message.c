@@ -25,7 +25,7 @@ int cct_message(Actor *actor, Actor *sender, int message, int *data, void *reply
         if (data[4]) d->actor_decl = data[4];
         if (data[3]) d->flag_a = data[3];
         break;
-    case 1:
+    case MSG_START:
         break;
     default:
         return scriptent_use_message(actor, (int)sender, message, data, reply);

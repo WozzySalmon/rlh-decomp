@@ -65,7 +65,7 @@ void spawn_closest_spawn(Actor *actor)
         chosen = list[rand() % d->list_count];
     }
     if (chosen != 0) {
-        actor_send_message(chosen, actor, 1, 0, &d->last);
+        actor_send_message(chosen, actor, MSG_START, 0, &d->last);
         if (d->last != 0) {
             d->kind = SPAWN_KIND(d->last);
             d->spawned++;

@@ -18,7 +18,7 @@ void muzzle_flash_update(Actor *actor)
     if (r->timer <= 0.0f) {
         actor->flags |= 0xc;
         if (r->linked) {
-            actor_send_message(r->linked, r->linked, 2, 0, 0);
+            actor_send_message(r->linked, r->linked, MSG_STOP, 0, 0);
             r->linked->flags |= 0xc;
         }
     } else {

@@ -29,5 +29,5 @@ void regen_point_update(Actor *actor)
     actor_query_init_ret(&query, (int)actor, &centre, *(float *)(d + 0x14), 0.0f);
     actor_query_set_filter(&query, 4);
     while ((found = actor_query_iterate(&query)) != 0)
-        actor_send_message(found, actor, 0x21, share, 0);
+        actor_send_message(found, actor, MSG_HEAL, share, 0);
 }

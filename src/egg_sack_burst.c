@@ -71,7 +71,7 @@ void egg_sack_burst(Actor *actor)
             a = pos;
             b = c;
             if (vu0_distance(&a.v, &b.v) <= radius)
-                actor_send_message(other, actor, 10, (int)&hit, 0);
+                actor_send_message(other, actor, MSG_HIT, (int)&hit, 0);
         }
     }
 

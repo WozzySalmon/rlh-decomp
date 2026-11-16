@@ -13,7 +13,7 @@ int bfg_message(Actor *actor, Actor *sender, int message, int data, void *reply)
     int *out = (int *)data;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         switch (d->mode) {
         case 0:
             bfg_fire_beam(actor);
@@ -32,7 +32,7 @@ int bfg_message(Actor *actor, Actor *sender, int message, int data, void *reply)
     case 0x8d:
         d->mode = *out;
         if (ACTOR_STATE(actor) == 2)
-            actor_send_message(d->beam, actor, 1, 0, 0);
+            actor_send_message(d->beam, actor, MSG_START, 0, 0);
         if (d->mode < 0)
             ACTOR_STATE(actor) = 0;
         else if (d->mode < 2)

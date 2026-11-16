@@ -108,12 +108,12 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
             if (flags & 0x200)
                 IN(84) = 4;
             q = (Slot16 *)VEC(80);
-            actor_send_message(t, a, 10, (int)q, 0);
+            actor_send_message(t, a, MSG_HIT, (int)q, 0);
             flags = r->flags;
             if (flags & flag_second) {
                 IN(84) = r->w28;
                 IN(80) = r->w24;
-                actor_send_message(t, a, 10, (int)q, 0);
+                actor_send_message(t, a, MSG_HIT, (int)q, 0);
                 flags = r->flags;
             }
         } else if (flags & 0x200) {
@@ -251,14 +251,14 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
             IN(80) = r->w1c;
             /* not flag_second: its register ($21) is `centre` in this loop */
             if (r->flags & 0x20000000)
-                actor_send_message(t, a, 10, (int)VEC(96), 0);
+                actor_send_message(t, a, MSG_HIT, (int)VEC(96), 0);
         } else if (dist <= radius) {
             IN(80) = fptoui((float)r->w1c - (dist - inner) * (float)r->w34);
         } else {
             IN(80) = 0;
         }
         if (IN(80) > 0)
-            actor_send_message(t, a, 10, (int)VEC(80), 0);
+            actor_send_message(t, a, MSG_HIT, (int)VEC(80), 0);
     }
     }
 }

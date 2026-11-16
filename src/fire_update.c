@@ -185,7 +185,7 @@ void fire_update(Actor *actor)
             hit = region_contains_point(other->height + other->height, &target, FIRE_REGION(actor));
         }
         if (hit) {
-            actor_send_message(other, actor, 10, (int)message, 0);
+            actor_send_message(other, actor, MSG_HIT, (int)message, 0);
             if (FIRE_ALARM_RADIUS(actor) <= 0.0f)
                 actor_send_message(other, actor, 0x4d, (int)&radius, 0);
         }

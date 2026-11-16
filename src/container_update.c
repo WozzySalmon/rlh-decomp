@@ -73,5 +73,5 @@ void container_update(Actor *actor)
     if (near == d->near_told)
         return;
     d->near_told = near;
-    actor_send_message(receiver, 0, 0x42, near ? (int)pending : 0, 0);
+    actor_send_message(receiver, 0, MSG_LOOK_AT, near ? (int)pending : 0, 0);
 }

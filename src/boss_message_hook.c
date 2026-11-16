@@ -20,18 +20,18 @@ int boss_message_hook(Creature *creature, int stage, Actor *sender, int message,
     int answer;
 
     switch (message) {
-    case 0x47:
+    case MSG_CHANGE_STATE:
         if (((int *)data)[3] != 0x11)
             return 0;
         *(int *)(block + 0xf0) = 0;
         break;
-    case 10:
+    case MSG_HIT:
         if (*(int *)(block + 0xf0) == 24)
             break;
         if (!boss_shield)
             return 0;
         answer = 0;
-        actor_send_message(boss_shield, (Actor *)creature, 114, (int)&answer, 0);
+        actor_send_message(boss_shield, (Actor *)creature, MSG_QUERY_STATE, (int)&answer, 0);
         {
             register int replied asm("$2");
 
@@ -39,9 +39,9 @@ int boss_message_hook(Creature *creature, int stage, Actor *sender, int message,
             if (replied)
                 return 0;
         }
-        actor_send_message(boss_shield, sender, 10, (int)data, reply);
+        actor_send_message(boss_shield, sender, MSG_HIT, (int)data, reply);
         break;
-    case 114:
+    case MSG_QUERY_STATE:
         switch (*(int *)data) {
         case 8:
             *(int *)data = *(unsigned int *)(block + 0xf0) - 24 < 2;
@@ -53,7 +53,7 @@ int boss_message_hook(Creature *creature, int stage, Actor *sender, int message,
             return 0;
         }
         break;
-    case 111:
+    case MSG_SHIELD:
         *(Actor **)data = boss_shield;
         break;
     default:

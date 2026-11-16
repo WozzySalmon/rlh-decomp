@@ -37,6 +37,6 @@ int merge_upgrade_weapon(Actor *actor, Actor *sender)
         break;
     }
     inventory_remove((Weapon *)actor);
-    actor_send_message(actor, actor, 18, 0, 0);
+    actor_send_message(actor, actor, MSG_DELETE, 0, 0);
     return 1;
 }

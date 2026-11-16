@@ -94,7 +94,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x73:
         creature_message_turn(creature, id[0]);
         return 1;
-    case 10:
+    case MSG_HIT:
         if (creature->flags & 2)
             return 1;
         creature_on_hit(creature, sender, data);
@@ -120,7 +120,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             creature->move_target.z = p->z;
         }
         return 1;
-    case 0x12:
+    case MSG_DELETE:
         actor_delete(self);
         return 1;
     case 0x1a:
@@ -270,7 +270,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         TRACK(int, 0x14) = id[5];
         return 1;
     }
-    case 0x39:
+    case MSG_MOVE_SPEED:
         *fd = creature_alert_level(creature);
         return 1;
     case 0x3a:
@@ -306,11 +306,11 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x40:
         creature_attack_target(creature, (Actor *)data);
         return 1;
-    case 0x42:
+    case MSG_LOOK_AT:
         creature->watched = (Actor *)data;
         F(int, 0x1d0) = 0;
         return 1;
-    case 0x43:
+    case MSG_CHARACTER_TICK:
         if (creature->watched) {
             if (0.0f < F(float, 0x1d0)) {
                 RwV3d *a = TARGET_POS(creature);
@@ -347,7 +347,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x49:
         r = creature->flags2 >> 9;
         goto store_flag;
-    case 0x84:
+    case MSG_NOT_FLAG:
         if (creature->flags2 & 0x400) {
             if (rand_int_range(0, 100) < 40) {
                 *id = 0;
@@ -437,13 +437,13 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         creature->move_target.z = v.z;
         F(float, 0x1d0) = fd[0] + self->bounding_radius;
         return 1;
-    case 0x32:
+    case MSG_SET_LISTENER:
         F(void *, 0x1e0) = data;
         return 1;
-    case 0x47:
+    case MSG_CHANGE_STATE:
         cts_change_actor_state(creature, (StateCommand *)data);
         return 1;
-    case 0x48:
+    case MSG_CANCEL_ACTIONS:
         creature->override_state = 0;
         creature->state = 0xd;
         return 1;
@@ -498,7 +498,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x68:
         creature_go_to_ambush(creature, (Actor *)data);
         return 1;
-    case 0x21: {
+    case MSG_HEAL: {
         int hp = creature->health;
         int max = creature->armor->max_health;
         int msg;
@@ -514,11 +514,11 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         actor_send_message(sender, self, msg, 0, 0);
         return 1;
     }
-    case 0x33:
+    case MSG_FOOTSTEP:
         if (F(Actor *, 0x1e0))
-            actor_send_message(F(Actor *, 0x1e0), self, 0x33, (int)data, 0);
+            actor_send_message(F(Actor *, 0x1e0), self, MSG_FOOTSTEP, (int)data, 0);
         return 1;
-    case 0x5a:
+    case MSG_IS_FIRING:
         *id = creature->state == 0x8000001;
         return 1;
     case 0x5b:
@@ -527,11 +527,11 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             r = (sender->class_flags & 3) != 0;
         *id = r;
         return 1;
-    case 0x26:
+    case MSG_SET_ARMOR:
         creature->field_184 = (int)data;
         creature->armor->armor = (short)(int)data;
         return 1;
-    case 0x7b: {
+    case MSG_TICK_VETO: {
         float up_y;
 
         p = TARGET_POS(creature);
@@ -584,7 +584,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             return 1;
         }
         return 1;
-    case 7:
+    case MSG_PICK_UP:
         F(Actor *, 0x1e4) = sender;
         creature->state = 0x18000020;
         return 1;
@@ -596,7 +596,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             return 1;
         creature->ai_flags |= 0x20;
         return 1;
-    case 0x65:
+    case MSG_PUSHED:
         if (sender->kind != 7)
             return 1;
         if (creature->target != ((Creature *)sender)->target)
@@ -691,7 +691,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             }
             hit_speed = 0.1f;
             F(float, 0x244) = F(float, 0x248) = (float)(data ? id[0] : 0);
-            actor_send_message(sender, self, 0x7a, (int)&hit_speed, 0);
+            actor_send_message(sender, self, MSG_KNOCKBACK, (int)&hit_speed, 0);
             hit_speed = hit_speed * creature->armor->field_30;
             packed = (unsigned short)(int)(hit_speed * 256.0f);
             angle = atan2f(v.x, v.z);
@@ -714,7 +714,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             F(int, 0x23c) = (packed << 16) + degrees;
         }
         return 1;
-    case 0x75:
+    case MSG_MODEL_SCALE:
         if (creature->type != 0x1a)
             return 1;
         *fd = *fd * rand_float_range(0.95f, 1.0f);
@@ -748,10 +748,10 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x8c:
         boss_stage = id[0];
         return 1;
-    case 0x71:
+    case MSG_IS_DOWN:
         *id = creature_is_down(creature);
         return 1;
-    case 0x6e:
+    case MSG_CAN_TURN:
         if (0.0f < creature_alert_level(creature)) {
             *id = 0;
             return 1;
@@ -765,7 +765,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x92:
         creature->ai_flags = (creature->ai_flags & 0xffff0fff) | id[0];
         return 1;
-    case 0x7e:
+    case MSG_AIM_POINT:
         if (creature->type != 0x38) {
             if (!creature_is_down(creature))
                 return 0;
@@ -779,7 +779,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (!data)
             return 1;
         goto copy_position;
-    case 0x7f:
+    case MSG_LOOK_POINT:
         if (creature->type != 0x38) {
             void *frame = anim_find_frame_by_id(creature->anim, 1001);
 

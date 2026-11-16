@@ -10,8 +10,6 @@
 #include "attach.h"
 #include "camera_actor.h"
 
-#define MSG_ASK_TURN_CLIPS 0x6e
-
 /* dir = the unit vector of to - pos on VU0, as camera_vu0_normalize does, but taking the offset itself: it fills
  * the 16-byte block through a pointer register (the empty asm hides that it is the block's address, so two of the
  * words are stored off that register as in the original) and leaves its fourth word unwritten (as the original
@@ -67,7 +65,7 @@ int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2)
     to.z = tz;
     if (actor_turn_at_rate(actor, &to, a2, ((Npc *)actor)->stats->turn_rate))
         return 1;
-    actor_send_message(actor, 0, MSG_ASK_TURN_CLIPS, (int)&answer, 0);
+    actor_send_message(actor, 0, MSG_CAN_TURN, (int)&answer, 0);
     ans = answer;
     if (ans) {
         tp = &to;

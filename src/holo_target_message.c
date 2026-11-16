@@ -14,13 +14,13 @@ int holo_target_message(Actor *actor, int a1, int message, int *data)
     HoloTargetData *d = HOLO_TARGET_DATA(actor);
 
     switch (message) {
-    case 1:
+    case MSG_START:
         if (ACTOR_STATE(actor) == 0) {
             actor_start_clip(actor, 0x68, 0x806);
             ACTOR_STATE(actor) = message;
         }
         break;
-    case 0xa:
+    case MSG_HIT:
         if (ACTOR_STATE(actor) == 2) {
             if (--d->hits_left <= 0) {
                 holo_target_lower(actor, 1);
@@ -29,11 +29,11 @@ int holo_target_message(Actor *actor, int a1, int message, int *data)
             }
         }
         break;
-    case 2:
+    case MSG_STOP:
         if (ACTOR_STATE(actor) != 0)
             holo_target_lower(actor, 0);
         break;
-    case 0x72:
+    case MSG_QUERY_STATE:
         if (data[0] != 1)
             return 0;
         data[0] = (ACTOR_STATE(actor) == 0);

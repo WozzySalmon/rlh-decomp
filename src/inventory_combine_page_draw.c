@@ -39,7 +39,7 @@ void inventory_combine_page_draw(void)
             if (2.0f < ratio)
                 s = 0.05f;
             data[4] = s;
-            actor_send_message(part, 0, 0x24, (int)data, 0);
+            actor_send_message(part, 0, MSG_SHOW, (int)data, 0);
         }
     }
     if (combine_limit_reached) {

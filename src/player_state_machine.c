@@ -110,7 +110,7 @@ void player_state_machine(Player *p)
             actor_start_clip(&p->actor, 0x62, 0x12);
         if (actor_clip_on_event_frame(&p->actor)) {
             actor_detach_stub(p->item);
-            actor_send_message(p->item, &p->actor, 6, 0, 0);
+            actor_send_message(p->item, &p->actor, MSG_TAKE_ITEM, 0, 0);
             if (p->item->kind == 0xc)
                 p->weapon = (Weapon *)p->item;
         }
@@ -147,7 +147,7 @@ void player_state_machine(Player *p)
         grip[1] = pos->y + half[1];
         player_weapon_grip_fallback((Weapon *)p->item, grip, zero);
         p->item->flags &= ~8;
-        actor_send_message(p->item, &p->actor, 1, 0, 0);
+        actor_send_message(p->item, &p->actor, MSG_START, 0, 0);
         p->weapon = 0;
         p->state = 1;
         break;
@@ -314,12 +314,12 @@ void player_state_machine(Player *p)
                 actor_start_clip(&p->actor, clip, 0x12);
         }
         if (p->item != 0 && actor_clip_on_event_frame(&p->actor))
-            actor_send_message(p->item, &p->actor, 1, p->state == 0x22, 0);
+            actor_send_message(p->item, &p->actor, MSG_START, p->state == 0x22, 0);
         if (actor_clip_done(&p->actor))
             p->state = 1;
         break;
     case 0x24:
-        actor_send_message(p->item, &p->actor, 6, 0, 0);
+        actor_send_message(p->item, &p->actor, MSG_TAKE_ITEM, 0, 0);
         if (actor_is_weapon(p->item)) {
             player_add_inventory_item(p, (Weapon *)p->item);
         } else if (inventory_is_storable(p->item)) {
@@ -370,7 +370,7 @@ void player_state_machine(Player *p)
                 }
             }
             if (best != 0) {
-                actor_send_message(best, &p->actor, 0x7e, (int)&last, 0);
+                actor_send_message(best, &p->actor, MSG_AIM_POINT, (int)&last, 0);
                 if (1.0f < last.y - a.y)
                     clip = 0x8d;
             }
@@ -408,7 +408,7 @@ void player_state_machine(Player *p)
         }
         if (best == 0)
             break;
-        actor_send_message(best, &p->actor, 0x7e, (int)&cand, 0);
+        actor_send_message(best, &p->actor, MSG_AIM_POINT, (int)&cand, 0);
         {
             int msg[3];
 
@@ -416,11 +416,11 @@ void player_state_machine(Player *p)
                 msg[0] = 100;
                 msg[1] = 5;
                 msg[2] = 0;
-                actor_send_message(best, &p->actor, 10, (int)msg, 0);
+                actor_send_message(best, &p->actor, MSG_HIT, (int)msg, 0);
                 msg[1] = 5;
                 msg[2] = 1094;
                 msg[0] = 0;
-                actor_send_message(&p->actor, best, 10, (int)msg, 0);
+                actor_send_message(&p->actor, best, MSG_HIT, (int)msg, 0);
                 break;
             }
             if ((p->actor.anim->clip != 0x8d) == (1.0f < cand.y - a.y))
@@ -428,12 +428,12 @@ void player_state_machine(Player *p)
             msg[1] = 12;
             msg[0] = 0;
             msg[2] = 0;
-            actor_send_message(best, &p->actor, 10, (int)msg, 0);
+            actor_send_message(best, &p->actor, MSG_HIT, (int)msg, 0);
             if (best->type == 0x19)
                 break;
             msg[0] = 10;
             msg[1] = 14;
-            actor_send_message(best, &p->actor, 10, (int)msg, 0);
+            actor_send_message(best, &p->actor, MSG_HIT, (int)msg, 0);
         }
         break;
     }

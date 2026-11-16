@@ -8,7 +8,7 @@ void ambience_init(Actor *actor)
     AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
 
     if (trigger_get(d->flag_a) && trigger_get(d->flag_b))
-        actor_send_message(actor, actor, 1, 0, 0);
+        actor_send_message(actor, actor, MSG_START, 0, 0);
     if (d->radius == 0.0f && d->on)
         ambience_copy_default(&default_room_ambient);
 }

@@ -25,7 +25,7 @@ void spawn_closest_update(Actor *actor)
             }
         }
     } else {
-        send_message_dropped(actor, actor, 0x72, (int)&done, 0);
+        send_message_dropped(actor, actor, MSG_QUERY_STATE, (int)&done, 0);
         if (done && d->max_spawns != 0)
             d->spawned = 0;
     }

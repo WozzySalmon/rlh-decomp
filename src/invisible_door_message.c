@@ -11,7 +11,7 @@ int invisible_door_message(Actor *actor, int sender, int message, int *data)
     InvisibleDoorData *d = INVISIBLE_DOOR_DATA(actor);
 
     switch (message) {
-    case 0x47:
+    case MSG_CHANGE_STATE:
         if (data[3] == 0x23)
             d->state = 2;
         break;

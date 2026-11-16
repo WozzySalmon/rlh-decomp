@@ -80,11 +80,11 @@ int container_message(Actor *actor, Actor *sender, int message, int data, int *r
             container_give(actor, sender);
         return 1;
     }
-    if (message == 0x29 || message == 1) {
+    if (message == 0x29 || message == MSG_START) {
         container_give(actor, controlled_actor);
         return 1;
     }
-    if (message != 0x91)
+    if (message != MSG_IN_VIEW)
         return 0;
     *reply = 0;
     if (d->point >= 0)

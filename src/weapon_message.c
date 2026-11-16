@@ -51,7 +51,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         holder = self->owner;
 
     switch (message) {
-    case 1: {
+    case MSG_START: {
         Actor *target = (Actor *)data;
         int alt, flag, cost, amount, kind, area;
         float radius;
@@ -113,7 +113,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                     RwV3d *p = w->actor.attach ? actor_target_position(w->actor.attach) : &self->pos;
 
                     fwd = *p;
-                    actor_send_message(target, self, 0x7e, (int)&start, 0);
+                    actor_send_message(target, self, MSG_AIM_POINT, (int)&start, 0);
                     hit_actor = actor_segment_query(w->lock_range, sender, &fwd, &start, &end, 0x3a);
                     locked = hit_actor;
                     if (hit_actor) {
@@ -205,11 +205,11 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                 "mtc1 $8, %0"
                 : "=f"(dist) : "m"(*(float (*)[4])va), "m"(*(float (*)[4])vb) : "$8");
             if (!(dist > 1.5f))
-                actor_send_message(sender, self, 7, 0, 0);
+                actor_send_message(sender, self, MSG_PICK_UP, 0, 0);
         }
         return 1;
     }
-    case 6:
+    case MSG_TAKE_ITEM:
         if (!holder) {
             attach_to_actor(self, sender);
             weapon_play_reload_sound(w);
@@ -219,7 +219,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
     case 0xd:
         *idata = w->kind;
         return 1;
-    case 0x13:
+    case MSG_AMMO:
         if (self->type == 0x125) {
             *idata = 1;
             return 1;
@@ -248,7 +248,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         if (reply)
             *(int *)reply = ammo_reserve[self->type - WEAPON_FIRST_TYPE];
         return 1;
-    case 0x19:
+    case MSG_SET_AMMO:
         w->ammo = *idata;
         weapon_play_reload_sound(w);
         return 1;
@@ -333,7 +333,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
     case 0x64:
         weapon_aim_trace((void *)data);
         return 1;
-    case 0x7a:
+    case MSG_KNOCKBACK:
         *fdata = w->field_1f0;
         return 1;
     case 0x7c:
@@ -369,7 +369,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         }
         return 1;
     }
-    case 0x7e:
+    case MSG_AIM_POINT:
         weapon_muzzle_position(w, (RwV3d *)data);
         return 1;
     default:

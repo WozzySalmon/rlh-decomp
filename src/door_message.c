@@ -30,11 +30,11 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
     float dist;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         if (!(ACTOR_STATE(actor) & 0x8000))
             d->requested = message;
         break;
-    case 2:
+    case MSG_STOP:
         if (ACTOR_STATE(actor) & 0x8000)
             break;
         d->requested = DOOR_CLOSING;
@@ -64,7 +64,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
             if (inventory_find_item(d->key_item) || inventory_find_weapon(d->key_item)) {
                 automap_remove_lock(door_position(actor));
                 d->requested = 0;
-                actor_send_message(actor, actor, 1, 0, 0);
+                actor_send_message(actor, actor, MSG_START, 0, 0);
                 break;
             }
             if (d->keypad_code == 0)
@@ -89,22 +89,22 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
             break;
         if (!actor_in_view_cone(90.0f, sender, actor, 0))
             break;
-        actor_send_message(actor, sender, 1, 0, 0);
+        actor_send_message(actor, sender, MSG_START, 0, 0);
         break;
     case 0x74:
         *(float *)out = d->value_24;
         break;
-    case 0x12:
+    case MSG_DELETE:
         actor_delete(actor);
         break;
     case 0x1d:
         if (actor->model)
             actor_start_clip(actor, out[0], 2);
         break;
-    case 0x84:
+    case MSG_NOT_FLAG:
         out[0] = d->requested != DOOR_OPEN;
         break;
-    case 0x47:
+    case MSG_CHANGE_STATE:
         door_change_state(actor, out);
         break;
     case 0x51: {
@@ -129,7 +129,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
     case 0x59:
         d->requested = out[0];
         break;
-    case 0x7e: {
+    case MSG_AIM_POINT: {
         float *dst = (float *)out;
         float *src = (float *)reply;
         dst[0] = src[0];
@@ -140,7 +140,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
     case 0x69:
         automap_remove_lock(door_position(actor));
         d->requested = 0;
-        actor_send_message(actor, actor, 1, 0, 0);
+        actor_send_message(actor, actor, MSG_START, 0, 0);
         break;
     default:
         return 0;

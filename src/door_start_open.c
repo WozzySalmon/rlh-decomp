@@ -26,6 +26,6 @@ void door_start_open(Actor *actor)
     trigger_set(d->open_flag, 1);
     if (d->linked_door != -1) {
         linked = actor_by_decl_index(d->linked_door);
-        actor_send_message(linked, actor, 1, 0, 0);
+        actor_send_message(linked, actor, MSG_START, 0, 0);
     }
 }

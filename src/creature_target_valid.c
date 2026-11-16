@@ -57,7 +57,7 @@ int creature_target_valid(Creature *creature, Actor *target)
     *(int *)&reply = 0;
     armor = creature->armor;
     sight = (float)(unsigned int)armor->field_1c;
-    actor_send_message(target, (Actor *)creature, 57, (int)&reply, 0);
+    actor_send_message(target, (Actor *)creature, MSG_MOVE_SPEED, (int)&reply, 0);
     sight = sight * reply;
     armor = creature->armor;
     near = (float)(unsigned int)armor->field_14;

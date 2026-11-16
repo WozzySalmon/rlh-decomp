@@ -11,6 +11,6 @@ int npc_state_reload(Actor *actor)
     if (actor->anim->clip != 57)
         actor_start_clip(actor, 57, 2);
     if (actor_clip_frame(actor) == 5)
-        actor_send_message(*(Actor **)(d + 0x74), actor, 25, (int)&npc_alert_flag, 0);
+        actor_send_message(*(Actor **)(d + 0x74), actor, MSG_SET_AMMO, (int)&npc_alert_flag, 0);
     return actor_clip_done(actor);
 }

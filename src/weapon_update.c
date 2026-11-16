@@ -43,7 +43,7 @@ void weapon_update(Weapon *weapon)
     if (holder || actor->owner) {
         if (!holder)
             holder = actor->owner;
-        actor_send_message(holder, actor, 0x5a, (int)&answer, 0);
+        actor_send_message(holder, actor, MSG_IS_FIRING, (int)&answer, 0);
     } else {
         answer = 1;
     }

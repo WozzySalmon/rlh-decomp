@@ -100,7 +100,7 @@ int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data,
      * `return 1` (`li v0,1`, reached by the 0x2c arm's cone test) does not pick up a0 from the register
      * note that actor_delete's `a0 = s0` delay slot leaves in the block before it; with the negative form
      * that a0 is live there and reorg takes `a1 = 0` for the cone branch's slot instead of `a0 = actor`. */
-    if (message == 0x12) {
+    if (message == MSG_DELETE) {
         actor_delete(actor);
         return 1;
     }

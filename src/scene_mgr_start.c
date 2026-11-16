@@ -36,11 +36,11 @@ void scene_mgr_start(SceneMgr *mgr)
             *(Actor **)(block + 0x9c) = 0;
         data[3] = *(int *)(block + 0x34);
         if (actor_alive(*(Actor **)(block + 0x94)))
-            actor_send_message(*(Actor **)(block + 0x94), &mgr->actor, 0x47, (int)data, 0);
+            actor_send_message(*(Actor **)(block + 0x94), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
         if (actor_alive(*(Actor **)(block + 0x98)))
-            actor_send_message(*(Actor **)(block + 0x98), &mgr->actor, 0x47, (int)data, 0);
+            actor_send_message(*(Actor **)(block + 0x98), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
         if (actor_alive(*(Actor **)(block + 0x9c)))
-            actor_send_message(*(Actor **)(block + 0x9c), &mgr->actor, 0x47, (int)data, 0);
+            actor_send_message(*(Actor **)(block + 0x9c), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
         break;
     case 3:
         scene_mgr_bars_reset(mgr);

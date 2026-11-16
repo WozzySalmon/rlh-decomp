@@ -103,7 +103,7 @@ int npc_state_shoot(Actor *actor)
     frame = actor_clip_frame(actor);
     if (frame == first || frame == second) {
         if (weapon->kind == 0x132) {
-            actor_send_message(target, actor, 0x7e, (int)&centre, reply);
+            actor_send_message(target, actor, MSG_AIM_POINT, (int)&centre, reply);
             if (frame == first && npc->weapon)
                 fire_from_muzzle(npc, 0, &centre);
             if (frame == second && npc->weapon)
@@ -111,10 +111,10 @@ int npc_state_shoot(Actor *actor)
         } else {
             RwV3d *wp;
 
-            actor_send_message(npc->weapon, actor, 0x7e, (int)&centre, 0);
+            actor_send_message(npc->weapon, actor, MSG_AIM_POINT, (int)&centre, 0);
             wp = npc->weapon->attach ? actor_target_position(npc->weapon->attach) : &npc->weapon->pos;
             centre = *wp;
-            actor_send_message(npc->weapon, actor, 1, (int)target, 0);
+            actor_send_message(npc->weapon, actor, MSG_START, (int)target, 0);
         }
     }
     if (actor_clip_done(actor)) {

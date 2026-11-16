@@ -35,7 +35,7 @@ int camera_message(CameraActor *camera, int unused, int message, float *payload)
         }
         goto handled;
     }
-    if (message == 2) {
+    if (message == MSG_STOP) {
         words->state = 0;
         trigger_set(words->flag_a, 0);
         trigger_set(words->flag_out, 0);
@@ -48,7 +48,7 @@ int camera_message(CameraActor *camera, int unused, int message, float *payload)
         asm volatile("");
         return 1;
     }
-    if (message != 1)
+    if (message != MSG_START)
         return 0;
     if (scene_camera_current == camera)
         goto handled;

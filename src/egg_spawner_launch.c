@@ -56,7 +56,7 @@ int egg_spawner_launch(Actor *spawner, int slot)
     egg->flags2 = flags2;
     egg->flags = flags;
     message[3] = 18;
-    actor_send_message(egg, 0, 0x47, (int)message, 0);
+    actor_send_message(egg, 0, MSG_CHANGE_STATE, (int)message, 0);
     egg_launch_table[slot] = egg;
     return 1;
 }

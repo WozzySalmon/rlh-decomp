@@ -19,7 +19,7 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     float height, dist, inv, angle, speed;
     int idx;
 
-    actor_send_message(target, actor, 0x7e, (int)&aim, 0);
+    actor_send_message(target, actor, MSG_AIM_POINT, (int)&aim, 0);
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     delta.x = aim.x - p->x;
     delta.y = p->y - p->y;

@@ -29,7 +29,7 @@ int boss57_muzzle_position(Creature *creature, int alt, RwV3d *out)
             char *record = ACTOR_DATA(creature);
 
             if (!alt && *(Actor **)(record + 0x74) && actor_is_weapon(*(Actor **)(record + 0x74))) {
-                actor_send_message(*(Actor **)(record + 0x74), (Actor *)creature, 126, (int)o, 0);
+                actor_send_message(*(Actor **)(record + 0x74), (Actor *)creature, MSG_AIM_POINT, (int)o, 0);
                 return 1;
             }
             p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;

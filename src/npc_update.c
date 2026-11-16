@@ -19,7 +19,7 @@
 static __inline__ void notify_end(Npc *npc, Actor *actor, int data)
 {
     if (npc->notify != 0)
-        actor_send_message(npc->notify, actor, 1, data, 0);
+        actor_send_message(npc->notify, actor, MSG_START, data, 0);
     npc->state_return = 4;
     npc->state = 0x12;
 }
@@ -300,12 +300,12 @@ void npc_update(Actor *actor)
             int clear = 0;
 
             here = *target_position(actor);
-            actor_send_message(actor, actor, 0x7e, (int)&here, 0);
+            actor_send_message(actor, actor, MSG_AIM_POINT, (int)&here, 0);
             actor_query_init_ret(&query, 0, &here, (float)stats->near_range, 360.0f);
             actor_query_set_filter(&query, 4);
             found = actor_query_iterate(&query);
             while (found != 0) {
-                actor_send_message(found, actor, 0x7e, (int)&other, 0);
+                actor_send_message(found, actor, MSG_AIM_POINT, (int)&other, 0);
                 clear = collision_line_clear(&other, &here);
                 found = actor_query_iterate(&query);
                 if (clear)
@@ -356,7 +356,7 @@ void npc_update(Actor *actor)
         if (actor_follow_step(actor, npc->hold_idle)) {
             float reply;
 
-            actor_send_message(actor, 0, 0x39, (int)&reply, 0);
+            actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&reply, 0);
             if (npc->weapon == 0)
                 break;
             if (2.0f <= reply)

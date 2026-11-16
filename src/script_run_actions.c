@@ -214,7 +214,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 23:
                     NEED_ACTOR(3);
-                    SEND(0x48, 0);
+                    SEND(MSG_CANCEL_ACTIONS, 0);
                     break;
                 case 24:
                     NEED_ACTOR(3);
@@ -253,7 +253,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     if (script_skip_switch != 0 && (flags & 2) == 0)
                         goto skipped;
                     NEED_ACTOR(3);
-                    SEND(0x47, args);
+                    SEND(MSG_CHANGE_STATE, args);
                     break;
                 case 31:
                     NEED_ACTOR(3);
@@ -297,7 +297,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 40:
                     NEED_ACTOR(3);
-                    SEND(2, 0);
+                    SEND(MSG_STOP, 0);
                     break;
                 case 41:
                     decal_clear_jump();
@@ -310,12 +310,12 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 44:
                     NEED_ACTOR(3);
-                    SEND(0x12, 0);
+                    SEND(MSG_DELETE, 0);
                     break;
                 case 45:
                     e0 = (Actor *)inventory_find(act[3]);
                     if (e0 != 0)
-                        SEND(0x12, act[4]);
+                        SEND(MSG_DELETE, act[4]);
                     break;
                 case 46:    /* delete every actor of kind 19 whose flag 2 (+0x1ac) is clear */
                     {
@@ -431,7 +431,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     data[0] = act[5];
                     data[1] = act[6];
                     data[2] = act[7];
-                    actor_send_message(e0, e1, 10, (int)data, 0);
+                    actor_send_message(e0, e1, MSG_HIT, (int)data, 0);
                     break;
                 case 59:
                     journal_add_email(act[4], act[3], act[5]);
@@ -581,7 +581,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     boss_health_bar_set(t);
                     if (t == 0)
                         break;
-                    actor_send_message(t, 0, 0x6f, (int)&max, 0);
+                    actor_send_message(t, 0, MSG_SHIELD, (int)&max, 0);
                     boss_health_bar_set_max(max);
                     break;
                 }
@@ -592,7 +592,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 80:
                     NEED_ACTOR(3);
-                    SEND(1, &act[4]);
+                    SEND(MSG_START, &act[4]);
                     break;
                 case 81:
                     NEED_ACTOR(3);
@@ -662,7 +662,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     data[3] = 0x11;
                     NEED_ACTOR(3);
                     SEND(0x2b, -1);
-                    SEND(0x47, data);
+                    SEND(MSG_CHANGE_STATE, data);
                     break;
                 case 92:
                     if (act[3] != 0)

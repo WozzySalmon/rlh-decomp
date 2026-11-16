@@ -206,7 +206,7 @@ int boss_bfg_phase1(Creature *creature)
 
     shield_up = 0;
     if (boss_shield) {
-        send_message(boss_shield, self, 114, (int)&shield_up, 0);
+        send_message(boss_shield, self, MSG_QUERY_STATE, (int)&shield_up, 0);
     } else {
         shield_up = 1;
     }
@@ -259,7 +259,7 @@ int boss_bfg_phase1(Creature *creature)
                             slt v0,v1,v0), which a constant written twice does not give */
 
         if (frame_no == clip) {
-            send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
+            send_message(*(Actor **)(block + 0x74), self, MSG_START, 0, 0);
             COPY_POS(0, self);
             COPY_POS(16, boss_bfg_target);
             V(32)->x = V(16)->x - V(0)->x;
@@ -322,7 +322,7 @@ int boss_bfg_phase1(Creature *creature)
             break;
         }
         m_target_up = 0;
-        send_message(boss_bfg_target, self, 114, (int)&m_target_up, 0);
+        send_message(boss_bfg_target, self, MSG_QUERY_STATE, (int)&m_target_up, 0);
         if (m_target_up == 0) {
             if (!boss_move_toward_target(creature, 1, 1, 0, 2.0f, boss_bfg_target))
                 break;
@@ -343,7 +343,7 @@ int boss_bfg_phase1(Creature *creature)
         if (!actor_turn_toward_point(self, POSITION_OF(boss_bfg_target), 0))
             break;
         m_target_up2 = 0;
-        send_message(boss_bfg_target, self, 114, (int)&m_target_up2, 0);
+        send_message(boss_bfg_target, self, MSG_QUERY_STATE, (int)&m_target_up2, 0);
         if (m_target_up2 == 0) {
             actor_start_idle(self);
             *(int *)(block + 0xf0) = 24;
@@ -353,11 +353,11 @@ int boss_bfg_phase1(Creature *creature)
         break;
     case 24:
         m_ask = 7;
-        send_message(boss_shield, self, 114, (int)&m_ask, 0);
+        send_message(boss_shield, self, MSG_QUERY_STATE, (int)&m_ask, 0);
         if (m_ask == 0)
             *(int *)(block + 0xf0) = 28;
         m_ask = 0;
-        send_message(boss_bfg_target, self, 114, (int)&m_ask, 0);
+        send_message(boss_bfg_target, self, MSG_QUERY_STATE, (int)&m_ask, 0);
         done = m_ask != 0;
         break;
     case 28:
@@ -380,10 +380,10 @@ int boss_bfg_phase1(Creature *creature)
                 ((int *)V(48))[0] = 2;
                 ((int *)V(48))[1] = 12;
                 ((int *)V(48))[2] = 0;
-                send_message(controlled_actor, self, 10, (int)V(48), 0);
+                send_message(controlled_actor, self, MSG_HIT, (int)V(48), 0);
             }
         } else {
-            send_message(controlled_actor, self, 113, (int)&m_push, 0);
+            send_message(controlled_actor, self, MSG_IS_DOWN, (int)&m_push, 0);
             if (m_push != 0) {
                 COPY_POS(32, boss_bfg_target);
                 V(48)->x = V(16)->x - V(32)->x;

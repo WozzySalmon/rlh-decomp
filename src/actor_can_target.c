@@ -117,8 +117,8 @@ int actor_can_target(float max_distance, Actor *self, Actor *target, float *dist
         return 0;
     if (!ok)
         return 0;
-    actor_send_message(self, self, 0x7f, (int)reply_b, 0);
-    actor_send_message(target, self, 0x7e, (int)reply_a, 0);
+    actor_send_message(self, self, MSG_LOOK_POINT, (int)reply_b, 0);
+    actor_send_message(target, self, MSG_AIM_POINT, (int)reply_a, 0);
     ps = self->attach ? actor_target_position(self->attach) : &self->pos;
     self_pos.x = ps->x;
     self_pos.y = ps->y;

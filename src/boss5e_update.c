@@ -71,7 +71,7 @@ int boss5e_update(Creature *creature, int stage)
     }
     if (phase == 0) {
         tmp = 1;
-        actor_send_message(boss5e_owner, self, 114, (int)&tmp, 0);
+        actor_send_message(boss5e_owner, self, MSG_QUERY_STATE, (int)&tmp, 0);
         boss5e_turn_to_path(creature, &player_pos, 0);
         if (tmp) {
             creature->boss_phase = 1;
@@ -95,7 +95,7 @@ int boss5e_update(Creature *creature, int stage)
         if (!(len < 2.0f))
             return 1;
         tmp = 0;
-        actor_send_message(controlled_actor, self, 113, (int)&tmp, 0);
+        actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&tmp, 0);
         dir.x = dir.x / len;
         dir.y = dir.y / len;
         dir.z = dir.z / len;
@@ -110,11 +110,11 @@ int boss5e_update(Creature *creature, int stage)
                 hit.damage = 1;
                 hit.type = 12;
                 hit.joint = 0;
-                actor_send_message(controlled_actor, self, 10, (int)&hit, 0);
+                actor_send_message(controlled_actor, self, MSG_HIT, (int)&hit, 0);
                 hit.damage = 25;
                 hit.type = 0;
                 hit.joint = 0;
-                actor_send_message(controlled_actor, self, 10, (int)&hit, 0);
+                actor_send_message(controlled_actor, self, MSG_HIT, (int)&hit, 0);
             }
             return 1;
         }
@@ -157,7 +157,7 @@ int boss5e_update(Creature *creature, int stage)
         creature->boss_phase = 0;
         creature->state = 0x18000003;
         actor_start_clip(self, 229, 17);
-        actor_send_message(boss5e_owner, self, 1, 0, 0);
+        actor_send_message(boss5e_owner, self, MSG_START, 0, 0);
         return 1;
     }
     return 0;

@@ -10,8 +10,6 @@
  * the answer and the result trade v0 and v1 (34 words differ). */
 #include "actor_update.h"
 
-#define MESSAGE_VALUE 0x39
-#define MESSAGE_STATE 0x5a
 #define CLIP_QUERIED 0xe5   /* the animation clip question 8 asks for (verified) */
 
 void actor_query_state(Actor *actor, int *question)
@@ -34,7 +32,7 @@ void actor_query_state(Actor *actor, int *question)
         }
         goto zero;
     case 1:    /* message 0x39's value is 0 */
-        actor_send_message(actor, 0, MESSAGE_VALUE, (int)&q, 0);
+        actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&q, 0);
         value = q.value;
         a = 1;
         threshold = 0.0f;
@@ -47,7 +45,7 @@ void actor_query_state(Actor *actor, int *question)
         result = 0;
         break;
     case 2:    /* it is at least 1 and under 2 */
-        actor_send_message(actor, 0, MESSAGE_VALUE, (int)&q, 0);
+        actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&q, 0);
         q.answer = 0;
         if (!(q.value >= 1.0f))
             goto zero;
@@ -61,7 +59,7 @@ void actor_query_state(Actor *actor, int *question)
         result = 0;
         break;
     case 3:    /* it is 2 */
-        actor_send_message(actor, 0, MESSAGE_VALUE, (int)&q, 0);
+        actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&q, 0);
         value = q.value;
         a = 1;
         threshold = 2.0f;
@@ -74,7 +72,7 @@ void actor_query_state(Actor *actor, int *question)
         result = 0;
         break;
     case 4:    /* message 0x5a answers */
-        actor_send_message(actor, 0, MESSAGE_STATE, (int)&q.answer, 0);
+        actor_send_message(actor, 0, MSG_IS_FIRING, (int)&q.answer, 0);
     case 7:
         result = q.answer;
         break;

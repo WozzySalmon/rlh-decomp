@@ -21,7 +21,7 @@ Weapon *player_add_inventory_item(Player *p, Weapon *item)
             if ((unsigned int)(have->actor.type - 0x120) >= 2 && !(item->field_224 > 0)
                 && have->actor.type != 0x126)
                 ammo_reserve[idx] += item->ammo;
-            actor_send_message(&item->actor, 0, 0x12, 0, 0);
+            actor_send_message(&item->actor, 0, MSG_DELETE, 0, 0);
             return weapon_slots[idx];
         }
         item->slot = inventory_weapon_count();
@@ -41,11 +41,11 @@ Weapon *player_add_inventory_item(Player *p, Weapon *item)
 
         if (ammo < 0x13) {
             ammo_reserve[ammo] += item->mode_flags;
-            actor_send_message(&item->actor, 0, 0x12, 0, 0);
+            actor_send_message(&item->actor, 0, MSG_DELETE, 0, 0);
             return 0;
         }
         if ((unsigned int)(item->actor.type - 0x118) < 5) {
-            actor_send_message(&item->actor, controlled_actor, 6, 0, 0);
+            actor_send_message(&item->actor, controlled_actor, MSG_TAKE_ITEM, 0, 0);
             return 0;
         }
         kept = inventory_add_item(item);

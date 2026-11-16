@@ -47,6 +47,6 @@ Creature *scout_pod_create(Actor *host, int decl, int slot)
     pod->flags |= 0x80000;
     pod->model_scale = 0.01f;
     cmd.command = 0x12;
-    actor_send_message(pod, 0, 0x47, (int)&cmd, 0);
+    actor_send_message(pod, 0, MSG_CHANGE_STATE, (int)&cmd, 0);
     return (Creature *)pod;
 }

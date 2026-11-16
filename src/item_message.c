@@ -68,15 +68,15 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         theirs.y = q->y;
         theirs.z = q->z;
         if (item_distance(&mine, &theirs) <= 1.5f && actor_in_view_cone(90.0f, sender, actor, 0))
-            actor_send_message(sender, actor, 7, 0, 0);
+            actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
         return 1;
     }
-    if (message == 6 && !holder_of(actor->attach)) {
+    if (message == MSG_TAKE_ITEM && !holder_of(actor->attach)) {
         attach_to_actor(actor, sender);
         actor->flags |= 8;
         return 1;
     }
-    if (message == 0x24) {
+    if (message == MSG_SHOW) {
         /* nudge: the original keeps the scale in $f12 and the middle value in $f1; without them
          * GCC 2.9 lifts the three values into $f0/$f1/$f2 and orders the loads and the call's two
          * argument loads the other way round */
@@ -96,16 +96,16 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         item_draw_viewer(scale, actor, &mine, slot);
         return 1;
     }
-    if (message == 0x20) {
+    if (message == MSG_USE) {
         if (item_use(actor) && reply)
             *(int *)reply = 1;
         return 1;
     }
-    if (message == 0x27) {
+    if (message == MSG_UNHIGHLIGHT) {
         item_unhighlight(actor);
         return 1;
     }
-    if (message == 0x28) {
+    if (message == MSG_HIGHLIGHT) {
         item_highlight(actor);
         return 1;
     }
@@ -137,7 +137,7 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         d2->z = s2->z;
         return 1;
     }
-    if (message == 0x12) {
+    if (message == MSG_DELETE) {
         Weapon *w = (Weapon *)actor;
         int *count = (int *)ACTOR_DATA(w);   /* stack_count is word 5 of the item's data block */
 

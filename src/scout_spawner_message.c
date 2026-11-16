@@ -12,14 +12,14 @@ int scout_spawner_message(Actor *actor, Actor *sender, int message, void *data, 
     int answer;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         d->running = message;
         d->released = 0;
         break;
-    case 2:
+    case MSG_STOP:
         d->running = 0;
         break;
-    case 0x72:
+    case MSG_QUERY_STATE:
         if (*word == 1) {
             answer = d->running == 0 && d->pods_live == 0;
             *word = answer;

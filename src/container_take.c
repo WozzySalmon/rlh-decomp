@@ -46,7 +46,7 @@ void container_take(Actor *container, Actor *taker)
     if (d->pending_decl != -1 && d->receiver_decl != -1) {
         target = actor_by_decl_index(d->receiver_decl);
         if (target) {
-            actor_send_message(target, 0, 0x42, 0, 0);
+            actor_send_message(target, 0, MSG_LOOK_AT, 0, 0);
             d->pending_decl = -1;
         }
     }

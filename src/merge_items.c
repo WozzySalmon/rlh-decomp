@@ -39,7 +39,7 @@ int merge_items(Actor *actor, Actor *sender)
             index = item->actor.type - 287;
             wd = (char *)item + 360;
             if (TABLES->weapons[index] != 0 && TABLES->weapons[index] != item) {
-                actor_send_message((Actor *)item, 0, 18, 0, 0);
+                actor_send_message((Actor *)item, 0, MSG_DELETE, 0, 0);
             } else {
                 ((unsigned char *)wd)[228] = inventory_weapon_count();
                 item = (Weapon *)inventory_take_into_slot(item, index);
@@ -57,19 +57,19 @@ int merge_items(Actor *actor, Actor *sender)
             item->actor.flags |= 8;
             player_weapon_attach((Player *)controlled_actor, item);
             inventory_remove((Weapon *)sender);
-            actor_send_message(sender, actor, 18, 0, 0);
+            actor_send_message(sender, actor, MSG_DELETE, 0, 0);
             inventory_remove((Weapon *)actor);
-            actor_send_message(actor, actor, 18, 0, 0);
+            actor_send_message(actor, actor, MSG_DELETE, 0, 0);
             journal_goals[0] = journal_goals[0] | 0x800000;
             return 1;
         }
         inventory_remove((Weapon *)sender);
-        actor_send_message(sender, actor, 18, 0, 0);
+        actor_send_message(sender, actor, MSG_DELETE, 0, 0);
         spawned = item_spawn(type);
         attach_to_actor(spawned, controlled_actor);
         spawned->flags |= 8;
         inventory_replace((Weapon *)actor, (Weapon *)spawned);
-        actor_send_message(actor, actor, 18, 0, 0);
+        actor_send_message(actor, actor, MSG_DELETE, 0, 0);
         return 1;
     }
     return 0;

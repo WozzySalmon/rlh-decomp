@@ -18,18 +18,7 @@
 #include "cone.h"
 #undef actor_send_message
 
-#define MSG_VOICE_OVER     0x30   /* data = voice-over id */
-#define MSG_PLAY_SOUND     0x31   /* *data = sound id */
-#define MSG_HEALTH_ATTACKED 0x5c  /* *reply = actor_attacked_by_type(*data) */
-#define MSG_SET_ONE        0x6e   /* *data = 1 */
-#define MSG_CLEAR          0x6f   /* *data = 0 */
-#define MSG_CLEAR_B        0x71   /* *data = 0 */
-#define MSG_QUERY_STATE    0x72
-#define MSG_CENTRE_A       0x7e   /* the point a joint or the centre of the body: data = RwV3d */
-#define MSG_CENTRE_B       0x7f
-#define MSG_HEALTH_BELOW   0x81   /* *reply = health percent < *data */
-#define MSG_NOT_FLAG       0x84   /* *data = flag 8 clear */
-#define MSG_IN_VIEW        0x91   /* data = cone angle as an integer; *reply = in view cone */
+/* The messages are named in include/actor.h. */
 #define CENTRE_JOINT       0x447
 
 void actor_send_message(Actor *actor, Actor *sender, int message, int data, void *reply)
@@ -61,8 +50,8 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
     case MSG_HEALTH_ATTACKED:
         *answer = actor_attacked_by_type(actor, *out);
         return;
-    case MSG_CENTRE_A:
-    case MSG_CENTRE_B: {
+    case MSG_AIM_POINT:
+    case MSG_LOOK_POINT: {
         /* The original works the centre through three vectors on the stack:
          * the axis copied out of a joint's matrix or the actor's up row, the
          * axis scaled by half the height, and the sum with the base position,
@@ -133,11 +122,11 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
     case MSG_NOT_FLAG:
         *out = !((actor->flags >> 3) & 1);
         return;
-    case MSG_SET_ONE:
+    case MSG_CAN_TURN:
         *out = 1;
         return;
-    case MSG_CLEAR:
-    case MSG_CLEAR_B:
+    case MSG_SHIELD:
+    case MSG_IS_DOWN:
         *out = 0;
         return;
     case MSG_IN_VIEW:

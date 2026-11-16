@@ -32,8 +32,8 @@ void creature_patrol_attack(Creature *creature)
     float timer;
     struct { RwV3d v; float pad[4]; } frame_pad;
 
-    actor_send_message(self, self, 0x7e, (int)&me, 0);
-    actor_send_message(controlled_actor, self, 0x7e, (int)&tgt, 0);
+    actor_send_message(self, self, MSG_AIM_POINT, (int)&me, 0);
+    actor_send_message(controlled_actor, self, MSG_AIM_POINT, (int)&tgt, 0);
     ACTOR_FIELD(creature, float, 0x260) = ACTOR_FIELD(creature, float, 0x260) - TICK;
     ACTOR_FIELD(creature, float, 0x250) = ACTOR_FIELD(creature, float, 0x250) - TICK;
     if (creature->boss_phase != 0 && creature->boss_phase != 5 && creature->boss_phase != 6) {

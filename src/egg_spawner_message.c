@@ -14,7 +14,7 @@ int egg_spawner_message(Actor *spawner, Actor *sender, int message, int *data)
     int count;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         if (egg_manager_state != EGG_MANAGER_DONE) {
             count = d[0x20 / 4];
             egg_manager_state = EGG_MANAGER_RUNNING;
@@ -23,7 +23,7 @@ int egg_spawner_message(Actor *spawner, Actor *sender, int message, int *data)
             egg_launch_count = count;
         }
         break;
-    case 0x72:
+    case MSG_QUERY_STATE:
         switch (*data) {
         case 0:
             *data = egg_manager_state == EGG_MANAGER_DONE;

@@ -13,7 +13,7 @@ int shield_recharge_message(Actor *actor, Actor *sender, int message, void *data
     unsigned short *hit = (unsigned short *)data;
 
     switch (message) {
-    case 10:
+    case MSG_HIT:
         if (*(short *)hp >= 2 && shield_type_counts(*(int *)(hit + 2))) {
             *hp = *hp - hit[0];
             if ((short)*hp <= 0) {
@@ -25,7 +25,7 @@ int shield_recharge_message(Actor *actor, Actor *sender, int message, void *data
             }
         }
         break;
-    case 0x72:
+    case MSG_QUERY_STATE:
         if (*(int *)data != 0)
             return 0;
         *(int *)data = *(short *)hp < 2;

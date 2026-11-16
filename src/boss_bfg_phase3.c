@@ -235,7 +235,7 @@ int boss_bfg_phase3(Creature *creature)
                 actor_start_clip(self, 1, 17);
             }
         } else if (actor_clip_on_event_frame(self)) {
-            send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
+            send_message(*(Actor **)(block + 0x74), self, MSG_START, 0, 0);
         } else {
             COPY_POS(0x00, self);
             COPY_POS(0x10, controlled_actor);
@@ -255,7 +255,7 @@ int boss_bfg_phase3(Creature *creature)
                 actor_start_clip(self, 124, 17);
             }
         } else if (actor_clip_on_event_frame(self)) {
-            send_message(*(Actor **)(block + 0x74), self, 1, 0, 0);
+            send_message(*(Actor **)(block + 0x74), self, MSG_START, 0, 0);
         }
         break;
     case 35:
@@ -314,10 +314,10 @@ int boss_bfg_phase3(Creature *creature)
                 ((int *)frame)[8] = 2;
                 ((int *)frame)[9] = 12;
                 ((int *)frame)[10] = 0;
-                send_message(controlled_actor, self, 10, (int)((char *)frame + 0x20), 0);
+                send_message(controlled_actor, self, MSG_HIT, (int)((char *)frame + 0x20), 0);
             }
         } else {
-            send_message(controlled_actor, self, 113, (int)((char *)frame + 0x74), 0);
+            send_message(controlled_actor, self, MSG_IS_DOWN, (int)((char *)frame + 0x74), 0);
             if (*(int *)((char *)frame + 0x74)) {
                 V(0x20)->x = V(0x10)->x - V(0x00)->x;
                 V(0x20)->y = V(0x10)->y - V(0x00)->y;

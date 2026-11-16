@@ -233,6 +233,52 @@ int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198
 int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
 void actor_step_walk_clip(Actor *actor, int clip, float speed);   /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
 void actor_step_toward_point(Actor *actor, RwV3d *point, float speed);   /* 0x198b50: sets the velocity (+0xf0) to speed along the unit direction to the point (inferred) */
+/* The actor messages: the `message` of actor_send_message (the number the kind's
+ * handler at Actor.message, +0xc0, receives). A number means the same thing to
+ * every kind: actor_send_message itself answers the generic ones (voice, sound,
+ * health, point, view) when the handler returns 0. The note beside each one says
+ * what the receiver does with it; verified means a handler body or the port's
+ * notes show it, inferred that only the use shows the role. */
+#define MSG_START           0x01   /* begin its primary action: fire the weapon, open the door, start the platform, spawn a copy, switch a light or a prop on (verified in the handlers; the meaning inferred) */
+#define MSG_STOP            0x02   /* stop it: close the door, clear the camera, stop the sound or light, lower a target, end the session (verified in the handlers) */
+#define MSG_TAKE_ITEM       0x06   /* data = an item actor: attach it to the sender and hold it (item_message, weapon_message, npc_message, ammo_message; verified) */
+#define MSG_PICK_UP         0x07   /* the sender is an item within reach: go and pick it up (player state 0x24, creature state 0x18000020; verified) */
+#define MSG_HIT             0x0a   /* a hit: data = the hit record (damage, type, joint or effect) (player_on_hit, creature_on_hit, boss_hit_message; verified: the port's notes) */
+#define MSG_DELETE          0x12   /* delete yourself; a pickup item consumes one instead (all of them when data is set) (verified in every handler) */
+#define MSG_AMMO            0x13   /* how many rounds are loaded: *data = the loaded rounds, *reply = the reserve (weapon_message; verified) */
+#define MSG_SET_AMMO        0x19   /* the reload finished: the loaded rounds are *data (weapon_message; verified) */
+#define MSG_USE             0x20   /* use the item: a health item heals its holder, an ammo item fires, a text item opens its screen (item_message, ammo_message, health_item_message, special_item_message; verified) */
+#define MSG_HEAL            0x21   /* add *data hit points, up to the maximum; a shield adds to its strength (player, creature, shield; verified) */
+#define MSG_SHOW            0x24   /* draw the item at the position and scale in data: the viewer (item_message; verified) */
+#define MSG_SET_ARMOR       0x26   /* set the armour (the damage taken off each hit) to data; the player keeps the value for his hit points (verified) */
+#define MSG_UNHIGHLIGHT     0x27   /* the menu left it: drop its highlight (item_message; verified) */
+#define MSG_HIGHLIGHT       0x28   /* the menu selected it: raise its highlight (item_message; verified) */
+#define MSG_VOICE_OVER      0x30   /* data = a voice-over id; actor_send_message plays it (verified) */
+#define MSG_PLAY_SOUND      0x31   /* *data = a sound id; actor_send_message plays it at the actor (verified) */
+#define MSG_SET_LISTENER    0x32   /* data = an actor that gets this actor's footstep events from now on (the player stores it, the puddle sends it; verified use, role inferred) */
+#define MSG_FOOTSTEP        0x33   /* a footstep event: data = the OR of the clip's footstep codes, forwarded to the listener (sound_track_frame; verified use) */
+#define MSG_MOVE_SPEED      0x39   /* how fast it moves, as a float: 0 still, 1 walking, 2 running (player_move_speed, the npc and creature states; verified) */
+#define MSG_LOOK_AT         0x42   /* data = an actor to watch and aim at, 0 to stop (player, npc, creature; verified) */
+#define MSG_CHARACTER_TICK  0x43   /* a character's follow-up after its update: aim at what it watches, run the lip sync (the three character kinds; verified) */
+#define MSG_CHANGE_STATE    0x47   /* data = a state command block: change to the state it names (player_change_state, npc_change_state, cts_change_actor_state; verified) */
+#define MSG_CANCEL_ACTIONS  0x48   /* drop the script and go back to idle (player, npc, creature; verified) */
+#define MSG_IS_FIRING       0x5a   /* is it firing an attack right now: *data = 1 or 0 (player, npc, creature; verified) */
+#define MSG_HEALTH_ATTACKED 0x5c   /* *reply = actor_attacked_by_type(actor, *data) (actor_send_message; verified) */
+#define MSG_PUSHED          0x65   /* a body contact pushed it back (body_resolve_contact; verified use) */
+#define MSG_CAN_TURN        0x6e   /* may it play its turn-in-place clips now: *data = 1 or 0, and 1 from actor_send_message's default (actor_turn_toward_point asks; verified) */
+#define MSG_SHIELD          0x6f   /* *data = the actor whose health a boss bar's second row shows (the boss hook stores its shield); 0 when it has none, actor_send_message's default (verified use, role inferred) */
+#define MSG_IS_DOWN         0x71   /* is it down or stunned: *data = creature_is_down or the kind's state test, 0 by default (verified) */
+#define MSG_QUERY_STATE     0x72   /* data = a question word (0 alive, 1-3 gait, 4 and 7 firing, 5 attacked by a kind, 6 flags, 8 clip): actor_query_state writes the answer over it (verified) */
+#define MSG_MODEL_SCALE     0x75   /* the actor may change the model scale it is about to take: *data = a float factor (actor_change_model; verified use, role inferred) */
+#define MSG_KNOCKBACK       0x7a   /* the scale of the push a hit gives it: *data = a float (player 0.1, npc 0.15, a weapon its own; verified use) */
+#define MSG_TICK_VETO       0x7b   /* may this update be skipped: a nonzero reply skips it, and a creature answers 1 while its world section is not the camera's (actor_tick, creature_message; verified) */
+#define MSG_AIM_POINT       0x7e   /* data = an RwV3d the receiver fills with the point others aim at: a weapon muzzle, a down body, else the body centre (verified) */
+#define MSG_LOOK_POINT      0x7f   /* data = an RwV3d the receiver fills with the point its own line of sight starts from: joint 1001, else the body centre (verified) */
+#define MSG_HEALTH_BELOW    0x81   /* *reply = its health percentage is below *data (actor_send_message; verified) */
+#define MSG_NOT_FLAG        0x84   /* *data = 1 when actor flag 8 is clear (actor_send_message; verified) */
+#define MSG_PLAYER_CONTACT  0x85   /* a body contact with the player: *data = 1 when the contact may push him (player_message; verified) */
+#define MSG_IN_VIEW         0x91   /* data = a cone angle; *reply = the sender is in the actor's view cone (actor_send_message; verified) */
+
 int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
 
 #endif

@@ -13,16 +13,16 @@ int shooting_range_message(Actor *actor, int a1, int message, int *data)
     int i;
 
     switch (message) {
-    case 1:
+    case MSG_START:
         ACTOR_STATE(actor) = message;
         d[0x38 / 4] = d[0x14 / 4];
         d[0x3c / 4] = 0.0f;
         break;
-    case 2:
+    case MSG_STOP:
         i = 0;
         if (range_target_count > 0) {
             do {
-                actor_send_message(range_targets[i].actor, actor, 2, 0, 0);
+                actor_send_message(range_targets[i].actor, actor, MSG_STOP, 0, 0);
                 i++;
             } while (i < range_target_count);
         }
@@ -33,7 +33,7 @@ int shooting_range_message(Actor *actor, int a1, int message, int *data)
     case 0x62:
         ((int *)d)[0x44 / 4] = ((int *)d)[0x44 / 4] + 1;
         break;
-    case 0x72:
+    case MSG_QUERY_STATE:
         if (data[0] != 1)
             return 0;
         data[0] = (ACTOR_STATE(actor) == 0);

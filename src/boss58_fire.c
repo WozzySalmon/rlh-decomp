@@ -44,7 +44,7 @@ void boss58_fire(Creature *creature)
         p = (RwV3d *)((char *)creature + 0x60);
         back.y = -p->y; back.x = -p->x; back.z = -p->z;
     }
-    actor_send_message((Actor *)creature, 0, 126, (int)&muzzle, 0);
+    actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&muzzle, 0);
     n = boss58_shots & TURN_MASK;
     s = sin_table[n];
     c = cos_table[n];

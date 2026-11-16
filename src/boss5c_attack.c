@@ -125,7 +125,7 @@ void boss5c_attack(Creature *creature)
     FORWARD->x = p->x;
     FORWARD->y = p->y;
     FORWARD->z = p->z;
-    actor_send_message(controlled_actor, self, 113, (int)&frame[64], 0);
+    actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&frame[64], 0);
     if (*(int *)(block + 0xf0) == 3) {
         SCALED->x = FORWARD->x * 15.0f;
         SCALED->y = FORWARD->y * 15.0f;
@@ -210,11 +210,11 @@ void boss5c_attack(Creature *creature)
         hit[0] = 1;
         hit[1] = 12;
         hit[2] = 0;
-        actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+        actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
         hit[0] = (int)(*(float *)(block + 0xa4) * 100.0f + 0.5f);
         hit[1] = 0;
         hit[2] = 0;
-        actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+        actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
         if (boss5c_timer < 1.5f)
             boss5c_timer = 1.5f;
         *(int *)(block + 0xf0) = 4;

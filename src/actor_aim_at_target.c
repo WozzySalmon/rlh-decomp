@@ -22,7 +22,7 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
         actor_model_center(target, &to);
         if (actor->kind == 5) {
             if (target->kind == 7)
-                actor_send_message(target, actor, 0x7e, (int)&to, 0);
+                actor_send_message(target, actor, MSG_AIM_POINT, (int)&to, 0);
             actor_joint_world_position(actor, 0x433, &joint);
             from = joint;
         }
@@ -38,7 +38,7 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
         if (!target || target == actor)
             return;
         reply = 0;
-        actor_send_message(target, actor, 0x91, 0x8c, &reply);
+        actor_send_message(target, actor, MSG_IN_VIEW, 0x8c, &reply);
         if (reply == 0)
             target = 0;
         axis = actor->attach ? (RwV3d *)((char *)path_point_position(actor->attach) + 0x20) : &actor->forward;

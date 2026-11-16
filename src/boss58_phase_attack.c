@@ -192,17 +192,17 @@ int boss58_phase_attack(Creature *creature)
         DIR->z = PLAYER->z - BOSS->z;
         dist = length_via(DIR, MSG);
         if (dist < 5.0f && phase_value >= 1.99f) {
-            send_message(controlled_actor, self, 113, (int)&frame[32], 0);
+            send_message(controlled_actor, self, MSG_IS_DOWN, (int)&frame[32], 0);
             if (*(int *)&frame[32] == 0) {
                 if (dist < 2.5f) {
                     ((int *)MSG)[0] = 3;
                     ((int *)MSG)[1] = 12;
                     ((int *)MSG)[2] = 0;
-                    send_message(controlled_actor, self, 10, (int)MSG, 0);
+                    send_message(controlled_actor, self, MSG_HIT, (int)MSG, 0);
                     ((int *)MSG)[0] = 80;
                     ((int *)MSG)[1] = 0;
                     ((int *)MSG)[2] = 0;
-                    send_message(controlled_actor, self, 10, (int)MSG, 0);
+                    send_message(controlled_actor, self, MSG_HIT, (int)MSG, 0);
                     if (boss58_point_x < 4.0f)
                         boss58_point_x = 4.0f;
                 }
@@ -263,7 +263,7 @@ int boss58_phase_attack(Creature *creature)
                 ((int *)DIR)[0] = 100;
                 ((int *)DIR)[1] = 2;
                 ((int *)DIR)[2] = 0;
-                send_message(controlled_actor, self, 10, (int)DIR, 0);
+                send_message(controlled_actor, self, MSG_HIT, (int)DIR, 0);
             }
         }
         if (actor_clip_done(self)) {

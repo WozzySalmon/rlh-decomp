@@ -16,6 +16,6 @@ int range_raise_random(Actor *range)
     if (n == 0)
         return 0;
     pick = rand_short() % n;
-    actor_send_message(range_targets[down[pick]].actor, range, 1, 0, 0);
+    actor_send_message(range_targets[down[pick]].actor, range, MSG_START, 0, 0);
     return 1;
 }

@@ -28,7 +28,7 @@ void player_aim_and_fire(Player *p, int flags)
         item = inventory_pick_health();
         if (!item)
             return;
-        actor_send_message(item, 0, 0x20, 0, 0);
+        actor_send_message(item, 0, MSG_USE, 0, 0);
         return;
     }
     state = p->state;

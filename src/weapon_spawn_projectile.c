@@ -118,7 +118,7 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
         RwV3d *reply = &vec[0], *n = &vec[1], *fwd = &vec[2];
         RwV3d *f;
 
-        actor_send_message(target, wa, 0x7e, (int)reply, 0);
+        actor_send_message(target, wa, MSG_AIM_POINT, (int)reply, 0);
         n->x = reply->x - muzzle.x;
         n->y = reply->y - muzzle.y;
         n->z = reply->z - muzzle.z;
@@ -236,7 +236,7 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
      * shot (verified: the type 0x72 showed in the shot's +0x4f8). */
     __asm__ __volatile__("move $21, %0\n\tmove $22, %1\n\tmove $23, %2\n\tmove $30, %3"
                          : : "r"(trail), "r"(type), "r"(&muzzle), "r"(alt) : "$21", "$22", "$23", "$30");
-    actor_send_message(shot, wa, 1, 0, 0);
+    actor_send_message(shot, wa, MSG_START, 0, 0);
     shot->owner = attach ? ((Attach *)attach)->parent : wa->owner;
 
     if (hit) {

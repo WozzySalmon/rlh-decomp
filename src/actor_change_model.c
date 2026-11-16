@@ -11,7 +11,6 @@
 #include "actor_create.h"
 
 
-#define MSG_MODEL_SCALE 0x75   /* the actor may change the scale (inferred) */
 #define ACTOR_FLAGS_LIVE 0xf0000000u   /* the flags the original tests before making a body (meaning open) */
 #define KIND_MODEL_KEEP 0x44   /* with model 0 this kind keeps its flags (open) */
 

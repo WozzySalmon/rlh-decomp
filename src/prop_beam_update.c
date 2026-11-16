@@ -111,14 +111,14 @@ void prop_beam_update(Actor *actor)
         second.type = 0xc;
         second.joint = 0x446;
         reply = 0;
-        actor_send_message(hit, actor, 0x71, (int)&reply, 0);
+        actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
         if (reply == 0 && (hit->kind - 5U < 2 || (hit->kind == 7 && hit->type != 0x29))) {
             RwV3d *hp, *lp;
             RwV3d pos, closest, push;
             float v[4] __attribute__((aligned(16)));
             float t, radius;
 
-            actor_send_message(hit, actor, 10, (int)&damage, 0);
+            actor_send_message(hit, actor, MSG_HIT, (int)&damage, 0);
             hp = hit->attach ? actor_target_position(hit->attach) : &hit->pos;
             pos.x = hp->x;
             pos.y = hp->y;
@@ -157,7 +157,7 @@ void prop_beam_update(Actor *actor)
             actor_set_body_position(hit, &pos);
             actor_play_sound(rand_int_range(p->beam_hit_sound, p->beam_hit_sound + 2), hit, 0, 0.0f, 0.0f, 0);
             if (p->beam_second_hit != 0)
-                actor_send_message(hit, actor, 10, (int)&second, 0);
+                actor_send_message(hit, actor, MSG_HIT, (int)&second, 0);
         }
     }
 }

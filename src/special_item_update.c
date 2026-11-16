@@ -33,7 +33,7 @@ void special_item_update(Actor *actor)
                 data[0] = 0;
                 data[2] = 0;
                 data[1] = 0xf;
-                actor_send_message(found, actor->attach ? ((Actor **)actor->attach)[4] : 0, 10, (int)data, 0);
+                actor_send_message(found, actor->attach ? ((Actor **)actor->attach)[4] : 0, MSG_HIT, (int)data, 0);
             }
         }
     }

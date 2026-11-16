@@ -16,7 +16,7 @@ int item_use(Actor *item)
 
     if (actor_send_to_nearby(controlled_actor, 6, (int)copy, 12, &reply, 2.0f) && reply) {
         inventory_remove((Weapon *)item);
-        actor_send_message(item, 0, 0x12, 0, 0);
+        actor_send_message(item, 0, MSG_DELETE, 0, 0);
         return 1;
     }
     actor_delete(copy);

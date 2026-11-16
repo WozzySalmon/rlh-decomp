@@ -69,7 +69,7 @@ void npc_engage_unarmed(Actor *actor)
     a.x = me.x; a.y = me.y; a.z = me.z;
     b.x = there.x; b.y = there.y; b.z = there.z;
     distance = npc_unarmed_distance(&a, &b);
-    actor_send_message(actor, 0, 0x39, (int)&answer, 0);
+    actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&answer, 0);
     keep = 7.0f;
     if (answer < 1.0f)
         keep = 5.0f;

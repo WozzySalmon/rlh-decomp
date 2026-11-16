@@ -224,7 +224,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         }
         if (AMMO_TARGET(ammo) == 0)
             break;
-        actor_send_message(AMMO_TARGET(ammo), ammo, 126, (int)&w, 0);
+        actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&w, 0);
         u.x = w.x - pos.x;
         u.y = 0.0f;
         u.z = w.z - pos.z;
@@ -251,7 +251,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         step.x = aim.x;
         step.y = aim.y;
         step.z = aim.z;
-        actor_send_message(AMMO_TARGET(ammo), ammo, 126, (int)&aim, 0);
+        actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
         /* Dead here (nothing reads t afterwards), but the original stores it in this phase too, so it stays. */
         t.x = aim.x - pos.x;
         t.y = aim.y - pos.y;
@@ -299,7 +299,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         aim.x = step.x;
         aim.y = step.y;
         aim.z = step.z;
-        actor_send_message(AMMO_TARGET(ammo), ammo, 126, (int)&aim, 0);
+        actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
         /* Dead here (nothing reads t afterwards), but the original stores it in this phase too, so it stays. */
         t.x = aim.x - pos.x;
         t.y = aim.y - pos.y;

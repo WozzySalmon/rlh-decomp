@@ -228,7 +228,7 @@ void creature_update(Actor *actor)
         if (!actor_clip_on_event_frame(actor))
             return;
         if (c->held_item)
-            actor_send_message(c->held_item, actor, 1, c->state == 0x1e, 0);
+            actor_send_message(c->held_item, actor, MSG_START, c->state == 0x1e, 0);
         c->prev_state = 0xd;
         c->state = 0x1a;
         return;
@@ -485,7 +485,7 @@ void creature_update(Actor *actor)
             if (held->type == 0x3b) {
                 actor_send_message(held, actor, 0x4e, 0, 0);
             } else {
-                actor_send_message(held, actor, 6, 0, 0);
+                actor_send_message(held, actor, MSG_TAKE_ITEM, 0, 0);
                 creature_attach_weapon(c, c->held_item, c->type != 0x1f ? 0x433 : 0x3fc);
                 if (actor_is_weapon(c->held_item)) {
                     char *data = (char *)c->held_item + 0x168;

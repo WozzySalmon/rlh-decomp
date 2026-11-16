@@ -36,11 +36,11 @@ int inv_items_input(void)
             next = 0;
         if (inventory_item_at(next)) {
             if (current)
-                actor_send_message(&current->actor, 0, 0x27, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_UNHIGHLIGHT, 0, 0);
             inventory_menu.item_index = next;
             current = inventory_item_at((short)next);
             if (current)
-                actor_send_message(&current->actor, 0, 0x28, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_HIGHLIGHT, 0, 0);
             inventory_menu.item_slide = 1.0f;
             ui_sound_play(0x157);
         }
@@ -52,11 +52,11 @@ int inv_items_input(void)
             next = count - 1;
         if (inventory_item_at(next)) {
             if (current)
-                actor_send_message(&current->actor, 0, 0x27, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_UNHIGHLIGHT, 0, 0);
             inventory_menu.item_index = next;
             current = inventory_item_at((short)next);
             if (current)
-                actor_send_message(&current->actor, 0, 0x28, 0, 0);
+                actor_send_message(&current->actor, 0, MSG_HIGHLIGHT, 0, 0);
             inventory_menu.item_slide = -1.0f;
             ui_sound_play(0x157);
         }

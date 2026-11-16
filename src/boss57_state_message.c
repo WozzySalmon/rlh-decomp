@@ -6,7 +6,7 @@
 
 int boss57_state_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply)
 {
-    if (message == 0x47 && *(int *)((char *)data + 0xc) == 0x11) {
+    if (message == MSG_CHANGE_STATE && *(int *)((char *)data + 0xc) == 0x11) {
         boss57_state_flag = 0;
         return 1;
     }

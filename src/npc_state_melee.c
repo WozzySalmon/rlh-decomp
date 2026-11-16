@@ -74,12 +74,12 @@ void npc_state_melee(Actor *actor)
             register int first asm("$2");   /* nudge: the original's first hit value lands in v0 */
 
             hit[0] = 0x46; hit[1] = hit[2] = 0;
-            actor_send_message(best, actor, 10, (int)hit, 0);
+            actor_send_message(best, actor, MSG_HIT, (int)hit, 0);
             first = 1;
             hit[0] = first;
             hit[1] = 12;
             hit[2] = 0;
-            actor_send_message(best, actor, 10, (int)hit, 0);
+            actor_send_message(best, actor, MSG_HIT, (int)hit, 0);
         }
     } else if (actor_clip_done(actor)) {
         npc->state = 4;

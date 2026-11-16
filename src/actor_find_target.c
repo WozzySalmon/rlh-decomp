@@ -80,7 +80,7 @@ static Actor *find_target(Actor *self, int cls, Actor *prefer, int flag, float a
         in_cone = dist <= (float)armor->field_14;
         sight = (float)armor->field_1c;
         reply = 0.0f;
-        actor_send_message(cand, self, 0x39, (int)&reply, 0);
+        actor_send_message(cand, self, MSG_MOVE_SPEED, (int)&reply, 0);
         sight = sight * reply;
         armor = (ActorArmor *)ACTOR_ARMOR(self);
         wide = sight;

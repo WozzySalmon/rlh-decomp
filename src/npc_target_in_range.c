@@ -74,7 +74,7 @@ int npc_target_in_range(Actor *actor, Actor *target)
                                         stats loads in v0 */
     reply = 0.0f;
     far_reach = (float)npc->stats->far_range;
-    actor_send_message(target, actor, 0x39, (int)&reply, 0);
+    actor_send_message(target, actor, MSG_MOVE_SPEED, (int)&reply, 0);
     asm volatile("" ::: "memory");   /* nudge, needed for the match: see the one above */
     far_reach = far_reach * reply;
     near_reach = (float)npc->stats->near_range;

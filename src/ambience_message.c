@@ -16,7 +16,7 @@ int ambience_message(Actor *actor, Actor *sender, int message, AmbienceQuery *qu
     float radius, dist, t, intensity;
 
     if ((unsigned int)(message - 1) < 2) {
-        d->on = message == 1;
+        d->on = message == MSG_START;
         if (d->radius == 0.0f && d->target == -1) {
             if (d->on) {
                 ambient.colour = d->colour;

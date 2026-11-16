@@ -23,7 +23,7 @@ int swarm_attack(Actor *actor)
     cur.x = p->x;
     cur.y = p->y;
     cur.z = p->z;
-    actor_send_message(((Vermin *)actor)->attack_target, actor, 126, (int)&tpos, 0);
+    actor_send_message(((Vermin *)actor)->attack_target, actor, MSG_AIM_POINT, (int)&tpos, 0);
     dir.x = tpos.x - cur.x;
     dir.y = tpos.y - cur.y;
     dir.z = tpos.z - cur.z;
@@ -31,7 +31,7 @@ int swarm_attack(Actor *actor)
     dir.x = dir.x / len;
     dir.y = dir.y / len;
     dir.z = dir.z / len;
-    actor_send_message(controlled_actor, actor, 113, (int)&reply, 0);
+    actor_send_message(controlled_actor, actor, MSG_IS_DOWN, (int)&reply, 0);
     if (reply == 0 && len <= 1.0f) {
         vermin_explode(1.0f, actor, *(int *)(d + 0x3c));
         actor_delete(actor);

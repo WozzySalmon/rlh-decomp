@@ -96,7 +96,7 @@ void examine_update(Actor *actor)
         if (inside == d->near_told)
             return;
         d->near_told = inside;
-        actor_send_message(near_actor, 0, 0x42, inside ? (int)sent : 0, 0);
+        actor_send_message(near_actor, 0, MSG_LOOK_AT, inside ? (int)sent : 0, 0);
         return;
     }
     if (d->region <= 0)

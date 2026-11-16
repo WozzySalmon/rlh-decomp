@@ -32,7 +32,7 @@ fallback:
 
             if (alt || !*(Actor **)(record + 0x74) || !actor_is_weapon(*(Actor **)(record + 0x74)))
                 goto fallback;
-            actor_send_message(*(Actor **)(record + 0x74), (Actor *)creature, 126, (int)out, 0);
+            actor_send_message(*(Actor **)(record + 0x74), (Actor *)creature, MSG_AIM_POINT, (int)out, 0);
             return 1;
         } else if (t == 26) {
             frame = anim_find_frame_by_id(creature->anim, 3000);

@@ -135,7 +135,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
     if (hit->joint != 0)
         joint = hit->joint;
     if (!actor_joint_world_position((Actor *)creature, joint, &joint_pos))
-        actor_send_message((Actor *)creature, source, 126, (int)&joint_pos, 0);
+        actor_send_message((Actor *)creature, source, MSG_AIM_POINT, (int)&joint_pos, 0);
 
     p = position_of(source);
     scratch.x = p->x - joint_pos.x;
@@ -304,7 +304,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
         if (distance <= reach) {
             if (creature->flags & 0x60000) {
                 f = 0.0f;
-                actor_send_message(source, (Actor *)creature, 0x7a, (int)&f, 0);
+                actor_send_message(source, (Actor *)creature, MSG_KNOCKBACK, (int)&f, 0);
                 launch_away(creature, source, f);
             } else {
                 short turn;
@@ -330,7 +330,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                         creature->anim->rate = creature->armor->field_28;
                     }
                     f = 0.0f;
-                    actor_send_message(source, (Actor *)creature, 0x7a, (int)&f, 0);
+                    actor_send_message(source, (Actor *)creature, MSG_KNOCKBACK, (int)&f, 0);
                     f = f * creature->armor->field_30 * ((distance * 0.5f) / reach + 0.5f);
                     if (0.25f < f)
                         f = 0.25f;
@@ -366,7 +366,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                 return;
             }
             if (creature->type == 0x2e && creature->weapon != 0) {
-                actor_send_message(creature->weapon, (Actor *)creature, 1, 0, 0);
+                actor_send_message(creature->weapon, (Actor *)creature, MSG_START, 0, 0);
                 return;
             }
             if (hit->type == 4) {

@@ -89,10 +89,10 @@ void water_contact(Actor *water, Actor *other)
             to.z = last->z + moved.z * s;
             actor_move_body(other, last);   /* the original passes the last position, not `to` (verified: daddu a1,s6 at 0x1e6308, s6 = other+0xe0) */
             reply[0] = 0.0f;
-            actor_send_message(other, water, 0x39, (int)reply, 0);
+            actor_send_message(other, water, MSG_MOVE_SPEED, (int)reply, 0);
             if (1.5f < reply[0]) {
                 msg[0] = 0; msg[1] = 5; msg[2] = 0x446;
-                actor_send_message(other, water, 10, (int)msg, 0);
+                actor_send_message(other, water, MSG_HIT, (int)msg, 0);
             }
         }
     } else {
@@ -168,10 +168,10 @@ void water_contact(Actor *water, Actor *other)
                 to.z = (last->z + w_vec.z * t) + out.z * u;
                 actor_move_body(other, &to);
                 reply[1] = 0.0f;
-                actor_send_message(other, water, 0x39, (int)&reply[1], 0);
+                actor_send_message(other, water, MSG_MOVE_SPEED, (int)&reply[1], 0);
                 if (w->type != 0x62) {
                     msg[0] = 0; msg[1] = 5; msg[2] = 0x446;
-                    actor_send_message(other, water, 10, (int)msg, 0);
+                    actor_send_message(other, water, MSG_HIT, (int)msg, 0);
                 }
             }
         }

@@ -144,7 +144,7 @@ void ammo_move_straight(Actor *a)
             if (AMMO_TARGET(a)) {
                 float d;
 
-                actor_send_message(AMMO_TARGET(a), a, 126, (int)&S[9].v, 0);
+                actor_send_message(AMMO_TARGET(a), a, MSG_AIM_POINT, (int)&S[9].v, 0);
                 S[11].v.x = S[9].v.x - S[1].v.x;
                 S[11].v.y = S[9].v.y - S[1].v.y;
                 S[11].v.z = S[9].v.z - S[1].v.z;

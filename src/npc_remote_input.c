@@ -77,7 +77,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
         npc->state = 4;
         weapon = npc->weapon;
         if (weapon != 0 && weapon->type != 0x117) {
-            actor_send_message(weapon, actor, 1, 0, 0);
+            actor_send_message(weapon, actor, MSG_START, 0, 0);
             npc->weapon = 0;
         } else {
             if (npc->kind == 12 || npc->kind == 13) {

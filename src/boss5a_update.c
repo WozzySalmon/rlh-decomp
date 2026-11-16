@@ -199,7 +199,7 @@ int boss5a_update(Creature *creature, int stage)
         break;
     case 5:
         if (dist < 2.4f) {
-            actor_send_message(controlled_actor, self, 113, (int)&f.reply[0], 0);
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[0], 0);
             S(2)->x = (PLAYER->x - BOSS->x) / dist;
             S(2)->y = (PLAYER->y - BOSS->y) / dist;
             S(2)->z = (PLAYER->z - BOSS->z) / dist;
@@ -210,11 +210,11 @@ int boss5a_update(Creature *creature, int stage)
                     hit->damage = 2;
                     hit->type = 12;
                     hit->joint = 0;
-                    actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
                     hit->damage = 150;
                     hit->type = 0;
                     hit->joint = 0;
-                    actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
                     boss5a_hit = 1;
                 }
             } else if (ACTOR_HEALTH(controlled_actor) > 0) {
@@ -259,7 +259,7 @@ int boss5a_update(Creature *creature, int stage)
                 creature->anim->rate = 1.0f;
                 PHASE = 6;
                 if (boss5a_counter)
-                    actor_send_message((Actor *)boss5a_counter, self, 1, 0, 0);
+                    actor_send_message((Actor *)boss5a_counter, self, MSG_START, 0, 0);
             }
         }
         if (boss5a_last_distance < dist) {
@@ -303,7 +303,7 @@ int boss5a_update(Creature *creature, int stage)
         break;
     case 10:
         if (actor_clip_on_event_frame(self)) {
-            actor_send_message(controlled_actor, self, 113, (int)&f.reply[1], 0);
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[1], 0);
             if (dist <= 3.75f && !f.reply[1]) {
                 S(2)->x = (PLAYER->x - BOSS->x) / dist;
                 S(2)->y = (PLAYER->y - BOSS->y) / dist;
@@ -314,17 +314,17 @@ int boss5a_update(Creature *creature, int stage)
                     hit->damage = 2;
                     hit->type = 12;
                     hit->joint = 0;
-                    actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
                     hit->damage = 150;
                     hit->type = 0;
                     hit->joint = 0;
-                    actor_send_message(controlled_actor, self, 10, (int)hit, 0);
+                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
                     boss5a_hit = 1;
                 }
             }
         } else if (boss5a_hit) {
             if (dist < 3.75f) {
-                actor_send_message(controlled_actor, self, 113, (int)&f.reply[2], 0);
+                actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[2], 0);
                 if (f.reply[2])
                     boss5a_drag(creature, PLAYER, S(2), S(3), S(4), S(5), S(6));
             }
@@ -346,7 +346,7 @@ int boss5a_update(Creature *creature, int stage)
         }
         if (boss5a_hit) {
             if (dist < 3.75f) {
-                actor_send_message(controlled_actor, self, 113, (int)&f.reply[3], 0);
+                actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[3], 0);
                 if (!f.reply[3])
                     boss5a_hit = 0;
                 else

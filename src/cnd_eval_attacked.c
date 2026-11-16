@@ -11,6 +11,6 @@ int cnd_eval_attacked(Actor *actor, Actor *attacker)
     s.attacker = attacker;
     s.result = 0;
     if (attacker != 0 && actor != 0)
-        actor_send_message(actor, 0, 0x5c, (int)&s.attacker, &s.result);
+        actor_send_message(actor, 0, MSG_HEALTH_ATTACKED, (int)&s.attacker, &s.result);
     return s.result;
 }

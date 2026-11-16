@@ -56,7 +56,7 @@ Actor *boss_bfg_phase1_attack(Creature *creature)
     best_distance = 1.0e37f;
     for (candidate = kind_lists[0x3a].first; candidate; candidate = candidate->next_of_kind) {
         reply = 0;
-        actor_send_message(candidate, (Actor *)creature, 114, (int)&reply, 0);
+        actor_send_message(candidate, (Actor *)creature, MSG_QUERY_STATE, (int)&reply, 0);
         r = reply;
         if (r)
             continue;

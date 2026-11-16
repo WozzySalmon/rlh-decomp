@@ -759,7 +759,7 @@ void camera_track(CameraActor *camera)
             ecopy.x = eye.x;
             ecopy.y = eye.y;
             ecopy.z = eye.z;
-            actor_send_message(target, self, 126, (int)&aimpt, 0);
+            actor_send_message(target, self, MSG_AIM_POINT, (int)&aimpt, 0);
             if (collision_line_test(&aimpt, &ecopy, &ecopy, 0))
                 blocked = 1;
         }
