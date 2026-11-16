@@ -1,7 +1,4 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 71 words, original 71; the
- * first block's two loads come in the other order (ours the actor's model then the data block's word, the original
- * the reverse) and the data block's two zero stores sit two words earlier, so the stat block's schedule is
- * shifted; from +0x70 on the words differ only in order).
+/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 71 words, original 71; the first block's two loads and the second clear still come in a different order, and the stat block's stores are scheduled differently (same instructions)).
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
  * differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the pre-update hook to
  * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then
@@ -27,10 +24,12 @@ void player_init(Player *p)
     int model;                   /* the actor's model word and the data block's, loaded together (see the comment above) */
     int data_model;
 
-    player_init_clear_758 = 0;
+    /* The clears and the two loads are in the order the original's schedule places them (none of them depends on
+     * another; the remaining two words of the first block are the compiler's choice). */
     player_run_disabled = 0;
     model = p->actor.model;
     data_model = PD(int, 0);
+    player_init_clear_758 = 0;
     PD(int, 0x74) = 0;
     PD(int, 0x7c) = 0;
     if (model != data_model)
@@ -48,10 +47,10 @@ void player_init(Player *p)
     asm volatile("" ::: "memory");   /* the original's flags2 store is here, not after field_02 (writes no instruction) */
     stats->field_02 = PD(unsigned short, 0x1c);
     player_switch_lock = 0;
-    PD(int, 0xc4) = 0;
     player_timer_764 = 0.0f;
     p->health = PD(unsigned short, 0x14);
     PD(float, 0x60) = 1.0f;
+    PD(int, 0xc4) = 0;
     breath_on = 0;
     talk_owner = 0;
     talk_next = 0;
