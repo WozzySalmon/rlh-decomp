@@ -21,13 +21,6 @@ OWN(0x410488, int game_state);                  /* the current game state number
 OWN(0x41048c, unsigned int level_requested);    /* the state asked for (path.h's) */
 OWN(0x410490, int state_frame_counter);         /* updates run in this state (state.h's) */
 
-/* A state row seen by its enter callback at +0x18 (verified: jalr 24(row); GameStateRow leaves the word open). */
-typedef struct GameStateRowEnter {
-    char unknown_00[0x18];
-    void (*enter)(void);
-    char unknown_1c[0x0c];   /* the rest of the 0x28-byte row */
-} GameStateRowEnter;
-
 void level_load(void)
 {
     int previous;
@@ -88,7 +81,7 @@ void level_load(void)
         if (decl_table)
             actor_spawn_level_declarations();
     }
-    ((GameStateRowEnter *)game_state_table)[game_state].enter();
+    (game_state_table + game_state)->enter();
     level_persist_restore(game_state);
     inventory_relink();
     shadow_register();

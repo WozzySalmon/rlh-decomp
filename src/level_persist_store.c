@@ -2,7 +2,7 @@
  * the same instructions apart from register choice and schedule: the original keeps `state` in a0 and the slot
  * pointer in a1 with the end in a2 and -1 in a3, ours copies `state` to a2 and uses v1, a1, a0, and the original
  * clamps health with slti/movn where ours gets slt/movz).
- * Leaving level `state` for `next_state`. When the state table's two words at +0x10 and +0x14 name the level
+ * Leaving level `state` for `next_state`. When the row's two neighbours (row +0x10 and +0x14) name the level
  * requested (the levels this one keeps its data for; role inferred), the level's actor data is stored in its
  * persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size mode 21, the
  * size kept; otherwise all six slots are emptied. Then, unless no level is requested, the controlled actor's hit
@@ -29,7 +29,7 @@ void level_persist_store(int state, int next_state)
     int armour2;
 
     row = &game_state_table[state];
-    if (*(int *)&row->unknown_10[0] == next_state || *(int *)&row->unknown_10[4] == next_state) {
+    if (row->neighbours[0] == next_state || row->neighbours[1] == next_state) {
         slot = persist_slots;
         end = (int)slot + 6 * sizeof(PersistSlot);
         data = persist_slots[0].data;

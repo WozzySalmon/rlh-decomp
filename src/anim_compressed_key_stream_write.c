@@ -33,7 +33,7 @@ int anim_compressed_key_stream_write(CompressedKeyAnim *anim, void *stream)
             return 0;
         if (!rw_stream_write_data(stream, &key->trans[2], 2))
             return 0;
-        prev = *(CompressedKey **)key;
+        prev = key->prev;
         if (prev == 0)
             index = 0;
         else

@@ -20,12 +20,6 @@
 OWN(0x410488, int game_state);                  /* the current game state number (screen.h's) */
 OWN(0x41048c, unsigned int level_requested);    /* the state asked for (path.h's) */
 
-/* A state row seen by its leave callback at +0x24 (verified: jalr 36(row); GameStateRow leaves the word open). */
-typedef struct GameStateRowLeave {
-    char unknown_00[0x24];
-    void (*leave)(void);
-} GameStateRowLeave;
-
 void state_leave(void)
 {
     int i;
@@ -38,7 +32,7 @@ void state_leave(void)
         }
     }
     level_persist_store(game_state, level_requested);
-    ((GameStateRowLeave *)(game_state_table + game_state))->leave();
+    (game_state_table + game_state)->leave();
     motion_blur_destroy_raster();
     effect_follow_reset();
     sound_stop_all_and_queue(0);

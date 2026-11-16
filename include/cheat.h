@@ -7,9 +7,11 @@
 #include "screen.h"
 #include "camera_actor.h"
 
-/* A cheat's definition: only the action is read here. */
+/* A cheat's definition: its ten button words, then the action they run. */
 typedef struct CheatEntry {
-    char unknown_00[0x28];
+    /* +0x00 the cheat's button sequence, compared word for word with the presses recorded (verified: cheat_match
+     * reads ten words here; each of the ten entries at 0x34fbd0 holds pad button words). */
+    unsigned int presses[10];
     void (*action)(void);        /* +0x28 run when the ten presses match this cheat (verified call, no arguments) */
 } CheatEntry;
 

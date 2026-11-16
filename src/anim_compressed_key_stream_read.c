@@ -34,10 +34,10 @@ CompressedKeyAnim *anim_compressed_key_stream_read(void *stream, CompressedKeyAn
                 return 0;
             if (!rw_stream_read_data_checked(stream, &key->trans[2], 2))
                 return 0;
-            index = *(CompressedKey **)key - keys;
+            index = key->prev - keys;
             if (!rw_stream_read_raw_checked(stream, &index, 4))
                 return 0;
-            *(CompressedKey **)key = keys + index;
+            key->prev = keys + index;
         }
         return anim;
     }

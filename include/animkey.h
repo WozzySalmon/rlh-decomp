@@ -5,7 +5,9 @@
 #include "rlh.h"
 
 typedef struct CompressedKey {
-    char unknown_00[0x04];
+    /* +0x00 the previous key of the same bone, 0 for none; an index on the stream (verified: the stream callbacks
+     * turn it to and from one, and anim_compress_keys copies the source key's index). */
+    struct CompressedKey *prev;
     float time;                  /* +0x04 the key's time (verified: interpolate stores the blend time here) */
     short quat[4];               /* +0x08 rotation quaternion, steps of 1/16384 (verified) */
     short trans[3];              /* +0x10 translation, steps of 1/1024 (inferred) */
@@ -49,7 +51,7 @@ typedef struct CompressedKeyAnim {
     float duration;              /* +0x0c open (RenderWare's duration; not read here) */
     CompressedKey *keys;         /* +0x10 the 0x18-byte keys (verified) */
 } CompressedKeyAnim;
-/* The stream callbacks keep the key's previous-key pointer at +0x00 (the first word, which CompressedKey calls unknown_00): on the stream it is an index. */
+/* The stream callbacks keep the key's previous-key pointer at +0x00 (CompressedKey.prev): on the stream it is an index. */
 CompressedKeyAnim *anim_compressed_key_stream_read(void *stream, CompressedKeyAnim *anim);    /* 0x1d2b48: allocates and reads the keys, turning each previous-key index back into a pointer; the animation, or 0 on failure (verified shape) */
 int anim_compressed_key_stream_write(CompressedKeyAnim *anim, void *stream);   /* 0x1d2cd8: writes the keys, previous-key pointers as indices; 1 on success, 0 on failure (result type inferred) */
 /* The uncompressed key a loaded animation holds, which anim_compress_keys packs: 36 bytes, RenderWare's standard hierarchical-animation key (verified: stride and field offsets from its loads). */

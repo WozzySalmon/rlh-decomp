@@ -38,9 +38,9 @@ void *anim_compress_keys(void *animation)
         out->time = in->time;
         index = in->prev - in_keys;
         if (index < 0 || index > source->count)
-            *(CompressedKey **)out = 0;
+            out->prev = 0;
         else
-            *(CompressedKey **)out = out_keys + index;
+            out->prev = out_keys + index;
     }
     mem_layer_pop(10);
     return result;

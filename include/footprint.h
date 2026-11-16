@@ -7,11 +7,14 @@
 #include "rlh.h"
 #include "actor.h"
 
-/* One footprint's mesh: six vertices of 36 bytes, each with its RGBA colour bytes at +0x0c (verified: footprint_puddle_update; the rest open). */
+/* One footprint's mesh: six vertices of 36 bytes, each with its position at +0x00 and its RGBA colour bytes at
+ * +0x0c (verified: footprint_set_quad stores them; footprint_puddle_update recolours them; +0x10 is open). */
 typedef struct FootprintVertex {
-    char unknown_00[12];
+    RwV3d pos;                   /* +0x00 the vertex position (verified: footprint_set_quad copies x, y, z here) */
     unsigned char r, g, b, a;    /* +0x0c the vertex colour (verified) */
-    char unknown_10[20];
+    char unknown_10[0x0c];       /* open */
+    float u;                     /* +0x1c a float footprint_set_quad stores; the texture u (verified store, inferred role) */
+    float v;                     /* +0x20 the same for the texture v (verified store, inferred role) */
 } FootprintVertex;
 typedef struct FootprintPrint { FootprintVertex vertex[6]; } FootprintPrint;   /* 216 bytes */
 
@@ -60,7 +63,7 @@ extern int *footprint_effect_type19 AT_ABS(0x3c1128);   /* type 0x19 */
 
 /* A vertex colour passed by value, in memory order b, g, r, a (inferred from footprint_set_quad). */
 typedef struct FootprintColour { unsigned char b, g, r, a; } FootprintColour;
-void footprint_set_quad(FootprintVertex *vertex, FootprintColour colour, float u, float v, float x, float y, float z);   /* 0x1b24c0: position at +0, colour, floats at +0x1c / +0x20 (inferred) */
+void footprint_set_quad(FootprintVertex *vertex, FootprintColour colour, float u, float v, float x, float y, float z);   /* 0x1b24c0: fills a vertex's pos, colour, u and v (inferred) */
 FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle);   /* 0x1b2520 */
 void footprint_add(Actor *creature, FootprintTrail *trail, int data);   /* 0x1b26e0 */
 void footprint_puddle_update(Actor *puddle);                             /* 0x1b2d48 */
