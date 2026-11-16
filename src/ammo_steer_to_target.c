@@ -1,10 +1,4 @@
-/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 139 words, original
- * 137; every word from the record's f54 on is the original's, in order, and the head's two flag tests match; left:
- * the callee-saved pair is swapped (the original keeps `out` in s1 and the record pointer r in s2, ours the other
- * way), which moves the a0 copy and r's `addiu` in the prologue and the argument setup of actor_send_message; and
- * ours reloads n.y and n.z from the stack in the +w block (two extra words). The record pointer's live range is
- * one word short of out's in the compiler's register priority (5 refs / 114 words against 4 / 91: out needs 113 or
- * r 92 to win s1)).
+/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 66 words differ, ours 139 words, original 137; the prologue and the record pointer (pinned to $s2, out to $s1) are the original's, s = r->f54 is loaded where the original loads it, and an empty asm after the forward-axis copies keeps sched1 from sinking fwd.y/fwd.z past the actor_send_message argument setup, so the whole head through the first VU0 block is the original's but for fwd.x's register ($f0 where the original uses $f1); left: the +w block's loads, adds and stores are grouped where the target interleaves them (and ours drops the original's w.x = s * fwd.x store, one word short)).
  * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
  * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
  * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
@@ -40,9 +34,11 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     RwV3d n __attribute__((aligned(16)));
     RwV3d w __attribute__((aligned(16)));
     RwV3d *p, *pn, *pw;
-    AmmoRecord *r = &((Ammo *)ammo)->r;
+    /* nudge: the original keeps the record in $s2 and out in $s1 */
+    register AmmoRecord *r asm("$18");
     float s, k;
 
+    r = &((Ammo *)ammo)->r;
     if (ammo->attach)
         p = actor_target_position(ammo->attach);
     else
@@ -59,6 +55,8 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     }
     fwd.y = p->y;
     fwd.z = p->z;
+    asm volatile("");   /* compiler barrier: without it sched1 sinks the fwd.y/fwd.z stores past the call's
+                         * argument setup, where the original stores each next to its load */
     actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
     diff.x = aim.x - pos.x;
     diff.y = aim.y - pos.y;
@@ -68,10 +66,10 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     pn->y = diff.y;
     pn->z = diff.z;
     unit_vector(pn);
+    s = r->f54;
     diff.x = n.x;
     diff.y = pn->y;
     diff.z = pn->z;
-    s = r->f54;
     w.x = s * fwd.x;
     w.y = s * fwd.y;
     w.z = s * fwd.z;

@@ -1,6 +1,4 @@
-/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 81 words differ, ours 138 words, original 142;
- * the stack slots and calls are the original's; the else-branch loads and stores of the start point and the scaled
- * direction are scheduled in another order, and the final record stores use other pointer registers)
+/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 138 words, original 142; the outer if's branch is now the original's beql with the start point's x load in its annulled delay slot, and the else arm opens with the direction's address as the original does (an empty asm after the start point copy is what keeps the scheduler from hoisting the direction above the branch); left: the else arm's start point stores and the scaled direction's mul/store order are scheduled differently, the record's point/normal blocks use other pointer registers, and the VU0 helper forwards what the original reloads).
  * Traces the aim ray of an aim record (message 0x64's data; verified from the disassembly, roles inferred): first asks aim_trace_find_actor (the game camera's view, the actor under the aim); when it finds one the ray from the record's start to that point is traced against the world surfaces and a nearer surface point replaces the hit point; when it finds none the ray runs 500 units along the record's direction through weapon_trace. The hit point, normal and actor go to the record, and the distance from the start to the hit point on VU0. */
 #include "weapon.h"
 #include "camera.h"
@@ -51,8 +49,10 @@ void weapon_aim_trace(void *data)
             point.x = surface.x; point.y = surface.y; point.z = surface.z;
         }
     } else {
-        from.x = rec->from.x; from.y = rec->from.y; from.z = rec->from.z;
         dir = &rec->direction;
+        from.x = rec->from.x; from.y = rec->from.y; from.z = rec->from.z;
+        asm volatile("");   /* compiler barrier: without it sched1 hoists dir's address above the branch, beq
+                             * instead of the original's beql, and the delay-slot load is lost */
         scaled.z = dir->z * 500.0f;
         scaled.y = dir->y * 500.0f;
         scaled.x = dir->x * 500.0f;
