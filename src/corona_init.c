@@ -1,7 +1,4 @@
-/* corona_init 0x1ae740: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 125 words, original 125; the
- * original keeps the actor's data block in the parameter's register s0 and the corona in s1 (here the other way
- * round), reads the colour word's g and b channels as byte loads (ours shifts the word for g), and keeps the data
- * index and corona count in the original's registers).
+/* corona_init 0x1ae740: UNCHECKED (match_check.py: NO MATCH, 44 words differ, ours 125 words, original 125; the colour block's statement order, the count local's register, the copy loop's source and destination registers, and the last block's order and registers still differ).
  * Makes a corona (light flare) for an actor (verified from the words; roles inferred from the port's notes): sets up the pool on first use, takes a run of points from the
  * level's point set named by the actor's data (alloc_points), fills the next pool entry with the size, colour (alpha clamped to 0..255), point count and run, loads corona.bmp
  * into bitmap slot 52 when it is missing, copies the point set's positions into the run and marks the corona active. */
@@ -16,7 +13,9 @@ OWN(0x410328, int corona_ready);
 void corona_init(Actor *actor)
 {
     CoronaData *data;
-    Corona *corona;
+    /* nudge: with the corona pointer in $17 the data block stays in the parameter's own register ($16) as the
+     * original's does */
+    register Corona *corona asm("$17");
     unsigned int type;
     CoronaColour colour;
     int count;
@@ -40,11 +39,13 @@ void corona_init(Actor *actor)
     if (first < 0)
         return;
     corona = &coronas[corona_count];
+    /* nudge: the original reads the colour word whole for r (not a halfword) and the other two channels as bytes,
+     * in this statement order, with the index store between them */
+    colour.r = *(volatile unsigned int *)&data->colour >> 16;
+    colour.b = ((unsigned char *)&data->colour)[0];
     data->index = corona_count;
     corona->size = data->size;
-    colour.r = data->colour >> 16;
-    colour.g = data->colour >> 8;
-    colour.b = data->colour;
+    colour.g = ((unsigned char *)&data->colour)[1];
     if (data->alpha < 0)
         data->alpha = 0;
     else if (data->alpha > 255)
