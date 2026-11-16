@@ -1,12 +1,11 @@
 /* death_push 0x170840: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since screen_top is the
  * file's own gp-relative data (OWN), the panel is passed as &banner_panel at the call rather than through a local,
- * and the last tests are read from screen_top directly with the continue-screen push as a separate if after the
- * game-over block and one goto out label at the end (no top local, no else-if)).
- * The front end's update every frame: (front-end mode
- * 5, a dead branch, ends a cinematic), runs the HUD fades, the top screen's
- * input, the automap's exploration and the banner panel; then pushes the
- * continue screen 0x23 when the player reaches state 0x15 or a game over
- * was requested (verified; frontend-rules.md). */
+ * and the tail is one if/else if, the player-state push first and the game-over push after it, each testing
+ * screen_top directly (no top local)).
+ * The front end's update every frame: in front-end mode 5 it clears the mode and sets skip_trigger when the
+ * cinematic mode is 0, or sets cinematic mode 2 on pad bit 0x40; then it runs the HUD fades, the top screen's
+ * input, the automap's exploration and the banner panel, and pushes the continue screen 0x23 when the player
+ * reaches state 0x15 or a game over was requested (verified; frontend-rules.md). */
 #include "screen.h"
 #include "gameplay.h"
 #include "automap.h"
@@ -38,15 +37,11 @@ void death_push(void)
     player = controlled_actor;
     if (!player)
         return;
-    if (!game_over_flag) {
-        if (screen_top != 0x23 && player->kind == 5 && ACTOR_STATE(player) == 0x15) {
-            game_over_set(1, 0, -1);
-            screen_push_enter(0x23, 1);
-            goto out;
-        }
-    }
-    if (game_over_flag && screen_top != 0x23 && screen_top != 0x3f)
+    if (!game_over_flag
+        && screen_top != 0x23 && player->kind == 5 && ACTOR_STATE(player) == 0x15) {
+        game_over_set(1, 0, -1);
         screen_push_enter(0x23, 1);
-out:
-    ;
+    } else if (game_over_flag && screen_top != 0x23 && screen_top != 0x3f) {
+        screen_push_enter(0x23, 1);
+    }
 }

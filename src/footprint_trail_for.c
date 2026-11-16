@@ -14,21 +14,24 @@ FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
 {
     FootprintTrail *found = 0;
     int oldest_index = 0;
-    /* nudge: the original keeps the oldest claim time in $10 (t2) */
+    /* nudge: the original keeps the oldest claim time in $10 (t2): unpinned, 18 words differ */
     register unsigned int oldest asm("$10") = 0xffffffff;
     int i;
     char *d; /* the puddle's record (actor +0x168), taken once as the original does */
     int one;
-    /* nudge: the counter is read in the branch's delay slot, in $3 (v1) */
+    /* nudge: the counter is read in the branch's delay slot, in $3 (v1): unpinned, 4 words differ */
     register unsigned int now asm("$3");
 
     if (creature->kind != 5 && creature->type != 3 && creature->type != 0x19 && creature->type != 0x1a)
         return 0;
 
     i = 0;
-    /* nudge: keeps `found` out of $6, which the loop's table base takes (so found is in $7) */
+    /* nudge: keeps `found` out of $6, which the loop's table base takes (so found is in $7): without it, 33 words
+     * differ */
     asm volatile("" ::: "$6");
-    /* the loop is a goto loop: the original's has no loop optimisation (the index is multiplied in the loop) */
+    /* the loop is a goto loop, and the goto keeps the match: the original multiplies the index inside the loop,
+     * while a do-while or a for (;;) loop lets GCC strength-reduce that mult to a pointer step (many words
+     * differ) */
 next:
     {
         if (footprint_trails[i].claimed_at < oldest) {
@@ -74,7 +77,8 @@ next:
             found->field_1bb0 = 0;
             return 0;
         }
-        /* nudge: the constant 1 is loaded before the effect word is read (the empty asm is a scheduling barrier) */
+        /* nudge: the constant 1 is loaded before the effect word is read; without the empty asm (a scheduling
+         * barrier) the two swap and 2 words differ */
         one = 1;
         asm volatile("");
         found->print_effect_value = *found->print_effect;

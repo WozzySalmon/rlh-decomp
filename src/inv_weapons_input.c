@@ -33,7 +33,8 @@ typedef struct WeaponBlock {
     unsigned char slot;          /* +0xe4 = Weapon.slot */
 } WeaponBlock;
 
-/* item_table and the tables after it, one record as the original reaches them (inventory.h's ItemAndWeaponTables, plus the class slots at +320): one base, the offsets in the loads. */
+/* item_table and the tables after it, one record as the original reaches them (inventory.h's ItemAndWeaponTables,
+ * plus the class slots at +320): one base, the offsets in the loads. */
 struct WeaponTables {
     Weapon *items[INVENTORY_ITEM_SLOTS];
     Weapon *weapons[WEAPON_TYPE_COUNT];    /* weapon_slots */
@@ -137,9 +138,7 @@ int inv_weapons_input(void)
             ingame_menu_close();
             ui_sound_play(0x15a);
         }
-        goto out;
-    }
-    if (current != 0) {
+    } else if (current != 0) {
         WeaponBlock *d = (WeaponBlock *)ACTOR_DATA(current);
         int slot = -1;
         int i;
@@ -163,6 +162,5 @@ int inv_weapons_input(void)
                 TABLES->classes[i] = -1;
         }
     }
-out:
     return used;
 }

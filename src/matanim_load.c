@@ -16,8 +16,13 @@ void matanim_load(char *stream, int section)
     matanim_stream_offset = 0;
     if (stream == 0)
         return;
-    goto next;
     for (;;) {
+        memset(&matanim_flip_builder, 0, sizeof(MatanimFlip));
+        memset(matanim_uv_builder, 0, 0x1c);
+        memset(matanim_rgb_builder, 0, 0x1c);
+        name = matanim_stream_read_string(stream);
+        if (strcmp(name, "##: END") == 0)
+            break;
         material = matanim_find_material_by_texture(name, section);
         if (material == 0)
             debug_printf("Warning: material %s not found!\n", name);
@@ -60,12 +65,5 @@ void matanim_load(char *stream, int section)
         matanim_cmd_set_actor_entry_value(material, 1, section, matanim_stream_read_u32(stream));
         matanim_cmd_set_actor_entry_value(material, 2, section, matanim_stream_read_u32(stream));
         matanim_cmd_link_actor_entry(material, section, matanim_stream_read_u32(stream));
-    next:
-        memset(&matanim_flip_builder, 0, sizeof(MatanimFlip));
-        memset(matanim_uv_builder, 0, 0x1c);
-        memset(matanim_rgb_builder, 0, 0x1c);
-        name = matanim_stream_read_string(stream);
-        if (strcmp(name, "##: END") == 0)
-            break;
     }
 }

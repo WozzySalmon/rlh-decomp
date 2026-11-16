@@ -1,6 +1,6 @@
 /* iris_door_deform 0x1b5538: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the 0.0
- * clamp's goto skips the third clamp, which also makes the ring loop's entry store a copy in the branch's delay
- * slot, and the normalize's slot is an inline that holds its address in a register).
+ * clamp is an if/else if that keeps the third clamp off the negative case's path, and the normalize's slot is an
+ * inline that holds its address in a register).
  * Reshapes an iris door's mesh (rings 0 to 4 of its 6 rings of 30 points are moved; vertices 180-359, the other
  * face, copy 0-179) for its opening, but only when the opening differs from the one last drawn (by 1e-6 or more).
  * Ring k (0 to 4) has the radius r x (o + (1 - o) k / 4) with o the opening held to 0..0.99 (the aperture closes
@@ -17,7 +17,8 @@
 #include "spline.h"   /* fpu_abs */
 
 #define IRIS_RINGS 5
-#define IRIS_VERTICES 360    /* the mesh: 6 rings of 30 on each of two faces; the outermost ring (vertices 150-179) is never moved (verified) */
+#define IRIS_VERTICES 360    /* the mesh: 6 rings of 30 on each of two faces; the outermost ring (vertices
+                                150-179) is never moved (verified) */
 #define IRIS_TRIANGLES 600   /* fixed in the original, not the geometry's count (verified) */
 
 /* camera_vu0_normalize's instructions (verified: this function's own copy keeps no w) on a copy of `vec` in a
@@ -27,8 +28,8 @@ static __inline__ void unit_vector(RwV3d *vec, RwV3d *slot)
 {
     RwV3d *t = slot;
 
-    /* nudge: keeps the slot's address in a register, which is how the original reaches y and z; without it every
-     * access folds to the stack and the registers come out differently. */
+    /* nudge: keeps the slot's address in a register, which is how the original reaches y and z; without it they
+     * become 36(sp) and 40(sp) instead of 4(v1) and 8(v1) (4 words differ). */
     __asm__("" : "=&r"(t) : "0"(t));
     slot->x = vec->x;
     t->y = vec->y;
@@ -75,15 +76,10 @@ void iris_door_deform(IrisDoorDeform *deform, void *clump)
     r10 = deform->radius / 10.0f;
     if (0.99f < open)
         open = 0.99f;
-    if (open < 0.0f) {
+    if (open < 0.0f)
         open = 0.0f;
-        /* open can only have shrunk, so 1.0 < open is false from here: skipping the third clamp changes nothing
-         * (and is the branch the original's code threads past it). */
-        goto clamped;
-    }
-    if (1.0f < open)
+    else if (1.0f < open)
         open = 1.0f;
-clamped:
     i = 0;
     for (; i < IRIS_RINGS; i++) {
         float share = (float)i * 0.25f;
