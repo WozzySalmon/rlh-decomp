@@ -1,4 +1,4 @@
-/* inv_info_draw: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/inv_info_draw.c has 12.
+/* inv_info_draw: decomp-permuter's try (2026-11-16): 0 words differ from the original's, where src/inv_info_draw.c has 12.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void inv_info_draw(void)

@@ -1,4 +1,4 @@
-/* sound_handle_mute: decomp-permuter's try (2026-11-15): 23 words differ from the original's, where src/sound_handle_mute.c has 33.
+/* sound_handle_mute: decomp-permuter's try (2026-11-16): 23 words differ from the original's, where src/sound_handle_mute.c has 33.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int sound_handle_mute(int handle, int ms)

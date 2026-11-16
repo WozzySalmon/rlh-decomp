@@ -1,4 +1,4 @@
-/* actor_move_body: decomp-permuter's try (2026-11-15): 22 words differ from the original's, where src/actor_move_body.c has 25.
+/* actor_move_body: decomp-permuter's try (2026-11-16): 22 words differ from the original's, where src/actor_move_body.c has 25.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void actor_move_body(Actor *actor, RwV3d *to)

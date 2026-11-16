@@ -1,4 +1,4 @@
-/* segment_plane_intersect: decomp-permuter's try (2026-11-15): 12 words differ from the original's, where src/segment_plane_intersect.c has 38.
+/* segment_plane_intersect: decomp-permuter's try (2026-11-16): 12 words differ from the original's, where src/segment_plane_intersect.c has 38.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int segment_plane_intersect(RwV3d *start, RwV3d *dir, RwV3d *plane_point, RwV3d *normal, RwV3d *out_point, float *out_t)

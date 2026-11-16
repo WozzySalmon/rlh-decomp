@@ -1,4 +1,4 @@
-/* vermin_orbit_offset: decomp-permuter's try (2026-11-15): 48 words differ from the original's, where src/vermin_orbit_offset.c has 58.
+/* vermin_orbit_offset: decomp-permuter's try (2026-11-16): 48 words differ from the original's, where src/vermin_orbit_offset.c has 58.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 RwV3d *vermin_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale)

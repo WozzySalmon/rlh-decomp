@@ -1,10 +1,11 @@
-/* trigger_set: decomp-permuter's try (2026-11-15): 7 words differ from the original's, where src/trigger_set.c has 18.
+/* trigger_set: decomp-permuter's try (2026-11-16): 5 words differ from the original's, where src/trigger_set.c has 18.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void trigger_set(int n, int value)
 {
   int new_var;
-  if ((n == 0) || (n == 255))
+  new_var = 0;
+  if ((n == new_var) || (((unsigned short) n) == 255))
   {
     new_var = 0;
     do

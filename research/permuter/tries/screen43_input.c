@@ -1,4 +1,4 @@
-/* screen43_input: decomp-permuter's try (2026-11-15): 16 words differ from the original's, where src/screen43_input.c has 22.
+/* screen43_input: decomp-permuter's try (2026-11-16): 16 words differ from the original's, where src/screen43_input.c has 22.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void screen43_input(void)

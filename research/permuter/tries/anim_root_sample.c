@@ -1,4 +1,4 @@
-/* anim_root_sample: decomp-permuter's try (2026-11-15): 6 words differ from the original's, where src/anim_root_sample.c has 10.
+/* anim_root_sample: decomp-permuter's try (2026-11-16): 6 words differ from the original's, where src/anim_root_sample.c has 10.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void anim_root_sample(AnimState *anim)

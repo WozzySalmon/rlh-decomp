@@ -1,4 +1,4 @@
-/* screen58_input: decomp-permuter's try (2026-11-15): 5 words differ from the original's, where src/screen58_input.c has 21.
+/* screen58_input: decomp-permuter's try (2026-11-16): 0 words differ from the original's, where src/screen58_input.c has 21.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void screen58_input(void)
@@ -16,6 +16,7 @@ void screen58_input(void)
   strcpy(name, card_dir_entry_name(card_object, menu_block.card_list.top + menu_block.card_list.row, 0));
   index = 0;
   card = card_get_saved();
+  menu_block.card_list.top += 0;
   if (card_find_dir_entry_index(card, name, &index, 0))
   {
     memset(card_load_buffer, 0, 0x1f400);

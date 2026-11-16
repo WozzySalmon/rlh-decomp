@@ -1,4 +1,4 @@
-/* camera_eye_position: decomp-permuter's try (2026-11-15): 4 words differ from the original's, where src/camera_eye_position.c has 8.
+/* camera_eye_position: decomp-permuter's try (2026-11-16): 4 words differ from the original's, where src/camera_eye_position.c has 8.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void camera_eye_position(RwV3d *out, void *camera_in)

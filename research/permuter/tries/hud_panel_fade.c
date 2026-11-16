@@ -1,4 +1,4 @@
-/* hud_panel_fade: decomp-permuter's try (2026-11-15): 32 words differ from the original's, where src/hud_panel_fade.c has 38.
+/* hud_panel_fade: decomp-permuter's try (2026-11-16): 32 words differ from the original's, where src/hud_panel_fade.c has 38.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int hud_panel_fade(void)

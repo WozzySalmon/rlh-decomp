@@ -1,4 +1,4 @@
-/* script_effects_statics_init: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/script_effects_statics_init.c has 17.
+/* script_effects_statics_init: decomp-permuter's try (2026-11-16): 0 words differ from the original's, where src/script_effects_statics_init.c has 17.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void script_effects_statics_init(void)

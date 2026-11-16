@@ -1,4 +1,4 @@
-/* boss58_retreat_contact_bounce: decomp-permuter's try (2026-11-15): 23 words differ from the original's, where src/boss58_retreat_contact_bounce.c has 28.
+/* boss58_retreat_contact_bounce: decomp-permuter's try (2026-11-16): 23 words differ from the original's, where src/boss58_retreat_contact_bounce.c has 28.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void boss58_retreat_contact_bounce(Creature *boss, Actor *other)

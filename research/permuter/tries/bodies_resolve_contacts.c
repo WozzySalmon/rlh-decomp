@@ -1,4 +1,4 @@
-/* bodies_resolve_contacts: decomp-permuter's try (2026-11-15): 47 words differ from the original's, where src/bodies_resolve_contacts.c has 59.
+/* bodies_resolve_contacts: decomp-permuter's try (2026-11-16): 47 words differ from the original's, where src/bodies_resolve_contacts.c has 59.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void bodies_resolve_contacts(void)

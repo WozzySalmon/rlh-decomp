@@ -1,4 +1,4 @@
-/* creature_dodge_space: decomp-permuter's try (2026-11-15): 45 words differ from the original's, where src/creature_dodge_space.c has 48.
+/* creature_dodge_space: decomp-permuter's try (2026-11-16): 45 words differ from the original's, where src/creature_dodge_space.c has 48.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int creature_dodge_space(Creature *creature, RwV3d *base, float distance)

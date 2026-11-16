@@ -1,4 +1,4 @@
-/* vec3_reflect: decomp-permuter's try (2026-11-15): 30 words differ from the original's, where src/vec3_reflect.c has 36.
+/* vec3_reflect: decomp-permuter's try (2026-11-16): 30 words differ from the original's, where src/vec3_reflect.c has 36.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void vec3_reflect(RwV3d *out, RwV3d *v, RwV3d *n)

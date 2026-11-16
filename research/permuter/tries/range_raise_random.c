@@ -1,4 +1,4 @@
-/* range_raise_random: decomp-permuter's try (2026-11-15): 7 words differ from the original's, where src/range_raise_random.c has 48.
+/* range_raise_random: decomp-permuter's try (2026-11-16): 7 words differ from the original's, where src/range_raise_random.c has 48.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int range_raise_random(Actor *range)

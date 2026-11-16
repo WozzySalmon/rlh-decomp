@@ -1,4 +1,4 @@
-/* anim_upper_bind: decomp-permuter's try (2026-11-15): 27 words differ from the original's, where src/anim_upper_bind.c has 46.
+/* anim_upper_bind: decomp-permuter's try (2026-11-16): 27 words differ from the original's, where src/anim_upper_bind.c has 46.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void anim_upper_bind(AnimState *anim)

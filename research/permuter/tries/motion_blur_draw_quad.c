@@ -1,4 +1,4 @@
-/* motion_blur_draw_quad: decomp-permuter's try (2026-11-15): 15 words differ from the original's, where src/motion_blur_draw_quad.c has 31.
+/* motion_blur_draw_quad: decomp-permuter's try (2026-11-16): 15 words differ from the original's, where src/motion_blur_draw_quad.c has 31.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void motion_blur_draw_quad(int raster, MotionBlurColour colour)

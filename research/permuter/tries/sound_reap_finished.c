@@ -1,4 +1,4 @@
-/* sound_reap_finished: decomp-permuter's try (2026-11-15): 37 words differ from the original's, where src/sound_reap_finished.c has 44.
+/* sound_reap_finished: decomp-permuter's try (2026-11-16): 37 words differ from the original's, where src/sound_reap_finished.c has 44.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void sound_reap_finished(void)

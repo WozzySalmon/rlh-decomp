@@ -1,4 +1,4 @@
-/* fx_light_slots_apply_identity: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/fx_light_slots_apply_identity.c has 29.
+/* fx_light_slots_apply_identity: decomp-permuter's try (2026-11-16): 0 words differ from the original's, where src/fx_light_slots_apply_identity.c has 29.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void fx_light_slots_apply_identity(void *sphere)

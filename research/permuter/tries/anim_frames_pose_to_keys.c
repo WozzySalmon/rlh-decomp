@@ -1,4 +1,4 @@
-/* anim_frames_pose_to_keys: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/anim_frames_pose_to_keys.c has 8.
+/* anim_frames_pose_to_keys: decomp-permuter's try (2026-11-16): 0 words differ from the original's, where src/anim_frames_pose_to_keys.c has 8.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void anim_frames_pose_to_keys(void *clump, const char *from, const char *to, void *root_frame)

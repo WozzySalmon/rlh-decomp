@@ -1,4 +1,4 @@
-/* anim_clip_register: decomp-permuter's try (2026-11-15): 0 words differ from the original's, where src/anim_clip_register.c has 42.
+/* anim_clip_register: decomp-permuter's try (2026-11-16): 0 words differ from the original's, where src/anim_clip_register.c has 42.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void anim_clip_register(LevelRecord *record, LevelChunk *chunk)

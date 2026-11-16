@@ -1,4 +1,4 @@
-/* game_main_tick: decomp-permuter's try (2026-11-15): 5 words differ from the original's, where src/game_main_tick.c has 23.
+/* game_main_tick: decomp-permuter's try (2026-11-16): 5 words differ from the original's, where src/game_main_tick.c has 23.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 int game_main_tick(void)

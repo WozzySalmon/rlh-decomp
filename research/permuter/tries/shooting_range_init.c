@@ -1,4 +1,4 @@
-/* shooting_range_init: decomp-permuter's try (2026-11-15): 18 words differ from the original's, where src/shooting_range_init.c has 22.
+/* shooting_range_init: decomp-permuter's try (2026-11-16): 18 words differ from the original's, where src/shooting_range_init.c has 22.
  * Not a file for src/: the permuter's formatting and names, no comments. The change it shows is made in the
  * src file by hand (research/permuter/README.md). */
 void shooting_range_init(Actor *range)
