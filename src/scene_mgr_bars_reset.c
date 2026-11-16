@@ -6,7 +6,8 @@
 #include "scene_mgr.h"
 #include "system.h"
 
-#define D_INT(d, off) (*(int *)((char *)(d) + (off)))
+/* The manager seen from its data block's base: the fields are read off that base, as the original does. */
+#define MGR(d) ((SceneMgr *)((d) - 0x168))
 
 void scene_mgr_bars_reset(SceneMgr *mgr)
 {
@@ -17,17 +18,17 @@ void scene_mgr_bars_reset(SceneMgr *mgr)
     int *on, *values, *random;
     unsigned int i = 0;
 
-    D_INT(d, 0xdc) = 0;                    /* bars_time */
-    if (D_INT(d, 0x8c) != 0) {             /* bar_count */
+    MGR(d)->bars_time = 0;
+    if (MGR(d)->bar_count != 0) {
         random = t_random;
         values = t_values;
         on = t_on;
         do {
             *on++ = 1;
             i++;
-            *values++ = D_INT(d, 0x6c);    /* bar_value */
-            *random++ = (unsigned int)rand() % (unsigned int)(D_INT(d, 0x48) - 10);   /* bar_range */
-            D_INT(d, 0xa8) = 0;            /* bar_index */
-        } while (i < (unsigned int)D_INT(d, 0x8c));
+            *values++ = MGR(d)->bar_value;
+            *random++ = (unsigned int)rand() % (unsigned int)(MGR(d)->bar_range - 10);
+            MGR(d)->bar_index = 0;
+        } while (i < MGR(d)->bar_count);
     }
 }
