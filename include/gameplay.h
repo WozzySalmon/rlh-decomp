@@ -119,7 +119,7 @@ typedef struct RangeTarget { Actor *actor; int unknown_04; } RangeTarget;
  * compiler then reloads its high half in the loops, as the original does,
  * which keeps the callers' frames the original's size (verified: the
  * frame sizes of shooting_range_message and range_raise_random). */
-#define range_target_count (*(int *)0x4111cc)
+extern int range_target_count AT(0x4111cc);
 extern RangeTarget range_targets[] AT(0x4128c0);
 int range_raise_random(Actor *range);               /* 0x1307b8 */
 void range_reward(Actor *range);                    /* 0x1309b8 */
