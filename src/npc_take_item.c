@@ -9,6 +9,7 @@
  * 6. The header says int, but the original returns nothing meaningful (whatever is in v0), so the C falls
  * off the end. */
 #include "npc.h"
+#include "actor_kind.h"
 
 int npc_take_item(Actor *actor, Actor *giver)
 {
@@ -18,7 +19,7 @@ int npc_take_item(Actor *actor, Actor *giver)
     RwV3d *velocity;
 
     for (item = actor->first_child; item; item = item->next_child) {
-        if ((unsigned int)(item->kind - 5) < 2)
+        if ((unsigned int)(item->kind - KIND_PLAYER) < 2)
             held++;
     }
     if (held == 0)
@@ -34,8 +35,8 @@ int npc_take_item(Actor *actor, Actor *giver)
     velocity->x = zero.x;
     velocity->y = zero.y;
     velocity->z = zero.z;
-    if (giver->kind == 5)
+    if (giver->kind == KIND_PLAYER)
         ACTOR_STATE(giver) = 1;
-    else if (giver->kind == 6)
+    else if (giver->kind == KIND_NPC)
         ACTOR_STATE(giver) = NPC_STATE_IDLE;
 }

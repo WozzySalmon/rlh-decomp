@@ -5,6 +5,7 @@
  * cannot answer). Before the switch a boss model's own hook sees the message first. Written from the
  * disassembly; the roles of the messages are inferred from the port's notes. */
 #include "creature_update.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "path.h"
 #include "creature.h"
@@ -597,7 +598,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         creature->ai_flags |= 0x20;
         return 1;
     case MSG_PUSHED:
-        if (sender->kind != 7)
+        if (sender->kind != KIND_CREATURE)
             return 1;
         if (creature->target != ((Creature *)sender)->target)
             return 1;

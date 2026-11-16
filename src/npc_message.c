@@ -8,6 +8,7 @@
  * what is from the code; the names are the port's where it has them. The
  * jump table is at 0x3f6260 (message - 6). */
 #include "npc.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "item.h"
 #include "sound.h"
@@ -52,11 +53,11 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
     n->last_damage_type = type;
     actor_joint_world_position(actor, joint, &hit_pos);
     owner = blame_of(sender);
-    if (owner->kind == 5)
+    if (owner->kind == KIND_PLAYER)
         return;
     if (!(actor->flags2 & 0x40) && type == 0xd)
         return;
-    if (owner->kind == 6) {
+    if (owner->kind == KIND_NPC) {
         int k = ((Npc *)owner)->kind;
 
         if ((unsigned int)(k - 0xc) >= 3 && k != 0x14)
@@ -103,7 +104,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
         if (n->weapon) {
             if (n->target == owner)
                 return;
-            if (owner->kind != 7)
+            if (owner->kind != KIND_CREATURE)
                 return;
             n->target = owner;
             n->state = NPC_STATE_ENGAGE;
@@ -132,7 +133,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
         if (count > 10)
             count = 10;
         attacker = *position_of(sender);
-        if (sender->kind == 0x13) {
+        if (sender->kind == KIND_AMMO) {
             float *w = (float *)(ACTOR_DATA(sender));
 
             if (0.0f < w[0x2c / 4])
@@ -167,7 +168,7 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
     if (actor->owner)
         actor_send_message(actor->owner, actor, 0x62, 0, 0);
     if (n->field_218) {
-        if (blame_of(sender)->kind == 5)
+        if (blame_of(sender)->kind == KIND_PLAYER)
             n->state = NPC_STATE_DEAD;
     }
     npc_update(actor);
@@ -520,7 +521,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int data, void *reply)
         int line;
         int handle;
 
-        if (n->kind == 0x14 && sender->kind == 5) {
+        if (n->kind == 0x14 && sender->kind == KIND_PLAYER) {
             actor_send_message(actor, sender, 0x29, 0, 0);
             return 1;
         }

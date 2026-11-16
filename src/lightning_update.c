@@ -2,6 +2,7 @@
  * flags, moves the lit window along its path, and when the flicker phase passes 1 spawns a bolt for each lit path
  * segment; with damage on, hits and pushes off every actor a segment meets. */
 #include "lightning.h"
+#include "actor_kind.h"
 #include "bolt.h"
 #include "body.h"
 #include "path.h"
@@ -154,7 +155,7 @@ void lightning_update(Actor *actor)
                         data[1] = 2;
                         data[2] = 0x446;
                         actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
-                        if (!reply && (hit->kind - 5U < 2 || (hit->kind == 7 && hit->type != 0x29))) {
+                        if (!reply && (hit->kind - KIND_PLAYER < 2U || (hit->kind == KIND_CREATURE && hit->type != 0x29))) {
                             RwV3d *hp, *lp;
                             RwV3d pos, closest, push;
                             float v[4] __attribute__((aligned(16)));

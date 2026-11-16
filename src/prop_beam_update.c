@@ -4,6 +4,7 @@
  * from the last decal) and sparks, and hurts and pushes aside a creature or character it hits (message 0xa with
  * beam_damage, sounds, an optional second hit). (verified from the disassembly) */
 #include "gameplay.h"
+#include "actor_kind.h"
 #include "creature.h"
 #include "camera_actor.h"
 #include "decal.h"
@@ -112,7 +113,7 @@ void prop_beam_update(Actor *actor)
         second.joint = 0x446;
         reply = 0;
         actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
-        if (reply == 0 && (hit->kind - 5U < 2 || (hit->kind == 7 && hit->type != 0x29))) {
+        if (reply == 0 && (hit->kind - KIND_PLAYER < 2U || (hit->kind == KIND_CREATURE && hit->type != 0x29))) {
             RwV3d *hp, *lp;
             RwV3d pos, closest, push;
             float v[4] __attribute__((aligned(16)));

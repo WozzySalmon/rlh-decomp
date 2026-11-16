@@ -3,6 +3,7 @@
  * whether it can be aimed at and, for the player, shows a hit flash at it. Read from the disassembly; the meanings
  * are inferred. */
 #include "npc.h"
+#include "actor_kind.h"
 #include "gameplay.h"
 #include "actor_update.h"
 #include "burst.h"
@@ -20,8 +21,8 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
             return;
         actor_model_center(actor, &from);
         actor_model_center(target, &to);
-        if (actor->kind == 5) {
-            if (target->kind == 7)
+        if (actor->kind == KIND_PLAYER) {
+            if (target->kind == KIND_CREATURE)
                 actor_send_message(target, actor, MSG_AIM_POINT, (int)&to, 0);
             actor_joint_world_position(actor, 0x433, &joint);
             from = joint;
@@ -46,7 +47,7 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
         actor_model_center(actor, &centre);
         if (target)
             actor_model_center(target, &from);
-        if (actor->kind == 5 && target && !(actor->flags & 0x200000)) {
+        if (actor->kind == KIND_PLAYER && target && !(actor->flags & 0x200000)) {
             position = target->attach ? actor_target_position(target->attach) : &target->pos;
             colour[0] = 0x11;
             colour[1] = 0x4b;

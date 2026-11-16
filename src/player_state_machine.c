@@ -2,6 +2,7 @@
  * timers, runs the upper body, then does the current state (idle, talk, wait, stun, use, melee, walks, turns,
  * ladder, script); at the end plays the breath effect on its timer. */
 #include "sound.h"
+#include "actor_kind.h"
 #include "player.h"
 #include "path.h"
 #include "item.h"
@@ -111,7 +112,7 @@ void player_state_machine(Player *p)
         if (actor_clip_on_event_frame(&p->actor)) {
             actor_detach_stub(p->item);
             actor_send_message(p->item, &p->actor, MSG_TAKE_ITEM, 0, 0);
-            if (p->item->kind == 0xc)
+            if (p->item->kind == KIND_WEAPON)
                 p->weapon = (Weapon *)p->item;
         }
         if (actor_clip_done(&p->actor))
@@ -392,7 +393,7 @@ void player_state_machine(Player *p)
             cand.x = pos->x;
             cand.y = pos->y;
             cand.z = pos->z;
-            if (c->kind != 7 && c->kind != 0x18)
+            if (c->kind != KIND_CREATURE && c->kind != KIND_WATER)
                 continue;
             if (cand.y + c->height < a.y)
                 continue;
@@ -412,7 +413,7 @@ void player_state_machine(Player *p)
         {
             int msg[3];
 
-            if (best->kind == 0x18) {
+            if (best->kind == KIND_WATER) {
                 msg[0] = 100;
                 msg[1] = 5;
                 msg[2] = 0;

@@ -6,6 +6,7 @@
  * actor's matrix (a weapon's: the position its message 126 gives; or the joint's, or the attachment's) (verified).
  */
 #include "effect.h"
+#include "actor_kind.h"
 #include "attach.h"
 #include "renderware.h"
 #include "light.h"
@@ -24,7 +25,7 @@ int effect_follow_update(void)
             continue;
         if (effect_alive(effect_follow[i].handle) == 0) {
             actor = effect_follow[i].actor;
-            if (actor->kind == 12) {
+            if (actor->kind == KIND_WEAPON) {
                 actor_send_message(actor, actor, MSG_AIM_POINT, (int)&pos, 0);
                 if (actor->attach != 0)
                     source = path_point_position(actor->attach);
