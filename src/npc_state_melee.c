@@ -2,10 +2,10 @@
  * written out in the loop with its two operand addresses set before the loop (s1, s5), the query and
  * the position copies declared so the frame order comes out, best and best_distance assigned after the query call,
  * and the first hit value pinned to v0).
- * Melee state. On the clip's event frame it finds, among the characters (query filter 4) within 4 units and a 60
- * degree cone in front whose height span overlaps its own, the nearest, and sends it two hit messages 10 ({0x46,
- * 0, 0} then {1, 12, 0}); otherwise it ends to state 4 when the clip is done, or turns toward its target at the
- * stats' turn rate. */
+ * Melee state. On the clip's event frame it finds, among the characters (query filter 4) within 4 units and
+ * a 60 degree cone in front whose height span overlaps its own, the nearest, and sends it two hit messages
+ * 10 ({0x46, 0, 0} then {1, 12, 0}); otherwise it ends to NPC_STATE_IDLE when the clip is done, or turns
+ * toward its target at the stats' turn rate. */
 #include "npc.h"
 #include "actor_update.h"
 
@@ -82,7 +82,7 @@ void npc_state_melee(Actor *actor)
             actor_send_message(best, actor, MSG_HIT, (int)hit, 0);
         }
     } else if (actor_clip_done(actor)) {
-        npc->state = 4;
+        npc->state = NPC_STATE_IDLE;
     } else if (npc->target) {
         Actor *t = npc->target;
 

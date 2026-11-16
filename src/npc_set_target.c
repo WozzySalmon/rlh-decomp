@@ -1,8 +1,9 @@
 /* npc_set_target 0x134180: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the positions are call
  * expressions, not locals (each result is a short-lived temp that only survives the second call), the data block
  * is read by byte offset off actor+0x168, and the state store is shared after the weapon block).
- * Sets a character's target and state 0x16; if it holds a gun and the target is within 1.0 in height, looks up the
- * path node toward the target and stores it and its index. Returns whether a target was given. */
+ * Sets a character's target and NPC_STATE_ENGAGE; if it holds a gun and the target is within 1.0 in
+ * height, looks up the path node toward the target and stores it and its index. Returns whether a target
+ * was given. */
 #include "npc.h"
 #include "path.h"
 
@@ -36,7 +37,7 @@ int npc_set_target(Actor *actor, Actor *target)
                     *(int *)(d + 0x24) = node->index;
             }
         }
-        npc->state = 0x16;
+        npc->state = NPC_STATE_ENGAGE;
     }
     npc->target = target;
     return target != 0;

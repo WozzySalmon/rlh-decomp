@@ -4,8 +4,8 @@
  * A character starts up: its model, then by its type the
  * hooks (types 12 and 20 take player_build_input as pre-update and
  * npc_update; 13 and 17 their own first-update functions and
- * npc_delete_with_weapon) and flags, then the type's stats, state 4 and
- * clip 1. The character's data block (+0x168: model +0x00, kind +0x0c,
+ * npc_delete_with_weapon) and flags, then the type's stats, NPC_STATE_IDLE
+ * and clip 1. The character's data block (+0x168: model +0x00, kind +0x0c,
  * +0x60, voice +0xc0; the original works from that base).
  * The dispatch's 8 gotos stay: the original has its four bodies after the
  * tests, which plain C cannot place there (a switch gets the same tree and
@@ -57,7 +57,7 @@ set_default:
 done:
     if (record != 0)
         npc_init_stats(actor, record, d);
-    npc->state = 4;
+    npc->state = NPC_STATE_IDLE;
     *(float *)(d + 0x60) = 1.0f;
     actor_start_clip(actor, 1, 0x11);
     if (actor->type == 12)

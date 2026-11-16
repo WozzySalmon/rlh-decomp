@@ -14,10 +14,82 @@
 #include "gameplay.h"
 #include "script.h"
 
+/* A character's state, Npc.state (+0x270, ACTOR_STATE). npc_update 0x135958
+ * dispatches on it through the 46-entry table at 0x3f64a0, and the case for
+ * each value is the step named below (verified: npc_update and the export's
+ * npc_state_* functions). A name is that step's job, so a step whose purpose
+ * is not certain is called after what it runs and the comment says so. */
+#define NPC_STATE_NONE            0    /* no case: nothing updates; a posed clip holds its last frame (verified) */
+#define NPC_STATE_WEAPON_POSE     1    /* the armed table's pose clip plays out, then the script list or idle (inferred) */
+#define NPC_STATE_CROUCH          2    /* npc_state_crouch 0x1356d0: 3 s of clip 0x86, then idle (verified) */
+#define NPC_STATE_KNOCKDOWN       3    /* the fall clip 0x6c; then lies dead or goes to NPC_STATE_DOWNED (verified) */
+#define NPC_STATE_IDLE            4    /* npc_idle 0x134848 (verified) */
+#define NPC_STATE_HIT             5    /* a hit reaction: the clip once as the one-shot, back to idle (verified) */
+#define NPC_STATE_USE_7A          6    /* clip 0x7a once; message 1 to the notify actor at frame 0x14 (verified) */
+#define NPC_STATE_USE_7B          7    /* clip 0x7b once; message 1 at frame 0x28 with data 0 (verified) */
+#define NPC_STATE_USE_7B_ALT      8    /* clip 0x7b once; message 1 at frame 0x28 with data 1 (verified) */
+#define NPC_STATE_USE_7D          9    /* clip 0x7d once; message 1 to the notify actor at frame 0x14 (verified) */
+#define NPC_STATE_QUICK_TURN      11   /* clip 0x1b (27) while turning at the profile's rate, then idle (inferred) */
+#define NPC_STATE_SCRIPT          13   /* the script action list runs and its end is handled (verified) */
+#define NPC_STATE_SCRIPT_STEP     14   /* the script's next action runs (message 0x44 enters it) (verified) */
+#define NPC_STATE_TURN_IN_PLACE   15   /* clip 0x12 (18) and a turn by +turn_rate each update (verified) */
+#define NPC_STATE_TURN_BACK       16   /* clip 0x11 (17) and a turn by -turn_rate each update (verified) */
+#define NPC_STATE_TURN_TO_TARGET  17   /* actor_turn_toward_point at the target, then idle (PAT_TurnToActor; verified) */
+#define NPC_STATE_ONE_SHOT        18   /* npc_state_oneshot 0x135d8c: the clip plays out, back to state_return (verified) */
+#define NPC_STATE_WAIT            19   /* npc_wait_step 0x1363ec: its timer or wait trigger ends it, back to state_return (verified) */
+#define NPC_STATE_TALK            20   /* npc_state_talk 0x1364c4: until the voice line stops, back to state_return (verified) */
+#define NPC_STATE_ARM_WEAPON      21   /* clip 0x3a (58); the gun's flags change at frame 20 and arm_state steps (inferred) */
+#define NPC_STATE_ENGAGE          22   /* npc_engage_armed or npc_engage_unarmed (verified) */
+#define NPC_STATE_SHOOT           23   /* npc_state_shoot 0x1343c8 (verified) */
+#define NPC_STATE_MELEE           24   /* npc_state_melee 0x135008 (verified) */
+#define NPC_STATE_RELOAD          25   /* npc_state_reload 0x1357a0; done: clip 0x37 and NPC_STATE_ENGAGE (verified) */
+#define NPC_STATE_HOLD_POSE       26   /* held pose: clip 0x25 (37) loops, clip 0x26 (38) now and then (verified) */
+#define NPC_STATE_DOWNED          27   /* down: lies until its timer; alone, health returns and get-up (verified) */
+#define NPC_STATE_GET_UP          28   /* waits its timer, plays clip 0x22 (34 GET_UP), then idle (verified) */
+#define NPC_STATE_DEAD            29   /* clip 0x6c then clip 0x13, then game_over_set (verified) */
+#define NPC_STATE_BACK_STEP       31   /* actor_play_and_back_step with clip 0x2b (43) (verified) */
+#define NPC_STATE_STRAFE          32   /* actor_strafe_around at the target, 20 units, then idle (verified) */
+#define NPC_STATE_FOLLOW          33   /* actor_follow_step after the leader, then the idle case (verified) */
+#define NPC_STATE_STEP_ASIDE      34   /* steps aside from Nick within 3 units (message 0x65; verified) */
+#define NPC_STATE_ROUTE           35   /* path_follow_step along the route (verified) */
+#define NPC_STATE_CLOSE_IN        36   /* actor_close_in_on_target at the target, then idle (verified) */
+#define NPC_STATE_WALK            37   /* actor_step_walk_clip with clip 0x29 (41) (verified) */
+#define NPC_STATE_WALK_TO_POINT   38   /* actor_walk_until_distance to move_target (verified) */
+#define NPC_STATE_PATH_WALK       39   /* path_step_walk to move_target (verified) */
+#define NPC_STATE_RUN             42   /* actor_step_run_clip with clip 0x2a (42) (verified) */
+#define NPC_STATE_PATH_RUN        43   /* path_step_run to move_target (verified) */
+#define NPC_STATE_KEEP_AWAY_POINT 44   /* actor_keep_away from move_target (verified) */
+#define NPC_STATE_KEEP_AWAY       45   /* npc_state_keep_away 0x135540 from the target (verified) */
+#define NPC_STATE_COUNT           46   /* the dispatch's bound: the state numbers run 0 to 45 (verified) */
+
+/* What a state command asks for, in NpcCommand.state (+0x0c): the
+ * ChangeActorState argument, not an Npc.state value. Each define names the
+ * action npc_change_state 0x1323e0 carries out (verified: its cases). */
+#define NPC_CMD_WEAPON_POSE      1    /* the armed pose clip once, NPC_STATE_WEAPON_POSE */
+#define NPC_CMD_DIE              0xb  /* health 0, the death clip 0x6c, NPC_STATE_KNOCKDOWN */
+#define NPC_CMD_GET_UP           0xd  /* clip 0x22 (34 GET_UP) once, NPC_STATE_ONE_SHOT */
+#define NPC_CMD_KEEP_DISTANCE    0xe  /* remember the declared actor to keep step_radius from */
+#define NPC_CMD_ITEM_UNHIDE      0xf  /* clears the held item's hidden flag */
+#define NPC_CMD_WEAPON_DRAW      0x10 /* arm_state 2, NPC_STATE_ARM_WEAPON */
+#define NPC_CMD_IDLE             0x11 /* IDLE looped, NPC_STATE_IDLE */
+#define NPC_CMD_UNFURL           0x13 /* clip 0xde (222) blended and looped, NPC_STATE_HOLD_POSE */
+#define NPC_CMD_SHOUT            0x14 /* message 5 to every actor within 2.5 */
+#define NPC_CMD_LAY_DOWN         0x1a /* clip 0x13 (19) looped, NPC_STATE_HOLD_POSE */
+#define NPC_CMD_POSE_105         0x1f /* clip 0x69 (105) held on its last frame, NPC_STATE_NONE */
+#define NPC_CMD_POSE_224         0x20 /* clip 0xe0 (224) looped, NPC_STATE_HOLD_POSE */
+#define NPC_CMD_POSE_226         0x21 /* clip 0xe2 (226) once, NPC_STATE_ONE_SHOT */
+#define NPC_CMD_POSE_182         0x22 /* clip 0xb6 (182) held on its last frame, NPC_STATE_NONE */
+#define NPC_CMD_SIT              0x24 /* clip 0x25 (37 IDLE_SIT) looped, NPC_STATE_HOLD_POSE */
+#define NPC_CMD_WEAPON_PUT_AWAY  0x26 /* arm_state 1, NPC_STATE_ARM_WEAPON */
+#define NPC_CMD_POSE_104         0x27 /* clip 0x68 (104) held on its last frame, NPC_STATE_NONE */
+#define NPC_CMD_POSE_106         0x28 /* clip 0x6a (106) held on its last frame, NPC_STATE_NONE */
+#define NPC_CMD_POSE_224_BLEND   0x2f /* clip 0xe0 (224) crossfaded and looped, one-shot back to NPC_STATE_IDLE */
+#define NPC_CMD_POSE_226_BLEND   0x30 /* clip 0xe2 (226) crossfaded and once, one-shot */
+
 /* The stat block at Npc +0x268 (npc_init_stats fills it; its other fields
  * are named there). Only the fields these functions read. */
 typedef struct NpcStats {
-    unsigned short start_health; /* +0x00 npc_init_stats copies the spawn's value here; state 0x1b restores it as health (verified) */
+    unsigned short start_health; /* +0x00 npc_init_stats copies the spawn's value here; NPC_STATE_DOWNED restores it (verified) */
     unsigned short field_02;     /* +0x02 npc_serialize loads it from the low half of Npc.field_184 (verified; meaning open) */
     float walk_speed;            /* +0x04 actor_step_walk_clip's speed (verified use) */
     float run_speed;             /* +0x08 actor_step_run_clip's speed (verified use) */
@@ -63,7 +135,7 @@ typedef struct Npc {
     char unknown_1cc[0x04];
     float step_radius;           /* +0x1d0 the radius or distance the move states pass (verified use) */
     int held_type;               /* +0x1d4 the held item's type (+0x24), set by npc_hold_item (verified) */
-    int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use). A state command (14) stores an actor here, 0 if it has no health, so it is an Actor pointer (verified store; npc_change_state) */
+    int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use). NPC_CMD_KEEP_DISTANCE stores an actor here, 0 if it has no health, so it is an Actor pointer (verified store; npc_change_state) */
     Actor *weapon;               /* +0x1dc held gun actor; 0 none (verified use) */
     Actor *forward_to;           /* +0x1e0 message 0x33 is passed on to it; set by message 0x32 (verified use) */
     Actor *notify;               /* +0x1e4 actor told (message 1) when a scripted clip ends (inferred) */
@@ -77,7 +149,7 @@ typedef struct Npc {
     int field_20c;               /* +0x20c saved by npc_serialize (open) */
     int field_210;               /* +0x210 saved (open) */
     int field_214;               /* +0x214 saved (open) */
-    int field_218;               /* +0x218 nonzero: when the downed state ends it goes to 0x1b (open) */
+    int field_218;               /* +0x218 nonzero: when NPC_STATE_KNOCKDOWN ends it goes to NPC_STATE_DOWNED (open) */
     int arm_state;               /* +0x21c nonzero stops it looking for targets; 2 -> 3 around the gun's raise (inferred) */
     int hold_idle;               /* +0x220 nonzero turns idle (4) into 0x21 (open) */
     char unknown_224[0x04];
@@ -88,7 +160,7 @@ typedef struct Npc {
     NpcStats *stats;             /* +0x268 (verified: npc_init_stats) */
     short health;                /* +0x26c (verified) */
     short unknown_26e;
-    int state;                   /* +0x270 NPC state (the port's prologue-rules.md) */
+    int state;                   /* +0x270 the NPC_STATE_* value above (verified: npc_update) */
     int state_return;            /* +0x274 the state a one-shot or wait goes back to (verified) */
     char unknown_278[0x04];
     Actor *target;               /* +0x27c (verified) */
@@ -109,7 +181,7 @@ typedef struct TalkLine {
 } TalkLine;
 extern TalkLine talk_line AT(0x2b7978);
 extern int npc_alert_flag AT(0x4111d0);   /* message 0x18 stores its first data word here (verified store; meaning open) */
-extern int npc_dying_step AT(0x40f708);   /* 0 then 1 then game_over_set (verified use in npc_update state 0x1d; meaning open) */
+extern int npc_dying_step AT(0x40f708);   /* 0 then 1 then game_over_set (verified use in NPC_STATE_DEAD; meaning open) */
 
 /* The character type records: (type, record) pairs ended by a zero type
  * (verified: npc_type_stats). */
@@ -122,12 +194,12 @@ extern NpcClipRow npc_armed_clip_table[] AT(0x2b8238);   /* the armed characters
  * rest of it is open. */
 typedef struct NpcCommand {
     char unknown_00[0x0c];
-    int state;                   /* +0x0c the state wanted (verified) */
+    int state;                   /* +0x0c the NPC_CMD_* command wanted (verified) */
     char weapon_type[0x04];      /* +0x10 a word: the weapon type to draw, 0 puts it away (inferred from the
                                   * player's command word at the same offset, which player_change_state reads,
                                   * verified there; message 0x87 writes 0 and no character function reads it) */
-    int actor_index;             /* +0x14 declared actor index for state 0xe; -1 none (verified) */
-    float radius;                /* +0x18 state 0xe: the distance to keep; must be above 0 (verified) */
+    int actor_index;             /* +0x14 declared actor index for NPC_CMD_KEEP_DISTANCE; -1 none (verified) */
+    float radius;                /* +0x18 NPC_CMD_KEEP_DISTANCE: the distance to keep; must be above 0 (verified) */
 } NpcCommand;
 
 /* Per-model hold frames (0x365140, 0xc0 bytes each, indexed by the

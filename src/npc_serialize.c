@@ -4,8 +4,8 @@
  * saved register).
  * Saves or loads a character: the actor base, the held-idle actor reference (+0x220), then ten words (+0x21c,
  * 0x194, 0x198, 0x17c, 0x184, 0x180, 0x18c, 0x1f4, 0x20c, 0x210, 0x214), copied into its stat block, then the
- * state. When loading, a character saved in state 0 or 3 with no health goes to state 0xb through
- * npc_change_state. Returns the bytes used. */
+ * state. When loading, a character saved in NPC_STATE_NONE or NPC_STATE_KNOCKDOWN with no health goes to
+ * NPC_CMD_DIE through npc_change_state. Returns the bytes used. */
 #include "npc.h"
 #include "save.h"
 
@@ -39,11 +39,11 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
     state = npc->state;
     p += serialize_u32(&state, p, mode);
     if (mode & 2) {
-        if (state == 0 || state == 3) {
+        if (state == NPC_STATE_NONE || state == NPC_STATE_KNOCKDOWN) {
             if (npc->health == 0) {
                 NpcCommand command;
 
-                command.state = 0xb;
+                command.state = NPC_CMD_DIE;
                 npc_change_state(actor, &command);
             }
         }

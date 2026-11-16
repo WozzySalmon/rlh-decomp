@@ -2,10 +2,12 @@
  * hold calls, the held-item count and the state store match; what differs: the original copies the zero vector to
  * the giver's velocity with the first zero reused for y (one lwc1) and the third reloaded, and loads the giver's
  * kind between the copies, ours reuses one load for all three and loads the kind early)
- * A character takes an item from a giver (verified: disassembly; roles inferred from the port's note): counts the items it holds
- * (kind 5 or 6, on its Actor.first_child list); with none it holds the giver on joint 11 (npc_hold_item), with one on joint 12,
- * with two or more it does nothing. It then zeroes the giver's velocity and sets the giver's state to 1 if its kind is 5, to 4 if
- * 6. The header says int, but the original returns nothing meaningful (whatever is in v0), so the C falls off the end. */
+ * A character takes an item from a giver (verified: disassembly; roles inferred from the port's note):
+ * counts the items it holds (kind 5 or 6, on its Actor.first_child list); with none it holds the giver on
+ * joint 11 (npc_hold_item), with one on joint 12, with two or more it does nothing. It then zeroes the
+ * giver's velocity and sets the giver's state to 1 if its kind is 5 (the player), to NPC_STATE_IDLE if
+ * 6. The header says int, but the original returns nothing meaningful (whatever is in v0), so the C falls
+ * off the end. */
 #include "npc.h"
 
 int npc_take_item(Actor *actor, Actor *giver)
@@ -35,5 +37,5 @@ int npc_take_item(Actor *actor, Actor *giver)
     if (giver->kind == 5)
         ACTOR_STATE(giver) = 1;
     else if (giver->kind == 6)
-        ACTOR_STATE(giver) = 4;
+        ACTOR_STATE(giver) = NPC_STATE_IDLE;
 }

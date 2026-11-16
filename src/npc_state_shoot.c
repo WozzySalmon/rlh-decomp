@@ -1,9 +1,8 @@
 /* npc_state_shoot 0x1343c8: an armed character's shooting state. Turns to
- * its target (dropping it, back to state 4, when it is gone or hidden). Once
- * turned: if the gun is out of rounds (or its magazine used up) or the shot
- * is not ready it plays the armed clip and goes to state 0x16; otherwise plays
- * the shot row's clip and on its two fire frames fires a hitscan from the
- * muzzle at the target's centre (a type 0x132 gun) or messages the gun. */
+ * its target (dropping it, back to NPC_STATE_IDLE, when it is gone or hidden). Once turned: if the gun is
+ * out of rounds (or its magazine used up) or the shot is not ready it plays the armed clip and goes to
+ * NPC_STATE_ENGAGE; otherwise plays the shot row's clip and on its two fire frames fires a hitscan from
+ * the muzzle at the target's centre (a type 0x132 gun) or messages the gun. */
 #include "npc.h"
 #include "weapon.h"
 
@@ -61,7 +60,7 @@ int npc_state_shoot(Actor *actor)
     turned = actor_turn_toward_point(actor, point, 0);
     if (!target || (target->flags & 0xc) || (target->flags2 & 1)) {
         npc->target = 0;
-        npc->state = 4;
+        npc->state = NPC_STATE_IDLE;
     }
     if (!turned)
         return 0;
@@ -89,13 +88,13 @@ int npc_state_shoot(Actor *actor)
         entry = npc_type_clip_entry(actor->type, npc_armed_clip_table, actor->anim->group, 1);
         if (entry)
             actor_start_clip(actor, entry->clip, 0x41);
-        npc->state = 0x16;
+        npc->state = NPC_STATE_ENGAGE;
         weapon->field_238 = 0;
         return 0;
     }
     if (!row) {
         npc->target = 0;
-        npc->state = 4;
+        npc->state = NPC_STATE_IDLE;
         return 0;
     }
     if (actor->anim->clip != row->clip)
@@ -121,7 +120,7 @@ int npc_state_shoot(Actor *actor)
         entry = npc_type_clip_entry(actor->type, npc_armed_clip_table, actor->anim->group, 1);
         if (entry)
             actor_start_clip(actor, entry->clip, 0x41);
-        npc->state = 0x16;
+        npc->state = NPC_STATE_ENGAGE;
     }
     return 0;
 }

@@ -1,10 +1,9 @@
 /* npc_engage_armed 0x134be8: an armed character engaging its target. Drops
- * the target (state 4, or 0x21 when it strayed beyond the follow distance of
- * the actor it follows) when the target is out of range. Stuck against a wall
- * for 3 s it goes idle. Without line of sight it runs to its move target;
- * with it, a type 3 character the target is looking at that is within 4
- * starts clip 0x8d (state 0x18); otherwise it closes in, and in reach asks the
- * target (message 0x49) whether to shoot (state 0x17 with a shot row) or looks for a target. */
+ * the target (NPC_STATE_IDLE, or NPC_STATE_FOLLOW when it strayed beyond the follow distance of the
+ * actor it follows) when the target is out of range. Stuck against a wall for 3 s it goes idle. Without
+ * line of sight it runs to its move target; with it, a type 3 character the target is looking at that is
+ * within 4 starts clip 0x8d (NPC_STATE_MELEE); otherwise it closes in, and in reach asks the target
+ * (message 0x49) whether to shoot (NPC_STATE_SHOOT with a shot row) or looks for a target. */
 #include "npc.h"
 #include "cone.h"
 #include "path.h"
@@ -30,7 +29,7 @@ void npc_engage_armed(Actor *actor)
     int next_state;
 
     if (!npc_target_in_range(actor, target)) {
-        next_state = 4;
+        next_state = NPC_STATE_IDLE;
         goto drop;
     }
     if (npc->hold_idle) {
@@ -39,7 +38,7 @@ void npc_engage_armed(Actor *actor)
 
         get_follow_distance(&a, &b, &c, &d);
         if (c < dist) {
-            next_state = 0x21;
+            next_state = NPC_STATE_FOLLOW;
             goto drop;
         }
     }
@@ -49,7 +48,7 @@ void npc_engage_armed(Actor *actor)
         if (3.0f < npc->stuck_timer) {
             actor_start_idle(actor);
             npc->stuck_timer = 0.0f;
-            npc->state = 4;
+            npc->state = NPC_STATE_IDLE;
             return;
         }
     } else if (!(flags2 & 0x20000) && 0.0f < npc->stuck_timer) {
@@ -57,7 +56,7 @@ void npc_engage_armed(Actor *actor)
     }
     if (!line_of_sight(actor, target, 0, 0)) {
         if (path_step_run(actor, (PathNode *)&npc->move_target, actor->bounding_radius))
-            npc->state = 4;
+            npc->state = NPC_STATE_IDLE;
         return;
     }
     npc->field_290 = 0;
@@ -65,7 +64,7 @@ void npc_engage_armed(Actor *actor)
     if (actor->type == 3 && ((Npc *)target)->target == actor) {
         if (vu0_distance_between(target, actor) < 4.0f) {
             actor_start_clip(actor, 0x8d, 0x12);
-            npc->state = 0x18;
+            npc->state = NPC_STATE_MELEE;
             return;
         }
     }
@@ -74,7 +73,7 @@ void npc_engage_armed(Actor *actor)
     actor_send_message(target, actor, 0x49, (int)&reply, 0);
     if (reply) {
         npc->shoot_row = (NpcShootRow *)npc_type_clip_entry(actor->type, npc_armed_clip_table, actor->anim->group, 0);
-        npc->state = 0x17;
+        npc->state = NPC_STATE_SHOOT;
         return;
     }
     saved = npc->target;

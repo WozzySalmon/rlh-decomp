@@ -1,10 +1,11 @@
 /* npc_remote_input 0x131fb8: drives a character from the stick/button bits of a controller (a remote-controlled
- * character). Returns at once if the free-look camera is on, the character is mid-clip, in state 3, 0xb or 0x12
- * and so on; otherwise it stops it, turns it with actor_turn (state 0x2a when that moves it) or sets the move
- * state from the bits (npc_remote_move_state), sends use messages (bit 0x10000000: broadcast 44, and in state 4 an
- * area message 5; bit 0x80000: broadcast 45), gun messages (0x8f / 0x90 by bit 0x40), and on bit 0x400 for the
- * controlled character lets go of the held item and gives control back. A kind-12 character that was walking or
- * backing and now stands plays its stop sound. */
+ * character). Returns at once if the free-look camera is on, the character is mid-clip, in
+ * NPC_STATE_KNOCKDOWN, NPC_STATE_QUICK_TURN or NPC_STATE_ONE_SHOT and so on; otherwise it stops it,
+ * turns it with actor_turn (NPC_STATE_RUN when that moves it) or sets the move state from the bits
+ * (npc_remote_move_state), sends use messages (bit 0x10000000: broadcast 44, and in NPC_STATE_IDLE an
+ * area message 5; bit 0x80000: broadcast 45), gun messages (0x8f / 0x90 by bit 0x40), and on bit 0x400
+ * for the controlled character lets go of the held item and gives control back. A kind-12 character
+ * that was walking or backing and now stands plays its stop sound. */
 #include "npc.h"
 #include "camera_actor.h"
 #include "screenfx.h"
@@ -22,21 +23,21 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     if (camera_free_look_state != 0)
         return;
     if (stick_frame_side != 0 && player_chase_run(actor)) {
-        if (npc->state == 0x12)
+        if (npc->state == NPC_STATE_ONE_SHOT)
             return;
         if (actor->flags & ACTOR_CLIP_ONCE)
             return;
-        if (npc->state == 13 || npc->state == 14)
+        if (npc->state == NPC_STATE_SCRIPT || npc->state == NPC_STATE_SCRIPT_STEP)
             return;
-        npc->state = 0x2a;
+        npc->state = NPC_STATE_RUN;
         return;
     }
     previous = npc->state;
-    if (previous == 0x12)
+    if (previous == NPC_STATE_ONE_SHOT)
         return;
     if (actor->flags & ACTOR_CLIP_ONCE)
         return;
-    if (previous == 3 || previous == 0xb)
+    if (previous == NPC_STATE_KNOCKDOWN || previous == NPC_STATE_QUICK_TURN)
         return;
     if (actor->flags & 0x200000)
         return;
@@ -44,18 +45,18 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     actor->velocity.x = 0.0f;
     actor->velocity.y = 0.0f;
     actor->velocity.z = 0.0f;
-    npc->state = 4;
+    npc->state = NPC_STATE_IDLE;
     if (actor_turn((Player *)actor, bits)) {
-        npc->state = 0x2a;
+        npc->state = NPC_STATE_RUN;
     } else if (player_fine_move_enabled) {
         npc_remote_move_state(actor, bits);
     } else {
-        npc->state = 4;
+        npc->state = NPC_STATE_IDLE;
     }
 
     if (bits & 0x10000000) {
         use_broadcast(actor, 44);
-        if (npc->state == 4)
+        if (npc->state == NPC_STATE_IDLE)
             actor_send_in_radius(actor, 5, 0, 0, 2.5f);
     } else if (bits & 0x80000) {
         use_broadcast(actor, 45);
@@ -74,7 +75,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
         actor->velocity.y = 0.0f;
         actor->velocity.z = 0.0f;
         pad_pressed &= ~0x20;
-        npc->state = 4;
+        npc->state = NPC_STATE_IDLE;
         weapon = npc->weapon;
         if (weapon != 0 && weapon->type != 0x117) {
             actor_send_message(weapon, actor, MSG_START, 0, 0);
@@ -90,9 +91,10 @@ void npc_remote_input(Actor *actor, unsigned int bits)
         }
     }
 
-    if (actor->type == 12 && npc->state == 4 && (previous == 0x2a || previous == 0x25)) {
+    if (actor->type == 12 && npc->state == NPC_STATE_IDLE
+        && (previous == NPC_STATE_RUN || previous == NPC_STATE_WALK)) {
         actor_sound_stop(npc->voice, 0.4f);
-        actor_play_sound(previous == 0x2a ? 0x112 : 0x114, actor, 0, 0.0f, 0.0f, 0);
+        actor_play_sound(previous == NPC_STATE_RUN ? 0x112 : 0x114, actor, 0, 0.0f, 0.0f, 0);
         npc->voice = -1;
     }
 }

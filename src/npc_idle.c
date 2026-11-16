@@ -1,11 +1,9 @@
 /* npc_idle 0x134848: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's data base
  * is taken once (char *d = ACTOR_DATA(actor)) for the three data-block reads, and the idle clip and the rolled
  * variant share one local).
- * A character's idle step. Not the controlled actor and
- * free to look: look for a target first. Else route to its goal node
- * (state 0x23 under way); in state 4 start the idle clip (mode 0x11) and,
- * at the idle clip's frame 1, maybe play an idle variant once (state 0x12,
- * back to 4). */
+ * A character's idle step. Not the controlled actor and free to look: look for a target first. Else route
+ * to its goal node (NPC_STATE_ROUTE under way); in NPC_STATE_IDLE start the idle clip (mode 0x11) and, at
+ * the idle clip's frame 1, maybe play an idle variant once (NPC_STATE_ONE_SHOT, back to NPC_STATE_IDLE). */
 #include "npc.h"
 
 void npc_idle(Actor *actor)
@@ -20,8 +18,8 @@ void npc_idle(Actor *actor)
     if (looking)
         return;
     if (actor_route_to_node(actor, *(int *)(d + 0x24)))
-        npc->state = 0x23;
-    if (npc->state != 4)
+        npc->state = NPC_STATE_ROUTE;
+    if (npc->state != NPC_STATE_IDLE)
         return;
     npc->patrol_target = 0;
     variant = npc_idle_clip(actor);   /* the idle clip; the one local holds it and the variant (it decides the registers) */
@@ -39,6 +37,6 @@ void npc_idle(Actor *actor)
     if (variant == frame)
         return;
     actor_start_clip(actor, variant, 0x12);
-    npc->state_return = 4;
-    npc->state = 0x12;
+    npc->state_return = NPC_STATE_IDLE;
+    npc->state = NPC_STATE_ONE_SHOT;
 }

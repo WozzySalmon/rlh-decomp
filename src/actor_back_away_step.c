@@ -3,11 +3,11 @@
  * one load into each arm of the attach ternary (a branch-likely with the load in its delay slot), where ours
  * forwards the copied values in registers; the type-31 block is the same statement for statement but laid out
  * differently).
- * * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed ramp, and,
- * for
- * type 31 (inferred), looks along its facing for something behind it (a wall line test, then an actor segment query):
- * if the way is blocked its state (+0x270) becomes 13 and it returns 0; else it plays the backstep clip 43
- * (actor_play_and_back_step at the armour record's +0xc speed) and returns 0. */
+ * * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed
+ * ramp, and, for type 31 (inferred), looks along its facing for something behind it (a wall line test,
+ * then an actor segment query): if the way is blocked its state (+0x270) becomes NPC_STATE_SCRIPT and it
+ * returns 0; else it plays the backstep clip 43 (actor_play_and_back_step at the armour record's +0xc
+ * speed) and returns 0. */
 #include "npc.h"
 #include "path.h"
 #include "collision.h"
@@ -49,7 +49,7 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
         away.z = p1->z - fwd.z;
         me = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         if (collision_line_test(me, &away, &fwd, 0)) {
-            ACTOR_STATE(actor) = 13;
+            ACTOR_STATE(actor) = NPC_STATE_SCRIPT;
             return 0;
         }
         p1 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -65,7 +65,7 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
         query.y = p1->y + half.y + 1.0f;
         query.z = p1->z + half.z;
         if (actor_segment_query(2.0f, actor, &query, &away, &away, 108)) {
-            ACTOR_STATE(actor) = 13;
+            ACTOR_STATE(actor) = NPC_STATE_SCRIPT;
             return 0;
         }
     }
