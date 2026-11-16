@@ -1,15 +1,14 @@
 /* light_make_world_light 0x127d50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
  * matrix copies through a local 8-aligned view (ld/sd pairs), the radius call is one statement reached from the
  * point type past the cone, and the range test is two separate ifs).
- * Makes the RenderWare light of a light
- * actor in its world section (point, spot, soft spot or directional, with
- * its colour, radius and cone), frames it on the actor's matrix and adds it
- * to the section's world. Returns 0 when the light has no loaded section.
- * The matrix goes through a local 8-aligned view because the original copies
- * it with ld/sd pairs (verified: its 8 chunk copies), and the radius call is
- * one statement reached from both the point type and the two spots, which the
- * original does with a jump past the cone (verified: its beq to the radius
- * call's address). */
+ * Makes the RenderWare light of a light actor in its world section (point, spot, soft spot or directional, with
+ * its colour, radius and cone), frames it on the actor's matrix and adds it to the section's world. Returns 0 when
+ * the light has no loaded section.
+ * The matrix goes through a local 8-aligned view because the original copies it with ld/sd pairs (verified: its 8
+ * chunk copies). The radius call is one statement reached from both the point type and the two spots, which the
+ * original does with a jump past the cone (verified: its beq to the radius call's address).
+ * Those two `goto framed` stay for the match: the same skip as a one-pass `do { } while (0)` with `break` leaves
+ * 11 words different, and the `||` spelling of the two tests folds into one range check, 2 words short. */
 #include "light.h"
 
 /* The same 64 bytes, 8-aligned: the original copies them with ld/sd pairs. */
@@ -56,8 +55,9 @@ int light_make_world_light(Actor *actor)
         light_current_colour(&colour, d->colour, d->intensity);
         RpLightSetColor(light, &colour);
         ((RwObject *)light)->flags = 0;
-        /* A point light gets only a radius; the two spots also a cone. The
-         * other types (0x54 and up from 0x58) get neither, hence the jump. */
+        /* A point light gets a radius only; the two spots add a cone on top.
+         * Every other type gets neither, so both tests skip past the radius
+         * call. */
         if (d->type != LIGHT_TYPE_POINT) {
             if (d->type < LIGHT_TYPE_POINT)
                 goto framed;

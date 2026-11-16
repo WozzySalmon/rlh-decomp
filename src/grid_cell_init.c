@@ -1,21 +1,24 @@
 /* grid_cell_init 0x1a9790: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
  * decomp-permuter found (its comment in the code)).
- * Static constructor of one collision grid cell (the port's notes): the member arrays' constructors were emptied and
- * leave only counting loops (a 9-count, then in one pass of an outer count two loops of 3; as anim_clip_statics_init);
- * returns the cell (verified from the words).
- * The cell is kept in a copy and returned through it: the original returns it with the move in jr's delay slot
- * while v0 is a loop counter (verified from the words). The outer test compares with the third loop's counter, which is -1
- * there, as the original does. Its later loops are `goto` loops: the original keeps their -1 inside the loop, as a loop that loop.c never optimised does; a `for` loop's -1 is hoisted (lead, pass 2: the static-init family; why the original's later loops weren't optimised is open, likely the C++ static initialisers these were made from). */
+ * Static constructor of one collision grid cell (the port's notes): the member arrays' constructors were emptied
+ * and leave only counting loops (a 9-count, then in one pass of an outer count two loops of 3; as
+ * anim_clip_statics_init). Returns the cell (verified from the words).
+ * The cell goes in a copy and comes back through it: the original does that move in jr's delay slot while v0 still
+ * holds a counter (verified from the words). The outer test compares against the third loop's counter, which is -1
+ * there, as the original does.
+ * The two `goto` loops stay for the match: a `do` or `for` loop gets loop notes, and loop.c then hoists its -1
+ * into the preheader, where the original loads it inside the loop. The outer loop as a `do` changes 24 words.
+ * The empty `do { } while (0)` in the first loop is not nothing: it makes GCC align the outer loop's head to
+ * 8 bytes, the original's nop in front of its -1. Without it 4 words differ. */
 #include "grid.h"
 
 GridCell *grid_cell_init(GridCell *cell)
 {
     int i, j, k, lim;
-    GridCell *c;
-    c = cell;
+    GridCell *c = cell;
+
     for (i = 8; i != -1; i--) {
-        do { } while (0);   /* nothing, and yet it gives the outer loop the original's 8-byte alignment with its -1
-                               still inside (decomp-permuter, 2026-11-10) */
+        do { } while (0);   /* not nothing: it aligns the outer loop's head to 8 bytes (see above) */
     }
     k = 0;
 outer:
