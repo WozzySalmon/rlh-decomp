@@ -6,7 +6,7 @@
  * are alternatives: one is picked at random per group (groups 7 and up are
  * not played when any entry has flags bit 10, the footstep case). With a
  * nonzero `volume` each descriptor's byte +0x1a is set to it. Afterwards
- * the OR of the descriptors' bytes +0x1e goes to the owner as message 0x33
+ * the OR of the descriptors' footstep codes (+0x1e) goes to the owner as message 0x33
  * (the camera shakes by distance for owner +0x174 == 0x19 and value 3).
  * Written from the disassembly; roles inferred. */
 #include "actor.h"
@@ -20,7 +20,7 @@
 #define DESC_GROUP(e) (((unsigned char *)(e))[0x17])      /* alternative group, 0 plays at once (verified) */
 #define DESC_SOUND(e) (*(unsigned short *)((char *)(e) + 0xc))
 #define DESC_FLAGS(e) (*(unsigned int *)((char *)(e) + 0x14))
-#define DESC_MESSAGE(e) (((unsigned char *)(e))[0x1e])     /* ORed into the owner's message value (verified use; role inferred) */
+#define DESC_FOOTSTEP(e) (((SoundDescriptor *)(e))->footstep_code)   /* ORed into the owner's message 0x33 (verified use) */
 
 static void play_entry(char *e, void *owner, RwV3d *pos, int sound, int flag, float volume, int footstep)
 {
@@ -77,7 +77,7 @@ void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int fram
         } else if (DESC_SOUND(e) != 0) {
             play_entry(e, owner, pos, sound, flag, volume, 1);
         }
-        mask |= DESC_MESSAGE(e);
+        mask |= DESC_FOOTSTEP(e);
         footstep = footstep || ((DESC_FLAGS(e) >> 10) & 1);
     }
     if (footstep && owner != 0) {

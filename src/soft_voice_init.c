@@ -75,7 +75,7 @@ void soft_voice_init(SoundVoice *v)
     U8(v, 0x8a) = 0;
     v->pan = 0;
     U32(v, 0x90) = 0;
-    U32(v, 0x7c) = 0;
+    v->key = 0;
     U32(v, 0x94) = 0;
     v->serial = 0;
     U32(v, 0x9c) = 0;

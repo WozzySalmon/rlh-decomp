@@ -121,7 +121,7 @@ typedef struct SoundVoice {
     struct SoundVoice *prev;     /* +0x70 previous voice in the in-use list (verified: soft_voice_alloc) */
     int active;                  /* +0x74 nonzero while the voice is in use (verified: the handle check) */
     int stream;                  /* +0x78 index into the streams (56 bytes each, at sound_streams) (verified) */
-    int unknown_7c_key;          /* +0x7c the descriptor's key; a descriptor with flag 8 reuses a state-4 voice with the same key and sound (verified: sound_descriptor_volume) */
+    int key;                     /* +0x7c the key of the descriptor it was started from; a descriptor with flag 8 reuses a state-4 voice with the same key and sound (verified: sound_descriptor_volume) */
     unsigned int bits_80;        /* +0x80 (open) */
     unsigned int bits_84;        /* +0x84 bit 27 stream-backed, bits 28-29 kind (== 2: pitch args differ); low half read as a short (verified) */
     unsigned int bits_88;        /* +0x88 bit 1 stereo: voice2 is used too; bit 5 effects send on; bit 9 occluded; bits 24-31 the audible range (verified) */
@@ -166,16 +166,19 @@ extern SoundSystem sound_system AT_ABS(0x521198);
 extern int sound_iop_status AT(0x521204);   /* the same word as sound_system.iop_status (+0x6c), as the original reads it on its own (verified: 0x15f620) */
 extern SoundVoice *sound_voices AT(0x40fb28);        /* sound_voice_count of them (verified) */
 
-/* A stream (0x38 bytes); only the channel ids sound_voice_play uses. */
+/* A stream (0x38 bytes). Its first 0x20 bytes are the channel status record that
+ * sound_voice_query_status fills in (SoundChannelStatus below is the same record). */
 typedef struct SoundStream {
-    char unknown_00[0x12];
+    char unknown_00[0x11];
+    unsigned char busy;          /* +0x11 1 unless the channel's state is 0 or 3 (SoundChannelStatus.busy); sound_stream_open wants it 0 (verified) */
     unsigned char byte_12;       /* +0x12 cleared when the stream is claimed (verified; role open) */
     char unknown_13[0x0d];
     unsigned int flags;          /* +0x20 bit 0 claimed; (flags & 7) == 0 free, (flags & 3) == 2 the kind stream_channel_alloc prefers (verified) */
     int channel;                 /* +0x24 first stream channel (verified) */
     int channel2;                /* +0x28 second channel of a stereo stream (verified) */
     unsigned int buffer_base;    /* +0x2c where the second channel's data starts in the channel's buffer (inferred: sound_voice_start) */
-    char unknown_30[0x08];
+    char spu_address[0x04];      /* +0x30 the address sound_stream_open stores as a word and gives sndcmd_set_stream_spu_address (verified) */
+    char length[0x04];           /* +0x34 the stream's length in bytes, sectors << 11; also the size registered for the file (verified: sound_stream_open) */
 } SoundStream;
 extern SoundStream *sound_streams AT(0x411454);
 
@@ -226,8 +229,8 @@ int sndcmd_stream_key_on(int channel);               /* 0x15bd30 */
 typedef struct ActiveSound {
     int handle;                  /* +0x00 the sound handle (verified: reap, stop_matching) */
     int owner;                   /* +0x04 owner key; a track serial for actor sounds (verified: stop_matching compares it) */
-    char unknown_08[0x02];
-    unsigned short category;     /* +0x0a what stop_matching/clip_event_sound match (0x265 = any) (verified) */
+    char key_low[0x02];          /* +0x08 the low half of the descriptor's key word; the high half is category (verified: sound_play_descriptor compares the word with the descriptor's key) */
+    unsigned short category;     /* +0x0a what stop_matching/clip_event_sound match (0x265 = any); the key word's high half (verified) */
     int group;                   /* +0x0c the group index into sound_groups (verified: sound_slot_unlink) */
     struct ActiveSound *next;    /* +0x10 next in the group (verified) */
     struct ActiveSound *prev;    /* +0x14 previous in the group (verified) */
@@ -280,7 +283,8 @@ typedef struct SoundDescriptor {
     unsigned char pan;           /* +0x1b the pan, -64..64 in 128ths of the way (verified) */
     signed char pan_spread;      /* +0x1c subtracted from the random pan to give the second pan (verified) */
     signed char pan_random;      /* +0x1d the pan varies by up to this much each way (verified) */
-    char unknown_1e[2];
+    unsigned char footstep_code; /* +0x1e footstep code: the frame's codes are ORed and sent to the owner as message 0x33 (verified: sound_track_frame) */
+    char unknown_1f;
 } SoundDescriptor;
 int sound_play_descriptor(SoundDescriptor *descriptor, int a1, RwV3d *position, int owner);   /* 0x155858: the handle, 0 if refused; a1 goes to sound_play (open) */
 void sound_slot_link(ActiveSound *s, int group);     /* 0x1557a8 */

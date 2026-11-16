@@ -31,7 +31,7 @@ int sound_descriptor_volume(void *descriptor, int user)
         SoundVoice *c;
 
         for (c = sound_voice_list; c != 0; c = c->next) {
-            if (c->unknown_7c_key != d->key)
+            if (c->key != d->key)
                 continue;
             if ((short)c->bits_84 != (int)(unsigned short)d->sound)
                 continue;
@@ -74,7 +74,7 @@ int sound_descriptor_volume(void *descriptor, int user)
     v->bits_84 = b84;
     v->bits_88 = b88;
 
-    v->unknown_7c_key = d->key;
+    v->key = d->key;
     *((unsigned char *)&v->bits_88 + 3) = d->range;
     if (d->delay_random != 0)
         *((unsigned char *)&v->bits_88 + 2) = (unsigned char)(rand() % d->delay_random);
