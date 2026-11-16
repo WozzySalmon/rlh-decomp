@@ -15,6 +15,6 @@ void shadow_camera_create(void)
     rw_object_set_frame(shadow_state.camera, RwFrameCreate());
     colour = *(ClearColourBytes *)shadow_clear_colour;
     shadow_state.camera->raster = shadow_state.target_a;
-    *(int *)((char *)shadow_state.camera + 100) = 0;
+    *(int *)((char *)shadow_state.camera + 0x64) = 0;   /* RwCamera.unknown_64: no z-buffer */
     RwCameraSetProjection(shadow_state.camera, 2);
 }

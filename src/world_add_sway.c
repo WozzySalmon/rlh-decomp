@@ -22,7 +22,7 @@ void world_add_sway(Actor *actor)
     if (sway) {
         if (actor->update != sway_update_actor) {
             sway->hook = actor->update;
-            *(void (**)(Actor *))((char *)actor + 0xbc) = sway_update_actor;   /* Actor.update */
+            *(void (**)(Actor *))((char *)actor + 0xbc) = sway_update_actor;   /* Actor.update: through a cast, the field form moves the load */
             sway->tick = 0;
         }
         return;
@@ -66,7 +66,7 @@ void world_add_sway(Actor *actor)
     skin = model_find_skin(actor->anim->clump);
     atomic = model_first_atomic(actor->anim->clump);
     if (skin || atomic) {
-        char *geometry = *(char **)(atomic + 0x18);
+        char *geometry = ATOMIC_GEOMETRY(atomic);
         int count = *(int *)(geometry + 0x14);
 
         sway_build_spline(count, *(RwV3d **)(*(char **)(geometry + 0x68) + 0x14), &sway->weld);

@@ -41,7 +41,7 @@ int swarm_launch(Actor *actor)
     int turned = 1;
     float limit;
 
-    if (*(int *)((char *)actor->anim + 16) != 84)
+    if (actor->anim->clip != 84)
         actor_start_clip(actor, 84, 1);
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     cur.x = p->x;

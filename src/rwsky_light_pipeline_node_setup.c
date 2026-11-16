@@ -53,9 +53,9 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     material->pipeline = *(void **)((char *)*(void **)instance + 0x18);
     instance->flags = 0x7fff8;
     if (atomic->frame != 0)
-        RwMatrixMultiply(*matrix_out, (RwMatrix *)atomic->frame, (RwMatrix *)(render_camera + 0x20));
+        RwMatrixMultiply(*matrix_out, (RwMatrix *)atomic->frame, &((RwCamera *)render_camera)->view_matrix);
     else
-        *matrix_out = (RwMatrix *)(render_camera + 0x20);
+        *matrix_out = &((RwCamera *)render_camera)->view_matrix;
     flags = *(unsigned int *)atomic;
     visible = (flags & 4) != 0 ? 2 : 1;
     flags = *(unsigned int *)instance->mesh;

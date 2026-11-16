@@ -21,7 +21,7 @@ void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colou
     c = (const unsigned char *)&default_colour;
     if (colour)
         c = colour;
-    rhw = 1.0f / *(float *)((char *)game_view + 0x80);
+    rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
     v = &screen_line_vertices[0];
     v->x = (float)x0;
     v->y = (float)y0;

@@ -18,8 +18,8 @@
 
 #define DESC_SIZE 0x20
 #define DESC_GROUP(e) (((unsigned char *)(e))[0x17])      /* alternative group, 0 plays at once (verified) */
-#define DESC_SOUND(e) (*(unsigned short *)((char *)(e) + 0xc))
-#define DESC_FLAGS(e) (*(unsigned int *)((char *)(e) + 0x14))
+#define DESC_SOUND(e) (*(unsigned short *)&((SoundDescriptor *)(e))->sound)   /* unsigned: the original loads it with lhu (verified) */
+#define DESC_FLAGS(e) (((SoundDescriptor *)(e))->flags)
 #define DESC_FOOTSTEP(e) (((SoundDescriptor *)(e))->footstep_code)   /* ORed into the owner's message 0x33 (verified use) */
 
 static void play_entry(char *e, void *owner, RwV3d *pos, int sound, int flag, float volume, int footstep)

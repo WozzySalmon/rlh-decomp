@@ -6,7 +6,7 @@
  * is 0), +0x38 the owner actor, found by shield_update. Message 10 (damage; data[1] is the damage type): with no strength left it
  * passes the message on to the owner (called with four arguments: the original sets no fifth, a cast here); otherwise, when the
  * type counts (shield_type_counts) and an owner exists, it takes 1 strength and flashes the shield at the hit: the direction
- * from the owner to the sender, 2.0 long, raised by half the owner's float at +0x144, taken into the owner's local space through
+ * from the owner to the sender, 2.0 long, raised by half the owner's height (actor +0x144), taken into the owner's local space through
  * the inverse of its matrix, handed to shield_flash. Message 33 (a recharge of data points) adds to the strength up to the
  * maximum and answers the sender with message 34, or 35 when it was already full. Message 114 answers a query in *data:
  * 0 -> strength < 1 (used up), 1 -> the +0x34 float <= 0, 7 -> strength < maximum; any other query is refused (0). Messages
@@ -67,7 +67,7 @@ int shield_message(Actor *self, Actor *sender, int message, void *data, void *re
             dir.z *= shield_hit_distance;
             tmp = dir;
             vec = tmp;
-            vec.y += *(float *)((char *)owner + 324) * 0.5f;
+            vec.y += owner->height * 0.5f;
             frame_copy_matrix(&world, owner->attach ? path_point_position(owner->attach) : (RwMatrix *)&owner->right);
             RwMatrixInvert(&inverse, &world);
             RwV3dTransformVectors(&vec, &vec, 1, &inverse);

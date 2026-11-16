@@ -21,7 +21,7 @@ int model_is_helper_atomic(void *atomic, RwBBox *out)
 
     if (!geometry)
         return 0;
-    materials = *(unsigned char ***)((char *)geometry + 0x20);
+    materials = ((RpGeometry *)geometry)->materials;
     material = *materials;
     if (material) {
         unsigned char *colour = material + 4;   /* RwRGBA: red, green, blue, alpha (verified offsets) */

@@ -4,11 +4,11 @@
  * 64), loading the 255.0 constant after vertex 0's stores; the vertex x fields are stored absolutely (lui +
  * offset) and the others through the pointer in the original, and ours folds both to the pointer; about 8 variants
  * tried (declaration order, a base pointer variable, store order)).
- * Fills the four vertices of the blur's full-screen quad (motion_blur_quad) for the sub-raster rect (x, y, width, height): corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera's near plane (+0x80) and its inverse; texture coordinates u, v = (corner + 0.5) / raster size, a half-texel offset (0.5 / size at the origin side); colour 255.0 each channel (verified from the words, field roles inferred). The raster's width and height convert as unsigned (verified: the bltz fix-ups). */
+ * Fills the four vertices of the blur's full-screen quad (motion_blur_quad) for the sub-raster rect (x, y, width, height): corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera's near plane, RwCamera.near_plane, and its inverse; texture coordinates u, v = (corner + 0.5) / raster size, a half-texel offset (0.5 / size at the origin side); colour 255.0 each channel (verified from the words, field roles inferred). The raster's width and height convert as unsigned (verified: the bltz fix-ups). */
 #include "screenfx.h"
 #include "renderware.h"
 
-#define VIEW_NEAR(view) (*(float *)((char *)(view) + 0x80))
+#define VIEW_NEAR(view) (((RwCamera *)(view))->near_plane)
 
 void motion_blur_build_quad(void *view, const int *rect)
 {

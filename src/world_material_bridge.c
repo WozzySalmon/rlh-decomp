@@ -88,7 +88,7 @@ int world_material_bridge(void *instance_arg)
         draw_last_raster = texture;
         draw_state_a = 0;
         if (texture != 0) {
-            mode = *(unsigned char *)((char *)texture + 0x23) & 0xf;
+            mode = ((RwRasterInfo *)texture)->format_high & 0xf;
             draw_state_a = (mode == 1) | (mode == 5);
             draw_state_bits |= 0x10;
             rw_sky2_texcache_select_raster(texture, 0);

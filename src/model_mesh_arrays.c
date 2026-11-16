@@ -40,6 +40,6 @@ int model_mesh_arrays(void *clump, void **geometry_out, int *vertex_count, void 
     if (tex_coords)
         *tex_coords = *(void **)((char *)geometry + 0x34);
     if (matrix)
-        *matrix = (char *)ATOMIC_FRAME(atomic) + 0x10;
+        *matrix = &((RwFrame *)ATOMIC_FRAME(atomic))->modelling;
     return 1;
 }

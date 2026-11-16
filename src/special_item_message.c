@@ -20,14 +20,14 @@ int special_item_message(Actor *actor, Actor *sender, int message, int data, voi
     if ((unsigned int)(type - 0x118) < 5) {
         if (message == MSG_TAKE_ITEM) {
             int holder;
-            unsigned int *attach = actor->attach;
+            Attach *attach = actor->attach;
 
             if (!attach)
                 holder = 0;
-            else if (*attach & 4)
-                holder = 0;
+            else if (attach->flags & ATTACH_FOLLOW)
+                holder = 0;             /* ATTACH_FOLLOW: its own matrix is the world one, so it has no holder */
             else
-                holder = attach[4];
+                holder = (int)attach->parent;
             if (!holder) {
                 Actor *template;
 

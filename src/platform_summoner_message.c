@@ -17,7 +17,7 @@ int platform_summoner_message(Actor *actor, Actor *sender, int message, int data
 
     switch (message) {
     case 0x2c:
-        if (!sender || *(short *)((char *)sender + 0x26c) <= 0 || d->enabled == 0)
+        if (!sender || ACTOR_HEALTH(sender) <= 0 || d->enabled == 0)
             break;
         call = 0;
         p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;

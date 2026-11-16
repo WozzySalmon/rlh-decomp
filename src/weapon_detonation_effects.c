@@ -73,7 +73,7 @@ void weapon_detonation_effects(Actor *actor)
     F.data.class_mask = 15;
     *(int *)&F.data.ramp_up[0] = 0;
     F.data.duration = 4.0f;
-    owner = actor->attach ? *(int *)((char *)actor->attach + 0x10) : 0;
+    owner = actor->attach ? (int)((Attach *)actor->attach)->parent : 0;
 
     actor_create(0x35, 0, &F.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right,
                  &F.data, owner, 0);

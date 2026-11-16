@@ -39,7 +39,7 @@ int platform_message(Actor *actor, Actor *sender, int message, int data, void *r
     case 0x2c:
         if (d->enabled == 0 || d->moving != 0 || !sender)
             return 1;
-        if (*(short *)((char *)sender + 0x26c) <= 0)
+        if (ACTOR_HEALTH(sender) <= 0)
             return 1;
         has_panel = platform_panel_position(actor, &panel);
         message = message != 0x2d;

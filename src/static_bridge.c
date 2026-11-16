@@ -114,7 +114,7 @@ int static_bridge(void *arg)
         draw_state_bits &= ~0x40ULL;
     gs_word = &draw_gs_quad[1];
     *gs_word &= 0xfc007fff;
-    *gs_word |= (((unsigned int)draw_state_bits | instance[0x29]) & 0x7ff) << 15;
+    *gs_word |= (((unsigned int)draw_state_bits | ((ModelInstance *)instance)->draw_type) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
     /* the material's colours: the four bytes at +0x44, the last at the alpha scale 0.00197 (verified: the mul.s
      * constants, and 255.00002 for the instance's colour below) */
@@ -129,10 +129,10 @@ int static_bridge(void *arg)
     quad.f[0] = shades[0] * 255.00002f;
     quad.f[1] = shades[1] * 255.00002f;
     quad.f[2] = shades[2] * 255.00002f;
-    quad.f[3] = *(float *)((char *)instance + 0x1c);
+    quad.f[3] = ((ModelInstance *)instance)->scale;
     PUSH_QUAD(&quad);
     PUSH_HI(0x6c0303fd01000404ULL);
-    mode = *(unsigned char *)((char *)instance + 0x28) & 7;
+    mode = ((ModelInstance *)instance)->draw_flags & 7;
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
@@ -147,7 +147,7 @@ int static_bridge(void *arg)
     if (draw_mode == 3)
         draw_word_a = 32;
     PUSH_PAIR(mode, ((u64)draw_word_b << 32) | draw_word_a);
-    flags = *(unsigned char *)((char *)instance + 0x28);
+    flags = ((ModelInstance *)instance)->draw_flags;
     bits = (flags & 0x10) | (flags & 0x08);
     instance[0x2b] = bits >> 2 | (flags & 0x20) >> 5;
     shared = *(char **)((char *)instance + 4);

@@ -222,7 +222,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                     break;
                 case 25:
                     NEED_ACTOR(3);
-                    *(int *)((char *)e0->anim + 0x48) = act[4];
+                    *(int *)&e0->anim->rate = act[4];   /* the rate word set from an integer argument */
                     break;
                 case 26:
                     NEED_ACTOR(3);
@@ -639,11 +639,11 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                 case 89:
                     if (act[3] == 0) {
                         menu_wait_cinematic = 0;
-                        *(int *)(*(int *)automap_show() + 0x40) = 3;
+                        MENU_VIEW()->page = 3;
                         screen_pop_to_game();
                     } else {
                         menu_wait_cinematic = 1;
-                        *(int *)(*(int *)automap_show() + 0x40) = 0;
+                        MENU_VIEW()->page = 0;
                         screen_push_enter(9, 1);
                         game_sub_mode = 0;
                     }

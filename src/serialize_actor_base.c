@@ -22,7 +22,7 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode)
     p += serialize_u32(&flags[1], p, mode);
     actor->flags = (actor->flags & 0xf2f03742) | flags[0];
     actor->flags2 = (actor->flags2 & 0xfdfed680) | flags[1];
-    p += serialize_u32((char *)actor + 0x16c, p, mode);   /* the world section */
+    p += serialize_u32((char *)&ACTOR_WORLD_SECTION(actor), p, mode);   /* the world section */
 
     if (actor->attach)
         m = *(RwMatrix *)path_point_position(actor->attach);
@@ -43,8 +43,8 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode)
     body_sync_to_actor(actor);
     actor_grid_move(&actor_grid, actor);
 
-    health = *(short *)((char *)actor + 0x26c);
+    health = ACTOR_HEALTH(actor);
     p += serialize_u32(&health, p, mode);
-    *(short *)((char *)actor + 0x26c) = health;
+    ACTOR_HEALTH(actor) = health;
     return p - buffer;
 }

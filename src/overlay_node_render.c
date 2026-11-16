@@ -20,8 +20,8 @@
  * are four float stores here, the same 16 bytes of the packet.
  * The 128-bit words are built with a pcpyld macro where the original uses one (GCC has no operator that joins two
  * 64-bit halves, as gs_push_alpha_1 does).
- * The overlay record (overlay_source, an OverlayFlashes): overlay.h names its head (a and colour), so only the float
- * at +0xb8 is read by offset here (shield.h names that word through SHIELD_EFFECT_B).
+ * The overlay record is an OverlayFlashes: overlay.h names its head (a and colour) and shield.h names the float at
+ * +0xb8, the second float argument the effect was given (SHIELD_EFFECT_B).
  * The prototype: include/overlay.h's `void overlay_node_render(void)` is wrong twice: the original takes the
  * instance record in a0 (daddu s4,a0,zero at the top) and returns 1 (addiu v0,zero,1 before jr ra, both verified).
  * This version is the proposal (build/pass2/w15/proposal/); src/overlay_node_render.c keeps the header's
@@ -32,6 +32,7 @@
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
+#include "shield.h"
 #include "bolt.h"
 #include "shadow.h"
 #include "system.h"
@@ -128,7 +129,7 @@ int overlay_node_render(ModelInstance *instance)
     PUSH_QUAD(&head.q);
     head.w[0] = 0;
     head.w[1] = 0;
-    head.f[2] = *(float *)((char *)source + 0xb8);
+    head.f[2] = SHIELD_EFFECT_B(source);
     head.f[3] = source->a;
     PUSH_QUAD(&head.q);
     PUSH_QUAD((BoltQuad *)&m.right);

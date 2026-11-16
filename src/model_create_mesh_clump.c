@@ -28,7 +28,7 @@ typedef struct MeshVertex16 { float x, y, z, w; } MeshVertex16;   /* a position:
 #define GEOMETRY_TRIANGLES(g) (*(char **)((char *)(g) + 0x2c))     /* +0x2c, 8 bytes each */
 #define GEOMETRY_UVS(g)      (*(float **)((char *)(g) + 0x34))     /* +0x34 first texture coordinate set */
 #define GEOMETRY_PRELIT(g)   (*(unsigned char **)((char *)(g) + 0x30))   /* +0x30 */
-#define GEOMETRY_MATERIALS(g) (*(void ***)((char *)(g) + 0x20))   /* +0x20: the material list; item 0 is the material (verified: lw 0(v1) then the texture at 0 and the surface at 12 of it, +0x9c) */
+#define GEOMETRY_MATERIALS(g) (((RpGeometry *)(g))->materials)   /* the material list; item 0 is the material (verified: lw 0(v1) then the texture at 0 and the surface at 12 of it, +0x9c) */
 #define MORPH_VERTICES(m)    (*(RwV3d **)((char *)(m) + 0x14))     /* +0x14 */
 #define MORPH_NORMALS(m)     (*(RwV3d **)((char *)(m) + 0x18))     /* +0x18 */
 #define MORPH_SPHERE(m)      (*(MeshSphere *)((char *)(m) + 0x04)) /* +0x04 */

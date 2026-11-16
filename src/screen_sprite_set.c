@@ -24,9 +24,9 @@ void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float
     rect[3] = y1 - y0;
     rect[2] = x1 - x0;
     raster = *(char **)bitmap_slots[slot];
-    half_v = 0.5f / (float)*(int *)(raster + 0x10);
-    half_u = 0.5f / (float)*(int *)(raster + 0x0c);
-    rhw = 1.0f / *(float *)((char *)game_view + 0x80);
+    half_v = 0.5f / (float)((RwRasterInfo *)raster)->height;
+    half_u = 0.5f / (float)((RwRasterInfo *)raster)->width;
+    rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
     q = &screen_sprite_vertices[0];
     screen_sprite_vertices[0].position.x = (float)rect[0];
     q->position.y = (float)(rect[1] + rect[3]);
