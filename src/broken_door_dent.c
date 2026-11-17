@@ -1,4 +1,6 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 447 words differ, ours 492 words, original 504; the dent loops' pointer walks are 6 words short of the original's (it materialises 12 in a register and steps the face-1 pointer by (12<<3)+12), and the two dent loops' register allocation differs).
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 424 words differ, ours 492 words, original 504;
+ * the dent-loop base is held in one register and the y loop reloads the face-1 base from 80(sp); the
+ * saved-register allocation and the x preheader stride 12 remain).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
@@ -7,9 +9,7 @@
  * columns either side), down above the cell's row and up below it, and the x of the columns by the same amounts
  * along the row (the "after the cell" test compares the column index with row + 1: as the original does). Then the
  * normals are rebuilt as iris_door_deform does, but with the z edge components times 3 and the first face's
- * normals subtracted, the second's added; each is normalised on VU0. The normals loop names the triangle's three
- * vertices once (i0/i1/i2), which is how the original shares the three index-times-12 products between the face
- * normal and the three normal writes; without the names that loop was 39 words longer. */
+ * normals subtracted, the second's added; each is normalised on VU0. */
 #include "broken_door.h"
 #include "model.h"
 #include "camera_actor.h"
@@ -39,7 +39,7 @@ static inline void unit_vector(RwV3d *v)
         : : "r"(v) : "memory");
 }
 
-#define VERT(face, row, col) vertices[(face) * DOOR_FACE + (row) * DOOR_COLUMNS + (col)]
+#define VERT(face, row, col) vtx[(face) * DOOR_FACE + (row) * DOOR_COLUMNS + (col)]
 
 void broken_door_dent(Actor *actor, float depth)
 {
@@ -63,30 +63,34 @@ void broken_door_dent(Actor *actor, float depth)
     model_mesh_arrays(actor->anim->clump, &geometry, &vertex_count, (void **)&vertices, (void **)&normals,
                       &triangle_count, (void **)&triangles, 0, 0, 1);
     RpGeometryLock(geometry, 6);
-    grid = (RwV3d (*)[DOOR_COLUMNS])vertices;
+    {
+    /* nudge: keep one dent-loop base register so the y loop reloads the face-1 base from its out-parameter slot */
+    register RwV3d *vtx asm("$14");
+    vtx = vertices;
+    grid = (RwV3d (*)[DOOR_COLUMNS])vtx;
 
     idx0 = row * DOOR_COLUMNS + col;
     idx1 = idx0 + DOOR_FACE;
     d34 = depth * 0.75f;
     d12 = depth * 0.5f;
-    vertices[idx0].z += depth;
-    vertices[idx0 + 1].z += d34;
-    vertices[idx0 - 1].z += d34;
-    vertices[idx0 + 9].z += d34;
-    vertices[idx0 - 9].z += d34;
-    vertices[idx0 + 10].z += d12;
-    vertices[idx0 - 8].z += d12;
-    vertices[idx0 + 8].z += d12;
-    vertices[idx0 - 10].z += d12;
-    vertices[idx1].z += depth;
-    vertices[idx1 + 1].z += d34;
-    vertices[idx1 - 1].z += d34;
-    vertices[idx1 + 9].z += d34;
-    vertices[idx1 - 9].z += d34;
-    vertices[idx1 + 10].z += d12;
-    vertices[idx1 - 8].z += d12;
-    vertices[idx1 + 8].z += d12;
-    vertices[idx1 - 10].z += d12;
+    vtx[idx0].z += depth;
+    vtx[idx0 + 1].z += d34;
+    vtx[idx0 - 1].z += d34;
+    vtx[idx0 + 9].z += d34;
+    vtx[idx0 - 9].z += d34;
+    vtx[idx0 + 10].z += d12;
+    vtx[idx0 - 8].z += d12;
+    vtx[idx0 + 8].z += d12;
+    vtx[idx0 - 10].z += d12;
+    vtx[idx1].z += depth;
+    vtx[idx1 + 1].z += d34;
+    vtx[idx1 - 1].z += d34;
+    vtx[idx1 + 9].z += d34;
+    vtx[idx1 - 9].z += d34;
+    vtx[idx1 + 10].z += d12;
+    vtx[idx1 - 8].z += d12;
+    vtx[idx1 + 8].z += d12;
+    vtx[idx1 - 10].z += d12;
     for (r = 0; r < DOOR_ROWS; r++) {
         j = r * DOOR_COLUMNS + col;
         k = j + DOOR_FACE;
@@ -117,47 +121,39 @@ void broken_door_dent(Actor *actor, float depth)
             d10 = depth / 10.0f;
             d15 = depth / 15.0f;
             grid[row][c].x -= d10;
-            vertices[k].x -= d10;
+            vtx[k].x -= d10;
             grid[row - 1][c].x -= d15;
-            vertices[k - DOOR_COLUMNS].x -= d15;
+            vtx[k - DOOR_COLUMNS].x -= d15;
             grid[row + 1][c].x -= d15;
-            vertices[k + DOOR_COLUMNS].x -= d15;
+            vtx[k + DOOR_COLUMNS].x -= d15;
         } else if (c >= row + 1) {
             d10 = depth / 10.0f;
             d15 = depth / 15.0f;
             grid[row][c].x += d10;
-            vertices[k].x += d10;
+            vtx[k].x += d10;
             grid[row - 1][c].x += d15;
-            vertices[k - DOOR_COLUMNS].x += d15;
+            vtx[k - DOOR_COLUMNS].x += d15;
             grid[row + 1][c].x += d15;
-            vertices[k + DOOR_COLUMNS].x += d15;
+            vtx[k + DOOR_COLUMNS].x += d15;
         }
+    }
     }
     memset(normals, 0, vertex_count * sizeof(RwV3d));
     for (i = 0; i < triangle_count; i++) {
         int i0 = triangles[i][0];
         int i1 = triangles[i][1];
         int i2 = triangles[i][2];
-        RwV3d *a = &vertices[i0];
-        RwV3d *b = &vertices[i1];
-        RwV3d *cc = &vertices[i2];
-        float e1x = b->x - a->x, e1y = b->y - a->y, e1z = (b->z - a->z) * 3.0f;
-        float e2x = cc->x - a->x, e2y = cc->y - a->y, e2z = (cc->z - a->z) * 3.0f;
+        float e1x = vertices[i1].x - vertices[i0].x;
+        float e1y = vertices[i1].y - vertices[i0].y;
+        float e1z = (vertices[i1].z - vertices[i0].z) * 3.0f;
+        float e2x = vertices[i2].x - vertices[i0].x;
+        float e2y = vertices[i2].y - vertices[i0].y;
+        float e2z = (vertices[i2].z - vertices[i0].z) * 3.0f;
 
         n.x = e1y * e2z - e2y * e1z;
         n.y = e1z * e2x - e2z * e1x;
         n.z = e1x * e2y - e2x * e1y;
-        if (i0 < DOOR_FACE) {
-            normals[i0].x -= n.x;
-            normals[i0].y -= n.y;
-            normals[i0].z -= n.z;
-            normals[i1].x -= n.x;
-            normals[i1].y -= n.y;
-            normals[i1].z -= n.z;
-            normals[i2].x -= n.x;
-            normals[i2].y -= n.y;
-            normals[i2].z -= n.z;
-        } else {
+        if (DOOR_FACE <= i0) {
             normals[i0].x += n.x;
             normals[i0].y += n.y;
             normals[i0].z += n.z;
@@ -167,16 +163,31 @@ void broken_door_dent(Actor *actor, float depth)
             normals[i2].x += n.x;
             normals[i2].y += n.y;
             normals[i2].z += n.z;
+        } else {
+            normals[i0].x -= n.x;
+            normals[i0].y -= n.y;
+            normals[i0].z -= n.z;
+            normals[i1].x -= n.x;
+            normals[i1].y -= n.y;
+            normals[i1].z -= n.z;
+            normals[i2].x -= n.x;
+            normals[i2].y -= n.y;
+            normals[i2].z -= n.z;
         }
     }
-    for (i = 0; i < vertex_count; i++) {
-        n.x = normals[i].x;
-        n.y = normals[i].y;
-        n.z = normals[i].z;
-        unit_vector(&n);
-        normals[i].x = n.x;
-        normals[i].y = n.y;
-        normals[i].z = n.z;
+    {
+        RwV3d *v = normals;
+        int count = vertex_count;
+
+        for (i = 0; i < count; i++) {
+            n.x = v[i].x;
+            n.y = v[i].y;
+            n.z = v[i].z;
+            unit_vector(&n);
+            v[i].x = n.x;
+            v[i].y = n.y;
+            v[i].z = n.z;
+        }
     }
     rw_frame_get_root_dirty_flags(*(void **)((char *)model_find_geometry(actor->anim->clump) + 4));
     RpGeometryUnlock(geometry);
