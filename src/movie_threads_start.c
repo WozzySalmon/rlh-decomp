@@ -1,4 +1,4 @@
-/* movie_threads_start 0x159000: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 156 words, original 156; the first thread's block only: ours interleaves the two la pairs (lui entry, lui gp, addiu entry, addiu gp) where the original groups them, puts move a0,sp before the entry store instead of after it, and builds movie_file's lui one slot early: the same 156 words and registers, order only).
+/* movie_threads_start 0x159000: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the idle entry address is split into a local with an identity asm ("=r"(entry) : "0"(entry)) between the address build and the param.entry store).
  * Starts the movie playback of the file `name` (verified: disassembly): clears the vsync handler's words, enables the
  * DMAC and clears its channel 2 flag, initialises the file ring, the MPEG library and decoder state (with the buffers
  * movie_alloc_buffers made), the soundtrack stream and the video decoder (and the audio one when the movie has a
@@ -19,6 +19,7 @@ void movie_threads_start(const char *name)
 {
     ThreadParam param;
     int thread;
+    void *entry;
 
     movie_vsync_enabled = 0;
     movie_vsync_count = 0;
@@ -38,7 +39,9 @@ void movie_threads_start(const char *name)
     movie_frame_queue_init(&movie_frame_queue, (char *)((movie_frame_images & 0x0fffffff) | 0x20000000),
                            (MovieFrameRecord *)movie_frame_records, 2);
     param.stack = (void *)movie_idle_stack;
-    param.entry = movie_idle_thread_entry;
+    entry = movie_idle_thread_entry;
+    asm("" : "=r"(entry) : "0"(entry)); /* nudge: separate the two address builds so the entry's lui/addiu pair stays together and precedes the gp pair */
+    param.entry = entry;
     param.stack_size = 2048;
     param.init_priority = 1;
     param.gp = game_gp;
