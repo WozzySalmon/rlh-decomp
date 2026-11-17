@@ -1,6 +1,7 @@
-/* paths_load 0x1cb780: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 78 words, original 78; from batch
- * r1660: the three relocation loops are written out with gotos, register pins and empty asms that give the
- * original's order and registers; the head's block-word loads and table set-up are what is left).
+/* paths_load 0x1cb780: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a memory fence in the head
+ * puts the table-2 and table-0 conditionals in the original order; tying the table-0 pointer copy both before that
+ * fence and just before the first loop, and tying each guard's table pointer with the loop table as an input,
+ * gives the original's a3-based guards and daddu t1 copy).
  * The level's paths block (three offsets: tables 0, 1 and 2) is relocated: each offset becomes a pointer (base
  * added, zero kept), the pointers are stored (table 2 is path_nodes) and every table's entries (a count, then that
  * many offsets) become pointers likewise (verified from the words; the first two tables have no other user, roles
@@ -49,15 +50,18 @@ void paths_load(int paths, int count, void *base)
         asm("" : "=r"(table2) : "0"(table2));
         table1 = b1 ? (PathOffsetTable *)(b1 + bse) : 0;
         p0 = b0 ? (PathOffsetTable *)(b0 + bse) : 0;
+        asm("" : "=r"(table0) : "0"(p0)); /* nudge */
+        asm volatile("" ::: "memory"); /* nudge */
     }
     path_table_0 = p0;
-    asm("" : "=r"(table0) : "0"(p0));
     path_nodes = (PathNodeTable *)table2;
     path_table_1 = table1;
 
+    asm("" : "=r"(table0) : "0"(table0)); /* nudge */
     t = table0;
     if (t == 0) goto second;
     i = 0;
+    asm("" : "=r"(t) : "0"(t), "r"(table0)); /* nudge: guard reads the loop table register */
     if (t->count == 0) goto second;
     do { } while (0);
 next0:
@@ -81,6 +85,7 @@ second:
     t = table1;
     if (t == 0) goto third;
     i = 0;
+    asm("" : "=r"(t) : "0"(t), "r"(table1)); /* nudge: guard reads the loop table register */
     if (t->count == 0) goto third;
     do { } while (0);
 next1:
@@ -104,6 +109,7 @@ third:
     t = table2;
     if (t == 0) return;
     i = 0;
+    asm("" : "=r"(t) : "0"(t), "r"(table2)); /* nudge: guard reads the loop table register */
     if (t->count == 0) return;
     do { } while (0);
 next2:
