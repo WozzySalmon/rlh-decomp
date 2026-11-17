@@ -1,4 +1,5 @@
-/* screen_line_draw 0x1d0b88: draws one screen-space line between (x0, y0) and (x1, y1) with the caller's 4-byte
+/* screen_line_draw 0x1d0b88: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour pointer pinned to s0 (the allocator ranks the second vertex's pointer above it), and the original's two do/while(0) blocks, which 8-align the labels after them).
+ * Draws one screen-space line between (x0, y0) and (x1, y1) with the caller's 4-byte
  * colour, or the default line colour from 0x410668 when the caller passes none. Its two immediate-mode vertices take
  * the near screen depth and 1/near of game_view as reciprocal depth, and the colour's four bytes become 0..255
  * floats; the render states around the draw are set so the line is flat, unlit, unfogged and unblended (verified
@@ -10,7 +11,8 @@
 void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colour)
 {
     RwRGBA default_colour;
-    const unsigned char *c;
+    register const unsigned char *c asm("$16");   /* nudge: the original keeps the colour pointer in s0 and the
+                                                   * second vertex's pointer in s1 (the allocator ranks w above c) */
     RwIm2DVertex *v;
     RwIm2DVertex *w;
     float rhw;
@@ -30,23 +32,29 @@ void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colou
     v->colour[1] = c[1];
     v->colour[2] = c[2];
     v->colour[3] = c[3];
-    v->rhw = rhw;
-    w = v + 1;
-    w->x = (float)x1;
-    w->y = (float)y1;
-    w->z = RwIm2DGetNearScreenZ();
-    w->colour[0] = c[0];
-    w->colour[1] = c[1];
-    w->colour[2] = c[2];
-    w->colour[3] = c[3];
-    w->rhw = rhw;
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
-    RwIm2DRenderLine(v, 2, 0, 1);
+    /* the original keeps these two blocks apart: each do/while(0) 8-aligns the label after it, and without them
+     * the block order and the second vertex's stores move (verified: 59 of the 127 words differ without them) */
+    do {
+        v->rhw = rhw;
+        w = v + 1;
+        w->x = (float)x1;
+        w->y = (float)y1;
+        do {
+            w->z = RwIm2DGetNearScreenZ();
+            w->colour[0] = c[0];
+            w->colour[1] = c[1];
+            w->colour[2] = c[2];
+            w->colour[3] = c[3];
+        } while (0);
+        w->rhw = rhw;
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+        RwIm2DRenderLine(v, 2, 0, 1);
+    } while (0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
 }
