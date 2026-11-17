@@ -1,4 +1,5 @@
-/* muzzle_light_template 0x145280: fills the static record at 0x412e80 for
+/* muzzle_light_template 0x145280: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since word0 (+0x00, the pointer field) is stored through a pointer type: its own alias set keeps the -1 store at +0xb4 and the li 3 of word7 in the original's order (before the alias-set split sched2 emitted sw a3,180 one slot above addiu a2,zero,3, 2 words off)).
+ * Fills the static record at 0x412e80 for
  * a muzzle light: type 0x55, -1 in the words the others use as "none", the
  * given word 8 and two floats, the rest cleared. */
 #include "weapon.h"
@@ -7,8 +8,10 @@ void muzzle_light_template(int word8, float word10, float word12)
 {
     MuzzleLightRecord *r = &muzzle_light_record;
 
-    r->word42 = -1;
-    r->word0 = 0;
+    /* word0 (+0x00) is a pointer field, set to NULL; verified: written as a
+     * pointer store it has its own alias set, so the scheduler keeps the -1
+     * store at +0xb4 behind the `li 3` of word7, as the original has them. */
+    *(void **)&r->word0 = 0;
     r->kind = 0x55;
     r->word7 = 3;
     r->word8 = word8;
@@ -26,6 +29,7 @@ void muzzle_light_template(int word8, float word10, float word12)
     r->word1 = -1;
     r->word47 = 0;
     r->word48 = 0;
+    r->word42 = -1;
     r->word43 = -1;
     r->word44 = -1;
     r->word45 = -1;
