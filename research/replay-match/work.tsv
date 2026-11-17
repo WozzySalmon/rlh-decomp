@@ -2132,3 +2132,4 @@ r1725	item_draw_viewer	src/item_draw_viewer.c	24	0	0		(retry from r1576: build/p
 r1726	water_init	src/water_init.c	56	0	0		(unreached; retry from r1710: 56 words in src, thirtieth round)
 r1727	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	26	0	0		(retry from r1647: best.c (26 words), thirtieth round)
 r1728	card_delete_save_dir	src/card_delete_save_dir.c	10	0	0		(unreached; retry from r1717: 10 words in src, thirtieth round)
+r1729	inventory_list_rows	src/inventory_list_rows.c	31	0	0		(retry from r1446: best31.c (31 words), thirtieth round)
