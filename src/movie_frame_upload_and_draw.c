@@ -1,4 +1,4 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 292 words, original 292; width * 16 and height * 16 sit in s6/s5 here and s5/s6 there; the original's dead 64-bit store at sp+80 is hoisted out of the inner loop and is a copy of the zero then the shift in place (move v0,zero, dsll32 v0,v0,0) where ours shifts y's register straight into v0 and stays in the loop body (a volatile store cannot be hoisted); and the loop-exit jump's delay slot holds the movie_mode load in the original where ours leaves a nop, with the test a bnel there and a beq here).
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 292 words, original 292; the original's dead 64-bit store at sp+80 is hoisted out of the inner loop and is a copy of the zero then a shift in place (move v0,zero, dsll32 v0,v0,0) where ours shifts y's register straight into v0; the original's loop-exit branch has the movie_mode load in its delay slot and tests it with bnel, where ours leaves a nop and tests with beq).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
@@ -19,15 +19,17 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     unsigned long tag_a[2] = {0x1000000000000000UL, 0xe};   /* a GIF tag, NREG 1, A+D: read-only data at 0x3f70d8 */
     unsigned long tag_b[2] = {0x1000000000008000UL, 0xe};   /* the same with EOP: at 0x3f70c8 */
     volatile unsigned long position;
-    register unsigned char *img asm("$18") = image;   /* nudge: the original keeps the frame pointer in s2 and
-                                                         width in s3; no declaration or statement order got
-                                                         them there, the allocator ties image with width */
-    int blocks_x = width >> 4;
-    register int blocks_y asm("$23") = height >> 4;   /* nudge: the original keeps height >> 4 in s7 */
+    register unsigned char *img asm("$18") = image;   /* nudge: the original keeps the frame pointer in s2; no
+                                                         declaration or statement order got it there */
+    register int wp asm("$19") = width;   /* nudge: the original keeps width in s3 */
+    register int hp asm("$20") = height;   /* nudge: the original keeps height in s4 */
+    int blocks_x = wp >> 4;
+    register int blocks_y asm("$23") = hp >> 4;   /* nudge: the original keeps height >> 4 in s7 */
     int x;
     int y;
     unsigned int *words;
     int dead;
+    register int w16 asm("$21");   /* nudge: width * 16 belongs in s5, height * 16 in s6 */
 
     sce_dma_pack_init(&pack, (void *)((packet & 0x0fffffff) | 0x20000000));
     sce_dma_pack_reset(&pack);
@@ -61,8 +63,9 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     }
     rect[0] = 8;
     rect[1] = 8;
-    rect[2] = width * 16;
-    rect[3] = height * 16;
+    w16 = wp * 16;
+    rect[2] = w16;
+    rect[3] = hp * 16;
     rect[4] = 27648;
     rect[5] = 30976;
     rect[6] = 10240;
