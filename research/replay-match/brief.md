@@ -171,6 +171,12 @@ Check these first; each was rediscovered in many batches:
   inline, `i < g->count - 1`. The loop pass then gives the bound its own register in the preheader (a
   `daddu` copy), which also changed the register pair and turned a `bne` into the original's `bnel` (r1243
   swarm_member_free: 8 words to MATCH).
+- One expression that GCC keeps as one RTL insn (a sign extension `(int)(signed char)c` as `sll` then `sra`)
+  where the original puts another instruction between its two halves: write the halves as two statements with an
+  identity asm between them, `t = c << 24; asm("" : "=r"(t) : "0"(t)); t = t >> 24;` (r1302
+  cutscene_parse_subtitle: 3 words to MATCH). Two more small fixes from today: a store written through a
+  `void **` to give it its own alias set (r1298 corona_init, 2 to MATCH); a pinned base pointer to fix a store
+  order (r1300 automap_material_whiten, 2 to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
