@@ -1,7 +1,9 @@
-/* wave_draw 0x1864c8: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 190 words, original 190; the ring
- * pointer and the wave-system address swap callee-saved registers (s1/s2) because our compile hoists the address
- * add to the top of the loop where the original has it in the call's delay slot, and some float registers and the
- * order of the three scale stores differ).
+/* wave_draw 0x1864c8: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 190 words, original 190; the ring
+ * pointer is pinned to $s2, so the wave system's address takes $s1 as in the original; what still differs is the
+ * loop body: the wobble chain's 2048 constant lands in $f0 where the original has $f1 (the float registers of the
+ * alpha chain follow it), the loop top reloads alpha_start where the original reloads progress, the step decay's
+ * load is placed after the clamps instead of before them, and the position stores come out x, y, z one value at a
+ * time where the original groups the three subtracts, multiplies and adds).
  * Draws one expanding shockwave ring as a run of copies of the ring-wave model, from w = 1 down to 0 in steps of 1/steps (shrunk by the decay factor each copy): each copy's colour has its alpha lerped between the start and end values and faded by the ring's progress (clamped 0..255, grey 0x808080), its scale lerped between the start and end values, grown with progress and wobbled by the sine table, and its position moved from the ring's position toward the ring's local point (0, -offset, 0) (verified words; roles inferred). */
 #include "bolt.h"
 #include "maths.h"
@@ -13,8 +15,10 @@ typedef struct WaveSystemX { char unknown[0x508]; void *model; } WaveSystemX;
 #define wsx (*(WaveSystemX *)&wave_system)
 OWN(0x4100d4, float wave_step_decay);
 
-void wave_draw(WaveRing *wave)
+void wave_draw(WaveRing *wave_)
 {
+    register WaveRing *wave asm("$18") = wave_;   /* nudge: the original keeps the ring in $s2 and the wave
+                                                     system's address in $s1; without the pin the two swap */
     WaveParams *ring = (WaveParams *)wave;
     RwV3d origin;
     RwV3d moved;

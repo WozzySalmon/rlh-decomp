@@ -1,8 +1,9 @@
-/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 72 words differ, ours 205 words,
- * original 205; the instructions are the original's, but the four stack slots and so every (sp) offset differ -
- * the original's frame is 384 bytes with the space width at 160, tbp at 176, the height at 192 and the data offset
- * at 208 in 16-byte slots, ours 336 with them at 132, 144, 160 and 128 - and our fonts-table base load and the
- * second copy's 8192 add are scheduled in the other order).
+/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 50 words differ, ours 205 words,
+ * original 205; the frame is the original's 384 bytes now and the three spilled values sit 16 bytes apart, but
+ * three of the four slots are one 16-byte slot high (space width 176, tbp 192, height 208, where the original has
+ * 160, 176 and 192) and the volatile data offset keeps a 4-byte slot at 128 where the original spills it at 208
+ * (GCC gives a volatile local a packed 4-byte slot; the original's four are reload spills, all 16-byte aligned);
+ * the rest is the packet block's constant and fonts-table address order).
  * Loads a subtitle font file into slot `index` of the font table and uploads its image to the GS (verified:
  * disassembly; roles inferred). Reads the header (width, height, point size with a 0x40000000 flag, data size), notes
  * the flag in the slot, allocates the slot's 8192-byte glyph table (64-aligned, in memory layer 1) and copies it from
@@ -22,6 +23,11 @@
 #include "scratchpad.h"
 #include "system.h"
 
+/* The original's frame keeps 32 bytes between the packet and the four values it spills, and no word of the code
+ * points at them (inferred from the frame size, 384 against 336 without it): a local the source declared and never
+ * used. GCC drops an unreferenced local; this keeps its slot. */
+static __inline__ void reserved_block(void *b) { (void)b; }
+
 int movie_subtitle_font_load(void *font_file, int index, int space_width, int tbp)
 {
     SubtitleFontFile *file = font_file;
@@ -34,6 +40,9 @@ int movie_subtitle_font_load(void *font_file, int index, int space_width, int tb
     int glyph_bytes = 8192;
     int kerning_bytes = 0xc400;
     SceDmaChan *channel;
+    unsigned long pad[4];                         /* the source's unused local, 32 bytes (see above) */
+
+    reserved_block(pad);
 
     printf("loading font (id=%i, tbp0=%i)\n", index, tbp);
     width = file->width;
