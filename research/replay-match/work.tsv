@@ -2099,3 +2099,4 @@ r1692	bfg_glow	src/bfg_glow.c	342	0	0		(unreached; retry from r773: best1.c, not
 r1693	fx_mat_bridge	src/fx_mat_bridge.c	292	0	0		(unreached; retry from r801: the float-quad pack as bolt_node_render's matched one asm block, not retried since pass 2 batch 153, thirtieth round)
 r1694	fx_pipeline_node_render	src/fx_pipeline_node_render.c	310	0	0		(unreached; retry from pass 2 batch 155: the packet pushes as bolt_node_render's matched ones, thirtieth round)
 r1695	ingame_menu_text_init	src/ingame_menu_text_init.c	263	0	0		(unreached; retry from r724: best255.c, not retried since round 1, thirtieth round)
+r1696	boss5a_update	src/boss5a_update.c	643	0	0		(unreached; retry from pass 2 batch 158 (its files in build/pass2/r857), thirtieth round)
