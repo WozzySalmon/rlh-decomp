@@ -1,10 +1,10 @@
-/* inv_items_draw 0x176210: the items page's carousel. inventory_list_rows fills the seven entries around the
- * cursor;
- * the five from rows[1] to rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale,
- * moved by the items carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its
- * neighbour's place, the centre one (i == 2) is drawn larger and eases back as the slide settles, and the entry
- * arriving or leaving comes in from behind and the side. The centre entry also shows its stack count and the name
- * of its type, then inv_info_draw draws its panel.
+/* inv_items_draw 0x176210: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a zero local pinned to $f21 made both dx and dz copy dy's register).
+ * The items page's carousel. inventory_list_rows fills the seven entries around the cursor; the five from rows[1] to
+ * rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale, moved by the items
+ * carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its neighbour's place, the
+ * centre one (i == 2) is drawn larger and eases back as the slide settles, and the entry arriving or leaving comes in
+ * from behind and the side. The centre entry also shows its stack count and the name of its type, then inv_info_draw
+ * draws its panel.
  *
  * Verified from the disassembly: the loop over rows[1..5]; the message's six floats at +64 as x, y, z, (never set),
  * scale, 0; the tests i == 2, i == 1 and i == 3; the two scale pairs, 0.025/0.05 and 0.055/0.11, each chosen by
@@ -13,8 +13,14 @@
  * and inventory_combine_page_draw). Open: float data[3] is never written, so the message gets whatever the stack
  * held there.
  *
- * Not yet the original's words: 367 of its 396 differ (match_check.py, 2026-11-11), every one of them a register
- * choice or a scheduling one; the instructions and their operands are the original's. */
+ * What the match took, as the compiler chose it: the arms' 0.3/1.0/-1.0/0.059/-0.109 constants and their registers,
+ * the back blocks' statement order (dx, dz, dy in the positive arm), `if (i == 2)` written as a bare constant in the
+ * negative arm rather than through `centre` (that alone fixed the preheader's 1.0/-1.0 order and the merged scale
+ * block's registers), the loop's zero held in a local pinned to $f21 so dx and dz both copy dy's register instead of
+ * cse chaining one copy off the other, the clears split around middle_scale so that dy holds the zero, the tail's
+ * edge scale pinned to $f0, its 2.0 pinned to $f3 and its 0.025/0.05 pinned to $f2, and the 0.025 store written in
+ * an else arm so that reorg moves it into the branch's delay slot and makes the branch likely (bc1fl), as the
+ * original has it. */
 #include "ui_draw.h"
 #include "actor_kind.h"
 #include "inventory_menu.h"
@@ -34,19 +40,25 @@ void inv_items_draw(void)
     float dx;
     float dy;
     float dz;
+    int centre;
+    int *stack;
 
     inventory_list_rows(rows);
     for (i = 0; i < 5; i++) {
         float scale;
         float middle_scale;
         float ratio;
+        register float zero asm("$f21");   /* nudge: both copies below must read $f21, not chain off each other */
 
         item = inventory_item_at(rows[i + 1]);
         if (!item)
             continue;
         ratio = item->actor.box_size_z / item->actor.height;
+        zero = 0.0f;
+        dy = zero;
         middle_scale = 0.055f;
-        dz = dy = dx = 0.0f;   /* this order of the three clears is the original's */
+        dx = zero;
+        dz = zero;
         if (2.0f < ratio)
             middle_scale = 0.11f;
         scale = 0.025f;
@@ -76,10 +88,11 @@ void inv_items_draw(void)
                 dy = inventory_menu.item_slide * (positions[i] - positions[i - 1]);
             } else {
                 dy = inventory_menu.item_slide * 0.1f;
-                dz = inventory_menu.item_slide * 0.3f;
                 dx = inventory_menu.item_slide * -0.15f;
+                dz = inventory_menu.item_slide * 0.3f;
             }
-            if (i == 2) {
+            centre = 2;
+            if (i == centre) {
                 dx = inventory_menu.item_slide * 0.042999998f;
                 middle_scale = scale + (middle_scale - scale) * (1.0f - inventory_menu.item_slide);
             }
@@ -88,6 +101,7 @@ void inv_items_draw(void)
                 scale = middle_scale - (middle_scale - scale) * (1.0f - inventory_menu.item_slide);
             }
         }
+        stack = (int *)ACTOR_DATA(&item->actor);   /* stack_count is word 5 of the item's data block */
         data[0] = dx + -0.133f;
         data[1] = positions[i] - dy;
         data[2] = -0.3f - dz;
@@ -99,7 +113,7 @@ void inv_items_draw(void)
         data[5] = 0.0f;
         actor_send_message(&item->actor, 0, MSG_SHOW, (int)data, 0);
         if (i == 2) {
-            sprintf(text, "%d", item->stack_count + 1);
+            sprintf(text, "%d", stack[5] + 1);
             font_current = 0;
             text_set_clip(10, 10, 438, 785);
             text_from_fb_x(217, 312);
@@ -116,17 +130,18 @@ void inv_items_draw(void)
     if (inventory_menu.item_slide == 0.0f)
         return;
     {
-        float t;
-        float edge_scale;
+        register float t asm("$f0");          /* the original keeps both arms' scale in $f0 */
+        float edge_scale = 0.0f;
 
-        if (inventory_menu.item_slide < 0.0f) {
+        if (inventory_menu.item_slide < edge_scale) {
             item = inventory_item_at(rows[0]);
-            t = inventory_menu.item_slide + 1.0f;
+            t = inventory_menu.item_slide;    /* loaded straight into $f0, then + 1.0 */
+            t = t + 1.0f;
             dx = t * -0.15f;
             dy = t * 0.1f;
             dz = t * 0.3f;
             edge_scale = -0.109f;
-        } else if (0.0f < inventory_menu.item_slide) {
+        } else if (edge_scale < inventory_menu.item_slide) {
             item = inventory_item_at(rows[6]);
             t = 1.0f - inventory_menu.item_slide;
             dx = t * -0.15f;
@@ -137,9 +152,22 @@ void inv_items_draw(void)
         data[1] = edge_scale - dy;
         data[0] = dx + -0.133f;
         data[2] = -0.3f - dz;
-        data[4] = 0.025f;
-        if (2.0f < item->actor.box_size_z / item->actor.height)
-            data[4] = 0.05f;
+        {
+            /* the original's two constants share $f3, 2.0, and $f2, 0.025 and then 0.05; the 0.025
+             * store in the else arm is the branch's delay slot, so the branch is taken as likely */
+            register float two asm("$f3");
+            register float small asm("$f2");
+            float ratio = item->actor.box_size_z / item->actor.height;
+
+            two = 2.0f;
+            small = 0.025f;
+            if (two < ratio) {
+                small = 0.05f;
+                data[4] = small;
+            } else {
+                data[4] = small;
+            }
+        }
         data[5] = 0.0f;
         actor_send_message(&item->actor, 0, MSG_SHOW, (int)data, 0);
     }
