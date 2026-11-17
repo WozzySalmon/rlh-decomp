@@ -1,6 +1,4 @@
-/* automap_build_grid 0x165d68: UNCHECKED (match_check.py: NO MATCH, 186 words differ, ours 227 words, original
- * 223; same shape, but the float registers of the bounds, the stack slots of the spilled values and the order of
- * loads differ).
+/* automap_build_grid 0x165d68: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 223 words, original 223; only one basic block's instruction order differs (the bounds stores, the two cell-size divisions and count = 0), every instruction and register is the original's).
  * For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell
  * size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each
  * cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices
@@ -18,7 +16,7 @@ void automap_build_grid(void)
         AutomapGeometry *geometry = floor->geometry;
         RwV3d *vertices;
         float min_x, max_x, min_y, max_y;
-        int tri_count;
+        unsigned int tri_count;
         AutomapTriangle *triangles;
         unsigned short count;
         int v;
@@ -32,18 +30,28 @@ void automap_build_grid(void)
         vertices = floor->vertices;
         min_x = max_x = vertices[0].x;
         min_y = max_y = vertices[0].y;
-        for (v = 0; v < floor->vertex_count; v++) {
-            if (vertices[v].x < min_x)
-                min_x = vertices[v].x;
-            if (max_x < vertices[v].x)
-                max_x = vertices[v].x;
-            if (vertices[v].y < min_y)
-                min_y = vertices[v].y;
-            if (max_y < vertices[v].y)
-                max_y = vertices[v].y;
+        {
+            /* nudge: the original keeps the count in a1 and compares it signed; the field read alone
+             * gives a2, a nudge for nothing else in the function gives it. */
+            register int vlimit asm("$5");
+
+            vlimit = floor->vertex_count;
+            for (v = 0; v < vlimit; v++) {
+                if (vertices[v].x < min_x)
+                    min_x = vertices[v].x;
+                if (max_x < vertices[v].x)
+                    max_x = vertices[v].x;
+                if (vertices[v].y < min_y)
+                    min_y = vertices[v].y;
+                if (max_y < vertices[v].y)
+                    max_y = vertices[v].y;
+            }
         }
-        tri_count = ((RpGeometry *)geometry)->numTriangles;
-        triangles = geometry->triangles;
+        /* nudge: loop.c hoists both plain reads into the vertex loop's preheader and copies them back on the
+         * zero-vertex path, four words of code the original does not have and a different spill slot for each;
+         * a volatile read keeps them here, where the original loads them. */
+        tri_count = *(volatile unsigned int *)&((RpGeometry *)geometry)->numTriangles;
+        triangles = *(AutomapTriangle * volatile *)&geometry->triangles;
         floor->min_x = min_x;
         floor->max_x = max_x;
         floor->min_z = min_y;
@@ -69,10 +77,9 @@ void automap_build_grid(void)
                 box_max.y = box_min.y + floor->cell_height;
                 floor->cells[row][col].first = count;
                 for (ti = 0; ti < tri_count; ti++) {
-                    AutomapTriangle *triangle = &triangles[ti];
-
-                    if (automap_tri_box(&floor->vertices[triangle->vertex[0]], &floor->vertices[triangle->vertex[1]],
-                                        &floor->vertices[triangle->vertex[2]], &box_min, &box_max)
+                    if (automap_tri_box(&floor->vertices[triangles[ti].vertex[0]],
+                                        &floor->vertices[triangles[ti].vertex[1]],
+                                        &floor->vertices[triangles[ti].vertex[2]], &box_min, &box_max)
                         && count < tri_count * 4) {
                         floor->cell_triangles[count] = ti;
                         count++;

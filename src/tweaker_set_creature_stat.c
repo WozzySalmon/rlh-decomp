@@ -1,9 +1,4 @@
-/* tweaker_set_creature_stat 0x115b70: UNCHECKED (match_check.py: NO MATCH, 182 words differ, ours 220 words,
- * original 219; the flow, the strings and most operand choices are the original's, the registers are not: the
- * original keeps the entry count in v1, holds the stat in two registers (t5 for the case-1 test) and builds the
- * damage-factor table's base with `lui s3` at each of its two uses where ours keeps it in a saved register; its
- * damage-factor search counts an index where ours steps a byte offset, and its case-1/0/2 stores sit in another
- * order).
+/* tweaker_set_creature_stat 0x115b70: UNCHECKED (match_check.py: NO MATCH, 143 words differ, ours 218 words, original 219; one word at the row loop's entry (our copy of command->type loads before the loop test) and the tail's blocks: the error strings' call setup, the damage-factor search and the case 0/1/2 stores' order).
  * The debug tweaker's command to change creature stats (inferred: roles; verified: the branches). For each entry
  * of the command (negative stat: skipped): stats 0..2 look up the attack table the entry names
  * (creature_attack_tables; an index above 8 or an empty slot ends the command with 1), find the rows of the
@@ -23,7 +18,13 @@ int tweaker_set_creature_stat(TweakerCommand *command)
 
     for (i = 0; i < command->count; i++) {
         TweakerEntry *entry = &command->entries[i];
-        int stat = entry->stat;
+        /* nudge: the original keeps the stat in t1, and copies it once to t5, which only the
+         * case-1 test reads; the allocator gives a plain local a0/t0 instead. */
+        register int stat asm("$9");
+        register int stat2 asm("$13");
+
+        stat = entry->stat;
+        stat2 = stat;
 
         if (stat < 0)
             continue;
@@ -33,7 +34,6 @@ int tweaker_set_creature_stat(TweakerCommand *command)
         case 2: {
             AttackRow *rows;
             int found;
-            int type = command->type;
             int r;
 
             if ((unsigned int)entry->table > 8)
@@ -41,24 +41,30 @@ int tweaker_set_creature_stat(TweakerCommand *command)
             rows = creature_attack_tables[entry->table];
             if (rows == 0)
                 return 1;
-            found = 0;
-            for (r = 0; rows[r].type != 0; r++) {
-                if (rows[r].type == type && rows[r].group == command->group) {
-                    unsigned int n;
+            {
+                int type = command->type;
 
-                    for (n = 0; n < rows[r].count; n++) {
-                        if (rows[r].records[n].clip == entry->key) {
-                            found = 1;
-                            switch (stat) {
-                            case 1:
-                                *(float *)((char *)&rows[r].records[n] + 8) = *(float *)&entry->value;
-                                break;
-                            case 0:
-                                *(int *)((char *)&rows[r].records[n] + 24) = entry->value;
-                                break;
-                            case 2:
-                                *(int *)((char *)&rows[r].records[n] + 20) = entry->value;
-                                break;
+                found = 0;
+                for (r = 0; rows[r].type != 0; r++) {
+                    if (rows[r].type == type && rows[r].group == command->group) {
+                        unsigned int n;
+
+                        for (n = 0; n < rows[r].count; n++) {
+                            if (rows[r].records[n].clip == entry->key) {
+                                found = 1;
+                                /* the case-1 test reads the t5 copy; the other two read t1 */
+                                if (stat2 == 1) {
+                                    *(float *)((char *)&rows[r].records[n] + 8) = *(float *)&entry->value;
+                                } else {
+                                    switch (stat) {
+                                    case 0:
+                                        *(int *)((char *)&rows[r].records[n] + 24) = entry->value;
+                                        break;
+                                    case 2:
+                                        *(int *)((char *)&rows[r].records[n] + 20) = entry->value;
+                                        break;
+                                    }
+                                }
                             }
                         }
                     }
