@@ -1540,3 +1540,4 @@ r1133	creature_on_hit	src/creature_on_hit.c	1782	7152	1168	yes	(not in the notes
 r1134	script_run_actions	src/script_run_actions.c	2277	9276	1564	yes	(not in the notes)
 r1135	camera_track	src/camera_track.c	3462	13940	1742	yes	(not in the notes)
 r1136	flashes_draw	src/flashes_draw.c	118	1332	332	yes	(retry from r944: 2 words with the flash_quad_draw parameter order)
+r1137	collision_circle_rect_push	src/collision_circle_rect_push.c	133	520	130	yes	(retry from r951: 2 words, the two x blocks merge)
