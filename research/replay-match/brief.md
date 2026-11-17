@@ -265,6 +265,9 @@ Check these first; each was rediscovered in many batches:
 - When the original addresses two small vectors off one base register (`16(s3)` for the second one's first
   field), declare them as one local array, `float v[8]` with the first vector at v[0..2] and the second at
   v[4..6], and store through `float *vp = v;` (r1649 automap_locks_draw: the 240-byte frame back, legally).
+- A value the original spills to a 16-byte-aligned slot is a plain local that reload spills, not a `volatile` one
+  (GCC gives a volatile local a packed 4-byte slot). To keep `(a + K) + b` from being reassociated into
+  `(b + a) + K`, put `a + K` in a block-local first (r1653 movie_subtitle_font_load: 50 to 2 words, no nudge).
 
 ## The differences from pass 2's brief
 
