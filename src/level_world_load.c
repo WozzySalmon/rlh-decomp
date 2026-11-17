@@ -1,4 +1,15 @@
-/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 573 words, original 573; the two batch loops are goto loops with 'next = 1' in the pre-header and the skip path, and an empty do-while(0) before the animation loop's label gives its 8-byte alignment nop; what is left is register choice (movie_playing in v1 not v0, the batch index j in s3 where the original has s4 then s6, records/count in t0/t1 where it has a3/t0, the record stride in v0 not a0) and two scheduler orders (the five zero stores at +0x64, and a 'lw a0,4(sp)' ours puts in a jal's delay slot)).
+/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 95 words differ, ours 573 words, original 573;
+ * the two batch loops are goto loops with 'next = 1' in the pre-header and the skip path, and an empty do-while(0)
+ * before the animation loop's label gives its 8-byte alignment nop; what is left is register choice in the two
+ * batch blocks (records/count in t0/t1 where the original has a3/t0, the batch index in s3 where it has s4 then
+ * s6, the record stride in v0 not a0, i*4 in s4 not s3), level_header's load at +0x98 in v1 not v0 (movie is
+ * pinned to v0), the prologue's five zero stores (cc1 keeps buffer_limit in a register, so sched1 ranks its set
+ * below the five memory stores and ours emits it last)).
+ * Behaviour fix verified from the original's words (2026-11-17, r1700): `ok = 0` tests texture_dictionary_load's
+ * result, not stream_buffer_alloc_default's (the original's `movn s3,zero,v0` at +0x170 is in the delay slot of
+ * `jal stream_buffer_alloc_default`, so v0 there is still texture_dictionary_load's; stream_buffer_alloc_default's
+ * result is not used, v0 is reloaded at +0x174).
+ * Builds the level's world from the records level_data_load relocated, stepping the
  * loading bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
  * loads the texture dictionary, loads the bitmap slots, builds the world sections (then camera_light_setup), loads the
  * model groups and animation clips in batches that fit the stream buffer ("model blocks" and "anim blocks" in the debug
@@ -20,7 +31,7 @@ OWN(0x4109e8, int effect_record_count);
 
 void level_world_load(const char *name)
 {
-    int movie;
+    register int movie asm("$2");  /* nudge: the original keeps movie in v0 */
     LevelRecord *record;
     LevelChunk chunk;               /* sp+0 */
     LevelChunk extra;               /* sp+16: a second pointer and word for a bitmap slot */
@@ -70,9 +81,9 @@ void level_world_load(const char *name)
         chunk.size = stream_buffer_size_for_level(stream_file_size_lookup((char *)level_header->texture_file));
         if (chunk.size)
             chunk.data = level_data_read_in_place((char *)level_header->texture_file, chunk.size);
-        texture_dictionary_load((char *)level_header->texture_file, &chunk);
-        if (stream_buffer_alloc_default(chunk.size))
+        if (texture_dictionary_load((char *)level_header->texture_file, &chunk))
             ok = 0;
+        stream_buffer_alloc_default(chunk.size);
     }
     if (level_bitmap_records) {
         buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
