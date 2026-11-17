@@ -1,6 +1,6 @@
-/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 127 words differ, ours 368 words,
- * original 368; the frame, length, GPRs and loop body agree; the FP temporaries and the schedule around the
- * normalize blocks still differ).
+/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 103 words differ, ours 368 words,
+ * original 368; the frame, integer registers and loop body match; the FPU registers in the second cross product
+ * and the direction reloads around sqrtf still differ).
  * Adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
  * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
  * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
@@ -59,14 +59,18 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     register int hnd asm("$18");
     register int brst asm("$19");
     int angle;
-    register float turn asm("$f1");
-    register float div360 asm("$f2");
+    float turn;
+    float div360;
 
     memset(&tmp, 0, sizeof(tmp));
-    tmp.v[0] = (particle_colour_range_b[0] - particle_colour_range_a[0]) / life;
-    tmp.v[1] = (particle_colour_range_b[1] - particle_colour_range_a[1]) / life;
-    tmp.v[2] = (particle_colour_range_b[2] - particle_colour_range_a[2]) / life;
-    tmp.v[3] = (particle_colour_range_b[3] - particle_colour_range_a[3]) / life;
+    {
+        /* nudge: pin the two range loads so the colour-step differences take the original's FPU registers. */
+        register float b0 asm("$f2"), b3 asm("$f3");
+        tmp.v[0] = ((b0 = particle_colour_range_b[0]) - particle_colour_range_a[0]) / life;
+        tmp.v[1] = (particle_colour_range_b[1] - particle_colour_range_a[1]) / life;
+        tmp.v[2] = (particle_colour_range_b[2] - particle_colour_range_a[2]) / life;
+        tmp.v[3] = ((b3 = particle_colour_range_b[3]) - particle_colour_range_a[3]) / life;
+    }
     rates = tmp;
     dir = direction;
     hnd = handle;
@@ -74,10 +78,18 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
         tmp.v[0] = (float)rand();
         tmp.v[1] = (float)rand();
         tmp.v[2] = (float)rand();
-        len2 = (tmp.v[0] * tmp.v[0] + tmp.v[1] * tmp.v[1]) + tmp.v[2] * tmp.v[2];
-        a.pos.x = dir->y * tmp.v[2] - dir->z * tmp.v[1];
+        {
+            /* nudge: these two cross products take the original's FPU registers. */
+            register float zv asm("$f6"), xw asm("$f5");
+            a.pos.x = dir->y * tmp.v[2] - (zv = dir->z * tmp.v[1]);
+            a.pos.y = dir->z * tmp.v[0] - (xw = dir->x * tmp.v[2]);
+        }
         a.pos.z = dir->x * tmp.v[1] - dir->y * tmp.v[0];
-        a.pos.y = dir->z * tmp.v[0] - dir->x * tmp.v[2];
+        {
+            /* nudge: the squares take the original's FPU registers. */
+            register float uu asm("$f4"), vv asm("$f7");
+            len2 = ((uu = tmp.v[0] * tmp.v[0]) + (vv = tmp.v[1] * tmp.v[1])) + tmp.v[2] * tmp.v[2];
+        }
     } while ((double)len2 < 1e-6);
     b.pos.x = dir->y * a.pos.z - dir->z * a.pos.y;
     b.pos.y = dir->z * a.pos.x - dir->x * a.pos.z;
