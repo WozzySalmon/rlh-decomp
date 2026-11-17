@@ -1,4 +1,4 @@
-/* creature_attach_weapon 0x11d310: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 189 words, original 189; the frame is the original's 416 bytes, its length is the original's, and from +0xf4 every row transposition and position group matches. Left, both open: in the head the original interleaves the four argument moves with the hand table's mult/addu (5 words), in the tail it emits the frame's copies after the position's products (18 words)).
+/* creature_attach_weapon 0x11d310: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since empty tied asm raised the hand, 1.0 and a0 producers, the non-volatile tied fp2 copy put a2 after a3, and volatile frame copies with memory-input ties set the negations among the copies).
  * holds `weapon` in the creature's hand (attach mode `mode` is the joint) (inferred: roles; verified: the
  * arithmetic). With a weapon: asks creature_weapon_offset for its offset and rotation, builds its matrix from the
  * rotation turned by the inverse of the hand frame of its model (held_frames: the 3x3 transposed, with the
@@ -47,16 +47,21 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
         matrix_turn_z(&turned, &turned, (int)(rotation.z * 2048.0f / 360.0f));
         base = held_frames;
         hand = &base[weapon->anim->group];
+        asm("" : "=&r"(hand) : "0"(hand));   /* nudge: raise hand */
+        asm("" : "=&r"(hand) : "0"(hand));   /* nudge: raise hand */
         h = &hand->matrix;
         one = 1.0f;
-        asm volatile("");   /* nudge: the argument setup below must not be hoisted above the hand record's use */
+        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
+        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
+        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
         fp = &frame;
-        asm volatile("" : "=r"(fp2) : "0"(fp));   /* nudge: makes the frame pointer in a3 a copy (daddu a2,a3,zero) rather than
-                                                    * a second lui/addiu, and keeps the argument setup below the hand index */
         fa = &turned;
-        fc = fp2;
+        asm("" : "=&r"(fa) : "0"(fa), "r"(fp));   /* nudge: raise fa */
         fb = fa;
-        asm volatile("" : : "r"(fa), "r"(fb), "r"(fc));   /* nudge: forces the argument registers here */
+        asm("" : "=r"(fp2) : "0"(fp));   /* nudge: a2 is a copy of a3 */
+        fc = fp2;
+        asm volatile("");   /* nudge: argument setup above the hand index */
+        asm volatile("" : : "r"(fa), "r"(fb), "r"(fc));   /* nudge: argument registers */
         {
         register float r00 asm("$f12"), r01 asm("$f13"), r02 asm("$f14");
         register float r10 asm("$f9"), r11 asm("$f10"), r12 asm("$f11");
@@ -88,18 +93,29 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
         asm volatile("");   /* nudge: keeps the next position load below these stores */
          pos2 = h->pos.z;
          cx = pos2 * r20; cz = pos2 * r22; pos2 = pos2 * r21;
-         scaled_z.x = cx; scaled_z.y = pos2; scaled_z.z = cz;
-         ax = ax + cx; sum.x = ax;
-         pos = pos + pos2; sum.y = pos;
-         az = az + cz; sum.z = az;
-         bz = -ax; bx = -az; pos2 = -pos;
-         inverse.pos.x = bz; inverse.pos.y = pos2; inverse.pos.z = bx;
+         scaled_z.x = cx; scaled_z.y = pos2;
+         ax = ax + cx;
+         pos = pos + pos2;
+         az = az + cz;
+         bz = -ax;
+         asm volatile("");   /* nudge: the copy below follows this negation */
+         *(volatile float *)&frame.right.x = r00;
+         bx = -az;
+         asm volatile("");   /* nudge: the copy below follows this negation */
+         asm("" : "=&f"(bx) : "0"(bx), "m"(frame.right.x));   /* nudge: this negation follows the copy above */
+         *(volatile float *)&frame.right.y = r01;
+         pos2 = -pos;
+         asm volatile("");   /* nudge: the copy below follows this negation */
+         asm("" : "=&f"(pos2) : "0"(pos2), "m"(frame.right.y));   /* nudge: this negation follows the copy above */
+         *(volatile float *)&frame.right.z = r02;
+         *(volatile float *)&frame.up.x = r10; *(volatile float *)&frame.up.y = r11; *(volatile float *)&frame.up.z = r12;
+         *(volatile float *)&frame.at.x = r20; *(volatile float *)&frame.at.y = r21; *(volatile float *)&frame.at.z = r22;
+         *(volatile float *)&frame.pos.x = bz; *(volatile float *)&frame.pos.y = pos2; *(volatile float *)&frame.pos.z = bx;
+         *(volatile float *)&scaled_z.z = cz;
+         *(volatile float *)&sum.x = ax; *(volatile float *)&sum.y = pos; *(volatile float *)&sum.z = az;
+         *(volatile float *)&inverse.pos.x = bz; *(volatile float *)&inverse.pos.y = pos2; *(volatile float *)&inverse.pos.z = bx;
         }
         }
-        frame.right.x = inverse.right.x; frame.right.y = inverse.right.y; frame.right.z = inverse.right.z;
-        frame.up.x = inverse.up.x; frame.up.y = inverse.up.y; frame.up.z = inverse.up.z;
-        frame.at.x = inverse.at.x; frame.at.y = inverse.at.y; frame.at.z = inverse.at.z;
-        frame.pos.x = inverse.pos.x; frame.pos.y = inverse.pos.y; frame.pos.z = inverse.pos.z;
         frame.flags = 0; frame.pad1 = 0; frame.pad2 = 0;
         asm volatile("");   /* nudge: the 1.0 store belongs in the call's delay slot */
         *(float *)&fp->pad3 = one;
