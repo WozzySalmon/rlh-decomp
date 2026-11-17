@@ -1,4 +1,7 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 643 words differ, ours 999 words, original 982; the drags' push vector is reloaded before adding, the last position's x folded and its y and z through its address, and the negated right axis is written in the original's z, x, y order, which lines up the states up to 10; ours comes out 17 words longer than the original (the negated right axis's grouped loads and negates make cc1 split a block and add nops), so the states after 10 are still shifted, and the attach-test layout of states 9 and 10 remains the original's branch-likely inline against ours out of line).
+/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 630 words differ, ours 986 words, original 982; the
+ * drag reloads, one armour-speed register, three float temporaries in each negated-right arm and the hoisted
+ * attach pointer took 643 to 630; four words of length and the state 5/10 forward-copy schedule and float
+ * registers still differ).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
@@ -58,7 +61,7 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
     __asm__("" : "=&r"(u) : "0"(u));
     ta->x = s0->x;
     u->y = s0->y;
-    __asm__ __volatile__("" : "+m"(*s0), "+m"(*s1));
+    __asm__ __volatile__("" : "=m"(*s0), "=m"(*s1) : "0"(*s0), "1"(*s1));
     u->z = s0->z;
     tb->x = s1->x; tb->y = s1->y; tb->z = s1->z;
     __asm__ __volatile__(
@@ -78,30 +81,45 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
 
 /* Copies the boss's forward axis (the attach matrix's row at +32, else the actor's forward axis at +0x80) to *dst, the
  * x loaded in each arm of the choice as the original does (verified: the order of its loads). */
-#define COPY_FORWARD(creature, dst, p, x) \
+#define COPY_FORWARD_F(creature, dst, p, x, att) \
     do { \
-        if (!(creature)->attach) { \
-            (p) = (RwV3d *)((char *)(creature) + 128); \
+        if ((att)) { \
+            (p) = (RwV3d *)((char *)path_point_position((att)) + 32); \
             (x) = (p)->x; \
         } else { \
-            (p) = (RwV3d *)((char *)path_point_position((creature)->attach) + 32); \
+            (p) = (RwV3d *)((char *)(creature) + 128); \
             (x) = (p)->x; \
         } \
         (dst)->x = (x); (dst)->y = (p)->y; (dst)->z = (p)->z; \
-        __asm__ __volatile__("" : "+m"(*(dst))); \
+        __asm__ __volatile__("" ::: "memory"); /* nudge: the drag needs no reload here; a fence emits nothing */ \
+    } while (0)
+
+#define COPY_FORWARD(creature, dst, p, x, att) \
+    do { \
+        if ((att)) { \
+            (p) = (RwV3d *)((char *)path_point_position((att)) + 32); \
+            (x) = (p)->x; \
+        } else { \
+            (p) = (RwV3d *)((char *)(creature) + 128); \
+            (x) = (p)->x; \
+        } \
+        (dst)->x = (x); (dst)->y = (p)->y; (dst)->z = (p)->z; \
+        __asm__ __volatile__("" : "=m"(*(dst)) : "0"(*(dst))); \
     } while (0)
 
 /* The negated right axis: the attach matrix's first row, else the actor's (+0x60). Written z, x, y, the order the
  * original loads and stores them in both arms (verified: its lwc1/neg.s runs). */
 #define NEGATED_RIGHT(creature, dst, p) \
     do { \
-        if (!(creature)->attach) { \
-            (p) = &(creature)->back_axis; \
-            (dst)->z = -(p)->z; (dst)->x = -(p)->x; (dst)->y = -(p)->y; \
-        } else { \
+        float nx, ny, nz; \
+        if ((creature)->attach) { \
             (p) = &path_point_position((creature)->attach)->right; \
-            (dst)->z = -(p)->z; (dst)->x = -(p)->x; (dst)->y = -(p)->y; \
+            nz = -(p)->z; nx = -(p)->x; ny = -(p)->y; \
+        } else { \
+            (p) = &(creature)->back_axis; \
+            nz = -(p)->z; nx = -(p)->x; ny = -(p)->y; \
         } \
+        (dst)->z = nz; (dst)->x = nx; (dst)->y = ny; \
     } while (0)
 
 /* Drags the player: by (forward - right) x 0.7071 x the armour record's +0x08 from `from` (states 10 and 12). The
@@ -112,16 +130,33 @@ static __inline__ void boss5a_drag(Creature *creature, RwV3d *from, RwV3d *s2, R
     RwV3d *p;
     float x;
 
-    COPY_FORWARD(creature, s4, p, x);
-    s3->x = s4->x * 0.707f; s3->y = s4->y * 0.707f; s3->z = s4->z * 0.707f;
+    COPY_FORWARD_F(creature, s4, p, x, creature->attach);
+    {
+        float fx = s4->x, fy = s4->y, fz = s4->z;
+        float scale = 0.707f;
+
+        __asm__("" : "=f"(scale) : "0"(scale), "f"(fx), "f"(fy), "f"(fz)); /* nudge: scale is set after the axis loads */
+        s3->x = fx * scale; s3->y = fy * scale; s3->z = fz * scale;
+    }
     NEGATED_RIGHT(creature, s6, p);
-    s5->x = s6->x * 0.707f; s5->y = s6->y * 0.707f; s5->z = s6->z * 0.707f;
+    {
+        float nx = s6->x, ny = s6->y, nz = s6->z;   /* nudge: raise the loads' priority over the scale factor */
+
+        __asm__("" : "=f"(nx) : "0"(nx));
+        __asm__("" : "=f"(ny) : "0"(ny));
+        __asm__("" : "=f"(nz) : "0"(nz));
+        s5->x = nx * 0.707f; s5->y = ny * 0.707f; s5->z = nz * 0.707f;
+    }
     s2->x = s3->x - s5->x; s2->y = s3->y - s5->y; s2->z = s3->z - s5->z;
-    __asm__ __volatile__("" : "+m"(*s2));   /* the original reloads the difference when scaling it */
-    s4->x = creature->armor->field_08 * s2->x;
-    s4->y = creature->armor->field_08 * s2->y;
-    s4->z = creature->armor->field_08 * s2->z;
-    __asm__ __volatile__("" : "+m"(*s4));   /* the original reloads the push before adding it */
+    __asm__ __volatile__("" : "=m"(*s2) : "0"(*s2));   /* the original reloads the difference when scaling it */
+    {
+        float speed = creature->armor->field_08;   /* the original keeps the armour speed in one register */
+
+        s4->x = speed * s2->x;
+        s4->y = speed * s2->y;
+        s4->z = speed * s2->z;
+    }
+    __asm__ __volatile__("" : "=m"(*s4) : "0"(*s4));   /* the original reloads the push before adding it */
     s3->x = from->x + s4->x; s3->y = from->y + s4->y; s3->z = from->z + s4->z;
     /* x folded into the record, y and z through a register holding the same address (the original's form) */
     {
@@ -215,7 +250,7 @@ int boss5a_update(Creature *creature, int stage)
             S(2)->y = (PLAYER->y - BOSS->y) / dist;
             S(2)->z = (PLAYER->z - BOSS->z) / dist;
             if (!f.reply[0]) {
-                COPY_FORWARD(creature, S(3), p, x);
+                COPY_FORWARD(creature, S(3), p, x, creature->attach);
                 dot = S(3)->x * S(2)->x + S(3)->y * S(2)->y + S(3)->z * S(2)->z;
                 if (0.707f < dot) {
                     hit->damage = 2;
@@ -238,7 +273,7 @@ int boss5a_update(Creature *creature, int stage)
                     mag = creature->armor->field_08;
                 S(2)->x = mag * S(3)->x; S(2)->y = mag * S(3)->y; S(2)->z = mag * S(3)->z;
                 S(5)->x = S(2)->x; S(5)->y = S(2)->y; S(5)->z = S(2)->z;
-                __asm__ __volatile__("" : "+m"(*S(2)));   /* the original reloads the push after storing it */
+                __asm__ __volatile__("" : "=m"(*S(2)) : "0"(*S(2)));   /* the original reloads the push after storing it */
                 S(4)->x = S(4)->x + S(2)->x; S(4)->y = S(4)->y + S(2)->y; S(4)->z = S(4)->z + S(2)->z;
                 {
                     RwV3d *lp = &controlled_actor->last_pos;   /* x folded, y and z through the register */
@@ -255,8 +290,12 @@ int boss5a_update(Creature *creature, int stage)
             S(2)->x = -ACTOR_FIELD(creature, float, 344);
             S(2)->y = 0.0f;
             S(2)->z = ACTOR_FIELD(creature, float, 336);
-            COPY_FORWARD(creature, S(3), p, x);
-            S(4)->x = S(2)->x; S(4)->y = S(2)->y; S(4)->z = S(2)->z;
+            {
+                void *att = creature->attach;   /* nudge: load the attach pointer before the forward copy's test */
+
+                COPY_FORWARD(creature, S(3), p, x, att);
+                S(4)->x = S(2)->x; S(4)->y = S(2)->y; S(4)->z = S(2)->z;
+            }
             boss_vu0_normalize_in_place(S(4));
             S(2)->x = S(4)->x; S(2)->y = S(4)->y; S(2)->z = S(4)->z;
             dot = S(2)->x * S(3)->x + S(2)->y * S(3)->y + S(2)->z * S(3)->z;
@@ -320,10 +359,14 @@ int boss5a_update(Creature *creature, int stage)
         if (actor_clip_on_event_frame(self)) {
             actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[1], 0);
             if (dist <= 3.75f && !f.reply[1]) {
-                S(2)->x = (PLAYER->x - BOSS->x) / dist;
-                S(2)->y = (PLAYER->y - BOSS->y) / dist;
-                S(2)->z = (PLAYER->z - BOSS->z) / dist;
-                COPY_FORWARD(creature, S(3), p, x);
+                {
+                    void *att = creature->attach;   /* nudge: load the attach pointer before the division */
+
+                    S(2)->x = (PLAYER->x - BOSS->x) / dist;
+                    S(2)->y = (PLAYER->y - BOSS->y) / dist;
+                    S(2)->z = (PLAYER->z - BOSS->z) / dist;
+                    COPY_FORWARD(creature, S(3), p, x, att);
+                }
                 dot = S(3)->x * S(2)->x + S(3)->y * S(2)->y + S(3)->z * S(2)->z;
                 if (0.866f < dot) {
                     hit->damage = 2;
