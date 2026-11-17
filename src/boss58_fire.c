@@ -1,4 +1,4 @@
-/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 138 words, original 138; the whole function is the original's but one slot: our second scheduler leaves the forward.y load at 0x100 and the cos(n)*forward.z product at 0x104 where the original has them the other way round (the two have equal priority in sched2 and no dependence between them, so the tie-break picks the load; neither statement's source position, nor pins, nor the volatile aim store's place, moves it)).
+/* boss58_fire 0x10a338: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a memory fence between the two aim stores stops the second of them anti-depending on the forward.y load, which leaves that load and the cos(n)*forward.z product with equal dependents so the second scheduler's LUID tie-break issues the product first).
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -94,6 +94,10 @@ void boss58_fire(Creature *creature)
     pv = (RwV3d *)&dir;
     dir.x = aim.x;
     pv->y = aim.y;
+    /* nudge: the fence ends the pending read list, so the store below does not anti-depend on the forward.y
+       load; the load and the cos(n)*forward.z product then have equal dependents and the second scheduler's
+       tie-break issues the product first, which is the original's slot */
+    asm volatile("" ::: "memory");
     pv->z = aim.z;
     /* nudge: the original reaches the aligned vector through $9, so the header's VU0 block is written here
        with the pointer pinned (the same words boss_vu0_normalize_in_place emits) */
