@@ -2110,3 +2110,4 @@ r1703	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	306	0	0	
 r1704	card_pad	src/card_pad.c	132	0	0		(unreached; retry from r1535: 132 words in src, thirtieth round)
 r1705	boss_move_toward_target	src/boss_move_toward_target.c	152	0	0		(unreached; retry from r1544: 152 words in src, thirtieth round)
 r1706	fx_instance_setup	src/fx_instance_setup.c	192	0	0		(unreached; retry from r1546: 192 words in src, thirtieth round)
+r1707	bfg_glow	src/bfg_glow.c	144	0	0		(unreached; retry from r1692: 144 words in src, thirtieth round)
