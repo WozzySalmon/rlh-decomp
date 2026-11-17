@@ -291,6 +291,8 @@ Check these first; each was rediscovered in many batches:
 
 - **An array element's field as element 0's field plus index x size keeps one base register** (r1657 shield_flash, MATCH): `SHIELD_FLASH_SLOT(effect, slot)->c` makes cc1 add the array's offset to a slot pointer; the original kept the record's base and added each field's whole offset to it. `*(float *)((char *)&SHIELD_FLASH_SLOT(effect, 0)->c + slot * sizeof(ShieldFlashSlot))` gives the original's words with every field named; never write the offsets as raw numbers. Store order in the original's order then decides which address lands in which register.
 
+- **Volatile reads and writes keep a copy's load, load, store, store order** (r1669 swarm_orbit, 12 to MATCH): the first scheduler hoists each component's load above the store before it, and that order sets local-alloc's registers. Reading and writing every copied field through `*(volatile float *)&...` keeps the source order (a dependence holds between two volatile accesses), with the same fields and values; write each row as two loads into locals, their two stores, then the z pair. A `"memory"` fence there gave the same order but also held the epilogue's restores back (27 words).
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
