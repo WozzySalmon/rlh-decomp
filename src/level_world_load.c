@@ -1,4 +1,4 @@
-/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 155 words differ, ours 573 words, original 573; the two batch loops' 'next = 1' is stored before the loop guard, with a second copy in the first-iteration block, where the original hoists it into the loop's preheader and duplicates it into the skip path, so both loop bodies sit one word out; the rest is register choice (a0/v0 for the record stride, s4/s6, v0/v1 for movie_playing) and the jump-threaded movie_playing read).
+/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 573 words, original 573; the two batch loops are goto loops with 'next = 1' in the pre-header and the skip path, and an empty do-while(0) before the animation loop's label gives its 8-byte alignment nop; what is left is register choice (movie_playing in v1 not v0, the batch index j in s3 where the original has s4 then s6, records/count in t0/t1 where it has a3/t0, the record stride in v0 not a0) and two scheduler orders (the five zero stores at +0x64, and a 'lw a0,4(sp)' ours puts in a jal's delay slot)).
  * loading bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
  * loads the texture dictionary, loads the bitmap slots, builds the world sections (then camera_light_setup), loads the
  * model groups and animation clips in batches that fit the stream buffer ("model blocks" and "anim blocks" in the debug
@@ -75,8 +75,6 @@ void level_world_load(const char *name)
             ok = 0;
     }
     if (level_bitmap_records) {
-        int i;
-
         buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
         for (i = 0; i < level_bitmap_count; i++) {
             step++;
@@ -111,8 +109,6 @@ void level_world_load(const char *name)
 
     any = 0;
     if (level_section_records) {
-        int i;
-
         if (!read_ptr)
             buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
         for (i = 0; i < level_section_count; i++) {
@@ -146,15 +142,13 @@ void level_world_load(const char *name)
 
         if (!read_ptr)
             buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
-        next = 1;
         current = 0;
-        for (i = 0; i < level_model_count; i++) {
-            if (i == 0) {
-                /* nudge: the original sets next here too; without the extra store GCC keeps the
-                   pre-loop store ahead of the loop guard and the loop body comes out a word short */
-                next = 1;
+        i = 0;
+        if (i < level_model_count) {
+            next = 1;
+        model_batch:
+            if (i == 0)
                 model_sizes[current] = 0;
-            }
             if (level_model_records[i].word[3]) {
                 if (first_read) {
                     first_read = 0;
@@ -168,6 +162,11 @@ void level_world_load(const char *name)
                     model_sizes[current] = level_model_records[i].word[4];
                 }
             }
+            i++;
+            if (i < level_model_count)
+                goto model_batch;
+        } else {
+            next = 1;
         }
         debug_printf("model blocks, count=%d, %d\n", next, level_model_count);
         j = 0;
@@ -194,15 +193,14 @@ void level_world_load(const char *name)
 
         if (!read_ptr)
             buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
-        next = 1;
         current = 0;
-        for (i = 0; i < level_anim_count; i++) {
-            if (i == 0) {
-                /* nudge: the original sets next here too; without the extra store GCC keeps the
-                   pre-loop store ahead of the loop guard and the loop body comes out a word short */
-                next = 1;
+        i = 0;
+        if (i < level_anim_count) {
+            next = 1;
+            do { } while (0);
+        anim_batch:
+            if (i == 0)
                 anim_sizes[current] = 0;
-            }
             if (level_anim_records[i].word[3]) {
                 if (first_read) {
                     first_read = 0;
@@ -216,6 +214,11 @@ void level_world_load(const char *name)
                     anim_sizes[current] = level_anim_records[i].word[4];
                 }
             }
+            i++;
+            if (i < level_anim_count)
+                goto anim_batch;
+        } else {
+            next = 1;
         }
         debug_printf("anim blocks, count=%d, %d\n", next, level_anim_count);
         j = 0;
