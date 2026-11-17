@@ -2096,3 +2096,4 @@ r1689	player_fire_shot	src/player_fire_shot.c	461	0	0		(unreached; retry from r8
 r1690	broken_door_dent	src/broken_door_dent.c	447	0	0		(unreached; retry from r826: 434 words at best (broken_door_dent.c.best), not retried since round 1, thirtieth round)
 r1691	broken_door_make_panel	src/broken_door_make_panel.c	419	0	0		(unreached; retry from r813: broken_door_make_panel.c.shapes, not retried since round 1, thirtieth round)
 r1692	bfg_glow	src/bfg_glow.c	342	0	0		(unreached; retry from r773: best1.c, not retried since round 1, thirtieth round)
+r1693	fx_mat_bridge	src/fx_mat_bridge.c	292	0	0		(unreached; retry from r801: the float-quad pack as bolt_node_render's matched one asm block, not retried since pass 2 batch 153, thirtieth round)
