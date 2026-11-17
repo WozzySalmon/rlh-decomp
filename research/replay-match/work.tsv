@@ -2035,3 +2035,4 @@ r1628	effect_instance_alloc	src/effect_instance_alloc.c	22	0	0		(retry from r114
 r1629	emitter_run_init	src/emitter_run_init.c	14	0	0	yes	(retry from r1157: 2 words at best, thirtieth round)
 r1630	letterbox_draw	src/letterbox_draw.c	12	0	0	yes	(retry from r1458: 2 words at best, thirtieth round)
 r1631	formation_free_slot	src/formation_free_slot.c	30	0	0		(retry from r1333: 2 words at best with a raw address, thirtieth round)
+r1632	ammo_message	src/ammo_message.c	550	0	0		(retry from r1575: 30 words at best, thirtieth round)
