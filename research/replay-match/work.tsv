@@ -2088,3 +2088,4 @@ r1681	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	0	0	yes	(r
 r1682	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	0	0	yes	(retry from r1638: 6 words at best, thirtieth round)
 r1683	special_fx_update	src/special_fx_update.c	328	0	0		(unreached; retry from r768: special_fx_update.best.c (364 words, structurally closer), not retried since round 1, thirtieth round)
 r1684	player_scope_camera	src/player_scope_camera.c	417	0	0		(unreached; retry from r804: 399 words at best, not retried since round 1, thirtieth round)
+r1685	ammo_homing_move	src/ammo_homing_move.c	442	0	0		(unreached; retry from r820: ammo_homing_move.best.c (577 words, the original length), not retried since round 1, thirtieth round)
