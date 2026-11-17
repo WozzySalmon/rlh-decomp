@@ -1,18 +1,17 @@
-/* platform_setup 0x1cd7e0: UNCHECKED (match_check.py: NO MATCH, 43 words differ, ours 153 words, original 153; the
- * code is the original's shape and the VU0 block is word for word, but the callee-saved registers are assigned
- * differently (the original keeps the platform data in s4, the nearest stop in s5 and the vertex temporary at
- * sp+80 in s1; ours s5, s6 and s4), which moves the same values through another register throughout).
+/* platform_setup 0x1cd7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0 points share one 8-float buffer (one base register, offsets 4 to 24), each loop declares its own sd, and the platform data and nearest stop are pinned to s4/s5).
  * first-update setup of a platform. It walks the platform's chain of stops (first_stop, then each stop's
  * next_link), claiming each stop for itself (the stop's platform field, +0x34); a lift (no turntable) stops at the
  * first stop already claimed by another platform and picks the unclaimed stop nearest its own position (distance
  * taken on VU0; starts from 9999.9 as the bound), and moves its body there; a turntable takes the first stop's
  * position. The nearest stop becomes current_stop (previous_stop and target_stop cleared) and is sent message 22;
  * with none it prints "Unable to find summoner for platform" (verified from the words; the actor's world section,
- * d->section = actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The distance
- * block's pointers and its empty asm are shaping only: the original reloads ta.z and tb from the stack after
- * storing them, which a "" memory barrier between the stores does, and addresses va/vb through a register (sp+80,
- * 4(s1), 8(s1), 16(s1) ...), which the pointer locals do; the words they give are the original's (verified: 153 of
- * 153 instructions' shape, the distance block word for word). */
+ * d->section = actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The
+ * distance block keeps both of its points in one 8-float buffer, the VU0 quadwords v[0] and v[4]: the original
+ * reaches five of the six stores off that buffer's base register (4(s1), 8(s1), 16(s1), 20(s1), 24(s1)) and only
+ * the first from the frame (80(sp)), which one array with constant indices gives and two arrays do not (they
+ * address the second vector off its own base). Each loop declares its own sd: as one function-level variable its
+ * references outrank the buffer's base and the whole saved-register map shifts by one. The distance block's asm is
+ * just the VU0 distance (lqc2, vsub/vmul/vaddy/vaddz, vsqrt, cfc2, mtc1). */
 #include "platform.h"
 #include "path.h"
 #include "player.h"
@@ -21,12 +20,11 @@
 
 void platform_setup(Actor *actor)
 {
-    PlatformData *d = PLATFORM(actor);
+    register PlatformData *d asm("$20") = PLATFORM(actor);    /* nudge: the original keeps it in s4 */
     RwV3d best, pos, stop_pos, ta, tb;
     RwV3d *p;
-    PlatformSummonerData *sd;
     Actor *stop;
-    Actor *nearest;
+    register Actor *nearest asm("$21");    /* nudge: the original keeps it in s5 */
     float best_distance = 9999.9f;
     float distance;
     int index;
@@ -43,6 +41,7 @@ void platform_setup(Actor *actor)
     index = d->first_stop;
     if (!d->turntable) {
         while (index != -1) {
+            PlatformSummonerData *sd;
             stop = actor_by_decl_index(index);
             sd = PLATFORM_SUMMONER(stop);
             if (sd->platform)
@@ -51,15 +50,10 @@ void platform_setup(Actor *actor)
             ta.x = pos.x; ta.y = pos.y; ta.z = pos.z;
             tb.x = stop_pos.x; tb.y = stop_pos.y; tb.z = stop_pos.z;
             {
-                float va[4] __attribute__((aligned(16)));
-                float vb[4] __attribute__((aligned(16)));
-                float *pa = va;
-                float *pb = vb;
+                float v[8] __attribute__((aligned(16)));
+                float *pa = v;
                 float r;
-                pa[0] = ta.x; pa[1] = ta.y;
-                __asm__ __volatile__("" ::: "memory");
-                pa[2] = ta.z;
-                pb[0] = tb.x; pb[1] = tb.y; pb[2] = tb.z;
+                pa[0] = ta.x; pa[1] = ta.y; pa[2] = ta.z; pa[4] = tb.x; pa[5] = tb.y; pa[6] = tb.z;
                 __asm__ __volatile__(
                     "lqc2 $vf4, 0(%1)\n\t"
                     "lqc2 $vf5, 0(%2)\n\t"
@@ -71,7 +65,7 @@ void platform_setup(Actor *actor)
                     "vwaitq\n\t"
                     "cfc2 $2, $vi22\n\t"
                     "mtc1 $2, %0"
-                    : "=f"(r) : "r"(va), "r"(vb), "m"(*va), "m"(*vb) : "$2");
+                    : "=f"(r) : "r"(v), "r"(v + 4), "m"(*v), "m"(v[4]) : "$2");
                 distance = r;
             }
             if (distance < best_distance) {
@@ -81,19 +75,20 @@ void platform_setup(Actor *actor)
                 best.y = stop_pos.y;
                 best.z = stop_pos.z;
             }
-            index = sd->next_link;
             sd->platform = actor;
+            index = sd->next_link;
         }
     } else if (index != -1) {
         nearest = actor_by_decl_index(index);
         platform_stop_point(nearest, &best);
         while (index != -1) {
+            PlatformSummonerData *sd;
             stop = actor_by_decl_index(index);
             sd = PLATFORM_SUMMONER(stop);
             if (sd->platform)
                 break;
-            index = sd->next_link;
             sd->platform = actor;
+            index = sd->next_link;
         }
     }
     section = d->section;

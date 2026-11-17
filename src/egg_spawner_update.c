@@ -1,14 +1,13 @@
-/* egg_spawner_update 0x12e220: UNCHECKED (match_check.py: NO MATCH, 48 words differ, ours 135 words, original 135;
- * the state machine, the prologue and the tail are the original's words; what still differs is the throw block:
- * the original holds dir.x in f1 and dir.z in f2 (ours the other way round), stores aim.y and aim.z through the
- * buffer's address register v0 and so reloads dir.z from its stack slot for aim.z, where ours stores them by stack
- * offset from the registers)
+/* egg_spawner_update 0x12e220: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 135 words, original 135; the last block's float registers (the original scales dir.x in $f5 with 3.0 in $f6, ours in $f2 with $f5) and the two stack reloads of start.z and dir.z ours makes for the last add).
  * Egg spawner state machine (verified: disassembly; roles inferred). The first registered spawner runs
  * egg_spawner_manager each update. State 2 waits for the spawner's clip to finish, then goes to state 3. In state 3,
  * once it holds an egg (data +0x24), it throws it: the egg is sent message 0x6d with the point 3 units from the
  * egg toward the controlled actor along the floor (the flat unit direction times 3), the spawner shrinks by 1 (its
  * height, and its body's size y and step), the egg loses flags2 bits 4 and 0x10000, and the spawner goes to state 4
- * with its class flags and word +0x100 cleared. */
+ * with its class flags and word +0x100 cleared. The distance is the VU0 normalise of the aim buffer (inline asm,
+ * unit_vector), and the throw point is that direction scaled by 3 and added to the start point.
+ * Left: the last block's float registers (the original scales dir.x in $f5 with 3.0 in $f6, ours in $f2 with 3.0 in
+ * $f5) and the two stack reloads of start.z and dir.z ours makes for the last add where the original keeps them. */
 #include "egg.h"
 #include "gameplay.h"
 #include "camera_actor.h"
@@ -39,7 +38,7 @@ void egg_spawner_update(Actor *spawner)
     char *d;                             /* spawner + 0x168; set after the manager call, where the original sets s1 */
     Body *body;
     RwV3d start, dest, dir;
-    struct { RwV3d v; float pad; } aim __attribute__((aligned(16)));   /* normalised in place, then the throw point */
+    float aim[4] __attribute__((aligned(16)));   /* normalised in place, then the throw point */
     RwV3d *p, *q, *ap;
 
     if (spawner == egg_spawner_table[0].spawner)
@@ -72,18 +71,20 @@ void egg_spawner_update(Actor *spawner)
         dir.x = dest.x - start.x;
         dir.y = 0;
         dir.z = dest.z - start.z;
-        /* The buffer is written by member here and through ap below: both are the original's
-         * (the first fill stores by stack offset, the throw point through the address register). */
-        aim.v.x = dir.x;
-        aim.v.y = dir.y;
-        aim.v.z = dir.z;
-        ap = &aim.v;
+        /* One 16-byte aim[] for the buffer, filled through ap: the original reaches the throw point as 4(v0) and
+         * 8(v0) off the address register (its first store, aim[0], is the stack offset 48(sp)). */
+        ap = (RwV3d *)aim;
+        ap->x = dir.x;
+        ap->y = dir.y;
+        ap->z = dir.z;
         unit_vector(ap);
-        dir.x = ap->x;
+        /* The order of these nine statements is shaping only (each component is independent): it is the one
+         * whose scheduling gives the original's reloads of the aim buffer and its float registers in this block. */
         dir.y = ap->y;
+        dir.x = ap->x;
+        dir.y *= 3.0f;
         dir.z = ap->z;
         dir.x *= 3.0f;
-        dir.y *= 3.0f;
         dir.z *= 3.0f;
         ap->x = start.x + dir.x;
         ap->y = start.y + dir.y;
