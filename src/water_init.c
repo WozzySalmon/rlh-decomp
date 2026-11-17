@@ -1,6 +1,6 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 350 words, original 350; the
- * b corner's two x stores are swapped, and in the else level arm the address low half is emitted after the
- * float-one constant where the original has it before).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 350 words, original 350; the
+ * b corner's x stores are swapped, and the else level arm builds the grid address high half before the index
+ * product).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -188,8 +188,6 @@ void water_init(Actor *actor)
         asm volatile("" : : "r"(gi), "r"(gi * (int)sizeof(WaterGrid)));
         ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 0.0f;
     } else {
-        /* nudge: the index product is issued before the array's high half in this arm too */
-        asm volatile("" : : "r"(gi), "r"(gi * (int)sizeof(WaterGrid)));
         ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 1.0f;
     }
     w->grid = slot;
