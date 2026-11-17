@@ -2173,3 +2173,4 @@ r1766	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r
 r1767	water_init	src/water_init.c	5	0	0		(unreached; retry from r1757: 5 words in src, thirty-first round)
 r1768	automap_locks_draw	src/automap_locks_draw.c	15	0	0		(retry from r1751: best_legal.c (15 words), thirty-first round)
 r1769	boss58_phase_hide	src/boss58_phase_hide.c	40	0	0		(unreached; retry from r1688: 40 words in src, thirty-first round)
+r1770	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	9	0	0		(retry from r1743: best.c (9 words), thirty-first round)
