@@ -1,26 +1,36 @@
-/* creature_look_around 0x11a110: state 0x29's update (looking around, as
- * the Brute does): with the type record's sight ranges set to 8 and 4 for
- * the call, searches for a target; with none it idles (clip 1) and
- * fidgets, with one within 2.0 and of type 1 it attacks it, else turns
- * towards it. Restores the ranges; always returns 0. */
+/* creature_look_around 0x11a110: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the flag word at
+ * actor+0x14 read through a pointer type, so its load does not share the armour stores' alias set).
+ * State 0x29's update (looking around, as the Brute does): with the type record's sight ranges set to 8 and 4 for
+ * the call, searches for a target; with none it idles (clip 1) and fidgets, with one within 2.0 and of type 1 it
+ * attacks it, else turns towards it. Restores the ranges; always returns 0. */
 #include "cone.h"
 #include "creature.h"
+
+#define D(type, off) (*(type *)(data + (off)))
 
 
 int creature_look_around(Creature *creature)
 {
-    unsigned int saved_sight, saved_near;
-    Actor *found;
+    char *data = ACTOR_DATA(creature);   /* the original works from the data block's address */
+    /* The two saved ranges go in one 48-byte local area, near at sp+0x14 and sight at sp+0x1c of it (verified
+     * against the original's stores); named locals alone never give that frame. */
+    struct { char pad0[20]; unsigned int saved_near; char pad1[4]; unsigned int saved_sight; char pad2[32]; } saved;
+    int fidget;
+    int flag;
     RwV3d *p, *q;
+    Actor *found;
     int clip;
 
-    creature->ai_flags = 0;
-    saved_sight = creature->armor->field_1c;
-    saved_near = creature->armor->field_14;
+    D(unsigned int, 0xd0) = 0;              /* ai_flags */
+    saved.saved_sight = creature->armor->field_1c;
+    saved.saved_near = creature->armor->field_14;
     creature->route_goal = 0;
     creature->armor->field_1c = 4;
     creature->armor->field_14 = 8;
-    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD(creature->link->actor, int, 0x14), creature->armor->field_20, 999.9f);
+    /* nudge: the word at actor+0x14 is read through a pointer type so its load gets a pointer's alias set; written
+     * as an int load it shares the armour stores' set and sched1 hoists those in front of it (3 words out). */
+    flag = (int)ACTOR_FIELD(D(CreatureLink *, 0xe4)->actor, void *, 0x14);
+    found = actor_find_target((Actor *)creature, 3, 0, flag, creature->armor->field_20, 999.9f);
     if (found) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         q = found->attach ? actor_target_position(found->attach) : &found->pos;
@@ -33,13 +43,13 @@ int creature_look_around(Creature *creature)
         if (clip != 1) {
             if (!(creature->flags & ACTOR_CLIP_ONCE))
                 actor_start_clip((Actor *)creature, 1, 17);
-        } else if (creature->watched == 0 && actor_clip_frame((Actor *)creature) == clip) {
-            clip = creature_pick_idle_fidget(creature, creature_idle_fidget_clips);
-            if (clip)
-                actor_start_clip((Actor *)creature, clip, 18);
+        } else if (D(Actor *, 0x70) == 0 && actor_clip_frame((Actor *)creature) == clip) {
+            fidget = creature_pick_idle_fidget(creature, creature_idle_fidget_clips);
+            if (fidget)
+                actor_start_clip((Actor *)creature, fidget, 18);
         }
     }
-    creature->armor->field_1c = saved_sight;
-    creature->armor->field_14 = saved_near;
+    creature->armor->field_1c = saved.saved_sight;
+    creature->armor->field_14 = saved.saved_near;
     return 0;
 }
