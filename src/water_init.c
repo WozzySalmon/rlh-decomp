@@ -1,8 +1,7 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 350 words, original 350; the
- * type test, both mode arms, the colour's four byte reads and stores, the texture chain, the clamp and the tail's
- * final shape check match word for word, but the corner copies are scheduled in another order and other registers,
- * with the z corner's centre load one word late (34), water_grid_create's argument loads sit in another place (7),
- * and in the tail gi stays in a2 where the original has a1, with the level arms' mult/lui in another order (10)).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 350 words, original 350; the
+ * position block's a0 address build and centre-float registers, the c corner's a0-based stores, the b corner's
+ * store order, water_grid_create's two int argument loads, and the tail's gi register with the level arms'
+ * lui/mult order).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -20,9 +19,12 @@ static __inline__ void corner_from_centre(RwV3d *out, RwV3d *corner, RwV3d *cent
     scratch->x = corner->x - centre->x;
     scratch->y = corner->y - centre->y;
     scratch->z = corner->z - centre->z;
-    out->x = scratch->x;
+    /* nudge: the volatile x store gives the original's corner store order; the tied asm on the z store gives that
+     * store a dependent without code, so the corner reload lands after the flags store */
+    *(volatile float *)&out->x = scratch->x;
     out->y = scratch->y;
     out->z = scratch->z;
+    asm("" : "=m"(out->z) : "0"(out->z));
 }
 
 void water_init(Actor *actor)
