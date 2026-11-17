@@ -252,6 +252,10 @@ Check these first; each was rediscovered in many batches:
 - A load the original has in a branch's delay slot: write it in C before the branch's test. The delay-slot
   filler takes an insn from before the branch, never from the block after it (r1622 mpeg_timestamp_queue_pop:
   the tail load moved before `if (head0 > 0)`, 6 words to MATCH).
+- A file that matches word for word only with a header line `include/` lacks (a scratch header copy through
+  RLH_INCLUDE): match_check then calls its addresses unresolved, so it is not a MATCH, but report it plainly
+  with the header line in your results' "Header changes for the lead". The lead can add it (r1644
+  text_layout_lines matched that way).
 
 ## The differences from pass 2's brief
 
