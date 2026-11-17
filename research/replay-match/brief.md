@@ -245,6 +245,10 @@ Check these first; each was rediscovered in many batches:
   An empty `asm` inside a short loop makes cc1 emit the backward branch in `.set noreorder` and the game's
   assembler refuses it ("problematic short loop for Emotion Engine"); it also drops the loop's padding `nop`.
   Don't use empty asms inside a short loop (r1629 emitter_run_init, 150 tries).
+- When the original reuses one stack area for two sets of locals whose lives don't overlap, put them in a
+  local `union { struct {...} first; struct {...} later; }`: the overlap is then fixed, and each local keeps its
+  own address for the calls (r1640 scout_pod_create: 165 to 68 words). Never pass another local's address plus
+  an offset instead.
 
 ## The differences from pass 2's brief
 
