@@ -2052,3 +2052,4 @@ r1645	particle_upload	src/particle_upload.c	159	0	0	yes	(retry from r1486: 12 wo
 r1646	automap_label_draw	src/automap_label_draw.c	207	0	0	yes	(retry from r1464: 16 words at best, thirtieth round)
 r1647	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	113	0	0	yes	(retry from r1443: 29 words at best, thirtieth round)
 r1648	colour_ramp_fill	src/colour_ramp_fill.c	12	0	0		(retry from r1469: 8 words at best, thirtieth round)
+r1649	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(retry from r1637: 12 words only with a banned form, thirtieth round)
