@@ -2021,3 +2021,4 @@ r1614	scout_pod_create	src/scout_pod_create.c	274	0	0	yes	(retry from r1606: 233
 r1615	collision_sphere_triangle_cb	src/collision_sphere_triangle_cb.c	264	0	0	yes	(retry from r1607: 119 words at best, thirtieth round)
 r1616	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	0	0	yes	(retry from r1513: 6 words at best, thirtieth round)
 r1617	player_weapon_grip_fallback	src/player_weapon_grip_fallback.c	130	0	0	yes	(retry from r1561: 4 words at best, thirtieth round)
+r1618	creature_self_destruct	src/creature_self_destruct.c	288	0	0	yes	(retry from r1591: 2 words at best, thirtieth round)
