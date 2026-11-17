@@ -297,6 +297,8 @@ Check these first; each was rediscovered in many batches:
 
 - **Global-alloc's order is floor_log2(refs) x refs / live length; an input-only asm adds references** (r1699 iris_door_build_mesh, 49 to 33): two counters held each other's registers; `-dg` lists the allocation order by that fractional priority. One `asm volatile("" : : "r"(ring), "r"(ring), ...)` with up to ten inputs (no outputs, no code) raised `ring`'s count past the other counter's and swapped them back to the original's registers. Also check whether the original reuses one variable for two loops (the same register in both): there it was the inner loop's `point` counting the frame ring too.
 
+- **Two arms that call the same function with different arguments are often one call in the original** (r1707 bfg_glow, 144 to MATCH): when ours is longer than the original and two arms each end in the same call, write the arms to choose the argument (`if (x) src = a; else src = b;`) and make the call once after them. Count the original's `jal`s to the function first.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
