@@ -119,6 +119,10 @@ Check these first; each was rediscovered in many batches:
   inlines only those; plain `static` stays a call). Found again and again on 2026-11-15 (r780, r819, r828, r832,
   r847, r853: body_pair_push_vector went 450 to 600 of its 676 words on this alone). An `abs.s` in the
   original is `__builtin_fabsf(x)`.
+- Matrix rows and vectors copied as `lwc1 x; lwc1 y; swc1 x; swc1 y; lwc1 z; swc1 z` (or three loads then
+  three stores) come from a file-local `static __inline__` copy helper, not from statements in the caller: look
+  for a matching function in the same original file that already has one and use its exact form
+  (r957 vermin_state_dive: MATCH; r963 player_chase_run: 150 to 99 with `player_weapon_attach`'s helper).
 - A `switch` with a jump table: EE GCC 2.9 lays the case bodies out in source order, so read the table's
   targets, sort the cases by target address, and write the cases in that order (bodies unchanged). In
   player_message (r862) that one rewrite was worth 450 words.
