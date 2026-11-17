@@ -2072,3 +2072,4 @@ r1665	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry fr
 r1666	motion_blur_build_quad	src/motion_blur_build_quad.c	88	0	0		(unreached; retry from r1466: 62 words at best (ord07_bar.c), thirtieth round)
 r1667	render_engine_init	src/render_engine_init.c	2	0	0		(unreached; retry from r1594: 2 words, thirtieth round)
 r1668	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry from r1592: 3 words, thirtieth round)
+r1669	swarm_orbit	src/swarm_orbit.c	12	0	0		(unreached; retry from r1597: 12 words, thirtieth round)
