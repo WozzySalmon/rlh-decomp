@@ -182,6 +182,11 @@ Check these first; each was rediscovered in many batches:
   copies a volatile load, so `x = *(volatile float *)&s.f` blocks it; read it plainly (r1330
   actor_segment_query: 4 words to MATCH by dropping one such `volatile`). The same holds the other way: add a
   volatile read only where the original leaves that slot empty.
+- A load that the original hoists out of a loop past stores (or places after a loop's entry test), where ours
+  keeps it in the loop or before the test: the field may have its own alias set in the original, an enum, pointer
+  or float field where our header says `int`. Test with a cast of that one read (`*(enum e *)&p->f`,
+  `*(void **)&p->f`) in scratch, then propose the header change (r1387 tweaker_set_creature_stat: 2 words to
+  MATCH with `TweakerCommand.type` as an enum).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
