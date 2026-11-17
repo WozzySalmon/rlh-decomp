@@ -1,6 +1,6 @@
-/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 501 words, original 501;
- * forward/unit copy order, two case-3 product stores, the case-3 row block's load order, and the hit block's base
- * registers).
+/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 501 words, original 501;
+ * unit/dir copy order, case-3 sum-x store order, and the hit block bases (local VU0 distance helper with its
+ * transfer register tied to the first pointer); 26 words in the case-3 row block and the copy addiu remain).
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
  * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
@@ -21,6 +21,27 @@ The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above 
 #include "creature_update.h"
 #include "rand.h"
 #include "player.h"
+
+/* The distance from *a to *b on VU0; the transfer register is tied to the first pointer,
+ * as in actor_follow_step, so the first row's base can stay in v0. */
+static __inline__ float hide_vu0_distance(RwV3d *a, RwV3d *b)
+{
+    float r;
+    int t;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=r"(t) : "1"(a), "r"(b) : "memory");
+    return r;
+}
 
 OWN(0x40f590, float boss58_point_x);
 OWN(0x40f594, float boss58_point_y);
@@ -92,6 +113,7 @@ int boss58_phase_hide(Creature *creature)
         q0 = p->y; forward.y = q0;
         q1 = p->z; forward.z = q1;
         u = &unit;                      /* the pointer form here: the original's unit copy reads back through it */
+        asm("" : "=m"(dir.x) : "0"(dir.x), "f"(q1));  /* nudge: keep the dir.x load after the p.z load */
         q0 = dir.x; u->x = q0;
         q1 = dir.y; u->y = q1;
         q0 = dir.z; u->z = q0;
@@ -153,7 +175,9 @@ int boss58_phase_hide(Creature *creature)
             *(volatile float *)&turn.x = tx; *(volatile float *)&turn.y = ty; *(volatile float *)&turn.z = tz;
             dx = tx + dx; dy = ty + dy; dz = tz + dz;
             unit.x = dx; unit.y = dy; unit.z = dz;
-            turn.x = unit.x; tp->y = dy; tp->z = *(volatile float *)&unit.z;
+            turn.x = unit.x;
+            asm("" : "=m"(turn.x) : "0"(turn.x));  /* nudge: raise the sum-x store above the product-z store */
+            tp->y = dy; tp->z = *(volatile float *)&unit.z;
         }
         boss_vu0_normalize_in_place(&turn);
         {
@@ -232,7 +256,7 @@ int boss58_phase_hide(Creature *creature)
         }
         {
             register float dist asm("$f2");  /* nudge: the original compares the distance in f2 */
-            dist = boss_vu0_distance_in_place(rbase, ubase);
+            dist = hide_vu0_distance(rbase, ubase);
             if (dist < 2.5f) {
             actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
             if (reply2 == 0) {
