@@ -1968,3 +1968,4 @@ r1561	player_weapon_grip_fallback	src/player_weapon_grip_fallback.c	130	676	0	ye
 r1562	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	776	0		(retry from r1498: 6 words at best, twenty-sixth round)
 r1563	actor_face_direction	src/actor_face_direction.c	109	448	0	yes	(retry from r1500: 7 words at best, twenty-sixth round)
 r1564	flash_quad_draw	src/flash_quad_draw.c	266	1068	0	yes	(retry from r1481: 71 words at best, twenty-sixth round)
+r1565	npc_hold_item	src/npc_hold_item.c	195	0	0	yes	(retry from r1521: 11 words at best, twenty-sixth round)
