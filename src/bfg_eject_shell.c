@@ -1,4 +1,4 @@
-/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 165 words, original 165; only the negated right vector's block: its y load sits one slot after the z negate where the original loads all three components first, and the else arm's x and z components are in $f1/$f0 where the original has $f0/$f1, their negates and stores following).
+/* bfg_eject_shell 0x106430: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the negated right vector is copied through the file-local static __inline__ helper used by weapon_eject_shell; its three loads, negations and stores schedule as the original's in both attach arms).
  * Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun recoil passes model 120, bone
  * 14): makes a kind 0x1b actor with a random velocity (the actor's negated right axis plus a random vector, 1/30 per
  * update), a random spin of -15 to 15, the floor height 10 below the frame, and gives it `model`, a quarter turn of 0
@@ -13,6 +13,18 @@
 #include "system.h"
 
 #define TICK 0.03333333507180214f   /* 1/30 */
+
+/* *d = -*s: the three loads first, then the negations and the stores (as in weapon_eject_shell). */
+static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
+{
+    float x = s->x;
+    float y = s->y;
+    float z = s->z;
+
+    d->z = -z;
+    d->x = -x;
+    d->y = -y;
+}
 
 typedef struct ShellFrame {
     RwV3d pos;              /* +0x00 */
@@ -46,7 +58,6 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     Actor *shell;
     RwV3d *v;
     float turn, angle;
-    float nz, nx, ny;
     RwV3d *p;
     register float x __asm__("$f1");   /* nudge: the forward vector's x, which the original keeps in $f1 across
                                         * the arms' merge (nothing else moved it there; bfg_fire_shot pins it too) */
@@ -69,27 +80,11 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     L.forward.z = v->z;
     if (actor->attach) {
         v = path_point_position(actor->attach);
-        /* load all three, then negate each in place (the original's lwc1 x3, neg.s x3, then the stores) */
-        nz = v->z;
-        nx = v->x;
-        ny = v->y;
-        nz = -nz;
-        nx = -nx;
-        ny = -ny;
-        L.neg_right.z = nz;
-        L.neg_right.x = nx;
+        v3neg_copy(&L.neg_right, v);
     } else {
         v = &actor->right;
-        nx = v->x;
-        nz = v->z;
-        ny = v->y;
-        nx = -nx;
-        nz = -nz;
-        ny = -ny;
-        L.neg_right.x = nx;
-        L.neg_right.z = nz;
+        v3neg_copy(&L.neg_right, v);
     }
-    L.neg_right.y = ny;
     /* a barrier: without it the scheduler moves the next block's 0.5/-0.5 constants above this store, and the
      * original has the store first (9 words of the function's 16 left come from that) */
     __asm__ volatile("" ::: "memory");
