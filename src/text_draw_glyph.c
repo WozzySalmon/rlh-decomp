@@ -1,9 +1,4 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 317 words, original 315;
- * the frame, the saved registers and the head to +0x60 now match, but the registers of the loop's invariants (the
- * original holds the source pixels in t9, the source stride in t7 and the destination stride in t8 where ours
- * permutes them and reloads the destination stride per pixel), the scheduling of the load/convert sequence and of
- * the pixel channels, the switch's duplicated glyph prelude, and the last call's int-to-char conversion (the
- * original's value is already a char; ours adds sll/sra, 4 words) still differ).
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 133 words differ, ours 317 words, original 315; our two extra words and the register choices of the two arms' clamped sums: the 15-bit pack's 0x8000 is addiu+or where the original has ori and the third channel's byte is reloaded from the stack; the sums' float registers, the constant loads' placement and the channel loads' interleaving also differ).
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)
@@ -24,10 +19,10 @@ void text_draw_glyph(char c, void *raster)
     RwRasterInfo *dest = raster;
     RwRasterInfo *source;
     unsigned char *dest_pixels, *source_pixels;
-    int index = c;
+    char index = c;   /* a char, not an int: the advance call at the end takes it with no conversion (verified) */
     register int bytes asm("$17");   /* pinned to s1: the original holds the pixel size there from the top; nothing else gives that */
     Glyph *glyph;
-    int x, y, origin_x, origin_y, format;
+    int x, y, origin_x, origin_y, format, source_stride, dest_stride;
     unsigned char out[3];
 
     bytes = 0;
@@ -40,9 +35,12 @@ void text_draw_glyph(char c, void *raster)
     dest_pixels = RwRasterLock(dest, 0, 1);
     source_pixels = RwRasterLock(source, 0, 2);
     {
-    int w = source->width;
-    int h = source->height;
+    int w, h;
+    dest_stride = dest->stride;
     format = (dest->format_high << 8) & 0xf00;
+    source_stride = source->stride;
+    w = source->width;
+    h = source->height;
     switch (format) {
     case 0x500:
         bytes = 4;
@@ -60,8 +58,8 @@ void text_draw_glyph(char c, void *raster)
     }
     for (y = 0; y < glyph->height; y++) {
         for (x = 0; x < glyph->width; x++) {
-            unsigned char *s = source_pixels + (origin_y + y) * source->stride + (origin_x + x) * 4;
-            unsigned char *d = dest_pixels + (text_pen_y + y) * dest->stride + (text_pen_x + x) * bytes;
+            unsigned char *s = &source_pixels[(origin_y + y) * source_stride + (origin_x + x) * 4];
+            unsigned char *d = &dest_pixels[(text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes];
             float alpha = s[3] / 255.0f;
             float inverse = 1.0f - alpha;
             float v;
@@ -69,13 +67,11 @@ void text_draw_glyph(char c, void *raster)
             if (alpha == 0.0f)
                 continue;
             if (bytes == 2) {
-                unsigned short pixel = *(unsigned short *)d;
-
-                v = (s[0] >> 3) * alpha + ((pixel & 0x7c00) >> 10) * inverse;
+                v = (s[0] >> 3) * alpha + ((*(unsigned short *)d & 0x7c00) >> 10) * inverse;
                 out[0] = v < 31.0f ? (int)v : 31;
-                v = (s[1] >> 3) * alpha + ((pixel & 0x3e0) >> 5) * inverse;
+                v = (s[1] >> 3) * alpha + ((*(unsigned short *)d & 0x3e0) >> 5) * inverse;
                 out[1] = v < 31.0f ? (int)v : 31;
-                v = (s[2] >> 3) * alpha + (pixel & 0x1f) * inverse;
+                v = (s[2] >> 3) * alpha + (*(unsigned short *)d & 0x1f) * inverse;
                 out[2] = v < 31.0f ? (int)v : 31;
                 *(unsigned short *)d = 0x8000 | ((out[0] << 10) & 0x7c00) | ((out[1] << 5) & 0x3e0) | (out[2] & 0x1f);
             } else {
