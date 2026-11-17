@@ -1,12 +1,4 @@
-/* hud_scope_draw 0x170ed8: UNCHECKED (match_check.py: NO MATCH, 168 words differ, ours 368 words, original 370;
- * the prologue and the first 162 words are the original's, and what still differs is the aim-vector block from
- * +0x288: the original rebuilds &scope_view in each path to the scope_ready_bar call and keeps from in s0, where
- * ours keeps that address in s1 for the whole block (so ours is a word short there and the tail shifts), and the
- * copies of to_target, forward and side after each VU0 normalise are scheduled in another order; the two 1.0
- * constants are pinned ($f3 before the acosf comparison, $f0 in the clamp) because the original loads each afresh
- * and anything else lets GCC merge them into one callee-saved register and a 416-byte frame; scope_opaque_colour
- * is this file's own small data (OWN, as the two other files that hold it declare it), so byte 0 comes out
- * gp-relative and bytes 1 to 3 absolute, as the original's assembler expands them).
+/* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the original's aim block rebuilds the scope_view base from s5 in each place it needs one, and writing the from position as an if/else, so the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump).
  * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
  * draws
  * the scope model (372) on the reticle matrix moved to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's
@@ -58,12 +50,27 @@ void hud_scope_draw(void)
     Aligned3 to_target, forward, side, work;
     int rounds[2];
     struct Actor *target;
+    /* nudge: the aim block's scope_view base is rebuilt into v0 (an identity asm below), and the aim
+       target it loads in v0 as the original does */
+    register ScopeView *sv2 asm("$2");
+    register struct Actor *aim asm("$2");
     float offset;
     float side_dot;
     float forward_dot;
     RwV3d *from;
     RwV3d *to;
-    RwV3d *w;
+    /* nudge: the lamp's scope_view base is rebuilt into v1 as the original does */
+    register ScopeView *sv3 asm("$3");
+    /* nudge: the work pointer lives in v0 inside the VU0 block, with no call in between */
+    register RwV3d *w asm("$2");
+    /* nudge: the two aim differences keep the original's float registers */
+    register float dz asm("$f2");
+    register float sz asm("$f5");
+    register float dx asm("$f1");
+    register float fz asm("$f2");
+    register float tx asm("$f3");
+    register float tz asm("$f0");
+    register float fx asm("$f1");
 
     if (scope_ready == 0) {
         hud_scope_models_draw();
@@ -108,64 +115,74 @@ void hud_scope_draw(void)
     }
     scope_ready_bar(scope_view.ready);
     if (scope_view.target != 0 && (scope_view.target->flags2 & 0x40)) {
-        from = &controlled_actor->pos;
         if (controlled_actor->attach != 0)
             from = actor_target_position(controlled_actor->attach);
-        to = &scope_view.target->pos;
-        if (scope_view.target->attach != 0)
-            to = actor_target_position(scope_view.target->attach);
-        to_target.v.x = from->x - to->x;
-        to_target.v.y = 0.0f;
-        to_target.v.z = from->z - to->z;
-        forward.v.x = scope_forward[0];
-        forward.v.y = 0.0f;
-        forward.v.z = scope_forward[2];
-        side.v.x = scope_forward[4];
-        side.v.y = 0.0f;
-        side.v.z = scope_forward[6];
+        else
+            from = &controlled_actor->pos;
+        /* an identity asm, so the base is built again here, as the original rebuilds it */
+        asm("" : "=r"(sv2) : "0"(&scope_view));
+        aim = sv2->target;
+        to = &aim->pos;
+        if (aim->attach != 0)
+            to = actor_target_position(aim->attach);
         w = &work.v;
-        work.v.x = to_target.v.x;
-        work.v.y = to_target.v.y;
-        work.v.z = to_target.v.z;
+        fx = from->x;
+        tz = to->x;
+        fz = from->z;
+        tx = to->z;
+        dz = fz - tx;
+        dx = fx - tz;
+        to_target.v.z = dz;
+        to_target.v.x = dx;
+        forward.v.z = scope_forward[2];
+        forward.v.x = scope_forward[0];
+        side.v.x = scope_forward[4];
+        sz = scope_forward[6];
+        side.v.z = sz;
+        to_target.v.y = forward.v.y = side.v.y = 0.0f;
+        w->x = to_target.v.x;
+        w->y = to_target.v.y;
+        w->z = to_target.v.z;
         unit_vector(w);
-        to_target.v.x = work.v.x;
-        to_target.v.y = work.v.y;
-        to_target.v.z = work.v.z;
-        work.v.x = forward.v.x;
-        work.v.y = forward.v.y;
-        work.v.z = forward.v.z;
+        to_target.v.x = w->x;
+        to_target.v.y = w->y;
+        to_target.v.z = w->z;
+        w->x = forward.v.x;
+        w->y = forward.v.y;
+        w->z = forward.v.z;
         unit_vector(w);
-        forward.v.x = work.v.x;
-        forward.v.y = work.v.y;
-        forward.v.z = work.v.z;
-        work.v.x = side.v.x;
-        work.v.y = side.v.y;
-        work.v.z = side.v.z;
+        forward.v.x = w->x;
+        forward.v.y = w->y;
+        forward.v.z = w->z;
+        w->x = side.v.x;
+        w->y = side.v.y;
+        w->z = side.v.z;
         unit_vector(w);
-        side.v.x = work.v.x;
-        side.v.y = work.v.y;
-        side.v.z = work.v.z;
+        side.v.x = w->x;
+        side.v.y = w->y;
+        side.v.z = w->z;
         forward_dot = to_target.v.x * forward.v.x + to_target.v.y * forward.v.y + to_target.v.z * forward.v.z;
         side_dot = to_target.v.x * side.v.x + to_target.v.y * side.v.y + to_target.v.z * side.v.z;
         {
             register float limit asm("$f3") = 1.0f;
 
-            if (limit <= fabsf(forward_dot)) {
+            if (limit <= fabsf(forward_dot))
                 offset = 0.0f;
-            } else {
+            else
                 offset = acosf(fabsf(forward_dot)) * 10.0f;
-                {
-                    register float one asm("$f0") = 1.0f;
+            {
+                register float one asm("$f0") = 1.0f;
 
-                    if (one < offset)
-                        offset = one;
-                }
+                if (one < offset)
+                    offset = one;
             }
         }
         if (side_dot < 0.0f)
             offset = -offset;
         scope_offset_gauge(offset);
-        scope_centre_lamp(scope_view.target->kind == KIND_NPC, offset);
+        /* an identity asm, so the base is built again here, as the original rebuilds it */
+        asm("" : "=r"(sv3) : "0"(&scope_view));
+        scope_centre_lamp(sv3->target->kind == KIND_NPC, offset);
     } else {
         offset = 1000.0f;
         scope_offset_gauge(offset);
