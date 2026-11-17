@@ -17,9 +17,9 @@ extern void *anim_find_current AT(0x411290);
 /* The frame names ids 0-15 stand for: anchor, pivot, muzzle, ejector, laser, Nickgrip, Droidgrip, Droidback, muzzle2, ejector2, controller, seat1, seat2, muzzle3, ejector3, tail (the port's findings.md; verified). */
 extern const char *anim_frame_names[16] AT(0x341bf0);
 /* The 4 bytes at 0x410220: the 3-character material tag anim_find_frame_by_id's atomic search (id 0x12) looks for (inferred). */
-extern const char anim_atomic_tag[4] AT(0x410220);
+extern const char anim_atomic_tag[4] AT_ABS(0x410220);
 /* RenderWare's string compare, called through a pointer (RwEngineInstance's string functions; inferred). Returns 0 on equal. */
-extern int (*rw_string_compare)(const char *a, const char *b) AT(0x3dd118);
+extern int (*rw_string_compare)(const char *a, const char *b) AT_ABS(0x3dd118);
 /* "blend": the track name whose end callback is the upper layer's (verified: strcasecmp in anim_set_end_callback). */
 extern const char anim_upper_track_name[] AT(0x410218);
 
