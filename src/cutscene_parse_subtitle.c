@@ -1,4 +1,5 @@
-/* cutscene_parse_subtitle 0x161128: parses "<spaces><number><spaces>text" and stores a pointer to the text in the
+/* cutscene_parse_subtitle 0x161128: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the byte's shift is split from its sign extension by an identity asm, putting the space constant between them).
+ * Parses "<spaces><number><spaces>text" and stores a pointer to the text in the
  * subtitle table at that number (no bounds check; verified). */
 #include "cutscene.h"
 
@@ -6,21 +7,26 @@ void cutscene_parse_subtitle(char *line)
 {
     char buf[16];
     int n;
-    char c;
+    int c;
+    char *spaces = "    ";
+    int next;
+    int t;
+    int spc;                    /* the original loads the space constant beside the sign extension */
 
-    buf[0] = ' ';
-    buf[1] = ' ';
-    buf[2] = ' ';
-    buf[3] = ' ';
+    c = *(unsigned char *)line;
+    memcpy(buf, spaces, 4);
     if (*line == ' ') {
-        do
+        do {
             line++;
-        while (*line == ' ');
+            c = *(unsigned char *)line;
+        } while (*line == ' ');
     }
+    c = *(unsigned char *)line;
+    t = c << 24;
+    asm("" : "=r"(t) : "0"(t)); /* nudge: keep the shift and the sign extension in separate RTL insns */
+    spc = ' ';
     n = 0;
-    c = *line;
-    if (c != ' ') {
-        char next;
+    if ((t >> 24) != spc) {
         do {
             buf[n] = c;
             line++;
@@ -29,11 +35,11 @@ void cutscene_parse_subtitle(char *line)
             n++;
         } while (next != ' ');
     }
-    sscanf(buf, "%d", &n);   /* the buffer is not terminated: it stops at the space after the number (verified) */
+    sscanf(buf, "%d", &n);
     if (*line == ' ') {
-        do
+        do {
             line++;
-        while (*line == ' ');
+        } while (*line == ' ');
     }
     cutscene_subtitles[n] = line;
 }
