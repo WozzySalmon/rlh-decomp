@@ -124,6 +124,9 @@ Check these first; each was rediscovered in many batches:
   three stores) come from a file-local `static __inline__` copy helper, not from statements in the caller: look
   for a matching function in the same original file that already has one and use its exact form
   (r957 vermin_state_dive: MATCH; r963 player_chase_run: 150 to 99 with `player_weapon_attach`'s helper).
+  Pass the helper the field's own address (`copy(&actor->right, &m.right)`), not a pointer variable that holds
+  it: through a variable the scheduler moves one row's loads past another row's stores (r1042 prop_update:
+  43 to MATCH on this alone).
 - A `switch` with a jump table: EE GCC 2.9 lays the case bodies out in source order, so read the table's
   targets, sort the cases by target address, and write the cases in that order (bodies unchanged). In
   player_message (r862) that one rewrite was worth 450 words.
