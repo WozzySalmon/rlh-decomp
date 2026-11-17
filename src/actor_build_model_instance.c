@@ -1,4 +1,5 @@
-/* actor_build_model_instance 0x191180: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 84 words, original 84; one schedule swap: the matrix copy's second ld and the call's daddu a0,anim).
+/* actor_build_model_instance 0x191180: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * matrix copy's second word goes with no named temporary (the permuter)).
  * Like actor_change_model, but from a clump instead of a model group (verified from the disassembly): gives the
  * actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0), frees the old instance, and
  * with a clump makes the instance (model_instance_bounds, which also measures into actor +0x110), clears
@@ -42,14 +43,15 @@ void actor_build_model_instance(Actor *actor, void *clump)
         src = (MatrixCopy *)&actor->right;
     /* The original copies the 64 bytes as eight ld/sd word pairs whose temporary alternates $2, $3 from the
      * third word on, and $2 does the first two (`ld v0,0` / `ld v0,8`); a 64-byte struct copy here always
-     * alternates from the first word, so the copy is written word by word with its two temporaries pinned.
+     * alternates from the first word, so the copy is written word by word with its two temporaries pinned,
+     * except the second word, copied with no named temporary (found by the permuter, 2026-11-16).
      * The pins are compiler nudges only: nothing else gave the original's $2/$3 pattern. */
     {
         register long a asm("$2");   /* nudge: the original's first copy temporary */
         register long b asm("$3");   /* nudge: the original's second copy temporary */
 
         a = src->w[0]; matrix.w[0] = a;
-        a = src->w[1]; matrix.w[1] = a;
+        matrix.w[1] = src->w[1];   /* copied direct: through a it is scheduled after the call's argument */
         b = src->w[2]; matrix.w[2] = b;
         a = src->w[3]; matrix.w[3] = a;
         b = src->w[4]; matrix.w[4] = b;
