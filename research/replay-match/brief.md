@@ -177,6 +177,11 @@ Check these first; each was rediscovered in many batches:
   cutscene_parse_subtitle: 3 words to MATCH). Two more small fixes from today: a store written through a
   `void **` to give it its own alias set (r1298 corona_init, 2 to MATCH); a pinned base pointer to fix a store
   order (r1300 automap_material_whiten, 2 to MATCH).
+- A branch whose delay slot the original fills with the first instruction of the branch's target (and then jumps
+  one word past it), where ours leaves a `nop`: look for a `volatile` read of that value. The delay-slot filler never
+  copies a volatile load, so `x = *(volatile float *)&s.f` blocks it; read it plainly (r1330
+  actor_segment_query: 4 words to MATCH by dropping one such `volatile`). The same holds the other way: add a
+  volatile read only where the original leaves that slot empty.
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
