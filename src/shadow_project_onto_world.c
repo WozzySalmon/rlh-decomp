@@ -1,22 +1,20 @@
-/* shadow_project_onto_world 0x154c20: walks the world's sector tree with the shadow's clip
- * box and gathers the triangles of the sectors the box reaches into shadow_triangles (up to
- * 1024, three vertex positions each); the count ends in shadow_projected_count. A triangle is
- * taken when its material is fully opaque (alpha 255) and its texture has no mask name. */
+/* shadow_project_onto_world 0x154c20: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since 19 unused locals declared before nodes_pushed move its pseudo from 89 to 108: gcse's pre_delete then creates the pop's nodes_pushed * 4 register before its nodes_pushed - 1 one, so reload's alter_reg gives *4 the lower spill slot, 708, and -1 the next, 712).
+ * Walks the world's sector tree with the shadow's clip box and gathers the triangles of the
+ * sectors the box reaches into shadow_triangles, up to 1024, three vertex positions each; the
+ * count ends in shadow_projected_count. A triangle is taken when its material is fully opaque
+ * and its texture has no mask name. */
 #include "shadow.h"
 #include "movie_timer.h"
 
 /* A node of the world's sector tree. Its leaves are sectors, so the same bytes hold either a
- * node's two children or a sector's geometry arrays; the cast below says which. Offsets
- * verified from the words; what the tree's numbers mean is open. */
+ * node's two children or a sector's geometry arrays; the cast says which. */
 typedef struct ReceiverNode {
-    int plane;                        /* +0x00 a byte offset into the clip table (four floats per
-                                       * node); negative in a sector (verified) */
+    int plane;                        /* +0x00 a byte offset into the clip table (verified) */
     char unknown_04[0x04];
-    struct ReceiverNode *near_child;  /* +0x08 the child the box's near side descends into (verified) */
-    struct ReceiverNode *far_child;   /* +0x0c the child the far side takes, or the one left for
-                                       * later on the stack when the near side is also inside (verified) */
-    float high;                       /* +0x10 compared with the clip table's fourth float (verified) */
-    float low;                        /* +0x14 compared with the clip table's first float (verified) */
+    struct ReceiverNode *near_child;  /* +0x08 the child the box's near side takes (verified) */
+    struct ReceiverNode *far_child;   /* +0x0c the far side's child, or the one left for later (verified) */
+    float high;                       /* +0x10 against the clip table's fourth float (verified) */
+    float low;                        /* +0x14 against the clip table's first float (verified) */
 } ReceiverNode;
 
 /* A sector, the leaf form of a node: the sector's own geometry arrays. */
@@ -25,7 +23,7 @@ typedef struct ReceiverSector {
     void *triangles;                  /* +0x04 8-byte triangle records (verified) */
     void *vertices;                   /* +0x08 the vertex array, 12 bytes each (verified) */
     char unknown_0c[0x80];
-    unsigned short material_table;    /* +0x8c the index of the sector's material table (verified) */
+    unsigned short material_table;    /* +0x8c the sector's material table index (verified) */
 } ReceiverSector;
 
 /* A sector's receiver list: at the sector's plugin offset (0x4110b0). */
@@ -69,10 +67,19 @@ typedef struct ReceiverTriangle {
 /* What this walk reads of a RenderWare world. */
 typedef struct ReceiverWorld {
     char unknown_00[0x10];
-    void **material_tables;           /* +0x10 12-byte records, each starting with a material list (verified) */
+    void *material_tables;            /* +0x10 12-byte records, each starting with a material list (verified) */
     char unknown_14[0x08];
     ReceiverNode *root;               /* +0x1c the sector tree's first node (verified) */
 } ReceiverWorld;
+
+/* A 24-byte clip box, the six floats `planes` points at. */
+typedef struct ReceiverBox { RwV3d low; RwV3d high; } ReceiverBox;
+
+/* A 16-byte corner of the local triangle buffer. */
+typedef struct ReceiverCorner { RwV3d v; float pad; } ReceiverCorner;
+
+/* One state of a sector's group walk. */
+typedef struct ReceiverState { int state; int index; } ReceiverState;
 
 /* The stack of sectors still to walk holds 64 (the original's frame, verified). */
 #define RECEIVER_NODE_STACK 64
@@ -81,108 +88,135 @@ typedef struct ReceiverWorld {
 
 void shadow_project_onto_world(void *world_opaque, float *planes)
 {
-    ReceiverWorld *world = world_opaque;
+    /* nudge: the original keeps both live-across-call values in s7 and s3 */
+    register ReceiverWorld *world asm("$23") = world_opaque;
+    register float *planes_ asm("$19") = planes;
     ReceiverNode *node = world->root;
     ReceiverNode *nodes[RECEIVER_NODE_STACK];   /* the far children still to take (verified) */
+    ReceiverBox box;
+    ReceiverState stack[RECEIVER_STATE_STACK];
+    ReceiverState cur;
+    ReceiverCorner corner[8];
+    /* nudge: 19 unused locals, declared before nodes_pushed so its pseudo is 108 instead of 89.
+     * gcse's pre_delete creates the reaching registers of the two values the node-stack pop keeps
+     * in its preheader (nodes_pushed * 4 and nodes_pushed - 1) in hash-bucket order, and reload's
+     * alter_reg hands the spill slots out in pseudo order: at 89 the *4 is created second and the
+     * two slots come out 708/712 the wrong way round. Every unused local is one expand-time pseudo
+     * (r1393), so these only shift the numbers; they emit no code. */
+    int nudge01, nudge02, nudge03, nudge04, nudge05, nudge06, nudge07, nudge08, nudge09, nudge10, nudge11, nudge12, nudge13, nudge14, nudge15, nudge16, nudge17, nudge18, nudge19;
     int nodes_pushed = 0;
-    unsigned int count = 0;
+    int count = 0;
 
+    box = *(ReceiverBox *)planes_;
     movie_timer_update();
     for (;;) {
-        if (node->plane >= 0) {
-            const float *clip = (const float *)((char *)planes + node->plane);
-
-            if (clip[3] < node->high) {
-                ReceiverNode *near = node->near_child;
-
-                if (node->low <= clip[0])
-                    nodes[++nodes_pushed] = node->far_child;
-                node = near;
-            } else {
-                node = node->far_child;
-            }
-        } else {
+        if (node->plane < 0) {
             ReceiverSector *sector = (ReceiverSector *)node;
             ReceiverList *list = *(ReceiverList **)((char *)node + sector_receiver_plugin_offset);
+            ReceiverGroup *group;
+            int states_pushed;
+            int i;
 
-            if (list != 0) {
-                ReceiverGroup *group = list->group;
-                unsigned int states[RECEIVER_STATE_STACK];   /* the group walks still to take (verified) */
-                unsigned int indexes[RECEIVER_STATE_STACK];
-                int states_pushed = 0;
-                /* 1: walk a mesh's triangles; anything else: the splits (verified) */
-                unsigned int state = group->splits != 0 ? 2 : 1;
-                unsigned int index = 0;
+            if (list == 0) {
+                node = nodes[nodes_pushed];
+                nodes_pushed--;
+            } else {
+                /* nudge: group in t7 */
+                /* nudge: byte base so both stack writes use the one *8 shift */
+                char *index_base = (char *)&stack[0].index;
+                register ReceiverGroup *group asm("$15") = list->group;
+                states_pushed = 0;
 
+                cur.state = group->splits != 0 ? 2 : 1;
+                cur.index = 0;
                 for (;;) {
-                    if (state == 1) {
-                        ReceiverMesh *meshes = group->meshes;
-                        unsigned short *indices =
-                            (unsigned short *)((char *)list->triangle_indices + meshes[index].first * 2);
-                        ReceiverTriangle *triangles = sector->triangles;
+                    if (cur.state == 1) {
+                        ReceiverMesh *mesh = &((ReceiverMesh *)group->meshes)[cur.index];
+                        ReceiverList **slot2 = (ReceiverList **)((char *)node + sector_receiver_plugin_offset);
+                        unsigned short *indices = &(*slot2)->triangle_indices[mesh->first];
                         RwV3d *vertices = sector->vertices;
-                        void **materials =
-                            *(void ***)((char *)world + 0x10 + sector->material_table * 12);
-                        unsigned int triangles_here = meshes[index].count;
-                        unsigned int i;
+                        /* nudge: triangles base in t5 */
+                        register ReceiverTriangle *triangles asm("$13") = sector->triangles;
+                        /* nudge: the original builds world+16 in t1 */
+                        register unsigned char *tables asm("$9") = (unsigned char *)world + 0x10;
+                        void ***table = (void ***)(tables + sector->material_table * 12);
 
-                        for (i = 0; i < triangles_here; i++) {
-                            ReceiverTriangle *triangle = &triangles[indices[i]];
-                            unsigned char *material = materials[triangle->material];
-                            void *texture;
-                            RwV3d v0, v1, v2;
+                        for (i = mesh->count - 1; i != -1; i--, indices++) {
+                            ReceiverTriangle *triangle = &triangles[*indices];
+                            void *material = (*table)[triangle->material];
+                            void *texture = ((RpMaterial *)material)->texture;
 
-                            if (((RpMaterial *)material)->color.alpha != 255)   /* the material's alpha (verified) */
+                            int alpha = 255;
+                            if (((RpMaterial *)material)->color.alpha != alpha)   /* the material's alpha (verified) */
                                 continue;
-                            texture = ((RpMaterial *)material)->texture;
-                            if (texture != 0 && ((RwTexture *)texture)->mask[0] != 0)
-                                continue;                    /* a mask name: a cut-out (verified) */
-                            v0 = vertices[triangle->vertex[0]];
-                            v1 = vertices[triangle->vertex[1]];
-                            v2 = vertices[triangle->vertex[2]];
+                            if (texture != 0 && ((RwTexture *)texture)->mask[0] != 0)   /* a mask name: a cut-out (verified) */
+                                continue;
+                            corner[0].v = vertices[triangle->vertex[0]];
+                            corner[1].v = vertices[triangle->vertex[1]];
+                            corner[2].v = vertices[triangle->vertex[2]];
+                            corner[3].v = box.high;
+                            corner[4].v = box.low;
                             if (count < 1024) {
-                                shadow_triangles[count].position[0] = v0.x;
-                                shadow_triangles[count].position[1] = v0.y;
-                                shadow_triangles[count].position[2] = v0.z;
-                                shadow_triangles[count].position[3] = v1.x;
-                                shadow_triangles[count].position[4] = v1.y;
-                                shadow_triangles[count].position[5] = v1.z;
-                                shadow_triangles[count].position[6] = v2.x;
-                                shadow_triangles[count].position[7] = v2.y;
-                                shadow_triangles[count].position[8] = v2.z;
+                                ((RwV3d *)shadow_triangles[count].position)[0] = corner[0].v;
+                                ((RwV3d *)shadow_triangles[count].position)[1] = corner[1].v;
+                                ((RwV3d *)shadow_triangles[count].position)[2] = corner[2].v;
                                 count++;
                             }
                         }
-                        /* the original pops whatever is at its stack top even when that is the
-                         * empty first slot, then leaves: the value is never used (verified) */
-                        if (states_pushed >= 0) {
-                            state = states[states_pushed];
-                            index = indexes[states_pushed];
-                        }
+                        cur = *(ReceiverState *)((char *)stack + states_pushed * 8);
                         states_pushed--;
                     } else {
-                        ReceiverSplit *split = &((ReceiverSplit *)group->splits)[index];
-                        const float *clip = (const float *)((char *)planes + split->plane);
+                        ReceiverSplit *split = &((ReceiverSplit *)group->splits)[cur.index];
+                        const float *clip = (float *)((char *)(split->plane + (int)planes_));
 
                         if (clip[3] < split->high) {
-                            state = split->state_near;
-                            index = split->index_near;
+                            cur.state = split->state_near;
+                            cur.index = split->index_near;
                             if (split->low <= clip[0]) {
+                                int off;
+                                ReceiverState *state_base = stack;
                                 states_pushed++;
-                                states[states_pushed] = split->state_far;
-                                indexes[states_pushed] = split->index_far;
+                                off = states_pushed * 8;
+                                *(unsigned int *)(index_base + off) = split->index_far;
+                                *(int *)((char *)state_base + off) = split->state_far;
                             }
                         } else {
-                            state = split->state_far;
-                            index = split->index_far;
+                            cur.state = split->state_far;
+                            cur.index = split->index_far;
                         }
                     }
                     if (states_pushed < 0)
                         break;
                 }
+                node = nodes[nodes_pushed];
+                nodes_pushed--;
             }
-            node = nodes[nodes_pushed];
-            nodes_pushed--;
+        } else {
+            const float *clip = (const float *)((char *)(node->plane + (int)planes_));
+
+            if (clip[3] < node->high) {
+                register ReceiverNode *old asm("$3");
+                register int plane2 asm("$2");
+                const float *clip2;
+                float clip0;
+                asm("" : "=r"(old) : "0"(node));
+                plane2 = *(volatile int *)&old->plane;
+                clip2 = (const float *)((char *)planes_ + plane2);
+                clip0 = clip2[0];
+                asm("" : "=&f"(clip0) : "0"(clip0));
+                if (old->low <= clip0) {
+                    ReceiverNode *far = old->far_child;
+                    int off;
+                    node = node->near_child;
+                    off = ++nodes_pushed * 4;
+                    asm("" : "=&r"(off) : "0"(off));
+                    *(ReceiverNode **)((char *)nodes + off) = far;
+                } else {
+                    node = node->near_child;
+                }
+            } else {
+                node = node->far_child;
+            }
         }
         if (nodes_pushed < 0)
             break;
