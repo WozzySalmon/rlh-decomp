@@ -1,7 +1,4 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 369 words differ, ours 378 words, original
- * 391; the prologue, the three allocations, the memset and the five-ring loop now follow the words' instruction
- * sequence (the stack offsets differ); the frame ring's corner rule is the original's (batch r787), and the tail
- * schedules the colour argument differently).
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 361 words differ, ours 378 words, original 391; the four float constants as named locals give the original's 0.0/1.0/0.25/angle multiplies in the five-ring loop; left, their registers (ours f5/f6/f8, the original f6/f5/f9) and the loop's integer allocation, and the colour argument's 4-byte copy to a stack temporary at the clump call (the parameter is a 4-byte record, a header change; see the results file)).
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
@@ -34,6 +31,10 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     int faces;
     int i;
     void *clump;
+    float zero;
+    float one;
+    float quarter;
+    float turn;
 
     indices = mem_alloc_tracked(3600);
     vertices = mem_alloc_tracked(5760);
@@ -42,13 +43,17 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     memset(colour_bytes, 0, 4);
     vertex = 0;
     n = 0;
+    zero = 0.0f;
+    one = 1.0f;
+    quarter = 0.25f;
+    turn = 0.20943952f;
     colour[2] = 255;
     colour[3] = a;
     colour[0] = 255;
     colour[1] = 255;
     for (ring = 0; ring < 5; ring++) {
         for (point = 0; point < 30; point++) {
-            float scale = deform->radius * (0.0f + 1.0f * ((float)ring * 0.25f));
+            float scale = deform->radius * (zero + one * ((float)ring * quarter));
             float *v = vertices + vertex * 4;
             float *t = uvs + vertex * 2;
             IrisDoorDeform *at = (IrisDoorDeform *)((char *)deform + point * 16);
@@ -77,7 +82,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         int region = 0;
 
         for (point = 0; point < 30; point++) {
-            float angle = point * 0.20943952f;
+            float angle = point * turn;
             int step = (int)(angle * 2048.0f / 6.2831855f);
             float y;
             float z;
