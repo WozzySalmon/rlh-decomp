@@ -1,7 +1,4 @@
-/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 201 words, original 197; a first
- * translation only, written with gotos from the original's block order: the register assignment differs from the
- * first instruction (the original keeps the "Filler" address in s7 across the calls), and the failure handlers'
- * blocks are not in the original's order).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 161 words differ, ours 196 words, original 197; the saved-register assignment still differs from the first instruction: ours keeps card in s3 where the original has s2 and does not save s8 for rest, so the frame is 24736 against 24752 and every save slot is offset; ours also builds the Filler file's address as a bare %hi in s7 with the %lo added at each call where the original has the whole address in s7, and the write loop's PAD_SIZE failure handlers are in a different block order).
  *
  * Pads the save `name` (port `port`) with a "Filler" file of 0xff bytes until the card's free clusters are used up: returns 0 when fewer than
  * 2 clusters would be left to fill; otherwise makes the file (a first 1024 bytes), then writes (free - used) / 24 chunks of 0x6000 bytes at the end of the file
@@ -15,7 +12,11 @@
 int card_pad(CardObject *card, char *name, int port)
 {
     char buffer[0x6000];
-    int used, free_clusters, chunks, rest, done, result, handle, tries, status;
+    register int divisor asm("$16") = 24;      /* nudge: the original keeps 24 in s0 across the function */
+    register int result asm("$17");            /* nudge: s1 */
+    register int chunks asm("$20");            /* nudge: s4 */
+    register int rest asm("$24");              /* nudge: s8 */
+    int used, free_clusters, done, handle, tries, status;
 
     used = card_save_dir_used_clusters(card, name, 0);
     {
@@ -36,7 +37,6 @@ int card_pad(CardObject *card, char *name, int port)
     used = card_save_dir_used_clusters(card, name, 0);
     {
         CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
-        int divisor = 24;
 
         chunks = (e->fn((char *)card + e->adjust) - used) / divisor;
         rest = (((CardFreeEntry *)((char *)card->vtable + 0x28))->fn((char *)card + e->adjust) - used) - chunks * divisor;
