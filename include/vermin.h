@@ -73,7 +73,7 @@ void vermin_groups_clear(void);                                  /* 0x1433a0: cl
 typedef struct SwarmGroup {
     Actor *owner;                /* +0x00 the hive actor, 0 the group is free (verified: swarm_group_find) */
     int count;                   /* +0x04 cleared with the group (role open) */
-    int members[16];             /* +0x08 sixteen member slots, cleared with the group (role open) */
+    Actor *members[16];          /* +0x08 sixteen member slots, cleared with the group (role open) */
 } SwarmGroup;
 #define SWARM_GROUP_COUNT 4
 extern SwarmGroup swarm_groups[SWARM_GROUP_COUNT] AT(0x412d60);
