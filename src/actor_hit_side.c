@@ -1,4 +1,5 @@
-/* actor_hit_side 0x1a3b40: which side of the actor the point `from` is on: hit_side with the actor's position, its
+/* actor_hit_side 0x1a3b40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since each arm loads facing.x into a float pinned to $f1 (its $f0 is taken by facing.y), the three side values are temporaries assigned before they are negated, and the not-attach arm reads through src set in the arm).
+ * Which side of the actor the point `from` is on: hit_side with the actor's position, its
  * facing axis, its right axis negated, and the two-way flag. An attached actor uses the attachment's position and
  * matrix (at and right rows) instead of its own forward (+0x80) and right (+0x60) (verified). */
 #include "player.h"
@@ -8,8 +9,9 @@
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
 {
     RwV3d facing, side;
-    RwV3d *pos;
+    RwV3d *pos, *src;
     RwMatrix *m;
+    float a, b, c, d, e, f;
 
     if (actor->attach)
         pos = actor_target_position(actor->attach);
@@ -17,19 +19,42 @@ int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
         pos = &actor->pos;
     if (actor->attach) {
         m = (RwMatrix *)path_point_position(actor->attach);
-        facing = m->at;
+        /* nudge: the original's facing.x value sits in $f1 (its $f0 takes facing.y, which a
+         * later block frees), so each arm loads it into $f1 itself. */
+        {
+            register float fx asm("$f1");
+
+            fx = m->at.x;
+            facing.x = fx;
+        }
+        src = &m->at;
     } else {
-        facing = actor->forward;
+        {
+            register float fx asm("$f1");
+
+            fx = actor->forward.x;
+            facing.x = fx;
+        }
+        src = &actor->forward;
     }
+    facing.y = src->y;
+    facing.z = src->z;
     if (actor->attach) {
         m = (RwMatrix *)path_point_position(actor->attach);
-        side.x = -m->right.x;
-        side.y = -m->right.y;
-        side.z = -m->right.z;
+        a = m->right.x;
+        b = m->right.y;
+        c = m->right.z;
+        side.x = -a;
+        side.y = -b;
+        side.z = -c;
     } else {
-        side.x = -actor->right.x;
-        side.y = -actor->right.y;
-        side.z = -actor->right.z;
+        src = &actor->right;
+        d = src->x;
+        e = src->y;
+        f = src->z;
+        side.x = -d;
+        side.y = -e;
+        side.z = -f;
     }
     return hit_side(pos, &facing, &side, from, two_way);
 }
