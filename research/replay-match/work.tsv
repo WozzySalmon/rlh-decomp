@@ -2018,3 +2018,4 @@ r1611	actor_joint_world_matrix	src/actor_joint_world_matrix.c	271	0	0	yes	(retry
 r1612	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	11	0	0		(retry from r1598: 11 words at best, thirtieth round)
 r1613	shield_flash_animate	src/shield_flash_animate.c	100	0	0	yes	(retry from r1604: 43 words at best, thirtieth round)
 r1614	scout_pod_create	src/scout_pod_create.c	274	0	0	yes	(retry from r1606: 233 words at best, thirtieth round)
+r1615	collision_sphere_triangle_cb	src/collision_sphere_triangle_cb.c	264	0	0	yes	(retry from r1607: 119 words at best, thirtieth round)
