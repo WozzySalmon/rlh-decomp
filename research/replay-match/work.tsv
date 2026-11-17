@@ -2029,3 +2029,5 @@ r1622	mpeg_timestamp_queue_pop	src/mpeg_timestamp_queue_pop.c	6	0	0		(retry from
 r1623	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	0	0		(retry from r1562: 6 words at best, thirtieth round)
 r1624	shield_flash	src/shield_flash.c	67	0	0	yes	(retry from r1514: 7 words at best, thirtieth round)
 r1625	npc_remote_input	src/npc_remote_input.c	209	0	0	yes	(retry from r1515: 10 words at best, thirtieth round)
+r1626	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(retry from r1609: 19 words at best, thirtieth round)
+r1627	scout_pod_create	src/scout_pod_create.c	274	0	0	yes	(retry from r1614: 218 words at best, thirtieth round)
