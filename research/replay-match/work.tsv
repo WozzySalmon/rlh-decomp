@@ -2044,3 +2044,4 @@ r1637	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(retry from r1626:
 r1638	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	0	0		(retry from r1623: 6 words at best, thirtieth round)
 r1639	npc_remote_input	src/npc_remote_input.c	209	0	0	yes	(retry from r1625: 2 words at best, thirtieth round)
 r1640	scout_pod_create	src/scout_pod_create.c	274	0	0	yes	(retry from r1627: 165 words at best (valid.c), thirtieth round)
+r1641	shield_flash	src/shield_flash.c	67	0	0	yes	(retry from r1624: 7 words at best, thirtieth round)
