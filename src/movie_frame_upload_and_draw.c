@@ -1,9 +1,4 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 232 words differ, ours 287 words,
- * original 292; the block loops, the packet calls and the sprite packet's words follow the original's order and
- * register choices except that the original has image and width in s2/s3 (ours s3/s2) and the width and height
- * scales in s5/s6 (ours s6/s5), fills one more delay slot in the sprite-packet branch, and keeps a dead write-only
- * 64-bit local at sp+80 and a dead branch on movie_mode (it loads movie_mode and branches over an addiu v0,2 that
- * is overwritten at once) that ours does not reproduce, and the registers shift).
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 228 words differ, ours 287 words, original 292; ours folds two dead writes the original keeps (a write-only 64-bit local at sp+80, stored as move v0,$0 + dsll32 there, and a dead if (movie_mode == 0) store of 2 before the rect block), width * 16 and height * 16 are in s6/s5 there and the two block-loop shifts come in the other order).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
@@ -24,6 +19,9 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     unsigned long tag_a[2] = {0x1000000000000000UL, 0xe};   /* a GIF tag, NREG 1, A+D: read-only data at 0x3f70d8 */
     unsigned long tag_b[2] = {0x1000000000008000UL, 0xe};   /* the same with EOP: at 0x3f70c8 */
     volatile unsigned long position;
+    register unsigned char *img asm("$18") = image;   /* nudge: the original keeps the frame pointer in s2 and
+                                                         width in s3; no declaration or statement order got
+                                                         them there, the allocator ties image with width */
     int blocks_y = height >> 4;
     int blocks_x = width >> 4;
     int x;
@@ -50,11 +48,12 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
                 words = sce_dma_pack_advance_words(&pack, 4);
                 *(unsigned long *)words = 0x800000000000040UL;
                 *(unsigned long *)(words + 2) = 0;
-                sce_dma_pack_add_ref(&pack, (void *)((unsigned int)image & 0x0fffffff), 64, 0, 0, 0);
-                image += 1024;
+                sce_dma_pack_add_ref(&pack, (void *)((unsigned int)img & 0x0fffffff), 64, 0, 0, 0);
+                img += 1024;
             }
         }
     }
+    rect[0] = 8;
     rect[1] = 8;
     rect[2] = width * 16;
     rect[3] = height * 16;
@@ -62,7 +61,6 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     rect[5] = 30976;
     rect[6] = 10240;
     rect[7] = 3584;
-    rect[0] = 8;
     if (screen05_toggle) {
         sce_dma_pack_open_cnt(&pack, 0, 0, 0);
         sce_dma_pack_begin_gif_tag(&pack, *(SceQword *)tag_a);
