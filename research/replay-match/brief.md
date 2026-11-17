@@ -44,7 +44,8 @@ Check these first; each was rediscovered in many batches:
   stays a plain AT). In 39 of the first 56 batches this was part of the fix.
 - **`int` where the original is `void`**: a function whose last call is a jump (`j`, a sibling call) and whose
   callers never read v0. `python3 scripts/void_scan.py --all | grep NAME` counts how its call sites in the original
-  treat the result (dead / read / unknown). A changed return type is a header proposal.
+  treat the result (dead / read / unknown). A changed return type is a header proposal. Never work around a
+  header inside a .c file (a `#define` that renames its declaration while it is included): propose the header line.
 - **The kind's own record at +0x168**: the original often builds that base once (`addiu sN,actor,360`) and reads
   the fields off it; write `KindData *d = (KindData *)ACTOR_DATA(actor);` (include/actor.h) and read through `d`.
   Inline per use, GCC folds each field into one offset off the actor instead.
