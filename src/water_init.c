@@ -1,7 +1,6 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 350 words, original 350; the
- * position block's a0 address build and centre-float registers, the c corner's a0-based stores, the b corner's
- * store order, water_grid_create's two int argument loads, and the tail's gi register with the level arms'
- * lui/mult order).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 350 words, original 350; the
+ * b corner's two x stores are swapped, and in the else level arm the address low half is emitted after the
+ * float-one constant where the original has it before).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -108,12 +107,14 @@ void water_init(Actor *actor)
         }
         /* nudge: the flag bit is left in a register before the fence, so its lui (the block's second word in the
          * original) is scheduled first; a constant written at the |= is held behind the fence's barrier */
-        asm("" : "=r"(mask) : "0"(0x2000000));
+        asm("" : "=r"(mask) : "0"(0x2000000), "f"(centre.x), "f"(centre.y));
+        /* nudge: hold the base address until the centre loads */
+        asm volatile("" : : "f"(centre.x), "r"(&a), "f"(centre.y));
         actor->pos.x = centre.x;
-        ap->z = centre.z;
         ap->y = centre.y;
         asm volatile("" ::: "memory");
         actor->flags |= mask;
+        ap->z = centre.z;
         /* nudge: the memory clobber makes GCC reload the corners and the centre from the frame, as the original does */
         asm volatile("" ::: "memory");
         c.x = p0.x - centre.x;
@@ -169,9 +170,11 @@ void water_init(Actor *actor)
         w->rows = 2;
         w->columns = 2;
     }
-    slot = water_grid_create(w->amplitude_limit, w->coupling, w->damping, w->velocity_gain,
-                             cylinder, &a, &b, &c, w->columns, w->rows, 1,
-                             &uv_mode, &word_4, &texture, colour, &uv_scale, actor);
+    { register int cols asm("$8") = w->columns;
+      register int rows asm("$9") = w->rows;
+      slot = water_grid_create(w->amplitude_limit, w->coupling, w->damping, w->velocity_gain,
+                             cylinder, &a, &b, &c, cols, rows, 1,
+                             &uv_mode, &word_4, &texture, colour, &uv_scale, actor); }
     if (cylinder == 1)
         actor->field_110 = 2;
     else
@@ -180,10 +183,15 @@ void water_init(Actor *actor)
     if (t2 == 0x62)
         actor->flags |= 8;
     gi = slot - 1;
-    if (w->state == 2)
+    if (w->state == 2) {
+        /* nudge: the index product is issued before the array's high half */
+        asm volatile("" : : "r"(gi), "r"(gi * (int)sizeof(WaterGrid)));
         ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 0.0f;
-    else
+    } else {
+        /* nudge: the index product is issued before the array's high half in this arm too */
+        asm volatile("" : : "r"(gi), "r"(gi * (int)sizeof(WaterGrid)));
         ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 1.0f;
+    }
     w->grid = slot;
     g = &water_grids[gi];
     g->step = 1.0f / (w->fade_seconds * 30.0f);
