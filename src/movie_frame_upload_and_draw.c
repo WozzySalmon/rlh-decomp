@@ -1,4 +1,4 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 228 words differ, ours 287 words, original 292; ours folds two dead writes the original keeps (a write-only 64-bit local at sp+80, stored as move v0,$0 + dsll32 there, and a dead if (movie_mode == 0) store of 2 before the rect block), width * 16 and height * 16 are in s6/s5 there and the two block-loop shifts come in the other order).
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 292 words, original 292; width * 16 and height * 16 sit in s6/s5 here and s5/s6 there; the original's dead 64-bit store at sp+80 is hoisted out of the inner loop and is a copy of the zero then the shift in place (move v0,zero, dsll32 v0,v0,0) where ours shifts y's register straight into v0 and stays in the loop body (a volatile store cannot be hoisted); and the loop-exit jump's delay slot holds the movie_mode load in the original where ours leaves a nop, with the test a bnel there and a beq here).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
@@ -22,11 +22,12 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     register unsigned char *img asm("$18") = image;   /* nudge: the original keeps the frame pointer in s2 and
                                                          width in s3; no declaration or statement order got
                                                          them there, the allocator ties image with width */
-    int blocks_y = height >> 4;
     int blocks_x = width >> 4;
+    register int blocks_y asm("$23") = height >> 4;   /* nudge: the original keeps height >> 4 in s7 */
     int x;
     int y;
     unsigned int *words;
+    int dead;
 
     sce_dma_pack_init(&pack, (void *)((packet & 0x0fffffff) | 0x20000000));
     sce_dma_pack_reset(&pack);
@@ -38,8 +39,8 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
         sce_dma_pack_end_gif_tag(&pack);
         for (x = 0; x < blocks_x; x++) {
             y = 0;
-            position = (unsigned long)y << 32;
             for (; y < blocks_y; y++) {
+                position = (unsigned long)y << 32;
                 sce_dma_pack_open_cnt(&pack, 0, 0, 0);
                 sce_dma_pack_begin_gif_tag(&pack, *(SceQword *)tag_a);
                 sce_dma_pack_add_ad(&pack, 81, ((unsigned long)(x * 16) << 32) | ((unsigned long)(y * 16) << 48));
@@ -53,6 +54,11 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
             }
         }
     }
+    asm volatile("" ::: "$2");   /* nudge: the original keeps movie_mode's value in v1 */
+    if (movie_mode != 0) {
+        dead = 2;
+        asm volatile("" : : "r"(dead));   /* nudge: keeps the original's dead conditional assignment */
+    }
     rect[0] = 8;
     rect[1] = 8;
     rect[2] = width * 16;
@@ -61,6 +67,7 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     rect[5] = 30976;
     rect[6] = 10240;
     rect[7] = 3584;
+    asm volatile("" ::: "memory");   /* nudge: the original loads screen05_toggle after the rect stores */
     if (screen05_toggle) {
         sce_dma_pack_open_cnt(&pack, 0, 0, 0);
         sce_dma_pack_begin_gif_tag(&pack, *(SceQword *)tag_a);
