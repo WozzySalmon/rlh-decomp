@@ -167,6 +167,10 @@ Check these first; each was rediscovered in many batches:
   (`*(volatile float *)&z.z`). Same words read and written, so behaviour is unchanged (r1163
   creature_message_turn: 11 words to MATCH). Two zero stores `a = 0; b = 0;` can come out as b then a: write
   them in the other order (r1197 vermin_state_dying).
+- A loop bound kept in a local (`k = n - 1; for (...; i < k; ...)`) where the original hoists it itself: write it
+  inline, `i < g->count - 1`. The loop pass then gives the bound its own register in the preheader (a
+  `daddu` copy), which also changed the register pair and turned a `bne` into the original's `bnel` (r1243
+  swarm_member_free: 8 words to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
