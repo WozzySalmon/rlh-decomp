@@ -1,8 +1,4 @@
-/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 526 words, original
- * 526; the control flow, the calls, the constants, the frame and the register choice of s0 to s2 match, and so do
- * the vector copies now; what still differs is where the scheduler puts a few stores (the root_scale store of case
- * 3 sits in the exit block here, inline in the original) and the registers of the last_pos copy and of the drag
- * block, plus a few store orders).
+/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 526 words, original 526; what still differs is five scheduler and register choices: the length_via copy's last two stores use a base register in the original and come after its DIR->x store, one of case 3's V(0x20)/V(0x30) stores comes earlier, distance_via's reload of the copied z lands in $f0 here and $f1 there (both inlined copies), case 4's distance is $f20 here and $f2 there, and the view-cone call moves a0 before materialising 100.0 into $f12).
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
@@ -82,7 +78,7 @@ static __inline__ float length_via(RwV3d *a, RwV3d *t)
  * original stores both through one base register and the asm takes t and t + 4); the last component is read back
  * from the frame after the first stores (verified: the original loads it again), so the barrier stops the compiler
  * forwarding it. It writes no instruction. */
-static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t)
+static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t, float *u)
 {
     float r;
 
@@ -95,16 +91,16 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t)
     t[6] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
         "vsub.xyz $vf5, $vf5, $vf4\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
         "vsqrt Q, $vf4x\n\t"
         "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(t), "r"(t + 4) : "$2", "memory");
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=r"(t) : "1"(t), "r"(u) : "memory");
     return r;
 }
 
@@ -112,7 +108,7 @@ int boss58_phase_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
     float frame[36] __attribute__((aligned(16)));
-    RwV3d *p, *q;
+    RwV3d *p, *q, *pp;
     EffectContainer *container;
     int *effect_block;     /* case 1: the container's data block; case 2: the effect handle (one register in the original) */
     char *block = ACTOR_DATA(creature);
@@ -143,16 +139,16 @@ int boss58_phase_attack(Creature *creature)
     BOSS->x = p->x;
     BOSS->y = p->y;
     BOSS->z = p->z;
-    q = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-    PLAYER->x = q->x;
-    PLAYER->y = q->y;
-    PLAYER->z = q->z;
+    pp = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+    PLAYER->x = pp->x;
+    PLAYER->y = pp->y;
+    PLAYER->z = pp->z;
 
     switch (*(int *)(block + 0xf0)) {
     case 0:
         actor_start_clip(self, 113, 18);
-        *(int *)(block + 0xf0) = 1;
         boss58_point_z = 1.15f;
+        *(int *)(block + 0xf0) = 1;
         boss58_shots = 0;
         break;
     case 1:
@@ -239,16 +235,19 @@ int boss58_phase_attack(Creature *creature)
         V(0x30)->y = BOSS->y;
         V(0x30)->z = BOSS->z;
         { float *t = (float *)V(0x40);
-          dist = distance_via(V(0x20), V(0x30), t); }
+          dist = distance_via(V(0x20), V(0x30), t, t + 4); }
+        /* The two ramp steps come out on this side of the clip-length call, which is where the original's
+         * jal sits (verified: its jal lies between the -2.0 and the +0.25). */
         dist = dist - 2.0f;
+        dist = dist + 0.25f;
         k = creature_clip_travel_length(creature->anim, 88);
-        dist = (dist + 0.25f) / (creature->model_scale * k);
+        dist = dist / (creature->model_scale * k);
         if (dist > 4.5f)
             dist = 4.5f;
         actor_start_clip(self, 88, 18);
+        creature->anim->rate = 1.0f;
         creature->anim->root_scale = dist;
         *(int *)(block + 0xf0) = 4;
-        creature->anim->rate = 1.0f;
         break;
     case 4:
         if (actor_clip_frame(self) == 12) {
@@ -259,12 +258,20 @@ int boss58_phase_attack(Creature *creature)
             V(0x30)->y = PLAYER->y;
             V(0x30)->z = PLAYER->z;
             { float *t = (float *)V(0x40);
-              dist = distance_via(V(0x20), V(0x30), t); }
-            if (dist < 2.0f && actor_in_view_cone(100.0f, self, controlled_actor, 0)) {
+              dist = distance_via(V(0x20), V(0x30), t, t + 4); }
+            if (dist < 2.0f) {
+                /* The read is spelled out with a barrier around it that writes no instruction: the original's
+                 * assembler gives this read the one-word gp-relative form only in the branch's delay slot, and
+                 * the load is the slot's filler once the barrier keeps the argument moves behind it (verified:
+                 * with it the block reads lw a1,-28236(gp), move a0, lui/mtc1, jal, my word for word). */
+                Actor *target = controlled_actor;
+                __asm__ __volatile__("" ::: "memory");
+                if (actor_in_view_cone(100.0f, self, target, 0)) {
                 ((int *)DIR)[0] = 100;
                 ((int *)DIR)[1] = 2;
                 ((int *)DIR)[2] = 0;
                 send_message(controlled_actor, self, MSG_HIT, (int)DIR, 0);
+                }
             }
         }
         if (actor_clip_done(self)) {
