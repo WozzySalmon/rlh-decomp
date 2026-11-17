@@ -2163,3 +2163,4 @@ r1756	particle_burst_alloc	src/particle_burst_alloc.c	120	0	0		(retry from r1369
 r1757	water_init	src/water_init.c	33	0	0		(unreached; retry from r1746: 33 words in src, thirtieth round)
 r1758	collision_box_walls	src/collision_box_walls.c	127	0	0		(retry from r1476: 127 words at best, thirtieth round)
 r1759	iris_door_build_mesh	src/iris_door_build_mesh.c	27	0	0		(unreached; retry from r1713: 27 words in src, thirtieth round)
+r1760	explosion_debris_particles	src/explosion_debris_particles.c	97	0	0		(retry from r1350: 97 words at best, thirtieth round)
