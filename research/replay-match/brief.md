@@ -150,6 +150,10 @@ Check these first; each was rediscovered in many batches:
 - A short copy (a vector, a few fields) whose loads land in another order than the original's, or on the wrong side
   of the epilogue's `ld ra`: write the copy as a file-local `static __inline__` helper. Inlining keeps it one block,
   so the scheduler places its loads as the original's did (r1145 actor_start_idle: 16 words to MATCH).
+- One store issued a slot early or late among stores of the same type: store it through a pointer type,
+  `*(void **)&r->field = (void *)v;` (same bits). It gets its own alias set, so it no longer heads the chain of
+  dependent stores, and the scheduler ranks it as the original did. Then try the statement orders again
+  (r1148 container_take: 2 words; r1150 muzzle_light_template: 15 words; both to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
