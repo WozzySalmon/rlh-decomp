@@ -276,6 +276,8 @@ Check these first; each was rediscovered in many batches:
   `asm volatile("" : "=r"(x) : "0"(x));` on that pinned variable anywhere later gives it a second set and turns
   the boost off (r1667 render_engine_init: 2 words to MATCH; placed at the function's end so nothing else moves).
   Read the `.sched` dump's priorities before guessing at the tie rule.
+- A square root: plain `sqrtf(x)` compiles to the original's `sqrt.s` plus the libm call for a NaN; the
+  `fpu_sqrt` helper in system.h is 4 words shorter in some functions (r1677 particle_missile_exhaust). Try both.
 
 ## The differences from pass 2's brief
 
