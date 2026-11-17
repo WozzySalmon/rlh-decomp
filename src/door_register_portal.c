@@ -1,5 +1,6 @@
-/* door_register_portal 0x1e9b98: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 63 words, original 63;
- * 2026-11-17, r1455: the first 45 words are the original's; the tail's load and store order differs)
+/* door_register_portal 0x1e9b98: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 63 words, original 63;
+ * 2026-11-17, r1599: what is left is the tail's order, the count increment against the section_b load, and the
+ * key store against the global count store)
  * Registers a door's portal: finds the table entry with the same key and the same two sections (in either order) and,
  * when there is one, adds the door to the list of the slot after the last entry (verified from the code: it uses that
  * slot, not the match; probably a bug in the original); otherwise fills that new slot from the door's data block and
@@ -26,6 +27,11 @@ void door_register_portal(Actor *door)
     register int i asm("$8");               /* nudge: the original keeps the loop index in t0 */
 
     register int entry_a asm("$6");
+    int tr;
+    int sb;
+    int one;
+    int aa;
+    int ab;
 
     slot = &door_portals[door_portal_count];
     i = 0;
@@ -51,12 +57,18 @@ void door_register_portal(Actor *door)
         slot->section_a = a;
     }
     asm volatile("" ::: "$2");
+    one = 1;
+    tr = data->trigger;
+    asm volatile("");   /* nudge: the trigger load stays above the count increment */
     door_portal_count = door_portal_count + 1;
-    slot->doors[0] = d;
-    slot->door_count = 1;
-    slot->section_b = data->section_b;
-    slot->alt_a = data->alt_a;
-    slot->trigger = data->trigger;
-    slot->alt_b = data->alt_b;
-    slot->key = key;
+    sb = data->section_b;
+    slot->door_count = one;
+    slot->section_b = sb;
+    *(void **)&slot->doors[0] = (void *)d;   /* nudge: stored as a pointer word; the plain store costs 2 words */
+    aa = data->alt_a;
+    slot->alt_a = aa;
+    slot->trigger = tr;
+    *(void **)&slot->key = (void *)key;      /* nudge: as above */
+    ab = data->alt_b;
+    slot->alt_b = ab;
 }
