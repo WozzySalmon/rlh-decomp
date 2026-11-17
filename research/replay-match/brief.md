@@ -158,6 +158,10 @@ Check these first; each was rediscovered in many batches:
   rebuilt late; `i = 0x12; q = i + buffer;` keeps the original's `addiu` pair (r1160 save_card_name: 3 words to
   MATCH). A two-part constant (`lui` + `ori`) whose halves sit apart in the original: split it, `hi = 0x20000;`
   early and `bits = hi | 3;` where the original has the `ori` (r1159 particle_pipeline_submit: 3 words to MATCH).
+- A `beql` to a loop's `next` whose slot holds a store the fall-through path doesn't do (`skipped = last`): put
+  that store in its own block just before the `next:` label and branch to it (`if (last == excluded) goto skip;`
+  ... `skip: skipped = last; next: ...`). Reorg copies the store into the slot, aims the branch at `next` and
+  drops the block. Placing the block after the return leaves it in (lead, path_first_link: 1 word to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
