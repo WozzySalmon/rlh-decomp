@@ -289,6 +289,8 @@ Check these first; each was rediscovered in many batches:
 
 - **When the original lays a record over dead locals, write one union over all of them** (r1692 bfg_glow): the original built a 64-byte matrix at sp+16, over its dead 64-byte pose (sp+0) and the first 16 bytes of its dead copy (sp+64). `(RwMatrix *)&pose.up` gives the same words but writes 16 bytes past `pose`, which C does not allow; a union of `{ pose; copy; }` with `{ pos; pad; mat; }` gives the same frame and the same words in valid C. A union over the first local alone is 80 bytes and moves every later slot.
 
+- **An array element's field as element 0's field plus index x size keeps one base register** (r1657 shield_flash, MATCH): `SHIELD_FLASH_SLOT(effect, slot)->c` makes cc1 add the array's offset to a slot pointer; the original kept the record's base and added each field's whole offset to it. `*(float *)((char *)&SHIELD_FLASH_SLOT(effect, 0)->c + slot * sizeof(ShieldFlashSlot))` gives the original's words with every field named; never write the offsets as raw numbers. Store order in the original's order then decides which address lands in which register.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
