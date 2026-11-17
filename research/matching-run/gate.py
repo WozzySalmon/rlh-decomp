@@ -117,6 +117,12 @@ def has_verdict(path):
     return verdict_tool.find(open(path, errors="replace").read()) is not None
 
 
+def was_replay_checked(path):
+    """Whether HEAD's copy of the file carries no verdict (a replay-checked file there)."""
+    r = run(["git", "show", "HEAD:" + path])
+    return r.returncode == 0 and verdict_tool.find(r.stdout) is None
+
+
 def match_all(files):
     """{(file, name): (verdict, words differ or None)} from match_check.py over files."""
     out = {}
@@ -464,6 +470,12 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False):
     for f, v in sorted(after_h.items()):
         if v.startswith("BROKEN"):
             fails.append(f"{f}: {v}")
+        elif (f in before_h and before_h[f] != v and was_replay_checked(f) and has_verdict(f)
+              and first_line_claim(f)[0] != "MATCH"):
+            # 2026-11-17: a helper gave a replay-checked file a NO MATCH verdict, which made it look like a matching
+            # file, and the lead's collect took it (r1725, undone in 84a77c87).
+            fails.append(f"{f}: a replay-checked file (no verdict at HEAD) changed and given a verdict that isn't "
+                         "MATCH: only a MATCH may change it (git checkout -- " + f + ")")
         elif f in before_h and before_h[f] != v and not has_verdict(f):
             if rec.get(f, {}).get("key") == swap_key(f):
                 swapped.append(f)
