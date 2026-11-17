@@ -1,6 +1,4 @@
-/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 64 words differ, ours 153 words, original 155; the decoder state is read first here, a pure getter that only costs the one call the last pass saves: that split of the test block is what stops GCSE's PRE, and the original tests the byte count first in one block with the state call after it and no hoist; the entry's register set and the ring base follow from it, and ours is two words short).
- * with the C below, `-fno-gcse` gives the original's shape (the loop test in the branch delay slots), so gcse's PRE
- * is the one thing left; the only lever found so far is the block split above, from reading the state first.
+/* movie_player_loop 0x158d50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an identity asm on the byte counter blocks GCSE's PRE hoist of the loop test, and a pin to s2 gives the original's register set).
  * The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass and, when a button in the
  * allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks the decoder to stop; fills
  * the file ring from the file in 64 KB reads; yields to the other threads (thread_yield) every pass, read or not
@@ -23,7 +21,7 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
     int previous;
     int mask;
     int to_read;
-    int to_demux;
+    register int to_demux asm("$18"); /* nudge: the original keeps the byte counter in s2 */
     int free_bytes;
     int stored;
     int n;
@@ -37,12 +35,13 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
     previous = 0;
     to_demux = file->size;
     to_read = to_demux;
-    while (movie_state_get(mpeg) != 3 && to_demux >= 5) {
+    while (to_demux >= 5 && movie_state_get(mpeg) != 3) {
         if (scePadRead(0, 0, pad) > 0)
             movie_result = ((pad[2] << 8) | pad[3]) ^ 0xffff;
         else
             movie_result = 0;
         now = movie_result;
+        asm volatile("" : "=r"(to_demux) : "0"(to_demux)); /* nudge: hide the counter from PRE */
         pressed = (previous ^ now) & now & mask;
         previous = now;
         if (pressed) {
