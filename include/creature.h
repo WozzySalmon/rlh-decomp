@@ -634,9 +634,14 @@ typedef struct TweakerEntry {   /* 32 bytes, from command +0x10 */
     int value;                   /* +0x0c the new value, an int or a float's bits (verified) */
     char unknown_10[0x10];
 } TweakerEntry;
+/* The tweaker's template types, as its name table 2 lists them ("Template Type"; the names and values are open).
+ * An enum, not an int (inferred): tweaker_set_creature_stat's int stores do not stop GCC hoisting the load of
+ * TweakerCommand.type out of its row loop, as the original's code shows, so the field has its own alias set. */
+typedef enum TweakerTemplateType { TWEAKER_TEMPLATE_TYPE_0 } TweakerTemplateType;
+
 typedef struct TweakerCommand {
     char unknown_00[0x04];
-    int type;                    /* +0x04 creature type to change (verified) */
+    TweakerTemplateType type;    /* +0x04 creature type to change (verified) */
     int group;                   /* +0x08 model group (verified) */
     int count;                   /* +0x0c entries (verified) */
     TweakerEntry entries[1];     /* +0x10 (verified) */
