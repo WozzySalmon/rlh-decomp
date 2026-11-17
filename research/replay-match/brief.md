@@ -285,6 +285,8 @@ Check these first; each was rediscovered in many batches:
 
 - **A constant the original computes at run time came from a variable** (r1678 iris_door_build_mesh, 361 to 49): where our C has a constant (150, 120) and the original computes it from a register (a multiply or shift of a loop counter), the source used a variable that holds that value there, such as a loop counter after its loop ends (`ring * 30` with `ring` 5 after `for (ring = 0; ring < 5; ring++)`). Write the expression on that variable; check the variable's value at that point so the result stays the same.
 
+- **The birth boost is the first scheduler's only; a call's delay slot is reorg's choice** (r1682 fx_assign_nearest_lights_to_bounds, still 6): `birthing_insn_p` returns 0 once reload is done, so r1667's lever never changes the second scheduler's order. The insn that fills a `jal`'s delay slot is the one just before the call when reorg runs (`prev_nonnote_insn`); if loop.c hoisted a constant there, the second scheduler cannot move it past the call, so change what loop.c hoists (or where the constant is born), not the scheduler. In the second scheduler a store going ahead of an independent arithmetic insn with a higher priority is clock readiness (latency), not priority.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
