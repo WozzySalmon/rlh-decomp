@@ -1,8 +1,4 @@
-/* player_init_tuning_tables 0x136700: UNCHECKED (match_check.py: NO MATCH, 175 words differ, ours 606 words,
- * original 606; the default record's 0.0/0.0 and its two stores now match, but each block's store of field_28
- * (+0x28) is still scheduled next to +0x30 where the original keeps it last (in the __extendsfdf2 call's delay
- * slot, which ours fills with +0x2c), and the record pointers come out rotated s0,s2,s1,... where the original's
- * are s0,s1,s0,... (the first block's constants land in f1,f2,f0 instead of f0,f1,f2)).
+/* player_init_tuning_tables 0x136700: UNCHECKED (match_check.py: NO MATCH, 170 words differ, ours 606 words, original 606; block 11 now puts the +0x30 store before +0x28 as the original does, but each block's +0x28 store is still scheduled next to +0x30 where the original keeps it last (in the __extendsfdf2 delay slot, which ours fills with +0x2c), and the record pointers come out rotated s0,s2,s1 where the original's are s0,s1,s0 (block 11's constants land in f1,f2,f0 instead of f0,f1,f2)).
  * Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of move_profile.h; 12 records of
  * 0x40 bytes, the ones npc_type_table points at) with their boot values, a static initialiser like
  * move_set_profile (verified from the disassembly: stores only; roles of the records open). Records 11 down to 3
@@ -27,6 +23,7 @@ void player_init_tuning_tables(void)
         p11->run_step = 0.249f;
         p11->turn_rate = 6.0f;
         p11->field_20 = 90.0f;
+        p11->field_28 = 1.0f;
         p11->field_30 = 1.0f;
         p11->armor = 0;
         p11->walk_step = walk;
@@ -35,7 +32,6 @@ void player_init_tuning_tables(void)
         p11->field_1c = 0;
         p11->field_24 = 0;
         p11->field_2c = 0;
-        p11->field_28 = 1.0f;
         p11->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p10 = &npc_type_record_10;
@@ -48,6 +44,7 @@ void player_init_tuning_tables(void)
         p10->run_step = 0.249f;
         p10->turn_rate = 6.0f;
         p10->field_20 = 90.0f;
+        p10->field_28 = 1.0f;
         p10->field_30 = 1.0f;
         p10->armor = 0;
         p10->walk_step = walk;
@@ -56,7 +53,6 @@ void player_init_tuning_tables(void)
         p10->field_1c = 0;
         p10->field_24 = 0;
         p10->field_2c = 0;
-        p10->field_28 = 1.0f;
         p10->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p9 = &npc_type_record_9;
@@ -69,6 +65,7 @@ void player_init_tuning_tables(void)
         p9->run_step = 0.249f;
         p9->turn_rate = 6.0f;
         p9->field_20 = 90.0f;
+        p9->field_28 = 1.0f;
         p9->field_30 = 1.0f;
         p9->armor = 0;
         p9->walk_step = walk;
@@ -77,7 +74,6 @@ void player_init_tuning_tables(void)
         p9->field_1c = 0;
         p9->field_24 = 0;
         p9->field_2c = 0;
-        p9->field_28 = 1.0f;
         p9->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p8 = &npc_type_record_8;
@@ -90,6 +86,7 @@ void player_init_tuning_tables(void)
         p8->run_step = 0.249f;
         p8->turn_rate = 6.0f;
         p8->field_20 = 90.0f;
+        p8->field_28 = 1.0f;
         p8->field_30 = 1.0f;
         p8->armor = 0;
         p8->walk_step = walk;
@@ -98,7 +95,6 @@ void player_init_tuning_tables(void)
         p8->field_1c = 0;
         p8->field_24 = 0;
         p8->field_2c = 0;
-        p8->field_28 = 1.0f;
         p8->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p7 = &npc_type_record_7;
@@ -111,6 +107,7 @@ void player_init_tuning_tables(void)
         p7->run_step = 0.249f;
         p7->turn_rate = 6.0f;
         p7->field_20 = 90.0f;
+        p7->field_28 = 1.0f;
         p7->field_30 = 1.0f;
         p7->armor = 0;
         p7->walk_step = walk;
@@ -119,7 +116,6 @@ void player_init_tuning_tables(void)
         p7->field_1c = 0;
         p7->field_24 = 0;
         p7->field_2c = 0;
-        p7->field_28 = 1.0f;
         p7->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p6 = &npc_type_record_6;
@@ -132,6 +128,7 @@ void player_init_tuning_tables(void)
         p6->run_step = 0.249f;
         p6->turn_rate = 6.0f;
         p6->field_20 = 90.0f;
+        p6->field_28 = 1.0f;
         p6->field_30 = 1.0f;
         p6->armor = 0;
         p6->walk_step = walk;
@@ -140,7 +137,6 @@ void player_init_tuning_tables(void)
         p6->field_1c = 0;
         p6->field_24 = 0;
         p6->field_2c = 0;
-        p6->field_28 = 1.0f;
         p6->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p5 = &npc_type_record_5;
@@ -153,6 +149,7 @@ void player_init_tuning_tables(void)
         p5->run_step = 0.249f;
         p5->turn_rate = 6.0f;
         p5->field_20 = 90.0f;
+        p5->field_28 = 1.0f;
         p5->field_30 = 1.0f;
         p5->armor = 0;
         p5->walk_step = walk;
@@ -161,7 +158,6 @@ void player_init_tuning_tables(void)
         p5->field_1c = 0;
         p5->field_24 = 0;
         p5->field_2c = 0;
-        p5->field_28 = 1.0f;
         p5->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p4 = &npc_type_record_4;
@@ -174,6 +170,7 @@ void player_init_tuning_tables(void)
         p4->run_step = 0.249f;
         p4->turn_rate = 6.0f;
         p4->field_20 = 90.0f;
+        p4->field_28 = 1.0f;
         p4->field_30 = 1.0f;
         p4->armor = 0;
         p4->walk_step = walk;
@@ -182,7 +179,6 @@ void player_init_tuning_tables(void)
         p4->field_1c = 0;
         p4->field_24 = 0;
         p4->field_2c = 0;
-        p4->field_28 = 1.0f;
         p4->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p3 = &npc_type_record_3;
@@ -195,6 +191,7 @@ void player_init_tuning_tables(void)
         p3->run_step = 0.249f;
         p3->turn_rate = 6.0f;
         p3->field_20 = 90.0f;
+        p3->field_28 = 1.0f;
         p3->field_30 = 1.0f;
         p3->armor = 0;
         p3->walk_step = walk;
@@ -203,7 +200,6 @@ void player_init_tuning_tables(void)
         p3->field_1c = 0;
         p3->field_24 = 0;
         p3->field_2c = 0;
-        p3->field_28 = 1.0f;
         p3->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p2 = &npc_type_record_2;
@@ -215,6 +211,7 @@ void player_init_tuning_tables(void)
         p2->max_health = 30;
         p2->run_step = 0.06666667f;
         p2->turn_rate = 6.0f;
+        p2->field_28 = 1.0f;
         p2->field_30 = 1.0f;
         p2->armor = 0;
         p2->walk_step = walk;
@@ -224,7 +221,6 @@ void player_init_tuning_tables(void)
         p2->field_20 = zero;
         p2->field_24 = 0;
         p2->field_2c = 0;
-        p2->field_28 = 1.0f;
         p2->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p1 = &npc_type_record_1;
@@ -236,6 +232,7 @@ void player_init_tuning_tables(void)
         p1->max_health = 30;
         p1->run_step = 0.06666667f;
         p1->turn_rate = 6.0f;
+        p1->field_28 = 1.0f;
         p1->field_30 = 1.0f;
         p1->armor = 0;
         p1->walk_step = walk;
@@ -245,7 +242,6 @@ void player_init_tuning_tables(void)
         p1->field_20 = zero;
         p1->field_24 = 0;
         p1->field_2c = 0;
-        p1->field_28 = 1.0f;
         p1->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
     }
     p0 = (MoveProfile *)npc_default_type_record;
@@ -254,6 +250,7 @@ void player_init_tuning_tables(void)
         p1->field_38 = 2.0000002f;
         p1->field_3c = 4.0000005f;
         p0->max_health = 0;
+        p0->field_28 = 1.0f;
         p0->field_30 = 1.0f;
         p0->armor = 0;
         p0->walk_step = zero;
@@ -265,7 +262,6 @@ void player_init_tuning_tables(void)
         p0->field_20 = zero;
         p0->field_24 = 0;
         p0->field_2c = 0;
-        p0->field_28 = 1.0f;
         p0->walk_step_again = ((double)zero < 1e-6) ? 0.0f : zero;
         p0->field_3c = p0->field_38 = 0.0f / zero;   /* chained: the original stores +0x3c, then +0x38, from one register */
     }
