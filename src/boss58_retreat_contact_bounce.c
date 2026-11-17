@@ -1,6 +1,4 @@
-/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 112 words differ, ours 174 words,
- * original 182; the frame (256) and the stack slots are the original's, the VU0 length and the second half are
- * close, but the first loads and stores are scheduled differently and the copies of the three axis rows differ).
+/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 107 words differ, ours 174 words, original 182; the four line-operand loads come out in a different order and register set (pinned to the original's f3, f4, f2, f1, the rest of the head now matches); the tail is 8 words short: the original keeps the scaled offsets in the n vector's slot, stores body->pos.y back into in.y before writing it, and reaches the y and z of body->pos and body->slide through address registers, but each of those only reallocated the head).
  * Boss 0x58's contact callback while it retreats (installed at Actor.field_c4 by boss58_enter_retreat): when
  * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
  * reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its
@@ -21,15 +19,24 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
     Body *body;
     float radius;
     float length;
+    float bx, bz;                     /* the line's operands in named locals: the original loads both of the
+                                       * boss's before both of the other's, which the bare expression does not give */
+    register float ox asm("$f2");     /* nudge: the original's four line operands are f3, f4, f2, f1; these two
+                                       * pins put the loads and the two subtractions in its registers */
+    register float oz asm("$f1");
 
     p = boss->attach ? actor_target_position(boss->attach) : &boss->pos;
     boss_pos.x = p->x; boss_pos.y = p->y; boss_pos.z = p->z;
     p = other->attach ? actor_target_position(other->attach) : &other->pos;
     other_pos.x = p->x; other_pos.y = p->y; other_pos.z = p->z;
     radius = body_radius(other) + 0.5f;
+    bx = boss_pos.x;
+    bz = boss_pos.z;
+    ox = other_pos.x;
+    oz = other_pos.z;
     line.y = 0.0f;
-    line.x = other_pos.x - boss_pos.x;
-    line.z = other_pos.z - boss_pos.z;
+    line.x = ox - bx;
+    line.z = oz - bz;
     length = boss_vu0_vec3_length(&line);
     if (length < radius) {
         RwV3d forward;
