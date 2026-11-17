@@ -1,8 +1,6 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 127 words differ, ours 352 words,
- * original 352; the perpendicular block matches through +0x2a8 and the four-arm selection everywhere but its y
- * components' registers; from +0x2ac the perpendicular block's operand loads and its plus/minus register choice
- * differ, from +0x3c4 the step round-trip's copy order differs, and from +0x4b4 the distance helper's copies and
- * their base registers differ).
+/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 119 words differ, ours 352 words,
+ * original 352; the perpendicular block now matches through +0x2b8 and the step round trip's grouped loads match
+ * through +0x3d0; the plus/minus z registers, the side.x register and the step base still differ).
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -106,25 +104,32 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         sd->z = *(volatile float *)&unit.z;
     }
     boss_vu0_normalize_in_place(&side);
-    {   /* The order of these statements shapes the schedule only (the loads' order and the registers
-         * local-alloc gives the results); every store writes the value the original's copies write. */
-        register float sx asm("$f5") = side.x;   /* nudge: the original's side.x load, its unit.x store and
-                                                  * the -2.0f product all use $f5 */
+    {   /* nudge: operand pins */
+        register float sx asm("$f5") = side.x;   /* nudge: the original's side.x load, unit.x store and product */
+        register float bx asm("$f7") = boss_pos.x;
+        register float bz asm("$f3") = boss_pos.z;
+        register float tx asm("$f2") = target_pos.x;
+        register float tz asm("$f1") = target_pos.z;
+        register float sz asm("$f0");
+        register float sx2 asm("$f4");
+        asm("" : "=f"(bz) : "0"(bz), "f"(bx));   /* nudge: bz's load after bx's */
         unit.x = sx;
         sx = -2.0f * sx;
-        unit.z = sd->z;
-        side.x = unit.z + unit.z;
-        side.z = sx;
-        plus.z = boss_pos.z + side.z;
-        minus.z = boss_pos.z - side.z;
         unit.y = sd->y;
-        plus.x = boss_pos.x + side.x;
-        minus.x = boss_pos.x - side.x;
+        sz = sd->z;
+        unit.z = sz;
+        sx2 = sz + sz;
+        side.x = sx2;
+        side.z = sx;
+        plus.z = bz + sx;
+        minus.z = bz - sx;
+        plus.x = bx + side.x;
+        minus.x = bx - side.x;
         side.y = 0.0f;
         plus.y = boss_pos.y + side.y;
         minus.y = boss_pos.y - side.y;
-        d_left = (minus.x - target_pos.x) * (minus.x - target_pos.x) + (minus.z - target_pos.z) * (minus.z - target_pos.z);
-        d_right = (plus.x - target_pos.x) * (plus.x - target_pos.x) + (plus.z - target_pos.z) * (plus.z - target_pos.z);
+        d_left = (minus.x - tx) * (minus.x - tx) + (minus.z - tz) * (minus.z - tz);
+        d_right = (plus.x - tx) * (plus.x - tx) + (plus.z - tz) * (plus.z - tz);
     }
 
     rad = (ACTOR_FIELD(boss_nearest_target, float, 0x17c) + ACTOR_FIELD(boss_nearest_target, float, 0x180)) * 0.5f;
@@ -143,12 +148,20 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     }
     /* nudge: the original writes its step copies to memory and reloads them (three stores, three reloads
      * each way), which volatile accesses keep from being folded away */
-    *(volatile float *)&unit.x = *(volatile float *)&step.x;
-    *(volatile float *)&unit.y = *(volatile float *)&step.y;
-    *(volatile float *)&unit.z = *(volatile float *)&step.z;
-    *(volatile float *)&step.x = *(volatile float *)&unit.x;
-    *(volatile float *)&step.y = *(volatile float *)&unit.y;
-    *(volatile float *)&step.z = *(volatile float *)&unit.z;
+    {
+        register RwV3d *dst asm("$2");   /* nudge: the original's step base for the reloads */
+        float vx = *(volatile float *)&step.x;
+        float vy = *(volatile float *)&step.y;
+        float vz = *(volatile float *)&step.z;
+        asm volatile("" ::: "memory");   /* nudge: keep the three step loads together */
+        dst = &step;
+        *(volatile float *)&unit.x = vx;
+        *(volatile float *)&unit.y = vy;
+        *(volatile float *)&unit.z = vz;
+        dst->x = unit.x;
+        dst->y = unit.y;
+        dst->z = unit.z;
+    }
     boss_vu0_normalize_in_place(&step);
     unit.x = step.x; unit.y = step.y; unit.z = step.z;
     scaled.x = rad * step.x; scaled.y = rad * step.y; scaled.z = rad * step.z;
