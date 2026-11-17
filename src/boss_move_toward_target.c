@@ -1,4 +1,19 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 152 words differ, ours 352 words, original 352; the direction and side copies match through +0x298; the perpendicular block's operand loads and the step/scale copy groups still differ). Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or, with `use_path` clear, actor_keep_away / actor_walk_until_distance; the result is the step's. Without them it goes round the nearest candidate target (boss_nearest_target): it takes the ground-plane direction from that actor to the boss, the two points 2 to either side of the boss across it, picks one by which is nearer the target (swapped by use_path), and steps toward the point (nearest + half the sum of its two floats at +0x17c and +0x180) along that side's direction, at speed 1.0; it returns 0 when `use_path` is set, else 1 when the boss is the speed's distance or further from the target (verified: the arithmetic and calls; the meanings of the parameters and floats inferred). Without a line of sight it returns 1 at once when `avoid` is clear and `use_path` set (verified branch). */
+/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 127 words differ, ours 352 words,
+ * original 352; the perpendicular block matches through +0x2a8 and the four-arm selection everywhere but its y
+ * components' registers; from +0x2ac the perpendicular block's operand loads and its plus/minus register choice
+ * differ, from +0x3c4 the step round-trip's copy order differs, and from +0x4b4 the distance helper's copies and
+ * their base registers differ).
+ * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
+ * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
+ * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
+ * with `use_path` clear, actor_keep_away / actor_walk_until_distance; the result is the step's. Without them it
+ * goes round the nearest candidate target (boss_nearest_target): it takes the ground-plane direction from that
+ * actor to the boss, the two points 2 to either side of the boss across it, picks one by which is nearer the
+ * target (swapped by use_path), and steps toward the point (nearest + half the sum of its two floats at +0x17c and
+ * +0x180) along that side's direction, at speed 1.0; it returns 0 when `use_path` is set, else 1 when the boss is
+ * the speed's distance or further from the target (verified: the arithmetic and calls; the meanings of the
+ * parameters and floats inferred). Without a line of sight it returns 1 at once when `avoid` is clear and
+ * `use_path` set (verified branch). */
 #include "creature_update.h"
 #include "cone.h"
 #include "path.h"
@@ -45,7 +60,7 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     RwV3d minus;
     RwV3d step __attribute__((aligned(16)));
     RwV3d scaled;
-    RwV3d *p1, *p2, *p3, *p4;
+    RwV3d *p1, *p2, *p3, *p4, *sd;
     float d_left, d_right, rad;
 
     if (!target)
@@ -82,7 +97,7 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         register float bx asm("$f1") = boss_pos.x;
         register float bz asm("$f0") = boss_pos.z;
         register float pz asm("$f3") = point.z;
-        RwV3d *sd = &side;
+        sd = &side;
         unit.x = bx - px;
         unit.y = boss_pos.y - py;
         *(volatile float *)&unit.z = bz - pz;   /* nudge: store early */
@@ -91,23 +106,27 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         sd->z = *(volatile float *)&unit.z;
     }
     boss_vu0_normalize_in_place(&side);
-    {   /* nudge: the original's plus/minus operands keep these float registers */
-        register float sx asm("$f5") = side.x;
-        register float sy asm("$f0") = side.y;
-        register float bxx asm("$f7") = boss_pos.x;
-        register float bzz asm("$f3") = boss_pos.z;
-        register float txx asm("$f2") = target_pos.x;
-        register float tzz asm("$f1") = target_pos.z;
-        register float byy asm("$f8") = boss_pos.y;
-        unit.x = sx; unit.y = sy; unit.z = side.z;
-        side.z = sx * -2.0f;
+    {   /* The order of these statements shapes the schedule only (the loads' order and the registers
+         * local-alloc gives the results); every store writes the value the original's copies write. */
+        register float sx asm("$f5") = side.x;   /* nudge: the original's side.x load, its unit.x store and
+                                                  * the -2.0f product all use $f5 */
+        unit.x = sx;
+        sx = -2.0f * sx;
+        unit.z = sd->z;
         side.x = unit.z + unit.z;
+        side.z = sx;
+        plus.z = boss_pos.z + side.z;
+        minus.z = boss_pos.z - side.z;
+        unit.y = sd->y;
+        plus.x = boss_pos.x + side.x;
+        minus.x = boss_pos.x - side.x;
         side.y = 0.0f;
-        plus.x = bxx + side.x; plus.y = byy + side.y; plus.z = bzz + side.z;
-        minus.x = bxx - side.x; minus.y = byy - side.y; minus.z = bzz - side.z;
-        d_right = (plus.x - txx) * (plus.x - txx) + (plus.z - tzz) * (plus.z - tzz);
-        d_left = (minus.x - txx) * (minus.x - txx) + (minus.z - tzz) * (minus.z - tzz);
+        plus.y = boss_pos.y + side.y;
+        minus.y = boss_pos.y - side.y;
+        d_left = (minus.x - target_pos.x) * (minus.x - target_pos.x) + (minus.z - target_pos.z) * (minus.z - target_pos.z);
+        d_right = (plus.x - target_pos.x) * (plus.x - target_pos.x) + (plus.z - target_pos.z) * (plus.z - target_pos.z);
     }
+
     rad = (ACTOR_FIELD(boss_nearest_target, float, 0x17c) + ACTOR_FIELD(boss_nearest_target, float, 0x180)) * 0.5f;
     if (d_right < d_left) {
         if (use_path) {
@@ -122,12 +141,14 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
             step.x = plus.x - point.x; step.y = plus.y - point.y; step.z = plus.z - point.z;
         }
     }
-    {   /* nudge: the original writes its step copies through address registers and reads them back */
-        volatile float *q = (volatile float *)&unit;
-        volatile float *r = (volatile float *)&step;
-        q[0] = step.x; q[1] = step.y; q[2] = step.z;
-        r[0] = q[0]; r[1] = q[1]; r[2] = q[2];
-    }
+    /* nudge: the original writes its step copies to memory and reloads them (three stores, three reloads
+     * each way), which volatile accesses keep from being folded away */
+    *(volatile float *)&unit.x = *(volatile float *)&step.x;
+    *(volatile float *)&unit.y = *(volatile float *)&step.y;
+    *(volatile float *)&unit.z = *(volatile float *)&step.z;
+    *(volatile float *)&step.x = *(volatile float *)&unit.x;
+    *(volatile float *)&step.y = *(volatile float *)&unit.y;
+    *(volatile float *)&step.z = *(volatile float *)&unit.z;
     boss_vu0_normalize_in_place(&step);
     unit.x = step.x; unit.y = step.y; unit.z = step.z;
     scaled.x = rad * step.x; scaled.y = rad * step.y; scaled.z = rad * step.z;
