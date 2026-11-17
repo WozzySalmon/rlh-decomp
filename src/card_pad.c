@@ -1,6 +1,8 @@
-/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 119 words differ, ours 202 words, original 197; the
- * original's 24752-byte frame and write-first padding path are back, but the Filler/rest registers, the loop
- * constants, the FAILURE string high part and the seek retry loop's layout still differ).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 53 words differ, ours 197 words, original 197; the
+ * frame, both printf copies, the seek retry loop and the write-first padding path now match, and the rest is
+ * register choice: the Filler/rest pair (ours s8/s7, the original's s7/s8), 0x6000 (ours s6, the original s7
+ * where the Filler's high part is dead) and the FAILURE string's high part, which the original keeps in s0
+ * across the loop where ours reloads it at each printf).
  * Behaviour fix verified from the original's words (2026-11-17, r1704): after a successful seek the padding
  * starts with a write (0x1f8: `addiu s6,zero,-1`, then `beq` to 0x23c, `jal card_write_file_chunked` with
  * 0x6000); the earlier file went to the result check first, where the seek's status is never 0x6000, so it
@@ -20,7 +22,7 @@ int card_pad(CardObject *card, char *name, int port)
 {
     char buffer[0x6000];
     int used, chunks, rest, done, result, handle, tries, status;
-    int full, minus_one;
+    int full, minus_one, ok;
 
     used = card_save_dir_used_clusters(card, name, 0);
     {
@@ -52,20 +54,23 @@ int card_pad(CardObject *card, char *name, int port)
     if (chunks <= 0)
         return result;
     result = card_open_file(card, name, card_filler_name, 2, port);
-    if (result != 0) {
-        printf("****MEMCARD PAD_SIZE = %d****\n", chunks);
-        return result;
-    }
-    full = 0x6000;
+    if (result != 0)
+        goto pad_size;
     handle = card->handle;
     status = -1;
     done = 0;
+    full = 0x6000;
     tries = card->retries;
-    do {
+    for (;;) {
         status = sceMcSeek(handle, 0, 2);
         if (status >= 0)
             sceMcSync(0, 0, &status);
-    } while (status < 0 && --tries != 0);
+        tries--;
+        if (status >= 0)
+            break;
+        if (tries == 0)
+            break;
+    }
     result = status;
     if (result < 0) {
         card_close_handle_retry(card);
@@ -73,6 +78,7 @@ int card_pad(CardObject *card, char *name, int port)
         return result;
     }
     minus_one = -1;
+    ok = 0x6000;
     goto write_chunk;
 ok_check:
     done = chunks;
@@ -89,11 +95,12 @@ check:
         if (chunks - done < 6)
             goto ok_check;
         printf("****MEMCARD FAILURE****PADDING FILE****\n");
-        result = -1;
         goto finish;
     }
-    if (result != full || done >= chunks)
+    if (result != ok)
         goto finish;
+    if (done >= chunks)
+        goto tail;
 write_chunk:
     result = card_write_file_chunked(card, buffer, full);
     done++;
@@ -108,6 +115,7 @@ finish:
         card_close_handle_retry(card);
         return -1;
     }
+tail:
     if (rest > 0) {
         int bytes = rest << 10;
 
@@ -117,6 +125,8 @@ finish:
         }
     }
     result = card_close_handle_retry(card);
+    goto pad_size;
+pad_size:
     printf("****MEMCARD PAD_SIZE = %d****\n", chunks);
     return result;
 }
