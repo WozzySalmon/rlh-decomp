@@ -260,7 +260,7 @@ int anim_aim_pose(AnimState *anim, RwV3d *from, RwV3d *forward, RwV3d *to);   /*
 void actor_speed_scale_add(Actor *actor, void *target, float speed);   /* 0x198f98: raises the speed ramp (+0x2a0). target: every caller passes its own target (a point, or path_step_run's path node) in a1, which the callee never reads (verified 2026-11-09: the five callers' words and the callee's) */
 int actor_back_away_step(Actor *actor, RwV3d *point, float distance);   /* 0x199808: backs away from the point with the backstep clip (0x2b) until `distance`; 1 when far enough */
 int actor_strafe_around(Actor *actor, Actor *target, float radius, int a3);   /* 0x19a110 */
-int npc_state_shoot(Actor *actor);                                 /* 0x1343c8 */
+void npc_state_shoot(Actor *actor);                                /* 0x1343c8 */
 void npc_engage_unarmed(Actor *actor);                              /* 0x1352a8 */
 void npc_engage_armed(Actor *actor);                                /* 0x134be8 */
 int npc_state_reload(Actor *actor);                                /* 0x1357a0 */
