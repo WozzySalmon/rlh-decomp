@@ -279,6 +279,9 @@ Check these first; each was rediscovered in many batches:
 - A square root: plain `sqrtf(x)` compiles to the original's `sqrt.s` plus the libm call for a NaN; the
   `fpu_sqrt` helper in system.h can come out with a different length (r1677 particle_missile_exhaust: switching
   to `sqrtf` fixed a 4-word length gap). Try both.
+- Never view a record as an array of another type (`((RwV3d *)&m)[1]`): an RwMatrix row is 16 bytes (a word after
+  each RwV3d), so the index lands on another field. Write the field (`((RwMatrix *)p)->up.x` keeps one base
+  register). r1674's best file wrote the matrix's flags word this way and changed what the function computes.
 
 ## The differences from pass 2's brief
 
