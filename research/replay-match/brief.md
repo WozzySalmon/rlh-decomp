@@ -256,6 +256,8 @@ Check these first; each was rediscovered in many batches:
   RLH_INCLUDE): match_check then calls its addresses unresolved, so it is not a MATCH, but report it plainly
   with the header line in your results' "Header changes for the lead". The lead can add it (r1644
   text_layout_lines matched that way).
+- `match_check.py --show` can print `ours N-1, target N` for a file of the right length when it ends `jr ra`/`nop`
+  (it trims a trailing zero word). Trust the plain verdict's `ours N, original N`, not --show's count (r1641).
 
 ## The differences from pass 2's brief
 
