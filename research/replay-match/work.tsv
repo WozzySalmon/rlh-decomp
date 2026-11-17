@@ -2068,3 +2068,5 @@ r1661	weapon_lob_for_creature	src/weapon_lob_for_creature.c	69	0	0		(unreached; 
 r1662	card_scan	src/card_scan.c	99	0	0		(unreached; retry from r1465: 26 words at best (card_scan.best.c), thirtieth round)
 r1663	card_delete_save_dir	src/card_delete_save_dir.c	72	0	0		(unreached; retry from r1463: 32 words at best (best-32.c), thirtieth round)
 r1664	automap_label_draw	src/automap_label_draw.c	207	0	0	yes	(retry from r1646: 16 words at best, thirtieth round)
+r1665	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry from r1655: 44 words in src, thirtieth round)
+r1666	motion_blur_build_quad	src/motion_blur_build_quad.c	88	0	0		(unreached; retry from r1466: 62 words at best (ord07_bar.c), thirtieth round)
