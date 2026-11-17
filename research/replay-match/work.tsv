@@ -2095,3 +2095,4 @@ r1688	boss58_phase_hide	src/boss58_phase_hide.c	76	0	0		(unreached; retry from r
 r1689	player_fire_shot	src/player_fire_shot.c	461	0	0		(unreached; retry from r831: 461 words in src, not retried since round 1, thirtieth round)
 r1690	broken_door_dent	src/broken_door_dent.c	447	0	0		(unreached; retry from r826: 434 words at best (broken_door_dent.c.best), not retried since round 1, thirtieth round)
 r1691	broken_door_make_panel	src/broken_door_make_panel.c	419	0	0		(unreached; retry from r813: broken_door_make_panel.c.shapes, not retried since round 1, thirtieth round)
+r1692	bfg_glow	src/bfg_glow.c	342	0	0		(unreached; retry from r773: best1.c, not retried since round 1, thirtieth round)
