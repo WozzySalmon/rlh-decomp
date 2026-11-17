@@ -1,9 +1,8 @@
-/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 50 words differ, ours 205 words,
- * original 205; the frame is the original's 384 bytes now and the three spilled values sit 16 bytes apart, but
- * three of the four slots are one 16-byte slot high (space width 176, tbp 192, height 208, where the original has
- * 160, 176 and 192) and the volatile data offset keeps a 4-byte slot at 128 where the original spills it at 208
- * (GCC gives a volatile local a packed 4-byte slot; the original's four are reload spills, all 16-byte aligned);
- * the rest is the packet block's constant and fonts-table address order).
+/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 205 words,
+ * original 205; the two are the data offset's spill store at 208 and the point-size copy for the second printf,
+ * swapped: the scheduler puts the store one slot earlier than the original does. Every other word matches, the four
+ * 16-byte spill slots included (space width 160, tbp 176, height 192, data offset 208); no C shape tried moved that
+ * one store, so this is a place in the second scheduler's order and not the C).
  * Loads a subtitle font file into slot `index` of the font table and uploads its image to the GS (verified:
  * disassembly; roles inferred). Reads the header (width, height, point size with a 0x40000000 flag, data size), notes
  * the flag in the slot, allocates the slot's 8192-byte glyph table (64-aligned, in memory layer 1) and copies it from
@@ -12,8 +11,11 @@
  * height, point size, `a2` (the space width), and open) and sends a GIF packet on DMA channel 2 that uploads the image as a PSMT4
  * texture at block `tbp` (BITBLTBUF, TRXPOS, TRXREG, TRXDIR, then the image data by reference), waiting for the
  * VIF1/GIF to go idle. Returns tbp + data_size / 128, the next free block.
- * Two sizes are named locals and the data offset is `volatile` only for the compiler, which otherwise inlines the
- * constant-size copies and keeps the offset in a register (the original calls memcpy and reloads the offset). */
+ * Two sizes are named locals, so the compiler calls memcpy instead of inlining the constant-size copies, and each
+ * copy's source sum is computed at its use, which keeps the data offset (data_end) live across the calls: the
+ * compiler then spills it and reloads it at both copies, as the original does. The packet array is declared with 20
+ * quads; the code writes 15, and the unused tail plus the 16-byte spill slots are what give the original's 384-byte
+ * frame (inferred from the frame size). */
 #include "movie.h"
 #include "movie_subtitle.h"
 #include "dma.h"
@@ -23,26 +25,19 @@
 #include "scratchpad.h"
 #include "system.h"
 
-/* The original's frame keeps 32 bytes between the packet and the four values it spills, and no word of the code
- * points at them (inferred from the frame size, 384 against 336 without it): a local the source declared and never
- * used. GCC drops an unreferenced local; this keeps its slot. */
-static __inline__ void reserved_block(void *b) { (void)b; }
 
 int movie_subtitle_font_load(void *font_file, int index, int space_width, int tbp)
 {
     SubtitleFontFile *file = font_file;
-    unsigned long packet[16];
+    unsigned long packet[20];
     int width;
     int height;
     int point_size;
     int data_size;
-    volatile int data_end;
+    int data_end;
     int glyph_bytes = 8192;
     int kerning_bytes = 0xc400;
     SceDmaChan *channel;
-    unsigned long pad[4];                         /* the source's unused local, 32 bytes (see above) */
-
-    reserved_block(pad);
 
     printf("loading font (id=%i, tbp0=%i)\n", index, tbp);
     width = file->width;
@@ -81,7 +76,12 @@ int movie_subtitle_font_load(void *font_file, int index, int space_width, int tb
         mem_layer_push(1, 0);
         movie_subtitle_fonts[index].glyphs->kerning = mem_alloc_aligned_tracked(64, 0xc400);
         mem_layer_pop(1);
-        memcpy(movie_subtitle_fonts[index].glyphs->kerning, (char *)font_file + 8192 + data_end, kerning_bytes);
+        {
+            /* The sum as one expression comes out (data_end + font_file) + 8192; a local for the first part
+             * gives the original's addiu a1,s5,8192 then addu a1,a1,offset (verified: two words). */
+            char *kb = (char *)font_file + 8192;
+            memcpy(movie_subtitle_fonts[index].glyphs->kerning, kb + data_end, kerning_bytes);
+        }
     } else {
         movie_subtitle_fonts[index].glyphs->kerning = 0;
     }
