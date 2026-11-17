@@ -1541,3 +1541,5 @@ r1134	script_run_actions	src/script_run_actions.c	2277	9276	1564	yes	(not in the
 r1135	camera_track	src/camera_track.c	3462	13940	1742	yes	(not in the notes)
 r1136	flashes_draw	src/flashes_draw.c	118	1332	332	yes	(retry from r944: 2 words with the flash_quad_draw parameter order)
 r1137	collision_circle_rect_push	src/collision_circle_rect_push.c	133	520	130	yes	(retry from r951: 2 words, the two x blocks merge)
+r1138	actor_body_shape	src/actor_body_shape.c	244	980	177	yes	(retry from r1014: 1 word, a bne for the original's bnel)
+r1139	player_choose_idle_clip	src/player_choose_idle_clip.c	254	1072	244	yes	(retry from r1016: 2 words, the count test and the flag's zero init swapped)
