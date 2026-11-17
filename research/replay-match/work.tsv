@@ -2074,3 +2074,4 @@ r1667	render_engine_init	src/render_engine_init.c	2	0	0		(unreached; retry from 
 r1668	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry from r1592: 3 words, thirtieth round)
 r1669	swarm_orbit	src/swarm_orbit.c	12	0	0		(unreached; retry from r1597: 12 words, thirtieth round)
 r1670	paths_load	src/paths_load.c	5	0	0		(unreached; retry from r1660: 5 words in src, thirtieth round)
+r1671	collision_prop_bounds	src/collision_prop_bounds.c	6	0	0		(unreached; retry from r1596: 6 words, thirtieth round)
