@@ -2180,3 +2180,4 @@ r1773	particle_missile_exhaust	src/particle_missile_exhaust.c	103	0	0		(unreache
 r1774	overlay_write_vu_constants	src/overlay_write_vu_constants.c	49	0	0		(retry from r1737: best.c (49 words), thirty-first round)
 r1775	boss_move_toward_target	src/boss_move_toward_target.c	127	0	0		(unreached; retry from r1705: 127 words in src, thirty-first round)
 r1776	collision_box_walls	src/collision_box_walls.c	82	0	0		(retry from r1758: best.c (82 words), thirty-second round)
+r1777	scout_pod_create	src/scout_pod_create.c	58	0	0		(retry from r1740: best.c (58 words), thirty-first round)
