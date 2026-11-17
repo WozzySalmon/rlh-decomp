@@ -1,6 +1,4 @@
-/* screen_sprite_set 0x1d0f18: UNCHECKED (match_check.py: NO MATCH, 123 words differ, ours 136 words, original 139;
- * the original also keeps the vertex array's base in s1 and a second pointer per vertex, and schedules the early
- * casts and rectangle sums differently).
+/* screen_sprite_set 0x1d0f18: UNCHECKED (match_check.py: NO MATCH, 118 words differ, ours 136 words, original 139; the four vertex x stores, which the original reaches with a fresh lui %hi + swc1 %lo per vertex where ours folds them into the live base pointer, and the schedule of the early casts and rectangle sums).
  * fills screen_sprite_vertices for a screen-space textured sprite of texture slot `slot` over the rectangle (x0,
  * y0) to (x1, y1): positions in pixels at the engine's near Z, reciprocal depth 1 / near distance of game_view,
  * white (255.0 in each colour float), and the uvs from the texture's raster size with a half-texel inset (u from
@@ -28,7 +26,7 @@ void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float
     half_u = 0.5f / (float)((RwRasterInfo *)raster)->width;
     rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
     q = &screen_sprite_vertices[0];
-    screen_sprite_vertices[0].position.x = (float)rect[0];
+    q->position.x = (float)rect[0];
     q->position.y = (float)(rect[1] + rect[3]);
     q->position.z = RwIm2DGetNearScreenZ();
     q->rhw = rhw;
