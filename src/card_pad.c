@@ -15,7 +15,7 @@ int card_pad(CardObject *card, char *name, int port)
     int used, chunks, rest, done, result, handle, tries, status, save_port;
     char *msg;
     register int divisor asm("$16") = 24;  /* nudge: the original keeps 24 in s0 */
-    register int spare asm("$24") = 0;      /* nudge: occupy s8 so the other long-lived values move */
+    register int spare asm("$24") = 0;      /* nudge: occupy t8 so the other long-lived values move (its value is never used) */
 
     used = card_save_dir_used_clusters(card, name, 0);
     {
