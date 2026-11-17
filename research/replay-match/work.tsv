@@ -1850,3 +1850,6 @@ r1443	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	113	536	0	ye
 r1444	movie_subtitle_font_load	src/movie_subtitle_font_load.c	72	820	0		(retry from r1277: 35 words at best, ninth round)
 r1445	actor_sound_stop	src/actor_sound_stop.c	55	248	0	yes	(retry from r1264: 36 words at best, ninth round)
 r1446	inventory_list_rows	src/inventory_list_rows.c	214	880	0	yes	(retry from r1320: 40 words at best, ninth round)
+r1447	actor_matrix_look_along	src/actor_matrix_look_along.c	111	452	0	yes	(retry from r1291: 55 words at best, tenth round)
+r1448	stream_channel_alloc	src/stream_channel_alloc.c	60	240	0		(retry from r1268: 56 words at best, tenth round)
+r1449	pad_handle_state_change	src/pad_handle_state_change.c	204	1376	0		(retry from r1379: 82 words at best, tenth round)
