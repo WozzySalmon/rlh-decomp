@@ -418,3 +418,15 @@ pass2	batch	name	file	words_differ	bytes
 158	51	boss5a_update	src/boss5a_update.c	762	3928
 159	42	model_group_load	src/model_group_load.c	1680	7640
 159	45	strings_table_init	src/strings_table_init.c	4549	20056
+160	10	automap_material_whiten	src/automap_material_whiten.c	2	
+160	43	anim_copy_pose	src/anim_copy_pose.c	2	
+160	43	special_fx_table_find	src/special_fx_table_find.c	2	
+160	11	card_settings_load	src/card_settings_load.c	2	
+161	07	egg_spawner_launch	src/egg_spawner_launch.c	2	
+161	37	memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	2	
+161	08	actor_build_model_instance	src/actor_build_model_instance.c	2	
+161	07	invisible_door_init	src/invisible_door_init.c	3	
+162	05	camera_light_setup	src/camera_light_setup.c	3	
+162	43	special_fx_table_load	src/special_fx_table_load.c	3	
+162	38	goal_list_draw	src/goal_list_draw.c	3	
+162	53	hive_release_swarm	src/hive_release_swarm.c	4	
