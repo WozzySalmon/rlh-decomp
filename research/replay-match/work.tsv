@@ -2177,3 +2177,4 @@ r1770	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	9	0	
 r1771	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry from r1665: 44 words in src, thirty-first round)
 r1772	ammo_message	src/ammo_message.c	2	0	0		(retry from r1762: 2 words at best, thirty-second round)
 r1773	particle_missile_exhaust	src/particle_missile_exhaust.c	103	0	0		(unreached; retry from r1687: 103 words in src, thirty-first round)
+r1774	overlay_write_vu_constants	src/overlay_write_vu_constants.c	49	0	0		(retry from r1737: best.c (49 words), thirty-first round)
