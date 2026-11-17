@@ -1,8 +1,6 @@
-/* movie_subtitle_font_load 0x1619f0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 205 words,
- * original 205; the two are the data offset's spill store at 208 and the point-size copy for the second printf,
- * swapped: the scheduler puts the store one slot earlier than the original does. Every other word matches, the four
- * 16-byte spill slots included (space width 160, tbp 176, height 192, data offset 208); no C shape tried moved that
- * one store, so this is a place in the second scheduler's order and not the C).
+/* movie_subtitle_font_load 0x1619f0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, data_end
+ * moved after the first printf, so the printf argument copy has the lower LUID and the second scheduler puts it
+ * before the offset's spill store).
  * Loads a subtitle font file into slot `index` of the font table and uploads its image to the GS (verified:
  * disassembly; roles inferred). Reads the header (width, height, point size with a 0x40000000 flag, data size), notes
  * the flag in the slot, allocates the slot's 8192-byte glyph table (64-aligned, in memory layer 1) and copies it from
@@ -50,8 +48,9 @@ int movie_subtitle_font_load(void *font_file, int index, int space_width, int tb
         movie_subtitle_fonts[index].flat = 0;
     }
     data_size = file->data_size;
-    data_end = data_size + 16;
     printf("width=%i, height=%i, pointsize=%i, fontdata_size=%i\n", width, height, point_size, data_size);
+    /* Defining the offset after the printf keeps the argument copy ahead of reload's spill store. */
+    data_end = data_size + 16;
     packet[0] = 0x10000006;
     packet[1] = 0;
     packet[2] = 0x1000000000000004UL;
