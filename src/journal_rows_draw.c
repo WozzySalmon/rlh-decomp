@@ -1,4 +1,5 @@
-/* journal_rows_draw 0x179378: draws a chapter's rows from the first one
+/* journal_rows_draw 0x179378: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinning the four loop values freed s5/s6 for the two table bases and putting row initialization in the second null test put the zero in its delay slot without hoisting the float constants).
+ * Draws a chapter's rows from the first one
  * visible: each row's picture (or its number when the value has none)
  * and its title, 22 pixels apart, the `highlight` row bright and the
  * others dim. Runs through every node to the list's end (verified from the
@@ -10,13 +11,20 @@
 #include "system.h"
 #include "container.h"
 
+OWN(0x40ff88, unsigned char journal_row_colour_dim[4]);
+OWN(0x40ff90, unsigned char journal_row_colour_bright[4]);
+
 void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_rect, int *text_rect, int scroll, int picture_width, int picture_height)
 {
-    JournalNode *node = list;
-    int number = 1;
-    int row, offset;
     unsigned int skip;
-    char text[64];
+    char text[16];
+    /* nudge: pinning the four loop values leaves s5/s6 for the two table
+     * bases and puts the two loop-only parameters in their spill slots */
+    register JournalNode *node asm("$17") = list;
+    register int number asm("$19") = 1;
+    register int row asm("$20");
+    int offset;
+    register int *tr asm("$16") = text_rect;
 
     if (!node)
         return;
@@ -28,25 +36,27 @@ void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_r
             number++;
         } while (skip);
     }
-    if (!node)
+    /* the comma keeps row's zero in this test's delay slot; a separate
+     * statement here makes the compiler hoist the two float constants */
+    if ((row = 0, !node))
         return;
-    for (row = 0; node; row++) {
-        offset = row * 22;
+    while (node) {
+        offset = row++ * 22;
         if (node == highlight)
             text_set_colour(journal_row_colour_bright);
         else
             text_set_colour(journal_row_colour_dim);
         if (bitmap_slots[node->value]) {   /* a texture in the value's slot: drawn as a picture */
-            screen_rect_draw(node->value, picture_rect[0], text_rect[1] + offset, picture_rect[0] + picture_width, text_rect[1] + offset + picture_height, 0.0f, 0.0f, 1.0f, 1.0f, 0);
+            screen_rect_draw(node->value, picture_rect[0], tr[1] + offset, picture_rect[0] + picture_width, tr[1] + offset + picture_height, 0.0f, 0.0f, 1.0f, 1.0f, 0);
         } else {
             sprintf(text, "%d", number);
             number++;
-            text_set_clip((short)text_rect[1], 170, (short)(text_rect[1] + text_rect[3]), 240);
-            text_from_fb_x(184, (short)(text_rect[1] + offset));
+            text_set_clip((short)tr[1], 170, (short)(tr[1] + tr[3]), 240);
+            text_from_fb_x(184, (short)(tr[1] + offset));
             text_layout(text, 0, 0, 0, 0, 1.0f);
         }
-        text_set_clip((short)text_rect[1], (short)text_rect[0], (short)(text_rect[1] + text_rect[3]), (short)(text_rect[0] + text_rect[2]));
-        text_from_fb_x((short)text_rect[0], (short)(text_rect[1] + offset));
+        text_set_clip((short)tr[1], (short)tr[0], (short)(tr[1] + tr[3]), (short)(tr[0] + tr[2]));
+        text_from_fb_x((short)tr[0], (short)(tr[1] + offset));
         text_layout(string_lookup(journal_titles, node->id), 0, 3, 1, 0, 1.0f);
         node = node->next;
     }
