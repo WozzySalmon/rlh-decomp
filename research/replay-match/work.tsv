@@ -1841,3 +1841,4 @@ r1434	hud_minigame_draw	src/hud_minigame_draw.c	282	1724	0	yes	(retry from r1356
 r1435	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	158	640	0		(retry from r1359: 85 words at best, eighth round)
 r1436	footprint_puddle_update	src/footprint_puddle_update.c	292	1168	0		(retry from r1368: 91 words at best, eighth round)
 r1437	screen_sprite_set	src/screen_sprite_set.c	123	556	0		(retry from r1363: 95 words at best, eighth round)
+r1438	actor_move_to_side_of_target	src/actor_move_to_side_of_target.c	134	596	0	yes	(retry from r1345: 5 words at best, ninth round)
