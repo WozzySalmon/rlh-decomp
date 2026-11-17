@@ -139,6 +139,11 @@ Check these first; each was rediscovered in many batches:
   first line of the arm, not before the test. Loaded before the branch, it fills a plain delay slot and the
   branch stays `bne` (r1138 actor_body_shape: 1 word to MATCH). An empty `asm volatile` between a statement and
   the branch after it keeps that statement out of the branch's delay slot.
+- A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
+  or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
+  inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
+  own entry test, which jump.c doesn't merge (r1139 player_choose_idle_clip: 2 words to MATCH, and every pin the
+  earlier tries needed went away).
 - A `switch` with a jump table: EE GCC 2.9 lays the case bodies out in source order, so read the table's
   targets, sort the cases by target address, and write the cases in that order (bodies unchanged). In
   player_message (r862) that one rewrite was worth 450 words.
