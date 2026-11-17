@@ -1863,3 +1863,7 @@ r1456	hud_scope_draw	src/hud_scope_draw.c	168	1480	0		(retry from r1399: 7 words
 r1457	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	1064	0	yes	(retry from r1394: 6 words at best, eleventh round)
 r1458	letterbox_draw	src/letterbox_draw.c	12	452	0	yes	(retry from r1390: 2 words at best, eleventh round)
 r1459	inv_quick_slots_draw	src/inv_quick_slots_draw.c	74	376	0	yes	(retry from r1386: 2 words at best, eleventh round)
+r1460	shadow_project_onto_world	src/shadow_project_onto_world.c	268	1072	0	yes	(retry from r1371: 44 words at best, twelfth round)
+r1461	debug_draw_cylinder	src/debug_draw_cylinder.c	131	584	0		(retry from r1365: 49 words at best, twelfth round)
+r1462	paths_load	src/paths_load.c	69	312	0		(retry from r1274: 64 words at best, twelfth round)
+r1463	card_delete_save_dir	src/card_delete_save_dir.c	161	884	0		(retry from r1364: 64 words at best, twelfth round)
