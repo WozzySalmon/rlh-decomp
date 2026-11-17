@@ -1859,3 +1859,7 @@ r1452	automap_build_grid	src/automap_build_grid.c	11	892	0		(unreached; retry fr
 r1453	egg_spawner_update	src/egg_spawner_update.c	20	540	0		(unreached; retry from matching-run batch 07: 20 words, tenth round)
 r1454	model_instance_bounds	src/model_instance_bounds.c	26	352	0		(unreached; retry from matching-run batch 43: 26 words, tenth round)
 r1455	door_register_portal	src/door_register_portal.c	27	252	0	yes	(unreached; retry from matching-run batch 05: 27 words, tenth round)
+r1456	hud_scope_draw	src/hud_scope_draw.c	168	1480	0		(retry from r1399: 7 words at best, eleventh round)
+r1457	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	1064	0	yes	(retry from r1394: 6 words at best, eleventh round)
+r1458	letterbox_draw	src/letterbox_draw.c	12	452	0	yes	(retry from r1390: 2 words at best, eleventh round)
+r1459	inv_quick_slots_draw	src/inv_quick_slots_draw.c	74	376	0	yes	(retry from r1386: 2 words at best, eleventh round)
