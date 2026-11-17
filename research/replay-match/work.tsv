@@ -2060,3 +2060,4 @@ r1653	movie_subtitle_font_load	src/movie_subtitle_font_load.c	50	0	0		(unreached
 r1654	text_draw_glyph	src/text_draw_glyph.c	133	0	0		(unreached; retry from r1428: 17 words at best, thirtieth round)
 r1655	debug_draw_cylinder	src/debug_draw_cylinder.c	120	0	0		(unreached; retry from r1461: 47 words at best (best47.c), thirtieth round)
 r1656	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0	yes	(retry from r1642: 14 words at best, thirtieth round)
+r1657	shield_flash	src/shield_flash.c	67	0	0	yes	(retry from r1641: 7 words at best, thirtieth round)
