@@ -2140,3 +2140,4 @@ r1733	stream_channel_alloc	src/stream_channel_alloc.c	31	0	0		(retry from r1448:
 r1734	actor_matrix_look_along	src/actor_matrix_look_along.c	39	0	0		(retry from r1447: best_39.c (39 words), thirtieth round)
 r1735	flash_quad_draw	src/flash_quad_draw.c	36	0	0		(retry from r1564: best.c (36 words), thirtieth round)
 r1736	shield_flash_animate	src/shield_flash_animate.c	43	0	0		(retry from r1613: best.c (43 words), thirtieth round)
+r1737	overlay_write_vu_constants	src/overlay_write_vu_constants.c	58	0	0		(retry from r1418: best.c (58 words), thirtieth round)
