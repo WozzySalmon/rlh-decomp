@@ -1889,3 +1889,5 @@ r1482	npc_choose_step_aside	src/npc_choose_step_aside.c	305	1228	231	yes	(retry 
 r1483	overlay_node_instance	src/overlay_node_instance.c	234	972	171		(retry from r1008: 177 words at best, sixteenth round)
 r1484	scene_mgr_update	src/scene_mgr_update.c	352	1320	277	yes	(retry from r1057: 178 words at best, sixteenth round)
 r1485	shrapnel_update	src/shrapnel_update.c	343	1380	294		(retry from r1055: 178 words at best, sixteenth round)
+r1486	particle_upload	src/particle_upload.c	159	884	0	yes	(retry from r1439: 12 words at best, seventeenth round)
+r1487	world_lights_create	src/world_lights_create.c	63	328	0		(retry from r1440: 10 words at best, seventeenth round)
