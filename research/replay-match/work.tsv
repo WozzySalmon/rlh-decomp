@@ -2065,3 +2065,5 @@ r1658	npc_remote_input	src/npc_remote_input.c	209	0	0	yes	(retry from r1639: 2 w
 r1659	particle_upload	src/particle_upload.c	159	0	0	yes	(retry from r1645: 2 words at best, thirtieth round)
 r1660	paths_load	src/paths_load.c	69	0	0		(unreached; retry from r1462: 20 words at best (paths_load.best20.c), thirtieth round)
 r1661	weapon_lob_for_creature	src/weapon_lob_for_creature.c	69	0	0		(unreached; retry from r1430: 63 words at best (b1.c), thirtieth round)
+r1662	card_scan	src/card_scan.c	99	0	0		(unreached; retry from r1465: 26 words at best (card_scan.best.c), thirtieth round)
+r1663	card_delete_save_dir	src/card_delete_save_dir.c	72	0	0		(unreached; retry from r1463: 32 words at best (best-32.c), thirtieth round)
