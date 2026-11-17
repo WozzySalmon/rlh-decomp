@@ -1,6 +1,6 @@
-/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 221 words, original
- * 221; the two stride constants land in v1 and a0 where the original has a0 and v1, and the file loop's back-edge
- * test compares the index where the original compares the incremented index).
+/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 221 words, original
+ * 221; the first save-record block still puts the 40 and 320 strides in v0 and a0 where the original has a0 and
+ * v1, with the index reload and the two address sums moved with them).
  * Deletes the save directory `name` on `port` (verified: the words): needs the card ready (flag 4) and the name in
  * the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" + region prefix + game code + name the
  * current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8 entries) and marks the save's slot record
@@ -22,6 +22,7 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
     int status_list, status_file, status_dir, tries, count;
     register int i asm("$19");   /* nudge: the original keeps the index in s3 */
     register int next asm("$17");   /* nudge: and the incremented index in s1 */
+    register int guard asm("$2"); /* nudge: the back-edge test's result stays in v0, as in the original */
     register int slot asm("$21");   /* nudge: the original keeps the first slot in s5 */
     int slot_file, slot_dir;
     char *dir1;
@@ -72,11 +73,17 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
             count = status_list;
             if (count < 0)
                 return result;
-            card->saves[port][index].status = 3;
-            card->saves[port][index].size = 0;
+            {
+                register int ix asm("$4"); /* nudge: an a0 copy of the index moves one address word onto the
+                                             * original's in this block */
+                ix = index;
+                card->saves[port][ix].status = 3;
+                card->saves[port][ix].size = 0;
+            }
             result = 0;
             i = 2;
-            while (i < count) {
+            if (i < count) {
+                do {
                 if (*(int *)((char *)card + (i << 6) + 656) != 0) {   /* card->contents[i].size */
                     if (!(card_get_status_flags(card, port) & 4))
                         return -1;
@@ -100,6 +107,9 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
                 if (result < 0)
                     return result;
                 i = next;
+                    asm("" : "=r"(next) : "0"(next)); /* nudge: keep the incremented index for the back-edge
+                                                         * test */
+                } while ((guard = (next < count), guard));
             }
             if (result < 0)
                 return result;
@@ -124,6 +134,7 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
         }
     }
     }
-    asm volatile("" : : "r"(*&port)); /* nudge: the extra copy of port shifts the record block's allocator; no code */
+    asm volatile("" : : "r"(*&port)); /* nudge: the extra copy of port shifts the record block's allocator;
+                                        * no code */
     return result;
 }
