@@ -1638,3 +1638,4 @@ r1231	sound_reap_finished	src/sound_reap_finished.c	44	188	0	yes	(retry from r92
 r1232	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	113	536	0	yes	(retry from r943: 39 words at best)
 r1233	iris_door_contact	src/iris_door_contact.c	260	1152	0	yes	(retry from r1018: 39 words at best)
 r1234	path_spline_segment_points	src/path_spline_segment_points.c	43	172	0	yes	(retry from r922: 40 words at best)
+r1235	inv_items_draw	src/inv_items_draw.c	367	1584	0	yes	(retry from r1065: 2 words at best, build/lead/r1065keep/inv_items_draw.best2.c; the zero clear's two mov.s)
