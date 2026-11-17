@@ -1,4 +1,9 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 361 words differ, ours 378 words, original 391; the four float constants as named locals give the original's 0.0/1.0/0.25/angle multiplies in the five-ring loop; left, their registers (ours f5/f6/f8, the original f6/f5/f9) and the loop's integer allocation, and the colour argument's 4-byte copy to a stack temporary at the clump call (the parameter is a 4-byte record, a header change; see the results file)).
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 391 words, original
+ * 391; ours keeps the ring counter in t6 and the point counter in t5, the original the reverse; the frame ring's
+ * counter, its index block and the tail's copy loops then follow in other registers (the copy bound in t3 where
+ * the original has t4, the index in t1 where the original has t5, faces*2 in a1 where the original has a2), and at
+ * the clump call ours fills the delay slot with the textures argument (54) where the original masks the colour
+ * word there).
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
@@ -7,7 +12,8 @@
  * actor's model instance from it (inferred: function-notes; the allocation sizes, constants and calls verified from
  * the words). The ring loop's blade is reached as deform + point * 16 with the fields at +0x20..+0x28, the form the
  * original's single pointer and 32/36/40 offsets show (verified from the words); the record's radius is read where it
- * is used rather than cached (the original loads deform + 0 three times per vertex, verified). The third argument is
+ * is used rather than cached, in the five-ring loop (the original loads deform + 0 three times per vertex there,
+ * verified) and cached once in the frame ring's block, as the original's four preheader loads show. The third argument is
  * truncated to a byte (the original's `andi` on it, verified); the header still declares it int. */
 #include "iris_door.h"
 #include "maths.h"
@@ -15,6 +21,9 @@
 #include "model.h"
 #include "actor_create.h"
 #include "system.h"
+
+typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte colour record: the clump call copies it (lwl/lwr) and masks the argument */
+typedef void *(*MeshClumpFn)(int, float *, int, short *, float *, int, Rgba, int, int);
 
 void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
 {
@@ -24,6 +33,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     unsigned char colour[4];
     unsigned char a = alpha;
     unsigned char *colour_bytes;
+    Rgba mesh_colour;
     int ring;
     int point;
     int vertex;
@@ -43,20 +53,22 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     memset(colour_bytes, 0, 4);
     vertex = 0;
     n = 0;
-    zero = 0.0f;
-    one = 1.0f;
-    quarter = 0.25f;
     turn = 0.20943952f;
-    colour[2] = 255;
-    colour[3] = a;
+    zero = 0.0f;
+    quarter = 0.25f;
+    one = 1.0f;
     colour[0] = 255;
     colour[1] = 255;
+    colour[2] = 255;
+    colour[3] = a;
     for (ring = 0; ring < 5; ring++) {
+        float scale = deform->radius * (zero + one * ((float)ring * quarter));
+        register IrisDoorDeform *at asm("$9"); /* nudge: the original walks the blades in t1 */
+        at = deform;
+
         for (point = 0; point < 30; point++) {
-            float scale = deform->radius * (zero + one * ((float)ring * quarter));
-            float *v = vertices + vertex * 4;
-            float *t = uvs + vertex * 2;
-            IrisDoorDeform *at = (IrisDoorDeform *)((char *)deform + point * 16);
+            float *v = (float *)(vertex * 16 + (int)vertices); /* nudge: the original's addu is index first */
+            float *t = (float *)(vertex * 8 + (int)uvs);
 
             v[0] = scale * at->blades[0].x;
             v[1] = scale * at->blades[0].y;
@@ -64,9 +76,16 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             t[0] = v[2] / (deform->radius + deform->radius) + 0.5f;
             t[1] = v[1] / (deform->radius + deform->radius) + 0.5f;
             if (ring > 0) {
-                int next = point < 29 ? vertex + 1 : ring * 30;
-                int next_prev = point < 29 ? vertex - 29 : (ring - 1) * 30;
+                int next;
+                int next_prev;
 
+                if (point < 29) {
+                    next = vertex + 1;
+                    next_prev = vertex - 29;
+                } else {
+                    next = ring * 30;
+                    next_prev = (ring - 1) * 30;
+                }
                 indices[n++] = vertex - 30;
                 indices[n++] = next;
                 indices[n++] = vertex;
@@ -75,59 +94,83 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
                 indices[n++] = next_prev;
             }
             vertex++;
+            at = (IrisDoorDeform *)((char *)at + 16);
         }
     }
     {
-        float half_y = deform->radius * deform->ellipse_ratio;
-        int region = 0;
+        float radius = deform->radius;
+        float half_y = radius * deform->ellipse_ratio;
+        float diameter = radius + radius;
+        float height = half_y + half_y;
+        float *v;
+        float *t;
+        register int region asm("$10"); /* nudge: the original keeps the sector in t2 */
+        region = 0;
 
-        for (point = 0; point < 30; point++) {
-            float angle = point * turn;
+        for (i = 0; i < 30; i++) {
+            float angle = i * turn;
             int step = (int)(angle * 2048.0f / 6.2831855f);
             float y;
             float z;
-            float *v = vertices + vertex * 4;
-            float *t = uvs + vertex * 2;
 
             /* The first point of each new sector goes on the square's corner, the rest on the sine or cosine
              * (verified: the original keeps the last sector in t2 and tests it in each arm, +0x28c..+0x3a4).
              * The thresholds are 7 and 5 quarter turns (0x40afede0 at +0x26c, 0x407b53d2 at +0x31c; verified). */
             if (angle < 0.7853982f || angle > 7.0f * 0.7853982f) {
-                z = deform->radius;
-                if (region == 0)
+                if (region == 0) {
                     y = half_y * sin_table[step & TURN_MASK];
-                else
+                    z = radius;
+                } else {
                     y = -half_y;
+                    z = radius;
+                }
                 region = 0;
             } else if (angle < 3.0f * 0.7853982f) {
-                y = half_y;
-                z = deform->radius;
-                if (region == 1)
-                    z = deform->radius * cos_table[step & TURN_MASK];
+                if (region == 1) {
+                    y = half_y;
+                    z = radius * cos_table[step & TURN_MASK];
+                } else {
+                    z = radius;
+                    y = half_y;
+                }
                 region = 1;
             } else if (angle < 5.0f * 0.7853982f) {
-                z = -deform->radius;
-                if (region == 2)
+                if (region == 2) {
                     y = half_y * sin_table[step & TURN_MASK];
-                else
+                    z = -radius;
+                } else {
                     y = half_y;
+                    z = -radius;
+                }
                 region = 2;
             } else {
-                y = -half_y;
-                z = -deform->radius;
-                if (region == 3)
-                    z = deform->radius * cos_table[step & TURN_MASK];
+                if (region == 3) {
+                    y = -half_y;
+                    z = radius * cos_table[step & TURN_MASK];
+                } else {
+                    z = -radius;
+                    y = -half_y;
+                }
                 region = 3;
             }
-            v[0] = 0;
+            v = (float *)(vertex * 16 + (int)vertices);
             v[1] = y;
+            v[0] = 0;
             v[2] = z;
-            t[0] = z / (deform->radius + deform->radius) + 0.5f;
-            t[1] = y / (half_y + half_y) + 0.5f;
+            t = (float *)(vertex * 8 + (int)uvs);
+            t[0] = z / diameter + 0.5f;
+            t[1] = y / height + 0.5f;
             {
-                int next = point < 29 ? vertex + 1 : 150;
-                int next_prev = point < 29 ? vertex - 29 : 120;
+                int next;
+                int next_prev;
 
+                if (i < 29) {
+                    next = vertex + 1;
+                    next_prev = vertex - 29;
+                } else {
+                    next = ring * 30;
+                    next_prev = (ring - 1) * 30;
+                }
                 indices[n++] = vertex - 30;
                 indices[n++] = next;
                 indices[n++] = vertex;
@@ -152,7 +195,8 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         indices[n + i + 2] = indices[i] + faces;
     }
     mem_layer_push(9, 0);
-    clump = model_create_mesh_clump(360, vertices, 600, (short *)indices, uvs, 54, *(unsigned int *)colour, 0, 0);
+    mesh_colour = *(Rgba *)colour;
+    clump = ((MeshClumpFn)model_create_mesh_clump)(360, vertices, 600, (short *)indices, uvs, 54, mesh_colour, 0, 0);
     mem_layer_pop(9);
     actor_build_model_instance(actor, clump);
     if (indices)
