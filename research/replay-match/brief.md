@@ -162,6 +162,11 @@ Check these first; each was rediscovered in many batches:
   that store in its own block just before the `next:` label and branch to it (`if (last == excluded) goto skip;`
   ... `skip: skipped = last; next: ...`). Reorg copies the store into the slot, aims the branch at `next` and
   drops the block. Placing the block after the return leaves it in (lead, path_first_link: 1 word to MATCH).
+- A vector copy whose stores and reloads swap pairs: write the one store that must stay early through a volatile
+  pointer (`*(volatile float *)&v->y = z.y;`) and read the reload that must come late the same way
+  (`*(volatile float *)&z.z`). Same words read and written, so behaviour is unchanged (r1163
+  creature_message_turn: 11 words to MATCH). Two zero stores `a = 0; b = 0;` can come out as b then a: write
+  them in the other order (r1197 vermin_state_dying).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
