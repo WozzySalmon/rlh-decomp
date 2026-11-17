@@ -1,7 +1,8 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 56 words differ, ours 350 words, original 350; the
- * type test, both mode arms, the texture chain, the clamp and the tail's final shape check match word for word,
- * but the position/flags store block and the corner copies are scheduled in another order and other registers, the
- * colour word's byte loads and stores come out in another order, and the level arms' 192/mult/lui order differs).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 350 words, original 350; the
+ * type test, both mode arms, the colour's four byte reads and stores, the texture chain, the clamp and the tail's
+ * final shape check match word for word, but the corner copies are scheduled in another order and other registers,
+ * with the z corner's centre load one word late (34), water_grid_create's argument loads sit in another place (7),
+ * and in the tail gi stays in a2 where the original has a1, with the level arms' mult/lui in another order (10)).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -51,6 +52,7 @@ void water_init(Actor *actor)
     register int t2 asm("$8");  /* nudge: the second w->type read is the original's t0 */
     RwV3d *pos;
     int gi;
+    int mask;
     WaterGrid *g;
 
     water_grids_init();
@@ -102,11 +104,14 @@ void water_init(Actor *actor)
             centre.y = origin.y;
             centre.z = origin.z;
         }
+        /* nudge: the flag bit is left in a register before the fence, so its lui (the block's second word in the
+         * original) is scheduled first; a constant written at the |= is held behind the fence's barrier */
+        asm("" : "=r"(mask) : "0"(0x2000000));
         actor->pos.x = centre.x;
         ap->z = centre.z;
         ap->y = centre.y;
         asm volatile("" ::: "memory");
-        actor->flags |= 0x2000000;
+        actor->flags |= mask;
         /* nudge: the memory clobber makes GCC reload the corners and the centre from the frame, as the original does */
         asm volatile("" ::: "memory");
         c.x = p0.x - centre.x;
@@ -115,15 +120,15 @@ void water_init(Actor *actor)
         corner_from_centre(&a, &p1, &centre, &origin);
         corner_from_centre(&b, &p2, &centre, &origin);
     }
-    /* nudge: the asm keeps the colour word in a register after the shift, so the byte store comes from a word read
-     * and a shift as the original's does, not from the narrowed 16-bit byte load GCC makes of a single use */
+    /* The word is read through a volatile pointer so GCC keeps the original's lw + srl for the red byte (a plain
+     * read whose only use is a byte store is narrowed to a 16-bit lhu), and the three bytes go to the array in the
+     * original's order: the blue byte, the green byte, then the red one from the shift. */
     {
-        int cw = w->colour;
+        int cw = *(volatile int *)&w->colour;
 
-        asm("" : : "r"(cw));
         colour[2] = *(unsigned char *)&w->colour;
-        colour[0] = (unsigned int)cw >> 16;
         colour[1] = *((unsigned char *)&w->colour + 1);
+        colour[0] = (unsigned int)cw >> 16;
     }
     percent = w->opacity;
     if (percent < 0) {
