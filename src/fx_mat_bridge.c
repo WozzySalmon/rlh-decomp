@@ -1,4 +1,7 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 292 words differ, ours 551 words, original 553; the break before the dma open's call keeps the prologue the original's; left, the two draw-table arms' src address is a step of the table pointer where the original builds it fresh (lui/addiu), the second push after the arms reloads dma_cursor where the original reuses it, pack1's four byte loads come in another order, and the tail's cursor sits in a2/table registers other than the original's a0/v1).
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 241 words differ, ours 551 words, original 553; the
+ * two float quads (both packs and their loads), the draw-state mask registers and the mode read now match; left,
+ * the call's delay-slot pair, the matrix pushes' cursor pair (ours a0 where the original has v1), the draw-table
+ * arms' table address and the tail pushes' cursor/constant registers).
  * Material callback slot 5 of the effects material node: builds the VU1 packet of one effects-material object (verified from the words, roles inferred). Like fx_pipeline_node_render without the skin: a 20-quad packet (cnt tag; header quad; the colour quad, the material's four colour bytes as floats; three rows of the camera-relative matrix: the atomic's world matrix, its three axes normalised, times the transposed 3x3 of the camera's, with the material's first word and fx_matrix_word in the spare slots), then the draw state (alpha flag, GS quad with the instance's draw type, colour, vector and scale, the clipper-dependent mode quads, one of three tails by the instance's word at +0x40), the reference to the mesh's texture data when it changed, and closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1
  * does); the packet's two float quads are packed with mfc1 / pexew / ppacw asm, which this cc1 has no pattern for and
@@ -23,22 +26,15 @@ typedef unsigned long long u64;
  * at every one of its pushes, and no source form gives it (the allocator prefers the cursor's longer range); the
  * cursor then takes v1, as the original's (verified: the original's pushes are all pcpyld v0 / sq v0,0(v1)). */
 typedef unsigned int u128 __attribute__((mode(TI)));
-#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
+#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(lo))
 #define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
 #define PUSH_PAIR(LO, HI) do { register u128 _w asm("$2"); MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_ZERO() do { u128 _z = 0; *((u128 *)dma_cursor)++ = _z; } while (0)
 #define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
-/* The packet's float quads are packed into one 128-bit word with mfc1 / pexew / ppacw, which GCC 2.9 has no
- * operator for (its cc1 has no such pattern; verified: the original's +0x394 and +0x420 blocks). Only the MMI pack
- * is written as asm; the four byte loads and cvt.s.w, the mul.s products, the sq and the cursor store are the
- * compiler's own. Two blocks, not one, because the original's second mul.s pair sits between the packs. The
- * second block's mfc1s overwrite the low word of the registers the first block's pexew left its halves in, which
- * is what ppacw then packs: that is why both blocks name the same two registers. */
-#define PACK_PAIR1(W, T, D, B) __asm__ volatile("mfc1 %0, %2\n\tmfc1 %1, %3\n\tpexew %0, %0\n\tpexew %1, %1" \
-                                             : "=&r"(W), "=&r"(T) : "f"(D), "f"(B))
-#define PACK_PAIR2(W, T, C, A) __asm__ volatile("mfc1 %0, %2\n\tmfc1 %1, %3\n\tppacw %0, %0, %1" \
-                                             : "=&r"(W), "=&r"(T) : "f"(C), "f"(A))
+/* Each float quad is packed with the game's own MMI block: the four mul.s sit inside the one asm, as the
+ * original's source did (owner 2026-11-15; the same block is in bolt_node_render, which matches). Only the pack
+ * is asm; the loads, conversions, sq and cursor store are the compiler's own. */
 
 /* The record the instance's pointer at +0x30 points at (offsets verified, roles open). */
 typedef struct FxBufferOwner {
@@ -65,7 +61,7 @@ int fx_mat_bridge(void *instance_arg)
     float *data;
     RwMatrix *camera_ltm;
     RwMatrix *atomic_ltm;
-    unsigned int mode;
+    register unsigned int mode asm("$6");   /* nudge: the original keeps mode in a2 */
     register BoltQuad *src asm("$3");   /* nudge: the original keeps the draw table in v1 and the cursor in a0 */
     unsigned char flags;
     char *shared;
@@ -116,57 +112,76 @@ int fx_mat_bridge(void *instance_arg)
     PUSH_QUAD((BoltQuad *)&m.at);
     PUSH_HI(0x6c0103fa01000404ULL);
     draw_alpha_flag = ((unsigned char *)instance)[0x47] != 0xff;
-    if (draw_alpha_flag | draw_state_a)
-        draw_state_bits |= 0x40;
-    else
-        draw_state_bits &= ~0x40ULL;
+    if (draw_alpha_flag | draw_state_a) {
+        register unsigned long long mask asm("$2") = 0x40;   /* nudge: the original loads the bits into v1 */
+        draw_state_bits |= mask;
+    } else {
+        register unsigned long long mask asm("$2") = ~0x40ULL;   /* nudge */
+        draw_state_bits &= mask;
+    }
     gs_word = &draw_gs_quad[1];
     *gs_word &= 0xfc007fff;
     *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
     PUSH_HI(0x6c0103fb01000404ULL);
     {
-        register float k7 asm("$f7") = 0.0039215689f;     /* nudge: the original's registers */
-        register float k6 asm("$f6") = 0.0019700117f;     /* nudge */
-        register float va asm("$f0"), vb asm("$f2"), vc asm("$f1"), vd asm("$f3");   /* nudge */
-        register float p5 asm("$f5"), p4 asm("$f4");      /* nudge */
+        /* The colour quad: the instance's bytes 0x44/0x46/0x45/0x47 in $f3/$f1/$f2/$f0, the two factors
+         * in $f7/$f6 and the two products in $f5/$f4 (verified: the original's +0x394). */
+        register float k asm("$f7");      /* nudge: the original's registers */
+        register float ka asm("$f6");     /* nudge */
+        register float va asm("$f3"), vb asm("$f2"), vc asm("$f1"), vd asm("$f0");   /* nudge */
         register u128 word asm("$2");                     /* nudge */
         register unsigned int pair asm("$3");             /* nudge */
+        unsigned char c0;
+        register unsigned char c1 asm("$3"), c2 asm("$6"), c3 asm("$5");
 
-        vd = ((unsigned char *)instance)[0x44];
-        vc = ((unsigned char *)instance)[0x46];
-        vb = ((unsigned char *)instance)[0x45];
-        va = ((unsigned char *)instance)[0x47];
-        p5 = va * k6;
-        p4 = vb * k7;
-        PACK_PAIR1(word, pair, p5, p4);
-        p4 = vd * k7;
-        p5 = vc * k7;
-        PACK_PAIR2(word, pair, p5, p4);
+        k = 0.0039215689f;
+        c0 = ((unsigned char *)instance)[0x44];
+        asm volatile("");   /* nudge: the second factor's build follows the first byte load */
+        ka = 0.0019700117f;
+        asm volatile("");   /* nudge */
+        c1 = *(volatile unsigned char *)((unsigned char *)instance + 0x46);
+        c2 = *(volatile unsigned char *)((unsigned char *)instance + 0x45);
+        c3 = ((unsigned char *)instance)[0x47];
+        va = c0;
+        __asm__ volatile("" : : "f"(va));   /* nudge */
+        vc = c1;
+        vb = c2;
+        vd = c3;
+        __asm__ volatile("mul.s $f5,%5,%7\n\tmul.s $f4,%3,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
+                         "pexew %0,%0\n\tpexew %1,%1\n\t"
+                         "mul.s $f5,%4,%6\n\tmul.s $f4,%2,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
+                         "ppacw %0,%0,%1"
+                         : "=&r"(word), "=&r"(pair)
+                         : "f"(va), "f"(vb), "f"(vc), "f"(vd), "f"(k), "f"(ka)
+                         : "$f4", "$f5");
         *((u128 *)dma_cursor)++ = word;
     }
     PUSH_HI(0x6c0103fc01000404ULL);
     {
-        register float k asm("$f4") = 255.00002f;         /* nudge */
-        register float va asm("$f0"), vb asm("$f1"), vc asm("$f2"), vd asm("$f3");   /* nudge */
-        register float p5 asm("$f5"), p6 asm("$f6");      /* nudge */
+        /* The vector and scale quad: the scale in $f0, the vector's y/z/x in $f1/$f3/$f2, one factor in
+         * $f4 and the two products in $f5/$f6 (verified: the original's +0x420). */
+        register float kf asm("$f4");                     /* nudge */
+        register float vd asm("$f0"), vy asm("$f1"), vx asm("$f2"), vz asm("$f3");   /* nudge */
         register u128 word asm("$2");                     /* nudge */
         register unsigned int pair asm("$3");             /* nudge */
         float *vec = *(float **)((char *)instance + 0x3c);
 
-        vd = vec[2];
-        vc = vec[0];
-        vb = vec[1];
-        va = instance->scale;
-        p5 = vb * k;
-        PACK_PAIR1(word, pair, va, p5);
-        p5 = vc * k;
-        p6 = vd * k;
-        PACK_PAIR2(word, pair, p6, p5);
+        kf = 255.00002f;
+        vx = vec[0];
+        vy = vec[1];
+        vz = vec[2];
+        vd = instance->scale;
+        __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy), "f"(vd));   /* nudge: all four loads first */
+        __asm__ volatile("mul.s $f5,%3,%6\n\tmfc1 %0,%2\n\tmfc1 %1,$f5\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
+                         "mul.s $f6,%5,%6\n\tmul.s $f5,%4,%6\n\tmfc1 %0,$f6\n\tmfc1 %1,$f5\n\tppacw %0,%0,%1"
+                         : "=&r"(word), "=&r"(pair)
+                         : "f"(vd), "f"(vy), "f"(vx), "f"(vz), "f"(kf)
+                         : "$f5", "$f6");
         *((u128 *)dma_cursor)++ = word;
     }
-    PUSH_HI(0x6c0303fd01000404ULL);
     mode = instance->draw_flags & 7;
+    PUSH_HI(0x6c0303fd01000404ULL);
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
