@@ -271,6 +271,11 @@ Check these first; each was rediscovered in many batches:
 - A spill store reload puts right after a value's definition: move the definition later in the C (after a call
   it doesn't depend on), so the store's LUID comes after the insns the original issues first (r1672
   movie_subtitle_font_load: 2 words to MATCH by moving one assignment after a printf).
+- The first scheduler raises an insn's priority to the block's maximum when it is a register birth (the
+  register's only set, `REG_N_SETS == 1`, and live before it: `birthing_insn_p` in `adjust_priority`). One
+  `asm volatile("" : "=r"(x) : "0"(x));` on that pinned variable anywhere later gives it a second set and turns
+  the boost off (r1667 render_engine_init: 2 words to MATCH; placed at the function's end so nothing else moves).
+  Read the `.sched` dump's priorities before guessing at the tie rule.
 
 ## The differences from pass 2's brief
 
