@@ -1,4 +1,7 @@
-/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 392 words differ, ours 412 words, original 428; the original reloads the glyph block pointer before every glyph field where ours reads it once and copies it to eight registers, and it spills more of its parameters and counters (box width, colour, alignment, font, first, count) where ours keeps them in registers, so the register allocation and the header block's store schedule differ throughout; with the four volatile locals above the difference is 392 words, ours 412, original 428).
+/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 306 words differ, ours 428 words,
+ * original 428; the original's frame layout and register assignment: our four volatile locals take the frame's
+ * first 16 bytes where the original spills box width, colour, alignment and font there, so every slot offset and
+ * most registers differ, and the header block's store schedule follows from that).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),
@@ -21,22 +24,23 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
                                            int colour, signed char align, int font, float scale_x, float scale_y,
                                            const char *text, int *out_a, int *out_b, int flag)
 {
-    unsigned long *pk = (unsigned long *)packet;
-    /* nudge (batch 154, 2026-11-16): the original keeps the line height, the previous character, the current
-     * character and the vertex pointer in the frame and re-reads them, where a plain local of ours sits in a
-     * register; these four `volatile`s make that shape and take the difference from 405 words to 392 (checked
-     * with cmp.py against SLUS_200.37; they change no result). */
+    register unsigned long *pk asm("$20") = (unsigned long *)packet;  /* nudge: the original keeps the packet in s4 */
+    /* nudge (batch r1679): the original keeps the line height, the previous and the current character and the
+     * alignment shift in its frame and re-reads them, where a plain local of ours sits in a register; these four
+     * `volatile`s give that frame traffic (they change no result). The original's slots sit lower in its frame
+     * (its glyph, vertex and cursor values hold every saved register). These `volatile`s and the three register
+     * pins are the closest shape found (392 words differing -> 306; cmp.py). */
     volatile int line_height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
     int first = 0;
     int quad;
     int pen = 0;
     volatile int prev = 0;
     int count = 0;
-    int i;
-    const char *c;
+    register int i asm("$19");  /* nudge: the original keeps the loop counter in s3 */
+    register const char *c asm("$17");  /* nudge: original keeps the text cursor in s1 */
     volatile SubtitleVertex *vtx;
     int y_base;
-    int shift;
+    volatile int shift;
 
     if (flag) {
         int x1 = x + box_width;
@@ -91,17 +95,20 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
             if (flag) {
                 quad += 2;
                 count++;
-                vtx[0].u = movie_subtitle_fonts[font].glyphs->glyph[ch].u0;
-                vtx[0].v = movie_subtitle_fonts[font].glyphs->glyph[ch].v0;
-                vtx[0].x = x + pen + (int)((float)movie_subtitle_fonts[font].glyphs->glyph[ch].x0 * scale_x);
-                vtx[0].z = 1;
-                vtx[0].y = y_base + ((int)((float)movie_subtitle_fonts[font].glyphs->glyph[ch].y0 * scale_y) >> movie_subtitle_vshift);
-                vtx[1].u = movie_subtitle_fonts[font].glyphs->glyph[ch].u1;
-                vtx[1].v = movie_subtitle_fonts[font].glyphs->glyph[ch].v1;
-                vtx[1].x = x + pen + (int)((float)movie_subtitle_fonts[font].glyphs->glyph[ch].x1 * scale_x);
-                vtx[1].z = 1;
-                vtx[1].y = y_base + ((int)((float)movie_subtitle_fonts[font].glyphs->glyph[ch].y1 * scale_y) >> movie_subtitle_vshift);
-                vtx += 2;
+                /* nudge: the original reloads the glyph block pointer before every glyph field, so these reads
+                 * are volatile (they read the same value) */
+                vtx->u = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].u0;
+                vtx->v = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].v0;
+                vtx->x = x + pen + (int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].x0 * scale_x);
+                vtx->z = 1;
+                vtx->y = y_base + ((int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].y0 * scale_y) >> movie_subtitle_vshift);
+                vtx++;
+                vtx->u = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].u1;
+                vtx->v = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].v1;
+                vtx->x = x + pen + (int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].x1 * scale_x);
+                vtx->z = 1;
+                vtx->y = y_base + ((int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].y1 * scale_y) >> movie_subtitle_vshift);
+                vtx++;
             }
             pen += (int)((float)movie_subtitle_fonts[font].glyphs->glyph[ch].advance * scale_x);
         } else {
