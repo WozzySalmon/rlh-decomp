@@ -1,4 +1,4 @@
-/* automap_build_grid 0x165d68: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 223 words, original 223; only one basic block's instruction order differs (the bounds stores, the two cell-size divisions and count = 0), every instruction and register is the original's).
+/* automap_build_grid 0x165d68: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the triangle pointer is pinned to a2 and stored through slot after seven bounds/cell-width stores written as volatile float views (one no-op asm holds the store there)).
  * For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell
  * size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each
  * cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices
@@ -17,7 +17,10 @@ void automap_build_grid(void)
         RwV3d *vertices;
         float min_x, max_x, min_y, max_y;
         unsigned int tri_count;
-        AutomapTriangle *triangles;
+        /* nudge: the original reads the table into a2 and stores it to its stack slot after the bounds
+         * stores. Its last use here is before the free call, so a caller-saved pin is safe. */
+        register AutomapTriangle *triangles asm("$6");
+        AutomapTriangle *slot;
         unsigned short count;
         int v;
         int row;
@@ -52,15 +55,20 @@ void automap_build_grid(void)
          * a volatile read keeps them here, where the original loads them. */
         tri_count = *(volatile unsigned int *)&((RpGeometry *)geometry)->numTriangles;
         triangles = *(AutomapTriangle * volatile *)&geometry->triangles;
-        floor->min_x = min_x;
-        floor->max_x = max_x;
-        floor->min_z = min_y;
-        floor->max_z = max_y;
-        floor->origin_x = min_x;
-        floor->origin_z = min_y;
-        floor->cell_width = (max_x - min_x) / 10.0f + 0.5f;
+        /* nudge: these seven volatile spellings give the stores the alias sets that put the pointer store
+         * after them, as in the original. They store the same words and add no instructions. */
+        *(volatile float *)&floor->min_x = min_x;
+        *(volatile float *)&floor->max_x = max_x;
+        *(volatile float *)&floor->min_z = min_y;
+        *(volatile float *)&floor->max_z = max_y;
+        *(volatile float *)&floor->origin_x = min_x;
+        *(volatile float *)&floor->origin_z = min_y;
+        *(volatile float *)&floor->cell_width = (max_x - min_x) / 10.0f + 0.5f;
         floor->cell_height = (max_y - min_y) / 10.0f + 0.5f;
         count = 0;
+        /* nudge: a no-op that keeps the pointer store at the original's place in the schedule. */
+        asm("" : "=m"(slot) : "r"(triangles));
+        slot = triangles;
         if (floor->cell_triangles) {
             mem_free_tracked(floor->cell_triangles);
             floor->cell_triangles = 0;
@@ -77,9 +85,9 @@ void automap_build_grid(void)
                 box_max.y = box_min.y + floor->cell_height;
                 floor->cells[row][col].first = count;
                 for (ti = 0; ti < tri_count; ti++) {
-                    if (automap_tri_box(&floor->vertices[triangles[ti].vertex[0]],
-                                        &floor->vertices[triangles[ti].vertex[1]],
-                                        &floor->vertices[triangles[ti].vertex[2]], &box_min, &box_max)
+                    if (automap_tri_box(&floor->vertices[slot[ti].vertex[0]],
+                                        &floor->vertices[slot[ti].vertex[1]],
+                                        &floor->vertices[slot[ti].vertex[2]], &box_min, &box_max)
                         && count < tri_count * 4) {
                         floor->cell_triangles[count] = ti;
                         count++;
