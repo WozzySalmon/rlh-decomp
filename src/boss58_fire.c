@@ -1,7 +1,4 @@
-/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 87 words differ, ours 138 words, original 138; the
- * instruction set and its count are now the original's, and the attach tests, the VU0 call and the tail are its
- * word for word; what still differs is where the scheduler and the register allocator put the words, from the
- * forward vector's first load on).
+/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 138 words, original 138; the forward vector and the muzzle-message block are now the original's word for word; from the back vector's two arms on, ours negates and stores a word at a time where the original batches the three negations and shares the last store, and the sin/cos, aim and dir blocks' registers and order differ).
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -27,16 +24,21 @@ void boss58_fire(Creature *creature)
     float s, c;
     int n;
 
+    /* nudge: the original keeps the forward x word in $f1; without the pin the allocator gives it $f0, which
+       shifts the schedule of the whole first block (the pin is what makes it the original's) */
+    register float fwd_x asm("$f1");
+    /* each arm loads forward.x itself: that is the original's `beql` with the else arm's load in its delay slot */
     if (creature->attach) {
         p = (RwV3d *)((char *)path_point_position(creature->attach) + 32);
-        forward.x = p->x;
+        fwd_x = p->x;
     } else {
         p = (RwV3d *)((char *)creature + 0x80);
-        forward.x = p->x;
+        fwd_x = p->x;
     }
+    forward.x = fwd_x;
     forward.y = p->y;
     forward.z = p->z;
-    /* each arm loads forward.x itself: that is the original's `beql` with the else arm's load in its delay slot */
+    /* the right axis: the attach point's first row, or the boss's own; the negation order is the original's */
     if (creature->attach) {
         p = (RwV3d *)path_point_position(creature->attach);
         back.z = -p->z; back.x = -p->x; back.y = -p->y;
