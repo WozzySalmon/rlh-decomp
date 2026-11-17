@@ -1,8 +1,9 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 466 words differ, ours 456 words, original 480; the
- * answer slot's address is now taken at the call as the original's is, but the first block's schedule still
- * differs (it fills the attach branch's delay slot with the position pointer, ours with a later local) and every
- * block after the phase test keeps a different register and store order: the reading of what it does is complete,
- * the exact source forms are not found).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 402 words differ, ours 477 words, original 480;
+ * the two ternary position pointers still come out without the original's copy into a second register (one shared
+ * first-field load after the arms: PLAYER's from the call's answer with a `daddu`, last_pos's with a `move`), the
+ * hit block keeps a different order and comes out a word short, and every block after the phase test keeps a
+ * different register and store order: the reading of what it does is complete, the exact source forms are not
+ * found).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -91,41 +92,47 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
         "vaddz.x $vf4, $vf4, $vf4\n\t"
         "vsqrt Q, $vf4x\n\t"
         "vwaitq\n\t"
-        "cfc2 $8, $vi22\n\t"
-        "mtc1 $8, %0"
-        : "=f"(r) : "r"(ta), "r"(tb) : "$8", "memory");
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(ta), "r"(tb) : "$2", "memory");
     return r;
 }
 
 void boss5c_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    char *block = ACTOR_DATA(creature);
+    char *block;
     float frame[68] __attribute__((aligned(16)));
-    RwV3d *p;
+    RwV3d *p, *q, *r, *u, *pb, *pp, *pl;
     float reach, radius, dist;
     Actor *found;
 
-    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    BOSS->x = p->x;
-    BOSS->y = p->y;
-    BOSS->z = p->z;
-    p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-    PLAYER->x = p->x;
-    PLAYER->y = p->y;
-    PLAYER->z = p->z;
+    pb = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+    BOSS->x = pb->x;
+    BOSS->y = pb->y;
+    BOSS->z = pb->z;
+    pp = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+    PLAYER->x = pp->x;
+    PLAYER->y = pp->y;
+    PLAYER->z = pp->z;
     TOWARD->x = PLAYER->x - BOSS->x;
     TOWARD->y = 0.0f;
     TOWARD->z = PLAYER->z - BOSS->z;
     UNIT_VECTOR(TOWARD, FORWARD);
-    if (creature->attach)
-        p = (RwV3d *)((char *)path_point_position(creature->attach) + 32);
-    else
+    if (creature->attach) {
+        q = path_point_position(creature->attach);
+        FORWARD->x = ((RwV3d *)((char *)q + 32))->x;
+        p = (RwV3d *)((char *)q + 32);
+        FORWARD->y = p->y;
+        FORWARD->z = p->z;
+    } else {
+        FORWARD->x = self->forward.x;
         p = &self->forward;
-    FORWARD->x = p->x;
-    FORWARD->y = p->y;
-    FORWARD->z = p->z;
+        FORWARD->y = p->y;
+        FORWARD->z = p->z;
+    }
     actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&frame[64], 0);
+    block = ACTOR_DATA(creature);
     if (*(int *)(block + 0xf0) == 3) {
         SCALED->x = FORWARD->x * 15.0f;
         SCALED->y = FORWARD->y * 15.0f;
@@ -182,26 +189,47 @@ void boss5c_attack(Creature *creature)
             AIM->x = -AIM->x;
             AIM->y = -AIM->y;
             AIM->z = -AIM->z;
+            /* Dead (END2 is overwritten below), but the original copies the turned aim there too. */
+            END2->x = AIM->x;
+            END2->y = AIM->y;
+            END2->z = AIM->z;
         }
-        SCALED->x = reach * AIM->x;
-        SCALED->y = reach * AIM->y;
-        SCALED->z = reach * AIM->z;
-        BOSS->x = BOSS->x + SCALED->x;
-        BOSS->y = BOSS->y + SCALED->y;
-        BOSS->z = BOSS->z + SCALED->z;
+        END2->x = reach * AIM->x;
+        END2->y = reach * AIM->y;
+        END2->z = reach * AIM->z;
+        BOSS->x = BOSS->x + END2->x;
+        BOSS->y = BOSS->y + END2->y;
+        BOSS->z = BOSS->z + END2->z;
     }
-    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    self->last_pos.x = p->x;
-    self->last_pos.y = p->y;
-    self->last_pos.z = p->z;
+    pl = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
+    self->last_pos.x = pl->x;
+    self->last_pos.y = pl->y;
+    self->last_pos.z = pl->z;
     BOSS->y = self->last_pos.y;
     actor_set_body_position(self, BOSS);
     self->flags2 |= 0x40000;
     matrix_from_direction((RwMatrix *)START, AIM);
-    self->right = START[0];
-    self->up = START[1];
-    self->forward = START[2];
-    dist = distance_via(BOSS, PLAYER, V(0xe0), V(0xf0));
+    /* The original copies each row word by word: its x as the actor's own field, y and z off a pointer to the row
+     * (inferred: 0x10f7e0-0x10f834, one load per word, and the forward row uses the else arm's pointer). */
+    self->right.x = START->x;
+    r = &self->right;
+    r->y = START->y;
+    r->z = START->z;
+    self->up.x = V(0x90)->x;
+    u = &self->up;
+    u->y = V(0x90)->y;
+    u->z = V(0x90)->z;
+    self->forward.x = V(0xa0)->x;
+    p = &self->forward;
+    p->y = V(0xa0)->y;
+    p->z = V(0xa0)->z;
+    V(0xc0)->x = BOSS->x;
+    V(0xc0)->y = BOSS->y;
+    V(0xc0)->z = BOSS->z;
+    V(0xd0)->x = PLAYER->x;
+    V(0xd0)->y = PLAYER->y;
+    V(0xd0)->z = PLAYER->z;
+    dist = distance_via(V(0xc0), V(0xd0), V(0xe0), V(0xf0));
     if (*(int *)&frame[64])
         return;
     if (dist < 2.0f) {
