@@ -2135,3 +2135,4 @@ r1728	card_delete_save_dir	src/card_delete_save_dir.c	10	0	0		(unreached; retry 
 r1729	inventory_list_rows	src/inventory_list_rows.c	31	0	0		(retry from r1446: best31.c (31 words), thirtieth round)
 r1730	bolt_instance_setup	src/bolt_instance_setup.c	10	0	0		(retry from r1719: best10.c (10 words), thirtieth round)
 r1731	automap_label_draw	src/automap_label_draw.c	12	0	0		(retry from r1664: best.c (12 words), thirtieth round)
+r1732	ammo_message	src/ammo_message.c	13	0	0		(retry from r1643: best.c (13 words), thirtieth round)
