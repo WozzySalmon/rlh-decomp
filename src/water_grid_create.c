@@ -1,9 +1,7 @@
-/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 704 words differ, ours 838 words, original 838;
- * the frame is the original's 336 bytes with its local slots and six float saves, the colour and corner
- * temporaries in v[], and rows_less_one and index_count set in each shape arm; the differing words are the other
- * temporaries' registers: the address base is formed in the prologue rather than at the slot search, the layer and
- * point loops rebuild the grid address instead of walking it, the clamps use movz where the original stores 64
- * then uses movn, and the colour word is zero-extended with lwu).
+/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 692 words differ, ours 838 words, original 838;
+ * the clamps and the cross-product block have more words in place, but the slot walk, the five allocations, the
+ * layer loop and the point loop still differ in registers and instruction order).
+ * The frame is the original's 336 bytes, with six float saves; the colour and corner temporaries live in v[].
  * Makes a water ripple grid in the first free slot of water_grids (verified: disassembly; names inferred) and returns its 1-based
  * number, 0 when no slot is free, the first corner edge is shorter than 1e-3 or an allocation fails (the grid is freed again).
  * The columns and rows are clamped to 2..64. Shape 1 is a cylinder (a is the centre, b.x the radius, b.y the height, the points
@@ -25,13 +23,13 @@ typedef struct WaterColour { unsigned char c[4]; } WaterColour;
 OWN(0x410928, WaterColour water_default_colour);   /* the colour of a layer given none (verified use; value open) */
 
 /* Pins in the body, so that the allocator hands out the original's registers (nothing else gave them; they write no
- * instruction): a pointer to a in s7 (the original moves a1 there in its prologue), the slot in s6, the loop counter in
- * s2, the grid pointer in s0 and the columns in s4; pinned, the address base lands in s8 as it does there. */
+ * instruction): the slot in s6, a point-loop local in s5, the layer counter in s2, the grid pointer in s0 and the
+ * columns in s4; the pointer a reaches s7 through the entry copy, which the original also makes in its prologue.
+ * With those registers busy, the address base lands in s8. */
 int water_grid_create(float amplitude_limit, float coupling, float damping, float velocity_gain, int shape, RwV3d *a, RwV3d *b, RwV3d *c,
                       int columns, int rows, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours,
                       float *uv_scales, Actor *owner)
 {
-    register RwV3d *ap asm("$23");
     register int slot asm("$22");
     register int cols asm("$20");
     int nrows;
@@ -40,7 +38,7 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
     int result;
     register int i asm("$18");
     int j;
-    int k;
+    register int k asm("$21");
     int index;
     int index_count;
     short *indices;
@@ -54,7 +52,6 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
     RwV3d *pos;
     void *clump;
 
-    ap = a;
     slot = 0;
     if (water_grids[0].used) {
         slot = 1;
@@ -63,24 +60,16 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
     }
     if (slot == WATER_GRID_SLOTS)
         return 0;
-    cols = 64;
-    if (columns < 2)
-        cols = 2;
-    else if (columns < 65)
-        cols = columns;
-    nrows = 64;
-    if (rows < 2)
-        nrows = 2;
-    else if (rows < 65)
-        nrows = rows;
+    cols = columns < 2 ? 2 : (columns > 64 ? 64 : columns);
+    nrows = rows < 2 ? 2 : (rows > 64 ? 64 : rows);
     if (layer_count == 0)
         return 0;
-    d1.x = b->x - ap->x;
-    d1.y = b->y - ap->y;
-    d1.z = b->z - ap->z;
-    d2.x = c->x - ap->x;
-    d2.y = c->y - ap->y;
-    d2.z = c->z - ap->z;
+    d1.x = b->x - a->x;
+    d1.y = b->y - a->y;
+    d1.z = b->z - a->z;
+    d2.x = c->x - a->x;
+    d2.y = c->y - a->y;
+    d2.z = c->z - a->z;
     if (shape != 1) {
         n.x = d1.y * d2.z - d2.y * d1.z;
         n.y = d1.z * d2.x - d2.z * d1.x;
@@ -103,9 +92,9 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
         n.y = v[1];
         n.z = v[2];
         pos = owner->attach ? actor_target_position(owner->attach) : &owner->pos;
-        v[0] = ap->x + pos->x;
-        v[1] = ap->y + pos->y;
-        v[2] = ap->z + pos->z;
+        v[0] = a->x + pos->x;
+        v[1] = a->y + pos->y;
+        v[2] = a->z + pos->z;
         offset = -(v[0] * n.x + v[1] * n.y + v[2] * n.z);
         if (d1.x * d1.x + d1.y * d1.y + d1.z * d1.z < 1e-6)
             return 0;
@@ -160,12 +149,12 @@ fail:
     memset(g->heights, 0, total * 4);
     indices = mem_alloc_tracked(index_count * 2);
     water_grids[slot].amplitude_limit = amplitude_limit;
-    water_grids[slot].corner_a.x = ap->x;
+    water_grids[slot].corner_a.x = a->x;
     water_grids[slot].columns = cols;
     water_grids[slot].used = 1;
-    water_grids[slot].corner_a.y = ap->y;
+    water_grids[slot].corner_a.y = a->y;
     water_grids[slot].rows = nrows;
-    water_grids[slot].corner_a.z = ap->z;
+    water_grids[slot].corner_a.z = a->z;
     water_grids[slot].corner_b.x = b->x;
     water_grids[slot].corner_b.y = b->y;
     water_grids[slot].corner_b.z = b->z;
@@ -217,9 +206,9 @@ fail:
         water_grids[slot].normal.z = n.z;
         water_grids[slot].offset = offset;
     } else {
-        water_grids[slot].normal.x = ap->x;
-        water_grids[slot].normal.y = ap->y;
-        water_grids[slot].normal.z = ap->z;
+        water_grids[slot].normal.x = a->x;
+        water_grids[slot].normal.y = a->y;
+        water_grids[slot].normal.z = a->z;
         water_grids[slot].offset = b->x;
     }
     ((float *)water_grids[slot].unknown_10)[0] = 0.0f;
@@ -245,15 +234,15 @@ fail:
                     fu2 = fu + fu;
                 else
                     fu2 = (1.0f - fu) + (1.0f - fu);
-                y = ap->y + b->y * fv;
+                y = a->y + b->y * fv;
                 t = (int)((((float)i * 6.2831855f) / (float)cols) * 2048.0f / 6.2831855f) & 0x7ff;
-                x = ap->x + b->x * cos_table[t];
-                z = ap->z + b->x * sin_table[t];
+                x = a->x + b->x * cos_table[t];
+                z = a->z + b->x * sin_table[t];
             } else {
                 fu2 = fu;
-                x = ap->x + fu * d1.x + fv * d2.x;
-                y = ap->y + fu * d1.y + fv * d2.y;
-                z = ap->z + fu * d1.z + fv * d2.z;
+                x = a->x + fu * d1.x + fv * d2.x;
+                y = a->y + fu * d1.y + fv * d2.y;
+                z = a->z + fu * d1.z + fv * d2.z;
             }
             water_grids[slot].positions[index * 4 + 2] = z;
             water_grids[slot].positions[index * 4] = x;
