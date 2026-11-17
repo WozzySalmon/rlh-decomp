@@ -73,6 +73,9 @@ extern short text_clip_saved_left AT(0x410402);    /* the copy's left edge (veri
 extern short text_clip_saved_bottom AT(0x410404);  /* the copy's bottom edge (verified) */
 extern short text_clip_saved_right AT(0x410406);   /* the copy's right edge (verified) */
 typedef struct TextClipState { short top, left, bottom, right; } TextClipState;  /* one 8-byte clip record (inferred from the 8-byte copy) */
+extern TextClipState text_clip_saved AT(0x410400);  /* the four text_clip_saved_ edges above as one record (a second name for the same
+ * 8 bytes, as automap_floor_table over automap_floors): text_layout_lines reads top as its own gp data and the other
+ * three through the record (verified: its MATCH, r1644) */
 extern short text_pen_x AT(0x410438);          /* where the next glyph is drawn: x, set by text_from_fb_x (verified) */
 extern short text_pen_y AT(0x41043a);          /* y (verified: text_from_fb_x) */
 extern int text_held_pending AT(0x410424);     /* 1 between a '\\' and the character after it: the next character is a pad code (verified: text_layout_lines' state machine) */
@@ -97,7 +100,7 @@ extern TextColour text_default_colour AT_ABS(0x410420);
 /* The colours a laid-out glyph's quad is drawn with (4 bytes, r, g, b, a): the plain one is white, the held
  * one grey (0xc8 in every byte); verified data, and text_layout_lines takes their addresses as the colour. */
 extern TextColour text_current_colour AT(0x410418);      /* the colour text_set_colour sets and text_layout_lines draws a plain glyph quad with (gp-relative in both: each file OWNs it) */
-extern TextColour text_layout_held_colour AT(0x410430);  /* the colour of the glyph after a `\_N` pad code (copied to a local; verified use) */
+extern TextColour text_layout_held_colour AT_ABS(0x410430);  /* the colour of the glyph after a `\_N` pad code (copied to a local; verified use) */
 
 /* The pen position as text_draw_run takes it, by value in one register: the pen's two words, x then y
  * (verified: text_layout passes the 4 bytes at text_pen_x, text_draw_run reads +0). */
