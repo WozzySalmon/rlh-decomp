@@ -1,15 +1,30 @@
-/* actor_step_toward_point 0x198b50: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 63 words, original 64;
- * the whole head through the VU0 normalise is the original's word for word and every instruction of the scale
- * block is there too, but its schedule and one float register differ (the original reads the direction's x back into
- * $f0 and scales each component in place; ours reads it into $f1), and the original builds the velocity address in
- * $v1 for the y and z stores and reloads its scaled z from the block's slot).
- * Sets the actor's per-update movement (velocity, +0xf0) to speed along the unit direction from the actor (or its
- * attachment's position) to the point (verified shape; role inferred). The direction block is the same one
- * actor_turn_toward_point has: the 16-byte block is filled and read back through a pointer the empty asm launders,
- * so two of its words are stored and loaded off that register as in the original (and the aliasing store makes the
- * compiler reload the direction's z for the block's third word). */
+/* actor_step_toward_point 0x198b50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the direction is read back out of the block and scaled into the velocity in one inlined helper, whose x product is held in a local and stored back into the block only after the z product (so it stays in $f0 across the other two multiplies and the z product takes $f3 as the original's) and whose velocity z is read back out of the block's slot).
+ * Sets the actor's per-update movement (velocity, +0xf0) to speed along the unit
+ * direction from the actor (or its attachment's position) to the point (verified shape; role inferred). The direction
+ * block is the same one actor_turn_toward_point has: the 16-byte block is filled and read back through a pointer the
+ * empty asm launders, so two of its words are stored and loaded off that register as in the original (and the
+ * aliasing store makes the compiler reload the direction's z for the block's third word). */
 #include "npc.h"
 #include "path.h"
+
+/* The scale half: the three directions are read back out of the block first (the products overwrite the same slots),
+ * then the products are scaled into the velocity, the x one kept in $f0 until after the z one and stored back into
+ * the block last, and the velocity's z read back out of the block. */
+static __inline__ void step_scale(RwV3d *vel, float speed, RwV3d *dir, float *t, float *pa)
+{
+    float px;
+
+    dir->x = t[0];
+    dir->y = pa[1];
+    px = speed * dir->x;
+    vel->x = px;
+    dir->z = pa[2];
+    t[1] = speed * dir->y;
+    t[2] = speed * dir->z;
+    t[0] = px;
+    vel->y = t[1];
+    vel->z = t[2];
+}
 
 static __inline__ void normalize_vu0(float *pa)
 {
@@ -41,15 +56,7 @@ static __inline__ void step_toward(RwV3d *dir, RwV3d *to, RwV3d *pos, float spee
     pa[1] = dir->y;
     pa[2] = dir->z;
     normalize_vu0(pa);
-    dir->x = t[0];
-    dir->y = pa[1];
-    dir->z = pa[2];
-    t[0] = speed * dir->x;
-    t[1] = speed * dir->y;
-    t[2] = speed * dir->z;
-    actor->velocity.x = t[0];
-    actor->velocity.y = t[1];
-    actor->velocity.z = pa[2];
+    step_scale(&actor->velocity, speed, dir, t, pa);
 }
 
 void actor_step_toward_point(Actor *actor, RwV3d *point, float speed)
