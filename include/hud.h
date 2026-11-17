@@ -52,7 +52,7 @@ void hud_weapon_flash_set(int object, int on, unsigned char steps);   /* 0x169ff
 /* HUD colour records (RGBA bytes, verified from the bytes). */
 extern unsigned char hud_health_colour_full[4] AT_ABS(0x40fda0);   /* 255, 48, 0, 255 (red); hud_health_draw eases from it ... */
 extern unsigned char hud_health_colour_low[4] AT_ABS(0x40fda8);    /* ... to 48, 255, 0, 255 (green) by the health fraction (inferred) */
-extern unsigned char hud_armour_colour[4] AT(0x40fec8);        /* 163, 140, 49, 255 */
+extern unsigned char hud_armour_colour[4] AT_ABS(0x40fec8);        /* 163, 140, 49, 255 */
 /* The minigame HUD's colours (RGBA bytes, verified from the bytes). */
 extern unsigned char minigame_track_colour[4] AT_ABS(0x40fd78);   /* 128, 0, 0, 255: a stage's track and the struggle's meter */
 extern unsigned char minigame_frame_colour[4] AT_ABS(0x40fd80);   /* 128, 128, 0, 255: a stage's and the struggle bar's outline */
