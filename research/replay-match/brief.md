@@ -258,6 +258,10 @@ Check these first; each was rediscovered in many batches:
   text_layout_lines matched that way).
 - `match_check.py --show` can print `ours N-1, target N` for a file of the right length when it ends `jr ra`/`nop`
   (it trims a trailing zero word). Trust the plain verdict's `ours N, original N`, not --show's count (r1641).
+- Before a soft-float call the compiler makes (`dpmul` and the like), `asm volatile("" ::: "$4");` just before
+  the expression moves the `a0` set-up ahead of the call and leaves `a1` in the delay slot (r1645). A load
+  held back by a true dependence on an `int` store can issue first when read through another type with its
+  own alias set, `(unsigned int)*(void **)&header->count` (r1645; a clean-up item if it is kept).
 
 ## The differences from pass 2's brief
 
