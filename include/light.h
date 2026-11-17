@@ -52,7 +52,8 @@ typedef struct LightData {
     int off_sound;               /* +0x84 word 33: played when the lit phase ends (verified use, role inferred) */
     char unknown_88[0x0c];       /* +0x88 words 34-36: the first three of the four actor kinds the light does not light, word 37 (+0x94) the fourth (verified use: actor_select_lights reads words 34-45 this way) */
     int exclude_word37;          /* +0x94 word 37; 0x30 skips the room-ambient multiply (verified) */
-    char unknown_98[0x20];       /* +0x98 words 38-41 the actor types and +0xa8 words 42-45 the declaration indices the light does not light (verified use: actor_select_lights reads words 34-45 this way) */
+    char unknown_98[0x10];       /* +0x98 words 38-41 the actor types the light does not light (verified use: actor_select_lights reads words 34-45 this way) */
+    int skip_decl[4];            /* +0xa8 words 42-45 the declaration indices the light does not light, -1 an empty slot (verified use: actor_select_lights reads them; weapon_muzzle_fx sets all four to -1) */
     int packed_colour;           /* +0xb8 colour last given to the world light, bytes 0xBBGGRR (verified) */
     void *world_light;           /* +0xbc the RenderWare light; 0 none (verified) */
     int on;                      /* +0xc0 (verified) */
