@@ -1,6 +1,4 @@
-/* bsp_clip_vertex_at_plane 0x186ec0: UNCHECKED (match_check.py: NO MATCH, 86 words differ, ours 164 words,
- * original 164; same instructions, but our schedule starts with the plane loads where the original starts with the
- * b - a subtraction and stores the first out position after the division).
+/* bsp_clip_vertex_at_plane 0x186ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinned the nine float head values to the original's registers, split the dot products and the two scaled-vector blocks with empty asm barriers, and named the x/y products so the store order is the original's).
  * Finds where the edge from a to b crosses the plane, t = (d - n.a) / (n.(b - a)), and writes the vertex there: position a + (b - a) t, normal blended the same way and renormalised, colour bytes and u v blended by t (verified words; roles inferred). */
 #include "bsp.h"
 
@@ -8,31 +6,62 @@ void bsp_clip_vertex_at_plane(BspVertex *out, BspVertex *a, BspVertex *b, BspPla
 {
     RwV3d delta;
     float t, na, nd;
+    /* nudge: pin the nine head values to the original's float registers; an empty asm splits the
+     * original's scheduling regions (dot products, the divide, the two scaled-vector blocks). */
+    register float ax asm("$f4"), ay asm("$f7"), az asm("$f8");
+    register float bx asm("$f3"), by asm("$f1"), bz asm("$f2");
+    register float nx asm("$f0"), ny asm("$f5"), nz asm("$f6");
+    float nax, ndx, nay, naz, ndy, ndz, d, px, py, qx, qy;
 
-    delta.x = b->position.x - a->position.x;
-    delta.y = b->position.y - a->position.y;
-    delta.z = b->position.z - a->position.z;
-    na = plane->normal.x * a->position.x + plane->normal.y * a->position.y + plane->normal.z * a->position.z;
-    nd = plane->normal.x * delta.x + plane->normal.y * delta.y + plane->normal.z * delta.z;
-    t = (plane->d - na) / nd;
+    bx = b->position.x; ax = a->position.x;
+    by = b->position.y; ay = a->position.y;
+    delta.x = bx - ax;
+    bz = b->position.z; az = a->position.z;
+    delta.y = by - ay;
+    delta.z = bz - az;
+    asm volatile("");
+    nx = plane->normal.x; ny = plane->normal.y;
+    nax = nx * ax;
+    asm volatile("");
+    nz = plane->normal.z;
+    ndx = nx * delta.x;
+    asm volatile("");
+    d = plane->d;
+    nay = ny * ay;
+    naz = nz * az;
+    asm volatile("");
+    ndy = ny * delta.y;
+    ndz = nz * delta.z;
+    na = nax + nay + naz;
+    nd = ndx + ndy + ndz;
+    t = (d - na) / nd;
+    asm volatile("");
     out->position.x = b->position.x - a->position.x;
     out->position.y = b->position.y - a->position.y;
     out->position.z = b->position.z - a->position.z;
-    out->position.x = out->position.x * t;
-    out->position.y = out->position.y * t;
+    asm volatile("");
+    px = out->position.x * t; py = out->position.y * t;
+    out->position.x = px;
+    asm volatile("");
+    out->position.y = py;
     out->position.z = out->position.z * t;
     out->position.x = out->position.x + a->position.x;
     out->position.y = out->position.y + a->position.y;
     out->position.z = out->position.z + a->position.z;
     out->normal.x = b->normal.x - a->normal.x;
+    asm volatile("");
     out->normal.y = b->normal.y - a->normal.y;
     out->normal.z = b->normal.z - a->normal.z;
-    out->normal.x = out->normal.x * t;
-    out->normal.y = out->normal.y * t;
+    asm volatile("");
+    qx = out->normal.x * t; qy = out->normal.y * t;
+    out->normal.x = qx;
+    asm volatile("");
+    out->normal.y = qy;
     out->normal.z = out->normal.z * t;
     out->normal.x = out->normal.x + a->normal.x;
     out->normal.y = out->normal.y + a->normal.y;
     out->normal.z = out->normal.z + a->normal.z;
+    asm volatile("");
     RwV3dNormalize(&out->normal, &out->normal);
     out->colour[0] = (float)(b->colour[0] - a->colour[0]) * t + (float)a->colour[0];
     out->colour[1] = (float)(b->colour[1] - a->colour[1]) * t + (float)a->colour[1];
