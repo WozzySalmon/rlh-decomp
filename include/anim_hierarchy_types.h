@@ -60,6 +60,7 @@ void anim_attach_upper_hierarchy(AnimState *anim, Hierarchy *hierarchy);   /* 0x
 void anim_hierarchy_reset(AnimState *anim);                       /* 0x19b520 */
 void anim_clip_bind(AnimState *anim);                             /* 0x19be90 */
 void anim_crossfade_apply(AnimState *anim);                       /* 0x19b360 */
+void anim_upper_blend(AnimState *anim) AT(0x19b3d8);              /* unnamed, merged into anim_crossfade_apply's export (the routine right after it): blends the live hierarchy from the base (or from itself when the mode has the crossfade bits) and the upper copy by upper_weight (verified: disassembly; anim_upper_weight's tail call) */
 RwV3d *anim_bone_position(RwV3d *out, AnimState *anim);               /* 0x1c13a0: updates the pose's matrices and writes the root frame's world position (its matrix times its parent's) to *out; returns out (verified) */
 void anim_root_sample(AnimState *anim);                           /* 0x19d7f8: sets no return value (verified from the disassembly) */
 
