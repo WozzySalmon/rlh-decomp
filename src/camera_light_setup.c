@@ -1,6 +1,4 @@
-/* camera_light_setup 0x1e8fd0: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 94 words, original 94;
- * the room ambient's colour store is scheduled before the flags constant and the swap argument load, the original
- * schedules it after).
+/* camera_light_setup 0x1e8fd0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour word's store of 0 is written through a `void *', a different alias set from the other ambient int stores, so the memory chain no longer carries the scheduler's store above the swap load (batch r909's rule)).
  * Run once the level's world sections are loaded: makes sure the base world (section
  * 31) is built (building the first named section when it is not), points collision_world at it, sets the actor grid up
  * for its box, clears the door portals, and adds the extra world light (a RenderWare light of type 0x80, black, radius
@@ -50,7 +48,10 @@ void camera_light_setup(void)
         light = extra_world_light;
         RwFrameAddChild(view->parent, light->parent);
     }
-    room_ambient.colour = 0;
+    /* the colour word is set to 0 through a `void *' lvalue, outside the int alias set: as an int store it joins the
+       other ambient words' store chain, whose priority carries it above the swap load, where the original keeps it
+       after the load (batch r909's rule; verified: the match check) */
+    *(void **)&room_ambient.colour = 0;
     room_ambient.flags = 1;
     room_ambient.radius = 20.0f;
     room_ambient.intensity2 = 0;

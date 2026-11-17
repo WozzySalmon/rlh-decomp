@@ -1,6 +1,4 @@
-/* hive_release_swarm 0x144e48: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 179 words, original 179;
- * in the member-add the `addiu count+1` and `addu` of the slot address are in the other order, and the two have
- * swapped places)
+/* hive_release_swarm 0x144e48: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 179 words, original 179; the first of the member slot address's two `addu's has its operands the other way round: vermin.h's members field should be an actor pointer array (`Actor *members[16]'), and with it the natural `members[n] = member' matches (the batch's header proposal); against the real header this file reaches the slot through `((Actor **)members)[n]').
  * Releases one swarm member from a hive (verified from the disassembly; roles inferred). It fills a 0x40-byte
  * record (model 712, type 63, the hive, a random orbit angle and +-25 step, a speed of 1/12, and the call's
  * arguments), makes the actor (kind 8, type 63) at the hive's position lifted by `b`, owned by the hive, gives
@@ -86,7 +84,9 @@ void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e)
 
         if (n < 16) {
             swarm_groups[g].count = n + 1;
-            swarm_groups[g].members[n] = (int)member;
+            /* the slots hold actor pointers (hive_send_attacker and swarm_member_free cast them back), and the
+               pointer type is what makes the slot address's first `addu' come out index first, as the original */
+            ((Actor **)swarm_groups[g].members)[n] = member;
         }
     }
     actor_start_clip(member, 1, 1);
