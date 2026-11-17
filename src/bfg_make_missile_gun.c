@@ -1,4 +1,6 @@
-/* bfg_make_missile_gun 0x105568: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 136 words, original 136; the range store before the damage load, the word_31 zero store after it with an empty tied memory asm that raises its sched2 priority to 5, and 12 before 15 and 0x5100; left is that addiu a0,zero,463, the range value's reload for word_43, is scheduled one word before the zero store where the original has it after).
+/* bfg_make_missile_gun 0x105568: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 136 words, original
+ * 136; 2026-11-17, r1509: the record's stores follow the matching shot gun's shape with pinned constants; left is the
+ * first scheduler's order of the word_31 zero store, the range store and the constant 12)
  * Creates the BFG's missile gun, a weapon actor (kind 12, type 0, projectile 129) at the position of model frame 8
  * with the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data
  * (+0x210) and fills the missile projectile record (0x411650) from the BFG's missile settings (verified:
@@ -56,20 +58,13 @@ void bfg_make_missile_gun(Actor *actor)
         src = (BfgAlignedMatrix *)&actor->right;
     matrix = *src;
     d->missile_gun = actor_create(KIND_WEAPON, 0, &pos, &matrix.matrix, &data, 0, 0);
-    /* The range store before the damage load, and the word_31 zero store after it: sched2 gives the range
-     * store the load as its dependent (priority 9) and picks it in the first free memory slot, and it gives
-     * the zero store a memory anti-dependence on the load, so the zero store waits for the record's later
-     * memory insns instead of taking that slot. */
+    /* model and word_31 first, as in the matching shot gun */
+    *(void **)&bfg_missile_record.model = (void *)127;
+    bfg_missile_record.word_31 = 0;
+    v_dmg = d->missile_damage;
+    bfg_missile_record.blast_radius = d->missile_radius;
     v_range = 250;
     bfg_missile_record.range = v_range;
-    v_dmg = d->missile_damage;
-    bfg_missile_record.word_31 = 0;
-    /* nudge: an empty tied memory operand on word_31 is a no-op the scheduler still sees, so the zero store
-     * gains a dependent and its sched2 priority is 5 instead of 4; without it the store is picked after the
-     * record's other priority-4 stores, at the end of the block. */
-    asm("" : "+m"(bfg_missile_record.word_31));
-    *(void **)&bfg_missile_record.model = (void *)127;
-    bfg_missile_record.blast_radius = d->missile_radius;
     v_type = 129;
     bfg_missile_record.type = v_type;
     bfg_missile_record.damage = v_dmg;
@@ -80,11 +75,10 @@ void bfg_make_missile_gun(Actor *actor)
     bfg_missile_record.word_01 = v_neg;
     bfg_missile_record.hit_type = v_hit;
     v_dmg2 = 1;
-    /* 12, then 15, then 0x5100: sched2 emits the three priority-5 constants in the original's order. */
-    v_hit2 = 12;
     v_fall = 15;
     v_flags = 0x5100;
     bfg_missile_record.damage2 = v_dmg2;
+    v_hit2 = 12;
     bfg_missile_record.hit_type2 = v_hit2;
     bfg_missile_record.falloff = v_fall;
     bfg_missile_record.word_32 = v_neg;
