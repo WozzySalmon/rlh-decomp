@@ -1,9 +1,8 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 284 words differ, ours 329 words, original 350; the
- * first 60 words match but for the type test, whose branch the original takes on the `xori` result (`bne v0`) and
- * ours on the materialised flag (`beq s6`); after the corner-points call ours keeps the corners and the centre in
- * registers where the original reloads them from the stack and copies them through a second scratch vector, so the
- * corner block is about 21 words short, and the colour's second byte comes from a shift where the original loads
- * the byte).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 107 words differ, ours 351 words, original 350; the
+ * type test and both mode arms match word for word, the corner-node arm ends with the original's jump and the
+ * texture chain matches, but the position/flags stores and the corner copies still come out in another order and
+ * other registers, the colour's three bytes are emitted in another order, and the grid's address is built twice
+ * where the original reuses the base it made for the step store).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -15,6 +14,16 @@
  * (1 / (fade_seconds * 30)), and sets the actor's class bits. */
 #include "water.h"
 #include "path.h"
+
+static __inline__ void corner_from_centre(RwV3d *out, RwV3d *corner, RwV3d *centre, RwV3d *scratch)
+{
+    scratch->x = corner->x - centre->x;
+    scratch->y = corner->y - centre->y;
+    scratch->z = corner->z - centre->z;
+    out->x = scratch->x;
+    out->y = scratch->y;
+    out->z = scratch->z;
+}
 
 void water_init(Actor *actor)
 {
@@ -37,15 +46,18 @@ void water_init(Actor *actor)
     int percent;
     int mode;
     int cylinder;
+    int diff;
     int type;
     int slot;
+    int t2;
     RwV3d *pos;
 
     water_grids_init();
     uv_scale = w->uv_scale;
     type = w->type;
-    cylinder = type == 0x61;
-    if (cylinder) {
+    diff = type ^ 0x61;
+    cylinder = diff == 0;
+    if (diff == 0) {
         a.x = a.y = a.z = 0.0f;
         b.x = w->cylinder_radius;
         b.y = w->cylinder_height;
@@ -59,6 +71,9 @@ void water_init(Actor *actor)
             centre.y = pos->y;
             centre.z = pos->z;
             debug_printf("No nodes specified for the water actor at %4.2f, %4.2f, %4.2f.\n", centre.x, centre.y, centre.z);
+        } else {
+            /* nudge: an else with no code makes the arm end with a jump, whose delay slot takes the corner-node load */
+            asm("");
         }
         water_corner_points(w->corner_node, &p0, &p1, &p2);
         mode = w->mode;
@@ -66,12 +81,12 @@ void water_init(Actor *actor)
             sum.x = p0.x + p2.x;
             sum.y = p0.y + p2.y;
             sum.z = p0.z + p2.z;
-            centre.x = sum.x * 0.5f;
-            centre.y = sum.y * 0.5f;
-            centre.z = sum.z * 0.5f;
-            origin.x = centre.x;
-            origin.y = centre.y;
-            origin.z = centre.z;
+            origin.x = sum.x * 0.5f;
+            origin.y = sum.y * 0.5f;
+            origin.z = sum.z * 0.5f;
+            centre.x = origin.x;
+            centre.y = origin.y;
+            centre.z = origin.z;
         } else {
             tmp.x = p0.x + p1.x;
             tmp.y = p0.y + p1.y;
@@ -79,36 +94,35 @@ void water_init(Actor *actor)
             sum.x = tmp.x + p2.x;
             sum.y = tmp.y + p2.y;
             sum.z = tmp.z + p2.z;
-            centre.x = sum.x * (1.0f / 3.0f);
-            centre.y = sum.y * (1.0f / 3.0f);
-            centre.z = sum.z * (1.0f / 3.0f);
-            origin.x = centre.x;
-            origin.y = centre.y;
-            origin.z = centre.z;
+            origin.x = sum.x * (1.0f / 3.0f);
+            origin.y = sum.y * (1.0f / 3.0f);
+            origin.z = sum.z * (1.0f / 3.0f);
+            centre.x = origin.x;
+            centre.y = origin.y;
+            centre.z = origin.z;
         }
         actor->pos.x = centre.x;
-        ap->y = centre.y;
         ap->z = centre.z;
+        ap->y = centre.y;
         actor->flags |= 0x2000000;
+        /* nudge: the memory clobber makes GCC reload the corners and the centre from the frame, as the original does */
+        asm volatile("" ::: "memory");
         c.x = p0.x - centre.x;
         c.y = p0.y - centre.y;
         c.z = p0.z - centre.z;
-        origin.x = p1.x - centre.x;
-        origin.y = p1.y - centre.y;
-        origin.z = p1.z - centre.z;
-        a.x = origin.x;
-        a.y = origin.y;
-        a.z = origin.z;
-        origin.x = p2.x - centre.x;
-        origin.y = p2.y - centre.y;
-        origin.z = p2.z - centre.z;
-        b.x = origin.x;
-        b.y = origin.y;
-        b.z = origin.z;
+        corner_from_centre(&a, &p1, &centre, &origin);
+        corner_from_centre(&b, &p2, &centre, &origin);
     }
-    colour[2] = w->colour;
-    colour[1] = w->colour >> 8;
-    colour[0] = (unsigned int)w->colour >> 16;
+    /* nudge: the asm keeps the colour word in a register after the shift, so the byte store comes from a word read
+     * and a shift as the original's does, not from the narrowed 16-bit byte load GCC makes of a single use */
+    {
+        int cw = w->colour;
+
+        colour[2] = *(unsigned char *)&w->colour;
+        colour[1] = *((unsigned char *)&w->colour + 1);
+        colour[0] = (unsigned int)cw >> 16;
+        asm("" : : "r"(cw));
+    }
     percent = w->opacity;
     if (percent < 0) {
         w->opacity = 0;
@@ -143,17 +157,18 @@ void water_init(Actor *actor)
     else
         uv_mode = 1;
     if (w->type == 0x62) {
-        w->columns = 2;
         w->rows = 2;
+        w->columns = 2;
     }
     slot = water_grid_create(w->amplitude_limit, w->coupling, w->damping, w->velocity_gain,
                              cylinder, &a, &b, &c, w->columns, w->rows, 1,
                              &uv_mode, &word_4, &texture, colour, &uv_scale, actor);
-    mode = 1;
     if (cylinder == 1)
-        mode = 2;
-    actor->field_110 = mode;
-    if (w->type == 0x62)
+        actor->field_110 = 2;
+    else
+        actor->field_110 = 1;
+    t2 = w->type;
+    if (t2 == 0x62)
         actor->flags |= 8;
     if (w->state == 2)
         water_grids[slot - 1].level = 0.0f;
@@ -161,7 +176,7 @@ void water_init(Actor *actor)
         water_grids[slot - 1].level = 1.0f;
     w->grid = slot;
     water_grids[slot - 1].step = 1.0f / (w->fade_seconds * 30.0f);
-    if (w->type == 0x5f) {
+    if (t2 == 0x5f) {
         actor->class_flags &= ~0x40;
         if (water_grids[slot - 1].shape != 2)
             actor->class_flags |= 0x800;
