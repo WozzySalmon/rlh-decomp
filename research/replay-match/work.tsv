@@ -2158,3 +2158,4 @@ r1751	automap_locks_draw	src/automap_locks_draw.c	11	0	0		(retry from r1741: bes
 r1752	hud_minigame_draw	src/hud_minigame_draw.c	11	0	0		(retry from r1742: hud_minigame_draw.best.c (11 words), thirtieth round)
 r1753	capture_copy_framebuffer	src/capture_copy_framebuffer.c	88	0	0		(retry from r1474: v30.c (88 words), thirtieth round)
 r1754	ingame_menu_models_init	src/ingame_menu_models_init.c	112	0	0		(unreached; retry from r1708: 112 words in src, thirtieth round)
+r1755	card_pad	src/card_pad.c	119	0	0		(unreached; retry from r1704: 119 words in src, thirtieth round)
