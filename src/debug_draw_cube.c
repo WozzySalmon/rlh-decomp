@@ -1,24 +1,23 @@
-/* debug_draw_cube 0x1b0240: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 179 words, original 179;
- * the layout (centre at sp+0, vertices at sp+16, the corner temporary at sp+304), the eight corner copies
- * (ldl/ldr/sdl/sdr, v0/v1), the render-state calls and the colour loop's registers and stores match, but each
- * corner's three loads and operations are still scheduled another way: the original loads x and y, subtracts x,
- * loads z, then subtracts y and z and only then stores the three, while the scheduler here finishes x and y before
- * the z load; the colour loop's decrement lands after its first store where the original has it after the fourth,
- * and its two pointer set-ups interleave with the colour loads the other way round).
+/* debug_draw_cube 0x1b0240: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the colour loop's pointer is set up after its four byte loads, behind an array address held in a0).
  *
  * The debug view's wireframe cube: sets the render states (1 to 0, 7, 6 and 8 to 1), builds the 8 corners of a cube of side `size` about the centre
  * (centre +- size / 2), gives each vertex the colour's bytes 2, 1, 0, 3, transforms them (rw_im3d_transform) and, if that works, draws the 12 edges
  * as a line list with the index table at 0x350758 and ends the immediate-mode batch. Called when drawing actors (the port's note). Verified from
  * the words; the vertex layout beyond the position and colour is open.
  *
- * The source shapes the original's registers need: the colour loop's counter is pinned to a2 (a nudge; the
- * allocator otherwise uses v1 and moves the colour's second byte to a2), its pointer step is written at the end of
- * the body so the stores come first, and there is one empty asm before the loop and one after the loop pointer's
- * setup. Both are this file's scheduling device, not the original's: without the first the pre-regalloc scheduler
- * hoists the loop's three address set-ups to the top of the block (right after the render-state calls) and keeps
- * v0/v1, which the eight corner copies need; without the second they interleave with the colour loads. The third
- * kind, before each corner's z assignment, keeps that load below the corner's x and y subtracts, one step closer to
- * the original's per-corner schedule. */
+ * The source shapes the original's schedule; the pins and empty asms below are this file's device, not the
+ * original's. The corner arithmetic keeps its three results in f1/f2/f0 (pins: without them the scheduler finishes
+ * one axis before loading the next) with an empty asm after each corner's x and y so its z load stays below them.
+ * The colour loop's counter is pinned to a2 (the allocator otherwise uses v1 and moves the colour's second byte to
+ * a2), and an empty asm at each end of the loop body keeps the four byte stores ahead of the pointer step and the
+ * decrement after that step. The last two fences and the a0 pin decide the colour group's own order: with the
+ * array's address pinned to a0 and defined behind a fence, its `addiu a0,sp,16` is scheduled ahead of the four byte
+ * loads and the call needs no copy of it, while the colour pointer's `addiu v0,sp,28` is built after the first of
+ * those loads. Handing the call a plain `vertices` instead computes that address at the call site, and it then lands
+ * after the loads: 2 words off. The fence before the whole group keeps the pre-regalloc scheduler from hoisting the
+ * loop's three address set-ups to the top of the block, where they would take v0/v1 that the eight corner copies
+ * need.
+ */
 #include "system.h"
 #include "renderware.h"
 
@@ -37,65 +36,125 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
-    corner.x = pos.x - half;
-    corner.y = pos.y - half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z - half;
-    vertices[0].position = corner;
-    corner.x = pos.x + half;
-    corner.y = pos.y - half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z - half;
-    vertices[1].position = corner;
-    corner.x = pos.x + half;
-    corner.y = pos.y - half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z + half;
-    vertices[2].position = corner;
-    corner.x = pos.x - half;
-    corner.y = pos.y - half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z + half;
-    vertices[3].position = corner;
-    corner.x = pos.x - half;
-    corner.y = pos.y + half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z - half;
-    vertices[4].position = corner;
-    corner.x = pos.x + half;
-    corner.y = pos.y + half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z - half;
-    vertices[5].position = corner;
-    corner.x = pos.x + half;
-    corner.y = pos.y + half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z + half;
-    vertices[6].position = corner;
-    corner.x = pos.x - half;
-    corner.y = pos.y + half;
-    __asm__ __volatile__("");   /* nudge: keeps its z load below this corner's x and y subtracts */
-    corner.z = pos.z + half;
-    vertices[7].position = corner;
-    /* A scheduling fence: without it the pre-regalloc scheduler hoists the loop's three address
-     * set-ups to the top of the block (right after the render-state calls) and keeps v0/v1, which
-     * the original's eight corner copies use (asm fences of this kind are the file's own device,
-     * not the original's). With it the set-ups stay at the loop, as the original's do. */
-    __asm__ __volatile__("");
     {
-        unsigned char *p = vertices[0].colour;
-
-        __asm__ __volatile__("");
-        for (i = 7; i >= 0; i--) {
-            p[0] = colour[2];
-            p[1] = colour[1];
-            p[2] = colour[0];
-            p[3] = colour[3];
-            p += sizeof(Im3DVertex);
-        }
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x - half;
+    yy=pos.y - half;
+    zz=pos.z - half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[0].position=corner;
     }
-    if (rw_im3d_transform(vertices, 8, 0, 0)) {
-        rw_im3d_render_lines(1, cube_edge_indices, 24);
-        RwIm3DEnd();
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x + half;
+    yy=pos.y - half;
+    zz=pos.z - half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[1].position=corner;
+    }
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x + half;
+    yy=pos.y - half;
+    zz=pos.z + half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[2].position=corner;
+    }
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x - half;
+    yy=pos.y - half;
+    zz=pos.z + half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[3].position=corner;
+    }
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x - half;
+    yy=pos.y + half;
+    zz=pos.z - half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[4].position=corner;
+    }
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x + half;
+    yy=pos.y + half;
+    zz=pos.z - half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[5].position=corner;
+    }
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x + half;
+    yy=pos.y + half;
+    zz=pos.z + half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[6].position=corner;
+    }
+
+    {
+    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    xx=pos.x - half;
+    yy=pos.y + half;
+    zz=pos.z + half;
+    corner.x=xx;
+    __asm__ __volatile__("");
+    corner.y=yy;
+    corner.z=zz;
+    vertices[7].position=corner;
+    }
+    {
+        __asm__ __volatile__("");   /* nudge: keeps the loop's address set-ups out of the corner block */
+        {
+            /* nudge: the array's address in a0 from here on, so it is built ahead of the colour loads and
+             * the requested vertices argument needs no copy (a0 is dead after the call, which reads it) */
+            register Im3DVertex *va asm("$4") = vertices;
+            __asm__ __volatile__("");   /* nudge: keeps the colour pointer's set-up below the first byte load */
+            {
+                unsigned char *p = vertices[0].colour;
+
+                for (i = 7; i >= 0; i--) {
+                    __asm__ __volatile__("");   /* nudge: keeps the four byte stores ahead of the pointer step */
+                    p[0] = colour[2];
+                    p[1] = colour[1];
+                    p[2] = colour[0];
+                    p[3] = colour[3];
+                    p += sizeof(Im3DVertex);
+                    __asm__ __volatile__("");   /* nudge: likewise, and keeps the decrement after the step */
+                }
+            }
+            if (rw_im3d_transform(va, 8, 0, 0)) {
+                rw_im3d_render_lines(1, cube_edge_indices, 24);
+                RwIm3DEnd();
+            }
+        }
     }
 }
