@@ -154,6 +154,10 @@ Check these first; each was rediscovered in many batches:
   `*(void **)&r->field = (void *)v;` (same bits). It gets its own alias set, so it no longer heads the chain of
   dependent stores, and the scheduler ranks it as the original did. Then try the statement orders again
   (r1148 container_take: 2 words; r1150 muzzle_light_template: 15 words; both to MATCH).
+- A constant or a symbol address built at the wrong place. `buffer + 0x12` is one constant to cc1, so it can be
+  rebuilt late; `i = 0x12; q = i + buffer;` keeps the original's `addiu` pair (r1160 save_card_name: 3 words to
+  MATCH). A two-part constant (`lui` + `ori`) whose halves sit apart in the original: split it, `hi = 0x20000;`
+  early and `bits = hi | 3;` where the original has the `ori` (r1159 particle_pipeline_submit: 3 words to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
