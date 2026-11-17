@@ -194,6 +194,11 @@ Check these first; each was rediscovered in many batches:
   (r1389 decal_draw: 4 words to MATCH this way; `-fsched-verbose-5` on a scratch build prints each instruction's
   priority). Between two stores of equal priority, the scheduler prefers the one whose stored register is not used
   again (r1394).
+- An empty `asm volatile` is a fence for the scheduler: nothing moves across it, so a load written before one stays
+  before it. A load that ends up in a branch's delay slot when the original has it earlier was taken there by the
+  delay-slot filler, after the scheduler; read it through a volatile pointer, `x = *(T * volatile *)&global;`, and
+  the filler leaves it where the scheduler put it (r1218 world_section_at_fn: 2 words to MATCH; `-dR
+  -fsched-verbose-5` on a scratch build shows the second scheduler's order, before the delay slots are filled).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
