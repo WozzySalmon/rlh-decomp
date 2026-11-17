@@ -1,4 +1,4 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 292 words, original 292; the original's dead 64-bit store at sp+80 is hoisted out of the inner loop and is a copy of the zero then a shift in place (move v0,zero, dsll32 v0,v0,0) where ours shifts y's register straight into v0; the original's loop-exit branch has the movie_mode load in its delay slot and tests it with bnel, where ours leaves a nop and tests with beq).
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 292 words, original 292; only the order of four words in the inner loop's preheader separates it: the original schedules x+1, then the dead store's shift, then x*16, then the store (addiu s3 / dsll32 v0,v0 / sll s4 / sd), while ours puts the store's shift and store first and x*16, x+1 after them, because loop.c's hoisted movables carry an anti-dependence on the volatile store; and the dead movie_mode test is bnel in the original where ours is beq).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
@@ -29,6 +29,7 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     int y;
     unsigned int *words;
     int dead;
+    int mode;
     register int w16 asm("$21");   /* nudge: width * 16 belongs in s5, height * 16 in s6 */
 
     sce_dma_pack_init(&pack, (void *)((packet & 0x0fffffff) | 0x20000000));
@@ -41,8 +42,11 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
         sce_dma_pack_end_gif_tag(&pack);
         for (x = 0; x < blocks_x; x++) {
             y = 0;
+            if (blocks_y <= 0) goto no_inner;
+            dead = 0;
+            asm("" : "=r"(dead) : "0"(dead));   /* nudge: keeps the store's zero in a register */
+            position = (unsigned long)dead << 32;
             for (; y < blocks_y; y++) {
-                position = (unsigned long)y << 32;
                 sce_dma_pack_open_cnt(&pack, 0, 0, 0);
                 sce_dma_pack_begin_gif_tag(&pack, *(SceQword *)tag_a);
                 sce_dma_pack_add_ad(&pack, 81, ((unsigned long)(x * 16) << 32) | ((unsigned long)(y * 16) << 48));
@@ -54,10 +58,13 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
                 sce_dma_pack_add_ref(&pack, (void *)((unsigned int)img & 0x0fffffff), 64, 0, 0, 0);
                 img += 1024;
             }
+        no_inner:
+            ;
         }
     }
+    mode = movie_mode;
     asm volatile("" ::: "$2");   /* nudge: the original keeps movie_mode's value in v1 */
-    if (movie_mode != 0) {
+    if (mode != 0) {
         dead = 2;
         asm volatile("" : : "r"(dead));   /* nudge: keeps the original's dead conditional assignment */
     }
