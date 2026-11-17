@@ -249,6 +249,9 @@ Check these first; each was rediscovered in many batches:
   local `union { struct {...} first; struct {...} later; }`: the overlap is then fixed, and each local keeps its
   own address for the calls (r1640 scout_pod_create: 165 to 68 words). Never pass another local's address plus
   an offset instead.
+- A load the original has in a branch's delay slot: write it in C before the branch's test. The delay-slot
+  filler takes an insn from before the branch, never from the block after it (r1622 mpeg_timestamp_queue_pop:
+  the tail load moved before `if (head0 > 0)`, 6 words to MATCH).
 
 ## The differences from pass 2's brief
 
