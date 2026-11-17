@@ -2037,3 +2037,6 @@ r1630	letterbox_draw	src/letterbox_draw.c	12	0	0	yes	(retry from r1458: 2 words 
 r1631	formation_free_slot	src/formation_free_slot.c	30	0	0		(retry from r1333: 2 words at best with a raw address, thirtieth round)
 r1632	ammo_message	src/ammo_message.c	550	0	0	yes	(retry from r1575: 30 words at best, thirtieth round)
 r1633	bfg_make_dart_gun	src/bfg_make_dart_gun.c	15	0	0		(retry from r1508: 15 words at best, thirtieth round)
+r1634	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0	yes	(retry from r1610: 53 words at best, thirtieth round)
+r1635	actor_joint_world_matrix	src/actor_joint_world_matrix.c	271	0	0	yes	(retry from r1611: 139 words at best, thirtieth round)
+r1636	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	4	0	0		(retry from r1612: 4 words at best, thirtieth round)
