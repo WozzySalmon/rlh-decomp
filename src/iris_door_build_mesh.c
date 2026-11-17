@@ -1,9 +1,13 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 391 words, original
- * 391, first at +0xc0; left: the loop entry's four-word rotation at +0xc0 (ours emits `at = deform` before the
- * point loop's init, the original after it), the tail's registers (ours keeps the copy index in a2 and the
- * indices base in t0, the original the index in t5 and both bases in a2; the original also gives the first tail
- * loop's bound its own copy in t4 where ours reuses t3, 4 words), and the clump call's argument order (ours puts
- * 54 in the jal's delay slot and the colour's mask before it, the original the reverse, 6 words). The counters
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 391 words, original
+ * 391, first at +0xc4; left: the loop entry's three-word rotation at +0xc4 (ours emits `at = deform` after
+ * `point = 0` but before loop.c's two hoisted addius `ring + 1` and `ring - 1`, the original after both: those
+ * two are created after the source's copy, and the second scheduler breaks a priority tie on source order, so
+ * ours issues the copy second), the tail's index register (ours keeps `i` in t0, the original t5: there the
+ * first tail loop's guard and the `faces * 2` read `vertex` (t4), where ours reads the frame ring's loop.c BIV
+ * (t3) that cse2 folds `faces` to, which also leaves the three words at +0x488/+0x4cc/+0x4d0 in a1 not a2), and
+ * the clump call's argument order (ours puts 54 in the jal's delay slot and the colour's mask before it, the
+ * original the reverse, 6 words). The first tail loop is a guard and a do/while (as the original's `blez` guard
+ * shows), which is worth 5 words: with a plain `for` the tail index comes out in a2. The counters
  * and the outer loop's increment land as the original's because of the one asm on `ring` before the tail loops
  * (nudge, below): global-alloc ranks a value by floor_log2(refs) * refs / live_length, and the ten references it
  * adds carry ring past the point counter, so ring takes t5 and point t6. Before that the file was 49 words off,
@@ -71,9 +75,8 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     for (ring = 0; ring < 5; ring++) {
         float scale = deform->radius * (zero + one * ((float)ring * quarter));
         register IrisDoorDeform *at asm("$9"); /* nudge: the original walks the blades in t1 */
-        at = deform;
 
-        for (point = 0; point < 30; point++) {
+        for (point = 0, at = deform; point < 30; point++) {
             float *v = (float *)(vertex * 16 + (int)vertices); /* nudge: the original's addu is index first */
             float *t = (float *)(vertex * 8 + (int)uvs);
 
@@ -194,10 +197,14 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     asm volatile("" : : "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring),
                  "r"(ring), "r"(ring));
     faces = vertex;
-    for (i = 0; i < faces; i++) {
-        vertices[(faces + i) * 4] = vertices[i * 4];
-        vertices[(faces + i) * 4 + 1] = vertices[i * 4 + 1];
-        vertices[(faces + i) * 4 + 2] = vertices[i * 4 + 2];
+    i = 0;
+    if (vertex > 0) {
+        do {
+            vertices[(faces + i) * 4] = vertices[i * 4];
+            vertices[(faces + i) * 4 + 1] = vertices[i * 4 + 1];
+            vertices[(faces + i) * 4 + 2] = vertices[i * 4 + 2];
+            i++;
+        } while (i < faces);
     }
     for (i = 0; i < faces * 2; i++)
         uvs[faces * 2 + i] = uvs[i];
