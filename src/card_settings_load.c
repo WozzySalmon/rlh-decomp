@@ -1,6 +1,4 @@
-/* card_settings_load 0x1afef0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 66 words, original 66;
- * the stores of the pad's byte at +0x1c0 and word at +0x1c4 come out in the other order: the original stores the
- * byte first, ours the word first).
+/* card_settings_load 0x1afef0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the vibration word stored through a pointer view, so the two pad stores keep the source order).
  *
  * Applies the settings record of save number `index` (0..7) in the card object (CardSettings at card +0xc10 + index * 0x28, copied to the stack first)
  * to the live game: display brightness, sound output mode, master volume (volume / 10), the pad's control-scheme byte and vibration word,
@@ -25,7 +23,13 @@ int card_settings_load(CardObject *card, int index)
         sound_set_master(s.volume / 10.0f);
         screen05_toggle = s.word_18 != 0;
         pad_ports[0].control_scheme = s.scheme;
-        pad_ports[0].vibration_off = s.vibration;
+        /* The vibration word stored through a pointer view: as an int store the
+         * two pad stores are an independent pair at adjacent offsets, and
+         * sched1 emits a tied pair in the reverse of its input order, which put
+         * the word first; with the word's alias set no longer the int one the
+         * pair keeps the source order (the value is the settings word, bit for
+         * bit; batch 160). */
+        *(void **)&pad_ports[0].vibration_off = (void *)(unsigned int)s.vibration;
         player_arm_toggle = s.arm_toggle != 0;
     } else {
         brightness = 128;
