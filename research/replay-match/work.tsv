@@ -1808,3 +1808,4 @@ r1401	actor_step_toward_point	src/actor_step_toward_point.c	20	256	0		(near miss
 r1402	cct_setup	src/cct_setup.c	88	312	0	yes	(near miss, retry from r936: 4 words at best, sixth round; r1162 has the alias-set study)
 r1403	render_engine_init	src/render_engine_init.c	16	556	0		(near miss, retry from r1251: 2 words at best, sixth round; the lead tried all 96 orders of the hook assignments and stores: no change)
 r1404	debug_draw_sphere	src/debug_draw_sphere.c	28	668	0		(near miss, retry from r1257: 7 words at best, sixth round)
+r1405	ingame_menu_tabs_draw	src/ingame_menu_tabs_draw.c	114	544	0	yes	(near miss, retry from r1343: 2 words at best, sixth round; the lead tried a model pointer local in the loop test, pinned to $17 or not, and the base set once before the loop: no change)
