@@ -287,6 +287,8 @@ Check these first; each was rediscovered in many batches:
 
 - **The birth boost is the first scheduler's only; a call's delay slot is reorg's choice** (r1682 fx_assign_nearest_lights_to_bounds, still 6): `birthing_insn_p` returns 0 once reload is done, so r1667's lever never changes the second scheduler's order. The insn that fills a `jal`'s delay slot is the one just before the call when reorg runs (`prev_nonnote_insn`); if loop.c hoisted a constant there, the second scheduler cannot move it past the call, so change what loop.c hoists (or where the constant is born), not the scheduler. In the second scheduler a store going ahead of an independent arithmetic insn with a higher priority is clock readiness (latency), not priority.
 
+- **When the original lays a record over dead locals, write one union over all of them** (r1692 bfg_glow): the original built a 64-byte matrix at sp+16, over its dead 64-byte pose (sp+0) and the first 16 bytes of its dead copy (sp+64). `(RwMatrix *)&pose.up` gives the same words but writes 16 bytes past `pose`, which C does not allow; a union of `{ pose; copy; }` with `{ pos; pad; mat; }` gives the same frame and the same words in valid C. A union over the first local alone is 80 bytes and moves every later slot.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
