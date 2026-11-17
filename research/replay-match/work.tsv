@@ -2186,3 +2186,4 @@ r1779	fx_instance_setup	src/fx_instance_setup.c	146	0	0		(unreached; retry from 
 r1780	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1722: 54 words in src, thirty-first round)
 r1781	boss58_phase_hide	src/boss58_phase_hide.c	26	0	0		(unreached; retry from r1769: 26 words in src, thirty-second round)
 r1782	debug_draw_box	src/debug_draw_box.c	189	0	0		(unreached; retry from r1711: 189 words in src, thirty-first round)
+r1783	pad_update_ports	src/pad_update_ports.c	51	0	0		(retry from r1470: best_pinned.c (51 words, built against older headers), thirty-first round)
