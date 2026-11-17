@@ -283,6 +283,8 @@ Check these first; each was rediscovered in many batches:
   each RwV3d), so the index lands on another field. Write the field (`((RwMatrix *)p)->up.x` keeps one base
   register). r1674's best file wrote the matrix's flags word this way and changed what the function computes.
 
+- **A constant the original computes at run time came from a variable** (r1678 iris_door_build_mesh, 361 to 49): where our C has a constant (150, 120) and the original computes it from a register (a multiply or shift of a loop counter), the source used a variable that holds that value there, such as a loop counter after its loop ends (`ring * 30` with `ring` 5 after `for (ring = 0; ring < 5; ring++)`). Write the expression on that variable; check the variable's value at that point so the result stays the same.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
