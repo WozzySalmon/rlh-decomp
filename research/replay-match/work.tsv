@@ -1543,3 +1543,4 @@ r1136	flashes_draw	src/flashes_draw.c	118	1332	332	yes	(retry from r944: 2 words
 r1137	collision_circle_rect_push	src/collision_circle_rect_push.c	133	520	130	yes	(retry from r951: 2 words, the two x blocks merge)
 r1138	actor_body_shape	src/actor_body_shape.c	244	980	177	yes	(retry from r1014: 1 word, a bne for the original's bnel)
 r1139	player_choose_idle_clip	src/player_choose_idle_clip.c	254	1072	244	yes	(retry from r1016: 2 words, the count test and the flag's zero init swapped)
+r1140	vermin_state_orbit	src/vermin_state_orbit.c	284	1140	0	yes	(retry from r1034: 10 words, the owner load folded onto the actor base and the first matrix row's load order)
