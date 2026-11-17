@@ -1,6 +1,8 @@
-/* ingame_menu_models_init 0x16b4b0: UNCHECKED (match_check.py: NO MATCH, 142 words differ, ours 131 words,
- * original 148; same stores, but the game keeps one base register per entry (symbol + 224 i) with the page offset
- * (4480 p) as the displacement and interleaves the pages in an order the source cannot be recovered from).
+/* ingame_menu_models_init 0x16b4b0: UNCHECKED (match_check.py: NO MATCH, 112 words differ, ours 146 words,
+ * original 148; the same 62 stores with the same final values, written in the original's order through pointers to
+ * entries 0..9 of the table (e0..e9) with the page offset (20 entries, 4480 bytes) as the index, as the game keeps
+ * one base register per entry; each copied model is read after the store it copies, as in the original; what is
+ * left is which entry pointers live in registers and the order the bases are built).
  * Fills the in-game menu pages' model lists (menu_automap_models and the tab bar's menu_tab_models,
  * which follow it: 20 entries of 224 bytes a page, in the order automap, combine, items, weapons, goals, journal, tab bar) with the
  * models each page draws (indices into model_groups), each list ended by a 0 (the tab bar's by its fifth entry's 0) (verified from the words:
@@ -9,80 +11,71 @@
 #include "ui_draw.h"
 #include "ingame_menu.h"
 
-/* The table is reached through an inline helper, so GCC keeps its address in a register with the entry offsets as displacements, as the game does. */
-static __inline__ MenuPageModel *models_base(void) { return menu_automap_models; }
-#define MODEL(page, index) (models_base()[(page) * 20 + (index)].model)
-
 void ingame_menu_models_init(MenuView *view)
 {
-    /* automap page */
-    MODEL(0, 0) = 398;
-    MODEL(0, 1) = 400;
-    MODEL(0, 2) = 401;
-    MODEL(0, 3) = 383;
-    MODEL(0, 4) = 0;
-    /* weapons page: stored before the combine and items pages, which copy four of its models (the game reads
-     * them after these stores, verified from its lw after the sw; the C read them first until 2026-11-14) */
-    MODEL(3, 0) = 386;
-    MODEL(3, 1) = 380;
-    MODEL(3, 2) = 381;
-    MODEL(3, 3) = 384;
-    MODEL(3, 4) = 383;
-    MODEL(3, 5) = 385;
-    MODEL(3, 6) = 382;
-    MODEL(3, 7) = 389;
-    MODEL(3, 8) = 347;
-    MODEL(3, 9) = 0;
-    /* combine page */
-    MODEL(1, 0) = MODEL(3, 1);
-    MODEL(1, 1) = MODEL(3, 2);
-    MODEL(1, 2) = 382;
-    MODEL(1, 3) = 383;
-    MODEL(1, 4) = 392;
-    MODEL(1, 5) = 393;
-    MODEL(1, 6) = 394;
-    MODEL(1, 7) = 395;
-    MODEL(1, 8) = 396;
-    MODEL(1, 9) = 361;
-    MODEL(1, 10) = 362;
-    MODEL(1, 11) = 397;
-    MODEL(1, 12) = 0;
-    /* items page */
-    MODEL(2, 0) = 391;
-    MODEL(2, 1) = 387;
-    MODEL(2, 2) = 388;
-    MODEL(2, 3) = 390;
-    MODEL(2, 4) = 383;
-    MODEL(2, 5) = MODEL(3, 7);
-    MODEL(2, 6) = 382;
-    MODEL(2, 7) = MODEL(3, 5);
-    MODEL(2, 8) = 348;
-    MODEL(2, 9) = 0;
-    /* goals page */
-    MODEL(4, 0) = 349;
-    MODEL(4, 1) = 352;
-    MODEL(4, 2) = 353;
-    MODEL(4, 3) = 408;
-    MODEL(4, 4) = 403;
-    MODEL(4, 5) = 404;
-    MODEL(4, 6) = 406;
-    MODEL(4, 7) = 383;
-    MODEL(4, 8) = 0;
-    /* journal page */
-    MODEL(5, 0) = 350;
-    MODEL(5, 1) = MODEL(4, 2);
-    MODEL(5, 2) = MODEL(4, 1);
-    MODEL(5, 3) = 405;
-    MODEL(5, 4) = MODEL(4, 4);
-    MODEL(5, 5) = MODEL(4, 5);
-    MODEL(5, 6) = MODEL(4, 6);
-    MODEL(5, 7) = 383;
-    MODEL(5, 8) = 0;
-    /* tab page */
-    MODEL(6, 0) = 344;
-    MODEL(6, 1) = 345;
-    MODEL(6, 2) = 346;
-    MODEL(6, 3) = 378;
-    MODEL(6, 4) = 379;
-    MODEL(6, 5) = 0;
+    MenuPageModel *e0 = menu_automap_models;
+    MenuPageModel *e1 = e0 + 1, *e2 = e0 + 2, *e3 = e0 + 3, *e4 = e0 + 4, *e5 = e0 + 5;
+    MenuPageModel *e6 = e0 + 6, *e7 = e0 + 7, *e8 = e0 + 8, *e9 = e0 + 9;
+    e2[0].model = 401;
+    e3[0].model = 383;
+    e1[60].model = 380;
+    e8[40].model = 348;
+    e5[20].model = 393;
+    e0[80].model = 349;
+    e4[80].model = 403;
+    (e0 + 10)[20].model = 362;
+    e2[20].model = 382;
+    e2[60].model = 381;
+    e7[60].model = 389;
+    e8[20].model = 396;
+    e6[40].model = 382;
+    e3[20].model = 383;
+    e6[20].model = 394;
+    (e0 + 11)[20].model = 397;
+    e4[40].model = 383;
+    e5[40].model = e7[60].model;
+    e4[20].model = 392;
+    e1[40].model = 387;
+    e2[80].model = 353;
+    e1[80].model = 352;
+    e5[60].model = 385;
+    e7[20].model = 395;
+    e0[0].model = 398;
+    e1[0].model = 400;
+    e5[80].model = 404;
+    e7[40].model = e5[60].model;
+    e0[20].model = e1[60].model;
+    e9[40].model = 0;
+    e1[20].model = e2[60].model;
+    e2[40].model = 388;
+    e8[60].model = 347;
+    e3[100].model = 405;
+    e6[80].model = 406;
+    e9[60].model = 0;
+    e3[80].model = 408;
+    e6[60].model = 382;
+    e9[20].model = 361;
+    e7[100].model = 383;
+    (e0 + 12)[20].model = 0;
+    menu_tab_models[0].model = 344;
+    e1[100].model = e2[80].model;
+    menu_tab_models[1].model = 345;
+    e4[60].model = 383;
+    e3[60].model = 384;
+    e8[80].model = 0;
+    menu_tab_models[4].model = 379;
+    e7[80].model = 383;
+    e0[100].model = 350;
+    menu_tab_models[3].model = 378;
+    e3[40].model = 390;
+    e0[60].model = 386;
+    e0[40].model = 391;
+    e8[100].model = 0;
+    e4[100].model = e4[80].model;
+    menu_tab_models[2].model = 346;
+    menu_tab_models[5].model = 0;
+    e4[0].model = 0;
+    e6[100].model = e6[80].model;
+    e5[100].model = e5[80].model;
+    e2[100].model = e1[80].model;
 }
