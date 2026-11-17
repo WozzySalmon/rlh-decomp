@@ -1,4 +1,4 @@
-/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 138 words, original 138; the forward vector and the muzzle-message block are now the original's word for word; from the back vector's two arms on, ours negates and stores a word at a time where the original batches the three negations and shares the last store, and the sin/cos, aim and dir blocks' registers and order differ).
+/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 138 words, original 138; the whole function is the original's but one slot: our second scheduler leaves the forward.y load at 0x100 and the cos(n)*forward.z product at 0x104 where the original has them the other way round (the two have equal priority in sched2 and no dependence between them, so the tie-break picks the load; neither statement's source position, nor pins, nor the volatile aim store's place, moves it)).
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -18,14 +18,26 @@ void boss58_fire(Creature *creature)
     RwV3d forward;
     RwV3d back;
     RwV3d aim;
-    RwV3d dir __attribute__((aligned(16)));
+    volatile RwV3d dir __attribute__((aligned(16)));
     RwV3d scaled_back;
-    RwV3d *p, *pv;
-    float s, c;
-    int n;
+    RwV3d *p;
+    register float fx asm("$f3"), fz asm("$f6"), fy asm("$f0");
+    register float bx asm("$f4"), bz asm("$f5"), by asm("$f7");
+    register float s asm("$f2");
+    register float c asm("$f1");
+    register int n asm("$2");
+    register float *sinp asm("$3"), *cosp asm("$4");
+    register float px asm("$f3"), pz asm("$f6"), sx asm("$f4"), sz asm("$f5");
+    register float py asm("$f1"), sy asm("$f2");
+    register float ax asm("$f8"), az asm("$f0");
+    register float dx asm("$f2"), dy asm("$f1"), dz asm("$f0");
+    register float mx asm("$f3"), my asm("$f4"), mz asm("$f5");
+    register float ez asm("$f6");
 
+    float ny;
     /* nudge: the original keeps the forward x word in $f1; without the pin the allocator gives it $f0, which
        shifts the schedule of the whole first block (the pin is what makes it the original's) */
+    register RwV3d *pv asm("$9");
     register float fwd_x asm("$f1");
     /* each arm loads forward.x itself: that is the original's `beql` with the else arm's load in its delay slot */
     if (creature->attach) {
@@ -40,36 +52,80 @@ void boss58_fire(Creature *creature)
     forward.z = p->z;
     /* the right axis: the attach point's first row, or the boss's own; the negation order is the original's */
     if (creature->attach) {
+        register float nz asm("$f0"), nx asm("$f1");
+        float az, ax, ay;
         p = (RwV3d *)path_point_position(creature->attach);
-        back.z = -p->z; back.x = -p->x; back.y = -p->y;
+        ax = p->x; ay = p->y; az = p->z;
+        /* nudge: the barrier keeps the three loads ahead of the three negations, as in the original */
+        asm volatile("" : : "f"(az), "f"(ax), "f"(ay));
+        nz = -az; nx = -ax; ny = -ay;
+        back.z = nz; back.x = nx;
     } else {
+        register float nx asm("$f0"), nz asm("$f1");
         p = (RwV3d *)((char *)creature + 0x60);
-        back.y = -p->y; back.x = -p->x; back.z = -p->z;
+        nx = -p->x; nz = -p->z; ny = -p->y;
+        back.x = nx; back.z = nz;
     }
+    back.y = ny;
     actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&muzzle, 0);
     n = boss58_shots & TURN_MASK;
-    s = sin_table[n];
-    c = cos_table[n];
-    dir.x = c * forward.x;
-    dir.y = c * forward.y;
-    dir.z = c * forward.z;
-    scaled_back.y = s * back.y;
-    scaled_back.z = s * back.z;
-    scaled_back.x = s * back.x;
-    aim.x = dir.x + scaled_back.x;
-    aim.y = 0.0f;
-    aim.z = dir.z + scaled_back.z;
-    /* through a pointer so the compiler keeps the original's two stores of each dir word (verified: 3 stores to
-       dir.x) instead of merging the fill and the copy */
-    pv = &dir;
-    pv->x = aim.x;
+    cosp = (float *)cos_table; sinp = (float *)sin_table;
+    c = cosp[n];
+    s = sinp[n];
+    fx = forward.x; fz = forward.z; bx = back.x; bz = back.z; fy = forward.y; by = back.y;
+    /* nudge: the original keeps this store between the products; volatile only orders it, the value is 0 */
+    *(volatile float *)&aim.y = 0.0f;
+    px = c * fx;
+    dir.x = px;
+    pz = c * fz;
+    dir.z = pz;
+    sx = s * bx;
+    scaled_back.x = sx;
+    sz = s * bz;
+    scaled_back.z = sz;
+    py = c * fy;
+    dir.y = py;
+    sy = s * by;
+    scaled_back.y = sy;
+    ax = px + sx;
+    aim.x = ax;
+    az = pz + sz;
+    aim.z = az;
+    pv = (RwV3d *)&dir;
+    dir.x = aim.x;
     pv->y = aim.y;
     pv->z = aim.z;
-
-    boss_vu0_normalize_in_place(&dir);
-    aim.x = dir.x; aim.y = dir.y; aim.z = dir.z;
-    dir.x = dir.x + dir.x; dir.y = dir.y + dir.y; dir.z = dir.z + dir.z;
-    muzzle.x = muzzle.x + dir.x; muzzle.y = muzzle.y + dir.y; muzzle.z = muzzle.z + dir.z;
+    /* nudge: the original reaches the aligned vector through $9, so the header's VU0 block is written here
+       with the pointer pinned (the same words boss_vu0_normalize_in_place emits) */
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%0)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, 0(%0)"
+        : : "r"(pv) : "memory");
+    dx = dir.x;
+    aim.x = dx;
+    dx = dx + dx;
+    dy = pv->y;
+    mx = muzzle.x;
+    aim.y = dy;
+    dz = pv->z;
+    *(float *)&dir.x = dx;
+    ez = dz + dz;
+    my = muzzle.y;
+    mz = muzzle.z;
+    dy = dy + dy;
+    aim.z = dz;
+    muzzle.x = mx + dx;
+    *(float *)&dir.z = ez;
+    *(float *)&dir.y = dy;
+    muzzle.z = mz + ez;
+    muzzle.y = my + dy;
     weapon_hitscan((Weapon *)boss58_weapon, &muzzle, &aim, 0, 0);
     boss58_shots += (int)rand_float_range(76.5f, 102.0f);
 }
