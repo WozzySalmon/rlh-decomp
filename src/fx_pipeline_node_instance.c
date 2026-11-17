@@ -1,4 +1,4 @@
-/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 122 words differ, ours 241 words,
+/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 240 words,
  * original 242).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
@@ -14,6 +14,9 @@
  * count load and the atomic arm's geometry reload into it); a `do { } while (0)` around the scale computation gives
  * the original's .p2align 3 nop at +0xd4; an empty `do { } while (0)` as the change block's last statement gives the
  * one at +0x1dc (verified in our .s: .p2align 3 before $L10 and before the block after the change block).
+ * `vis = visible;` before the draw-flags chain (no nudge: a plain copy the chain then tests) puts the original's
+ * `lw a0,0(sp)` in the first branch's delay slot at +0x2ec, where reading `visible` after the chain loads it late
+ * into another register (r1483 found the same in overlay_node_instance; worth 1 word at match_check).
  * What is left (measured: with every register name masked, 222 of the original's 242 words are the same word in the
  * same order): the original has two more 8-byte alignment nops, at +0x164 (in front of the packed change word's
  * shared `flags` store) and at +0x30c (in front of the draw-type 3 store). Wrapping a block of the change if in a
@@ -24,7 +27,10 @@
  * rematerializes it twice near its uses (+0x1a8 and +0x1d8, the second in the nop's place); the `info` base's
  * `addiu` is built at the block's start where the original builds it in the `beq`'s delay slot; `packed`/`flags`
  * are a0/a1 where the original has a1/a0; and the prologue's three saves come in another order (ours ra, s1, s0;
- * the original s1, s0, ra). */
+ * the original s1, s0, ra). The two missing nops are length, not shape: our change block is one word longer than
+ * the original's (the extra `lui`), so its store label is already 8-aligned and needs no pad, and the draw-type 3
+ * arm is two words shorter (the original has a second `li v1,3` in the arm, because the `(flags & 0xff) == 0` branch
+ * is `beqzl` there and plain `beq` in ours). */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"
@@ -44,6 +50,7 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     int visible;
     int mc;
+    int vis;
     int *visible_out;
     unsigned int i;
 
@@ -122,6 +129,7 @@ cache_call:
     }
 
     flags = *(unsigned int *)instance->mesh;
+    vis = visible;
     if (flags & 1) {
         instance->draw_type = 4;
         instance->draw_flags = instance_base_draw_flags;
@@ -138,7 +146,7 @@ cache_call:
         instance->draw_type = 1;
         instance->draw_flags = instance_base_draw_flags | 0x14;
     }
-    if (visible != 2)
+    if (vis != 2)
         instance->draw_flags |= 2;
     instance->bit6 = ((int)atomic->geometry->flags >> 6) & 1;
     return 1;
