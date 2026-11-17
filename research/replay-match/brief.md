@@ -139,6 +139,10 @@ Check these first; each was rediscovered in many batches:
   first line of the arm, not before the test. Loaded before the branch, it fills a plain delay slot and the
   branch stays `bne` (r1138 actor_body_shape: 1 word to MATCH). An empty `asm volatile` between a statement and
   the branch after it keeps that statement out of the branch's delay slot.
+  A `bnel` whose slot holds an instruction from a **shared** target (a common `return 0`), where ours fills the same
+  instruction into a plain `bne`: the filler annuls only when the register it sets is live on the fall-through.
+  Keep it live there with an empty asm on the fall-through path: `if (tenth) { int r = call(...); if (r) return 0;
+  asm volatile("" : : "r"(r)); }` (r1142 creature_chase_check: 1 word to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
