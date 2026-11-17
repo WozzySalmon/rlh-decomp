@@ -2104,3 +2104,4 @@ r1697	water_grid_create	src/water_grid_create.c	704	0	0		(unreached; retry from 
 r1698	door_register_portal	src/door_register_portal.c	4	0	0		(unreached; retry from r1599: best.c, thirtieth round)
 r1699	iris_door_build_mesh	src/iris_door_build_mesh.c	49	0	0		(unreached; retry from r1678: 49 words in src, thirtieth round)
 r1700	level_world_load	src/level_world_load.c	99	0	0		(unreached; retry from r1540: 99 words in src, thirtieth round)
+r1701	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	122	0	0		(unreached; retry from r1536: 122 words in src, thirtieth round)
