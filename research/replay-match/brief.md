@@ -68,6 +68,10 @@ Check these first; each was rediscovered in many batches:
   callee left there (a `$6` pin on a pointer used after two calls built a GS register from garbage in one replay).
   Pins to `$16`-`$23` and `$f20`-`$f31` hold across calls; a caller-saved pin is safe only with no call between the
   value's set and its last use, or in a file that MATCHes (its code is then the original's).
+- **A pinned register's assignment is never moved out of a loop** (2026-11-17, r1480 lead): the loop pass hoists
+  only plain variables. Where the original sets a pointer once before a loop (often in the loop-entry jump's delay
+  slot) and ours sets it on every pass, drop the pin and keep the pointer from folding into stack offsets with an
+  empty tied asm right after its assignment (`asm("" : "=r"(p) : "0"(p));`); the loop pass hoists both.
 - **Two variables pinned to the same register are one variable** (2026-11-17, r1438): writing one overwrites the
   other, and a copy between them is dropped. A pin plan where a value is still needed while another variable of
   that register is written computes a wrong result, even when the words look close (r1438's "3 words" file
