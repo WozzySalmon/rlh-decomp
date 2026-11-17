@@ -1,4 +1,4 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 133 words differ, ours 317 words, original 315; our two extra words and the register choices of the two arms' clamped sums: the 15-bit pack's 0x8000 is addiu+or where the original has ori and the third channel's byte is reloaded from the stack; the sums' float registers, the constant loads' placement and the channel loads' interleaving also differ).
+/* text_draw_glyph 0x1b1178: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since pinning the 15-bit blue clamp to a1 and the 24-bit channel-2 clamp to v1, folding the top bit into the red term of the 15-bit pack, and tying the green channel's source byte load before its sum).
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)
@@ -19,10 +19,11 @@ void text_draw_glyph(char c, void *raster)
     RwRasterInfo *dest = raster;
     RwRasterInfo *source;
     unsigned char *dest_pixels, *source_pixels;
-    char index = c;   /* a char, not an int: the advance call at the end takes it with no conversion (verified) */
+    signed char index = c;
     register int bytes asm("$17");   /* pinned to s1: the original holds the pixel size there from the top; nothing else gives that */
     Glyph *glyph;
-    int x, y, origin_x, origin_y, format, source_stride, dest_stride;
+    int x, y, origin_x, origin_y;
+    unsigned char *s, *d;
     unsigned char out[3];
 
     bytes = 0;
@@ -30,17 +31,17 @@ void text_draw_glyph(char c, void *raster)
         text_pen_x = text_pen_x + 8;
         return;
     }
-    index = (char)(index - 33);
+    index = index - 33;
     source = (RwRasterInfo *)*(void **)bitmap_slots[text_font_texture(index)];
     dest_pixels = RwRasterLock(dest, 0, 1);
     source_pixels = RwRasterLock(source, 0, 2);
     {
-    int w, h;
-    dest_stride = dest->stride;
-    format = (dest->format_high << 8) & 0xf00;
-    source_stride = source->stride;
-    w = source->width;
-    h = source->height;
+    int dest_stride = dest->stride;
+    int source_stride = source->stride;
+    int w = source->width;
+    int h = source->height;
+    int format = dest->format_high << 8;
+    format &= 0xf00;
     switch (format) {
     case 0x500:
         bytes = 4;
@@ -55,37 +56,59 @@ void text_draw_glyph(char c, void *raster)
     glyph = &font_table[font_current].glyphs[index];
     origin_x = (int)(glyph->u0 * w);
     origin_y = (int)(glyph->v0 * h);
-    }
     for (y = 0; y < glyph->height; y++) {
         for (x = 0; x < glyph->width; x++) {
-            unsigned char *s = &source_pixels[(origin_y + y) * source_stride + (origin_x + x) * 4];
-            unsigned char *d = &dest_pixels[(text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes];
-            float alpha = s[3] / 255.0f;
-            float inverse = 1.0f - alpha;
-            float v;
+            float alpha, inverse, v, lim1, lim2;
+            s = source_pixels + ((origin_y + y) * source_stride + (origin_x + x) * 4);
+            d = dest_pixels + ((text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes);
+            alpha = s[3] / 255.0f;
+            inverse = 1.0f - alpha;
 
             if (alpha == 0.0f)
                 continue;
             if (bytes == 2) {
-                v = (s[0] >> 3) * alpha + ((*(unsigned short *)d & 0x7c00) >> 10) * inverse;
-                out[0] = v < 31.0f ? (int)v : 31;
-                v = (s[1] >> 3) * alpha + ((*(unsigned short *)d & 0x3e0) >> 5) * inverse;
-                out[1] = v < 31.0f ? (int)v : 31;
-                v = (s[2] >> 3) * alpha + (*(unsigned short *)d & 0x1f) * inverse;
-                out[2] = v < 31.0f ? (int)v : 31;
-                *(unsigned short *)d = 0x8000 | ((out[0] << 10) & 0x7c00) | ((out[1] << 5) & 0x3e0) | (out[2] & 0x1f);
+                float r, g, b;
+                register unsigned short blue asm("$5");   /* nudge: blue in a1 */
+                r = (s[0] >> 3) * alpha + (((*(unsigned short *)d) & 0x7c00) >> 10) * inverse;
+                out[0] = r < 31.0f ? (int)r : 31;
+                lim1 = 31.0f;
+                asm volatile("" : "=f"(lim1) : "0"(lim1));
+                g = (s[1] >> 3) * alpha + (((*(unsigned short *)d) & 0x3e0) >> 5) * inverse;
+                out[1] = g < lim1 ? (int)g : 31;
+                lim2 = 31.0f;
+                asm volatile("" : "=f"(lim2) : "0"(lim2));
+                b = (s[2] >> 3) * alpha + ((*(unsigned short *)d) & 0x1f) * inverse;
+                if (b < lim2) blue = (unsigned short)(int)b; else blue = 31;
+                out[2] = blue;
+                *(unsigned short *)d = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (blue & 0x1f);
             } else {
-                v = s[0] * alpha + d[0] * inverse;
-                out[0] = v < 255.0f ? (int)v : 255;
-                v = s[1] * alpha + d[1] * inverse;
-                out[1] = v < 255.0f ? (int)v : 255;
-                v = s[2] * alpha + d[2] * inverse;
-                out[2] = v < 255.0f ? (int)v : 255;
+                float r, g, b;
+                register unsigned char b2 asm("$3");   /* nudge: channel-2 clamp in v1 */
+                int sv;
+                r = s[0] * alpha + d[0] * inverse;
+                out[0] = r < 255.0f ? (int)r : 255;
+                lim1 = 255.0f;
+                asm volatile("" : "=f"(lim1) : "0"(lim1));
+                sv = s[1]; asm("" : "=r"(sv) : "0"(sv));
+                g = sv * alpha + d[1] * inverse;
+                lim2 = lim1;
+                if (g < lim1) out[1] = (int)g;
+                else {
+                    out[1] = 255;
+                    asm volatile("" ::: "memory");
+                    lim2 = 255.0f;
+                    asm volatile("" : "=f"(lim2) : "0"(lim2));
+                }
+                b = s[2] * alpha + d[2] * inverse;
+                if (b < lim2) b2 = (unsigned char)(int)b; else b2 = 255;
+                out[2] = b2;
+
                 d[0] = out[0];
                 d[1] = out[1];
                 d[2] = out[2];
             }
         }
+    }
     }
     text_pen_x = text_pen_x + text_code_advance(index);
     RwRasterUnlock(source);
