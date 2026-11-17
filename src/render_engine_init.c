@@ -1,4 +1,12 @@
-/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 139 words, original 139; the two low-part additions that finish the realloc and free hook addresses come out in the opposite order). starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the render DMA, opens the engine with the game's tracked allocators, attaches the plugins, opens it and looks through the video modes for the first exclusive 32-bit 512x448 one (flag 0x10 set, 0x4 clear; the count itself if none), selects the current sub-system and that mode, starts the engine, sets the atomic and world default pipelines and the skin pipeline callback, turns mipmapping off and registers the bmp and png image formats, sets the resource arena to 0x460000 bytes (verified from the words; the flag names are inferred from RwVideoMode). */
+/* render_engine_init 0x1d00e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an empty
+ * tied asm on the free hook drops the first scheduler's register-birth priority boost, so the realloc and free low
+ * addius come out in the original's order).
+ * Starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the
+ * render DMA, opens the engine with the game's tracked allocators, attaches the plugins, opens it and looks
+ * through the video modes for the first exclusive 32-bit 512x448 one (flag 0x10 set, 0x4 clear; the count itself
+ * if none), selects the current sub-system and that mode, starts the engine, sets the atomic and world default
+ * pipelines and the skin pipeline callback, turns mipmapping off and registers the bmp and png image formats, sets
+ * the resource arena to 0x460000 bytes (verified from the words; the flag names are inferred from RwVideoMode). */
 #include "engine_init.h"
 #include "mem.h"
 #include "renderware.h"
@@ -83,4 +91,8 @@ void render_engine_init(int create_layers)
     RwImageRegisterImageFormat(image_format_png, RtPNGImageRead, 0);
     RwResourcesSetArenaSize(0x460000);
     mem_layer_pop(4);
+    /* nudge: this empty tied asm gives $7 a second RTL set, so the first scheduler no longer counts the free
+       hook's low addiu as a register birth and stops raising its priority over the realloc hook's; the two low
+       additions then come out in the original's order. It emits nothing, and pin_release is dead here. */
+    asm volatile("" : "=r"(pin_release) : "0"(pin_release));
 }
