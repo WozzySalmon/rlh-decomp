@@ -1,7 +1,6 @@
-/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 221 words, original
- * 221; the two save-record field bases are hoisted in the other order (the original computes card+2300 first,
- * spills it to 1044 and keeps card+2296 in a3, so its 320 constant lands in v1 and its 40 in a0), and the file
- * loop's back-edge test compares the incremented index where ours compares the index).
+/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 221 words, original
+ * 221; the two stride constants land in v1 and a0 where the original has a0 and v1, and the file loop's back-edge
+ * test compares the index where the original compares the incremented index).
  * Deletes the save directory `name` on `port` (verified: the words): needs the card ready (flag 4) and the name in
  * the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" + region prefix + game code + name the
  * current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8 entries) and marks the save's slot record
@@ -73,7 +72,8 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
             count = status_list;
             if (count < 0)
                 return result;
-            card->saves[port][index].status = (card->saves[port][index].size = 0, 3);
+            card->saves[port][index].status = 3;
+            card->saves[port][index].size = 0;
             result = 0;
             i = 2;
             while (i < count) {
@@ -124,5 +124,6 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
         }
     }
     }
+    asm volatile("" : : "r"(*&port)); /* nudge: the extra copy of port shifts the record block's allocator; no code */
     return result;
 }
