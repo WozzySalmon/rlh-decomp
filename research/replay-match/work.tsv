@@ -2071,3 +2071,4 @@ r1664	automap_label_draw	src/automap_label_draw.c	207	0	0	yes	(retry from r1646:
 r1665	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry from r1655: 44 words in src, thirtieth round)
 r1666	motion_blur_build_quad	src/motion_blur_build_quad.c	88	0	0		(unreached; retry from r1466: 62 words at best (ord07_bar.c), thirtieth round)
 r1667	render_engine_init	src/render_engine_init.c	2	0	0		(unreached; retry from r1594: 2 words, thirtieth round)
+r1668	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry from r1592: 3 words, thirtieth round)
