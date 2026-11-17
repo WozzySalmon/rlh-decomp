@@ -1867,3 +1867,7 @@ r1460	shadow_project_onto_world	src/shadow_project_onto_world.c	268	1072	0	yes	(
 r1461	debug_draw_cylinder	src/debug_draw_cylinder.c	131	584	0		(retry from r1365: 49 words at best, twelfth round)
 r1462	paths_load	src/paths_load.c	69	312	0		(retry from r1274: 64 words at best, twelfth round)
 r1463	card_delete_save_dir	src/card_delete_save_dir.c	161	884	0		(retry from r1364: 64 words at best, twelfth round)
+r1464	automap_label_draw	src/automap_label_draw.c	207	844	0		(retry from r1381: 23 words at best, thirteenth round)
+r1465	card_scan	src/card_scan.c	102	508	0		(retry from r1288: 71 words at best, thirteenth round)
+r1466	motion_blur_build_quad	src/motion_blur_build_quad.c	88	700	0		(retry from r1285: 71 words at best, thirteenth round)
+r1467	bolt_instance_setup	src/bolt_instance_setup.c	106	424	0		(retry from r1289: 90 words at best, thirteenth round)
