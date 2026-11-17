@@ -2116,3 +2116,4 @@ r1709	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0		(retry from r1675: best.c
 r1710	water_init	src/water_init.c	107	0	0		(unreached; retry from r1676: 107 words in src, thirtieth round)
 r1711	debug_draw_box	src/debug_draw_box.c	215	0	0		(unreached; retry from r1545: best.c (208), thirtieth round)
 r1712	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry from r1668: 3 words in src, thirtieth round)
+r1713	iris_door_build_mesh	src/iris_door_build_mesh.c	33	0	0		(unreached; retry from r1699: 33 words in src, thirtieth round)
