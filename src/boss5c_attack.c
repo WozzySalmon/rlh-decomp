@@ -1,9 +1,7 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 402 words differ, ours 477 words, original 480;
- * the two ternary position pointers still come out without the original's copy into a second register (one shared
- * first-field load after the arms: PLAYER's from the call's answer with a `daddu`, last_pos's with a `move`), the
- * hit block keeps a different order and comes out a word short, and every block after the phase test keeps a
- * different register and store order: the reading of what it does is complete, the exact source forms are not
- * found).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 395 words differ, ours 477 words, original 480;
+ * from +0x88 every block keeps another register and store order: the slot base and the two TOWARD subtractions are
+ * issued in a different order and the second of two free float registers is used where the original uses the
+ * third; the reading of what the function does is complete, the exact source forms are not found).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -111,7 +109,11 @@ void boss5c_attack(Creature *creature)
     BOSS->x = pb->x;
     BOSS->y = pb->y;
     BOSS->z = pb->z;
-    pp = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+    /* nudge: the original's player-position pointer lives in $3 across its three loads (the then arm copies
+     * the call's answer into it in the jump's delay slot, the else arm adds 144 to it in place). */
+    { register RwV3d *ppv asm("$3");
+    ppv = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+    pp = ppv; }
     PLAYER->x = pp->x;
     PLAYER->y = pp->y;
     PLAYER->z = pp->z;
@@ -121,26 +123,26 @@ void boss5c_attack(Creature *creature)
     UNIT_VECTOR(TOWARD, FORWARD);
     if (creature->attach) {
         q = path_point_position(creature->attach);
-        FORWARD->x = ((RwV3d *)((char *)q + 32))->x;
         p = (RwV3d *)((char *)q + 32);
+        FORWARD->x = p->x;
         FORWARD->y = p->y;
         FORWARD->z = p->z;
     } else {
-        FORWARD->x = self->forward.x;
         p = &self->forward;
+        FORWARD->x = p->x;
         FORWARD->y = p->y;
         FORWARD->z = p->z;
     }
     actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&frame[64], 0);
     block = ACTOR_DATA(creature);
     if (*(int *)(block + 0xf0) == 3) {
+        AIM->y = 0.0f;
         SCALED->x = FORWARD->x * 15.0f;
         SCALED->y = FORWARD->y * 15.0f;
         SCALED->z = FORWARD->z * 15.0f;
         END->x = SCALED->x + TOWARD->x;
         END->y = SCALED->y + TOWARD->y;
         END->z = SCALED->z + TOWARD->z;
-        AIM->y = 0.0f;
         AIM->x = END->x;
         AIM->z = END->z;
         UNIT_VECTOR(AIM, END);
