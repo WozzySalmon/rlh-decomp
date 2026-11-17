@@ -299,6 +299,7 @@ Check these first; each was rediscovered in many batches:
 
 - **Two arms that call the same function with different arguments are often one call in the original** (r1707 bfg_glow, 144 to MATCH): when ours is longer than the original and two arms each end in the same call, write the arms to choose the argument (`if (x) src = a; else src = b;`) and make the call once after them. Count the original's `jal`s to the function first.
 - **An instruction in a call's delay slot runs before the call** (r1700 level_world_load, a behaviour fix): a `movn s3,zero,v0` in the slot of `jal B` tests the result of the call before B, not B's. When the original's words disagree with src/ on which call a test reads, say so in your results; the lead fixes the C (for a function the replays never reach) and the words then match.
+- **A scheduler priority is the insn's own cost plus the largest of its dependents' priorities** (r1709 weapon_muzzle_fx, 2 words to MATCH): a `div.s` (cost 6) outranks a `mul.s` (cost 3) feeding the same chain, so the division can never be pushed later by lowering it; raise the other insn instead. One plain tied copy after a product (`asm("" : "=f"(x) : "0"(x));`) adds a dependent and raises the product by one, without code. Take tied copies off values whose order is already right, or they move too.
 
 ## The differences from pass 2's brief
 
