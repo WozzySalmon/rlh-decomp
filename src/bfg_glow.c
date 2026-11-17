@@ -1,11 +1,18 @@
-/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 342 words differ, ours 315 words, original 375; the
- * original composes the model's joint matrix with the actor's through RwV3d temporaries (three scaled copies of a
- * matrix row stored to the stack, then added) that a flat expression does not give; the effect calls, bones and
- * handles follow the original's order).
+/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 144 words differ, ours 381 words, original 375; the
+ * effect matrix is built at sp+16 over the dead pose and copy (one union), as the words at 0x105df4..0x105e2c
+ * show; the staged compose matches through the third row; the position row's registers and the effect blocks'
+ * delay slots remain).
  * Keeps the BFG's looping glow effects on its model bones: poses the model (the actor's matrix, or its attached
  * point's, through the model's joint matrix, set on the clump's frame), then keeps the glow effect (+0x90 of the data)
  * on bone 3, sized 0.1 + 0.6 x charge, starting it when it has none; and while the overcharge is above 0 keeps the
- * overcharge glow (+0x98) on bone 2, sized by the overcharge, else stops it (verified: disassembly; roles inferred). */
+ * overcharge glow (+0x98) on bone 2, sized by the overcharge, else stops it (verified: disassembly; roles inferred).
+ * Behaviour fix verified from the original's words: the effect matrix is built at sp+16 (over the pose and the
+ * copy, both dead by then), not from the composed pose. `addiu s0,sp,16` at 0x105df4 and 0x105df8,
+ * `frame_set_matrix` at 0x105e00, the bone-position copy at
+ * 0x105e08..0x105e1c, `RwMatrixUpdate` at 0x105e20 and `effect_set_matrix` at 0x105e2c all use that pointer.
+ * The compose follows include/joint_pose.h, staged here in this file so its other two users keep their code:
+ * five 16-byte rotation temporaries are shared by three rows and six more hold the position row's stages.
+ */
 #include "bfg.h"
 #include "item.h"
 #include "joint_pose.h"
@@ -13,17 +20,129 @@
 #include "attach.h"
 #include "renderware.h"
 
+
+static __inline__ void bfg_scaled_copy(RwV3d *d, RwV3d *s, float k)
+{
+    d->x = k * s->x;
+    d->y = k * s->y;
+    d->z = k * s->z;
+}
+
+static __inline__ void bfg_vec_sum(RwV3d *d, RwV3d *a, RwV3d *b)
+{
+    d->x = a->x + b->x;
+    d->y = a->y + b->y;
+    d->z = a->z + b->z;
+}
+
+static __inline__ void bfg_pos_s1(RwV3d *d, RwV3d *s, float k)
+{
+    d->x = k * s->x;
+    d->z = k * s->z;
+    d->y = k * s->y;
+}
+
+static __inline__ void bfg_pos_s2(RwV3d *d, RwV3d *s, float k)
+{
+    d->x = k * s->x;
+    d->y = k * s->y;
+    d->z = k * s->z;
+}
+
+static __inline__ void bfg_pos_a0(RwV3d *d, RwV3d *a, RwV3d *b)
+{
+    d->x = a->x + b->x;
+    d->y = a->y + b->y;
+    d->z = a->z + b->z;
+}
+
+static __inline__ void bfg_pos_a1(RwV3d *d, RwV3d *a, RwV3d *b)
+{
+    d->x = a->x + b->x;
+    d->y = a->y + b->y;
+    d->z = a->z + b->z;
+}
+
+/* The staged compose of joint_pose.h, written here so the other files keep their words. */
+static __inline__ void bfg_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
+{
+    RwV3d res, sum, t0, t1, t2;
+    RwV3d pres, psum2, psum, p0, p1, p2;
+    RwV3d *r0 = &r->right;
+    RwV3d *r1 = &r->up;
+    RwV3d *r2 = &r->at;
+    RwV3d *r3 = &r->pos;
+    RwV3d *ar0 = &a->right;
+    RwV3d *ar1 = &a->up;
+    RwV3d *ar2 = &a->at;
+    RwV3d *ar3 = &a->pos;
+    register float prx asm("$f4");   /* nudge: the position row's first two products and its scalar use these registers */
+    register float pry asm("$f5");
+    register float prz asm("$f0");
+    register float pscalar asm("$f2");
+    bfg_scaled_copy(&t0, &b->right, ar0->x);
+    bfg_scaled_copy(&t1, &b->up, ar0->y);
+    bfg_vec_sum(&sum, &t0, &t1);
+    bfg_scaled_copy(&t2, &b->at, ar0->z);
+    bfg_vec_sum(&res, &sum, &t2);
+    r0->x = res.x;
+    r0->y = res.y;
+    r0->z = res.z;
+
+    bfg_scaled_copy(&t0, &b->right, ar1->x);
+    bfg_scaled_copy(&t1, &b->up, ar1->y);
+    bfg_vec_sum(&sum, &t0, &t1);
+    bfg_scaled_copy(&t2, &b->at, ar1->z);
+    bfg_vec_sum(&res, &sum, &t2);
+    r1->x = res.x;
+    r1->y = res.y;
+    r1->z = res.z;
+
+    bfg_scaled_copy(&t0, &b->right, ar2->x);
+    bfg_scaled_copy(&t1, &b->up, ar2->y);
+    bfg_vec_sum(&sum, &t0, &t1);
+    bfg_scaled_copy(&t2, &b->at, ar2->z);
+    bfg_vec_sum(&res, &sum, &t2);
+    r2->x = res.x;
+    r2->y = res.y;
+    r2->z = res.z;
+
+    pscalar = ar3->x;
+    prx = b->right.x;
+    pry = b->right.y;
+    prz = b->right.z;
+    prx = pscalar * prx;
+    p0.x = prx;
+    pry = pscalar * pry;
+    p0.y = pry;
+    prz = pscalar * prz;
+    p0.z = prz;
+    bfg_pos_s1(&p1, &b->up, ar3->y);
+    bfg_pos_a0(&psum, &p0, &p1);
+    bfg_pos_s2(&p2, &b->at, ar3->z);
+    bfg_pos_a1(&psum2, &psum, &p2);
+    pres.z = psum2.z + b->pos.z;
+    pres.x = psum2.x + b->pos.x;
+    pres.y = psum2.y + b->pos.y;
+    r3->x = pres.x;
+    r3->y = pres.y;
+    r3->z = pres.z;
+}
+
 void bfg_glow(Actor *actor)
 {
     BfgData *d = BFG(actor);
-    RwMatrix pose;
-    BfgAlignedMatrix copy;
+    /* The pose and the effect's matrix share the frame's first 128 bytes with the copy of the source matrix, as the original's do (verified: the
+     * effect matrix at sp+16, the bone position at sp+0, words 0x105df4..0x105e2c): the effect blocks run after
+     * the pose's and the copy's last use. */
+    union {
+        struct { RwMatrix pose; BfgAlignedMatrix copy; } first;
+        struct { RwV3d pos; float pad; RwMatrix mat; } effect;
+    } u;
     RwMatrix matrix;
     BfgAlignedMatrix *src;
-    RwV3d pos;
     void *frame;
     void *clump;
-    RwMatrix *mat;
     int handle;
 
     if (effect_container) {
@@ -31,30 +150,35 @@ void bfg_glow(Actor *actor)
             src = (BfgAlignedMatrix *)path_point_position(actor->attach);
         else
             src = (BfgAlignedMatrix *)&actor->right;
-        copy = *src;
-        matrix_copy(&matrix, &copy.matrix);
+        u.first.copy = *src;
+        matrix_copy(&matrix, &u.first.copy.matrix);
         if (actor->model) {
-            joint_compose(&pose, (RwMatrix *)model_boxes[actor->model].joint_matrix, &matrix);
-            RwMatrixUpdate(&pose);
+            bfg_compose(&u.first.pose, (RwMatrix *)model_boxes[actor->model].joint_matrix, &matrix);
+            RwMatrixUpdate(&u.first.pose);
         } else {
-            frame_copy_matrix(&pose, &matrix);
+            frame_copy_matrix(&u.first.pose, &matrix);
         }
         clump = actor->anim->clump;
-        RwFrameTransform(((void **)clump)[1], &pose, 0);
+        RwFrameTransform(((void **)clump)[1], &u.first.pose, 0);
         anim_reset_skins(clump);
         frame = anim_find_frame_by_id(actor->anim, 3);
         if (frame) {
-            frame_world_position(frame, &pos);
+            frame_world_position(frame, &u.effect.pos);
             handle = d->glow_effect;
             if (handle == -1) {
-                d->glow_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &pos, 0, 0);
+                d->glow_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &u.effect.pos, 0, 0);
             } else {
-                mat = &pose;
-                if (actor->attach)
+                RwMatrix *mat;
+                RwMatrix *other = (RwMatrix *)&actor->right;
+
+                if (actor->attach) {
+                    mat = &u.effect.mat;
                     frame_set_matrix((RwMatrix *)path_point_position(actor->attach), mat);
-                else
-                    frame_set_matrix((RwMatrix *)&actor->right, mat);
-                mat->pos = pos;
+                } else {
+                    mat = &u.effect.mat;
+                    frame_set_matrix(other, mat);
+                }
+                (mat)->pos = u.effect.pos;
                 RwMatrixUpdate(mat);
                 effect_set_matrix(handle, mat);
                 effect_set_scale(handle, d->charge * 0.6f + 0.1f);
@@ -63,18 +187,23 @@ void bfg_glow(Actor *actor)
         if (d->overcharge > 0.0f) {
             frame = anim_find_frame_by_id(actor->anim, 2);
             if (frame) {
-                frame_world_position(frame, &pos);
+                frame_world_position(frame, &u.effect.pos);
                 handle = d->overcharge_effect;
                 if (handle == -1) {
                     if (effect_container)
-                        d->overcharge_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &pos, 0, 0);
+                        d->overcharge_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &u.effect.pos, 0, 0);
                 } else {
-                    mat = &pose;
-                    if (actor->attach)
+                    RwMatrix *mat;
+                    RwMatrix *other = (RwMatrix *)&actor->right;
+
+                    if (actor->attach) {
+                        mat = &u.effect.mat;
                         frame_set_matrix((RwMatrix *)path_point_position(actor->attach), mat);
-                    else
-                        frame_set_matrix((RwMatrix *)&actor->right, mat);
-                    mat->pos = pos;
+                    } else {
+                        mat = &u.effect.mat;
+                        frame_set_matrix(other, mat);
+                    }
+                    (mat)->pos = u.effect.pos;
                     RwMatrixUpdate(mat);
                     effect_set_matrix(handle, mat);
                     effect_set_scale(handle, d->overcharge);
