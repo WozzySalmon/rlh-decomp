@@ -203,6 +203,11 @@ Check these first; each was rediscovered in many batches:
   (r1389 decal_draw: 4 words to MATCH this way; `-fsched-verbose-5` on a scratch build prints each instruction's
   priority). Between two stores of equal priority, the scheduler prefers the one whose stored register is not used
   again (r1394).
+  The first scheduler's full tie order (r1469): priority, then register weight (registers the instruction sets,
+  minus those that die there: an instruction whose result's only use is the next one, or that ends a value, wins),
+  then the dependence on the last scheduled instruction, then source order. A local that dies at its use
+  (`len = end - start;` written before the code it must precede, and used in each place) gives its instruction
+  weight 0 and an earlier place.
 - An empty `asm volatile` is a fence for the scheduler: nothing moves across it, so a load written before one stays
   before it. A load that ends up in a branch's delay slot when the original has it earlier was taken there by the
   delay-slot filler, after the scheduler; read it through a volatile pointer, `x = *(T * volatile *)&global;`, and
