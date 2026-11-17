@@ -1,4 +1,5 @@
-/* journal_serialize 0x17a498: saves or loads the journal: the view's words, the ten chapters' entry counts, each
+/* journal_serialize 0x17a498: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the JournalNode scratch record and a pointer-typed substate store through one JournalView base give sched2 the original's address-pair order).
+ * Saves or loads the journal: the view's words, the ten chapters' entry counts, each
  * entry (kind, value, title id, extra three times) and the 30 goal words. A load re-adds the entries with
  * journal_add_entry, then selects the current state's chapter (verified). */
 #include "journal.h"
@@ -7,8 +8,8 @@
 int journal_serialize(char *buffer, int mode)
 {
     unsigned short counts[10];
+    JournalNode entry;
     int tmp;
-    int kind, value, id, extra;
     char *start = buffer;
     int load = mode & 2;
     unsigned int i;
@@ -37,13 +38,13 @@ int journal_serialize(char *buffer, int mode)
         if (load) {
             if (counts[i] != 0) {
                 do {
-                    buffer += serialize_u32(&kind, buffer, mode);
-                    buffer += serialize_u32(&value, buffer, mode);
-                    buffer += serialize_u32(&id, buffer, mode);
-                    buffer += serialize_u32(&extra, buffer, mode);
-                    buffer += serialize_u32(&extra, buffer, mode);
-                    buffer += serialize_u32(&extra, buffer, mode);
-                    journal_add_entry(kind, value - 44, id, extra, extra, extra);
+                    buffer += serialize_u32(&entry.kind, buffer, mode);
+                    buffer += serialize_u32(&entry.value, buffer, mode);
+                    buffer += serialize_u32(&entry.id, buffer, mode);
+                    buffer += serialize_u32(&entry.extra, buffer, mode);
+                    buffer += serialize_u32(&entry.extra, buffer, mode);
+                    buffer += serialize_u32(&entry.extra, buffer, mode);
+                    journal_add_entry(entry.kind, entry.value - 44, entry.id, entry.extra, entry.extra, entry.extra);
                 } while (--counts[i] != 0);
             }
         } else {
@@ -62,9 +63,12 @@ int journal_serialize(char *buffer, int mode)
         }
     }
     if (load) {
-        journal_view.substate = JOURNAL_LIST;
+        JournalView *view = &journal_view;
+        /* A pointer-typed store gives the substate write its own alias set, so the chapter load does not
+         * order it and sched2 emits the original's two address pairs. */
+        *(void **)&view->substate = (void *)JOURNAL_LIST;
         chapter = game_state_table[game_state].journal_chapter;
-        journal_set_current(journal_view.lists[chapter], chapter);
+        journal_set_current(view->lists[chapter], chapter);
     }
     for (i = 0; i < 30; i++)
         buffer += serialize_u32(&journal_goals[i], buffer, mode);
