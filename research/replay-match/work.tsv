@@ -2085,3 +2085,4 @@ r1678	iris_door_build_mesh	src/iris_door_build_mesh.c	369	0	0		(unreached; retry
 r1679	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	405	0	0		(unreached; retry from r802: 405 words in src, not retried since round 1, thirtieth round)
 r1680	world_lights_create	src/world_lights_create.c	7	0	0		(unreached; retry from r1621: 7 words in src, thirtieth round)
 r1681	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	0	0	yes	(retry from r1616: 6 words at best, thirtieth round)
+r1682	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	0	0	yes	(retry from r1638: 6 words at best, thirtieth round)
