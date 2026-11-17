@@ -2184,3 +2184,4 @@ r1777	scout_pod_create	src/scout_pod_create.c	58	0	0		(retry from r1740: best.c 
 r1778	card_pad	src/card_pad.c	53	0	0		(unreached; retry from r1755: 53 words in src, thirty-second round)
 r1779	fx_instance_setup	src/fx_instance_setup.c	146	0	0		(unreached; retry from r1706: 146 words in src, thirty-first round)
 r1780	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1722: 54 words in src, thirty-first round)
+r1781	boss58_phase_hide	src/boss58_phase_hide.c	26	0	0		(unreached; retry from r1769: 26 words in src, thirty-second round)
