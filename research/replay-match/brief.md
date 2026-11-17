@@ -78,6 +78,7 @@ Check these first; each was rediscovered in many batches:
   multiplied by the target's z in place of the forward z; written correctly it is 12). Before you report a near
   miss, check that no pinned value is read after another variable with the same register was written.
 - **An empty tied asm with an extra input holds a value until that input exists** (r1503 beam_create, MATCH): `asm("" : "=r"(base) : "0"(base), "r"(beam));` makes `base` depend on `beam`, so an address add that uses `base` is scheduled after the add that makes `beam`. Use it when the original computes two addresses from one index in the other order; write the sum in the original's operand order (`slot * 800 + (int)base`).
+- **An empty asm ends the scheduler's cycle** (r1504 anim_compressed_key_mul_recip, MATCH): the first scheduler issues an empty asm on no unit, and the cycle it is issued in ends there, so an instruction that should take that clock slips one cycle. Give the asm an extra input made one slot later (`asm("" : "=r"(i) : "0"(v), "f"(z));`) and it issues one cycle later, which frees the slot (`-fsched-verbose-5` shows the clocks).
 - **The VU0 distance** (2026-11-13, research/replay-match/results/vu0a.md): where the original copies two points
   into stack slots and runs `lqc2`/`vsub`/`vmul`/`vaddy`/`vaddz`/`vsqrt`/`cfc2`, it uses **one** 16-byte-aligned
   `float v[8]` (the second point at `v[4..6]`, so its stores are `16(base)`..`24(base)`), filled **through a pointer
