@@ -1,8 +1,4 @@
-/* sound_iop_report_handler 0x15b038: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 365 words,
- * original 365; the word indices, the buffer's address and the loops are the original's now (each word read at its
- * byte offset, ((i) << 2), not as an int index; one counter for the three small loops); what differs is register
- * allocation - the original keeps the report loop's word in t2 and its channel in t7, ours t7 and t5 - and the
- * scheduling of the report loop's body and the final block's loads).
+/* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since r1308's version (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte pointer before the pinned base, which puts the base's high half in a0 as the original has it).
  * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
  * [0] the number of channel reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
  * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0 and voice->stream
@@ -44,17 +40,19 @@ void sound_iop_report_handler(void)
     int n;
     int k;
     int m;
-    int w;
+    register int w asm("$10");
     int serial;
     int channel;
     int bits;
+    register int high asm("$9");
+    register int slot asm("$14");
     unsigned char *voice;
 
     count = r(0);
     k = count * 5;
     serial = r(k + 1);
-    sndcmd_status_b7 = 0;
     sound_frame_serial = serial;
+    *(void **)&sndcmd_status_b7 = 0;
     if (serial == sound_report_serial_seen)
         return;
     sound_report_serial_seen = serial;
@@ -73,20 +71,30 @@ void sound_iop_report_handler(void)
         else
             sndcmd_channel_state[channel] = 1;
         sndcmd_channel_b3[channel] = (w >> 2) & 3;
+        { int shifted;
+          asm volatile("" : "=r"(shifted) : "0"(w >> 10)); /* nudge: separate shift */
+          asm volatile("" ::: "$14");
+          slot = shifted & 0x3f; }
         if (w & 3) {
             sndcmd_status_b7 = w & 3;
             sndcmd_status_b9 = channel;
         }
-        sndcmd_channel_h0[channel] = w >> 16;
+        asm volatile("" ::: "$13");   /* nudge: see note */
+        high = w >> 16;
+        sndcmd_channel_h0[channel] = high;
         sndcmd_channel_w2[channel] = r(k + 2);
         sndcmd_channel_w1[channel] = r(k + 3) & 0xffff;
         sndcmd_channel_flags[channel] = (unsigned int)r(k + 3) >> 31;
         sndcmd_channel_b0[channel] = r(k + 4);
-        if (sndcmd_channel_b0[channel] != 0) {
-            sndcmd_channel_b2[channel] = 80;
+        if ((signed char)r(k + 4) == 0) {
+            { unsigned char *bp = sndcmd_channel_b2 + channel;
+              register unsigned int base asm("$2") = (unsigned int)(unsigned long)sndcmd_voice_stream;
+              unsigned char *vp = (unsigned char *)(base + slot);
+              asm volatile("" : : "r"(vp));
+              *vp = channel;
+              *bp = slot; }
         } else {
-            sndcmd_voice_stream[(w >> 10) & 0x3f] = channel;
-            sndcmd_channel_b2[channel] = (w >> 10) & 0x3f;
+            sndcmd_channel_b2[channel] = 80;
         }
         sndcmd_channel_w0[channel] = r(k + 5);
         k += 5;
@@ -102,22 +110,19 @@ void sound_iop_report_handler(void)
     sndcmd_bank_spu_address = r(k + 4);
     sndcmd_status_a = r(k + 5);
     for (i = 0; i < 3; i++) {
-        w = r(k + 6 + i);
-        voice = sndcmd_voice_state + i * 16;
-        for (n = 15; n >= 0; n--) {
-            bits = (w >> (n * 2)) & 3;
-            if (bits)
-                *voice = bits;
-            else if (*voice == 3)
-                *voice = 4;
+        for (n = 0; n < 16; n++) {
+            bits = r(k + 6 + i);
+            bits >>= 30 - n * 2;
+            bits &= 3;
+            if (bits == 0 && sndcmd_voice_state[i * 16 + n] == 3)
+                sndcmd_voice_state[i * 16 + n] = 4;
             else
-                *voice = 0;
-            voice++;
+                sndcmd_voice_state[i * 16 + n] = bits;
         }
     }
     sndcmd_status_b = r(k + 9);
-    sndcmd_status_c = r(k + 11);
     sndcmd_status_d = r(k + 10);
+    sndcmd_status_c = r(k + 11);
     m = k + 12;
     for (i = 0; i < 9; i++) {
         sndcmd_report_array_a[i] = r(m + i);
@@ -129,8 +134,8 @@ void sound_iop_report_handler(void)
     sndcmd_status_e = r(m);
     sndcmd_status_f = r(m + 1);
     sndcmd_status_word = r(m + 2);
-    sound_last_file_source = r(m + 3) & 0xff;
     sound_last_file_id = (unsigned int)r(m + 3) >> 8;
+    sound_last_file_source = r(m + 3) & 0xff;
     sound_last_file_size = r(m + 4);
     sound_last_file_sector = r(m + 5);
     sndcmd_status_k = r(m + 6);
