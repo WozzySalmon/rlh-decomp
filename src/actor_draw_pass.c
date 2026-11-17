@@ -1,4 +1,5 @@
-/* actor_draw_pass 0x18e618: one pass of the actors' draw over the pool's
+/* actor_draw_pass 0x18e618: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the section-visible block rebuilt with a shared final test, a pinned zero for the dead move, and volatile reads at the door-section tests; since v50 in build/pass2/r1383).
+ * One pass of the actors' draw over the pool's
  * actor list. It sets the default blend (source alpha / inverse source
  * alpha), prepares the section draw on pass 0 and starts a capture on pass 2,
  * then walks the list. An actor whose kind data word at +8 asks for it has
@@ -44,24 +45,24 @@
 #define ACTOR_CLASS_KEEP_BLEND 0x40u
 
 /* The kind data's word at +8: bit 2 asks for the atomics to be instanced before the draw (inferred from its clear here). */
-#define KIND_DATA_INSTANCE 0x4u
+#define KIND_DATA_INSTANCE 4
 
 
 /* A world section's flags that make it visible: needed or drawn (world.h). */
 #define SECTION_VISIBLE_FLAGS (SECTION_NEEDED | SECTION_DRAWN)
 
-static int section_visible(int section)
+static __inline__ int section_visible(int section)
 {
     return (world_sections[section].flags & SECTION_VISIBLE_FLAGS) != 0;
 }
 
 void actor_draw_pass(int pass)
 {
-    Pool *pool = &actor_pool;
-    Actor **p;
-    Actor *a;
+    struct { Pool *pool; Actor **cursor; } it;
+    volatile int drawn;                 /* nudge: the original keeps a dead store of 4 at sp+0x10 */
     char *d;
     int camera;
+    int pass3;
     float fade;
 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
@@ -72,83 +73,104 @@ void actor_draw_pass(int pass)
         capture_begin(game_view);
     camera = camera_section(&game_camera);
 
-    p = (Actor **)POOL_ITEMS(&actor_pool);
-    while (p < (Actor **)POOL_ITEMS(pool) + *actor_list_count) {
-        a = *p;
-        d = ACTOR_DATA(a);                 /* the kind data's base, built once (the original: addiu r,actor,0x168) */
-        if ((*(unsigned int *)(d + 8) & KIND_DATA_INSTANCE) != 0 && a->anim != 0) {
+    it.pool = &actor_pool;
+    it.cursor = (Actor **)POOL_ITEMS(&actor_pool);
+    if (it.cursor < (Actor **)POOL_ITEMS(it.pool) + *actor_list_count) do {
+        pass3 = 3;
+        d = ACTOR_DATA(*it.cursor);
+        if ((*(int *)(d + 8) & KIND_DATA_INSTANCE) != 0 && (*it.cursor)->anim != 0) {
             mem_layer_push(9, 0);
-            if (a->anim->clump != 0)
-                RpClumpForAllAtomics(a->anim->clump, actor_atomic_preinstance_cb, 0);
-            *(unsigned int *)(d + 8) &= ~KIND_DATA_INSTANCE;
+            if ((*it.cursor)->anim->clump != 0)
+                RpClumpForAllAtomics((*it.cursor)->anim->clump, actor_atomic_preinstance_cb, 0);
+            *(int *)(d + 8) &= ~KIND_DATA_INSTANCE;
             mem_layer_pop(9);
         }
-        fade = ACTOR_TINT_AMOUNT(a);
         if (pass == 2) {
-            if (fade > 0.0f || a->fx_mode == 2)
-                goto draw;
-        } else if (pass == 3) {
-            if (fade > 0.0f && fade < 1.0f && a->fx_mode != 2)
-                goto draw;
-        } else if (pass == 0) {
-            if ((a->class_flags & ACTOR_CLASS_KEEP_BLEND) != 0) {
-                a->flags |= ACTOR_FLAG_NEAR_CAMERA;
-            } else if (actor_near_camera(a) != 0) {
-                a->flags |= ACTOR_FLAG_NEAR_CAMERA;
-            } else if (fade <= 0.0f) {
+            if (!(ACTOR_TINT_AMOUNT(*it.cursor) <= 0.0f) || (*it.cursor)->fx_mode == 2) {
+                drawn = 4;
                 goto draw;
             }
-        } else {
-            /* pass 1 (and any other pass): the actor marked near-camera, or one with an attached
-             * child, while it is not fading (verified: the words at +0x218 test first_child as well) */
-            if (a->kind != KIND_PLAYER
-                && ((a->flags & ACTOR_FLAG_NEAR_CAMERA) != 0 || a->first_child != 0)
-                && fade <= 0.0f)
-                goto draw;
+            goto next;
         }
-        goto next;
+        if (pass == pass3) {
+            if (ACTOR_TINT_AMOUNT(*it.cursor) <= 0.0f)
+                goto next;
+            if (ACTOR_TINT_AMOUNT(*it.cursor) >= 1.0f)
+                goto next;
+            if ((*it.cursor)->fx_mode == 2)
+                goto next;
+            goto draw;
+        }
+        if (pass == 0) {
+            if (((*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) != 0
+                || actor_near_camera(*it.cursor) != 0) {
+                (*it.cursor)->flags |= ACTOR_FLAG_NEAR_CAMERA;
+                goto next;
+            }
+            fade = ACTOR_TINT_AMOUNT(*it.cursor);
+            goto fade_check;
+        }
+        if ((*it.cursor)->kind == KIND_PLAYER)
+            goto next;
+        if (((*it.cursor)->flags & ACTOR_FLAG_NEAR_CAMERA) == 0
+            && (*it.cursor)->first_child == 0)
+            goto next;
+        fade = ACTOR_TINT_AMOUNT(*it.cursor);
+    fade_check:
+        if (fade > 0.0f)
+            goto next;
 
     draw:
-        if (a->attach != 0)
+        if ((*it.cursor)->attach != 0)
             goto next;
-        if (a->anim == 0 || a->anim->clump == 0)
+        if ((*it.cursor)->anim == 0 || (*it.cursor)->anim->clump == 0)
             goto next;
-        if ((a->flags & ACTOR_FLAG_HIDDEN) != 0)
+        if (((*it.cursor)->flags & ACTOR_FLAG_HIDDEN) != 0)
             goto next;
-        if ((a->flags & ACTOR_FLAG_HIDDEN_BOTH) == ACTOR_FLAG_HIDDEN_BOTH)
+        if (((*it.cursor)->flags & ACTOR_FLAG_HIDDEN_BOTH) == ACTOR_FLAG_HIDDEN_BOTH)
             goto next;
-        if (a->kind == KIND_PLAYER && scope_view_active != 0)
+        if ((*it.cursor)->kind == KIND_PLAYER && scope_view_active != 0)
             goto next;
         if (camera != -1) {
-            if (ACTOR_WORLD_SECTION(a) == -1)
-                goto next;
-            if (section_visible(ACTOR_WORLD_SECTION(a)))
-                goto visible;
-            if (a->kind == KIND_DOOR || a->kind == KIND_IRIS_DOOR) {
-                /* the door's own section (actor +0x1a0) and its two other section indices (open: +0x1bc, +0x1c0) */
-                if (section_visible(*(int *)(d + 0x38)))
-                    goto visible;
-                if (*(int *)(d + 0x54) != -1 && section_visible(*(int *)(d + 0x54)))
-                    goto visible;
-                if (*(int *)(d + 0x58) != -1 && section_visible(*(int *)(d + 0x58)))
-                    goto visible;
+            int section = *(int *)(d + 4);
+            int visible = 0;
+            register int dead asm("$3");
+
+            if (section != -1) {
+                dead = 0;
+                asm volatile("" : : "r"(dead));
+                visible = world_sections[section].flags & SECTION_VISIBLE_FLAGS;
+                if (visible == 0 && ((*it.cursor)->kind == KIND_DOOR || (*it.cursor)->kind == KIND_IRIS_DOOR)) {
+                    char *door = ACTOR_DATA(*it.cursor);
+
+                    visible = world_sections[*(int *)(door + 0x38)].flags & SECTION_VISIBLE_FLAGS;
+                    if (visible == 0 && *(volatile int *)(door + 0x54) != -1)
+                        visible = world_sections[*(int *)(door + 0x54)].flags & SECTION_VISIBLE_FLAGS;
+                    if (visible == 0 && *(volatile int *)(door + 0x58) != -1)
+                        visible = world_sections[*(int *)(door + 0x58)].flags & SECTION_VISIBLE_FLAGS;
+                }
             }
-            goto next;
+            if (visible == 0)
+                goto next;
         }
 
     visible:
-        if (pass == 1 && (a->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
+        if (pass == 1 && ((*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+            goto fade_done;
         }
-        if (pass == 3)
-            gs_reg_set(2, ((unsigned int)(fade * 128.1f) << 24) | 0x21);
-        if (a->kind == KIND_SHRAPNEL)
-            RpMaterialSetTexture(model_first_material(a->anim->clump), *(void **)GIB_DATA(a)->material);
-        actor_draw(a, pass);
-        if (pass == 3 || (pass == 1 && (a->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
+        if (pass == pass3)
+            gs_reg_set(2, ((unsigned int)(ACTOR_TINT_AMOUNT(*it.cursor) * 128.1f) << 24) | 0x21);
+    fade_done:
+        if ((*it.cursor)->kind == KIND_SHRAPNEL) {
+            GibData *gib = GIB_DATA(*it.cursor);
+            RpMaterialSetTexture(model_first_material((*it.cursor)->anim->clump), *(void **)gib->material);
+        }
+        actor_draw(*it.cursor, pass);
+        if (pass == pass3 || (pass == 1 && ((*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
@@ -156,8 +178,9 @@ void actor_draw_pass(int pass)
         }
 
     next:
-        p++;
-    }
+        it.cursor = it.cursor + 1;
+        asm("" : : "g"(*actor_list_count));  /* nudge: keep the count load below the cursor step */
+    } while (it.cursor < (Actor **)POOL_ITEMS(it.pool) + *actor_list_count);
     if (pass == 2) {
         wave_draw_all();
         shield_flash_animate();
