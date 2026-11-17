@@ -126,6 +126,10 @@ Check these first; each was rediscovered in many batches:
 - A `switch` with a jump table: EE GCC 2.9 lays the case bodies out in source order, so read the table's
   targets, sort the cases by target address, and write the cases in that order (bodies unchanged). In
   player_message (r862) that one rewrite was worth 450 words.
+- Two blocks that compile to the same words, where the original keeps both: this cc1 merges them after
+  reload (cross-jumping, no option turns it off; it runs after the second scheduling pass, only the delay-slot
+  filler after it). An `asm volatile("" ::: "memory");` just before one block's last insn emits nothing but
+  stops the merge (r1137 collision_circle_rect_push: 2 words to MATCH). Two labels at one address do not.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
 
