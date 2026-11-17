@@ -68,6 +68,11 @@ Check these first; each was rediscovered in many batches:
   callee left there (a `$6` pin on a pointer used after two calls built a GS register from garbage in one replay).
   Pins to `$16`-`$23` and `$f20`-`$f31` hold across calls; a caller-saved pin is safe only with no call between the
   value's set and its last use, or in a file that MATCHes (its code is then the original's).
+- **Two variables pinned to the same register are one variable** (2026-11-17, r1438): writing one overwrites the
+  other, and a copy between them is dropped. A pin plan where a value is still needed while another variable of
+  that register is written computes a wrong result, even when the words look close (r1438's "3 words" file
+  multiplied by the target's z in place of the forward z; written correctly it is 12). Before you report a near
+  miss, check that no pinned value is read after another variable with the same register was written.
 - **The VU0 distance** (2026-11-13, research/replay-match/results/vu0a.md): where the original copies two points
   into stack slots and runs `lqc2`/`vsub`/`vmul`/`vaddy`/`vaddz`/`vsqrt`/`cfc2`, it uses **one** 16-byte-aligned
   `float v[8]` (the second point at `v[4..6]`, so its stores are `16(base)`..`24(base)`), filled **through a pointer
