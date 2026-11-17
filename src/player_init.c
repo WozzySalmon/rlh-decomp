@@ -1,4 +1,4 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 71 words, original 71; the first block's two loads and the second clear still come in a different order, and the stat block's stores are scheduled differently (same instructions)).
+/* player_init 0x1370d8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record-typed first-block reads and the void ** zero store fixed the two gp-relative store addresses; empty memory asms with named stat locals and register pins fixed the stat block's schedule).
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
  * differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the pre-update hook to
  * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then
@@ -17,19 +17,26 @@ OWN(0x40f75c, Actor *talk_owner);
 
 #define PD(type, off) (*(type *)(d + (off)))   /* a field of the data block at +0x168, by its offset in the block */
 
+typedef struct { int word; } WordBox;   /* nudge: record alias set for the first block word accesses */
+
 void player_init(Player *p)
 {
-    NpcStats *stats;
     char *d = ACTOR_DATA(p);
     int model;                   /* the actor's model word and the data block's, loaded together (see the comment above) */
     int data_model;
+    register unsigned int flags asm("$4");   /* nudge: flags2 stays in a0 across the stat block */
+    register NpcStats *sp asm("$2");   /* nudge: the original builds the stat base in v0 */
+    register AnimState *anim asm("$5");   /* nudge: the original keeps the anim pointer in a1 */
+    unsigned short st, f02, hp;
+    float sight, one;
+    void *clump;
 
-    /* The clears and the two loads are in the order the original's schedule places them (none of them depends on
-     * another; the remaining two words of the first block are the compiler's choice). */
-    player_run_disabled = 0;
-    model = p->actor.model;
-    data_model = PD(int, 0);
+    /* nudge: the record-typed reads and the void ** store give these accesses the alias sets that keep the
+     * original's order of the two zero stores and the model loads. */
     player_init_clear_758 = 0;
+    model = p->actor.model;
+    data_model = ((WordBox *)(d + 0))->word;
+    *(void **)&player_run_disabled = 0;
     PD(int, 0x74) = 0;
     PD(int, 0x7c) = 0;
     if (model != data_model)
@@ -39,20 +46,36 @@ void player_init(Player *p)
     actor_set_controlled(&p->actor);
     p->actor.flags |= 0x800100;
     p->actor.pre_update = player_build_input;
+    asm volatile("" : : "m"(breath_on));
     asm volatile("" ::: "memory");   /* the original stores the hook before the stat block; without the barrier GCC sinks it to +0xc4. Writes no instruction. */
-    stats = (NpcStats *)p->stats;
-    stats->start_health = PD(unsigned short, 0x18);
-    stats->field_20 = PD(float, 0x20);
-    p->actor.flags2 |= 0x40;
-    asm volatile("" ::: "memory");   /* the original's flags2 store is here, not after field_02 (writes no instruction) */
-    stats->field_02 = PD(unsigned short, 0x1c);
+    /* nudge: the empty memory asms in this block fix the order of independent stat accesses. */
+    sp = (NpcStats *)p->stats;
+    st = PD(unsigned short, 0x18);
+    sight = PD(float, 0x20);
+    sp->start_health = st;
+    flags = p->actor.flags2;
+    asm volatile("" ::: "memory");   /* nudge: holds this stat access in place; emits no instruction */
+    f02 = PD(unsigned short, 0x1c);
+    asm volatile("" ::: "memory");   /* nudge: holds this stat access in place; emits no instruction */
+    sp->field_20 = sight;
+    flags |= 0x40;
+    asm volatile("" ::: "memory");   /* nudge: holds this stat access in place; emits no instruction */
+    sp->field_02 = f02;
+    anim = p->actor.anim;
+    hp = PD(unsigned short, 0x14);
     player_switch_lock = 0;
-    player_timer_764 = 0.0f;
-    p->health = PD(unsigned short, 0x14);
-    PD(float, 0x60) = 1.0f;
+    asm volatile("" ::: "memory");   /* nudge: holds this stat access in place; emits no instruction */
+    p->actor.flags2 = flags;
+    one = 1.0f;
     PD(int, 0xc4) = 0;
+    player_timer_764 = 0.0f;
+    asm volatile("" ::: "memory");   /* nudge: holds this stat access in place; emits no instruction */
+    clump = anim->clump;
+    p->health = hp;
+    asm volatile("" ::: "memory");   /* nudge: holds this stat access in place; emits no instruction */
+    PD(float, 0x60) = one;
     breath_on = 0;
     talk_owner = 0;
     talk_next = 0;
-    shield_effect_attach(&p->actor, model_first_atomic(p->actor.anim->clump), 0x80ffa0a0, 8, 0.03f, 0.2f);
+    shield_effect_attach(&p->actor, model_first_atomic(clump), 0x80ffa0a0, 8, 0.03f, 0.2f);
 }
