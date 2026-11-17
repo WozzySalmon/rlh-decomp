@@ -2127,3 +2127,4 @@ r1720	screen_sprite_set	src/screen_sprite_set.c	118	0	0		(unreached; retry from 
 r1721	motion_blur_build_quad	src/motion_blur_build_quad.c	54	0	0		(unreached; retry from r1666: 54 words in src, thirtieth round)
 r1722	weapon_lob_for_creature	src/weapon_lob_for_creature.c	58	0	0		(unreached; retry from r1661: 58 words in src, thirtieth round)
 r1723	actor_move_to_side_of_target	src/actor_move_to_side_of_target.c	5	0	0		(retry from r1438: best5.c (5 words), thirtieth round)
+r1724	spline_tangent	src/spline_tangent.c	29	0	0		(retry from r1442: best29.c (29 words), thirtieth round)
