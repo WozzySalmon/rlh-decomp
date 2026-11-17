@@ -1,4 +1,4 @@
-/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 161 words differ, ours 196 words, original 197; the saved-register assignment still differs from the first instruction: ours keeps card in s3 where the original has s2 and does not save s8 for rest, so the frame is 24736 against 24752 and every save slot is offset; ours also builds the Filler file's address as a bare %hi in s7 with the %lo added at each call where the original has the whole address in s7, and the write loop's PAD_SIZE failure handlers are in a different block order).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 201 words, original 197; the frame is still 16 bytes short, rest is in s0 instead of s8 and the OK handlers and loop constants use different registers).
  *
  * Pads the save `name` (port `port`) with a "Filler" file of 0xff bytes until the card's free clusters are used up: returns 0 when fewer than
  * 2 clusters would be left to fill; otherwise makes the file (a first 1024 bytes), then writes (free - used) / 24 chunks of 0x6000 bytes at the end of the file
@@ -12,20 +12,18 @@
 int card_pad(CardObject *card, char *name, int port)
 {
     char buffer[0x6000];
-    register int divisor asm("$16") = 24;      /* nudge: the original keeps 24 in s0 across the function */
-    register int result asm("$17");            /* nudge: s1 */
-    register int chunks asm("$20");            /* nudge: s4 */
-    register int rest asm("$24");              /* nudge: s8 */
-    int used, free_clusters, done, handle, tries, status;
+    int used, chunks, rest, done, result, handle, tries, status, save_port;
+    char *msg;
+    register int divisor asm("$16") = 24;  /* nudge: the original keeps 24 in s0 */
+    register int spare asm("$24") = 0;      /* nudge: occupy s8 so the other long-lived values move */
 
     used = card_save_dir_used_clusters(card, name, 0);
     {
         CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
 
-        free_clusters = e->fn((char *)card + e->adjust);
+        if (e->fn((char *)card + e->adjust) - used < 2)
+            return 0;
     }
-    if (free_clusters - used < 2)
-        return 0;
     result = card_open_file(card, name, card_filler_name, 514, port);
     if (result == 0) {
         memset(buffer, 0xff, 0x6000);
@@ -33,13 +31,20 @@ int card_pad(CardObject *card, char *name, int port)
         card_close_handle_retry(card);
         if (result < 0)
             return result;
+        asm volatile("");  /* nudge: keep the return value in the branch's delay slot */
+    save_port = 0;
+    asm("" : "=&r"(save_port) : "0"(save_port));  /* nudge: keep the call's third argument early */
     }
-    used = card_save_dir_used_clusters(card, name, 0);
+    used = card_save_dir_used_clusters(card, name, save_port);
     {
         CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
 
         chunks = (e->fn((char *)card + e->adjust) - used) / divisor;
-        rest = (((CardFreeEntry *)((char *)card->vtable + 0x28))->fn((char *)card + e->adjust) - used) - chunks * divisor;
+    }
+    {
+        CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
+
+        rest = (e->fn((char *)card + e->adjust) - used) - chunks * divisor;
     }
     if (chunks <= 0)
         return result;
@@ -63,37 +68,37 @@ int card_pad(CardObject *card, char *name, int port)
         printf("****MEMCARD **** McSeek failed\n");
         return result;
     }
-    goto write_chunk;
-write_chunk:
-    do {
-        result = card_write_file_chunked(card, buffer, 0x6000);
-        done++;
-        if (result == 0)
-            goto short_write;
-        if (result <= 0 || result == 0x6000)
-            goto check;
-short_write:
-        if (chunks - done < 6) {
-            printf("****MEMCARD ****PAD < PAD_SIZE - O.K. i=%d****\n", chunks);
-            done = chunks;
-            result = 0x6000;
-            goto finish;
-        }
+    goto check;
+ok_check:
+    done = chunks;
+    msg = "****MEMCARD ****PAD < PAD_SIZE - O.K. result was -1 i=%d****\n";
+    goto ok_printf;
+ok_short:
+    done = chunks;
+    msg = "****MEMCARD ****PAD < PAD_SIZE - O.K. i=%d****\n";
+ok_printf:
+    result = 0x6000;
+    printf(msg, chunks);
+    goto finish;
+check:
+    if (result == -1) {
+        if (chunks - done < 6)
+            goto ok_check;
         printf("****MEMCARD FAILURE****PADDING FILE****\n");
         result = -1;
         goto finish;
-check:
-        if (result == -1) {
-            if (chunks - done < 6) {
-                printf("****MEMCARD ****PAD < PAD_SIZE - O.K. result was -1 i=%d****\n", chunks);
-                done = chunks;
-                result = 0x6000;
-                goto finish;
-            }
-            printf("****MEMCARD FAILURE****PADDING FILE****\n");
-            goto finish;
-        }
-    } while (result == 0x6000 && done < chunks);
+    }
+    if (result != 0x6000 || done >= chunks)
+        goto finish;
+write_chunk:
+    result = card_write_file_chunked(card, buffer, 0x6000);
+    done++;
+    if (result != 0 && (result <= 0 || result == 0x6000))
+        goto check;
+    if (chunks - done < 6)
+        goto ok_short;
+    printf("****MEMCARD FAILURE****PADDING FILE****\n");
+    result = -1;
 finish:
     if (done < chunks || result != 0x6000) {
         card_close_handle_retry(card);
@@ -109,5 +114,6 @@ finish:
     }
     result = card_close_handle_retry(card);
     printf("****MEMCARD PAD_SIZE = %d****\n", chunks);
+    asm("" : : "r"(spare));  /* nudge: keep the reserved register live */
     return result;
 }
