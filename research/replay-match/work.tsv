@@ -2166,3 +2166,4 @@ r1759	iris_door_build_mesh	src/iris_door_build_mesh.c	27	0	0		(unreached; retry 
 r1760	explosion_debris_particles	src/explosion_debris_particles.c	97	0	0		(retry from r1350: 97 words at best, thirtieth round)
 r1761	hud_minigame_draw	src/hud_minigame_draw.c	5	0	0		(retry from r1752: 5 words at best, thirty-first round)
 r1762	ammo_message	src/ammo_message.c	4	0	0		(retry from r1748: 4 words at best, thirty-first round)
+r1763	card_settings_store	src/card_settings_store.c	8	0	0		(unreached; retry from r1336: 8 words in src, thirty-first round)
