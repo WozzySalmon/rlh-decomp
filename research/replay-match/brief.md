@@ -37,6 +37,10 @@ Check these first; each was rediscovered in many batches:
   `Foo *` in one place and `struct Foo *` in another gets two sets. Write the access with the type the original's
   code treats it as: `*(void **)&rec->pointer = 0;`, or load a list head through `struct ActiveSound **`
   (`mem_tracking_remove`, `message_box_set`, `particle_free`, `sound_slot_link`).
+  It also decides **two independent loads that come out swapped**: the scheduler breaks the tie by how many
+  instructions depend on each, and a store in the same alias set counts as one. Moving a nearby store to another
+  set (r1033 inv_combine_input: `*(void **)&view->choice = 0;`, 2 words to MATCH) flips the tie; see each load's
+  dependents with `-fsched-verbose-5 -dS` in the `.sched` dump.
 - **Globals the original reaches gp-relative** (one `lw`/`sw`/`addiu` off `gp`, where ours builds the address with
   `lui`): the original file's own data, declared in the file with `OWN(address, declaration)`.
   `python3 scripts/own_fix.py src/NAME.c` lists the OWN lines the function needs (from the original's words, with
