@@ -2178,3 +2178,4 @@ r1771	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry fr
 r1772	ammo_message	src/ammo_message.c	2	0	0		(retry from r1762: 2 words at best, thirty-second round)
 r1773	particle_missile_exhaust	src/particle_missile_exhaust.c	103	0	0		(unreached; retry from r1687: 103 words in src, thirty-first round)
 r1774	overlay_write_vu_constants	src/overlay_write_vu_constants.c	49	0	0		(retry from r1737: best.c (49 words), thirty-first round)
+r1775	boss_move_toward_target	src/boss_move_toward_target.c	127	0	0		(unreached; retry from r1705: 127 words in src, thirty-first round)
