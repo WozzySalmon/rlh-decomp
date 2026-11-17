@@ -1545,3 +1545,4 @@ r1138	actor_body_shape	src/actor_body_shape.c	244	980	177	yes	(retry from r1014:
 r1139	player_choose_idle_clip	src/player_choose_idle_clip.c	254	1072	244	yes	(retry from r1016: 2 words, the count test and the flag's zero init swapped)
 r1140	vermin_state_orbit	src/vermin_state_orbit.c	284	1140	0	yes	(retry from r1034: 10 words, the owner load folded onto the actor base and the first matrix row's load order)
 r1141	creature_reaction_update	src/creature_reaction_update.c	359	1456	0	yes	(retry from r1062: 4 words, the final x/y position copy order)
+r1142	creature_chase_check	src/creature_chase_check.c	359	1440	0	yes	(retry from r1061: 1 word, a bne for the original's bnel at +0x568)
