@@ -1,43 +1,72 @@
-/* sound_occlusion_update 0x15de38: every occlusion_interval updates asks the tester whether the voice is hidden,
+/* sound_occlusion_update 0x15de38: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * fade length is read for occlusion_left as a two-byte record, whose HImode load has no alias set and so stays
+ * above the bits_88 store as the original's does, where a plain unsigned short load gets the short alias set,
+ * passes that store and comes out four words later; and the bits_88 words are one 64-bit value, with a nudge
+ * keeping the set bits in $2).
+ * Every occlusion_interval updates asks the tester whether the voice is hidden,
  * and starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a
  * state-4 voice fades, any other jumps; steps the fade one tick; counts the update. */
+#include "rlh.h"
+
+/* The occlusion tester the voice is tested with, reached gp-relative here (verified: lw -29804(gp)). */
+OWN(0x40fb04, int (*sound_occlusion_test)(RwV3d *, RwV3d *, float *));
+
 #include "sound.h"
+
+/* The fade length, read for occlusion_left as a two-byte record: the original's load is one HImode
+ * load with no alias set, so it cannot pass the bits_88 store and stays above the other stores
+ * (verified: a plain unsigned short load gets the short alias set, passes that store and comes out
+ * four words later). The two bytes are the same value. */
+typedef struct { unsigned short ticks; } FadeRecord;
 
 void sound_occlusion_update(SoundVoice *v)
 {
     unsigned int count;
     float target;
-    unsigned int bits;
+    register long long bits asm("$2");   /* nudge: the original keeps the set bits in $2 (verified) */
+    long long old;
+    unsigned short flags;
 
     if (v == 0)
         return;
-    count = v->update_count;
     if ((sound_system.flags >> 8) & 1) {
-        float gain = 0.0f;
+        float gain;
+        SoundSystem *ss = &sound_system;
 
-        if (count % sound_system.occlusion_interval == 0) {
+        count = v->update_count;
+        if ((count % ss->occlusion_interval) == 0) {
+            gain = 0.0f;
             if (sound_occlusion_test(&sound_listener_position, &v->position, &gain)) {
                 if (v->state != 4) {
-                    v->bits_88 |= 0x200;
+                    *((long long *) (&v->bits_88)) |= 0x200;
                     v->occlusion_gain = gain;
                     goto fade_step;
                 }
-                if ((v->bits_88 >> 9) & 1)
+                old = *((long long *) (&v->bits_88));
+                if (((int) (old >> 9)) & 1) {
                     goto fade_step;
-                bits = v->bits_88 | 0x200;
+                }
+                flags = v->flags;
+                asm volatile("" : : : "memory");   /* nudge: read v->flags before the bit test, as the original does */
+                bits = old | 0x200;
                 target = gain;
             } else {
-                if (((v->bits_88 >> 9) & 1) != 1)
+                old = *((long long *) (&v->bits_88));
+                if (((unsigned) (((int) (old >> 9)) & 1)) != 1) {
                     goto fade_step;
-                bits = v->bits_88 & ~0x200;
+                }
+                flags = v->flags;
+                asm volatile("" : : : "memory");   /* nudge: read v->flags before the bit test, as the original does */
+                bits = old & (~0x200);
+                asm volatile("" : : : "memory");   /* nudge: keep the flags read above this arm's constant (verified) */
                 target = 1.0f;
             }
-            v->flags |= 0x8000;
-            v->bits_88 = bits;
-            v->occlusion_from = v->occlusion_gain;
-            v->occlusion_total = sound_system.occlusion_fade;
+            v->flags = flags | 0x8000;
+            *((long long *) (&v->bits_88)) = bits;
+            v->occlusion_total = ss->occlusion_fade;
+            *(FadeRecord *) &v->occlusion_left = *(FadeRecord *) &ss->occlusion_fade;
             v->occlusion_to = target;
-            v->occlusion_left = sound_system.occlusion_fade;
+            v->occlusion_from = v->occlusion_gain;
         }
     }
 fade_step:
@@ -50,10 +79,10 @@ fade_step:
             v->flags &= 0x7fff;
             t = 0.0f;
         } else {
-            t = (float)v->occlusion_left / (float)(short)v->occlusion_total;
+            t = ((float) v->occlusion_left) / ((float) ((short) v->occlusion_total));
         }
-        v->occlusion_gain = v->occlusion_from * t + v->occlusion_to * (1.0f - t);
         v->occlusion_left = left - sound_system.tick;
+        v->occlusion_gain = (v->occlusion_from * t) + (v->occlusion_to * (1.0f - t));
     }
     v->update_count = count + 1;
 }
