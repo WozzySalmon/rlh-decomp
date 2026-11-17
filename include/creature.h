@@ -409,7 +409,7 @@ typedef struct SegmentQuery {
     int done;                    /* +0x6c (verified) */
     char unknown_70[0x10];       /* +0x70 the grid walk's state (inferred) */
 } SegmentQuery;
-void segment_query_init(SegmentQuery *query, RwV3d *from, RwV3d *to);
+SegmentQuery *segment_query_init(SegmentQuery *query, RwV3d *from, RwV3d *to);
 void segment_query_set_categories(SegmentQuery *query, int categories);
 void segment_query_set_ignore(SegmentQuery *query, void *actor);
 void *actor_segment_iterate(SegmentQuery *query);
