@@ -2133,3 +2133,4 @@ r1726	water_init	src/water_init.c	56	0	0		(unreached; retry from r1710: 56 words
 r1727	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	26	0	0		(retry from r1647: best.c (26 words), thirtieth round)
 r1728	card_delete_save_dir	src/card_delete_save_dir.c	10	0	0		(unreached; retry from r1717: 10 words in src, thirtieth round)
 r1729	inventory_list_rows	src/inventory_list_rows.c	31	0	0		(retry from r1446: best31.c (31 words), thirtieth round)
+r1730	bolt_instance_setup	src/bolt_instance_setup.c	10	0	0		(retry from r1719: best10.c (10 words), thirtieth round)
