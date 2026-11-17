@@ -1,4 +1,4 @@
-/* memcard_ascii_to_sjis 0x1597e8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 59 words, original 59; ours schedules the symbol table's lui one slot after subu c - bias, the original before it: the same instructions, order only).
+/* memcard_ascii_to_sjis 0x1597e8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the table address is in a local with an empty asm after it, which keeps the post-reload scheduler from hoisting c - bias above the table's lui).
  * Maps one ASCII character to its Shift-JIS full-width code, 0 when it has none (verified: disassembly). The
  * punctuation groups (0x20-0x2f, 0x3a-0x40, 0x5b-0x60, 0x7b-0x7e) are looked up in memcard_sjis_symbols by their
  * running index; digits, upper and lower case are a range base plus the offset in the group (memcard_sjis_ranges).
@@ -39,8 +39,15 @@ unsigned short memcard_ascii_to_sjis(unsigned char ch)
     if (offset) {
         register int bias asm("$2");     /* the original's v0 */
 
+        SjisSymbol *p;
+
         bias = offset + 31;
-        return memcard_sjis_symbols[c - bias].sjis;
+        /* The address in a local with an empty asm after it: the post-reload scheduler otherwise hoists
+         * `c - bias` above the table's lui (the same instructions in the original's order); the asm writes
+         * no instruction (batch 161: 2 words to 0). */
+        p = &memcard_sjis_symbols[c - bias];
+        __asm__ volatile ("");
+        return p->sjis;
     }
     return memcard_sjis_ranges[kind].first + c - memcard_sjis_ranges[kind].ascii;
 }

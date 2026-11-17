@@ -1,6 +1,4 @@
-/* egg_spawner_launch 0x12de40: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 103 words, original 103;
- * only the message word's 18: the original materialises it in a2, ours in v0; the flag registers now match (the
- * original ORs the flags in a1 with the constant in a0))
+/* egg_spawner_launch 0x12de40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the message word is written as a pointer store, whose alias set keeps the constant's definition out of the flag stores' schedule, so the allocator gives it a2).
  * Launches an egg from an egg spawner into a launch slot (verified: disassembly; roles inferred). Makes the actor
  * the spawner's declaration (data +0x1c) describes, at the spawner's joint 2 (or its position / its attachment's),
  * with the spawner's matrix; starts clip 20 (play once), remembers it in the spawner's data (+0x24), hides it and
@@ -55,7 +53,11 @@ int egg_spawner_launch(Actor *spawner, int slot)
     *(Actor **)(d + 0x24) = egg;
     egg->flags2 = flags2;
     egg->flags = flags;
-    message[3] = 18;
+    /* Written as a pointer store, as the original's schedule shows: an int store shares the alias set of the two
+     * flag stores, which lets the scheduler put the constant's definition between them, and the allocator then
+     * keeps it in v0; with the pointer type's own alias set the definition stays before both flag stores, and the
+     * constant lands in a2 as the original has it (verified: the compiler's local-alloc dump, 118 in 6). */
+    *(void **)&message[3] = (void *)18;
     actor_send_message(egg, 0, MSG_CHANGE_STATE, (int)message, 0);
     egg_launch_table[slot] = egg;
     return 1;
