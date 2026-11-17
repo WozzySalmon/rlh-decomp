@@ -1,15 +1,14 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 319 words differ, ours 359 words, original 374; the mode-0 negated-vector block and the spin block's matrix copies are scheduled in another order, and the register choice differs with them: the original stores each negated component to the pos slot and reads it back through the slot (it reloads pos.z after the store) and copies c's rows to the actor one member at a time interleaved with its loads, while ours keeps twelve values live in registers; ours keeps 1.0f in f21 (a second saved float, so the frame is 336) where the original rematerialises it in each spin arm and saves s5, the pointer to actor->right, instead).
- * The mode-0 pos slot is written and read through a pointer, as the original does: it keeps the slot's address in a
- * register and reloads the z it just stored (verified from its words).
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 219 words differ, ours 374 words, original 374;
+ * the mode-0 negated-vector store and reload order, the colour-fade byte load order, the spin b-matrix constants
+ * and the c-to-actor copy schedule still differ).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
  * scale; deletes it once its age passes the duration, and adds 1/30 to the age (verified from the words; roles
  * inferred). The original's frame (verified from the words: its 352-byte frame, the addresses its calls take and
  * the reloads from sp+48): one matrix `a` at sp+0 holds the camera axes in its three rows and the negated
- * temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; ours lays
- * them out the same way, but its frame is 336: it saves f21 (1.0f, which the original rematerialises) and not s5
- * (the original's pointer to actor->right). */
+ * temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; this version
+ * has that frame, saving s0-s5, ra and f20, and materialises the b-matrix constants after RwMatrixUpdate. */
 #include "special_fx.h"
 #include "camera.h"
 #include "joint_pose.h"
@@ -38,45 +37,45 @@ void special_fx_update(Actor *actor)
         ACTOR_FIELD(actor, float, 0x2ac) = colours[0];
     }
     switch (d->mode) {
-    case 0:
+    case 0: {
+        RwV3d *r, *u, *f, *p;
+
         camera_forward_vector(&a.right, &game_camera);
         camera_up_vector(&a.up, &game_camera);
         camera_right_vector(&a.at, &game_camera);
-        {
-            RwV3d *p = &a.pos;
-
-            p->x = -a.at.x;
-            actor->right.x = p->x;
-            p->y = -a.at.y;
-            actor->right.y = p->y;
-            p->z = -a.at.z;
-            actor->right.z = p->z;
-        }
-        actor->up.x = a.up.x;
-        actor->up.y = a.up.y;
-        actor->up.z = a.up.z;
-        {
-            RwV3d *p = &a.pos;
-
-            p->x = -a.right.x;
-            actor->forward.x = p->x;
-            p->y = -a.right.y;
-            actor->forward.y = p->y;
-            p->z = -a.right.z;
-            actor->forward.z = p->z;
-        }
+        r = &actor->right;
+        u = &actor->up;
+        f = &actor->forward;
+        p = &a.pos;
+        p->x = -a.at.x;
+        r->x = p->x;
+        p->y = -a.at.y;
+        r->y = p->y;
+        p->z = -a.at.z;
+        r->z = p->z;
+        u->x = a.up.x;
+        u->y = a.up.y;
+        u->z = a.up.z;
+        p->x = -a.right.x;
+        f->x = p->x;
+        p->y = -a.right.y;
+        f->y = p->y;
+        p->z = -a.right.z;
+        f->z = p->z;
         break;
+    }
     case 1: {
         Actor *source = d->source;
-        RwV3d *p;
+        RwV3d *p, *q;
 
         if (source->attach)
             p = actor_target_position(source->attach);
         else
             p = &source->pos;
-        actor->pos.x = p->x;
-        actor->pos.y = p->y;
-        actor->pos.z = p->z;
+        q = &actor->pos;
+        q->x = p->x;
+        q->y = p->y;
+        q->z = p->z;
         break;
     }
     }
@@ -98,57 +97,74 @@ void special_fx_update(Actor *actor)
             a = (int)(t * cc[11] + s * cc[15]);
             r = (int)(t * cc[8] + s * cc[12]);
             ACTOR_FIELD(actor, int, 0x2a8) =
-                ((r & 0xff) + (a << 24)) + (((b & 0xff) << 16) + ((g & 0xff) << 8));
+                (r & 0xff) + ((g & 0xff) << 8) + ((b & 0xff) << 16) + (a << 24);
         }
     }
     if (spin) {
         if (spin[0] != 0.0f || spin[1] != 0.0f || spin[2] != 0.0f) {
-            frame_copy_matrix(&a, &actor->right);
+            RwV3d *r, *u, *f, *p;
+            float zero;
+
+            r = &actor->right;
+            frame_copy_matrix(&a, r);
             pos = a.pos;
             a.pos.x = 0.0f;
             a.pos.y = 0.0f;
             a.pos.z = 0.0f;
             RwMatrixUpdate(&a);
-            b.at.z = 1.0f;
-            b.up.y = 1.0f;
-            b.right.x = 1.0f;
-            b.up.x = 0.0f;
-            b.right.z = 0.0f;
-            b.right.y = 0.0f;
-            b.at.y = 0.0f;
-            b.at.x = 0.0f;
-            b.up.z = 0.0f;
-            b.pos.z = 0.0f;
-            b.pos.y = 0.0f;
-            b.pos.x = 0.0f;
-            b.flags |= 0x20003;
-            if (spin[0] != 0.0f) {
+            {
+                /* nudge: f2/f0 are the constant registers in this block */
+                register float one asm("$f2") = 1.0f;
+                register float zinit asm("$f0") = 0.0f;
+
+                /* nudge: materialise the constants here, not across the calls */
+                asm("" : "=f"(one) : "0"(one));
+                asm("" : "=f"(zinit) : "0"(zinit));
+                b.at.z = one;
+                b.up.y = one;
+                b.right.x = one;
+                b.up.x = zinit;
+                b.right.z = zinit;
+                b.right.y = zinit;
+                b.at.y = zinit;
+                b.at.x = zinit;
+                b.up.z = zinit;
+                b.pos.z = zinit;
+                b.pos.y = zinit;
+                b.pos.x = zinit;
+                b.flags |= 0x20003;
+                zero = zinit;
+            }
+            if (spin[0] != zero) {
                 axis.x = 1.0f; axis.y = 0.0f; axis.z = 0.0f;
                 RwMatrixRotate(&b, &axis, spin[0] * (1.0f / 30.0f), 2);
             }
-            if (spin[1] != 0.0f) {
+            if (spin[1] != zero) {
                 axis.x = 0.0f; axis.y = 1.0f; axis.z = 0.0f;
                 RwMatrixRotate(&b, &axis, spin[1] * (1.0f / 30.0f), 2);
             }
-            if (spin[2] != 0.0f) {
+            if (spin[2] != zero) {
                 axis.x = 0.0f; axis.y = 0.0f; axis.z = 1.0f;
                 RwMatrixRotate(&b, &axis, spin[2] * (1.0f / 30.0f), 2);
             }
             RwMatrixMultiply(&c, &a, &b);
             c.pos = pos;
             RwMatrixUpdate(&c);
-            actor->right.x = c.right.x;
-            actor->right.y = c.right.y;
-            actor->right.z = c.right.z;
-            actor->up.x = c.up.x;
-            actor->up.y = c.up.y;
-            actor->up.z = c.up.z;
-            actor->forward.x = c.at.x;
-            actor->forward.y = c.at.y;
-            actor->forward.z = c.at.z;
-            actor->pos.x = c.pos.x;
-            actor->pos.y = c.pos.y;
-            actor->pos.z = c.pos.z;
+            r->x = c.right.x;
+            r->y = c.right.y;
+            r->z = c.right.z;
+            u = &actor->up;
+            u->x = c.up.x;
+            u->y = c.up.y;
+            u->z = c.up.z;
+            f = &actor->forward;
+            f->x = c.at.x;
+            f->y = c.at.y;
+            f->z = c.at.z;
+            p = &actor->pos;
+            p->x = c.pos.x;
+            p->y = c.pos.y;
+            p->z = c.pos.z;
         }
         if (spin[3] != 0.0f)
             actor->model_scale = actor->model_scale + spin[3] * (1.0f / 30.0f);
