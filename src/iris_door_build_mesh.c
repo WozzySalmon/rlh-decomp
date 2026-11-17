@@ -1,9 +1,13 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 391 words, original
- * 391; ours keeps the ring counter in t6 and the point counter in t5, the original the reverse; the frame ring's
- * counter, its index block and the tail's copy loops then follow in other registers (the copy bound in t3 where
- * the original has t4, the index in t1 where the original has t5, faces*2 in a1 where the original has a2), and at
- * the clump call ours fills the delay slot with the textures argument (54) where the original masks the colour
- * word there).
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 391 words, original
+ * 391, first at +0xc0; left: the loop entry's four-word rotation at +0xc0 (ours emits `at = deform` before the
+ * point loop's init, the original after it), the tail's registers (ours keeps the copy index in a2 and the
+ * indices base in t0, the original the index in t5 and both bases in a2; the original also gives the first tail
+ * loop's bound its own copy in t4 where ours reuses t3, 4 words), and the clump call's argument order (ours puts
+ * 54 in the jal's delay slot and the colour's mask before it, the original the reverse, 6 words). The counters
+ * and the outer loop's increment land as the original's because of the one asm on `ring` before the tail loops
+ * (nudge, below): global-alloc ranks a value by floor_log2(refs) * refs / live_length, and the ten references it
+ * adds carry ring past the point counter, so ring takes t5 and point t6. Before that the file was 49 words off,
+ * with ring t6 and point t5 and that swap carried through the frame ring and the tail's copy loops.)
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
@@ -13,7 +17,10 @@
  * the words). The ring loop's blade is reached as deform + point * 16 with the fields at +0x20..+0x28, the form the
  * original's single pointer and 32/36/40 offsets show (verified from the words); the record's radius is read where it
  * is used rather than cached, in the five-ring loop (the original loads deform + 0 three times per vertex there,
- * verified) and cached once in the frame ring's block, as the original's four preheader loads show. The third argument is
+ * verified) and cached once in the frame ring's block, as the original's four preheader loads show. The frame ring's
+ * counter is the same `point` variable as the inner loop's (inferred: the original's frame-ring counter is in t6,
+ * the point counter's register, and it gives the original's words for every use; the value it holds there, 0..29,
+ * and the 30 it ends on are the ones the old local `i` held). The third argument is
  * truncated to a byte (the original's `andi` on it, verified); the header still declares it int. */
 #include "iris_door.h"
 #include "maths.h"
@@ -107,8 +114,8 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         register int region asm("$10"); /* nudge: the original keeps the sector in t2 */
         region = 0;
 
-        for (i = 0; i < 30; i++) {
-            float angle = i * turn;
+        for (point = 0; point < 30; point++) {
+            float angle = point * turn;
             int step = (int)(angle * 2048.0f / 6.2831855f);
             float y;
             float z;
@@ -164,7 +171,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
                 int next;
                 int next_prev;
 
-                if (i < 29) {
+                if (point < 29) {
                     next = vertex + 1;
                     next_prev = vertex - 29;
                 } else {
@@ -181,6 +188,11 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             vertex++;
         }
     }
+    /* nudge: ten input operands naming `ring`, which emits no instruction; they raise ring's allocator priority
+     * (floor_log2(refs) * refs / live_length) past the point counter's, so global-alloc gives ring t5 and point t6
+     * as the original's code has them (16 words). Nothing is read or written. */
+    asm volatile("" : : "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring),
+                 "r"(ring), "r"(ring));
     faces = vertex;
     for (i = 0; i < faces; i++) {
         vertices[(faces + i) * 4] = vertices[i * 4];
