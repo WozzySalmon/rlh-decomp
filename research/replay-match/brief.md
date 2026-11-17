@@ -127,6 +127,10 @@ Check these first; each was rediscovered in many batches:
   Pass the helper the field's own address (`copy(&actor->right, &m.right)`), not a pointer variable that holds
   it: through a variable the scheduler moves one row's loads past another row's stores (r1042 prop_update:
   43 to MATCH on this alone).
+- A `bnel`/`beql` whose delay slot holds the first instruction of the taken arm: write that statement as the
+  first line of the arm, not before the test. Loaded before the branch, it fills a plain delay slot and the
+  branch stays `bne` (r1138 actor_body_shape: 1 word to MATCH). An empty `asm volatile` between a statement and
+  the branch after it keeps that statement out of the branch's delay slot.
 - A `switch` with a jump table: EE GCC 2.9 lays the case bodies out in source order, so read the table's
   targets, sort the cases by target address, and write the cases in that order (bodies unchanged). In
   player_message (r862) that one rewrite was worth 450 words.
