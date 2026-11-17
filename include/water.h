@@ -137,7 +137,7 @@ float RwV3dLength(RwV3d *v);                                           /* 0x23f4
 void collision_sheet_walls(Body *b);                                   /* 0x1a60d8 */
 
 void water_contact(Actor *water, Actor *other);                       /* 0x1e5f88 */
-void body_offset_position(RwV3d *out, Actor *actor);                   /* 0x194198 */
+RwV3d *body_offset_position(RwV3d *out, Actor *actor);
 void actor_move_body(Actor *actor, RwV3d *to);                         /* 0x1941e0 */
 
 /* water_surface_rebuild / water_ripple_step / water_add_ripple (helper big24) */
