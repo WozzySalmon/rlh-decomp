@@ -2106,3 +2106,4 @@ r1699	iris_door_build_mesh	src/iris_door_build_mesh.c	49	0	0		(unreached; retry 
 r1700	level_world_load	src/level_world_load.c	99	0	0		(unreached; retry from r1540: 99 words in src, thirtieth round)
 r1701	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	122	0	0		(unreached; retry from r1536: 122 words in src, thirtieth round)
 r1702	formation_slot_position	src/formation_slot_position.c	128	0	0		(unreached; retry from r1534: 128 words in src, thirtieth round)
+r1703	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	306	0	0		(unreached; retry from r1679: 306 words in src, thirtieth round)
