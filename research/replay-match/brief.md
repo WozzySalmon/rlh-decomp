@@ -293,6 +293,8 @@ Check these first; each was rediscovered in many batches:
 
 - **Volatile reads and writes keep a copy's load, load, store, store order** (r1669 swarm_orbit, 12 to MATCH): the first scheduler hoists each component's load above the store before it, and that order sets local-alloc's registers. Reading and writing every copied field through `*(volatile float *)&...` keeps the source order (a dependence holds between two volatile accesses), with the same fields and values; write each row as two loads into locals, their two stores, then the z pair. A `"memory"` fence there gave the same order but also held the epilogue's restores back (27 words).
 
+- **At equal priority the first scheduler sorts by register weight, then by source position** (r1681 explosion_puff_cloud_start, read with gdb at `rank_for_schedule`): a store whose value's register dies there frees a register, so stores of `zero` and of values still live elsewhere weigh differently (there the `sw zero` stores weighed 1 and the rate stores 0, so the rates always went first); the second scheduler ignores weight and keeps the first's order. To move a store, change whether its value is still live after it (a later real use), not its priority. Tied asms on a memory slot or a float are deleted before the first scheduler and add no dependent; `asm volatile` adds one but fences everything.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
