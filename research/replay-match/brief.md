@@ -187,6 +187,13 @@ Check these first; each was rediscovered in many batches:
   or float field where our header says `int`. Test with a cast of that one read (`*(enum e *)&p->f`,
   `*(void **)&p->f`) in scratch, then propose the header change (r1387 tweaker_set_creature_stat: 2 words to
   MATCH with `TweakerCommand.type` as an enum).
+- Two independent instructions in swapped order (a scheduler tie): the scheduler takes the one with the longer chain
+  after it, then the one earlier in the source. An empty tied asm on a value, `asm("" : "=&r"(x) : "0"(x));` (or
+  `"=&f"`/`"0"` for a float), emits nothing but adds one step to that value's chain, so it raises the priority of the
+  instruction that makes x by one; two in a row raise it by two. Put them on the value the original makes first
+  (r1389 decal_draw: 4 words to MATCH this way; `-fsched-verbose-5` on a scratch build prints each instruction's
+  priority). Between two stores of equal priority, the scheduler prefers the one whose stored register is not used
+  again (r1394).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
