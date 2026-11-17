@@ -1,8 +1,4 @@
-/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 102 words differ, ours 120 words, original 127; the
- * read's arm order and its branch-likely store now match, and the scan loop is guarded as the original's is; left:
- * the original keeps i * 40 in a mult with 40 reloaded each pass and does not strength-reduce the save-record
- * pointer or hoist the game-state table, it stores the status field through a base of card + 0x8fc rather than
- * 0x8f4 + 8, and it has a second copy of the loop increment on the "already status 3" path).
+/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 120 words, original 127; what still differs is loop-invariant motion and register choice: the original loads the constant 3 and builds the game-state table's address inside the scan loop where this compiler hoists both into the preheader, its loop increment and the status-3 store appear twice (on the good-file path and the two failure paths) where ours emits one, and the left count is in s4 there and s6 here).
  *
  * Scans port 0's saves: sets the saved progress to 2, deletes the entries marked bad when there are any, asks the vtable how many saves there are,
  * then for each one that is not already status 3 opens its header file, reads the 40 bytes into a stack CardSaveHeader and, when all 40 arrive,
@@ -23,19 +19,23 @@ int card_scan(CardObject *card)
 
     card->saved_progress = 2;
     do {
-        left = tries - 1;
         if (card->corrupt_count[0] > 0)
             card_delete_marked_entries(card, 0);
         total = card->vtable->count.fn((char *)card + card->vtable->count.adjust, 0);
         if (total > 0) {
-            left = tries - 1;            /* computed twice: the original has an addiu at +084 and another at +090 */
+            left = tries - 1;
+            i = 0;
+            left = tries - 1;
             for (i = 0; i < total; i++) {
                 char *name;
                 int *status;
 
                 header.size = -1;
                 name = card_dir_entry_name(card, i, 0);
-                status = &card->saves[0][i].status;
+                /* the record array seen as ints: one CardSaveInfo is 10 ints (0x28 bytes) and status is its
+                   first field at +8, so save i's status is the base below plus i * 10 (verified: the original's
+                   mult of i by 40 and its base of card + 0x8fc) */
+                status = &card->saves[0][0].status + i * 10;
                 if (*status != 3) {
                     if (card_open_file(card, name, name, 1, 0) < 0) {
                         *status = 3;
