@@ -1822,3 +1822,4 @@ r1415	shield_flash_animate	src/shield_flash_animate.c	100	404	0		(near miss, ret
 r1416	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	776	0		(near miss, retry from r1296: 51 words at best, seventh round)
 r1417	anim_find_frame_cb	src/anim_find_frame_cb.c	125	508	0		(near miss, retry from r1348: 55 words at best, seventh round)
 r1418	overlay_write_vu_constants	src/overlay_write_vu_constants.c	153	620	0		(near miss, retry from r1354: 60 words at best, seventh round)
+r1419	shield_flash	src/shield_flash.c	67	272	0	yes	(near miss, retry from r1223: 10 words at best, seventh round)
