@@ -2139,3 +2139,4 @@ r1732	ammo_message	src/ammo_message.c	13	0	0		(retry from r1643: best.c (13 word
 r1733	stream_channel_alloc	src/stream_channel_alloc.c	31	0	0		(retry from r1448: 31 words at best, thirtieth round)
 r1734	actor_matrix_look_along	src/actor_matrix_look_along.c	39	0	0		(retry from r1447: best_39.c (39 words), thirtieth round)
 r1735	flash_quad_draw	src/flash_quad_draw.c	36	0	0		(retry from r1564: best.c (36 words), thirtieth round)
+r1736	shield_flash_animate	src/shield_flash_animate.c	43	0	0		(retry from r1613: best.c (43 words), thirtieth round)
