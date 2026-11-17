@@ -1,4 +1,4 @@
-/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 183 words differ, ours 252 words, original 250; the two extra loads the cur/origin store order costs, the stack slots (the length helper's temporary at 112, pull 128, the matrix 144; ours 192, 112, 128), the side-axis copy's grouping and f2/f3).
+/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 250 words, original 250; the post reload scheduler puts the epilogue restores four slots early inside the last three matrix row copies, and the up and right rows trade f0 and f2).
  * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"
@@ -9,7 +9,9 @@
 void swarm_orbit(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
-    RwV3d cur, origin, hive, axis, side, off, dv, pull;
+    RwV3d cur, origin, hive, axis, side, off, dv;
+    RwV3d dvq __attribute__((aligned(16)));   /* the original's VU0 length copy, between dv and pull */
+    RwV3d pull;
     RwV3d *p;
     RwV3d *rgt, *fwd;
     RwMatrix mat;
@@ -20,31 +22,32 @@ void swarm_orbit(Actor *actor)
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     cur.x = p->x;
     cur.y = p->y;
-    origin.x = p->x;
-    origin.y = p->y;
-    origin.z = p->z;
     cur.z = p->z;
+    origin.x = cur.x;
+    origin.y = cur.y;
+    origin.z = cur.z;
     owner = *(Actor **)(d + 0x24);
     p = owner->attach ? actor_target_position(owner->attach) : &owner->pos;
     hive.x = p->x;
     hive.y = p->y;
     hive.z = p->z;
-    hive.y = p->y + *(float *)(d + 0x34);
+    hive.y += *(float *)(d + 0x34);
     a = *(float *)(d + 0x38);
     if (a < *(float *)(d + 0x34) * 3.0f)
         lo = hive.y - a * 0.25f;
     else
         lo = hive.y - *(float *)(d + 0x34) * 0.75f;
     hi = hive.y + a * 0.25f;
-    fwd = &actor->forward;
     if (actor->attach) {
         RwMatrix *am = path_point_position(actor->attach);
 
+        fwd = &actor->forward;
         axis.x = am->at.x;
         p = &am->at;
         axis.y = p->y;
         axis.z = p->z;
     } else {
+        fwd = &actor->forward;
         axis.x = fwd->x;
         axis.y = fwd->y;
         axis.z = fwd->z;
@@ -53,7 +56,8 @@ void swarm_orbit(Actor *actor)
     if (actor->attach) {
         RwMatrix *am = path_point_position(actor->attach);
 
-        side.z = -am->right.z; side.x = -am->right.x; side.y = -am->right.y;
+        float tx = -am->right.x, ty = -am->right.y, tz = -am->right.z;
+        side.x = tx; side.y = ty; side.z = tz;
     } else {
         side.x = -rgt->x; side.y = -rgt->y; side.z = -rgt->z;
     }
@@ -65,13 +69,31 @@ void swarm_orbit(Actor *actor)
     dv.x = cur.x - hive.x;
     dv.y = cur.y - hive.y;
     dv.z = cur.z - hive.z;
-    len = boss_vu0_vec3_length(&dv);
+    {
+        RwV3d *q = &dvq;
+        int t;
+
+        q->x = dv.x; q->y = dv.y; q->z = dv.z;
+        __asm__ __volatile__(
+            "lqc2 $vf5, 0(%1)\n\t"
+            "vmul.xyz $vf4, $vf5, $vf5\n\t"
+            "vaddy.x $vf4, $vf4, $vf4\n\t"
+            "vaddz.x $vf4, $vf4, $vf4\n\t"
+            "vsqrt Q, $vf4x\n\t"
+            "vwaitq\n\t"
+            "cfc2 %1, $vi22\n\t"
+            "mtc1 %1, %0"
+            : "=f"(len), "=r"(t) : "1"(q) : "memory");
+    }
     if (a < len) {
         k = a / len;
         pull.x = k * dv.x; pull.y = k * dv.y; pull.z = k * dv.z;
+        dvq.x = hive.x + pull.x;
+        dvq.y = hive.y + pull.y;
+        dvq.z = hive.z + pull.z;
+        cur.z = hive.z + pull.z;
         cur.x = hive.x + pull.x;
         cur.y = hive.y + pull.y;
-        cur.z = hive.z + pull.z;
     }
     if (cur.y < lo)
         cur.y = lo;
@@ -89,10 +111,36 @@ void swarm_orbit(Actor *actor)
         axis.z = dz / l;
     }
     matrix_from_direction(&mat, &axis);
-    p = &actor->right;
-    p->x = mat.right.x; p->y = mat.right.y; p->z = mat.right.z;
+    fwd = &actor->forward;
     p = &actor->up;
-    p->x = mat.up.x; p->y = mat.up.y; p->z = mat.up.z;
-    p = &actor->forward;
-    p->x = mat.at.x; p->y = mat.at.y; p->z = mat.at.z;
+    rgt = &actor->right;
+    {
+        register float rx asm("$f0");   /* nudge: the original's right row x is f0 */
+        register float ry asm("$f1");   /* nudge: the original's right row y is f1 */
+
+        rx = mat.right.x; ry = mat.right.y;
+        rgt->x = rx; rgt->y = ry;
+        rgt->z = mat.right.z;
+    }
+    {
+        register float ux asm("$f1");   /* nudge: the original's up row x is f1 */
+        register float uy asm("$f2");   /* nudge: the original's up row y is f2 */
+
+        register float uz asm("$f0");   /* nudge: the original up row z is f0 */
+        ux = mat.up.x;
+        uz = mat.up.z;
+        p->z = uz;
+        uy = mat.up.y;
+        p->x = ux;
+        p->y = uy;
+    }
+    {
+        register float fx asm("$f1");   /* nudge: the original forward row x is f1 */
+        register float fy asm("$f2");   /* nudge: the original forward row y is f2 */
+        register float fz asm("$f0");   /* nudge: the original forward row z is f0 */
+
+        fx = mat.at.x; fy = mat.at.y;
+        fwd->x = fx; fwd->y = fy;
+        fz = mat.at.z; fwd->z = fz;
+    }
 }
