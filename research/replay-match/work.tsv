@@ -1824,3 +1824,4 @@ r1417	anim_find_frame_cb	src/anim_find_frame_cb.c	125	508	0		(near miss, retry f
 r1418	overlay_write_vu_constants	src/overlay_write_vu_constants.c	153	620	0		(near miss, retry from r1354: 60 words at best, seventh round)
 r1419	shield_flash	src/shield_flash.c	67	272	0	yes	(near miss, retry from r1223: 10 words at best, seventh round)
 r1420	npc_remote_input	src/npc_remote_input.c	209	868	0	yes	(near miss, retry from r1346: 10 words at best, seventh round)
+r1421	quat_to_matrix	src/quat_to_matrix.c	30	228	0	yes	(near miss, retry from r1313: 14 words at best, seventh round)
