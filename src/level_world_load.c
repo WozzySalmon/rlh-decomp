@@ -1,9 +1,4 @@
-/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 293 words differ, ours 563 words, original 573;
- * the first +0x64 now matches (the bar totals' association and the loads feeding them) and the structure matches
- * throughout (every call, loop and branch is in place), but register numbers differ in places and 10 words are
- * missing: the duplicated 'next = 1' set-up at the model and animation loops' skip paths and the loop-head
- * alignment nops that follow from them, and the 60/30 bar loops' countdown shape (the original clamps the counter
- * with slt/movz); the jump-threaded movie_playing test is not reproduced either).
+/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 155 words differ, ours 573 words, original 573; the two batch loops' 'next = 1' is stored before the loop guard, with a second copy in the first-iteration block, where the original hoists it into the loop's preheader and duplicates it into the skip path, so both loop bodies sit one word out; the rest is register choice (a0/v0 for the record stride, s4/s6, v0/v1 for movie_playing) and the jump-threaded movie_playing read).
  * loading bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
  * loads the texture dictionary, loads the bitmap slots, builds the world sections (then camera_light_setup), loads the
  * model groups and animation clips in batches that fit the stream buffer ("model blocks" and "anim blocks" in the debug
@@ -154,8 +149,12 @@ void level_world_load(const char *name)
         next = 1;
         current = 0;
         for (i = 0; i < level_model_count; i++) {
-            if (i == 0)
+            if (i == 0) {
+                /* nudge: the original sets next here too; without the extra store GCC keeps the
+                   pre-loop store ahead of the loop guard and the loop body comes out a word short */
+                next = 1;
                 model_sizes[current] = 0;
+            }
             if (level_model_records[i].word[3]) {
                 if (first_read) {
                     first_read = 0;
@@ -198,8 +197,12 @@ void level_world_load(const char *name)
         next = 1;
         current = 0;
         for (i = 0; i < level_anim_count; i++) {
-            if (i == 0)
+            if (i == 0) {
+                /* nudge: the original sets next here too; without the extra store GCC keeps the
+                   pre-loop store ahead of the loop guard and the loop body comes out a word short */
+                next = 1;
                 anim_sizes[current] = 0;
+            }
             if (level_anim_records[i].word[3]) {
                 if (first_read) {
                     first_read = 0;
@@ -253,15 +256,24 @@ void level_world_load(const char *name)
         int bar_step = 1;
         int count;
 
+        count = 60;
         remaining = total - step;
-        if (remaining > 60)
-            bar_step = remaining / 60;
-        for (count = 60; count != 0; count--) {
+        if (remaining > count)          /* the original compares against, and divides by, the count register */
+            bar_step = remaining / count;
+        do {                            /* the original's countdown is a decrement, slt and movz clamp */
             step += bar_step;
             loading_progress_draw(step, total);
-        }
-        for (count = 30; count != 0; count--)
+            count--;
+            if (count < 0)
+                count = 0;
+        } while (count != 0);
+        count = 30;
+        do {
             loading_progress_draw(total, total);
+            count--;
+            if (count < 0)
+                count = 0;
+        } while (count != 0);
     }
     debug_printf("WayPoint struct size %d\n", 32);
 }
