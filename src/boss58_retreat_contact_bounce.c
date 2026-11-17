@@ -1,4 +1,9 @@
-/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 107 words differ, ours 174 words, original 182; the four line-operand loads come out in a different order and register set (pinned to the original's f3, f4, f2, f1, the rest of the head now matches); the tail is 8 words short: the original keeps the scaled offsets in the n vector's slot, stores body->pos.y back into in.y before writing it, and reaches the y and z of body->pos and body->slide through address registers, but each of those only reallocated the head).
+/* boss58_retreat_contact_bounce 0x109790: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three matrix rows are copied by a
+ * file-local v3_set inline on the fields' own addresses, creature_jump_land's helper: lwc1/swc1 per component,
+ * the first store folded off the actor base. That lets the scheduler interleave the body load, the two constants
+ * and the bpos/bslide bases between the right row's stores as the original does, where the plain per-field
+ * assignments hoisted m.at.y and delayed m.right.z. No float or pointer pin is needed in the tail; the only nudge
+ * is retreat_length's v0 pin, which the VU0 copy needs).
  * Boss 0x58's contact callback while it retreats (installed at Actor.field_c4 by boss58_enter_retreat): when
  * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
  * reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its
@@ -8,6 +13,38 @@
 #include "creature_update.h"
 #include "body.h"
 
+/* d = *s, one component at a time: the original's copies of a matrix row are lwc1/swc1 pairs, not a struct move
+ * (inferred: the words; the same helper as creature_jump_land's, whose row copies these are word for word). */
+static __inline__ void v3_set(RwV3d *d, RwV3d *s)
+{
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
+/* The VU0 length as this file inlines it: the vector is copied into an aligned float[4] through a pointer pinned
+ * to v0, as the original does (verified: the original's lqc2/vmul/vaddy/vaddz/vsqrt/cfc2 v0 block, r512). */
+static __inline__ float retreat_length(RwV3d *w)
+{
+    float t[4] __attribute__((aligned(16)));
+    register float *pa asm("$2");   /* nudge: the original reaches the copy through v0 */
+    float r;
+
+    pa = t;
+    pa[0] = w->x; pa[1] = w->y; pa[2] = w->z;   /* t[3] is never written */
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%1)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa) : "$2", "memory");
+    return r;
+}
+
 void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
 {
     RwV3d boss_pos;
@@ -15,29 +52,22 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
     RwV3d line;
     RwV3d *p;
     RwV3d *fwd;
-    RwV3d *axis;
+    RwV3d *bpos;
+    RwV3d *bslide;
     Body *body;
     float radius;
     float length;
-    float bx, bz;                     /* the line's operands in named locals: the original loads both of the
-                                       * boss's before both of the other's, which the bare expression does not give */
-    register float ox asm("$f2");     /* nudge: the original's four line operands are f3, f4, f2, f1; these two
-                                       * pins put the loads and the two subtractions in its registers */
-    register float oz asm("$f1");
+    float reach;
 
     p = boss->attach ? actor_target_position(boss->attach) : &boss->pos;
     boss_pos.x = p->x; boss_pos.y = p->y; boss_pos.z = p->z;
     p = other->attach ? actor_target_position(other->attach) : &other->pos;
     other_pos.x = p->x; other_pos.y = p->y; other_pos.z = p->z;
     radius = body_radius(other) + 0.5f;
-    bx = boss_pos.x;
-    bz = boss_pos.z;
-    ox = other_pos.x;
-    oz = other_pos.z;
     line.y = 0.0f;
-    line.x = ox - bx;
-    line.z = oz - bz;
-    length = boss_vu0_vec3_length(&line);
+    line.x = other_pos.x - boss_pos.x;
+    line.z = other_pos.z - boss_pos.z;
+    length = retreat_length(&line);
     if (length < radius) {
         RwV3d forward;
         RwV3d out;
@@ -48,30 +78,37 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
         line.x = line.x / length;
         line.y = line.y / length;
         line.z = line.z / length;
-        fwd = &((Actor *)boss)->forward;
         if (boss->attach) {
+            fwd = &((Actor *)boss)->forward;
             p = (RwV3d *)((char *)path_point_position(boss->attach) + 32);
             forward.x = p->x; forward.y = p->y; forward.z = p->z;
         } else {
+            fwd = &((Actor *)boss)->forward;
             forward.x = fwd->x; forward.y = fwd->y; forward.z = fwd->z;
         }
         in.x = line.x; in.y = line.y; in.z = line.z;
         n.x = forward.x; n.y = forward.y; n.z = forward.z;
         vec3_reflect(&out, &in, &n);
         matrix_from_direction(&m, &out);
-        axis = &((Actor *)boss)->right;
-        axis->x = m.right.x; axis->y = m.right.y; axis->z = m.right.z;
-        axis = &((Actor *)boss)->up;
-        axis->x = m.up.x; axis->y = m.up.y; axis->z = m.up.z;
-        fwd->x = m.at.x; fwd->y = m.at.y; fwd->z = m.at.z;
+        v3_set(&((Actor *)boss)->right, &m.right);
+        v3_set(&((Actor *)boss)->up, &m.up);
+        ((Actor *)boss)->forward.x = m.at.x;
         body = (Body *)((Actor *)boss)->body;
-        radius = radius + radius;
-        in.x = other_pos.x + radius * out.x;
-        in.y = other_pos.y + radius * out.y;
-        in.z = other_pos.z + radius * out.z;
-        body->pos.x = in.x; body->pos.y = in.y; body->pos.z = in.z;
+        bslide = &body->slide;
+        bpos = &body->pos;
+        fwd->y = m.at.y;
+        fwd->z = m.at.z;
+        reach = radius + radius;
+        n.x = reach * out.x;
+        n.y = reach * out.y;
+        n.z = reach * out.z;
+        in.x = other_pos.x + n.x;
+        in.y = other_pos.y + n.y;
+        in.z = other_pos.z + n.z;
+        in.y = body->pos.y;
+        bpos->x = in.x; bpos->y = in.y; bpos->z = in.z;
         body->slide_count = 10;
         boss->flags |= 0x2000000;
-        body->slide.x = line.x; body->slide.y = line.y; body->slide.z = line.z;
+        bslide->x = line.x; bslide->y = line.y; bslide->z = line.z;
     }
 }
