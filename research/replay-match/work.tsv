@@ -2101,3 +2101,4 @@ r1694	fx_pipeline_node_render	src/fx_pipeline_node_render.c	310	0	0		(unreached;
 r1695	ingame_menu_text_init	src/ingame_menu_text_init.c	263	0	0		(unreached; retry from r724: best255.c, not retried since round 1, thirtieth round)
 r1696	boss5a_update	src/boss5a_update.c	643	0	0		(unreached; retry from r857 (pass 2 batch 158's files), thirtieth round)
 r1697	water_grid_create	src/water_grid_create.c	704	0	0		(unreached; retry from r855: water_grid_create.best.c, not retried since pass 2 batch 158, thirtieth round)
+r1698	door_register_portal	src/door_register_portal.c	4	0	0		(unreached; retry from r1599: best.c, thirtieth round)
