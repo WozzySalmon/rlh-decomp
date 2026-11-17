@@ -1,12 +1,13 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 430 words differ, ours 619 words,
- * original 631; the packet's two float quads, which are mfc1 / pexew / ppacw in the original and four float stores
- * here, the tail's packet cursor in a1 and v1 not a0, and two of the globals the loop hoists the wrong way round:
- * draw_state_a in t2 not t3 and draw_regs_a in t3 not t2).
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 310 words differ, ours 631 words, original 631; the packet's structure and both float quads' mfc1 / pexew / ppacw packs are word for word the original's, but the draw-state pushes put the packet cursor and their temporaries in other registers (the cursor in v0/v1 where the original has a0/v0, the 71/14/20/8 constants the other way round), which carries through the three tails; the two pairs of globals the bone loop hoists are still swapped (draw_state_a t2 not t3, draw_regs_a t3 not t2, draw_mode and draw_word_b the same way round); and the head quad's four stores, the colour quad's lbu/mtc1/cvt interleaving and the bone loop's four lq against its cursor load are in another order).
  * Material callback slot 5 of the effects pipelines' nodes: builds the VU1 packet of one effects-material object (verified from the words, roles inferred).
  * It opens a DMA packet sized for the object (20 quads, and 4 per bone plus 1 when the atomic is skinned: the instance's word at +0x2c is the mesh's own data), then pushes: a cnt tag; a header quad; the colour quad (the material's four colour bytes as floats); three rows of the camera-relative matrix (the atomic's orthonormalised world matrix times the transposed 3x3 of the camera's, its flags word replaced by the material's first word); for a skinned atomic the bone matrices; then the draw state: the alpha flag and draw_state_bits (bit 6), the GS quad with the instance's draw type, the instance's colour bytes scaled to 0-1 (alpha by another factor), its vector scaled to 0-255 and its scale, the clipper-dependent mode quads (as bolt_node_write_draw_params), and one of three tails picked by the instance's word at +0x40; last it refers to the mesh's texture data in the packet when that changed, closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1 does); a zero quad is a plain 128-bit zero store, which this compiler builds with por (verified).
- * The variables the original keeps in s1-s4 are pinned to their registers: with the same declarations the allocator gave data and &m, and &ortho and atomic_ltm, each other's register; the pins changed nothing else that mattered (verified: 470 words differ without them, 469 with).
- * PUSH_FLOATS leaves four float stores here; the original's are one mfc1 / pexew / ppacw quad, which this compiler has no operator for.
+ * The variables the original keeps in s1-s4 are pinned to their registers (data $19, &m $20, &ortho $18, atomic_ltm $17), and the
+ * draw mode to a2 ($6): with the same declarations the allocator gave data and &m, and &ortho and atomic_ltm, each other's register
+ * (verified: 470 words differ without them, 469 with).
+ * The packet's two float quads are the original's mfc1 / pexew / ppacw packs, written as two short asm blocks around the C
+ * scaling (PACK_PAIR1/2: this compiler has no operator for the MMI pack) with the values, the factors and the products pinned
+ * to the original's float registers; the pack at +0x4f8 and the one at +0x590 are word for word the original's (verified).
  */
 #include "renderware.h"
 #include "model_instance.h"
@@ -27,7 +28,13 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 #define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
 #define PUSH_ZERO() do { *((u128 *)dma_cursor)++ = zero; } while (0)
 #define PUSH_QVAL(V) do { *((u128 *)dma_cursor)++ = (V); } while (0)
-#define PUSH_FLOATS(X, Y, Z, W) do { float _x = (X), _y = (Y), _z = (Z), _w = (W); float *_f = (float *)dma_cursor; _f[0] = _x; _f[1] = _y; _f[2] = _z; _f[3] = _w; dma_cursor += 2; } while (0)
+
+/* The float quads of the packet: the original packs four float words into one register with mfc1 / pexew / ppacw,
+ * which this compiler has no operator for (verified: the original's pack at +0x4f8 is mfc1 v0 / mfc1 v1 / pexew /
+ * pexew / mfc1 / mfc1 / ppacw around four mul.s). PACK_PAIR1 takes the values the first pair of mfc1s reads (the
+ * 4th and 2nd of the quad), PACK_PAIR2 the second pair (the 3rd and 1st). */
+#define PACK_PAIR1(W, T, D, B) __asm__ volatile("mfc1 %0, %2\n\tmfc1 %1, %3\n\tpexew %0, %0\n\tpexew %1, %1" : "=&r"(W), "=&r"(T) : "f"(D), "f"(B))
+#define PACK_PAIR2(W, T, C, A) __asm__ volatile("mfc1 %0, %2\n\tmfc1 %1, %3\n\tppacw %0, %0, %1" : "=&r"(W), "=&r"(T) : "f"(C), "f"(A), "0"(W), "1"(T))
 
 /* The record the instance's pointer at +0x30 points at (offsets verified, roles open). */
 typedef struct FxBufferOwner {
@@ -60,8 +67,8 @@ int fx_pipeline_node_render(void *instance_arg)
     RwMatrix *camera_ltm;
     register RwMatrix *atomic_ltm asm("$17");
     int i;
-    unsigned int mode;
-    BoltQuad *src;
+    register unsigned int mode asm("$6");   /* nudge: the original keeps the draw mode in a2 from the colour quad on */
+    register BoltQuad *src asm("$3");   /* nudge: the original's table push source is in v1 */
     unsigned char flags;
     char *shared;
     int ref;
@@ -85,10 +92,10 @@ int fx_pipeline_node_render(void *instance_arg)
     po = &ortho;
     memset(pm, 0, 64);
     data = fx_material_plugin_data(instance->atomic);
-    head.w[0] = 0;
-    head.w[1] = 0;
     head.w[2] = 0x01000101;
     head.w[3] = 0x6c0403cc;
+    head.w[0] = 0;
+    head.w[1] = 0;
     PUSH_QUAD(&head.q);
     atomic_ltm = RwFrameGetLTM(instance->atomic->frame);
     camera_ltm = RwFrameGetLTM(((RwCamera *)render_camera)->frame);
@@ -137,12 +144,55 @@ int fx_pipeline_node_render(void *instance_arg)
     *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
     PUSH_HI(0x6c0103fb01000404ULL);
-    PUSH_FLOATS(((unsigned char *)instance)[0x44] * 0.0039215689f, ((unsigned char *)instance)[0x45] * 0.0039215689f, ((unsigned char *)instance)[0x46] * 0.0039215689f, ((unsigned char *)instance)[0x47] * 0.0019700117f);
+    {
+        /* nudge: the original's colour quad is one mfc1 / pexew / ppacw word, its values in $f0-$f3, its two
+         * factors in $f6/$f7 and its two products in $f5/$f4 (verified against the original's +0x4f8) : without
+         * the pins this compiler puts every product in the register of the value it multiplies. */
+        register float k asm("$f7") = 0.0039215689f;
+        register float ka asm("$f6") = 0.0019700117f;
+        register float va asm("$f3"), vb asm("$f2"), vc asm("$f1"), vd asm("$f0");
+        register float p5 asm("$f5"), p4 asm("$f4");
+        register u128 word asm("$2");
+        register unsigned int pair asm("$3");
+        va = ((unsigned char *)instance)[0x44];
+        vc = ((unsigned char *)instance)[0x46];
+        vb = ((unsigned char *)instance)[0x45];
+        vd = ((unsigned char *)instance)[0x47];
+        __asm__ volatile("" : : "f"(va), "f"(vc), "f"(vb), "f"(vd));   /* nudge: the original reads the four bytes 0x44, 0x46, 0x45, 0x47 */
+        p5 = vd * ka;
+        p4 = vb * k;
+        PACK_PAIR1(word, pair, p5, p4);
+        p4 = va * k;     /* written in this order: the original's second pair of mul.s comes out a then c */
+        p5 = vc * k;
+        PACK_PAIR2(word, pair, p5, p4);
+        *((u128 *)dma_cursor)++ = word;
+    }
     PUSH_HI(0x6c0103fc01000404ULL);
-    data = *(float **)((char *)instance + 0x3c);
-    PUSH_FLOATS(data[0] * 255.00002f, data[1] * 255.00002f, data[2] * 255.00002f, instance->scale);
-    PUSH_HI(0x6c0303fd01000404ULL);
+    {
+        /* nudge: the same quad shape for the vector and scale: values $f0 (scale) - $f3, one factor $f4, the
+         * products $f5 and $f6 (verified against the original's +0x584). The vector pointer is a fresh local: the
+         * original loads it into a caller-saved register (verified: lw v0,60(s5)), not into the plugin data's s3. */
+        float *vec = *(float **)((char *)instance + 0x3c);
+        register float kf asm("$f4") = 255.00002f;
+        register float vx asm("$f2"), vy asm("$f1"), vz asm("$f3"), vd asm("$f0");
+        register float p5 asm("$f5"), p6 asm("$f6");
+        register u128 word asm("$2");
+        register unsigned int pair asm("$3");
+        vx = vec[0];
+        vy = vec[1];
+        vz = vec[2];
+        __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy));   /* nudge: the original loads the three vector words before the scale */
+        vd = instance->scale;
+        __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy), "f"(vd));   /* nudge: and all four before its first mul.s */
+        p5 = vy * kf;
+        PACK_PAIR1(word, pair, vd, p5);
+        p5 = vx * kf;    /* written in this order: the original's mul.s comes out z then x */
+        p6 = vz * kf;
+        PACK_PAIR2(word, pair, p6, p5);
+        *((u128 *)dma_cursor)++ = word;
+    }
     mode = instance->draw_flags & 7;
+    PUSH_HI(0x6c0303fd01000404ULL);
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {

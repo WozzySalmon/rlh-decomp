@@ -1,7 +1,4 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 429 words differ, ours 695 words, original
- * 702; the frame is the original's 640 and the same eleven addresses are the ones hoisted into 380..420(sp); left
- * are the float and integer register allocation of the step and grid-building loops, the original's second 4-byte
- * copy of the panel colour, and the order of its stores into the new actor's right/up/forward rows).
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 419 words differ, ours 693 words, original 702; the frame and the eleven hoisted addresses are the original's and the second index nest now counts its column counter down over a running vertex index as the original's does, but the float and integer register allocation of the six grid steps and of the grid nest is still other, the original copies the 4-byte panel colour twice (through a temporary) and ours once, and the stores into the new actor's right/up/forward rows are in another order).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
@@ -35,6 +32,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     int nearest[8];                    /* the vertex number of the nearest vertex to each corner */
     float best[8] = { 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f };   /* squared distance of the nearest vertex to each corner */
     RwV3d p, n;
+    unsigned char colour[4];
     RwV3d corner[8];                   /* the world position of each */
     float minx, miny, minz, maxx, maxy, maxz;   /* the bounding box of the model in world space */
     void *geometry, *new_geometry;
@@ -48,7 +46,6 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     short *indices;
     PanelUv *new_uvs;
     int index_count;
-    unsigned char colour[4];
     void *clump;
     RwV3d normal0, normal1;
     RwV3d section_point;
@@ -160,9 +157,12 @@ void broken_door_make_panel(Actor *actor, Actor *door)
             indices[index_count++] = i + PANEL_COLUMNS;
         }
     }
+    /* The original counts this nest's column counter down and takes the column as its distance from the
+     * last one, which is why its vertex index runs up one a pass (verified: its inner loop is a bgez
+     * countdown from 7 and both of the index values it stores step by 1 a pass; the first nest's counts up) */
     for (r = 0; r < PANEL_ROWS - 1; r++) {
-        for (c = 0; c < PANEL_COLUMNS - 1; c++) {
-            i = r * PANEL_COLUMNS + c + PANEL_FACE;
+        for (c = PANEL_COLUMNS - 2; c >= 0; c--) {
+            i = r * PANEL_COLUMNS + PANEL_FACE + (PANEL_COLUMNS - 2 - c);
             indices[index_count++] = i;
             indices[index_count++] = i + 1;
             indices[index_count++] = i + PANEL_COLUMNS + 1;
