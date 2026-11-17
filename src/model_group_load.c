@@ -1,9 +1,10 @@
-/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1680 words differ, ours 1270 words, original
+/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1359 words differ, ours 1780 words, original
  * 1910; the pieces are the original's shape (axis parse, rows, rigid inverse, scale switch) and everything up to
  * +0x3c8 is the original's instruction for instruction apart from the record->clump load, three src/dst spill
- * slots and the branches' offsets, but GCC shares the second and third name parses of the per-group branches in
- * one tail where the original keeps a copy per branch (its string-pointer registers rotate per branch), so ours is
- * 640 words short, and the inverse's schedule differs).
+ * slots and the branches' offsets. What is left (open): the original keeps a copy of the first two rows' whole name
+ * parse per group branch and merges only the third name's (33 letter tests: 3 per branch), and its register
+ * allocation rotates per branch, so GCC shares more of the second row's parse here than the original does; ours is
+ * 130 words short, and the rigid inverse's schedule differs).
  * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
  * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
  * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first
@@ -34,24 +35,32 @@ typedef struct AxisMatrix {
 
 /* The axis vector of a two-character name into V (R is the scratch the negation goes through): the letter picks r = (0,0,1),
  * b = (0,1,0), g = (-1,0,0) (any other letter leaves V as it was), a leading '-' negates (inferred from the words). */
-#define AXIS_PARSE(V, R, name) \
+#define AXIS_LETTER(V, name) \
     if ((name)[1] == 'r') { \
         V.x = 0.0f; V.z = 1.0f; V.y = 0.0f; \
     } else if ((name)[1] == 'b') { \
         V.x = 0.0f; V.y = 1.0f; V.z = 0.0f; \
     } else if ((name)[1] == 'g') { \
         V.y = 0.0f; V.x = -1.0f; V.z = 0.0f; \
-    } \
+    }
+
+#define AXIS_NEG(V, R, name) \
     if ((name)[0] == '-') { \
         R.x = -V.x; R.y = -V.y; R.z = -V.z; \
         V.x = R.x; V.y = R.y; V.z = R.z; \
     }
 
-/* The three names of a group: the first two become the at and up rows, the third (in third) the right row. */
+#define AXIS_PARSE(V, R, name) \
+    { AXIS_LETTER(V, name) AXIS_NEG(V, R, name) }
+
+/* The three names of a group: the first two become the at and up rows (parsed and signed in the arm), the third
+ * (in third) its letter only, its sign and the right row after the chain (verified: the original tests each name's
+ * letter three times per branch, its sign only once after the chain). */
 #define AXES(A, B, C) \
     { const char *sa = A; const char *sb = B; third = C; \
       ROW(m->at, sa) \
-      ROW(m->up, sb) }
+      ROW(m->up, sb) \
+      AXIS_LETTER(w, third) }
 
 /* One row of the matrix from a name. */
 #define ROW(row, name) \
@@ -175,7 +184,7 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
         AXES(model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
     }
 
-    AXIS_PARSE(w, wr, third)
+    AXIS_NEG(w, wr, third)
     v.x = w.x; v.y = w.y; v.z = w.z;
     t.x = -v.x; t.y = -v.y; t.z = -v.z;
     m->right.x = t.x; m->right.y = t.y; m->right.z = t.z;
