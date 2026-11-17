@@ -1,6 +1,6 @@
-/* collision_prop_bounds 0x1a7260: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 71 words, original 71;
- * the float registers are pinned to the original's; what is left is the order of the half-size y and z stores and
- * of the up-row y store in the tail (2026-11-17, r1427: moving that store later or making the stores volatile gives 14-20)).
+/* collision_prop_bounds 0x1a7260: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * reordering the half stores and tail, delaying the pos loads with a tied asm on the pos base, and reading at.y
+ * and pos.z through volatile views removed the last store and load order differences).
  *
  * Debug draw: refreshes the body's bounds, copies its frame's right, up and at rows through temporaries (0x10 apart on the stack), puts the body's position plus (0, size.y / 2, 0) as the centre row, and draws the oriented box (debug_draw_box) with the body's size (+0x70) (verified: the words; the argument roles are inferred). */
 #include "collision.h"
@@ -44,7 +44,7 @@ void collision_prop_bounds(Body *body)
     f2 = m->at.z;
     f0 = m->at.x;
     asm("" : "=f"(f0) : "0"(f0), "f"(f2)); /* nudge: at.x after at.z */
-    f1 = m->at.y;
+    f1 = *(volatile float *)&m->at.y; /* nudge: volatile read keeps this load before body->pos.x */
     asm("" : "=f"(f1) : "0"(f1), "f"(f0), "f"(f2)); /* nudge: at.y load ordering */
     asm("" : "=f"(f1) : "0"(f1), "f"(f0)); /* nudge: at.y after at.x */
     f3 = body->pos.x;
@@ -52,22 +52,23 @@ void collision_prop_bounds(Body *body)
     *(volatile float *)&half.x = 0.0f; /* nudge: keep the zero store with the at-row stores */
     at.x = f0;
     at.y = f1;
-    uptr->y = f6;
+    half.y = f4;
     half.z = 0.0f;
     f2 = *(volatile float *)&half.x;
-    f0 = pos->z;
+    asm("" : "=r"(pos) : "0"(pos), "f"(f3)); /* nudge: delay pos loads */
+    f0 = *(volatile float *)&pos->z; /* nudge: volatile read puts this load before pos->y */
     f1 = pos->y;
     f3 = f3 + f2;
-    centre.x = f3;
-    f1 = f1 + f4;
-    half.y = f4;
-    out.right.x = f7;
-    out.right.y = f8;
-    out.up.x = f5;
-    centre.y = f1;
     f0 = f0 + f2;
+    out.right.x = f7;
+    f1 = f1 + f4;
+    out.right.y = f8;
+    centre.x = f3;
     centre.z = f0;
+    centre.y = f1;
     out.right.z = f9;
+    out.up.x = f5;
+    uptr->y = f6;
     f0 = *(volatile float *)&up.z;
     uptr->z = f0;
     f1 = *(volatile float *)&at.x;
