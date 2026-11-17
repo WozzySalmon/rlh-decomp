@@ -1,8 +1,10 @@
-/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 192 words differ, ours 248 words, original 248;
- * the
-   frame, the two render-state calls, the size lookup (one shared call, the mesh loaded afresh in each arm) and the
-   frustum loop's countdown are the original's now, and the length is equal; the field reads of the change block and
-   the draw-type block are still in other registers and a few in another order). The effects
+/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 146 words differ, ours 247 words, original
+   248).
+   The frame, the two render-state calls, the size lookup (one shared call, the mesh loaded afresh in each arm) and
+   the frustum loop's countdown are the original's; the change block now agrees from its packed expression through
+   the info checks, and the draw-type block's registers agree. Left: the prologue's save order, the gp-relative
+   render-state and draw-flags globals, the final flags masks, the sphere registers and the frustum loop's branch.
+   The effects
    pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
@@ -15,7 +17,8 @@
 int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
 {
     RpAtomic *atomic;
-    RpGeometry *geometry, *geom, *geom2;
+    RpGeometry *geometry;
+    register RpGeometry *geom asm("$9"), *geom2 asm("$10");
     MeshHeader *mesh;
     unsigned int flags, packed, cached;
     char *base;
@@ -23,8 +26,12 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     float *sphere, *plane;
     char *camera;
     RwMatrix *view;
+    register int *arec asm("$6");
+    register unsigned char *change asm("$8");
     int *visible_out;
     int visible, i, morphs;
+    register unsigned int df asm("$3");
+    register int vis asm("$4");
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
@@ -42,8 +49,9 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         count = geometry->mesh->count;
     }
     instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
+    asm volatile("" ::: "memory");   /* nudge: keep the cache store ahead of the geometry reload */
     geom = atomic->geometry;
-    geom2 = atomic->geometry;
+    geom2 = geom;
     morphs = geom->morph_count;
     instance->morph_count = morphs;
     if (morphs >= 2) {
@@ -51,15 +59,19 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         instance->scale = scales[3] * scales[4];
     }
     if (!(geom->flags & 0x01000000)) {
-        unsigned char *g = (unsigned char *)geom;
+        register MeshInstanceCache *cache asm("$6");
+        MeshInstanceData *data;
         mesh = instance->mesh;
         flags = (int)instance->flags & ~1;   /* the original masks with the signed -2 (addiu, not lui/ori) */
-        packed = ((g[8] & 0x9f) << 16) | mesh->word6 | ((g[24] & 0xff) << 24);
+        packed = mesh->word6 | ((((unsigned char *)geom)[8] & 0x9f) << 16)
+                 | ((((unsigned char *)geom)[24] & 0xff) << 24);
         instance->packed = packed;
         instance->flags = flags;
-        if (instance->cache->data) {
-            int *arec = (int *)((char *)atomic + 0x4c);
-            unsigned char *change = (unsigned char *)instance->cache->data + 0x18;
+        cache = instance->cache;
+        data = cache->data;
+        if (data) {
+            arec = (int *)((char *)atomic + 0x4c);
+            change = (unsigned char *)data + 0x18;
             cached = *(unsigned int *)(change + 0x10);
             if (packed != cached) {
                 if (((packed >> 16) & 0xff) != ((cached >> 16) & 0xff))
@@ -83,8 +95,10 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
             }
         }
     }
+    do { } while (0);   /* nudge: alignment before the tail */
+    asm volatile("");   /* nudge: alignment before the tail */
     geom->lock_flags = 0;
-    *(int *)((char *)atomic + 0x4c) &= ~1;
+    { register int m1 asm("$3"); m1 = -2; *(int *)((char *)atomic + 0x4c) &= m1; }
     instance->flags &= ~1u;
 
     view = (RwMatrix *)(render_camera + 0x20);
@@ -108,25 +122,29 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         } else
             goto again;
     }
+    do { } while (0);   /* nudge: out alignment */
+    do { } while (0);   /* nudge: extra alignment */
 out:
-    flags = *(unsigned int *)instance->mesh;
-    if (flags & 1) {
+    vis = visible;
+    df = *(unsigned int *)instance->mesh;
+    if (df & 1) {
         instance->draw_type = 4;
         instance->draw_flags = instance_base_draw_flags;
-    } else if ((flags & 0xff) == 0 || (flags & 2)) {
+    } else if ((df & 0xff) == 0 || (df & 2)) {
         instance->draw_type = 3;
         instance->draw_flags = instance_base_draw_flags | 4;
-    } else if (flags & 0x10) {
+    } else if (df & 0x10) {
         instance->draw_type = 4;
         instance->draw_flags = instance_base_draw_flags;
-    } else if (flags & 8) {
+    } else if (df & 8) {
         instance->draw_type = 2;
         instance->draw_flags = instance_base_draw_flags | 0x10;
     } else {
         instance->draw_type = 1;
         instance->draw_flags = instance_base_draw_flags | 0x14;
     }
-    if (visible != 2)
+    do { } while (0);   /* nudge: extra alignment */
+    if (vis != 2)
         instance->draw_flags |= 2;
     instance->bit6 = ((int)atomic->geometry->flags >> 6) & 1;
     return 1;
