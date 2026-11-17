@@ -1,4 +1,5 @@
-/* serialize_actor_base 0x1cc3c8: saves or loads what every actor has: two
+/* serialize_actor_base 0x1cc3c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three matrix rows are copied by a file-local float-pointer axis_copy helper, as in player_weapon_attach, which makes the x/y/z loads and stores interleave exactly as the original does).
+ * Saves or loads what every actor has: two
  * masked flag words, the world section, the matrix and position (the
  * attached parent's when attached), and the health; after a load it
  * re-seats the body and the grid cell. Returns the bytes used. */
@@ -8,43 +9,82 @@
 #include "scriptent.h"
 #include "path.h"
 
+/* A 64-byte matrix copy with 8-aligned ld/sd pairs. */
+typedef struct AlignedMatrix {
+    long align8[0];
+    RwMatrix matrix;
+} AlignedMatrix;
+
+static __inline__ void axis_copy(RwV3d *to, float *from)
+{
+    to->x = from[0];
+    to->y = from[1];
+    to->z = from[2];
+}
+
 int serialize_actor_base(Actor *actor, char *buffer, int mode)
 {
     char *p = buffer;
-    int flags[2];            /* flags, flags2 masked to the bits saved (verified) */
-    RwMatrix m;
+    char *start = buffer;
+    AlignedMatrix m;
     RwV3d pos;
-    int health;
+    int flags[2];            /* flags, flags2 masked to the bits saved (verified) */
+    AlignedMatrix *src;
+    RwV3d *right, *up, *at;
+    float *right_row, *up_row, *at_row;
+    RwV3d *dup, *dat, *dpos, *dlast;
+    /* nudge: the original's position pointer is v0, whose last use is before the save_vec3 call */
+    register RwV3d *q asm("$2");
+    RwV3d *q2;
 
-    flags[1] = actor->flags2 & 0x0201297f;
     flags[0] = actor->flags & 0x0d0fc8bd;
+    flags[1] = actor->flags2 & 0x0201297f;
     p += serialize_u32(&flags[0], p, mode);
     p += serialize_u32(&flags[1], p, mode);
     actor->flags = (actor->flags & 0xf2f03742) | flags[0];
     actor->flags2 = (actor->flags2 & 0xfdfed680) | flags[1];
-    p += serialize_u32((char *)&ACTOR_WORLD_SECTION(actor), p, mode);   /* the world section */
+    p += serialize_u32((char *)actor + 0x16c, p, mode);   /* the world section */
 
     if (actor->attach)
-        m = *(RwMatrix *)path_point_position(actor->attach);
+        src = (AlignedMatrix *)path_point_position(actor->attach);
     else
-        m = *(RwMatrix *)&actor->right;
-    p += save_vec3(&m.right, p, mode);
-    p += save_vec3(&m.up, p, mode);
-    p += save_vec3(&m.at, p, mode);
-    actor->right = m.right;
-    actor->up = m.up;
-    actor->forward = m.at;
+        src = (AlignedMatrix *)&actor->right;
+    m = *src;
+    right = &m.matrix.right;
+    right_row = &m.matrix.right.x;
+    p += save_vec3(right, p, mode);
+    up = &m.matrix.up;
+    up_row = &m.matrix.up.x;
+    p += save_vec3(up, p, mode);
+    at = &m.matrix.at;
+    at_row = &m.matrix.at.x;
+    p += save_vec3(at, p, mode);
 
-    pos = *(actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+    axis_copy(&actor->right, right_row);
+    dat = &actor->forward;
+    axis_copy(&actor->up, up_row);
+    axis_copy(&actor->forward, at_row);
+
+    q = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+    pos.x = q->x;
+    pos.y = q->y;
+    pos.z = q->z;
     p += save_vec3(&pos, p, mode);
-    actor->pos = pos;
+    actor->pos.x = pos.x;
+    dpos = &actor->pos;
+    dpos->y = pos.y;
+    dpos->z = pos.z;
     actor->flags |= ACTOR_MOVED;
-    actor->last_pos = *(actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+    q2 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+    actor->last_pos.x = q2->x;
+    dlast = &actor->last_pos;
+    dlast->y = q2->y;
+    dlast->z = q2->z;
     body_sync_to_actor(actor);
     actor_grid_move(&actor_grid, actor);
 
-    health = ACTOR_HEALTH(actor);
-    p += serialize_u32(&health, p, mode);
-    ACTOR_HEALTH(actor) = health;
-    return p - buffer;
+    flags[0] = *(short *)((char *)actor + 0x26c);
+    p += serialize_u32(&flags[0], p, mode);
+    *(short *)((char *)actor + 0x26c) = flags[0];
+    return p - start;
 }
