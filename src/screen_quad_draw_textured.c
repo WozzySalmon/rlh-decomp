@@ -1,14 +1,11 @@
-/* screen_quad_draw_textured 0x1d1208: draws one textured quad as an immediate-mode primitive: four
+/* screen_quad_draw_textured 0x1d1208: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the first call's arguments are pinned to a0/a1 and materialized before the corner loads by an empty asm use, with the first y load pinned to f3).
+ * Draws one textured quad as an immediate-mode primitive: four
  * vertices built on the stack, each from one corner position's x and y, the near screen z (a call per
  * corner), the engine's reciprocal near distance, and one corner uv; the 4-byte colour record becomes
  * four floats per vertex, white when none is given (0x410668). Sets the 2D render states (14, the
  * vertex alpha, off first and on again only when fog is enabled at the end; the texture state only
  * when a texture is given), brackets the primitive with gs_reg_set(1, 0) and (1, 1) and draws it as
- * primitive 5 (verified from the words; the states' roles inferred). Not a match (match_check.py: NO MATCH, 96
- * of 216 words differ, but the same 216 words in length and the same calls, stores and branches: the original
- * schedules the two argument loads of the first RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT) after
- * the last colour store and keeps the position loads behind the colour stores; ours hoists both; open: what
- * makes it). */
+ * primitive 5 (verified from the words; the states' roles inferred). */
 #include "ui_draw.h"
 #include "renderware.h"
 #include "camera_scene.h"
@@ -23,10 +20,13 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     ShadowQuadVertex quad[4];
     const unsigned char *c;
     float rhw;
+    register float y0 asm("$f3");
+    register int shade asm("$4");
+    register int flat asm("$5");
 
     fallback = screen_line_colour;
     rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(14, 0);
 
     /* The near z and the colour of all four corners first, then the rest (the original's order). */
     quad[0].position.z = RwIm2DGetNearScreenZ();
@@ -38,26 +38,34 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     quad[0].colour[1] = (float)c[1];
     quad[0].colour[2] = (float)c[2];
     quad[0].colour[3] = (float)c[3];
-    quad[0].rhw = rhw;
     quad[1].colour[0] = (float)c[0];
     quad[1].colour[1] = (float)c[1];
     quad[1].colour[2] = (float)c[2];
     quad[1].colour[3] = (float)c[3];
-    quad[1].rhw = rhw;
     quad[2].colour[0] = (float)c[0];
     quad[2].colour[1] = (float)c[1];
     quad[2].colour[2] = (float)c[2];
     quad[2].colour[3] = (float)c[3];
-    quad[2].rhw = rhw;
     quad[3].colour[0] = (float)c[0];
     quad[3].colour[1] = (float)c[1];
     quad[3].colour[2] = (float)c[2];
     quad[3].colour[3] = (float)c[3];
+    quad[0].rhw = rhw;
+    /* nudge: keeps the first RwRenderStateSet(7, 1)'s argument loads behind the colour stores, as the original has */
+    asm volatile("" ::: "memory");
+    shade = 7;
+    flat = 1;
+    /* nudge: materialize the first call's arguments before the corner loads */
+    asm volatile("" : : "r"(shade), "r"(flat));
+    quad[1].rhw = rhw;
+    quad[2].rhw = rhw;
     quad[3].rhw = rhw;
 
     /* The corners in the packet's order: p2, p3, p1, p0 with uvs (u0, v1), (u1, v1), (u1, v0), (u0, v0). */
     quad[0].position.x = p2->x;
-    quad[0].position.y = p2->y;
+    /* nudge: the original uses f3 for the first y load */
+    y0 = p2->y;
+    quad[0].position.y = y0;
     quad[0].u = u0;
     quad[0].v = v1;
     quad[1].position.x = p3->x;
@@ -73,21 +81,24 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     quad[3].u = u0;
     quad[3].v = v0;
 
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(shade, flat);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(12, 1);
+    RwRenderStateSet(9, 2);
     if (texture != 0)
-        /* the do-while 8-aligns the else label, as the original has */
-        do { RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture); } while (0);
+        do { RwRenderStateSet(1, texture); } while (0);   /* the do-while 8-aligns the else label, as the original has */
     else
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+        RwRenderStateSet(1, 0);
     gs_reg_set(1, 0);
     RwIm2DRenderPrimitive(5, quad, 4);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 1);
     gs_reg_set(1, 1);
-    if (fog_enabled)
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    {
+        register int fog asm("$3");   /* nudge: the original's fog flag load is v1 */
+        fog = fog_enabled;
+        if (fog)
+            RwRenderStateSet(14, 1);
+    }
 }
