@@ -2143,3 +2143,4 @@ r1736	shield_flash_animate	src/shield_flash_animate.c	43	0	0		(retry from r1613:
 r1737	overlay_write_vu_constants	src/overlay_write_vu_constants.c	58	0	0		(retry from r1418: best.c (58 words), thirtieth round)
 r1738	card_delete_save_dir	src/card_delete_save_dir.c	8	0	0		(unreached; retry from r1728: 8 words in src, thirtieth round)
 r1739	spline_tangent	src/spline_tangent.c	11	0	0		(retry from r1724: best.c (11 words), thirtieth round)
+r1740	scout_pod_create	src/scout_pod_create.c	68	0	0		(retry from r1650: best.c (68 words), thirtieth round)
