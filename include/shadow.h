@@ -127,7 +127,7 @@ void shadow_render_blur_pass_first(void);        /* 0x1537d8 */
 void shadow_render_blur_pass_second(void);       /* 0x153908 */
 void shadow_render_actor_silhouette(Actor *actor);   /* 0x153a68 */
 void shadow_draw_projected(Actor *actor, int slot);  /* 0x153ca8 */
-void shadow_draw_blob(Actor *actor);             /* 0x154530 */
+int shadow_draw_blob(Actor *actor);              /* 0x154530: 0 when it gives up, 1 when it draws (verified) */
 void shadow_im2d_vertex_set(ShadowBorderVertex *vertex, unsigned int colour, float u, float v, float x, float y, float z);   /* 0x1544d0 */
 void shadow_draw_all(void);                      /* 0x1549b0 */
 void shadow_project_onto_world(void *world, float *planes);   /* 0x154c20: gathers the world's triangles inside the box `planes` points at (an RwBBox's six floats) into shadow_triangles (inferred: it walks the world's sectors and copies 0x30-byte triangle records; the count goes to shadow_projected_count) */
