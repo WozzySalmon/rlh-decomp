@@ -268,6 +268,9 @@ Check these first; each was rediscovered in many batches:
 - A value the original spills to a 16-byte-aligned slot is a plain local that reload spills, not a `volatile` one
   (GCC gives a volatile local a packed 4-byte slot). To keep `(a + K) + b` from being reassociated into
   `(b + a) + K`, put `a + K` in a block-local first (r1653 movie_subtitle_font_load: 50 to 2 words, no nudge).
+- A spill store reload puts right after a value's definition: move the definition later in the C (after a call
+  it doesn't depend on), so the store's LUID comes after the insns the original issues first (r1672
+  movie_subtitle_font_load: 2 words to MATCH by moving one assignment after a printf).
 
 ## The differences from pass 2's brief
 
