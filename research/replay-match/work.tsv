@@ -1871,3 +1871,5 @@ r1464	automap_label_draw	src/automap_label_draw.c	207	844	0		(retry from r1381: 
 r1465	card_scan	src/card_scan.c	102	508	0		(retry from r1288: 71 words at best, thirteenth round)
 r1466	motion_blur_build_quad	src/motion_blur_build_quad.c	88	700	0		(retry from r1285: 71 words at best, thirteenth round)
 r1467	bolt_instance_setup	src/bolt_instance_setup.c	106	424	0		(retry from r1289: 90 words at best, thirteenth round)
+r1468	mpeg_timestamp_queue_pop	src/mpeg_timestamp_queue_pop.c	30	396	0		(retry from r1408: 11 words at best, fourteenth round)
+r1469	colour_ramp_fill	src/colour_ramp_fill.c	12	568	0		(retry from r1407: 12 words at best, fourteenth round)
