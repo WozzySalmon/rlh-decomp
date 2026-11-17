@@ -12,7 +12,7 @@
 #include "creature.h"
 #include "maths.h"
 
-int actor_in_view_cone(float angle, Actor *viewer, Actor *target, int *behind)
+int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
 {
     RwV3d direction, fwd;
     volatile RwV3d forward;   /* volatile: the original re-reads these three words for the second copy */

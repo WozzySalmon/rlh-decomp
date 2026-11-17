@@ -272,7 +272,7 @@ int boss58_phase_attack(Creature *creature)
                 cone_self = self;
                 __asm__ __volatile__("" ::: "memory");
                 __asm__ __volatile__("" : : "r"(cone_self));
-                if (actor_in_view_cone(100.0f, cone_self, target, 0)) {
+                if (actor_in_view_cone(cone_self, target, 100.0f, 0)) {
                 ((int *)DIR)[0] = 100;
                 ((int *)DIR)[1] = 2;
                 ((int *)DIR)[2] = 0;

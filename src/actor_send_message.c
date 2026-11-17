@@ -131,7 +131,7 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         return;
     case MSG_IN_VIEW:
         *answer = 0;
-        if (actor_in_view_cone((float)data, sender, actor, 0))
+        if (actor_in_view_cone(sender, actor, (float)data, 0))
             *answer = 1;
         return;
     }

@@ -139,7 +139,7 @@ int creature_sight(Creature *creature)
         if ((flags & 0x10) && body_collides(self) && creature->anim->upper_playing == 0
             && CREATURE_TIMER_250(creature) <= 0.0f
             && fpu_abs(dist - creature->model_scale * 3.0f) <= 0.2f
-            && actor_in_view_cone(5.0f, self, target, 0)
+            && actor_in_view_cone(self, target, 5.0f, 0)
             && (actor_send_message(target, self, 0x49, (int)&asw, 0), asw != 0)
             && (found = creature_pick_attack(creature->type, creature_attacks_upper_body, creature->anim->group)) != 0) {
             AnimState *anim = creature->anim;
@@ -261,7 +261,7 @@ int creature_sight(Creature *creature)
                 int clip;
 
                 creature->field_260 = 0.0f;
-                if (creature->type == 26 && !actor_in_view_cone(5.0f, self, target, 0)) {
+                if (creature->type == 26 && !actor_in_view_cone(self, target, 5.0f, 0)) {
                     actor_close_in_on_target(self, target, 0.0f, 0.0f, 1);
                     if (creature->attack_cache == 0)
                         return 0;

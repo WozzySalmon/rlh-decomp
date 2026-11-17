@@ -74,7 +74,7 @@ int iris_door_message(Actor *actor, Actor *sender, int message, int data, void *
         dist = actor_distance(actor, sender);
         if (!(dist <= d->reach))
             break;
-        if (!actor_in_view_cone(90.0f, sender, actor, 0))
+        if (!actor_in_view_cone(sender, actor, 90.0f, 0))
             break;
         item = inventory_find_item(d->key_item);
         if (!item)

@@ -132,7 +132,7 @@ int creature_melee_hit(Creature *creature)
             u.pt.x = a.x; u.pt.y = a.y; u.pt.z = a.z;
             vb.x = b.x; vb.y = b.y; vb.z = b.z;
             if (creature_distance(&u.pt, &vb) < reach
-                && actor_in_view_cone(100.0f, (Actor *)creature, target, 0)) {
+                && actor_in_view_cone((Actor *)creature, target, 100.0f, 0)) {
                 float factor = creature_damage_factor(CREATURE_AT(0x00, int));
                 float damage = (float)ATTACK[6];
 

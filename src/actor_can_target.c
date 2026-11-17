@@ -47,7 +47,7 @@ static __inline__ float target_distance(RwV3d *a, RwV3d *b)
     return r;
 }
 
-int actor_can_target(float max_distance, Actor *self, Actor *target, float *distance, unsigned int flags)
+int actor_can_target(Actor *self, Actor *target, float max_distance, float *distance, unsigned int flags)
 {
     char reply_a[16], reply_b[16];
     int seen = 0;

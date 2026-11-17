@@ -67,7 +67,7 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         theirs.x = q->x;
         theirs.y = q->y;
         theirs.z = q->z;
-        if (item_distance(&mine, &theirs) <= 1.5f && actor_in_view_cone(90.0f, sender, actor, 0))
+        if (item_distance(&mine, &theirs) <= 1.5f && actor_in_view_cone(sender, actor, 90.0f, 0))
             actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
         return 1;
     }

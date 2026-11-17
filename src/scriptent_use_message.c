@@ -71,7 +71,7 @@ int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data,
         dist = scriptent_distance(&a, &b);
         if (d->range != 0.0f && !(dist <= d->range))
             return 1;
-        if (actor_in_view_cone((float)d->cone, sender, actor, 0)) {
+        if (actor_in_view_cone(sender, actor, (float)d->cone, 0)) {
             actor_send_message(actor, 0, 0x29, 0, 0);
             trigger_set(d->output_set, 1);
             trigger_set(d->output_clear, 0);
