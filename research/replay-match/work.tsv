@@ -2172,3 +2172,4 @@ r1765	item_draw_viewer	src/item_draw_viewer.c	15	0	0		(retry from r1725: best15.
 r1766	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r1716: 14 words in src, thirty-first round)
 r1767	water_init	src/water_init.c	5	0	0		(unreached; retry from r1757: 5 words in src, thirty-first round)
 r1768	automap_locks_draw	src/automap_locks_draw.c	15	0	0		(retry from r1751: best_legal.c (15 words), thirty-first round)
+r1769	boss58_phase_hide	src/boss58_phase_hide.c	40	0	0		(unreached; retry from r1688: 40 words in src, thirty-first round)
