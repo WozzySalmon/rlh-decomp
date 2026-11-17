@@ -1826,3 +1826,4 @@ r1419	shield_flash	src/shield_flash.c	67	272	0	yes	(near miss, retry from r1223:
 r1420	npc_remote_input	src/npc_remote_input.c	209	868	0	yes	(near miss, retry from r1346: 10 words at best, seventh round)
 r1421	quat_to_matrix	src/quat_to_matrix.c	30	228	0	yes	(near miss, retry from r1313: 14 words at best, seventh round)
 r1422	bfg_make_shot_gun	src/bfg_make_shot_gun.c	18	528	0		(near miss, retry from r1252: 2 words at best, seventh round; the lead moved the model store to nine earlier places, plain and void**: 17 or more)
+r1423	beam_create	src/beam_create.c	206	676	0	yes	(near miss, retry from r1360: 2 words at best by the free compare, seventh round; the lead tried all orders of the beam/sp/dst pointer statements and dst through beam or the offset: no change)
