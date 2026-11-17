@@ -239,6 +239,12 @@ Check these first; each was rediscovered in many batches:
   stops the merge (r1137 collision_circle_rect_push: 2 words to MATCH). Two labels at one address do not.
 - Control flow shape is the usual rest: one shared `return` (`goto out`, `break`) where the original has one
   epilogue, a `switch` where it has a compare tree, cases and if/else arms in the original's block order.
+- A 128-bit (`mode(TI)`) zero stored in a loop is a two-register group to reload: it takes two consecutive
+  free registers, so its value can never sit in `v0` while `v1` is live. A hard-register pin
+  (`register u128 z asm("$2")`) is one register, but cse folds a constant set inside a loop into the store.
+  An empty `asm` inside a short loop makes cc1 emit the backward branch in `.set noreorder` and the game's
+  assembler refuses it ("problematic short loop for Emotion Engine"); it also drops the loop's padding `nop`.
+  Don't use empty asms inside a short loop (r1629 emitter_run_init, 150 tries).
 
 ## The differences from pass 2's brief
 
