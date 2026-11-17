@@ -1,4 +1,7 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 419 words differ, ours 693 words, original 702; the frame and the eleven hoisted addresses are the original's and the second index nest now counts its column counter down over a running vertex index as the original's does, but the float and integer register allocation of the six grid steps and of the grid nest is still other, the original copies the 4-byte panel colour twice (through a temporary) and ours once, and the stores into the new actor's right/up/forward rows are in another order).
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 375 words differ, ours 702 words, original
+ * 702; the frame, the eleven hoisted addresses, the second index nest, the two 4-byte colour copies (p's dead
+ * slot, then sp+208 through the corner union) and the normal-copy loop's address pair are the original's; the
+ * float and integer register allocation of the six grid steps, the grid nest and the index blocks is still other).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
@@ -26,14 +29,15 @@
 
 typedef struct PanelPosition { float x, y, z, pad; } PanelPosition;   /* the mesh positions: 16 bytes each (verified) */
 typedef struct PanelUv { float u, v; } PanelUv;
+typedef struct Rgba4 { unsigned char r, g, b, a; } Rgba4;   /* 4-byte colour record passed by value (verified: 0x854) */
 
 void broken_door_make_panel(Actor *actor, Actor *door)
 {
     int nearest[8];                    /* the vertex number of the nearest vertex to each corner */
     float best[8] = { 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f };   /* squared distance of the nearest vertex to each corner */
-    RwV3d p, n;
-    unsigned char colour[4];
-    RwV3d corner[8];                   /* the world position of each */
+    union { RwV3d p; Rgba4 colour_tmp; } u;
+    RwV3d n;
+    union { RwV3d corner[8]; struct { char pad[96]; Rgba4 colour; } view; } corners;
     float minx, miny, minz, maxx, maxy, maxz;   /* the bounding box of the model in world space */
     void *geometry, *new_geometry;
     int vertex_count, triangle_count;
@@ -61,39 +65,39 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     minx = miny = minz = 1e37f;
     maxx = maxy = maxz = -1e37f;
     for (i = 0; i < vertex_count; i++) {
-        RwV3dTransformPoints(&p, &vertices[i], 1, matrix);
-        if (p.x < minx) minx = p.x;
-        if (p.y < miny) miny = p.y;
-        if (p.z < minz) minz = p.z;
-        if (maxx < p.x) maxx = p.x;
-        if (maxy < p.y) maxy = p.y;
-        if (maxz < p.z) maxz = p.z;
+        RwV3dTransformPoints(&u.p, &vertices[i], 1, matrix);
+        if (u.p.x < minx) minx = u.p.x;
+        if (u.p.y < miny) miny = u.p.y;
+        if (u.p.z < minz) minz = u.p.z;
+        if (maxx < u.p.x) maxx = u.p.x;
+        if (maxy < u.p.y) maxy = u.p.y;
+        if (maxz < u.p.z) maxz = u.p.z;
     }
     for (i = 0; i < vertex_count; i++) {
-        RwV3dTransformPoints(&p, &vertices[i], 1, matrix);
+        RwV3dTransformPoints(&u.p, &vertices[i], 1, matrix);
         RwV3dTransformVectors(&n, &normals[i], 1, matrix);
-        if (__builtin_fabsf(p.y - miny) > 0.01f && __builtin_fabsf(p.y - maxy) > 0.01f)
+        if (__builtin_fabsf(u.p.y - miny) > 0.01f && __builtin_fabsf(u.p.y - maxy) > 0.01f)
             continue;
         if (n.z > -0.707f && n.z < 0.707f)
             continue;
         {
             float d;
 
-            d = (p.x - minx) * (p.x - minx) + (p.y - miny) * (p.y - miny) + (p.z - minz) * (p.z - minz);
+            d = (u.p.x - minx) * (u.p.x - minx) + (u.p.y - miny) * (u.p.y - miny) + (u.p.z - minz) * (u.p.z - minz);
             if (d < best[0]) { best[0] = d; nearest[0] = i; }
-            d = (p.x - minx) * (p.x - minx) + (p.y - miny) * (p.y - miny) + (p.z - maxz) * (p.z - maxz);
+            d = (u.p.x - minx) * (u.p.x - minx) + (u.p.y - miny) * (u.p.y - miny) + (u.p.z - maxz) * (u.p.z - maxz);
             if (d < best[1]) { best[1] = d; nearest[1] = i; }
-            d = (p.x - minx) * (p.x - minx) + (p.y - maxy) * (p.y - maxy) + (p.z - minz) * (p.z - minz);
+            d = (u.p.x - minx) * (u.p.x - minx) + (u.p.y - maxy) * (u.p.y - maxy) + (u.p.z - minz) * (u.p.z - minz);
             if (d < best[2]) { best[2] = d; nearest[2] = i; }
-            d = (p.x - minx) * (p.x - minx) + (p.y - maxy) * (p.y - maxy) + (p.z - maxz) * (p.z - maxz);
+            d = (u.p.x - minx) * (u.p.x - minx) + (u.p.y - maxy) * (u.p.y - maxy) + (u.p.z - maxz) * (u.p.z - maxz);
             if (d < best[3]) { best[3] = d; nearest[3] = i; }
-            d = (p.x - maxx) * (p.x - maxx) + (p.y - miny) * (p.y - miny) + (p.z - minz) * (p.z - minz);
+            d = (u.p.x - maxx) * (u.p.x - maxx) + (u.p.y - miny) * (u.p.y - miny) + (u.p.z - minz) * (u.p.z - minz);
             if (d < best[4]) { best[4] = d; nearest[4] = i; }
-            d = (p.x - maxx) * (p.x - maxx) + (p.y - miny) * (p.y - miny) + (p.z - maxz) * (p.z - maxz);
+            d = (u.p.x - maxx) * (u.p.x - maxx) + (u.p.y - miny) * (u.p.y - miny) + (u.p.z - maxz) * (u.p.z - maxz);
             if (d < best[5]) { best[5] = d; nearest[5] = i; }
-            d = (p.x - maxx) * (p.x - maxx) + (p.y - maxy) * (p.y - maxy) + (p.z - minz) * (p.z - minz);
+            d = (u.p.x - maxx) * (u.p.x - maxx) + (u.p.y - maxy) * (u.p.y - maxy) + (u.p.z - minz) * (u.p.z - minz);
             if (d < best[6]) { best[6] = d; nearest[6] = i; }
-            d = (p.x - maxx) * (p.x - maxx) + (p.y - maxy) * (p.y - maxy) + (p.z - maxz) * (p.z - maxz);
+            d = (u.p.x - maxx) * (u.p.x - maxx) + (u.p.y - maxy) * (u.p.y - maxy) + (u.p.z - maxz) * (u.p.z - maxz);
             if (d < best[7]) { best[7] = d; nearest[7] = i; }
         }
     }
@@ -101,9 +105,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     indices = mem_alloc_tracked(1152 * sizeof(short));
     positions = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelPosition));
     new_uvs = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelUv));
-    memcpy(colour, broken_door_panel_colour, 4);   /* before the corner loop, as the original copies it (verified: 0x4b4) */
+    memcpy(&u.colour_tmp, broken_door_panel_colour, 4);   /* reuses p's slot after its last use (0x4b4) */
     for (k = 0; k < 8; k++)
-        RwV3dTransformPoints(&corner[k], &vertices[nearest[k]], 1, matrix);
+        RwV3dTransformPoints(&corners.corner[k], &vertices[nearest[k]], 1, matrix);
 
     /* the range of the model's texture coordinates, then the steps across the grid from the corners 0, 1, 6 and 7 */
     umin = 100.0f;
@@ -112,29 +116,29 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         if (uvs[i].u < umin) umin = uvs[i].u;
         if (umax < uvs[i].u) umax = uvs[i].u;
     }
-    step_y = (corner[6].y - corner[0].y) / 12.0f;
+    step_y = (corners.corner[6].y - corners.corner[0].y) / 12.0f;
     step_v0 = (uvs[nearest[6]].v - uvs[nearest[0]].v) / 12.0f;
     step_v1 = (uvs[nearest[7]].v - uvs[nearest[1]].v) / 12.0f;
-    step_x = (corner[6].x - corner[0].x) * 0.125f;
+    step_x = (corners.corner[6].x - corners.corner[0].x) * 0.125f;
     step_u0 = (uvs[nearest[6]].u - uvs[nearest[0]].u) * 0.125f;
     step_u1 = (uvs[nearest[7]].u - uvs[nearest[1]].u) * 0.125f;
-    y = corner[0].y;
+    y = corners.corner[0].y;
     v0 = uvs[nearest[0]].v;
     v1 = uvs[nearest[1]].v;
     for (r = 0; r < PANEL_ROWS; r++) {
-        x = corner[0].x;
+        x = corners.corner[0].x;
         u0 = uvs[nearest[0]].u;
         u1 = uvs[nearest[1]].u;
         for (c = 0; c < PANEL_COLUMNS; c++) {
             i = r * PANEL_COLUMNS + c;
             positions[i].x = x;
+            positions[i].z = corners.corner[0].z;
             positions[i].y = y;
-            positions[i].z = corner[0].z;
             new_uvs[i].u = u0;
             new_uvs[i].v = v0;
             positions[i + PANEL_FACE].x = x;
+            positions[i + PANEL_FACE].z = corners.corner[1].z;
             positions[i + PANEL_FACE].y = y;
-            positions[i + PANEL_FACE].z = corner[1].z;
             new_uvs[i + PANEL_FACE].u = u1;
             new_uvs[i + PANEL_FACE].v = v1;
             x += step_x;
@@ -172,8 +176,11 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         }
     }
     mem_layer_push(9, 0);
-    clump = model_create_mesh_clump(2 * PANEL_FACE, (float *)positions, index_count / 3, indices, (float *)new_uvs, 0,
-                                    *(unsigned int *)colour, 0, (int)door->anim->clump);
+    { int triangle_count = index_count / 3;
+      corners.view.colour = u.colour_tmp;
+    clump = ((void *(*)(int, float *, int, short *, float *, int, Rgba4, int, int))model_create_mesh_clump)(
+                2 * PANEL_FACE, (float *)positions, triangle_count, indices, (float *)new_uvs, 0,
+                corners.view.colour, 0, (int)door->anim->clump); }
     mem_layer_pop(9);
 
     model_mesh_arrays(clump, &new_geometry, 0, (void **)&new_vertices, (void **)&new_normals, 0, 0, 0, 0, 1);
@@ -183,8 +190,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RpGeometryLock(new_geometry, 6);
     ((Body *)actor->body)->centre.x = 0;
     for (i = 0; i < PANEL_FACE; i++) {
+        int j = i + PANEL_FACE;
         new_normals[i] = normal0;
-        new_normals[i + PANEL_FACE] = normal1;
+        new_normals[j] = normal1;
     }
     rw_frame_get_root_dirty_flags(*(void **)((char *)model_find_geometry(clump) + 4));
     RpGeometryUnlock(new_geometry);
@@ -202,7 +210,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         from = actor_target_position(door->attach);
     else
         from = &door->pos;
-    section_point = *from;
+    section_point.x = from->x;
+    section_point.y = from->y;
+    section_point.z = from->z;
     data->section = world_section_at_fn(&section_point, -1);
     if (door->attach)
         from = path_point_position(door->attach);
