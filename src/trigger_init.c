@@ -1,6 +1,4 @@
-/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 149 words, original 149; the
- * tail from +0x1b0: ours copies the search-centre pointer to v0 for the stores where the original keeps it in a0,
- * which shifts the last two subtractions and their compare).
+/* trigger_init 0x19df10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the join's centre-pointer clobber sits after the halving stores, region_table's base and the reused region pointer give each tail its original address register).
  * prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
@@ -8,7 +6,8 @@
  * points (x, z); the search centre is the box's middle (y: twice the position's y halved) and the search radius
  * the larger of its half extents in x and z.
  * The loop counter is pinned to $5 (a1) because the original's counter is a1 and its search-centre pointer a0;
- * no plain local gave that assignment (with the pin every other instruction of the loop is the original's). */
+ * no plain local gave that assignment (with the pin every other instruction of the loop is the original's).
+ */
 #include "trigger.h"
 #include "path.h"
 
@@ -17,11 +16,12 @@ void trigger_init(Trigger *trigger)
     RwV3d low;
     RwV3d high;
     Region *region;
+    register Region *table asm("$2"); /* nudge: keep region_table's base in v0, as the original has it */
     float *point;
     RwV3d *centre;
     float scaled;
-    float x;
-    float z;
+    register float x asm("$f3");   /* nudge: the original's x is in $f3 */
+    register float z asm("$f0");   /* nudge: the original's z is in $f0 */
     float t;
     float t2;
     register unsigned int i asm("$5");
@@ -47,7 +47,8 @@ void trigger_init(Trigger *trigger)
         high.z = trigger->pos.z + scaled;
     }
     if (trigger->region != 0) {
-        region = &region_table[trigger->region];
+        table = region_table;
+        region = &table[trigger->region];
         n = region->point_count;
         point = region->points;
         for (i = 0; i < n; i++, point += 2) {
@@ -70,16 +71,21 @@ void trigger_init(Trigger *trigger)
     centre->x = centre->x * 0.5f;
     centre->y = centre->y * 0.5f;
     centre->z = centre->z * 0.5f;
-    x = high.x - centre->x;
-    z = high.z - centre->z;
+    /* nudge: stop cse2 from giving the join's centre pointer a second register */
+    asm volatile("" ::: "$2", "$3");
+    x = high.x;
+    x = x - trigger->search_centre.x;
+    z = high.z;
+    z = z - trigger->search_centre.z;
     if (z < x)
         z = x;
     trigger->search_radius = z;
     return;
 point_only:
-    centre = &trigger->search_centre;
+    /* nudge: a second view of the same address keeps the point-only stores off a0 */
+    centre = &trigger->search_centre; region = (Region *)centre;
     trigger->search_centre.x = trigger->pos.x;
-    centre->y = trigger->pos.y;
-    centre->z = trigger->pos.z;
+    ((RwV3d *)region)->y = trigger->pos.y;
+    ((RwV3d *)region)->z = trigger->pos.z;
     trigger->search_radius = 0.0f;
 }
