@@ -1,9 +1,4 @@
-/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 241 words, original 241;
- * every instruction is the original's, but four blocks are ordered differently: the up-vector join (the original
- * stores up.y and up.z first and reloads up.x for the abs after them, ours computes the abs between them), the
- * floor-snap stores (the original reloads p.z for pos->z after the store through pos->y), the attach arm of the
- * right-vector copy (the original loads its z, x and y in that order, ours y, z and x) and the other arm (the
- * original builds the base of actor->right in $v0 and loads y and z off it, ours uses the actor's own offsets)).
+/* iris_door_init 0x1b5170: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record base and slot*528 moved before the float test, vertical pinned to a0, up.x reload laundered after both stores, shared right.y store with its load laundered before the negations).
  * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
  * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
  * plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in word 30, the opening 0, the
@@ -12,12 +7,14 @@
  * sections either side of the door along its x axis (world_section_ahead and world_section_behind, when either is unset) and registers the portal unless the trigger
  * word 7 is 255 or the two sections are the same.
  *
- * Detail the match needs (verified by match_check): the up vector's x load in the two arms is pinned to $f1. With the
- * free choice this compiler puts it in $f0 and the register of every value in the join block after it shifts; the pin
- * writes no instruction (card_startup_check needs the same for $3). The right vector is copied to a second local (p)
- * before it is added and subtracted, and the record's opening is stored after its aperture ratio, as the original has
- * those. The up vector's y copy sits before the abs and its z copy after it: of the orders tried that is the only one
- * that gives the original's join schedule (the abs reading the reloaded up.x between the two stores). */
+ * Detail the match needs: the up vector's x load in the two arms is pinned to $f1, or every value in the join
+ * shifts a register. The memory barrier after up.z and the launder of uxr keep the reload of up.x for the abs
+ * after both stores. stride is pinned to $2 and laundered so the slot*528 product sits in v0 before the float
+ * constant; adding the record base before the test then puts the record address in the branch's delay slot.
+ * vertical is pinned to $4, where the original keeps the flag. py is a named height so p.y and pos->y store
+ * from the same register, and the barrier after pos->y keeps the reload of p.z for pos->z. In the attached
+ * arm, right.y is loaded and laundered with the other two components before any negation; off.y is stored
+ * once after both arms, and the barrier there keeps the reload from the stack. */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"
@@ -30,6 +27,7 @@ void iris_door_init(Actor *actor)
     DoorData *d = DOOR_DATA(actor);
     int *words = (int *)d;   /* the data block as words: word 28 (spawn_pos.x) and word 30 (spawn_pos.z) are reused here (verified use) */
     IrisDoorDeform *deform;
+    register int stride asm("$2");
     IrisDoorDeform *free_slot;
     RwV3d up;
     RwV3d p;
@@ -39,8 +37,11 @@ void iris_door_init(Actor *actor)
     RwV3d *v;
     RwV3d *pos;
     int slot;
-    int vertical;
+    register int vertical asm("$4");
     float floor_y;
+    float uxr;
+    float py;
+    float ry;
 
     for (slot = 0; slot < 32; slot++) {
         free_slot = &iris_door_deforms[slot];
@@ -62,9 +63,15 @@ void iris_door_init(Actor *actor)
         v = &actor->up;
     }
     up.y = v->y;
-    vertical = fpu_abs(up.x) > 0.1f;
     up.z = v->z;
-    iris_door_deforms[slot].contact_off = vertical;
+    asm volatile("" ::: "memory");
+    uxr = up.x;
+    asm volatile("" : "=f"(uxr) : "0"(uxr));
+    stride = slot * (int)sizeof(IrisDoorDeform);
+    asm volatile("" : "=r"(stride) : "0"(stride));
+    stride = (int)iris_door_deforms + stride;
+    vertical = fpu_abs(uxr) > 0.1f;
+    ((IrisDoorDeform *)stride)->contact_off = vertical;
     if (!vertical) {
         pos = &actor->pos;
         v = actor->attach ? actor_target_position(actor->attach) : pos;
@@ -75,10 +82,12 @@ void iris_door_init(Actor *actor)
         q.y = p.y;
         q.z = p.z;
         floor_y = collision_floor_height_below(&q, 0, 10.0f);
-        p.y = floor_y + d->iris_height * 0.5f;
-        actor->flags |= 0x2000000;
+        py = floor_y + d->iris_height * 0.5f;
         actor->pos.x = p.x;
-        pos->y = p.y;
+        actor->flags |= 0x2000000;
+        pos->y = py;
+        p.y = py;
+        asm volatile("" ::: "memory");
         pos->z = p.z;
     }
     deform = &iris_door_deforms[slot];
@@ -101,21 +110,23 @@ void iris_door_init(Actor *actor)
         centre.y += actor->height * 0.5f;
         if (actor->attach) {
             RwMatrix *m = path_point_position(actor->attach);
+            float rz = m->right.z;
+            float rx = m->right.x;
 
-            float rz = -m->right.z;
-
-            float rx = -m->right.x;
-
-            float ry = -m->right.y;
-
-            off.z = rz;
-            off.x = rx;
-            off.y = ry;
+            ry = m->right.y;
+            asm volatile("" : "=f"(ry) : "0"(ry));
+            off.z = -rz;
+            off.x = -rx;
+            ry = -ry;
         } else {
-            off.x = -actor->right.x;
-            off.z = -actor->right.z;
-            off.y = -actor->right.y;
+            RwV3d *r = &actor->right;
+
+            off.x = -r->x;
+            off.z = -r->z;
+            ry = -r->y;
         }
+        off.y = ry;
+        asm volatile("" ::: "memory");
         p.x = off.x;
         p.y = off.y;
         p.z = off.z;
