@@ -1,4 +1,5 @@
-/* ambience_message 0x128780: messages 1 and 2 switch an ambience volume on
+/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a $2-pinned empty-asm liveness nudge makes reorg annul the two guard branch delay slots).
+ * Messages 1 and 2 switch an ambience volume on
  * and off; a room-wide one (radius 0, no target) sets or restores the room
  * ambient. Message 0xc asks what this volume gives the sender: when the
  * sender is within the radius and the radius is smaller than the best so
@@ -7,25 +8,54 @@
 #include "light.h"
 #include "maths.h"
 
+static __inline__ float ambience_distance(RwV3d *a, RwV3d *b)
+{
+    float v[8] __attribute__((aligned(16)));
+    register float *pa asm("$2");
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+    return r;
+}
+
 int ambience_message(Actor *actor, Actor *sender, int message, AmbienceQuery *query)
 {
+    union {
+        RoomAmbient ambient;
+        float pts[8];
+    } buf;
+    RoomAmbient lit;
     AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
-    RoomAmbient ambient;
-    RwV3d p1, p2;
-    Actor *target;
-    float radius, dist, t, intensity;
+    register int v0_live asm("$2");
+    float radius;
 
     if ((unsigned int)(message - 1) < 2) {
-        d->on = message == MSG_START;
+        d->on = message == 1;
         if (d->radius == 0.0f && d->target == -1) {
             if (d->on) {
-                ambient.colour = d->colour;
-                ambient.intensity = d->intensity;
-                ambient.radius = 20.0f;
-                ambient.intensity2 = d->intensity;
-                ambient.flags = d->flags;
-                ambient.owner = actor;
-                set_room_ambient(&ambient);
+                memset(&lit, 0, sizeof lit);
+                lit.colour = d->colour;
+                lit.intensity = d->intensity;
+                lit.radius = 20.0f;
+                lit.intensity2 = d->intensity;
+                lit.flags = d->flags;
+                lit.owner = actor;
+                buf.ambient = lit;
+                set_room_ambient(&buf.ambient);
             } else {
                 set_room_ambient(&default_room_ambient);
             }
@@ -38,33 +68,49 @@ int ambience_message(Actor *actor, Actor *sender, int message, AmbienceQuery *qu
         return 1;
     radius = d->radius;
     if (!(0.0f < radius))
-        return 1;
+        goto ret1;
     if (d->target != -1) {
-        target = actor_by_decl_index(d->target);
-        if (target != sender)
+        if (actor_by_decl_index(d->target) != sender) {
+ret1:
             return 1;
+        }
         radius = d->radius;
     }
-    p1 = *(sender->attach ? actor_target_position(sender->attach) : &sender->pos);
-    p2 = *(actor->attach ? actor_target_position(actor->attach) : &actor->pos);
-    dist = vu0_distance(&p1, &p2);
-    if (!(dist < radius))
-        return 1;
-    if (!(d->radius < query->radius))
-        return 1;
-    t = dist + dist - radius;
-    if (t < 0.0f)
-        t = 0.0f;
-    intensity = d->intensity;
-    if (d->inner != 0.0f) {
-        if (d->inner < t / radius)
-            intensity = query->outside_intensity
-                + (intensity - query->outside_intensity) * ((radius - t) / (radius - radius * d->inner));
-    } else {
-        intensity = intensity + t / radius * (query->outside_intensity - intensity);
+    {
+        RwV3d *p, *q;
+        float dist, intensity;
+
+        p = sender->attach ? actor_target_position(sender->attach) : &sender->pos;
+        buf.pts[0] = p->x;
+        buf.pts[1] = p->y;
+        buf.pts[2] = p->z;
+        q = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+        buf.pts[4] = q->x;
+        buf.pts[5] = q->y;
+        buf.pts[6] = q->z;
+        dist = ambience_distance((RwV3d *)&buf.pts[0], (RwV3d *)&buf.pts[4]);
+        /* nudge: mark $2 defined before the guards, emitting no instruction */
+        asm volatile("" : "=r"(v0_live));
+        if (!(dist < radius))
+            goto ret1;
+        if (!(d->radius < query->radius))
+            goto ret1;
+        /* nudge: keep $2 live on the guards fall-through so reorg annuls them */
+        asm volatile("" : : "r"(v0_live));
+        dist = dist + dist - radius;
+        if (dist < 0.0f)
+            dist = 0.0f;
+        intensity = d->intensity;
+        if (d->inner != 0.0f) {
+            if (d->inner < dist / radius)
+                intensity = query->outside_intensity
+                    + (intensity - query->outside_intensity) * ((radius - dist) / (radius - radius * d->inner));
+        } else {
+            intensity = intensity + dist / radius * (query->outside_intensity - intensity);
+        }
+        query->intensity = intensity;
+        query->colour = d->colour;
+        query->radius = d->radius;
     }
-    query->intensity = intensity;
-    query->colour = d->colour;
-    query->radius = d->radius;
-    return 1;
+    goto ret1;
 }
