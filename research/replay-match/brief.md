@@ -143,6 +143,10 @@ Check these first; each was rediscovered in many batches:
   instruction into a plain `bne`: the filler annuls only when the register it sets is live on the fall-through.
   Keep it live there with an empty asm on the fall-through path: `if (tenth) { int r = call(...); if (r) return 0;
   asm volatile("" : : "r"(r)); }` (r1142 creature_chase_check: 1 word to MATCH).
+- The original copies a value into an argument register (`move a0,s0`) before a call, where ours reuses the
+  register it is already in, or the reverse: an empty asm that clobbers the argument register just before the
+  call, `asm volatile("" ::: "$4");`, writes no instruction and makes GCC load it again (r1144 creature_ambush_run:
+  40 words to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
