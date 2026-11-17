@@ -1,6 +1,4 @@
-/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 495 words, original 495;
- * the ten header copies before the spline test keep their load order and registers partly out of reach, and a
- * movie record's two stores swap with the branch delay slot).
+/* level_data_load 0x1ea250: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the ten header loads are pinned to the original's registers and order with empty asm barriers and the movie loop keeps the name table base in a1).
  * Loads a level's data file: reads the 16-byte start, allocates the whole header
  * block in memory layer 2, reads the rest into it, then turns every offset in the header into a pointer (adds the block's
  * address), points the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds,
@@ -89,18 +87,39 @@ void level_data_load(const char *name)
     creature_level_data_hook(level_header->word_f0, level_header->word_f4);
 
     /* The ten copies go through locals: the original loads all ten block fields before it stores any of
-     * them to its globals (verified from the words; its load order and registers are still out of reach). */
+     * them to its globals. Each load is pinned to the original's register and kept in its order by empty
+     * asm statements (verified from the words). */
     {
-        Font *fonts = level_header->font_table;
-        char *decls = level_header->decl_table;
-        char *items = level_header->item_templates;
-        void *table_50 = level_header->table_50;
-        int font_word = level_header->font_word;
-        unsigned int decl_count = level_header->actor_decl_count;
-        void *table_20 = level_header->table_20;
-        int table_20_count = level_header->table_20_count;
-        char *paths = level_header->path_points;
-        unsigned short item_count = level_header->item_template_count;
+/* nudge: pin the ten loads to the original's registers. */
+        register unsigned short item_count asm("$9");
+        register int font_word asm("$10");
+        register unsigned int decl_count asm("$11");
+        register int table_20_count asm("$7");
+        register Font *fonts asm("$2");
+        register char *paths asm("$3");
+        register void *table_50 asm("$4");
+        register char *decls asm("$5");
+        register void *table_20 asm("$6");
+        register char *items asm("$8");
+        item_count = level_header->item_template_count;
+        font_word = level_header->font_word;
+        asm volatile("" : : "r"(font_word)); /* nudge: keep this load in target order. */
+        decl_count = level_header->actor_decl_count;
+        asm volatile("" : : "r"(decl_count)); /* nudge: keep this load in target order. */
+        table_20_count = level_header->table_20_count;
+        asm volatile("" : : "r"(table_20_count)); /* nudge: keep this load in target order. */
+        fonts = level_header->font_table;
+        asm volatile("" : : "r"(fonts)); /* nudge: keep this load in target order. */
+        paths = level_header->path_points;
+        asm volatile("" : : "r"(paths)); /* nudge: keep this load in target order. */
+        table_50 = level_header->table_50;
+        asm volatile("" : : "r"(table_50)); /* nudge: keep this load in target order. */
+        decls = level_header->decl_table;
+        asm volatile("" : : "r"(decls)); /* nudge: keep this load in target order. */
+        table_20 = level_header->table_20;
+        asm volatile("" : : "r"(table_20)); /* nudge: keep this load in target order. */
+        items = level_header->item_templates;
+        asm volatile("" : : "r"(items)); /* nudge: keep this load in target order. */
 
         font_table = fonts;
         level_font_word = font_word;
@@ -256,9 +275,10 @@ void level_data_load(const char *name)
         n = level_header->movie_count;
         movie_record_count = n;
         for (i = 0; i < n; i++) {
-            char *name_pointer = (char *)(movie_records[i].word[0] + (int)level_header);
+            register const char **names asm("$5") = movie_names; /* nudge: name table base. */
+            char *name_pointer = (char *)(*(volatile int *)&movie_records[i].word[0] + (int)level_header);
 
-            movie_names[movie_records[i].word[2]] = name_pointer;
+            names[*(volatile int *)&movie_records[i].word[2]] = name_pointer;
             movie_records[i].word[0] = (int)name_pointer;
         }
     } else {
