@@ -2081,3 +2081,5 @@ r1674	boss58_phase_hide	src/boss58_phase_hide.c	266	0	0		(unreached; retry from 
 r1675	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0	yes	(retry from r1656: 2 words at best, thirtieth round)
 r1676	water_init	src/water_init.c	284	0	0		(unreached; retry from r746: 284 words in src, best candidate water_init.c.best (339 words), not retried since round 1, thirtieth round)
 r1677	particle_missile_exhaust	src/particle_missile_exhaust.c	305	0	0		(unreached; retry from r761: 281 words at best (v5.c), not retried since round 1, thirtieth round)
+r1678	iris_door_build_mesh	src/iris_door_build_mesh.c	369	0	0		(unreached; retry from r787: 361 words at best without a forcing nudge (iris_door_build_mesh.best.c), not retried since round 1, thirtieth round)
+r1679	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	405	0	0		(unreached; retry from r802: 405 words in src, not retried since round 1, thirtieth round)
