@@ -262,6 +262,9 @@ Check these first; each was rediscovered in many batches:
   the expression moves the `a0` set-up ahead of the call and leaves `a1` in the delay slot (r1645). A load
   held back by a true dependence on an `int` store can issue first when read through another type with its
   own alias set, `(unsigned int)*(void **)&header->count` (r1645; a clean-up item if it is kept).
+- When the original addresses two small vectors off one base register (`16(s3)` for the second one's first
+  field), declare them as one local array, `float v[8]` with the first vector at v[0..2] and the second at
+  v[4..6], and store through `float *vp = v;` (r1649 automap_locks_draw: the 240-byte frame back, legally).
 
 ## The differences from pass 2's brief
 
