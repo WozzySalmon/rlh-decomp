@@ -1989,3 +1989,4 @@ r1582	shadow_draw_projected	src/shadow_draw_projected.c	515	2088	0	yes	(retry fr
 r1583	water_surface_rebuild	src/water_surface_rebuild.c	535	2140	0	yes	(retry from r1100: 506 words at best, twenty-eighth round)
 r1584	egg_sack_burst	src/egg_sack_burst.c	562	2264	0		(retry from r1102: 420 words at best, twenty-eighth round)
 r1585	explosion_update	src/explosion_update.c	565	2268	0		(retry from r1103: 560 words at best, twenty-eighth round)
+r1586	platform_update	src/platform_update.c	513	2084	0	yes	(retry from r1581: 47 words at best, twenty-eighth round)
