@@ -1,16 +1,15 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 328 words differ, ours 355 words, original 374;
- * ours' schedule in the mode-0 vector copies and in the spin block, and the colour fade's byte load order, still
- * differ: the original stores the negated right vector to the pos temporary and reloads its z, ours keeps it in a
- * register, and the original reloads 1.0 where ours keeps it in f21).
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 319 words differ, ours 359 words, original 374; the mode-0 negated-vector block and the spin block's matrix copies are scheduled in another order, and the register choice differs with them: the original stores each negated component to the pos slot and reads it back through the slot (it reloads pos.z after the store) and copies c's rows to the actor one member at a time interleaved with its loads, while ours keeps twelve values live in registers; ours keeps 1.0f in f21 (a second saved float, so the frame is 336) where the original rematerialises it in each spin arm and saves s5, the pointer to actor->right, instead).
+ * The mode-0 pos slot is written and read through a pointer, as the original does: it keeps the slot's address in a
+ * register and reloads the z it just stored (verified from its words).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
  * scale; deletes it once its age passes the duration, and adds 1/30 to the age (verified from the words; roles
  * inferred). The original's frame (verified from the words: its 352-byte frame, the addresses its calls take and
  * the reloads from sp+48): one matrix `a` at sp+0 holds the camera axes in its three rows and the negated
- * temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; ours lays the
- * same objects out the same way but keeps the two vectors in registers, so its frame is 336 (one less saved
- * register). */
+ * temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; ours lays
+ * them out the same way, but its frame is 336: it saves f21 (1.0f, which the original rematerialises) and not s5
+ * (the original's pointer to actor->right). */
 #include "special_fx.h"
 #include "camera.h"
 #include "joint_pose.h"
@@ -43,21 +42,29 @@ void special_fx_update(Actor *actor)
         camera_forward_vector(&a.right, &game_camera);
         camera_up_vector(&a.up, &game_camera);
         camera_right_vector(&a.at, &game_camera);
-        a.pos.x = -a.at.x;
-        actor->right.x = a.pos.x;
-        a.pos.y = -a.at.y;
-        actor->right.y = a.pos.y;
-        a.pos.z = -a.at.z;
-        actor->right.z = a.pos.z;
+        {
+            RwV3d *p = &a.pos;
+
+            p->x = -a.at.x;
+            actor->right.x = p->x;
+            p->y = -a.at.y;
+            actor->right.y = p->y;
+            p->z = -a.at.z;
+            actor->right.z = p->z;
+        }
         actor->up.x = a.up.x;
         actor->up.y = a.up.y;
         actor->up.z = a.up.z;
-        a.pos.x = -a.right.x;
-        actor->forward.x = a.pos.x;
-        a.pos.y = -a.right.y;
-        actor->forward.y = a.pos.y;
-        a.pos.z = -a.right.z;
-        actor->forward.z = a.pos.z;
+        {
+            RwV3d *p = &a.pos;
+
+            p->x = -a.right.x;
+            actor->forward.x = p->x;
+            p->y = -a.right.y;
+            actor->forward.y = p->y;
+            p->z = -a.right.z;
+            actor->forward.z = p->z;
+        }
         break;
     case 1: {
         Actor *source = d->source;
@@ -91,7 +98,7 @@ void special_fx_update(Actor *actor)
             a = (int)(t * cc[11] + s * cc[15]);
             r = (int)(t * cc[8] + s * cc[12]);
             ACTOR_FIELD(actor, int, 0x2a8) =
-                (r & 0xff) + ((g & 0xff) << 8) + ((b & 0xff) << 16) + (a << 24);
+                ((r & 0xff) + (a << 24)) + (((b & 0xff) << 16) + ((g & 0xff) << 8));
         }
     }
     if (spin) {

@@ -1,9 +1,8 @@
-/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 306 words differ, ours 367 words,
- * original 368; the same instruction sequence to within about 60 words, but the register allocation differs (the
- * original keeps position, the burst handle and the output vectors' addresses in s7, s2, s3, s4 to s6, and
- * addresses the two colour-range arrays from one lui each, ours uses a third) and a few loads and the sqrt check
- * are scheduled in other places; 2 more words off since particle_burst_add took the original's parameter order
- * (batch r103)).
+/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 304 words differ, ours 369 words, original 368; the statements and the stack slots are the original's (a at sp+32, b at sp+48, the zero vector at sp+64, axis at sp+80, colour at sp+96, vel at sp+112, pos at sp+128) and position is s7 with the burst and the loop counter in s2 as the original has them, but the inlined normalize scratch sits at sp+144 where the original reuses the zero vector's slot sp+64, the prologue saves s0 after ra where the original saves it before, the colour-rate block builds the two ranges with a third lui, and the loads inside each block are scheduled in another order).
+ * The stack slots are the original's (verified from its words): a at sp+32, b at sp+48, the zero vector at sp+64,
+ * axis at sp+80, colour at sp+96, vel at sp+112 and pos at sp+128, so the locals are declared in that order, and the
+ * burst is a second name for handle, as the original writes it (it copies handle to a local before the `handle < 0`
+ * test and keeps the parameter's register for the loop counter).
  * adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
  * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
  * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
@@ -43,14 +42,16 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
 {
     Vec4f rates;
     Vec4f tmp;   /* the colour steps first, then the random vector (rx, ry, rz) */
-    SmokeTrailPoint a, b;
+    SmokeTrailPoint a;
     SmokeTrailPoint axis;
+    RwV3d zero;
+    SmokeTrailPoint b;
     Vec4f colour;
     SmokeTrailPoint vel;
     SmokeTrailPoint pos;
     float len2, length, k, kcos, radius, along, c, s;
-    RwV3d zero;
     int cap;
+    int burst;
     int angle;
     int i;
 
@@ -91,8 +92,9 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    if (handle < 0)
-        handle = particle_burst_alloc(cap, &zero, &rates, size_rate, life, 0.5f, zero.x, zero.x);
+    burst = handle;
+    if (burst < 0)
+        burst = particle_burst_alloc(cap, &zero, &rates, size_rate, life, 0.5f, zero.x, zero.x);
     for (i = 0; i < count; ) {
         i++;
         angle = rand_angle();
@@ -107,7 +109,7 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
         vel.pos.x = axis.pos.x + (a.pos.x * s + b.pos.x * c) * radius;
         vel.pos.y = axis.pos.y + (a.pos.y * s + b.pos.y * c) * radius;
         vel.pos.z = axis.pos.z + (a.pos.z * s + b.pos.z * c) * radius;
-        particle_burst_add(handle, &pos.pos, &vel.pos, size, &colour, size_rate, 0.1f, 0.0f, 0.0f, 0);
+        particle_burst_add(burst, &pos.pos, &vel.pos, size, &colour, size_rate, 0.1f, 0.0f, 0.0f, 0);
     }
-    return handle;
+    return burst;
 }
