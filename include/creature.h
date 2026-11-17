@@ -420,7 +420,7 @@ float segment_closest_param_xz(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x197500: whe
 int actor_segment_clear(Actor *ignore, RwV3d *from, RwV3d *to, int skip_props, int include_controlled, int skip_characters);   /* 0x1948e8: 1 when an actor blocks the segment (see its file) */
 int actor_segment_test(SegmentQuery *query);   /* 0x1975c8: whether the current actor meets the segment */
 
-int creature_choose_attack(Creature *creature, Actor *target);   /* 0x116368 (args inferred) */
+void creature_choose_attack(Creature *creature, Actor *target);  /* 0x116368 (args inferred; returns nothing, verified by its match) */
 int creature_attack_target(Creature *creature, Actor *target);   /* 0x117558 */
 int creature_find_attack_target(Creature *creature);             /* 0x1176a0 */
 int creature_dodge_space(Creature *creature, RwV3d *base, float distance);   /* 0x1172c8 */
