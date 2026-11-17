@@ -2175,3 +2175,4 @@ r1768	automap_locks_draw	src/automap_locks_draw.c	15	0	0		(retry from r1751: bes
 r1769	boss58_phase_hide	src/boss58_phase_hide.c	40	0	0		(unreached; retry from r1688: 40 words in src, thirty-first round)
 r1770	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	9	0	0		(retry from r1743: best.c (9 words), thirty-first round)
 r1771	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry from r1665: 44 words in src, thirty-first round)
+r1772	ammo_message	src/ammo_message.c	2	0	0		(retry from r1762: 2 words at best, thirty-second round)
