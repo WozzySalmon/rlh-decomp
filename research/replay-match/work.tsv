@@ -2090,3 +2090,4 @@ r1683	special_fx_update	src/special_fx_update.c	328	0	0		(unreached; retry from 
 r1684	player_scope_camera	src/player_scope_camera.c	417	0	0		(unreached; retry from r804: 399 words at best, not retried since round 1, thirtieth round)
 r1685	ammo_homing_move	src/ammo_homing_move.c	442	0	0		(unreached; retry from r820: ammo_homing_move.best.c (577 words, the original length), not retried since round 1, thirtieth round)
 r1686	boss5c_attack	src/boss5c_attack.c	466	0	0		(unreached; retry from r824: 455 words at best, not retried since round 1, thirtieth round)
+r1687	particle_missile_exhaust	src/particle_missile_exhaust.c	127	0	0		(unreached; retry from r1677: 127 words in src, thirtieth round)
