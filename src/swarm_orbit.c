@@ -1,4 +1,4 @@
-/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 250 words, original 250; the post reload scheduler puts the epilogue restores four slots early inside the last three matrix row copies, and the up and right rows trade f0 and f2).
+/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 250 words, original 250; the right row's x and y take $f1 and $f0 where the original has $f0 and $f1, and the up row's x and y take $f0 and $f1 where the original has $f1 and $f2, so the up row's x load fills the slot the original gives to the epilogue's ld ra; every word from the up row's z on matches, and the row copies are written without register pins in the original's component order, since pins that fix those registers cost 9 words more).
  * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"
@@ -115,32 +115,19 @@ void swarm_orbit(Actor *actor)
     p = &actor->up;
     rgt = &actor->right;
     {
-        register float rx asm("$f0");   /* nudge: the original's right row x is f0 */
-        register float ry asm("$f1");   /* nudge: the original's right row y is f1 */
-
-        rx = mat.right.x; ry = mat.right.y;
-        rgt->x = rx; rgt->y = ry;
+        /* the original's right row goes y, x, z: x then reuses f0 for z */
+        rgt->y = mat.right.y;
+        rgt->x = mat.right.x;
         rgt->z = mat.right.z;
     }
     {
-        register float ux asm("$f1");   /* nudge: the original's up row x is f1 */
-        register float uy asm("$f2");   /* nudge: the original's up row y is f2 */
-
-        register float uz asm("$f0");   /* nudge: the original up row z is f0 */
-        ux = mat.up.x;
-        uz = mat.up.z;
-        p->z = uz;
-        uy = mat.up.y;
-        p->x = ux;
-        p->y = uy;
+        p->x = mat.up.x;
+        p->y = mat.up.y;
+        p->z = mat.up.z;
     }
     {
-        register float fx asm("$f1");   /* nudge: the original forward row x is f1 */
-        register float fy asm("$f2");   /* nudge: the original forward row y is f2 */
-        register float fz asm("$f0");   /* nudge: the original forward row z is f0 */
-
-        fx = mat.at.x; fy = mat.at.y;
-        fwd->x = fx; fwd->y = fy;
-        fz = mat.at.z; fwd->z = fz;
+        fwd->x = mat.at.x;
+        fwd->y = mat.at.y;
+        fwd->z = mat.at.z;
     }
 }
