@@ -2152,3 +2152,4 @@ r1745	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry f
 r1746	water_init	src/water_init.c	51	0	0		(unreached; retry from r1726: 51 words in src, thirtieth round)
 r1747	collision_world_triangle_walls	src/collision_world_triangle_walls.c	24	0	0		(retry from r1473: best.c (24 words), thirtieth round)
 r1748	ammo_message	src/ammo_message.c	8	0	0		(retry from r1732: best.c (8 words), thirtieth round)
+r1749	level_world_load	src/level_world_load.c	95	0	0		(unreached; retry from r1700: 95 words in src, thirtieth round)
