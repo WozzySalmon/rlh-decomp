@@ -2124,3 +2124,4 @@ r1717	card_delete_save_dir	src/card_delete_save_dir.c	27	0	0		(unreached; retry 
 r1718	card_scan	src/card_scan.c	24	0	0		(unreached; retry from r1662: 24 words in src, thirtieth round)
 r1719	bolt_instance_setup	src/bolt_instance_setup.c	106	0	0		(unreached; retry from r1467: 106 words in src, thirtieth round)
 r1720	screen_sprite_set	src/screen_sprite_set.c	118	0	0		(unreached; retry from r1437: 118 words in src, thirtieth round)
+r1721	motion_blur_build_quad	src/motion_blur_build_quad.c	54	0	0		(unreached; retry from r1666: 54 words in src, thirtieth round)
