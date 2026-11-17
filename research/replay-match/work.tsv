@@ -2047,3 +2047,8 @@ r1640	scout_pod_create	src/scout_pod_create.c	274	0	0	yes	(retry from r1627: 165
 r1641	shield_flash	src/shield_flash.c	67	0	0	yes	(retry from r1624: 7 words at best, thirtieth round)
 r1642	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0	yes	(retry from r1634: 75 words at best (valid.c), thirtieth round)
 r1643	ammo_message	src/ammo_message.c	550	0	0	yes	(retry from r1632: 13 words at best, thirtieth round)
+r1644	text_layout_lines	src/text_layout_lines.c	170	0	0	yes	(retry from r1396: 9 words at best, thirtieth round)
+r1645	particle_upload	src/particle_upload.c	159	0	0	yes	(retry from r1486: 12 words at best, thirtieth round)
+r1646	automap_label_draw	src/automap_label_draw.c	211	0	0	yes	(retry from r1464: 16 words at best, thirtieth round)
+r1647	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	134	0	0	yes	(retry from r1443: 29 words at best, thirtieth round)
+r1648	colour_ramp_fill	src/colour_ramp_fill.c	12	0	0		(retry from r1469: 8 words at best, thirtieth round)
