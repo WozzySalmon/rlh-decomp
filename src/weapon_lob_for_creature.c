@@ -1,4 +1,5 @@
-/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 58 words differ, ours 164 words, original 164; the frame fill and trig/velocity blocks still schedule in a different order).
+/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 54 words differ, ours 164 words, original
+ * 164; the frame fill and trig/velocity blocks still schedule in a different order).
  * a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the
  * creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the
  * length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, the life in
@@ -61,7 +62,7 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     RwV3d horiz __attribute__((aligned(16)));
     RwMatrix matrix;
     Actor *shot;
-    float speed;
+    register float cx asm("$f3"); register float sy asm("$f4"); register float dz asm("$f2"); /* nudge: original float registers */
 
     memset(&record, 0, sizeof(record));
     vec.x = direction->x;
@@ -82,37 +83,46 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     *(float *)&record.w7c = rand_float_range(2.5f, 7.5f);
     vec.y = 0.0f;
     asm volatile("" ::: "memory"); /* nudge: hold the scheduler here */
+    {
+    register float l30 asm("$f1");
+    register float half asm("$f0");
+    l30 = life * 30.0f;
+    half = 0.5f;
     *(float *)&record.life_seconds = life;
-    record.life_frames = (int)(life * 30.0f + 0.5f);
+    l30 = l30 + half;
+    record.life_frames = (int)l30;
     record.trail = -1;
+    }
     asm volatile("" ::: "memory"); /* nudge: hold the scheduler here */
-    vec.x = direction->x;
+    cx = direction->x;
+    vec.x = cx;
     record.flags = 0x80081;
-    vec.z = direction->z;
-    horiz.z = vec.z;
+    dz = direction->z;
+    vec.z = dz;
+    horiz.z = dz;
     horiz.y = vec.y;
-    horiz.x = direction->x;
+    horiz.x = cx;
     {
     float *cp = &cos_table[256];
     float *sp = &sin_table[256];
-    speed = record.speed; /* keep the loaded length live across VU0 for the two products */
+    dz = record.speed; /* keep the loaded length live across VU0 for the two products */
     {
-    register float cx asm("$f3"); /* nudge: original trig products in f3/f4 */
-    register float sy asm("$f4");
-    cx = cp[0] * speed;
-    sy = sp[0] * speed;
+    cx = cp[0] * dz;
+    sy = sp[0] * dz;
     asm("" : "=f"(cx) : "0"(cx), "f"(sy)); /* nudge: keep both products live across VU0 */
     unit_vector(&horiz);
     asm("" : "=f"(sy) : "0"(sy), "f"(cx)); /* nudge: keep both products live across VU0 */
     /* the velocity reads horiz through a pointer (the original's 4(s1) / 8(s1)); x is the same address, which the
        compiler folds into the stack slot */
+    { register float hx asm("$f1");
     pv = &horiz;
-    pv = &horiz;
-    vec.x = pv->x;
-    record.velocity.x = cx * pv->x;
+    hx = pv->x;
+    vec.x = hx;
+    record.velocity.x = cx * hx;
+    }
     vec.y = pv->y;
-    record.velocity.y = sy;
     vec.z = pv->z;
+    record.velocity.y = sy;
     record.velocity.z = cx * pv->z;
     }
     }
