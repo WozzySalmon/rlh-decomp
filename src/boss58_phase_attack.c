@@ -1,4 +1,4 @@
-/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 526 words, original 526; what still differs is five scheduler and register choices: the length_via copy's last two stores use a base register in the original and come after its DIR->x store, one of case 3's V(0x20)/V(0x30) stores comes earlier, distance_via's reload of the copied z lands in $f0 here and $f1 there (both inlined copies), case 4's distance is $f20 here and $f2 there, and the view-cone call moves a0 before materialising 100.0 into $f12).
+/* boss58_phase_attack 0x10a560: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since pinning the VU0 copy pointers and scratch registers and dropping the distance_via barrier give the original store order).
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
@@ -51,16 +51,17 @@ OWN(0x40f5a0, int boss58_shots);
 
 /* The length of a vector copied into a scratch slot reached by a register, taken on VU0 (verified: the original
  * does it). The original's last component is read back from the frame after the first stores (verified: its copy
- * loads it again instead of reusing the register), so the barrier keeps the compiler from forwarding it; it writes
+ * loads it again instead of reusing the register), so the copy goes through the pinned pointer pa; the pin writes
  * no instruction. */
 static __inline__ float length_via(RwV3d *a, RwV3d *t)
 {
+    register float *pa asm("$17");   /* nudge: the original fills the scratch slot through a register */
     float r;
 
-    t->x = a->x;
-    t->y = a->y;
-    __asm__ __volatile__("" ::: "memory");
-    t->z = a->z;
+    pa = (float *)t;
+    pa[0] = a->x;
+    pa[1] = a->y;
+    pa[2] = a->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%1)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -70,14 +71,14 @@ static __inline__ float length_via(RwV3d *a, RwV3d *t)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(t) : "$2", "memory");
+        : "=f"(r) : "r"(pa) : "$2", "memory");
     return r;
 }
 
 /* vu0_distance with the two copies in one aligned array of eight floats, the second four floats on (verified: the
  * original stores both through one base register and the asm takes t and t + 4); the last component is read back
- * from the frame after the first stores (verified: the original loads it again), so the barrier stops the compiler
- * forwarding it. It writes no instruction. */
+ * from the frame after the first stores into $f1 (verified: the original loads it again), so it goes through a
+ * pinned local. The pin writes no instruction. */
 static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t, float *u)
 {
     float r;
@@ -87,8 +88,9 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t, float *u)
     t[2] = a->z;
     t[4] = b->x;
     t[5] = b->y;
-    __asm__ __volatile__("" ::: "memory");
-    t[6] = b->z;
+    { register float last asm("$f1");   /* nudge: the original reloads the copied z into $f1 */
+      last = b->z;
+      t[6] = last; }
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%3)\n\t"
@@ -258,20 +260,25 @@ int boss58_phase_attack(Creature *creature)
             V(0x30)->y = PLAYER->y;
             V(0x30)->z = PLAYER->z;
             { float *t = (float *)V(0x40);
-              dist = distance_via(V(0x20), V(0x30), t, t + 4); }
-            if (dist < 2.0f) {
+              register float d4 asm("$f2");   /* nudge: the original compares case 4's distance in $f2 */
+              d4 = distance_via(V(0x20), V(0x30), t, t + 4);
+              if (d4 < 2.0f) {
                 /* The read is spelled out with a barrier around it that writes no instruction: the original's
                  * assembler gives this read the one-word gp-relative form only in the branch's delay slot, and
                  * the load is the slot's filler once the barrier keeps the argument moves behind it (verified:
                  * with it the block reads lw a1,-28236(gp), move a0, lui/mtc1, jal, my word for word). */
                 Actor *target = controlled_actor;
+                register Actor *cone_self asm("$4");   /* nudge: the original moves a0 before the float constant */
+                cone_self = self;
                 __asm__ __volatile__("" ::: "memory");
-                if (actor_in_view_cone(100.0f, self, target, 0)) {
+                __asm__ __volatile__("" : : "r"(cone_self));
+                if (actor_in_view_cone(100.0f, cone_self, target, 0)) {
                 ((int *)DIR)[0] = 100;
                 ((int *)DIR)[1] = 2;
                 ((int *)DIR)[2] = 0;
                 send_message(controlled_actor, self, MSG_HIT, (int)DIR, 0);
                 }
+              }
             }
         }
         if (actor_clip_done(self)) {
