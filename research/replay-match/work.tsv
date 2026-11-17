@@ -2169,3 +2169,4 @@ r1762	ammo_message	src/ammo_message.c	4	0	0		(retry from r1748: 4 words at best,
 r1763	card_settings_store	src/card_settings_store.c	8	0	0		(unreached; retry from r1336: 8 words in src, thirty-first round)
 r1764	spline_tangent	src/spline_tangent.c	7	0	0		(retry from r1739: 7 words at best with the RwV3d * return, thirty-first round)
 r1765	item_draw_viewer	src/item_draw_viewer.c	15	0	0		(retry from r1725: best15.c (15 words), thirty-first round)
+r1766	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r1716: 14 words in src, thirty-first round)
