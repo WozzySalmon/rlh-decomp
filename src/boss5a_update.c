@@ -1,8 +1,4 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 762 words differ, ours 961 words, original 982;
- * every state and arm is written, and the first 0x6c bytes, the frame and the state 5 entry are the original's,
- * but each of the three drags comes out 9 to 14 words shorter than the original's and the shift puts every later
- * word out of place (the original reloads the push vector before adding, takes the last position's address, and
- * lays out the attach tests as branch-likely inline where ours puts the non-attach arm out of line)).
+/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 643 words differ, ours 999 words, original 982; the drags' push vector is reloaded before adding, the last position's x folded and its y and z through its address, and the negated right axis is written in the original's z, x, y order, which lines up the states up to 10; ours comes out 17 words longer than the original (the negated right axis's grouped loads and negates make cc1 split a block and add nops), so the states after 10 are still shifted, and the attach-test layout of states 9 and 10 remains the original's branch-likely inline against ours out of line).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
@@ -54,11 +50,16 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
 {
     float r;
 
+    RwV3d *u;   /* nudge: the same address as ta in a register, so y and z do not fold to the stack */
+
     s0->x = a->x; s0->y = a->y; s0->z = a->z;
     s1->x = b->x; s1->y = b->y; s1->z = b->z;
-    ta->x = s0->x; ta->y = s0->y;
+    u = ta;
+    __asm__("" : "=&r"(u) : "0"(u));
+    ta->x = s0->x;
+    u->y = s0->y;
     __asm__ __volatile__("" : "+m"(*s0), "+m"(*s1));
-    ta->z = s0->z;
+    u->z = s0->z;
     tb->x = s1->x; tb->y = s1->y; tb->z = s1->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
@@ -90,15 +91,16 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
         __asm__ __volatile__("" : "+m"(*(dst))); \
     } while (0)
 
-/* The negated right axis: the attach matrix's first row, else the actor's (+0x60). */
+/* The negated right axis: the attach matrix's first row, else the actor's (+0x60). Written z, x, y, the order the
+ * original loads and stores them in both arms (verified: its lwc1/neg.s runs). */
 #define NEGATED_RIGHT(creature, dst, p) \
     do { \
         if (!(creature)->attach) { \
             (p) = &(creature)->back_axis; \
-            (dst)->x = -(p)->x; (dst)->y = -(p)->y; (dst)->z = -(p)->z; \
+            (dst)->z = -(p)->z; (dst)->x = -(p)->x; (dst)->y = -(p)->y; \
         } else { \
             (p) = &path_point_position((creature)->attach)->right; \
-            (dst)->x = -(p)->x; (dst)->y = -(p)->y; (dst)->z = -(p)->z; \
+            (dst)->z = -(p)->z; (dst)->x = -(p)->x; (dst)->y = -(p)->y; \
         } \
     } while (0)
 
@@ -115,11 +117,19 @@ static __inline__ void boss5a_drag(Creature *creature, RwV3d *from, RwV3d *s2, R
     NEGATED_RIGHT(creature, s6, p);
     s5->x = s6->x * 0.707f; s5->y = s6->y * 0.707f; s5->z = s6->z * 0.707f;
     s2->x = s3->x - s5->x; s2->y = s3->y - s5->y; s2->z = s3->z - s5->z;
+    __asm__ __volatile__("" : "+m"(*s2));   /* the original reloads the difference when scaling it */
     s4->x = creature->armor->field_08 * s2->x;
     s4->y = creature->armor->field_08 * s2->y;
     s4->z = creature->armor->field_08 * s2->z;
+    __asm__ __volatile__("" : "+m"(*s4));   /* the original reloads the push before adding it */
     s3->x = from->x + s4->x; s3->y = from->y + s4->y; s3->z = from->z + s4->z;
-    controlled_actor->last_pos.x = from->x; controlled_actor->last_pos.y = from->y; controlled_actor->last_pos.z = from->z;
+    /* x folded into the record, y and z through a register holding the same address (the original's form) */
+    {
+        RwV3d *lp = &controlled_actor->last_pos;
+
+        controlled_actor->last_pos.x = from->x;
+        lp->y = from->y; lp->z = from->z;
+    }
     actor_set_body_position(controlled_actor, s3);
     controlled_actor->flags2 |= 0x40000;
 }
@@ -228,10 +238,14 @@ int boss5a_update(Creature *creature, int stage)
                     mag = creature->armor->field_08;
                 S(2)->x = mag * S(3)->x; S(2)->y = mag * S(3)->y; S(2)->z = mag * S(3)->z;
                 S(5)->x = S(2)->x; S(5)->y = S(2)->y; S(5)->z = S(2)->z;
+                __asm__ __volatile__("" : "+m"(*S(2)));   /* the original reloads the push after storing it */
                 S(4)->x = S(4)->x + S(2)->x; S(4)->y = S(4)->y + S(2)->y; S(4)->z = S(4)->z + S(2)->z;
-                controlled_actor->last_pos.x = PLAYER->x;
-                controlled_actor->last_pos.y = PLAYER->y;
-                controlled_actor->last_pos.z = PLAYER->z;
+                {
+                    RwV3d *lp = &controlled_actor->last_pos;   /* x folded, y and z through the register */
+
+                    controlled_actor->last_pos.x = PLAYER->x;
+                    lp->y = PLAYER->y; lp->z = PLAYER->z;
+                }
                 actor_set_body_position(controlled_actor, S(4));
                 controlled_actor->flags2 |= 0x40000;
             }
