@@ -97,7 +97,10 @@ import verdict as verdict_tool   # noqa: E402  (scripts/verdict.py: the verdict'
 VERDICT = re.compile(r"^(src/\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS|BROKEN)(?: \((\d+) word)?")
 BANNED = [(re.compile(r"\b(FUN|DAT|LAB|PTR)_[0-9a-fA-F]{5,}"), "a Ghidra name (FUN_/DAT_...): name the thing"),
           (re.compile(r'"\+r"'), '"+r" in inline asm (the brief: a separate "=&r" output)'),
-          (re.compile(r'"\+m"'), '"+m" in inline asm (banned; a tied "=m" output only on the function\'s own locals)')]
+          (re.compile(r'"\+m"'), '"+m" in inline asm (banned; a tied "=m" output only on the function\'s own locals)'),
+          (re.compile(r'asm\s*(?:volatile|__volatile__)?\s*\(\s*""\s*:\s*"=&?[rf]"\s*\([^)]*\)\s*:\s*(?!"0")"'),
+           'an empty asm with a register output not tied to its input ("0"): the output\'s value is undefined '
+           '(r1751)')]
 DECL = re.compile(r"^(extern\b|(?!static\b|typedef\b|return\b|OWN\()[A-Za-z_][\w \t\*]*\b\w+\s*\([^;{]*\)\s*;)")
 COAUTHOR = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
