@@ -1963,3 +1963,8 @@ r1556	boss5e_update	src/boss5e_update.c	378	1524	0		(retry from r1067: 273 words
 r1557	sound_update	src/sound_update.c	355	1480	0	yes	(retry from r1060: 285 words at best, twenty-fifth round)
 r1558	ammo_move_straight	src/ammo_move_straight.c	471	1776	0	yes	(retry from r1092: 326 words at best, twenty-fifth round)
 r1559	creature_death_spawn	src/creature_death_spawn.c	434	1748	0		(retry from r1088: 334 words at best, twenty-fifth round)
+r1560	shadow_receivers_instance	src/shadow_receivers_instance.c	153	644	0	yes	(retry from r1497: 2 words at best, twenty-sixth round)
+r1561	player_weapon_grip_fallback	src/player_weapon_grip_fallback.c	130	676	0	yes	(retry from r1496: 4 words at best, twenty-sixth round)
+r1562	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	776	0		(retry from r1498: 6 words at best, twenty-sixth round)
+r1563	actor_face_direction	src/actor_face_direction.c	109	448	0	yes	(retry from r1500: 7 words at best, twenty-sixth round)
+r1564	flash_quad_draw	src/flash_quad_draw.c	266	1068	0	yes	(retry from r1481: 71 words at best, twenty-sixth round)
