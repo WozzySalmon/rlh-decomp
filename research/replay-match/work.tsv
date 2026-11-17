@@ -2080,3 +2080,4 @@ r1673	pad_handle_state_change	src/pad_handle_state_change.c	87	0	0		(unreached; 
 r1674	boss58_phase_hide	src/boss58_phase_hide.c	266	0	0		(unreached; retry from r728: 266 words in src, not retried since round 1, thirtieth round)
 r1675	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0	yes	(retry from r1656: 2 words at best, thirtieth round)
 r1676	water_init	src/water_init.c	284	0	0		(unreached; retry from r746: 284 words in src, best candidate water_init.c.best (339 words), not retried since round 1, thirtieth round)
+r1677	particle_missile_exhaust	src/particle_missile_exhaust.c	305	0	0		(unreached; retry from r761: 281 words at best (v5.c), not retried since round 1, thirtieth round)
