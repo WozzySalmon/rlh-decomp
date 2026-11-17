@@ -107,8 +107,8 @@ struct Im3DVertex;   /* renderware.h */
  * sine and cosine of `spin` (a table step; 0 or below means sine 0, cosine 1). The colour, four floats 0 to 255
  * each, goes in as bytes; the atlas cells are u0,v0 / u1,v0 / u1,v1 / u0,v1 (verified: the role of every
  * argument and store; one call in flashes_draw). */
-void flash_quad_draw(struct Im3DVertex *vertices, int spin, RwV3d *position, Vec4f *colour, RwMatrix *matrix,
-                     float size, float u0, float v0, float u1, float v1);   /* 0x1bdb00 */
+void flash_quad_draw(struct Im3DVertex *vertices, int spin, RwV3d *position, Vec4f *colour,
+                     float size, float u0, float v0, float u1, float v1, RwMatrix *matrix);   /* 0x1bdb00 */
 
 /* The immediate-mode vertices flashes_draw fills, six per quad (verified: it advances its write
  * pointer 6 x 0x24 and flushes at 300). */

@@ -29,8 +29,8 @@ static inline void flash_quad_vertex(Im3DVertex *out, float *tint, float u, floa
     out->position = copy;
 }
 
-void flash_quad_draw(Im3DVertex *vertices, int spin, RwV3d *position, Vec4f *colour, RwMatrix *matrix,
-                     float size, float u0, float v0, float u1, float v1)
+void flash_quad_draw(Im3DVertex *vertices, int spin, RwV3d *position, Vec4f *colour,
+                     float size, float u0, float v0, float u1, float v1, RwMatrix *matrix)
 {
     Vec4f tint = *colour;      /* the colour, copied so a vertex write cannot change the ones after it */
     Vec4f corner[4];           /* the four corners; the original keeps them 16 bytes apart, a fourth float unused */

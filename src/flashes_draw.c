@@ -1,4 +1,5 @@
-/* flashes_draw 0x1bdf30: draws the particle bursts and then the flash records
+/* flashes_draw 0x1bdf30: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the flash records' pointer is assigned at the top of the flash loop's body (both loops' array bases are built in that loop's preheader, and this is where the original builds them, its two lui of flash_records first), and flash_quad_draw's matrix is its last parameter).
+ * Draws the particle bursts and then the flash records
  * as immediate-mode quads, six vertices each, into one batch buffer that it
  * transforms and draws as a triangle list whenever the raster changes or the
  * batch fills at 300 vertices.
@@ -25,7 +26,12 @@
  *   original keeps the array's address in a register and multiplies i by the record size
  *   at every use (a bare array name folds the record's offset into the address instead).
  * - The flash loop's raster is set from the burst array's record i, not the flash record
- *   (the original does this: it reads +0x30 of particle_bursts + 0xa0 * i). */
+ *   (the original does this: it reads +0x30 of particle_bursts + 0xa0 * i).
+ * - The flash records' pointer is assigned at the top of the flash loop's body, not before the
+ *   loop: both loops' array bases are built in that loop's preheader, and this is where the
+ *   original builds them (its two `lui`s with flash_records' first, then the two `addiu`s with
+ *   particle_bursts' first; verified: with the assignment before the loop the two `lui`s come
+ *   out the other way round, 2 words, and nothing else moves). */
 #include "renderware.h"
 #include "burst.h"
 #include "hud.h"
@@ -37,21 +43,18 @@ void flashes_draw(void)
     Im3DVertex *verts;
     int vertices;
     int raster;
-    /* nudge: the original compares the bound raster through $t1 (`lw t1,40(sp)` at +0xfc), and $t1
-     * still holds that value when the function returns; the function after it in the draw pass
-     * (beam_draw_all, by fx_draw_shot_effects' tail call) copies $t1 into a draw packet's unused word
-     * (scratchpad 0x70000118), which swap_check compares. GCC picks another register for the same
-     * reload ($a0 or $a1), so the packet word came out different (u0088634-C2D06b update 140). The
-     * copy is named $9 here. It is set and read in one expression, with no call between, so no value
-     * lives across a call in a caller-saved register. */
-    register int cmp_raster asm("$9");
+    int cmp_raster;
     int i, j;
     Vec4f quad_a;
     Vec4f quad_b;
     float u, v;
     float u1, v1;
     float f2c, f30, f34, f38;
+    int fresh;
+    int spin;
+    RwV3d *fp;
     ParticleBurst *bursts;
+    RwMatrix *view = (RwMatrix *)&game_camera.view[0][0];
     FlashRecord *flashes;
 
     gs_reg_set(1, 0);
@@ -103,31 +106,33 @@ void flashes_draw(void)
             quad_a.v[0] = p->position.x;
             quad_a.v[1] = p->position.y;
             quad_a.v[2] = p->position.z;
+            spin = p->spin_a;
             quad_b = p->vec4;
-            flash_quad_draw(verts, p->spin_a, (RwV3d *)&quad_a, &quad_b, (RwMatrix *)&game_camera.view[0][0],
-                            p->current_size, u, v, u1, v1);
+            flash_quad_draw(verts, spin, (RwV3d *)&quad_a, &quad_b,
+                            p->current_size, u, v, u1, v1, view);
             verts += 6;
             vertices += 6;
         }
     }
-    flashes = flash_records;
     for (i = 0; i < 16; i++) {
         FlashRecord *flash;
 
+        flashes = flash_records;
+
         if (flashes[i].fresh != 0)
             flashes[i].fresh--;
-        if (flashes[i].stamp != update_counter) {
+        if (update_counter != flashes[i].stamp) {
             if (flashes[i].stamp == update_counter - 1)
                 flashes[i].fresh = 5;
             if (flashes[i].fresh == 0)
                 continue;
         }
         flash = &flashes[i];
-        f2c = *(float *)&flash->tex_u0;
-        f30 = *(float *)&flash->tex_v0;
-        f34 = flash->tex_u1;
-        f38 = flash->tex_v1;
-        if (vertices >= 300 || flash->raster != (void *)raster) {
+        f2c = *(float *)&flashes[i].tex_u0;
+        f30 = *(float *)&flashes[i].tex_v0;
+        f34 = flashes[i].tex_u1;
+        f38 = flashes[i].tex_v1;
+        if (vertices >= 300 || flashes[i].raster != (void *)raster) {
             if (vertices > 0) {
                 if (rw_im3d_transform(flash_vertices, vertices, 0, 1)) {
                     RwIm3DRenderPrimitive(3);
@@ -137,27 +142,28 @@ void flashes_draw(void)
                 vertices = 0;
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)flash->raster);
-            raster = (int)particle_bursts[i].raster;
+            raster = (int)((ParticleBurst *)particle_bursts)[i].raster;
         }
         quad_a.v[0] = (float)flash->colour[2];
         quad_a.v[1] = (float)flash->colour[1];
         quad_a.v[2] = (float)flash->colour[0];
-        if (flash->fresh != 0) {
-            if (flash->stamp == update_counter)
-                quad_a.v[3] = (float)flash->colour[3] * (5.0f - (float)flash->fresh) / 5.0f;
+        fresh = flashes[i].fresh;
+        if (fresh != 0) {
+            if (flashes[i].stamp == update_counter)
+                quad_a.v[3] = (float)flash->colour[3] * (5.0f - (float)fresh) / 5.0f;
             else
-                quad_a.v[3] = (float)flash->colour[3] * (float)flash->fresh / 5.0f;
+                quad_a.v[3] = (float)flash->colour[3] * (float)fresh / 5.0f;
         } else {
             quad_a.v[3] = (float)flash->colour[3];
         }
         quad_b.v[0] = flash->position.x;
-        quad_b.v[1] = flash->position.y;
-        quad_b.v[2] = flash->position.z;
-        /* tex_u0 and tex_v0 (+0x2c, +0x30) are cleared, not set, in flash_add, but they are the
-         * quad's first texture corner and the original reads them as floats here: flash_quad_draw
-         * takes all four fields as its u0, v0, u1, v1 (verified from its words). */
-        flash_quad_draw(verts, 1792, (RwV3d *)&quad_b, &quad_a, (RwMatrix *)&game_camera.view[0][0], flash->strength,
-                        f2c, f30, f34, f38);
+        fp = &flash->position;
+        quad_b.v[1] = fp->y;
+        quad_b.v[2] = fp->z;
+        /* +0x2c and +0x30 hold no float (flash_add clears them) but the original reads them as
+         * floats here, and flash_quad_draw takes them as floats (verified from its words). */
+        flash_quad_draw(verts, 1792, (RwV3d *)&quad_b, &quad_a, flash->strength,
+                        f2c, f30, f34, f38, view);
         verts += 6;
         vertices += 6;
     }
