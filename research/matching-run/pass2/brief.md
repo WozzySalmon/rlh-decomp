@@ -106,6 +106,12 @@ that won't go. The run limits are the same as above.
 - The card retry loop: `tries--; if (status >= 0) break; ... } while (tries != 0);` (`card_mkdir`).
 
 **Loads and stores:**
+- **A store hoisted above a load it shouldn't pass, or a load moved past a store** (2026-11-16, batch r909: four
+  matches): GCC 2.9 orders memory accesses by their alias set, which comes from the type the access is written
+  with. A pointer field declared as `unsigned int` shares the set of the other int accesses; a pointer spelt
+  `Foo *` in one place and `struct Foo *` in another gets two sets. Write the access with the type the original's
+  code treats it as: `*(void **)&rec->pointer = 0;`, or load a list head through `struct ActiveSound **`
+  (`mem_tracking_remove`, `message_box_set`, `particle_free`, `sound_slot_link`).
 - Independent stores rarely come out in the order written: try the original's order, then its reverse (an
   initialiser's blocks can be emitted back to front, `footprint_add`), then other orders (`menu_view_init`).
 - A store in a call's delay slot is a statement before the call: this compiler never moves a store across a call.

@@ -31,6 +31,12 @@ replay-checked file that doesn't match): there is no "closer" here.
 
 Check these first; each was rediscovered in many batches:
 
+- **A store hoisted above a load it shouldn't pass, or a load moved past a store** (2026-11-16, batch r909: four
+  matches): GCC 2.9 orders memory accesses by their alias set, which comes from the type the access is written
+  with. A pointer field declared as `unsigned int` shares the set of the other int accesses; a pointer spelt
+  `Foo *` in one place and `struct Foo *` in another gets two sets. Write the access with the type the original's
+  code treats it as: `*(void **)&rec->pointer = 0;`, or load a list head through `struct ActiveSound **`
+  (`mem_tracking_remove`, `message_box_set`, `particle_free`, `sound_slot_link`).
 - **Globals the original reaches gp-relative** (one `lw`/`sw`/`addiu` off `gp`, where ours builds the address with
   `lui`): the original file's own data, declared in the file with `OWN(address, declaration)`.
   `python3 scripts/own_fix.py src/NAME.c` lists the OWN lines the function needs (from the original's words, with
