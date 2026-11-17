@@ -2062,3 +2062,4 @@ r1655	debug_draw_cylinder	src/debug_draw_cylinder.c	120	0	0		(unreached; retry f
 r1656	weapon_muzzle_fx	src/weapon_muzzle_fx.c	224	0	0	yes	(retry from r1642: 14 words at best, thirtieth round)
 r1657	shield_flash	src/shield_flash.c	67	0	0	yes	(retry from r1641: 7 words at best, thirtieth round)
 r1658	npc_remote_input	src/npc_remote_input.c	209	0	0	yes	(retry from r1639: 2 words at best, thirtieth round)
+r1659	particle_upload	src/particle_upload.c	159	0	0	yes	(retry from r1645: 2 words at best, thirtieth round)
