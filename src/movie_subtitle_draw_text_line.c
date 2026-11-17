@@ -1,7 +1,4 @@
-/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 405 words differ, ours 404 words,
- * original 428; the structure is the original's but the register allocation differs (the original keeps the box
- * width, colour, alignment, font, counters and previous character in stack slots) and the original reloads the
- * glyph block pointer before every glyph field where ours reads it once).
+/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 392 words differ, ours 412 words, original 428; the original reloads the glyph block pointer before every glyph field where ours reads it once and copies it to eight registers, and it spills more of its parameters and counters (box width, colour, alignment, font, first, count) where ours keeps them in registers, so the register allocation and the header block's store schedule differ throughout; with the four volatile locals above the difference is 392 words, ours 412, original 428).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),
@@ -25,15 +22,19 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
                                            const char *text, int *out_a, int *out_b, int flag)
 {
     unsigned long *pk = (unsigned long *)packet;
-    int line_height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
+    /* nudge (batch 154, 2026-11-16): the original keeps the line height, the previous character, the current
+     * character and the vertex pointer in the frame and re-reads them, where a plain local of ours sits in a
+     * register; these four `volatile`s make that shape and take the difference from 405 words to 392 (checked
+     * with cmp.py against SLUS_200.37; they change no result). */
+    volatile int line_height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
     int first = 0;
     int quad;
     int pen = 0;
-    int prev = 0;
+    volatile int prev = 0;
     int count = 0;
     int i;
     const char *c;
-    SubtitleVertex *vtx;
+    volatile SubtitleVertex *vtx;
     int y_base;
     int shift;
 
@@ -79,7 +80,7 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
     y_base = y + line_height;
     c = text;
     for (i = 0; i < strlen(text); i++) {
-        int cur = (unsigned char)*c;
+        volatile int cur = (unsigned char)*c;   /* nudge: spilled and re-read in the original, see above */
         int prevc = prev;
         signed char ch = *c;
 
