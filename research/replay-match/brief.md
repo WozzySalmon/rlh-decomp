@@ -147,6 +147,9 @@ Check these first; each was rediscovered in many batches:
   register it is already in, or the reverse: an empty asm that clobbers the argument register just before the
   call, `asm volatile("" ::: "$4");`, writes no instruction and makes GCC load it again (r1144 creature_ambush_run:
   40 words to MATCH).
+- A short copy (a vector, a few fields) whose loads land in another order than the original's, or on the wrong side
+  of the epilogue's `ld ra`: write the copy as a file-local `static __inline__` helper. Inlining keeps it one block,
+  so the scheduler places its loads as the original's did (r1145 actor_start_idle: 16 words to MATCH).
 - A loop whose entry test the original makes once, as a guard (`beqz count` then the body), where ours tests twice
   or puts a different statement in the guard's delay slot: write the guard in C and the loop as a `do { } while`
   inside it, `if (count != 0) { e = table; do { ... } while (++n < count); }`. A `for` inside an `if` keeps its
