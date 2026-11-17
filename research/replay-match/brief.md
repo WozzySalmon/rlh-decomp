@@ -21,6 +21,10 @@ replay-checked file that doesn't match): there is no "closer" here.
   `research/matching-trial/README.md`.
 - Your batch: `python3 research/matching-run/gate.py batch rNNN` lists its functions as they are now; skip any it
   says already match. `research/replay-match/work.tsv` has the same rows.
+- **Earlier close attempts:** `ls build/nearstart2/NAME.c build/lead/*keep/NAME*` (in the main checkout's
+  `build/`, read-only for you), and `grep -n NAME research/replay-match/results/*.md` for the best files earlier
+  batches named. Measure each with the free compare before you start and begin from the closest. Those files may
+  predate a behaviour fix: the current `src/NAME.c` decides what the function does.
 - These files were written for the replays, not for matching: they are correct, but often written freely (other
   locals, other statement order, a helper function inlined by hand). Expect bigger changes than in pass 2. **Keep
   what the function does exactly the same**: the replays proved it on their paths.
