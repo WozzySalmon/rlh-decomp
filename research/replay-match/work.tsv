@@ -2327,3 +2327,4 @@ r1920	actor_select_lights	src/actor_select_lights.c	41	0	0	yes	(replay-checked; 
 r1921	body_collide_walls	src/body_collide_walls.c	422	0	0	yes	(replay-checked; retry from r1084: c2.c has the frame, 47 words short)
 r1922	actor_joint_world_position	src/actor_joint_world_position.c	431	0	0	yes	(replay-checked; retry from r1086: best.c 387 words)
 r1923	creature_ambush_wait	src/creature_ambush_wait.c	433	0	0	yes	(replay-checked; retry from r1087: v9.c 432 words, src 77 words short)
+r1924	sound_descriptor_volume	src/sound_descriptor_volume.c	454	0	0	yes	(replay-checked; retry from r1091: sdv.best.c 399 words, 17 short)
