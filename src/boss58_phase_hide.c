@@ -1,6 +1,6 @@
-/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 501 words, original 501;
- * unit/dir copy order, case-3 sum-x store order, and the hit block bases (local VU0 distance helper with its
- * transfer register tied to the first pointer); 26 words in the case-3 row block and the copy addiu remain).
+/* boss58_phase_hide 0x109b60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the case-3 rows go
+ * through file-local inline copy helpers with x/y registers pinned where the original loads them, and one tied
+ * memory output on dir.x with a $17 clobber places the unit base and the dir reload in the original slots).
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
  * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
@@ -17,7 +17,7 @@
  * value over 1e-6 and the player within 2.5, it hits the player (messages 10 twice: {3, 12, 0}, then damage 80 x
  * the gun damage scale + 0.5) and keeps the first timer at 4 or more; returns 1.
 
-The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through three pointer locals because the original keeps all three row addresses in registers at once (verified: v0, v1 and a0 hold +0x60, +0x70 and +0x80 before the stores). Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
+The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through file-local inlined helpers; the first row's x and the other rows' x/y load registers are pinned so their loads and stores land as the original's (nudge). Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
 #include "creature_update.h"
 #include "rand.h"
 #include "player.h"
@@ -41,6 +41,23 @@ static __inline__ float hide_vu0_distance(RwV3d *a, RwV3d *b)
         "mtc1 %1, %0"
         : "=f"(r), "=r"(t) : "1"(a), "r"(b) : "memory");
     return r;
+}
+
+/* One matrix row copied member by member, as the original's three row blocks. */
+static __inline__ void hide_copy_row_first(RwV3d *dst, RwV3d *src)
+{
+    register float a asm("$f1");  /* nudge: the first row's x loads into f1 */
+    a = src->x; dst->x = a;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void hide_copy_row(RwV3d *dst, RwV3d *src)
+{
+    register float a asm("$f1"), b asm("$f2");  /* nudge: the other rows' x/y registers */
+    a = src->x; dst->x = a;
+    b = src->y; dst->y = b;
+    dst->z = src->z;
 }
 
 OWN(0x40f590, float boss58_point_x);
@@ -112,8 +129,8 @@ int boss58_phase_hide(Creature *creature)
         register float q0 asm("$f0"), q1 asm("$f1");  /* nudge: the original reuses f0/f1 across both copies */
         q0 = p->y; forward.y = q0;
         q1 = p->z; forward.z = q1;
+        asm volatile("" : "=m"(dir.x) : "0"(dir.x), "f"(q1) : "$17");  /* nudge: hold the dir.x load after the p.z store and the unit base after it */
         u = &unit;                      /* the pointer form here: the original's unit copy reads back through it */
-        asm("" : "=m"(dir.x) : "0"(dir.x), "f"(q1));  /* nudge: keep the dir.x load after the p.z load */
         q0 = dir.x; u->x = q0;
         q1 = dir.y; u->y = q1;
         q0 = dir.z; u->z = q0;
@@ -195,14 +212,9 @@ int boss58_phase_hide(Creature *creature)
         last = &creature->back_axis;
         up_row = &((Actor *)creature)->up;
         fwd_row = &((Actor *)creature)->forward;
-        {
-        register float ra asm("$f1"), rb asm("$f0");  /* nudge: the original's first row registers */
-        ra = m.right.x; last->x = ra;
-        rb = m.right.y; last->y = rb;
-        rb = m.right.z; last->z = rb;
-        }
-        up_row->x = m.up.x; up_row->y = m.up.y; up_row->z = m.up.z;
-        fwd_row->x = m.at.x; fwd_row->y = m.at.y; fwd_row->z = m.at.z;
+        hide_copy_row_first(&creature->back_axis, &m.right);
+        hide_copy_row(&((Actor *)creature)->up, &m.up);
+        hide_copy_row(&((Actor *)creature)->forward, &m.at);
         {
             register float spd asm("$f1"), f08 asm("$f4");  /* nudge: the original's speed and 0.8 registers */
             register float ux asm("$f3"), uy asm("$f6"), uz asm("$f0");  /* nudge: the original's direction registers */
@@ -259,6 +271,7 @@ int boss58_phase_hide(Creature *creature)
             dist = hide_vu0_distance(rbase, ubase);
             if (dist < 2.5f) {
             actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
+            asm volatile("" ::: "$3");  /* nudge: keep v1 busy so the reply reload lands in v0 */
             if (reply2 == 0) {
                 ((int *)&unit)[0] = 3;
                 ((int *)&unit)[1] = 12;
