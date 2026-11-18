@@ -1,9 +1,6 @@
-/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 125 words, original 127; the scan
- * body matches word for word, and what is left is 2 words at the outer loop's tail, where the original has an
- * unconditional `b` over a second copy of the loop test's `lw v0,1164(s0)` and ours has that load once, and the
- * 5-word block that enters the inner loop, where the original's first `blez s6` has a copy of `left = tries - 1`
- * in its delay slot and a second `addiu s4,s1,-1` after `i = 0`, while ours fills the slot from the loop tail and
- * emits one such addiu).
+/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 126 words, original 127; the tail
+ * copy of tries = left sits in the first guard delay slot instead of after the loop test, which also leaves the
+ * inner loop entry without the preheader copy of left = tries - 1 in the first blez delay slot).
  *
  * Scans port 0's saves: sets the saved progress to 2, deletes the entries marked bad when there are any, asks the vtable how many saves there are,
  * then for each one that is not already status 3 opens its header file, reads the 40 bytes into a stack CardSaveHeader and, when all 40 arrive,
@@ -68,10 +65,11 @@ int card_scan(CardObject *card)
                     }
                 }
             }
+            continue;
         }
         tries = left;
         asm volatile("" ::: "memory");  /* nudge: keep the count load at the loop test */
-    } while (card->corrupt_count[0] > 0 && left != 0);
+    } while (card->corrupt_count[0] > 0 && (tries = left) != 0);
     return count;
 }
 
