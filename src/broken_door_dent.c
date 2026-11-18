@@ -1,4 +1,4 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 332 words differ, ours 502 words, original 504; the dent block's saved pair and temp rotation (the original's s7/s8 against ours, v0/v1/a0), and 2 words of length in the loop setup).
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 329 words differ, ours 502 words, original 504; the dent block's saved pair and temp rotation (the original's s7/s8 against ours, v0/v1/a0), and 2 words of length in the x loop's face-2 vertex address).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
@@ -143,7 +143,6 @@ void broken_door_dent(Actor *actor, float depth)
     }
     }
     memset(normals, 0, vertex_count * sizeof(RwV3d));
-    anim = actor->anim;   /* the original loads actor->anim before the triangle loop and holds it */
     for (i = 0; i < triangle_count; i++) {
         int i0 = triangles[i][0];
         int i1 = triangles[i][1];
@@ -180,6 +179,7 @@ void broken_door_dent(Actor *actor, float depth)
             normals[i2].z -= n.z;
         }
     }
+    anim = actor->anim;   /* read after the triangle loop, as the original's load at the normalize loop's entry */
     {
         RwV3d *v = normals;
         int count = vertex_count;
