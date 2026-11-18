@@ -19,11 +19,11 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
     RwV3d *position;
     float px;
     float pz;
-    /* nudge: these pins give the flash block the original's float registers; each is last used before its call */
-    register float py asm("$f1");
-    register float pz2 asm("$f2");
+    /* nudge: h and x keep the original's float registers; each is last used before its call */
+    float py;
+    float pz2;
     register float h asm("$f0");
-    register float y asm("$f1");
+    float y;
     register float x asm("$f1");   /* nudge: the original's first-component temp is $f1 */
 
     if (upper) {

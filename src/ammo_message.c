@@ -170,7 +170,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
                 r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 56), sender_position(sender), 0, scale, 0);
             } else {
                 debug_printf("NO PARTICLE CONTAINER ON LEVEL!!!\n");
-                asm volatile("" ::: "memory");  /* nudge: keep the two print blocks apart */
             }
             break;
         case 115:
@@ -205,8 +204,8 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         if (actor->type != 112 && weapon_muzzle_position((Weapon *)sender, &muzzle)
             && scope_view_active == 0) {
             RwV3d *pos = &actor->pos;
-            register float fx asm("$f1"), fy asm("$f2"), fz asm("$f0");
-            register float ox asm("$f3"), oy asm("$f4"), oz asm("$f5");
+            float fx, fy, fz, ox;
+            register float oy asm("$f4"), oz asm("$f5");
 
             int fl;
             ox = offset[0];

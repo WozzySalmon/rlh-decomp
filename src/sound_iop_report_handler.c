@@ -1,4 +1,6 @@
-/* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since r1308's version (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte pointer before the pinned base, which puts the base's high half in a0 as the original has it).
+/* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * r1308's version (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte
+ * pointer before the base, which puts the base's high half in a0 as the original has it).
  * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
  * [0] the number of channel reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
  * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0 and voice->stream
@@ -45,7 +47,7 @@ void sound_iop_report_handler(void)
     int channel;
     int bits;
     register int high asm("$9");
-    register int slot asm("$14");
+    int slot;
     unsigned char *voice;
 
     count = r(0);
@@ -88,9 +90,8 @@ void sound_iop_report_handler(void)
         sndcmd_channel_b0[channel] = r(k + 4);
         if ((signed char)r(k + 4) == 0) {
             { unsigned char *bp = sndcmd_channel_b2 + channel;
-              register unsigned int base asm("$2") = (unsigned int)(unsigned long)sndcmd_voice_stream;
+              unsigned int base = (unsigned int)(unsigned long)sndcmd_voice_stream;
               unsigned char *vp = (unsigned char *)(base + slot);
-              asm volatile("" : : "r"(vp));
               *vp = channel;
               *bp = slot; }
         } else {

@@ -1,4 +1,6 @@
-/* trigger_init 0x19df10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the join's centre-pointer clobber sits after the halving stores, region_table's base and the reused region pointer give each tail its original address register).
+/* trigger_init 0x19df10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the join's
+ * centre-pointer clobber sits after the halving stores and the reused region pointer gives the point-only
+ * tail its original address register).
  * prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
@@ -20,11 +22,11 @@ void trigger_init(Trigger *trigger)
     float *point;
     RwV3d *centre;
     float scaled;
-    register float x asm("$f3");   /* nudge: the original's x is in $f3 */
+    float x;
     register float z asm("$f0");   /* nudge: the original's z is in $f0 */
     float t;
     float t2;
-    register unsigned int i asm("$5");
+    unsigned int i;
     unsigned int n;
 
     trigger->inside = 0;
