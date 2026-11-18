@@ -10,7 +10,6 @@ OWN(0x40fcc8, unsigned char text_colour_bright[4]);   /* the header's name; gp-r
 void automap_page_draw(MenuView *view)
 {
     int i;
-    MenuPageText *line;
     /* nudge: the test's base, its loaded text pointer and the pen's base all use v0 one after another, as the
      * original does; the asm below gives the pen's base its own pseudo so the address is rebuilt after the test. */
     register MenuPageText *base asm("$2");

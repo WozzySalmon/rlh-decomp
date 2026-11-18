@@ -4,7 +4,6 @@
 void anim_key_quat_write(float *in, char *anim, int index)
 {
     char *keys;
-    short *q;
     float scale;
     int size;
 

@@ -28,7 +28,7 @@ int fx_static_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     float *sphere, *plane;
     char *camera;
     int visible, i;
-    float x, y, z;
+    float x, y;
     int step;
     float s, c;
 

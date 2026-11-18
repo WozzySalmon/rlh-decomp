@@ -60,7 +60,7 @@ void text_draw_glyph(char c, void *raster)
     origin_y = (int)(glyph->v0 * h);
     for (y = 0; y < glyph->height; y++) {
         for (x = 0; x < glyph->width; x++) {
-            float alpha, inverse, v, lim1, lim2;
+            float alpha, inverse, lim1, lim2;
             s = source_pixels + ((origin_y + y) * source_stride + (origin_x + x) * 4);
             d = dest_pixels + ((text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes);
             alpha = s[3] / 255.0f;

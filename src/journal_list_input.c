@@ -15,7 +15,6 @@ OWN(0x40ffb8, int journal_stick_frames);
 
 void journal_list_input(void)
 {
-    int step;
     int first;
     unsigned int tmp;
     unsigned int ufirst;

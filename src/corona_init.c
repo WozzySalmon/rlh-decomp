@@ -33,14 +33,12 @@ void corona_init(Actor *actor)
     int step16;
     int index;
     int prod;
-    int active;
     int total;
     /* nudge: the original keeps the 28-byte stride in v0 */
     register int stride asm("$2");
     /* nudge: the original holds the point-run pointer in t3 across the loop */
     register CoronaPoint *points asm("$11");
     /* nudge: the original's final address is in v1 and its flag value in a0 */
-    register Corona *last asm("$3");
 
     if (!corona_ready)
         corona_reset();

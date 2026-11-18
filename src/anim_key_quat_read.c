@@ -5,7 +5,6 @@
 void anim_key_quat_read(float *out, char *anim, int index)
 {
     char *keys;
-    short *q;
 
     keys = anim + 0x5c;   /* nudge: the key's address built again for each read, as in the original */
     out[0] = ((short *)(keys + index * 0x18))[4] * (1.0f / 16384.0f);

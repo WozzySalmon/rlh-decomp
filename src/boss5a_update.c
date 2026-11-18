@@ -182,7 +182,7 @@ int boss5a_update(Creature *creature, int stage)
 #define PLAYER S(1)
 #define hit ((CreatureHit *)S(4))
     RwV3d *p;
-    float dist, dot, mag, x;
+    float dist, dot, mag;
 
     if (!boss5a_flag) {
         boss_pick_nearest_target(creature);

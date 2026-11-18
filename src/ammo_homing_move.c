@@ -259,7 +259,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         break;
     }
     case 2: {
-        RwV3d *pe, *pg, *q;
+        RwV3d *pe, *q;
 
         ammo_steer_to_target(&aim, ammo);
         step.x = aim.x;
@@ -306,7 +306,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         break;
     }
     case 3: {
-        RwV3d *pe, *pg;
+        RwV3d *pe;
         /* nudge: the original keeps the per-frame factor in $f0 and the two heading words in $f1/$f4. */
         register float kk asm("$f0");
         register float fy asm("$f1");

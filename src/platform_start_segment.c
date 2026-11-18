@@ -101,7 +101,7 @@ void platform_start_segment(Actor *platform, Actor *target)
         register float fx asm("$f1");
         float fy;
         float fz;
-        float a_cur, a_next, a_now, diff, t, rate;
+        float a_cur, a_next, a_now, diff, t;
 
         platform_stop_facing(&here, d->current_stop);
         platform_stop_facing(&stop, d->target_stop);

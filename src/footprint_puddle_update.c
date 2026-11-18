@@ -89,7 +89,7 @@ void footprint_puddle_update(Actor *puddle)
             trail->age[k] = trail->age[k] - trail->field_0c;
             if ((double)trail->age[k] < 0.004) {
                 register int k216 asm("$4");
-                FootprintVertex *v0, *v1, *v2, *v3, *v4, *v5;
+                FootprintVertex *v0, *v2, *v4, *v5;
 
                 trail->age[k] = 0.0f;
                 asm volatile("" ::: "$4"); /* nudge: keep k216's mult below the age store */
@@ -144,7 +144,7 @@ void footprint_puddle_update(Actor *puddle)
             } else {
                 register int k216 asm("$4");
                 float age = trail->age[k];
-                FootprintVertex *v0, *v1, *v2, *v3, *v4, *v5;
+                FootprintVertex *v0, *v2, *v4, *v5;
                 unsigned char r, g, b, a;
                 register int ir asm("$6"); /* nudge: the original holds r in $6 */
                 register int ig asm("$7"); /* nudge: the original holds g in $7 */

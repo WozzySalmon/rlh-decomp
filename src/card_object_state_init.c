@@ -15,7 +15,7 @@ CardObject *card_object_state_init(CardObject *card)
     CardSaveInfo *slot;
     CardStatus (*status_row)[4];
     CardStatus *status;
-    int i, j, k, m;
+    int i, k, m;
     int n, q;
 
     card->vtable = &card_base_vtable;

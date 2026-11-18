@@ -48,7 +48,6 @@ void sound_iop_report_handler(void)
     int bits;
     register int high asm("$9");
     int slot;
-    unsigned char *voice;
 
     count = r(0);
     k = count * 5;

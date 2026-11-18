@@ -27,7 +27,7 @@ void quat_to_matrix(RwMatrix *out, float *quat)
     float yy;
     float wz;
     float d1;
-    float d2, d3;
+    float d2;
     float *o = (float *)out;
 
     x = quat[0]; y = quat[1]; z = quat[2]; w = quat[3];

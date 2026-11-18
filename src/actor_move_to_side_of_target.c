@@ -16,7 +16,7 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
     RwV3d *pos, *src;
     RwMatrix *m;
     RwV3d *mt;
-    float dx, dz, ox, oz, fx, a, b, c, e, g, h;
+    float dx, dz, a, b, c, e, g, h;
     float pz;
     float px;
 

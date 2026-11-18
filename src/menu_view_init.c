@@ -16,8 +16,7 @@ void menu_view_init(void)
     register int c_one asm("$6") = 1;   /* nudge: keep the shared 1 in a2, as the original does */
     MenuViewState *s = &menu_view_state;
     RwV3d *o = &s->origin;
-    int j, k;
-    TextInit *page, *row;
+    int k;
 
     zero.x = 0.0f;
     zero.y = 0.0f;

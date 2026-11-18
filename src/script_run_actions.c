@@ -71,9 +71,9 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
 {
     Actor *e0;          /* the actor the current action addressed; the owner at the start of each action */
     Actor *e1;
-    int idx, next, id, amask, flags, post, stop;
+    int idx, next, id, amask, flags, stop;
     int *act, *args;    /* the action's words; args = act + 1 (the cnd_test_* routines and some messages take it) */
-    int i, n, v;
+    int n, v;
     int data[4];
 
     if (owner != 0 && ACTOR_HEALTH(owner) <= 0)

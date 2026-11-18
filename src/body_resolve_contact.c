@@ -66,7 +66,7 @@ static int pair_allowed(Actor *a, Actor *b)
 void body_resolve_contact(Body *a, Body *b)
 {
     Actor *aa = a->actor, *ba = b->actor;
-    int kind_a, kind_b, a_moved, ok;
+    int a_moved, ok;
     int mov_a, mov_b;
     float d[3], depth, unit[3], push_a[3], push_b[3];
     float dx, dy, dz, rsq, k, ma, mb, dist_a, dist_b, fa, fb, dot;

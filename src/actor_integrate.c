@@ -28,7 +28,7 @@
 void actor_integrate(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
-    RwV3d *p, probe, step, *lp, *lp2, *pp, *pq, *v;
+    RwV3d *p, probe, step, *lp, *lp2, *pp, *pq;
     float *r;
     float y;
     int ok, kind, zeros, same;

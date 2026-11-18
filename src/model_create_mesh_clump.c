@@ -37,7 +37,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     unsigned int lo;
     void *material;
     void *geometry;
-    void *clump, *frame, *atomic, *child;
+    void *clump, *frame, *child;
     void *skin, *donor_atomic;
     void *tex = 0;
     RpMorphTarget *morph;
@@ -51,7 +51,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
         RwSphere sphere;
     } scratch;
     unsigned char *prelit;
-    int i, j, k;
+    int i, j;
     unsigned int flags;
     unsigned short *idx = (unsigned short *)indices;
 
@@ -61,7 +61,6 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     material = RpMaterialCreate();
     donor_atomic = 0;
     if (donor) {
-        void *donor_tex;
 
         skin = model_find_skin((void *)donor);
         {

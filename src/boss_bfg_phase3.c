@@ -146,7 +146,6 @@ int boss_bfg_phase3(Creature *creature)
     char *block = ACTOR_DATA(self);
     char *weapon_block;
     float frame[32] __attribute__((aligned(16)));
-    RwV3d *p;
     float timer, dist;
 
     timer = boss_bfg_timer - 0.033333335f;

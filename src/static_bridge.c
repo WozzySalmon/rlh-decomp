@@ -97,7 +97,6 @@ int static_bridge(void *arg)
     float *shades;
     unsigned int bits; unsigned int idx_byte;
     unsigned int *gs_word;
-    unsigned int *src;
     register unsigned int flags asm("$3");   /* nudge: the original keeps the flags byte in v1 */
     register char *shared asm("$6");   /* nudge: the original's shared pointer is in a2 */
     int ref;
@@ -109,19 +108,6 @@ int static_bridge(void *arg)
     register BoltQuad *tables asm("$3");    /* nudge: the second table's fresh address stays in v1 */
     register u128 *arm_cursor asm("$4");    /* nudge: the arm's push cursor stays in a0 through the join */
     register u128 *next asm("$7");         /* nudge: the shared push's cursor stays in a3 */
-    float k;
-    float alpha_k;
-    float k255;
-    float a44;
-    float a45;
-    float a46;
-    float a47;
-    float s0;
-    float s1;
-    float s2;
-    float scale;
-    u128 word;
-    u128 pair;
 
     instance = arg;
     asm volatile("" ::: "memory");

@@ -50,9 +50,6 @@ void *collision_sphere_triangle_cb(void *intersection, void *sector, void *trian
     register void *call_arg0 asm("$4");
     register void *call_arg1 asm("$5");
     /* Pins keep the first edge's dot product operands in the original's registers. */
-    register float abx2;
-    register float aby2;
-    register float abz2;
     register float cz;
     register float cx asm("$f0");
     register float by;

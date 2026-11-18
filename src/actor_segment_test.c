@@ -57,7 +57,7 @@ int actor_segment_test(SegmentQuery *query)
     if (b->field_110 == 1) {
         RwV3d *h;
         float t;
-        float hx, hy, frac;
+        float hx, hy;
 
         if (a->type == 0x66 && q->field_60 != 0)
             return 0;

@@ -25,7 +25,6 @@ void player_state_machine(Player *p)
     AnimState *anim;
     float *st;
     int state;
-    int r;
 
     /* A carried item declared for the level is picked up. */
     if (p->saved_190 == -1) {

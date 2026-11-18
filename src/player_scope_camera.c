@@ -61,7 +61,6 @@ int player_scope_camera(float fov, int zoom, int buttons)
     float *sf;
     float *sv;
     float yaw_in, pitch_in, turn, f, ground;
-    float prev;
     register float speed asm("$f4");   /* nudge: the original keeps the turn speed in f4 */
     float speed2;
     float p0, p1, p2, pf;

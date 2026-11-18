@@ -37,7 +37,7 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
     RwV3d toward, dir, *p, *q, *m, *pn;
     RwV3d *tp;
     RwV3d n __attribute__((aligned(16)));
-    float dot, fy;
+    float dot;
     int turned, clip;
 
     float qx, qy, qz, tx, ty, tz;
