@@ -2401,3 +2401,4 @@ r1994	fx_static_node_instance	src/fx_static_node_instance.c	358	0	0	yes	(replay-
 r1995	rwsky_light_pipeline_build_packet	src/rwsky_light_pipeline_build_packet.c	360	0	0	yes	(replay-checked; retry from r1570: best.c 360 words, 17 short)
 r1996	sparks_update	src/sparks_update.c	460	0	0	yes	(replay-checked; retry from r1093: best.c (its rebuild16.c) 460 words, 11 short)
 r1997	water_contact	src/water_contact.c	478	0	0	yes	(replay-checked; retry from r1105: best.c (its best478.c) 478 words)
+r1998	sound_play_descriptor	src/sound_play_descriptor.c	140	0	0	yes	(replay-checked; retry from r1988: best.c 140 words, length right)
