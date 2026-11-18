@@ -1,11 +1,11 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 391 words, original
- * 391; five-ring loop now issues point=0, ring+1, ring-1, pointer copy; 12 words left).
- * What improved on r1832's 15: the five-ring loop now sets ring_next and ring_prev as
- * source statements before the blade-pointer copy, and its latch assigns ring from ring_next and breaks at 5.
- * That gives the original's order at +0xc4: point = 0, ring + 1, ring - 1, deform pointer. The tail loops keep
- * counting in ring, reset to 0 after the frame ring. Left: the tail count sits in t3 where the original has t4
- * (blez, the doubled stride and the a0 copy, 6 words), and the clump call issues 54 in the jal delay slot where
- * the original has it before the colour load (6 words).
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 391 words, original
+ * 391; doubled tail stride still uses a1/t3 instead of the original's a2/t4 (5 words), and 54 issues in the clump
+ * call's delay slot (6 words)).
+ * The five-ring loop sets ring_next and ring_prev as source statements before the blade-pointer copy, and its
+ * latch assigns ring from ring_next and breaks at 5, giving the original's order at +0xc4. The tail loops count
+ * in ring, reset to 0 after the frame ring. A pinned copy of the vertex count, made with an empty tied asm just
+ * after the frame ring, keeps the original's t4 copy in the loop exit's delay slot and uses it for the first
+ * tail guard. It computes the same value as vertex; the first tail loop's body still reads vertex.
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
@@ -42,6 +42,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     int ring;
     int point;
     int vertex;
+    register int faces asm("$12"); /* nudge: keep the tail count off the frame loop's counter */
     int n;
     void *clump;
     float zero;
@@ -193,8 +194,9 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             vertex++;
         }
     }
+    asm volatile("" : "=r"(faces) : "0"(vertex)); /* nudge: copy the count without moving the latch insns */
     ring = 0;
-    if (vertex > 0) {
+    if (faces > 0) {
         do {
             vertices[(vertex + ring) * 4] = vertices[ring * 4];
             vertices[(vertex + ring) * 4 + 1] = vertices[ring * 4 + 1];
