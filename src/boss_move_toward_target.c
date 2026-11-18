@@ -1,6 +1,6 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 28 words differ, ours 352 words, original
- * 352; the plus/minus block and the distance helper match; left: rad's product register at +0x360, the step round
- * trip's addiu position (+0x3d4 to +0x3e4) and the candidate block's step loads and registers (+0x41c to +0x47c)).
+/* boss_move_toward_target 0x107860: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * round trip's base, the per-component reuse of the step values in the products and the two fences that place that
+ * base's addiu after the three unit stores give the original's words).
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -125,6 +125,7 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         float tx = target_pos.x;
         float tz = target_pos.z;
         float sz;
+        float sgx;
         float sx2;
         unit.x = sx;
         unit.y = sd->y;
@@ -164,36 +165,51 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         }
     }
     /* the original writes its step copies to memory and reloads them (three stores, three reloads each way): the
-     * volatile stores below keep the unit copies from being folded away */
+     * volatile stores below keep the unit copies from being folded away. `dst` is the base the original reloads
+     * through (0(v0), 4(v0), 8(v0)) and later reads step.y/step.z with, so it has to outlive this block. */
     {
-        RwV3d *dst;   /* nudge: the original's step base for the reloads (it lands in v0) */
+        RwV3d *dst;
         float vx = step.x;
         float vy = step.y;
         float vz = step.z;
         asm volatile("" ::: "memory");   /* nudge: the three step loads, then the unit stores, as the original */
-        dst = &step;
         *(volatile float *)&unit.x = vx;
         *(volatile float *)&unit.y = vy;
         *(volatile float *)&unit.z = vz;
+        asm volatile("" ::: "memory");   /* nudge: keeps dst's addiu after the three unit stores */
+        dst = &step;
         dst->x = unit.x;
         dst->y = unit.y;
         dst->z = unit.z;
-    }
     boss_vu0_normalize_in_place(&step);
-    /* one component at a time, as the original has it: the unit copy, the scaled product and the candidate
-     * point (which also lands in step, dead after the products, and in candidate_far for the call) */
-    scaled.x = rad * step.x;
-    scaled.z = rad * step.z;
-    unit.z = step.z;
-    unit.y = step.y;
-    scaled.y = rad * step.y;
-    unit.x = step.x;
-    candidate_far.y = point.y + scaled.y;
-    candidate_far.z = point.z + scaled.z;
-    candidate_far.x = point.x + scaled.x;
-    step.y = candidate_far.y;
-    step.x = candidate_far.x;
-    step.z = candidate_far.z;
+    /* the original's per-component copies: step.x is read from its stack slot, step.y and step.z through dst (the
+     * original's 4(v0)/8(v0)); each unit copy is followed by that component's product, which writes the register
+     * the loaded value had (x through sgx, whose store waits for unit.z, the order the original's scheduler gives).
+     * The candidate point is written to step first and copied into candidate_far for the call, which is the order
+     * the original's six stores at +0x46c to +0x47c come in. */
+    {
+        float sx;
+        float sy;
+        float sz;
+        float sgx;
+        sx = step.x;
+        unit.x = sx;
+        sy = dst->y;
+        unit.y = sy;
+        sz = dst->z;
+        sgx = rad * sx;
+        unit.z = sz;
+        scaled.x = sgx;
+        scaled.y = rad * sy;
+        scaled.z = rad * sz;
+        step.x = point.x + scaled.x;
+        candidate_far.x = step.x;
+        step.y = point.y + scaled.y;
+        candidate_far.y = step.y;
+        step.z = point.z + scaled.z;
+        candidate_far.z = step.z;
+    }
+    }
     if (run)
         path_step_run((Actor *)creature, (PathNode *)&candidate_far, 1.0f);
     else
