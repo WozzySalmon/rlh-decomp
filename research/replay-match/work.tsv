@@ -2315,3 +2315,4 @@ r1908	player_scope_camera	src/player_scope_camera.c	47	0	0		(unreached; retry fr
 r1909	shield_flash_animate	src/shield_flash_animate.c	45	0	0	yes	(replay-checked; retry from r1890: r1736 best.c 45 words; r1890 42 used a dead pinned variable)
 r1910	scout_pod_create	src/scout_pod_create.c	39	0	0	yes	(replay-checked; retry from r1788: best.c 39 words)
 r1911	capture_copy_framebuffer	src/capture_copy_framebuffer.c	88	0	0	yes	(replay-checked; retry from r1753: best.c 88 words)
+r1912	actor_select_lights	src/actor_select_lights.c	94	0	0	yes	(replay-checked; retry from r1787: best.c 94 words)
