@@ -2531,3 +2531,4 @@ r2121	particle_trail_emit	src/particle_trail_emit.c	100	0	0	yes	(replay-checked;
 r2122	card_settings_store	src/card_settings_store.c	6	0	0		(unreached; src at 6 words, two load/store swaps; the r2083 scheduler-key and r2093 tied-memory levers are new since r1845)
 r2123	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	3	0	0		(unreached; src at 3 words: a preheader sd/sll order and a bnel; the gdb scheduler-key lever is new since r2036)
 r2124	collision_clip_polygon_band	src/collision_clip_polygon_band.c	229	0	0	yes	(replay-checked; retry from r1987: v20.c 229 words, length right; float register rotation; float clobber sweeps are new since)
+r2125	boss5e_update	src/boss5e_update.c	40	0	0	yes	(replay-checked; retry from r2116: legal best.c 40 words)
