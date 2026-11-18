@@ -2286,3 +2286,4 @@ r1879	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	3	0	0		(unre
 r1880	level_world_load	src/level_world_load.c	78	0	0		(unreached; retry from r1863: 78 words in src)
 r1881	player_fire_shot	src/player_fire_shot.c	211	0	0		(unreached; retry from r1868: 211 words in src, same length)
 r1882	water_grid_create	src/water_grid_create.c	692	0	0		(unreached; retry from r1697: 692 words in src)
+r1883	door_register_portal	src/door_register_portal.c	3	0	0		(unreached; retry from r1820: 3 words in src)
