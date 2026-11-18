@@ -2278,3 +2278,4 @@ r1871	model_group_load	src/model_group_load.c	1359	0	0		(unreached; retry from r
 r1872	broken_door_make_panel	src/broken_door_make_panel.c	265	0	0		(unreached; retry from r1853: 265 words in src, same length)
 r1873	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r1766: 14 words in src)
 r1874	iris_door_build_mesh	src/iris_door_build_mesh.c	15	0	0		(unreached; retry from r1832: 15 words in src)
+r1875	motion_blur_build_quad	src/motion_blur_build_quad.c	47	0	0		(unreached; retry from r1806: 47 words in src)
