@@ -157,7 +157,7 @@ void RwImageSetPath(char *path);                                /* 0x2452c0 */
 void *RwTextureRead(char *name, char *mask);                    /* 0x247328 */
 int matanim_set_slot_index(void *material, int index);          /* 0x150260: 1 on success, 0 when the plugin is not registered */
 int matanim_plugin_register(void);                              /* 0x150200 */
-void *matanim_slot_construct(void *material) AT(0x1501b0);      /* the material plugin's constructor: sets its slot index to -1 (unnamed in the export, inside matanim_stream_read_bytes's range; verified from the words) */
-void *matanim_slot_destruct(void *material) AT(0x1501d0);       /* its destructor: marks the slot unused (unnamed likewise; verified from the words) */
+void *matanim_slot_construct(void *material) AT_FN(0x1501b0);      /* the material plugin's constructor: sets its slot index to -1 (unnamed in the export, inside matanim_stream_read_bytes's range; verified from the words) */
+void *matanim_slot_destruct(void *material) AT_FN(0x1501d0);       /* its destructor: marks the slot unused (unnamed likewise; verified from the words) */
 
 #endif

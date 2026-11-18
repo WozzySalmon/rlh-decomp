@@ -17,3 +17,15 @@ void model_tables_init(void)
     clip_table_clear();
     mem_layer_pop(10);
 }
+
+/* model_morph_targets_cb 0x1be540 (no export entry: in model_tables_init's range): RpClumpForAllAtomics
+ * callback: keeps in *max the largest morph-target count (the geometry's +0x18) seen; returns the atomic
+ * (verified from the words). */
+void *model_morph_targets_cb(void *atomic, int *max)
+{
+    int n = *(int *)((char *)((RpAtomic *)atomic)->geometry + 0x18);
+
+    if (*max < n)
+        *max = n;
+    return atomic;
+}

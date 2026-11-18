@@ -36,7 +36,7 @@ typedef struct HelperBoxData {
     int empty;                   /* +0x04 1 until the first helper atomic starts the box (verified) */
 } HelperBoxData;
 
-void *model_morph_targets_cb(void *atomic, int *max) AT(0x1be540);   /* RpClumpForAllAtomics callback in the export's range of model_tables_init (not written): keeps in *max the largest morph-target count (geometry +0x18) seen; returns the atomic (verified from the words) */
+void *model_morph_targets_cb(void *atomic, int *max) AT_FN(0x1be540);   /* RpClumpForAllAtomics callback in the export's range of model_tables_init (written there): keeps in *max the largest morph-target count (geometry +0x18) seen; returns the atomic (verified from the words) */
 void model_tables_init(void);                           /* 0x1be4f8 */
 int model_clump_max_morph_targets(void *clump);         /* 0x1be560 */
 int model_box_from_atomics(void *clump, RwBBox *box);       /* 0x1be7a0: the box of the clump's helper atomics with its root frame set to identity meanwhile; 1 when there was one (inferred) */

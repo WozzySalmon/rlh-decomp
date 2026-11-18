@@ -38,3 +38,13 @@ int texture_dictionary_load(const char *name, LevelChunk *chunk)
     }
     return level_texture_dictionary != 0;
 }
+
+/* texture_reference_clamp 0x1e0b60 (no export entry: in texture_dictionary_load's range): a texture's
+ * reference count (+0x50) of 2 or more goes back to 1; returns the texture, so the walk goes on (verified from
+ * the words). */
+void *texture_reference_clamp(void *texture)
+{
+    if (*(int *)((char *)texture + 0x50) >= 2)
+        *(int *)((char *)texture + 0x50) = 1;
+    return texture;
+}

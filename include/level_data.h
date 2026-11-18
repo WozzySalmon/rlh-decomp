@@ -211,7 +211,7 @@ extern BarColour loading_bar_outline_colour AT_ABS(0x4104a8);
 void *RwTexDictionaryForAllTextures(void *dictionary, void *(*callback)(void *texture, void *data), void *data);   /* library 0x247f90 */
 int RwTexDictionaryDestroy(void *dictionary);            /* library 0x247be8 */
 void *rw_tex_dictionary_for_all_dictionaries(void *(*callback)(void *dictionary, void *data), void *data);   /* library 0x248000 (the export's name) */
-void *texture_reference_clamp(void *texture) AT(0x1e0b60);   /* unnamed, merged into texture_dictionary_load's range: sets the texture's count at +0x50 to 1 when it is 2 or more, returns the texture (verified: the words) */
+void *texture_reference_clamp(void *texture) AT_FN(0x1e0b60);   /* unnamed, merged into texture_dictionary_load's range: sets the texture's count at +0x50 to 1 when it is 2 or more, returns the texture (verified: the words) */
 void *texture_dictionary_destroy(void *dictionary);      /* 0x1e0b80: destroys the dictionary's textures, then the dictionary; returns it (verified) */
 void *RwTexDictionaryStreamRead(void *stream);      /* library 0x240600 (reads the dictionary chunk the stream is at; inferred) */
 #endif

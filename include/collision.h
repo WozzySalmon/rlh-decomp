@@ -55,7 +55,7 @@ int hit_surface_word(int *object);                 /* 0x1d33e8: the surface type
 /* Callbacks the export merged into collision_update (0x1a7960) and
  * collision_line_nearest's neighbour: separate routines (verified). */
 void *line_clear_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a79e0);   /* sets line_hit_seen; copies the triangle's first vector to data when data is set */
-void *line_nearest_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a7ab0);   /* keeps the smaller distance in *data */
+void *line_nearest_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1a7ab0);   /* keeps the smaller distance in *data */
 extern int line_hit_seen AT(0x4112a0);   /* set by line_clear_hit_cb */
 void *line_steep_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a2b88);   /* collision_line_hits_world's neighbour the export merged (verified: its words): when the triangle's vector has y below 0.99 (steep) stores the distance in *data and returns 0, else returns the triangle; collision_player_probe passes it (inferred) */
 
