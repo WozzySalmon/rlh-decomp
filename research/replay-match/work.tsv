@@ -2316,3 +2316,4 @@ r1909	shield_flash_animate	src/shield_flash_animate.c	45	0	0	yes	(replay-checked
 r1910	scout_pod_create	src/scout_pod_create.c	39	0	0	yes	(replay-checked; retry from r1788: best.c 39 words)
 r1911	capture_copy_framebuffer	src/capture_copy_framebuffer.c	88	0	0	yes	(replay-checked; retry from r1753: best.c 88 words)
 r1912	actor_select_lights	src/actor_select_lights.c	94	0	0	yes	(replay-checked; retry from r1787: best.c 94 words)
+r1913	boss5a_update	src/boss5a_update.c	630	0	0		(unreached; retry from r1696: src at 630 words, 4 words long)
