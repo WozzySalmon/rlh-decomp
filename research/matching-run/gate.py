@@ -117,7 +117,7 @@ def banned_hits(path, line):
             continue
         if why == VOLATILE_WHY:
             text = line.lstrip("+").strip()
-            if text.startswith(("*", "/*", "//")):
+            if text.startswith(("/*", "//")) or re.match(r"\*(\s|/|$)", text):   # a comment line, not a `*(` access
                 continue
             try:
                 with open(path, errors="replace") as fh:
