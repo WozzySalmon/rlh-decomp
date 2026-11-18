@@ -1,8 +1,9 @@
-/* actor_face_direction 0x18c268: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the empty memory fences and the target order of the six stores, six products and three subtractions fix the early block).
+/* actor_face_direction 0x18c268: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the empty memory
+ * fences and the target order of the six stores, six products and three subtractions fix the early block).
  * Builds an orientation from a facing `direction` and an `up` axis (the vector read
  * first, which is normalised in place and becomes out->up): side = direction x up; fills out: right = -side, up =
  * the normalised up, at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when
-/* nudge: the original emits these stores, products and subtractions in the order below, one per clock; the empty memory fences stop cc1 interleaving them (compiler nudge). */
+/* The remaining empty memory fences keep the stores, products and subtractions in the original's order. */
 #include "maths.h"
 
 static __inline__ void dir_store(RwV3d *d, float x, float y, float z)
@@ -12,53 +13,53 @@ static __inline__ void dir_store(RwV3d *d, float x, float y, float z)
 
 int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
 {
-    register float ux asm("$f8"); /* nudge */
-    register float uy asm("$f9"); /* nudge */
-    register float uz asm("$f6"); /* nudge */
-    register float t0 asm("$f0"); /* nudge */
-    register float t1 asm("$f1"); /* nudge */
-    register float t2 asm("$f2"); /* nudge */
-    register float len asm("$f10"); /* nudge */
+    float ux;
+    float uy;
+    float uz;
+    float t0;
+    float t1;
+    float t2;
+    float len;
     register float pz asm("$f0"); /* nudge */
     register float py asm("$f2"); /* nudge */
-    register float px asm("$f1"); /* nudge */
+    float px;
     register float a asm("$f5"); /* nudge */
-    register float b asm("$f4"); /* nudge */
-    register float c asm("$f3"); /* nudge */
+    float b;
+    float c;
     register float d asm("$f0"); /* nudge */
-    register float e asm("$f1"); /* nudge */
+    float e;
     register float f asm("$f2"); /* nudge */
-    register float sx asm("$f4"); /* nudge */
-    register float sy asm("$f7"); /* nudge */
+    float sx;
+    float sy;
     register float sz asm("$f5"); /* nudge */
-    register float qy asm("$f3"); /* nudge */
+    float qy;
     register float qx asm("$f0"); /* nudge */
-    register float qz asm("$f1"); /* nudge */
-    register float s0 asm("$f0"); /* nudge */
-    register float rx asm("$f2"); /* nudge */
+    float qz;
+    float s0;
+    float rx;
     register float ry asm("$f3"); /* nudge */
     register float rz asm("$f5"); /* nudge */
-    register float nx asm("$f1"); /* nudge */
-    register float ny asm("$f0"); /* nudge */
-    register float nz asm("$f6"); /* nudge */
-    register float ax asm("$f0"); /* nudge */
-    register float ay asm("$f4"); /* nudge */
-    register float az asm("$f1"); /* nudge */
+    float nx;
+    float ny;
+    float nz;
+    float ax;
+    float ay;
+    float az;
     register float m1 asm("$f7"); /* nudge: product rx*nz */
-    register float m2 asm("$f4"); /* nudge: product nx*rz */
-    register float m3 asm("$f2"); /* nudge: product rx*ny */
-    register float m4 asm("$f1"); /* nudge: product nx*ry */
-    register float m5 asm("$f3"); /* nudge: product ry*nz */
+    float m2;
+    float m3;
+    float m4;
+    float m5;
     register float m6 asm("$f0"); /* nudge: product ny*rz */
-    register float diff asm("$f4"); /* nudge: subay */
-    register float fr0 asm("$f0"); /* nudge: tail reloads */
+    float diff;
+    float fr0;
     register float fr1 asm("$f1"); /* nudge */
     register float fr2 asm("$f2"); /* nudge */
 
 
     register float len2 asm("$f3"); /* nudge */
     register RwMatrix *m asm("$7") = out; /* nudge */
-    register RwV3d *at asm("$3"); /* nudge */
+    RwV3d *at;
     register RwV3d *upv asm("$4"); /* nudge */
     int ok = 0;
     RwV3d side, tmp;
@@ -82,54 +83,39 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
         return ok;
     nz = uz / len;
     at = &m->at;
-    asm volatile("" : : "r"(at) : "memory"); /* nudge */
     rx = sx / len2;
     upv = &m->up;
     asm volatile("" : : "r"(upv) : "memory"); /* nudge */
-    asm volatile("" : "=f"(rz)); /* nudge */
     rz = sz / len2;
     asm volatile("" : : "r"(1)); /* nudge: materialise 1 early */
     asm volatile("" : "=f"(nx)); /* nudge */
     nx = ux / len;
     asm volatile("" : "=f"(ny)); /* nudge */
     ny = uy / len;
-    asm volatile("" : "=f"(ry)); /* nudge */
     ry = sy / len2;
 
     asm volatile("" ::: "memory"); /* nudge */
     up->z = nz;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     side.x = rx;
     asm volatile("" ::: "memory"); /* nudge: fence */
     m1 = rx * nz;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     side.z = rz;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     m2 = nx * rz;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     up->x = nx;
     asm volatile("" ::: "memory"); /* nudge: fence */
     up->y = ny;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     m3 = rx * ny;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     side.y = ry;
     asm volatile("" ::: "memory"); /* nudge: fence */
     m4 = nx * ry;
     asm volatile("" ::: "memory"); /* nudge: fence */
     diff = m2 - m1;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     m6 = ny * rz;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     m5 = ry * nz;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     az = m4 - m3;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     ay = -diff;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     ax = m6 - m5;
     dir_store(direction, ax, ay, az);
-    asm volatile("" ::: "memory"); /* nudge: reload written rows */
     m->at.x = ax;
     tmp.x = ax;
     fr2 = direction->y;

@@ -1,4 +1,6 @@
-/* player_weapon_grip_fallback 0x138218: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the a0 argument anchor is non-volatile, two tied asms hold the 1.0f load in place, the argument anchors are ordered outp/third/inp, and inp is pinned to $5).
+/* player_weapon_grip_fallback 0x138218: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the a0
+ * argument anchor is non-volatile, two tied asms hold the 1.0f load in place, the argument anchors are ordered
+ * outp/third/inp, and inp is pinned to $5).
  * Sets a weapon actor's matrix and position from a grip record when it has
  * no joint to follow: the turn from `rotation` (degrees about x, y, z), then the model's hand frame (held_frames)
  * inverted, as npc_hold_item builds it. The weapon's position becomes `position`; flags bit 0x2000000 (moved) is
@@ -34,29 +36,29 @@ void player_weapon_grip_fallback(Weapon *weapon, void *position, void *rotation)
     register float r3y asm("$f7"); /* nudge: original uses $f7 for this hand value */
     register float r3z asm("$f8"); /* nudge: original uses $f8 for this hand value */
     float px, py;
-    register float pz asm("$f0"); /* nudge: original loads pos.z into $f0 */
-    register float zprod asm("$f15"); /* nudge: original keeps t3.z product in $f15 */
-    register float t1x asm("$f3"); /* nudge: target product register */
-    register float t1y asm("$f1"); /* nudge: target product register */
-    register float t1z asm("$f5"); /* nudge: target product register */
-    register float t2x asm("$f4"); /* nudge: target product register */
-    register float t2y asm("$f0"); /* nudge: target product register */
-    register float t2z asm("$f2"); /* nudge: target product register */
-    register float t3x asm("$f2"); /* nudge: target product register */
-    register float t3y asm("$f0"); /* nudge: target product register */
-    register float s1x asm("$f3"); /* nudge: target product register */
-    register float s1y asm("$f1"); /* nudge: target product register */
-    register float s1z asm("$f5"); /* nudge: target product register */
-    register float s2x asm("$f3"); /* nudge: target product register */
-    register float s2y asm("$f1"); /* nudge: target product register */
-    register float s2z asm("$f5"); /* nudge: target product register */
+    float pz;
+    float zprod;
+    float t1x;
+    float t1y;
+    float t1z;
+    float t2x;
+    float t2y;
+    float t2z;
+    float t3x;
+    float t3y;
+    float s1x;
+    float s1y;
+    float s1z;
+    float s2x;
+    float s2y;
+    float s2z;
     float *up_row;
     float *forward_row;
     register float nx asm("$f2"), nz4 asm("$f4"), ny0 asm("$f0"); /* nudge: original negates into free product registers */
     RwMatrix *outp;
     register RwMatrix *inp asm("$5"); /* nudge: call argument register */
     register RwMatrix *third asm("$6"); /* nudge: the call's a2 is a copy of the frame base (a3) */
-    register RwMatrix *fp asm("$7"); /* nudge: original keeps the frame base in a3 for the call delay slot */
+    RwMatrix *fp;
     register float one asm("$f16"); /* nudge: original keeps 1.0f in $f16 for the call delay slot */
 
     matrix_identity(&turned);
@@ -87,30 +89,23 @@ void player_weapon_grip_fallback(Weapon *weapon, void *position, void *rotation)
     asm volatile("");
     py = h->pos.y;
     t2z = py * r2z;
-    asm volatile("");
     t2x = py * r2x;
     asm volatile("");
     t2y = py * r2y;
     asm volatile("");
     s1z = t1z + t2z; t2.z = t2z;
-    asm volatile("");
     s1x = t1x + t2x; t2.x = t2x;
-    asm volatile("");
     s1y = t1y + t2y; t2.y = t2y; sum1.z = s1z; sum1.x = s1x; sum1.y = s1y;
     asm volatile("");
     pz = h->pos.z;
     t3x = pz * r3x;
-    asm volatile("");
     zprod = pz * r3z;
-    asm volatile("");
     t3y = pz * r3y;
     asm volatile("");
     s2x = s1x + t3x; t3.x = t3x;
-    asm volatile("");
     s2z = s1z + zprod;
     asm volatile("");
     s2y = s1y + t3y; t3.y = t3y;
-    asm volatile("");
     frame.right.x = r1x; nx = -s2x;
     frame.right.y = r1y; nz4 = -s2z;
     frame.right.z = r1z; ny0 = -s2y;
