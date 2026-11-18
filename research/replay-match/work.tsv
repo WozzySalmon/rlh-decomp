@@ -2534,3 +2534,4 @@ r2124	collision_clip_polygon_band	src/collision_clip_polygon_band.c	229	0	0	yes	
 r2125	boss5e_update	src/boss5e_update.c	40	0	0	yes	(replay-checked; retry from r2116: legal best.c 40 words)
 r2126	ingame_menu_text_init	src/ingame_menu_text_init.c	240	0	0		(unreached; src at 240 words of 264, same length: the order of a 146-store block; derive it from the scheduler keys, r2083)
 r2127	sound_play_descriptor	src/sound_play_descriptor.c	81	0	0	yes	(replay-checked; retry from r2118: best.c 81 words, length right)
+r2128	sound_update	src/sound_update.c	275	0	0	yes	(replay-checked; retry from r1989: best.c 275 words by the free compare, length right; block order first)
