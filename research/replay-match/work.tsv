@@ -2406,3 +2406,4 @@ r1999	weapon_spawn_projectile	src/weapon_spawn_projectile.c	560	0	0	yes	(replay-
 r2000	player_lockon_move	src/player_lockon_move.c	552	0	0	yes	(replay-checked; retry from r1107: best.c (its v15.c) 552 words, 10 short)
 r2001	ambience_for_actor	src/ambience_for_actor.c	91	0	0	yes	(replay-checked; retry from r1986: best.c 91 words, length right)
 r2002	water_ripple_step	src/water_ripple_step.c	603	0	0	yes	(replay-checked; retry from r1110: best.c (its best603.c) 603 words, length right)
+r2003	lightning_update	src/lightning_update.c	553	0	0	yes	(replay-checked; retry from r1111: best.c (its v13.c) 553 words)
