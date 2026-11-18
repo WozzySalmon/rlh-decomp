@@ -1,6 +1,6 @@
-/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 103 words differ, ours 368 words,
- * original 368; the frame, integer registers and loop body match; the FPU registers in the second cross product
- * and the direction reloads around sqrtf still differ).
+/* particle_missile_exhaust 0x1c37b0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * direction is read into locals after the sqrtf call, the 2048/360, 30 and size_rate values are pinned to their
+ * registers, and a.pos is copied into the normalize slot before the sin_table load).
  * Adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
  * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
  * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
@@ -9,7 +9,11 @@
  * cos(cone). Each particle takes a random angle, a random radius in 0.125 to 1 and a random distance along the
  * direction up to 1/30, and starts at position + that distance x direction, with velocity axis part + radius x (a
  * cos + b sin of its angle), the trail's start colour, and the sizes `size` and `size_rate` (verified from the
- * words; the names are the port's note, roles inferred). Returns the burst. */
+ * words; the names are the port's note, roles inferred). Returns the burst.
+ * The particle loop multiplies the first perpendicular vector by the cosine table and the second by the sine
+ * (verified: the original's load addresses at +0x434 and +0x440 are cos_table 0x360748 and sin_table 0x35e740),
+ * so the radial velocity is a x cos + b x sin. The earlier src file had the two tables the other way round.
+ * The match needs the register pins and the helper split marked with a nudge comment below. */
 #include "ammo.h"
 #include "fx.h"
 #include "burst.h"
@@ -17,12 +21,9 @@
 #include "rand.h"
 #include "system.h"
 
-/* camera_vu0_normalize's instructions on a copy of `v` in `slot`. */
-static __inline__ void unit_vector(RwV3d *v, RwV3d *slot)
+/* camera_vu0_normalize's instructions on values already copied into `slot`. */
+static __inline__ void unit_vector_inplace(RwV3d *v, RwV3d *slot)
 {
-    slot->x = v->x;
-    slot->y = v->y;
-    slot->z = v->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%0)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -39,6 +40,15 @@ static __inline__ void unit_vector(RwV3d *v, RwV3d *slot)
     v->z = slot->z;
 }
 
+/* camera_vu0_normalize's instructions on a copy of `v` in `slot`. */
+static __inline__ void unit_vector(RwV3d *v, RwV3d *slot)
+{
+    slot->x = v->x;
+    slot->y = v->y;
+    slot->z = v->z;
+    unit_vector_inplace(v, slot);
+}
+
 int particle_missile_exhaust(float cone, float life, float size, float size_rate, RwV3d *position, RwV3d *direction, int count, int handle)
 {
     Vec4f rates;
@@ -50,7 +60,8 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     SmokeTrailPoint vel;
     SmokeTrailPoint pos;
     SmokeTrailPoint off;    /* the along x direction step (written, then folded into pos) */
-    float len2, length, k, kcos, radius, along, c, s;
+    float len2, length, k, kcos, radius, along, sn, cs;
+    float dx, dy, dz;
         int cap;
     /* nudge: keeps the normalize slot's address in $16 across the calls, which is the register the original
      * holds it in. */
@@ -60,7 +71,6 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     register int brst asm("$19");
     int angle;
     float turn;
-    float div360;
 
     memset(&tmp, 0, sizeof(tmp));
     {
@@ -95,12 +105,21 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     b.pos.y = dir->z * a.pos.x - dir->x * a.pos.z;
     b.pos.z = dir->x * a.pos.y - dir->y * a.pos.x;
     length = sqrtf(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z);
-    div360 = 360.0f;
-    turn = (cone * 2048.0f) / div360;
+    dx = dir->x;
+    dy = dir->y;
+    dz = dir->z;
+    {
+        /* nudge: the 2048 and 360 constants take the original's $f1 and $f2. */
+        register float c2048 asm("$f1"), c360 asm("$f2");
+        turn = (cone * (c2048 = 2048.0f)) / (c360 = 360.0f);
+    }
     angle = (int)turn & TURN_MASK;
-    k = length * sin_table[angle];
     nz = &zero.pos;
-    unit_vector(&a.pos, nz);
+    nz->x = a.pos.x;
+    nz->y = a.pos.y;
+    nz->z = a.pos.z;
+    k = length * sin_table[angle];
+    unit_vector_inplace(&a.pos, nz);
     unit_vector(&b.pos, nz);
     a.pos.x = a.pos.x * k;
     a.pos.y = a.pos.y * k;
@@ -109,16 +128,25 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     b.pos.y = b.pos.y * k;
     b.pos.z = b.pos.z * k;
     kcos = cos_table[angle];
-    axis.pos.x = kcos * dir->x;
-    axis.pos.y = kcos * dir->y;
-    axis.pos.z = kcos * dir->z;
-    cap = (int)((float)(30 * count) * life + 0.5f);
+    axis.pos.x = kcos * dx;
+    axis.pos.y = kcos * dy;
+    axis.pos.z = kcos * dz;
+    {
+        /* nudge: the 30 takes the original's $3. */
+        register int n30 asm("$3");
+        n30 = 30;
+        cap = (int)((float)(n30 * count) * life + 0.5f);
+    }
     zero.pos.x = 0.0f;
     zero.pos.y = 0.0f;
     zero.pos.z = 0.0f;
     brst = hnd;
-    if (brst < 0)
-        brst = particle_burst_alloc(cap, nz, &rates, size_rate, life, 0.5f, zero.pos.x, zero.pos.x);
+    if (brst < 0) {
+        /* nudge: the size_rate argument's move comes before the &rates one, as in the original. */
+        register float sr asm("$f12");
+        sr = size_rate;
+        brst = particle_burst_alloc(cap, nz, &rates, sr, life, 0.5f, zero.pos.x, zero.pos.x);
+    }
     for (hnd = 0; hnd < count; ) {
         register int a2 asm("$16");
         hnd++;
@@ -126,17 +154,18 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
         radius = rand_float_range(0.125f, 1.0f);
         along = rand_float_range(0.0f, 0.033333335f);
         colour = *(Vec4f *)particle_colour_range_a;
-        s = sin_table[a2 & TURN_MASK];
-        c = cos_table[a2 & TURN_MASK];
+        /* the original multiplies the first vector by the cosine and the second by the sine */
+        cs = cos_table[a2 & TURN_MASK];
+        sn = sin_table[a2 & TURN_MASK];
         off.pos.x = along * dir->x;
         off.pos.y = along * dir->y;
         off.pos.z = along * dir->z;
         pos.pos.x = position->x + off.pos.x;
         pos.pos.y = position->y + off.pos.y;
         pos.pos.z = position->z + off.pos.z;
-        vel.pos.x = axis.pos.x + (a.pos.x * s + b.pos.x * c) * radius;
-        vel.pos.y = axis.pos.y + (a.pos.y * s + b.pos.y * c) * radius;
-        vel.pos.z = axis.pos.z + (a.pos.z * s + b.pos.z * c) * radius;
+        vel.pos.x = axis.pos.x + (a.pos.x * cs + b.pos.x * sn) * radius;
+        vel.pos.y = axis.pos.y + (a.pos.y * cs + b.pos.y * sn) * radius;
+        vel.pos.z = axis.pos.z + (a.pos.z * cs + b.pos.z * sn) * radius;
         particle_burst_add(brst, &pos.pos, &vel.pos, size, &colour, size_rate, 0.1f, 0.0f, 0.0f, 0);
     }
     return brst;
