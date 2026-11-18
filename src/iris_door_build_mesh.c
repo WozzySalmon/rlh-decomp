@@ -1,13 +1,11 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 391 words, original
- * 391, first at +0xc4; r1832). What improved
- * on src/'s 27: the three tail loops now count in `ring`, which holds 5 and is dead after the frame ring. Setting
- * ring = 0 before them gives the same elements and trip counts as src/'s `i` (180, 360 and n/3 passes), and it
- * lets the tail index take the original's t5. src/'s ten-input asm on `ring` is gone: with the longer live range
- * it swapped the two counters, and it emits no code. Left: the loop entry's three-word rotation at +0xc4 (ours
- * issues `daddu t1,s2,zero` before loop.c's `addiu s0,t5,1` and `addiu t7,t5,-1`; all four have sched2 priority
- * 1 and the tie falls to LUID, so source-order, tied-asm and clobber nudges move the float chain rather than the
- * copy), the tail's `faces` copy (ours blez t3 / sll a1, the original's blez t4 / sll a2, 6 words), and the clump
- * call's argument order (ours puts 54 in the jal delay slot and the colour mask before it, 6 words).
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 391 words, original
+ * 391; five-ring loop now issues point=0, ring+1, ring-1, pointer copy; 12 words left).
+ * What improved on r1832's 15: the five-ring loop now sets ring_next and ring_prev as
+ * source statements before the blade-pointer copy, and its latch assigns ring from ring_next and breaks at 5.
+ * That gives the original's order at +0xc4: point = 0, ring + 1, ring - 1, deform pointer. The tail loops keep
+ * counting in ring, reset to 0 after the frame ring. Left: the tail count sits in t3 where the original has t4
+ * (blez, the doubled stride and the a0 copy, 6 words), and the clump call issues 54 in the jal delay slot where
+ * the original has it before the colour load (6 words).
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
@@ -45,7 +43,6 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     int point;
     int vertex;
     int n;
-    int faces;
     void *clump;
     float zero;
     float one;
@@ -67,11 +64,18 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     colour[1] = 255;
     colour[2] = 255;
     colour[3] = a;
-    for (ring = 0; ring < 5; ring++) {
+    for (ring = 0;;) {
+        int ring_next;
+        int ring_prev;
         float scale = deform->radius * (zero + one * ((float)ring * quarter));
         register IrisDoorDeform *at asm("$9"); /* nudge: the original walks the blades in t1 */
 
-        for (point = 0, at = deform; point < 30; point++) {
+        /* The counter's +1 and -1 are source statements, not values loop.c inserts after the pointer copy. */
+        point = 0;
+        ring_next = ring + 1;
+        ring_prev = ring - 1;
+        at = deform;
+        for (; point < 30; point++) {
             float *v = (float *)(vertex * 16 + (int)vertices); /* nudge: the original's addu is index first */
             float *t = (float *)(vertex * 8 + (int)uvs);
 
@@ -89,7 +93,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
                     next_prev = vertex - 29;
                 } else {
                     next = ring * 30;
-                    next_prev = (ring - 1) * 30;
+                    next_prev = ring_prev * 30;
                 }
                 indices[n++] = vertex - 30;
                 indices[n++] = next;
@@ -101,6 +105,9 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             vertex++;
             at = (IrisDoorDeform *)((char *)at + 16);
         }
+        ring = ring_next;
+        if (ring >= 5)
+            break;
     }
     {
         float radius = deform->radius;
@@ -186,25 +193,21 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             vertex++;
         }
     }
-    /* nudge: ten input operands naming `ring`, which emits no instruction; they raise ring's allocator priority
-     * (floor_log2(refs) * refs / live_length) past the point counter's, so global-alloc gives ring t5 and point t6
-     * as the original's code has them (16 words). Nothing is read or written. */
-    faces = vertex;
     ring = 0;
     if (vertex > 0) {
         do {
-            vertices[(faces + ring) * 4] = vertices[ring * 4];
-            vertices[(faces + ring) * 4 + 1] = vertices[ring * 4 + 1];
-            vertices[(faces + ring) * 4 + 2] = vertices[ring * 4 + 2];
+            vertices[(vertex + ring) * 4] = vertices[ring * 4];
+            vertices[(vertex + ring) * 4 + 1] = vertices[ring * 4 + 1];
+            vertices[(vertex + ring) * 4 + 2] = vertices[ring * 4 + 2];
             ring++;
-        } while (ring < faces);
+        } while (ring < vertex);
     }
-    for (ring = 0; ring < faces * 2; ring++)
-        uvs[faces * 2 + ring] = uvs[ring];
+    for (ring = 0; ring < vertex * 2; ring++)
+        uvs[vertex * 2 + ring] = uvs[ring];
     for (ring = 0; ring < n; ring += 3) {
-        indices[n + ring] = indices[ring + 2] + faces;
-        indices[n + ring + 1] = indices[ring + 1] + faces;
-        indices[n + ring + 2] = indices[ring] + faces;
+        indices[n + ring] = indices[ring + 2] + vertex;
+        indices[n + ring + 1] = indices[ring + 1] + vertex;
+        indices[n + ring + 2] = indices[ring] + vertex;
     }
     mem_layer_push(9, 0);
     mesh_colour = *(Rgba *)colour;
