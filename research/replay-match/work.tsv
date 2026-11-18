@@ -2300,3 +2300,4 @@ r1893	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	158	
 r1894	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	0	0	yes	(replay-checked; retry from r1682: best.c 6 words)
 r1895	particle_upload	src/particle_upload.c	159	0	0	yes	(replay-checked; retry from r1659: best2.c 2 words, one swapped pair)
 r1896	fx_pipeline_node_render	src/fx_pipeline_node_render.c	217	0	0		(unreached; retry from r1846 with r1884's fx_mat_bridge method: pinned push halves and one-register clobbers)
+r1897	automap_label_draw	src/automap_label_draw.c	207	0	0	yes	(replay-checked; retry from r1750: best.c 2 words)
