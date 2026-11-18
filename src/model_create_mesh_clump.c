@@ -1,4 +1,7 @@
-/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 348 words, original 348; the first triangle-setup block still uses a1/a2 where the original uses a2/a3; the cross-product subtract lands in $f2 instead of $f3).
+/* model_create_mesh_clump 0x1c2000: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * dropping the f3 float pin fixed the cross product, moving the donor-atomic store after RpMaterialCreate fixed
+ * the first two words, and tied copies on the two triangle-call pointers fixed the index bases, argument copies
+ * and j increment).
  * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0 when the geometry could not be made (inferred from the words; roles inferred).
  * The triangle loop's second half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index load is unsigned (lhu) (verified from the words).
  * The packed colour is read as the low 32 bits of the header's word argument, so the frame and every stack slot are the original's without a header change (verified against the original's words). */
@@ -35,7 +38,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     void *material;
     void *geometry;
     void *clump, *frame, *atomic, *child;
-    void *skin, *donor_atomic = 0;
+    void *skin, *donor_atomic;
     void *tex = 0;
     RpMorphTarget *morph;
     char *triangle;
@@ -56,6 +59,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     asm("" : "=r"(lo) : "0"(colour));
     memcpy(&cb, &lo, 4);
     material = RpMaterialCreate();
+    donor_atomic = 0;
     if (donor) {
         void *donor_tex;
 
@@ -105,19 +109,29 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     }
     memset(normals, 0, vertex_count * 12);
     for (i = 0, j = 0; i < triangle_count; i++) {
-        register unsigned short *ix asm("$2");
+        unsigned short *ix;
         MeshVertex16 *p0, *p1, *p2;
         RwV3d *n0, *n1, *n2;
         unsigned short ia, ib, ic;
-        /* nudge: pin the cross product's temporaries to the original's float registers */
-        register float f0 asm("$f0"), f1 asm("$f1"), f2 asm("$f2"), f3 asm("$f3");
+        /* nudge: pin most cross-product temporaries; f3 stays free so the cross.x
+         subtraction lands in $f3 as in the original */
+        register float f0 asm("$f0"), f1 asm("$f1"), f2 asm("$f2");
+        float f3;
         register float f4 asm("$f4"), f5 asm("$f5"), f6 asm("$f6"), f7 asm("$f7");
 
-        /* nudge: keep the index address in v0 as in the original */
-        asm("" : "=r"(ix) : "0"((unsigned short *)(j * 2 + (int)idx)));
+        ix = (unsigned short *)(j * 2 + (int)idx);
         j += 3;
-        RpGeometryTriangleSetVertexIndices(geometry, triangle, ix[0], ix[1], ix[2]);
-        RpGeometryTriangleSetMaterial(geometry, triangle, material);
+        { char *t = triangle;
+          /* nudge: tied copies place the call arguments and the j increment
+             as the original does; the ix input holds the third index load back */
+          asm("" : "=r"(t) : "0"(t), "r"(ix));
+          asm("" : "=r"(t) : "0"(t));
+          RpGeometryTriangleSetVertexIndices(geometry, t, ix[0], ix[1], ix[2]); }
+        { char *t2 = triangle;
+          /* nudge: two tied copies put a1 before a0 at the material call */
+          asm("" : "=r"(t2) : "0"(t2));
+          asm("" : "=r"(t2) : "0"(t2));
+          RpGeometryTriangleSetMaterial(geometry, t2, material); }
         triangle += 8;
         /* nudge: keep v1 free so the index base lands in v0 as in the original */
         asm volatile("" ::: "$3");
@@ -199,9 +213,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     RwFrameLoadIdentity(frame);
     ((RpClump *)(clump))->frame = frame;
     {
-        /* nudge: the atomic is s1 in the original, the child frame reuses s0 */
-        register void *at asm("$17");
-        at = RpAtomicCreate();
+        void *at = RpAtomicCreate();
         if (donor_atomic)
             child = RwFrameCreate();
         else
