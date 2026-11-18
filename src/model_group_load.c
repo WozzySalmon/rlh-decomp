@@ -1,10 +1,9 @@
-/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1359 words differ, ours 1780 words, original
- * 1910; the pieces are the original's shape (axis parse, rows, rigid inverse, scale switch) and everything up to
- * +0x3c8 is the original's instruction for instruction apart from the record->clump load, three src/dst spill
- * slots and the branches' offsets. What is left (open): the original keeps a copy of the first two rows' whole name
- * parse per group branch and merges only the third name's (33 letter tests: 3 per branch), and its register
- * allocation rotates per branch, so GCC shares more of the second row's parse here than the original does; ours is
- * 130 words short, and the rigid inverse's schedule differs).
+/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1333 words differ, ours 1908 words, original
+ * 1910; every group branch and the shared tail now begin at the original's own offsets (the g == 0x7c arm keeps
+ * its own copy of the tail, TAIL below, with its matrix in a0, as the original does) and the function is 1908 of
+ * the original's 1910 words; left: the axis names in that arm sit one register later than the original's (a1/a3/t0
+ * against a2/a3/t0), one addiu v0,zero,192 of the group stride is missing, and the rigid inverse's schedule
+ * differs).
  * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
  * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
  * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first
@@ -56,17 +55,57 @@ typedef struct AxisMatrix {
 /* The three names of a group: the first two become the at and up rows (parsed and signed in the arm), the third
  * (in third) its letter only, its sign and the right row after the chain (verified: the original tests each name's
  * letter three times per branch, its sign only once after the chain). */
-#define AXES(A, B, C) \
+#define AXES(M, A, B, C) \
     { const char *sa = A; const char *sb = B; third = C; \
-      ROW(m->at, sa) \
-      ROW(m->up, sb) \
+      ROW(M, at, sa) \
+      ROW(M, up, sb) \
       AXIS_LETTER(w, third) }
 
+/* The same, with the third name's pointer in a variable of its own (the g == 0x7c arm keeps it in t0, as the
+ * original does, so that arm's letter tests and its tail do not merge with the ones the other branches reach). */
+#define AXES3(M, A, B, TV, C) \
+    { const char *sa = A; const char *sb = B; TV = C; \
+      ROW(M, at, sa) \
+      ROW(M, up, sb) \
+      AXIS_LETTER(w, TV) }
+
 /* One row of the matrix from a name. */
-#define ROW(row, name) \
+#define ROW(M, row, name) \
     { AXIS_PARSE(v, r, name) \
       t.x = v.x; t.y = v.y; t.z = v.z; \
-      { RwV3d *d = &row; d->x = t.x; d->y = t.y; d->z = t.z; } }
+      { RwV3d *d = &(M)->row; d->x = t.x; d->y = t.y; d->z = t.z; } }
+
+/* The tail of the axis build: the third name's sign, the right row, the position row zeroed, the rigid
+ * inverse (transposed rotation, the position row -(p R)) and the frame's pad words. The g == 0x7c arm keeps
+ * its own copy, as the original does (its matrix is in a0 there, in a1 after the chain). */
+#define TAIL(M, THIRD) \
+    AXIS_NEG(w, wr, THIRD) \
+    v.x = w.x; v.y = w.y; v.z = w.z; \
+    t.x = -v.x; t.y = -v.y; t.z = -v.z; \
+    M->right.x = t.x; M->right.y = t.y; M->right.z = t.z; \
+    { RwV3d *d; d = &M->pos; d->x = 0.0f; d->y = 0.0f; d->z = 0.0f; } \
+ \
+    /* the rigid inverse: transpose the rotation, the position row becomes -(p R) */ \
+    { \
+        RwV3d *d; \
+        c0.x = M->right.x; c0.y = M->up.x; c0.z = M->at.x; \
+        c1.x = M->right.y; c1.y = M->up.y; c1.z = M->at.y; \
+        c2.x = M->right.z; c2.y = M->up.z; c2.z = M->at.z; \
+        p0.x = M->pos.x * c0.x; p0.y = M->pos.x * c0.y; p0.z = M->pos.x * c0.z; \
+        p1.x = M->pos.y * c1.x; p1.y = M->pos.y * c1.y; p1.z = M->pos.y * c1.z; \
+        s1.x = p0.x + p1.x; s1.y = p0.y + p1.y; s1.z = p0.z + p1.z; \
+        p2.x = M->pos.z * c2.x; p2.y = M->pos.z * c2.y; p2.z = M->pos.z * c2.z; \
+        s2.x = s1.x + p2.x; s2.y = s1.y + p2.y; s2.z = s1.z + p2.z; \
+        n.x = -s2.x; n.y = -s2.y; n.z = -s2.z; \
+        d = &M->right; d->x = c0.x; d->y = c0.y; d->z = c0.z; \
+        d = &M->up; d->x = c1.x; d->y = c1.y; d->z = c1.z; \
+        d = &M->at; d->x = c2.x; d->y = c2.y; d->z = c2.z; \
+        d = &M->pos; d->x = n.x; d->y = n.y; d->z = n.z; \
+    } \
+    M->pad3 = 1.0f; \
+    M->pad0 = 0.0f; \
+    M->pad1 = 0.0f; \
+    M->pad2 = 0.0f;
 
 void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
 {
@@ -151,68 +190,47 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
 
     if (g == 0x86 || g == 0x2b4 || g == 0x7f) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
+        AXES(m, model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
     } else if (g == 0x3b) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_neg_r, model_axis_neg_b, model_axis_pos_g)
+        AXES(m, model_axis_neg_r, model_axis_neg_b, model_axis_pos_g)
     } else if (g == 0x4e) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_neg_g, model_axis_pos_r, model_axis_pos_b)
+        AXES(m, model_axis_neg_g, model_axis_pos_r, model_axis_pos_b)
     } else if ((unsigned int)(g - 0x4f) < 2) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_pos_b, model_axis_pos_r, model_axis_neg_g)
+        AXES(m, model_axis_pos_b, model_axis_pos_r, model_axis_neg_g)
     } else if ((unsigned int)(g - 0x2cf) < 3) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_pos_b, model_axis_pos_r, model_axis_pos_g)
+        AXES(m, model_axis_pos_b, model_axis_pos_r, model_axis_pos_g)
     } else if (rec->root_motion != 0) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
+        AXES(m, model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
     } else if (g == 0x66 || g == 0x236 || g == 0x237 || g == 0x6f || g == 0x230 || (unsigned int)(g - 0xa7) < 0x55) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
+        AXES(m, model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
     } else if (g == 0xe || g == 0x52 || g == 0xf || g == 0x41) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_neg_r, model_axis_pos_b, model_axis_neg_g)
+        AXES(m, model_axis_neg_r, model_axis_pos_b, model_axis_neg_g)
     } else if (g == 0x7c) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_pos_b, model_axis_pos_r, model_axis_pos_g)
+        register AxisMatrix *m7 asm("$4");   /* nudge: the original's g == 0x7c arm builds the matrix in a0 and
+                                              * keeps its own copy of the tail below (no merge with the copy the
+                                              * other branches reach) */
+        register const char *t7 asm("$8");   /* nudge: ... and holds the third name in t0 there */
+        m7 = (AxisMatrix *)model_groups[g].frame;
+        AXES3(m7, model_axis_pos_b, model_axis_pos_r, t7, model_axis_pos_g)
+        TAIL(m7, t7)
+        goto matrix_done;
     } else if (g == 0x2c3) {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
+        AXES(m, model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
     } else {
         m = (AxisMatrix *)model_groups[g].frame;
-        AXES(model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
+        AXES(m, model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
     }
 
-    AXIS_NEG(w, wr, third)
-    v.x = w.x; v.y = w.y; v.z = w.z;
-    t.x = -v.x; t.y = -v.y; t.z = -v.z;
-    m->right.x = t.x; m->right.y = t.y; m->right.z = t.z;
-    m->pos.x = 0.0f;
-    m->pos.y = 0.0f;
-    m->pos.z = 0.0f;
-
-    /* the rigid inverse: transpose the rotation, the position row becomes -(p R) */
-    {
-        RwV3d *d;
-        c0.x = m->right.x; c0.y = m->up.x; c0.z = m->at.x;
-        c1.x = m->right.y; c1.y = m->up.y; c1.z = m->at.y;
-        c2.x = m->right.z; c2.y = m->up.z; c2.z = m->at.z;
-        p0.x = m->pos.x * c0.x; p0.y = m->pos.x * c0.y; p0.z = m->pos.x * c0.z;
-        p1.x = m->pos.y * c1.x; p1.y = m->pos.y * c1.y; p1.z = m->pos.y * c1.z;
-        s1.x = p0.x + p1.x; s1.y = p0.y + p1.y; s1.z = p0.z + p1.z;
-        p2.x = m->pos.z * c2.x; p2.y = m->pos.z * c2.y; p2.z = m->pos.z * c2.z;
-        s2.x = s1.x + p2.x; s2.y = s1.y + p2.y; s2.z = s1.z + p2.z;
-        n.x = -s2.x; n.y = -s2.y; n.z = -s2.z;
-        d = &m->right; d->x = c0.x; d->y = c0.y; d->z = c0.z;
-        d = &m->up; d->x = c1.x; d->y = c1.y; d->z = c1.z;
-        d = &m->at; d->x = c2.x; d->y = c2.y; d->z = c2.z;
-        d = &m->pos; d->x = n.x; d->y = n.y; d->z = n.z;
-    }
-    m->pad3 = 1.0f;
-    m->pad0 = 0.0f;
-    m->pad1 = 0.0f;
-    m->pad2 = 0.0f;
+    TAIL(m, third)
+    matrix_done: ;
 
     rscale = *(float *)&record->word[9];
     model_group_measure(rec, stream, rscale);
