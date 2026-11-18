@@ -2319,3 +2319,4 @@ r1912	actor_select_lights	src/actor_select_lights.c	94	0	0	yes	(replay-checked; 
 r1913	boss5a_update	src/boss5a_update.c	630	0	0		(unreached; retry from r1696: src at 630 words, 4 words long)
 r1914	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	2	0	0	yes	(replay-checked; retry from r1894: best.c 2 words, the RwV3dLength delay slot)
 r1915	flash_quad_draw	src/flash_quad_draw.c	25	0	0	yes	(replay-checked; retry from r1904: best.c 25 words, early tint loads in blocks 1,2,4,5)
+r1916	npc_choose_step_aside	src/npc_choose_step_aside.c	55	0	0	yes	(replay-checked; retry from r1789: novol.c 55 words; its 48-word best used volatile stores)
