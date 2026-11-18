@@ -49,11 +49,11 @@ void door_register_portal(Actor *door)
             goto next;
         slot->section_a = a;
     } else {
-        key = *(volatile int *)&data->key;
-        a = *(volatile int *)&data->section_a;
+        key = data->key;
+        asm("" : : "r"(key));   /* nudge: keep the key load before the section_a load */
+        a = data->section_a;
         slot->section_a = a;
     }
-    asm volatile("" ::: "$2");
     one = 1;
     asm volatile("" : : "r"(door_portal_count));   /* nudge */
     tr = data->trigger;
