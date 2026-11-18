@@ -1,6 +1,5 @@
-/* fx_pipeline_node_instance 0x1804e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1813's
- * fence after
- * the &visible assignment, as overlay_node_instance).
+/* fx_pipeline_node_instance 0x1804e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a fence after the &visible
+ * assignment makes that copy depend on it, as in overlay_node_instance).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
  * raster and render state 9; finds the mesh's cached data; notes what changed since the last draw; multiplies the
