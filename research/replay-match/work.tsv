@@ -2419,3 +2419,4 @@ r2012	npc_update	src/npc_update.c	760	0	0	yes	(replay-checked; retry from r1120:
 r2013	player_message	src/player_message.c	936	0	0	yes	(replay-checked; retry from r1122: best.c (its player_message.best.c) 936 in place, 80.7% sequence)
 r2014	body_resolve_contact	src/body_resolve_contact.c	1011	0	0	yes	(replay-checked; retry from r1125: best.c (its body_resolve_contact.best.c) 1011 words)
 r2015	emitter_spawn	src/emitter_spawn.c	515	0	0	yes	(replay-checked; retry from r2004: best.c 515 words)
+r2016	fx_quads_update	src/fx_quads_update.c	150	0	0	yes	(replay-checked; retry from r1971: best.c 150 words; best_r1971.c 155 with the original loop shape, 1 short)
