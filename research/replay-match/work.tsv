@@ -2506,3 +2506,4 @@ r2096	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; 
 r2097	capture_copy_framebuffer	src/capture_copy_framebuffer.c	76	0	0	yes	(replay-checked; retry from r2041: best.c 76 words, loop preheaders and store order)
 r2098	fx_quads_update	src/fx_quads_update.c	2	0	0	yes	(replay-checked; retry from r2089: best.c 2 words with two doubled tied asms to remove; a sched1 priority tie)
 r2099	ring_fx_draw_quads	src/ring_fx_draw_quads.c	177	0	0		(unreached; retry from r1877: src at 177 words of 224, same length; a fresh rewrite)
+r2100	debug_draw_box	src/debug_draw_box.c	183	0	0		(unreached; retry from r1887: src at 183 words of 216, same length; structure first)
