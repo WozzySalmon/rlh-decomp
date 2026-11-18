@@ -1,4 +1,6 @@
-/* screen33_input 0x169820: byte for byte the original's (match_check.py: MATCH, 2026-11-17, identity asm on the divisor with row and divisor pinned puts the divisor in the Up test slot; a live case-1 constant and a barrier after the Cross block put that constant in the Cross test slot).
+/* screen33_input 0x169820: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the row and divisor
+ * pins put the divisor in the Up test slot, a live case-1 constant fills the Cross test's slot, and one memory
+ * barrier keeps the row store out of the sound call's delay slot).
  * The main menu's input: any input restarts the
  * idle clock; Up / Down move the row (sound 0x158, wait for it); Cross
  * opens New Game (row 0), Load (row 1: the card check) or Options (row 2);
@@ -26,8 +28,6 @@ void screen33_input(void)
     if (pad_ports[0].word_108 & 0x4000) {
         register int three asm("$5") = 3;   /* nudge: the divisor belongs in a1 */
         register int row asm("$3");         /* nudge: the row load belongs in v1 */
-        /* nudge: form 3 early so it fills the Up test's delay slot */
-        asm volatile("" : "=r"(three) : "0"(three));
         row = menu_row;
         menu_row = (row + 1) % three;
         /* nudge: keep the row store out of the sound call's delay slot */
@@ -81,8 +81,6 @@ void screen33_input(void)
             waited++;
         }
     }
-    /* nudge: keep update_counter out of the Cross test's delay slot */
-    asm volatile("" ::: "memory");
     if ((float)(update_counter - menu_idle_start) * (1.0f / 30.0f) > 30.0f) {
         if (game_state != 5)
             movie_play(attract_movie, 1);

@@ -1,4 +1,7 @@
-/* tweaker_set_creature_stat 0x115b70: byte for byte the original's (match_check.py: MATCH, 2026-11-17, TweakerCommand.type is an enum (creature.h's TweakerTemplateType): the case 0..2 int stores then do not alias it, so loop.c hoists its load past the row loop's entry test, as the original's (r641's 2-word shape, finished by the lead, 2026-11-17)).
+/* tweaker_set_creature_stat 0x115b70: byte for byte the original's (match_check.py: MATCH, 2026-11-17,
+ * TweakerCommand.type is an enum (creature.h's TweakerTemplateType): the case 0..2 int stores then do not alias
+ * it, so loop.c hoists its load past the row loop's entry test, as the original's (r641's 2-word shape, finished
+ * by the lead, 2026-11-17)).
  * The debug tweaker's command to change creature stats (inferred: roles; verified: the branches). For each entry
  * of the command (negative stat: skipped): stats 0..2 look up the attack table the entry names
  * (creature_attack_tables; an index above 8 or an empty slot ends the command with 1), find the rows of the
@@ -18,9 +21,8 @@ int tweaker_set_creature_stat(TweakerCommand *command)
 
     for (i = 0; i < command->count; i++) {
         TweakerEntry *entry = &command->entries[i];
-        /* nudge: the original keeps the stat's value twice: $9 for the dispatch and, from the entry
-           loop's head, a copy in $13 that only the case-1 test reads */
-        register int stat asm("$9") = entry->stat;
+        int stat = entry->stat;
+        /* the case-1 test reads this copy of stat from the entry loop's head */
         register int kind asm("$13");
 
         kind = stat;

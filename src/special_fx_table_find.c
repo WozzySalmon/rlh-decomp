@@ -1,6 +1,11 @@
-/* special_fx_table_find 0x1c2ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, guarded do/while with an explicit increment on the payload mismatch branch and the index zeroed before the slot).
- * Looks through the special-effect table for the first entry with this key (*key) and kind (and, for kinds 2 and 5, whose first payload word is the parameter), takes a free instance slot (special_fx_free_slot), copies the entry into its data and returns that, or 0 when nothing matched (verified from the words).
- * The two registers are pinned: unpinned, GCC gives the slot t2, the table base t0 and the index t1 (the original: slot t0, base t1, index t2), and pinning one only moves the other two; nothing else moved them (verified against the disassembly of both builds). Neither pinned value is live across the special_fx_free_slot call: the entry pointer is in s0 there.
+/* special_fx_table_find 0x1c2ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, guarded
+ * do/while with an explicit increment on the payload mismatch branch and the index zeroed before the slot).
+ * Looks through the special-effect table for the first entry with this key (*key) and kind (and, for kinds 2
+ * and 5, whose first payload word is the parameter), takes a free instance slot (special_fx_free_slot), copies
+ * the entry into its data and returns that, or 0 when nothing matched (verified from the words).
+ * The found entry is pinned to $8; the table base and index then take the original's registers (verified from the
+ * build's words). The found entry is not live across the special_fx_free_slot call: the matching entry pointer is
+ * in s0 there.
  * The count guard and the do/while keep the loop test at the bottom; the payload test's `i++` gives its branch the
  * same increment in the delay slot as the other two tests. The index is cleared before the slot so the two
  * independent zeroings come out in the original's order. */
@@ -11,7 +16,7 @@ OWN(0x410544, int special_fx_table_count);   /* entries in special_fx_table (ver
 SpecialFxEntry *special_fx_table_find(int *key, int kind, int parameter)
 {
     register SpecialFxEntry *found asm("$8");
-    register int i asm("$10");
+    int i;
 
     i = 0;
     found = 0;
