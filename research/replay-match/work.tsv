@@ -2446,3 +2446,4 @@ r2039	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry f
 r2040	iris_door_build_mesh	src/iris_door_build_mesh.c	15	0	0		(unreached; retry from r1874: src at 15 words, first at +0xc4)
 r2041	capture_copy_framebuffer	src/capture_copy_framebuffer.c	83	0	0	yes	(replay-checked; retry from r1911: best.c 83 words, everything to +0x27c right)
 r2042	particle_upload	src/particle_upload.c	2	0	0	yes	(replay-checked; retry from r1895: best.c (its best2.c) 2 words, a second-scheduler tie)
+r2043	npc_remote_input	src/npc_remote_input.c	2	0	0	yes	(replay-checked; retry from r1898: best.c and n03.c, two different 2-word files)
