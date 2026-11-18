@@ -2486,3 +2486,4 @@ r2077	spline_tangent	src/spline_tangent.c	11	0	0	yes	(replay-checked; retry from
 r2078	ambience_for_actor	src/ambience_for_actor.c	49	0	0	yes	(replay-checked; retry from r2022: best.c 49 words, length right; the skip-flag clear and a1 spill)
 r2079	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r2028: src at 8 words, four preheader pairs)
 r2080	shield_flash_animate	src/shield_flash_animate.c	29	0	0	yes	(replay-checked; retry from r2073: legal best.c 29 words, the block-local index pin)
+r2081	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r2033: src at 14 words of 134)
