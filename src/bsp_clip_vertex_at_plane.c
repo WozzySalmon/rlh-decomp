@@ -1,4 +1,6 @@
-/* bsp_clip_vertex_at_plane 0x186ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinned the nine float head values to the original's registers, split the dot products and the two scaled-vector blocks with empty asm barriers, and named the x/y products so the store order is the original's).
+/* bsp_clip_vertex_at_plane 0x186ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, keeps the
+ * needed float head values in the original's registers, splits the dot products and the scaled-vector blocks with
+ * empty asm barriers, and names the x/y products so the store order is the original's).
  * Finds where the edge from a to b crosses the plane, t = (d - n.a) / (n.(b - a)), and writes the vertex there: position a + (b - a) t, normal blended the same way and renormalised, colour bytes and u v blended by t (verified words; roles inferred). */
 #include "bsp.h"
 
@@ -6,11 +8,17 @@ void bsp_clip_vertex_at_plane(BspVertex *out, BspVertex *a, BspVertex *b, BspPla
 {
     RwV3d delta;
     float t, na, nd;
-    /* nudge: pin the nine head values to the original's float registers; an empty asm splits the
-     * original's scheduling regions (dot products, the divide, the two scaled-vector blocks). */
-    register float ax asm("$f4"), ay asm("$f7"), az asm("$f8");
-    register float bx asm("$f3"), by asm("$f1"), bz asm("$f2");
-    register float nx asm("$f0"), ny asm("$f5"), nz asm("$f6");
+    /* Empty asms split the original's scheduling regions: dot products, the divide and the two
+     * scaled-vector blocks. */
+    register float ax asm("$f4");
+    register float ay asm("$f7");
+    register float az asm("$f8");
+    register float bx asm("$f3");
+    register float by asm("$f1");
+    register float bz asm("$f2");
+    float nx;
+    float ny;
+    register float nz asm("$f6");
     float nax, ndx, nay, naz, ndy, ndz, d, px, py, qx, qy;
 
     bx = b->position.x; ax = a->position.x;

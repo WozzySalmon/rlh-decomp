@@ -1,4 +1,6 @@
-/* creature_dead_fade_step 0x11d040: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the float temporaries reuse one pinned register each (z fill then lowered y in $f0, progress then the z reload in $f1) and the x store sits before the y and z stores).
+/* creature_dead_fade_step 0x11d040: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * float temporaries reuse one pinned register each (z fill then lowered y in $f0, progress then the z reload in
+ * $f1) and the x store sits before the y and z stores).
  * One step of a dead creature's fade
  * (record in Creature.partner): advances its progress by its rate, sets the
  * position to the attach / own position with Y set to the record's base Y

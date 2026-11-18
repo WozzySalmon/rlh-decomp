@@ -1,4 +1,8 @@
-/* creature_choose_attack 0x116368: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the pick result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the damage block evaluates the scale conversion before reading the record and reads the record into the conversion call's delay slot, and the two post-pick gotos keep the drop block's store and record clear in the original's order).
+/* creature_choose_attack 0x116368: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the pick
+ * result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the
+ * damage block evaluates the scale conversion before reading the record and reads the record into the conversion
+ * call's delay slot, and the two post-pick gotos keep the drop block's store and record clear in the original's
+ * order).
  * Picks the attack record the creature
  * will use on `target` into attack_cache (cleared first), by the target's
  * health, the distance to it and the type's AI flags; the tables are the
@@ -40,7 +44,7 @@ static __inline__ float target_distance(RwV3d *a, RwV3d *b)
 void creature_choose_attack(Creature *creature, Actor *target)
 {
     char *data = ACTOR_DATA(creature);
-    register AttackRecord *rec asm("$16");   /* nudge: the original's record pointer lives in s0 */
+    AttackRecord *rec;
     AiRecord *ai;
     AiInfo *info;
     RwV3d a, b, *ps, *pt;
@@ -112,7 +116,6 @@ void creature_choose_attack(Creature *creature, Actor *target)
             }
             if (dist <= damage && reply < 2.0f) {
                 D(int, 0x5c) = 0;
-                asm volatile("" ::: "memory");   /* nudge: keep the cache clear ahead of the branch */
                 rec = 0;
             }
             goto chosen;

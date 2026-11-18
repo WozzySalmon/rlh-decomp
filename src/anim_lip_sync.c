@@ -1,4 +1,11 @@
-/* anim_lip_sync 0x19d4f0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the step and its next value go through named copies, so both inlined level extractions take their argument in a fresh register; the nibble is a variable masked in the original's two shapes; and the high-nibble shift, the odd-step average and the angle masks go through a temp in v0). Moves the speaking model's jaw for one update from the line's lip levels: takes the 4-bit level of the current step (odd steps average with the next), starts the voice on the first step, then turns the jaw node by level / 15 x 20 degrees x scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004 by -/+ level / 15 x 40) and updates the hierarchy. Clears the levels when the line ends. */
+/* anim_lip_sync 0x19d4f0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the step and its
+ * next value go through named copies, so both inlined level extractions take their argument in a fresh register;
+ * the nibble is a variable masked in the original's two shapes; and the high-nibble shift, the odd-step average
+ * and the angle masks go through a temp in v0).
+ * Moves the speaking model's jaw for one update from the line's lip levels: takes the 4-bit level of the current
+ * step (odd steps average with the next), starts the voice on the first step, then turns the jaw node by level /
+ * 15 x 20 degrees x scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004
+ * by -/+ level / 15 x 40) and updates the hierarchy. Clears the levels when the line ends. */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
 #include "sound.h"
@@ -20,8 +27,8 @@ static inline unsigned int level_at(const unsigned char *levels, unsigned int i)
 void anim_lip_sync(AnimState *anim, LipSync *lip)
 {
     unsigned int step, cur;
-    register unsigned int hi asm("$2"); /* nudge: the original's high-nibble shift, average and angle mask are in v0 */
-    register unsigned int nib asm("$5"); /* nudge: the original's nibble is in a1 */
+    unsigned int hi;
+    unsigned int nib;
     register unsigned int level asm("$18"); /* nudge: the original keeps level in s2 */
     void *hier;
     HierarchyRecord *rec;

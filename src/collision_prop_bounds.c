@@ -12,9 +12,19 @@ void collision_prop_bounds(Body *body)
     RwV3d right, up, at, centre, half;
     RwMatrix *m;
     RwV3d *pos;
-    register RwV3d *uptr asm("$6"), *atptr asm("$7"), *posptr asm("$8"); /* nudge: call row bases in a2-a3/t0 */
-    register float f0 asm("$f0"), f1 asm("$f1"), f2 asm("$f2"), f3 asm("$f3"), f4 asm("$f4");
-    register float f5 asm("$f5"), f6 asm("$f6"), f7 asm("$f7"), f8 asm("$f8"), f9 asm("$f9");
+    register RwV3d *uptr asm("$6");
+    register RwV3d *atptr asm("$7");
+    register RwV3d *posptr asm("$8");
+    float f0;
+    float f1;
+    register float f2 asm("$f2");
+    register float f3 asm("$f3");
+    register float f4 asm("$f4");
+    register float f5 asm("$f5");
+    register float f6 asm("$f6");
+    register float f7 asm("$f7");
+    register float f8 asm("$f8");
+    register float f9 asm("$f9");
 
     body_update_bounds(body);
     m = body->frame;
@@ -22,12 +32,11 @@ void collision_prop_bounds(Body *body)
     f4 = body->size.y;
     uptr = &out.up; asm volatile("" : "=r"(uptr) : "0"(uptr)); /* nudge: hold the base here */
     f7 = m->right.x;
-    atptr = &out.at; asm volatile("" : "=r"(atptr) : "0"(atptr));
+    atptr = &out.at;
     f8 = m->right.y;
-    posptr = &out.pos; asm volatile("" : "=r"(posptr) : "0"(posptr));
+    posptr = &out.pos;
     f9 = m->right.z;
     asm volatile("" : : "r"(&body->size));
-    asm volatile("" : : "r"(&out));
     right.x = f7;
     right.y = f8;
     right.z = f9;
