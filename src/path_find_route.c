@@ -83,7 +83,7 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
     int reached = (from == to);
     PathNode *node;
     RwV3d a, b;
-    short *p1, *p2;
+    short *p2;
     int i;
 
     from->flags |= 1;
