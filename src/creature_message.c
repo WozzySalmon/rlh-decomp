@@ -32,7 +32,7 @@ extern Actor *controlled_actor AT(0x410124);
  * two values copied from the message (verified use; roles open). */
 #define TRACK(type, off) (*(type *)((char *)&creature_track + (off)))
 /* The forward axis of an actor: from its attachment's matrix when it has one. */
-#define FWD(a) ((a)->attach ? (RwV3d *)((char *)path_point_position((a)->attach) + 0x20) : &(a)->forward)
+#define FWD(a) ((a)->attach ? &path_point_position((a)->attach)->at : &(a)->forward)
 #define TARGET_POS(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
 
@@ -166,13 +166,13 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             creature->state = CREATURE_STATE_ROUTE;
             p = TARGET_POS(creature);
             route = creature->route_goal;
-            if (*(float *)((char *)route + 0x10) < vec3_distance(p, route)) {
-                script_run_actions(self, (char *)creature->route_node + 0x30,
-                                   *(int *)((char *)creature->route_node + 0x14), 8, 0);
+            if (((PathNode *)route)->scale < vec3_distance(p, route)) {
+                script_run_actions(self, ((PathNode *)creature->route_node)->actions,
+                                   ((PathNode *)creature->route_node)->action_count, 8, 0);
                 return 1;
             }
             route = creature->route_goal;
-            script_run_actions(self, (char *)route + 0x30, *(int *)((char *)route + 0x14), 1, 0);
+            script_run_actions(self, ((PathNode *)route)->actions, ((PathNode *)route)->action_count, 1, 0);
             return 1;
         }
         return 1;
@@ -232,7 +232,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             voice_fx_off(handle);
         if (id[4]) {
             if (voice_lip_data(id[3], handle, (LipSync *)&creature_track))
-                TRACK(Actor *, 0x10) = self;
+                creature_track.creature = (Creature *)self;
         }
         TRACK(int, 0x14) = id[5];
         F(int, 0x1f0) = id[1];
@@ -410,7 +410,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
                 return 1;
             who = sender;
             if (sender->attach) {
-                Actor *owner = *(Actor **)((char *)sender->attach + 0x10);
+                Actor *owner = ((Attach *)sender->attach)->parent;
 
                 if (owner)
                     who = owner;

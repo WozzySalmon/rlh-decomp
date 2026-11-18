@@ -6,6 +6,7 @@
  * (0x2f), change state (0x47), start a turn (0x6c), answer a value
  * (0x74). Returns 1 when handled, 0 for any other message. */
 #include "gameplay.h"
+#include "body.h"
 
 
 int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
@@ -40,19 +41,19 @@ int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
         actor->flags |= ACTOR_MOVED;
         pp->z = ((float *)data)[2];
         if (ACTOR_BODY(actor)) {
-            void (*fn)(void *) = *(void (**)(void *))((char *)ACTOR_BODY(actor) + 8);
+            void (*fn)(void *) = ((Body *)ACTOR_BODY(actor))->init_cb;
             if (fn)
                 fn(ACTOR_BODY(actor));
         }
         break;
     }
     case 0x2f: {
-        RwV3d *d0 = (RwV3d *)((char *)actor + 0x60);
-        RwV3d *d1 = (RwV3d *)((char *)actor + 0x70);
-        RwV3d *d2 = (RwV3d *)((char *)actor + 0x80);
+        RwV3d *d0 = &actor->right;
+        RwV3d *d1 = &actor->up;
+        RwV3d *d2 = &actor->forward;
         RwV3d *s0 = (RwV3d *)data;
-        RwV3d *s1 = (RwV3d *)((char *)data + 0x10);
-        RwV3d *s2 = (RwV3d *)((char *)data + 0x20);
+        RwV3d *s1 = &((RwMatrix *)data)->up;
+        RwV3d *s2 = &((RwMatrix *)data)->at;
         d0->x = s0->x;
         d0->y = s0->y;
         d0->z = s0->z;

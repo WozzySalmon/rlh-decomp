@@ -14,6 +14,7 @@
 #include "screen.h"
 #include "item.h"
 #include "camera_track.h"
+#include "path.h"
 #include "npc.h"
 
 
@@ -75,7 +76,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         Actor *owner = 0;
 
         if (held->attach)
-            owner = *(Actor **)((char *)held->attach + 0x10);
+            owner = ((Attach *)held->attach)->parent;
         if (sender != owner)
             return 1;
         PF(item) = held;
@@ -89,8 +90,8 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
         RwV3d *to = (RwV3d *)data;
         float dx, dy, dz;
 
-        if (attach && !(*(unsigned int *)attach & 4))
-            carrier = *(Actor **)((char *)attach + 0x10);
+        if (attach && !(((Attach *)attach)->flags & 4))
+            carrier = ((Attach *)attach)->parent;
         if (carrier == 0) {
             attach_to_actor(&p->actor, sender);
             return 1;
@@ -195,10 +196,12 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
 
             p->state = PLAYER_FOLLOW_PATH;
             pos = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
-            if (((float *)p->path_node)[4] < vec3_distance(pos, (RwV3d *)p->path_node))
-                script_run_actions(&p->actor, (char *)p->path_node_prev + 0x30, *(int *)((char *)p->path_node_prev + 0x14), 8, 0);
+            if (((PathNode *)p->path_node)->scale < vec3_distance(pos, (RwV3d *)p->path_node))
+                script_run_actions(&p->actor, ((PathNode *)p->path_node_prev)->actions,
+                                   ((PathNode *)p->path_node_prev)->action_count, 8, 0);
             else
-                script_run_actions(&p->actor, (char *)p->path_node + 0x30, *(int *)((char *)p->path_node + 0x14), 1, 0);
+                script_run_actions(&p->actor, ((PathNode *)p->path_node)->actions,
+                                   ((PathNode *)p->path_node)->action_count, 1, 0);
             return 1;
         }
         break;
@@ -529,7 +532,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
                 d[0] = 0;
                 return 1;
             }
-            if (!((sender->kind == KIND_CREATURE && *(int *)((char *)sender->body + 0x10) == 0) || sender->kind == KIND_DOOR)) {
+            if (!((sender->kind == KIND_CREATURE && ((Body *)sender->body)->post_cb == 0) || sender->kind == KIND_DOOR)) {
                 d[0] = 0;
                 return 1;
             }

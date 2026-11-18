@@ -6,6 +6,7 @@
 #include "water.h"
 #include "actor_kind.h"
 #include "collision.h"
+#include "player.h"
 
 static RwV3d *position_of(Actor *a)
 {
@@ -14,11 +15,11 @@ static RwV3d *position_of(Actor *a)
     return &a->pos;
 }
 
-/* The anchor the original reads for a player pushed by a moving plane: actor +0x80 when free, else the attach target's +0x20 (verified). */
+/* The anchor the original reads for a player pushed by a moving plane: the actor's forward row when free, else the attachment matrix's at row (verified). */
 static RwV3d *anchor_of(Actor *a)
 {
     if (a->attach)
-        return (RwV3d *)((char *)path_point_position(a->attach) + 0x20);
+        return &path_point_position(a->attach)->at;
     return &a->forward;
 }
 
@@ -51,7 +52,7 @@ void water_contact(Actor *water, Actor *other)
     body_offset_position(&body_pos, other);
     {
         RwV3d a = body_pos;
-        RwV3d b = *(RwV3d *)((char *)other + 0xe0);
+        RwV3d b = other->last_pos;
         dist = vu0_distance(&a, &b);
     }
     grid = w->grid;
@@ -66,7 +67,7 @@ void water_contact(Actor *water, Actor *other)
     }
 
     if (g->shape == 1) {
-        RwV3d *last = (RwV3d *)((char *)other + 0xe0);
+        RwV3d *last = &other->last_pos;
         float offset, radius, radial;
 
         moved.x = last->x - body_pos.x;
@@ -77,7 +78,7 @@ void water_contact(Actor *water, Actor *other)
         dir.y = body_pos.y - q->y;
         dir.z = body_pos.z - q->z;
         offset = g->offset;
-        radius = ((float *)other->body)[0x50 / 4];
+        radius = ((Body *)other->body)->radius;
         radial = vu0_sqrt(dir.x * dir.x + dir.z * dir.z);
         if ((double)dist > 0.01) {
             water_add_ripple(grid, &delta, dist);
@@ -97,7 +98,7 @@ void water_contact(Actor *water, Actor *other)
             }
         }
     } else {
-        RwV3d *last = (RwV3d *)((char *)other + 0xe0);
+        RwV3d *last = &other->last_pos;
         RwV3d nrm;     /* sp+32 again: the plane normal */
         float d_last, d_now, radius, adn, adl;
 
@@ -125,7 +126,7 @@ void water_contact(Actor *water, Actor *other)
         d_last = water_plane_distance(last, &g->normal, g->offset);
         d_now = water_plane_distance(position_of(other), &g->normal, g->offset);
         radius = body_radius(other);
-        if (other->kind == KIND_PLAYER && ACTOR_FIELD(other, int, 0x208) != 0) {
+        if (other->kind == KIND_PLAYER && ((Player *)other)->armed != 0) {
             float proj;
             if (nrm.x * dir.x + nrm.y * dir.y + nrm.z * dir.z < 0.0f) {
                 nrm.x = -nrm.x; nrm.y = -nrm.y; nrm.z = -nrm.z;

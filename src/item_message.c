@@ -119,12 +119,12 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         return 1;
     }
     if (message == 0x2f) {
-        RwV3d *d0 = (RwV3d *)((char *)actor + 0x60);
-        RwV3d *d1 = (RwV3d *)((char *)actor + 0x70);
-        RwV3d *d2 = (RwV3d *)((char *)actor + 0x80);
+        RwV3d *d0 = &actor->right;
+        RwV3d *d1 = &actor->up;
+        RwV3d *d2 = &actor->forward;
         RwV3d *s0 = (RwV3d *)v;
-        RwV3d *s1 = (RwV3d *)((char *)v + 0x10);
-        RwV3d *s2 = (RwV3d *)((char *)v + 0x20);
+        RwV3d *s1 = &((RwMatrix *)v)->up;
+        RwV3d *s2 = &((RwMatrix *)v)->at;
 
         d0->x = s0->x;
         d0->y = s0->y;

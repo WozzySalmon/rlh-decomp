@@ -187,9 +187,9 @@ void platform_update(Actor *actor)
                 u.turn_arm.dir.v.z = cz;
             }
             matrix_from_direction(&u.turn_arm.m, &u.turn_arm.dir);
-            platform_copy_v3((RwV3d *)((char *)actor + 0x60), &u.turn_arm.m.right);
-            platform_copy_v3((RwV3d *)((char *)actor + 0x70), &u.turn_arm.m.up);
-            platform_copy_v3((RwV3d *)((char *)actor + 0x80), &u.turn_arm.m.at);
+            platform_copy_v3(&actor->right, &u.turn_arm.m.right);
+            platform_copy_v3(&actor->up, &u.turn_arm.m.up);
+            platform_copy_v3(&actor->forward, &u.turn_arm.m.at);
             at = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
             u.turn_arm.centre.v.x = at->x;
             u.turn_arm.centre.v.y = at->y;
