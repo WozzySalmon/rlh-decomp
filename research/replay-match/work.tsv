@@ -2213,3 +2213,4 @@ r1806	motion_blur_build_quad	src/motion_blur_build_quad.c	54	0	0		(unreached; re
 r1807	ammo_release	src/ammo_release.c	20	0	0		(retry from r1790: novol.c (20 words), thirty-second round)
 r1808	special_fx_update	src/special_fx_update.c	219	0	0		(unreached; retry from r1683: 219 words in src, thirty-first round)
 r1809	fx_mat_bridge	src/fx_mat_bridge.c	241	0	0		(unreached; retry from r1693: 241 words in src, thirty-first round)
+r1810	fx_instance_setup	src/fx_instance_setup.c	82	0	0		(unreached; retry from r1794: 82 words in src, frustum now right, thirty-third round)
