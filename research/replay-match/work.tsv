@@ -2455,3 +2455,4 @@ r2048	iris_door_build_mesh	src/iris_door_build_mesh.c	12	0	0		(unreached; retry 
 r2049	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	2	0	0	yes	(replay-checked; retry from r1914: best.c 2 words, the RwV3dLength delay slot)
 r2050	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	4	0	0	yes	(replay-checked; retry from r2037: best.c 4 words, the tail store order)
 r2051	particle_upload	src/particle_upload.c	2	0	0	yes	(replay-checked; retry from r2042: best.c 2 words, one swapped pair)
+r2052	scout_pod_create	src/scout_pod_create.c	28	0	0	yes	(replay-checked; retry from r2018: best.c 28 words)
