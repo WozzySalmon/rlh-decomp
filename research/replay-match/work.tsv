@@ -2271,3 +2271,4 @@ r1864	boss_move_toward_target	src/boss_move_toward_target.c	119	0	0		(unreached;
 r1865	model_create_mesh_clump	src/model_create_mesh_clump.c	20	0	0		(unreached; retry from r1858: 20 words in src, same length)
 r1866	debug_draw_box	src/debug_draw_box.c	189	0	0		(unreached; retry from r1782: 189 words in src, thirty-second round)
 r1867	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	306	0	0		(unreached; retry from r1703: 306 words in src, thirty-first round)
+r1868	player_fire_shot	src/player_fire_shot.c	454	0	0		(unreached; retry from r1857: 454 words in src, same length; combine its three block fixes)
