@@ -6,9 +6,9 @@
  * original's t4 copy in the loop exit's delay slot; it holds the same value as vertex and feeds the two doubled
  * strides. A tied empty asm on the first tail loop's counter with a $5 clobber keeps a1 busy while global-alloc
  * places the doubled stride in a2. A tied empty asm on faces with a $13 clobber before the index loop keeps the
- * third loop's index and stride registers as the original's. The blade walk is a plain pointer here; pinning it
- * to $9 moved one word elsewhere. The three tail loops still copy the same elements, uvs and index words as the
- * starting file.
+ * third loop's index and stride registers as the original's. The blade walk is a plain pointer here; pinning
+ * it to $9 moved one word elsewhere. The three tail loops still copy the same elements, uvs and index words
+ * as the starting file.
  * Builds the iris door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade
  * directions), a sixth ring of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle
  * indices between neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed
@@ -30,8 +30,7 @@
 #include "actor_create.h"
 #include "system.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte colour record: the clump call copies it (lwl/lwr) and masks the argument */
-typedef void *(*MeshClumpFn)(int, float *, int, short *, float *, int, Rgba, int, int);
+typedef void *(*MeshClumpFn)(int, float *, int, short *, float *, int, MeshColour, int, int);
 
 void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
 {
@@ -41,7 +40,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     unsigned char colour[4];
     unsigned char a = alpha;
     unsigned char *colour_bytes;
-    Rgba mesh_colour;
+    MeshColour mesh_colour;
     int ring;
     int point;
     int vertex;
@@ -217,7 +216,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         indices[n + ring + 2] = indices[ring] + vertex;
     }
     mem_layer_push(9, 0);
-    mesh_colour = *(Rgba *)colour;
+    mesh_colour = *(MeshColour *)colour;
     clump = ((MeshClumpFn)model_create_mesh_clump)(360, vertices, 600, (short *)indices, uvs, 54, mesh_colour, 0, 0);
     mem_layer_pop(9);
     actor_build_model_instance(actor, clump);

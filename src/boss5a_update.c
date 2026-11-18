@@ -86,7 +86,7 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
             (p) = (RwV3d *)((char *)path_point_position((att)) + 32); \
             (x) = (p)->x; \
         } else { \
-            (p) = (RwV3d *)((char *)(creature) + 128); \
+            (p) = &((Actor *)(creature))->forward; \
             (x) = (p)->x; \
         } \
         (dst)->x = (x); (dst)->y = (p)->y; (dst)->z = (p)->z; \
@@ -101,7 +101,7 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
             q = (RwV3d *)((char *)path_point_position((att)) + 32); \
             xx = q->x; \
         } else { \
-            q = (RwV3d *)((char *)(creature) + 128); \
+            q = &((Actor *)(creature))->forward; \
             xx = q->x; \
         } \
         (dst)->x = xx; (dst)->y = q->y; (dst)->z = q->z; \

@@ -28,15 +28,14 @@
 
 typedef struct PanelPosition { float x, y, z, pad; } PanelPosition;   /* the mesh positions: 16 bytes each (verified) */
 typedef struct PanelUv { float u, v; } PanelUv;
-typedef struct Rgba4 { unsigned char r, g, b, a; } Rgba4;   /* 4-byte colour record passed by value (verified: 0x854) */
 
 void broken_door_make_panel(Actor *actor, Actor *door)
 {
     int nearest[8];                    /* the vertex number of the nearest vertex to each corner */
     float best[8] = { 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f };   /* squared distance of the nearest vertex to each corner */
-    union { RwV3d p; Rgba4 colour_tmp; } u;
+    union { RwV3d p; MeshColour colour_tmp; } u;
     RwV3d n;
-    union { RwV3d corner[8]; struct { char pad[96]; Rgba4 colour; } view; } corners;
+    union { RwV3d corner[8]; struct { char pad[96]; MeshColour colour; } view; } corners;
     float minx, miny, minz, maxx, maxy;
     register float maxz asm("$f22");   /* nudge: original maxz in f22 */
     void *geometry, *new_geometry;
@@ -187,7 +186,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
       asm("" : "=r"(index_total) : "0"(1152));
       triangle_count = index_total / triangle_div;
       corners.view.colour = u.colour_tmp;
-    clump = ((void *(*)(int, float *, int, short *, float *, int, Rgba4, int, int))model_create_mesh_clump)(
+    clump = ((void *(*)(int, float *, int, short *, float *, int, MeshColour, int, int))model_create_mesh_clump)(
                 2 * PANEL_FACE, (float *)ppos, triangle_count, indices, (float *)pnew_uvs, 0,
                 corners.view.colour, 0, (int)door->anim->clump); }
     mem_layer_pop(9);

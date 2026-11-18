@@ -12,7 +12,6 @@
 #include "renderware.h"
 
 typedef struct MeshVertex16 { float x, y, z, w; } MeshVertex16;   /* a position: 16 bytes a slot */
-typedef struct MeshColour { unsigned char c[4]; } MeshColour;
 
 /* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
 static inline void unit_vector(RwV3d *v)

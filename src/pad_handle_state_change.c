@@ -161,7 +161,7 @@ void pad_handle_state_change(int port, int i, int f)
         p->act_align[1] = 1;
         always = 1;
         p->act_align[0] = 0;
-        base = (unsigned char *)pad_ports + 387;
+        base = (unsigned char *)pad_ports[0].act_align;
         asm("" : "=r"(base) : "0"(base)); /* nudge: keep the global part of the address */
         for (i = 3; i >= 0; i--)
             base[port * sizeof(PadPort) + 2 + 3 - i] = 255;
