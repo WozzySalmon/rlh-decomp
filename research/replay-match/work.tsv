@@ -2469,3 +2469,4 @@ r2061	item_draw_viewer	src/item_draw_viewer.c	15	0	0	yes	(replay-checked; retry 
 r2062	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r2019: best.c 18 words)
 r2063	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	3	0	0	yes	(replay-checked; retry from r2055: best.c 3 words, the count store anti-dependence)
 r2064	decal_add	src/decal_add.c	202	0	0	yes	(replay-checked; retry from r1966: best.c 202 words)
+r2065	card_delete_save_dir	src/card_delete_save_dir.c	8	0	0		(unreached; retry from r1841: 8 words in src, the stride registers)
