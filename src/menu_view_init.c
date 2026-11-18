@@ -1,6 +1,6 @@
 /* menu_view_init 0x175a60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the state stores
  * were reordered into the original's schedule and the clip store was written through a void **, on top of the goto
- * delay loops and pinned page loops from r1271). Initialises the
+ * delay loops and page loops from r1271). Initialises the
  * menu view: stores the default clip, mode and scale values into the block at 0x2e1b30, runs three empty counting loops
  * (their bodies are empty in the original: verified, only R5900 loop padding nops), clears the label lists of the quick
  * slots, the tab bar and the six pages (18 records each), and calls camera_reset_menu on the saved camera (verified from
@@ -42,13 +42,13 @@ void menu_view_init(void)
     s->zero_20 = 0;
     s->zero_60 = 0;
     {
-        register int m asm("$3");   /* nudge: the counter in v1 as in the original */
+        int m;
         for (m = 109; m != -1; m--)
             ;
     }
     {
-        register int m2 asm("$2");   /* nudge: the outer counter in v0, as the original has it */
-        register int m2_next asm("$4");   /* nudge: the saved outer counter in a0 */
+        int m2;
+        int m2_next;
         m2 = 5;
     next_m2:
         m2_next = m2 - 1;
@@ -65,8 +65,8 @@ void menu_view_init(void)
             goto next_m2;
     }
     {
-        register int m3 asm("$2");   /* nudge: the outer counter in v0 */
-        register int m3_next asm("$4");   /* nudge: the saved outer counter in a0 */
+        int m3;
+        int m3_next;
         m3 = 0;
     next_m3:
         m3_next = m3 - 1;
@@ -83,13 +83,12 @@ void menu_view_init(void)
             goto next_m3;
     }
     {
-        /* nudge: pin the page-loop values to the registers the original uses */
-        register TextInit *row asm("$2");
-        register TextInit *next asm("$4");
+        /* nudge: pin the page-loop counters to the registers the original uses */
+        TextInit *row;
+        TextInit *next;
         register int outer asm("$3");
         register int outer_next asm("$5");
         int lim;
-        asm volatile("" ::: "$4");   /* nudge: stop GCC copying the state block's a0=-1 into a2 */
         row = (TextInit *)menu_quick_slot_texts;
         outer = 0;
         lim = -1;

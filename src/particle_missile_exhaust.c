@@ -1,6 +1,6 @@
 /* particle_missile_exhaust 0x1c37b0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * direction is read into locals after the sqrtf call, the 2048/360, 30 and size_rate values are pinned to their
- * registers, and a.pos is copied into the normalize slot before the sin_table load).
+ * direction is read into locals after the sqrtf call, a few products and the normalize slot keep their registers,
+ * and a.pos is copied into the normalize slot before the sin_table load).
  * Adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
  * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
  * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
@@ -13,7 +13,7 @@
  * The particle loop multiplies the first perpendicular vector by the cosine table and the second by the sine
  * (verified: the original's load addresses at +0x434 and +0x440 are cos_table 0x360748 and sin_table 0x35e740),
  * so the radial velocity is a x cos + b x sin. The earlier src file had the two tables the other way round.
- * The match needs the register pins and the helper split marked with a nudge comment below. */
+ * The match needs the remaining register pins and the unit-vector helpers. */
 #include "ammo.h"
 #include "fx.h"
 #include "burst.h"
@@ -62,20 +62,20 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     SmokeTrailPoint off;    /* the along x direction step (written, then folded into pos) */
     float len2, length, k, kcos, radius, along, sn, cs;
     float dx, dy, dz;
-        int cap;
+    int cap;
     /* nudge: keeps the normalize slot's address in $16 across the calls, which is the register the original
      * holds it in. */
     register RwV3d *nz asm("$16");
-    register RwV3d *dir asm("$17");
-    register int hnd asm("$18");
-    register int brst asm("$19");
+    RwV3d *dir;
+    int hnd;
+    int brst;
     int angle;
     float turn;
 
     memset(&tmp, 0, sizeof(tmp));
     {
-        /* nudge: pin the two range loads so the colour-step differences take the original's FPU registers. */
-        register float b0 asm("$f2"), b3 asm("$f3");
+        /* nudge: pin the last range load so the colour-step differences take the original's FPU registers. */
+        register float b0, b3 asm("$f3");
         tmp.v[0] = ((b0 = particle_colour_range_b[0]) - particle_colour_range_a[0]) / life;
         tmp.v[1] = (particle_colour_range_b[1] - particle_colour_range_a[1]) / life;
         tmp.v[2] = (particle_colour_range_b[2] - particle_colour_range_a[2]) / life;
@@ -89,15 +89,15 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
         tmp.v[1] = (float)rand();
         tmp.v[2] = (float)rand();
         {
-            /* nudge: these two cross products take the original's FPU registers. */
-            register float zv asm("$f6"), xw asm("$f5");
+            /* nudge: the y cross product keeps the original's FPU register. */
+            register float zv, xw asm("$f5");
             a.pos.x = dir->y * tmp.v[2] - (zv = dir->z * tmp.v[1]);
             a.pos.y = dir->z * tmp.v[0] - (xw = dir->x * tmp.v[2]);
         }
         a.pos.z = dir->x * tmp.v[1] - dir->y * tmp.v[0];
         {
-            /* nudge: the squares take the original's FPU registers. */
-            register float uu asm("$f4"), vv asm("$f7");
+            /* nudge: the first square keeps the original's FPU register. */
+            register float uu asm("$f4"), vv;
             len2 = ((uu = tmp.v[0] * tmp.v[0]) + (vv = tmp.v[1] * tmp.v[1])) + tmp.v[2] * tmp.v[2];
         }
     } while ((double)len2 < 1e-6);
@@ -109,8 +109,8 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     dy = dir->y;
     dz = dir->z;
     {
-        /* nudge: the 2048 and 360 constants take the original's $f1 and $f2. */
-        register float c2048 asm("$f1"), c360 asm("$f2");
+        /* nudge: the 360 constant takes the original's $f2. */
+        register float c2048, c360 asm("$f2");
         turn = (cone * (c2048 = 2048.0f)) / (c360 = 360.0f);
     }
     angle = (int)turn & TURN_MASK;
@@ -132,8 +132,7 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     axis.pos.y = kcos * dy;
     axis.pos.z = kcos * dz;
     {
-        /* nudge: the 30 takes the original's $3. */
-        register int n30 asm("$3");
+        int n30;
         n30 = 30;
         cap = (int)((float)(n30 * count) * life + 0.5f);
     }
@@ -148,7 +147,7 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
         brst = particle_burst_alloc(cap, nz, &rates, sr, life, 0.5f, zero.pos.x, zero.pos.x);
     }
     for (hnd = 0; hnd < count; ) {
-        register int a2 asm("$16");
+        int a2;
         hnd++;
         a2 = rand_angle();
         radius = rand_float_range(0.125f, 1.0f);

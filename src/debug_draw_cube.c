@@ -1,4 +1,5 @@
-/* debug_draw_cube 0x1b0240: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the colour loop's pointer is set up after its four byte loads, behind an array address held in a0).
+/* debug_draw_cube 0x1b0240: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the colour
+ * loop's pointer is set up after its four byte loads, behind an array address held in a0).
  *
  * The debug view's wireframe cube: sets the render states (1 to 0, 7, 6 and 8 to 1), builds the 8 corners of a cube of side `size` about the centre
  * (centre +- size / 2), gives each vertex the colour's bytes 2, 1, 0, 3, transforms them (rw_im3d_transform) and, if that works, draws the 12 edges
@@ -6,8 +7,8 @@
  * the words; the vertex layout beyond the position and colour is open.
  *
  * The source shapes the original's schedule; the pins and empty asms below are this file's device, not the
- * original's. The corner arithmetic keeps its three results in f1/f2/f0 (pins: without them the scheduler finishes
- * one axis before loading the next) with an empty asm after each corner's x and y so its z load stays below them.
+ * original's. The corner arithmetic keeps y in f2 and z in f0, with an empty asm after each corner's x and y so
+ * its z load stays below them.
  * The colour loop's counter is pinned to a2 (the allocator otherwise uses v1 and moves the colour's second byte to
  * a2), and an empty asm at each end of the loop body keeps the four byte stores ahead of the pointer step and the
  * decrement after that step. The last two fences and the a0 pin decide the colour group's own order: with the
@@ -37,7 +38,8 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx;
+    register float yy asm("$f2"), zz asm("$f0");
     xx=pos.x - half;
     yy=pos.y - half;
     zz=pos.z - half;
@@ -49,7 +51,7 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; register float yy asm("$f2"); register float zz asm("$f0");
     xx=pos.x + half;
     yy=pos.y - half;
     zz=pos.z - half;
@@ -61,7 +63,8 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx;
+    register float yy asm("$f2"), zz asm("$f0");
     xx=pos.x + half;
     yy=pos.y - half;
     zz=pos.z + half;
@@ -73,7 +76,7 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; register float yy asm("$f2"); register float zz asm("$f0");
     xx=pos.x - half;
     yy=pos.y - half;
     zz=pos.z + half;
@@ -85,7 +88,8 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx;
+    register float yy asm("$f2"), zz asm("$f0");
     xx=pos.x - half;
     yy=pos.y + half;
     zz=pos.z - half;
@@ -97,7 +101,7 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; register float yy asm("$f2"); register float zz asm("$f0");
     xx=pos.x + half;
     yy=pos.y + half;
     zz=pos.z - half;
@@ -109,7 +113,8 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx;
+    register float yy asm("$f2"), zz asm("$f0");
     xx=pos.x + half;
     yy=pos.y + half;
     zz=pos.z + half;
@@ -121,7 +126,7 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     }
 
     {
-    register float xx asm("$f1"); register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; register float yy asm("$f2"); register float zz asm("$f0");
     xx=pos.x - half;
     yy=pos.y + half;
     zz=pos.z + half;

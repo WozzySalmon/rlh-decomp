@@ -86,11 +86,16 @@ Actor *actor_query_iterate(ActorQuery *query)
         int opts;
         register float px asm("$f1"); /* nudge: original loads the point x into f1 in both arms */
         float py, pz;
-        register float ax asm("$f0"), ay asm("$f1"), az asm("$f2"); /* nudge: the staged axis loads into f0/f1/f2 */
-        register float bx asm("$f0"), by asm("$f1"); /* nudge: the axis reloads into f0/f1/f0 */
+        float ax;
+        register float ay asm("$f1"), az asm("$f2"); /* nudge: the staged axis loads keep f1 and f2 */
+        float bx;
+        register float by asm("$f1"); /* nudge: the y reload keeps f1 */
         RwV3d *cp;
-        register float r0 asm("$f0"), r1 asm("$f1"), r2 asm("$f2"); /* nudge: the cone's float temporaries */
-        register float r3 asm("$f3"), r4 asm("$f4"), r5 asm("$f5"), r6 asm("$f6"); /* nudge: the cone's float temporaries */
+        float r0;
+        register float r1 asm("$f1"), r2 asm("$f2"); /* nudge: the cone's float temporaries */
+        register float r3 asm("$f3"), r4 asm("$f4"); /* nudge: the cone's float temporaries */
+        float r5;
+        register float r6 asm("$f6"); /* nudge: the cone's float temporaries */
         register float *cosbase asm("$3"); /* nudge: the cosine table's base is built before the arithmetic */
 
         if (viewer->attach != 0) {
@@ -214,7 +219,7 @@ test:
             {
                 RwV3d *centre = &query->centre;
                 float cx;
-                register float cy asm("$f5"); /* nudge: centre y loads into f5 as in the original */
+                float cy;
                 register float cz asm("$f4"); /* nudge: centre z loads into f4 as in the original */
                 register float ox asm("$f3"); /* nudge: the x difference lives in f3 as in the original */
                 float oy;
@@ -223,9 +228,7 @@ test:
                 cx = centre->x; cy = centre->y;
                 cz = centre->z;
                 ox = t.x - cx;
-                asm("" : "=m"(t.y) : "0"(t.y), "f"(cz));
                 oy = t.y - cy;
-                asm("" : "=m"(t.z) : "0"(t.z), "f"(cy));
                 oz = t.z - cz;
 
                 ph->x = ox;

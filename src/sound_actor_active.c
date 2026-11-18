@@ -1,6 +1,6 @@
 /* sound_actor_active 0x12af58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the region
- * point is a block-local passed through a0, the region flag is no longer pinned to v0, input-only asms keep both
- * region tests plain, and the camera height add is hoisted above its test).
+ * point is a block-local passed through a0, the call's pointer pins stay, one input-only asm keeps a region test
+ * plain, and the camera height add is hoisted above its test).
  * Whether a sound actor should be playing now:
  * its triggers are set and the controlled actor and/or the camera are in
  * its range and region, with the last tests kept for hysteresis. */
@@ -24,7 +24,7 @@ static __inline__ void reserve_block(void *b)
 static __inline__ float active_distance(RwV3d *a, RwV3d *b, float *buf)
 {
     register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
-    register float *pb asm("$3");   /* nudge: the original reaches the second vector through v1 */
+    float *pb;
     float r;
 
     pa = buf;
@@ -50,13 +50,13 @@ int sound_actor_active(Actor *actor)
 {
     SoundActorData *s = (SoundActorData *)(ACTOR_DATA(actor));
     int have_triggers, has_region, triggers_ok;
-    register int has_range asm("$21");   /* nudge: the original keeps the range flag in s5 */
+    int has_range;
     int near_actor, near_camera, result;
     RwV3d a, b, c, pad;
     float vec2[8] __attribute__((aligned(16)));
     RwV3d *p, *r, *pt;
     Actor *ca2;
-    register RwV3d *q asm("$5");   /* nudge: the second actor point stays in a1 */
+    RwV3d *q;
     float dist, h, h2;
     Actor *cb;
     int mode, mode2;
@@ -81,7 +81,7 @@ int sound_actor_active(Actor *actor)
     if (have_triggers || has_region || has_range) {
         if (!(s->range_mode == 1 && s->range_mode2 == 1)) {
             unsigned char in_region;
-            register int in_range asm("$3");    /* nudge: the range flag stays in v1 */
+            int in_range;
             register Actor *ca asm("$6");   /* nudge: the controlled actor pointer is in a2 until the call */
             register RwV3d *pa0 asm("$4");   /* nudge: the region point is built in a0 before the call */
             p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -118,8 +118,7 @@ int sound_actor_active(Actor *actor)
         }
         if (s->range_mode != 0 || s->range_mode2 != 0) {
             unsigned char in_region;
-            register int in_range asm("$3");    /* nudge: the range flag stays in v1 */
-            register Actor *ca asm("$6");   /* nudge: the controlled actor pointer is in a2 until the call */
+            int in_range;
             camera_eye_position(&a, &game_camera);
             r = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
             b.x = r->x; b.y = r->y; b.z = r->z;
@@ -127,16 +126,14 @@ int sound_actor_active(Actor *actor)
             dist = active_distance(&b, &c, vec2);
             cb = controlled_actor;   /* fresh read, as in the original's camera block */
             {
-                register float cy asm("$f1");   /* nudge: the point's y stays in f1 until the add */
-                register float k asm("$f0");    /* nudge: the 1.7 constant stays in f0 */
+                float cy;
+                float k;
                 float h3;
                 cy = actor_point(cb)->y;
                 k = 1.7f;
                 h3 = cy + k;
                 in_region = 0;
                 if (has_region) {
-                    /* nudge: keep the false value live on this path, so the test stays a plain beq */
-                    asm volatile("" : : "r"(in_region));
                     in_region = region_contains_point(h3, &a, s->region) != 0;
                 }
             }
