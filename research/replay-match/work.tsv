@@ -2298,3 +2298,4 @@ r1891	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	113	0	0	yes	
 r1892	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(replay-checked; retry from r1835: best.c 1 word, the call argument folded by cse-1; try a CODE_LABEL between)
 r1893	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	158	0	0	yes	(replay-checked; retry from r1770: best.c 7 words)
 r1894	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	119	0	0	yes	(replay-checked; retry from r1682: best.c 6 words)
+r1895	particle_upload	src/particle_upload.c	159	0	0	yes	(replay-checked; retry from r1659: best2.c 2 words, one swapped pair)
