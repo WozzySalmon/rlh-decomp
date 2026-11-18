@@ -1,4 +1,4 @@
-/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 242 words,
+/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 242 words,
  * original 242).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
@@ -20,12 +20,13 @@
  * `hflags` is the draw chain's own local for the mesh word (the original keeps it in v1; sharing one variable with
  * the change block's `flags` puts the chain in a1 and shifts all of it). `sa`/`sb` in the scale block, declared and
  * read in that order, give the original's `lwc1 $f1,16(v0)` / `lwc1 $f0,12(v0)`.
- * What is left (21 words, measured with scripts/cmp.py --show): the prologue's saves in another order (+0x10..+0x1c:
- * ours ra, s1, s0; the original s1, s0, ra); the two addu sums with their operands the other way round (+0x6c,
- * +0xac: ours `addu a0,a0,a2`, the original `addu a0,a2,a0`, registers already right); where `visible = 2` sits
- * against the sphere call's a0 setup (+0x200..+0x210: ours stores before the jal and leaves the a0 copy in its delay
- * slot, the original stores in the delay slot); and the twelve words of the frustum loop's sphere registers (ours
- * f6,f5,f8,f7 for x,y,z,radius where the original has f7,f6,f5,f8; loads, products and adds are in its order). */
+ * r1804 (from overlay_node_instance's retry, which shares these words): a fence after the first RwRenderStateSet
+ * gives the prologue's save order; an `off` local pinned to $4 in each cache arm gives the two addu operand
+ * orders; named float locals sx/sy/sz/sr give the frustum loop's sphere registers; `atomic` copied into a $4-pinned
+ * `ap` through a tied empty asm sets a0 above the visible store, so the store fills the jal's delay slot.
+ * What is left (3 words, measured with scripts/cmp.py --show): the order of three instructions at +0x200 (ours
+ * `move s0,sp` / `li v0,2` / `move a0,s3`, the original `li v0,2` / `move a0,s3` / `move s0,sp`); sched2 moves the
+ * pointer copy, which nothing in the block depends on. */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"
@@ -52,19 +53,18 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     unsigned int i;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
+    asm volatile("" ::: "memory"); /* nudge: the prologue saves come out in the original's order only with a fence here */
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     instance->mesh = *(MeshHeader **)((char *)atomic->geometry + 0x60);
     if (atomic->geometry->morph_count == 1) {
-        base = (char *)geometry_instance_offset;
-        base = (char *)((int)atomic->geometry + (int)base);
+        { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is geometry + a0, as the original's */ off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
         count = (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
         asm volatile("" ::: "memory"); /* nudge: the store must stay before the mesh count load */
     } else {
         count = (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count;
-        base = (char *)atomic_instance_offset;
-        base = (char *)((int)atomic + (int)base);
+        { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is atomic + a0, as the original's */ off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off); }
         goto cache_call;
     }
     mesh = instance->mesh;
@@ -120,13 +120,22 @@ cache_call:
 
     view = (RwMatrix *)(render_camera + 0x20);
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
-    visible_out = &visible;
-    visible = 2;
-    sphere = rw_bounding_sphere_world(atomic);
+    {
+        register RpAtomic *ap asm("$4"); /* nudge: the original sets a0 from atomic before the visible store */
+        ap = atomic;
+        asm("" : "=r"(ap) : "0"(ap));
+        visible_out = &visible;
+        visible = 2;
+        sphere = rw_bounding_sphere_world(ap);
+    }
     camera = render_camera + camera_frustum_offset;
     plane = (float *)(camera + 0x60);
     for (i = 6; i--; plane += 5) {
-        if (-sphere[3] < sphere[0] * plane[0] + sphere[1] * plane[1] + sphere[2] * plane[2] - plane[3]) {
+        float sx = sphere[0];
+        float sy = sphere[1];
+        float sz = sphere[2];
+        float sr = sphere[3];
+        if (-sr < sx * plane[0] + sy * plane[1] + sz * plane[2] - plane[3]) {
             *visible_out = 1;
             break;
         }
