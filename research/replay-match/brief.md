@@ -331,6 +331,11 @@ Check these first; each was rediscovered in many batches:
   sound_update): `if (c) asm volatile("" ::: "$2"); goto skip;` makes the asm the body and runs the goto on every
   path. Put the nudge and the statement in braces: `if (c) { asm volatile("" ::: "$2"); goto skip; }`. A clobber
   sweep at every statement boundary must skip the place between a condition and its single statement.
+- **A no-code clobber of a register that holds a pinned live value can change what is stored** (r2124
+  collision_clip_polygon_band): `asm volatile("" ::: "$2")` beside a value pinned to `$2` made cc1 store a stale
+  `$2` in one arm. Never clobber a register a pinned variable lives in while it is live, and read every store
+  in the `.s` after a clobber sweep. Also delete the `.o` and `.s` before each measured build: build.sh can keep
+  an older object when the `.c` changes within the same second.
 
 ## The differences from pass 2's brief
 
