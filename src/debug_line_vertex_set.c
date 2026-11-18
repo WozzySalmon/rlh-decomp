@@ -1,4 +1,6 @@
-/* debug_line_vertex_set 0x1aac08: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour bytes are loaded after a scheduling fence, which keeps the pointer and the frame adjustment ahead of them as the original has them).
+/* debug_line_vertex_set 0x1aac08: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour
+ * bytes are loaded after a scheduling fence, which keeps the pointer and the frame adjustment ahead of them as the
+ * original has them).
  * Fills one 0x24-byte immediate-mode vertex for the debug shape drawers (the port's note): colour bytes 0, 1, 2 from `colour` with alpha 255, the two
  * texture coordinates at +0x1c / +0x20 from `uv`, and the position copied through a temporary (verified from the words; the argument roles are inferred).
  * The colour bytes are named locals loaded after a scheduling fence, and the stores go 0, 1, 2, 3 in source order: that is what gives the

@@ -99,13 +99,12 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
     case 3: {
         /* nudge: the original sets the colour pointer ($6) before the call and the growth copy
          * ($f15) in its delay slot; plain C puts them the other way round. */
-        register unsigned char *colour asm("$6");
+        register unsigned char *colour asm("$6") = (unsigned char *)&F.colour_a;
 
         v1->x = v1->x * 0.0f;
         v1->y = v1->y * 0.0f;
         v1->z = v1->z * 0.0f;
         ((unsigned char *)&F.colour_a)[3] = 128;
-        colour = (unsigned char *)&F.colour_a;
         shot_smoke_streak(radius / 40.0f, life, 0.0f, radius, -128.0f / life, 0.25f, 0.25f, pos, v3, colour, (int)v1);
         explosion_puff_cloud_start(radius * 0.125f, actor, 5);
         break;
