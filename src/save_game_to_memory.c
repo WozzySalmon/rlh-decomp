@@ -19,7 +19,6 @@ int save_game_to_memory(int unused, int mode)
     unsigned int index;
     char *buffer, *p;
     CardObject *card;
-    int i;
 
     buffer = save_named_buffer(unused, name, &size, mode);
     if (mode == 0x49) {

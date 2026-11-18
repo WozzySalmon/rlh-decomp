@@ -1,4 +1,6 @@
-/* serialize_actor_base 0x1cc3c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three matrix rows are copied by a file-local float-pointer axis_copy helper, as in player_weapon_attach, which makes the x/y/z loads and stores interleave exactly as the original does).
+/* serialize_actor_base 0x1cc3c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three
+ * matrix rows are copied by a file-local float-pointer axis_copy helper, as in player_weapon_attach, which makes
+ * the x/y/z loads and stores interleave exactly as the original does).
  * Saves or loads what every actor has: two
  * masked flag words, the world section, the matrix and position (the
  * attached parent's when attached), and the health; after a load it
@@ -32,9 +34,8 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode)
     AlignedMatrix *src;
     RwV3d *right, *up, *at;
     float *right_row, *up_row, *at_row;
-    RwV3d *dup, *dat, *dpos, *dlast;
-    /* nudge: the original's position pointer is v0, whose last use is before the save_vec3 call */
-    register RwV3d *q asm("$2");
+    RwV3d *dpos, *dlast;
+    RwV3d *q;
     RwV3d *q2;
 
     flags[0] = actor->flags & 0x0d0fc8bd;
@@ -61,7 +62,6 @@ int serialize_actor_base(Actor *actor, char *buffer, int mode)
     p += save_vec3(at, p, mode);
 
     axis_copy(&actor->right, right_row);
-    dat = &actor->forward;
     axis_copy(&actor->up, up_row);
     axis_copy(&actor->forward, at_row);
 
