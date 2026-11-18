@@ -33,7 +33,7 @@ static __inline__ void vu0_normalize_block(RwV3d *v)
         "vwaitq\n\t"
         "vmulq.xyzw $vf1, $vf1, Q\n\t"
         "sqc2 $vf1, %0\n\t"
-        : "+m"(block));
+        : "=m"(*(Vec4f *)block) : "0"(*(Vec4f *)block));
     v->x = block[0];
     v->y = block[1];
     v->z = block[2];

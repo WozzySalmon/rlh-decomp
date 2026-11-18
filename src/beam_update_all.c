@@ -35,7 +35,7 @@ static void beam_normalize(RwV3d *n)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, %0"
-        : "+m"(t));
+        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
     n->x = t[0]; n->y = t[1]; n->z = t[2];
 }
 

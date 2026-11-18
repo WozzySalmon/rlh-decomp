@@ -48,7 +48,7 @@ void water_update(Actor *actor)
             "vmulq.xyz $vf5, $vf5, Q\n\t"
             "vnop\n\t"
             "sqc2 $vf5, %0"
-            : "+m"(v));
+            : "=m"(v[0]), "=m"(v[1]), "=m"(v[2]), "=m"(v[3]) : "0"(v[0]), "1"(v[1]), "2"(v[2]), "3"(v[3]));
         s = body->box_half_x;
         body->half_size.x = v[0] * s;
         body->half_size.y = v[1] * s;

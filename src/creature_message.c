@@ -60,7 +60,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     RwV3d v, w;
     int i, r;
 
-    __asm__("" : "+r"(rec2));
+    __asm__("" : "=r"(rec2) : "0"(rec2));
     __asm__("" : : "r"(frame_pad) : "memory");
     if (!trigger_get(F(int, 0x208)) || (creature->state & CREATURE_STATE_DYING)) {
         if (message < 0x70)
@@ -692,7 +692,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
                     "vmulq.xyz $vf5, $vf5, Q\n\t"
                     "vnop\n\t"
                     "sqc2 $vf5, %0\n\t"
-                    : "+m"(t));
+                    : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
                 v.x = t[0]; v.y = t[1]; v.z = t[2];
             }
             hit_speed = 0.1f;

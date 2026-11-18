@@ -6,6 +6,9 @@
 /* RenderWare's matrix: four rows of a vector and a word (verified). The
  * game's own matrix code treats it as a 4x4 of floats: matrix_identity
  * writes 1.0 into pos_w (verified). */
+typedef struct Vec4f { float v[4]; } Vec4f;   /* four floats as one 16-byte block (a VU0 quad); also the
+                                                   view an asm operand takes to tie all four words */
+
 typedef struct RwMatrix {
     RwV3d right; unsigned int flags;   /* +0x00; flags: RenderWare's */
     RwV3d up; unsigned int pad1;       /* +0x10 */

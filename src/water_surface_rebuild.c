@@ -24,7 +24,7 @@ static void normalise_vu0(float *v)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, %0"
-        : "+m"(t));
+        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
     v[0] = t[0]; v[1] = t[1]; v[2] = t[2];
 }
 

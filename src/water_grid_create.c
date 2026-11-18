@@ -91,7 +91,7 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
             "vmulq.xyz $vf5, $vf5, Q\n\t"
             "vnop\n\t"
             "sqc2 $vf5, %0"
-            : "+m"(v));
+            : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v));
         n.x = v[0];
         n.y = v[1];
         n.z = v[2];

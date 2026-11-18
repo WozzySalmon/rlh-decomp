@@ -22,7 +22,7 @@ static void normalize_in_place(RwV3d *v)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, %0\n\t"
-        : "+m"(t));
+        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
     v->x = t[0]; v->y = t[1]; v->z = t[2];
 }
 

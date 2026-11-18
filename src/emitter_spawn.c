@@ -17,7 +17,7 @@ static __inline__ float vu0_random_unit(float *v)
         "vrnext.x $vf1, R\n\t"
         "vsubw.x $vf1, $vf1, $vf0\n\t"
         "sqc2 $vf1, %0"
-        : "+m"(*(float (*)[4])v));
+        : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v));
     return v[0];
 }
 
@@ -38,7 +38,7 @@ static __inline__ float vu0_between(float a, float b, float *v)
         "vmulx.x $vf3, $vf1, $vf2\n\t"
         "vaddy.x $vf3, $vf3, $vf1\n\t"
         "sqc2 $vf3, %0"
-        : "+m"(*(float (*)[4])v));
+        : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v));
     return v[0];
 }
 

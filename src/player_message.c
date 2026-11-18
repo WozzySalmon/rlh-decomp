@@ -36,7 +36,7 @@ int player_message(Player *player, Actor *sender_in, int message_in, void *data_
     register void *reply asm("$21") = reply_in;
     int outgoing[4];   /* the original's frame has 16 bytes at the bottom nothing uses */
 
-    __asm__ __volatile__("" : "+m"(outgoing));
+    __asm__ __volatile__("" : "=m"(*(struct { int words[4]; } *)outgoing) : "0"(*(struct { int words[4]; } *)outgoing));
     if (p->health <= 0 && message != 0x73 && message < 0x70)
         return 1;
 

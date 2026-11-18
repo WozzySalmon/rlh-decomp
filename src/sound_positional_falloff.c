@@ -1,6 +1,7 @@
 /* sound_positional_falloff 0x15ce90: works out a voice's loudness for the left and right sides (pan_target[0..3],
  * or the current pan too for a flat sound) from its volume, its distance from the listener (falloff curve by
  * bits_84 bits 28-29, range by bit 30) and, with output_mode 1 or 2, the direction it comes from. */
+#include "sce_dma_pack.h"
 #include "sound.h"
 #include "system.h"
 #include "renderware.h"
@@ -96,7 +97,7 @@ void sound_positional_falloff(SoundVoice *v)
         "vmulq.xyzw $vf3, $vf3, Q\n\t"
         "sqc2 $vf3, %0\n\t"
         "sqc2 $vf4, %1"
-        : "=m"(dir), "=m"(len4), "+m"(vpos), "+m"(lpos));
+        : "=m"(dir), "=m"(len4), "=m"(*(SceQword *)vpos), "=m"(*(SceQword *)lpos) : "2"(*(SceQword *)vpos), "3"(*(SceQword *)lpos));
     v->doppler_prev = v->doppler_distance;
     v->doppler_distance = len4[3];
 

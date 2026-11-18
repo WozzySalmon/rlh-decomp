@@ -154,5 +154,5 @@ void creature_death_blast(Creature *creature)
         }
     }
     creature->health = 0;
-    __asm__ __volatile__("" : "+m"(F) : : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21", "$f22");
+    __asm__ __volatile__("" : "=m"(*(struct { Slot16 f[18]; } *)F) : "0"(*(struct { Slot16 f[18]; } *)F) : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21", "$f22");
 }

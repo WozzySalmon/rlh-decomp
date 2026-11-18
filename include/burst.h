@@ -9,8 +9,6 @@
 #include "actor.h"
 #include "renderware.h"
 
-typedef struct Vec4f { float v[4]; } Vec4f;
-
 /* One particle: 64 bytes in the ring. */
 typedef struct BurstParticle {
     RwV3d position;              /* +0x00 (verified: particle_burst_add) */

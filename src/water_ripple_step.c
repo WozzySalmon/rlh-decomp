@@ -4,6 +4,7 @@
  * vertices are moved along the normal (a cylinder: scaled about its centre) and heights damped. Tracks the
  * amplitude and marks the grid at rest when every height is under 5e-5. Rebuilds the surface when asked, or when
  * it has just come to rest (verified). */
+#include "sce_dma_pack.h"
 #include "water.h"
 #include "water_mesh.h"
 
@@ -23,7 +24,7 @@ static float vu0_length3(void *p)
         "vwaitq\n\t"
         "cfc2 $8, $vi22\n\t"
         "mtc1 $8, %0"
-        : "=f"(r), "+m"(t) : : "$8");
+        : "=f"(r), "=m"(*(SceQword *)t) : "1"(*(SceQword *)t) : "$8");
     return r;
 }
 
