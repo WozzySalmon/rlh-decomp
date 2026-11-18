@@ -2456,3 +2456,5 @@ r2049	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.
 r2050	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	4	0	0	yes	(replay-checked; retry from r2037: best.c 4 words, the tail store order)
 r2051	particle_upload	src/particle_upload.c	2	0	0	yes	(replay-checked; retry from r2042: best.c 2 words, one swapped pair)
 r2052	scout_pod_create	src/scout_pod_create.c	28	0	0	yes	(replay-checked; retry from r2018: best.c 28 words)
+r2053	emitter_run_init	src/emitter_run_init.c	2	0	0	yes	(replay-checked; retry from r1888 and r1157: 2 words, the quad zero register)
+r2053	effect_instance_alloc	src/effect_instance_alloc.c	2	0	0	yes	(replay-checked; retry from r1149: 2 words, the quad zero register)
