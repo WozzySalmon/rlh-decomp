@@ -1,7 +1,9 @@
-/* motion_blur_build_quad 0x1ba120: UNCHECKED (match_check.py: NO MATCH, 54 words differ, ours 175 words, original
- * 175; the quad base and derived vertex pointers ping-pong through s0/s1, and the x stores fold into those
- * pointers).
- * Fills the four vertices of the blur's full-screen quad (motion_blur_quad) for the sub-raster rect (x, y, width, height): corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera's near plane, RwCamera.near_plane, and its inverse; texture coordinates u, v = (corner + 0.5) / raster size, a half-texel offset (0.5 / size at the origin side); colour 255.0 each channel (verified from the words, field roles inferred). The raster's width and height convert as unsigned (verified: the bltz fix-ups). */
+/* motion_blur_build_quad 0x1ba120: UNCHECKED (match_check.py: NO MATCH, 47 words differ, ours 175 words, original
+ * 175; the quad base and derived vertex pointers ping-pong through s0/s1, the x stores fold into those pointers,
+ * and the inverse division and colour store order differ).
+ * Fills the four vertices of the blur quad (motion_blur_quad) for the sub-raster rect (x, y, width, height):
+ * corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera near plane and its inverse;
+ * texture coordinates u, v = (corner + 0.5) / raster size; colour 255.0 each channel. */
 #include "screenfx.h"
 #include "renderware.h"
 
@@ -10,8 +12,8 @@
 void motion_blur_build_quad(void *view, const int *rect)
 {
     MotionBlurVertex *vertex;
-    float white;
     register MotionBlurVertex *xp asm("$16"); /* nudge: x-store address */
+    float white, near2, inv;
     RwRaster *raster = motion_blur.raster;
     float width = (float)rect[2];
     float height = (float)rect[3];
@@ -25,72 +27,72 @@ void motion_blur_build_quad(void *view, const int *rect)
     vertex = &motion_blur_quad[0];
     xp = motion_blur_quad + 0;
     xp[0].x = 0;
-    asm("" : "=r"(vertex) : "0"(vertex), "f"(v_top)); /* nudge: v_top division before y store */
+    vertex->u = u_left;
     vertex->y = 0;
     vertex->z = RwIm2DGetNearScreenZ();
+    near2 = VIEW_NEAR(view); /* nudge: inverse in f1 */
+    asm volatile("" ::: "memory"); /* nudge: a fence; the stores on each side keep their side (placed by measurement) */
+    inv = 1.0f / near2;
     vertex->near_plane = VIEW_NEAR(view);
-    asm volatile("" ::: "memory"); /* nudge: near_plane store precedes texture stores */
-    vertex->u = u_left;
-    { float inv = 1.0f / VIEW_NEAR(view);
-       vertex->v = v_top;
-       vertex->inverse_near = inv;
-       white = 255.0f;
-       asm volatile("" : "=f"(white) : "0"(white), "f"(inv)); /* nudge: white after inverse */ }
+    vertex->v = v_top;
+    white = 255.0f;
+    asm volatile("" : "=f"(white) : "0"(white), "f"(inv)); /* nudge: white after the inverse */
+    vertex->inverse_near = inv;
     vertex->colour[0] = white;
     vertex->colour[1] = white;
     vertex->colour[2] = white;
-    asm volatile("" ::: "memory"); /* nudge: alpha store last */
+    asm("" : "=r"(vertex) : "0"(vertex), "f"(v_top)); /* nudge: the vertex pointer depends on v_top here (placed by measurement) */
     vertex->colour[3] = white;
-    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address local */
 
     vertex = &motion_blur_quad[1];
     xp = motion_blur_quad + 1;
-    xp[0].x = 0;
-    vertex->y = height;
+    asm volatile("" ::: "memory"); /* nudge: a fence; the stores on each side keep their side (placed by measurement) */
+    vertex->v = v_bottom;
+    vertex->colour[2] = white;
     vertex->z = RwIm2DGetNearScreenZ();
     vertex->near_plane = VIEW_NEAR(view);
-    asm volatile("" ::: "memory"); /* nudge: near_plane store precedes texture stores */
-    vertex->u = u_left;
-    { float inv = 1.0f / VIEW_NEAR(view);
-       vertex->v = v_bottom;
-       vertex->inverse_near = inv; }
-    vertex->colour[0] = white;
+    asm("" : "=r"(vertex) : "0"(vertex), "f"(v_top)); /* nudge: the vertex pointer depends on v_top here (placed by measurement) */
+    near2 = VIEW_NEAR(view); /* nudge: inverse in f1 */
+    xp[0].x = 0;
     vertex->colour[3] = white;
-    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address local */
+    inv = 1.0f / near2;
     vertex->colour[1] = white;
-    vertex->colour[2] = white;
+    vertex->u = u_left;
+    vertex->inverse_near = inv;
+    vertex->y = height;
+    vertex->colour[0] = white;
 
     vertex = &motion_blur_quad[2];
     xp = motion_blur_quad + 2;
-    xp[0].x = width;
-    vertex->y = height;
+    vertex->colour[3] = white;
+    vertex->colour[0] = white;
     vertex->z = RwIm2DGetNearScreenZ();
     vertex->near_plane = VIEW_NEAR(view);
-    asm volatile("" ::: "memory"); /* nudge: near_plane store precedes texture stores */
-    vertex->u = u_right;
-    { float inv = 1.0f / VIEW_NEAR(view);
-       vertex->v = v_bottom;
-       vertex->inverse_near = inv; }
-    vertex->colour[0] = white;
-    vertex->colour[3] = white;
-    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address local */
-    vertex->colour[1] = white;
+    near2 = VIEW_NEAR(view); /* nudge: inverse in f1 */
     vertex->colour[2] = white;
+    vertex->v = v_bottom;
+    inv = 1.0f / near2;
+    xp[0].x = width;
+    vertex->u = u_right;
+    vertex->colour[1] = white;
+    vertex->y = height;
+    asm volatile("" ::: "memory"); /* nudge: a fence; the stores on each side keep their side (placed by measurement) */
+    vertex->inverse_near = inv;
 
     xp = motion_blur_quad + 3;
-    xp[0].x = width;
     vertex = &motion_blur_quad[3];
+    vertex->v = v_top;
     vertex->y = 0;
     vertex->z = RwIm2DGetNearScreenZ();
     vertex->near_plane = VIEW_NEAR(view);
-    asm volatile("" ::: "memory"); /* nudge: near_plane store precedes texture stores */
+    near2 = VIEW_NEAR(view); /* nudge: inverse in f1 */
+    inv = 1.0f / near2;
     vertex->u = u_right;
-    { float inv = 1.0f / VIEW_NEAR(view);
-       vertex->v = v_top;
-       vertex->inverse_near = inv; }
-    vertex->colour[0] = white;
+    vertex->inverse_near = inv;
+    xp[0].x = width;
     vertex->colour[3] = white;
-    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address local */
     vertex->colour[1] = white;
     vertex->colour[2] = white;
+    vertex->colour[0] = white;
+    asm volatile("" ::: "memory"); /* nudge: a fence; the stores on each side keep their side (placed by measurement) */
 }
