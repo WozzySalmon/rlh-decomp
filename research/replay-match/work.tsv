@@ -2358,3 +2358,4 @@ r1951	sound_actor_active	src/sound_actor_active.c	158	0	0	yes	(replay-checked; r
 r1952	model_instance_setup	src/model_instance_setup.c	142	0	0	yes	(replay-checked; retry from r1491: h8.c 142 words)
 r1953	player_aim_and_fire	src/player_aim_and_fire.c	177	0	0	yes	(replay-checked; retry from r1944: best.c 177 words)
 r1954	actor_joint_world_position	src/actor_joint_world_position.c	165	0	0	yes	(replay-checked; retry from r1946: best.c 165 words, length right, a union of temporaries)
+r1955	anim_update	src/anim_update.c	78	0	0	yes	(replay-checked; retry from r1940: best.c 78 words)
