@@ -2372,3 +2372,4 @@ r1965	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; r
 r1966	decal_add	src/decal_add.c	217	0	0	yes	(replay-checked; retry from r1960: best.c 217 words, length right)
 r1967	model_instance_setup	src/model_instance_setup.c	4	0	0	yes	(replay-checked; retry from r1952: w1b.c 4 words, two sched2 ties)
 r1968	collision_box_walls	src/collision_box_walls.c	4	0	0	yes	(replay-checked; retry from r1907: best.c 4 words, one daddu late; try alias-set and tie-break lessons)
+r1969	actor_joint_world_position	src/actor_joint_world_position.c	139	0	0	yes	(replay-checked; retry from r1954: best.c 139 words, length right)
