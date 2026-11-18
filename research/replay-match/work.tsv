@@ -2473,3 +2473,4 @@ r2065	card_delete_save_dir	src/card_delete_save_dir.c	8	0	0		(unreached; retry f
 r2066	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	27	0	0	yes	(replay-checked; retry from r2058: legal best.c 27 words)
 r2067	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	2	0	0	yes	(replay-checked; retry from r2063: best.c 2 words, two stores swapped)
 r2068	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1859: 54 words in src, frame fill, post-call block and VU0 block)
+r2069	debug_draw_cylinder	src/debug_draw_cylinder.c	37	0	0		(unreached; retry from r2024: src at 37 words, call-argument reloads before mflo)
