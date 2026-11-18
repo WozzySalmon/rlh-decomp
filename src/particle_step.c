@@ -3,7 +3,6 @@
  * keeps the step store after v[2]).
  * advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and
  * gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
-#include "sce_dma_pack.h"
 #include "effect.h"
 
 void particle_step(Particle *p, float step)
@@ -29,13 +28,13 @@ void particle_step(Particle *p, float step)
     v[2] = -def->gravity * 4.9f;
     __asm__ __volatile__("" ::: "memory");   /* nudge: v[3] is stored after v[2], the original's order */
     v[3] = step;
-    __asm__ __volatile__("lqc2 $vf1, %0" : "=m"(*(SceQword *)v) : "0"(*(SceQword *)v) : "memory");
+    __asm__ __volatile__("lqc2 $vf1, %0" : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v) : "memory");
     v[0] = 0.5f;
     __asm__ __volatile__(
         "lqc2 $vf2, %0\n\t"
         "lqc2 $vf3, 0(%2)\n\t"
         "lqc2 $vf4, 0(%3)"
-        : "=m"(*(SceQword *)v) : "0"(*(SceQword *)v), "r"(&p->position), "r"(&p->velocity) : "memory");
+        : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v), "r"(&p->position), "r"(&p->velocity) : "memory");
     /* vf5.x: the size factor: x*x*y, x*y or x (vf1 = size, drag, gravity term, step) */
     flags = def->flags;
     kind = flags >> 3;

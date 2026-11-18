@@ -6,7 +6,6 @@
  * axis is the unit (-z, 0, x) of the direction, the second the cross product of that with the
  * direction, matrix_from_axes builds the three rows from them, and they replace the actor's right, up
  * and forward (verified from the disassembly). */
-#include "sce_dma_pack.h"
 #include "ammo.h"
 #include "maths.h"
 
@@ -38,7 +37,7 @@ void weapon_orient_to_direction(Actor *actor, RwV3d *direction)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%2)\n\t"
-        : "=m"(*(SceQword *)t) : "0"(*(SceQword *)t), "r"(p));
+        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t), "r"(p));
     side.x = p[0]; side.y = p[1]; side.z = p[2];
     cross.x = side.y * direction->z - side.z * direction->y;
     cross.y = side.z * direction->x - side.x * direction->z;

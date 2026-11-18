@@ -6,7 +6,6 @@
  * out of rounds (or its magazine used up) or the shot is not ready it plays the armed clip and goes to
  * NPC_STATE_ENGAGE; otherwise plays the shot row's clip and on its two fire frames fires a hitscan from
  * the muzzle at the target's centre (a type 0x132 gun) or messages the gun. */
-#include "sce_dma_pack.h"
 #include "npc.h"
 #include "weapon.h"
 
@@ -42,7 +41,7 @@ static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%2)\n\t"
-        : "=m"(*(SceQword *)t) : "0"(*(SceQword *)t), "r"(pa));
+        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t), "r"(pa));
     v->x = pa[0]; v->y = pa[1]; v->z = pa[2];
 }
 

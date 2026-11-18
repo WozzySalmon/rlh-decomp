@@ -45,7 +45,7 @@ void effect_update(EffectInstance *instance, float step)
                     "vmulx.x $vf3, $vf1, $vf2\n\t"
                     "vaddy.x $vf3, $vf3, $vf1\n\t"
                     "sqc2 $vf3, %0"
-                    : "=m"(spread[0]) : "0"(spread[0]));
+                    : "=m"(*(Vec4f *)spread) : "0"(*(Vec4f *)spread));
                 e->timer_a = def->base + spread[0];
                 e->timer_b = e->timer_a;
                 continue;   /* the original leaves prev as it was here */

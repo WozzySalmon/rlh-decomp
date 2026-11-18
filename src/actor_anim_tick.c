@@ -6,7 +6,6 @@
  * the velocity; else rotated by the actor's matrix (its attachment's, if
  * attached) and, with flags2 0x800000, added to the velocity instead of
  * replacing it. Then plays the lower and upper clips' sound events. */
-#include "sce_dma_pack.h"
 #include "actor.h"
 #include "actor_update.h"
 #include "maths.h"
@@ -36,7 +35,7 @@ static float vu0_length(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 $8, $vi22\n\t"
         "mtc1 $8, %0"
-        : "=f"(r), "=m"(*(SceQword *)t) : "1"(*(SceQword *)t) : "$8");
+        : "=f"(r), "=m"(*(Vec4f *)t) : "1"(*(Vec4f *)t) : "$8");
     return r;
 }
 

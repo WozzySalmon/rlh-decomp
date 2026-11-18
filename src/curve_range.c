@@ -48,6 +48,6 @@ float curve_range(Curve *curve, float t)
         "vmulx.x $vf3, $vf1, $vf2\n\t"
         "vaddy.x $vf3, $vf3, $vf1\n\t"
         "sqc2 $vf3, %0"
-        : "=m"(v[0]) : "0"(v[0]));
+        : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v));
     return v[0];
 }

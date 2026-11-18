@@ -6,7 +6,6 @@
  * Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered
  * non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the
  * negated right axis with the direction), and returns 0. */
-#include "sce_dma_pack.h"
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"
@@ -40,7 +39,7 @@ static __inline__ void turn_direction(RwV3d *dir, RwV3d *to, RwV3d *pos)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%2)\n\t"
-        : "=m"(*(SceQword *)t) : "0"(*(SceQword *)t), "r"(pa));
+        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t), "r"(pa));
     dir->x = t[0]; dir->y = pa[1]; dir->z = pa[2];
 }
 

@@ -5,7 +5,6 @@
  * knock-down or get-up): slides it along the push packed in Creature word +0x23c while the clip
  * plays, runs down the knock-down timers and, when the reaction ends, goes to the get-up clip
  * (get_up != 0) or back to the previous state. */
-#include "sce_dma_pack.h"
 #include "creature.h"
 #include "grid.h"
 #include "maths.h"
@@ -97,7 +96,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
             "vmulq.xyz $vf5, $vf5, Q\n\t"
             "vnop\n\t"
             "sqc2 $vf5, 0(%2)\n\t"
-            : "=m"(*(SceQword *)v) : "0"(*(SceQword *)v), "r"(pa));
+            : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v), "r"(pa));
         unit.x = v[0];
         unit.y = pa[1];
         unit.z = pa[2];
