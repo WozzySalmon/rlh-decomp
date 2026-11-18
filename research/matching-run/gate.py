@@ -320,6 +320,41 @@ def stacked_asm(lines):
     return out
 
 
+def uninit_names(path):
+    """The locals cc1 says "might be used uninitialized" for in PATH (r1871: a helper's new local was read before
+    it was ever set, and the build was otherwise fine). A plain build with -Wuninitialized -Werror: cc1 prints
+    every such warning and then fails, so a clean file assembles as usual."""
+    os.makedirs(os.path.join("build", "tmp"), exist_ok=True)
+    obj = os.path.join("build", "tmp", "uninit-%d.o" % os.getpid())
+    env = dict(os.environ, CFLAGS_EXTRA="-Wuninitialized -Werror")
+    env.pop("MATCH_BUILD", None)
+    r = run(["scripts/build.sh", path, obj], env=env)
+    if os.path.exists(obj):
+        os.remove(obj)
+    return set(re.findall(r"`(\w+)' might be used uninitialized", r.stdout + r.stderr))
+
+
+def new_uninit(path):
+    """Locals PATH is warned about that HEAD's version of it is not (the file's older warnings are cc1's usual
+    false alarms on goto-built code, so only new names count)."""
+    now = uninit_names(path)
+    if not now:
+        return set()
+    rel = os.path.relpath(os.path.abspath(path), run(["git", "rev-parse", "--show-toplevel"]).stdout.strip())
+    old = run(["git", "show", "HEAD:" + rel])
+    if old.returncode != 0:
+        return now
+    d = os.path.join("build", "tmp", "uninit-head-%d" % os.getpid())
+    os.makedirs(d, exist_ok=True)
+    head_copy = os.path.join(d, os.path.basename(path))
+    with open(head_copy, "w") as fh:
+        fh.write(old.stdout)
+    before = uninit_names(head_copy)
+    os.remove(head_copy)
+    os.rmdir(d)
+    return now - before
+
+
 def work_rows():
     """[(batch, name, file, words)] from pass2/work.tsv and the writing run's work.tsv (words: "" there)."""
     rows = []
@@ -477,6 +512,10 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False):
 
     for p in src_changed + [p for _, p in inc_changed]:
         new = any(q == p and st == "??" for st, q in changed)
+        if p.startswith("src/") and p.endswith(".c"):
+            for name in sorted(new_uninit(p)):
+                fails.append(f"{p}: cc1 says `{name}' might be used uninitialized, and HEAD's version has no such "
+                             "warning: a local read before it is set (r1871)")
         for line in stacked_asm(added_lines(p, new)):
             fails.append(f"{p}: the same asm nudge three or more times in a row (r1861): {line.strip()[:100]}")
         for i, line in enumerate(added_lines(p, new)):
@@ -742,6 +781,9 @@ def self_check(files):
               f"{'  <- CLOSE THE VERDICT PARENTHESIS' if open_paren else ''}")
         bad += (not ok) + open_paren
     for f in files:
+        for name in sorted(new_uninit(f)):
+            print(f"{f}: cc1 says `{name}' might be used uninitialized, and HEAD's version has no such warning: "
+                  "a local read before it is set (r1871)"); bad += 1
         for line in stacked_asm(added_lines(f, f in untracked)):
             print(f"{f}: the same asm nudge three or more times in a row (r1861): {line.strip()[:100]}"); bad += 1
         for line in added_lines(f, f in untracked):
