@@ -2332,3 +2332,4 @@ r1925	debug_draw_cylinder	src/debug_draw_cylinder.c	39	0	0		(unreached; retry fr
 r1926	scene_mgr_update	src/scene_mgr_update.c	172	0	0	yes	(replay-checked; retry from r1484: best172.c 172 words)
 r1927	static_bridge	src/static_bridge.c	133	0	0	yes	(replay-checked; retry from r1477: O1.c 133 words)
 r1928	body_collide_walls	src/body_collide_walls.c	374	0	0	yes	(replay-checked; retry from r1921: best.c 374 words, 35 short)
+r1929	motion_blur_build_quad	src/motion_blur_build_quad.c	42	0	0		(unreached; retry from r1875: src at 42 words)
