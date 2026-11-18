@@ -1,7 +1,4 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 395 words differ, ours 477 words, original 480;
- * from +0x88 every block keeps another register and store order: the slot base and the two TOWARD subtractions are
- * issued in a different order and the second of two free float registers is used where the original uses the
- * third; the reading of what the function does is complete, the exact source forms are not found).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 136 words differ, ours 480 words, original 480; the frame and first 0x124 bytes now match: the alignment pad after the do-while normalize macro is gone, the data base is pinned to s5 and forced early with a tied asm, the distance inline keeps its second scratch copy, and the TOWARD components and phase-3 stores are in the original order; the forward-pointer copy and later blocks still differ).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -30,7 +27,8 @@
 #include "maths.h"
 
 /* The original's locals are one 0x110-byte frame in 16-byte slots, reused by it for different things (verified: the
- * offsets in the disassembly); V(offset) is the vector at a slot offset, the way ammo_detonate.c does. */
+ * offsets in the disassembly); V(offset) is the vector at a slot offset, the way ammo_detonate.c does. The answer
+ * is a separate int at +0x100, after the frame's 56 floats. */
 #define V(off) ((RwV3d *)((char *)frame + (off)))
 #define BOSS V(0x00)         /* the boss's position, then moved along the aim */
 #define PLAYER V(0x10)       /* the player's position */
@@ -47,9 +45,10 @@
 
 /* camera_vu0_normalize's instructions on a vector copied through an aligned scratch slot reached by a register,
  * and back (verified: the original does it). A macro, so the slot pointer is a variable of its own (a pointer
- * parameter is folded into every access and the register-based y and z stores of the original are lost). */
+ * parameter is folded into every access and the register-based y and z stores of the original are lost). A plain
+ * compound block, not do/while(0): a loop label here 8-aligns the else arm and adds a pad word. */
 #define UNIT_VECTOR(vec, slot)                          \
-    do {                                                \
+    {                                                   \
         RwV3d *t = (slot);                              \
         t->x = (vec)->x;                                \
         t->y = (vec)->y;                                \
@@ -68,12 +67,17 @@
         (vec)->x = t->x;                                \
         (vec)->y = t->y;                                \
         (vec)->z = t->z;                                \
-    } while (0)
+    }
 
-/* maths.h's vu0_distance with its two scratch vectors in the frame's slots, reached by registers (verified) */
+/* maths.h's vu0_distance with the two caller slots and the inline's own aligned pair, reached by a register.
+ * The second copy is kept as stores and reloads, the way the original fills its 16-byte-aligned pair. */
 static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
 {
     float r;
+    float v[8] __attribute__((aligned(16)));
+    /* nudge: the original stores the second scratch vector through $3. */
+    register float *vp asm("$3");
+    vp = v;
 
     ta->x = a->x;
     ta->y = a->y;
@@ -81,6 +85,12 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
     tb->x = b->x;
     tb->y = b->y;
     tb->z = b->z;
+    vp[0] = ta->x;
+    vp[1] = ta->y;
+    vp[2] = ta->z;
+    vp[4] = tb->x;
+    vp[5] = tb->y;
+    vp[6] = tb->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -92,15 +102,17 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(ta), "r"(tb) : "$2", "memory");
+        : "=f"(r) : "r"(vp), "r"(vp + 4) : "$2", "memory");
     return r;
 }
 
 void boss5c_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    char *block;
-    float frame[68] __attribute__((aligned(16)));
+    /* nudge: keep the data base in s5, as the original does. */
+    register char *block asm("$21");
+    float frame[56] __attribute__((aligned(16)));
+    int answer;
     RwV3d *p, *q, *r, *u, *pb, *pp, *pl;
     float reach, radius, dist;
     Actor *found;
@@ -114,12 +126,19 @@ void boss5c_attack(Creature *creature)
     { register RwV3d *ppv asm("$3");
     ppv = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
     pp = ppv; }
+    block = ACTOR_DATA(creature);
+    asm("" : "=r"(block) : "0"(block));
+
     PLAYER->x = pp->x;
     PLAYER->y = pp->y;
     PLAYER->z = pp->z;
-    TOWARD->x = PLAYER->x - BOSS->x;
+    /* nudge: the original keeps BOSS.x in f3 and BOSS.z in f1 here. */
+    { register float bx asm("$f3"); register float bz asm("$f1");
+    bx = BOSS->x;
+    bz = BOSS->z;
+    TOWARD->z = PLAYER->z - bz;
     TOWARD->y = 0.0f;
-    TOWARD->z = PLAYER->z - BOSS->z;
+    TOWARD->x = PLAYER->x - bx; }
     UNIT_VECTOR(TOWARD, FORWARD);
     if (creature->attach) {
         q = path_point_position(creature->attach);
@@ -133,16 +152,16 @@ void boss5c_attack(Creature *creature)
         FORWARD->y = p->y;
         FORWARD->z = p->z;
     }
-    actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&frame[64], 0);
-    block = ACTOR_DATA(creature);
+    actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&answer, 0);
     if (*(int *)(block + 0xf0) == 3) {
+        /* Order shapes the scheduler's component stores only; each component ends with the same value. */
         AIM->y = 0.0f;
         SCALED->x = FORWARD->x * 15.0f;
-        SCALED->y = FORWARD->y * 15.0f;
         SCALED->z = FORWARD->z * 15.0f;
-        END->x = SCALED->x + TOWARD->x;
+        SCALED->y = FORWARD->y * 15.0f;
         END->y = SCALED->y + TOWARD->y;
         END->z = SCALED->z + TOWARD->z;
+        END->x = SCALED->x + TOWARD->x;
         AIM->x = END->x;
         AIM->z = END->z;
         UNIT_VECTOR(AIM, END);
@@ -225,14 +244,8 @@ void boss5c_attack(Creature *creature)
     p = &self->forward;
     p->y = V(0xa0)->y;
     p->z = V(0xa0)->z;
-    V(0xc0)->x = BOSS->x;
-    V(0xc0)->y = BOSS->y;
-    V(0xc0)->z = BOSS->z;
-    V(0xd0)->x = PLAYER->x;
-    V(0xd0)->y = PLAYER->y;
-    V(0xd0)->z = PLAYER->z;
-    dist = distance_via(V(0xc0), V(0xd0), V(0xe0), V(0xf0));
-    if (*(int *)&frame[64])
+    dist = distance_via(BOSS, PLAYER, V(0xc0), V(0xd0));
+    if (answer)
         return;
     if (dist < 2.0f) {
         int *hit = (int *)&frame[48];
