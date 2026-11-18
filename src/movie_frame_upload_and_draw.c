@@ -1,4 +1,6 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 292 words, original 292; only the order of four words in the inner loop's preheader separates it: the original schedules x+1, then the dead store's shift, then x*16, then the store (addiu s3 / dsll32 v0,v0 / sll s4 / sd), while ours puts the store's shift and store first and x*16, x+1 after them, because loop.c's hoisted movables carry an anti-dependence on the volatile store; and the dead movie_mode test is bnel in the original where ours is beq).
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 292 words,
+ * original 292; the inner loop's preheader still issues the dead store's sd before the original's sll (x*16), and
+ * the dead movie_mode test is bnel in the original where ours is beq).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
@@ -45,6 +47,7 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
             if (blocks_y <= 0) goto no_inner;
             dead = 0;
             asm("" : "=r"(dead) : "0"(dead));   /* nudge: keeps the store's zero in a register */
+            asm volatile("" : : "r"(x + 1), "r"(y));   /* nudge: raise x+1 in sched1 while keeping y in s0 */
             position = (unsigned long)dead << 32;
             for (; y < blocks_y; y++) {
                 sce_dma_pack_open_cnt(&pack, 0, 0, 0);
