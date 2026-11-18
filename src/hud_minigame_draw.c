@@ -1,4 +1,6 @@
-/* hud_minigame_draw 0x16f5b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a fresh read of w[18] in a small block just before the second unsigned-to-float conversion gave the conversion its own value, 431 words matching).
+/* hud_minigame_draw 0x16f5b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a fresh read
+ * of w[18] in a small block just before the second unsigned-to-float conversion gave the conversion its own value,
+ * 431 words matching).
  * Draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S
  * S" and its
  * bar (the frame in the HUD's olive, the meter's share of it in the dark red, the bar's width from the scene's word 17, its
