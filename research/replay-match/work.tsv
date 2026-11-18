@@ -2384,3 +2384,4 @@ r1977	capture_copy_framebuffer	src/capture_copy_framebuffer.c	83	0	0	yes	(replay
 r1978	actor_spawn_gib_burst	src/actor_spawn_gib_burst.c	33	0	0	yes	(replay-checked; retry from r1941: best.c 33 words, first at +0x2e4)
 r1979	actor_segment_test	src/actor_segment_test.c	7	0	0	yes	(replay-checked; retry from r1471: best_final.c 7 words but with volatile casts)
 r1980	explosion_debris_particles	src/explosion_debris_particles.c	8	0	0	yes	(replay-checked; retry from r1827: best.c 8 words, the lbu pair and the zero stores)
+r1981	camera_apply	src/camera_apply.c	248	0	0	yes	(replay-checked; retry from r1532: best.c 248 words, 6 short)
