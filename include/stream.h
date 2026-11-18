@@ -37,7 +37,7 @@ extern char stream_path_suffix[3] AT_ABS(0x410760);   /* ";1" (verified: its byt
 
 /* Batch 44 of the matching run: the stream buffer (stream_buffer_init 0x1d9440, stream_buffer_size_for_level 0x1d94c8, stream_buffer_alloc_default 0x1d9538). */
 extern int stream_buffer_per_level AT_ABS(0x365064);   /* nonzero: the buffer is sized per level (stream_buffer_size_for_level) and made in layer 1; stream_buffer_alloc_default does nothing when 0 (verified use; role inferred; the writers are open); the same word as MemState's +0x13c (mem.h) */
-void stream_source_callback(void) AT(0x1d9370);    /* the source stream_buffer_init gives the sound system (unnamed in the export; no file defines it; its arguments are open) */
+int stream_source_callback(void) AT_FN(0x1d9370);    /* the source stream_buffer_init gives the sound system: marks a read in flight (no export entry; written in stream_read_range_finish.c; its arguments are open) */
 int stream_buffer_usable_size(void);               /* 0x1d95a0: the stream buffer's length less 6144 bytes (verified; role inferred) */
 void stream_buffer_init(void);                      /* 0x1d9440: allocates the stream read buffer (stream_read.buffer) and installs stream_source_callback (verified) */
 

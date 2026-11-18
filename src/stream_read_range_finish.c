@@ -16,3 +16,11 @@ void stream_read_range_finish(void)
         stream_read.done_arg1 = 0;
     }
 }
+
+/* stream_source_callback 0x1d9370 (no export entry: in stream_read_range_finish's range): the source
+ * stream_buffer_init gives the sound system; marks a read in flight (verified from the words; its arguments
+ * are open). */
+int stream_source_callback(void)
+{
+    return stream_read.active = 1;
+}

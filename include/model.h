@@ -67,8 +67,8 @@ void *model_set_material_cb(void *atomic, void *data);   /* 0x1c2630: RpClumpFor
 void *model_set_alpha_cb(void *atomic, float *alpha);   /* 0x1c26e8: callback of model_set_alpha: sets the alpha value of an atomic that has geometry (verified) */
 void *model_set_colour_cb(void *atomic, FxMaterialData *data);   /* 0x1c2748: callback of model_set_colour: sets the colour bytes (data->colour) of an atomic that has geometry (verified) */
 void *model_growth_cb(void *atomic, void *record);   /* 0x1c27e0: callback of model_apply_growth: for an unskinned atomic with geometry calls fx_static_attach(atomic, record); returns the atomic (verified) */
-void *actor_fx_pipeline_save_cb(void *atomic, void **out) AT(0x1c2858);   /* a routine the export merged into model_apply_growth's range (verified; not written): for an atomic with a pipeline word (atomic +0x6c) stores the atomic in out[0] and the word in out[1] and stops; else returns the atomic */
-void *actor_fx_pipeline_restore_cb(void *atomic, void *word) AT(0x1c28a0);   /* a routine the export merged into actor_fx_pipeline_save's range (verified; not written): for an atomic with geometry stores word at atomic +0x6c; returns the atomic */
+void *actor_fx_pipeline_save_cb(void *atomic, void **out) AT_FN(0x1c2858);   /* a routine the export merged into model_apply_growth's range (verified; written there): for an atomic with a pipeline word (atomic +0x6c) stores the atomic in out[0] and the word in out[1] and stops; else returns the atomic */
+void *actor_fx_pipeline_restore_cb(void *atomic, void *word) AT_FN(0x1c28a0);   /* a routine the export merged into actor_fx_pipeline_save's range (verified; written there): for an atomic with geometry stores word at atomic +0x6c; returns the atomic */
 void *actor_fx_pipeline_save(void *clump);   /* 0x1c2878: the pipeline word of the first atomic that has one (inferred) */
 void actor_fx_pipeline_restore(void *clump, void *word);   /* 0x1c28b8 */
 void model_render(RwMatrix *matrix, void *model, int a2);   /* 0x1cfe18 (args inferred from wave_draw) */

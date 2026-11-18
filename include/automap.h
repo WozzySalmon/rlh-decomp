@@ -190,7 +190,7 @@ extern char automap_render_init_packet[] AT(0x2b1c00);   /* the fixed DMA packet
 void automap_init_render_state(void);             /* 0x164168 */
 void *automap_material_whiten(AutomapMaterial *material);   /* 0x164fa8: a RpGeometryForAllMaterials callback (verified) */
 AutomapPart *automap_paint_vertices(AutomapPart *mesh, int unused, AutomapGeometry *geometry);   /* 0x164ff8: a RpGeometryForAllMeshes callback (verified) */
-AutomapPart *automap_mesh_count(AutomapPart *mesh, int unused, int *count) AT(0x1650c8);   /* unnamed, merged into automap_paint_vertices' export: *count += 1, returns the mesh (verified: disassembly) */
+AutomapPart *automap_mesh_count(AutomapPart *mesh, int unused, int *count) AT_FN(0x1650c8);   /* unnamed, merged into automap_paint_vertices' export: *count += 1, returns the mesh (verified: disassembly) */
 void automap_list_init_empty(void);               /* 0x165c40 */
 void automap_save_vertex_colours(void);           /* 0x165cd8 */
 

@@ -20,3 +20,24 @@ RwV3d *light_current_colour(RwV3d *out, int colour, float intensity)
     *(RwRGBAReal *)out = c;
     return out;
 }
+
+/* The next two routines have no export entry: the export folds them into light_current_colour's range, so they
+ * are written here, in the original's order (verified from the words). */
+
+/* light_find_ambient_cb 0x1e87f0: RpWorldForAllLights callback: an ambient light (subtype byte +1 is 2) is kept
+ * in found_ambient_light and stops the walk (returns 0); any other lets it go on. */
+void *light_find_ambient_cb(void *light, void *data)
+{
+    if (((unsigned char *)light)[1] == 2) {
+        found_ambient_light = light;
+        return 0;
+    }
+    return light;
+}
+
+/* light_find_any_cb 0x1e8810: keeps the first light in found_ambient_light and stops the walk. */
+void *light_find_any_cb(void *light, void *data)
+{
+    found_ambient_light = light;
+    return 0;
+}

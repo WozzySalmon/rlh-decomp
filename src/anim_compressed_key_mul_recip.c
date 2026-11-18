@@ -4,8 +4,8 @@
  * The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions
  * normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's
  * RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds
- * a second routine at 0x1d2b38 (anim_compressed_key_stream_size, unnamed: returns the animation's key count times
- * 22): not written here. */
+ * a second routine at 0x1d2b38 (anim_compressed_key_stream_size: the animation's key count times 22), written at
+ * the end of this file. */
 #include "animkey.h"
 #include "maths.h"
 #include "system.h"
@@ -131,4 +131,11 @@ void anim_compressed_key_mul_recip(CompressedKey *a, CompressedKey *b)
     b->trans[0] = (short)(int)(kb.trans[0] * 1024.0f);
     b->trans[1] = (short)(int)(kb.trans[1] * 1024.0f);
     b->trans[2] = (short)(int)(kb.trans[2] * 1024.0f);
+}
+
+/* anim_compressed_key_stream_size 0x1d2b38 (no export entry: in anim_compressed_key_mul_recip's range): the
+ * scheme's stream-size callback: 22 bytes on the stream for each key (verified from the words). */
+int anim_compressed_key_stream_size(CompressedKeyAnim *anim)
+{
+    return anim->count * 22;
 }

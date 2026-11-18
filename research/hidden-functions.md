@@ -29,7 +29,7 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x160984 | (unnamed) | 55 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
 | 0x1609e8 | (unnamed) | 30 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
 | 0x163d98 | movie_mpeg_error_callback | 2 | movie_decode_loop | src/movie_decode_loop.c | match | C, MATCH (7353f16d) |
-| 0x1650c8 | automap_mesh_count | 5 | automap_paint_vertices | src/automap_paint_vertices.c | match | no C |
+| 0x1650c8 | automap_mesh_count | 5 | automap_paint_vertices | src/automap_paint_vertices.c | match | C, MATCH |
 | 0x1651c8 | automap_free_item | 6 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
 | 0x1651d0 | automap_free_item_labels | 4 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
 | 0x1651d8 | automap_free_item_none | 2 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
@@ -47,7 +47,7 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x1a0720 | aim_trace_distance_cb | 8 | camera_set_shake_enabled | src/camera_set_shake_enabled.c | match | no C |
 | 0x1a1640 | (unnamed) | 374 | card_get_status_flags_cached | src/card_get_status_flags_cached.c | match | no C |
 | 0x1a28f8 | (unnamed) | 39 | card_create_and_write_file | src/card_create_and_write_file.c | match | no C |
-| 0x1a2ae0 | line_any_hit_cb | 4 | body_radius | src/body_radius.c | match | no C |
+| 0x1a2ae0 | line_any_hit_cb | 4 | body_radius | src/body_radius.c | match | C, MATCH |
 | 0x1a2b88 | line_steep_hit_cb | 12 | collision_line_hits_world | src/collision_line_hits_world.c | match | no C |
 | 0x1a2ea8 | sweep_world_triangle_cb | 97 | collision_world_triangle_walls | src/collision_world_triangle_walls.c | match | no C |
 | 0x1a79e0 | line_clear_hit_cb | 20 | collision_update | src/collision_update.c | match | no C |
@@ -62,20 +62,20 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x1c0ac8 | (unnamed) | 3 | model_groups_free_all | src/model_groups_free_all.c | match | no C |
 | 0x1c1dd8 | model_first_atomic_cb | 9 | model_find_skin | src/model_find_skin.c | match | C, MATCH (0000a169) |
 | 0x1c1e40 | model_find_geometry_cb | 16 | model_first_atomic | src/model_first_atomic.c | match | no C |
-| 0x1c2858 | actor_fx_pipeline_save_cb | 6 | model_apply_growth | src/model_apply_growth.c | match | no C |
-| 0x1c28a0 | actor_fx_pipeline_restore_cb | 5 | actor_fx_pipeline_save | src/actor_fx_pipeline_save.c | match | no C |
+| 0x1c2858 | actor_fx_pipeline_save_cb | 6 | model_apply_growth | src/model_apply_growth.c | match | C, MATCH |
+| 0x1c28a0 | actor_fx_pipeline_restore_cb | 5 | actor_fx_pipeline_save | src/actor_fx_pipeline_save.c | match | C, MATCH |
 | 0x1cf7f8 | movie_video_put | 65 | rand_bell | src/rand_bell.c | match | no C |
 | 0x1cfcf0 | (unnamed) | 39 | frame_world_position | src/frame_world_position.c | match | no C |
 | 0x1d0028 | vblank_handler | 14 | screen_noop_query | src/screen_noop_query.c | match | no C |
 | 0x1d2388 | anim_compressed_key_blend | 124 | anim_compressed_key_add | src/anim_compressed_key_add.c | match | no C |
-| 0x1d2b38 | anim_compressed_key_stream_size | 4 | anim_compressed_key_mul_recip | src/anim_compressed_key_mul_recip.c | match | no C |
+| 0x1d2b38 | anim_compressed_key_stream_size | 4 | anim_compressed_key_mul_recip | src/anim_compressed_key_mul_recip.c | match | C, MATCH |
 | 0x1d3168 | model_name_plugin_construct | 6 | anim_compress_keys | src/anim_compress_keys.c | match | no C |
 | 0x1d6e30 | spline_load_two_points | 18 | spline_seek | src/spline_seek.c | match | no C |
 | 0x1d6e78 | spline_load_looped | 141 | spline_seek | src/spline_seek.c | match | no C |
 | 0x1d70b0 | spline_load_open | 117 | spline_seek | src/spline_seek.c | match | no C |
-| 0x1d9370 | stream_source_callback | 4 | stream_read_range_finish | src/stream_read_range_finish.c | match | no C |
+| 0x1d9370 | stream_source_callback | 4 | stream_read_range_finish | src/stream_read_range_finish.c | match | C, MATCH |
 | 0x1e0b60 | texture_reference_clamp | 7 | texture_dictionary_load | src/texture_dictionary_load.c | match | no C |
-| 0x1e87f0 | light_find_ambient_cb | 6 | light_current_colour | src/light_current_colour.c | match | no C |
-| 0x1e8810 | light_find_any_cb | 4 | light_current_colour | src/light_current_colour.c | match | no C |
-| 0x1e8e50 | clump_find_any_cb | 4 | section_remove_lights | src/section_remove_lights.c | match | no C |
+| 0x1e87f0 | light_find_ambient_cb | 6 | light_current_colour | src/light_current_colour.c | match | C, MATCH |
+| 0x1e8810 | light_find_any_cb | 4 | light_current_colour | src/light_current_colour.c | match | C, MATCH |
+| 0x1e8e50 | clump_find_any_cb | 4 | section_remove_lights | src/section_remove_lights.c | match | C, MATCH |
 | 0x1ea0d8 | level_data_read_done | 2 | level_static_init_empty_array32 | src/level_static_init_empty_array32.c | match | C, MATCH (7353f16d) |

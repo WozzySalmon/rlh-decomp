@@ -28,3 +28,11 @@ void section_remove_lights(int section)
         }
     } while (found_ambient_light);
 }
+
+/* clump_find_any_cb 0x1e8e50 (no export entry: in section_remove_lights' range): RpWorldForAllClumps callback:
+ * keeps the first clump in found_section_clump and stops the walk (verified from the words). */
+void *clump_find_any_cb(void *clump, void *data)
+{
+    found_section_clump = clump;
+    return 0;
+}

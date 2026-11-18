@@ -67,7 +67,7 @@ extern unsigned int collision_debug_flags AT(0x4102c8);
 
 int collision_line_hits_world(void *world, RwV3d *from, RwV3d *to);   /* 0x1a2af0 */
 /* The callback collision_line_hits_world passes (a separate routine the export merged; verified): sets *data to 1 and returns 0. */
-void *line_any_hit_cb(void *intersection, void *sector, void *triangle, float distance, int *data) AT(0x1a2ae0);
+void *line_any_hit_cb(void *intersection, void *sector, void *triangle, float distance, int *data) AT_FN(0x1a2ae0);
 int collision_circle_crosses_segment(RwV3d *a, RwV3d *b, RwV3d *centre, float radius);   /* 0x1a2df8: whether the line a-b meets the circle (x and z) at centre: the discriminant 4AC < B*B (verified) */
 int collision_probe_down(RwV3d *from, float *out, float distance);   /* 0x1a3928 (arguments inferred) */
 void collision_add_wall_segment(RwV3d *a, RwV3d *b, int kind, float low, float high);   /* 0x1a3c88 */

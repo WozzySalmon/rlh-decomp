@@ -120,9 +120,9 @@ void RpLightSetColor(void *light, RwV3d *colour);            /* 0x21f3b8 */
 void RpLightSetConeAngle(void *light, float degrees);        /* 0x21f418 */
 void rw_object_set_frame(void *light, void *frame);          /* 0x2481c0 */
 void *RpWorldForAllLights(void *world, void *(*callback)(void *light, void *data), void *data);   /* 0x2244b8: calls callback on each light of the world until it returns 0 (inferred) */
-void *light_find_ambient_cb(void *light, void *data) AT(0x1e87f0);   /* the second routine in light_current_colour's export range (0x1e87f0): stores the light in found_ambient_light and returns 0 when its subtype byte (+1) is 2 (ambient, RpLightCreate(2)), else returns the light (verified: disassembly) */
+void *light_find_ambient_cb(void *light, void *data) AT_FN(0x1e87f0);   /* the second routine in light_current_colour's export range (0x1e87f0): stores the light in found_ambient_light and returns 0 when its subtype byte (+1) is 2 (ambient, RpLightCreate(2)), else returns the light (verified: disassembly) */
 extern void *found_ambient_light AT(0x4112f4);               /* the ambient light light_find_ambient_cb found; section_set_ambient_light clears it before the search (verified) */
-void *light_find_any_cb(void *light, void *data) AT(0x1e8810);   /* the third routine in light_current_colour's export range (0x1e8810): stores the light in found_ambient_light (the same global) and returns 0, so RpWorldForAllLights stops at the first light of any kind; section_remove_lights uses it (verified: disassembly) */
+void *light_find_any_cb(void *light, void *data) AT_FN(0x1e8810);   /* the third routine in light_current_colour's export range (0x1e8810): stores the light in found_ambient_light (the same global) and returns 0, so RpWorldForAllLights stops at the first light of any kind; section_remove_lights uses it (verified: disassembly) */
 void *RpWorldAddLight(void *world, void *light);             /* 0x2257b0 */
 void *RpWorldRemoveLight(void *world, void *light);          /* 0x225850 */
 

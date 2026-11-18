@@ -24,3 +24,11 @@ float body_radius(Actor *actor)
         return ((Body *)actor->body)->radius;
     return actor->bounding_radius;
 }
+
+/* line_any_hit_cb 0x1a2ae0 (no export entry: in body_radius' range): a line-test callback that notes a hit in
+ * *data and stops at the first one (verified from the words). */
+void *line_any_hit_cb(void *intersection, void *sector, void *triangle, float distance, int *data)
+{
+    *data = 1;
+    return 0;
+}

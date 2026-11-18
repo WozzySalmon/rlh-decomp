@@ -26,3 +26,11 @@ AutomapPart *automap_paint_vertices(AutomapPart *mesh, int unused, AutomapGeomet
     }
     return mesh;
 }
+
+/* automap_mesh_count 0x1650c8 (no export entry: in automap_paint_vertices' range): counts the meshes it is
+ * called for in *count and returns the mesh, so the walk goes on (verified from the words). */
+AutomapPart *automap_mesh_count(AutomapPart *mesh, int unused, int *count)
+{
+    *count += 1;
+    return mesh;
+}
