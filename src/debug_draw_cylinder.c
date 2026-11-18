@@ -1,4 +1,4 @@
-/* debug_draw_cylinder 0x1aac80: UNCHECKED (match_check.py: NO MATCH, 44 words differ, ours 146 words, original 146; second-scheduler order only: prologue address/save swaps, cos base and divisor halves, and the division stall's table loads versus vertex/call setup).
+/* debug_draw_cylinder 0x1aac80: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 146 words, original 146; second-scheduler order only: the prologue's uv0/top address registers and the `ori s6`/`addiu s8` and `daddu s1,sp`/`li s4,40` pairs, the cos base's hi/lo halves around `li a0,20`, and the divide stall, which the original fills with `addiu s0,36`, `daddu a1,s7`, `addiu s5,1` and the two call-argument reloads before `mflo`, ours with the at-loads and the first stores only).
  * The original's stack layout (verified from the offsets; which temporary each slot is, inferred): indices sp+0, vertices sp+240, the vertex's xz pair sp+1680, colour sp+1696, top sp+1712, uv1 sp+1728, position sp+1744, uv0 sp+1760, four addresses of temporaries sp+1776-1788.
  * The debug view's wireframe cylinder (the port's note; collision_cylinder_bounds calls it with the body's position, step and radius): 20 segments round the
  * point `at`; each makes a bottom and a top vertex (at.x + radius * cos, at.y, at.z + radius * sin, and the top at at.y + height), white with alpha 0 and uv 0 (debug_line_vertex_set),
@@ -63,17 +63,19 @@ void debug_draw_cylinder(RwV3d *at, float height, float radius)
         t.u.atxy[1] = az;
         t.position[1] = at->y;
         t.uv0[0] = 0;
+        asm volatile("" : : "m"(t.c.scaled[0]), "m"(t.c.scaled[1]), "m"(t.d.dir[0]), "m"(t.d.dir[1]), "m"(t.u.atxy[0]), "m"(t.u.atxy[1]));
+        vertex = &vertices[n];
         t.uv0[1] = 0;
         sv = st[angle];
         asm volatile("");   /* nudge: keep the sin table's load before the cos table's */
         cv = ct[angle];
+        asm volatile("" : : "m"(t.u.atxy[0]), "m"(t.u.atxy[1]));
         t.d.dir[0] = cv;
         t.d.dir[1] = sv;
         t.c.scaled[0] = radius * t.d.dir[0];
         t.c.scaled[1] = radius * t.d.dir[1];
         t.spot[0] = t.u.atxy[0] + t.c.scaled[0];
         t.spot[1] = t.u.atxy[1] + t.c.scaled[1];
-        asm volatile("" : : "m"(t.c.scaled[0]), "m"(t.c.scaled[1]), "m"(t.d.dir[0]), "m"(t.d.dir[1]), "m"(t.u.atxy[0]), "m"(t.u.atxy[1]));
         {
             register int dark asm("$2") = -1;   /* nudge: first block's -1 in v0 */
             t.c.colour[1] = dark;
@@ -83,7 +85,6 @@ void debug_draw_cylinder(RwV3d *at, float height, float radius)
         t.c.colour[3] = 0;
         t.position[0] = t.spot[0];
         t.position[2] = t.spot[1];
-        vertex = &vertices[n];
         debug_line_vertex_set(vertex, (unsigned char *)t.c.colour, (RwV3d *)&t.position[0], t.uv0);
         t.d.top[0] = t.spot[0];
         t.d.top[1] = at->y + height;
