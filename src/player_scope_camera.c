@@ -1,4 +1,6 @@
-/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 210 words differ, ours 514 words, original 515; the first camera-save block's address and owner-velocity order, the first floor probe's saved pointer, and the later register choice and store order still differ).
+/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 181 words differ, ours 514 words, original
+ * 515; the first floor probe now matches up to the call, but the probe's store order, the floor-result copy, the
+ * camera-save block's argument order and the later register and store order still differ).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
  * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
@@ -40,7 +42,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
 {
     Actor *missile = (Actor *)zoom;
     register char *md asm("$20") = ACTOR_DATA(missile);   /* nudge: its data block stays in $20 */
-    RwV3d *mpos;
+    register RwV3d *mpos asm("$19");  /* nudge: keep the missile position pointer in s3 */
     RwV3d *fp;
     float qy;
     int btns = buttons;
@@ -70,6 +72,10 @@ int player_scope_camera(float fov, int zoom, int buttons)
     }
     if (player_scope_pending_end == 0) {
         register Actor *owner asm("$4");  /* nudge: the original reads missile->owner into a0 */
+        register float e0 asm("$f3");  /* nudge: eye x stays in f3 across the probe */
+        register float e2 asm("$f2");  /* nudge: eye z stays in f2 across the probe */
+        register RwV3d *pq0 asm("$2");  /* nudge: the first facing pointer lives in v0 */
+        float *pp;
 
         camera_last_class = 67;
         default_view_window = game_camera.fov;
@@ -85,28 +91,37 @@ int player_scope_camera(float fov, int zoom, int buttons)
         camera_set_view_window(&game_camera, 0, fov, fov, 1.4285715f);
         owner = missile->owner;
         if (owner) {
+            RwV3d *ov = &owner->velocity;  /* nudge: build the velocity base before the state store */
+
             ((Player *)owner)->state = PLAYER_IDLE;
-            owner->velocity.x = missile_start_velocity.x;
-            owner->velocity.y = missile_start_velocity.y;
-            owner->velocity.z = missile_start_velocity.z;
+            ov->x = missile_start_velocity.x;
+            ov->y = missile_start_velocity.y;
+            ov->z = missile_start_velocity.z;
         }
         missile_zoom = 1.5f;
         q = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
         eye[0] = q->x;
         eye[1] = q->y;
         eye[2] = q->z;
-        mpos = &missile->pos;
-        q = missile->attach ? actor_target_position(missile->attach) : mpos;
-        look[0] = q->x;
-        qy = q->y;
+        if (missile->attach) {
+            pq0 = actor_target_position(missile->attach);
+            mpos = &missile->pos;
+        } else {
+            mpos = &missile->pos;
+            pq0 = mpos;
+        }
+        look[0] = pq0->x;
+        qy = pq0->y;
+        e0 = eye[0];
+        e2 = eye[2];
         missile_hover = qy - eye[1];
-        probe[0] = eye[0];
-        probe[1] = qy;
-        probe[2] = eye[2];
-        asm volatile("" ::: "memory");  /* nudge: keep the original's earlier look[0] store */
-        look[0] = eye[0];
+        pp = probe;
+        pp[0] = e0;
+        pp[1] = qy;
+        pp[2] = e2;
+        look[0] = e0;
         look[1] = qy;
-        look[2] = eye[2];
+        look[2] = e2;
         ground = collision_floor_height_below((RwV3d *)probe, 0, missile_floor_probe);
         missile_bob_count = 0;
         missile_floor = ground;
@@ -209,17 +224,19 @@ int player_scope_camera(float fov, int zoom, int buttons)
     {
         float qx;
 
-        q = missile->attach ? actor_target_position(missile->attach) : mpos;
+        register RwV3d *pq asm("$2");  /* nudge: the second facing pointer lives in v0 */
+
+        pq = missile->attach ? actor_target_position(missile->attach) : mpos;
         prev = missile_floor;
-        qx = q->x;
+        qx = pq->x;
         cam[0] = qx;
-        cam[1] = q->y;
-        cam[2] = q->z;
+        cam[1] = pq->y;
+        cam[2] = pq->z;
         missile_floor_prev = prev;
         fp = fwd;
         fwd[0] = qx;
-        fwd[1] = q->y;
-        fwd[2] = q->z;
+        fwd[1] = pq->y;
+        fwd[2] = pq->z;
         ground = collision_floor_height_below(fp, 0, missile_floor_probe);
     }
     missile_floor = ground;
