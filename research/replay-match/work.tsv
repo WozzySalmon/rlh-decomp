@@ -2410,3 +2410,4 @@ r2003	lightning_update	src/lightning_update.c	553	0	0	yes	(replay-checked; retry
 r2004	emitter_spawn	src/emitter_spawn.c	605	0	0	yes	(replay-checked; retry from r1114: best.c (its cand1.c) 605 words)
 r2005	sound_positional_falloff	src/sound_positional_falloff.c	632	0	0	yes	(replay-checked; retry from r1112: best.c (its best/sound_positional_falloff.c) 632 in place, 58.4% similar)
 r2006	boss5e_update	src/boss5e_update.c	86	0	0	yes	(replay-checked; retry from r1993: best.c 86 words)
+r2007	sparks_update	src/sparks_update.c	453	0	0	yes	(replay-checked; retry from r1996: best.c 453 words; the original saves no registers)
