@@ -1,4 +1,6 @@
-/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 248 words, original 248).
+/* fx_instance_setup 0x17f518: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a fence right after
+ * reading the global into a block-local holds the multiply argument's frame load one clock back, so sched2 issues
+ * the view load before it).
    The effects pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
@@ -9,9 +11,11 @@
    frustum test with its loop body and the epilogue are the original's, word for word (r1828: 82 words to 7).
    The frustum's four sphere components only land in the original's $f7,$f6,$f5,$f8 with the sum written first
    (`sum > -sphere[3]`; the other order rotates them by one).
-   Left (2 words): the `lw s0,%lo(render_camera)` of `view` is issued after the frame load `lw a0,4(s3)` where
-   the original issues it before; moving `view` or the fences around it, a tied asm on it and an own local for
-   the frame all left it or made it worse (lead, r1828).
+   The view load's order (r1844, 2 words): the original issues `lw s0,%lo(render_camera)` (the view) before the
+   frame load `lw a0,4(s3)` of the multiply's argument; the global is read into the block-local `cam` and a fence
+   placed after that statement delays the frame load by one clock, so the view load, ready a clock earlier, wins
+   its memory slot (fence1 alone left both in one clock and the loads swapped; a tied asm on `view` needs the
+   addiu, which is two clocks late).
    Nudges, none of which writes an instruction of its own: an empty `asm volatile("" ::: "memory")` between the
    two RwRenderStateSet calls gives the prologue's save order and the original's `daddu s2,a0` in the first
    call's delay slot; `mask` is a local pinned to $7 and set to -2 before the change test, which puts the
@@ -122,7 +126,12 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     instance->flags &= ~1u;
     asm volatile("" ::: "memory");   /* nudge: keep the view address below the flags store */
 
-    view = (RwMatrix *)(render_camera + 0x20);
+    { char *cam;
+      cam = render_camera;
+      asm volatile("" ::: "memory");   /* nudge: the fence holds the frame load of the multiply's argument
+                                        * below the cam load, so sched2 issues the view load (one clock
+                                        * earlier) before it, as the original does */
+      view = (RwMatrix *)(cam + 0x20); }
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
         register RpAtomic *ap asm("$4");   /* nudge: the original sets a0 from atomic before the visible store */
