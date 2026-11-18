@@ -2543,3 +2543,4 @@ r2133	sound_update	src/sound_update.c	104	0	0	yes	(replay-checked; retry from r2
 r2134	collision_clip_polygon_band	src/collision_clip_polygon_band.c	158	0	0	yes	(replay-checked; retry from r2124: best.c 158 words, length right)
 r2135	collision_clip_polygon_band_alt	src/collision_clip_polygon_band_alt.c	348	0	0	yes	(replay-checked; retry from r2009: best.c 348 words, length right; apply r2124 lessons from the twin)
 r2136	capture_copy_framebuffer	src/capture_copy_framebuffer.c	24	0	0	yes	(replay-checked; retry from r2120: best.c 24 words; use ytop in the first corner instead of the input-only asm)
+r2137	collision_clip_polygon_band	src/collision_clip_polygon_band.c	113	0	0	yes	(replay-checked; retry from r2134: best.c 113 words, but num/sy share $f0 in one block; legalise first)
