@@ -7,6 +7,7 @@
 #include "rlh.h"
 OWN(0x410108, int actor_next_serial);
 #include "actor_create.h"
+#include "explosion.h"
 #include "gameplay.h"
 #include "save.h"
 
@@ -46,7 +47,7 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
     if (data != 0) {
         memcpy(ACTOR_DATA(actor), data, 0x100);
         if (type == 0)
-            type = *(int *)((char *)data + 0xc);
+            type = ((ExplosionData *)data)->template_type;
     }
     actor->kind = kind;
     {

@@ -27,7 +27,7 @@ void automap_build_rooms(void)
             debug_printf("Warning: no material table generated for map %d\n", i);
             continue;
         }
-        material_count = ((RpGeometry *)geometry)->numMaterials;
+        material_count = geometry->material_count;
         if (floor->rooms) {
             mem_free_tracked(floor->rooms);
             floor->rooms = 0;

@@ -39,9 +39,12 @@ typedef struct AutomapTriangle {
     short material;              /* +0x06 index into the geometry's materials (verified) */
 } AutomapTriangle;
 typedef struct AutomapGeometry {
-    char unknown_00[0x20];
+    char unknown_00[0x14];       /* +0x00..+0x13 open */
+    unsigned short vertex_count; /* +0x14 the vertex count, read as 16 bits (verified: automap_restore_section_new/saved) */
+    char unknown_16[0x0a];       /* +0x16..+0x1f open */
     void **materials;            /* +0x20 (verified) */
-    char unknown_24[0x08];
+    int material_count;          /* +0x24 the number of materials; automap_build_rooms counts the rooms and loops over it (verified) */
+    char unknown_28[0x04];       /* +0x28..+0x2b open */
     AutomapTriangle *triangles;  /* +0x2c (verified) */
     unsigned char (*colours)[4]; /* +0x30 the vertex colours, RGBA bytes (verified: automap_paint) */
 } AutomapGeometry;

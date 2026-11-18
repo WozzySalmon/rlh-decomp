@@ -40,7 +40,9 @@ typedef struct Actor {
     int field_2c;                /* +0x2c -1 for an object that is already an inventory copy: inventory_take copies the actor unless it is -1 (verified branch; role inferred) */
     char prev_of_kind[0x04];     /* +0x30 the previous actor of its kind's list: the kind list's link offset (49) puts an actor's previous link at +0x30 and its next at +0x34, next_of_kind (actor_list_push / actor_list_unlink; verified) */
     struct Actor *next_of_kind;  /* +0x34 next actor of the same kind (actor_of_kind_type walks it; verified) */
-    char unknown_38[0x0c];       /* +0x38..+0x43: the last word (+0x40) is a child actor's previous link, which the children list's link offset (0x41) puts there (actor_init, actor_list_push; verified) */
+    char unknown_38[0x08];       /* +0x38..+0x3f open */
+    /* +0x40 the previous actor in the parent's children list: the children list's link offset (0x41) puts the previous link here and the next at next_child (+0x44); actor_init sets that offset and actor_list_push/unlink walk the pair (verified) */
+    struct Actor *prev_child;
     struct Actor *next_child;    /* +0x44 next actor attached to the same parent (actor_release_children; verified) */
     struct Actor *grid_next;  /* +0x48 next actor in the same actor-grid cell (actor_segment_iterate, actor_grid_remove's notes; verified) */
     int grid_cell;               /* +0x4c the grid cell index (the port's notes on actor_grid_link; inferred) */

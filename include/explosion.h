@@ -10,7 +10,9 @@
 typedef struct ExplosionData {
     int word_00;                 /* +0x00 0 (verified: explosion_spawn) */
     int word_04;                 /* +0x04 -1 (verified; the world section? open) */
-    char unknown_08[0x0c];       /* +0x08 and +0x0c zeroed by explosion_spawn after its memset, in the original's store order; +0x0c is also the type word actor_init reads when its type argument is 0 (verified: actor_init); +0x10 open */
+    char unknown_08[0x04];       /* +0x08 zeroed by explosion_spawn after its memset (verified) */
+    int template_type;           /* +0x0c the kind template's type word: actor_init reads it as the actor's type when its type argument is 0 (verified); explosion_spawn zeroes it */
+    char unknown_10[0x04];       /* +0x10 open; explosion_spawn zeroes it in the original's store order (verified) */
     float time;                  /* +0x14 seconds since it started; explosion_update adds 1/30 each update and deletes the actor when it passes life (verified) */
     float life;                  /* +0x18 (actor +0x180) a puff's life in seconds (verified use: passed to particle_burst_alloc) */
     float lead;                  /* +0x1c (actor +0x184) the blast's seconds when type is 0, else 0 (verified in explosion_spawn; role open: explosion_smoke_puffs gets it) */

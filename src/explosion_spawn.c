@@ -39,7 +39,7 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
     memset(&F.data, 0, sizeof(F.data));
     matrix_identity(&F.matrix);
     /* the record's first sixteen bytes, in the original's order: +12, the +4 word, +8, +0 */
-    *(int *)&F.data.unknown_08[4] = 0;
+    F.data.template_type = 0;
     F.data.word_04 = -1;
     *(int *)&F.data.unknown_08[0] = 0;
     F.data.word_00 = 0;
