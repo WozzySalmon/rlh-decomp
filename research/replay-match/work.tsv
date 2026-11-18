@@ -2365,3 +2365,4 @@ r1958	actor_query_iterate	src/actor_query_iterate.c	172	0	0	yes	(replay-checked;
 r1959	water_add_ripple	src/water_add_ripple.c	241	0	0	yes	(replay-checked; retry from r1529: best.c 241 words, 7 short)
 r1960	decal_add	src/decal_add.c	224	0	0	yes	(replay-checked; retry from r1555: best.c 224 words, 1 short)
 r1961	fx_emitters_update	src/fx_emitters_update.c	249	0	0	yes	(replay-checked; retry from r1553: best.c)
+r1962	body_collide_walls	src/body_collide_walls.c	359	0	0	yes	(replay-checked; retry from r1949: best.c 359 words, 2 short)
