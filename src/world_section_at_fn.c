@@ -1,4 +1,6 @@
-/* world_section_at_fn 0x1e9188: byte for byte the original's (match_check.py: MATCH, 2026-11-17, lead: the collision_world load read through a volatile pointer, after the nudge asms, so the delay-slot filler leaves it in place (from r1218's 2-word file)).
+/* world_section_at_fn 0x1e9188: byte for byte the original's (match_check.py: MATCH, 2026-11-17, lead: the
+ * collision_world load read through a volatile pointer, after the nudge asms, so the delay-slot filler leaves it
+ * in place (from r1218's 2-word file)).
  * The world section holding a point (second argument unused): every loaded,
  * unswapped section whose box holds the point and whose world a line 100 below it meets is a candidate; one
  * candidate is the answer, several are told apart by collision_line_test (nearest wins, a section needed or drawn
@@ -74,7 +76,6 @@ next:
         best = found[count];
         best_dist = dist;
     }
-    asm volatile("" ::: "$16"); /* nudge: reserve register */
     asm volatile("" ::: "$16"); /* nudge */
 skip:
     count--;

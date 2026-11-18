@@ -43,11 +43,11 @@ void actor_build_model_instance(Actor *actor, void *clump)
         src = (MatrixCopy *)&actor->right;
     /* The original copies the 64 bytes as eight ld/sd word pairs whose temporary alternates $2, $3 from the
      * third word on, and $2 does the first two (`ld v0,0` / `ld v0,8`); a 64-byte struct copy here always
-     * alternates from the first word, so the copy is written word by word with its two temporaries pinned,
+     * alternates from the first word, so the copy is written word by word with one temporary pinned to $3,
      * except the second word, copied with no named temporary (found by the permuter, 2026-11-16).
-     * The pins are compiler nudges only: nothing else gave the original's $2/$3 pattern. */
+     * The $3 pin is a compiler nudge: nothing else gave the original's $2/$3 pattern. */
     {
-        register long a asm("$2");   /* nudge: the original's first copy temporary */
+        long a;
         register long b asm("$3");   /* nudge: the original's second copy temporary */
 
         a = src->w[0]; matrix.w[0] = a;

@@ -1,4 +1,5 @@
-/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a $2-pinned empty-asm liveness nudge makes reorg annul the two guard branch delay slots).
+/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an empty-asm
+ * liveness nudge makes reorg annul the two guard branch delay slots).
  * Messages 1 and 2 switch an ambience volume on
  * and off; a room-wide one (radius 0, no target) sets or restores the room
  * ambient. Message 0xc asks what this volume gives the sender: when the
@@ -40,7 +41,7 @@ int ambience_message(Actor *actor, Actor *sender, int message, AmbienceQuery *qu
     } buf;
     RoomAmbient lit;
     AmbienceData *d = (AmbienceData *)(ACTOR_DATA(actor));
-    register int v0_live asm("$2");
+    int v0_live;
     float radius;
 
     if ((unsigned int)(message - 1) < 2) {

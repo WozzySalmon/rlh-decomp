@@ -1,4 +1,5 @@
-/* actor_init 0x18b530: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a final tied asm on r1 after the serial store raised the kind-record store's priority over the global serial store).
+/* actor_init 0x18b530: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a final tied asm on
+ * r1 after the serial store raised the kind-record store's priority over the global serial store).
  * Clears a fresh actor and fills it from its kind's record: position and matrix rows when
  * given, 256 bytes of kind data copied to +0x168 (exactly as the original, which may read past the caller's
  * template), kind, type (0 takes data+0x0c), serial, hooks, armour copy, health, animation record, model, child
@@ -11,7 +12,6 @@ OWN(0x410108, int actor_next_serial);
 
 Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int kind, int type)
 {
-    ActorList *children;
     AnimState *anim;
 
     memset(actor, 0, 0x2c0);
@@ -67,16 +67,13 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
         armor = r1->armor;
         asm("" : "=&r"(serial) : "0"(serial), "r"(armor)); /* nudge */
         m = -1;
-        asm("" : "=&r"(m) : "0"(m)); /* nudge */
         actor->type = type;
         actor->kind_record = r1;
         *(void (*volatile *)(Actor *))&actor->pre_update = 0;
         actor_next_serial = serial;
         asm("" : "=&r"(r1) : "0"(r1)); /* nudge */
         asm volatile("" ::: "memory");
-        asm volatile("" ::: "memory");
         message = r1->message;
-        asm volatile("" ::: "memory");
         asm volatile("" ::: "memory");
         field24 = r1->field_24;
         actor->update = r1->update;
