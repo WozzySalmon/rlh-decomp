@@ -2199,3 +2199,4 @@ r1792	camera_free_look	src/camera_free_look.c	132	0	0		(retry from r1601: best.c
 r1793	card_scan	src/card_scan.c	24	0	0		(unreached; retry from r1718: 24 words in src, thirty-first round)
 r1794	fx_instance_setup	src/fx_instance_setup.c	82	0	0		(unreached; retry from r1779: 82 words in src, thirty-second round)
 r1795	explosion_debris_particles	src/explosion_debris_particles.c	72	0	0		(retry from r1760: best.c (72 words), thirty-second round)
+r1796	world_lights_create	src/world_lights_create.c	7	0	0		(unreached; retry from r1680: 7 words in src, thirty-first round)
