@@ -1,6 +1,5 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 391 words, original
- * 391; doubled tail stride still uses a1/t3 instead of the original's a2/t4 (5 words), and 54 issues in the clump
- * call's delay slot (6 words)).
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 391 words, original
+ * 391; a tied empty asm with a $5 clobber in the first tail loop keeps a1 busy, so the doubled stride reaches a2).
  * The five-ring loop sets ring_next and ring_prev as source statements before the blade-pointer copy, and its
  * latch assigns ring from ring_next and breaks at 5, giving the original's order at +0xc4. The tail loops count
  * in ring, reset to 0 after the frame ring. A pinned copy of the vertex count, made with an empty tied asm just
@@ -198,6 +197,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     ring = 0;
     if (faces > 0) {
         do {
+            asm volatile("" : "=r"(faces) : "0"(faces) : "$5"); /* nudge: keep a1 busy in the loop */
             vertices[(vertex + ring) * 4] = vertices[ring * 4];
             vertices[(vertex + ring) * 4 + 1] = vertices[ring * 4 + 1];
             vertices[(vertex + ring) * 4 + 2] = vertices[ring * 4 + 2];
