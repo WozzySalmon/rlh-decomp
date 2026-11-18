@@ -2346,3 +2346,4 @@ r1939	sound_descriptor_volume	src/sound_descriptor_volume.c	414	0	0	yes	(replay-
 r1940	anim_update	src/anim_update.c	126	0	0	yes	(replay-checked; retry from r1550: best.c 126 words, exact length)
 r1941	actor_spawn_gib_burst	src/actor_spawn_gib_burst.c	122	0	0	yes	(replay-checked; retry from r1530: best.c 122 words)
 r1942	actor_select_lights	src/actor_select_lights.c	7	0	0	yes	(replay-checked; retry from r1931: best.c 7 words)
+r1943	creature_ambush_wait	src/creature_ambush_wait.c	162	0	0	yes	(replay-checked; retry from r1923: best.c 162 words, one short)
