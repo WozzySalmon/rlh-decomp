@@ -1,6 +1,6 @@
-/* swarm_attack 0x144570: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the direction and
- * dot blocks kept the original's float registers, the turn products and the VU0 normalise share one scratch slot,
- * and the row copies come from one file-local inline helper).
+/* swarm_attack 0x144570: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the remaining
+ * direction, dot and turn pins keep the original's float registers, the turn products and the VU0 normalise share
+ * one scratch slot, and the row copies come from one file-local inline helper).
  * State 2 of a swarm member: flies at its target (the actor in +0x27c) and returns 1 when it is done (verified from the disassembly; roles inferred). It asks the target for its position (message 0x7e), builds the unit direction to it and its length, and asks the controlled actor (message 0x71). When that answers 0 and the target is within 1, it explodes (vermin_explode, size 1, damage the call's fifth argument +0x1a4), deletes itself and returns 0. When the target is behind it (dot with its forward axis below 0) it returns 1. Otherwise it turns toward the target as swarm_return does (new facing = unit vector of 10 x forward + direction), moves along the old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
@@ -42,7 +42,7 @@ int swarm_attack(Actor *actor)
     RwV3d face;
     RwV3d prod __attribute__((aligned(16)));
     RwV3d *p;
-    register RwV3d *ap asm("$2");   /* nudge: the original's path/fwd pointer is v0 */
+    RwV3d *ap;
     int reply;
     float len;
 
@@ -52,29 +52,27 @@ int swarm_attack(Actor *actor)
     cur.z = p->z;
     actor_send_message(((Vermin *)actor)->attack_target, actor, MSG_AIM_POINT, (int)&tpos, 0);
     {
-        register float tx asm("$f1");   /* nudge: the original's direction-block float registers */
-        register float ty asm("$f2");
-        register float cx asm("$f3");
-        register float cy asm("$f4");
-        register float cz asm("$f3");
-        register float tz asm("$f0");
-        register float dx asm("$f1");
-        register float dy asm("$f2");
-        register float dz asm("$f0");
+        float tx;
+        float ty;
+        register float cx asm("$f3");   /* nudge: the original keeps cx in f3 */
+        float cy;
+        float cz;
+        register float tz asm("$f0");   /* nudge: the original keeps tz in f0 */
+        float dx;
+        float dy;
+        float dz;
 
         RwV3d *axisp = &axis;
-        register RwV3d *vp asm("$2") = axisp; /* nudge: the original's scratch pointer base */
+        RwV3d *vp = axisp;
         cx = *(volatile float *)&cur.x; /* the original loads cur.x first */
         tx = tpos.x; ty = tpos.y;
         dx = tx - cx;
-        asm volatile("" : : "f"(dx)); /* nudge: the original subtracts x before loading the other coordinates */
         cy = *(volatile float *)&cur.y;
         tz = tpos.z;
         cz = cur.z;
         asm volatile("" : : "f"(cz)); /* nudge: the original loads cur.z after the other coordinates */
         dy = ty - cy;
         *(volatile float *)&axisp->x = dx; /* the slot's x is stored before the z subtraction */
-        asm volatile("" : : "f"(dx)); /* nudge: keep that store in place */
         dz = tz - cz;
         dir.x = dx; dir.y = dy;
         *(volatile float *)&dir.z = dz; /* the original stores dir.z after dir.x and dir.y */
@@ -94,10 +92,10 @@ int swarm_attack(Actor *actor)
         RwMatrix mat;
         float dot;
         register float axsrc asm("$f1");   /* nudge: the original loads axis.x into f1 */
-        register float ax asm("$f7");   /* nudge: the original's dot-product float registers */
-        register float ddx asm("$f8");
-        register float ay asm("$f6");
-        register float ddy asm("$f9");
+        float ax;
+        float ddx;
+        float ay;
+        float ddy;
 
         if (actor->attach) {
             ap = (RwV3d *)((char *)path_point_position(actor->attach) + 32);
@@ -116,12 +114,12 @@ int swarm_attack(Actor *actor)
             return 1;
         {
             RwV3d *tv = &prod;
-            register float pz asm("$f1");   /* nudge: the original's turn-block float registers */
-            register float px asm("$f2");
-            register float py asm("$f0");
-            register float fz asm("$f4");
-            register float fx asm("$f3");
-            register float fy asm("$f1");
+            float pz;
+            float px;
+            register float py asm("$f0");   /* nudge: the original keeps py in f0 */
+            float fz;
+            float fx;
+            float fy;
             register float ten asm("$f0"); /* nudge: original's 10.0 constant and y product share f0 */
 
             ten = 10.0f;

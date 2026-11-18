@@ -17,8 +17,8 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
     RwMatrix *m;
     RwV3d *mt;
     float dx, dz, ox, oz, fx, a, b, c, e, g, h;
-    register float pz asm("$f3");
-    register float px asm("$f0");
+    float pz;
+    float px;
 
     pos = target->attach ? actor_target_position(target->attach) : &target->pos;
     t.x = pos->x;
@@ -72,26 +72,26 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         right.z = -h;
     }
     {
-        /* nudge: this block's values belong in the original's FPRs; pins emit no instruction. */
-        register float sx asm("$f0");
+        /* The remaining pinned locals use the original's FPRs; pins emit no instruction. */
+        float sx;
         register float sz asm("$f3");
         register float fz asm("$f1");
-        register float nx asm("$f2");
+        float nx;
         register float fx2 asm("$f7");
-        register float pz asm("$f8");
-        register float px asm("$f0");
-        register float ty asm("$f4");
-        register float nxz asm("$f2");
+        float pz;
+        float px;
+        float ty;
+        float nxz;
         register float oy asm("$f5");
-        register float zfx asm("$f3");
-        register float tz asm("$f1");
-        register float oz2 asm("$f0");
-        register float tx asm("$f6");
-        register float dy asm("$f4");
-        register float ox2 asm("$f2");
-        register float dz2 asm("$f1");
+        float zfx;
+        float tz;
+        float oz2;
+        float tx;
+        float dy;
+        float ox2;
+        float dz2;
         register float dx2 asm("$f6");
-        register float reload asm("$f0");
+        float reload;
         register float fx2b asm("$f7");
         register float szb asm("$f3");
         register float fzb asm("$f1");

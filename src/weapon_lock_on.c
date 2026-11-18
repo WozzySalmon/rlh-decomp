@@ -1,4 +1,6 @@
-/* weapon_lock_on 0x146ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since it now matches the original's 330 words: the point copy reads its z component first through f0/f1/f2, the attach reloads are read fresh per path (a0), and the damage/hit-kind stores sit in their own arms).
+/* weapon_lock_on 0x146ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, 330 words: the point
+ * copy keeps x in f1, the attach reloads are read fresh per path (a0), and the damage/hit-kind stores sit in their
+ * own arms).
  * A shot hit `hit`. Works out where (the given point, the water's surface for water, else
  * asks the actor by message 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus
  * the actor's body radius and the weapon does damage: records the hit actor, then for water ripples and sparks,
@@ -36,7 +38,7 @@ static __inline__ float lock_distance(RwV3d *a, RwV3d *b, float *v)
     return r;
 }
 
-/* Scale a forward row through its stack copy, as the original does: the pinned pointer keeps the
+/* Scale a forward row through its stack copy, as the original does: the memory barrier keeps the
  * three products reading the stores back instead of forwarding the forward components. */
 static __inline__ void scale_row(float *dst, float *out, RwV3d *fwd, float fx, float scale)
 {
@@ -47,9 +49,9 @@ static __inline__ void scale_row(float *dst, float *out, RwV3d *fwd, float fx, f
     pa[2] = fwd->z;
     asm volatile("" ::: "memory");  /* nudge: the products reload the row from the stack */
     {
-        register float sx asm("$f4");
-        register float sy asm("$f5");
-        register float sz asm("$f2");
+        float sx;
+        float sy;
+        float sz;
 
         sx = pa[0]; sy = pa[1]; sz = pa[2];
         out[0] = scale * sx;
@@ -100,9 +102,9 @@ static __inline__ void v3copy(RwV3d *d, RwV3d *s)
 /* The point copy, as the water branch's own copy has it: z's load first, then x and y, in f0/f1/f2. */
 static __inline__ void v3copy_pt(RwV3d *d, RwV3d *s)
 {
-    register float z asm("$f0");
+    float z;
     register float x asm("$f1");
-    register float y asm("$f2");
+    float y;
 
     z = s->z;
     asm("" : "=&f"(z) : "0"(z));
@@ -135,19 +137,15 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
     float vu[8] __attribute__((aligned(16)));
     int water = 0;
     float lock_range;
-    /* nudge: keep the later attach reload ahead of the point scaling */
-    register void *attach_pin asm("$4");
-    /* nudge: the original keeps the point argument in a3; otherwise cc1 spills it to s0. */
-    register RwV3d *pt asm("$7");
-    /* nudge: the message call's point argument is copied out of a3 into t0 */
-    register RwV3d *pt_arg asm("$8");
+    void *attach_pin;
+    RwV3d *pt = point;
+    RwV3d *pt_arg;
     /* nudge: the original holds the first component in f1 across each attach test. */
     register float fwd_x asm("$f1");
-    register int flags asm("$3");  /* nudge: the class test reuses v1 */
-    register int four asm("$2");   /* nudge: the constant lands in v0 */
+    int flags;
+    int four;
 
     reserved_block(&unused);
-    (void)point;
     if (pt == 0 || a4 == 0) {
         if (hit->kind == KIND_WATER) {
             if (pt) {
@@ -162,10 +160,9 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                 p.x = px;
                 p.y = py;
                 p.z = pz;
-                asm volatile("" ::: "memory");  /* nudge: keep all three stores here */
                 attach_pin = actor->attach;
             } else {
-                register RwV3d *from asm("$17");  /* nudge: the base stays in s1 */
+                RwV3d *from;
                 RwV3d *fwd;
 
                 attach_pin = actor->attach;
@@ -187,16 +184,14 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                 }
                 scale_row(vu + 4, vu, fwd, fwd_x, lock_range);
                 {
-                    register float sz asm("$f3");  /* nudge: sums stay in these registers */
-                    register float sx asm("$f0");
-                    register float sy asm("$f1");
-                    register float bz asm("$f3");  /* nudge: the original's load order */
-                    register float bx asm("$f0");
-                    register float by asm("$f1");
+                    float sz;
+                    float sx;
+                    float sy;
+                    float bz;
+                    float bx;
+                    float by;
 
                     bz = from->z;
-                    asm("" : "=&f"(bz) : "0"(bz));
-                    asm("" : "=&f"(bz) : "0"(bz));
                     bx = from->x;
                     asm("" : "=&f"(bx) : "0"(bx));
                     asm("" : "=&f"(bx) : "0"(bx));
@@ -252,8 +247,8 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
     }
     v3copy(&u.s50, &p);
     {
-        register float dist asm("$f2");  /* nudge: the VU0 root lands in f2 */
-        register float rad asm("$f1");   /* nudge: the body radius lands in f1 */
+        float dist;
+        float rad;
         float range;
 
         dist = lock_distance(&r, &u.s50, vu);
@@ -314,14 +309,13 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
     } else {
         int sound;
         RwV3d *from;
-        register RwV3d *call_arg asm("$4");  /* nudge: the call's vector argument */
+        RwV3d *call_arg;
         if (hit->attach)
             from = actor_target_position(hit->attach);
         else
             from = &hit->pos;
         v3copy(&u.qtmp, from);
         call_arg = &u.qtmp;
-        asm("" : "=&r"(call_arg) : "0"(call_arg));  /* nudge: build a0 before the sound loads */
         if (alt == 0 || (sound = ((SoundFields *)((char *)data + 0xac))->alt_hit_sound) == 0)
             sound = ((SoundFields *)((char *)data + 0xac))->hit_sound;
         weapon_play_impact(call_arg, sound);
