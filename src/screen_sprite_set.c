@@ -2,8 +2,8 @@
  * first at +0x5c). The original reaches each vertex x store through a fresh lui %hi + swc1 %lo, with base s1 and
  * scratch s0. Through the header's one array name cc1 keeps one high part live and folds three of those four
  * stores into the saved base. The 1 - inset values are computed once into locals, so the first call's delay slot,
- * vertex 0's colour stores and vertex 1's post-call stores are the original's words. From vertex 1's x store on, the remaining gap
- * is that base register and the store grouping that follows from it.
+ * vertex 0's colour stores and vertex 1's post-call stores are the original's words. From vertex 1's x store on,
+ * the remaining gap is that base register and the store grouping that follows from it.
  * fills screen_sprite_vertices for a screen-space textured sprite of texture slot `slot` over the rectangle (x0,
  * y0) to (x1, y1): positions in pixels at the engine's near Z, reciprocal depth 1 / near distance of game_view,
  * white (255.0 in each colour float), and the uvs from the texture's raster size with a half-texel inset (u from
