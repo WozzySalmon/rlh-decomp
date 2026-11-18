@@ -1,7 +1,6 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 630 words differ, ours 986 words, original 982; the
- * drag reloads, one armour-speed register, three float temporaries in each negated-right arm and the hoisted
- * attach pointer took 643 to 630; four words of length and the state 5/10 forward-copy schedule and float
- * registers still differ).
+/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 620 words differ, ours 986 words, original 982; the
+ * local axis pointers, the f1 x pin and the drag's f1 x pin took 630 to 620; four alignment words in the
+ * forward-copy and negated-right macros and the state 5/10 forward-copy schedule remain).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
@@ -96,14 +95,16 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
 
 #define COPY_FORWARD(creature, dst, p, x, att) \
     do { \
+        RwV3d *q; \
+        register float xx asm("$f1"); /* nudge: the original loads the x component into $f1 */ \
         if ((att)) { \
-            (p) = (RwV3d *)((char *)path_point_position((att)) + 32); \
-            (x) = (p)->x; \
+            q = (RwV3d *)((char *)path_point_position((att)) + 32); \
+            xx = q->x; \
         } else { \
-            (p) = (RwV3d *)((char *)(creature) + 128); \
-            (x) = (p)->x; \
+            q = (RwV3d *)((char *)(creature) + 128); \
+            xx = q->x; \
         } \
-        (dst)->x = (x); (dst)->y = (p)->y; (dst)->z = (p)->z; \
+        (dst)->x = xx; (dst)->y = q->y; (dst)->z = q->z; \
         __asm__ __volatile__("" : "=m"(*(dst)) : "0"(*(dst))); \
     } while (0)
 
@@ -112,12 +113,13 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
 #define NEGATED_RIGHT(creature, dst, p) \
     do { \
         float nx, ny, nz; \
+        RwV3d *q; \
         if ((creature)->attach) { \
-            (p) = &path_point_position((creature)->attach)->right; \
-            nz = -(p)->z; nx = -(p)->x; ny = -(p)->y; \
+            q = &path_point_position((creature)->attach)->right; \
+            nz = -(q)->z; nx = -(q)->x; ny = -(q)->y; \
         } else { \
-            (p) = &(creature)->back_axis; \
-            nz = -(p)->z; nx = -(p)->x; ny = -(p)->y; \
+            q = &(creature)->back_axis; \
+            nz = -(q)->z; nx = -(q)->x; ny = -(q)->y; \
         } \
         (dst)->z = nz; (dst)->x = nx; (dst)->y = ny; \
     } while (0)
@@ -128,7 +130,7 @@ static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
 static __inline__ void boss5a_drag(Creature *creature, RwV3d *from, RwV3d *s2, RwV3d *s3, RwV3d *s4, RwV3d *s5, RwV3d *s6)
 {
     RwV3d *p;
-    float x;
+    register float x asm("$f1"); /* nudge: original loads the drag's forward x into $f1 */
 
     COPY_FORWARD_F(creature, s4, p, x, creature->attach);
     {
