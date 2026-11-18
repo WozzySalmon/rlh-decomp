@@ -1,6 +1,7 @@
-/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 344 words, original
- * 344; block-local retry results and scheduler nudges: 17 words left (case-7 store order, byte-loop setup, call
- * address, second loop's test register)).
+/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 344 words, original
+ * 344; a block-local read of id with a memory fence after it gives one case-7 store word; left: two case-7 words,
+ * the byte-loop setup, the second retry call's address add and port move, and the second retry loop's test
+ * register).
  * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term id (`id`) and the second argument, logs
  * which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON,
  * 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog mode (scePadSetMainMode,
@@ -94,8 +95,8 @@ void pad_handle_state_change(int port, int i, int f)
             }
         } else {
             fourteen = 14;
-            asm("" : "=r"(fourteen) : "0"(fourteen)); /* nudge: the constant's priority */
-            p->connection[3] = id;
+            { int cid = id; asm volatile("" ::: "memory"); /* nudge: id read first */
+              p->connection[3] = cid; }
             p->connection[2] = fourteen;
             msg = "CTRL%d: CAN'T SWITCH MODES\n";
             asm("" : "=r"(msg) : "0"(msg)); /* nudge: raise the format address' priority */
