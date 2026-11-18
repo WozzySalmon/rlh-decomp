@@ -28,20 +28,19 @@ void camera_update(CameraActor *camera)
 {
     RwV3d d, q, r, f;
     SplineWalker walker;
-    register CameraWords *w asm("$16") = &camera->words;  /* nudge: the original keeps the words base in $16 */
+    CameraWords *w = &camera->words;
     RwV3d *fwd, *p;
     register RwV3d *pf asm("$4");  /* nudge: the copy arms build the call's a0 before the loads */
     SplineWalker *wp;
     Actor *actor;
     float dist1, dist2, len, inv, nx, nz;
-    register float inv2 asm("$f20");  /* nudge: the second reciprocal starts in $f20 */
-    register float old_y asm("$f21");  /* nudge: the original keeps this pre-normalised y in $f21 across the call */
-    register float dz asm("$f2");  /* nudge: the first normalisation keeps z in $f2 */
-    register float rx asm("$f2");  /* nudge: the second normalisation keeps x in $f2 */
-    register float rz asm("$f3");  /* nudge: the second normalisation keeps z in $f3 */
+    float inv2;
+    float old_y;
+    float dz;
+    float rx;
+    float rz;
     int both = 0, near_actor, state, follow, three;
 
-    asm volatile("" : "=r"(w) : "0"(w));  /* nudge: make the words base opaque so early accesses use it */
     if (trigger_get(w->flag_a))
         both = trigger_get(w->flag_b) != 0;
     if (scene_camera_current == camera && !both && scene_camera_release != 0 && w->state != 2) {
@@ -66,7 +65,6 @@ void camera_update(CameraActor *camera)
         if (w->follow_mode == 0) {
             camera_forward_vector(&d, &game_camera);
             camera_set_stick_frame(&d);
-            asm volatile("" ::: "memory");  /* nudge: keep this arm's tail separate */
             goto track;
         }
         if (w->follow_mode == 1) {
@@ -81,7 +79,6 @@ void camera_update(CameraActor *camera)
                 dx = fwd->x;
             }
             d.x = dx;
-            asm volatile("" ::: "memory");  /* nudge: keep the first component's store ahead of the rest */
             d.y = fwd->y;
             d.z = fwd->z;
             asm volatile("" ::: "memory");  /* nudge: reload the stored components below */
@@ -143,9 +140,9 @@ void camera_update(CameraActor *camera)
             f.y = inv2;
             f.z = nz;
             if (follow == three) {
-                register float dx3 asm("$f2");  /* nudge: this copy's components use $f2,$f0,$f1 */
+                float dx3;
                 register float dy3 asm("$f0");
-                register float dz3 asm("$f1");
+                float dz3;
 
                 dx3 = d.x;
                 pf = &f;
@@ -156,7 +153,6 @@ void camera_update(CameraActor *camera)
                 f.y = dy3;
                 f.z = dz3;
                 camera_set_stick_frame(pf);
-                asm volatile("" ::: "memory");  /* nudge: separate follow mode 3 arm */
                 dist1 = vec3_distance(&d, &r);
                 dist2 = vec3_distance(&q, &r);
                 if (dist2 < dist1)
@@ -179,12 +175,11 @@ use_q:
     f.z = q.z;
 common_store:
     camera_set_stick_frame(pf);
-    asm volatile("" ::: "memory");  /* nudge: keep the two copy tails apart */
     goto track;
 use_d:
     {
-        register float dx2 asm("$f0");  /* nudge: this copy's components use $f0,$f1,$f2 */
-        register float dy2 asm("$f1");
+        float dx2;
+        float dy2;
         register float dz2 asm("$f2");
 
         dx2 = d.x;

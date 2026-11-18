@@ -1,4 +1,6 @@
-/* platform_start_segment 0x1cdb80: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the original's stack slots, VU0 length and forward-copy shapes, pinned float conversions and rate arms, and assigning d after the target guard reproduced all 299 words).
+/* platform_start_segment 0x1cdb80: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * original's stack slots, VU0 length and forward-copy shapes, pinned float conversions and rate arms, and
+ * assigning d after the target guard reproduced all 299 words).
  * Sets the platform off toward its target stop (nothing when `target` is 0). A
  * lift (no turntable): remaining = the angle between the platform's forward axis and the stop's facing in table
  * steps (2048 a turn), rate = that per update over the travel time (distance / speed, in updates). A turntable:
@@ -63,8 +65,8 @@ void platform_start_segment(Actor *platform, Actor *target)
             float angle;
 
             register float fx asm("$f1");
-            register float fy asm("$f0");
-            register float fz asm("$f1");
+            float fy;
+            float fz;
             register float remain_f asm("$f2");
             register float steps_f asm("$f0");
             register float rate_f asm("$f1");
@@ -91,16 +93,14 @@ void platform_start_segment(Actor *platform, Actor *target)
             remain_f = (float)(int)(angle * 2048.0f / 6.2831855f);
             steps_f = (float)(int)(distance / d->speed * 30.0f);
             d->remaining = remain_f;
-            /* nudge: keep the store ahead of the division */
-            asm volatile("" ::: "memory");
             rate_f = (float)(int)(remain_f / steps_f);
             d->rate = rate_f;
         }
     } else {
         RwV3d *fw;
         register float fx asm("$f1");
-        register float fy asm("$f0");
-        register float fz asm("$f1");
+        float fy;
+        float fz;
         float a_cur, a_next, a_now, diff, t, rate;
 
         platform_stop_facing(&here, d->current_stop);
@@ -121,8 +121,8 @@ void platform_start_segment(Actor *platform, Actor *target)
         /* nudge: keep the atan2 argument loads below the vector stores */
         asm volatile("" ::: "memory");
         {
-        register float deg asm("$f22") = 57.295776f;
-        register float zero asm("$f23") = 0.0f;
+        float deg = 57.295776f;
+        float zero = 0.0f;
 
         a_cur = atan2f(here.x, here.z) * deg;
         if (a_cur < zero)
@@ -142,15 +142,13 @@ void platform_start_segment(Actor *platform, Actor *target)
             d->target_angle = t - 360.0f;
         diff = __builtin_fabsf(d->target_angle - d->remaining);
         {
-            register float r asm("$f0");
-            register float k asm("$f1");
+            float r;
+            float k;
 
             if (180.0f < diff) {
                 if (d->remaining < d->target_angle) {
                     r = d->speed;
                     k = 0.033333335f;
-                    /* nudge: keep the 1/30 load ahead of the negate */
-                    asm volatile("" : "+f"(k));
                     r = -r;
                 } else {
                     r = d->speed;

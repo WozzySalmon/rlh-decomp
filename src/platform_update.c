@@ -1,4 +1,8 @@
-/* platform_update 0x1ce150: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the rider loop parks other->attach in a local and uses plain c stores, the rate-in-radians and 6.2831855f constants are pinned to $f3/$f5 so 2048.0f takes $f6, the np.y loads are pinned to $f1/$f2 with two empty tied asms that hold the d.y load and the sum one slot each, and an empty asm after steps = (int)turn starts the loop preheader on a new cycle so the cos base's lui issues before the np address).
+/* platform_update 0x1ce150: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the rider loop
+ * parks other->attach in a local and uses plain c stores, the rate-in-radians and 6.2831855f constants are pinned
+ * to $f3/$f5 so 2048.0f takes $f6, the np.y loads are pinned to $f1/$f2 with two empty tied asms that hold the d.y
+ * load and the sum one slot each, and an empty asm after steps = (int)turn starts the loop preheader on a new
+ * cycle so the cos base's lui issues before the np address).
  * One update of a platform (lift or turntable). While it has a target stop it moves (or
  * turns) one step, carrying along the actors standing on it (actors with flags2 bit 3 within its radius), and
  * starts the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger
@@ -120,7 +124,7 @@ void platform_update(Actor *actor)
                     if (other->flags2 & 8) {
                         RwV3d *op;
                         float ox, oy;
-                        register float oz asm("$f3") __attribute__((unused));
+                        float oz __attribute__((unused));
                         int kind;
                         if (other->attach)
                             op = actor_target_position(other->attach);
@@ -148,7 +152,7 @@ void platform_update(Actor *actor)
             float angle, turn;
             int arrived;
             register int idx asm("$2"); /* nudge: table index is computed in v0 */
-            register float *cos_base asm("$6"); /* nudge: cos table base stays in a2 */
+            float *cos_base;
             float *sinp;
             RwV3d *at;
             Actor *destination;
@@ -176,7 +180,7 @@ void platform_update(Actor *actor)
             sinp = sin_table + idx;
             asm("" : "=r"(sinp) : "0"(sinp)); /* nudge: sin entry address is built late */
             {
-                register float sx asm("$f1") = *sinp;
+                float sx = *sinp;
                 register float cz asm("$f0") = cos_base[idx];
                 asm("" : "=f"(sx) : "0"(sx)); /* nudge: sin load before cos load */
                 u.turn_arm.dir.v.x = sx;
@@ -221,7 +225,7 @@ void platform_update(Actor *actor)
                     float dist, a;
                     Actor *att;
                     register float rider_rate asm("$f3"); /* nudge: rate is loaded into f3 after atan2f */
-                    register float cx asm("$f4"); /* nudge: centre x/z land in f4/f3 */
+                    float cx;
                     register float cz asm("$f3");
 
                     cp = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -240,10 +244,9 @@ void platform_update(Actor *actor)
                     a = atan2f(u.turn_arm.d.v.z, u.turn_arm.d.v.x);
                     {
                         register float cy asm("$f1"); /* nudge: c.y lands in f1 */
-                        register float dy asm("$f2"); /* nudge: d.y lands in f2 */
+                        float dy;
                         cy = u.turn_arm.c.v.y;
                         dy = u.turn_arm.d.v.y;
-                        asm("" : "=f"(dy) : "0"(dy), "f"(cy)); /* nudge: d.y's value waits for c.y */
                         asm("" : "=f"(cy) : "0"(cy)); /* nudge: the sum issues one slot later */
                         u.turn_arm.np.v.y = cy + dy;
                     }

@@ -1,4 +1,7 @@
-/* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the original's aim block rebuilds the scope_view base from s5 in each place it needs one, and writing the from position as an if/else, so the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump).
+/* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the original's
+ * aim block rebuilds the scope_view base from s5 in each place it needs one, and writing the from position as an
+ * if/else, so the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the
+ * jump).
  * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
  * draws
  * the scope model (372) on the reticle matrix moved to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's
@@ -61,16 +64,14 @@ void hud_scope_draw(void)
     RwV3d *to;
     /* nudge: the lamp's scope_view base is rebuilt into v1 as the original does */
     register ScopeView *sv3 asm("$3");
-    /* nudge: the work pointer lives in v0 inside the VU0 block, with no call in between */
-    register RwV3d *w asm("$2");
-    /* nudge: the two aim differences keep the original's float registers */
-    register float dz asm("$f2");
-    register float sz asm("$f5");
-    register float dx asm("$f1");
-    register float fz asm("$f2");
-    register float tx asm("$f3");
-    register float tz asm("$f0");
-    register float fx asm("$f1");
+    RwV3d *w;
+    float dz;
+    float sz;
+    float dx;
+    float fz;
+    float tx;
+    float tz;
+    float fx;
 
     if (scope_ready == 0) {
         hud_scope_models_draw();
@@ -164,14 +165,14 @@ void hud_scope_draw(void)
         forward_dot = to_target.v.x * forward.v.x + to_target.v.y * forward.v.y + to_target.v.z * forward.v.z;
         side_dot = to_target.v.x * side.v.x + to_target.v.y * side.v.y + to_target.v.z * side.v.z;
         {
-            register float limit asm("$f3") = 1.0f;
+            float limit = 1.0f;
 
             if (limit <= fabsf(forward_dot))
                 offset = 0.0f;
             else
                 offset = acosf(fabsf(forward_dot)) * 10.0f;
             {
-                register float one asm("$f0") = 1.0f;
+                float one = 1.0f;
 
                 if (one < offset)
                     offset = one;

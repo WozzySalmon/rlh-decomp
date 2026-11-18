@@ -1,4 +1,6 @@
-/* ammo_init 0x14bb20: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the 113..129 jump table, the type-127 colour pair addressed through ammo_last_tint, the pinned VU0 vector bases, and the shared velocity-z store give every word and address).
+/* ammo_init 0x14bb20: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the 113..129 jump table,
+ * the type-127 colour pair addressed through ammo_last_tint, the pinned VU0 vector bases, and the shared
+ * velocity-z store give every word and address).
  * Finishes a new projectile. Takes the holder's forward
  * axis (the attachment's, else the actor's), loads the type's defaults, sets
  * class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke
@@ -39,8 +41,8 @@ void ammo_init(Ammo *ammo)
     register float fx asm("$f1");  /* nudge: the original keeps the holder x in f1 */
     register float zvel asm("$f2");  /* nudge: the shared velocity-z store reads f2 */
     float vx, vy;
-    register int flag80 asm("$3");  /* nudge: the original flag-0x80 test lands in v1 */
-    register unsigned int flags asm("$6");       /* nudge: the original keeps the flags in a2 */
+    int flag80;
+    unsigned int flags;
     register unsigned int flags_copy asm("$4");  /* nudge: and the copy used by the no-velocity test in a0 */
 
     if (actor->attach) {
@@ -90,14 +92,14 @@ void ammo_init(Ammo *ammo)
         if (scope_view_active == 0) {
             float degrees, angle;
             int index;
-            register float *cos_base asm("$2");  /* nudge: the original keeps the cosine table base in v0 */
-            register float *sin_base asm("$3");  /* nudge: and the sine table base in v1 */
+            float *cos_base;
+            float *sin_base;
             register float sine, cosine;
             register float tmp asm("$f0");  /* nudge: the original reuses f0 for the vector words */
-            register float vx asm("$f0");  /* nudge: the aimed x product lands in f0 */
+            float vx;
             float tmp1;
-            register float *pa asm("$5");  /* nudge: the aimed block keeps the vector base in a1 */
-            register int flag8 asm("$2");  /* nudge: the original flag-8 test lands in v0 */
+            float *pa;
+            int flag8;
 
             flag8 = flags & 8;
             if (flag8) {
@@ -126,7 +128,6 @@ void ammo_init(Ammo *ammo)
             tmp1 = pa[1];
             fwd.y = tmp1;
             flags = r->flags;
-            asm volatile("" ::: "memory");  /* nudge: keep the flags reload before the exit branch */
             tmp = pa[2];
             zvel = cosine * tmp;
             fwd.z = tmp;
@@ -139,10 +140,10 @@ void ammo_init(Ammo *ammo)
         }
     } else {
         register int flag2 asm("$2");  /* nudge: the original flag-2 test lands in v0 */
-        register float *pa asm("$2");  /* nudge: the straight block keeps the vector base in v0 */
-        register float tx asm("$f1");  /* nudge: the original straight block keeps x in f1, y in f0 */
-        register float ty asm("$f0");
-        register float tz asm("$f3");
+        float *pa;
+        float tx;
+        float ty;
+        float tz;
         flag2 = flags_copy & 2;
         if (!(flag2) && r->type != 124) {
             pa = v;
