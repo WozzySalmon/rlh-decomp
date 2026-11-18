@@ -2192,3 +2192,4 @@ r1785	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	121	0	0		(unreac
 r1786	actor_joint_world_matrix	src/actor_joint_world_matrix.c	129	0	0		(retry from r1635: best.c (129 words), thirty-first round)
 r1787	actor_select_lights	src/actor_select_lights.c	105	0	0		(retry from r1475: best105.c (105 words), thirty-first round)
 r1788	scout_pod_create	src/scout_pod_create.c	41	0	0		(retry from r1777: novol.c (41 words), thirty-second round)
+r1789	npc_choose_step_aside	src/npc_choose_step_aside.c	114	0	0		(retry from r1482: best.c (114 words), thirty-first round)
