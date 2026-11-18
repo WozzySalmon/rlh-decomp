@@ -2267,3 +2267,4 @@ r1860	special_fx_update	src/special_fx_update.c	173	0	0		(unreached; retry from 
 r1861	pad_handle_state_change	src/pad_handle_state_change.c	17	0	0		(unreached; retry from r1714: 17 words in src, thirty-first round)
 r1862	boss5c_attack	src/boss5c_attack.c	35	0	0		(unreached; retry from r1852: 35 words in src, same length)
 r1863	level_world_load	src/level_world_load.c	95	0	0		(unreached; retry from r1749: 95 words in src, thirty-first round)
+r1864	boss_move_toward_target	src/boss_move_toward_target.c	119	0	0		(unreached; retry from r1775: 119 words in src, thirty-second round)
