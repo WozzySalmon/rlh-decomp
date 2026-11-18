@@ -2412,3 +2412,4 @@ r2005	sound_positional_falloff	src/sound_positional_falloff.c	632	0	0	yes	(repla
 r2006	boss5e_update	src/boss5e_update.c	86	0	0	yes	(replay-checked; retry from r1993: best.c 86 words)
 r2007	sparks_update	src/sparks_update.c	453	0	0	yes	(replay-checked; retry from r1996: best.c 453 words; the original saves no registers)
 r2008	sound_track_frame	src/sound_track_frame.c	134	0	0	yes	(replay-checked; retry from r1991: best.c 134 words, length right)
+r2009	collision_clip_polygon_band_alt	src/collision_clip_polygon_band_alt.c	368	0	0	yes	(replay-checked; retry from r1567: best.c 368 words, length right)
