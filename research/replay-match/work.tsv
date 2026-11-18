@@ -2246,3 +2246,4 @@ r1839	card_scan	src/card_scan.c	24	0	0		(unreached; retry from r1793: 24 words i
 r1840	broken_door_dent	src/broken_door_dent.c	332	0	0		(unreached; retry from r1823: 332 words in src, ours 2 words short)
 r1841	card_delete_save_dir	src/card_delete_save_dir.c	8	0	0		(unreached; retry from r1738: 8 words in src, same length)
 r1842	boss5c_attack	src/boss5c_attack.c	91	0	0		(unreached; retry from r1831: 91 words in src, same length, thirty-fourth round)
+r1843	hud_minigame_draw	src/hud_minigame_draw.c	5	0	0		(retry from r1761: best.c (5 words), thirty-second round)
