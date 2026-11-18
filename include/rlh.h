@@ -45,6 +45,12 @@
 #define OWN(address, declaration) extern __attribute__((section(".data"))) declaration
 #endif
 #define AT_ABS(address) __attribute__((section(".data")))
+/* AT_FN(address): where the original keeps a function the Ghidra export has no entry for (a callback the
+ * export folds into the range of the function before it). It expands to nothing in every build: the function
+ * is written in C in that function's file, right after it, and match_check.py compares it there as part of that
+ * range; the scripts read the address from the header (as AT) so other files' calls to it are checked:
+ *     void *model_first_atomic_cb(void *atomic, void **out) AT_FN(0x1c1dd8);   */
+#define AT_FN(address)
 
 typedef struct { float x, y, z; } RwV3d;   /* RenderWare's vector (verified) */
 
