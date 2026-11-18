@@ -18,33 +18,9 @@
 #define TICK 0.033333335f     /* 1/30 s (verified: 0x3d088889) */
 #define EPS 1e-6              /* a double (verified: 0x3eb0c6f7a0b5ed8d) */
 
-/* The fire's own record, actor + 0x168: the words fire.h's FIRE_ macros name, as offsets this file's base
- * pointer reaches. The original keeps that base (addiu sN,actor,360) and reads every field off it (verified). */
-typedef struct FireData {
-    char unknown_00[0x14];     /* +0x14 on: the fire's words (nothing here is used) */
-    int trigger_a;             /* +0x14 (actor +0x17c) FIRE_TRIGGER_A */
-    int trigger_b;             /* +0x18 FIRE_TRIGGER_B */
-    int trigger_c;             /* +0x1c FIRE_TRIGGER_C */
-    float alarm_radius;        /* +0x20 FIRE_ALARM_RADIUS */
-    float heat_radius;         /* +0x24 FIRE_HEAT_RADIUS */
-    int region;                /* +0x28 FIRE_REGION */
-    int burn_count;            /* +0x2c FIRE_BURN_COUNT */
-    int burn_value;            /* +0x30 FIRE_BURN_VALUE */
-    float lifetime;            /* +0x34 FIRE_LIFETIME */
-    int spline;                /* +0x38 FIRE_SPLINE */
-    float speed;               /* +0x3c FIRE_SPEED */
-    int class_mask;            /* +0x40 FIRE_CLASS_MASK */
-    float ramp_up;             /* +0x44 FIRE_RAMP_UP */
-    float duration;            /* +0x48 FIRE_DURATION */
-    float timer;               /* +0x4c FIRE_TIMER */
-    int flags;                 /* +0x50 FIRE_FLAGS */
-    float ramp;                /* +0x54 FIRE_RAMP */
-    float burn_time;           /* +0x58 FIRE_BURN_TIME */
-    char unknown_5c[0x04];     /* +0x5c padding (unused) */
-    RwV3d region_centre;       /* +0x60 FIRE_REGION_CENTRE */
-    char unknown_6c[0x04];     /* +0x6c the word between the centre and the radius (unused) */
-    float region_radius;       /* +0x70 FIRE_REGION_RADIUS */
-} FireData;
+/* The fire's fields come from fire.h's FIRE_ macros. d is the actor's data block; the macros
+ * reach it through the owning actor, and GCC reads the fields off d's base (verified: this file matches). */
+#define F(field) FIRE_##field(DATA_OWNER(Actor, d))
 
 /* the unit vector of t[0..2] on VU0, in place (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq; verified) */
 static __inline__ void vu0_normalize(float *t)
@@ -107,19 +83,19 @@ static __inline__ RwV3d *position_of(Actor *a)
 }
 
 /* The timed fire's end of life: the burn time runs down (or starts again at the duration when the fire was just lit) and the flags become 9 while any is left, else 0. */
-static __inline__ void fire_burn_down(FireData *d)
+static __inline__ void fire_burn_down(char *d)
 {
-    if ((double)d->duration > EPS) {
-        if (d->flags & 2)
-            d->burn_time = d->duration;
+    if ((double)F(DURATION) > EPS) {
+        if (F(FLAGS) & 2)
+            F(BURN_TIME) = F(DURATION);
         else
-            d->burn_time = d->burn_time - TICK;
-        if ((double)d->burn_time > EPS)
-            d->flags = 9;
+            F(BURN_TIME) = F(BURN_TIME) - TICK;
+        if ((double)F(BURN_TIME) > EPS)
+            F(FLAGS) = 9;
         else
-            d->flags = 0;
+            F(FLAGS) = 0;
     } else {
-        d->flags = 0;
+        F(FLAGS) = 0;
     }
 }
 
@@ -131,9 +107,9 @@ static __inline__ void copy_vec(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-/* Travel along the spline: one step of d->speed * TICK towards the spline point nearest the position, the new
+/* Travel along the spline: one step of the fire's speed times TICK towards the nearest spline point, the new
  * facing from the step, and the position moved along (verified). A file-local inline, so its vectors are temps. */
-static __inline__ void fire_travel(Actor *actor, FireData *d)
+static __inline__ void fire_travel(Actor *actor, char *d)
 {
     RwV3d pos, dir, ahead;
     float unit[4] __attribute__((aligned(16)));
@@ -158,7 +134,7 @@ static __inline__ void fire_travel(Actor *actor, FireData *d)
     } else {
         copy_vec(&dir, &actor->forward);
     }
-    step = d->speed * TICK;
+    step = F(SPEED) * TICK;
     unit[0] = step * dir.x;
     unit[1] = step * dir.y;
     unit[2] = step * dir.z;
@@ -167,7 +143,7 @@ static __inline__ void fire_travel(Actor *actor, FireData *d)
     ahead.z = pos.z + unit[2];
     dv = &dir;
     {
-        float r = path_spline_nearest(&pos, &ahead, d->spline, dv, 0.0f, d->ramp);
+        float r = path_spline_nearest(&pos, &ahead, F(SPLINE), dv, 0.0f, F(RAMP));
         float dx;
         float dy;
         float dz;
@@ -175,7 +151,7 @@ static __inline__ void fire_travel(Actor *actor, FireData *d)
         dy = dir.y;
         unit[0] = dx;
         up[1] = dy;
-        d->ramp = r;
+        F(RAMP) = r;
         dz = dir.z;
         up[2] = dz;
     }
@@ -193,38 +169,38 @@ static __inline__ void fire_travel(Actor *actor, FireData *d)
 
 void fire_update(Actor *actor)
 {
-    FireData *d = (FireData *)ACTOR_DATA(actor);
-    int was_burning = d->flags & 1;
+    char *d = ACTOR_DATA(actor);
+    int was_burning = F(FLAGS) & 1;
     Actor *other;
 
-    if (trigger_get(d->trigger_a) && trigger_get(d->trigger_b) && !trigger_get(d->trigger_c)) {
-        if (d->lifetime > 0.0f) {
+    if (trigger_get(F(TRIGGER_A)) && trigger_get(F(TRIGGER_B)) && !trigger_get(F(TRIGGER_C))) {
+        if (F(LIFETIME) > 0.0f) {
             if (!was_burning)
-                d->timer = d->lifetime;
+                F(TIMER) = F(LIFETIME);
             else
-                d->timer = d->timer - TICK;
-            if (d->timer > 0.0f)
-                d->flags = 3;
+                F(TIMER) = F(TIMER) - TICK;
+            if (F(TIMER) > 0.0f)
+                F(FLAGS) = 3;
             else
                 fire_burn_down(d);
         } else {
-            d->flags = 3;
+            F(FLAGS) = 3;
         }
-        if ((double)d->ramp_up > EPS) {
-            float t = d->burn_time + TICK;
+        if ((double)F(RAMP_UP) > EPS) {
+            float t = F(BURN_TIME) + TICK;
 
-            if (t < d->ramp_up && !(d->flags & 8)) {
-                d->flags |= 4;
-                d->burn_time = t;
+            if (t < F(RAMP_UP) && !(F(FLAGS) & 8)) {
+                F(FLAGS) |= 4;
+                F(BURN_TIME) = t;
             }
         }
     } else {
         fire_burn_down(d);
     }
 
-    if (d->flags & 1) {
+    if (F(FLAGS) & 1) {
         /* travel along the spline */
-        if (d->spline)
+        if (F(SPLINE))
             fire_travel(actor, d);
 
         {
@@ -234,13 +210,13 @@ void fire_update(Actor *actor)
         int message[3];
 
         /* alarm the creatures near it */
-        if (d->alarm_radius > 0.0f) {
+        if (F(ALARM_RADIUS) > 0.0f) {
             RwV3d *p = position_of(actor);
 
             copy_vec(&centre, p);
-            actor_query_init_ret(&query, (int)actor, &centre, d->alarm_radius, 0.0f);
+            actor_query_init_ret(&query, (int)actor, &centre, F(ALARM_RADIUS), 0.0f);
             actor_query_set_filter(&query, 4);
-            alarm = d->alarm_radius;
+            alarm = F(ALARM_RADIUS);
             {
                 Actor *near;
 
@@ -249,38 +225,38 @@ void fire_update(Actor *actor)
             }
         }
 
-        if (!(d->heat_radius > 0.0f)) {
-            if (d->region == 0)
+        if (!(F(HEAT_RADIUS) > 0.0f)) {
+            if (F(REGION) == 0)
                 return;
-            if (d->class_mask <= 0)
+            if (F(CLASS_MASK) <= 0)
                 return;
         }
 
         /* burn the actors in its radius or region */
-        if (d->region) {
-            copy_vec(&centre, &d->region_centre);
-            radius = d->region_radius;
+        if (F(REGION)) {
+            copy_vec(&centre, &F(REGION_CENTRE));
+            radius = F(REGION_RADIUS);
         } else {
             RwV3d *p = position_of(actor);
 
             copy_vec(&centre, p);
-            radius = d->heat_radius;
+            radius = F(HEAT_RADIUS);
         }
         actor_query_init_ret(&query, (int)actor, &centre, radius, 0.0f);
         actor_query_set_options(&query, 1);
         {
-            float strength = (float)d->burn_count;
+            float strength = (float)F(BURN_COUNT);
 
-            if (d->flags & 4)
-                strength = strength * (d->burn_time / d->ramp_up);
-            else if (d->flags & 8)
-                strength = strength * (d->burn_time / d->duration);
-            message[1] = d->burn_value;
+            if (F(FLAGS) & 4)
+                strength = strength * (F(BURN_TIME) / F(RAMP_UP));
+            else if (F(FLAGS) & 8)
+                strength = strength * (F(BURN_TIME) / F(DURATION));
+            message[1] = F(BURN_VALUE);
             message[2] = 0;
             message[0] = (int)(strength + 0.5f);
         }
         {
-            int mask = d->class_mask;
+            int mask = F(CLASS_MASK);
 
             actor_query_set_filter(&query, (mask & 8) ? ((mask & 7) | 0x80) : (mask & 7));
         }
@@ -293,8 +269,8 @@ void fire_update(Actor *actor)
             target.x = p->x;
             target.y = p->y;
             target.z = p->z;
-            if (d->region) {
-                hit = region_contains_point(other->height + other->height, &target, d->region);
+            if (F(REGION)) {
+                hit = region_contains_point(other->height + other->height, &target, F(REGION));
             } else {
                 float h = other->height;
 
@@ -310,13 +286,13 @@ void fire_update(Actor *actor)
             }
             if (hit) {
                 actor_send_message(other, actor, 10, (int)message, 0);
-                if (d->alarm_radius <= 0.0f)
+                if (F(ALARM_RADIUS) <= 0.0f)
                     actor_send_message(other, actor, 0x4d, (int)&radius, 0);
             }
         }
         }
     } else {
-        if (was_burning && d->lifetime != 0.0f)
+        if (was_burning && F(LIFETIME) != 0.0f)
             actor_delete(actor);
     }
 }

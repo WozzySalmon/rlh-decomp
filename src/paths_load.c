@@ -9,9 +9,9 @@
 #include "path.h"
 #include "level_data.h"
 
+/* Only the count is read as a field here; the offsets after it are reached as raw words. */
 typedef struct PathOffsetTable {
     unsigned int count;
-    int entry[1];
 } PathOffsetTable;
 
 OWN(0x41058c, PathOffsetTable *path_table_0);   /* verified: only paths_load uses it */

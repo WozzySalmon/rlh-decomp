@@ -11,6 +11,8 @@
 
 typedef struct PadPortWide { char unknown_00[0x108]; long pressed; } PadPortWide;   /* port 0's +0x108 word read as 64 bits (verified: ld) */
 typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
+/* Call hud_lerp_colour through this cast, with the float in fourth place: the declared prototype puts
+ * the float first, and eight words differ (mov.s $f12 lands before the integer argument moves). */
 typedef void (*LerpColourFn)(unsigned char *from, unsigned char *to, int object, float amount, int pulse, int update_sprite, unsigned char *out);
 #define lerp_colour(amount, from, to, object, pulse, update, out) ((LerpColourFn)hud_lerp_colour)(from, to, object, amount, pulse, update, out)
 
