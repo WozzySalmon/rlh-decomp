@@ -1,4 +1,6 @@
-/* sound_handle_lip_data 0x1605e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the lookup is this file's own inline with a v = 0 of its own in each failure path and the voice taken only when active, and sound_voices is OWN).
+/* sound_handle_lip_data 0x1605e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the lookup is
+ * this file's own inline with a v = 0 of its own in each failure path and the voice taken only when active, and
+ * sound_voices is OWN).
  * Marks the handle's voice as wanting lip data (flag 0x80), unless it is in state
  * 6.
  *

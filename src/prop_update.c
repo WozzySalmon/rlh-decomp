@@ -1,4 +1,6 @@
-/* prop_update 0x12cda8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the six matrix-row copies are a file-local inline handed each destination field's address directly: a pointer variable instead lets the scheduler hoist one row's loads past another row's stores).
+/* prop_update 0x12cda8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the six matrix-row
+ * copies are a file-local inline handed each destination field's address directly: a pointer variable instead lets
+ * the scheduler hoist one row's loads past another row's stores).
  * One update of a prop: its on/off clip states, a swap
  * of model, travel along a camera spline, a turn in progress, and its beam. */
 #include "gameplay.h"

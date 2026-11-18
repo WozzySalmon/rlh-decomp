@@ -1,4 +1,6 @@
-/* actor_grid_cell 0x195b40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, both clamps are the original's shapes: x as an if on x >= 0 whose else is the x = 0 arm (so the branch goes over the clamp), z as one nested conditional expression, and the two shifts in place).
+/* actor_grid_cell 0x195b40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, both clamps are the
+ * original's shapes: x as an if on x >= 0 whose else is the x = 0 arm (so the branch goes over the clamp), z as
+ * one nested conditional expression, and the two shifts in place).
  * The grid cell of a position: integer x and z
  * relative to the origin, clamped to the grid's limits, in 4-unit cells
  * 32 to a row. */

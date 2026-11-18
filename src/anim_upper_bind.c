@@ -1,4 +1,7 @@
-/* anim_upper_bind 0x19b250: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the header's anim_upper_link is written out in the file, since the original has no call: the parent store goes through a pointer (so rec->upper is loaded again), then live->matrices and live->node_info are read before upper->start_index, and upper->matrices is stored before upper->node_info).
+/* anim_upper_bind 0x19b250: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the header's
+ * anim_upper_link is written out in the file, since the original has no call: the parent store goes through a
+ * pointer (so rec->upper is loaded again), then live->matrices and live->node_info are read before
+ * upper->start_index, and upper->matrices is stored before upper->node_info).
  * Binds the upper clip (+0x50) to the model's live hierarchy (and to the upper copy when
  * mode bit 0x10), attaches it to the skin and sets upper_playing; stays 0 when the clip or hierarchy is missing.
  */

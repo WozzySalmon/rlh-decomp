@@ -1,4 +1,5 @@
-/* sound_actor_update 0x12b468: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the slots pointer local, two index locals and the clamp's last local give the original's registers, addu order and clamp).
+/* sound_actor_update 0x12b468: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the slots
+ * pointer local, two index locals and the clamp's last local give the original's registers, addu order and clamp).
  * Starts and stops a sound actor's sound as
  * sound_actor_active says, and repeats it after a random delay, choosing
  * among its slots (sequentially, or at random for repeat mode 2 or more

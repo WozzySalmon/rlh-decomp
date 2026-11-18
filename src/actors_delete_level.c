@@ -1,4 +1,6 @@
-/* actors_delete_level 0x18bed8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the guarded do/while, a pool local reloaded each pass before the cursor increment, and an empty asm keeping that reload above the cursor store, which fills both branch-likely delay slots with addiu a0,v1,4).
+/* actors_delete_level 0x18bed8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the guarded
+ * do/while, a pool local reloaded each pass before the cursor increment, and an empty asm keeping that reload
+ * above the cursor store, which fills both branch-likely delay slots with addiu a0,v1,4).
  * On a level change deletes every actor with no health left (health <= 0) unless
  * flags 0x1000001 mark it kept (inferred meaning, verified code). */
 #include "actor.h"

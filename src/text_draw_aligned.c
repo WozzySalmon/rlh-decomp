@@ -1,4 +1,7 @@
-/* text_draw_aligned 0x1b1d60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the pen is read once at the loop's entry and carried in s0, the loop's test reads text_pen_x again into its own local so its sign extension takes v0, and an empty memory asm before the loop keeps the switch arms' stored pen out of that first read).
+/* text_draw_aligned 0x1b1d60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the pen is
+ * read once at the loop's entry and carried in s0, the loop's test reads text_pen_x again into its own local so
+ * its sign extension takes v0, and an empty memory asm before the loop keeps the switch arms' stored pen out of
+ * that first read).
  *
  * Draws one line of text: the advance per character is the font's line height - 5; the pen x is first moved by the mode (0 as it is, 1 ending at the
  * pen, 2 centred on it, 3 at the clip's left, 4 centred in the clip, 5 ending at the clip's right); then each character is drawn with

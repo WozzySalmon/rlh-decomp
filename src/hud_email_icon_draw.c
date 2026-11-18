@@ -1,4 +1,6 @@
-/* hud_email_icon_draw 0x173d08: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since hud_armour_colour is AT_ABS so its address is built into one register (lui/addiu), the dead colour copy is an inlined memcpy (lwl/lwr + swl/swr, the 112-byte frame) and the icon is model_records[342].clump).
+/* hud_email_icon_draw 0x173d08: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * hud_armour_colour is AT_ABS so its address is built into one register (lui/addiu), the dead colour copy is an
+ * inlined memcpy (lwl/lwr + swl/swr, the 112-byte frame) and the icon is model_records[342].clump).
  * Draws the email icon (model 342) at height
  * `y` on the HUD (verified from the disassembly; role from the port's notes).
  * The original also copies hud_armour_colour into a local it never reads (lwl/lwr + swl/swr, which give its

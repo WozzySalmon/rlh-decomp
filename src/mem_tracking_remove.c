@@ -1,4 +1,6 @@
-/* mem_tracking_remove 0x1bb758: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the tracking record's pointer field is stored through a void * view: read as the header's unsigned int it shares an alias set with the mem_state loads, and the scheduler then put it in front of the size load).
+/* mem_tracking_remove 0x1bb758: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * tracking record's pointer field is stored through a void * view: read as the header's unsigned int it shares an
+ * alias set with the mem_state loads, and the scheduler then put it in front of the size load).
  * Clears a pointer's tracking record and takes its size off the totals; returns its
  * layer, 13 if it was not tracked. */
 #include "mem.h"

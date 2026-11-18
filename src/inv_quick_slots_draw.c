@@ -1,4 +1,7 @@
-/* inv_quick_slots_draw 0x16b338: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since dy is pinned to its own register $20 and a two-step no-op asm that writes $20 is ready one clock after $20's save, so it fills the seventh clock's free slot and pushes the array address's lui into the eighth, beside the save of $16).
+/* inv_quick_slots_draw 0x16b338: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since dy is
+ * pinned to its own register $20 and a two-step no-op asm that writes $20 is ready one clock after $20's save, so
+ * it fills the seventh clock's free slot and pushes the array address's lui into the eighth, beside the save of
+ * $16).
  * The weapons page's quick slots: the label of each empty slot (scale 1.2, at x 200 and y 172, 148, 124), the
  * quick-slot model (414), then the page's labels: the first dim, the rest bright (verified). */
 #include "ui_draw.h"

@@ -1,4 +1,8 @@
-/* player_chase_run 0x194d10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the matrix rows use player_weapon_attach's inline copy helper, the nine vector stores and the step words are in the statement order whose float registers come out as the original's, &up goes through a pointer (so up.y stores as 4(v1)), the steering body sits in one if so both exits share the epilogue's return 1, y and z are stored through &actor->pos and x off the actor, and a volatile read keeps the original's dir.z reload).
+/* player_chase_run 0x194d10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the matrix
+ * rows use player_weapon_attach's inline copy helper, the nine vector stores and the step words are in the
+ * statement order whose float registers come out as the original's, &up goes through a pointer (so up.y stores as
+ * 4(v1)), the steering body sits in one if so both exits share the epilogue's return 1, y and z are stored through
+ * &actor->pos and x off the actor, and a volatile read keeps the original's dir.z reload).
  * Runs the player along a spline camera's stick
  * frame: faces him along it (flat), then, when steering is on, steps him
  * sideways by the stick (or the pad's left / right) and turns him. */

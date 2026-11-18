@@ -1,4 +1,7 @@
-/* collision_box_walls 0x1a5d60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the four tied empty asms on the z product and its store were only propping up the schedule: with the product in its own local and no asm, the quad, the corner block and the a1 copy all fall into the original's order, and the pins on hx, hzz, rz, ry and the right-arm az/ay came out with no word changed).
+/* collision_box_walls 0x1a5d60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the four
+ * tied empty asms on the z product and its store were only propping up the schedule: with the product in its own
+ * local and no asm, the quad, the corner block and the a1 copy all fall into the original's order, and the pins on
+ * hx, hzz, rz, ry and the right-arm az/ay came out with no word changed).
  * Places the body from its frame, then adds the walls of its box: half lengths
  * box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6
  * makes it a single wall along the other axis; both under makes none; otherwise four segments round the corners

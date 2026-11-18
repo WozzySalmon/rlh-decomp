@@ -1,4 +1,6 @@
-/* item_init 0x127508: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the data block and the record box are reached through separate views, the box corners keep the original's two float registers, the third extent's two-arm store gives bc1tl, and the state stays in v0).
+/* item_init 0x127508: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the data block and
+ * the record box are reached through separate views, the box corners keep the original's two float registers, the
+ * third extent's two-arm store gives bc1tl, and the state stays in v0).
  * An item starts up: its model is put on, its pickup size is the largest of
  * the model group's three extents, and its state is 2. */
 #include "item.h"

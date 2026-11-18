@@ -1,4 +1,6 @@
-/* screen43_input 0x17abe0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the digit choice is a nested ?: chain, which puts the joins at the value's use so reorg annuls the second test (optimize_skip), and actor_send_message is called through a void cast, which frees v0 for the solved store).
+/* screen43_input 0x17abe0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the digit choice is a
+ * nested ?: chain, which puts the joins at the value's use so reorg annuls the second test (optimize_skip), and
+ * actor_send_message is called through a void cast, which frees v0 for the solved store).
  * The keypad's input. While the check timer runs it counts down 1/30 a
  * update and, at 0, judges the entered code (right: tells the actor message 105 and closes;
  * wrong: clears it, buzzes 346). Otherwise Triangle (0x800) closes, a pad bit 0x10, 0x20, 0x80 or

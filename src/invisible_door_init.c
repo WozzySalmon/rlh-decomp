@@ -1,4 +1,6 @@
-/* invisible_door_init 0x12d9c0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the field_110 store is written as a pointer store (the original's alias set: as an int store it heads the body stores' chain and is scheduled above the centre stores) and the centre stores are written 0, 0.1, 0).
+/* invisible_door_init 0x12d9c0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the field_110
+ * store is written as a pointer store (the original's alias set: as an int store it heads the body stores' chain
+ * and is scheduled above the centre stores) and the centre stores are written 0, 0.1, 0).
  * Invisible door init (verified: disassembly; roles inferred). Sets the output trigger (data +0x1c) to whether
  * the door starts open (state 2), sizes the panel, and gives the actor a collision body of its own box: a size of
  * x = data +0x2c by height = data +0x30, a centre at the origin in x and z (0.1 in y), the body's callbacks

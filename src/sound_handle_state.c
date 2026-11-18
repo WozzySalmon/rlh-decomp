@@ -1,4 +1,6 @@
-/* sound_handle_state 0x160a60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the header's inline is written out in the file with the result in its own variable, leaving the voice pointer in v1 and the result in a1).
+/* sound_handle_state 0x160a60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the header's
+ * inline is written out in the file with the result in its own variable, leaving the voice pointer in v1 and the
+ * result in a1).
  * The state of the handle's voice, or -1 when the handle is not valid.
  * -4 if sound is off. The lookup is sound.h's sound_voice_of_handle written out in the file, with its result in
  * its own variable: the header's one-expression return makes cc1 coalesce the voice pointer with the result,

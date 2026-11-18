@@ -1,4 +1,5 @@
-/* actor_slide_step 0x198800: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the velocity update is a file-local inline taking two vector pointers, which keeps the original's product reload of d.z).
+/* actor_slide_step 0x198800: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the velocity
+ * update is a file-local inline taking two vector pointers, which keeps the original's product reload of d.z).
  * Adds a step along the actor's negated right axis (the path point's first row, when
  * attached) to its per-update velocity (+0xf0). */
 #include "npc.h"

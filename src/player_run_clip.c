@@ -1,4 +1,6 @@
-/* player_run_clip 0x138ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the weapon is read through the player data base (+0x168) and the returned clip is pinned to $2, which keeps the call's result in v1 as the original has it and lets the 0x2a return fill the branch's delay slot).
+/* player_run_clip 0x138ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the weapon is
+ * read through the player data base (+0x168) and the returned clip is pinned to $2, which keeps the call's result
+ * in v1 as the original has it and lets the 0x2a return fill the branch's delay slot).
  * The run clip: 0x2a, or 0x35 holding a weapon
  * whose raised flag is set. */
 #include "player.h"

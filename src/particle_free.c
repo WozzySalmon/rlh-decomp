@@ -1,4 +1,6 @@
-/* particle_free 0x17e1c0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since particle_live is the file's own gp-relative float and the free-list head is stored through a struct Particle ** view, whose alias set puts the particle clear, the next store and the head store in the original's order).
+/* particle_free 0x17e1c0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since particle_live is
+ * the file's own gp-relative float and the free-list head is stored through a struct Particle ** view, whose alias
+ * set puts the particle clear, the next store and the head store in the original's order).
  * Unlinks a particle from its instance's list and puts it on the free list; the live count
  * (a float) drops by 1 (verified). */
 #include "effect.h"

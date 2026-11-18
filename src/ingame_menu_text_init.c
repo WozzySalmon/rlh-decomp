@@ -1,4 +1,5 @@
-/* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 240 words differ, ours 264 words, original 264; store order of the 146-store block and the registers building the table bases still differ).
+/* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 240 words differ, ours 264 words, original
+ * 264; store order of the 146-store block and the registers building the table bases still differ).
  * Fills the in-game menu pages' label lists (12-byte records: a string, then the pen's x and y as words) for the
  * quick slots (0x2ef040), the tab bar (0x2ef118) and the pages from the automap's (0x2ef1f0) on: automap, combine,
  * items, weapons, goals, journal, 18 records each, every list ended by a record with no text (verified: the stores

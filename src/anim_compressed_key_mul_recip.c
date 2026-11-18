@@ -1,4 +1,6 @@
-/* anim_compressed_key_mul_recip 0x1d2770: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the decode's empty asm also takes z, which delays it one slot, so the 1/1024 constant's li.s takes its original slot).
+/* anim_compressed_key_mul_recip 0x1d2770: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * the decode's empty asm also takes z, which delays it one slot, so the 1/1024 constant's li.s takes its original
+ * slot).
  * The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions
  * normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's
  * RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds

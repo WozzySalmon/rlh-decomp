@@ -1,4 +1,5 @@
-/* card_settings_load 0x1afef0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the vibration word stored through a pointer view, so the two pad stores keep the source order).
+/* card_settings_load 0x1afef0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the vibration word
+ * stored through a pointer view, so the two pad stores keep the source order).
  *
  * Applies the settings record of save number `index` (0..7) in the card object (CardSettings at card +0xc10 + index * 0x28, copied to the stack first)
  * to the live game: display brightness, sound output mode, master volume (volume / 10), the pad's control-scheme byte and vibration word,

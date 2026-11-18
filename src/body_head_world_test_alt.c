@@ -1,4 +1,7 @@
-/* body_head_world_test_alt 0x1a7140: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the head block is body_head_world_test's own: x, y and z go through dx, dy and dz locals with the frame's x read straight off b->frame, which puts the joint's x, y and z in f8, f7 and f6 and keeps the offset squares and stores in the original's order).
+/* body_head_world_test_alt 0x1a7140: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * head block is body_head_world_test's own: x, y and z go through dx, dy and dz locals with the frame's x read
+ * straight off b->frame, which puts the joint's x, y and z in f8, f7 and f6 and keeps the offset squares and
+ * stores in the original's order).
  *
  * Debug twin of body_head_world_test: takes the head joint's (node 1001) world position, the offset from the body frame's position scaled to length 0.1 (vu0_sqrt), and draws a white sphere of radius 0.15 at joint + offset (debug_draw_sphere_white) instead of testing (verified: the words). */
 #include "collision.h"

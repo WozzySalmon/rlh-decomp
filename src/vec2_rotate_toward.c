@@ -1,4 +1,7 @@
-/* vec2_rotate_toward 0x1e1fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the VU0 buffer goes through a plain pointer local (not an empty asm pin, which let a.y's store schedule above the max_angle copy) and the last block fills perp after the ca products, with c loaded before s and no register pins: that put every product and sum in the original's register and order).
+/* vec2_rotate_toward 0x1e1fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the VU0
+ * buffer goes through a plain pointer local (not an empty asm pin, which let a.y's store schedule above the
+ * max_angle copy) and the last block fills perp after the ca products, with c loaded before s and no register
+ * pins: that put every product and sum in the original's register and order).
  * Turns v about y toward the direction of target (both flattened to xz and normalised
  * on VU0) by at most max_angle; returns the signed angle turned. When the target's flat direction lies within
  * max_angle of v's, v takes that direction and the result is the angle times the sign; else v is turned by

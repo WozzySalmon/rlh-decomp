@@ -1,4 +1,6 @@
-/* spline_walker_init 0x1d73b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, its count and flags reads go through w->spline after each store, and the target copy is written through a pointer so its stores use one address and the radius2 multiply reloads w->radius).
+/* spline_walker_init 0x1d73b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, its count and
+ * flags reads go through w->spline after each store, and the target copy is written through a pointer so its
+ * stores use one address and the radius2 multiply reloads w->radius).
  * Sets a walker on a spline at parameter `from`, with a target point and radius to
  * find. */
 #include "spline.h"

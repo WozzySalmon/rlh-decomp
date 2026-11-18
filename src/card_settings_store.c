@@ -1,4 +1,5 @@
-/* card_settings_store 0x1afff8: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 39 words, original 39; two
+/* card_settings_store 0x1afff8: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 39 words, original 39;
+ * two
  * scheduler swaps are left: ours stores the sound_mode word at +0x54 with the screen05_toggle load pair at +0x58 and
  * +0x5c, where the original loads the pair at +0x54 and +0x58 and stores the word at +0x5c; and ours loads
  * player_arm_toggle at +0x64 and +0x68 before the word_18 store at +0x6c, where the original stores word_18 at +0x64

@@ -1,4 +1,7 @@
-/* atomic_apply_world_lights 0x1521a0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since pinning the flags mask to $3 gives the original's lw v1/li v0,3/andi v1,v1,3/bne v1,v0, summing in $f1 with the scale and 1/scale in $f12 gives the rest, keeping the sqrt.s volatile holds the 0.0 test below it in $f0, and a do/while (0) around the compute arm 8-aligns the apply label (the original's nop before it)).
+/* atomic_apply_world_lights 0x1521a0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since
+ * pinning the flags mask to $3 gives the original's lw v1/li v0,3/andi v1,v1,3/bne v1,v0, summing in $f1 with the
+ * scale and 1/scale in $f12 gives the rest, keeping the sqrt.s volatile holds the 0.0 test below it in $f0, and a
+ * do/while (0) around the compute arm 8-aligns the apply label (the original's nop before it)).
  * Unless lighting is turned off, finds the atomic's world scale (the length of
  * its inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere. */
 #include "model_instance.h"

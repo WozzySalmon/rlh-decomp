@@ -1,4 +1,6 @@
-/* memcard_ascii_to_sjis 0x1597e8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the table address is in a local with an empty asm after it, which keeps the post-reload scheduler from hoisting c - bias above the table's lui).
+/* memcard_ascii_to_sjis 0x1597e8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the table
+ * address is in a local with an empty asm after it, which keeps the post-reload scheduler from hoisting c - bias
+ * above the table's lui).
  * Maps one ASCII character to its Shift-JIS full-width code, 0 when it has none (verified: disassembly). The
  * punctuation groups (0x20-0x2f, 0x3a-0x40, 0x5b-0x60, 0x7b-0x7e) are looked up in memcard_sjis_symbols by their
  * running index; digits, upper and lower case are a range base plus the offset in the group (memcard_sjis_ranges).

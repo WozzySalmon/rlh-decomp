@@ -1,4 +1,6 @@
-/* body_update_bounds 0x1a7700: byte for byte the original's (match_check.py: MATCH, 2026-11-17, its matrix transform is body_place_from_matrix's file-local inline vector helpers (scale, add, copy, v3_xform) on pointers, with the five scratch vectors in this frame).
+/* body_update_bounds 0x1a7700: byte for byte the original's (match_check.py: MATCH, 2026-11-17, its matrix
+ * transform is body_place_from_matrix's file-local inline vector helpers (scale, add, copy, v3_xform) on pointers,
+ * with the five scratch vectors in this frame).
  * The body's offset (+0xf0) is its local offset (+0xa0) turned by its frame's axes;
  * its position (+0xc0) is the actor's position (the attachment's when attached) plus that (verified arithmetic).
  */

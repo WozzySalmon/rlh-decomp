@@ -1,4 +1,6 @@
-/* shadow_camera_set_origin 0x153660: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the frame/pointer copy nudges put addiu a0,s0,16 and addiu a1,s0,64 in the original order with the camera reload after both).
+/* shadow_camera_set_origin 0x153660: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * frame/pointer copy nudges put addiu a0,s0,16 and addiu a1,s0,64 in the original order with the camera reload
+ * after both).
  * Places the shadow camera's frame at `point`, then moves it back along its at
  * axis by half the camera's far plane. */
 #include "shadow.h"

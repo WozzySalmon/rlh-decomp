@@ -1,4 +1,7 @@
-/* player_aim_input 0x13e2a8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since r1003's two-word gap: pin the turn call's first argument to $4 before the state store, anchor the state constant below the dodge-timer store with an empty asm reading it, and hold the state store behind that argument with a second empty asm).
+/* player_aim_input 0x13e2a8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since r1003's
+ * two-word gap: pin the turn call's first argument to $4 before the state store, anchor the state constant below
+ * the dodge-timer store with an empty asm reading it, and hold the state store behind that argument with a second
+ * empty asm).
  * The player's aiming state each update: keeps or drops the lock target, moves toward
  * it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the
  * upper-body machine. */

@@ -1,4 +1,5 @@
-/* world_segment_hit_test 0x1b70b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since both endpoints
+/* world_segment_hit_test 0x1b70b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since both
+ * endpoints
  * are copied through one 12-byte temporary).
  * Traces the segment from -> to through a
  * RenderWare world, keeping the nearest hit (world_segment_hit_cb) in *hit;

@@ -1,4 +1,6 @@
-/* debug_draw_sphere 0x1ab250: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since file-local static __inline__ helpers for the colour bytes and the uv pair put those stores in the original's scheduler order).
+/* debug_draw_sphere 0x1ab250: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since file-local
+ * static __inline__ helpers for the colour bytes and the uv pair put those stores in the original's scheduler
+ * order).
  * The debug view's wireframe sphere (the port's note; debug_draw_sphere_white passes white): 12 latitude rings of 16 vertices each, the ring at angle
  * (lat * 500 / 12 - 230) of the 2048-step turn, vertex positions centre + radius * (cos(lat) * cos(seg), sin(lat), cos(lat) * sin(seg)) with seg = 128 steps
  * apart; each vertex is coloured (debug_line_vertex_set: the red, green, blue bytes, alpha 255, uv 0). Edges: each vertex to the next one round its ring, and

@@ -1,4 +1,6 @@
-/* platform_contact 0x1ceda8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the original frame and schedule come from field-wise copies of the dead last positions and push result, an x-then-z matrix row inline, an address local for the depth out argument, and a 32-bit spelling of the fifth call argument).
+/* platform_contact 0x1ceda8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the original frame
+ * and schedule come from field-wise copies of the dead last positions and push result, an x-then-z matrix row
+ * inline, an address local for the depth out argument, and a 32-bit spelling of the fifth call argument).
  * The platform's contact hook for `rider`, an
  * actor touching it. While the platform travels, platform_keep_inside
  * decides where the rider goes and the rider is moved there. While it is

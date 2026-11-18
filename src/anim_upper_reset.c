@@ -1,4 +1,5 @@
-/* anim_upper_reset 0x19b5c8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since anim_upper_link is written out
+/* anim_upper_reset 0x19b5c8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since
+ * anim_upper_link is written out
  * with the parent store through a byte pointer, so rec->upper is loaded again).
  * anim_hierarchy_reset, skipped while the lower mode has bit 0x20 (crossfade bind). */
 #include "anim_hierarchy.h"

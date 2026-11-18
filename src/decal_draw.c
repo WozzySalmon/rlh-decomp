@@ -1,4 +1,7 @@
-/* decal_draw 0x1de6d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the second 128-bit word's halves were written as chains of empty asm nodes (one on the high mask, two on each half) and its tag materialised before the shift, which gives the original's order for the two loads and three constants, with the pins putting them in its registers).
+/* decal_draw 0x1de6d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the second 128-bit
+ * word's halves were written as chains of empty asm nodes (one on the high mask, two on each half) and its tag
+ * materialised before the shift, which gives the original's order for the two loads and three constants, with the
+ * pins putting them in its registers).
  * Draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
  * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of
  * them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's

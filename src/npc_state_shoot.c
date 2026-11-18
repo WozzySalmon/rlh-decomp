@@ -1,4 +1,6 @@
-/* npc_state_shoot 0x1343c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the row copy in a3, the repeated scratch store and the pre-block vector stores were the last three differences; the prototype must be void).
+/* npc_state_shoot 0x1343c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the row copy in a3,
+ * the repeated scratch store and the pre-block vector stores were the last three differences; the prototype must
+ * be void).
  * An armed character's shooting state. Turns to
  * its target (dropping it, back to NPC_STATE_IDLE, when it is gone or hidden). Once turned: if the gun is
  * out of rounds (or its magazine used up) or the shot is not ready it plays the armed clip and goes to

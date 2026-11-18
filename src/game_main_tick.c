@@ -1,4 +1,5 @@
-/* game_main_tick 0x1adec8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the error test is a goto chain
+/* game_main_tick 0x1adec8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the error test
+ * is a goto chain
  * with ok set after the call, the range test in a local in_range and ok = ok && in_range give the original's
  * li v1,1 / beq / sltiu / movz, and clearing screenshot_requested before the capture puts its store in the
  * call's delay slot).

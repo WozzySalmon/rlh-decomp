@@ -1,4 +1,6 @@
-/* model_instance_bounds 0x1c1b80: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the box size and centre stores moved into a file-local inline helper called with the destination addresses at the call (not through pointer locals), which gives the original's load order, reload and 0.5f register).
+/* model_instance_bounds 0x1c1b80: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the box size
+ * and centre stores moved into a file-local inline helper called with the destination addresses at the call (not
+ * through pointer locals), which gives the original's load order, reload and 0.5f register).
  * Sets up an actor's model instance from the clump it was given (actor_build_model_instance passes
  * &actor->field_110 as `out`): measures the box of the clump's helper atomics (model_box_from_atomics) and, when
  * there is one, writes its size (sup - inf) to out +0x30 and its centre ((sup + inf) / 2) to out +0x10; adds the

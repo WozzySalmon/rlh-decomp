@@ -1,4 +1,6 @@
-/* model_group_measure 0x1be888: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the centre turn loads row one into locals and writes row three and its sums in x, y, z order, which fixes the second block's registers and final store order).
+/* model_group_measure 0x1be888: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the centre turn
+ * loads row one into locals and writes row three and its sums in x, y, z order, which fixes the second block's
+ * registers and final store order).
  * Measures a model group's box (inferred from the words). Takes the box of the clump's helper atomics, or failing
  * that the bounds chunk of the stream (returns if neither), scales it by `scale` when that is above 1e-6, then
  * stores the record's size (sup - inf, then its absolute values) and centre ((sup + inf) / 2), each turned by the

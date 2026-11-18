@@ -1,4 +1,6 @@
-/* hud_armor_draw 0x173ae8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, hud_armour_colour is AT_ABS so its address is built once into one register and reused, the calls take (from, to, amount, ...) through a local cast, and the four colour words are pinned to v0, v1, a0, a1 with a memory barrier after their stores).
+/* hud_armor_draw 0x173ae8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, hud_armour_colour is
+ * AT_ABS so its address is built once into one register and reused, the calls take (from, to, amount, ...) through
+ * a local cast, and the four colour words are pinned to v0, v1, a0, a1 with a memory barrier after their stores).
  * Draws the armour bar at height `y`: one segment
  * (model 369) per two armour charges, coloured by the charges over ten, or
  * fading to the armour flash colour while player_last_ammo is set (verified

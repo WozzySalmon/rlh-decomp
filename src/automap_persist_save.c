@@ -1,4 +1,8 @@
-/* automap_persist_save 0x168670: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since gcse's PRE creates the reaching registers of the loop-invariant address computations in expression-hash bucket order, and a second, redundant computation of buffer + body_start in the outer loop body makes the body pointer one of them (bucket 25, between &state_word and &vertex_word), which is the original's 60(sp) slot; 57 unused declared locals give the bucket).
+/* automap_persist_save 0x168670: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since gcse's PRE
+ * creates the reaching registers of the loop-invariant address computations in expression-hash bucket order, and a
+ * second, redundant computation of buffer + body_start in the outer loop body makes the body pointer one of them
+ * (bucket 25, between &state_word and &vertex_word), which is the original's 60(sp) slot; 57 unused declared
+ * locals give the bucket).
  * Writes every state's per-floor records into
  * `buffer`: a header (checksum, total length), the state count, then for
  * each state its floor count and for each floor the state, vertex count,

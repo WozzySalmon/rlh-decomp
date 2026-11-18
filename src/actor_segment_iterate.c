@@ -1,4 +1,7 @@
-/* actor_segment_iterate 0x197a58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the inlined box helpers read each component into a local before storing (keeping the original's load/multiply/store schedule and its dead first half-vector stores), and an empty asm clobber of v0 makes the grid_next path reload query->current as the original's bnel does).
+/* actor_segment_iterate 0x197a58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the inlined box
+ * helpers read each component into a local before storing (keeping the original's load/multiply/store schedule and
+ * its dead first half-vector stores), and an empty asm clobber of v0 makes the grid_next path reload
+ * query->current as the original's bnel does).
  * The next actor along a segment search: the zone actor first (once), then the
  * actors of the grid cells around the segment's bounding sphere (radius + 4 after the first call), each kept when
  * actor_segment_test accepts it. Returns 0 when done. */

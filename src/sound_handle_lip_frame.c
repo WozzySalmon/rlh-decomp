@@ -1,4 +1,6 @@
-/* sound_handle_lip_frame 0x160678: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the lookup is this file's own inline with a v = 0 of its own in each failure path, the voice taken only when active, and the success as the if arm before one shared return -3; sound_voices is OWN).
+/* sound_handle_lip_frame 0x160678: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the lookup is
+ * this file's own inline with a v = 0 of its own in each failure path, the voice taken only when active, and the
+ * success as the if arm before one shared return -3; sound_voices is OWN).
  * Marks the handle's voice as wanting a lip frame (flag 0x100), only while it is
  * in state 6.
  *

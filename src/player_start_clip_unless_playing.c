@@ -1,4 +1,6 @@
-/* player_start_clip_unless_playing 0x137568: byte for byte the original's (match_check.py: MATCH, 2026-11-16, an int function may tail-call a void callee when the call is not through a cast; a goto to an empty label after it keeps the original's separate jr ra block).
+/* player_start_clip_unless_playing 0x137568: byte for byte the original's (match_check.py: MATCH, 2026-11-16, an
+ * int function may tail-call a void callee when the call is not through a cast; a goto to an empty label after it
+ * keeps the original's separate jr ra block).
  * Starts `clip` on the player
  * unless it is already playing (the upper channel for the clips 0x110 to
  * 0x12c, the lower for the rest). */

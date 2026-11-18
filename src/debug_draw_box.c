@@ -1,4 +1,7 @@
-/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 183 words differ, ours 216 words, original 216; the box loop's whole block is scheduled otherwise: its integer registers are ours (vertex base in $13, &unit in $22, i in $24, off in $15) and one callee-saved register more than the original, so nine registers are saved where the original saves eight).
+/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 183 words differ, ours 216 words, original 216;
+ * the box loop's whole block is scheduled otherwise: its integer registers are ours (vertex base in $13, &unit in
+ * $22, i in $24, off in $15) and one callee-saved register more than the original, so nine registers are saved
+ * where the original saves eight).
  * The vertices and indices are written through an advancing pointer (Im3DVertex is 0x24 bytes, so each pass writes
  * the vertex pair ending at its t1 pointer, at t1 - 0x24 and t1) and the two corners the sign tables address are
  * reached as `base + off` with a byte offset that steps 72 a pass, as the original adds a strength-reduced offset

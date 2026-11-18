@@ -1,4 +1,8 @@
-/* path_spline_nearest 0x193868: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the point and the difference are one inline over the walker pointer, so the walker's address is the value kept across the point's call (its target read off s2) and the point's address folds into sp at both points, the blend's a/b terms are two inlined vectors whose slot frees for the last blend, and the last blend keeps its a terms in the slot the search left the point).
+/* path_spline_nearest 0x193868: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the point
+ * and the difference are one inline over the walker pointer, so the walker's address is the value kept across the
+ * point's call (its target read off s2) and the point's address folds into sp at both points, the blend's a/b
+ * terms are two inlined vectors whose slot frees for the last blend, and the last blend keeps its a terms in the
+ * slot the search left the point).
  * The point of camera spline `spline` nearest
  * `pos`, searched from parameter `start` within `radius`. Starts a spline
  * walker at `start`; a two-point spline is handled by

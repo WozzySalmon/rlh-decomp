@@ -1,4 +1,8 @@
-/* vermin_state_dying 0x1432b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the max_health load written as its own statement with an empty asm that keeps it in a register (it otherwise folds into the call's a1 argument and lands in the jal's delay slot); the load then heads the explode block, so reorg copies it into the bc1tl's annulled slot and leaves it at the target, and the owner/count stores written owner first come out in the original's order).
+/* vermin_state_dying 0x1432b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the max_health
+ * load written as its own statement with an empty asm that keeps it in a register (it otherwise folds into the
+ * call's a1 argument and lands in the jal's delay slot); the load then heads the explode block, so reorg copies it
+ * into the bc1tl's annulled slot and leaves it at the target, and the owner/count stores written owner first come
+ * out in the original's order).
  * A vermin's death. It explodes (size 1.5, its max_health as the damage)
  * unless it is a young orbiter (timer above 0) that is not diving; then it leaves its creature's group
  * and, when it was the last one, frees the group (verified from the disassembly). */

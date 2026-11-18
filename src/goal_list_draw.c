@@ -1,4 +1,6 @@
-/* goal_list_draw 0x1797d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the signed division's sign fixup is written as an explicit test against a pinned -1 in a1 and its boolean is kept in v1 by a no-op asm, giving the original's slt and movn registers).
+/* goal_list_draw 0x1797d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the signed
+ * division's sign fixup is written as an explicit test against a pinned -1 in a1 and its boolean is kept in v1 by
+ * a no-op asm, giving the original's slt and movn registers).
  * Draws the goals page: from the first shown row (journal_goals_first_row) up to row 29, each row whose bit 2n of
  * the goals bit-pairs (journal_goals) is set, as the chapter's goal text n (string_lookup of the current game
  * state's table) in one of two colours by bit 2n+1, at the clip box (60, 175) to (300, 595) (verified from the

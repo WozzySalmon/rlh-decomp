@@ -1,4 +1,6 @@
-/* swarm_orbit 0x143e50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the row copies' volatile reads and writes stop sched1 hoisting the next load above the store before it, which keeps the original's load, load, store, store order and with it the original's registers).
+/* swarm_orbit 0x143e50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the row copies'
+ * volatile reads and writes stop sched1 hoisting the next load above the store before it, which keeps the
+ * original's load, load, store, store order and with it the original's registers).
  * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"

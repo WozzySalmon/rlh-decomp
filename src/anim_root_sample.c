@@ -1,4 +1,7 @@
-/* anim_root_sample 0x19d7f8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the root position is copied by a file-local __inline__ helper that assigns x, y and z member by member through pointer arguments, which gives the original's x store off the actor and its y and z stores off an addiu'ed pointer base, and its ld ra between the y and z loads).
+/* anim_root_sample 0x19d7f8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the root
+ * position is copied by a file-local __inline__ helper that assigns x, y and z member by member through pointer
+ * arguments, which gives the original's x store off the actor and its y and z stores off an addiu'ed pointer base,
+ * and its ld ra between the y and z loads).
  * Updates the hierarchy's matrices (when the record has an instance or interpolator),
  * multiplies the root frame's matrix with its parent's, and stores the product's position as the root's last
  * sampled position (root_pos). */

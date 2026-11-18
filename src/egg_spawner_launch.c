@@ -1,4 +1,6 @@
-/* egg_spawner_launch 0x12de40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the message word is written as a pointer store, whose alias set keeps the constant's definition out of the flag stores' schedule, so the allocator gives it a2).
+/* egg_spawner_launch 0x12de40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the message word
+ * is written as a pointer store, whose alias set keeps the constant's definition out of the flag stores' schedule,
+ * so the allocator gives it a2).
  * Launches an egg from an egg spawner into a launch slot (verified: disassembly; roles inferred). Makes the actor
  * the spawner's declaration (data +0x1c) describes, at the spawner's joint 2 (or its position / its attachment's),
  * with the spawner's matrix; starts clip 20 (play once), remembers it in the spawner's data (+0x24), hides it and

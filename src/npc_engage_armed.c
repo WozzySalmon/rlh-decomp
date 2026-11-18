@@ -1,4 +1,6 @@
-/* npc_engage_armed 0x134be8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0 distance blocks got their own helpers and stack shapes, the kind-data base and reply-value register were made explicit, and the shared idle-store tail was written out at both call sites).
+/* npc_engage_armed 0x134be8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0
+ * distance blocks got their own helpers and stack shapes, the kind-data base and reply-value register were made
+ * explicit, and the shared idle-store tail was written out at both call sites).
  * An armed character engaging its target. Drops
  * the target (NPC_STATE_IDLE, or NPC_STATE_FOLLOW when it strayed beyond the follow distance of the
  * actor it follows) when the target is out of range. Stuck against a wall for 3 s it goes idle. Without

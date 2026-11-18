@@ -1,4 +1,6 @@
-/* wave_draw 0x1864c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the scale product and the matrix position loads were named, the step decay multiply moved before the clamps while a nudge keeps the wave-system address add in the __fixunssfsi call delay slot, and the scale stores were written z, y, x).
+/* wave_draw 0x1864c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the scale product and
+ * the matrix position loads were named, the step decay multiply moved before the clamps while a nudge keeps the
+ * wave-system address add in the __fixunssfsi call delay slot, and the scale stores were written z, y, x).
  * Draws one expanding shockwave ring as a run of copies of the ring-wave model, from w = 1 down to 0 in steps of 1/steps (shrunk by the decay factor each copy): each copy's colour has its alpha lerped between the start and end values and faded by the ring's progress (clamped 0..255, grey 0x808080), its scale lerped between the start and end values, grown with progress and wobbled by the sine table, and its position moved from the ring's position toward the ring's local point (0, -offset, 0) (verified words; roles inferred). */
 #include "bolt.h"
 #include "maths.h"

@@ -1,4 +1,8 @@
-/* creature_ignite 0x11ca18: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the slot walk is the original's entry test as a guard then a do/while pointer walk (the pointer built after the branch, `i = 0` in the branch's delay slot) and the call spells effect_start's prototype with the scale argument last, which is the order its argument moves come out in (a0, a1, a2, a3, f12); the entry's stores go in_use, then n, then count, then creature).
+/* creature_ignite 0x11ca18: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the slot walk
+ * is the original's entry test as a guard then a do/while pointer walk (the pointer built after the branch, `i =
+ * 0` in the branch's delay slot) and the call spells effect_start's prototype with the scale argument last, which
+ * is the order its argument moves come out in (a0, a1, a2, a3, f12); the entry's stores go in_use, then n, then
+ * count, then creature).
  * sets a creature on fire (inferred: roles; verified: the branches and stores). Puts out any entry the creature
  * already has in the eight-slot burning table (0x2b5690, BurnEntry, 52 bytes), takes the first free slot (in-use
  * word at +0x30 clear; none free: nothing), marks it in use, stores the creature and an effect count (at least 10:

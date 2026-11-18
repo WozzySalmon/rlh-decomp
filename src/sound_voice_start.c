@@ -1,4 +1,5 @@
-/* sound_voice_start 0x15ccb0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the nested-if guards keep the sibling calls and the mode bit is the 64-bit read at +0x80).
+/* sound_voice_start 0x15ccb0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the nested-if
+ * guards keep the sibling calls and the mode bit is the 64-bit read at +0x80).
  * Starts a voice's sample streaming from the disc: sets the file window to the
  * sample's data, starts the stream channel on the SPU voice, and for a two-channel stream sample (position bit 25)
  * also the second channel on the second voice; then requests the start of each channel.

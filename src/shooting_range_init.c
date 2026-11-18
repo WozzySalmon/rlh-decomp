@@ -1,4 +1,6 @@
-/* shooting_range_init 0x130750: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since 2026-11-17: writing the zeroed unknown_04 field through a void * gives that store the alias set that schedules the range_target_count store between the two range_targets address builds, as in the original).
+/* shooting_range_init 0x130750: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since 2026-11-17:
+ * writing the zeroed unknown_04 field through a void * gives that store the alias set that schedules the
+ * range_target_count store between the two range_targets address builds, as in the original).
  * Sets up the shooting range (verified: disassembly; roles inferred from the port's note): the range's state is 0; it takes the
  * actors of kind 0x4f (the first at kind_lists[0x4f], then Actor.next_of_kind) as its targets, at most 16: each goes into
  * range_targets with its second word 0, range_target_count counts them, and each target's owner (+0xa0) is the range. */

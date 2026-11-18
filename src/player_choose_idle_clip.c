@@ -1,4 +1,6 @@
-/* player_choose_idle_clip 0x1375b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the walk is a do/while behind one 'if (count != 0)' guard instead of a for loop, so the count test is the block's branch, 'changed = 0' fills its delay slot and 'e = table' follows it).
+/* player_choose_idle_clip 0x1375b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * walk is a do/while behind one 'if (count != 0)' guard instead of a for loop, so the count test is the block's
+ * branch, 'changed = 0' fills its delay slot and 'e = table' follows it).
  * Nick's idle upkeep, run each update in his
  * standing state. Picks the idle table by what he holds (none, a weapon not
  * drawn, a weapon drawn), keeps a clip of the table that is playing, and otherwise

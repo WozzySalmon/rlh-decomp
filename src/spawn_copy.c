@@ -1,4 +1,6 @@
-/* spawn_copy 0x103268: byte for byte the original's (match_check.py: MATCH, 2026-11-17, one asm carrying both the spawn_list_length memory operand and the copy read, plus a second +m after the zero store: the copy move, store, list-head address base and prologue save order all land as the original's).
+/* spawn_copy 0x103268: byte for byte the original's (match_check.py: MATCH, 2026-11-17, one asm carrying both the
+ * spawn_list_length memory operand and the copy read, plus a second +m after the zero store: the copy move, store,
+ * list-head address base and prologue save order all land as the original's).
  * Creates a copy of the actor named by the spawner's
  * template slot i (actor_create with the template's kind and data block) at
  * the spawner's (or the template's) position and matrix. Creatures (kind 7)

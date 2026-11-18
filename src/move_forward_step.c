@@ -1,4 +1,7 @@
-/* move_forward_step 0x198748: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the two frame vectors come from inlined helpers taking their addresses (delta declared first, so dir is at sp+16), the facing axis's x is read in both arms of the attach test with one merged store, a memory barrier keeps the three field copies ahead of the three products, and the velocity helper takes &actor->velocity so its base is built once).
+/* move_forward_step 0x198748: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the two frame
+ * vectors come from inlined helpers taking their addresses (delta declared first, so dir is at sp+16), the facing
+ * axis's x is read in both arms of the attach test with one merged store, a memory barrier keeps the three field
+ * copies ahead of the three products, and the velocity helper takes &actor->velocity so its base is built once).
  * Adds step x the actor's facing axis (the path point's, when attached) to its
  * per-update velocity (+0xf0).
  * Matching: `dir` and `delta` live in the frame (dir at sp+16, delta at sp+0) because their addresses are taken by

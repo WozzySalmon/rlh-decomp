@@ -1,4 +1,7 @@
-/* actors_free_deleted 0x18bf90: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the backward walk's cursor is a register local re-read from the iterator field at the body's tail, so the entry goto lands past the reload as the original's jump does, and the decrement written as it.cursor = cur - 1; lets dbr fill the loop-back delay slot).
+/* actors_free_deleted 0x18bf90: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * backward walk's cursor is a register local re-read from the iterator field at the body's tail, so the entry goto
+ * lands past the reload as the original's jump does, and the decrement written as it.cursor = cur - 1; lets dbr
+ * fill the loop-back delay slot).
  * Clears owner links to deleted actors (flag 1), then walks the list backwards: a
  * deleted actor not flagged 0x800 is marked (flags2 0x20) the first time and freed the next (verified).
  * Byte for byte the original's (match_check.py: MATCH, 2026-11-17). The backward walk keeps its cursor in a

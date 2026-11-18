@@ -1,4 +1,6 @@
-/* movie_load_subtitles 0x161590: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a local record view stores the +12 word through a pointer-typed field, giving the store its own alias set and the original's tail schedule).
+/* movie_load_subtitles 0x161590: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a local record
+ * view stores the +12 word through a pointer-typed field, giving the store its own alias set and the original's
+ * tail schedule).
  * Loads the subtitles of a movie (verified: disassembly): walks the language text lines, and for each that
  * starts with "<movie>," (at most 25 characters of the name compared) parses the rest with
  * subtitle_parse_times into the next movie_subtitles record. Marks the last record parsed (`last` = 1;

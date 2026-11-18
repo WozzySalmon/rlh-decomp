@@ -1,4 +1,5 @@
-/* collision_sphere_world 0x1a6f20: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the centre and the
+/* collision_sphere_world 0x1a6f20: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * centre and the
  * displacement each go through a 12-byte stack local).
  * Pushes a sphere of `radius` at `centre` out of the collision hull: intersects a
  * sphere of 1.5 x radius with the world, the triangle callback moving a copy of the centre (SpherePush) out of

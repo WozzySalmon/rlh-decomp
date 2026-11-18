@@ -1,4 +1,10 @@
-/* collision_circle_rect_push 0x1aa8f0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since an empty asm statement is the one RTL difference that stops cc1 merging the original's two identical push-along-x blocks, and a register pin keeps the abs() copy the original makes at 0x1aa914). Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`) in x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which is inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or the corner's unit direction) to *push and the penetration depth to *depth and returns 1, else 0 (verified). */
+/* collision_circle_rect_push 0x1aa8f0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since an
+ * empty asm statement is the one RTL difference that stops cc1 merging the original's two identical push-along-x
+ * blocks, and a register pin keeps the abs() copy the original makes at 0x1aa914).
+ * Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`)
+ * in x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which
+ * is inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or
+ * the corner's unit direction) to *push and the penetration depth to *depth and returns 1, else 0 (verified). */
 #include "collision.h"
 #include "maths.h"
 

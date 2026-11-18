@@ -1,4 +1,6 @@
-/* movie_audio_ring_get_free_spans 0x156788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a plain local for fill + 4 gives the original's addiu/addu pair, the prefix count pinned to $4 gives its lw a0 and the m copy to t1, and two empty asm barriers keep each *n1/*n2 store after the pointer's addu).
+/* movie_audio_ring_get_free_spans 0x156788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * a plain local for fill + 4 gives the original's addiu/addu pair, the prefix count pinned to $4 gives its lw a0
+ * and the m copy to t1, and two empty asm barriers keep each *n1/*n2 store after the pointer's addu).
  * Where the next bytes of the movie audio go: before the ring is primed (state 0), the rest of the 40-byte prefix
  * and then the whole ring; afterwards the free space, as one span or, when it wraps, two (verified from the words;
  * the names are inferred). Results: pointer 1 and length 1, pointer 2 and length 2 (0 when unused).

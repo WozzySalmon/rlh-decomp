@@ -1,4 +1,6 @@
-/* creature_dodge_space 0x1172c8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the direction is negated through three float locals declared in each arm, so the loads batch and the two arms' end.y stores merge into the one store the else arm keeps).
+/* creature_dodge_space 0x1172c8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the direction is
+ * negated through three float locals declared in each arm, so the loads batch and the two arms' end.y stores merge
+ * into the one store the else arm keeps).
  * Whether a dodge of `distance` along the
  * creature's negated back axis, from point `base`, is free: the line from
  * the creature to that point is clear of walls and of actors in the

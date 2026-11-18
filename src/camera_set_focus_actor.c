@@ -1,4 +1,6 @@
-/* camera_set_focus_actor 0x193158: byte for byte the original's (match_check.py: MATCH, 2026-11-16, camera_focus_actor is this file's own gp-relative data (OWN) and the merged old focus is a separate a0 copy of the v0 load (two register pins)).
+/* camera_set_focus_actor 0x193158: byte for byte the original's (match_check.py: MATCH, 2026-11-16,
+ * camera_focus_actor is this file's own gp-relative data (OWN) and the merged old focus is a separate a0 copy of
+ * the v0 load (two register pins)).
  * Makes `actor` the camera's focus: the previous one is told (message 0, sender
  * the new one) and remembered, and the focus is reset unless both are type 0x43.
  * Returns 0 when it already was the focus (verified; the meaning of type 0x43 is

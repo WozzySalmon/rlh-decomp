@@ -1,4 +1,7 @@
-/* flashes_draw 0x1bdf30: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the flash records' pointer is assigned at the top of the flash loop's body (both loops' array bases are built in that loop's preheader, and this is where the original builds them, its two lui of flash_records first), and flash_quad_draw's matrix is its last parameter).
+/* flashes_draw 0x1bdf30: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the flash records'
+ * pointer is assigned at the top of the flash loop's body (both loops' array bases are built in that loop's
+ * preheader, and this is where the original builds them, its two lui of flash_records first), and
+ * flash_quad_draw's matrix is its last parameter).
  * Draws the particle bursts and then the flash records
  * as immediate-mode quads, six vertices each, into one batch buffer that it
  * transforms and draws as a triangle list whenever the raster changes or the

@@ -1,4 +1,5 @@
-/* screen40_input 0x174c98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the up-step has the
+/* screen40_input 0x174c98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the up-step has
+ * the
  * down-step's shape: store row + 1, test it (the original's bne to the join, the store in its delay slot) and restore
  * from the field; the tail reads the fields too, so a loaded byte stays in one register). The save list's input (screen
  * 40) (inferred). The same card-status check as screen39_input; D-pad up/down move the row and the first entry shown,

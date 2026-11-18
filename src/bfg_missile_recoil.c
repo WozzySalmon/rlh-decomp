@@ -1,4 +1,9 @@
-/* bfg_missile_recoil 0x106720: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the unit vector is filled and read back through a pointer local, the scale is the -4.0 / 2.0 division done at run time, and particle_missile_exhaust is declared with its floats first, as the original writes them). This file goes with the proposed include/ammo.h (floats first) and needs src/particle_missile_exhaust.c's parameter list permuted the same way in its signature only (its body is unchanged; every parameter keeps its register, and its built code is identical, checked with cmp.py).
+/* bfg_missile_recoil 0x106720: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the unit
+ * vector is filled and read back through a pointer local, the scale is the -4.0 / 2.0 division done at run time,
+ * and particle_missile_exhaust is declared with its floats first, as the original writes them).
+ * This file goes with the proposed include/ammo.h (floats first) and needs src/particle_missile_exhaust.c's
+ * parameter list permuted the same way in its signature only (its body is unchanged; every parameter keeps its
+ * register, and its built code is identical, checked with cmp.py).
  * BFG state 3 (missile recoil). While clip 0x99 plays: at the clip's event frame it sets the overcharge-effect
  * handle (+0x98) and the burst (+0x94) to -1 (one store: the original jumps to the tail's store of the value -1);
  * before it (frame below the event frame) it emits a missile-exhaust trail from model frame 4: the unit forward axis

@@ -1,4 +1,6 @@
-/* vec3_bounce_off_plane 0x1b9778: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since caching v's components in float locals keeps them in $f8/$f9 the way the original does, and the nd then fnd locals give the original's two dead stack vectors).
+/* vec3_bounce_off_plane 0x1b9778: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since caching
+ * v's components in float locals keeps them in $f8/$f9 the way the original does, and the nd then fnd locals give
+ * the original's two dead stack vectors).
  * Out = v + (2 - k) n (-(n . v)): a velocity bounced off a surface normal with
  * restitution k (verified: the normal is a1, the velocity a2). */
 #include "maths.h"

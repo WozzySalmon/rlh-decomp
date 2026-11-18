@@ -1,4 +1,7 @@
-/* shadow_receivers_instance 0x155080: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the index is pinned to $13 and the element stride kept in $2 so the multiply's own register holds 48, which is how the original gets one register for the constant and the product together). Instance callback of the projected shadow's pipeline. */
+/* shadow_receivers_instance 0x155080: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * index is pinned to $13 and the element stride kept in $2 so the multiply's own register holds 48, which is how
+ * the original gets one register for the constant and the product together).
+ * Instance callback of the projected shadow's pipeline. */
 #include "shadow.h"
 
 enum { SHADOW_PAGE_BASE = 0x410000 };

@@ -1,4 +1,6 @@
-/* screen63_input 0x175818: byte for byte the original's (match_check.py: MATCH, 2026-11-17, tied the shared count to a register with empty asms in both entry paths and the pop block, and pinned the constant 63 to a1 so it is emitted before the index).
+/* screen63_input 0x175818: byte for byte the original's (match_check.py: MATCH, 2026-11-17, tied the shared count
+ * to a register with empty asms in both entry paths and the pop block, and pinned the constant 63 to a1 so it is
+ * emitted before the index).
  * Watches controller 1. Skipped while the player
  * is hidden in a fade, as the original tests. A controller that is back
  * (status 1) pops screen 0x3f; one that is gone (status 2) clears the pad

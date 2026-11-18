@@ -1,4 +1,5 @@
-/* anim_copy_pose 0x1c18a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the clip store written through a pointer view, so it no longer shares the mode store's alias set).
+/* anim_copy_pose 0x1c18a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the clip store written
+ * through a pointer view, so it no longer shares the mode store's alias set).
  * Copies the playing clip's mode, clip id and frame counter from one animation (from) to another of the same model group (to), then rebinds the clip on `to` and sets its interpolator's time to frame x 1/30. Returns 1 when it did and 0 when either is null or the groups differ (inferred from the words). */
 #include "ammo.h"
 #include "anim_hierarchy_types.h"

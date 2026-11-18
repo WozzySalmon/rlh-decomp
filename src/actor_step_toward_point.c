@@ -1,4 +1,8 @@
-/* actor_step_toward_point 0x198b50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the direction is read back out of the block and scaled into the velocity in one inlined helper, whose x product is held in a local and stored back into the block only after the z product (so it stays in $f0 across the other two multiplies and the z product takes $f3 as the original's) and whose velocity z is read back out of the block's slot).
+/* actor_step_toward_point 0x198b50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * direction is read back out of the block and scaled into the velocity in one inlined helper, whose x product is
+ * held in a local and stored back into the block only after the z product (so it stays in $f0 across the other two
+ * multiplies and the z product takes $f3 as the original's) and whose velocity z is read back out of the block's
+ * slot).
  * Sets the actor's per-update movement (velocity, +0xf0) to speed along the unit
  * direction from the actor (or its attachment's position) to the point (verified shape; role inferred). The direction
  * block is the same one actor_turn_toward_point has: the 16-byte block is filled and read back through a pointer the

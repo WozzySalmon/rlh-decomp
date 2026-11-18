@@ -1,4 +1,6 @@
-/* hud_fade_colour 0x173468: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the final byte stores index a function-level int *np = next with four channel-number variables n0..n3, which makes cc1 keep one address register per channel).
+/* hud_fade_colour 0x173468: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the final byte stores
+ * index a function-level int *np = next with four channel-number variables n0..n3, which makes cc1 keep one
+ * address register per channel).
  * Moves the colour record of HUD object `object`
  * (+4..+7 of the record at colours[0]) one step of 1/steps of the way toward
  * `target` (four ints, RGBA), clamped to 0..255 (verified from the

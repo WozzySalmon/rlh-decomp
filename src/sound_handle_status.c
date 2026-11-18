@@ -1,4 +1,6 @@
-/* sound_handle_status 0x160ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the header's inline is written out in the file with the result in its own variable, which leaves the voice in a1 as the original does, without inline assembly).
+/* sound_handle_status 0x160ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * header's inline is written out in the file with the result in its own variable, which leaves the voice in a1 as
+ * the original does, without inline assembly).
  * 1 while the handle refers to a live voice, else 0; -4 when the sound system is not
  * initialised.
  * It leaves a1 = the voice (0 if none; &sound_system when not initialised) and the caller oneshot_prefetch prints that

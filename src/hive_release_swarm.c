@@ -1,4 +1,6 @@
-/* hive_release_swarm 0x144e48: byte for byte the original's (match_check.py: MATCH, 2026-11-16, vermin.h's members field is an actor pointer array (`Actor *members[16]'), so the slot's subscript address is built index first and the store is chained in its own set, as the original).
+/* hive_release_swarm 0x144e48: byte for byte the original's (match_check.py: MATCH, 2026-11-16, vermin.h's members
+ * field is an actor pointer array (`Actor *members[16]'), so the slot's subscript address is built index first and
+ * the store is chained in its own set, as the original).
  * Releases one swarm member from a hive (verified from the disassembly; roles inferred). It fills a 0x40-byte
  * record (model 712, type 63, the hive, a random orbit angle and +-25 step, a speed of 1/12, and the call's
  * arguments), makes the actor (kind 8, type 63) at the hive's position lifted by `b`, owned by the hive, gives

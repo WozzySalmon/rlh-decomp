@@ -1,4 +1,5 @@
-/* fx_static_find_instance 0x181790: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the count and key pointer share a2 with two empty asm barriers keeping the preheader moves in the original's order).
+/* fx_static_find_instance 0x181790: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the count and
+ * key pointer share a2 with two empty asm barriers keeping the preheader moves in the original's order).
  * The registered growth-effect record whose key is the given atomic, or 0
  * (verified). */
 #include "fx_static.h"

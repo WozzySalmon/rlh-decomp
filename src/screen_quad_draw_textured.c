@@ -1,4 +1,6 @@
-/* screen_quad_draw_textured 0x1d1208: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the first call's arguments are pinned to a0/a1 and materialized before the corner loads by an empty asm use, with the first y load pinned to f3).
+/* screen_quad_draw_textured 0x1d1208: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the first
+ * call's arguments are pinned to a0/a1 and materialized before the corner loads by an empty asm use, with the
+ * first y load pinned to f3).
  * Draws one textured quad as an immediate-mode primitive: four
  * vertices built on the stack, each from one corner position's x and y, the near screen z (a call per
  * corner), the engine's reciprocal near distance, and one corner uv; the 4-byte colour record becomes

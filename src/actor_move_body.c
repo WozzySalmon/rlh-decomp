@@ -1,4 +1,6 @@
-/* actor_move_body 0x1941e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the three sums are read from the from_actor pointer into x, y, z locals in that order, written to a local vector p, and copied out one field at a time through a pos pointer).
+/* actor_move_body 0x1941e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the three sums
+ * are read from the from_actor pointer into x, y, z locals in that order, written to a local vector p, and copied
+ * out one field at a time through a pos pointer).
  * Puts the actor's body (+0xc0) at `to` plus the
  * body's offset from the actor (+0xf0) and flags the actor moved
  * (inferred). */

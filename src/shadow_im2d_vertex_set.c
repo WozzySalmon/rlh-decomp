@@ -1,4 +1,6 @@
-/* shadow_im2d_vertex_set 0x1544d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a stack-only scratch record at sp+0 with 12 named padding bytes puts the colour word at sp+0 and the position at sp+16, and three empty asm memory statements keep the original store order; no header change needed).
+/* shadow_im2d_vertex_set 0x1544d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a stack-only
+ * scratch record at sp+0 with 12 named padding bytes puts the colour word at sp+0 and the position at sp+16, and
+ * three empty asm memory statements keep the original store order; no header change needed).
  * Writes a border vertex: the colour word's bytes 2, 1, 0, 3 as its colour, u and
  * v, and the position.
  * The colour is held at sp+0 and the position at sp+16 in the original (verified from its words). A stack-only

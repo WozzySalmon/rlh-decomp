@@ -1,4 +1,6 @@
-/* special_fx_table_load 0x1c2978: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the count and key stores use alias sets apart from the kind load, giving the original's table base, count increment, kind load order).
+/* special_fx_table_load 0x1c2978: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the count
+ * and key stores use alias sets apart from the kind load, giving the original's table base, count increment, kind
+ * load order).
  * Appends the entries of a tweaker command to the special-effect table: for each of the count (command +0x0c) records of 0x20 bytes from command +0x10 it stores the command's key (+0x08), the record's kind mapped by special_fx_kind_map, and copies the record's 28 bytes after its kind. Returns 0. There is no check against the table's 64 entries (verified from the words). */
 #include "special_fx.h"
 

@@ -1,4 +1,8 @@
-/* screen_sprite_set 0x1d0f18: UNCHECKED (match_check.py: NO MATCH, 91 words differ, ours 135 words, original 139; the four vertex x stores, which the original reaches with a fresh lui %hi + swc1 %lo per vertex where ours folds them into the one live base pointer (3 of the 4 words), and the schedule and store grouping from the second vertex's x store on. Everything up to +0x5c, the rectangle differences and their casts included, is now the original's words).
+/* screen_sprite_set 0x1d0f18: UNCHECKED (match_check.py: NO MATCH, 91 words differ, ours 135 words, original 139;
+ * the four vertex x stores, which the original reaches with a fresh lui %hi + swc1 %lo per vertex where ours folds
+ * them into the one live base pointer (3 of the 4 words), and the schedule and store grouping from the second
+ * vertex's x store on. Everything up to +0x5c, the rectangle differences and their casts included, is now the
+ * original's words).
  * fills screen_sprite_vertices for a screen-space textured sprite of texture slot `slot` over the rectangle (x0,
  * y0) to (x1, y1): positions in pixels at the engine's near Z, reciprocal depth 1 / near distance of game_view,
  * white (255.0 in each colour float), and the uvs from the texture's raster size with a half-texel inset (u from

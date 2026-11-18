@@ -1,4 +1,7 @@
-/* creature_message_turn 0x11ed38: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the zero-vector copy keeps the original's schedule once the y store and the zero.z read are volatile: the y store stays ahead of the state store, the third copy reloads zero.z into f0 after them, and the direction test and sd ra land where the original has them).
+/* creature_message_turn 0x11ed38: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * zero-vector copy keeps the original's schedule once the y store and the zero.z read are volatile: the y store
+ * stays ahead of the state store, the third copy reloads zero.z into f0 after them, and the direction test and sd
+ * ra land where the original has them).
  * a turn command (message direction bits): stops its velocity, sets
  * CREATURE_STATE_IDLE, then by the bits: 0x10 CREATURE_STATE_TURN and a
  * turn of the armour record's +0x10 degrees (a float), 0x20

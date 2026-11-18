@@ -1,4 +1,6 @@
-/* actor_grid_query_box 0x1959b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the original keeps a third vector that takes each corner first and is never read, and the vector the call is given is copied from it, with the half-size in a vector of its own).
+/* actor_grid_query_box 0x1959b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * original keeps a third vector that takes each corner first and is never read, and the vector the call is given
+ * is copied from it, with the half-size in a vector of its own).
  * Starts a walk over the grid cells of a
  * box (centre +- half) in `query` and returns the first non-empty cell's
  * head.

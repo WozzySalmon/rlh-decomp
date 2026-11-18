@@ -1,4 +1,6 @@
-/* bfg_eject_shell 0x106430: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the negated right vector is copied through the file-local static __inline__ helper used by weapon_eject_shell; its three loads, negations and stores schedule as the original's in both attach arms).
+/* bfg_eject_shell 0x106430: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the negated right
+ * vector is copied through the file-local static __inline__ helper used by weapon_eject_shell; its three loads,
+ * negations and stores schedule as the original's in both attach arms).
  * Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun recoil passes model 120, bone
  * 14): makes a kind 0x1b actor with a random velocity (the actor's negated right axis plus a random vector, 1/30 per
  * update), a random spin of -15 to 15, the floor height 10 below the frame, and gives it `model`, a quarter turn of 0

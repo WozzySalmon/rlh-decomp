@@ -1,4 +1,7 @@
-/* path_farthest_clear_point 0x1cbf98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the VU0 distance is written out in the loop with its two operand pointers (sp+48, sp+64) set before it, the node position copied field by field, one local for the original's single load of from->y, OWN path_nodes, and the tail as if (best) return best; return first).
+/* path_farthest_clear_point 0x1cbf98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
+ * VU0 distance is written out in the loop with its two operand pointers (sp+48, sp+64) set before it, the node
+ * position copied field by field, one local for the original's single load of from->y, OWN path_nodes, and the
+ * tail as if (best) return best; return first).
  * Over the path nodes of `group` (-1:
  * all), the farthest from `from` whose position (lowered 0.1 when it is
  * more than 1 above `from`) `from` can see (collision_line_clear). With

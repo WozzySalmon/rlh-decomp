@@ -1,4 +1,5 @@
-/* vermin_orbit_offset 0x142628: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the partial sums are RwV3d locals and the result is stored x, y, z).
+/* vermin_orbit_offset 0x142628: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the partial
+ * sums are RwV3d locals and the result is stored x, y, z).
  * Steps a vermin's orbit angle (degrees, kept in 0..360) by 25 either way
  * (the sign from rand_bell; the signed step is stored in *step) and writes the offset
  * scale x (0.2 sin(angle) x side_axis + (1 + 0.2 |cos(angle)|) x main_axis) into `out`, which it

@@ -1,4 +1,5 @@
-/* creature_ambush_run 0x11a798: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r071's c4 shape plus an empty asm clobbering $4 before the first path_follow_step, which keeps the original's a0 = s0 copy).
+/* creature_ambush_run 0x11a798: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r071's c4 shape
+ * plus an empty asm clobbering $4 before the first path_follow_step, which keeps the original's a0 = s0 copy).
  * A creature running to its ambush spot:
  * with no target it goes to CREATURE_STATE_IDLE; otherwise it follows its
  * route, drops route flag 0x20000000 and the route node, and on reaching the
