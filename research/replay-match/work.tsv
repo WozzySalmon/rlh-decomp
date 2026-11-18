@@ -2275,3 +2275,4 @@ r1868	player_fire_shot	src/player_fire_shot.c	454	0	0		(unreached; retry from r1
 r1869	player_scope_camera	src/player_scope_camera.c	86	0	0		(unreached; retry from r1850: 86 words in src)
 r1870	card_pad	src/card_pad.c	30	0	0		(unreached; retry from r1797: 30 words in src)
 r1871	model_group_load	src/model_group_load.c	1359	0	0		(unreached; retry from r642: 1359 words in src, 130 words short)
+r1872	broken_door_make_panel	src/broken_door_make_panel.c	265	0	0		(unreached; retry from r1853: 265 words in src, same length)
