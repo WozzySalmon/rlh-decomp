@@ -1,6 +1,7 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 350 words, original 350; the
- * b corner's x stores are swapped, and the else level arm builds the grid address high half before the index
- * product).
+/* water_init 0x1e5260: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the b corner's copy
+ * is its own inline helper with the volatile x store before the scratch stores, and the else level arm keeps the
+ * element stride in a local with an empty asm after it, which issues the index product and the address's low half
+ * before the array's high half and the float one).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -21,6 +22,18 @@ static __inline__ void corner_from_centre(RwV3d *out, RwV3d *corner, RwV3d *cent
     /* nudge: the volatile x store gives the original's corner store order; the tied asm on the z store gives that
      * store a dependent without code, so the corner reload lands after the flags store */
     *(volatile float *)&out->x = scratch->x;
+    out->y = scratch->y;
+    out->z = scratch->z;
+    asm("" : "=m"(out->z) : "0"(out->z));
+}
+
+/* The b corner's copy issues the volatile x store before the scratch stores, as the original does for that copy. */
+static __inline__ void corner_from_centre_b(RwV3d *out, RwV3d *corner, RwV3d *centre, RwV3d *scratch)
+{
+    *(volatile float *)&out->x = corner->x - centre->x;
+    scratch->x = corner->x - centre->x;
+    scratch->y = corner->y - centre->y;
+    scratch->z = corner->z - centre->z;
     out->y = scratch->y;
     out->z = scratch->z;
     asm("" : "=m"(out->z) : "0"(out->z));
@@ -121,7 +134,7 @@ void water_init(Actor *actor)
         c.y = p0.y - centre.y;
         c.z = p0.z - centre.z;
         corner_from_centre(&a, &p1, &centre, &origin);
-        corner_from_centre(&b, &p2, &centre, &origin);
+        corner_from_centre_b(&b, &p2, &centre, &origin);
     }
     /* The word is read through a volatile pointer so GCC keeps the original's lw + srl for the red byte (a plain
      * read whose only use is a byte store is narrowed to a 16-bit lhu), and the three bytes go to the array in the
@@ -188,7 +201,10 @@ void water_init(Actor *actor)
         asm volatile("" : : "r"(gi), "r"(gi * (int)sizeof(WaterGrid)));
         ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 0.0f;
     } else {
-        ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 1.0f;
+        int strd = (int)sizeof(WaterGrid);
+        /* nudge: the stride is in a register before the empty asm takes a cycle */
+        asm volatile("" : : "r"(gi), "r"(strd));
+        ((WaterGrid *)((char *)water_grids + gi * strd))->level = 1.0f;
     }
     w->grid = slot;
     g = &water_grids[gi];
