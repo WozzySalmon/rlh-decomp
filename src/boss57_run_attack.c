@@ -18,7 +18,6 @@ void boss57_run_attack(Creature *creature)
 {
     Actor *player;
     RwV3d a, b, fwd, dir, *p;
-    RwMatrix *m;
     CreatureHit hit __attribute__((aligned(16)));
     RwV3d *tv;
     float *d = (float *)ACTOR_DATA(creature);
