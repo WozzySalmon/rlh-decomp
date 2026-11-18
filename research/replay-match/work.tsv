@@ -2522,3 +2522,4 @@ r2112	iris_door_build_mesh	src/iris_door_build_mesh.c	1	0	0		(unreached; retry f
 r2113	capture_copy_framebuffer	src/capture_copy_framebuffer.c	34	0	0	yes	(replay-checked; retry from r2107: best.c 34 words)
 r2114	decal_add	src/decal_add.c	150	0	0	yes	(replay-checked; retry from r2108: best.c 150 words but two pins share $3; legalise first)
 r2115	debug_draw_box	src/debug_draw_box.c	165	0	0		(unreached; retry from r2100: src at 165 words, loop registers, float schedule, nine saved registers against eight)
+r2116	boss5e_update	src/boss5e_update.c	45	0	0	yes	(replay-checked; retry from r2111: legal best.c 45 words)
