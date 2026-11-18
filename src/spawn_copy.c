@@ -55,7 +55,7 @@ Actor *spawn_copy(Actor *spawner, int slot)
     if (message != 0xffffffff)
         actor_send_message(copy, 0, 0x2b, message, 0);
     d->total++;
-    d->counter++;
+    d->busy++;
     if (copy && d->clip_pending) {
         actor_start_clip(spawner, 0x68, 0x12);
         d->clip_pending = 0;

@@ -21,29 +21,8 @@
 void actor_spawn_init(Actor *actor);                   /* 0x104090 */
 void actor_spawn_free(Actor *actor);                   /* 0x104140 */
 
-/* The actor-spawn entity. */
-typedef struct ActorSpawnData {
-    char unknown_00[0x14];
-    int trigger_a;               /* +0x14 must be set (verified) */
-    int trigger_b;               /* +0x18 must be set (verified) */
-    char unknown_1c[0x04];
-    int trigger_c;               /* +0x20 must be clear (verified) */
-    char unknown_24[0x18];
-    int pending[4];              /* +0x3c declaration indices of the actors it keeps hidden until used; -1 none (verified) */
-    int limit;                   /* +0x4c unknown */
-    int limit_count;             /* +0x50 spawn count limit; 0 none (inferred) */
-    char unknown_54[0x1c];
-    int target_decl;             /* +0x70 declaration index of an actor told 0x79 when a spawn is sent 0x12 (inferred) */
-    char unknown_74[0x04];
-    int initialised;             /* +0x78 the pending actors have been hidden (verified) */
-    Actor *last_spawn;           /* +0x7c the player-controlled actor it last spawned; 0 none (inferred) */
-    char unknown_80[0x04];
-    int spawned;                 /* +0x84 count spawned (verified: serialized) */
-    char unknown_88[0x08];
-    int busy;                    /* +0x90 nonzero: not idle (inferred) */
-} ActorSpawnData;
-#define ACTOR_SPAWN_DATA(actor) ((ActorSpawnData *)((char *)(actor) + 0x168))
-
+/* The actor-spawn entity uses the spawner's SpawnerData from scriptent.h: one data block at actor +0x168.
+ * Its trigger words and its other names for the same fields are noted there. */
 
 /* The spawn-closest entity. */
 typedef struct SpawnClosestData {

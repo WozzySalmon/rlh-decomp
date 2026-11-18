@@ -11,10 +11,10 @@ int actor_spawn_serialize(Actor *actor, int mode, char *buffer)
     /* The original reaches the field two ways: the call's argument is the count's address
      * built from actor (actor + 0x1ec, inferred from the matching code), while the store
      * goes through a spawn-data pointer (actor + 0x168, field +0x84). */
-    ActorSpawnData *data = ACTOR_SPAWN_DATA(actor);
+    SpawnerData *data = SPAWNER(actor);
 
-    buffer += serialize_u32(&ACTOR_SPAWN_DATA(actor)->spawned, buffer, mode);
+    buffer += serialize_u32(&SPAWNER(actor)->total, buffer, mode);
     if ((mode & 2) && game_state == 0xd)
-        data->spawned = 0;
+        data->total = 0;
     return buffer - start;
 }

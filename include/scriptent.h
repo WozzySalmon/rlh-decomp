@@ -49,34 +49,39 @@ void scriptent_init_common(Actor *actor);     /* 0x102900: sets the state (+0x27
 void movie_player_fire(Actor *actor);                /* 0x102280 */
 void actor_move_fire(Actor *actor);                  /* 0x102008 */
 
-/* Spawner: data block at actor +0x168 (offsets from there); four slots. spawner.h's ActorSpawnData is a second
- * view of the same block, the one the spawner's update and message hooks use; it names +0x14, +0x18 and +0x20
- * trigger_a, trigger_b and trigger_c, which the common update reads as ScriptEntData's flag_a, flag_b and
- * flag_blocked (open: the two views name them differently). */
+/* Spawner: data block at actor +0x168 (offsets from there); four slots. The actor-spawn hooks in spawner.h
+ * use this same struct. Their former ActorSpawnData view named +0x14, +0x18 and +0x20 trigger_a, trigger_b
+ * and trigger_c, values the common update reads as ScriptEntData's flag_a, flag_b and flag_blocked. The other
+ * names it used for words below are kept in the field comments. */
 typedef struct SpawnSlot {
     Actor *actor;                /* the creature spawned into it; 0 empty (verified) */
     int serial;                  /* its ACTOR_SERIAL when spawned; a different one later means the record was reused (verified: spawn_copy_dead) */
 } SpawnSlot;
 
 typedef struct SpawnerData {
-    char unknown_00[0x38];       /* +0x00..+0x38: +0x14..+0x38 is the common block (see the note above) */
+    char unknown_00[0x14];
+    int trigger_a;               /* +0x14 must be set (verified: the actor-spawn view) */
+    int trigger_b;               /* +0x18 must be set (verified: the actor-spawn view) */
+    char unknown_1c[0x04];       /* +0x1c = ScriptEntData.output_set, set when the common update fires (verified) */
+    int trigger_c;               /* +0x20 must be clear (verified: = ScriptEntData.flag_blocked) */
+    char unknown_24[0x14];       /* +0x24..+0x34 = ScriptEntData's output_clear, range, needs_use, user_type and cone (verified) */
     int clip_pending;            /* +0x38 nonzero: the next spawn plays clip 0x68 on the spawner once (verified) */
-    int template_decl[4];        /* +0x3c declaration index of the actor copied into each slot; -1 none (verified) */
-    float delay;                 /* +0x4c respawn delay in seconds; 0: no delay mode (verified) */
-    int max_total;               /* +0x50 stop after this many spawns; 0 or less unlimited (verified) */
+    int template_decl[4];        /* +0x3c declaration index of the actor copied into each slot; -1 none (verified). The actor-spawn view calls these pending: actors kept hidden until used (verified) */
+    float delay;                 /* +0x4c respawn delay in seconds; 0: no delay mode (verified). The actor-spawn view calls it limit: unknown */
+    int max_total;               /* +0x50 stop after this many spawns; 0 or less unlimited (verified). The actor-spawn view calls it limit_count: 0 none (inferred) */
     int messages[4];             /* +0x54 value sent (message 0x2b) to the copy of slot i; -1 none (verified) */
     int mode;                    /* +0x64 spawn_tick mode 0..4 (verified) */
     int at_template;             /* +0x68 nonzero: spawn at the template's position, else at the spawner's (verified) */
     int keep_corpses;            /* +0x6c zero: a slot also counts as gone when its creature's health is 0 or less (inferred) */
-    int allowed_decl;            /* +0x70 declaration index of the actor asked (message 0x77) whether spawning is allowed (verified) */
+    int allowed_decl;            /* +0x70 declaration index of the actor asked (message 0x77) whether spawning is allowed (verified). The actor-spawn view calls it target_decl: an actor told 0x79 when a spawn is sent 0x12 (inferred) */
     char unknown_74[0x04];       /* +0x74 open */
-    int initialised;             /* +0x78 = ActorSpawnData.initialised: the first update hid the pending actors (verified: actor_spawn_update) */
-    Actor *last_spawn;           /* +0x7c = ActorSpawnData.last_spawn: the controlled actor it last spawned; 0 none (inferred: actor_spawn_message reads it and clears it) */
+    int initialised;             /* +0x78 the first update hid the pending actors (verified: actor_spawn_update) */
+    Actor *last_spawn;           /* +0x7c the controlled actor it last spawned; 0 none (inferred: actor_spawn_message reads it and clears it) */
     float countdown;             /* +0x80 seconds to the next respawn; falls by 1/30 per tick (verified) */
-    int total;                   /* +0x84 spawns so far (verified) */
+    int total;                   /* +0x84 spawns so far (verified: serialized) */
     SpawnSlot *slots;            /* +0x88 the four slots (verified) */
-    char unknown_8c[0x04];
-    int counter;                 /* +0x90 second spawn counter (open) */
+    char unknown_8c[0x04];       /* +0x8c open */
+    int busy;                    /* +0x90 nonzero: not idle (inferred); the spawn_tick view calls it a second spawn counter (open) */
 } SpawnerData;
 
 #define SPAWNER(a) ((SpawnerData *)ACTOR_DATA(a))

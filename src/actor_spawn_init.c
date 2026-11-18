@@ -12,7 +12,7 @@ void actor_spawn_init(Actor *actor)
     SpawnSlot *slots;
     unsigned int i;
 
-    d->counter = 0;
+    d->busy = 0;
     if (d->mode) {
         slots = (SpawnSlot *)mem_alloc_tracked(32);
         d->slots = slots;

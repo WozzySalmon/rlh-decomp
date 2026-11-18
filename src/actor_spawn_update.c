@@ -11,15 +11,15 @@
 
 void actor_spawn_update(Actor *actor)
 {
-    ActorSpawnData *d = ACTOR_SPAWN_DATA(actor);
+    SpawnerData *d = SPAWNER(actor);
     int idle, i;
     Actor *a;
 
     if (d->initialised == 0) {
         for (i = 0; i < 4; i++) {
-            if (d->pending[i] == -1)
+            if (d->template_decl[i] == -1)
                 continue;
-            a = actor_by_decl_index(d->pending[i]);
+            a = actor_by_decl_index(d->template_decl[i]);
             if (a) {
                 *(int *)((char *)a + 0x104) = 0;   /* open */
                 *(int *)((char *)a + 0x100) = 0;   /* open */
@@ -28,7 +28,7 @@ void actor_spawn_update(Actor *actor)
                 a->flags |= 0x1000000;   /* open */
                 actor_change_model(a, 0);
             } else {
-                d->pending[i] = -1;
+                d->template_decl[i] = -1;
             }
         }
         d->initialised = 1;
@@ -37,8 +37,8 @@ void actor_spawn_update(Actor *actor)
         spawn_tick(actor);
     } else {
         send_message(actor, actor, MSG_QUERY_STATE, (int)&idle, 0);
-        if (idle && d->limit_count != 0)
-            d->spawned = 0;
+        if (idle && d->max_total != 0)
+            d->total = 0;
     }
     scriptent_update_common(actor);
 }

@@ -8,7 +8,7 @@
 
 int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int *reply)
 {
-    ActorSpawnData *d = ACTOR_SPAWN_DATA(actor);
+    SpawnerData *d = SPAWNER(actor);
     Actor *a;
     int i;
 
@@ -22,8 +22,8 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
         return 1;
     }
     if (message == MSG_DELETE) {
-        if (d->target_decl && actor_by_decl_index(d->target_decl) && data)
-            actor_send_message(actor_by_decl_index(d->target_decl), actor, 0x79, 0, 0);
+        if (d->allowed_decl && actor_by_decl_index(d->allowed_decl) && data)
+            actor_send_message(actor_by_decl_index(d->allowed_decl), actor, 0x79, 0, 0);
         if (d->last_spawn && d->last_spawn == controlled_actor) {
             actor_send_message(d->last_spawn, sender, MSG_DELETE, 0, 0);
             d->last_spawn = 0;
@@ -37,14 +37,14 @@ int actor_spawn_message(Actor *actor, Actor *sender, int message, int *data, int
         if (!data)
             return 1;
     } else if (message == MSG_QUERY_STATE) {
-        if (!(d->limit_count > 0 && d->spawned < d->limit_count) && !d->busy) {
+        if (!(d->max_total > 0 && d->total < d->max_total) && !d->busy) {
             *data = 1;
             return 1;
         }
         *data = 0;
         return 1;
     } else if (message == 0x78) {
-        if (actor_by_decl_index(d->target_decl) == sender)
+        if (actor_by_decl_index(d->allowed_decl) == sender)
             *data = 1;
         else
             *data = 0;

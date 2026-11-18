@@ -11,7 +11,7 @@ void actor_delete(Actor *actor)
     Actor *spawner = SPAWNED_BY(actor);   /* the spawn that made it (inferred) */
 
     if (spawner != 0 && spawner->kind == KIND_ACTOR_SPAWN) {
-        ActorSpawnData *d = ACTOR_SPAWN_DATA(spawner);
+        SpawnerData *d = SPAWNER(spawner);
         d->busy = d->busy - 1;
     }
     if (!(actor->flags & 1)) {
