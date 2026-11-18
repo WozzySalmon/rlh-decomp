@@ -34,7 +34,7 @@ void npc_init_stats(Actor *actor, char *type_record, char *spawn_record)
     s->turn_rate = f16;
     asm volatile("" ::: "memory");
     hp = *(unsigned short *)&DATA_OWNER(Npc, spawn_record)->field_180;
-    f20 = *(float *)(spawn_record + 0x20);
+    f20 = DATA_OWNER(Npc, spawn_record)->sight;
     s->start_health = hp;
     asm volatile("" ::: "memory");
     f02 = *(unsigned short *)&DATA_OWNER(Npc, spawn_record)->field_184;

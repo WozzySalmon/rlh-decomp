@@ -41,8 +41,8 @@ void npc_arm_on_first_update(Actor *actor)
         data.word_48 = 1;
         data.fire_setting = 120;
         data.word_a0 = 315;
-        *(int *)((char *)&data + 0xac) = 402;
-        *(int *)((char *)&data + 0xb4) = 405;
+        data.word_ac = 402;
+        data.word_b4 = 405;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : &((Actor *)actor)->right);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &data, (int)actor, 0);

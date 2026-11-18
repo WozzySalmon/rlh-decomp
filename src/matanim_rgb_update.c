@@ -56,7 +56,7 @@ void matanim_rgb_update(void)
                 break;
             case 3:
                 if (e->light != 0) {
-                    LightData *l = (LightData *)((char *)e->light + 0x168);
+                    LightData *l = (LightData *)ACTOR_DATA(e->light);
                     RwRGBAReal c, lit;
                     float m;
 

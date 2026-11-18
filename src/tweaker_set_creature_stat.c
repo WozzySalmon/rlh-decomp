@@ -66,7 +66,7 @@ int tweaker_set_creature_stat(TweakerCommand *command)
                             rows[r].records[n].stat_08 = *(float *)&entry->value;
                             goto next_record;
                         stat2:
-                            rows[r].records[n].stat_14 = entry->value;
+                            rows[r].records[n].kind = entry->value;
                         next_record:
                             ;
                         }

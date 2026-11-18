@@ -12,7 +12,7 @@ int fx_pipeline_node_fill_vertices_and_weights(ModelInstance *instance, RwMatrix
     if (!(geometry->flags & 0x01000000)) {
         skin = *(void **)((char *)geometry + rp_skin_geometry_offset);
         rw_sky2_fill_mesh_vertex_packets_a(instance);
-        rw_skin_gather_vertex_weights(*(void **)((char *)instance + 0x2c), skin, *matrix_out);
+        rw_skin_gather_vertex_weights(instance->mesh_record, skin, *matrix_out);
     }
     return 1;
 }

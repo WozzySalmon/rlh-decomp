@@ -7,6 +7,9 @@
 #include "trigger.h"
 #include "script.h"
 
+/* args = action + 1; index the named ScriptAction argument words relative to it. */
+#define ARG_INDEX(name) (((int)&((ScriptAction *)0)->name) / 4 - 1)
+
 void actions_mention_line(void *actions, int count, Actor *sender, int message, int data)
 {
     register int *reply asm("$9");
@@ -21,27 +24,27 @@ void actions_mention_line(void *actions, int count, Actor *sender, int message, 
             args = action + 1;
             switch ((unsigned int)((ScriptAction *)action)->id) {
             case 0x48:
-                if (args[3] == *line)
+                if (args[ARG_INDEX(arg1)] == *line)
                     *reply = 1;
                 break;
             case 0x13:
-                if (args[3] == *line)
+                if (args[ARG_INDEX(arg1)] == *line)
                     *reply = 1;
-                else if (args[4] == *line)
+                else if (args[ARG_INDEX(arg2)] == *line)
                     *reply = 1;
-                else if (args[5] == *line)
+                else if (args[ARG_INDEX(arg3)] == *line)
                     *reply = 1;
                 break;
             case 0x3c:
-                if (args[5] == *line)
+                if (args[ARG_INDEX(arg3)] == *line)
                     *reply = 1;
                 break;
             case 0x49:
-                if (args[3] == *line)
+                if (args[ARG_INDEX(arg1)] == *line)
                     *reply = 1;
                 break;
             case 0x5c:
-                if (args[2] == *line)
+                if (args[ARG_INDEX(label)] == *line)
                     *reply = 1;
                 break;
             }

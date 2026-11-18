@@ -119,7 +119,7 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
     actor_query_set_kind(&query, KIND_LIGHT);
     while ((cand = actor_query_iterate(&query)) != 0) {
         data = (LightData *)(ACTOR_DATA(cand));
-        skip = (LitSkip *)((char *)data + 0x88);
+        skip = (LitSkip *)((char *)data + (int)&((LightData *)0)->exclude_kinds[0]);
         mid = &centre;
         from = cand->attach ? actor_target_position(cand->attach) : &cand->pos;
         on = data->on;

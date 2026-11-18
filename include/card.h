@@ -13,7 +13,9 @@ typedef struct CardSaveEntry { short adjust; short pad; int (*fn)(void *self, ch
 typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
 
 typedef struct CardVtable {
-    char unknown_00[0x10];
+    char unknown_00[0x08];
+    CardSaveEntry name_copy;     /* +0x08 copies a save's name into a buffer
+                                  * (verified use: card_build_save_slot_list) */
     CardCountEntry count;        /* +0x10 number of saves on the card (inferred; arg 0) */
     CardInitEntry init;          /* +0x18 first-use setup (inferred) */
     char unknown_20[0x08];

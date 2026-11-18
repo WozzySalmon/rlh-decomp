@@ -176,7 +176,7 @@ int bolt_node_render(struct ModelInstance *instance)
         code = (flags & 0x10) >> 2 | (flags & 8) >> 2 | (flags & 0x20) >> 5;
         instance->texture_index = code;
         asm volatile("" ::: "memory");   /* nudge: the byte store comes before the pointer load */
-        shared = *(char **)((char *)instance + 4);
+        shared = (char *)instance->shared_record;
         old_ref = draw_dma_ref;
         __asm__ volatile("" ::: "memory");   /* nudge */
         ref = (*(int **)(shared + 0x24))[b];

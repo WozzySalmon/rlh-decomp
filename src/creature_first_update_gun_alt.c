@@ -9,7 +9,9 @@
 #include "system.h"
 
 #define D(type, off) (*(type *)(data + (off)))
-/* data +0x74 is Creature.weapon; the named field changes the built words here. */
+/* Creature.weapon is read through the data block's base: the named field's offset minus the
+ * Actor part of Creature keeps the original's address arithmetic. */
+#define WEAPON_OFFSET ((int)&((Creature *)0)->weapon - (int)sizeof(Actor))
 
 void creature_first_update_gun_alt(Actor *actor)
 {
@@ -42,10 +44,10 @@ void creature_first_update_gun_alt(Actor *actor)
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
-        D(int, 0x74) = (int)gun;
+        D(int, WEAPON_OFFSET) = (int)gun;
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
         actor->update = creature_update;
-        DATA_OWNER(Creature, data)->weapon_type = ((Actor *)D(int, 0x74))->type;
+        DATA_OWNER(Creature, data)->weapon_type = ((Actor *)D(int, WEAPON_OFFSET))->type;
     }
     creature_update(actor);
 }

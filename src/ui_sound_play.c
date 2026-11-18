@@ -10,7 +10,7 @@ int ui_sound_play(int sound)
     int handle = 0;
     int i;
 
-    for (i = 0; i < sound_record_count; i++, record = (SoundRecord *)((char *)record + 0x3c)) {
+    for (i = 0; i < sound_record_count; i++, record++) {
         if (record->id != sound)
             continue;
         if (record->track != 0) {

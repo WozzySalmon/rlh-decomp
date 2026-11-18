@@ -9,7 +9,6 @@
 void boss57_arm(Creature *creature)
 {
     GunFireData gun_data;
-    float *extra = (float *)&gun_data;   /* words +0x38 and +0x3c, which GunFireData leaves unnamed */
     RwV3d *pos;
     RwMatrix *at;
     Actor *gun;
@@ -28,8 +27,8 @@ void boss57_arm(Creature *creature)
     gun_data.word_44 = 1;
     gun_data.word_48 = 1;
     gun_data.fire_setting = 127;
-    extra[14] = 1.0f;
-    extra[15] = 1.0f;
+    gun_data.word_38 = 1.0f;
+    gun_data.word_3c = 1.0f;
     pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
     gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);

@@ -224,7 +224,9 @@ typedef struct AttackRecord {
     char unknown_04[0x04];       /* +0x04..+0x07 open */
     float stat_08;               /* +0x08 a creature stat the tweaker sets as a float (inferred: tweaker_set_creature_stat) */
     char unknown_0c[0x08];       /* +0x0c..+0x13 open */
-    int stat_14;                 /* +0x14 a creature stat the tweaker sets as an int (inferred: tweaker_set_creature_stat) */
+    int kind;                    /* +0x14 the attack's kind; 6 is a lunge that does not miss-check and picks clip
+                                  * 0x401 (verified use: creature_melee_hit, creature_update); the tweaker sets it as
+                                  * its stat 2 (tweaker_set_creature_stat) */
     int damage;                  /* +0x18 the attack's damage, scaled when it makes a gun-fire actor
                                   * (verified use: the creature_first_update_gun files) */
 } AttackRecord;
@@ -465,7 +467,8 @@ typedef struct GunFireData {
     int damage;                  /* +0x2c attack damage x the creature's scale x the type's damage factor (verified) */
     int word_30;                 /* +0x30 0 (verified) */
     float word_34;               /* +0x34 100.0 (verified; role open) */
-    char unknown_38[0x08];
+    float word_38;               /* +0x38 1.0 in boss57_arm (verified; role open) */
+    float word_3c;               /* +0x3c 1.0 in boss57_arm (verified; role open) */
     float word_40;               /* +0x40 0.5 (verified; role open) */
     int word_44;                 /* +0x44 1 (verified; role open) */
     int word_48;                 /* +0x48 1 (verified; role open) */
@@ -473,7 +476,11 @@ typedef struct GunFireData {
     int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
     char unknown_54[0x4c];
     int word_a0;                 /* +0xa0 315 in creature_gun_shoot's record (verified; role open) */
-    char unknown_a4[0x5c];
+    char unknown_a4[0x08];
+    int word_ac;                 /* +0xac 402 in npc_arm_on_first_update (verified; role open) */
+    char unknown_b0[0x04];
+    int word_b4;                 /* +0xb4 405 in npc_arm_on_first_update (verified; role open) */
+    char unknown_b8[0x48];
 } GunFireData;
 RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
 float creature_clip_travel_length(AnimState *anim, int clip);   /* 0x1c1428: the length of the tracked bone's displacement across the clip (the port's notes: inferred) */

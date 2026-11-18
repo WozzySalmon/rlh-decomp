@@ -56,13 +56,13 @@ void card_build_save_slot_list(void)
     card_get3();
     status = card_get_status_result(card_object, 0);
     card_get3();
-    entry = (CardSaveEntry *)((char *)card_object->vtable + 0x28);
+    entry = (CardSaveEntry *)((char *)card_object->vtable + (int)&((CardVtable *)0)->free_clusters);
     card_list_limit = status / ((int (*)(void *))entry->fn)((char *)card_object + entry->adjust);
     if (card_list_count > 0)
         card_scan(card_get3());
     for (i = 0; i < card_list_count; i = next) {
         card_get3();
-        entry = (CardSaveEntry *)((char *)card_object->vtable + 8);
+        entry = (CardSaveEntry *)((char *)card_object->vtable + (int)&((CardVtable *)0)->name_copy);
         ((int (*)(void *, char *, int, int, int))entry->fn)((char *)card_object + entry->adjust, nameptr, 39, i, 0);
         next = i + 1;
         k = 38;

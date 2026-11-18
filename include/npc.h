@@ -117,7 +117,8 @@ typedef struct Npc {
     int field_17c;               /* +0x17c saved by npc_serialize (open) */
     int field_180;               /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
     int field_184;               /* +0x184 saved; its low half goes to the stat block's second short (verified; meaning open) */
-    char unknown_188[0x04];
+    float sight;                 /* +0x188 copied into the stat block's sight value
+                                  * (verified use: npc_init_stats; role inferred) */
     int route_goal;              /* +0x18c path node index it routes to; -1 none (verified: npc_idle) */
     int pending_item;            /* +0x190 declared item index to take; -1 none (verified: npc_update) */
     int field_194;               /* +0x194 saved; goes to the stat block's near range (verified; meaning open) */
