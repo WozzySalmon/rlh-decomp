@@ -2461,3 +2461,4 @@ r2053	effect_instance_alloc	src/effect_instance_alloc.c	2	0	0	yes	(replay-checke
 r2054	npc_choose_step_aside	src/npc_choose_step_aside.c	12	0	0	yes	(replay-checked; retry from r2047: best.c 12 words)
 r2055	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	5	0	0	yes	(replay-checked; retry from r2034: best.c 5 words, block 0 store order)
 r2056	fx_quads_update	src/fx_quads_update.c	23	0	0	yes	(replay-checked; retry from r2045: best.c 23 words; corner block order left)
+r2057	npc_choose_step_aside	src/npc_choose_step_aside.c	6	0	0	yes	(replay-checked; retry from r2054: best.c 6 words)
