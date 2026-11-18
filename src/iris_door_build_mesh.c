@@ -1,24 +1,28 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 391 words, original
- * 391; a tied empty asm with a $5 clobber in the first tail loop keeps a1 busy, so the doubled stride reaches a2).
- * The five-ring loop sets ring_next and ring_prev as source statements before the blade-pointer copy, and its
- * latch assigns ring from ring_next and breaks at 5, giving the original's order at +0xc4. The tail loops count
- * in ring, reset to 0 after the frame ring. A pinned copy of the vertex count, made with an empty tied asm just
- * after the frame ring, keeps the original's t4 copy in the loop exit's delay slot and uses it for the first
- * tail guard. It computes the same value as vertex; the first tail loop's body still reads vertex.
- * Builds the iris
- * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
- * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
- * neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed triangles again for the
- * back face (360 vertices, 600 triangles in all), and makes a clump from them (texture 54) and builds the
- * actor's model instance from it (inferred: function-notes; the allocation sizes, constants and calls verified from
- * the words). The ring loop's blade is reached as deform + point * 16 with the fields at +0x20..+0x28, the form the
- * original's single pointer and 32/36/40 offsets show (verified from the words); the record's radius is read where it
- * is used rather than cached, in the five-ring loop (the original loads deform + 0 three times per vertex there,
- * verified) and cached once in the frame ring's block, as the original's four preheader loads show. The frame ring's
- * counter is the same `point` variable as the inner loop's (inferred: the original's frame-ring counter is in t6,
- * the point counter's register, and it gives the original's words for every use; the value it holds there, 0..29,
- * and the 30 it ends on are the ones the old local `i` held). The third argument is
- * truncated to a byte (the original's `andi` on it, verified); the header still declares it int. */
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 391 words, original
+ * 391; the second tail loop's guard reads a0 where the original reads a2). The five-ring loop sets ring_next and
+ * ring_prev as source statements before the blade-pointer copy, and its latch assigns ring from ring_next and
+ * breaks at 5, giving the original's order at +0xc4. The tail loops count in ring, reset to 0 after the frame
+ * ring. A pinned copy of the vertex count, made with an empty tied asm just after the frame ring, keeps the
+ * original's t4 copy in the loop exit's delay slot; it holds the same value as vertex and feeds the two doubled
+ * strides. A tied empty asm on the first tail loop's counter with a $5 clobber keeps a1 busy while global-alloc
+ * places the doubled stride in a2. A tied empty asm on faces with a $13 clobber before the index loop keeps the
+ * third loop's index and stride registers as the original's. The blade walk is a plain pointer here; pinning it
+ * to $9 moved one word elsewhere. The three tail loops still copy the same elements, uvs and index words as the
+ * starting file.
+ * Builds the iris door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade
+ * directions), a sixth ring of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle
+ * indices between neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed
+ * triangles again for the back face (360 vertices, 600 triangles in all), and makes a clump from them (texture
+ * 54) and builds the actor's model instance from it (inferred: function-notes; the allocation sizes, constants
+ * and calls verified from the words). The ring loop's blade is reached as deform + point * 16 with the fields at
+ * +0x20..+0x28, the form the original's single pointer and 32/36/40 offsets show (verified from the words); the
+ * record's radius is read where it is used rather than cached, in the five-ring loop (the original loads deform
+ * + 0 three times per vertex there, verified) and cached once in the frame ring's block, as the original's four
+ * preheader loads show. The frame ring's counter is the same `point` variable as the inner loop's (inferred: the
+ * original's frame-ring counter is in t6, the point counter's register, and it gives the original's words for
+ * every use; the value it holds there, 0..29, and the 30 it ends on are the ones the old local `i` held). The
+ * third argument is truncated to a byte (the original's `andi` on it, verified); the header still declares it
+ * int. */
 #include "iris_door.h"
 #include "maths.h"
 #include "mem.h"
@@ -68,7 +72,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         int ring_next;
         int ring_prev;
         float scale = deform->radius * (zero + one * ((float)ring * quarter));
-        register IrisDoorDeform *at asm("$9"); /* nudge: the original walks the blades in t1 */
+        IrisDoorDeform *at; /* the blade walk (the original keeps it in t1) */
 
         /* The counter's +1 and -1 are source statements, not values loop.c inserts after the pointer copy. */
         point = 0;
@@ -197,15 +201,16 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     ring = 0;
     if (faces > 0) {
         do {
-            asm volatile("" : "=r"(faces) : "0"(faces) : "$5"); /* nudge: keep a1 busy in the loop */
+            asm volatile("" : "=r"(ring) : "0"(ring) : "$5"); /* nudge: a1 busy, so the doubled stride is in a2 */
             vertices[(vertex + ring) * 4] = vertices[ring * 4];
             vertices[(vertex + ring) * 4 + 1] = vertices[ring * 4 + 1];
             vertices[(vertex + ring) * 4 + 2] = vertices[ring * 4 + 2];
             ring++;
         } while (ring < vertex);
     }
-    for (ring = 0; ring < vertex * 2; ring++)
-        uvs[vertex * 2 + ring] = uvs[ring];
+    for (ring = 0; ring < faces * 2; ring++)
+        uvs[faces * 2 + ring] = uvs[ring];
+    asm volatile("" : "=r"(faces) : "0"(faces) : "$13"); /* nudge: keep the third loop's index registers */
     for (ring = 0; ring < n; ring += 3) {
         indices[n + ring] = indices[ring + 2] + vertex;
         indices[n + ring + 1] = indices[ring + 1] + vertex;
