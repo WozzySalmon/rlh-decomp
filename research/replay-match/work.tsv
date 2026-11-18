@@ -2387,3 +2387,4 @@ r1980	explosion_debris_particles	src/explosion_debris_particles.c	8	0	0	yes	(rep
 r1981	camera_apply	src/camera_apply.c	248	0	0	yes	(replay-checked; retry from r1532: best.c 248 words, 6 short)
 r1982	actor_query_iterate	src/actor_query_iterate.c	3	0	0	yes	(replay-checked; retry from r1972: best.c 3 words, no data volatiles)
 r1983	particle_trail_emit	src/particle_trail_emit.c	153	0	0	yes	(replay-checked; retry from r1973: best.c 153 words, 2 short)
+r1984	camera_update	src/camera_update.c	221	0	0	yes	(replay-checked; retry from r1542: best.c 221 words, length right)
