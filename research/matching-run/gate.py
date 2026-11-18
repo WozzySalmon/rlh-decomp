@@ -307,6 +307,19 @@ def added_lines(path, new):
     return [l[1:] for l in d.splitlines() if l.startswith("+") and not l.startswith("+++")]
 
 
+def stacked_asm(lines):
+    """Added asm lines that repeat the one before them twice or more: the same nudge stacked three or more times in
+    a row (r1861 stacked seven `asm volatile("" : : "r"(cb));`). The brief bans stacking one nudge."""
+    out, run_len, prev = [], 0, None
+    for line in lines:
+        key = re.sub(r"/\*.*?\*/", "", line).strip()
+        run_len = run_len + 1 if key and key == prev and "asm" in key else 1
+        prev = key
+        if run_len == 3:
+            out.append(line)
+    return out
+
+
 def work_rows():
     """[(batch, name, file, words)] from pass2/work.tsv and the writing run's work.tsv (words: "" there)."""
     rows = []
@@ -464,6 +477,8 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False):
 
     for p in src_changed + [p for _, p in inc_changed]:
         new = any(q == p and st == "??" for st, q in changed)
+        for line in stacked_asm(added_lines(p, new)):
+            fails.append(f"{p}: the same asm nudge three or more times in a row (r1861): {line.strip()[:100]}")
         for i, line in enumerate(added_lines(p, new)):
             for why in banned_hits(p, line):
                 fails.append(f"{p}: {why}: {line.strip()[:100]}")
@@ -727,6 +742,8 @@ def self_check(files):
               f"{'  <- CLOSE THE VERDICT PARENTHESIS' if open_paren else ''}")
         bad += (not ok) + open_paren
     for f in files:
+        for line in stacked_asm(added_lines(f, f in untracked)):
+            print(f"{f}: the same asm nudge three or more times in a row (r1861): {line.strip()[:100]}"); bad += 1
         for line in added_lines(f, f in untracked):
             for why in banned_hits(f, line):
                 print(f"{f}: {why}: {line.strip()[:100]}"); bad += 1
