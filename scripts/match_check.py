@@ -402,7 +402,12 @@ def check_one(job):
             span_bytes = range_end(SYMBOLS.function[n], n) - SYMBOLS.function[n]
             end = v + z
             for lv, lz, ln in fns[k + 1:]:
-                if ln in SYMBOLS.function or lv != end or lv + lz - v > span_bytes:
+                # the assembler aligns each function to 8 bytes, as the game's did: one nop word of padding
+                # may sit between them (2026-11-18: the AT_FN callbacks)
+                pad = lv - end
+                if ln in SYMBOLS.function or pad not in (0, 4) or lv + lz - v > span_bytes:
+                    break
+                if pad and any(obj.text_words(end, pad)):
                     break
                 end = lv + lz
             addrs.blocks[n] = (v, end)
