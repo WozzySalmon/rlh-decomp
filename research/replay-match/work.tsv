@@ -2217,3 +2217,4 @@ r1810	fx_instance_setup	src/fx_instance_setup.c	82	0	0		(unreached; retry from r
 r1811	boss5c_attack	src/boss5c_attack.c	395	0	0		(unreached; retry from r1686: 395 words in src, thirty-first round)
 r1812	broken_door_dent	src/broken_door_dent.c	424	0	0		(unreached; retry from r1690: 424 words in src, thirty-first round)
 r1813	overlay_node_instance	src/overlay_node_instance.c	221	0	0		(retry from r1804: 3 words in build/pass2/r1804/best.c, thirty-second round)
+r1814	camera_free_look	src/camera_free_look.c	51	0	0		(retry from r1803: best.c (51 words), thirty-third round)
