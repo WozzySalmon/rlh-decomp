@@ -2322,3 +2322,4 @@ r1915	flash_quad_draw	src/flash_quad_draw.c	25	0	0	yes	(replay-checked; retry fr
 r1916	npc_choose_step_aside	src/npc_choose_step_aside.c	55	0	0	yes	(replay-checked; retry from r1789: novol.c 55 words; its 48-word best used volatile stores)
 r1917	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r1903: best.c 18 words)
 r1918	matrix_multiply	src/matrix_multiply.c	418	0	0	yes	(replay-checked; retry from r1081: candE.c 410 words, scheduling in both bodies)
+r1919	camera_follow_probe	src/camera_follow_probe.c	420	0	0	yes	(replay-checked; retry from r1083: ph20_02.c has the frame, 12 words long)
