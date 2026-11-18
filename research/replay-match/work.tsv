@@ -2304,3 +2304,4 @@ r1897	automap_label_draw	src/automap_label_draw.c	207	0	0	yes	(replay-checked; r
 r1898	npc_remote_input	src/npc_remote_input.c	209	0	0	yes	(replay-checked; retry from r1715: best.c 2 words)
 r1899	collision_box_walls	src/collision_box_walls.c	202	0	0	yes	(replay-checked; retry from r1802: best.c 6 words)
 r1900	boss_move_toward_target	src/boss_move_toward_target.c	28	0	0		(unreached; retry from r1886: 28 words in src, same length)
+r1901	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	0	0	yes	(replay-checked; retry from r1681: best.c 6 words, two store groups swapped)
