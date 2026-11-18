@@ -1,17 +1,13 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 391 words, original
- * 391, first at +0xc4; left: the loop entry's three-word rotation at +0xc4 (ours emits `at = deform` after
- * `point = 0` but before loop.c's two hoisted addius `ring + 1` and `ring - 1`, the original after both: those
- * two are created after the source's copy, and the second scheduler breaks a priority tie on source order, so
- * ours issues the copy second), the tail's index register (ours keeps `i` in t0, the original t5: there the
- * first tail loop's guard and the `faces * 2` read `vertex` (t4), where ours reads the frame ring's loop.c BIV
- * (t3) that cse2 folds `faces` to, which also leaves the three words at +0x488/+0x4cc/+0x4d0 in a1 not a2), and
- * the clump call's argument order (ours puts 54 in the jal's delay slot and the colour's mask before it, the
- * original the reverse, 6 words). The first tail loop is a guard and a do/while (as the original's `blez` guard
- * shows), which is worth 5 words: with a plain `for` the tail index comes out in a2. The counters
- * and the outer loop's increment land as the original's because of the one asm on `ring` before the tail loops
- * (nudge, below): global-alloc ranks a value by floor_log2(refs) * refs / live_length, and the ten references it
- * adds carry ring past the point counter, so ring takes t5 and point t6. Before that the file was 49 words off,
- * with ring t6 and point t5 and that swap carried through the frame ring and the tail's copy loops.)
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 391 words, original
+ * 391, first at +0xc4; r1832). What improved
+ * on src/'s 27: the three tail loops now count in `ring`, which holds 5 and is dead after the frame ring. Setting
+ * ring = 0 before them gives the same elements and trip counts as src/'s `i` (180, 360 and n/3 passes), and it
+ * lets the tail index take the original's t5. src/'s ten-input asm on `ring` is gone: with the longer live range
+ * it swapped the two counters, and it emits no code. Left: the loop entry's three-word rotation at +0xc4 (ours
+ * issues `daddu t1,s2,zero` before loop.c's `addiu s0,t5,1` and `addiu t7,t5,-1`; all four have sched2 priority
+ * 1 and the tie falls to LUID, so source-order, tied-asm and clobber nudges move the float chain rather than the
+ * copy), the tail's `faces` copy (ours blez t3 / sll a1, the original's blez t4 / sll a2, 6 words), and the clump
+ * call's argument order (ours puts 54 in the jal delay slot and the colour mask before it, 6 words).
  * Builds the iris
  * door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade directions), a sixth ring
  * of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle indices between
@@ -50,7 +46,6 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     int vertex;
     int n;
     int faces;
-    int i;
     void *clump;
     float zero;
     float one;
@@ -194,24 +189,22 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     /* nudge: ten input operands naming `ring`, which emits no instruction; they raise ring's allocator priority
      * (floor_log2(refs) * refs / live_length) past the point counter's, so global-alloc gives ring t5 and point t6
      * as the original's code has them (16 words). Nothing is read or written. */
-    asm volatile("" : : "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring), "r"(ring),
-                 "r"(ring), "r"(ring));
     faces = vertex;
-    i = 0;
+    ring = 0;
     if (vertex > 0) {
         do {
-            vertices[(faces + i) * 4] = vertices[i * 4];
-            vertices[(faces + i) * 4 + 1] = vertices[i * 4 + 1];
-            vertices[(faces + i) * 4 + 2] = vertices[i * 4 + 2];
-            i++;
-        } while (i < faces);
+            vertices[(faces + ring) * 4] = vertices[ring * 4];
+            vertices[(faces + ring) * 4 + 1] = vertices[ring * 4 + 1];
+            vertices[(faces + ring) * 4 + 2] = vertices[ring * 4 + 2];
+            ring++;
+        } while (ring < faces);
     }
-    for (i = 0; i < faces * 2; i++)
-        uvs[faces * 2 + i] = uvs[i];
-    for (i = 0; i < n; i += 3) {
-        indices[n + i] = indices[i + 2] + faces;
-        indices[n + i + 1] = indices[i + 1] + faces;
-        indices[n + i + 2] = indices[i] + faces;
+    for (ring = 0; ring < faces * 2; ring++)
+        uvs[faces * 2 + ring] = uvs[ring];
+    for (ring = 0; ring < n; ring += 3) {
+        indices[n + ring] = indices[ring + 2] + faces;
+        indices[n + ring + 1] = indices[ring + 1] + faces;
+        indices[n + ring + 2] = indices[ring] + faces;
     }
     mem_layer_push(9, 0);
     mesh_colour = *(Rgba *)colour;
