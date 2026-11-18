@@ -2431,3 +2431,4 @@ r2024	debug_draw_cylinder	src/debug_draw_cylinder.c	39	0	0		(unreached; retry fr
 r2025	scene_mgr_update	src/scene_mgr_update.c	130	0	0	yes	(replay-checked; retry from r1935: best.c 130 words)
 r2026	actor_anim_tick	src/actor_anim_tick.c	144	0	0	yes	(replay-checked; retry from r1956: best.c 144 words, length right)
 r2027	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; retry from r1947: src at 11 words, length right)
+r2028	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r1885: src at 8 words, four preheader pairs)
