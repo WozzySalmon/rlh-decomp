@@ -1,5 +1,6 @@
-/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 242 words,
- * original 242).
+/* fx_pipeline_node_instance 0x1804e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1813's
+ * fence after
+ * the &visible assignment, as overlay_node_instance).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
  * raster and render state 9; finds the mesh's cached data; notes what changed since the last draw; multiplies the
@@ -24,9 +25,8 @@
  * gives the prologue's save order; an `off` local pinned to $4 in each cache arm gives the two addu operand
  * orders; named float locals sx/sy/sz/sr give the frustum loop's sphere registers; `atomic` copied into a $4-pinned
  * `ap` through a tied empty asm sets a0 above the visible store, so the store fills the jal's delay slot.
- * What is left (3 words, measured with scripts/cmp.py --show): the order of three instructions at +0x200 (ours
- * `move s0,sp` / `li v0,2` / `move a0,s3`, the original `li v0,2` / `move a0,s3` / `move s0,sp`); sched2 moves the
- * pointer copy, which nothing in the block depends on. */
+ * r1813: a memory fence right after `visible_out = &visible` makes that copy a dependency of the fence, so sched2
+ * puts `move s0,sp` before `li v0,2` and the a0 copy of `atomic`, as the original has them. */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"
@@ -58,12 +58,12 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     instance->mesh = *(MeshHeader **)((char *)atomic->geometry + 0x60);
     if (atomic->geometry->morph_count == 1) {
         { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is geometry + a0, as the original's */ off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
-        count = (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count;
+        count = atomic->geometry->mesh->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
         asm volatile("" ::: "memory"); /* nudge: the store must stay before the mesh count load */
     } else {
-        count = (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count;
+        count = atomic->geometry->mesh->count;
         { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is atomic + a0, as the original's */ off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off); }
         goto cache_call;
     }
@@ -122,9 +122,9 @@ cache_call:
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
         register RpAtomic *ap asm("$4"); /* nudge: the original sets a0 from atomic before the visible store */
-        ap = atomic;
-        asm("" : "=r"(ap) : "0"(ap));
         visible_out = &visible;
+        asm volatile("" ::: "memory"); /* nudge: the fence depends on &visible, so sched2 schedules that copy first */
+        ap = atomic;
         visible = 2;
         sphere = rw_bounding_sphere_world(ap);
     }
