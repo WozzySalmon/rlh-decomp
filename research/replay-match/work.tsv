@@ -2243,3 +2243,5 @@ r1836	ingame_menu_text_init	src/ingame_menu_text_init.c	242	0	0		(unreached; ret
 r1837	camera_free_look	src/camera_free_look.c	25	0	0		(retry from r1826: best.c (25 words), thirty-fifth round)
 r1838	player_scope_camera	src/player_scope_camera.c	210	0	0		(unreached; retry from r1830: 210 words in src, the missing addiu s3,s1,144)
 r1839	card_scan	src/card_scan.c	24	0	0		(unreached; retry from r1793: 24 words in src, ours 2 words short)
+r1840	broken_door_dent	src/broken_door_dent.c	332	0	0		(unreached; retry from r1823: 332 words in src, ours 2 words short)
+r1841	card_delete_save_dir	src/card_delete_save_dir.c	8	0	0		(unreached; retry from r1738: 8 words in src, same length)
