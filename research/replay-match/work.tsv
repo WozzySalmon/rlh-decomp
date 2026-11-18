@@ -2362,3 +2362,4 @@ r1955	anim_update	src/anim_update.c	78	0	0	yes	(replay-checked; retry from r1940
 r1956	actor_anim_tick	src/actor_anim_tick.c	153	0	0	yes	(replay-checked; retry from r1525: best153 153 words, same length)
 r1957	creature_ambush_wait	src/creature_ambush_wait.c	134	0	0	yes	(replay-checked; retry from r1943: best.c 134 words, length right)
 r1958	actor_query_iterate	src/actor_query_iterate.c	172	0	0	yes	(replay-checked; retry from r1523: v40.c 172 words, 2 short)
+r1959	water_add_ripple	src/water_add_ripple.c	241	0	0	yes	(replay-checked; retry from r1529: best.c 241 words, 7 short)
