@@ -1,7 +1,4 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 407 words differ, ours 490 words, original 504;
- * the dent-loop base is held in $22 (the original's s7) and the y arms reload it from 80(sp); left: row and that
- * base have each other's saved register in the original (s8/s7 against ours s7/s8), the dent block's temp
- * rotation (v0/v1/a0), the y loop's stride-12 rematerialisation (ours has a plain 108), and 14 words of length).
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 332 words differ, ours 502 words, original 504; the dent block's saved pair and temp rotation (the original's s7/s8 against ours, v0/v1/a0), and 2 words of length in the loop setup).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
@@ -44,7 +41,7 @@ static inline void unit_vector(RwV3d *v)
 
 void broken_door_dent(Actor *actor, float depth)
 {
-    int col, row, r, c, i, j, k, idx0, idx1;
+    int col, row, r, c, i, j, k, idx0, idx1, stride;
     void *geometry;
     int vertex_count, triangle_count;
     RwV3d *vertices, *normals;
@@ -73,6 +70,9 @@ void broken_door_dent(Actor *actor, float depth)
     grid = (RwV3d (*)[DOOR_COLUMNS])vtx;
 
     idx0 = row * DOOR_COLUMNS + col;
+    /* the vertex stride as a value: the original computes the second face's row step at run time
+       (12 << 3 + 12), so the one address below scales through this variable (verified: sizeof(RwV3d) is 12) */
+    stride = sizeof(RwV3d);
     idx1 = idx0 + DOOR_FACE;
     d34 = depth * 0.75f;
     d12 = depth * 0.5f;
@@ -110,7 +110,8 @@ void broken_door_dent(Actor *actor, float depth)
             d10 = depth / 10.0f;
             d15 = depth / 15.0f;
             grid[r][col].y += d10;
-            vertices[k].y += d10;
+            /* the same vertex as vertices[k] (stride is its size), reached through the run-time stride */
+            ((RwV3d *)((char *)vertices + k * stride))->y += d10;
             grid[r][col - 1].y += d15;
             vertices[k - 1].y += d15;
             grid[r][col + 1].y += d15;
@@ -141,8 +142,8 @@ void broken_door_dent(Actor *actor, float depth)
         }
     }
     }
-    anim = actor->anim;   /* the original loads actor->anim before the triangle loop and holds it */
     memset(normals, 0, vertex_count * sizeof(RwV3d));
+    anim = actor->anim;   /* the original loads actor->anim before the triangle loop and holds it */
     for (i = 0; i < triangle_count; i++) {
         int i0 = triangles[i][0];
         int i1 = triangles[i][1];
