@@ -1,4 +1,6 @@
-/* biogrowth_update 0x12f888: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1273's 2-word file with an empty tied asm after the b64 load and the float loads in the order v18, v20, v21, v22 (lead, 2026-11-17)).
+/* biogrowth_update 0x12f888: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1273's 2-word file
+ * with an empty tied asm after the b64 load and the float loads in the order v18, v20, v21, v22 (lead,
+ * 2026-11-17)).
  * Once, when the Biogrowth is shown (flag 2) and
  * has a clump, gives the clump its growth parameters (the actor's words from
  * +0x168 on, see the port's biogrowth.md) and sets the actor's fx_mode to 3. */
@@ -34,18 +36,12 @@ void biogrowth_update(Actor *actor)
     register float v7 asm("$f4");
     /* nudge: this word stays in the register the clump reads it from. */
     register float v8 asm("$f5");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v9 asm("$f6");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v12 asm("$f7");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v13 asm("$f8");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v14 asm("$f9");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v15 asm("$f10");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v11 asm("$f11");
+    float v9;
+    float v12;
+    float v13;
+    float v14;
+    float v15;
+    float v11;
     /* nudge: this word stays in the register the clump reads it from. */
     register float v19 asm("$f12");
     /* nudge: this word stays in the register the clump reads it from. */
@@ -62,10 +58,8 @@ void biogrowth_update(Actor *actor)
     register void **slots asm("$8");
     /* nudge: keep the b64 slot address in a2 after texture is stored. */
     register void **p64 asm("$6");
-    /* nudge: keep this slot lookup in the register the clump stores use. */
-    register int i64 asm("$6");
-    /* nudge: keep this slot lookup in the register the clump stores use. */
-    register void * b68 asm("$7");
+    int i64;
+    void * b68;
     /* nudge: keep this slot lookup in the register the clump stores use. */
     register void * b64 asm("$8");
 

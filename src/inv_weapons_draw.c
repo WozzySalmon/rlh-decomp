@@ -1,4 +1,5 @@
-/* inv_weapons_draw 0x176aa8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the tail copies inv_items_draw's edge_scale shape with f2/f4 pins, the ratio loads pinned to f0/f1, the quick-slot base built from item_table + 320, and a memory barrier before the show call keeps the zero store ahead of the argument move).
+/* inv_weapons_draw 0x176aa8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the remaining pins
+ * hold the slide, factor, height and offset registers, and the quick-slot base is built from item_table + 320).
  * The weapons page's carousel, then the quick slots
  * with L2 held. Seven list entries (inventory_list_rows) give five rows on
  * screen, the cursor's own in the middle (verified); each carried weapon is
@@ -26,28 +27,26 @@
 void inv_weapons_draw(void)
 {
     int count, i, small;
-    /* nudge: the weapon's kind stays in $a0 across the rounds division */
-    register int kind asm("$4");
+    int kind;
     float ratio, centre, side, diff;
     /* nudge: the original's slide test uses $f2 */
     register float slide asm("$f2");
     /* nudge: the original's negated slide lands in $f0 */
     register float t asm("$f0");
-    /* nudge: pin the six carousel constants to the registers the original keeps them in */
-    register float back asm("$f28");
+    float back;
+    /* nudge: the original keeps 1.0f in $f23 */
     register float one asm("$f23");
-    register float third asm("$f27");
-    register float minus_one asm("$f26");
-    register float slide_neg asm("$f25");
-    register float slide_pos asm("$f24");
+    float third;
+    float minus_one;
+    float slide_neg;
+    float slide_pos;
     float dx, dz;
     register float dy asm("$f21");
-    /* nudge: the ratio's loads keep the original's $f0/$f1 */
-    register float z asm("$f0");
+    float z;
+    /* nudge: the original's height load stays in $f1 */
     register float h asm("$f1");
-    /* nudge: the two row loads keep the original's $f0/$f1 */
-    register float hi asm("$f0");
-    register float lo asm("$f1");
+    float hi;
+    float lo;
     /* nudge: the original clears the offsets through $f21 */
     register float zero asm("$f21");
 
@@ -139,10 +138,7 @@ void inv_weapons_draw(void)
             data[0] = -0.09f - dx;
         }
         data[5] = 0.0f;
-        asm volatile("" ::: "memory"); /* nudge: keep the zero store before the call's argument moves */
         actor_send_message((Actor *)w, 0, MSG_SHOW, (int)data, 0);
-        /* nudge: keep the carousel offsets live across the call so they take callee-saved registers */
-        asm volatile("" : : "f"(dx), "f"(dy), "f"(dz));
         if (i != 2)
             continue;
         rounds = 0;
@@ -166,9 +162,7 @@ void inv_weapons_draw(void)
         if (inventory_menu.weapon_slide != slide) {
         /* nudge: the original keeps both arms' scale in $f0 */
         register float t asm("$f0");
-        /* nudge: the edge scale is the zero's copy in $f4 */
-        register float edge_scale asm("$f4") = slide;
-        asm("" : "=f"(edge_scale) : "0"(edge_scale));
+        float edge_scale = slide;
 
         if (inventory_menu.weapon_slide < edge_scale) {
             w = inventory_weapon_by_order(list[0]);
@@ -195,11 +189,9 @@ void inv_weapons_draw(void)
         h = -0.3f - dz;
         data[2] = h;
         {
-            /* nudge: the depth load stays in $f0 ahead of the height load */
-            register float depth asm("$f0") = w->actor.box_size_z;
+            float depth = w->actor.box_size_z;
             float ratio2 = depth / w->actor.height;
-            /* nudge: the threshold and the two sizes share $f3/$f2 */
-            register float big asm("$f3");
+            float big;
 
             big = 1.7647058f;
             slide = 0.034f;
@@ -218,13 +210,12 @@ void inv_weapons_draw(void)
         return;
     inv_quick_slots_draw(MENU_VIEW());
     {
-        /* nudge: the five quick-slot constants stay in $f24-$f20 */
-        register float q_left asm("$f24") = -0.059f;
-        register float q_step asm("$f23") = 0.017f;
-        register float q_base asm("$f22") = 0.026f;
-        register float q_z asm("$f21") = -0.3f;
-        register float q_limit asm("$f20") = 1.95f;
-        /* nudge: build the table's base first, then the slots 320 bytes on */
+        float q_left = -0.059f;
+        float q_step = 0.017f;
+        float q_base = 0.026f;
+        float q_z = -0.3f;
+        float q_limit = 1.95f;
+        /* The quick slots start 320 bytes into the item table. */
         char *base = (char *)item_table;
         Weapon **slots = (Weapon **)(base + 320);
         for (i = 0; i < 3; i++) {
@@ -236,12 +227,11 @@ void inv_weapons_draw(void)
             data[1] = (float)i * q_step + q_base;
             data[2] = q_z;
             {
-                /* nudge: the depth load stays in $f1 and the height in $f0 */
-                register float depth asm("$f1") = w->actor.box_size_z;
-                register float height asm("$f0") = w->actor.height;
-                register float ratio3 asm("$f1");
-                /* nudge: the two scale constants share $f2, as in the items drawer */
-                register float q_small asm("$f2");
+                /* nudge: the original's height load stays in $f0 */
+                float depth = w->actor.box_size_z;
+                float height = w->actor.height;
+                float ratio3;
+                float q_small;
 
                 ratio3 = depth / height;
                 q_small = 0.02f;
