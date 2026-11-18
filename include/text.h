@@ -76,6 +76,8 @@ typedef struct TextClipState { short top, left, bottom, right; } TextClipState; 
 extern TextClipState text_clip_saved AT(0x410400);  /* the four text_clip_saved_ edges above as one record (a second name for the same
  * 8 bytes, as automap_floor_table over automap_floors): text_layout_lines reads top as its own gp data and the other
  * three through the record (verified: its MATCH, r1644) */
+extern TextClipState text_clip AT(0x4103f8);  /* the live clip rectangle's four edges above as one record (a second name, as
+ * text_clip_saved): text_draw_run and text_align_width read left and right through it (verified: their MATCH) */
 extern short text_pen_x AT(0x410438);          /* where the next glyph is drawn: x, set by text_from_fb_x (verified) */
 extern short text_pen_y AT(0x41043a);          /* y (verified: text_from_fb_x) */
 extern int text_held_pending AT(0x410424);     /* 1 between a '\\' and the character after it: the next character is a pad code (verified: text_layout_lines' state machine) */
