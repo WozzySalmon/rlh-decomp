@@ -2408,3 +2408,4 @@ r2001	ambience_for_actor	src/ambience_for_actor.c	91	0	0	yes	(replay-checked; re
 r2002	water_ripple_step	src/water_ripple_step.c	603	0	0	yes	(replay-checked; retry from r1110: best.c (its best603.c) 603 words, length right)
 r2003	lightning_update	src/lightning_update.c	553	0	0	yes	(replay-checked; retry from r1111: best.c (its v13.c) 553 words)
 r2004	emitter_spawn	src/emitter_spawn.c	605	0	0	yes	(replay-checked; retry from r1114: best.c (its cand1.c) 605 words)
+r2005	sound_positional_falloff	src/sound_positional_falloff.c	632	0	0	yes	(replay-checked; retry from r1112: best.c (its best/sound_positional_falloff.c) 632 in place, 58.4% similar)
