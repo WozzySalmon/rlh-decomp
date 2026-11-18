@@ -1,4 +1,8 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 74 words differ, ours 480 words, original 480; the else arm's extra forward-pointer copy, the phase-3 float order, the trace block's final store order and the row-copy base remain).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 35 words differ, ours 480 words, original 480; the
+ * pointer arms, the phase-3 statement order, the trace block's store position and the final BOSS.y store (before
+ * actor_set_body_position, from self->last_pos.y) now follow the original; the phase-3 z registers, the trace
+ * block's call-argument and store interleaving, the final block's argument order and the answer's register
+ * remain).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -149,6 +153,7 @@ void boss5c_attack(Creature *creature)
     UNIT_VECTOR(TOWARD, FORWARD);
     if (creature->attach) {
         RwV3d *pt;
+        p = &self->forward;
         q = path_point_position(creature->attach);
         pt = (RwV3d *)((char *)q + 32);
         FORWARD->x = pt->x;
@@ -166,7 +171,7 @@ void boss5c_attack(Creature *creature)
         float sx;
         float sy;
         float sz;
-        register float ex asm("$f3"); /* nudge: the original's phase-3 x sum stays in f3 */
+        float ex;
         float ey;
         float ez;
         AIM->y = 0.0f;
@@ -174,16 +179,17 @@ void boss5c_attack(Creature *creature)
         sz = FORWARD->z * 15.0f;
         sy = FORWARD->y * 15.0f;
         SCALED->x = sx;
-        SCALED->z = sz;
         SCALED->y = sy;
-        ey = SCALED->y + TOWARD->y;
-        ez = SCALED->z + TOWARD->z;
+        SCALED->z = sz;
         ex = SCALED->x + TOWARD->x;
+        ez = SCALED->z + TOWARD->z;
+        ey = SCALED->y + TOWARD->y;
+        END->x = ex;
         END->y = ey;
         END->z = ez;
-        END->x = ex;
         AIM->x = ex;
         AIM->z = ez;
+        asm("" : "=m"(AIM->x) : "0"(AIM->x));
         UNIT_VECTOR(AIM, END);
         reach = creature->armor->field_08;
     } else {
@@ -207,9 +213,8 @@ void boss5c_attack(Creature *creature)
         total = reach + radius;
         half = 0.5f;
         by = BOSS->y + half;
-        BOSS->y = by;
         START->x = BOSS->x;
-        START->y = BOSS->y;
+        START->y = by;
         START->z = BOSS->z;
         ax = AIM->x;
         ay = AIM->y;
@@ -225,6 +230,7 @@ void boss5c_attack(Creature *creature)
         END2->x = END->x;
         END2->y = END->y;
         END2->z = END->z;
+        BOSS->y = by;
     }
     if (collision_trace_ray_surface(START, END2, V(0x60), HIT_NORMAL, 0, 0, 0, -1)) {
         END2->x = radius * AIM->x;
@@ -271,8 +277,8 @@ void boss5c_attack(Creature *creature)
     self->last_pos.x = pl->x;
     { RwV3d *lp = &self->last_pos;
     lp->y = pl->y;
-    lp->z = pl->z;
-    BOSS->y = lp->y; }
+    lp->z = pl->z; }
+    BOSS->y = self->last_pos.y;
     actor_set_body_position(self, BOSS);
     self->flags2 |= 0x40000;
     matrix_from_direction((RwMatrix *)START, AIM);
