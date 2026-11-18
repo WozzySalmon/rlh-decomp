@@ -2385,3 +2385,4 @@ r1978	actor_spawn_gib_burst	src/actor_spawn_gib_burst.c	33	0	0	yes	(replay-check
 r1979	actor_segment_test	src/actor_segment_test.c	7	0	0	yes	(replay-checked; retry from r1471: best_final.c 7 words but with volatile casts)
 r1980	explosion_debris_particles	src/explosion_debris_particles.c	8	0	0	yes	(replay-checked; retry from r1827: best.c 8 words, the lbu pair and the zero stores)
 r1981	camera_apply	src/camera_apply.c	248	0	0	yes	(replay-checked; retry from r1532: best.c 248 words, 6 short)
+r1982	actor_query_iterate	src/actor_query_iterate.c	3	0	0	yes	(replay-checked; retry from r1972: best.c 3 words, no data volatiles)
