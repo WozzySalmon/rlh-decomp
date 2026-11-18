@@ -1,6 +1,7 @@
-/* motion_blur_build_quad 0x1ba120: UNCHECKED (match_check.py: NO MATCH, 42 words differ, ours 175 words, original
- * 175; the quad base and derived vertex pointers ping-pong through s0/s1, the x stores fold into those pointers,
- * and the first inverse division and its store order differ).
+/* motion_blur_build_quad 0x1ba120: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 175 words, original
+ * 175; the four x stores: cse folds the array's address into the live base pointer, so only the first gets its own
+ * lui; the vertex pointer lands in s1 where the original has s0 (stores differ only in the base register); and
+ * block 0's u store, second near-plane read and inverse store sit 1 to 4 words out of place).
  * Fills the four vertices of the blur quad (motion_blur_quad) for the sub-raster rect (x, y, width, height):
  * corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera near plane and its inverse;
  * texture coordinates u, v = (corner + 0.5) / raster size; colour 255.0 each channel. */
@@ -34,10 +35,10 @@ void motion_blur_build_quad(void *view, const int *rect)
     vertex->u = u_left;
     vertex->y = 0;
     vertex->z = RwIm2DGetNearScreenZ();
+    vertex->near_plane = VIEW_NEAR(view);
     nr0 = VIEW_NEAR(view); /* first inverse read */
     asm volatile("" ::: "memory"); /* nudge: a fence; stores stay on their measured side */
     iv0 = 1.0f / nr0;
-    vertex->near_plane = VIEW_NEAR(view);
     vertex->v = v_top;
     white = 255.0f;
     asm volatile("" : "=f"(white) : "0"(white), "f"(iv0)); /* nudge: white after the first inverse */
@@ -47,7 +48,6 @@ void motion_blur_build_quad(void *view, const int *rect)
     vertex->colour[2] = white;
     asm("" : "=r"(vertex) : "0"(vertex), "f"(v_top)); /* nudge: vertex copy after the v_top division */
     vertex->colour[3] = white;
-
     vertex = &motion_blur_quad[1];
     xp = motion_blur_quad + 1;
     asm volatile("" ::: "memory"); /* nudge: a fence; stores stay on their measured side */
@@ -64,7 +64,6 @@ void motion_blur_build_quad(void *view, const int *rect)
     vertex->inverse_near = iv1;
     vertex->y = height;
     vertex->colour[0] = white;
-
     vertex = &motion_blur_quad[2];
     xp = motion_blur_quad + 2;
     vertex->colour[3] = white;
@@ -81,7 +80,6 @@ void motion_blur_build_quad(void *view, const int *rect)
     vertex->y = height;
     asm volatile("" ::: "memory"); /* nudge: a fence; stores stay on their measured side */
     vertex->inverse_near = iv2;
-
     xp = motion_blur_quad + 3;
     vertex = &motion_blur_quad[3];
     vertex->v = v_top;
