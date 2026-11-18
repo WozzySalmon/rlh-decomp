@@ -1,11 +1,12 @@
-/* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 242 words differ, ours 264 words, original 264; string base pinned to v1 and the store statements rotated to the reverse order at offset 63).
+/* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 240 words differ, ours 264 words, original 264; store order of the 146-store block and the registers building the table bases still differ).
  * Fills the in-game menu pages' label lists (12-byte records: a string, then the pen's x and y as words) for the
  * quick slots (0x2ef040), the tab bar (0x2ef118) and the pages from the automap's (0x2ef1f0) on: automap, combine,
  * items, weapons, goals, journal, 18 records each, every list ended by a record with no text (verified: the stores
  * and their values decoded from the words; which label is which is open). The string table's offsets (strings_res)
  * are written as constants, as the original's registers hold them. The statements are a rotation of the reverse of
- * the original's store order (its last 63 stores reversed, then the rest), which keeps the frame and the saved
- * registers the same. The string base is pinned to $3 because the original loads strings_res into v1. */
+ * the original's store order (its last 63 stores reversed, then the rest), further permuted by a hill climb over
+ * statement swaps, moves and segment reversals. The 146 stores and their values are unchanged, as are the frame
+ * and the saved registers. The string base is pinned to $3 because the original loads strings_res into v1. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 
@@ -21,7 +22,6 @@ static __inline__ TextInit *automap_texts(void) { register TextInit *p = (TextIn
 void ingame_menu_text_init(MenuView *view)
 {
     register int sr asm("$3") = (int)strings_res;
-    (void)view;
     A(23).x = 181;
     A(19).y = 301;
     A(18).y = 301;
@@ -31,54 +31,54 @@ void ingame_menu_text_init(MenuView *view)
     A(24).text = sr + 28084;
     A(24).x = 181;
     A(23).text = sr + 28043;
-    A(22).text = sr + 27930;
-    A(20).y = 301;
-    A(72).x = 59;
-    A(25).x = 418;
-    A(23).y = 378;
-    A(21).text = sr + 28030;
-    A(41).text = sr + 27834;
-    A(20).text = sr + 28104;
-    A(41).x = 418;
-    A(40).y = 401;
-    A(40).x = 181;
-    A(39).x = 181;
-    A(38).text = sr + 27930;
-    A(39).y = 378;
-    A(38).y = 312;
-    A(38).x = 166;
-    A(36).y = 123;
-    Q(4).text = sr + 27718;
-    Q(4).y = 123;
-    Q(4).x = 315;
-    Q(3).y = 401;
-    Q(2).y = 378;
-    Q(3).x = 181;
-    Q(1).y = 355;
-    Q(2).x = 181;
-    Q(1).x = 181;
-    Q(0).y = 123;
-    B(4).x = 574;
-    A(62).text = 0;
-    Q(0).x = 520;
-    B(3).x = 40;
-    A(61).text = sr + 27834;
-    B(2).x = 430;
-    A(40).text = sr + 27918;
-    B(1).text = sr + 27993;
-    B(4).text = sr + 28011;
-    B(1).x = 267;
-    A(37).y = 123;
-    A(37).x = 520;
-    B(0).x = 108;
-    A(36).text = sr + 27718;
-    A(93).text = sr + 28171;
-    Q(5).text = 0;
-    Q(3).text = sr + 27782;
     A(36).x = 315;
+    Q(3).text = sr + 27782;
+    Q(5).text = 0;
+    A(93).text = sr + 28171;
+    A(36).text = sr + 27718;
+    B(0).x = 108;
+    A(37).x = 520;
+    A(37).y = 123;
+    B(1).x = 267;
+    B(4).text = sr + 28011;
+    B(1).text = sr + 27993;
+    A(40).text = sr + 27918;
+    B(2).x = 430;
+    A(61).text = sr + 27834;
+    B(3).x = 40;
+    Q(0).x = 520;
+    A(62).text = 0;
+    A(92).x = 85;
+    Q(0).y = 123;
+    Q(1).x = 181;
+    Q(2).x = 181;
+    Q(1).y = 355;
+    Q(3).x = 181;
+    Q(2).y = 378;
+    Q(3).y = 401;
+    Q(4).x = 315;
+    Q(4).y = 123;
+    Q(4).text = sr + 27718;
+    A(36).y = 123;
+    A(38).x = 166;
+    A(38).y = 312;
+    A(39).y = 378;
+    A(38).text = sr + 27930;
+    A(39).x = 181;
+    A(40).x = 181;
+    A(40).y = 401;
+    A(41).x = 418;
+    A(20).text = sr + 28104;
+    A(41).text = sr + 27834;
+    A(21).text = sr + 28030;
+    A(23).y = 378;
+    A(25).x = 418;
+    A(72).x = 59;
+    A(20).y = 301;
+    A(22).text = sr + 27930;
     A(75).x = 205;
     Q(2).text = sr + 27761;
-    A(92).x = 85;
+    B(4).x = 574;
     Q(0).text = sr + 27726;
     A(21).y = 120;
     A(19).text = sr + 28111;
