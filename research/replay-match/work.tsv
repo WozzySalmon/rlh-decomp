@@ -2481,3 +2481,4 @@ r2072	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	21	0	0	yes	(
 r2073	shield_flash_animate	src/shield_flash_animate.c	33	0	0	yes	(replay-checked; retry from r2031: legal best r2020 best.c 33 words; r2031 11 words by repeated asm inputs, not legal)
 r2074	fx_quads_update	src/fx_quads_update.c	18	0	0	yes	(replay-checked; retry from r2056: best.c 18 words, quad/y-store order, swapped table loads, corner schedule)
 r2075	inventory_list_rows	src/inventory_list_rows.c	29	0	0	yes	(replay-checked; retry from r2017: best.c 29 words, 27 in the dispatch/default block)
+r2076	explosion_debris_particles	src/explosion_debris_particles.c	8	0	0	yes	(replay-checked; retry from r1980: best.c 8 words, the lbu pair and the zero stores)
