@@ -2324,3 +2324,4 @@ r1917	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry 
 r1918	matrix_multiply	src/matrix_multiply.c	418	0	0	yes	(replay-checked; retry from r1081: candE.c 410 words, scheduling in both bodies)
 r1919	camera_follow_probe	src/camera_follow_probe.c	420	0	0	yes	(replay-checked; retry from r1083: ph20_02.c has the frame, 12 words long)
 r1920	actor_select_lights	src/actor_select_lights.c	41	0	0	yes	(replay-checked; retry from r1912: best.c 41 words, length right)
+r1921	body_collide_walls	src/body_collide_walls.c	422	0	0	yes	(replay-checked; retry from r1084: c2.c has the frame, 47 words short)
