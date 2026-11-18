@@ -2371,3 +2371,4 @@ r1964	sound_descriptor_volume	src/sound_descriptor_volume.c	208	0	0	yes	(replay-
 r1965	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; retry from r1942: best.c 6 words)
 r1966	decal_add	src/decal_add.c	217	0	0	yes	(replay-checked; retry from r1960: best.c 217 words, length right)
 r1967	model_instance_setup	src/model_instance_setup.c	4	0	0	yes	(replay-checked; retry from r1952: w1b.c 4 words, two sched2 ties)
+r1968	collision_box_walls	src/collision_box_walls.c	4	0	0	yes	(replay-checked; retry from r1907: best.c 4 words, one daddu late; try alias-set and tie-break lessons)
