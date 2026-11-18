@@ -1,5 +1,5 @@
-/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 54 words differ, ours 164 words, original
- * 164; the frame fill and trig/velocity blocks still schedule in a different order).
+/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 164 words, original
+ * 164; 8 in the frame fill, 25 after rand_float_range and 7 in the VU0/velocity block).
  * a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the
  * creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the
  * length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, the life in
@@ -56,13 +56,13 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
 {
     AmmoRecord record;
     char pad[0x30];                               /* the original's frame has 52 bytes here (open) */
-    RwV3d *p; register int *anim asm("$4"); register RwV3d *pv asm("$2"); /* nudge: original anim and vector bases */
+    RwV3d *p; register int *anim asm("$4"); register RwV3d *pv asm("$2"); RwV3d *ph; /* nudge: original anim and vector bases */
     AmmoRecord *r = &record;
     RwV3d vec __attribute__((aligned(16)));
     RwV3d horiz __attribute__((aligned(16)));
     RwMatrix matrix;
     Actor *shot;
-    register float cx asm("$f3"); register float sy asm("$f4"); register float dz asm("$f2"); /* nudge: original float registers */
+    register float cx asm("$f3"); register float sy asm("$f4"); float dz; /* nudge: original float registers */
 
     memset(&record, 0, sizeof(record));
     vec.x = direction->x;
@@ -82,26 +82,30 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     record.speed = length_v0(pv);
     *(float *)&record.w7c = rand_float_range(2.5f, 7.5f);
     vec.y = 0.0f;
-    asm volatile("" ::: "memory"); /* nudge: hold the scheduler here */
+    asm("" : "=m"(vec.y) : "0"(vec.y));
+    asm volatile("" ::: "$11"); /* nudge: register pressure */
+    ph = &horiz;
+    asm("" : "=r"(ph) : "0"(ph));
     {
-    register float l30 asm("$f1");
+    float l30;
     register float half asm("$f0");
+    cx = direction->x;
+    dz = direction->z;
     l30 = life * 30.0f;
     half = 0.5f;
-    *(float *)&record.life_seconds = life;
+    asm volatile("" ::: "$11"); /* nudge: register pressure */
     l30 = l30 + half;
     record.life_frames = (int)l30;
-    record.trail = -1;
+    ph->z = dz;
     }
-    asm volatile("" ::: "memory"); /* nudge: hold the scheduler here */
-    cx = direction->x;
+    ph->x = cx;
+    ph->y = vec.y;
     vec.x = cx;
+    *(float *)&record.life_seconds = life;
+    asm volatile("" ::: "$11"); /* nudge: register pressure */
+    record.trail = -1;
     record.flags = 0x80081;
-    dz = direction->z;
     vec.z = dz;
-    horiz.z = dz;
-    horiz.y = vec.y;
-    horiz.x = cx;
     {
     float *cp = &cos_table[256];
     float *sp = &sin_table[256];
@@ -111,19 +115,19 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     sy = sp[0] * dz;
     asm("" : "=f"(cx) : "0"(cx), "f"(sy)); /* nudge: keep both products live across VU0 */
     unit_vector(&horiz);
-    asm("" : "=f"(sy) : "0"(sy), "f"(cx)); /* nudge: keep both products live across VU0 */
     /* the velocity reads horiz through a pointer (the original's 4(s1) / 8(s1)); x is the same address, which the
        compiler folds into the stack slot */
     { register float hx asm("$f1");
     pv = &horiz;
     hx = pv->x;
     vec.x = hx;
+    asm volatile("" ::: "$11"); /* nudge: register pressure */
     record.velocity.x = cx * hx;
     }
     vec.y = pv->y;
+    record.velocity.z = cx * pv->z;
     vec.z = pv->z;
     record.velocity.y = sy;
-    record.velocity.z = cx * pv->z;
     }
     }
     if (((Actor *)creature)->attach)
