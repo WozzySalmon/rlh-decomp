@@ -2188,3 +2188,4 @@ r1781	boss58_phase_hide	src/boss58_phase_hide.c	26	0	0		(unreached; retry from r
 r1782	debug_draw_box	src/debug_draw_box.c	189	0	0		(unreached; retry from r1711: 189 words in src, thirty-first round)
 r1783	pad_update_ports	src/pad_update_ports.c	51	0	0		(retry from r1470: best_pinned.c (51 words, built against older headers), thirty-first round)
 r1784	overlay_write_vu_constants	src/overlay_write_vu_constants.c	37	0	0		(retry from r1774: best.c (37 words, but with volatile casts on the cursor), thirty-second round)
+r1785	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	121	0	0		(unreached; retry from r1701: 121 words in src, thirty-first round)
