@@ -2488,3 +2488,4 @@ r2079	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r202
 r2080	shield_flash_animate	src/shield_flash_animate.c	29	0	0	yes	(replay-checked; retry from r2073: legal best.c 29 words, the block-local index pin)
 r2081	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r2033: src at 14 words of 134)
 r2082	motion_blur_build_quad	src/motion_blur_build_quad.c	39	0	0		(unreached; retry from r2023: src at 39 words, the CSE2 wall on the x stores)
+r2083	inventory_list_rows	src/inventory_list_rows.c	2	0	0	yes	(replay-checked; retry from r2075: best.c 2 words, slti/lui tie at +0xfc)
