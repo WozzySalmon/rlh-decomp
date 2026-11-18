@@ -2514,3 +2514,4 @@ r2104	particle_trail_emit	src/particle_trail_emit.c	137	0	0	yes	(replay-checked;
 r2105	flash_quad_draw	src/flash_quad_draw.c	9	0	0	yes	(replay-checked; retry from r2093: best.c 9 words, six swapped byte-store words and three early tint loads)
 r2106	actor_joint_world_matrix	src/actor_joint_world_matrix.c	129	0	0	yes	(replay-checked; retry from r1786/r1635: r1635 best.c 129 words, length right; structure first)
 r2107	capture_copy_framebuffer	src/capture_copy_framebuffer.c	56	0	0	yes	(replay-checked; retry from r2097: best.c 56 words)
+r2108	decal_add	src/decal_add.c	159	0	0	yes	(replay-checked; retry from r2064: best.c 159 words, length right)
