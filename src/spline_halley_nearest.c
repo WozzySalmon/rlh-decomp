@@ -1,4 +1,6 @@
-/* spline_halley_nearest 0x1d7e40: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the blend keeps its three a products and the a.z store in temporaries, with two empty asm barriers holding the a.z store ahead of the b.x product and the two late point loads behind the p.x sum, and pins on its six loaded values).
+/* spline_halley_nearest 0x1d7e40: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the blend keeps
+ * its three a products and the a.z store in temporaries, with two empty asm barriers holding the a.z store ahead
+ * of the b.x product and the two late point loads behind the p.x sum, and w2z pinned to f4).
  * Up to ten Halley steps along the walker's spline toward where its distance to
  * the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
 #include "spline.h"
@@ -14,13 +16,12 @@ void spline_halley_nearest(SplineWalker *w, float tolerance)
 
         if (w->spline->count == 2) {
             float u;
-            /* nudge: these pins give the blend's loaded and blended values the original's float registers. */
-            register float t asm("$f3");
-            register float y asm("$f0");
-            register float z asm("$f6");
-            register float x asm("$f2");
-            register float w2x asm("$f5");
-            register float w2y asm("$f0");
+            float t;
+            float y;
+            float z;
+            float x;
+            float w2x;
+            float w2y;
             register float w2z asm("$f4");
             float ax, ay, az, bx, px;
             RwV3d *p1 = &w->control[1].pos, *p2 = &w->control[2].pos;

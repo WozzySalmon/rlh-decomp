@@ -1,4 +1,5 @@
-/* ammo_move_ballistic 0x14c060: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the bounce factor is __builtin_fabsf(rand_bell()) and the reflected x is read into a $f1 local before the z load).
+/* ammo_move_ballistic 0x14c060: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the bounce factor
+ * is __builtin_fabsf(rand_bell()) and the reflected x is read into a $f1 local before the z load).
  * Moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the step traced
  * from where it is (or its attachment's target position) against the world and actors, then
  *   - no hit: it moves (flag 0x100 turns it along the step); its child, if any, moves with it;
@@ -51,11 +52,11 @@ void ammo_move_ballistic(Actor *a)
     register float f asm("$f0");
     /* nudge: the original keeps 1/30 in $f4 (caller-saved; the value does not live across a call) */
     register float tick asm("$f4");
-    /* nudge: the step's three components keep the registers the original gives them */
-    register float sx asm("$f4"), sy asm("$f5"), sz asm("$f2");
-    register float px asm("$f1"), py asm("$f0"), pz asm("$f3");
-    /* nudge: the bounce sums keep the registers the original gives them */
-    register float s3x asm("$f7"), s3y asm("$f6");
+    /* nudge: the normalised step's z stays in f2, as in the original. */
+    float sx, sy;
+    register float sz asm("$f2");
+    float px, py, pz;
+    float s3x, s3y;
     /* nudge: the attach point's x keeps the register the original gives it */
     register float qx asm("$f1");
     Slot *q;

@@ -1,17 +1,19 @@
-/* weapon_aim_trace 0x1481d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the two VU0 operand pointers pinned to v1/a2, the call's arguments pinned to a0-a3/t0-t3 and fed through empty asms, and an inlined member-wise record store).
+/* weapon_aim_trace 0x1481d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the first VU0
+ * pointer and four call arguments stay in the original's registers, one empty asm feeds the other argument moves,
+ * and an inlined member-wise record store).
  * The aim-trace helper for message 0x64's aim record.
  * Traces the aim ray of an aim record (message 0x64's data; verified from the disassembly, roles inferred): first asks aim_trace_find_actor (the game camera's view, the actor under the aim); when it finds one the ray from the record's start to that point is traced against the world surfaces and a nearer surface point replaces the hit point; when it finds none the ray runs 500 units along the record's direction through weapon_trace. The hit point, normal and actor go to the record, and the distance from the start to the hit point on VU0. */
 #include "weapon.h"
 #include "camera.h"
 #include "collision.h"
 
-/* The VU0 distance with both points copied into one 16-byte aligned float[8], the first vector reached through v1
- * and the second through a2, as the original's two lqc2s do (verified in the words). */
+/* The VU0 distance with both points copied into one 16-byte aligned float[8], the first vector reached through
+ * v1, as the original's first lqc2 does (verified in the words). */
 static __inline__ float aim_vu0_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
     register float *pa asm("$3");   /* nudge: the original's first lqc2 base is v1 */
-    register float *pb asm("$6");   /* nudge: the original's second lqc2 base is a2 */
+    float *pb;
     float r;
 
     pa = v; pb = v + 4;
@@ -43,12 +45,15 @@ void weapon_aim_trace(void *data)
 {
     AimRecord *rec = (AimRecord *)data;
     RwV3d point, surface, normal, from, to, scaled;
-    register float k asm("$f3");   /* nudge: the original materialises 500.0 into f3 */
-    register int aa0 asm("$4"); register RwV3d *aa1 asm("$5");
-    register RwV3d *aa2 asm("$6"); register int *aa3 asm("$7");
-    register RwV3d *aa4 asm("$8"); register RwV3d *aa5 asm("$9");
-    register int aa6 asm("$10") = 0; register int aa7 asm("$11") = 0;
-    /* nudge: weapon_trace's eight arguments stay in a0-a3/t0-t3 until the call */
+    float k;
+    register int aa0 asm("$4");
+    RwV3d *aa1, *aa2;
+    int *aa3;
+    register RwV3d *aa4 asm("$8");
+    RwV3d *aa5;
+    register int aa6 asm("$10") = 0;
+    register int aa7 asm("$11") = 0;
+    /* nudge: four of weapon_trace's arguments keep the original's registers. */
     RwV3d *dir;
     Actor *hit;
     int actor_hit;
@@ -73,9 +78,6 @@ void weapon_aim_trace(void *data)
         /* The empty asm with the argument operands makes each move sit next to the corresponding float load or
          * store in the original's else arm; an empty asm on its own leaves them all after the direction's muls. */
         asm volatile("" : : "r"(aa0), "r"(aa1), "r"(aa2), "r"(aa3), "r"(aa4), "f"(k));
-        /* compiler barrier: without it sched1 hoists dir's address above the branch, making it a plain beq
-         * instead of the original's beql with the start point's x load in the annulled delay slot */
-        asm volatile("");
         aa5 = &normal;
         asm volatile("" : : "r"(aa5), "r"(aa6), "r"(aa7));
         scaled.y = dir->y * k;

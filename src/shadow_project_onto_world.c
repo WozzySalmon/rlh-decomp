@@ -1,4 +1,7 @@
-/* shadow_project_onto_world 0x154c20: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since 19 unused locals declared before nodes_pushed move its pseudo from 89 to 108: gcse's pre_delete then creates the pop's nodes_pushed * 4 register before its nodes_pushed - 1 one, so reload's alter_reg gives *4 the lower spill slot, 708, and -1 the next, 712).
+/* shadow_project_onto_world 0x154c20: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since 19
+ * unused locals declared before nodes_pushed move its pseudo from 89 to 108: gcse's pre_delete then creates the
+ * pop's nodes_pushed * 4 register before its nodes_pushed - 1 one, so reload's alter_reg gives *4 the lower spill
+ * slot, 708, and -1 the next, 712).
  * Walks the world's sector tree with the shadow's clip box and gathers the triangles of the
  * sectors the box reaches into shadow_triangles, up to 1024, three vertex positions each; the
  * count ends in shadow_projected_count. A triangle is taken when its material is fully opaque
@@ -88,9 +91,9 @@ typedef struct ReceiverState { int state; int index; } ReceiverState;
 
 void shadow_project_onto_world(void *world_opaque, float *planes)
 {
-    /* nudge: the original keeps both live-across-call values in s7 and s3 */
+    /* nudge: the world stays in s7, as in the original. */
     register ReceiverWorld *world asm("$23") = world_opaque;
-    register float *planes_ asm("$19") = planes;
+    float *planes_ = planes;
     ReceiverNode *node = world->root;
     ReceiverNode *nodes[RECEIVER_NODE_STACK];   /* the far children still to take (verified) */
     ReceiverBox box;
@@ -121,10 +124,9 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                 node = nodes[nodes_pushed];
                 nodes_pushed--;
             } else {
-                /* nudge: group in t7 */
                 /* nudge: byte base so both stack writes use the one *8 shift */
                 char *index_base = (char *)&stack[0].index;
-                register ReceiverGroup *group asm("$15") = list->group;
+                ReceiverGroup *group = list->group;
                 states_pushed = 0;
 
                 cur.state = group->splits != 0 ? 2 : 1;
@@ -135,8 +137,7 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                         ReceiverList **slot2 = (ReceiverList **)((char *)node + sector_receiver_plugin_offset);
                         unsigned short *indices = &(*slot2)->triangle_indices[mesh->first];
                         RwV3d *vertices = sector->vertices;
-                        /* nudge: triangles base in t5 */
-                        register ReceiverTriangle *triangles asm("$13") = sector->triangles;
+                        ReceiverTriangle *triangles = sector->triangles;
                         /* nudge: the original builds world+16 in t1 */
                         register unsigned char *tables asm("$9") = (unsigned char *)world + 0x10;
                         void ***table = (void ***)(tables + sector->material_table * 12);
@@ -195,15 +196,14 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
             const float *clip = (const float *)((char *)(node->plane + (int)planes_));
 
             if (clip[3] < node->high) {
-                register ReceiverNode *old asm("$3");
-                register int plane2 asm("$2");
+                ReceiverNode *old;
+                int plane2;
                 const float *clip2;
                 float clip0;
                 asm("" : "=r"(old) : "0"(node));
                 plane2 = *(volatile int *)&old->plane;
                 clip2 = (const float *)((char *)planes_ + plane2);
                 clip0 = clip2[0];
-                asm("" : "=&f"(clip0) : "0"(clip0));
                 if (old->low <= clip0) {
                     ReceiverNode *far = old->far_child;
                     int off;

@@ -1,4 +1,6 @@
-/* path_nearest_of 0x1cb8b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the walk's link stays live through its index shift, an asm memory barrier puts the two vector bases before the link pointer and loop counter, and path_distance_far[2] reads the second float).
+/* path_nearest_of 0x1cb8b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an asm memory barrier
+ * puts the two vector bases before the link pointer and loop counter, three pins hold the VU0 bases and flag load,
+ * and path_distance_far[2] reads the second float).
  * depth-first search outward along the node links from `from` for the nearest of
  * `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only
  * when its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with
@@ -126,7 +128,7 @@ int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidat
         path_nearest_distance = limit + path_distance(&a, &b, v);
     } else {
         short *p;
-        register int walk_link asm("$4");   /* nudge: the walk keeps the current link in a0 */
+        int walk_link;
 
         asm volatile("" ::: "memory");   /* nudge: emit the vector bases before the link pointer */
         p = from->links;
@@ -135,7 +137,6 @@ int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidat
             if ((unsigned short)walk_link == 0xffff)
                 continue;
             n = path_nodes->nodes[walk_link];
-            asm volatile("" : : "r"(walk_link));   /* nudge: keep the link live across the index shift */
             { register int fl asm("$3"); fl = n->flags; if (fl & 1) continue; }
             if (n->group != from->group)
                 continue;
@@ -148,9 +149,9 @@ int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidat
                     continue;
             }
             {
-                register float ax asm("$f2");   /* nudge: keep the walk's first vector in f2/f3/f4 across both legs */
-                register float ay asm("$f3");
-                register float az asm("$f4");
+                float ax;
+                float ay;
+                float az;
 
                 ax = from->pos.x; ay = from->pos.y; az = from->pos.z;
                 a.x = ax; a.y = ay; a.z = az;

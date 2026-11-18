@@ -1,4 +1,7 @@
-/* ingame_menu_tabs_draw 0x16a638: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the tab record stride is a register variable in s1, so the bottom loop test's address reuses s1 (the dead stride) where a plain 224 constant could not, and the entry test is a separate guard before a for (;;) loop with one combined break test).
+/* ingame_menu_tabs_draw 0x16a638: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the tab
+ * record stride is a register variable in s1, so the bottom loop test's address reuses s1 (the dead stride) where
+ * a plain 224 constant could not, and the entry test is a separate guard before a for (;;) loop with one combined
+ * break test).
  * The in-game menu's tab bar: each tab's model and label, bright when it is the
  * current page's tab (automap 0, combine / items / weapons 1, goals / journal 2) and dim otherwise; the models
  * after the third (the L1 / R1 buttons) are bright (verified from the disassembly). */
@@ -12,7 +15,7 @@ void ingame_menu_tabs_draw(MenuView *view)
 {
     register int i asm("$20");   /* nudge: original keeps the tab index in s4 */
 
-    register MenuPageModel *models asm("$18"); /* nudge: original keeps the model base copy in s2 */
+    MenuPageModel *models;
 
     register int stride asm("$17"); /* nudge: the tab record stride lives in s1 */
 
@@ -57,8 +60,8 @@ void ingame_menu_tabs_draw(MenuView *view)
         ui_model_render(view, rec->clump, 1);
         { int off = i * 12;
           char *base = (char *)menu_tab_texts;
-          register MenuPageText *p asm("$2");
-          register MenuPageText *q asm("$3");
+          MenuPageText *p;
+          MenuPageText *q;
           i++;
           p = (MenuPageText *)((int)base + (int)(off + 4) - 4); /* nudge: +4/-4 flips the add's operand order */
           asm("" : "=r"(q) : "0"(p)); /* nudge: second pointer for the y load */

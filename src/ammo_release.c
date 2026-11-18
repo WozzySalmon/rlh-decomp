@@ -1,4 +1,7 @@
-/* ammo_release 0x14f448: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since dropping the row pins to plain pointers (r1807) left only the up row's z load one slot above its y store: hiding the z source pointer's base from the alias analysis with a tied empty asm keeps the load behind the store, three extra asm references on up_dst keep its $4, and the forward row's y is pinned to $f2 inside its copy inline).
+/* ammo_release 0x14f448: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since dropping the row
+ * pins to plain pointers (r1807) left only the up row's z load one slot above its y store: hiding the z source
+ * pointer's base from the alias analysis with a tied empty asm keeps the load behind the store, three extra asm
+ * references on up_dst keep its $4, and the forward row's y is pinned to $f2 inside its copy inline).
  * A projectile is released. If it has flag 0x8000
  * it stops its two effects and, by type (0x6e, 0x71, 0x75, 0x76, 0x7b,
  * 0x7d, 0x7e, 0x83), starts an effect from the effect container's table
@@ -59,10 +62,8 @@ void ammo_release(Actor *actor)
         /* nudge: the original moves the position into $6 per arm. */
         register RwV3d *pos_arg asm("$6");
         int effect;
-        /* nudge: the original forms each arm scale in $f12. */
-        register float scale asm("$f12");
-        /* nudge: the conditional scale lives in $f20, as in the original. */
-        register float cond_scale asm("$f20");
+        float scale;
+        float cond_scale;
 
         effect_stop(r->trail, 0);
         effect_stop(r->trail2, 0);
@@ -81,12 +82,6 @@ void ammo_release(Actor *actor)
                 scale = 0.0f;
                 effect = *(int *)(data + 0x18);
                 pos_arg = pos;
-                /* nudge: keep the position copy ahead of the scale in the tail. */
-                {
-                    RwV3d *arg = pos;
-                    asm("" : "=r"(arg) : "0"(arg));
-                    pos = arg;
-                }
             emit:
                 START_EFFECT(actor, effect, scale, pos_arg, 0, 0);
                 break;
@@ -147,9 +142,8 @@ void ammo_release(Actor *actor)
                 fwd_dst = &actor->forward;
                 at_src = &m.m.at;
                 {
-                /* nudge: the identity constants occupy $f0 and $f1. */
-                register float zero asm("$f1") = 0.0f;
-                register float one asm("$f0") = 1.0f;
+                float zero = 0.0f;
+                float one = 1.0f;
                 /* The identity writes are in the original scheduler order. */
                 m.m.right.z = zero; m.m.up.x = zero; m.m.at.z = one;
                 m.m.up.y = one; m.m.right.x = one; m.m.at.y = zero;
