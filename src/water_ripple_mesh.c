@@ -2,6 +2,7 @@
  * 2026-11-14, with empty-asm nudges: the loop's grid pointer copied into $18, the count read in $2).
  * Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the
  * grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
+#include "sce_dma_pack.h"
 #include "water.h"
 #include "model.h"
 #include "water_mesh.h"
@@ -44,7 +45,7 @@ void water_ripple_mesh(int grid_index, void *model)
         pv = t;
         t[0] = n.x; pv[1] = n.y; pv[2] = n.z;
         __asm__ __volatile__(
-            "lqc2 $vf5, 0(%1)\n\t"
+            "lqc2 $vf5, 0(%2)\n\t"
             "vmul.xyz $vf4, $vf5, $vf5\n\t"
             "vaddy.x $vf4, $vf4, $vf4\n\t"
             "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -52,8 +53,8 @@ void water_ripple_mesh(int grid_index, void *model)
             "vwaitq\n\t"
             "vmulq.xyz $vf5, $vf5, Q\n\t"
             "vnop\n\t"
-            "sqc2 $vf5, 0(%1)"
-            : "+m"(*(float (*)[4])pv) : "r"(pv));
+            "sqc2 $vf5, 0(%2)"
+            : "=m"(*(SceQword *)pv) : "0"(*(SceQword *)pv), "r"(pv));
         n.x = t[0]; n.y = pv[1]; n.z = pv[2];
     }
     atomic = model_first_atomic(model);

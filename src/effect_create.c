@@ -83,7 +83,7 @@ int effect_create(const char *name, int section)
             "vmulx.x $vf3, $vf1, $vf2\n\t"
             "vaddy.x $vf3, $vf3, $vf1\n\t"
             "sqc2 $vf3, %0"
-            : "+m"(spread));
+            : "=m"(spread[0]) : "0"(spread[0]));
         timer = emitter->base + spread[0];
         run->zero = 0;
         run->next = instance->emitters;

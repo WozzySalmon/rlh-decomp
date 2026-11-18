@@ -6,6 +6,7 @@
  * Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered
  * non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the
  * negated right axis with the direction), and returns 0. */
+#include "sce_dma_pack.h"
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"
@@ -30,7 +31,7 @@ static __inline__ void turn_direction(RwV3d *dir, RwV3d *to, RwV3d *pos)
     pa[1] = dir->y;
     pa[2] = dir->z;
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -38,8 +39,8 @@ static __inline__ void turn_direction(RwV3d *dir, RwV3d *to, RwV3d *pos)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%1)\n\t"
-        : "+m"(t) : "r"(pa));
+        "sqc2 $vf5, 0(%2)\n\t"
+        : "=m"(*(SceQword *)t) : "0"(*(SceQword *)t), "r"(pa));
     dir->x = t[0]; dir->y = pa[1]; dir->z = pa[2];
 }
 

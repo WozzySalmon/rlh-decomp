@@ -6,6 +6,7 @@
  * out of rounds (or its magazine used up) or the shot is not ready it plays the armed clip and goes to
  * NPC_STATE_ENGAGE; otherwise plays the shot row's clip and on its two fire frames fires a hitscan from
  * the muzzle at the target's centre (a type 0x132 gun) or messages the gun. */
+#include "sce_dma_pack.h"
 #include "npc.h"
 #include "weapon.h"
 
@@ -32,7 +33,7 @@ static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
     pa[1] = y;
     pa[2] = v->z;   /* the original reloads the stored z for this copy */
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -40,8 +41,8 @@ static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%1)\n\t"
-        : "+m"(t) : "r"(pa));
+        "sqc2 $vf5, 0(%2)\n\t"
+        : "=m"(*(SceQword *)t) : "0"(*(SceQword *)t), "r"(pa));
     v->x = pa[0]; v->y = pa[1]; v->z = pa[2];
 }
 

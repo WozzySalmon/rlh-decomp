@@ -1,5 +1,5 @@
 /* collision_player_probe 0x1a2bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, from.z is
- * reloaded for the multiply (an empty asm with a "+m"(from.z) operand after its store stops the compiler
+ * reloaded for the multiply (an empty asm tying from.z as its own input after its store stops the compiler
  * forwarding the register), hit2 is declared before hit (the slots), one result is returned once, and the first
  * forward component is pinned to $f1).
  *

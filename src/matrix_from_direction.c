@@ -4,6 +4,7 @@
  * The matrix facing `direction`: the side axis is the unit (-z, 0, x) of the direction, the second the cross
  * product of that with the direction, and matrix_from_axes turns the two into the three rows (verified from the
  * disassembly). */
+#include "sce_dma_pack.h"
 #include "maths.h"
 
 void matrix_from_direction(RwMatrix *out, RwV3d *direction)
@@ -17,7 +18,7 @@ void matrix_from_direction(RwMatrix *out, RwV3d *direction)
     neg.z = direction->x;
     p[0] = neg.x; p[1] = neg.y; p[2] = neg.z;
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -25,8 +26,8 @@ void matrix_from_direction(RwMatrix *out, RwV3d *direction)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%1)\n\t"
-        : "+m"(v) : "r"(p));
+        "sqc2 $vf5, 0(%2)\n\t"
+        : "=m"(*(SceQword *)v) : "0"(*(SceQword *)v), "r"(p));
     neg.x = p[0]; neg.y = p[1]; neg.z = p[2];
     c.x = neg.y * direction->z - neg.z * direction->y;
     c.y = neg.z * direction->x - neg.x * direction->z;
