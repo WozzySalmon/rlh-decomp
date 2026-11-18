@@ -1,6 +1,8 @@
-/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 692 words differ, ours 838 words, original 838;
- * the clamps and the cross-product block have more words in place, but the slot walk, the five allocations, the
- * layer loop and the point loop still differ in registers and instruction order).
+/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 685 words differ, ours 838 words, original 838;
+ * the slot walk multiplies slot by 192 where the original walks a grid pointer, the assignment block makes copies
+ * of the grid base where the original builds three corner bases, and the layer and point loops rebuild
+ * water_grids[slot] with the constant added the other way round and differ in register choice and instruction
+ * order).
  * The frame is the original's 336 bytes, with six float saves; the colour and corner temporaries live in v[].
  * Makes a water ripple grid in the first free slot of water_grids (verified: disassembly; names inferred) and returns its 1-based
  * number, 0 when no slot is free, the first corner edge is shorter than 1e-3 or an allocation fails (the grid is freed again).
@@ -23,25 +25,27 @@ typedef struct WaterColour { unsigned char c[4]; } WaterColour;
 OWN(0x410928, WaterColour water_default_colour);   /* the colour of a layer given none (verified use; value open) */
 
 /* Pins in the body, so that the allocator hands out the original's registers (nothing else gave them; they write no
- * instruction): the slot in s6, a point-loop local in s5, the layer counter in s2, the grid pointer in s0 and the
- * columns in s4; the pointer a reaches s7 through the entry copy, which the original also makes in its prologue.
- * With those registers busy, the address base lands in s8. */
+ * instruction): the slot in s6, a point-loop local in s5, the layer counter in s2, the grid pointer in s0, the
+ * columns in s4 and the index count in s3; the pointer a reaches s7 through the entry copy, which the original also
+ * makes in its prologue. With those registers busy, the address base lands in s8. The declarations' order sets
+ * which stack slot each local gets: total, nrows, indices, rows_less_one and result land where the original has
+ * them (indices at 108, rows_less_one at 112, result at 116). */
 int water_grid_create(float amplitude_limit, float coupling, float damping, float velocity_gain, int shape, RwV3d *a, RwV3d *b, RwV3d *c,
                       int columns, int rows, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours,
                       float *uv_scales, Actor *owner)
 {
     register int slot asm("$22");
     register int cols asm("$20");
-    int nrows;
     int total;
+    int nrows;
+    short *indices;
     int rows_less_one;
     int result;
     register int i asm("$18");
     int j;
     register int k asm("$21");
     int index;
-    int index_count;
-    short *indices;
+    register int index_count asm("$19");
     short *out;
     register WaterGrid *g asm("$16");
     RwV3d d1;
