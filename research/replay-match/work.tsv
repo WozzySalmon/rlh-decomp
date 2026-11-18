@@ -2512,3 +2512,4 @@ r2102	iris_door_build_mesh	src/iris_door_build_mesh.c	9	0	0		(unreached; retry f
 r2103	sound_track_frame	src/sound_track_frame.c	123	0	0	yes	(replay-checked; retry from r2008: best.c 123 words, length right; structure first)
 r2104	particle_trail_emit	src/particle_trail_emit.c	137	0	0	yes	(replay-checked; retry from r2038: best.c 137 words, length right; structure first)
 r2105	flash_quad_draw	src/flash_quad_draw.c	9	0	0	yes	(replay-checked; retry from r2093: best.c 9 words, six swapped byte-store words and three early tint loads)
+r2106	actor_joint_world_matrix	src/actor_joint_world_matrix.c	129	0	0	yes	(replay-checked; retry from r1786/r1635: r1635 best.c 129 words, length right; structure first)
