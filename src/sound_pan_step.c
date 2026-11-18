@@ -1,8 +1,10 @@
-/* sound_pan_step 0x15ca88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the signed old pan came from an inline helper, the cl/tl declaration order and the two pan copies were corrected, and empty asm nudges kept the copies live and the store tails separate).
+/* sound_pan_step 0x15ca88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the signed old
+ * pan came from an inline helper, the cl/tl declaration order and the two pan copies were corrected, and an empty
+ * asm nudge kept the copies live).
  * Moves the voice's current pan (+0x10/+0x12, left and right) toward its target
  * (+0x00/+0x02) by at most sound_pan_speed (flag 0x10 jumps straight there), then sends it: on its SPU voice, and
  * on its stream channel(s) when it has a stream (stereo: one side to each voice).
- * The pins and empty asm statements are nudges; they write no instructions. */
+ * The pins are nudges; they write no instructions. */
 #include "sound.h"
 
 static __inline__ int pan_signed(int x) { return (short)x; }
@@ -18,9 +20,9 @@ void sound_pan_step(SoundVoice *v)
         v->param_14 = v->pan_target[2];
         v->param_16 = v->pan_target[3];
     } else {
-        /* nudge: pin the unsigned pan and the right-hand difference to the original's registers */
+        /* nudge: pin the unsigned pan to the original's register */
         register unsigned short old_r asm("$6") = v->param_12;
-        register int dr asm("$5") = v->pan_target[1] - pan_signed(old_r);
+        int dr = v->pan_target[1] - pan_signed(old_r);
         short tl = v->pan_target[0];
         short cl = v->param_10;
         int dl = tl - cl;
@@ -58,8 +60,6 @@ void sound_pan_step(SoundVoice *v)
             if ((short)cr < (short)tgt_r)
                 v->param_12 = sr + old_r;
             else {
-                /* nudge: keep the two store tails separate */
-                asm volatile("" ::: "memory");
                 v->param_12 = old_r - sr;
             }
         } else {

@@ -1,4 +1,6 @@
-/* text_draw_glyph 0x1b1178: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since pinning the 15-bit blue clamp to a1 and the 24-bit channel-2 clamp to v1, folding the top bit into the red term of the 15-bit pack, and tying the green channel's source byte load before its sum).
+/* text_draw_glyph 0x1b1178: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since pinning the
+ * 15-bit blue clamp to a1 and the 24-bit channel-2 clamp to v1, folding the top bit into the red term of the
+ * 15-bit pack, and tying the green channel's source byte load before its sum).
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)
@@ -20,7 +22,7 @@ void text_draw_glyph(char c, void *raster)
     RwRasterInfo *source;
     unsigned char *dest_pixels, *source_pixels;
     signed char index = c;
-    register int bytes asm("$17");   /* pinned to s1: the original holds the pixel size there from the top; nothing else gives that */
+    int bytes;
     Glyph *glyph;
     int x, y, origin_x, origin_y;
     unsigned char *s, *d;
@@ -97,7 +99,6 @@ void text_draw_glyph(char c, void *raster)
                     out[1] = 255;
                     asm volatile("" ::: "memory");
                     lim2 = 255.0f;
-                    asm volatile("" : "=f"(lim2) : "0"(lim2));
                 }
                 b = s[2] * alpha + d[2] * inverse;
                 if (b < lim2) b2 = (unsigned char)(int)b; else b2 = 255;

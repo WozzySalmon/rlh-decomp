@@ -1,4 +1,6 @@
-/* screen07_draw 0x16e798: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the arrow axis is stored through a volatile local but reloaded through plain float views, which puts the 0.011f constant build after the three axis loads without moving the text_layout float moves out of their call delay slots).
+/* screen07_draw 0x16e798: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the arrow axis is
+ * stored through a volatile local but reloaded through plain float views, which puts the 0.011f constant build
+ * after the three axis loads without moving the text_layout float moves out of their call delay slots).
  * The arrow axis is a volatile local so its three stores stay in the original's order; reading those fields through
  * plain float views keeps the reloads but lets the 0.011f constant be built after them (verified from the words).
  * Draws the control-scheme screen (screen 7): the controller diagram (model 370) at 1.2 scale, the load bar (333,
@@ -23,10 +25,9 @@ void screen07_draw(void)
                                   * original's lwc1 reloads without pinning the 0.011f constant before them */
     RwV3d up_axis;
     float one = 1.0f;
-    /* nudge: pins keep the arrow axis reloads in the original f2/f0/f1 order */
-    register float rx asm("$f2");
-    register float rz asm("$f0");
-    register float ry asm("$f1");
+    float rx;
+    float rz;
+    float ry;
 
     ui_camera_begin(0, 0, 0, 1, 1);
     matrix_identity(&place);

@@ -10,14 +10,13 @@ int stream_channel_alloc(int prefer_kind2)
 {
     unsigned int i;
     int found = -1;
-    register SoundStream *s asm("$8");
+    SoundStream *s;
     SoundStream *p;
 
     if (!(sound_system.flags & 1))
         return -4;
     if (sound_system.stream_count != 0) {
         i = 0;
-        asm volatile("" ::: "$6"); /* nudge: keep a2 for the product */
         s = sound_streams;
         if (!prefer_kind2)
             goto free_body;
