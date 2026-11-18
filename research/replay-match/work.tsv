@@ -2464,3 +2464,4 @@ r2056	fx_quads_update	src/fx_quads_update.c	23	0	0	yes	(replay-checked; retry fr
 r2057	npc_choose_step_aside	src/npc_choose_step_aside.c	6	0	0	yes	(replay-checked; retry from r2054: best.c 6 words)
 r2058	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	74	0	0	yes	(replay-checked; retry from r2044: legal best.c 74 words)
 r2059	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; retry from r1965: best.c 6 words)
+r2060	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; retry from r2027: src/ 11 words; r2027 9 words used asms in the byte loop, rejected)
