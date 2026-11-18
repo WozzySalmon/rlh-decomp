@@ -1,4 +1,6 @@
-/* collision_circle_oriented_rect_push 0x1aaaf8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the 16-aligned XzPoint locals give its frame and slots, and a $2 pin held live across the 8-byte copy gives the copy's v1 temp and the trailing addiu v0,zero,1).
+/* collision_circle_oriented_rect_push 0x1aaaf8: byte for byte the original's (match_check.py: MATCH, 2026-11-16,
+ * since the 16-aligned XzPoint locals give its frame and slots, and two empty asms keep the copy's v1 temp and the
+ * trailing addiu v0,zero,1).
  * collision_circle_rect_push for a rectangle turned to the axes
  * (axis_x, axis_z, unit vectors in x/z): moves the circle into the rectangle's frame (rectangle centred at 0),
  * runs the test, and turns the push direction back to world axes. Returns 1 on overlap (verified). */
@@ -13,7 +15,7 @@ int collision_circle_oriented_rect_push(XzPoint *circle, XzPoint *rect, XzPoint 
     XzPoint res __attribute__((aligned(16)));
     XzPoint t1 __attribute__((aligned(16)));
     XzPoint t2 __attribute__((aligned(16)));
-    register int keep asm("$2");
+    int keep;
 
     d.x = circle->x - rect->x;
     d.z = circle->z - rect->z;
@@ -29,8 +31,7 @@ int collision_circle_oriented_rect_push(XzPoint *circle, XzPoint *rect, XzPoint 
     t2.z = push->z * axis_z->z;
     res.x = t1.x + t2.x;
     res.z = t1.z + t2.z;
-    /* nudge: with $2 held live across the 8-byte copy, the copy's temp takes v1 as the original's, and the
-     * return's addiu v0,zero,1 then lands after it. Both asm statements are empty. */
+    /* Empty asms keep the copy's temp in v1 and the return's addiu v0,zero,1 after it. */
     asm volatile("" : "=r"(keep));
     *push = res;
     asm volatile("" : : "r"(keep));

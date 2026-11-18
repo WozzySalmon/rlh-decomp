@@ -1,4 +1,6 @@
-/* anim_find_frame_cb 0x19c8e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the outer search uses a guard plus do/while with a == -1 || done break, the atomic and user-data arms return the walk, and anim_atomic_tag and rw_string_compare use AT_ABS in the header proposal).
+/* anim_find_frame_cb 0x19c8e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the outer search
+ * uses a guard plus do/while with a == -1 || done break, the atomic and user-data arms return the walk, and
+ * anim_atomic_tag and rw_string_compare use AT_ABS in the header proposal).
  * The recursive frame callback of the frame search. Remembers the frame it is on
  * (anim_find_current) and, by the search's id (info->id): 0x11 stops at once; 0x12 runs the tagged-atomic search
  * over the frame's atomics; below 16 matches the frame's user-data strings against that name of anim_frame_names
@@ -37,7 +39,7 @@ void *anim_find_frame_cb(void *frame, FrameSearch *info)
 
                 n = RpUserDataArrayGetNumElements(array);
                 for (i = n - 1; i != -1 && !anim_find_done; i--) {
-                    register const char *s asm("$6"); /* nudge: word in a2 */
+                    const char *s;
                     s = rw_userdata_array_get_word(array, i);
 
                     if (s && rw_string_compare(s, anim_frame_names[id]) == 0)

@@ -1,4 +1,5 @@
-/* camera_look_at 0x1a0280: byte for byte the original's (match_check.py: MATCH, 2026-11-17, volatile views of the target and up vectors keep the store order, with a plain store to up.z so reorg fills the call delay slot, plus a $f2 pin for the 1.0f constant).
+/* camera_look_at 0x1a0280: byte for byte the original's (match_check.py: MATCH, 2026-11-17, volatile views of the
+ * target and up vectors keep the store order, with a plain store to up.z so reorg fills the call delay slot).
  * Points the camera at `target` (up = +y): the
  * view rows take the look-at matrix's right and at axes negated and its
  * up axis, transposed; then the eye offset is rebuilt. */
@@ -9,14 +10,13 @@ void camera_look_at(Camera *camera, RwV3d *target)
     RwMatrix m;
     /* nudge: volatile keeps the target and up stores in the original order */
     volatile RwV3d up, *tp, *u = &up;
-    register float one asm("$f2");
+    float one;
 
     tp = &camera->target;
     camera->target.x = target->x;
     tp->y = target->y;
     tp->z = target->z;
     up.x = 0.0f;
-    /* nudge: the original keeps the 1.0f constant in $f2 */
     one = 1.0f;
     u->y = one;
     /* nudge: a plain store here lets reorg put it in the call delay slot */

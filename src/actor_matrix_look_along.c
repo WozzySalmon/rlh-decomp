@@ -1,6 +1,6 @@
-/* actor_matrix_look_along 0x18c0a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the empty asm
- * with an output tied to constant 1 sets the return in v0 at +0xf4 with one li, and one float pin puts the final
- * side reload in f1 rather than f2).
+/* actor_matrix_look_along 0x18c0a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the tied
+ * output sets the return in v0 at +0xf4 with one li, and one float pin puts the final side reload in f1 rather
+ * than f2).
  * Builds an orientation looking along `forward` with `up` as a hint: side =
  * forward x up, up = side x forward. Normalises *forward in place and overwrites *up with the new up. Fills m:
  * right = -side, up = new up, at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7
@@ -19,8 +19,6 @@ int actor_matrix_look_along(RwMatrix *m0, RwV3d *forward, RwV3d *up)
     register float nx asm("$f1");
 
     len = vu0_sqrt(fx * fx + fy * fy + fz * fz);
-    /* nudge: keep fx in $f9 through the first sqrt */
-    asm("" : : "f"(fx));
     if (len < 1e-7f)
         return 0;
     s.x = fy * up->z - fz * up->y;

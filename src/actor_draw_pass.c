@@ -1,4 +1,6 @@
-/* actor_draw_pass 0x18e618: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the section-visible block rebuilt with a shared final test, a pinned zero for the dead move, and volatile reads at the door-section tests; since v50 in build/pass2/r1383).
+/* actor_draw_pass 0x18e618: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the section-visible
+ * block rebuilt with a shared final test and volatile reads at the door-section tests; since v50 in
+ * build/pass2/r1383).
  * One pass of the actors' draw over the pool's
  * actor list. It sets the default blend (source alpha / inverse source
  * alpha), prepares the section draw on pass 0 and starts a capture on pass 2,
@@ -134,11 +136,7 @@ void actor_draw_pass(int pass)
         if (camera != -1) {
             int section = *(int *)(d + 4);
             int visible = 0;
-            register int dead asm("$3");
-
             if (section != -1) {
-                dead = 0;
-                asm volatile("" : : "r"(dead));
                 visible = world_sections[section].flags & SECTION_VISIBLE_FLAGS;
                 if (visible == 0 && ((*it.cursor)->kind == KIND_DOOR || (*it.cursor)->kind == KIND_IRIS_DOOR)) {
                     char *door = ACTOR_DATA(*it.cursor);

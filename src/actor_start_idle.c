@@ -1,4 +1,6 @@
-/* actor_start_idle 0x198f00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the zero vector copy is a static inline helper, which keeps the two component loads and the epilogue's ld ra in the original's order).
+/* actor_start_idle 0x198f00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the zero
+ * vector copy is a static inline helper, which keeps the two component loads and the epilogue's ld ra in the
+ * original's order).
  * Starts the idle clip (1, mode 0x11) unless it is playing, and zeroes the actor's
  * per-update movement offset. */
 #include "npc.h"
@@ -7,7 +9,7 @@
  * before it, as in the original. */
 static __inline__ void zero_copy(RwV3d *dst, RwV3d *src)
 {
-    register float xv asm("$f1");
+    float xv;
 
     xv = src->x;
     dst->x = xv;
