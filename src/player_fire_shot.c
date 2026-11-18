@@ -1,4 +1,8 @@
-/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 461 words differ, ours 565 words, original 563; ours is 6 words short through the aim block's copy-in and re-materialises 30.0 and 0.033333335 for the pitch update where the original keeps them in registers; the data-block pointer is spilled where the original keeps it in a register).
+/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 454 words differ, ours 563 words, original 563;
+ * the original's long-lived values are pinned to their seven registers, the pitch/yaw zero is the argument
+ * register's constant and the scope-start block builds the original's two bases; the aim block's copy-in store of
+ * x and the 30.0 / 0.033333335 materialisations, the alt/spent block's own weapon-data base and the matrix-rotate
+ * and shot blocks' registers and order still differ).
  * the scoped weapon's view (inferred): the first call starts the scope view (saves the camera, aims it along the
  * player's target or the weapon's facing), every call turns the view by the stick or buttons, zooms it with
  * buttons 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the scope readout block
@@ -51,16 +55,15 @@ static __inline__ void unit_vector(RwV3d *vec, RwV3d *slot)
 #define DATA(base, offset, type) (*(type *)((char *)(base) + (offset)))
 #define SCOPE_FLOAT(offset) (*(float *)((char *)&scope_view + (offset)))
 
-int player_fire_shot(Player *in_p, int in_buttons, RwV3d *pos, float range)
+int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
 {
-    /* nudge: the original keeps the player in $19 and the buttons in $18; without the two, 500 words differ
-     * instead of 461 */
-    register Player *p asm("$19") = in_p;
+    /* nudge: pin the original's long-lived values to their registers */
+    register Player *p asm("$19");
+    register RwV3d *pos asm("$20");
     register int buttons asm("$18") = in_buttons;
-
-    char *pd = ACTOR_DATA(p);
-    Weapon *w = DATA(pd, 0x74, Weapon *);
-    char *wd = ACTOR_DATA(w);
+    register char *pd asm("$22");
+    register Weapon *w asm("$17");
+    register char *wd asm("$23");
     RwV3d dir;
     RwV3d tmp;
     RwV3d vec;
@@ -71,12 +74,25 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *pos, float range)
     float sin_fov, pitch_in, yaw_in, fov;
     int alt, spent;
 
+    asm("" : "=r"(p) : "0"(in_p));
+    asm("" : "=r"(pos) : "0"(in_pos));
+    pd = ACTOR_DATA(p);
+    asm("" : "=r"(pd) : "0"(pd));
+
     if (scope_start_done == 0) {
-        scope_start_velocity.z = 0.0f;
-        scope_start_velocity.x = 0.0f;
+        float zero = 0.0f;
+        RwV3d *v = &scope_start_velocity;
+        float *px = &scope_start_velocity.x;   /* nudge: the original keeps a second base for the x store */
+
+        asm("" : "=f"(zero) : "0"(zero));
+        asm("" : "=r"(px) : "0"(px));
         scope_start_done = 1;
-        scope_start_velocity.y = 0.0f;
+        v->y = zero;
+        v->z = zero;
+        px[0] = zero;
     }
+    w = DATA(pd, 0x74, Weapon *);
+    wd = ACTOR_DATA(w);
     player_scope_view_flag = (DATA(wd, 0x1c, int) >> 14) & 1;
     if (scope_view_active == 0) {
         scope_view_active = 1;
@@ -84,9 +100,14 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *pos, float range)
             set_ambient_colour(1, 0.0f, 1.0f, 0.0f);
             light_set_shot_flag();
         }
-        scope_pitch = 0.0f;
-        default_view_window = game_camera.fov;
-        scope_yaw = 0.0f;
+        {
+            register float zero asm("$f12") = 0.0f;
+
+            asm("" : "=f"(zero) : "0"(zero));
+            scope_pitch = zero;
+            default_view_window = game_camera.fov;
+            scope_yaw = zero;
+        }
         camera_eye_position(&dir, &game_camera);
         scope_saved_eye.x = dir.x;
         scope_saved_eye.y = dir.y;
