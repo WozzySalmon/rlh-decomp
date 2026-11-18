@@ -327,6 +327,10 @@ Check these first; each was rediscovered in many batches:
   bits) let the first scheduler issue its load before an earlier store, as the original does. When a load and a
   store, or two stores, are in the wrong order, try the other lvalue types on them (an int lvalue for a struct
   field, a pointer-typed read) before adding nudges.
+- **Never put a nudge between an `if` (or `else`, `while`, `for`) and a body without braces** (r2128, r2131
+  sound_update): `if (c) asm volatile("" ::: "$2"); goto skip;` makes the asm the body and runs the goto on every
+  path. Put the nudge and the statement in braces: `if (c) { asm volatile("" ::: "$2"); goto skip; }`. A clobber
+  sweep at every statement boundary must skip the place between a condition and its single statement.
 
 ## The differences from pass 2's brief
 
