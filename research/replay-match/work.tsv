@@ -2429,3 +2429,4 @@ r2022	ambience_for_actor	src/ambience_for_actor.c	54	0	0	yes	(replay-checked; re
 r2023	motion_blur_build_quad	src/motion_blur_build_quad.c	39	0	0		(unreached; retry from r1929: src at 39 words, first at +0x168)
 r2024	debug_draw_cylinder	src/debug_draw_cylinder.c	39	0	0		(unreached; retry from r1925: src at 39 words, first at +0x18)
 r2025	scene_mgr_update	src/scene_mgr_update.c	130	0	0	yes	(replay-checked; retry from r1935: best.c 130 words)
+r2026	actor_anim_tick	src/actor_anim_tick.c	144	0	0	yes	(replay-checked; retry from r1956: best.c 144 words, length right)
