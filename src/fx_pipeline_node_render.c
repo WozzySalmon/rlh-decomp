@@ -1,5 +1,7 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 217 words differ, ours 631 words,
- * original 631, first at +0xd4; r1833 took the 234 that r1816 left to 217). What r1833 changed, each free-built
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 155 words differ, ours 631 words,
+ * original 631; packet-constant register pins, a cached atomic pointer and &ortho after the LTM calls; the table
+ * arms still reload dma_cursor where the original forwards a0, so the mode pair and the three tails shift).
+ * What r1833 changed, each free-built
  * and measured: (1) MAKE128 now lists the low half first, `pcpyld %0, %2, %1`, as bolt_node_write_draw_params
  * does, so a packed word coalesces with its low half (the tails' `pcpyld v0,v1,v0`) as the original's does; the
  * head push keeps the other order through PUSH_PAIR_HI, whose word coalesces with its high half (a0, the zero).
@@ -7,12 +9,12 @@
  * original does at +0x6cc) and leaves a0, one word later, as the three tails' base, so their stores sit at
  * offsets 0, 16, 32, 48, 64 off a0 like the original's. (3) one extra reference to draw_regs_a raises its
  * global-alloc priority so it takes t2: the hoisted load block at +0x2c0 is now word for word the original's
- * (the hoisted draw_mode and draw_word_b already held t5/t6). What is left is register choice: the two table
- * arms still read dma_cursor again at their end where the original forwards the arm's a0 into the shared push,
- * so the mode pair and the tails sit about three words late (most of the remaining count is that shift rather
- * than another value); &ortho is built before the memset where the original builds it after the two
- * RwFrameGetLTM calls; and the atomic load fills the plugin-data call's delay slot where the original keeps it
- * in s1 across that call.
+ * (the hoisted draw_mode and draw_word_b already held t5/t6). r1896 added the r1884 packet-constant pins
+ * (the bone tag, the GS mask, the mode byte and tag, the reference and texture pushes and the buffer close),
+ * a cached atomic pointer read before the memset, and &ortho built after the two RwFrameGetLTM calls. Eight
+ * no-code nudges were tried and dropped again. What is left is register choice: the two table arms still read
+ * dma_cursor again at their end where the original forwards the arm's a0 into the shared push, so the mode
+ * pair and the tails sit about three words late (most of the remaining count is that shift).
  * Material callback slot 5 of the effects pipelines' nodes: builds the VU1 packet of one effects-material object (verified from the words, roles inferred).
  * It opens a DMA packet sized for the object (20 quads, and 4 per bone plus 1 when the atomic is skinned: the instance's word at +0x2c is the mesh's own data), then pushes: a cnt tag; a header quad; the colour quad (the material's four colour bytes as floats); three rows of the camera-relative matrix (the atomic's orthonormalised world matrix times the transposed 3x3 of the camera's, its flags word replaced by the material's first word); for a skinned atomic the bone matrices; then the draw state: the alpha flag and draw_state_bits (bit 6), the GS quad with the instance's draw type, the instance's colour bytes scaled to 0-1 (alpha by another factor), its vector scaled to 0-255 and its scale, the clipper-dependent mode quads (as bolt_node_write_draw_params), and one of three tails picked by the instance's word at +0x40; last it refers to the mesh's texture data in the packet when that changed, closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1 does); a zero quad is a plain 128-bit zero store, which this compiler builds with por (verified).
@@ -95,6 +97,7 @@ int fx_pipeline_node_render(void *instance_arg)
     unsigned char c0;
     register unsigned char c1 asm("$3"), c2 asm("$6"), c3 asm("$5");   /* nudge: the colour quad's byte reads */
     RwMatrix *pm;
+    RpAtomic *atomic_head;
     register RwMatrix *po asm("$18");
 
     skin = *(void **)((char *)geometry + rp_skin_geometry_offset);
@@ -107,18 +110,20 @@ int fx_pipeline_node_render(void *instance_arg)
     rwsky_dma_open_packet(0x88000501, -(extra + 23));
     if (quads != 0)
         PUSH_PAIR_HI((unsigned int)(quads | 0x10000000), 0);
+    atomic_head = instance->atomic;
     pm = &m;
-    po = &ortho;
     memset(pm, 0, 64);
-    data = fx_material_plugin_data(instance->atomic);
+    asm volatile("" ::: "$16");   /* nudge: allocation around the plugin-data call */
+    data = fx_material_plugin_data(atomic_head);
     head.w[0] = 0;
     head.w[1] = 0;
     asm volatile("" ::: "memory");   /* nudge: keep the two zero stores ahead of the constant stores */
     head.w[2] = 0x01000101;
     head.w[3] = 0x6c0403cc;
     PUSH_QUAD(&head.q);
-    atomic_ltm = RwFrameGetLTM(instance->atomic->frame);
+    atomic_ltm = RwFrameGetLTM(atomic_head->frame);
     camera_ltm = RwFrameGetLTM(((RwCamera *)render_camera)->frame);
+    po = &ortho;
     RwMatrixOrthoNormalize(po, atomic_ltm);
     m.right.x = camera_ltm->right.x;
     m.right.y = camera_ltm->up.x;
@@ -153,14 +158,9 @@ int fx_pipeline_node_render(void *instance_arg)
             PUSH_QVAL(q3);
         }
     }
-    PUSH_HI(0x6c0103fa01000404ULL);
-    /* nudge: six no-op asms shift the pseudo numbers so the bone loop's draw_state_a and draw_regs_a
-     * loads land in the original's t3 and t2. */
-    asm volatile("");
-    asm volatile("");
-    asm volatile("");
-    asm volatile("");
-    asm volatile("");
+    { register u64 hi asm("$3"); hi = 0x6c0103fa01000404ULL; PUSH_HI(hi); }
+    /* nudge: one no-op asm shifts the pseudo numbers so the bone loop's draw_state_a and draw_regs_a
+     * loads land in the original's t3 and t2. Five more were dropped: they changed no word. */
     asm volatile("");
     alpha = ((unsigned char *)instance)[0x47] != 0xff;
     draw_alpha_flag = alpha;
@@ -169,7 +169,8 @@ int fx_pipeline_node_render(void *instance_arg)
     else
         draw_state_bits &= ~0x40ULL;
     gs_word = &draw_gs_quad[1];
-    *gs_word &= 0xfc007fff;
+    { register unsigned int mask asm("$2") = 0xfc007fff;   /* nudge: the gs mask is built in v0 */
+      *gs_word &= mask; }
     *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
     PUSH_HI(0x6c0103fb01000404ULL);
@@ -228,7 +229,9 @@ int fx_pipeline_node_render(void *instance_arg)
         PACK_PAIR2(word, pair, p6, p5);
         *((u128 *)dma_cursor)++ = word;
     }
-    mode = instance->draw_flags & 7;
+    asm volatile("" ::: "$2");   /* nudge: move the mode byte mask */
+    { register unsigned char df asm("$2");   /* nudge: byte in v0, mask into a2 */
+      df = instance->draw_flags; mode = df & 7; }
     /* nudge: the mode tag's high half lands in v1, as the original has it. */
     { register u64 h asm("$3") = 0x6c0303fd01000404ULL; u64 l = 0; u128 w; __asm__ volatile("pcpyld %0, %1, %2" : "=&r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
@@ -294,12 +297,17 @@ int fx_pipeline_node_render(void *instance_arg)
     }
     owner = **(FxBufferOwner ***)((char *)instance + 0x30);
     buffer = &owner->uses;
-    PUSH_PAIR(((u64)owner->address << 32) | 0x50000000, ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000);
-    PUSH_PAIR(0xf0000000, 0);
+    { register u64 lo asm("$4"), hi asm("$3");
+      lo = ((u64)owner->address << 32) | 0x50000000;
+      hi = ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000;
+      PUSH_PAIR(lo, hi); }
+    { register u64 hi asm("$4"); hi = 0xf0000000; PUSH_PAIR(hi, 0); }
     rwsky_dma_open_packet(1, 0);
     DIntr();
+    asm volatile("" ::: "$2");   /* nudge: counter register */
     owner->uses++;
     EIntr();
+    asm volatile("" ::: "$2");   /* nudge: the counter stays in v1, as the original has it */
     if (++buffer[1] == 1)
         rwsky_dma_register_buffer(buffer);
     return 1;
