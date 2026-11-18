@@ -2414,3 +2414,4 @@ r2007	sparks_update	src/sparks_update.c	453	0	0	yes	(replay-checked; retry from 
 r2008	sound_track_frame	src/sound_track_frame.c	134	0	0	yes	(replay-checked; retry from r1991: best.c 134 words, length right)
 r2009	collision_clip_polygon_band_alt	src/collision_clip_polygon_band_alt.c	368	0	0	yes	(replay-checked; retry from r1567: best.c 368 words, length right)
 r2010	actor_turn	src/actor_turn.c	748	0	0	yes	(replay-checked; retry from r1119: best.c (its t09.c) 748 words)
+r2011	sound_play_descriptor	src/sound_play_descriptor.c	102	0	0	yes	(replay-checked; retry from r1998: best.c 102 words, length right)
