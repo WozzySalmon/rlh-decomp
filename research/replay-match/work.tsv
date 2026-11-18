@@ -2264,3 +2264,4 @@ r1857	player_fire_shot	src/player_fire_shot.c	461	0	0		(unreached; retry from r1
 r1858	model_create_mesh_clump	src/model_create_mesh_clump.c	346	0	0		(unreached; retry from r1547: 346 words in src)
 r1859	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1780: 54 words in src, same length, the newer order lessons)
 r1860	special_fx_update	src/special_fx_update.c	173	0	0		(unreached; retry from r1847: 173 words in src, same length)
+r1861	pad_handle_state_change	src/pad_handle_state_change.c	17	0	0		(unreached; retry from r1714: 17 words in src, thirty-first round)
