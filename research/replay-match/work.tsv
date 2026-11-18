@@ -2196,3 +2196,4 @@ r1789	npc_choose_step_aside	src/npc_choose_step_aside.c	114	0	0		(retry from r14
 r1790	ammo_release	src/ammo_release.c	38	0	0		(retry from r1495: best38.c (38 words), thirty-first round)
 r1791	fx_quads_update	src/fx_quads_update.c	178	0	0		(retry from r1488: best2_cp_sp_nc_ns_cx_cz.c (178 words), thirty-first round)
 r1792	camera_free_look	src/camera_free_look.c	132	0	0		(retry from r1601: best.c (132 words, one volatile dead load), thirty-first round)
+r1793	card_scan	src/card_scan.c	24	0	0		(unreached; retry from r1718: 24 words in src, thirty-first round)
