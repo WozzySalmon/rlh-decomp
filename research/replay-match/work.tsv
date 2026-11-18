@@ -2253,3 +2253,4 @@ r1846	fx_pipeline_node_render	src/fx_pipeline_node_render.c	217	0	0		(unreached;
 r1847	special_fx_update	src/special_fx_update.c	188	0	0		(unreached; retry from r1818: 188 words in src, same length)
 r1848	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	4	0	0		(unreached; retry from r1799: 4 words in src, the r1813 fence idea)
 r1849	water_init	src/water_init.c	4	0	0		(unreached; retry from r1767: 4 words in src, the r1813 fence idea)
+r1850	player_scope_camera	src/player_scope_camera.c	181	0	0		(unreached; retry from r1838: 181 words in src, ours one word short)
