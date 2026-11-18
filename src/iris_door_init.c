@@ -1,4 +1,6 @@
-/* iris_door_init 0x1b5170: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record base and slot*528 moved before the float test, vertical pinned to a0, up.x reload laundered after both stores, shared right.y store with its load laundered before the negations).
+/* iris_door_init 0x1b5170: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record base and
+ * slot*528 moved before the float test, up.x reload laundered after both stores, shared right.y store with its
+ * load laundered before the negations).
  * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
  * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
  * plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in word 30, the opening 0, the
@@ -10,11 +12,11 @@
  * Detail the match needs: the up vector's x load in the two arms is pinned to $f1, or every value in the join
  * shifts a register. The memory barrier after up.z and the launder of uxr keep the reload of up.x for the abs
  * after both stores. stride is pinned to $2 and laundered so the slot*528 product sits in v0 before the float
- * constant; adding the record base before the test then puts the record address in the branch's delay slot.
- * vertical is pinned to $4, where the original keeps the flag. py is a named height so p.y and pos->y store
- * from the same register, and the barrier after pos->y keeps the reload of p.z for pos->z. In the attached
- * arm, right.y is loaded and laundered with the other two components before any negation; off.y is stored
- * once after both arms, and the barrier there keeps the reload from the stack. */
+ * constant; adding the record base before the test then puts the record address in the branch's delay slot. py
+ * is a named height so p.y and pos->y store from the same register, and the barrier after pos->y keeps the
+ * reload of p.z for pos->z. In the attached arm, right.y is loaded and laundered with the other two components
+ * before any negation; off.y is stored once after both arms, and the barrier there keeps the reload from the
+ * stack. */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"
@@ -37,7 +39,7 @@ void iris_door_init(Actor *actor)
     RwV3d *v;
     RwV3d *pos;
     int slot;
-    register int vertical asm("$4");
+    int vertical;
     float floor_y;
     float uxr;
     float py;

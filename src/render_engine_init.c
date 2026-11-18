@@ -28,8 +28,8 @@ void render_engine_init(int create_layers)
     char *l_bmp;
     int zero;
     int *zp;
-    /* nudge: the original builds the four hook addresses in $6, $3, $2, $7; without these pins the allocator picks different registers. */
-    register void *(*pin_alloc)(unsigned int) asm("$3");
+    /* The zeroed, resize and release hooks need $6, $2 and $7; the allocator picks other registers without them. */
+    void *(*pin_alloc)(unsigned int);
     register void *(*pin_zeroed)(unsigned int, unsigned int) asm("$6");
     register void *(*pin_resize)(void *, unsigned int) asm("$2");
     register void (*pin_release)(void *) asm("$7");

@@ -103,7 +103,7 @@ cache_call:
     view = (RwMatrix *)(render_camera + 0x20);
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
-        register RpAtomic *ap asm("$4"); /* nudge: the original sets a0 from atomic before the visible store */
+        RpAtomic *ap;
         visible_out = &visible;
         asm volatile("" ::: "memory"); /* nudge: the fence depends on &visible, so sched2 schedules that copy
                                          * first (priority 27) and leaves the a0 copy (24) after `li v0,2` */

@@ -1,4 +1,5 @@
-/* journal_rows_draw 0x179378: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinning the four loop values freed s5/s6 for the two table bases and putting row initialization in the second null test put the zero in its delay slot without hoisting the float constants).
+/* journal_rows_draw 0x179378: byte for byte the original's (match_check.py: MATCH, 2026-11-17, putting row
+ * initialization in the second null test put the zero in its delay slot without hoisting the float constants).
  * Draws a chapter's rows from the first one
  * visible: each row's picture (or its number when the value has none)
  * and its title, 22 pixels apart, the `highlight` row bright and the
@@ -18,13 +19,11 @@ void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_r
 {
     unsigned int skip;
     char text[16];
-    /* nudge: pinning the four loop values leaves s5/s6 for the two table
-     * bases and puts the two loop-only parameters in their spill slots */
-    register JournalNode *node asm("$17") = list;
-    register int number asm("$19") = 1;
-    register int row asm("$20");
+    JournalNode *node = list;
+    int number = 1;
+    int row;
     int offset;
-    register int *tr asm("$16") = text_rect;
+    int *tr = text_rect;
 
     if (!node)
         return;

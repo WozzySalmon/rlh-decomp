@@ -1,4 +1,5 @@
-/* inv_items_draw 0x176210: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a zero local pinned to $f21 made both dx and dz copy dy's register).
+/* inv_items_draw 0x176210: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a zero local
+ * pinned to $f21 made both dx and dz copy dy's register).
  * The items page's carousel. inventory_list_rows fills the seven entries around the cursor; the five from rows[1] to
  * rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale, moved by the items
  * carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its neighbour's place, the
@@ -18,9 +19,8 @@
  * negative arm rather than through `centre` (that alone fixed the preheader's 1.0/-1.0 order and the merged scale
  * block's registers), the loop's zero held in a local pinned to $f21 so dx and dz both copy dy's register instead of
  * cse chaining one copy off the other, the clears split around middle_scale so that dy holds the zero, the tail's
- * edge scale pinned to $f0, its 2.0 pinned to $f3 and its 0.025/0.05 pinned to $f2, and the 0.025 store written in
- * an else arm so that reorg moves it into the branch's delay slot and makes the branch likely (bc1fl), as the
- * original has it. */
+ * edge scale pinned to $f0, and the 0.025 store written in an else arm so that reorg moves it into the branch's
+ * delay slot and makes the branch likely (bc1fl), as the original has it. */
 #include "ui_draw.h"
 #include "actor_kind.h"
 #include "inventory_menu.h"
@@ -155,8 +155,8 @@ void inv_items_draw(void)
         {
             /* the original's two constants share $f3, 2.0, and $f2, 0.025 and then 0.05; the 0.025
              * store in the else arm is the branch's delay slot, so the branch is taken as likely */
-            register float two asm("$f3");
-            register float small asm("$f2");
+            float two;
+            float small;
             float ratio = item->actor.box_size_z / item->actor.height;
 
             two = 2.0f;

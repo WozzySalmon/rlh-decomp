@@ -1,4 +1,4 @@
-/* fx_pipeline_node_instance 0x1804e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a fence
+/* fx_pipeline_node_instance 0x1804e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a fence
  * after the &visible assignment makes that copy depend on it, as in overlay_node_instance).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
@@ -22,8 +22,8 @@
  * read in that order, give the original's `lwc1 $f1,16(v0)` / `lwc1 $f0,12(v0)`.
  * r1804 (from overlay_node_instance's retry, which shares these words): a fence after the first RwRenderStateSet
  * gives the prologue's save order; an `off` local pinned to $4 in each cache arm gives the two addu operand
- * orders; named float locals sx/sy/sz/sr give the frustum loop's sphere registers; `atomic` copied into a $4-pinned
- * `ap` through a tied empty asm sets a0 above the visible store, so the store fills the jal's delay slot.
+ * orders; named float locals sx/sy/sz/sr give the frustum loop's sphere registers; `atomic` copied into a separate
+ * `ap` sets a0 above the visible store, so the store fills the jal's delay slot.
  * r1813: a memory fence right after `visible_out = &visible` makes that copy a dependency of the fence, so sched2
  * puts `move s0,sp` before `li v0,2` and the a0 copy of `atomic`, as the original has them. */
 #include "overlay.h"
@@ -120,7 +120,7 @@ cache_call:
     view = (RwMatrix *)(render_camera + 0x20);
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
-        register RpAtomic *ap asm("$4"); /* nudge: the original sets a0 from atomic before the visible store */
+        RpAtomic *ap;
         visible_out = &visible;
         asm volatile("" ::: "memory"); /* nudge: the fence depends on &visible, so sched2 schedules that copy first */
         ap = atomic;
