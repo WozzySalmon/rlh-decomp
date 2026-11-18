@@ -1,6 +1,7 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 424 words differ, ours 492 words, original 504;
- * the dent-loop base is held in one register and the y loop reloads the face-1 base from 80(sp); the
- * saved-register allocation and the x preheader stride 12 remain).
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 407 words differ, ours 490 words, original 504;
+ * the dent-loop base is held in $22 (the original's s7) and the y arms reload it from 80(sp); left: row and that
+ * base have each other's saved register in the original (s8/s7 against ours s7/s8), the dent block's temp
+ * rotation (v0/v1/a0), the y loop's stride-12 rematerialisation (ours has a plain 108), and 14 words of length).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
@@ -51,6 +52,7 @@ void broken_door_dent(Actor *actor, float depth)
     unsigned short (*triangles)[4];
     float d10, d15, d34, d12;
     RwV3d n __attribute__((aligned(16)));   /* the face normal, then the vector being normalised */
+    AnimState *anim;                        /* held from before the triangle loop to the tail call */
 
     do {
         col = rand_int_range(2, 6);
@@ -64,8 +66,9 @@ void broken_door_dent(Actor *actor, float depth)
                       &triangle_count, (void **)&triangles, 0, 0, 1);
     RpGeometryLock(geometry, 6);
     {
-    /* nudge: keep one dent-loop base register so the y loop reloads the face-1 base from its out-parameter slot */
-    register RwV3d *vtx asm("$14");
+    /* nudge: $22 (s2) keeps one dent-loop base register, as the original's s7, so the y arms reload that base
+       from its slot (80(sp)) instead of holding a second copy; the pin spans two call-free loops */
+    register RwV3d *vtx asm("$22");
     vtx = vertices;
     grid = (RwV3d (*)[DOOR_COLUMNS])vtx;
 
@@ -138,6 +141,7 @@ void broken_door_dent(Actor *actor, float depth)
         }
     }
     }
+    anim = actor->anim;   /* the original loads actor->anim before the triangle loop and holds it */
     memset(normals, 0, vertex_count * sizeof(RwV3d));
     for (i = 0; i < triangle_count; i++) {
         int i0 = triangles[i][0];
@@ -189,6 +193,6 @@ void broken_door_dent(Actor *actor, float depth)
             v[i].z = n.z;
         }
     }
-    rw_frame_get_root_dirty_flags(*(void **)((char *)model_find_geometry(actor->anim->clump) + 4));
+    rw_frame_get_root_dirty_flags(*(void **)((char *)model_find_geometry(anim->clump) + 4));
     RpGeometryUnlock(geometry);
 }
