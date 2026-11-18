@@ -41,7 +41,7 @@ int npc_take_item(Actor *actor, Actor *giver)
     kind = giver->kind;
     /* nudge: the original reloads zero.z for the third copy instead of reusing the register the first
      * load of zero.x left; the compiler otherwise folds all three into one constant. */
-    asm volatile("" : "+m"(zero.z));
+    asm volatile("" : "=m"(zero.z) : "0"(zero.z));
     velocity->z = zero.z;
     if (kind == player)
         ACTOR_STATE(giver) = 1;

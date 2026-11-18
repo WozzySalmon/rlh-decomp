@@ -25,9 +25,9 @@ Actor *spawn_copy(Actor *spawner, int slot)
 
     /* nudge: one asm with both operands gives copy its early read without changing the
        prologue's register-save order; the later +m keeps the zero store in its original slot. */
-    asm("" : "+m"(spawn_list_length) : "r"(copy));
+    asm("" : "=m"(spawn_list_length) : "r"(copy), "0"(spawn_list_length));
     *(volatile int *)&spawn_list_length = 0;
-    asm("" : "+m"(spawn_list_length));   /* nudge: the list head's address base needs v0 */
+    asm("" : "=m"(spawn_list_length) : "0"(spawn_list_length));   /* nudge: the list head's address base needs v0 */
     if ((node = actor_spawn_list) != 0) { n = 0; for (; node; node = node->next) { kind = copy->kind; spawn_list_length = ++n; } }
     else kind = copy->kind;
     if (kind == KIND_CREATURE

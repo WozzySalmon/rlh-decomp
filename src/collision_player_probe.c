@@ -33,7 +33,7 @@ int collision_player_probe(Player *p, float distance)
     }
     from.y = forward->y;
     from.z = forward->z;
-    asm volatile("" : "+m"(from.z));   /* nudge: the original reloads from.z for the multiply (GCC would forward the register); no instruction */
+    asm volatile("" : "=m"(from.z) : "0"(from.z));   /* nudge: the original reloads from.z for the multiply (GCC would forward the register); no instruction */
     back.y = 0.0f;
     back.x = from.x * -distance;
     back.y = -distance * back.y;

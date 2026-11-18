@@ -88,7 +88,7 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
         az = m->z;
         ax = m->x;
         ay = m->y;
-        asm volatile("" : "+f"(ay));   /* nudge: keep the three loads together */
+        asm volatile("" : "=f"(ay) : "0"(ay));   /* nudge: keep the three loads together */
         az = -az;
         ax = -ax;
         ay = -ay;
@@ -100,7 +100,7 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
         ex = p->x;
         ez = p->z;
         ay = p->y;
-        asm volatile("" : "+f"(ay));   /* nudge: keep the three loads together */
+        asm volatile("" : "=f"(ay) : "0"(ay));   /* nudge: keep the three loads together */
         ex = -ex;
         ez = -ez;
         ay = -ay;

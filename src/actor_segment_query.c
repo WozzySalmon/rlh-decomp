@@ -132,8 +132,8 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
             p2 = block + 4;
             wx = p_from->x; wz = p_from->z; wy = p_from->y;
             hx = hit.x; hy = hit.y; hz = hit.z;
-            asm volatile("" : "+f"(wx), "+f"(wy), "+f"(wz));  /* nudge: keep the six point loads together */
-            asm volatile("" : "+f"(hx), "+f"(hy), "+f"(hz));
+            asm volatile("" : "=f"(wx), "=f"(wy), "=f"(wz) : "0"(wx), "1"(wy), "2"(wz));  /* nudge: keep the six point loads together */
+            asm volatile("" : "=f"(hx), "=f"(hy), "=f"(hz) : "0"(hx), "1"(hy), "2"(hz));
 scratch[4] = hx;
             scratch[2] = wz;
             scratch[5] = hy;

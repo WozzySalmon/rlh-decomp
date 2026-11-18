@@ -103,7 +103,7 @@ void player_aim_input(Player *p, int flags)
         p->actor.speed = 0;
         self = p;
         /* barrier: hold the state store until the turn call's first argument is built */
-        asm volatile("" : "+m"(p->state));
+        asm volatile("" : "=m"(p->state) : "0"(p->state));
         p->state = idle;
         player_aim_flag_730 = 0;
         player_aim_flag_774 = 0;

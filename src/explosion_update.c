@@ -99,7 +99,7 @@ void explosion_update(Actor *actor)
         float window = 0.15f;       /* kept out of constant folding: the EE's divide truncates */
         float x;
 
-        __asm__("" : "+f"(window));
+        __asm__("" : "=f"(window) : "0"(window));
         x = time / window;
         colour.v[0] = explosion_curve_value(x, 2, colour_keys, red_values);
         colour.v[1] = explosion_curve_value(x, 2, colour_keys, green_values);

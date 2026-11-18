@@ -161,5 +161,5 @@ void creature_cover_shoot(Creature *creature)
         creature_enter_dead_state(creature);
     /* The original's frame is 304 bytes and saves s0-s7, f20 and f21: creature_fire reaches actor_init, which
      * copies the caller's stack, so the frame size and saved registers must match (verified). */
-    __asm__ __volatile__("" : "+m"(hit) :  : "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "$f20", "$f21");
+    __asm__ __volatile__("" : "=m"(hit) : "0"(hit) : "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "$f20", "$f21");
 }

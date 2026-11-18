@@ -215,5 +215,5 @@ retimer:
 lost:
     creature->state = CREATURE_STATE_IDLE;
 done:
-    __asm__ __volatile__("" : "+m"(frame_pad) : : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21");
+    __asm__ __volatile__("" : "=m"(frame_pad) : "0"(frame_pad) : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21");
 }

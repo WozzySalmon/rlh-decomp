@@ -32,7 +32,7 @@ RwV3d *platform_stop_facing(RwV3d *out, Actor *stop)
     here.x = x;
     here.y = p->y;
     here.z = p->z;
-    asm volatile("" : "+m"(here));
+    asm volatile("" : "=m"(here) : "0"(here));
     rx = here.x;
     ry = here.y;
     rz = here.z;

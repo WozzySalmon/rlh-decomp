@@ -40,7 +40,7 @@ void screen04_input(void)
         if (menu_block.sound.row == 1) {
             if (menu_block.sound.level >= 11)
                 menu_block.sound.level--;
-            asm volatile("" : "+m"(menu_block.sound.level));
+            asm volatile("" : "=m"(menu_block.sound.level) : "0"(menu_block.sound.level));
             sound_set_master(menu_block.sound.level * 0.1f);
         }
         ui_sound_play(0x158);

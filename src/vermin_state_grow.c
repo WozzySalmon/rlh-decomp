@@ -60,7 +60,7 @@ static inline void unit_vector(float *v, RwV3d *a)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%1)\n\t"
-        : "+m"(*v) : "r"(pa) : "$2", "memory");
+        : "=m"(*v) : "r"(pa), "0"(*v) : "$2", "memory");
     a->x = v[0]; a->y = pa[1]; a->z = pa[2];
 }
 

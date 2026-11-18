@@ -39,7 +39,7 @@ void player_orient_to_direction(Actor *actor, RwV3d *direction, RwV3d *up)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%1)\n\t"
-        : "+m"(t) : "r"(tp));
+        : "=m"(t) : "r"(tp), "0"(t));
     side.x = tp->x;
     side.y = tp->y;
     side.z = tp->z;

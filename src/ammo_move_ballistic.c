@@ -130,7 +130,7 @@ void ammo_move_ballistic(Actor *a)
             S[5].v.z = p->z;
             /* nudge: the original reloads the normal it has just stored; without this cse keeps the
              * stored values in registers and the three loads go away. */
-            __asm__ __volatile__("" : "+m"(S[5].v));
+            __asm__ __volatile__("" : "=m"(S[5].v) : "0"(S[5].v));
             S[4].v.x = S[5].v.x;
             S[4].v.y = S[5].v.y;
             S[4].v.z = S[5].v.z;

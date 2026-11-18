@@ -31,7 +31,7 @@ void shadow_camera_look_along(RwV3d *from, RwV3d *to)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%1)\n\t"
-        : "+m"(up) : "r"(p));
+        : "=m"(up) : "r"(p), "0"(up));
     direction.x = p[0]; direction.y = p[1]; direction.z = p[2];
     matrix_identity(&m);
     up.x = 0.0f;

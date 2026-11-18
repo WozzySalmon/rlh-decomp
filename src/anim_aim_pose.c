@@ -41,7 +41,7 @@ OWN(0x410224, Hierarchy *aim_blend_interp);
         "vmulq.xyz $vf5, $vf5, Q\n\t"                   \
         "vnop\n\t"                                      \
         "sqc2 $vf5, 0(%1)\n\t"                          \
-        : "+m"(blk) : "r"(pa))
+        : "=m"(blk) : "r"(pa), "0"(blk))
 
 int anim_aim_pose(AnimState *anim, RwV3d *origin, RwV3d *facing, RwV3d *target)
 {

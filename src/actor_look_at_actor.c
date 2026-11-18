@@ -57,7 +57,7 @@ static __inline__ void normalize_dir(RwV3d *dir)
         t.x = x; \
         t.y = p->y; \
         t.z = p->z; \
-        asm volatile("" : "+m"(t)); /* nudge: the original reads the copy back from the stack, not the pointers */ \
+        asm volatile("" : "=m"(t) : "0"(t)); /* nudge: the original reads the copy back from the stack, not the pointers */ \
         t.comp; \
     })
 

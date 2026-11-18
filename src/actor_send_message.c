@@ -109,7 +109,7 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         tx += offset.x;
         ty += offset.y;
         tz += offset.z;
-        asm volatile("" : "+f"(tx), "+f"(ty), "+f"(tz));   /* nudge: keeps the three registers */
+        asm volatile("" : "=f"(tx), "=f"(ty), "=f"(tz) : "0"(tx), "1"(ty), "2"(tz));   /* nudge: keeps the three registers */
         o->z = tz;
         o->x = tx;
         asm volatile("" ::: "memory");   /* nudge: as above */

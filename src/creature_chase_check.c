@@ -125,7 +125,7 @@ int creature_chase_check(Creature *creature)
             asm volatile("" ::: "memory");
             /* nudge: the original stores the move target's y before the flags word */
             mt->y = ry;
-            asm volatile("" : "+m"(mt->y));
+            asm volatile("" : "=m"(mt->y) : "0"(mt->y));
             creature->flags2 = masked;
             /* nudge: the tied asm emits no instruction. */
             asm volatile("" : "=m"(from) : "0"(from));

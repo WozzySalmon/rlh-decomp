@@ -96,7 +96,7 @@ void creature_init(Creature *creature)
         point.x = x;
         point.y = spot->y;
         point.z = spot->z;
-        asm volatile("" : "+m"(point.y));   /* nudge: the original reloads point.y from 4(sp) for its two tests, it does not forward the word it just stored */
+        asm volatile("" : "=m"(point.y) : "0"(point.y));   /* nudge: the original reloads point.y from 4(sp) for its two tests, it does not forward the word it just stored */
         if (__builtin_fabsf(point.y) < 0.1f)
             creature->flags |= 0x20000;
         else if (point.y < 0.0f)

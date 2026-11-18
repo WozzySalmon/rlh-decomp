@@ -159,7 +159,7 @@ void platform_start_segment(Actor *platform, Actor *target)
                     r = d->speed;
                     k = 0.033333335f;
                     /* nudge: keep the 1/30 load ahead of the negate */
-                    asm volatile("" : "+f"(k));
+                    asm volatile("" : "=f"(k) : "0"(k));
                     r = -r;
                 } else {
                     r = d->speed;

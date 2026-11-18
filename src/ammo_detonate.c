@@ -39,7 +39,7 @@ typedef struct Slot16 { float f[4]; } Slot16;
         "vmulq.xyz $vf5, $vf5, Q\n\t" \
         "vnop\n\t" \
         "sqc2 $vf5, %0" \
-        : "+m"(s))
+        : "=m"(s) : "0"(s))
 
 /* a 4-byte colour copied as a word (the original: lwl / lwr, swl / swr) */
 #define copy4(to, from) (*(unsigned int *)(to) = *(unsigned int *)(from))

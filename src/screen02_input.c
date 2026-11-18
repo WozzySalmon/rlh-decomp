@@ -29,7 +29,7 @@ static __inline__ void fade_slider_colour(void)
     Rgba colour;
     register float amount asm("$f20");   /* nudge: the original keeps its fade amount in f20 */
     amount = -1.0f;
-    asm volatile("" : "+f"(amount));
+    asm volatile("" : "=f"(amount) : "0"(amount));
 
     colour = *(Rgba *)slider_tick_colour_dim;
     lerp_colour(amount, colour.c, colour.c, 0x16d, 0, 1, 0);

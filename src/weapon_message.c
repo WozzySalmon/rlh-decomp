@@ -315,10 +315,10 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         register Weapon *s1 asm("$17") = w;
         register char *s2 asm("$18") = ACTOR_DATA(w);
 
-        __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s2));
+        __asm__ volatile("" : "=r"(s0), "=r"(s1), "=r"(s2) : "0"(s0), "1"(s1), "2"(s2));
         weapon_eject_shell(s1);
         if (s1->kind == 0x124 && (int)s1->mode_flags < 0 && s1->ammo != 0) {
-            __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s2));
+            __asm__ volatile("" : "=r"(s0), "=r"(s1), "=r"(s2) : "0"(s0), "1"(s1), "2"(s2));
             weapon_eject_shell(s1);
         }
         __asm__ volatile("" : : "r"(s0), "r"(s1), "r"(s2));

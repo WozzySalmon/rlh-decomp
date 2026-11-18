@@ -28,7 +28,7 @@ typedef struct Slot { RwV3d v; float pad; } Slot;
         "vmulq.xyz $vf5, $vf5, Q\n\t" \
         "vnop\n\t" \
         "sqc2 $vf5, %0" \
-        : "+m"(s))
+        : "=m"(s) : "0"(s))
 
 void ammo_move_straight(Actor *a)
 {

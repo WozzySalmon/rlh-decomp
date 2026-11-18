@@ -103,7 +103,7 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
             colour[3] = 0xff;
             at.x = px;
             at.z = pz;
-            asm("" : "+f"(y));   /* nudge: keep the at.y store ahead of the joint.y store */
+            asm("" : "=f"(y) : "0"(y));   /* nudge: keep the at.y store ahead of the joint.y store */
             joint.y = y;
             flash_add(0.25f, target, &at, colour);
         }

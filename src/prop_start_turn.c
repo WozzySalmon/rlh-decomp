@@ -53,7 +53,7 @@ void prop_start_turn(Actor *actor, float target, float rate)
     dir.x = fx;
     dir.y = f->y;
     dir.z = f->z;
-    asm volatile("" : "+m"(dir.x), "+m"(dir.z)); /* nudge: the original reloads dir.x and dir.z (not y: its load equals the 0.0f it stored) */
+    asm volatile("" : "=m"(dir.x), "=m"(dir.z) : "0"(dir.x), "1"(dir.z)); /* nudge: the original reloads dir.x and dir.z (not y: its load equals the 0.0f it stored) */
     dir.y = 0.0f;
     prop_vu0_normalize(&dir);
     angle = (float)atan2((double)dir.x, (double)dir.z) * 57.295776f; /* constant is the original's 0x42652ee0 (verified) */

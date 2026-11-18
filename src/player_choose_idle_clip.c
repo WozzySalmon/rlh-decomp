@@ -101,7 +101,7 @@ void player_choose_idle_clip(Player *p)
                 } else {
                     mode = 0x11;
                 }
-                asm volatile("" : "+m"(e->clip));   /* nudge: the original reloads the clip before the mode merge */
+                asm volatile("" : "=m"(e->clip) : "0"(e->clip));   /* nudge: the original reloads the clip before the mode merge */
                 if (e->clip == base && base != 0x9b)
                     mode |= 0x40;
                 actor_start_clip(actor, e->clip, mode);
