@@ -40,7 +40,7 @@ void journal_goals_input(void)
             journal_goals_first_row = row;
     }
 
-    pressed = pad_ports[0].word_108;
+    pressed = pad_ports[0].pressed;
     if (pressed & 0x1000)
         journal_view.substate = JOURNAL_LIST;
     if (pressed & 0x4)

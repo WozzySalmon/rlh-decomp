@@ -41,7 +41,7 @@ void pad_init_ports(void)
         p->large_time = 0;
         p->small_time = 0;
         p->small_on = 0;
-        p->word_114 = 0xffff;
+        p->buttons_up_last = 0xffff;
         pad_open_port(actuator, port, 0, 30);
     }
     pad_wait_all_ports_settled();

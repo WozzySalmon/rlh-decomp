@@ -1,6 +1,6 @@
 /* journal_list_input 0x179b38: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the file
  * declares its own gp-relative stick counters (OWN), reads the stick and pressed bits through the pad_ports record
- * (analog[1], word_108), uses journal_view directly instead of a pointer, writes the scroll ease as one min/max
+ * (analog[1], pressed), uses journal_view directly instead of a pointer, writes the scroll ease as one min/max
  * expression per direction, and a compiler barrier (nudge) after the entry load keeps the halfword stores in the
  * original's order, with the entry id read into the same temporary as the step compare).
  * The entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held,
@@ -63,7 +63,7 @@ void journal_list_input(void)
         }
     }
 
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         entry = journal_view.current;
         if (entry != 0 && entry->kind == 0) {
             journal_view.substate = JOURNAL_ENTRY;
@@ -75,7 +75,7 @@ void journal_list_input(void)
             journal_view.open_entry = tmp;
         }
     }
-    pressed = pad_ports[0].word_108;
+    pressed = pad_ports[0].pressed;
     if (pressed & 0x4000)
         journal_view.substate = JOURNAL_GOALS;
     if (pressed & 0x4)

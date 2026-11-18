@@ -1,5 +1,5 @@
 /* screen13_input 0x168de8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the pressed word
- * is read as pad_ports[0].word_108 (its address built once), the robot cache is a stack Actor* that the message
+ * is read as pad_ports[0].pressed (its address built once), the robot cache is a stack Actor* that the message
  * fills through its address, the send is conditional on it under one shared screen_pop, and the row arms are
  * inlined with case 1 first).
  * The CCT menu's input. Cross acts on the row (0 and 2 toggle their trigger flag and close, 1 asks the robot's
@@ -14,7 +14,7 @@ void screen13_input(void)
     Actor *cached;
     Actor *found;
 
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         switch (cct_screen.slot) {
         case 1:
             /* -1 (no actor): the original builds the constant as unsigned 0xffffffff, not li -1 */
@@ -59,11 +59,11 @@ void screen13_input(void)
         }
     }
     cct_menu_flags();
-    if (pad_ports[0].word_108 & 0x4000) {
+    if (pad_ports[0].pressed & 0x4000) {
         cct_screen.slot = cct_next_valid_slot();
         ui_sound_play(0xc6);
     }
-    if (pad_ports[0].word_108 & 0x1000) {
+    if (pad_ports[0].pressed & 0x1000) {
         cct_screen.slot = cct_previous_valid_slot();
         ui_sound_play(0xc6);
     }

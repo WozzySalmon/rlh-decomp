@@ -19,9 +19,9 @@ void screen46_input(void)
     case 3: {
         PadPort *pad = pad_ports;
 
-        if (*(long *)&pad->word_108 & 0xa000)
+        if (*(long *)&pad->pressed & 0xa000)
             card_prompt_state.zero ^= 1;
-        if (pad->word_108 & 0x40) {
+        if (pad->pressed & 0x40) {
             if (card_prompt_state.zero != 0) {
                 screen_pop();
                 screen_push_enter(card_prompt_state.fourth, 1);
@@ -29,14 +29,14 @@ void screen46_input(void)
                 screen_pop_n(screen_stack_position_of(card_prompt_state.third) - 1);
             }
         }
-        if (pad_ports->word_108 & 0x10)   /* nudge: through the global, not pad */
+        if (pad_ports->pressed & 0x10)   /* nudge: through the global, not pad */
             screen_pop_n(screen_stack_position_of(card_prompt_state.third) - 1);
         break;
     }
     case 4:
-        if (pad_ports[0].word_108 & 0x40)
+        if (pad_ports[0].pressed & 0x40)
             screen_pop();
-        if (pad_ports[0].word_108 & 0x10)
+        if (pad_ports[0].pressed & 0x10)
             screen_pop_n(screen_stack_position_of(card_prompt_state.third) - 1);
         break;
     }

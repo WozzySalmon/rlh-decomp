@@ -7,25 +7,25 @@
 
 void screen07_input(void)
 {
-    if (pad_ports[0].word_108 & 0x8000) {
+    if (pad_ports[0].pressed & 0x8000) {
         menu_block.brightness.level--;
         if (menu_block.brightness.level < 0)
             menu_block.brightness.level++;
         pad_ports[0].control_scheme = menu_block.brightness.level;
         ui_sound_play(343);
     }
-    if (pad_ports[0].word_108 & 0x2000) {
+    if (pad_ports[0].pressed & 0x2000) {
         menu_block.brightness.level++;
         if (menu_block.brightness.level >= 3)
             menu_block.brightness.level--;
         pad_ports[0].control_scheme = menu_block.brightness.level;
         ui_sound_play(343);
     }
-    if (pad_ports[0].word_108 & 0x10) {
+    if (pad_ports[0].pressed & 0x10) {
         screen_pop();
         ui_sound_play(346);
     }
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         menu_block.brightness.saved = menu_block.brightness.level;
         screen_pop();
         ui_sound_play(346);

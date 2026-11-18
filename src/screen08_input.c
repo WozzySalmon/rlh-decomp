@@ -43,26 +43,26 @@ void screen08_input(void)
         }
         debug_menu_state = 0;
     }
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         debug_menu_state = 1;
         screen_request_close(&banner_panel, pause_banner_screen);
-    } else if (pad_ports[0].word_108 & 0x800) {
+    } else if (pad_ports[0].pressed & 0x800) {
         debug_menu_state = 2;
         screen_request_close(&banner_panel, pause_banner_screen);
-    } else if (pad_ports[0].word_108 & 0x100) {
+    } else if (pad_ports[0].pressed & 0x100) {
         debug_menu_state = 2;
         screen_request_close(&banner_panel, pause_banner_screen);
-    } else if (pad_ports[0].word_108 & 0x10) {
+    } else if (pad_ports[0].pressed & 0x10) {
         debug_menu_state = 2;
         screen_request_close(&banner_panel, pause_banner_screen);
     }
     old_page = debug_menu_page;
-    if (pad_ports[0].word_108 & 0x20) {
+    if (pad_ports[0].pressed & 0x20) {
         debug_menu_page++;
         if (debug_menu_page > 0)
             debug_menu_page = 0;
     }
-    if (pad_ports[0].word_108 & 0x80) {
+    if (pad_ports[0].pressed & 0x80) {
         debug_menu_page--;
         if (debug_menu_page < 0)
             debug_menu_page = 0;
@@ -70,11 +70,11 @@ void screen08_input(void)
     if (old_page != debug_menu_page)
         debug_menu_cursor = 0;
     if (debug_menu_pulse == 0) {
-        if (pad_ports[0].word_110 & 0x1000) {
+        if (pad_ports[0].buttons_last & 0x1000) {
             debug_menu_pulse = 4;
             if (debug_menu_cursor <= 0)
                 debug_menu_cursor = ((DebugMenuCount *)&debug_menu_lists[0].count)[debug_menu_page].count;
-        } else if (pad_ports[0].word_110 & 0x4000) {
+        } else if (pad_ports[0].buttons_last & 0x4000) {
             debug_menu_pulse = -4;
             if (debug_menu_cursor >= ((DebugMenuCount *)&debug_menu_lists[0].count)[debug_menu_page].count - 1)
                 debug_menu_cursor = -1;

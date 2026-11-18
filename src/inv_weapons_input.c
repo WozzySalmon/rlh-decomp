@@ -1,5 +1,5 @@
 /* inv_weapons_input 0x177da8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the pressed word is
- * read off the pad record (pad_ports[0].word_108) so its base is built once with 264 in the loads, the weapon's
+ * read off the pad record (pad_ports[0].pressed) so its base is built once with 264 in the loads, the weapon's
  * kind, mode_flags, ammo, capacity and slot come off one data block at ACTOR_DATA, ammo_reserve and the class
  * slots hang off item_table's base, the reload's amount is the in-memory local initialised before the clamp,
  * part_count's store follows part_index's, each quick-slot arm assigns the slot before its sound call, the menu
@@ -51,16 +51,16 @@ int inv_weapons_input(void)
     int item_count = inventory_count();
 
     if (!((int (*)(void *))inv_quick_slots_active)(MENU_VIEW())) {
-        if (pad_ports[0].word_108 & 4) {
+        if (pad_ports[0].pressed & 4) {
             MENU_VIEW()->page = MENU_PAGE_MAP;
             ui_sound_play(0x158);
         }
-        if (pad_ports[0].word_108 & 8) {
+        if (pad_ports[0].pressed & 8) {
             MENU_VIEW()->page = MENU_PAGE_JOURNAL;
             ui_sound_play(0x158);
         }
     }
-    if ((pad_ports[0].word_108 & 0x1000) && weapon_count >= 2) {
+    if ((pad_ports[0].pressed & 0x1000) && weapon_count >= 2) {
         int next = inventory_menu.weapon_index + 1;
 
         if (!(next < weapon_count) && weapon_count >= 4)
@@ -76,7 +76,7 @@ int inv_weapons_input(void)
             ui_sound_play(0x157);
         }
     }
-    if ((pad_ports[0].word_108 & 0x4000) && weapon_count >= 2) {
+    if ((pad_ports[0].pressed & 0x4000) && weapon_count >= 2) {
         int next = inventory_menu.weapon_index - 1;
 
         if (next < 0 && weapon_count >= 4)
@@ -93,11 +93,11 @@ int inv_weapons_input(void)
         }
     }
     if (!((int (*)(void *))inv_quick_slots_active)(MENU_VIEW())) {
-        if (pad_ports[0].word_108 & 0x2000) {
+        if (pad_ports[0].pressed & 0x2000) {
             MENU_VIEW()->page = MENU_PAGE_ITEMS;
             ui_sound_play(0x158);
         }
-        if (pad_ports[0].word_108 & 0x20) {
+        if (pad_ports[0].pressed & 0x20) {
             if (current != 0) {
                 WeaponBlock *d = (WeaponBlock *)ACTOR_DATA(current);
                 if (!(d->mode_flags & 0x4000)) {
@@ -117,14 +117,14 @@ int inv_weapons_input(void)
             }
             ui_sound_play(0x157);
         }
-        if (pad_ports[0].word_108 & 0x40) {
+        if (pad_ports[0].pressed & 0x40) {
             if (player_switch_lock == 0) {
                 used = inventory_use_selected();
                 inventory_equip_selected_weapon();
                 ui_sound_play(0x157);
             }
         }
-        if (pad_ports[0].word_108 & 0x80) {
+        if (pad_ports[0].pressed & 0x80) {
             if (weapon_count > 0 && item_count > 0) {
                 inventory_cursor_reset();
                 inventory_menu.part_kind[0] = current->actor.kind;
@@ -134,7 +134,7 @@ int inv_weapons_input(void)
             }
             ui_sound_play(0x158);
         }
-        if (pad_ports[0].word_108 & 0x10) {
+        if (pad_ports[0].pressed & 0x10) {
             ingame_menu_close();
             ui_sound_play(0x15a);
         }
@@ -143,15 +143,15 @@ int inv_weapons_input(void)
         int slot = -1;
         int i;
 
-        if (pad_ports[0].word_108 & 0x10) {
+        if (pad_ports[0].pressed & 0x10) {
             slot = 2;
             ui_sound_play(0x157);
         }
-        if (pad_ports[0].word_108 & 0x80) {
+        if (pad_ports[0].pressed & 0x80) {
             slot = 1;
             ui_sound_play(0x157);
         }
-        if (pad_ports[0].word_108 & 0x40) {
+        if (pad_ports[0].pressed & 0x40) {
             slot = 0;
             ui_sound_play(0x157);
         }

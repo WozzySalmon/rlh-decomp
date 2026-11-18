@@ -25,7 +25,7 @@ void screen04_input(void)
         menu_block.sound.other = level;
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x8000) {
+    if (pad_ports[0].pressed & 0x8000) {
         menu_block.sound.level--;
         if (menu_block.sound.level < 0)
             menu_block.sound.level++;
@@ -33,7 +33,7 @@ void screen04_input(void)
         if (menu_block.sound.row == 1)
             sound_set_master(menu_block.sound.level * 0.1f);
     }
-    if (pad_ports[0].word_108 & 0x2000) {
+    if (pad_ports[0].pressed & 0x2000) {
         menu_block.sound.level++;
         if (menu_block.sound.row == 0 && menu_block.sound.level >= 3)
             menu_block.sound.level--;
@@ -45,11 +45,11 @@ void screen04_input(void)
         }
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x10) {
+    if (pad_ports[0].pressed & 0x10) {
         screen_pop();
         ui_sound_play(0x15a);
     }
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         int mode;
         int volume;
 

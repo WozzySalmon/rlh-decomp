@@ -1,5 +1,5 @@
 /* inv_items_input 0x177590: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pressed
- * word is read as pad_ports[0].word_108 (the port record's base built once, +0x108), not the flat pad_pressed with
+ * word is read as pad_ports[0].pressed (the port record's base built once, +0x108), not the flat pad_pressed with
  * an address of its own, and the combine block records the old index as part_index[0] straight after loading it as
  * an unsigned short, before it advances item_index (that statement order is what puts the part_index store in the
  * branch's delay slot)).
@@ -22,15 +22,15 @@ int inv_items_input(void)
     Weapon *current = inventory_item_at(inventory_menu.item_index);
     int count = inventory_count();
 
-    if (pad_ports[0].word_108 & 4) {
+    if (pad_ports[0].pressed & 4) {
         MENU_VIEW()->page = MENU_PAGE_MAP;
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 8) {
+    if (pad_ports[0].pressed & 8) {
         MENU_VIEW()->page = MENU_PAGE_JOURNAL;
         ui_sound_play(0x158);
     }
-    if ((pad_ports[0].word_108 & 0x1000) && count >= 2) {
+    if ((pad_ports[0].pressed & 0x1000) && count >= 2) {
         int next = inventory_menu.item_index + 1;
 
         if (!(next < count) && count >= 4)
@@ -46,7 +46,7 @@ int inv_items_input(void)
             ui_sound_play(0x157);
         }
     }
-    if ((pad_ports[0].word_108 & 0x4000) && count >= 2) {
+    if ((pad_ports[0].pressed & 0x4000) && count >= 2) {
         int next = inventory_menu.item_index - 1;
 
         if (next < 0 && count >= 4)
@@ -62,11 +62,11 @@ int inv_items_input(void)
             ui_sound_play(0x157);
         }
     }
-    if (pad_ports[0].word_108 & 0x8000) {
+    if (pad_ports[0].pressed & 0x8000) {
         MENU_VIEW()->page = MENU_PAGE_WEAPONS;
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         used = inventory_use_selected();
         inventory_equip_selected_weapon();
         if (used) {
@@ -74,7 +74,7 @@ int inv_items_input(void)
             ui_sound_play(0x15a);
         }
     }
-    if ((pad_ports[0].word_108 & 0x80) && count >= 2 && current->actor.kind == KIND_MERGE_ITEM) {
+    if ((pad_ports[0].pressed & 0x80) && count >= 2 && current->actor.kind == KIND_MERGE_ITEM) {
         unsigned short old_index;
 
         inventory_cursor_reset();
@@ -88,7 +88,7 @@ int inv_items_input(void)
         MENU_VIEW()->page = MENU_PAGE_COMBINE;
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x10) {
+    if (pad_ports[0].pressed & 0x10) {
         ingame_menu_close();
         ui_sound_play(0x15a);
     }

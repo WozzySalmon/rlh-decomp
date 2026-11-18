@@ -7,12 +7,12 @@ void pad_clear_button_state(int port)
 {
     PadPort *p = &pad_ports[port];
 
-    p->word_114 = 0xffff;
-    p->word_10c = 0;
+    p->buttons_up_last = 0xffff;
+    p->released = 0;
     do {   /* nudge: a block of its own keeps the original's store order */
-        p->buttons_prev = 0xffff;
+        p->buttons_up = 0xffff;
         p->buttons = 0;
-        p->word_110 = 0;
+        p->buttons_last = 0;
     } while (0);
-    p->word_108 = 0;
+    p->pressed = 0;
 }

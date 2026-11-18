@@ -49,8 +49,8 @@ void pad_update_ports(void)
                 controller_removed_check();
             continue;
         }
-        p->word_110 = p->buttons;
-        p->word_114 = p->buttons_prev;
+        p->buttons_last = p->buttons;
+        p->buttons_up_last = p->buttons_up;
         n = scePadRead(port, 0, pad_read_buffer);
         if (n > 0) {
             unsigned int v;
@@ -120,10 +120,10 @@ void pad_update_ports(void)
             if (game_sub_mode != 0 || (update_counter != 0 && update_counter % 30 == 0))
                 controller_removed_check();
         }
-        p->word_108 = s0 & ~p->word_110;
-        p->word_10c = (~s0 & 0xffff) & ~p->word_114;
+        p->pressed = s0 & ~p->buttons_last;
+        p->released = (~s0 & 0xffff) & ~p->buttons_up_last;
         p->buttons = s0;
-        p->buttons_prev = ~s0 & 0xffff;
+        p->buttons_up = ~s0 & 0xffff;
         if (pad_rumble_envelope.state != 7 && pad_rumble_envelope.state != 0)
             rumble_envelope(&pad_rumble_envelope, -1);
         if (p->small_time != 0.0f)

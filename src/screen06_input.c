@@ -11,7 +11,7 @@ typedef struct PadPortWide { char unknown_00[0x108]; long pressed; } PadPortWide
 
 void screen06_input(void)
 {
-    if (pad_ports[0].word_108 & 0x1000) {
+    if (pad_ports[0].pressed & 0x1000) {
         menu_block.controls.row--;
         if (menu_block.controls.row < 0)
             menu_block.controls.row = 2;
@@ -21,7 +21,7 @@ void screen06_input(void)
             menu_block.controls.value = menu_block.controls.arm_toggle;
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x4000) {
+    if (pad_ports[0].pressed & 0x4000) {
         menu_block.controls.row++;
         if (menu_block.controls.row >= 3)
             menu_block.controls.row = 0;
@@ -43,11 +43,11 @@ void screen06_input(void)
             ui_sound_play(0x157);
         }
     }
-    if (pad_ports[0].word_108 & 0x10) {
+    if (pad_ports[0].pressed & 0x10) {
         screen_pop();
         ui_sound_play(0x15a);
     }
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         if (menu_block.controls.row == 0) {
             screen_push_enter(7, 1);
         } else {

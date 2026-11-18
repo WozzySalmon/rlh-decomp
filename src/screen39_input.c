@@ -27,7 +27,7 @@ void screen39_input(void)
     }
     if (game_state != 0)
         game_sub_mode = 2;
-    if (pad_ports[0].word_108 & 0x1000) {
+    if (pad_ports[0].pressed & 0x1000) {
         menu_block.card_list.row = menu_block.card_list.row - 1;
         if (menu_block.card_list.row < 0) {
             if (menu_block.card_list.top > 0)
@@ -36,7 +36,7 @@ void screen39_input(void)
         }
         ui_sound_play(344);
     }
-    if (pad_ports[0].word_108 & 0x4000) {
+    if (pad_ports[0].pressed & 0x4000) {
         unsigned char row = menu_block.card_list.row;
 
         menu_block.card_list.row = row + 1;
@@ -49,12 +49,12 @@ void screen39_input(void)
         }
         ui_sound_play(344);
     }
-    if (pad_ports[0].word_108 & 0x10) {
+    if (pad_ports[0].pressed & 0x10) {
         sound_resume_all(1);
         screen_pop();
         ui_sound_play(346);
     }
-    if (pad_ports[0].word_108 & 0x40) {
+    if (pad_ports[0].pressed & 0x40) {
         if (fade_level())
             game_over_set_state(black_tint[0], black_tint[1], black_tint[2], 0, black_tint[3], 1, 0);
         screen_push_enter(58, 1);

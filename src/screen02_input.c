@@ -47,7 +47,7 @@ void screen02_input(void)
 
     if (state != 0)
         game_sub_mode = 2;
-    if (pad_ports[0].word_108 & 0x1000) {
+    if (pad_ports[0].pressed & 0x1000) {
         MenuBlock *m = &menu_block;
         (*(signed char *)&m->bytes[4]) = (*(signed char *)&m->bytes[4]) + 1;
         if ((*(signed char *)&m->bytes[4]) == 3)
@@ -57,7 +57,7 @@ void screen02_input(void)
         skip_rows(state);
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x4000) {
+    if (pad_ports[0].pressed & 0x4000) {
         MenuBlock *m = &menu_block;
         (*(signed char *)&m->bytes[4]) = (*(signed char *)&m->bytes[4]) - 1;
         if (SAVE_LIST_ROW == 2)
@@ -67,7 +67,7 @@ void screen02_input(void)
         skip_rows(game_state);
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x8000) {
+    if (pad_ports[0].pressed & 0x8000) {
         MenuBlock *m = &menu_block;
         if ((*(signed char *)&m->bytes[4]) == 6)
             (*(signed char *)&m->bytes[4]) = 0;
@@ -81,7 +81,7 @@ void screen02_input(void)
         }
         ui_sound_play(0x158);
     }
-    if (pad_ports[0].word_108 & 0x2000) {
+    if (pad_ports[0].pressed & 0x2000) {
         MenuBlock *m = &menu_block;
         if ((*(signed char *)&m->bytes[4]) == 6)
             (*(signed char *)&m->bytes[4]) = 0;
@@ -104,7 +104,7 @@ void screen02_input(void)
         if (game_state != 0)
             game_over_set_state(black_tint[0], black_tint[1], black_tint[2], 10, black_tint[3], 1, 0);
     }
-    if (!(pad_ports[0].word_108 & 0x40))
+    if (!(pad_ports[0].pressed & 0x40))
         return;
     {
         MenuBlock *m = &menu_block;

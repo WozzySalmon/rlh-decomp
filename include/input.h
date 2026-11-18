@@ -32,11 +32,14 @@ void pad_state_snapshot_copy(void) AT(0x157e98);                    /* the snaps
 typedef struct PadPort {
     char unknown_00[0x100];
     int buttons;                 /* +0x100 button mask now (pad_buttons for port 0; cleared to 0 by pad_clear_button_state; verified) */
-    int buttons_prev;            /* +0x104 set to 0xffff by pad_clear_button_state (verified; role inferred) */
-    int word_108;                /* +0x108 cleared to 0 (verified; role open) */
-    int word_10c;                /* +0x10c cleared to 0 (verified; role open) */
-    int word_110;                /* +0x110 cleared to 0; pad_update_ports copies +0x100 here (verified) */
-    int word_114;                /* +0x114 0xffff after a clear; pad_update_ports copies +0x104 here (verified) */
+    int buttons_up;              /* +0x104 the buttons not held now (~buttons & 0xffff; 0xffff after
+                                  * pad_clear_button_state) (verified: pad_update_ports) */
+    int pressed;                 /* +0x108 the buttons pressed since the last update (held now, not held
+                                  * then); port 0's is the global pad_pressed (verified: pad_update_ports) */
+    int released;                /* +0x10c the buttons released since the last update (verified:
+                                  * pad_update_ports) */
+    int buttons_last;            /* +0x110 the last update's buttons, copied from +0x100 (verified) */
+    int buttons_up_last;         /* +0x114 the last update's buttons_up, copied from +0x104 (verified) */
     int analog[16];              /* +0x118..+0x154 sticks, pressure, rumble words: pad_clear_analog_state zeroes them (verified; roles open) */
     int disabled;                /* +0x158 nonzero: the port is not used (verified: pad_init_ports, pad_wait_all_ports_settled) */
     int mode_id;                 /* +0x15c the pad mode id (-1 on disconnect; compared by pad_query_mode_changed; inferred) */

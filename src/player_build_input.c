@@ -29,7 +29,7 @@ void player_build_input(Actor *actor)
     int i;
 
     for (i = 13; i >= 0; i--) {
-        pressed |= pad_ports[0].word_108;
+        pressed |= pad_ports[0].pressed;
         held |= pad_ports[0].buttons;
     }
     out = 0;
@@ -51,7 +51,7 @@ void player_build_input(Actor *actor)
         PadPort *pad = &pad_ports[0];
 
         if ((*(long *)&pad->buttons & 3) == 3) {
-            if ((pad + 0)->word_108 & 0x200)
+            if ((pad + 0)->pressed & 0x200)
                 pad_toggle_flag = pad_toggle_flag ^ 1;
         }
     }

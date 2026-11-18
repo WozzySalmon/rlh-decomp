@@ -15,11 +15,11 @@ void continue_screen(void)
     PadPort *pad = pad_ports;   /* the original reaches the pressed word off the live port's base */
 
     /* The original reads the pressed word 8 bytes wide here (ld) and 4 wide below (verified: its words). */
-    if (*(unsigned long *)&pad->word_108 & 0x5000) {
+    if (*(unsigned long *)&pad->pressed & 0x5000) {
         ui_sound_play(0x158);
         continue_cursor ^= 1;
     }
-    if (pad->word_108 & 0x40) {
+    if (pad->pressed & 0x40) {
         int waited = 0;
         int handle;
 

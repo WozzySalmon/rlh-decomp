@@ -96,7 +96,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
 
     if ((bits & 0x400) && actor == controlled_actor) {
         weapon = ND(weapon);
-        pword = pad_ports[0].word_108;
+        pword = pad_ports[0].pressed;
         pword &= ~0x20u;
         { register float vx asm("$f0") = zero.x;   /* nudge: x in $f0 leaves the y chain in $f1 */ float vy = zero.y, s1,s2;
           actor->velocity.x = vx;
@@ -106,7 +106,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
           asm("" : "=&f"(s2) : "0"(s1));
           velocity->z = zero.z;
           asm("" : "=r"(pword) : "0"(pword), "f"(s2));   /* nudge: the pad mask waits for the y chain */
-          pad_ports[0].word_108 = pword; }
+          pad_ports[0].pressed = pword; }
         npc->state = NPC_STATE_IDLE;
         a0 = weapon;
         asm("" : "=r"(d) : "0"(d), "r"(a0));   /* nudge: the copy gets a dependent, so it outranks the z store */
