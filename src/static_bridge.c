@@ -1,4 +1,9 @@
-/* static_bridge 0x182fe8: writes the static overlay's DMA packet for one material instance.
+/* static_bridge 0x182fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, Rebuilt the
+ * colour/scale quads as the original's one-block MMI packs with pinned float and GPR registers; matched the hidden
+ * 27-word sibling as a static body; copied bolt_node_write_draw_params' fresh table addresses and arm cursor;
+ * pinned the flags, mode, draw-word and transfer halves, kept one index byte local, and used do/while(0) to place
+ * the two alignment pads.).
+ * Writes the static overlay's DMA packet for one material instance.
  * The original opens a packet (0x88000501, -17) and writes its tag and header words, a size word scaled by a power
  * of two from static_overlay_d (verified: the loop), the size with the overlay's third and fourth arguments, a
  * quad of the overlay's two vectors, then the per-draw constants: the alpha flag and draw_state_bits, the GS
@@ -30,6 +35,13 @@
 #include "system.h"
 #include "movie_queue.h"
 
+/* overlay.h names them; the original reaches them gp-relative, so they are this file's own for the match build */
+OWN(0x410090, RwV2d static_overlay_a);
+OWN(0x410098, RwV2d static_overlay_b);
+OWN(0x4100a0, int static_overlay_c);
+OWN(0x4100a4, int static_overlay_alpha);
+OWN(0x4100a8, int static_overlay_d);
+
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 
@@ -40,7 +52,27 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 #define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
 #define PUSH_PAIR(LO, HI) do { register u128 _w asm("$2"); MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
+/* The pushes after the mode read join into a1 in the original ($5), not the $2 the earlier ones use. */
+#define PUSH_PAIR_A1(LO, HI) do { register u128 _w asm("$5"); MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
+#define PUSH_HI_A1(HI) do { register u128 _w asm("$5"); MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
+#define PUSH_PACKED(W) do { *((u128 *)dma_cursor)++ = (W); } while (0)
+
+/* The original's MMI pack of one float quad: the values d and b are moved to a GPR pair and pexew'd (the value ends
+ * in the register's upper half), then c and a are moved into the same pair's low halves and ppacw joins both into the
+ * quad word, which C then stores (the original's sq). GCC 2.9 has no operator for mfc1/pexew/ppacw, so they are the
+ * two asm blocks (pcpyld would take two more words); everything else, the scaling and the store, stays in C. */
+/* The game's own float-quad pack, one asm block with the four mul.s inside (owner, 2026-11-15: the original's
+ * source evidently was one block, the same registers and load order at every pack site). The caller pins the four
+ * values to $f3/$f2/$f1/$f0 (a/b/c/d), the factors to $f7/$f6 (k/ka) and the pack's word/pair to $2/$3. The block
+ * reads d and b first (the 0.0019700117-scaled alpha and green), then c and a (verified: every one of the pack
+ * sites, fx_mat_bridge +0x394 and bolt_node_render +0x274 word for word). */
+#define PACK_QUAD(W, T, VA, VB, VC, VD, K, KA) \
+    __asm__ volatile("mul.s $f5,%5,%7\n\tmul.s $f4,%3,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t" \
+                     "pexew %0,%0\n\tpexew %1,%1\n\t" \
+                     "mul.s $f5,%4,%6\n\tmul.s $f4,%2,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t" \
+                     "ppacw %0,%0,%1" \
+                     : "=&r"(W), "=&r"(T) : "f"(VA), "f"(VB), "f"(VC), "f"(VD), "f"(K), "f"(KA) : "$f4", "$f5")
 
 /* A 16-byte packet word, 16-byte aligned so the copies are lq/sq as the original's are (verified). */
 typedef union BridgeQuad {
@@ -63,37 +95,58 @@ int static_bridge(void *arg)
     unsigned char *instance;
     BridgeQuad quad;
     float *shades;
-    unsigned int mode;
-    unsigned int bits;
+    unsigned int bits; unsigned int idx_byte;
     unsigned int *gs_word;
     unsigned int *src;
-    unsigned char flags;
-    char *shared;
+    register unsigned int flags asm("$3");   /* nudge: the original keeps the flags byte in v1 */
+    register char *shared asm("$6");   /* nudge: the original's shared pointer is in a2 */
     int ref;
     BridgeDmaBuffer *owner;
     int *buffer;
     int size;
     int i;
+    register unsigned int mode asm("$8");   /* nudge: the original keeps the mode in t0 */
+    register BoltQuad *tables asm("$3");    /* nudge: the second table's fresh address stays in v1 */
+    register u128 *arm_cursor asm("$4");    /* nudge: the arm's push cursor stays in a0 through the join */
+    register u128 *next asm("$7");         /* nudge: the shared push's cursor stays in a3 */
+    float k;
+    float alpha_k;
+    float k255;
+    float a44;
+    float a45;
+    float a46;
+    float a47;
+    float s0;
+    float s1;
+    float s2;
+    float scale;
+    u128 word;
+    u128 pair;
 
     instance = arg;
-
-    rwsky_dma_open_packet(0x88000501, -17);
+    asm volatile("" ::: "memory");
+    /* nudge: without the barrier GCC hoists the -17 into a1 above the register saves (the original keeps it in
+     * the jal's delay slot) */
+    { register unsigned int pkt asm("$4") = 0x88000501; asm("" : "=r"(pkt) : "0"(pkt));
+      asm volatile("" ::: "memory"); rwsky_dma_open_packet(pkt, -17); }
     /* the packet's tag: 14 loops of one register, then the tag words (inferred: the GS packet layout) */
     PUSH_PAIR(0x1000000e, 0);
-    quad.w[2] = 0x1000404;
-    quad.d[0] = 0x10000003ULL;
+    { unsigned long long t = 0x10000003ULL; unsigned int u = 0x1000404; quad.w[2] = u; quad.d[0] = t; }
     quad.w[3] = 0x6c0303cd;
     PUSH_QUAD(&quad);
     /* the VU's constants word and 0x41 (open) */
-    quad.d[0] = 0x2020400000000000ULL;
     quad.d[1] = 0x41;
+    quad.d[0] = 0x2020400000000000ULL;
     PUSH_QUAD(&quad);
     /* the packet's size: 16 doubled once per static_overlay_d entry (verified: the loop) */
     size = 16;
     for (i = 0; i < static_overlay_d; i++)
         size <<= 1;
+    asm volatile("");
     quad.w[0] = size;
     quad.w[1] = 0;
+    asm("" : "=m"(quad.w[0]) : "0"(quad.w[0])); /* nudge: keep the size store first */
+    asm("" : "=m"(quad.w[1]) : "0"(quad.w[1])); /* nudge: keep the zero store after it */
     quad.w[2] = static_overlay_c;
     quad.w[3] = static_overlay_alpha;
     PUSH_QUAD(&quad);
@@ -104,71 +157,217 @@ int static_bridge(void *arg)
     quad.f[3] = static_overlay_b.y;
     PUSH_QUAD(&quad);
     /* the instance's alpha byte forced to 254, so alpha is drawn (verified: the store, then the flag it sets) */
-    instance[0x47] = 254;
+{ register int c254 asm("$3") = 254; instance[0x47] = c254; asm volatile("" ::: "memory"); }
     /* the VU1 code's parameters: the clipping and test registers (inferred: the tag names register 1) */
-    PUSH_HI(0x6c0103fa01000404ULL);
+{ u64 big; register u64 z asm("$4"); register u128 w asm("$2"); big = 0x6c0103fa01000404ULL; asm volatile("" ::: "memory"); z = 0; MAKE128(w, big, z); PUSH_PACKED(w); }
     draw_alpha_flag = instance[0x47] != 0xff;
-    if (draw_alpha_flag | draw_state_a)
-        draw_state_bits |= 0x40;
-    else
-        draw_state_bits &= ~0x40ULL;
+    if (draw_alpha_flag | draw_state_a) {
+        /* nudge: the original has the 0x40 constant in v0 (bolt_node_render's block is the same) */
+        register unsigned long long mask asm("$2") = 0x40;
+        draw_state_bits |= mask;
+    } else {
+        register unsigned long long mask asm("$2") = ~0x40ULL;
+        draw_state_bits &= mask;
+    }
     gs_word = &draw_gs_quad[1];
-    *gs_word &= 0xfc007fff;
-    *gs_word |= (((unsigned int)draw_state_bits | ((ModelInstance *)instance)->draw_type) & 0x7ff) << 15;
+    {
+    register unsigned int mask asm("$2");   /* nudge: the original has the 0xfc007fff mask in v0 */
+    mask = 0xfc007fff;
+    *gs_word &= mask;
+    }
+    *gs_word |= (((unsigned int)draw_state_bits | instance[0x29]) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
     /* the material's colours: the four bytes at +0x44, the last at the alpha scale 0.00197 (verified: the mul.s
      * constants, and 255.00002 for the instance's colour below) */
-    PUSH_HI(0x6c0103fb01000404ULL);
-    quad.f[0] = (float)*(unsigned char *)((char *)instance + 0x44) * 0.0039215689f;
-    quad.f[1] = (float)*(unsigned char *)((char *)instance + 0x45) * 0.0039215689f;
-    quad.f[2] = (float)*(unsigned char *)((char *)instance + 0x46) * 0.0039215689f;
-    quad.f[3] = (float)*(unsigned char *)((char *)instance + 0x47) * 0.0019700117f;
-    PUSH_QUAD(&quad);
-    PUSH_HI(0x6c0103fc01000404ULL);
+    { register u64 z asm("$6"); /* nudge: keep one zero in a2 for all three joined pushes */
+    { register u64 hb = 0x6c0103fb01000404ULL; register u128 wb asm("$2");
+      z = 0;
+      __asm__ volatile("pcpyld %0, %1, %2" : "=r"(wb) : "r"(hb), "r"(z)); PUSH_PACKED(wb); }
+    {
+        register float k asm("$f7"), alpha_k asm("$f6");
+        register float a44 asm("$f3"), a45 asm("$f2"), a46 asm("$f1"), a47 asm("$f0");
+        register u128 word asm("$2");
+        register unsigned int pair asm("$3");
+        unsigned char c0;
+        register unsigned char c1 asm("$3"), c2 asm("$5"), c3 asm("$4");
+
+        k = 0.0039215689f;
+        c0 = ((unsigned char *)instance)[0x44];
+        asm volatile("");
+        alpha_k = 0.0019700117f;
+        asm volatile("");
+        c1 = ((unsigned char *)instance)[0x46];
+        c2 = ((unsigned char *)instance)[0x45];
+        c3 = ((unsigned char *)instance)[0x47];
+        a44 = c0;
+        asm volatile("" : : "f"(a44));
+        a46 = c1;
+        a45 = c2;
+        a47 = c3;
+        PACK_QUAD(word, pair, a44, a45, a46, a47, k, alpha_k);
+        PUSH_PACKED(word);
+    }
+    asm volatile("" ::: "$4");
+    { register u64 hc = 0x6c0103fc01000404ULL; register u128 wc asm("$2");
+      __asm__ volatile("pcpyld %0, %1, %2" : "=r"(wc) : "r"(hc), "r"(z)); PUSH_PACKED(wc); }
     shades = *(float **)((char *)instance + 0x3c);
-    quad.f[0] = shades[0] * 255.00002f;
-    quad.f[1] = shades[1] * 255.00002f;
-    quad.f[2] = shades[2] * 255.00002f;
-    quad.f[3] = ((ModelInstance *)instance)->scale;
-    PUSH_QUAD(&quad);
-    PUSH_HI(0x6c0303fd01000404ULL);
-    mode = ((ModelInstance *)instance)->draw_flags & 7;
+    /* the instance's colour quad: the scale goes into the word unmoved, the three colour floats are scaled by
+     * 255.00002 (verified: the words at +0x34c..+0x390, one mfc1/pexew/ppacw pack, in this register order) */
+    {
+        register float k asm("$f4") = 255.00002f;
+        register float c asm("$f3"), a asm("$f2"), b asm("$f1"), d asm("$f0");
+        register u128 word asm("$2");
+        register unsigned int pair asm("$3");
+
+        c = shades[2];
+        asm("" : "=f"(c) : "0"(c));
+        a = shades[0];
+        asm("" : "=f"(a) : "0"(a));
+        b = shades[1];
+        d = *(float *)((char *)instance + 0x1c);
+        __asm__ volatile("mul.s $f5,%2,%5\n\tmfc1 %0,%4\n\tmfc1 %1,$f5\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
+                         "mul.s $f6,%3,%5\n\tmul.s $f5,%6,%5\n\tmfc1 %0,$f6\n\tmfc1 %1,$f5\n\tppacw %0,%0,%1"
+                         : "=&r"(word), "=&r"(pair) : "f"(b), "f"(c), "f"(d), "f"(k), "f"(a) : "$f5", "$f6");
+        PUSH_PACKED(word);
+    }
+    {
+    {
+        register unsigned char raw asm("$2") = *(unsigned char *)((char *)instance + 0x28);
+        register u64 c asm("$3") = 0x6c0303fd01000404ULL;
+        register u128 w asm("$5");
+                mode = raw & 7;
+        __asm__ volatile("pcpyld %0, %1, %2" : "=r"(w) : "r"(c), "r"(z));
+        PUSH_PACKED(w);
+    }
+    }
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
-        PUSH_QUAD(&bolt_draw_tables[2]);
-        src = (unsigned int *)&bolt_draw_tables[3];
+        register BoltQuad *first asm("$2");
+        first = &bolt_draw_tables[2];
+        arm_cursor = (u128 *)dma_cursor;
+        next = arm_cursor + 1;
+        *arm_cursor = *(u128 *)first;
+        asm volatile("" ::: "memory");
+        dma_cursor = (unsigned long long *)next;
+        asm volatile("");
+        asm("" : "=r"(first));
+        do { tables = &bolt_draw_tables[3]; } while (0);
     } else {
-        PUSH_QUAD(&bolt_draw_tables[0]);
-        src = (unsigned int *)&bolt_draw_tables[1];
+        register BoltQuad *first asm("$2");
+        first = &bolt_draw_tables[0];
+        arm_cursor = (u128 *)dma_cursor;
+        next = arm_cursor + 1;
+        *arm_cursor = *(u128 *)first;
+        asm volatile("" ::: "memory");
+        dma_cursor = (unsigned long long *)next;
+        asm volatile("");
+        asm("" : "=r"(first));
+        do { tables = &bolt_draw_tables[1]; } while (0);
     }
-    PUSH_QUAD(src);
+    {
+        asm volatile("" ::: "memory");
+        *next = *(u128 *)tables;
+        asm volatile("" ::: "memory");
+        next++;
+        dma_cursor = (unsigned long long *)next;
+    }
+    asm volatile("" ::: "memory");
     draw_word_a = 0;
     if (draw_mode == 3)
         draw_word_a = 32;
-    PUSH_PAIR(mode, ((u64)draw_word_b << 32) | draw_word_a);
-    flags = ((ModelInstance *)instance)->draw_flags;
-    bits = (flags & 0x10) | (flags & 0x08);
-    instance[0x2b] = bits >> 2 | (flags & 0x20) >> 5;
+    { register u128 _w asm("$5");
+      register unsigned long wb asm("$2") = draw_word_b;
+      register u64 _hi asm("$3") = ((u64)wb << 32) | draw_word_a;
+      /* nudge: the mode's high half is already clear; the original passes the 32-bit value straight to pcpyld */
+      __asm__ volatile("pcpyld %0, %2, %1" : "=r"(_w) : "r"(mode), "r"(_hi));
+      *((u128 *)dma_cursor)++ = _w; }
+    }
+    flags = *(unsigned char *)((char *)instance + 0x28);
+    { unsigned int m10 = 0x10, m8 = 8;
+      unsigned int b10 = flags & m10, b8 = flags & m8;
+      bits = b8 | b10; }
+    { unsigned int m20 = 0x20;
+      unsigned int b20 = flags & m20, b2 = bits >> 2;
+      idx_byte = b2 | (b20 >> 5); instance[0x2b] = idx_byte; asm("" : "=r"(idx_byte) : "0"(idx_byte)); }
+    asm volatile("" ::: "$3");
     shared = *(char **)((char *)instance + 4);
-    ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)instance[0x2b] << 2));
-    if (draw_dma_ref != ref) {
-        PUSH_PAIR(((u64)ref << 32) | 0x50000000, 0);
+    {
+    register unsigned int old_ref asm("$4") = draw_dma_ref;
+    asm volatile("" ::: "memory");
+    { unsigned int idx = ((unsigned char)idx_byte & 0xff) << 2;
+      unsigned int base = *(unsigned int *)(shared + 0x24);
+      ref = *(int *)(idx + base); }
+    if (old_ref != ref) do {
+        register u64 refword asm("$4") = (u64)ref << 32;
+        { register u64 c asm("$3") = 0x50000000; refword |= c; }
+        { register u128 _w asm("$2");
+          __asm__ volatile("pcpyld %0, %2, %1" : "=r"(_w) : "r"(refword), "r"(0UL));
+          *((u128 *)dma_cursor)++ = _w; }
+        asm volatile("" ::: "memory");
         draw_dma_ref = ref;
+    } while (0);
     }
     /* the buffer the packet is counted in (verified: the two loads, the use count and the address) */
     owner = **(BridgeDmaBuffer ***)((char *)instance + 0x30);
     buffer = &owner->uses;
     /* the transfer: the buffer's address with 0x50000000, and the mesh's word at shared+0x20 with 0x02000000 in
      * the high half and 0x03000000 beside it (verified: the words; meaning open) */
-    PUSH_PAIR(((u64)owner->address << 32) | 0x50000000,
-              ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000);
-    PUSH_PAIR(0xf0000000, 0);
+    {
+        /* nudge: the original has this push's two halves in v1 (the mesh word) and a0 (the address) */
+        register unsigned int b2 asm("$4");
+        register u64 lo asm("$4");
+        register u64 hi asm("$3");
+        register u64 b3 asm("$5");
+        register u64 c500 asm("$6");
+        register u64 addr asm("$2") = (u64)*(unsigned int *)(buffer + 2);
+        b2 = 0x02000000;
+        b3 = 0x03000000;
+        hi = ((u64)(unsigned int)(*(int *)(shared + 0x20) | (unsigned int)b2) << 32) | b3;
+        c500 = 0x50000000;
+        lo = ((u64)addr << 32) | c500;
+        PUSH_PAIR_A1(lo, hi);
+    }
+    { register u64 big asm("$4") = 0xf0000000ULL; register u64 z asm("$2") = 0;
+      register u128 w asm("$5"); MAKE128(w, z, big); PUSH_PACKED(w); }
     rwsky_dma_open_packet(1, 0);
     DIntr();
-    owner->uses++;
+    { register int uses asm("$3"); uses = buffer[0] + 1; buffer[0] = uses; }
     EIntr();
-    if (++buffer[1] == 1)
-        rwsky_dma_register_buffer(buffer);
+    {
+        register int one asm("$2");   /* nudge: the original's compare constant is v0 */
+        one = 1;
+        if (++buffer[1] == one)
+            rwsky_dma_register_buffer(buffer);
+    }
+    return 1;
+}
+
+/* sibling */
+static int static_node_instance_body(void *instance, float **out_array)
+{
+    register unsigned int i asm("$6") = 0; /* nudge: original's counter is a2 */
+    register unsigned int count asm("$7"); /* nudge: original's bound is a3 */
+    register float *base asm("$5"); /* nudge: original's walking pointer is a1 */
+    register float *p4 asm("$4"); /* nudge: original's +4 pointer is a0 */
+    register float *p12 asm("$3"); /* nudge: original's +12 pointer is v1 */
+    count = *(unsigned int *)(*(char **)((char *)instance + 0x2c) + 4);
+    base = *out_array;
+    if (count == 0)
+        goto out;
+    p12 = base + 3;
+    p4 = base + 1;
+
+    do {
+        p12[-3] = static_overlay_a.x;
+        base += 4;
+        i++;
+        p4[0] = ((float *)&static_overlay_a)[1];
+        p4[1] = ((float *)&static_overlay_b)[1];
+        p4 = base + 1;
+        p12[0] = ((float *)&static_overlay_b)[1];
+        p12 += 4;
+    } while (i < count);
+out:
     return 1;
 }
