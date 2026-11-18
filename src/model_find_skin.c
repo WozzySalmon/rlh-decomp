@@ -13,3 +13,18 @@ void *model_find_skin(void *clump)
     RpClumpForAllAtomics(clump, (void *)model_find_skin_cb, &skin);
     return skin;
 }
+
+/* model_first_atomic_cb 0x1c1dd8 (no export entry: the export folds it into model_find_skin's range, so it is
+ * written here, right after it, and compared as part of it). RpClumpForAllAtomics callback for
+ * model_first_atomic: an atomic that has geometry and the render flag (4) is stored in *out and stops the walk
+ * (returns 0); any other lets it go on (verified from the words). */
+void *model_first_atomic_cb(void *atomic, void **out)
+{
+    RpAtomic *a = atomic;
+
+    if (a->geometry && (a->flags & 4)) {
+        *out = atomic;
+        return 0;
+    }
+    return atomic;
+}
