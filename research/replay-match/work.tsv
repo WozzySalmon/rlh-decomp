@@ -2215,3 +2215,4 @@ r1808	special_fx_update	src/special_fx_update.c	219	0	0		(unreached; retry from 
 r1809	fx_mat_bridge	src/fx_mat_bridge.c	241	0	0		(unreached; retry from r1693: 241 words in src, thirty-first round)
 r1810	fx_instance_setup	src/fx_instance_setup.c	82	0	0		(unreached; retry from r1794: 82 words in src, frustum now right, thirty-third round)
 r1811	boss5c_attack	src/boss5c_attack.c	395	0	0		(unreached; retry from r1686: 395 words in src, thirty-first round)
+r1812	broken_door_dent	src/broken_door_dent.c	424	0	0		(unreached; retry from r1690: 424 words in src, thirty-first round)
