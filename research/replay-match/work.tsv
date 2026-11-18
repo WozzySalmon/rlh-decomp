@@ -2274,3 +2274,4 @@ r1867	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	306	0	0	
 r1868	player_fire_shot	src/player_fire_shot.c	454	0	0		(unreached; retry from r1857: 454 words in src, same length; combine its three block fixes)
 r1869	player_scope_camera	src/player_scope_camera.c	86	0	0		(unreached; retry from r1850: 86 words in src)
 r1870	card_pad	src/card_pad.c	30	0	0		(unreached; retry from r1797: 30 words in src)
+r1871	model_group_load	src/model_group_load.c	1359	0	0		(unreached; retry from r642: 1359 words in src, 130 words short)
