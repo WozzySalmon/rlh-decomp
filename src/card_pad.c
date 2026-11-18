@@ -1,8 +1,9 @@
-/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 53 words differ, ours 197 words, original 197; the
- * frame, both printf copies, the seek retry loop and the write-first padding path now match, and the rest is
- * register choice: the Filler/rest pair (ours s8/s7, the original's s7/s8), 0x6000 (ours s6, the original s7
- * where the Filler's high part is dead) and the FAILURE string's high part, which the original keeps in s0
- * across the loop where ours reloads it at each printf).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 197 words, original 197; the
+ * blocks, the seek retry loop, the write/preheader/ok layout and every register except the FAILURE string's
+ * address now match, and what is left is one word and two forms: the original keeps only the string's %hi in s0
+ * (`lui s0,0x40` in the bgez's delay slot) and adds the low part per printf (`addiu a0,s0,-23872`), where ours
+ * keeps the whole address in s0 (`lui v0` + `addiu s0,v0`) and copies it (`daddu a0,s0,zero`); that extra word
+ * also pushes the loop head off its 8-byte alignment, so the original's padding nop is missing here).
  * Behaviour fix verified from the original's words (2026-11-17, r1704): after a successful seek the padding
  * starts with a write (0x1f8: `addiu s6,zero,-1`, then `beq` to 0x23c, `jal card_write_file_chunked` with
  * 0x6000); the earlier file went to the result check first, where the seek's status is never 0x6000, so it
@@ -24,6 +25,7 @@ int card_pad(CardObject *card, char *name, int port)
     int used, chunks, rest, done, result, handle, tries, status;
     int full, minus_one, ok;
 
+    char *failure = 0;
     used = card_save_dir_used_clusters(card, name, 0);
     {
         CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
@@ -71,15 +73,14 @@ int card_pad(CardObject *card, char *name, int port)
         if (tries == 0)
             break;
     }
+    failure = "****MEMCARD FAILURE****PADDING FILE****\n";
     result = status;
     if (result < 0) {
         card_close_handle_retry(card);
         printf("****MEMCARD **** McSeek failed\n");
         return result;
-    }
-    minus_one = -1;
-    ok = 0x6000;
-    goto write_chunk;
+    } else
+        goto pad_loop;
 ok_check:
     done = chunks;
     result = full;
@@ -90,11 +91,17 @@ ok_short:
     result = full;
     printf("****MEMCARD ****PAD < PAD_SIZE - O.K. i=%d****\n", chunks);
     goto finish;
+pad_loop:
+    minus_one = -1;
+    ok = 0x6000;
+    goto write_chunk;
+
+    for (;;) {
 check:
     if (result == minus_one) {
         if (chunks - done < 6)
             goto ok_check;
-        printf("****MEMCARD FAILURE****PADDING FILE****\n");
+        printf(failure);
         goto finish;
     }
     if (result != ok)
@@ -105,11 +112,13 @@ write_chunk:
     result = card_write_file_chunked(card, buffer, full);
     done++;
     if (result != 0 && (result <= 0 || result == full))
-        goto check;
+        continue;
     if (chunks - done < 6)
         goto ok_short;
-    printf("****MEMCARD FAILURE****PADDING FILE****\n");
+    printf(failure);
     result = -1;
+    break;
+    }
 finish:
     if (done < chunks || result != full) {
         card_close_handle_retry(card);
