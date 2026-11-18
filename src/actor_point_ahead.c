@@ -30,8 +30,9 @@ void actor_point_ahead(RwV3d *out, Actor *actor, float distance)
     forward.x = fx;
     forward.y = from->y;
     forward.z = from->z;
-    /* nudge: stops the multiplies reusing the copied values; the original re-reads forward from the stack */
-    asm volatile("" : "=m"(forward) : "m"(forward));
+    /* nudge: the tied asm emits no instruction; it stops the multiplies reusing the copied values, so the
+     * original re-reads forward from the stack. */
+    asm volatile("" : "=m"(forward) : "0"(forward));
     offset.x = distance * forward.x;
     offset.y = distance * forward.y;
     offset.z = distance * forward.z;

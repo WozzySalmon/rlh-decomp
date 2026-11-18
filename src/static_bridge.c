@@ -251,7 +251,8 @@ int static_bridge(void *arg)
         asm volatile("" ::: "memory");
         dma_cursor = (unsigned long long *)next;
         asm volatile("");
-        asm("" : "=r"(first));
+        /* nudge: the tied output reads first, and emits no instruction. */
+        asm("" : "=r"(first) : "0"(first));
         do { tables = &bolt_draw_tables[3]; } while (0);
     } else {
         register BoltQuad *first asm("$2");
@@ -262,7 +263,8 @@ int static_bridge(void *arg)
         asm volatile("" ::: "memory");
         dma_cursor = (unsigned long long *)next;
         asm volatile("");
-        asm("" : "=r"(first));
+        /* nudge: the tied output reads first, and emits no instruction. */
+        asm("" : "=r"(first) : "0"(first));
         do { tables = &bolt_draw_tables[1]; } while (0);
     }
     {

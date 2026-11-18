@@ -1,4 +1,7 @@
-/* creature_chase_check 0x117c88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an empty asm that uses the route call's result keeps it live in v0 where the fall-through block starts, so the delay-slot filler steals the shared return 0 from the branch target with an annulled slot (bnel) as the original has, where a plain bne came out before).
+/* creature_chase_check 0x117c88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an empty
+ * asm that uses the route call's result keeps it live in v0 where the fall-through block starts, so the delay-slot
+ * filler steals the shared return 0 from the branch target with an annulled slot (bnel) as the original has, where
+ * a plain bne came out before).
  * per-update check of a chasing creature.
  * Drops an invalid target (CREATURE_STATE_IDLE). A player-type (kind 6) target without
  * a weapon in clear sight is attacked at once (returns 1). A creature whose
@@ -92,8 +95,9 @@ int creature_chase_check(Creature *creature)
             d.x = fx;
             d.y = fwd->y;
             d.z = fwd->z;
-            /* nudge: the original re-reads all three copies of the forward vector from the stack */
-            asm volatile("" : "=m"(d) : "m"(d));
+            /* nudge: the tied asm emits no instruction; the original re-reads all three copies of the
+             * forward vector from the stack. */
+            asm volatile("" : "=m"(d) : "0"(d));
             /* nudge: empty asms keep the original's load order */
             asm volatile("" : "=f"(px) : "0"(pa->x));
             mask = 0xdfffffffu;
@@ -123,7 +127,8 @@ int creature_chase_check(Creature *creature)
             mt->y = ry;
             asm volatile("" : "+m"(mt->y));
             creature->flags2 = masked;
-            asm volatile("" : "=m"(from) : "m"(from));
+            /* nudge: the tied asm emits no instruction. */
+            asm volatile("" : "=m"(from) : "0"(from));
             mt->z = from.z;
             D(float, 0xf4) = 0.0f;
             return 0;
@@ -216,7 +221,6 @@ int creature_chase_check(Creature *creature)
             asm volatile("" ::: "memory");
             vb->y = sy;
             creature->flags2 = orflags;
-            asm volatile("" : "=m"(v) : "m"(v));
             vb->z = v.z;
         }
     } else if (!(creature->flags2 & 0x20000) && D(float, 0xf4) > 0.0f) {

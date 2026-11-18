@@ -1,4 +1,6 @@
-/* automap_build_grid 0x165d68: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the triangle pointer is pinned to a2 and stored through slot after seven bounds/cell-width stores written as volatile float views (one no-op asm holds the store there)).
+/* automap_build_grid 0x165d68: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the triangle
+ * pointer is pinned to a2 and stored through slot after seven bounds/cell-width stores written as volatile float
+ * views (one no-op asm holds the store there)).
  * For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell
  * size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each
  * cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices
@@ -66,8 +68,10 @@ void automap_build_grid(void)
         *(volatile float *)&floor->cell_width = (max_x - min_x) / 10.0f + 0.5f;
         floor->cell_height = (max_y - min_y) / 10.0f + 0.5f;
         count = 0;
-        /* nudge: a no-op that keeps the pointer store at the original's place in the schedule. */
-        asm("" : "=m"(slot) : "r"(triangles));
+        /* nudge: the tied asm emits no instruction; it feeds the store written just after it from the same
+         * value, which keeps that store at the original's place in the schedule. */
+        slot = triangles;
+        asm("" : "=m"(slot) : "0"(slot));
         slot = triangles;
         if (floor->cell_triangles) {
             mem_free_tracked(floor->cell_triangles);

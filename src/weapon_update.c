@@ -1,4 +1,5 @@
-/* weapon_update 0x145b58: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the original's frame, data-block base and statement/store order, with register pins for the beam block).
+/* weapon_update 0x145b58: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the original's frame,
+ * data-block base and statement/store order, with register pins for the beam block).
  * per-update upkeep of a weapon. Counts the wait
  * timers (+0x230, +0x234) and the effect timer (+0x244) down by 1/30 and
  * deletes the effect actor when its time is up. Asks its holder (message
@@ -108,7 +109,8 @@ void weapon_update(Weapon *weapon)
                 L.forward.x = dir_x;
                 L.forward.y = f->y;
                 L.forward.z = f->z;
-                asm volatile("" : "=m"(L.forward) : "m"(L.forward));   /* the original reloads the stored direction */
+                /* nudge: the tied asm emits no instruction; the original reloads the stored direction. */
+                asm volatile("" : "=m"(L.forward) : "0"(L.forward));
                 sx = L.forward.x; sy = L.forward.y; sz = L.forward.z;
                 L.scaled.x = sx * 60.0f;
                 L.scaled.y = sy * 60.0f;

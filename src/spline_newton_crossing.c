@@ -1,4 +1,8 @@
-/* spline_newton_crossing 0x1d7bd0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two-point blend uses register-pinned point/product locals and empty-asm scheduling barriers to hold the late p2.y/p2.z loads, and the step/dot tail uses one pinned  accumulator with left-associated sums). Up to ten Newton steps along the walker's spline toward where its distance to the target equals the radius; stops when a step is shorter than `tolerance`. */
+/* spline_newton_crossing 0x1d7bd0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * two-point blend uses register-pinned point/product locals and empty-asm scheduling barriers to hold the late
+ * p2.y/p2.z loads, and the step/dot tail uses one pinned accumulator with left-associated sums).
+ * Up to ten Newton steps along the walker's spline toward where its distance to the target equals the radius;
+ * stops when a step is shorter than `tolerance`. */
 #include "spline.h"
 #include "system.h"
 
@@ -37,7 +41,8 @@ void spline_newton_crossing(SplineWalker *w, float tolerance)
             a.x = ax;
             a.y = ay;
             px = ax + bx;
-            asm volatile("" : "=m"(a) : "m"(a));  /* nudge: keep y/z loads late */
+            /* nudge: the tied asm emits no instruction and keeps the y/z loads late. */
+            asm volatile("" : "=m"(a) : "0"(a));
             y2 = p2->y;
             z2 = p2->z;
             by = t * y2;

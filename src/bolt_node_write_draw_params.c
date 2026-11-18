@@ -1,4 +1,6 @@
-/* bolt_node_write_draw_params 0x185050: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the arm's cursor was pinned to a0 for the shared push and an empty asm output on each arm's first table pointer gave the second table a fresh lui/addiu in the branch delay slot).
+/* bolt_node_write_draw_params 0x185050: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * arm's cursor was pinned to a0 for the shared push and an empty asm output on each arm's first table pointer gave
+ * the second table a fresh lui/addiu in the branch delay slot).
  * Writes the bolt draw packet at the DMA cursor: a GIF tag word, two of the
  * constant quads (chosen by whether bit 3 of the mode, which the clipper state may add, is set) and a closing word
  * of the mode bits; draw_word_a is 0x20 when draw_mode is 3, else cleared (verified). The two clipper tests are the
@@ -9,8 +11,9 @@
  * empty asm after it keeps the clipper load below the push; the clipper load, mode and both table pointers are
  * pinned to the original's registers. The arm cursor pinned to a0 survives the join and is reused by the shared
  * push. In each arm an empty asm output on the first table pointer stops cc1 reusing its high half for the second
- * address, so the second lui and its delay-slot addiu are fresh; the do/while(0) around the assignment supplies
- * the 8-byte alignment nop after that arm. */
+ * address. The pointer's empty asm output is tied to the pointer, so the asm emits no instruction; that stops
+ * cc1 reusing its high half for the second address. The do/while(0) around the assignment supplies the 8-byte
+ * alignment nop after that arm. */
 #include "bolt.h"
 #include "renderware.h"
 #include "shadow.h"
@@ -57,7 +60,8 @@ void bolt_node_write_draw_params(void *object)
         *arm_cursor++ = *(u128 *)first;
         dma_cursor = (unsigned long long *)arm_cursor;
         __asm__ __volatile__("");
-        __asm__ __volatile__("" : "=r"(first));
+        /* nudge: the tied output reads first, and emits no instruction. */
+        __asm__ __volatile__("" : "=r"(first) : "0"(first));
         do { tables = &bolt_draw_tables[3]; } while (0);
     } else {
         register BoltQuad *first asm("$3");
@@ -66,7 +70,8 @@ void bolt_node_write_draw_params(void *object)
         *arm_cursor++ = *(u128 *)first;
         dma_cursor = (unsigned long long *)arm_cursor;
         __asm__ __volatile__("");
-        __asm__ __volatile__("" : "=r"(first));
+        /* nudge: the tied output reads first, and emits no instruction. */
+        __asm__ __volatile__("" : "=r"(first) : "0"(first));
         do { tables = &bolt_draw_tables[1]; } while (0);
     }
     {

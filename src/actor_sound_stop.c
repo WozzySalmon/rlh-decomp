@@ -1,4 +1,6 @@
-/* actor_sound_stop 0x195138: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the guard precedes i/base/mask/n/pv, the loop tail reloads the count into v1 with an empty asm, and the flags mask is a constant so the and lands after the last stores).
+/* actor_sound_stop 0x195138: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the guard
+ * precedes i/base/mask/n/pv, the loop tail reloads the count into v1 with an empty asm, and the flags mask is a
+ * constant so the and lands after the last stores).
  * Stops the sounds a track serial owns, fading
  * over `fade` seconds, and drops the track: the last track moves into its
  * place (no duck release, unlike anim_tick's removal). */
@@ -31,12 +33,14 @@ void actor_sound_stop(int handle, float fade)
     count = sound_track_count;
     t = sound_tracks;
     bound = count;
-    asm volatile("" : "=r"(bound) : "r"(bound)); /* nudge: keep the count copy in v1 */
+    /* nudge: the tied asm emits no instruction; it keeps the count copy in v1. */
+    asm volatile("" : "=r"(bound) : "0"(bound));
     i = 0;
     if (bound <= 0)
         return;
     base = t;
-    asm volatile("" : "=r"(base) : "r"(base)); /* nudge: build the base from a1 */
+    /* nudge: the tied asm emits no instruction; it builds the base from a1. */
+    asm volatile("" : "=r"(base) : "0"(base));
     m = -2;  /* nudge: keeps the -2 in t0 for the flags mask */
     n = bound;
     pv = &t->pos;

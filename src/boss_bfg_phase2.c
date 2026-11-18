@@ -165,11 +165,11 @@ int boss_bfg_phase2(Creature *creature)
                                 *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
                 /* nudge: the two empty asm statements make the z load wait for the y store (a plain x, y, z
                  * copy hoists the z load above the stores, and GCC then drops the end test's health load out
-                 * of this block); they emit no instruction (the output is declared but never written, so the
-                 * load re-reads the same word). */
+                 * of this block); they emit no instruction. Each output is tied to its input, and the first
+                 * also keeps the y store as an input, so the z load re-reads the stored word. */
                 { RwV3d *mt_ = &MOVE_TARGET(self); mt_->x = frame[16]; mt_->y = frame[17];
-                  __asm__("" : "=m"(frame[18]) : "m"(mt_->y));
-                  __asm__("" : "=m"(frame[18]) : "m"(frame[18]));
+                  __asm__("" : "=m"(frame[18]) : "0"(frame[18]), "m"(mt_->y));
+                  __asm__("" : "=m"(frame[18]) : "0"(frame[18]));
                   mt_->z = frame[18]; }
             }
         } else if (boss_bfg2_phase_timer <= 0.0f || !(boss_bfg2_health_floor < ACTOR_HEALTH(self))) {

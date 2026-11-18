@@ -1,4 +1,6 @@
-/* corona_init 0x1ae740: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the corona count store is written through a void ** (same bits), giving it a different alias set; with the active flag stored first, sched2 then issues li a0,1 before addiu t0,t0,1).
+/* corona_init 0x1ae740: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the corona count
+ * store is written through a void ** (same bits), giving it a different alias set; with the active flag stored
+ * first, sched2 then issues li a0,1 before addiu t0,t0,1).
  * Makes a corona (light flare) for an actor (verified from the words; roles inferred from the port's notes): sets up the pool on first use, takes a run of points from the
  * level's point set named by the actor's data (alloc_points), fills the next pool entry with the size, colour (alpha clamped to 0..255), point count and run, loads corona.bmp
  * into bitmap slot 52 when it is missing, copies the point set's positions into the run and marks the corona active. */
@@ -77,8 +79,9 @@ void corona_init(Actor *actor)
     /* nudge: keep the points load before the texture stores, as in the original */
     corona->texture_word = *(int *)bitmap_slots[52];
     i = 0;
-    /* nudge: keep the points load here, as in the original */
-    asm volatile("" : "=r"(points) : "r"(corona->points));
+    /* nudge: the output reads the points pointer the input supplies; no instruction is emitted, and the
+     * points load stays here, as in the original. */
+    asm volatile("" : "=r"(points) : "0"(corona->points));
     corona->texture = bitmap_slots[52];
     if (count > 0) {
         i = 0;

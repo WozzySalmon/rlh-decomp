@@ -1,4 +1,5 @@
-/* bolt_node_render 0x1851a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the closing pcpyld's spare early-clobber output and the do/while(0) around the last call).
+/* bolt_node_render 0x1851a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the closing pcpyld's
+ * spare early-clobber output and the do/while(0) around the last call).
  * The bolt pipeline node's render callback (slot 5): it opens the bolt's DMA packet and
  * writes: the A+D tag word; the three constant quads (a two-word A+D pair, the GIF register pair's data built from
  * two 64-bit constants, and the camera's view window with the object word); the 0x6c0103fa GIF tag with the alpha
@@ -83,7 +84,8 @@ int bolt_node_render(struct ModelInstance *instance)
         register unsigned int obj asm("$5");
         register float wx, wy;
         wx = ((RwCamera *)render_camera)->view_window_x;
-        asm volatile("" : "=r"(obj) : "r"(bolt_object_word));   /* nudge: load the object word after the camera base */
+        /* nudge: the tied asm emits no instruction; it loads the object word after the camera base. */
+        asm volatile("" : "=r"(obj) : "0"(bolt_object_word));
         quad.f[0] = wx;
         wy = ((RwCamera *)render_camera)->view_window_y;
         quad.w[2] = 0;
@@ -177,7 +179,6 @@ int bolt_node_render(struct ModelInstance *instance)
         shared = *(char **)((char *)instance + 4);
         old_ref = draw_dma_ref;
         __asm__ volatile("" ::: "memory");   /* nudge */
-        asm volatile("" : "=r"(b) : "r"(code));   /* nudge */
         ref = (*(int **)(shared + 0x24))[b];
     }
     if (old_ref != ref) {

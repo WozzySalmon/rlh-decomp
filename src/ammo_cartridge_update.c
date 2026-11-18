@@ -1,4 +1,6 @@
-/* ammo_cartridge_update 0x14f850: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the store base is copied through an empty asm output with the x value as an input, and the two position values and two spin constants are pinned to the original registers, which gives the original instruction order).
+/* ammo_cartridge_update 0x14f850: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the store base
+ * is copied through an empty asm output with the x value as an input, and the two position values and two spin
+ * constants are pinned to the original registers, which gives the original instruction order).
  * A spent cartridge falls under gravity,
  * bounces on its floor height (the first bounce plays its sound, 0.35 of
  * the speed kept), spins about X, and is deleted at its third floor hit. A
@@ -44,7 +46,8 @@ void ammo_cartridge_update(Cartridge *cartridge)
             register float x asm("$f0") = p.x;    /* nudge: keep the x value in $f0 */
             register float y asm("$f1") = p.y;    /* nudge: keep the y value in $f1 */
             tmp = &actor->pos;
-            asm("" : "=r"(dst) : "r"(tmp), "f"(x));    /* nudge: hide the store base from the compiler */
+            /* nudge: dst reads tmp through the tied asm, which emits no instruction and hides the store base. */
+            asm("" : "=r"(dst) : "0"(tmp), "f"(x));
             asm("" :: "r"(moved));    /* nudge: place the mask after the position loads */
             actor->pos.x = x;
             dst->y = y;

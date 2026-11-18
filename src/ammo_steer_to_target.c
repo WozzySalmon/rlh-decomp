@@ -1,4 +1,6 @@
-/* ammo_steer_to_target 0x14c538: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the scaled forward axis and the offset are read into named locals in the original's interleaving, and two empty asm uses of the x and y products hold them live so their stores land where the original has them).
+/* ammo_steer_to_target 0x14c538: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the scaled
+ * forward axis and the offset are read into named locals in the original's interleaving, and two empty asm uses of
+ * the x and y products hold them live so their stores land where the original has them).
  * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
  * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
  * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
@@ -115,8 +117,9 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     n.x = sx;
     n.y = sy;
     pw->y = n.y;
-    /* nudge: the store order of the x sum and the y product. */
-    asm("" : "=m"(w.x) : "m"(w.y));
+    /* nudge: the tied volatile asm emits no instruction; it holds the store order of the x sum and the y
+     * product. */
+    asm volatile("" : "=m"(w.x) : "0"(w.x));
     pw->z = n.z;
     unit_vector(pw);
     n.x = w.x;
