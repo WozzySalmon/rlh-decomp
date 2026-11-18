@@ -39,7 +39,7 @@ int effect_zone_test(Actor *zone, Actor *player)
     EffectZoneData *z = EFFECT_ZONE_DATA(zone);
     int has_region, has_distance, has_flags = 0;
     int flags_ok, distance_ok;
-    register int region_ok asm("$4");
+    int region_ok;
     RwV3d zone_pos, player_pos, *p, *q, *r;
     float distance, height;
     int ret;

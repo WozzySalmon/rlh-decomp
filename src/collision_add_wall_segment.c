@@ -1,6 +1,5 @@
 /* collision_add_wall_segment 0x1a3c88: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since
- * the two copies each get their own point and the first copy's x and z are pinned to $f0 and $f1 as the
- * original loads them).
+ * the two copies each get their own point and the first copy's z is pinned to $f1 as the original loads it).
  * Appends a wall segment: the x and z of a and b, the kind mask and the
  * height band low..high, to the per-frame arrays; no bounds check (verified). */
 #include "collision.h"
@@ -14,9 +13,8 @@ void collision_add_wall_segment(RwV3d *a, RwV3d *b, int kind, float low, float h
      * the two stores of the second copy did not come out as the original's. */
     {
         XzPoint p;
-        /* nudge: the original loads a->x into $f0 and a->z into $f1; without the pins the two swap */
-        register float ax asm("$f0") = a->x;
-        register float az asm("$f1") = a->z;
+        float ax = a->x;
+        register float az asm("$f1") = a->z;   /* nudge: the original loads a->z into $f1 */
 
         p.z = az;
         p.x = ax;

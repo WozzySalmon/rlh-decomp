@@ -1,6 +1,6 @@
 /* creature_attack_target 0x117558: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the data
  * block's address is built once (ACTOR_DATA) and the fields are read off it with the original's int casts, and the
- * state and type constants are pinned to v0 and v1, which is the original's allocation).
+ * state and type constants come out in v0 and v1, as in the original).
  * Gives the creature `target` (0 clears it). In CREATURE_STATE_GUARD_INACTIVE
  * and CREATURE_STATE_GUARD_READY a target whose link actor lacks flags2
  * 0x80 sends CREATURE_STATE_GUARD_READY back through a change-state command
@@ -18,8 +18,8 @@ int creature_attack_target(Creature *creature, Actor *target)
     char *data = ACTOR_DATA(creature);   /* the original works from the data block's address */
     StateCommand command;
     float roll;
-    register int next_state asm("$2");   /* nudge: the original's state constant lives in v0 */
-    register int attack_type asm("$3");  /* nudge: and its type constant in v1 */
+    int next_state;
+    int attack_type;
 
     if (target) {
         int state = creature->state;

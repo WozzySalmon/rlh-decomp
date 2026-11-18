@@ -1,4 +1,7 @@
-/* door_update 0x12a778: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an input asm keeps the closed case's requested constant live while a volatile state read stays out of the earlier branch slots, and identity asms forming zero and the flag around a shared label let reorg fill both trigger_set predecessors' delay slots).
+/* door_update 0x12a778: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an input asm keeps
+ * the closed case's requested constant live while a volatile state read stays out of the earlier branch slots, and
+ * identity asms forming zero and the flag around a shared label let reorg fill both trigger_set predecessors'
+ * delay slots).
  * One update of a door. First applies the requested
  * state (word 10): 1 and 0x8001 start opening, 4 and 0x8004 start closing,
  * any other is stored as the state. Then runs the current state: closed
@@ -81,8 +84,6 @@ void door_update(Actor *actor)
             int done = actor_clip_done(a);
             if (done) {
                 zero = 0;
-                /* nudge: form the call's zero early, so reorg fills the branch slots */
-                asm volatile("" : "=r"(zero) : "0"(zero));
                 d->requested = DOOR_CLOSED;
                 /* nudge: keep the store ahead of the jump to the shared call */
                 asm volatile("" ::: "memory");
@@ -109,8 +110,6 @@ shared_flag:
         break;
     }
     state = ACTOR_STATE(a);
-    /* nudge: keep the tail's reload out of the jump into the shared call */
-    asm volatile("" ::: "memory");
 check:
     if (state != DOOR_CLOSING)
         d->blocked = 0;

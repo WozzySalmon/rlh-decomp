@@ -83,9 +83,9 @@ void hud_minigame_draw(void)
                 screen_rect_fill_lines(x, 15, (int)filled, 22, colour.c);
             }
             {
-                register int decay asm("$3") = w[15];  /* nudge: the decay goes in v1 */
+                int decay = w[15];
                 int pressed = w[40];
-                register int decay_level asm("$2") = pressed - decay;  /* nudge: result in v0 */
+                int decay_level = pressed - decay;
                 w[40] = decay_level;
                 if (decay_level < 0)
                     w[40] = 0;
