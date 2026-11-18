@@ -2355,3 +2355,4 @@ r1948	creature_death_spawn	src/creature_death_spawn.c	280	0	0	yes	(replay-checke
 r1949	body_collide_walls	src/body_collide_walls.c	382	0	0	yes	(replay-checked; retry from r1928 on pi: best.c 382 words, 6 short)
 r1950	static_bridge	src/static_bridge.c	62	0	0	yes	(replay-checked; retry from r1933: best.c 62 words, hidden routine done)
 r1951	sound_actor_active	src/sound_actor_active.c	158	0	0	yes	(replay-checked; retry from r1479: v28.c 158 words, 3 long)
+r1952	model_instance_setup	src/model_instance_setup.c	142	0	0	yes	(replay-checked; retry from r1491: h8.c 142 words)
