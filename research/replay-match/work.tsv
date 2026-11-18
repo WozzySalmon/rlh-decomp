@@ -2340,3 +2340,4 @@ r1933	static_bridge	src/static_bridge.c	115	0	0	yes	(replay-checked; retry from 
 r1934	pad_handle_state_change	src/pad_handle_state_change.c	16	0	0		(unreached; retry from r1861: src at 16 words)
 r1935	scene_mgr_update	src/scene_mgr_update.c	131	0	0	yes	(replay-checked; retry from r1926: best.c 131 words)
 r1936	boss5c_attack	src/boss5c_attack.c	31	0	0		(unreached; retry from r1862: src at 31 words)
+r1937	ammo_update	src/ammo_update.c	267	0	0	yes	(replay-checked; retry from r1531: best.c 267 words)
