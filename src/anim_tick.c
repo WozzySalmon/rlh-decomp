@@ -29,9 +29,9 @@ static __inline__ int remove1(SoundTrack *dst, RwV3d *pv, SoundTrack *base, Soun
     sound_track_count = c;
     last = (SoundTrack *)((c << 6) + (int)base);
     lp = &last->pos;
-    pv->x = lp->x;
-    pv->y = lp->y;
-    pv->z = lp->z;
+    TRACK(pv)->pos.x = lp->x;
+    TRACK(pv)->pos.y = lp->y;
+    TRACK(pv)->pos.z = lp->z;
     TRACK(pv)->slot = last->slot;
     fr = last->frame;
     dst[1].record = last->record;
@@ -65,11 +65,11 @@ static __inline__ int remove2(SoundTrack *t, RwV3d *pv, SoundTrack *base, int ma
     sound_track_count = c;
     last = (SoundTrack *)((c << 6) + (int)base);
     pp = &last->pos;
-    pv->x = pp[0].x;
+    TRACK(pv)->pos.x = pp[0].x;
     TRACK(pv)->slot = last->slot;
-    pv->y = pp[0].y;
+    TRACK(pv)->pos.y = pp[0].y;
     frame = *(volatile unsigned short *)&last->frame;
-    pv->z = pp[0].z;
+    TRACK(pv)->pos.z = pp[0].z;
     rec = last->record;
     fl = *(long *)&TRACK(pv)->flags;
     fl = fl & mask;

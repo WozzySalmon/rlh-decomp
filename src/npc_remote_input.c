@@ -17,13 +17,14 @@
 #include "actor_update.h"
 #include "player.h"
 
+#define ND(field) (DATA_OWNER(Npc, d)->field)   /* an Npc field in this actor's data block */
+
 
 void npc_remote_input(Actor *actor, unsigned int bits)
 {
     Npc *npc = (Npc *)actor;
     register char *d asm("$18");   /* nudge: the data block's base is $18 (s2) in the original, read to the voice at the end */
-    /* The original reads Npc fields off this base: d + 0x74 is npc->weapon, d + 0x0c npc->kind and d + 0xc0
-     * npc->voice (verified: the same offsets as include/npc.h). Written as npc->field, 206 words differ. */
+    /* Read the weapon, kind and voice through the data block's owner, by the names in include/npc.h. */
     RwV3d zero;
     RwV3d *velocity;
     Actor *weapon;
@@ -86,15 +87,15 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     } else if (bits & 0x80000) {
         use_broadcast(actor, 45);
     } else if (bits & 0x40) {
-        if (*(Actor **)(d + 0x74) != 0)
-            actor_send_message(*(Actor **)(d + 0x74), actor, 0x8f, 0, 0);
+        if (ND(weapon) != 0)
+            actor_send_message(ND(weapon), actor, 0x8f, 0, 0);
     } else {
-        if (*(Actor **)(d + 0x74) != 0)
-            actor_send_message(*(Actor **)(d + 0x74), actor, 0x90, 0, 0);
+        if (ND(weapon) != 0)
+            actor_send_message(ND(weapon), actor, 0x90, 0, 0);
     }
 
     if ((bits & 0x400) && actor == controlled_actor) {
-        weapon = *(Actor **)(d + 0x74);
+        weapon = ND(weapon);
         pword = pad_ports[0].word_108;
         pword &= ~0x20u;
         { register float vx asm("$f0") = zero.x;   /* nudge: x in $f0 leaves the y chain in $f1 */ float vy = zero.y, s1,s2;
@@ -112,9 +113,9 @@ void npc_remote_input(Actor *actor, unsigned int bits)
         asm("" : "=r"(previous) : "0"(previous), "r"(weapon));   /* nudge: the weapon load gains a dependent on the long previous-state chain */
         if (weapon != 0 && weapon->type != 0x117) {
             actor_send_message(weapon, actor, MSG_START, 0, 0);
-            *(Actor **)(d + 0x74) = 0;
+            ND(weapon) = 0;
         } else {
-            if (*(int *)(d + 0x0c) == 12 || *(int *)(d + 0x0c) == 13) {
+            if (ND(kind) == 12 || ND(kind) == 13) {
                 if (a0 != 0 && weapon->type == 0x117)
                     actor_send_message(weapon, actor, 0x90, 0, 0);
             } else {
@@ -125,11 +126,11 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     }
 
     if (actor->type == 12 && npc->state == NPC_STATE_IDLE && (previous == NPC_STATE_RUN || previous == NPC_STATE_WALK)) {
-        actor_sound_stop(*(int *)(d + 0xc0), 0.4f);
+        actor_sound_stop(ND(voice), 0.4f);
         { int test = previous == NPC_STATE_RUN;
           actor_play_sound(test ? 0x112 : 0x114, actor, 0, 0.0f, 0.0f, 0);
           asm volatile("" : : "r"(previous)); /* nudge: keep previous live past the sound call */ }
         asm volatile("" ::: "$2");   /* nudge: the voice reload takes $2 in the original */
-        *(int *)(d + 0xc0) = -1;
+        ND(voice) = -1;
     }
 }

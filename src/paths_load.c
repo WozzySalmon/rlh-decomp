@@ -58,64 +58,63 @@ void paths_load(int paths, int count, void *base)
 
     asm("" : "=r"(table0) : "0"(table0)); /* nudge */
     t = table0;
-    if (t == 0) goto second;
-    i = 0;
-    asm("" : "=r"(t) : "0"(t), "r"(table0)); /* nudge: guard reads the loop table register */
-    if (t->count == 0) goto second;
-    do { } while (0);
-next0:
-    off = i << 2;
-    slot = (int *)((char *)t + 4);
-    asm volatile("" : : "r"(slot));
-    slot = (int *)((char *)slot + off);
-    t = table0;
-    asm("" : "=r"(t) : "0"(t));
-    e = *slot;
-    i++;
-    asm volatile("" ::: "memory");
-    n = *(volatile unsigned int *)t;
-    *slot = e ? e + bse : 0;
-    if (i < n) goto next0;
+    if (t != 0) {
+        i = 0;
+        asm("" : "=r"(t) : "0"(t), "r"(table0)); /* nudge: guard reads the loop table register */
+        if (t->count != 0) {
+            do {
+                off = i << 2;
+                slot = (int *)((char *)t + 4);
+                asm volatile("" : : "r"(slot));
+                slot = (int *)((char *)slot + off);
+                t = table0;
+                asm("" : "=r"(t) : "0"(t));
+                e = *slot;
+                i++;
+                asm volatile("" ::: "memory");
+                n = *(volatile unsigned int *)t;
+                *slot = e ? e + bse : 0;
+            } while (i < n);
+        }
+    }
 
-second:
     t = table1;
-    if (t == 0) goto third;
-    i = 0;
-    asm("" : "=r"(t) : "0"(t), "r"(table1)); /* nudge: guard reads the loop table register */
-    if (t->count == 0) goto third;
-    do { } while (0);
-next1:
-    off = i << 2;
-    slot = (int *)((char *)t + 4);
-    asm volatile("" : : "r"(slot));
-    slot = (int *)((char *)slot + off);
-    t = table1;
-    asm("" : "=r"(t) : "0"(t));
-    e = *slot;
-    i++;
-    asm volatile("" ::: "memory");
-    n = *(volatile unsigned int *)t;
-    *slot = e ? e + bse : 0;
-    if (i < n) goto next1;
+    if (t != 0) {
+        i = 0;
+        asm("" : "=r"(t) : "0"(t), "r"(table1)); /* nudge: guard reads the loop table register */
+        if (t->count != 0) {
+            do {
+                off = i << 2;
+                slot = (int *)((char *)t + 4);
+                asm volatile("" : : "r"(slot));
+                slot = (int *)((char *)slot + off);
+                t = table1;
+                asm("" : "=r"(t) : "0"(t));
+                e = *slot;
+                i++;
+                asm volatile("" ::: "memory");
+                n = *(volatile unsigned int *)t;
+                *slot = e ? e + bse : 0;
+            } while (i < n);
+        }
+    }
 
-third:
     t = table2;
     if (t == 0) return;
     i = 0;
     asm("" : "=r"(t) : "0"(t), "r"(table2)); /* nudge: guard reads the loop table register */
     if (t->count == 0) return;
-    do { } while (0);
-next2:
-    off = i << 2;
-    slot = (int *)((char *)t + 4);
-    asm volatile("" : : "r"(slot));
-    slot = (int *)((char *)slot + off);
-    t = table2;
-    asm("" : "=r"(t) : "0"(t));
-    e = *slot;
-    i++;
-    asm volatile("" ::: "memory");
-    n = *(volatile unsigned int *)t;
-    *slot = e ? e + bse : 0;
-    if (i < n) goto next2;
+    do {
+        off = i << 2;
+        slot = (int *)((char *)t + 4);
+        asm volatile("" : : "r"(slot));
+        slot = (int *)((char *)slot + off);
+        t = table2;
+        asm("" : "=r"(t) : "0"(t));
+        e = *slot;
+        i++;
+        asm volatile("" ::: "memory");
+        n = *(volatile unsigned int *)t;
+        *slot = e ? e + bse : 0;
+    } while (i < n);
 }

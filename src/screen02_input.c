@@ -11,10 +11,9 @@
 
 typedef struct PadPortWide { char unknown_00[0x108]; long pressed; } PadPortWide;   /* port 0's +0x108 word read as 64 bits (verified: ld) */
 typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-/* Call hud_lerp_colour through this cast, with the float in fourth place: the declared prototype puts
- * the float first, and eight words differ (mov.s $f12 lands before the integer argument moves). */
+/* This cast puts the float after the integers, as the original does. The header's prototype
+ * moves mov.s $f12 ahead of the integer argument moves, which differs in eight words. */
 typedef void (*LerpColourFn)(unsigned char *from, unsigned char *to, int object, float amount, int pulse, int update_sprite, unsigned char *out);
-#define lerp_colour(amount, from, to, object, pulse, update, out) ((LerpColourFn)hud_lerp_colour)(from, to, object, amount, pulse, update, out)
 
 static __inline__ void skip_rows(int state)
 {
@@ -36,9 +35,9 @@ static __inline__ void fade_slider_colour(void)
     asm volatile("" : "=f"(amount) : "0"(amount));
 
     colour = *(Rgba *)slider_tick_colour_dim;
-    lerp_colour(amount, colour.c, colour.c, 0x16d, 0, 1, 0);
+    ((LerpColourFn)hud_lerp_colour)(colour.c, colour.c, 0x16d, amount, 0, 1, 0);
     colour.c[3] = 0x40;
-    lerp_colour(amount, colour.c, colour.c, 0x16e, 0, 1, 0);
+    ((LerpColourFn)hud_lerp_colour)(colour.c, colour.c, 0x16e, amount, 0, 1, 0);
 }
 
 void screen02_input(void)
