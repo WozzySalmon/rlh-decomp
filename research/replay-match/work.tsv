@@ -2393,3 +2393,4 @@ r1986	ambience_for_actor	src/ambience_for_actor.c	232	0	0	yes	(replay-checked; r
 r1987	collision_clip_polygon_band	src/collision_clip_polygon_band.c	229	0	0	yes	(replay-checked; retry from r1526: v20.c 229 words, length right; v43.c closer by instruction mix)
 r1988	sound_play_descriptor	src/sound_play_descriptor.c	182	0	0	yes	(replay-checked; retry from r1493: 182 words with OWN active_sound_count, 188 of 198)
 r1989	sound_update	src/sound_update.c	298	0	0	yes	(replay-checked; retry from r1557: best.c 298 words, 284 by the free compare)
+r1990	impact_sparks	src/impact_sparks.c	318	0	0	yes	(replay-checked; retry from r1571: best.c 318 words, has a dead local for the stack slot)
