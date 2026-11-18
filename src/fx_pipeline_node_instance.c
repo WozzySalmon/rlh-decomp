@@ -1,4 +1,4 @@
-/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 240 words,
+/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 242 words,
  * original 242).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
@@ -6,31 +6,26 @@
  * atomic's world matrix by the camera's view matrix into *matrix_out; builds the draw flags and type from the mesh
  * header and a frustum test of the atomic's sphere. Returns 0 for a mesh with no parts, else 1 (verified from the
  * words; roles inferred).
- * The cache lookup is the family's goto form: both arms set base/count and reach one labelled call, and the else
- * arm's `goto` makes cc1 lay the atomic arm out after the early `return 0`, jumping back to the jal as the original
- * does (verified: the words from +0x44 to +0xb0 are the original's, bar two register names).
- * Three nudges, none of which writes an instruction of its own: an empty `asm volatile("" ::: "memory")` after the
- * cache store keeps the store ahead of the mesh count load (the original's order; without it sched1 hoists both the
- * count load and the atomic arm's geometry reload into it); a `do { } while (0)` around the scale computation gives
- * the original's .p2align 3 nop at +0xd4; an empty `do { } while (0)` as the change block's last statement gives the
- * one at +0x1dc (verified in our .s: .p2align 3 before $L10 and before the block after the change block).
- * `vis = visible;` before the draw-flags chain (no nudge: a plain copy the chain then tests) puts the original's
- * `lw a0,0(sp)` in the first branch's delay slot at +0x2ec, where reading `visible` after the chain loads it late
- * into another register (r1483 found the same in overlay_node_instance; worth 1 word at match_check).
- * What is left (measured: with every register name masked, 222 of the original's 242 words are the same word in the
- * same order): the original has two more 8-byte alignment nops, at +0x164 (in front of the packed change word's
- * shared `flags` store) and at +0x30c (in front of the draw-type 3 store). Wrapping a block of the change if in a
- * do/while (0) moves the alignment onto that flags store exactly as the original has it, but it then drops the
- * +0x1dc one, so the two did not come out together from any shape tried (the whole change if, the cache-data if,
- * the packed-compare chain, the lock-flags if, the info&1 if, an empty do/while (0) before each of those, and each
- * pair of them). Also: our `render_camera` %hi is CSE'd into s1 at the change block's entry, where the original
- * rematerializes it twice near its uses (+0x1a8 and +0x1d8, the second in the nop's place); the `info` base's
- * `addiu` is built at the block's start where the original builds it in the `beq`'s delay slot; `packed`/`flags`
- * are a0/a1 where the original has a1/a0; and the prologue's three saves come in another order (ours ra, s1, s0;
- * the original s1, s0, ra). The two missing nops are length, not shape: our change block is one word longer than
- * the original's (the extra `lui`), so its store label is already 8-aligned and needs no pad, and the draw-type 3
- * arm is two words shorter (the original has a second `li v1,3` in the arm, because the `(flags & 0xff) == 0` branch
- * is `beqzl` there and plain `beq` in ours). */
+ * The cache lookup is the family's goto form: each arm loads the offset into `base` and then adds the structure's
+ * address (`lw a0,sym` / `addu a0,...`), which is the original's shape, and the else arm's `goto` makes cc1 lay the
+ * atomic arm out after the early `return 0`, jumping back to the jal as the original does (verified: the words from
+ * +0x44 to +0xb0 are the original's apart from the two addu sums' operand order).
+ * Nudges, none of which writes an instruction of its own: an empty `asm volatile("" ::: "memory")` after the cache
+ * store keeps the store ahead of the mesh count load (the original's order); `mask` is a local pinned to $7 and set
+ * to -2 before the change test, which puts the original's `addiu a3,zero,-2` in that test's delay slot and drops
+ * the `lui` copy reorg otherwise puts there; `do { ... } while (0)` around the scale computation, around the
+ * change `if`, around the draw-type-3 arm, and an empty `do { } while (0)` after the change `if` give the original's
+ * four .p2align 3 nops (+0xd4, +0x164, +0x1dc, +0x30c); the change region needs two of those loops for its two pads,
+ * and the draw-type-3 arm's loop also gives the original's second `li v1,3` in front of the shared store.
+ * `hflags` is the draw chain's own local for the mesh word (the original keeps it in v1; sharing one variable with
+ * the change block's `flags` puts the chain in a1 and shifts all of it). `sa`/`sb` in the scale block, declared and
+ * read in that order, give the original's `lwc1 $f1,16(v0)` / `lwc1 $f0,12(v0)`.
+ * What is left (21 words, measured with scripts/cmp.py --show): the prologue's saves in another order (+0x10..+0x1c:
+ * ours ra, s1, s0; the original s1, s0, ra); the two addu sums with their operands the other way round (+0x6c,
+ * +0xac: ours `addu a0,a0,a2`, the original `addu a0,a2,a0`, registers already right); where `visible = 2` sits
+ * against the sphere call's a0 setup (+0x200..+0x210: ours stores before the jal and leaves the a0 copy in its delay
+ * slot, the original stores in the delay slot); and the twelve words of the frustum loop's sphere registers (ours
+ * f6,f5,f8,f7 for x,y,z,radius where the original has f7,f6,f5,f8; loads, products and adds are in its order). */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"
@@ -50,6 +45,8 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     int visible;
     int mc;
+    register int mask asm("$7"); /* nudge: the original's -2 mask sits in a3 */
+    unsigned int hflags;
     int vis;
     int *visible_out;
     unsigned int i;
@@ -58,14 +55,16 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     instance->mesh = *(MeshHeader **)((char *)atomic->geometry + 0x60);
     if (atomic->geometry->morph_count == 1) {
-        base = (char *)atomic->geometry + geometry_instance_offset;
+        base = (char *)geometry_instance_offset;
+        base = (char *)((int)atomic->geometry + (int)base);
         count = (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
         asm volatile("" ::: "memory"); /* nudge: the store must stay before the mesh count load */
     } else {
         count = (*(MeshHeader **)((char *)atomic->geometry + 0x60))->count;
-        base = (char *)atomic + atomic_instance_offset;
+        base = (char *)atomic_instance_offset;
+        base = (char *)((int)atomic + (int)base);
         goto cache_call;
     }
     mesh = instance->mesh;
@@ -78,18 +77,21 @@ cache_call:
         char *scales = (char *)atomic + 76;
 
         do {
-            instance->scale = *(float *)(scales + 16) * *(float *)(scales + 12);
+            float sb = *(float *)(scales + 16);
+            float sa = *(float *)(scales + 12);
+            instance->scale = sa * sb;
         } while (0);
     }
-    if (!(geometry->flags & 0x01000000)) {
-        info = (char *)atomic + 76;
-        flags = (int)instance->flags & -2;
+    mask = -2;
+    do { if (!(geometry->flags & 0x01000000)) {
+        flags = (int)instance->flags & mask;
         packed = instance->mesh->word6 | (((unsigned char)geometry->flags & 0x9f) << 16) | ((unsigned char)geometry->morph_count << 24);
         instance->packed = packed;
         instance->flags = flags;
         if (instance->cache->data) {
             entry = (char *)instance->cache->data + 24;
             cached = *(unsigned int *)(entry + 16);
+            info = (char *)atomic + 76;
             if (packed != cached) {
                 if (((packed >> 16) & 0xff) != ((cached >> 16) & 0xff))
                     instance->flags = flags | 8;
@@ -112,7 +114,9 @@ cache_call:
             }
         }
         do { } while (0);
-    }
+    } }
+    while (0);
+    do { } while (0);
 
     view = (RwMatrix *)(render_camera + 0x20);
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
@@ -128,18 +132,20 @@ cache_call:
         }
     }
 
-    flags = *(unsigned int *)instance->mesh;
+    hflags = *(unsigned int *)instance->mesh;
     vis = visible;
-    if (flags & 1) {
+    if (hflags & 1) {
         instance->draw_type = 4;
         instance->draw_flags = instance_base_draw_flags;
-    } else if ((flags & 0xff) == 0 || (flags & 2)) {
-        instance->draw_type = 3;
-        instance->draw_flags = instance_base_draw_flags | 4;
-    } else if (flags & 0x10) {
+    } else if ((hflags & 0xff) == 0 || (hflags & 2)) {
+        do {
+            instance->draw_type = 3;
+            instance->draw_flags = instance_base_draw_flags | 4;
+        } while (0);
+    } else if (hflags & 0x10) {
         instance->draw_type = 4;
         instance->draw_flags = instance_base_draw_flags;
-    } else if (flags & 8) {
+    } else if (hflags & 8) {
         instance->draw_type = 2;
         instance->draw_flags = instance_base_draw_flags | 0x10;
     } else {
