@@ -335,6 +335,10 @@ Check these first; each was rediscovered in many batches:
 
 1. `python3 research/matching-run/gate.py self src/A.c src/B.c ...` (your files): it must say `self check: OK`
    (an unchanged file with no verdict is OK; a changed one must match).
+   Before that, for every array index or pointer you rewrote, work out by hand which element it reaches on the
+   first and the last pass and check it is the same element the old file reached (r1782 rewrote
+   `vertices[2 * i + 1]` as `v1[k + 1]` with `v1 = vertices + 1`, which is `vertices[2 * i + 2]` and runs past
+   the array's end; it was rejected). A dead variable whose only job is to take a register is not kept.
 2. Write `research/replay-match/results/rNNN.md`:
 
        # Matching the replay-checked, batch rNNN
