@@ -2527,3 +2527,4 @@ r2117	camera_apply	src/camera_apply.c	242	0	0	yes	(replay-checked; retry from r1
 r2118	sound_play_descriptor	src/sound_play_descriptor.c	102	0	0	yes	(replay-checked; retry from r2011: best.c 102 words, length right; loop shape first)
 r2119	screen_sprite_set	src/screen_sprite_set.c	91	0	0		(unreached; retry from r1824: src at 91 words, 135 of 139 long; a fresh rewrite, structure first)
 r2120	capture_copy_framebuffer	src/capture_copy_framebuffer.c	30	0	0	yes	(replay-checked; retry from r2113: best.c 30 words)
+r2121	particle_trail_emit	src/particle_trail_emit.c	100	0	0	yes	(replay-checked; retry from r2104: best.c 100 words, but rfcount/rneg share $f30 in one block; legalise first)
