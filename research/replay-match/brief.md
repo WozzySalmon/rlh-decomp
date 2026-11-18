@@ -336,6 +336,10 @@ Check these first; each was rediscovered in many batches:
   `$2` in one arm. Never clobber a register a pinned variable lives in while it is live, and read every store
   in the `.s` after a clobber sweep. Also delete the `.o` and `.s` before each measured build: build.sh can keep
   an older object when the `.c` changes within the same second.
+- **A pin to an argument register (`$4`-`$7`, `$f12`-`$f15`) can make cc1 pass the wrong value to a call** (r2132
+  sound_update): flags pinned to `$4` were passed to `soft_voice_release` in place of the voice on two paths.
+  After any pin to an argument register, read every call's argument setup in the `.s` and check that each
+  argument register holds the value the C passes.
 
 ## The differences from pass 2's brief
 
