@@ -2360,3 +2360,4 @@ r1953	player_aim_and_fire	src/player_aim_and_fire.c	177	0	0	yes	(replay-checked;
 r1954	actor_joint_world_position	src/actor_joint_world_position.c	165	0	0	yes	(replay-checked; retry from r1946: best.c 165 words, length right, a union of temporaries)
 r1955	anim_update	src/anim_update.c	78	0	0	yes	(replay-checked; retry from r1940: best.c 78 words)
 r1956	actor_anim_tick	src/actor_anim_tick.c	153	0	0	yes	(replay-checked; retry from r1525: best153 153 words, same length)
+r1957	creature_ambush_wait	src/creature_ambush_wait.c	134	0	0	yes	(replay-checked; retry from r1943: best.c 134 words, length right)
