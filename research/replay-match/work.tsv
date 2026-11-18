@@ -2295,3 +2295,4 @@ r1888	emitter_run_init	src/emitter_run_init.c	14	0	0	yes	(replay-checked; retry 
 r1889	spline_tangent	src/spline_tangent.c	83	0	0	yes	(replay-checked; retry from r1764: 7 words with the RwV3d * return in a scratch header and a volatile cast to remove)
 r1890	shield_flash_animate	src/shield_flash_animate.c	100	0	0	yes	(replay-checked; retry from r1736: its best.c)
 r1891	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	113	0	0	yes	(replay-checked; retry from r1727: its best.c, 26 words)
+r1892	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(replay-checked; retry from r1835: best.c 1 word, the call argument folded by cse-1; try a CODE_LABEL between)
