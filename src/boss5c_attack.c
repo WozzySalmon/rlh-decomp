@@ -1,5 +1,7 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 480 words, original 480; the
- * phase-3 z registers and the trace block call/store interleaving still differ).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 480 words, original 480; the
+ * phase-3 component loads and products sit in other float registers, the z sum in $f20 where the original has $f0,
+ * and its END.x scratch store goes through $f0 instead of straight from the x sum; the trace block puts the BOSS.y
+ * store before the a1/a2 argument moves and delays START.z).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -164,7 +166,8 @@ void boss5c_attack(Creature *creature)
     }
     actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&answer, 0);
     if (*(int *)(block + 0xf0) == 3) {
-        /* Order shapes the scheduler's component stores only; each component ends with the same value. */
+        /* The original's components run x, y, z, in that order, for the products and for the sums (verified: the
+         * loads and adds at 0x10f464-0x10f494). Only the order changes here; each component ends with the same value. */
         float sx;
         float sy;
         float sz;
@@ -174,14 +177,14 @@ void boss5c_attack(Creature *creature)
         asm volatile("" : : "f"(ez)); /* nudge: one more reference changes ez register allocation */
         AIM->y = 0.0f;
         sx = FORWARD->x * 15.0f;
-        sz = FORWARD->z * 15.0f;
         sy = FORWARD->y * 15.0f;
+        sz = FORWARD->z * 15.0f;
         SCALED->x = sx;
         SCALED->y = sy;
         SCALED->z = sz;
         ex = SCALED->x + TOWARD->x;
-        ez = SCALED->z + TOWARD->z;
         ey = SCALED->y + TOWARD->y;
+        ez = SCALED->z + TOWARD->z;
         END->x = ex;
         END->y = ey;
         END->z = ez;
