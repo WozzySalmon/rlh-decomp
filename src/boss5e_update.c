@@ -19,7 +19,7 @@
  *     record's +0x08 along the negated right axis (towards the side the
  *     direction leans to) and sets his flags2 0x40000.
  *  3  turns to the player; then phase 0, CREATURE_STATE_FLEE, clip 229, tells
- *     the owner message 1.
+ *     its current owner (self->owner, not the recorded one) message 1.
  * Returns 1 when it handled the update. */
 #include "creature_update.h"
 #include "path.h"
