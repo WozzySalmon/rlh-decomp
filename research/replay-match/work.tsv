@@ -2329,3 +2329,4 @@ r1922	actor_joint_world_position	src/actor_joint_world_position.c	431	0	0	yes	(r
 r1923	creature_ambush_wait	src/creature_ambush_wait.c	433	0	0	yes	(replay-checked; retry from r1087: v9.c 432 words, src 77 words short)
 r1924	sound_descriptor_volume	src/sound_descriptor_volume.c	454	0	0	yes	(replay-checked; retry from r1091: sdv.best.c 399 words, 17 short)
 r1925	debug_draw_cylinder	src/debug_draw_cylinder.c	39	0	0		(unreached; retry from r1856: src at 39 words; try debug_draw_box r1887 loop shape)
+r1926	scene_mgr_update	src/scene_mgr_update.c	172	0	0	yes	(replay-checked; retry from r1484: best172.c 172 words)
