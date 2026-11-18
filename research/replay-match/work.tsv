@@ -2432,3 +2432,4 @@ r2025	scene_mgr_update	src/scene_mgr_update.c	130	0	0	yes	(replay-checked; retry
 r2026	actor_anim_tick	src/actor_anim_tick.c	144	0	0	yes	(replay-checked; retry from r1956: best.c 144 words, length right)
 r2027	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; retry from r1947: src at 11 words, length right)
 r2028	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r1885: src at 8 words, four preheader pairs)
+r2029	item_draw_viewer	src/item_draw_viewer.c	15	0	0	yes	(replay-checked; retry from r1902: best.c 15 words, one second-scheduler tie at +0x100)
