@@ -1,4 +1,4 @@
-/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 165 words differ, ours 216 words, original 216;
+/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 163 words differ, ours 216 words, original 216;
  * loop register allocation and float schedule still differ; nine saved registers against eight and one shared
  * sign-table high half).
  * The vertices and indices are written through an advancing pointer (Im3DVertex is 0x24 bytes, so each pass writes
@@ -139,15 +139,15 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
         vertex->colour[1] = c255;
         vertex->colour[2] = c255;
         vertex->colour[3] = c255;
-        index[4] = n + 1;
         index[3] = (n + 2) % 8;
         index[5] = (n + 3) % 8;
+        index[1] = n + 1;
+        asm volatile("" ::: "memory");   /* nudge: hold the loop step after the index stores */
+        index[4] = n + 1;
         index[2] = n;
         index[0] = n;
-        index[1] = n + 1;
         vertex->u = 0;
         vertex->v = 0;
-        asm volatile("" ::: "memory");   /* nudge: hold the loop step after the index stores */
         index += 6;
         n += 2;
         vertex += 2;
