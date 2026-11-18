@@ -1,4 +1,6 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 329 words differ, ours 502 words, original 504; the dent block's saved pair and temp rotation (the original's s7/s8 against ours, v0/v1/a0), and 2 words of length in the x loop's face-2 vertex address).
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 313 words differ, ours 502 words, original 504;
+ * the dent block's saved pair and temp rotation (the original's s7/s8 against ours, v0/v1/a0), and 2 words of
+ * length in the x loop's face-2 vertex address).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
@@ -7,7 +9,9 @@
  * columns either side), down above the cell's row and up below it, and the x of the columns by the same amounts
  * along the row (the "after the cell" test compares the column index with row + 1: as the original does). Then the
  * normals are rebuilt as iris_door_deform does, but with the z edge components times 3 and the first face's
- * normals subtracted, the second's added; each is normalised on VU0. */
+ * normals subtracted, the second's added; each is normalised on VU0. The second face's stores reach their
+ * vertices two ways, as the original does: through the index k (the y loop and the x loop's -= arm) and through
+ * its own grid alias grid2 (the x loop's += arm), the same element. */
 #include "broken_door.h"
 #include "model.h"
 #include "camera_actor.h"
@@ -46,6 +50,7 @@ void broken_door_dent(Actor *actor, float depth)
     int vertex_count, triangle_count;
     RwV3d *vertices, *normals;
     RwV3d (*grid)[DOOR_COLUMNS];
+    RwV3d (*grid2)[DOOR_COLUMNS];
     unsigned short (*triangles)[4];
     float d10, d15, d34, d12;
     RwV3d n __attribute__((aligned(16)));   /* the face normal, then the vector being normalised */
@@ -68,6 +73,9 @@ void broken_door_dent(Actor *actor, float depth)
     register RwV3d *vtx asm("$22");
     vtx = vertices;
     grid = (RwV3d (*)[DOOR_COLUMNS])vtx;
+    /* the second face as the same 9x13 grid, 117 vertices on: grid2[r][c] is vertices[r * 9 + c + DOOR_FACE],
+       the element k below (verified: DOOR_FACE is 117 and every index stays under 234) */
+    grid2 = (RwV3d (*)[DOOR_COLUMNS])(vertices + DOOR_FACE);
 
     idx0 = row * DOOR_COLUMNS + col;
     /* the vertex stride as a value: the original computes the second face's row step at run time
@@ -125,20 +133,20 @@ void broken_door_dent(Actor *actor, float depth)
             d10 = depth / 10.0f;
             d15 = depth / 15.0f;
             grid[row][c].x -= d10;
-            vtx[k].x -= d10;
+            vertices[k].x -= d10;
             grid[row - 1][c].x -= d15;
-            vtx[k - DOOR_COLUMNS].x -= d15;
+            vertices[k - DOOR_COLUMNS].x -= d15;
             grid[row + 1][c].x -= d15;
-            vtx[k + DOOR_COLUMNS].x -= d15;
+            vertices[k + DOOR_COLUMNS].x -= d15;
         } else if (c >= row + 1) {
             d10 = depth / 10.0f;
             d15 = depth / 15.0f;
             grid[row][c].x += d10;
-            vtx[k].x += d10;
+            grid2[row][c].x += d10;
             grid[row - 1][c].x += d15;
-            vtx[k - DOOR_COLUMNS].x += d15;
+            grid2[row - 1][c].x += d15;
             grid[row + 1][c].x += d15;
-            vtx[k + DOOR_COLUMNS].x += d15;
+            grid2[row + 1][c].x += d15;
         }
     }
     }
