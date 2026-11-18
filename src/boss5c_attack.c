@@ -1,4 +1,4 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 136 words differ, ours 480 words, original 480; the frame and first 0x124 bytes now match: the alignment pad after the do-while normalize macro is gone, the data base is pinned to s5 and forced early with a tied asm, the distance inline keeps its second scratch copy, and the TOWARD components and phase-3 stores are in the original order; the forward-pointer copy and later blocks still differ).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 115 words differ, ours 480 words, original 480; the frame and first 0x124 bytes match; the forward pointer copy, the phase-3 stores and the later float registers still differ).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -115,6 +115,14 @@ void boss5c_attack(Creature *creature)
     int answer;
     RwV3d *p, *q, *r, *u, *pb, *pp, *pl;
     float reach, radius, dist;
+    /* nudge: the original's float registers in the trace-setup block. */
+    register float total asm("$f4");
+    register float by asm("$f3");
+    register float ax asm("$f5");
+    register float ay asm("$f6");
+    register float az asm("$f1");
+    register float bx asm("$f0");
+    register float bz asm("$f2");
     Actor *found;
 
     pb = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
@@ -174,16 +182,23 @@ void boss5c_attack(Creature *creature)
         reach = creature->armor->field_08 * 1.5f;
     }
     radius = body_radius(self);
-    BOSS->y = BOSS->y + 0.5f;
+    total = reach + radius;
+    by = BOSS->y + 0.5f;
+    BOSS->y = by;
     START->x = BOSS->x;
     START->y = BOSS->y;
     START->z = BOSS->z;
-    SCALED->x = AIM->x * (reach + radius);
-    SCALED->y = AIM->y * (reach + radius);
-    SCALED->z = AIM->z * (reach + radius);
-    END->x = BOSS->x + SCALED->x;
-    END->y = BOSS->y + SCALED->y;
-    END->z = BOSS->z + SCALED->z;
+    ax = AIM->x;
+    ay = AIM->y;
+    az = AIM->z;
+    SCALED->x = ax * total;
+    SCALED->y = ay * total;
+    SCALED->z = az * total;
+    bx = BOSS->x;
+    bz = BOSS->z;
+    END->x = bx + SCALED->x;
+    END->y = by + SCALED->y;
+    END->z = bz + SCALED->z;
     END2->x = END->x;
     END2->y = END->y;
     END2->z = END->z;
@@ -207,13 +222,19 @@ void boss5c_attack(Creature *creature)
     } else {
         found = actor_segment_query(2.0f, self, BOSS, END, START, 26);
         if (found && found != controlled_actor) {
-            AIM->x = -AIM->x;
-            AIM->y = -AIM->y;
-            AIM->z = -AIM->z;
+            float nx = -AIM->x;
+            float ny = -AIM->y;
+            float nz = -AIM->z;
+            AIM->x = nx;
+            asm("" : "=m"(AIM->x) : "0"(AIM->x));
+            AIM->y = ny;
+            asm("" : "=m"(AIM->y) : "0"(AIM->y));
+            AIM->z = nz;
+            asm("" : "=m"(AIM->z) : "0"(AIM->z));
             /* Dead (END2 is overwritten below), but the original copies the turned aim there too. */
-            END2->x = AIM->x;
-            END2->y = AIM->y;
-            END2->z = AIM->z;
+            END2->x = nx;
+            END2->y = ny;
+            END2->z = nz;
         }
         END2->x = reach * AIM->x;
         END2->y = reach * AIM->y;
@@ -250,13 +271,13 @@ void boss5c_attack(Creature *creature)
     if (dist < 2.0f) {
         int *hit = (int *)&frame[48];
 
-        hit[0] = 1;
-        hit[1] = 12;
-        hit[2] = 0;
+        *(int *)&frame[48] = 1;
+        *(int *)&frame[49] = 12;
+        *(int *)&frame[50] = 0;
         actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-        hit[0] = (int)(*(float *)(block + 0xa4) * 100.0f + 0.5f);
-        hit[1] = 0;
-        hit[2] = 0;
+        *(int *)&frame[48] = (int)(*(float *)(block + 0xa4) * 100.0f + 0.5f);
+        *(int *)&frame[49] = 0;
+        *(int *)&frame[50] = 0;
         actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
         if (boss5c_timer < 1.5f)
             boss5c_timer = 1.5f;
