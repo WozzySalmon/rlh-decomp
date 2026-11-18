@@ -1,8 +1,15 @@
-/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 211 words differ, ours 563 words, original 563;
- * every block's shape is now the original's (the prologue save set, the scope-start and velocity bases, both aim
- * arms' copy-in stores, the sin/pad/clamp block, the shared ready store, and the forward vector stored through
- * scope_view.forward off the record's base); left is register choice and a few instruction orders (the prologue
- * copies' interleave, the negation and shot blocks' store order) and the ready store's rebuilt address).
+/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 204 words differ, ours 563 words, original 563;
+ * the prologue's parameter copies interleave differently inside the save set, the negation block stores dir before
+ * pitched.at, the aim block's vec register choice and its three copy-in stores (deleted as redundant where the
+ * original keeps them), the tail's weapon-data base (s1 plus a copy to s7 where the original uses a2) and the shot
+ * block's second base and store order).
+ * Every block's shape now follows the original's: the prologue save set, the scope-start and velocity bases, the
+ * aim arms' copy-in stores, the sin/pad/clamp block, the shared ready store, one shared return at `out`, and the
+ * forward vector stored through scope_view.forward off the record's base. Left is register choice and a few
+ * instruction orders: the prologue's parameter copies interleave differently inside the save set (5 words), the
+ * negation block stores `dir` before `pitched.at`, the aim block's vec registers differ (it wants $f0/$f3/$f2) and
+ * its copy-in stores are deleted as redundant where the original keeps them, and the shot block reads the readout
+ * off one built base ($t1) where ours reads it off s0 plus a second base for the forward vector.
  * the scoped weapon's view (inferred): the first call starts the scope view (saves the camera, aims it along the
  * player's target or the weapon's facing), every call turns the view by the stick or buttons, zooms it with
  * buttons 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the scope readout block
@@ -74,6 +81,7 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
     float sin_fov, pitch_in, yaw_in, fov, ready;
     float deg30, inv30, yaw_delta, pitch_delta;
     int alt, spent;
+    int ret;
 
     asm("" : "=r"(p) : "0"(in_p));
     asm("" : "=r"(pos) : "0"(in_pos));
@@ -126,6 +134,7 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
         }
         if (p->target != 0) {
             actor_send_message(p->target, (Actor *)p, MSG_AIM_POINT, (int)&tmp, 0);
+            asm volatile("" ::: "$f0");   /* nudge: with $f0 clobbered the vec.x/vec.y subtraction results land in the registers the original uses (cf. r1863) */
             vec.x = tmp.x - pos->x;
             vec.y = tmp.y - pos->y;
             vec.z = tmp.z - pos->z;
@@ -242,8 +251,9 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
         ready = 0.0f;
     scope_view.ready = ready;
     actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 100, (int)&scope_view, 0);
+    ret = 1;
     if ((buttons & 0x20040) == 0)
-        return 1;
+        goto out;
     w = DATA(pd, 0x74, Weapon *);
     wd = ACTOR_DATA(w);
     alt = 0;
@@ -277,9 +287,11 @@ read_wait:
 read_alt_wait:
     spent = DATA(wd, 0xcc, float) <= 0.0f;
 decided:
+    asm volatile("" ::: "$2");   /* nudge: keeps $v0 out of the reply/spent tests so they take the original's registers (cf. r1863) */
     if (reply == 0) {
         actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x60, 0, 0);
     } else if (spent && (scope_view.target == 0 || scope_view.target->kind != KIND_NPC)) {
+        asm volatile("" ::: "$9");   /* nudge: keeps $t1 out of the shot block; its reads then come off the one base the original uses (cf. r1863) */
         shot[0] = pos->x;
         shot[1] = pos->y;
         shot[2] = pos->z;
@@ -296,5 +308,6 @@ decided:
         *(int *)&shot[17] = alt;
         actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 99, (int)shot, 0);
     }
-    return 1;
+out:
+    return ret;
 }
