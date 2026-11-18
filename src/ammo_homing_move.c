@@ -1,6 +1,7 @@
-/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 430 words differ, ours 577 words, original 577;
- * block order: phase 0's float register and store order, phase 1's double-computed factor and three extra reloads,
- * phase 2's e/g base shape).
+/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 420 words differ, ours 577 words, original 577;
+ * block order: phase 0's float register and store order (its first subtraction is z where the original's is y, so
+ * every register in the block is one place off), phase 1's own factor register and three extra reloads, phase 2's
+ * e/g base shape (ours addresses g off the frame, 128(sp), the original off e's base, 16(v0))).
  * The step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the
  * `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position
  * and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from
@@ -187,12 +188,14 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         w.x = aim.x - w.x;
         w.z = aim.z - w.z;
         aim.y = aim.y + h;
-        t.x = w.x;
+        /* Order shaping only: the second radius average is computed before this arm's tail copies, as the
+         * original's words have it; `h` is not read again until the test after length_v0. */
+        h = (*(float *)(tr + 0x14) + *(float *)(tr + 0x18)) * 0.5f;
         t.z = w.z;
         pw = &w;
         pw->y = t.y;
         len = length_v0(pw);
-        h = (*(float *)(tr + 0x14) + *(float *)(tr + 0x18)) * 0.5f;
+        t.x = w.x;
         if (h < len) {
             ratio = len / h;
             w.x = aim.x + ratio * t.x;
@@ -333,8 +336,10 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         e.x = aim.x;
         pe = &e;
         pe->y = aim.y;
-        pe->z = w.z;
         g.x = u.x;
+        /* Order shaping only: this store sits one statement later than e.y's; both write e and are read only by
+         * distance_v0 below. */
+        pe->z = w.z;
         g.y = u.y;
         g.z = u.z;
         dist = distance_v0(&e, &g);
