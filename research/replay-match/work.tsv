@@ -2343,3 +2343,4 @@ r1936	boss5c_attack	src/boss5c_attack.c	31	0	0		(unreached; retry from r1862: sr
 r1937	ammo_update	src/ammo_update.c	267	0	0	yes	(replay-checked; retry from r1531: best.c 267 words)
 r1938	actor_joint_world_position	src/actor_joint_world_position.c	190	0	0	yes	(replay-checked; retry from r1930: best.c 190 words, 13 short)
 r1939	sound_descriptor_volume	src/sound_descriptor_volume.c	414	0	0	yes	(replay-checked; retry from r1924: best.c 414 words, 7 short)
+r1940	anim_update	src/anim_update.c	126	0	0	yes	(replay-checked; retry from r1550: best.c 126 words, exact length)
