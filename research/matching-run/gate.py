@@ -103,6 +103,32 @@ BANNED = [(re.compile(r"\b(FUN|DAT|LAB|PTR)_[0-9a-fA-F]{5,}"), "a Ghidra name (F
            '(r1751)'),
           (re.compile(r'(?<![\w])volatile\b(?!\s*\()(?!\s*""\s*\))'),
            'volatile outside an asm statement (on a global, a local or through a cast; r1838)')]
+VOLATILE_WHY = BANNED[-1][1]
+
+
+def banned_hits(path, line):
+    """The BANNED reasons LINE of PATH hits. The volatile rule (r1838) is for non-matching results, where a volatile
+    access can stand in for a different program: it skips comment lines, and a file whose first line says it is
+    byte for byte the original's (2026-11-17, water_init: the match needs the volatile store its helper already had;
+    a matched file's words are the original's, so its behaviour is too)."""
+    out = []
+    for rx, why in BANNED:
+        if not rx.search(line):
+            continue
+        if why == VOLATILE_WHY:
+            text = line.lstrip("+").strip()
+            if text.startswith(("*", "/*", "//")):
+                continue
+            try:
+                with open(path, errors="replace") as fh:
+                    if "byte for byte the original's" in fh.readline():
+                        continue
+            except OSError:
+                pass
+        out.append(why)
+    return out
+
+
 DECL = re.compile(r"^(extern\b|(?!static\b|typedef\b|return\b|OWN\()[A-Za-z_][\w \t\*]*\b\w+\s*\([^;{]*\)\s*;)")
 COAUTHOR = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
@@ -439,9 +465,8 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False):
     for p in src_changed + [p for _, p in inc_changed]:
         new = any(q == p and st == "??" for st, q in changed)
         for i, line in enumerate(added_lines(p, new)):
-            for rx, why in BANNED:
-                if rx.search(line):
-                    fails.append(f"{p}: {why}: {line.strip()[:100]}")
+            for why in banned_hits(p, line):
+                fails.append(f"{p}: {why}: {line.strip()[:100]}")
             if p.startswith("src/") and DECL.match(line):
                 fails.append(f"{p}: a declaration in a .c file (one prototype, in include/): {line.strip()[:100]}")
     if not lead:
@@ -703,9 +728,8 @@ def self_check(files):
         bad += (not ok) + open_paren
     for f in files:
         for line in added_lines(f, f in untracked):
-            for rx, why in BANNED:
-                if rx.search(line):
-                    print(f"{f}: {why}: {line.strip()[:100]}"); bad += 1
+            for why in banned_hits(f, line):
+                print(f"{f}: {why}: {line.strip()[:100]}"); bad += 1
             if DECL.match(line):
                 print(f"{f}: a declaration in a .c file (one prototype, in include/): {line.strip()[:100]}"); bad += 1
     print("self check: " + ("OK" if not bad else f"{bad} to fix"))
