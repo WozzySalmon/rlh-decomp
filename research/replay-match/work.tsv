@@ -2484,3 +2484,4 @@ r2075	inventory_list_rows	src/inventory_list_rows.c	29	0	0	yes	(replay-checked; 
 r2076	explosion_debris_particles	src/explosion_debris_particles.c	8	0	0	yes	(replay-checked; retry from r1980: best.c 8 words, the lbu pair and the zero stores)
 r2077	spline_tangent	src/spline_tangent.c	11	0	0	yes	(replay-checked; retry from r1889: legal best.c 11 words with the RwV3d * return in a scratch header; store order of the dead vectors)
 r2078	ambience_for_actor	src/ambience_for_actor.c	49	0	0	yes	(replay-checked; retry from r2022: best.c 49 words, length right; the skip-flag clear and a1 spill)
+r2079	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r2028: src at 8 words, four preheader pairs)
