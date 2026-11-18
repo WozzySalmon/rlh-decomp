@@ -278,10 +278,10 @@ int static_bridge(void *arg)
       bits = b8 | b10; }
     { unsigned int m20 = 0x20;
       unsigned int b20 = flags & m20, b2 = bits >> 2;
-      idx_byte = b2 | (b20 >> 5); instance[0x2b] = idx_byte; /* ModelInstance.texture_index */
+      idx_byte = b2 | (b20 >> 5); ((ModelInstance *)instance)->texture_index = idx_byte;
       asm("" : "=r"(idx_byte) : "0"(idx_byte)); }
     asm volatile("" ::: "$3");
-    shared = *(char **)((char *)instance + 4);
+    shared = ((ModelInstance *)instance)->shared_record;
     {
     register unsigned int old_ref asm("$4") = draw_dma_ref;
     asm volatile("" ::: "memory");
@@ -341,7 +341,7 @@ static int static_node_instance_body(void *instance, float **out_array)
     register float *base asm("$5"); /* nudge: original's walking pointer is a1 */
     register float *p4 asm("$4"); /* nudge: original's +4 pointer is a0 */
     register float *p12 asm("$3"); /* nudge: original's +12 pointer is v1 */
-    count = *(unsigned int *)(*(char **)((char *)instance + 0x2c) + 4);
+    count = *(unsigned int *)(((ModelInstance *)instance)->mesh_record + 4);
     base = *out_array;
     if (count == 0)
         goto out;

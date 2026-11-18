@@ -357,9 +357,9 @@ open_packet:
         PUSH_QVAL(zero);
     }
     flags = instance->draw_flags;
-    ((unsigned char *)instance)[0x2b] = (flags & 8) >> 2 | (flags & 0x10) >> 2 | (flags & 0x20) >> 5;
-    shared = *(char **)((char *)instance + 4);
-    ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)(((unsigned char *)instance)[0x2b]) << 2));
+    instance->texture_index = (flags & 8) >> 2 | (flags & 0x10) >> 2 | (flags & 0x20) >> 5;
+    shared = instance->shared_record;
+    ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)instance->texture_index << 2));
     if (draw_dma_ref != ref) {
         PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);
         draw_dma_ref = ref;

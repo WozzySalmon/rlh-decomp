@@ -93,7 +93,7 @@ int overlay_node_render(ModelInstance *instance)
     u128 zero = 0;
 
     atomic = instance->atomic;
-    if (*(void **)((char *)instance + 0x2c) == (char *)instance->mesh + (instance->mesh->record_offset + 16)) {
+    if (instance->mesh_record == (char *)instance->mesh + (instance->mesh->record_offset + 16)) {
         skin = *(void **)((char *)atomic->geometry + rp_skin_geometry_offset);
         bones = RpSkinGetNumBones(skin);
         bone_quads = bones * 4 + 1;
@@ -202,7 +202,7 @@ int overlay_node_render(ModelInstance *instance)
     }
     flags = instance->draw_flags;
     instance->texture_index = (flags & 8) >> 2 | (flags & 0x10) >> 2 | (flags & 0x20) >> 5;
-    shared = *(char **)((char *)instance + 4);
+    shared = instance->shared_record;
     ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)instance->texture_index << 2));
     if (draw_dma_ref != ref) {
         PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);

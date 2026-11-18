@@ -232,7 +232,7 @@ int fx_mat_bridge(void *instance_arg)
     }
     flags = instance->draw_flags;
     instance->texture_index = ((flags & 8) | (flags & 0x10)) >> 2 | (flags & 0x20) >> 5;
-    shared = *(char **)((char *)instance + 4);
+    shared = instance->shared_record;
     ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)instance->texture_index << 2));
     if (draw_dma_ref != ref) {
         PUSH_PAIR(0, ((u64)(unsigned int)ref << 32) | 0x50000000);

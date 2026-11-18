@@ -23,7 +23,8 @@ typedef struct MeshInstanceCache {
 
 /* The record model_instance_setup is given (a0). */
 typedef struct ModelInstance {
-    char unknown_00[0x08];
+    char unknown_00[0x04];
+    char *shared_record;         /* +0x04 the shared mesh / texture record the node renderers read (verified uses; role inferred) */
     RpAtomic *atomic;            /* +0x08 (verified) */
     MeshHeader *mesh;            /* +0x0c the atomic's geometry's mesh header (verified) */
     MeshInstanceCache *cache;    /* +0x10 (verified) */
@@ -37,7 +38,7 @@ typedef struct ModelInstance {
     unsigned char bit6;          /* +0x2a geometry flags bit 6 (verified) */
     unsigned char texture_index; /* +0x2b packed texture index used to pick the DMA reference
                                   * (verified use: the node renderers) */
-    char unknown_2c[0x04];
+    char *mesh_record;           /* +0x2c the mesh record whose +4 is the vertex count and +8 the name word (verified uses) */
 } ModelInstance;
 
 /* Offsets of the pipeline's plugin data in an atomic and in a geometry

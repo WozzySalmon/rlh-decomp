@@ -8,7 +8,10 @@ typedef struct Camera {
     RwV3d eye;                   /* +0x00 (verified: rlh_trace's camera eye) */
     char unknown_0c[0x04];
     RwV3d target;                /* +0x10 the point looked at (verified: camera_look_at) */
-    char unknown_1c[0x10];
+    char unknown_1c[0x04];
+    int reset_word_20;           /* +0x20 cleared by camera_reset (verified use; role open) */
+    int reset_word_24;           /* +0x24 cleared by camera_reset (verified use; role open) */
+    int reset_word_28;           /* +0x28 cleared by camera_reset (verified use; role open) */
     float eye_offset_distance;   /* +0x2c how far camera_update_eye_offset pushes the view translation along the view's third column (verified use; role inferred) */
     float word_30;               /* +0x30 camera_set_word_30 stores it (verified: stored; role open) */
     float fov;                   /* +0x34 the view angle in degrees camera_set_view_window was given (verified: stored there; role inferred) */
