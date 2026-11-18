@@ -1,8 +1,7 @@
 /* creature_idle_update 0x117768: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the state
  * dispatch is nested ifs whose bodies sit out of line in the order 15, 14, 13, the guard-ready arm has two
- * returns, a0 and a1 already hold the one actor_start_clip(..., 18) call that both mode-18 starts reach, the
- * state-14 clip goes through a0 and the state-13 one through s2, and each call after a return keeps its jal
- * through an empty asm instead of becoming a sibling jump).
+ * returns, a0 and a1 already hold the one actor_start_clip(..., 18) call that both mode-18 starts reach, and
+ * each call after a return keeps its jal through an empty asm instead of becoming a sibling jump).
  * The idle state's update. Clears ai_flags'
  * low nine bits; with override_state set it goes to CREATURE_STATE_ACTIONS
  * (remembering the old one); a non-leader of a formation goes to
@@ -18,7 +17,7 @@
 void creature_idle_update(Creature *creature)
 {
     char *data = (char *)creature + 0x168;   /* the original works from the data block's address */
-    register Actor *home asm("$18");   /* nudge: the original keeps link->actor in s2 */
+    Actor *home;
     register Actor *actor asm("$4");   /* nudge: a0 and a1 hold the shared mode-18 call's arguments in the original */
     register int arg asm("$5");
     unsigned int state;   /* unsigned: the original's switch range test is sltiu */

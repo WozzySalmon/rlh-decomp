@@ -1,4 +1,6 @@
-/* creature_reaction_update 0x122f50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the y store in the final position copy is written as a whole-word FloatWord assignment, giving it its own alias set and the original x-then-y schedule).
+/* creature_reaction_update 0x122f50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the y
+ * store in the final position copy is written as a whole-word FloatWord assignment, giving it its own alias set
+ * and the original x-then-y schedule).
  * per-update step of a creature in a hit reaction (light hit,
  * knock-down or get-up): slides it along the push packed in Creature word +0x23c while the clip
  * plays, runs down the knock-down timers and, when the reaction ends, goes to the get-up clip
@@ -56,9 +58,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
         RwV3d *p, *pos;
         float dist, a;
         int turn, idx;
-        register float sx asm("$f0"); /* nudge: the original reloads x/y/z for these stores in f0/f1/f0 */
-        register float sy asm("$f1");
-        register float sz asm("$f0");
+        float sx, sy, sz;
         register float *pa;
 
         pos = &creature->pos;
@@ -82,7 +82,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
         one.y = 0.0f;
         one.z = 0.0f;
         vec3_mul_matrix(&unit, &m, &one);
-        __asm__("" : "=r"(pa) : "0"(v));
+        pa = v;
         v[0] = unit.x;
         pa[1] = unit.y;
         pa[2] = unit.z;

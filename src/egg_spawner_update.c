@@ -1,4 +1,6 @@
-/* egg_spawner_update 0x12e220: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a pin on start.y ($f2, with the other throw-block floats) gave the start loads the original's order and one empty asm tying the EGG argument's load to dy made the scheduler issue that load after dir.y's store, the original's last two swapped words).
+/* egg_spawner_update 0x12e220: byte for byte the original's (match_check.py: MATCH, 2026-11-17,
+ * dy's $f1 pin and one empty asm give the throw block the original's load order and put the EGG argument's load
+ * after dir.y's store).
  * Egg spawner state machine (verified: disassembly; roles inferred). The first registered spawner runs
  * egg_spawner_manager each update. State 2 waits for the spawner's clip to finish, then goes to state 3. In state 3,
  * once it holds an egg (data +0x24), it throws it: the egg is sent message 0x6d with the point 3 units from the
@@ -6,9 +8,8 @@
  * height, and its body's size y and step), the egg loses flags2 bits 4 and 0x10000, and the spawner goes to state 4
  * with its class flags and word +0x100 cleared. The distance is the VU0 normalise of the aim buffer (inline asm,
  * unit_vector), and the throw point is that direction scaled by 3 and added to the start point.
- * The throw block's float registers are the original's by a pin on each piece (dx $f5, dy $f1, dz $f0, 3.0 $f6,
- * start.x $f3, start.z $f4), and one empty asm holds the EGG argument's load until dir.y is stored, which puts it
- * six words after the reload of start.y as the original has them (the scheduler would otherwise issue it first). */
+ * The throw block keeps dy in $f1, which gives the start loads the original's order. One empty asm holds the EGG
+ * argument's load until dir.y is stored, putting it six words after the reload of start.y as the original has it. */
 #include "egg.h"
 #include "gameplay.h"
 #include "camera_actor.h"
@@ -42,8 +43,8 @@ void egg_spawner_update(Actor *spawner)
     float aim[4] __attribute__((aligned(16)));   /* normalised in place, then the throw point */
     RwV3d *p, *q, *ap;
     Actor *egg;                          /* the egg it launched, loaded where the original loads it */
-    /* nudge, the throw block's registers: pins on the pieces the allocator would otherwise swap */
-    register float dx asm("$f5"), dy asm("$f1"), dz asm("$f0"), k asm("$f6");
+    float dx, dz, k;
+    register float dy asm("$f1");
     register float sx asm("$f3"), sy asm("$f2");
     register float sz asm("$f4");
 
