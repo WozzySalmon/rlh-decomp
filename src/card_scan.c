@@ -1,12 +1,16 @@
-/* card_scan 0x1aef78: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 126 words, original 127; the tail
- * copy of tries = left sits in the first guard delay slot instead of after the loop test, which also leaves the
- * inner loop entry without the preheader copy of left = tries - 1 in the first blez delay slot).
+/* card_scan 0x1aef78: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since the retry counter is
+ * decremented once at the bottom of the do loop, with the earlier fences and tied asms removed).
+
+ * The old unchecked source set left = tries - 1 only in the total > 0 arm and read an unset left on a first pass
+ * with total <= 0. The original's first guard delay slot computes that decrement on every pass, so this source
+ * decrements tries at the bottom of the outer loop. The stores, call arguments and inner passes are unchanged.
  *
  * Scans port 0's saves: sets the saved progress to 2, deletes the entries marked bad when there are any, asks the vtable how many saves there are,
  * then for each one that is not already status 3 opens its header file, reads the 40 bytes into a stack CardSaveHeader and, when all 40 arrive,
  * copies the header into the card object (card +0xc04 + n * 0x28), counts it and raises the saved progress to the journal chapter of the header's
  * game state; a file that fails to open or read is marked status 3 (corrupt). The whole scan repeats while port 0 still has corrupt entries,
  * as many times as card->retries. Returns how many good headers were found (all verified from the words; the roles are inferred). */
+
 
 #include "card.h"
 #include "state.h"
@@ -15,7 +19,6 @@ int card_scan(CardObject *card)
 {
     int count = 0;
     int tries = card->retries;
-    register int left asm("$20");  /* nudge: the original keeps left in s4 */
     CardSaveHeader header;
     int total;
     int three;
@@ -29,7 +32,6 @@ int card_scan(CardObject *card)
         total = card->vtable->count.fn((char *)card + card->vtable->count.adjust, 0);
         if (total > 0) {
             three = 3;
-            left = tries - 1;
             for (i = 0; i < total; i++) {
                 char *name;
                 int *status;
@@ -65,11 +67,9 @@ int card_scan(CardObject *card)
                     }
                 }
             }
-            continue;
         }
-        tries = left;
-        asm volatile("" ::: "memory");  /* nudge: keep the count load at the loop test */
-    } while (card->corrupt_count[0] > 0 && (tries = left) != 0);
+        tries = tries - 1;
+    } while (card->corrupt_count[0] > 0 && tries != 0);
     return count;
 }
 
