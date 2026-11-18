@@ -2352,3 +2352,4 @@ r1945	body_collide_walls	src/body_collide_walls.c	382	0	0	yes	(replay-checked; r
 r1946	actor_joint_world_position	src/actor_joint_world_position.c	190	0	0	yes	(replay-checked; retry from r1938: merge best.c (190, compose right) with c18.c (431 words, tail right))
 r1947	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; retry from r1934: src at 11 words)
 r1948	creature_death_spawn	src/creature_death_spawn.c	280	0	0	yes	(replay-checked; retry from r1559: best.c 280 words)
+r1949	body_collide_walls	src/body_collide_walls.c	382	0	0	yes	(replay-checked; retry from r1928 on pi: best.c 382 words, 6 short)
