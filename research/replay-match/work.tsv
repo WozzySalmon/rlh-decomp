@@ -2250,3 +2250,4 @@ r1843	hud_minigame_draw	src/hud_minigame_draw.c	5	0	0		(retry from r1761: best.c
 r1844	fx_instance_setup	src/fx_instance_setup.c	2	0	0		(unreached; retry from r1828: 2 words in src, the view load)
 r1845	card_settings_store	src/card_settings_store.c	6	0	0		(unreached; retry from r1763: 6 words in src, the r1813 fence idea)
 r1846	fx_pipeline_node_render	src/fx_pipeline_node_render.c	217	0	0		(unreached; retry from r1833: 217 words in src, the table arms forward a0)
+r1847	special_fx_update	src/special_fx_update.c	188	0	0		(unreached; retry from r1818: 188 words in src, same length)
