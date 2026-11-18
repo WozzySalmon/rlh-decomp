@@ -2290,3 +2290,4 @@ r1883	door_register_portal	src/door_register_portal.c	3	0	0		(unreached; retry f
 r1884	fx_mat_bridge	src/fx_mat_bridge.c	225	0	0		(unreached; retry from r1815: 225 words in src)
 r1885	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r1805: 8 words in src)
 r1886	boss_move_toward_target	src/boss_move_toward_target.c	98	0	0		(unreached; retry from r1864: 98 words in src, same length)
+r1887	debug_draw_box	src/debug_draw_box.c	189	0	0		(unreached; retry from r1866: start from its best.c, the original frame, 6 words short)
