@@ -40,7 +40,7 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
     float dot, fy;
     int turned, clip;
 
-    float mx, my, mz, qx, qy, qz, tx, ty, tz;
+    float qx, qy, qz, tx, ty, tz;
     float ax;
     float ay;
     /* nudge: the last component of each negated vector stays in f0/f1. */
