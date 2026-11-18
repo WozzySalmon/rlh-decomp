@@ -1,4 +1,5 @@
-/* hud_minigame_draw 0x16f5b8: draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S
+/* hud_minigame_draw 0x16f5b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a fresh read of w[18] in a small block just before the second unsigned-to-float conversion gave the conversion its own value, 431 words matching).
+ * Draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S
  * S" and its
  * bar (the frame in the HUD's olive, the meter's share of it in the dark red, the bar's width from the scene's word 17, its
  * meter stepping one unit an update toward word 40 and cut at the goal word 16, then word 40 drained by word 15); else, with
@@ -21,6 +22,13 @@ OWN(0x40fd70, int minigame_choice_shown);
 OWN(0x40fd6c, int minigame_button_frames);
 
 typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
+
+
+/* The 4-byte colour copies: an inlined helper keeps each load/store pair together. */
+static __inline__ void copy_colour(Rgba *dst, unsigned char *src)
+{
+    *dst = *(Rgba *)src;
+}
 
 void hud_minigame_draw(void)
 {
@@ -72,10 +80,14 @@ void hud_minigame_draw(void)
                 screen_rect_outline(x - 1, 14, right + 1, 23, frame.c);
                 screen_rect_fill_lines(x, 15, (int)filled, 22, colour.c);
             }
-            level = w[40] - w[15];          /* the presses less SceneMgr.struggle_decay */
-            w[40] = level;
-            if (level < 0)
-                w[40] = 0;
+            {
+                register int decay asm("$3") = w[15];  /* nudge: the decay goes in v1 */
+                int pressed = w[40];
+                register int decay_level asm("$2") = pressed - decay;  /* nudge: result in v0 */
+                w[40] = decay_level;
+                if (decay_level < 0)
+                    w[40] = 0;
+            }
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog_enabled);
             gs_reg_set(1, 1);
         } else if (scene_bars_current != 0 && screen_top == 0) {
@@ -85,49 +97,52 @@ void hud_minigame_draw(void)
             Rgba track;
             Rgba cursor;
             Rgba shadow;
-            unsigned char *zone_colour;
-            unsigned char *track_colour;
-            unsigned char *cursor_colour;
             unsigned char *shadow_colour;
-            unsigned int *w;
             float *zone_start;
             float *zone_length;
             int *random;
+            unsigned int *w;
             unsigned int k;
+            unsigned char *black_colour;
 
-            colour = *(Rgba *)minigame_frame_colour;
+            copy_colour(&colour, minigame_frame_colour);
             w = (unsigned int *)(ACTOR_DATA(mgr));
-            memset(&black.c, 0, 4);
-            zone = *(Rgba *)minigame_zone_colour;
+            copy_colour(&zone, minigame_zone_colour);
+            black_colour = black.c;
+            memset(black_colour, 0, 4);
             black.c[3] = 128;
-            random = mgr->bar_random;
-            shadow_colour = shadow.c;
             track = *(Rgba *)minigame_track_colour;
             cursor = *(Rgba *)minigame_cursor_colour;
-            memset(shadow_colour, 0, 4);
+            shadow_colour = shadow.c;
             zone_start = mgr->bar_zone_start;
             zone_length = mgr->bar_zone_length;
+            random = mgr->bar_random;
+            memset(shadow_colour, 0, 4);
             shadow.c[3] = 255;
-            track_colour = track.c;
-            zone_colour = zone.c;
-            cursor_colour = cursor.c;
-            if (w[35] != 0) {
-                for (k = 0; k < w[35]; k++) {
+            for (k = 0; k < w[35]; k++) {
                     unsigned int track_len = w[18];
                     int x = 256 - track_len / 2;
-                    int y = k * 20 + 224 - ((w[35] - 1) * 25 + 5) / 2;
+                    int base_y = k * 20 + 224;
+                    int y = base_y - ((w[35] - 1) * 25 + 5) / 2;
                     int x2 = x + track_len;
                     int y2 = y + 5;
-                    int zone_a = x + (int)((float)track_len * zone_start[k]);
-                    int zone_b = zone_a + (int)((float)track_len * zone_length[k]);
-                    int cursor_x = x + random[k];
+                    int zone_a;
+                    int zone_b;
+                    int cursor_x;
+
+                    zone_a = x + (int)((float)track_len * *(float *)((char *)zone_start + k * 4));
+                    {
+                        /* A separate read of the track length gives the second conversion its own value. */
+                        unsigned int len2 = w[18];
+                        zone_b = zone_a + (int)((float)len2 * *(float *)((char *)zone_length + k * 4));
+                    }
+                    cursor_x = x + *(int *)((char *)random + k * 4);
 
                     screen_rect_outline(x - 1, y - 1, x2 + 1, y2 + 2, colour.c);
-                    screen_rect_fill_lines(x, y, x2, y2, track_colour);
-                    screen_rect_fill_lines(zone_a, y, zone_b, y2, zone_colour);
+                    screen_rect_fill_lines(x, y, x2, y2, track.c);
+                    screen_rect_fill_lines(zone_a, y, zone_b, y2, zone.c);
                     screen_rect_fill_lines(cursor_x - 2, y + 1, cursor_x + 12, y2 + 1, shadow_colour);
-                    screen_rect_fill_lines(cursor_x, y, cursor_x + 10, y2, cursor_colour);
-                }
+                    screen_rect_fill_lines(cursor_x, y, cursor_x + 10, y2, cursor.c);
             }
         } else if (choose != 0) {
             minigame_choice_shown = 1;
@@ -142,28 +157,30 @@ void hud_minigame_draw(void)
             if (choose == 0) {
                 if (minigame_button_frames == 0) {
                     unsigned int pressed = pad_pressed;
+                    int sprite;
 
                     minigame_choice_shown = 0;
                     if (pressed & 0x80)
-                        minigame_button_sprite = 62;
+                        sprite = 62;
                     else if (pressed & 0x20)
-                        minigame_button_sprite = 60;
+                        sprite = 60;
                     else if (pressed & 0x40)
-                        minigame_button_sprite = 61;
+                        sprite = 61;
                     else if (pressed & 0x10)
-                        minigame_button_sprite = 59;
+                        sprite = 59;
                     else
                         goto draw_button;
+                    minigame_button_sprite = sprite;
                     minigame_button_frames = 10;
                 }
             }
         }
     draw_button:
         if (minigame_button_frames != 0) {
-            if ((minigame_button_frames / 2) & 1)
-                screen_rect_draw(58, 192, 280, 320, 408, 0.0f, 0.0f, 1.0f, 1.0f, 0);
-            else
+            if (((minigame_button_frames / 2) & 1) == 0)
                 screen_rect_draw(minigame_button_sprite, 192, 280, 320, 408, 0.0f, 0.0f, 1.0f, 1.0f, 0);
+            else
+                screen_rect_draw(58, 192, 280, 320, 408, 0.0f, 0.0f, 1.0f, 1.0f, 0);
             minigame_button_frames--;
         }
     }
