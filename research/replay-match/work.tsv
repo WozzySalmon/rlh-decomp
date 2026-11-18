@@ -2424,3 +2424,4 @@ r2017	inventory_list_rows	src/inventory_list_rows.c	29	0	0	yes	(replay-checked; 
 r2018	scout_pod_create	src/scout_pod_create.c	39	0	0	yes	(replay-checked; retry from r1910: best.c 39 words, length right)
 r2019	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r1917: best.c 18 words, first at +0x15c)
 r2020	shield_flash_animate	src/shield_flash_animate.c	45	0	0	yes	(replay-checked; retry from r1909: best.c 45 words of 101)
+r2021	card_scan	src/card_scan.c	22	0	0		(unreached; retry from r1932: src at 22 words, one word short)
