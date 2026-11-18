@@ -1,4 +1,6 @@
-/* pool_destroy 0x1ba918: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the search and shift guards read pool_count directly, the count is copied through a temporary into a pinned local, and two empty dollar-8 barriers place the bound copy in the guard delay slot and the list base in t0).
+/* pool_destroy 0x1ba918: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the search and
+ * shift guards read pool_count directly, the count is copied through a temporary into a pinned local, and an empty
+ * dollar-8 barrier in the guard places the bound copy in the branch's delay slot).
  * Frees the pool's storage, finds it in pool_list, shifts the later entries down by one (the copy runs one past the
  * last entry, reading pool_list[n]), lowers the count and, when bit 0 of flags is set, frees the pool object itself
  * with a tail call to mem_free_any (verified from the words and the matching instructions). */
@@ -13,8 +15,6 @@ void pool_destroy(Pool *pool, int flags)
     int i, t;
 
     pool_free_storage(pool);
-    /* nudge: keeping $8 out of the early pseudos puts the loop bound in t1 and the list base in t0. */
-    asm volatile("" ::: "$8");
     t = pool_count;
     n = t;
     i = 0;

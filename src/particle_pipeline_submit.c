@@ -1,4 +1,6 @@
-/* particle_pipeline_submit 0x152f58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, splitting 0x20003 into an early 0x20000 and a late |3 around a non-volatile flags read puts lui v1, mtc1 zero, the flags lw and ori in the original's order).
+/* particle_pipeline_submit 0x152f58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, splitting
+ * 0x20003 into an early 0x20000 and a late |3 around a non-volatile flags read puts lui v1, mtc1 zero, the flags
+ * lw and ori in the original's order).
  * Draws `count` particle entries through the particle pipeline (stash filled,
  * true-TL clipper off while it runs); makes the identity matrix it draws with on first use. */
 #include "effect.h"
@@ -27,7 +29,6 @@ void particle_pipeline_submit(DepthEntry *list, int count)
         particle_matrix = m;
         asm volatile("" ::: "memory");   /* nudge: keeps the stores after the global's, as in the original */
         one = 1.0f;
-        asm volatile("" : : "f"(one));   /* nudge: split constant setup around the flags load */
         hi = 0x20000;
         zero = 0.0f;
         asm volatile("" : : "r"(hi), "f"(zero));   /* nudge: split constant setup around the flags load */

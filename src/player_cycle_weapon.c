@@ -34,7 +34,7 @@ int player_cycle_weapon(Player *p, int backwards, int type)
     int start;
     Weapon *old;
     int i, j, n;
-    register int back asm("$18");   /* nudge: the original keeps `backwards` in s2 */
+    int back;
 
     back = backwards;
     if (!actor_is_weapon(held))

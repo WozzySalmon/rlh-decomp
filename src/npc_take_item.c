@@ -1,7 +1,7 @@
 /* npc_take_item 0x131630: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the zero-vector
  * copy keeps the original's shape: three separate float-zero stores to the stack, the x load reused for the y
  * store with zero.z reloaded for the z store (a +m barrier stops the compiler folding them into one), the giver's
- * kind loaded between them, and the kind constant pinned to v1).
+ * kind loaded between them, and the kind constant kept in v1).
  * A character takes an item from a giver (verified: disassembly; roles inferred from the port's note):
  * counts the items it holds (kind 5 or 6, on its Actor.first_child list); with none it holds the giver on
  * joint 11 (npc_hold_item), with one on joint 12, with two or more it does nothing. It then zeroes the
@@ -18,8 +18,7 @@ int npc_take_item(Actor *actor, Actor *giver)
     RwV3d zero;
     RwV3d *velocity;
     int kind;
-    register int player asm("$3");   /* nudge: the original's kind constant lives in v1, which the allocator
-                                        gives to velocity unless it is pinned; the pin is set after the calls */
+    int player;
 
     for (item = actor->first_child; item; item = item->next_child) {
         if ((unsigned int)(item->kind - KIND_PLAYER) < 2)
