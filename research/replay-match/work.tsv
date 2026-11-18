@@ -2281,3 +2281,4 @@ r1874	iris_door_build_mesh	src/iris_door_build_mesh.c	15	0	0		(unreached; retry 
 r1875	motion_blur_build_quad	src/motion_blur_build_quad.c	47	0	0		(unreached; retry from r1806: 47 words in src)
 r1876	card_scan	src/card_scan.c	24	0	0		(unreached; retry from r1839: 24 words in src)
 r1877	ring_fx_draw_quads	src/ring_fx_draw_quads.c	177	0	0		(unreached; retry from r1817: 177 words in src)
+r1878	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; retry from r1829: 3 words in src)
