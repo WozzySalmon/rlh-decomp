@@ -29,9 +29,8 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
     /* nudge: colour_word lives in s2 until the template call */
     register unsigned int colour_word asm("$18");
     unsigned int flags;
-    /* nudge: one f0 value is reused by the smoke and light blocks */
-    register float fp0 asm("$f0");
-    register float zero asm("$f20");
+    float fp0;
+    float zero;
 
     if (!weapon_muzzle_position(weapon, &muzzle))
         return;
@@ -84,7 +83,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         unsigned char colour[4];
         RwV3d from, back, pos, scaled;
         /* nudge: the path pointer stays in the call result's register */
-        register RwV3d *f asm("$2");
+        RwV3d *f;
         /* nudge: the from.x load lands in f1 */
         register float fx asm("$f1");
         /* nudge: 0.25 stays in f3 through the products and the call */
@@ -92,7 +91,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         /* nudge: the from reloads keep their original float registers */
         register float rx asm("$f1"), ry asm("$f2");
         /* nudge: products, negations and position reloads hold their original registers */
-        register float sx asm("$f8"), sy asm("$f7"), q17 asm("$f17"), q18 asm("$f18");
+        register float sx asm("$f8"), sy asm("$f7"), q17 asm("$f17"), q18;
         register float px asm("$f4"), py asm("$f6"), pz asm("$f5");
 
         if (*(int *)(d + WEP_OFF(field_238)) & 1)
@@ -156,7 +155,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
                           &pos, &back, colour, (int)&scaled);
     }
 
-    { register Actor *old_light asm("$3") = *(Actor **)(d + WEP_OFF(effect_actor));
+    { Actor *old_light = *(Actor **)(d + WEP_OFF(effect_actor));
       fp0 = muzzle.x;
       if (!old_light) {
         Actor *light;

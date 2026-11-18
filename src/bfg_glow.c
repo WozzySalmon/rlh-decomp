@@ -36,10 +36,9 @@ static __inline__ void bfg_vec_sum(RwV3d *d, RwV3d *a, RwV3d *b)
 
 static __inline__ void bfg_pos_s1(RwV3d *d, RwV3d *s, float kk)
 {
-    register float k asm("$f0");  /* nudge: the last two position rows use f0 as their scalar */
-    /* nudge: the pinned component registers are the original's for this row. */
-    register float zc asm("$f1");
-    register float xc asm("$f3");
+    float k;
+    float zc;
+    float xc;
     register float yc asm("$f8");
     k = kk;
     xc = s->x;
@@ -92,12 +91,11 @@ static __inline__ void bfg_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
     RwV3d *ar1 = &a->up;
     RwV3d *ar2 = &a->at;
     RwV3d *ar3 = &a->pos;
-    /* nudge: the first position row's products and scalars keep the original's float registers. */
     register float prx asm("$f4");
     register float pry asm("$f5");
-    register float prz asm("$f0");
+    float prz;
     register float k1 asm("$f2");
-    register float k2 asm("$f0");
+    float k2;
     bfg_scaled_copy(&t0, &b->right, ar0->x);
     bfg_scaled_copy(&t1, &b->up, ar0->y);
     bfg_vec_sum(&sum, &t0, &t1);

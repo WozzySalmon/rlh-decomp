@@ -1,4 +1,6 @@
-/* actor_segment_query 0x1944f8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1330's best4.c with the fraction read plain, not through a volatile pointer, so the compiler fills two branch delay slots with its load as the original does (lead, 2026-11-17)).
+/* actor_segment_query 0x1944f8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1330's best4.c
+ * with the fraction read plain, not through a volatile pointer, so the compiler fills two branch delay slots with
+ * its load as the original does (lead, 2026-11-17)).
  * The nearest actor the segment p0 -> p1
  * meets, closer than `limit` (a share of the segment's length): returns it
  * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2
@@ -26,11 +28,11 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
     void *body;
     register RwV3d *p_from asm("$17");  /* nudge: p0 lives in s1 in the original */
     register float *pa asm("$2");   /* nudge: the original's first distance fills its block through v0 */
-    register float *v asm("$18");
+    float *v;
     register float *p2 asm("$2");   /* nudge: the water block's upper half is built in v0 */   /* nudge: the loop keeps the second block's base in s2 */
     float r;
-    register float wx asm("$f1");   /* nudge: the water copy's p0.x */
-    register float wy asm("$f2");
+    float wx;
+    float wy;
     register float wz asm("$f0");
     register float hx asm("$f3");   /* nudge: the water copy's hit.x */
     register float hy asm("$f4");
@@ -160,10 +162,9 @@ scratch[4] = hx;
                 wz;
             }) / total;
             if (d < limit) {
-                register float ox asm("$f2"), oy asm("$f1"), oz asm("$f0");  /* nudge: the original's hit components use f2, f1, f0 */
+                float ox, oy, oz;
                 limit = d;
                 ox = hit.x; oy = hit.y; oz = hit.z;
-                asm volatile("" ::: "memory");  /* nudge: keep the water hit stores separate from the query tail */
                 result = actor;
                 out->x = ox; out->y = oy; out->z = oz;
             }
@@ -195,7 +196,7 @@ scratch[4] = hx;
         {
         float fraction = query.fraction;  /* nudge: the original leaves the fraction load out of the range test's delay slot */
         if (fraction < limit) {
-            register float hx asm("$f2"), hy asm("$f1"), hz asm("$f0");  /* nudge: the original's hit components use f2, f1, f0 */
+            float hx, hy, hz;
             hx = query.hit.x; hy = query.hit.y; hz = query.hit.z;
             limit = fraction;
             result = actor;
