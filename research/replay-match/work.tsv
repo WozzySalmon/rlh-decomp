@@ -2501,3 +2501,4 @@ r2091	scout_pod_create	src/scout_pod_create.c	26	0	0	yes	(replay-checked; retry 
 r2092	spline_tangent	src/spline_tangent.c	2	0	0	yes	(replay-checked; retry from r2077: best.c 2 words with the RwV3d * return; s3.x and sum3.y stores swapped)
 r2093	flash_quad_draw	src/flash_quad_draw.c	25	0	0	yes	(replay-checked; retry from r2046: best.c 25 words, tint-load ties in five blocks and one position copy)
 r2094	iris_door_build_mesh	src/iris_door_build_mesh.c	11	0	0		(unreached; retry from r2048: src at 11 words, the tail stride registers and the clump call delay slot)
+r2095	explosion_debris_particles	src/explosion_debris_particles.c	6	0	0	yes	(replay-checked; retry from r2076: best.c 6 words but two shared-register pin pairs to remove; zero/rate store groups)
