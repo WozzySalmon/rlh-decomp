@@ -2314,3 +2314,4 @@ r1907	collision_box_walls	src/collision_box_walls.c	4	0	0	yes	(replay-checked; r
 r1908	player_scope_camera	src/player_scope_camera.c	47	0	0		(unreached; retry from r1869: src at 47 words, bob block 27 of them)
 r1909	shield_flash_animate	src/shield_flash_animate.c	45	0	0	yes	(replay-checked; retry from r1890: r1736 best.c 45 words; r1890 42 used a dead pinned variable)
 r1910	scout_pod_create	src/scout_pod_create.c	39	0	0	yes	(replay-checked; retry from r1788: best.c 39 words)
+r1911	capture_copy_framebuffer	src/capture_copy_framebuffer.c	88	0	0	yes	(replay-checked; retry from r1753: best.c 88 words)
