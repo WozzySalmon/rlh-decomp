@@ -2532,3 +2532,4 @@ r2122	card_settings_store	src/card_settings_store.c	6	0	0		(unreached; src at 6 
 r2123	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	3	0	0		(unreached; src at 3 words: a preheader sd/sll order and a bnel; the gdb scheduler-key lever is new since r2036)
 r2124	collision_clip_polygon_band	src/collision_clip_polygon_band.c	229	0	0	yes	(replay-checked; retry from r1987: v20.c 229 words, length right; float register rotation; float clobber sweeps are new since)
 r2125	boss5e_update	src/boss5e_update.c	40	0	0	yes	(replay-checked; retry from r2116: legal best.c 40 words)
+r2126	ingame_menu_text_init	src/ingame_menu_text_init.c	240	0	0		(unreached; src at 240 words of 264, same length: the order of a 146-store block; derive it from the scheduler keys, r2083)
