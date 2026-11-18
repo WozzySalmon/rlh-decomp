@@ -1,7 +1,6 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 265 words differ, ours 702 words, original
- * 702; the constant 1152/3 division emits the original div, the positions/new_uvs bases and umin/umax are pinned
- * or held as the original's, and the step statements and grid stores are reordered; the step block, grid nest and
- * both index nests still use other registers).
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 256 words differ, ours 702 words, original
+ * 702; reordered two step statements, three tail pointer assignments and two frees; the step block, grid nest and
+ * both index nests still use other registers, and the eleven spilled addresses still take other slots).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
@@ -126,9 +125,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     y = corners.corner[0].y;
     step_v0 = (uvs[nearest[6]].v - uvs[nearest[0]].v) / 12.0f;
     step_v1 = (uvs[nearest[7]].v - uvs[nearest[1]].v) / 12.0f;
-    step_x = (corners.corner[6].x - corners.corner[0].x) * 0.125f;
-    step_u0 = (uvs[nearest[6]].u - uvs[nearest[0]].u) * 0.125f;
     step_u1 = (uvs[nearest[7]].u - uvs[nearest[1]].u) * 0.125f;
+    step_u0 = (uvs[nearest[6]].u - uvs[nearest[0]].u) * 0.125f;
+    step_x = (corners.corner[6].x - corners.corner[0].x) * 0.125f;
     step_y = (corners.corner[6].y - corners.corner[0].y) / 12.0f;
     v0 = uvs[nearest[0]].v;
     v1 = uvs[nearest[1]].v;
@@ -211,9 +210,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
      * spills them (with &new_geometry, &normal0/normal1, &section_point and &m) into 380..420(sp) before the first
      * loop; the same addresses come out when they are first used here (verified: the spill block at 0x100 and 0x20c) */
     data = BROKEN_DOOR_DATA(actor);
-    right = &actor->right;
-    up = &actor->up;
     forward = &actor->forward;
+    up = &actor->up;
+    right = &actor->right;
     /* the original goes through one pointer for both: it loads the point's three components from the same register
      * in both arms of the test (verified) and hands the second value straight to matrix_copy */
     if (door->attach)
@@ -239,8 +238,8 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     actor->forward.x = m.at.x;
     forward->y = m.at.y;
     forward->z = m.at.z;
-    if (ppos) mem_free_tracked(ppos);
     if (indices) mem_free_tracked(indices);
+    if (ppos) mem_free_tracked(ppos);
     if (pnew_uvs) mem_free_tracked(pnew_uvs);
     actor_delete(door);
 }
