@@ -2194,3 +2194,4 @@ r1787	actor_select_lights	src/actor_select_lights.c	105	0	0		(retry from r1475: 
 r1788	scout_pod_create	src/scout_pod_create.c	41	0	0		(retry from r1777: novol.c (41 words), thirty-second round)
 r1789	npc_choose_step_aside	src/npc_choose_step_aside.c	114	0	0		(retry from r1482: best.c (114 words), thirty-first round)
 r1790	ammo_release	src/ammo_release.c	38	0	0		(retry from r1495: best38.c (38 words), thirty-first round)
+r1791	fx_quads_update	src/fx_quads_update.c	178	0	0		(retry from r1488: best2_cp_sp_nc_ns_cx_cz.c (178 words), thirty-first round)
