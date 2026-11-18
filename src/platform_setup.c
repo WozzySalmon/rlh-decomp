@@ -1,4 +1,5 @@
-/* platform_setup 0x1cd7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0 points share one 8-float buffer (one base register, offsets 4 to 24), each loop declares its own sd, and the platform data and nearest stop are pinned to s4/s5).
+/* platform_setup 0x1cd7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0
+ * points share one 8-float buffer (one base register, offsets 4 to 24) and each loop declares its own sd).
  * first-update setup of a platform. It walks the platform's chain of stops (first_stop, then each stop's
  * next_link), claiming each stop for itself (the stop's platform field, +0x34); a lift (no turntable) stops at the
  * first stop already claimed by another platform and picks the unclaimed stop nearest its own position (distance
@@ -20,11 +21,11 @@
 
 void platform_setup(Actor *actor)
 {
-    register PlatformData *d asm("$20") = PLATFORM(actor);    /* nudge: the original keeps it in s4 */
+    PlatformData *d = PLATFORM(actor);
     RwV3d best, pos, stop_pos, ta, tb;
     RwV3d *p;
     Actor *stop;
-    register Actor *nearest asm("$21");    /* nudge: the original keeps it in s5 */
+    Actor *nearest;
     float best_distance = 9999.9f;
     float distance;
     int index;
