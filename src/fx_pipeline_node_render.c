@@ -1,6 +1,6 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 155 words differ, ours 631 words,
- * original 631; packet-constant register pins, a cached atomic pointer and &ortho after the LTM calls; the table
- * arms still reload dma_cursor where the original forwards a0, so the mode pair and the three tails shift).
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 151 words differ, ours 631 words,
+ * original 631; packet-constant pins, a cached atomic pointer read after the memset, &ortho after the LTM calls;
+ * the table arms still reload dma_cursor where the original forwards a0, so the mode pair and the tails shift).
  * What r1833 changed, each free-built
  * and measured: (1) MAKE128 now lists the low half first, `pcpyld %0, %2, %1`, as bolt_node_write_draw_params
  * does, so a packed word coalesces with its low half (the tails' `pcpyld v0,v1,v0`) as the original's does; the
@@ -11,10 +11,13 @@
  * global-alloc priority so it takes t2: the hoisted load block at +0x2c0 is now word for word the original's
  * (the hoisted draw_mode and draw_word_b already held t5/t6). r1896 added the r1884 packet-constant pins
  * (the bone tag, the GS mask, the mode byte and tag, the reference and texture pushes and the buffer close),
- * a cached atomic pointer read before the memset, and &ortho built after the two RwFrameGetLTM calls. Eight
- * no-code nudges were tried and dropped again. What is left is register choice: the two table arms still read
- * dma_cursor again at their end where the original forwards the arm's a0 into the shared push, so the mode
- * pair and the tails sit about three words late (most of the remaining count is that shift).
+ * a cached atomic pointer read after the memset (the original's load is also after the call), and &ortho built after
+ * the two RwFrameGetLTM calls. r1906 moved that load past the memset (155 to 151) and removed the two volatile byte
+ * casts, which changed no word with the surrounding no-op asms in place. Two more no-code nudges were dropped after
+ * measuring them individually. What is left is register choice: the two table arms still read dma_cursor again at
+ * their end where the original forwards the arm's a0 into the shared push, so the mode pair and the tails sit about
+ * three words late (most of the remaining count is that shift). Several shapes that carried a0 across the join were
+ * built and measured; each lost more words elsewhere, so they were kept out.
  * Material callback slot 5 of the effects pipelines' nodes: builds the VU1 packet of one effects-material object (verified from the words, roles inferred).
  * It opens a DMA packet sized for the object (20 quads, and 4 per bone plus 1 when the atomic is skinned: the instance's word at +0x2c is the mesh's own data), then pushes: a cnt tag; a header quad; the colour quad (the material's four colour bytes as floats); three rows of the camera-relative matrix (the atomic's orthonormalised world matrix times the transposed 3x3 of the camera's, its flags word replaced by the material's first word); for a skinned atomic the bone matrices; then the draw state: the alpha flag and draw_state_bits (bit 6), the GS quad with the instance's draw type, the instance's colour bytes scaled to 0-1 (alpha by another factor), its vector scaled to 0-255 and its scale, the clipper-dependent mode quads (as bolt_node_write_draw_params), and one of three tails picked by the instance's word at +0x40; last it refers to the mesh's texture data in the packet when that changed, closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1 does); a zero quad is a plain 128-bit zero store, which this compiler builds with por (verified).
@@ -110,9 +113,9 @@ int fx_pipeline_node_render(void *instance_arg)
     rwsky_dma_open_packet(0x88000501, -(extra + 23));
     if (quads != 0)
         PUSH_PAIR_HI((unsigned int)(quads | 0x10000000), 0);
-    atomic_head = instance->atomic;
     pm = &m;
     memset(pm, 0, 64);
+    atomic_head = instance->atomic;
     asm volatile("" ::: "$16");   /* nudge: allocation around the plugin-data call */
     data = fx_material_plugin_data(atomic_head);
     head.w[0] = 0;
@@ -188,8 +191,8 @@ int fx_pipeline_node_render(void *instance_arg)
         asm volatile("");   /* nudge: the original reads byte 0x44 before the second factor */
         ka = 0.0019700117f;
         asm volatile("");   /* nudge */
-        c1 = *(volatile unsigned char *)((unsigned char *)instance + 0x46);
-        c2 = *(volatile unsigned char *)((unsigned char *)instance + 0x45);
+        c1 = ((unsigned char *)instance)[0x46];
+        c2 = ((unsigned char *)instance)[0x45];
         c3 = ((unsigned char *)instance)[0x47];
         va = c0;
         __asm__ volatile("" : : "f"(va));   /* nudge: the original reads the four bytes 0x44, 0x46, 0x45, 0x47 */
@@ -219,7 +222,6 @@ int fx_pipeline_node_render(void *instance_arg)
         vx = vec[0];
         vy = vec[1];
         vz = vec[2];
-        __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy));   /* nudge: the original loads the three vector words before the scale */
         vd = instance->scale;
         __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy), "f"(vd));   /* nudge: and all four before its first mul.s */
         p5 = vy * kf;
@@ -280,7 +282,6 @@ int fx_pipeline_node_render(void *instance_arg)
         PUSH_PAIR(draw_regs_a, 71);
     } else {
         u128 z = 0;
-        asm("" : "=r"(z) : "0"(z));   /* nudge: one register for the arm's five zero quads, as the original's one por */
         *((u128 *)dma_cursor)++ = z;
         *((u128 *)dma_cursor)++ = z;
         *((u128 *)dma_cursor)++ = z;
