@@ -2376,3 +2376,4 @@ r1969	actor_joint_world_position	src/actor_joint_world_position.c	139	0	0	yes	(r
 r1970	creature_ambush_wait	src/creature_ambush_wait.c	118	0	0	yes	(replay-checked; retry from r1957: best.c 118 words)
 r1971	fx_quads_update	src/fx_quads_update.c	150	0	0	yes	(replay-checked; retry from r1800: best.c 150 words, length right)
 r1972	actor_query_iterate	src/actor_query_iterate.c	9	0	0	yes	(replay-checked; retry from r1958: best.c 9 words but with volatile float casts; make it legal)
+r1973	particle_trail_emit	src/particle_trail_emit.c	205	0	0	yes	(replay-checked; retry from r1548: best.c 205 words, length right)
