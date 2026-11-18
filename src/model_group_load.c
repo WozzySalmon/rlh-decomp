@@ -242,7 +242,7 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     for (i = 2; i >= 0; i--)
         *dst++ = *src++;
     RwStreamClose(stream, chunk);
-    *(int *)((char *)rec + 0x60) = mem_layer_pop(9) - layer_before;   /* rec->load_bytes; through a cast: the field's form reorders the stores */
+    *(int *)((char *)&rec->load_bytes) = mem_layer_pop(9) - layer_before;
     model_groups_loaded++;
 
     scale = 1.0f;

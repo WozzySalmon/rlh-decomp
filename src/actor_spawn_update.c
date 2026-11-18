@@ -21,8 +21,8 @@ void actor_spawn_update(Actor *actor)
                 continue;
             a = actor_by_decl_index(d->template_decl[i]);
             if (a) {
-                *(int *)((char *)a + 0x104) = 0;   /* open */
-                *(int *)((char *)a + 0x100) = 0;   /* open */
+                a->class_flags = 0;
+                a->field_100 = 0;
                 a->flags |= ACTOR_HIDE_FLAGS;   /* two statements, as the original has them: an ori of 0xc then an
                                                  or of 0x1000000 (verified: ori v0,v0,0xc; or v0,v0,s5) */
                 a->flags |= 0x1000000;   /* open */

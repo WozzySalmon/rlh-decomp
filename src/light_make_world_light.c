@@ -39,7 +39,7 @@ int light_make_world_light(Actor *actor)
     frame = RwFrameCreate();
     source = actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right;
     *(AlignedMatrix *)&matrix = *(AlignedMatrix *)source;
-    frame_set_matrix(&matrix.m, (char *)frame + 0x10);
+    frame_set_matrix(&matrix.m, &((RwFrame *)frame)->modelling);
 
     /* The RenderWare light kind each of the game's light types makes. */
     if (d->type == LIGHT_TYPE_SPOT)

@@ -6,6 +6,6 @@
 
 void *matanim_atomic_match_texture_cb(void *atomic, MatanimSearch *search)
 {
-    RpGeometryForAllMaterials(*(void **)((char *)atomic + 0x18), matanim_material_match_texture_cb, search);
+    RpGeometryForAllMaterials(((RpAtomic *)atomic)->geometry, matanim_material_match_texture_cb, search);
     return atomic;
 }

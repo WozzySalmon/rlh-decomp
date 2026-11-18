@@ -34,7 +34,7 @@ int npc_take_item(Actor *actor, Actor *giver)
     zero.x = 0.0f;
     zero.z = 0.0f;
     zero.y = 0.0f;
-    velocity = (RwV3d *)((char *)giver + 0xf0);
+    velocity = &giver->velocity;
     velocity->x = zero.x;
     velocity->y = zero.y;
     kind = giver->kind;

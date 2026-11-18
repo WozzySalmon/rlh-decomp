@@ -29,8 +29,9 @@ void creature_first_update_gun_alt(Actor *actor)
         gun_data.word_1c = 32;
         gun_data.word_20 = 32639;
         gun_data.word_24 = 10;
-        gun_data.damage = (int)((float)*(int *)((char *)record + 0x18) * D(float, 0xa4)
-                                * creature_damage_factor(D(int, 0)));
+        gun_data.damage = (int)((float)*(int *)((char *)record + 0x18)
+                                * DATA_OWNER(Creature, data)->gun_damage_scale
+                                * creature_damage_factor(creature->template_model));
         gun_data.word_34 = 100.0f;
         gun_data.word_40 = 0.5f;
         gun_data.fire_setting = 0x7b;
@@ -43,7 +44,7 @@ void creature_first_update_gun_alt(Actor *actor)
         D(int, 0x74) = (int)gun;
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
         actor->update = creature_update;
-        D(int, 0x6c) = ((Actor *)D(int, 0x74))->type;
+        DATA_OWNER(Creature, data)->weapon_type = ((Actor *)D(int, 0x74))->type;
     }
     creature_update(actor);
 }

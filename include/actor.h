@@ -123,6 +123,7 @@ typedef struct ActorKindRecord {
  * any actor. */
 #define ACTOR_FIELD(a, type, offset) (*(type *)((char *)(a) + (offset)))
 #define ACTOR_DATA(a) ((char *)(a) + 0x168)   /* the kind's own record (its data block): the original builds this base and reads the fields off it (verified: addiu sN,actor,360 in many kinds' code) */
+#define DATA_OWNER(T, d) ((T *)((char *)(d) - 0x168))   /* the actor (as kind type T) that owns data block d: the inverse of ACTOR_DATA */
 #define ACTOR_WORLD_SECTION(a)  ACTOR_FIELD(a, int, 0x16c)    /* the world section it is in; -1 none (actor_integrate; verified) */
 #define ACTOR_DOOR_STATE(a)     ACTOR_FIELD(a, int, 0x1a0)    /* kinds 9 and 0x36: -1 when no section lookup is held back (actor_integrate; verified use, role open) */
 #define ACTOR_ARMOR(a)          ACTOR_FIELD(a, struct ActorArmor *, 0x268)   /* armour record, may be 0 (verified: actor_take_damage) */

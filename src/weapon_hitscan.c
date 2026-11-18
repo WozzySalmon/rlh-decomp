@@ -11,6 +11,7 @@
  * trace's output slot (verified from the words), so the projectile path
  * passes it on. */
 #include "weapon.h"
+#include "attach.h"
 #include "fx.h"
 
 
@@ -41,7 +42,7 @@ int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target,
     if (projectile)
         return weapon_spawn_projectile(weapon, hit, from, direction, a4);
 
-    shooter = actor->attach ? *(Actor **)((char *)actor->attach + 0x10) : actor->owner;
+    shooter = actor->attach ? ((Attach *)actor->attach)->parent : actor->owner;
     weapon_trace(shooter, &origin, &end, (int *)&hit, &actor_point, &point, 0, 0);
     if (hit) {
         weapon_lock_on(weapon, hit, 0, &actor_point, 0);

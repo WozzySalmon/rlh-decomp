@@ -32,11 +32,11 @@ void npc_arm_on_first_update_alt(Actor *actor)
         data.word_48 = 1;
         data.fire_setting = 119;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : (RwV3d *)((char *)actor + 0x60));
+        at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : &actor->right);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &data, (int)actor, 0);
-        *(Actor **)(d + 0x74) = gun;
+        DATA_OWNER(Npc, d)->weapon = gun;
         actor->update = npc_update;
-        *(int *)(d + 0x6c) = gun->type;
+        DATA_OWNER(Npc, d)->held_type = gun->type;
     }
     npc_update(actor);
 }

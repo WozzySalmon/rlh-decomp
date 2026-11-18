@@ -1,8 +1,6 @@
 /* sway_remove 0x19f828: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
  * The removal hook of a swaying actor (verified: disassembly): frees the record's two arrays, puts the saved update
- * hook back in the actor, calls the record's saved teardown hook (destroy_hook) if any, and clears the record.
- * The actor's update slot is written through a cast: with the struct member the compiler moves the later load of
- * the hook above the store, the original does not. */
+ * hook back in the actor, calls the record's saved teardown hook (destroy_hook) if any, and clears the record. */
 #include "sway.h"
 #include "system.h"
 #include "save.h"
@@ -20,7 +18,7 @@ void sway_remove(Actor *actor)
             mem_free_tracked(sway->last);
             sway->last = 0;
         }
-        *(void (**)(Actor *))((char *)actor + 0xbc) = sway->hook;   /* Actor.update */
+        *(void (**)(Actor *))((char *)&actor->update) = sway->hook;
         if (sway->destroy_hook)
             sway->destroy_hook(actor);
         memset(sway, 0, 52);

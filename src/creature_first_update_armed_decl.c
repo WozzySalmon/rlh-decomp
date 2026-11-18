@@ -21,11 +21,11 @@ void creature_first_update_armed_decl(Actor *actor)
     if (!(actor->flags & 2))
         return;
     group = actor->anim->group;
-    if (group == 0x5c && D(int, 0x28) != -1) {
-        Actor *weapon = actor_by_decl_index(D(int, 0x28));
+    if (group == 0x5c && DATA_OWNER(Creature, data)->weapon_decl != -1) {
+        Actor *weapon = actor_by_decl_index(DATA_OWNER(Creature, data)->weapon_decl);
 
         if (weapon) {
-            if (D(void *, 0x10))
+            if (DATA_OWNER(Creature, data)->spawner)
                 weapon = actor_spawn_item_at(weapon);
             creature_attach_weapon(creature, weapon, 0xbba);
         }
@@ -44,8 +44,9 @@ void creature_first_update_armed_decl(Actor *actor)
         gun_data.word_1c = 32;
         gun_data.word_20 = 32639;
         gun_data.word_24 = 10;
-        gun_data.damage = (int)((float)*(int *)((char *)record + 0x18) * D(float, 0xa4)
-                                * creature_damage_factor(D(int, 0)));
+        gun_data.damage = (int)((float)*(int *)((char *)record + 0x18)
+                                * DATA_OWNER(Creature, data)->gun_damage_scale
+                                * creature_damage_factor(DATA_OWNER(Creature, data)->template_model));
         gun_data.word_34 = 100.0f;
         gun_data.word_40 = 0.5f;
         gun_data.fire_setting = 0x77;
@@ -58,7 +59,7 @@ void creature_first_update_armed_decl(Actor *actor)
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         D(int, 0x74) = (int)gun;
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
-        D(int, 0x6c) = ((Actor *)D(int, 0x74))->type;
+        DATA_OWNER(Creature, data)->weapon_type = ((Actor *)D(int, 0x74))->type;
     }
     actor->update = creature_update;
     creature_update(actor);

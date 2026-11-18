@@ -7,6 +7,7 @@
  * `parent` are read, and those are declared inside the loop body, as the
  * original reads them (attach only after the owner test). */
 #include "actor_update.h"
+#include "attach.h"
 
 #define QUERY_CLASS_SENDABLE 10   /* actor_query_set_field_24's value (verified; meaning open) */
 
@@ -25,7 +26,7 @@ int send_in_radius(Actor *source, int message, int data, int cone_units, void *r
         if (actor->owner == source)
             continue;
         attach = actor->attach;
-        parent = attach ? *(Actor **)((char *)attach + 0x10) : 0;
+        parent = attach ? ((Attach *)attach)->parent : 0;
         if (parent == source)
             continue;
         count++;

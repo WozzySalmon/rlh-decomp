@@ -16,7 +16,7 @@ int npc_state_crouch(Actor *actor)
     if (*(float *)(d + 200) > 3.0f) {
         ACTOR_STATE(actor) = NPC_STATE_IDLE;
     } else {
-        target = *(Actor **)((char *)actor + 0x27c);
+        target = ((Npc *)actor)->target;
         if (target)
             actor_turn_toward_point(actor, target->attach ? actor_target_position(target->attach) : &target->pos, 1);
     }

@@ -127,13 +127,13 @@ int boss58_phase_attack(Creature *creature)
     }
     creature->state = CREATURE_STATE_BOSS58_ATTACK;
     if (boss58_point_x < 0.0f) {
-        if (*(int *)(block + 0xf0) != 4) {
+        if (DATA_OWNER(Creature, block)->boss_phase != 4) {
             actor_start_idle(self);
-            if (*(int *)(block + 0xf0) == 2) {
-                *(int *)(block + 0xf0) = 3;
+            if (DATA_OWNER(Creature, block)->boss_phase == 2) {
+                DATA_OWNER(Creature, block)->boss_phase = 3;
                 creature->flags2 &= ~4;
             } else {
-                *(int *)(block + 0xf0) = 0;
+                DATA_OWNER(Creature, block)->boss_phase = 0;
                 boss58_point_x = 10.0f;
             }
         }
@@ -147,11 +147,11 @@ int boss58_phase_attack(Creature *creature)
     PLAYER->y = pp->y;
     PLAYER->z = pp->z;
 
-    switch (*(int *)(block + 0xf0)) {
+    switch (DATA_OWNER(Creature, block)->boss_phase) {
     case 0:
         actor_start_clip(self, 113, 18);
         boss58_point_z = 1.15f;
-        *(int *)(block + 0xf0) = 1;
+        DATA_OWNER(Creature, block)->boss_phase = 1;
         boss58_shots = 0;
         break;
     case 1:
@@ -169,7 +169,7 @@ int boss58_phase_attack(Creature *creature)
         DIR->y = DIR->y + 1.0f;
         if (effect_block)
             *(int *)(block + 0xfc) = effect_start(self, effect_block[7], 0.0f, DIR, 1, 0);
-        *(int *)(block + 0xf0) = 2;
+        DATA_OWNER(Creature, block)->boss_phase = 2;
         boss58_point_y = 0.0f;
         boss58_point_x = rand_float_range(7.0f, 9.0f);
         break;
@@ -206,7 +206,7 @@ int boss58_phase_attack(Creature *creature)
                     if (boss58_point_x < 4.0f)
                         boss58_point_x = 4.0f;
                 }
-            } else if (*(short *)((char *)controlled_actor + 0x26c) > 0) {
+            } else if (ACTOR_HEALTH(controlled_actor) > 0) {
                 k = creature->armor->field_08 / dist;
                 DIR->x = DIR->x * k;
                 DIR->y = DIR->y * k;
@@ -250,7 +250,7 @@ int boss58_phase_attack(Creature *creature)
         actor_start_clip(self, 88, 18);
         creature->anim->rate = 1.0f;
         creature->anim->root_scale = dist;
-        *(int *)(block + 0xf0) = 4;
+        DATA_OWNER(Creature, block)->boss_phase = 4;
         break;
     case 4:
         if (actor_clip_frame(self) == 12) {
@@ -278,7 +278,7 @@ int boss58_phase_attack(Creature *creature)
             }
         }
         if (actor_clip_done(self)) {
-            *(int *)(block + 0xf0) = 5;
+            DATA_OWNER(Creature, block)->boss_phase = 5;
             actor_start_clip(self, 11, 1);
             boss58_point_x = rand_float_range(1.0f, 2.0f);
             creature->anim->root_scale = 1.0f;

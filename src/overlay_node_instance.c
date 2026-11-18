@@ -34,7 +34,7 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     asm volatile("" ::: "memory"); /* nudge: the prologue saves come out in the original's order only with a fence here */
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-    instance->mesh = *(MeshHeader **)((char *)atomic->geometry + 0x60);
+    instance->mesh = *(MeshHeader **)((char *)&atomic->geometry->mesh);
     if (atomic->geometry->morph_count == 1) {
         { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is geometry + a0, as the original's */ off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
         count = atomic->geometry->mesh->count;
@@ -56,8 +56,8 @@ cache_call:
         char *scales = (char *)atomic + 76;   /* + 12 is atomic->scale_a, + 16 scale_b: read from this base, as the original does */
 
         do {
-            float sb = *(float *)(scales + 16);
-            float sa = *(float *)(scales + 12);
+            float sb = ((RpAtomic *)(scales - 76))->scale_b;
+            float sa = ((RpAtomic *)(scales - 76))->scale_a;
             instance->scale = sa * sb;
         } while (0);
     }
@@ -68,9 +68,8 @@ cache_call:
         instance->packed = packed;
         instance->flags = flags;
         if (instance->cache->data) {
-            /* entry + 16 is MeshInstanceData.packed, + 36 instance_a, + 40 instance_b; info is &atomic->instance_flags,
-             * + 4 instance_a, + 6 instance_b (renderware.h, model_instance.h). Named field reads change the code: the
-             * original addresses them from these two bases. */
+            /* entry starts 24 bytes before MeshInstanceData; info starts at the atomic's instance_flags.
+             * Subtracting those bases keeps the original's address arithmetic while reading named fields. */
             entry = (char *)instance->cache->data + 24;
             cached = *(unsigned int *)(entry + 16);
             info = (char *)atomic + 76;
@@ -88,10 +87,10 @@ cache_call:
                 else
                     instance->flags |= 2 | (geometry->lock_flags << 3);
             }
-            if (*(unsigned int *)info & 1) {
-                if (*(int *)(entry + 40) != *(short *)(info + 6))
+            if (((RpAtomic *)(info - 76))->instance_flags & 1) {
+                if (((MeshInstanceData *)(entry - 24))->instance_b != ((RpAtomic *)(info - 76))->instance_b)
                     instance->flags |= 4;
-                else if (*(int *)(entry + 36) != *(short *)(info + 4))
+                else if (((MeshInstanceData *)(entry - 24))->instance_a != ((RpAtomic *)(info - 76))->instance_a)
                     instance->flags |= 4;
             }
         }
@@ -100,7 +99,7 @@ cache_call:
     while (0);
     do { } while (0);
 
-    view = (RwMatrix *)(render_camera + 0x20);
+    view = &((RwCamera *)render_camera)->view_matrix;
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
         RpAtomic *ap;
@@ -124,7 +123,7 @@ cache_call:
         }
     }
 
-    hflags = *(unsigned int *)instance->mesh;
+    hflags = instance->mesh->flags;
     vis = visible;
     if (hflags & 1) {
         instance->draw_type = 4;

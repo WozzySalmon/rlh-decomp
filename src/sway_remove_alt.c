@@ -20,7 +20,7 @@ void sway_remove_alt(Actor *actor)
             mem_free_tracked(sway->last);
             sway->last = 0;
         }
-        *(void (**)(Actor *))((char *)actor + 0xbc) = sway->hook;   /* Actor.update */
+        *(void (**)(Actor *))((char *)&actor->update) = sway->hook;
         if (sway->free_hook)
             sway->free_hook(actor);
         memset(sway, 0, 52);

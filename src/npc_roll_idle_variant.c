@@ -22,8 +22,8 @@ int npc_roll_idle_variant(Actor *actor)
     keep = rand_int_range(0, 100) <= 80;
     data = ACTOR_DATA(actor);
     if (!keep) {
-        entry = npc_pick_idle_variant(actor, *(int *)((char *)actor + 0x24), npc_clip_table, actor->anim->group);
-        *(NpcClipEntry **)(data + 0x5c) = entry;   /* +0x1c4 the chosen variant (inferred) */
+        entry = npc_pick_idle_variant(actor, actor->type, npc_clip_table, actor->anim->group);
+        DATA_OWNER(Npc, data)->shoot_row = (NpcShootRow *)entry;
         if (!entry)
             return 1;
         return entry->clip;

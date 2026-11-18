@@ -14,6 +14,7 @@
  * mode_flags on both arms: the else arm's reload is dead and CSE drops it, which is what
  * keeps the reloaded value in s1 with no join copy. */
 #include "weapon.h"
+#include "attach.h"
 
 /* The weapon's data block from +0x168, reached through a pointer to it:
  * field offsets are relative to the block, the Weapon offset in the comment. */
@@ -48,7 +49,7 @@ void weapon_spend_rounds(Weapon *weapon)
         message[1] = 0;
         message[2] = 0;
         if (actor->attach)
-            actor_send_message(*(Actor **)((char *)actor->attach + 0x10), actor, MSG_HIT, (int)message, 0);
+            actor_send_message(((Attach *)actor->attach)->parent, actor, MSG_HIT, (int)message, 0);
         flags = data->mode_flags;
     } else {
         register int ammo asm("$2");   /* nudge: the original loads the count into v0; a plain local ties with the cost and comes out v1 */

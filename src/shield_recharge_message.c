@@ -9,7 +9,7 @@
 int shield_recharge_message(Actor *actor, Actor *sender, int message, void *data, void *reply)
 {
     char *d = ACTOR_DATA(actor);
-    unsigned short *hp = (unsigned short *)((char *)actor + 0x26c);
+    unsigned short *hp = (unsigned short *)&ACTOR_HEALTH(actor);
     unsigned short *hit = (unsigned short *)data;
 
     switch (message) {

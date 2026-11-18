@@ -6,6 +6,7 @@
  * it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the
  * upper-body machine. */
 #include "player.h"
+#include "npc.h"
 #include "screen.h"
 
 OWN(0x40f71c, int player_fire_held);
@@ -55,8 +56,8 @@ void player_aim_input(Player *p, int flags)
         if (keep == 0)
             lock_grace = 0.0f;
     }
-    /* the fifth argument is the player's sight value (the stat block's +0x20) */
-    p->target = ((Actor *(*)(Player *, Actor *, int, int, float))player_find_lock_target)(p, p->target, mode, flags & 1, *(float *)((char *)p->stats + 0x20));
+    /* the fifth argument is the player's sight value (NpcStats.field_20) */
+    p->target = ((Actor *(*)(Player *, Actor *, int, int, float))player_find_lock_target)(p, p->target, mode, flags & 1, ((NpcStats *)p->stats)->field_20);
     if (p->target == 0 && keep != 0) {
         if (lock_grace < 0.5f) {
             p->target = keep;
@@ -126,8 +127,8 @@ void player_aim_input(Player *p, int flags)
             anim->state = UPPER_FIRE;
             msg[0] = fire;
             msg[1] = 2;
-            actor_send_message(*(Actor **)(data + 0x74), &p->actor, 0x7c, (int)&msg[0], 0);
-            actor_send_message(*(Actor **)(data + 0x74), &p->actor, 0x7c, (int)&msg[1], 0);
+            actor_send_message(DATA_OWNER(Player, data)->weapon, &p->actor, 0x7c, (int)&msg[0], 0);
+            actor_send_message(DATA_OWNER(Player, data)->weapon, &p->actor, 0x7c, (int)&msg[1], 0);
             alt = player_alt_fire;
             if (alt == 0 ? msg[0] == fire : msg[1] == fire)
                 p->actor.anim->rate = 1.5f;

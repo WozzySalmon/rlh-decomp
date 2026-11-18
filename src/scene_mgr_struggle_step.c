@@ -10,28 +10,27 @@ OWN(0x40f818, int scene_struggle_flag);   /* scene_mgr.h names it */
 
 void scene_mgr_struggle_step(SceneMgr *mgr, int a1)
 {
-    /* the manager's own data block: scene_mgr.h gives these fields to SceneMgr from +0x168 on; the original builds
-     * the block's base once and reads message_value at +0x34, actor_a at +0x94, actor_b at +0x98 and actor_c at
-     * +0x9c off it (verified: addiu s0,a0,360, then lw 52(s0), lw 148(s0) ...) */
+    /* the manager's own data block: the original builds its base once and reads through it. Casting that base
+     * back to SceneMgr gives the header's fields without changing the address the compiler uses. */
     char *block = (char *)mgr + 0x168;
     int data[8];      /* the message's data buffer: 32 bytes in the original's frame, only word 3 is set */
 
-    if (!actor_clip_done(*(Actor **)(block + 0x94))) {
+    if (!actor_clip_done(DATA_OWNER(SceneMgr, block)->actor_a)) {
         if (a1 != 0) {
-            float half = anim_clip_length((*(Actor **)(block + 0x94))->anim) / FRAME_TIME;
+            float half = anim_clip_length(DATA_OWNER(SceneMgr, block)->actor_a->anim) / FRAME_TIME;
 
-            if ((float)actor_clip_frame(*(Actor **)(block + 0x94)) > half * 0.5f)
+            if ((float)actor_clip_frame(DATA_OWNER(SceneMgr, block)->actor_a) > half * 0.5f)
                 scene_struggle_flag = 1;
         }
     } else {
         if (a1 == 0 && scene_struggle_flag == 0)
             return;
-        data[3] = *(int *)(block + 0x34);
+        data[3] = DATA_OWNER(SceneMgr, block)->message_value;
         scene_struggle_flag = 0;
-        actor_send_message(*(Actor **)(block + 0x94), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
-        if (actor_alive(*(Actor **)(block + 0x98)))
-            actor_send_message(*(Actor **)(block + 0x98), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
-        if (actor_alive(*(Actor **)(block + 0x9c)))
-            actor_send_message(*(Actor **)(block + 0x9c), &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
+        actor_send_message(DATA_OWNER(SceneMgr, block)->actor_a, &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
+        if (actor_alive(DATA_OWNER(SceneMgr, block)->actor_b))
+            actor_send_message(DATA_OWNER(SceneMgr, block)->actor_b, &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
+        if (actor_alive(DATA_OWNER(SceneMgr, block)->actor_c))
+            actor_send_message(DATA_OWNER(SceneMgr, block)->actor_c, &mgr->actor, MSG_CHANGE_STATE, (int)data, 0);
     }
 }

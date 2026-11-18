@@ -5,6 +5,7 @@
  * immovable side keeps a slide direction instead). Flags below are
  * inferred from the code and the port's collision-research.md. */
 #include "collision.h"
+#include "attach.h"
 #include "actor_kind.h"
 #include "system.h"
 #include "gameplay.h"
@@ -50,12 +51,12 @@ static int pair_allowed(Actor *a, Actor *b)
     if ((b->flags & 0x100000) && b->owner == a)
         return 0;
     if (a->flags & 0x100000) {
-        parent = a->attach ? *(Actor **)((char *)a->attach + 0x10) : 0;
+        parent = a->attach ? ((Attach *)a->attach)->parent : 0;
         if (parent == b)
             return 0;
     }
     if (b->flags & 0x100000) {
-        parent = b->attach ? *(Actor **)((char *)b->attach + 0x10) : 0;
+        parent = b->attach ? ((Attach *)b->attach)->parent : 0;
         if (parent == a)
             return 0;
         return 1;

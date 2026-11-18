@@ -53,7 +53,7 @@ void npc_update(Actor *actor)
     if (npc->pending_item != -1)
         npc_take_pending_item(actor);
     if ((actor->flags & 2) && npc->kind == 0x14) {
-        *(int *)((char *)actor + 0x110) = 1;   /* open */
+        actor->field_110 = 1;
         actor->flags2 |= 0x800000;
     }
     if (actor == controlled_actor) {

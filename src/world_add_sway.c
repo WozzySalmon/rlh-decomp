@@ -23,7 +23,7 @@ void world_add_sway(Actor *actor)
     if (sway) {
         if (actor->update != sway_update_actor) {
             sway->hook = actor->update;
-            *(void (**)(Actor *))((char *)actor + 0xbc) = sway_update_actor;   /* Actor.update: through a cast, the field form moves the load */
+            *(void (**)(Actor *))((char *)&((Actor *)actor)->update) = sway_update_actor;
             sway->tick = 0;
         }
         return;
