@@ -1,4 +1,6 @@
-/* footprint_puddle_update 0x1b2d48: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the four colour products are made in r,g,b,a order and converted in the original's a,g,b,r truncation order, each result pinned to the int register the original uses).
+/* footprint_puddle_update 0x1b2d48: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * four colour products are made in r,g,b,a order and converted in the original's a,g,b,r truncation order, each
+ * result pinned to the int register the original uses).
  * The colour scaling in the else arm is written as four `float` products in r, g, b, a order, so each takes
  * the float register the original uses (f4, f2, f3, f1), and then converted to int in the original's
  * truncation order a, g, b, r, with each trunc result pinned to the int register the original keeps it in ($5, $7,
@@ -25,13 +27,18 @@ void footprint_puddle_update(Actor *puddle)
 {
     register Actor *p asm("$20") = puddle; /* nudge: p in s4 */
     int remove = 0;
-    char *d = ACTOR_DATA(p);   /* the original reads the puddle's fields off its data block: d[36] PUDDLE_REGION,
-                                  d[40] PUDDLE_RANGE, d[44] PUDDLE_DECAY, d[48] PUDDLE_WETNESS (footprint.h); the
-                                  header's macros reach them off the actor and lose the match */
-    int i, k, j;
+    /* The puddle's data block starts at p + 0x168 (actor.h). */
+    struct PuddleData {
+        char pad[36];
+        int region;             /* +0x24 in the block: region id or 0 */
+        float range;            /* +0x28: reach around the puddle */
+        float decay;            /* +0x2c: wetness lost each update */
+        float wetness;          /* +0x30: remaining wetness */
+    } *d = (struct PuddleData *)ACTOR_DATA(p);
+    int i, k;
 
-    *(float *)&d[48] = *(float *)&d[48] - *(float *)&d[44];   /* wetness -= decay */
-    if ((double)*(float *)&d[48] > 0.004) {
+    d->wetness = d->wetness - d->decay;   /* wetness -= decay */
+    if ((double)d->wetness > 0.004) {
         int kinds[3] = { KIND_PLAYER, KIND_NPC, KIND_CREATURE };
         int one = 1;
 
@@ -43,17 +50,17 @@ void footprint_puddle_update(Actor *puddle)
                 int in_range;
                 FootprintTrail *trail;
 
-                if (*(int *)&d[36] > 0) {
+                if (d->region > 0) {
                     RwV3d *at = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
 
-                    in_region = region_contains_point(creature->height, at, *(int *)&d[36]) ? one : 0;
+                    in_region = region_contains_point(creature->height, at, d->region) ? one : 0;
                 }
-                in_range = actor_distance(p, creature) <= *(float *)&d[40];
+                in_range = actor_distance(p, creature) <= d->range;
                 if (in_region || in_range) {
                     trail = footprint_trail_for(creature, p);
                     if (trail) {
                         actor_send_message(creature, p, MSG_SET_LISTENER, (int)p, 0);
-                        trail->wetness = *(float *)&d[48];
+                        trail->wetness = d->wetness;
                     }
                 }
                 creature = creature->next_of_kind;

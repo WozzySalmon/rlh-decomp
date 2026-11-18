@@ -1,9 +1,9 @@
-/* creature_self_destruct 0x11cba0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two BlastData words written in actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99 goes to a3 and the section to a1 as in the original).
- * The creature blows up. Turns off its
- * gravity and tells its target (message 0x4a); takes the next of 16 fade
- * records (the old user of that slot is let go), sized by its pose's
- * height x 1.5; makes the blast actor (kind 0x19) at its position and
- * matrix; the floor below (10 units) goes into the record; plays sound 243;
+/* creature_self_destruct 0x11cba0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two
+ * BlastData words written in actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99
+ * goes to a3 and the section to a1 as in the original).
+ * The creature blows up. Turns off its gravity and tells its target (message 0x4a); takes the next of 16 fade
+ * records (the old user of that slot is let go), sized by its pose's height x 1.5;
+ * makes the blast actor (kind 0x19) at its position and matrix; the floor below (10 units) goes into the record; plays sound 243;
  * then, with an effect id in death_effect, starts that effect (the fade
  * rate doubled), else spawns an explosion half a unit below it. */
 #include "creature.h"
@@ -18,15 +18,40 @@ typedef void (*ExplosionSpawn4)(float, float, float, RwV3d *, int, RwV3d *, RwV3
                                 Colour4, Colour4, RwV3d *, Actor *, int);
 typedef struct Col4 { unsigned char b[4]; } Col4;   /* alignment 1: a 4-byte struct copy is lwl/lwr */
 typedef struct Mat8 { long align8[0]; RwMatrix matrix; } Mat8;   /* RwMatrix as 8-aligned: the copy is ld/sd */
+/* Named views of the original's 368-byte frame. F stays the frame's storage; these
+ * casts only name the fields this function touches. */
+typedef struct {
+    RwV3d pmin; float pad_min;
+    RwV3d pmax; float pad_max;
+    RwV3d pos; float pad_pos;
+    Mat8 matrix;
+    BlastData data; char pad_data[12];
+    RwV3d floor_at; float pad_floor;
+    RwV3d v1; float pad_v1;
+    RwV3d v2; float pad_v2;
+    Col4 colour; char pad_colour[12];
+    Col4 faded_colour; char pad_faded_colour[12];
+    RwV3d src_pos; float pad_src_pos;
+    RwV3d blast_pos; float pad_blast_pos;
+    RwV3d v1_copy; float pad_v1_copy;
+    RwV3d v2_copy; float pad_v2_copy;
+    RwV3d v3_copy; float pad_v3_copy;
+    Col4 colour_copy; char pad_colour_copy[12];
+    Col4 faded_copy; char pad_faded_copy[12];
+} Frame;
+#define NAMED ((Frame *)F)
 #define FL(off)   (*(float *)((char *)F + (off) - 16))
 #define IN(off)   (*(int *)((char *)F + (off) - 16))
 #define VEC(off)  ((RwV3d *)((char *)F + (off) - 16))
 #define MAT(off)  ((Mat8 *)((char *)F + (off) - 16))
 #define BY(off)   ((unsigned char *)F + (off) - 16)
 #define COL(off)  ((Col4 *)((char *)F + (off) - 16))
+/* The 52-byte actor_create data block starts at F + 112. */
+#define BDATA ((BlastData *)((char *)F + 112))
 #define copy4(to, from) (*(unsigned int *)(to) = *(unsigned int *)(from))
 #define V3COPY(to, from) do { (to)->x = (from)->x; (to)->y = (from)->y; (to)->z = (from)->z; } while (0)
-#define D(type, off) (*(type *)(d + (off)))
+/* d is creature's data block (+0x168); get the creature back from it to name its fields. */
+#define ACTOR_OF(d) ((Creature *)((char *)(d) - 0x168))
 
 void creature_self_destruct(Creature *creature)
 {
@@ -59,60 +84,56 @@ void creature_self_destruct(Creature *creature)
         old->partner = 0;
         old->flags &= ~0x1000000;
     }
-    D(int *, 0xd4) = (int *)&creature_blast_slots[creature_blast_next];
-    anim_pose_bounds(creature->anim, VEC(16), VEC(32));
-    height = (FL(36) - FL(20)) * 1.5f;
+    ACTOR_OF(d)->partner = (int *)&creature_blast_slots[creature_blast_next];
+    anim_pose_bounds(creature->anim, &NAMED->pmin, &NAMED->pmax);
+    height = (NAMED->pmax.y - NAMED->pmin.y) * 1.5f;
     src = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    FL(48) = src->x;
-    FL(52) = src->y;
-    FL(56) = src->z;
-    actor_joint_world_position((Actor *)creature, 1094, VEC(48));
+    NAMED->pos.x = src->x;
+    NAMED->pos.y = src->y;
+    NAMED->pos.z = src->z;
+    actor_joint_world_position((Actor *)creature, 1094, &NAMED->pos);
     m = creature->attach ? (Mat8 *)path_point_position(creature->attach) : (Mat8 *)&creature->back_axis;
-    *MAT(64) = *m;
-    memset(BY(128), 0, 52);
+    NAMED->matrix = *m;
+    memset((char *)BDATA, 0, 52);
     zero = 0.0f;
     one = 1.0f;
     tenth = 0.1f;
-    sec = D(int, 4);
-    IN(148) = 0x131234;
-    cnt99 = 99;
+    sec = ACTOR_WORLD_SECTION(ACTOR_OF(d));
+    BDATA->word_14 = 0x131234;
     cnt255 = 255;
-    IN(152) = cnt255;
-    FL(172) = 0.00166666671f;
-    FL(156) = zero;
-    FL(160) = tenth;
-    IN(164) = 0;
-    FL(168) = one;
-    FL(176) = one;
-    /* The section word (+0x84) and the 99 (+0x8c) are the last two data words,
-     * and they are written in the call's data argument rather than up with the
-     * others: with the argument set-up ahead of them the allocator finds a0 and
-     * a1 busy over the stores and keeps the 99 in a3 and the section in a1, as
-     * the original does (inferred from -dl/-dg: written as plain statements, 99
-     * takes a0, 2 words off; verified: this file matches, 295 words). */
-    blast = actor_create(0x19, 99, VEC(48), (RwMatrix *)MAT(64),
-                         (IN(132) = sec, IN(140) = cnt99, BY(128)), 0, 0);
-    fade = (DeadFade *)D(int *, 0xd4);
+    BDATA->word_18 = cnt255;
+    *(float *)&BDATA->word_2c = 0.00166666671f;
+    cnt99 = 99;
+    BDATA->word_1c = zero;
+    BDATA->word_20 = tenth;
+    BDATA->word_24 = 0;
+    BDATA->word_28 = one;
+    BDATA->word_30 = one;
+    /* The section and 99 are set in actor_create's data argument: the original's
+     * register allocation keeps them out of a0 and a1 across the call. */
+    blast = actor_create(0x19, 99, &NAMED->pos, (RwMatrix *)&NAMED->matrix,
+                         (BDATA->section = sec, BDATA->word_0c = cnt99, (char *)BDATA), 0, 0);
+    fade = (DeadFade *)ACTOR_OF(d)->partner;
     radius = ACTOR_FIELD(creature, float, 0x130);
-    at = VEC(192);
+    at = &NAMED->floor_at;
     fade->rate = 0.015f;
     fade->depth = height;
     fade->progress = zero;
     *(void **)&fade->active = (void *)creature;   /* nudge: the original holds this store until after the float loads */
     blast->flags &= ~8;
-    FL(192) = FL(48);
-    FL(196) = FL(52);
-    FL(200) = FL(56);
+    NAMED->floor_at.x = NAMED->pos.x;
+    NAMED->floor_at.y = NAMED->pos.y;
+    NAMED->floor_at.z = NAMED->pos.z;
     fade->base_y = collision_floor_height_below(at, 0, 10.0f);
     fade->actor = blast;
     actor_play_sound(243, (Actor *)creature, 0, zero, zero, 0);
     ACTOR_FIELD(blast, float, 0x190) = radius;
-    slot = D(int, 0x40);
+    slot = ACTOR_OF(d)->death_effect;
     creature_blast_next = (creature_blast_next + 1) % 16;
     if (slot) {
         fade->rate = fade->rate + fade->rate;
         ((int (*)(Actor *, int, RwV3d *, int, int, float))effect_start)(
-            (Actor *)creature, slot, VEC(48), 0, 0, zero);
+            (Actor *)creature, slot, &NAMED->pos, 0, 0, zero);
     } else {
         register float px asm("$f9");   /* nudge: original's home for this copy */
         register float ax asm("$f11");   /* nudge: original's home for this copy */
@@ -126,34 +147,34 @@ void creature_self_destruct(Creature *creature)
         register float cx asm("$f4");   /* nudge: original's home for this copy */
         register float cy asm("$f5");   /* nudge: original's home for this copy */
         register float cz asm("$f6");   /* nudge: original's home for this copy */
-        FL(192) = zero; at->y = one; FL(200) = zero;
-        FL(208) = zero; FL(212) = 0.33333334f; FL(216) = zero;
-        FL(224) = zero; FL(228) = tenth; FL(232) = zero;
+        NAMED->floor_at.x = zero; at->y = one; NAMED->floor_at.z = zero;
+        NAMED->v1.x = zero; NAMED->v1.y = 0.33333334f; NAMED->v1.z = zero;
+        NAMED->v2.x = zero; NAMED->v2.y = tenth; NAMED->v2.z = zero;
         mid_colour = 0x28; high_colour = 0xc0;
-        COL(240)->b[2] = mid_colour; COL(240)->b[3] = high_colour;
-        COL(240)->b[1] = 5; COL(240)->b[0] = 5;
-        *COL(256) = *COL(240);
-        COL(256)->b[3] = 0x80;
+        NAMED->colour.b[2] = mid_colour; NAMED->colour.b[3] = high_colour;
+        NAMED->colour.b[1] = 5; NAMED->colour.b[0] = 5;
+        NAMED->faded_colour = NAMED->colour;
+        NAMED->faded_colour.b[3] = 0x80;
         src2 = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         px = src2->x;
-        *(volatile float *)&FL(272) = px;   /* nudge: the original stores these before the other copies */
-        ax = FL(208);
+        *(volatile float *)&NAMED->src_pos.x = px;   /* nudge: the original stores these before the other copies */
+        ax = NAMED->v1.x;
         py = src2->y;
-        *(volatile float *)&FL(276) = py;
-        ay = FL(212); az = FL(216); pz = src2->z;
-        bx = FL(224); by = FL(228); bz = FL(232);
-        cx = FL(192); cy = FL(196); cz = FL(200);
-        FL(280) = pz;
-        FL(276) = py - 0.5f;
-        FL(288) = px;
-        FL(292) = py - 0.5f;
-        FL(296) = pz;
-        FL(304) = ax; FL(308) = ay; FL(312) = az;
-        FL(320) = bx; FL(324) = by; FL(328) = bz;
-        FL(336) = cx; FL(340) = cy; FL(344) = cz;
-        *COL(352) = *COL(240);
-        *COL(368) = *COL(256);
-        ((ExplosionSpawn4)explosion_spawn)(radius, 2.25f, 5.5f, VEC(288), 4, VEC(304), VEC(320),
-                                           *(Colour4 *)BY(352), *(Colour4 *)BY(368), VEC(336), 0, 0);
+        *(volatile float *)&NAMED->src_pos.y = py;
+        ay = NAMED->v1.y; az = NAMED->v1.z; pz = src2->z;
+        bx = NAMED->v2.x; by = NAMED->v2.y; bz = NAMED->v2.z;
+        cx = NAMED->floor_at.x; cy = NAMED->floor_at.y; cz = NAMED->floor_at.z;
+        NAMED->src_pos.z = pz;
+        NAMED->src_pos.y = py - 0.5f;
+        NAMED->blast_pos.x = px;
+        NAMED->blast_pos.y = py - 0.5f;
+        NAMED->blast_pos.z = pz;
+        NAMED->v1_copy.x = ax; NAMED->v1_copy.y = ay; NAMED->v1_copy.z = az;
+        NAMED->v2_copy.x = bx; NAMED->v2_copy.y = by; NAMED->v2_copy.z = bz;
+        NAMED->v3_copy.x = cx; NAMED->v3_copy.y = cy; NAMED->v3_copy.z = cz;
+        NAMED->colour_copy = NAMED->colour;
+        NAMED->faded_copy = NAMED->faded_colour;
+        ((ExplosionSpawn4)explosion_spawn)(radius, 2.25f, 5.5f, &NAMED->blast_pos, 4, &NAMED->v1_copy, &NAMED->v2_copy,
+                                           *(Colour4 *)(char *)&NAMED->colour_copy, *(Colour4 *)(char *)&NAMED->faded_copy, &NAMED->v3_copy, 0, 0);
     }
 }

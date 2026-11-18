@@ -1,4 +1,7 @@
-/* npc_hold_item 0x131318: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the creature_attach_weapon tail shape with volatile frame copies and memory-input ties put each negation above its store, and one tied asm on the third group's pos2 with the ax sum as an extra input slipped the scaled_z.y store one cycle).
+/* npc_hold_item 0x131318: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * creature_attach_weapon tail shape with volatile frame copies and memory-input ties put each negation above its
+ * store, and one tied asm on the third group's pos2 with the ax sum as an extra input slipped the scaled_z.y store
+ * one cycle).
  * Puts `item` in the character's hand: asks npc_held_item_offset for the offset and
  * rotation (fails if it says 0 or a weapon is already held), builds the item's matrix from the rotation and the
  * hand frame of its model (held_frames), attaches it to `joint`, and records it (npc->weapon, except for type
@@ -6,14 +9,9 @@
 #include "npc.h"
 #include "weapon.h"
 
-/* The tail of the Npc record that this function touches, reached from the actor's data block (+0x168): the
- * original builds that base once (addiu s3,actor,360) and reads these fields off it (verified from the words). */
-typedef struct NpcHoldFields {
-    char unknown_00[0x6c];       /* +0x1d4 held_type */
-    int held_type;               /* +0x1d4 the held item's type (verified, include/npc.h) */
-    char unknown_70[0x04];       /* +0x1d8 variant_hold, unused here */
-    Actor *weapon;               /* +0x1dc the held item; 0 none (verified, include/npc.h) */
-} NpcHoldFields;
+/* An Npc field reached through the actor's data block. The block starts at +0x168 in Npc,
+ * so the field's offset in Npc minus 0x168 is its offset from d (verified from the field comments). */
+#define NPC_FIELD(d, field) (*(typeof(((Npc *)0)->field) *)((d) + (int)&((Npc *)0)->field - 0x168))
 
 /* d = *s, one component at a time: the original's matrix row copies are lwc1/swc1 pairs (inferred from the words). */
 static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
@@ -27,7 +25,7 @@ typedef struct { float x, y, z, w; } Row4;   /* a 16-byte row of temporaries (th
 
 int npc_hold_item(Actor *actor, Actor *item, int joint)
 {
-    NpcHoldFields *d = (NpcHoldFields *)ACTOR_DATA(actor);   /* the original works from the data block's address */
+    char *d = ACTOR_DATA(actor);
 
     if (item) {
         RwV3d position, rotation;
@@ -46,7 +44,7 @@ int npc_hold_item(Actor *actor, Actor *item, int joint)
 
         if (!npc_held_item_offset(actor, item, &position, &rotation))
             return 0;
-        if (d->weapon)
+        if (NPC_FIELD(d, weapon))
             return 0;
         matrix_identity(&turned);
         matrix_turn_x(&turned, &turned, (int)(rotation.x * 2048.0f / 360.0f));
@@ -139,10 +137,10 @@ int npc_hold_item(Actor *actor, Actor *item, int joint)
         v3_copy(&item->forward, &turned.at);
         v3_copy(&item->pos, &position);
         attach_to_joint(actor, item, joint);
-        d->held_type = item->type;
+        NPC_FIELD(d, held_type) = item->type;
         item->flags2 |= 0x40000;
     }
     if (actor->type != 0x14)
-        d->weapon = item;
+        NPC_FIELD(d, weapon) = item;
     return item != 0;
 }

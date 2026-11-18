@@ -1,4 +1,6 @@
-/* player_serialize 0x137218: byte for byte the original's (match_check.py: MATCH, 2026-11-17, twelve empty asms pad the GCSE expression hash table from 99 to 105, so reload gives the model, mode-8 mask, saved_224 address and bits-1 address the original spill slots).
+/* player_serialize 0x137218: byte for byte the original's (match_check.py: MATCH, 2026-11-17, twelve empty asms
+ * pad the GCSE expression hash table from 99 to 105, so reload gives the model, mode-8 mask, saved_224 address and
+ * bits-1 address the original spill slots).
  * Saves or loads the player (mode bit 1 loads,
  * bit 3 (8) includes the actor base and +0x180). Fields in order: +0x190,
  * the held weapon, its type, +0x1f4, +0x17c, +0x228, +0x224, the model,
@@ -12,8 +14,8 @@
 #include "inventory.h"
 #include "journal.h"
 
-/* a field of the player's data block (+0x168 on), through that base pointer */
-#define PD(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
+/* A field of the player's data block, named through Player: base is actor + 0x168. */
+#define PD(field) (((Player *)(base - 0x168))->field)
 
 int player_serialize(Player *p, int mode, char *buffer)
 {

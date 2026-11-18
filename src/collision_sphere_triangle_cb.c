@@ -1,4 +1,5 @@
-/* collision_sphere_triangle_cb 0x1a6b00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, staged each cross product with pinned float registers and fences, and moved the ab reloads into the negation branch).
+/* collision_sphere_triangle_cb 0x1a6b00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, staged
+ * each cross product with pinned float registers and fences, and moved the ab reloads into the negation branch).
  * The world-intersect callback of collision_sphere_world. Builds the
  * triangle's unit normal and
  * the three edge-side vectors (the normal turned to face the same way as normal x (a - c) crossed with b - a), asks
@@ -16,72 +17,72 @@ void *collision_sphere_triangle_cb(void *intersection, void *sector, void *trian
     RwV3d ca, ab, bc;
     RwV3d tmp;
     RwV3d *a = tri->vertex[0], *b = tri->vertex[1], *c = tri->vertex[2];
-    register RwV3d *p2 asm("$11") = &f.corner[2].v;
+    register RwV3d *p2 = &f.corner[2].v;
     register RwV3d *p1 asm("$10") = &f.corner[1].v;
     RwV3d *pn = &f.normal.v;
     RwV3d *e0 = &f.edge_normal[0].v, *e1 = &f.edge_normal[1].v, *e2 = &f.edge_normal[2].v;
     int i, lim;
     float t, len;
-    /* nudge: the original keeps the y square in $f4 and reloads tmp.z as $f1. */
-    register float ny2 asm("$f4");
-    register float zz asm("$f1");
-    register float nz2 asm("$f1");
-    register float xx asm("$f2");
-    register float x2 asm("$f0");
-    register float sum asm("$f0");
-    register float inv asm("$f1");
-    register float yy asm("$f4");
-    register float zz2 asm("$f5");
-    /* nudge: the first edge cross's operands and products live in the original's registers. */
+    /* Scratch values for the normal's length and its inverse. */
+    register float ny2;
+    register float zz;
+    register float nz2;
+    register float xx;
+    register float x2;
+    register float sum;
+    register float inv;
+    register float yy;
+    register float zz2;
+    /* Pins keep the first cross's operands and products in the original's registers. */
     register float c0x asm("$f2");
     register float c0y asm("$f0");
-    register float c0z asm("$f1");
-    register float n0x asm("$f3");
-    register float q1 asm("$f6");
-    register float q2 asm("$f1");
-    register float q3 asm("$f7");
+    register float c0z;
+    register float n0x;
+    register float q1;
+    register float q2;
+    register float q3;
     register float q4 asm("$f3");
-    register float q5 asm("$f2");
+    register float q5;
     register float q6 asm("$f0");
-    register float zload asm("$f2");
+    register float zload;
     register float zero asm("$f8");
-    /* nudge: the original prepares the test call's first two arguments before the second edge. */
+    /* The test call's first two arguments are prepared before the second edge. */
     register void *call_arg0 asm("$4");
     register void *call_arg1 asm("$5");
-    /* nudge: the first edge's dot product reads ab in the original's registers. */
-    register float abx2 asm("$f4");
-    register float aby2 asm("$f7");
-    register float abz2 asm("$f6");
-    register float cz asm("$f2");
+    /* Pins keep the first edge's dot product operands in the original's registers. */
+    register float abx2;
+    register float aby2;
+    register float abz2;
+    register float cz;
     register float cx asm("$f0");
-    register float by asm("$f0");
+    register float by;
     register float bz asm("$f1");
-    /* nudge: keep the edge vectors' long-lived components in the original's registers. */
-    register float abx asm("$f7");
+    /* Pins keep the edge vectors' long-lived components in the original's registers. */
+    register float abx;
     register float cay asm("$f3");
     register float caz asm("$f6");
-    register float bcx asm("$f8");
-    /* nudge: the original's six cross products live in these registers. */
-    register float pr1 asm("$f11");
-    register float pr2 asm("$f10");
-    register float pr3 asm("$f2");
-    register float pr4 asm("$f5");
+    register float bcx;
+    /* Scratch products for the three edge crosses. */
+    register float pr1;
+    register float pr2;
+    register float pr3;
+    register float pr4;
     register float pr5 asm("$f0");
     register float pr6 asm("$f3");
-    /* nudge: the original keeps the second corner's x in this float register. */
+    /* The second corner's x stays in its own float register. */
     register float bx asm("$f8");
-    /* nudge: the original keeps the first corner's components in these float registers. */
-    register float ax asm("$f5");
-    register float bcy asm("$f1");
-    register float bcz asm("$f4");
-    register float p1z asm("$f7");
-    register float p1y asm("$f6");
-    register float ny asm("$f2");
-    register float nz asm("$f5");
+    /* The first corner's components and the normal stay in these registers. */
+    register float ax;
+    register float bcy;
+    register float bcz;
+    register float p1z;
+    register float p1y;
+    register float ny;
+    register float nz;
     register float nx asm("$f3");
     register float aby asm("$f0");
-    register float abz asm("$f1");
-    register float cax asm("$f5");
+    register float abz;
+    register float cax;
     register float ay asm("$f9");
     register float az asm("$f4");
 

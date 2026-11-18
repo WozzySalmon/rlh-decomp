@@ -1,6 +1,7 @@
-/* anim_tick 0x195230: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the wrap arm reloads the bound, the two mirrored index/counter locals pin the original's registers, both removal copies use the actor_sound_stop shape, and the loop-frame local is masked after the record load).
- * One update of the playing sound tracks: each
- * steps a frame and plays that frame's events. A track past its last
+/* anim_tick 0x195230: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the wrap arm reloads the
+ * bound, the two mirrored index/counter locals pin the original's registers, both removal copies use the
+ * actor_sound_stop shape, and the loop-frame local is masked after the record load).
+ * One update of the playing sound tracks: each steps a frame and plays that frame's events. A track past its last
  * frame loops (to its loop frame) while its channel group has sounds,
  * else it is removed: the last entry moves into its place and is ticked
  * next (verified). Then the voice-over and the finished sounds. */
@@ -9,6 +10,9 @@ OWN(0x410114, int sound_track_count);
 #include "sound.h"
 
 #define VOLUME_EVENT 613   /* clip_event_sound's id argument (meaning open) */
+
+/* pv points at SoundTrack.pos, 16 bytes into a track; get the track back from it. */
+#define TRACK(pv) ((SoundTrack *)((char *)(pv) - 16))
 
 static __inline__ int remove1(SoundTrack *dst, RwV3d *pv, SoundTrack *base, SoundTrack *slot_track, int mask)
 {
@@ -28,19 +32,19 @@ static __inline__ int remove1(SoundTrack *dst, RwV3d *pv, SoundTrack *base, Soun
     pv->x = lp->x;
     pv->y = lp->y;
     pv->z = lp->z;
-    *(unsigned short *)((char *)pv + 20) = last->slot;
+    TRACK(pv)->slot = last->slot;
     fr = last->frame;
-    ((SoundTrack *)((char *)dst + 64))->record = last->record;
-    ((SoundTrack *)((char *)dst + 64))->owner = last->owner;
+    dst[1].record = last->record;
+    dst[1].owner = last->owner;
     snd = last->sound;
-    *(int *)((char *)pv + 16) = snd;
-    *(unsigned short *)((char *)pv + 22) = fr;
-    *(float *)((char *)pv + 24) = last->volume_change;
-    *(float *)((char *)pv + 28) = last->volume;
+    TRACK(pv)->sound = snd;
+    TRACK(pv)->frame = fr;
+    TRACK(pv)->volume_change = last->volume_change;
+    TRACK(pv)->volume = last->volume;
     asm volatile("" ::: "memory"); /* nudge: keep the flags load after the field stores */
-    f = *(long *)((char *)pv + 32);
+    f = *(long *)&TRACK(pv)->flags;
     f = (f & mask) | (last->flags & 1);
-    *(long *)((char *)pv + 32) = f;
+    *(long *)&TRACK(pv)->flags = f;
     return c;
 }
 
@@ -60,26 +64,26 @@ static __inline__ int remove2(SoundTrack *t, RwV3d *pv, SoundTrack *base, int ma
     c--;
     sound_track_count = c;
     last = (SoundTrack *)((c << 6) + (int)base);
-    pp = (RwV3d *)((char *)last + 16);
+    pp = &last->pos;
     pv->x = pp[0].x;
-    *(unsigned short *)((char *)pv + 20) = last->slot;
+    TRACK(pv)->slot = last->slot;
     pv->y = pp[0].y;
-    frame = *(volatile unsigned short *)((char *)last + 38);
+    frame = *(volatile unsigned short *)&last->frame;
     pv->z = pp[0].z;
     rec = last->record;
-    fl = *(long *)((char *)pv + 32);
+    fl = *(long *)&TRACK(pv)->flags;
     fl = fl & mask;
     own = last->owner;
     m = last->sound;
-    *(float *)((char *)pv + 24) = *(float *)((char *)last + 40);
-    *(SoundRecord **)((char *)pv - 16) = rec;
-    *(void **)((char *)pv - 12) = own;
-    *(int *)((char *)pv + 16) = m;
-    *(unsigned short *)((char *)pv + 22) = frame;
-    *(float *)((char *)pv + 28) = *(float *)((char *)last + 44);
+    TRACK(pv)->volume_change = last->volume_change;
+    TRACK(pv)->record = rec;
+    TRACK(pv)->owner = own;
+    TRACK(pv)->sound = m;
+    TRACK(pv)->frame = frame;
+    TRACK(pv)->volume = last->volume;
     asm volatile("" ::: "memory"); /* nudge: keep the flags store last */
     fl |= last->flags & 1;
-    *(long *)((char *)pv + 32) = fl;
+    *(long *)&TRACK(pv)->flags = fl;
     asm volatile(""); /* nudge: keep the two inlined copies apart */
     return c;
 }
