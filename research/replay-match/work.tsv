@@ -2404,3 +2404,4 @@ r1997	water_contact	src/water_contact.c	478	0	0	yes	(replay-checked; retry from 
 r1998	sound_play_descriptor	src/sound_play_descriptor.c	140	0	0	yes	(replay-checked; retry from r1988: best.c 140 words, length right)
 r1999	weapon_spawn_projectile	src/weapon_spawn_projectile.c	560	0	0	yes	(replay-checked; retry from r1108: best.c 560 words)
 r2000	player_lockon_move	src/player_lockon_move.c	552	0	0	yes	(replay-checked; retry from r1107: best.c (its v15.c) 552 words, 10 short)
+r2001	ambience_for_actor	src/ambience_for_actor.c	91	0	0	yes	(replay-checked; retry from r1986: best.c 91 words, length right)
