@@ -2311,3 +2311,4 @@ r1904	flash_quad_draw	src/flash_quad_draw.c	31	0	0	yes	(replay-checked; retry fr
 r1905	inventory_list_rows	src/inventory_list_rows.c	31	0	0	yes	(replay-checked; retry from r1729: best31.c 31 words, weapons-arm branch)
 r1906	fx_pipeline_node_render	src/fx_pipeline_node_render.c	155	0	0		(unreached; retry from r1896: src at 155 words, dma_cursor reload in the table arms)
 r1907	collision_box_walls	src/collision_box_walls.c	4	0	0	yes	(replay-checked; retry from r1899: best.c 4 words, one daddu a1,s0 three words late)
+r1908	player_scope_camera	src/player_scope_camera.c	47	0	0		(unreached; retry from r1869: src at 47 words, bob block 27 of them)
