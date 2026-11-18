@@ -1,8 +1,6 @@
-/* ring_fx_draw_quads 0x1d1b70: UNCHECKED (match_check.py: NO MATCH, 177 words differ, ours 224 words, original
- * 224; the instruction count is the original's and every call, constant and store is there, but the four vertices'
- * colour bytes go through one array base with offsets where the original gives each vertex's colour pointer its
- * own %hi, so the init block's register allocation and store order differ, and the loop reaches the vertex
- * addresses from one base instead of four).
+/* ring_fx_draw_quads 0x1d1b70: UNCHECKED (match_check.py: NO MATCH, 174 words differ, ours 224 words, original
+ * 224; the four vertices' colour pointers and hoisted lui addresses still differ, and centre is forwarded in
+ * registers instead of reloaded for each rebuilt corner).
  * draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with the slot's progress. The
  * first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending flag. Every call sets
  * the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour bytes 0 and alpha
@@ -28,9 +26,11 @@ OWN(0x410684, float ring_fx_red_rate);         /* red lost by progress 1 (value 
 void ring_fx_draw_quads(RingFx *slot)
 {
     int i, red;
+    register int aa asm("$5");       /* nudge: keep alpha in a1 for the red block stores */
     RwV3d centre, corner;
     unsigned char *c;
     float half;
+    register float hf asm("$f4");    /* nudge: hold half in $f4 across all four corners */
 
     if (ring_fx_vertices_pending) {
         c = ring_fx_vertices[0].colour;
@@ -64,26 +64,27 @@ void ring_fx_draw_quads(RingFx *slot)
         ring_fx_vertices_pending = 0;
     }
     red = ring_fx_red_start - (int)(slot->v.progress * ring_fx_red_rate);
+    aa = 255;
     c = ring_fx_vertices[0].colour;
     c[0] = red;
     c[1] = 0;
     c[2] = 0;
-    c[3] = 255;
+    c[3] = aa;
     c = ring_fx_vertices[1].colour;
     c[0] = red;
     c[1] = 0;
     c[2] = 0;
-    c[3] = 255;
+    c[3] = aa;
     c = ring_fx_vertices[2].colour;
     c[0] = red;
     c[1] = 0;
     c[2] = 0;
-    c[3] = 255;
+    c[3] = aa;
     c = ring_fx_vertices[3].colour;
     c[0] = red;
     c[1] = 0;
     c[2] = 0;
-    c[3] = 255;
+    c[3] = aa;
     RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -97,21 +98,22 @@ void ring_fx_draw_quads(RingFx *slot)
         debug_printf("Warning!  Particles drawn without TEXTURE_PARTICLE_FX loaded.\n");
     for (i = 0; i < slot->v.count; i++) {
         half = slot->v.progress * slot->v.progress * slot->v.fade * slot->v.particles[i].size;
+        hf = half;
         centre.x = slot->v.origin[0] + slot->v.particles[i].x;
         centre.y = slot->v.origin[1] + 0.1f;
         centre.z = slot->v.origin[2] + slot->v.particles[i].z;
-        corner.x = centre.x - half;
+        corner.x = centre.x - hf;
         corner.y = centre.y;
         corner.z = centre.z;
         ring_fx_vertices[0].position = corner;
         corner = centre;
         ring_fx_vertices[1].position = corner;
         corner = centre;
-        corner.z = centre.z - half;
+        corner.z = centre.z - hf;
         ring_fx_vertices[2].position = corner;
         corner = centre;
-        corner.x = centre.x - half;
-        corner.z = centre.z - half;
+        corner.x = centre.x - hf;
+        corner.z = centre.z - hf;
         ring_fx_vertices[3].position = corner;
         if (rw_im3d_transform((Im3DVertex *)ring_fx_vertices, 4, 0, 1)) {
             RwIm3DRenderPrimitive(5);
