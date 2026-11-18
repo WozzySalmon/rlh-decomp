@@ -2516,3 +2516,4 @@ r2106	actor_joint_world_matrix	src/actor_joint_world_matrix.c	129	0	0	yes	(repla
 r2107	capture_copy_framebuffer	src/capture_copy_framebuffer.c	56	0	0	yes	(replay-checked; retry from r2097: best.c 56 words)
 r2108	decal_add	src/decal_add.c	159	0	0	yes	(replay-checked; retry from r2064: best.c 159 words, length right)
 r2109	actor_anim_tick	src/actor_anim_tick.c	131	0	0	yes	(replay-checked; retry from r2026: best.c 131 words, length right)
+r2110	sound_track_frame	src/sound_track_frame.c	118	0	0	yes	(replay-checked; retry from r2103: best.c 118 words, length right)
