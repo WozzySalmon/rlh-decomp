@@ -2520,3 +2520,4 @@ r2110	sound_track_frame	src/sound_track_frame.c	118	0	0	yes	(replay-checked; ret
 r2111	boss5e_update	src/boss5e_update.c	212	0	0	yes	(replay-checked; retry from r2006: legal best.c 212 words, length right; structure first)
 r2112	iris_door_build_mesh	src/iris_door_build_mesh.c	1	0	0		(unreached; retry from r2102: src at 1 word, the second tail guard tests the copy a0 where the original tests a2)
 r2113	capture_copy_framebuffer	src/capture_copy_framebuffer.c	34	0	0	yes	(replay-checked; retry from r2107: best.c 34 words)
+r2114	decal_add	src/decal_add.c	150	0	0	yes	(replay-checked; retry from r2108: best.c 150 words but two pins share $3; legalise first)
