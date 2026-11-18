@@ -2390,3 +2390,4 @@ r1983	particle_trail_emit	src/particle_trail_emit.c	153	0	0	yes	(replay-checked;
 r1984	camera_update	src/camera_update.c	221	0	0	yes	(replay-checked; retry from r1542: best.c 221 words, length right)
 r1985	collision_triangle_sphere_test	src/collision_triangle_sphere_test.c	293	0	0	yes	(replay-checked; retry from r1549: best.c 293 words)
 r1986	ambience_for_actor	src/ambience_for_actor.c	232	0	0	yes	(replay-checked; retry from r1554: best.c 232 words, 1 short)
+r1987	collision_clip_polygon_band	src/collision_clip_polygon_band.c	229	0	0	yes	(replay-checked; retry from r1526: v20.c 229 words, length right; v43.c closer by instruction mix)
