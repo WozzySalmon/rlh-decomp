@@ -1,5 +1,4 @@
-/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 270 words differ, ours 515 words, original
- * 515; block order in the missile-facing and floor-probe sections, plus register allocation).
+/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 514 words, original 515; block order and most registers in the missile-facing and floor-probe sections fixed; register choice and store order remain).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
  * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
@@ -55,6 +54,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
     float fwd[4];
     RwV3d *q;
     float yaw_in, pitch_in, turn, f, ground;
+    register float prev asm("$f3");  /* nudge: the old floor height stays in f3 */
     register float speed asm("$f4");   /* nudge: the original keeps the turn speed in f4 */
     register float speed2 asm("$f6");  /* nudge: it compares the same value through f6 */
     float p0, p1, p2, pf;
@@ -156,42 +156,82 @@ int player_scope_camera(float fov, int zoom, int buttons)
     probe[1] = p1;
     probe[2] = p2;
     f = pf;
-    q = missile->attach ? (RwV3d *)((char *)path_point_position(missile->attach) + 32) : &missile->forward;
-    cam[0] = q->x;
-    cam[1] = q->y;
-    cam[2] = q->z;
-    vel[0] = f * cam[0];
-    vel[1] = f * cam[1];
-    vel[2] = f * cam[2];
-    m.right.x = -m.right.x;
-    m.right.y = -m.right.y;
-    m.right.z = -m.right.z;
-    m.at.x = -m.at.x;
-    m.at.y = -m.at.y;
-    m.at.z = -m.at.z;
-    MD(float, 112) = vel[0];
-    MD(float, 120) = vel[2];
-    MD(float, 116) = 0.0f;
-    cam[0] = m.at.x;
-    cam[1] = m.at.y;
-    cam[2] = m.at.z;
-    q = missile->attach ? actor_target_position(missile->attach) : mpos;
-    cam[0] = q->x;
-    cam[1] = q->y;
-    cam[2] = q->z;
-    missile_floor_prev = missile_floor;
-    fp = fwd;
-    fwd[0] = q->x;
-    fwd[1] = q->y;
-    fwd[2] = q->z;
-    ground = collision_floor_height_below(fp, 0, missile_floor_probe);
+    {
+        register float cam0 asm("$f1");  /* nudge: the facing's x arrives in f1 */
+        if (missile->attach) {
+            q = (RwV3d *)((char *)path_point_position(missile->attach) + 32);
+            cam0 = q->x;
+        } else {
+            q = &missile->forward;
+            cam0 = q->x;
+        }
+        cam[0] = cam0;
+        cam[1] = q->y;
+        cam[2] = q->z;
+        asm("" : "=m"(cam[0]) : "0"(cam[0]));  /* nudge: the original reloads cam from its stack slots */
+        asm("" : "=m"(cam[1]) : "0"(cam[1]));
+        asm("" : "=m"(cam[2]) : "0"(cam[2]));
+    }
+    {
+        register float vx asm("$f8"), vy asm("$f3"), vz asm("$f7");  /* nudge: the scaled velocity's registers */
+        vy = f * cam[1];
+        vx = f * cam[0];
+        vz = f * cam[2];
+        {
+            register float rx asm("$f6"), ry asm("$f4"), rz asm("$f1");  /* nudge: -right */
+            register float ax asm("$f5"), ay asm("$f2"), az asm("$f0");  /* nudge: -at */
+            asm("" : "=m"(m.right.x), "=m"(m.right.y), "=m"(m.right.z) : "0"(m.right.x), "1"(m.right.y), "2"(m.right.z), "m"(cam[2]));  /* nudge: right loads after cam's stores */
+            asm("" : "=m"(m.at.x), "=m"(m.at.y), "=m"(m.at.z) : "0"(m.at.x), "1"(m.at.y), "2"(m.at.z), "m"(cam[2]));  /* nudge: at loads after cam's stores */
+            rx = -m.right.x;
+            ry = -m.right.y;
+            rz = -m.right.z;
+            ax = -m.at.x;
+            ay = -m.at.y;
+            az = -m.at.z;
+            vel[1] = vy;
+            MD(float, 112) = vx;
+            MD(float, 120) = vz;
+            m.right.x = rx;
+            m.right.y = ry;
+            m.right.z = rz;
+            m.at.x = ax;
+            m.at.y = ay;
+            m.at.z = az;
+            vel[0] = vx;
+            vel[2] = vz;
+            MD(float, 116) = 0.0f;
+            cam[0] = ax;
+            cam[1] = ay;
+            cam[2] = az;
+        }
+    }
+    {
+        register float qx asm("$f2");  /* nudge: the floor probe's facing x is in f2 */
+
+        q = missile->attach ? actor_target_position(missile->attach) : mpos;
+        prev = missile_floor;
+        qx = q->x;
+        cam[0] = qx;
+        cam[1] = q->y;
+        cam[2] = q->z;
+        missile_floor_prev = prev;
+        fp = fwd;
+        fwd[0] = qx;
+        fwd[1] = q->y;
+        fwd[2] = q->z;
+        ground = collision_floor_height_below(fp, 0, missile_floor_probe);
+    }
     missile_floor = ground;
     missile_floor_step = __builtin_fabsf(missile_floor_prev - ground);
     if (missile_floor_jump < missile_floor_step)
         missile_floor = missile_floor_prev;
     i = missile_bob_count;
     missile_bob_count = i + 1;
-    missile->flags |= 0x2000000;
+    {
+        register int mask asm("$5") = 0x2000000;  /* nudge: the flag mask is in a1 */
+        asm("" : "=r"(mask) : "0"(mask));  /* nudge: the mask is built before the bob constants */
+        missile->flags |= mask;
+    }
     mpos->x = cam[0];
     cam[1] = missile_floor + missile_hover + sin_table[(int)((float)i * 0.20943953f * 2048.0f / 6.2831855f) & 0x7ff] * 0.1f;   /* 0.20943953f: the original loads 0x3e567751 at 0x13c3fc (verified; was 0.20943952f, one bit low) */
     mpos->y = cam[1];
