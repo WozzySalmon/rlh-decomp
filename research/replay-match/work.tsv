@@ -2447,3 +2447,4 @@ r2040	iris_door_build_mesh	src/iris_door_build_mesh.c	15	0	0		(unreached; retry 
 r2041	capture_copy_framebuffer	src/capture_copy_framebuffer.c	83	0	0	yes	(replay-checked; retry from r1911: best.c 83 words, everything to +0x27c right)
 r2042	particle_upload	src/particle_upload.c	2	0	0	yes	(replay-checked; retry from r1895: best.c (its best2.c) 2 words, a second-scheduler tie)
 r2043	npc_remote_input	src/npc_remote_input.c	2	0	0	yes	(replay-checked; retry from r1898: best.c and n03.c, two different 2-word files)
+r2044	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	15	0	0	yes	(replay-checked; retry from r2032: best.c 15 words but with three empty asms in the 3-pass loop; make it legal first)
