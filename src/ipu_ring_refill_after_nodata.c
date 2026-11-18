@@ -1,4 +1,6 @@
-/* ipu_ring_refill_after_nodata 0x162c00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the last-sector xor stays first, an input asm keeps the id constant in place, and a volatile $2 clobber followed by an identity on id puts movz before the two address adds while keeping a3 128 in the call delay slot).
+/* ipu_ring_refill_after_nodata 0x162c00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * the last-sector xor stays first, an input asm keeps the id constant in place, and a volatile $2 clobber followed
+ * by an identity on id puts movz before the two address adds while keeping a3 128 in the call delay slot).
  *
  * The decoder ran out of data (verified: disassembly; roles inferred). Under the ring's semaphore: if the ring is not
  * active, returns 0 (without signalling the semaphore: verified). Else stops channel 4, reads its CHCR and MADR,
@@ -9,16 +11,13 @@
  * channel 4 (when tags were built, CHCR is rebuilt as (CHCR & 0xfffffff) | 0x30000000; either way | 0x100 starts it).
  * Returns 1.
  *
- * The source shapes the original's registers need. The tag index is pinned to s0 and the loop counter to s1 (nudges:
- * the allocator rotates the ring, the tag and the counter by one without them, and with them pinned the ring lands
- * in s2 by itself). The used count, the tag's sum, the last sector's index and the loop's id are named locals, and
+ * The source shapes the original's registers need. The tag index is pinned to s0: with it the ring lands in s2
+ * by itself. The used count, the tag's sum, the last sector's index and the loop's id are named locals, and
  * the statements are in the original's order (the read-sector update first, the tag's sum from the new read sector
- * and the used count), which is what puts the subu before the div and builds the count - 1 in v0. The empty asm
- * after built = 1 keeps the loop's i = 0 below the first tag call, where the original has it (reorg then fills the
- * blez's delay slot with it instead of making the branch likely), and the two pointers are read through a volatile
- * view each pass, which is the original's reloading (loop.c hoists plain reads out of the loop). The tags and buffer
- * pointers are pinned to v1 and v0 inside the loop body (nudges: the original's, and no call separates the read
- * from the call that uses them). */
+ * and the used count), which is what puts the subu before the div and builds the count - 1 in v0. The two pointers
+ * are read through a volatile view each pass, which is the original's reloading (loop.c hoists plain reads out of
+ * the loop). The tags and buffer pointers are pinned to v1 and v0 inside the loop body (nudges: the original's,
+ * and no call separates the read from the call that uses them). */
 #include "ipu.h"
 
 static __inline__ char *ipu_reload_ptr(void *volatile *p)
@@ -33,7 +32,7 @@ static __inline__ char *ipu_reload_ptr(void *volatile *p)
 int ipu_ring_refill_after_nodata(IpuRing *ring)
 {
     int built = 0;
-    register int cond asm("$5");   /* nudge: loop condition in a1 */
+    int cond;
     register int t asm("$3");   /* nudge: the sum before the remainder in its own register */
     int nx;
     unsigned int chcr;
@@ -44,7 +43,7 @@ int ipu_ring_refill_after_nodata(IpuRing *ring)
     int before;
     int new_sectors;
     register int tag asm("$16");   /* nudge: the original keeps the tag index in s0 */
-    register int i asm("$17");     /* nudge: the original keeps the loop counter in s1 */
+    int i;
 
     WaitSema(ring->sema);
     if (!ring->active)
@@ -66,7 +65,6 @@ int ipu_ring_refill_after_nodata(IpuRing *ring)
 
         dma_tag_build(ring->tags + (before << 4), (unsigned int)(ring->buffer + (before << 11)), 3, 128);
         built = 1;
-        __asm__ __volatile__("");   /* nudge: keeps the loop's i = 0 below the tag call, as the original's */
     }
     for (i = 0; (cond = i < new_sectors); ) {
             register char *tags asm("$3");     /* nudge: the original's tag pointer is in v1 here */

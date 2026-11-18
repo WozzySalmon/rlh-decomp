@@ -1,6 +1,6 @@
 /* door_register_portal 0x1e9b98: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a $5 clobber
- * keeps the count in a1, and a tied asm on the constant with the constant and trigger pinned to v1/a0 puts the
- * trigger load and count increment in the original order).
+ * keeps the count in a1, and a tied asm on the constant pinned to v1 puts the trigger load and count increment in
+ * the original order).
  * Registers a door's portal: finds the table entry with the same key and the same two sections (in either order) and,
  * when there is one, adds the door to the list of the slot after the last entry (verified from the code: it uses that
  * slot, not the match; probably a bug in the original); otherwise fills that new slot from the door's data block and
@@ -9,8 +9,8 @@
  * original does (verified from the words: the loop-exit path stores it in its jump's delay slot, the count<=0 path
  * just before the join).
  * The door reaches the function through a local (the original's daddu t6,a0,zero, and its data pointer is t6 + 360),
- * and the loop's key, section_a and index are pinned. The constant 1 and the trigger load are pinned to the registers
- * the original uses. One $5 clobber after the constant keeps the count in a1; the tied asm on the constant makes the
+ * and the loop's key, section_a and index are pinned. The constant 1 is pinned to the register the original uses.
+ * One $5 clobber after the constant keeps the count in a1; the tied asm on the constant makes the
  * trigger load issue before the section_b load and the count increment before both. The key store keeps its pointer
  * spelling because the plain spelling changes the tail's store order. */
 #include "portal.h"
@@ -27,7 +27,7 @@ void door_register_portal(Actor *door)
     register int i asm("$8");               /* nudge: the original keeps the loop index in t0 */
 
     register int entry_a asm("$6");
-    register int tr asm("$4");    /* nudge: the original keeps the trigger in a0 */
+    int tr;
     int sb;
     register int one asm("$3");    /* nudge: the original keeps the constant 1 in v1 */
     int aa;

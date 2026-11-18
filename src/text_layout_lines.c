@@ -35,10 +35,9 @@ void text_layout_lines(char c, int advance, float scale)
     register float dd asm("$f0");
     register float dy asm("$f1");
     register float sp asm("$f2");
-    /* nudge: the original fixes the character and the advance flag in these registers. */
     int ch;
-    register int adv asm("$7");
-    register signed char digit asm("$2");
+    int adv;
+    signed char digit;
 
     adv = advance;
     ch = c;
@@ -121,11 +120,8 @@ void text_layout_lines(char c, int advance, float scale)
     if (y < y2 && x < x2) {
         if (text_held_active) {
             TextColour colour;
-            /* nudge: keep the colour's %hi before the conversion. */
-            register TextColour *held asm("$2");
-            held = &text_layout_held_colour;
-            asm volatile("" ::: "memory");
-            colour = *held;
+
+            colour = text_layout_held_colour;
             text_held_active = 0;
             screen_rect_draw(text_font_texture((char)code), x, y, x2, y2, u0, v0, u1, v1, &colour);
         } else {

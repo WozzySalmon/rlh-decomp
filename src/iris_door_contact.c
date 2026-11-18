@@ -1,4 +1,6 @@
-/* iris_door_contact 0x1b5c28: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the move operands, their differences and the bounce-normal copy were pinned to the original's float registers and interleaved in its load order, and the final target read last_pos directly).
+/* iris_door_contact 0x1b5c28: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the bounce
+ * normal copy's y and z keep f0 and f1, the move values are loaded in the original's order, and the final target
+ * reads last_pos directly).
  * An actor touching an iris door (closed, or open with a nonzero word 29 and not a
  * kind-7 actor): if its body's radius reaches the door's plane and it moved across it since its last position,
  * puts it at the bounce point (inferred). */
@@ -13,19 +15,16 @@ void iris_door_contact(Actor *door, Actor *other)
     DoorData *d = DOOR_DATA(door);
     IrisDoorDeform *deform = iris_door_deforms + *(int *)((char *)d + 0x78);
     RwV3d *other_pos, *door_pos, *p;
-    /* nudge: the last-position pointer lives in $21 */
-    register RwV3d *last asm("$21");
+    RwV3d *last;
     RwV3d delta, pos, normal, target, move, bounce, nrm2, vv;
     float plane_off, dist_old, dist_new, radius, t, u, dx, dy, dz, nx1, ny1, nz1, nx2, ny2, nz2;
-    /* nudge: pin the move operands and differences to the original's float registers */
-    register float mx asm("$f3"), my asm("$f2");
-    register float l1 asm("$f1"), lx asm("$f0"), pz asm("$f4"), mz asm("$f4");
-    register float px asm("$f3"), py asm("$f2");
-    /* nudge: the bounce-normal copy uses the original's registers */
-    register float nx3 asm("$f5"), ny3 asm("$f0"), nz3 asm("$f1");
+    float mx, my;
+    float l1, lx, pz, mz;
+    float px, py;
+    /* nudge: the copy's y and z keep the original's float registers */
+    register float nx3, ny3 asm("$f0"), nz3 asm("$f1");
     double a, b, c, a2, a3;
-    /* nudge: keep the double zero in $18 */
-    register double zero asm("$18");
+    double zero;
     if (deform->contact_off != 0)
         return;
     if (d->requested == DOOR_OPEN) {

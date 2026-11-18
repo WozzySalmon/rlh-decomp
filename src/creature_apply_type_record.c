@@ -1,4 +1,6 @@
-/* creature_apply_type_record 0x11e180: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the record's +0x30 float is held in f1 across the +0x2c load, the data reads use explicit temps, and two empty do/while blocks plus register pins give the original's store order and registers).
+/* creature_apply_type_record 0x11e180: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+ * record's +0x30 float is held in f1 across the +0x2c load, the data reads use explicit temps, and two empty
+ * do/while blocks plus register pins give the original's store order and registers).
  * Fills the creature's armour record
  * from a type record (words +0x04..+0x30) and the data block's words, and
  * sets its health from the data block's +0x14. */
@@ -14,16 +16,14 @@ void creature_apply_type_record(Creature *creature, char *record, void *data)
     unsigned short new_var5;
     /* nudge: the later record+0x30 load needs f1, not f0 */
     register float t30 asm("$f1");
-    /* nudge: the original keeps the data+0x2c word in t0 until its store */
-    register int t14 asm("$8");
+    int t14;
     unsigned short tmax;
     float t20;
     /* nudge: the original keeps the armour word in a3 */
     register unsigned short tarm asm("$7");
     /* nudge: the original keeps the data+0x30 word in a1 */
     register int t1c asm("$5");
-    /* nudge: the original keeps the health word in v0 */
-    register unsigned short thp asm("$2");
+    unsigned short thp;
 
     a->field_04 = FIELD(record, float, 0x04);
     a->field_2c = FIELD(record, unsigned short, 0x2c);

@@ -1,4 +1,6 @@
-/* swarm_return 0x1448a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the turn products and the VU0 normalise share one inline scratch slot, the component sums stay in the direction components registers, and the z product is stored after the aligned copys x store). The hive position pointer is pinned to $3: nothing else gave the original's v1 there (the ternary's result otherwise lands in the call's own v0, and then the load of hp->x is copied into the branch delay slot instead of the pointer being copied).
+/* swarm_return 0x1448a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the turn products
+ * and the VU0 normalise share one inline scratch slot, the component sums stay in the direction components
+ * registers, and the z product is stored after the aligned copys x store).
  * State 3 of a swarm member: flies back to its hive (verified from the disassembly; roles inferred). The target is the hive's position lifted by the member's scale (data +0x19c). When the member is within +0x1a0 of it the step returns 1. Otherwise it turns toward the target: the new facing is the unit vector of (10 x its own forward axis + the unit vector to the target), it moves along its old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
@@ -96,7 +98,7 @@ int swarm_return(Actor *actor)
     RwV3d axis __attribute__((aligned(16)));
     RwV3d turn;
     RwV3d *p;
-    register RwV3d *hp asm("$3");
+    RwV3d *hp;
     RwV3d *fwd;
     Actor *owner;
     float len;

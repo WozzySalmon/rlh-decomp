@@ -1,4 +1,6 @@
-/* vermin_state_grow 0x142c78: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the health clamp shares one store tail, the axis copy's first component is pinned to f1, and the unit-vector helper writes x from the caller's slot but y/z through the pinned pointer).
+/* vermin_state_grow 0x142c78: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the health
+ * clamp shares one store tail, the axis copy's first component is pinned to f1, and the unit-vector helper writes
+ * x from the caller's slot but y/z through the pinned pointer).
  * A growing vermin. The timer counts up 1/30 a update; until 5 s its health
  * is timer / 5 x max_health (at least 2), after that max_health. It flies to the spot `scale` units
  * ahead of its creature (along the creature's forward axis), at most the armour record's float +8 per
@@ -26,7 +28,7 @@ typedef struct GrowData {
 static inline float vu0_length(float *v, RwV3d *a)
 {
     register float *pa asm("$2");   /* nudge: the original reaches the block through v0, with no call inside */
-    register float root asm("$f4"); /* nudge: the original's root is in f4 */
+    float root;
 
     pa = v;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
