@@ -1,4 +1,6 @@
-/* vermin_state_dive 0x143018: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the three matrix rows are copied by one inlined component-wise helper whose x and y are read into temps first (v3_set), and the VU0 length fills the frame's aligned step block through a pin to $2).
+/* vermin_state_dive 0x143018: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the three
+ * matrix rows are copied by one inlined component-wise helper whose x and y are read into temps first (v3_set),
+ * and the VU0 length fills the frame's aligned step block through a pin to $2).
  * A diving vermin. The timer counts down 1/30 a update; while the player
  * (controlled_actor) is in sight the vermin steps `speed` units straight at it and faces along that
  * direction (matrix_from_direction); within 1.5 of it, the speed is zeroed and the timer set to 0.25.
@@ -66,9 +68,9 @@ typedef struct DiveFrame {
 
 void vermin_state_dive(Actor *self)
 {
-    register Actor *actor asm("$16") = self;
+    Actor *actor = self;
     DiveData *d = (DiveData *)ACTOR_DATA(self);
-    register Actor *player asm("$17") = controlled_actor;
+    Actor *player = controlled_actor;
     DiveFrame F;
     RwV3d *p, *tp, *fw;
     float len;
@@ -87,8 +89,6 @@ void vermin_state_dive(Actor *self)
             fw = &actor->forward;
             F.forward.x = fw->x; F.forward.y = fw->y; F.forward.z = fw->z;
         }
-        /* nudge: the copy is written and never read; naming it keeps the block the original writes */
-        __asm__ __volatile__("" : : "m"(F.forward));
         F.delta.x = F.to.x - F.from.x;
         F.delta.y = F.to.y - F.from.y;
         F.delta.z = F.to.z - F.from.z;

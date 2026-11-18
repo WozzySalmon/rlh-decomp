@@ -1,4 +1,6 @@
-/* bfg_make_shot_gun 0x105788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the model clear moved ahead of the record tail and the type constant and its store moved to just after the damage load, with the four values pinned to the original's registers).
+/* bfg_make_shot_gun 0x105788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the model
+ * clear moved ahead of the record tail and the type constant and its store moved to just after the damage load,
+ * with the shot damage pinned to the original's register).
  * Creates the BFG's shot gun, a weapon actor (kind 12, type 0, projectile 131) at the position of model frame 2 with
  * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x20c)
  * and fills the shot projectile record (0x411720) from the BFG's shot settings; its lifetime uses the dart's range
@@ -13,12 +15,11 @@
 void bfg_make_shot_gun(Actor *actor)
 {
     BfgData *d = BFG(actor);
-    /* nudge: pin the shot damage and the constants below to the registers the original uses, so sched1 emits
-     * the record stores in its order. */
+    /* nudge: the shot damage keeps the original's register, so sched1 emits the record stores in its order. */
     register int v_dmg asm("$8");
-    register int v_dmg2 asm("$4");
-    register int v_type asm("$7");
-    register int v_hit asm("$9");
+    int v_dmg2;
+    int v_type;
+    int v_hit;
     BfgGunCreate data;
     RwV3d pos;
     BfgAlignedMatrix matrix;

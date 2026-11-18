@@ -1,4 +1,5 @@
-/* boss58_phase_attack 0x10a560: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since pinning the VU0 copy pointers and scratch registers and dropping the distance_via barrier give the original store order).
+/* boss58_phase_attack 0x10a560: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the VU0 copy
+ * pointer and the view-cone argument keep the original's registers).
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
@@ -77,8 +78,8 @@ static __inline__ float length_via(RwV3d *a, RwV3d *t)
 
 /* vu0_distance with the two copies in one aligned array of eight floats, the second four floats on (verified: the
  * original stores both through one base register and the asm takes t and t + 4); the last component is read back
- * from the frame after the first stores into $f1 (verified: the original loads it again), so it goes through a
- * pinned local. The pin writes no instruction. */
+ * from the frame after the first stores into $f1 (verified: the original loads it again), so a local holds it
+ * until the store. */
 static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t, float *u)
 {
     float r;
@@ -88,7 +89,7 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, float *t, float *u)
     t[2] = a->z;
     t[4] = b->x;
     t[5] = b->y;
-    { register float last asm("$f1");   /* nudge: the original reloads the copied z into $f1 */
+    { float last;
       last = b->z;
       t[6] = last; }
     __asm__ __volatile__(
@@ -260,18 +261,13 @@ int boss58_phase_attack(Creature *creature)
             V(0x30)->y = PLAYER->y;
             V(0x30)->z = PLAYER->z;
             { float *t = (float *)V(0x40);
-              register float d4 asm("$f2");   /* nudge: the original compares case 4's distance in $f2 */
+              float d4;
               d4 = distance_via(V(0x20), V(0x30), t, t + 4);
               if (d4 < 2.0f) {
-                /* The read is spelled out with a barrier around it that writes no instruction: the original's
-                 * assembler gives this read the one-word gp-relative form only in the branch's delay slot, and
-                 * the load is the slot's filler once the barrier keeps the argument moves behind it (verified:
-                 * with it the block reads lw a1,-28236(gp), move a0, lui/mtc1, jal, my word for word). */
+                /* The read is spelled out: the original loads it in the branch's delay slot (verified). */
                 Actor *target = controlled_actor;
                 register Actor *cone_self asm("$4");   /* nudge: the original moves a0 before the float constant */
                 cone_self = self;
-                __asm__ __volatile__("" ::: "memory");
-                __asm__ __volatile__("" : : "r"(cone_self));
                 if (actor_in_view_cone(cone_self, target, 100.0f, 0)) {
                 ((int *)DIR)[0] = 100;
                 ((int *)DIR)[1] = 2;

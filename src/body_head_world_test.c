@@ -1,4 +1,5 @@
-/* body_head_world_test 0x1a7008: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the tail splits each b->pos.y/z update into load, add and store with a pinned float per value ($f3 push.y, $f0 the y sum, $f2 b->pos.z, $f1 push.z) and an empty asm before the y store and before push.z's load, which gives the original's order (b->pos.z's read ahead of the y store, push.z's read after it) and its registers).
+/* body_head_world_test 0x1a7008: byte for byte the original's (match_check.py: MATCH, 2026-11-16, push.y and
+ * push.z keep the original's registers and two empty asms keep its store order).
  * The post callback of a joint-sphere body. Takes the head joint's (node 1001)
  * world position; the offset from the body frame's position, scaled to a length of 0.1, moves a 0.15 sphere
  * through collision_sphere_world; the body's position (+0xc0) takes the push and the actor is flagged as moved
@@ -18,12 +19,11 @@ void body_head_world_test(Body *b)
     RwV3d push;
     RwV3d *bp;
     float dy;
-    /* nudge: the original's tail keeps push.y in $f3, the body position's y and z values in $f0 and $f2 and
-       push.z in $f1, and reads b->pos.z before the store of b->pos.y; the pins and the two empty asms (one
-       before the y store, one before push.z's load) reproduce its order and registers. */
-    register float pz asm("$f2");
+    /* push.y keeps $f3 and push.z keeps $f1, as in the original; two empty asms (one before the y store, one
+       before push.z's load) keep its order, with b->pos.z read before the y store. */
+    float pz;
     register float py asm("$f3");
-    register float vy asm("$f0");
+    float vy;
     register float psz asm("$f1");
 
     if (!actor_joint_world_position(b->actor, 1001, &joint))

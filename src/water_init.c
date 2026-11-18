@@ -63,7 +63,7 @@ void water_init(Actor *actor)
     int diff;
     int type;
     int slot;
-    register int t2 asm("$8");  /* nudge: the second w->type read is the original's t0 */
+    int t2;
     RwV3d *pos;
     int gi;
     int mask;

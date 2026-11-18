@@ -1,4 +1,8 @@
-/* beam_create 0x1c56d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an identity asm tie on the end-field base with the beam base as an input holds the end address add until after the start address add). Takes the next slot of the 32-beam ring and sets a beam from `start` to `end`: widths, a life of seconds x 30 + 0.5 updates, the 0xAARRGGBB colour as floats (kept twice), the texture row (clamped to 0 or 1) and a per-update alpha change of fade / 30; returns the slot. */
+/* beam_create 0x1c56d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an identity asm tie on
+ * the end-field base with the beam base as an input holds the end address add until after the start address add).
+ * Takes the next slot of the 32-beam ring and sets a beam from `start` to `end`: widths, a life of seconds x 30 +
+ * 0.5 updates, the 0xAARRGGBB colour as floats (kept twice), the texture row (clamped to 0 or 1) and a per-update
+ * alpha change of fade / 30; returns the slot. */
 #include "fx.h"
 #include "bitmap.h"
 
@@ -13,8 +17,8 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
     int wide;
     int life;
     register float sx asm("$f0");
-    register float c0 asm("$f4");
-    register float c1 asm("$f5");
+    float c0;
+    float c1;
     int off;
     RwV3d *sp;
     char *end_base;
