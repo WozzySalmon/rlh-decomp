@@ -1,10 +1,8 @@
-/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 285 words differ, ours 566 words, original 563;
- * every block's shape is now the original's from the start (the same prologue save set, the scope-start block's
- * two bases and the velocity vector's own base, both aim arms' copy-in stores and the if/else that loads x inside
- * each arm, the sin/pad/clamp block with 30.0 and 0.033333335 built once and both deltas before the first clamp,
- * and the shared scope_view.ready store); what is left is register choice and a few instruction orders (the
- * prologue copies' interleave, the negation and shot blocks' store order), 3 words over the original's length
- * because scope_forward's own base costs 2 words where the original reads it off scope_view's base).
+/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 211 words differ, ours 563 words, original 563;
+ * every block's shape is now the original's (the prologue save set, the scope-start and velocity bases, both aim
+ * arms' copy-in stores, the sin/pad/clamp block, the shared ready store, and the forward vector stored through
+ * scope_view.forward off the record's base); left is register choice and a few instruction orders (the prologue
+ * copies' interleave, the negation and shot blocks' store order) and the ready store's rebuilt address).
  * the scoped weapon's view (inferred): the first call starts the scope view (saves the camera, aims it along the
  * player's target or the weapon's facing), every call turns the view by the stick or buttons, zooms it with
  * buttons 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the scope readout block
@@ -224,9 +222,9 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
     SCOPE_FLOAT(0x04) = pos->y;
     SCOPE_FLOAT(0x08) = pos->z;
     camera_forward_vector(&dir, &game_camera);
-    scope_forward[0] = dir.x;
-    scope_forward[1] = dir.y;
-    scope_forward[2] = dir.z;
+    scope_view.forward.x = dir.x;
+    scope_view.forward.y = dir.y;
+    scope_view.forward.z = dir.z;
     camera_right_vector(&dir, &game_camera);
     SCOPE_FLOAT(0x20) = dir.x;
     SCOPE_FLOAT(0x24) = dir.y;

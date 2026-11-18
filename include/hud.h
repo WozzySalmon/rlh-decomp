@@ -97,7 +97,9 @@ void hud_scope_alt_models_draw(void);   /* 0x1714a0 */
 extern void *scope_alt_shaft AT(0x40fe20);   /* the alternate scope's "HUDshaft" atomic (hud_scope_alt_models_draw; verified store) */
 /* The scope view's readouts (the block at 0x2b8980, which also holds scope_forward at +0x10; offsets verified from the HUD draws, roles inferred). */
 typedef struct ScopeView {
-    char unknown_00[0x50];
+    char unknown_00[0x10];
+    RwV3d forward;               /* +0x10 the scope's forward unit vector (player.h's scope_forward, 0x2b8990; verified: player_fire_shot reads it off scope_view's base) */
+    char unknown_1c[0x34];
     float range;                 /* +0x50 the distance to the target, metres: shown as "%6.2fm" below 1000, else "999.99m" */
     struct Actor *target;        /* +0x54 the actor in the sights; 0 none */
     char unknown_58[0x04];
