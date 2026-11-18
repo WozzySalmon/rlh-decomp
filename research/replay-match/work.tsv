@@ -2395,3 +2395,4 @@ r1988	sound_play_descriptor	src/sound_play_descriptor.c	182	0	0	yes	(replay-chec
 r1989	sound_update	src/sound_update.c	298	0	0	yes	(replay-checked; retry from r1557: best.c 298 words, 284 by the free compare)
 r1990	impact_sparks	src/impact_sparks.c	318	0	0	yes	(replay-checked; retry from r1571: best.c 318 words, has a dead local for the stack slot)
 r1991	sound_track_frame	src/sound_track_frame.c	280	0	0	yes	(replay-checked; retry from r1566: best.c 280 words, 5 short)
+r1992	vermin_explode	src/vermin_explode.c	99	0	0	yes	(replay-checked; retry from r1494: best.c (its vermin_explode.c.best) 99 words, length right)
