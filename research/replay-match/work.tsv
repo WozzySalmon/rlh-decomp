@@ -2536,3 +2536,4 @@ r2126	ingame_menu_text_init	src/ingame_menu_text_init.c	240	0	0		(unreached; src
 r2127	sound_play_descriptor	src/sound_play_descriptor.c	81	0	0	yes	(replay-checked; retry from r2118: best.c 81 words, length right)
 r2128	sound_update	src/sound_update.c	275	0	0	yes	(replay-checked; retry from r1989: best.c 275 words by the free compare, length right; block order first)
 r2129	bfg_make_missile_gun	src/bfg_make_missile_gun.c	3	0	0		(unreached; src at 3 words: a first-scheduler order of three stores; the gdb scheduler-key lever is new since r2039)
+r2130	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	2	0	0	yes	(replay-checked; retry from r2067: best.c 2 words, the record_offset/count store order; the pointer-typed lvalue alias lever of r2122 is new)
