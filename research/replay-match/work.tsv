@@ -2321,3 +2321,4 @@ r1914	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.
 r1915	flash_quad_draw	src/flash_quad_draw.c	25	0	0	yes	(replay-checked; retry from r1904: best.c 25 words, early tint loads in blocks 1,2,4,5)
 r1916	npc_choose_step_aside	src/npc_choose_step_aside.c	55	0	0	yes	(replay-checked; retry from r1789: novol.c 55 words; its 48-word best used volatile stores)
 r1917	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r1903: best.c 18 words)
+r1918	matrix_multiply	src/matrix_multiply.c	418	0	0	yes	(replay-checked; retry from r1081: candE.c 410 words, scheduling in both bodies)
