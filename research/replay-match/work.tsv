@@ -2437,3 +2437,4 @@ r2030	fx_quads_update	src/fx_quads_update.c	82	0	0	yes	(replay-checked; retry fr
 r2031	shield_flash_animate	src/shield_flash_animate.c	33	0	0	yes	(replay-checked; retry from r2020: best.c 33 words of 101)
 r2032	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	17	0	0	yes	(replay-checked; retry from r1891: best.c 17 words, first at +0xc0)
 r2033	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r1873: src at 14 words of 134)
+r2034	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	7	0	0	yes	(replay-checked; retry from r1893: best.c 7 words of 160)
