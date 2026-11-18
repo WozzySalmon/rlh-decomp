@@ -2207,3 +2207,4 @@ r1800	fx_quads_update	src/fx_quads_update.c	150	0	0		(retry from r1791: best.c (
 r1801	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	21	0	0		(unreached; retry from r1785: 21 words in src, thirty-second round)
 r1802	collision_box_walls	src/collision_box_walls.c	6	0	0		(retry from r1776: best.c (6 words), thirty-third round)
 r1803	camera_free_look	src/camera_free_look.c	64	0	0		(retry from r1792: best.c (64 words), thirty-second round)
+r1804	overlay_node_instance	src/overlay_node_instance.c	221	0	0		(retry from r1483: 221 words in src (177 at best in old rounds, file not kept), thirty-first round)
