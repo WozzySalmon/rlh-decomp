@@ -1,4 +1,4 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 188 words differ, ours 374 words, original 374; the mode-0 pos-z store and reload order, the colour-fade byte-load schedule, the spin b-matrix constant schedule and the c-to-actor copy interleaving still differ).
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 374 words, original 374; the mode-0 pos store and reload order, the colour-fade byte-load schedule, the spin b-matrix zero/flag schedule and the final row-copy interleaving still differ).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
@@ -45,23 +45,33 @@ void special_fx_update(Actor *actor)
         u = &actor->up;
         f = &actor->forward;
         p = &a.pos;
-        p->x = -a.at.x;
-        r->x = p->x;
-        p->y = -a.at.y;
-        r->y = p->y;
-        /* nudge: keep the pos-z store/reload order the original has */
-        asm("" : "=m"(p->z) : "0"(p->z), "r"(r));
-        p->z = -a.at.z;
-        r->z = p->z;
+        {
+            /* nudge: pin ny and nz to the original's f2/f0 */
+            float nx = -a.at.x;
+            register float ny asm("$f2") = -a.at.y;
+            register float nz asm("$f0") = -a.at.z;
+            r->y = ny;
+            p->x = nx;
+            p->z = nz;
+            p->y = ny;
+            r->x = nx;
+            r->z = p->z;
+        }
         u->x = a.up.x;
         u->y = a.up.y;
         u->z = a.up.z;
-        p->x = -a.right.x;
-        f->x = p->x;
-        p->y = -a.right.y;
-        f->y = p->y;
-        p->z = -a.right.z;
-        f->z = p->z;
+        {
+            /* nudge: pin the second vector's z to f0 */
+            float nx = -a.right.x;
+            float ny = -a.right.y;
+            register float nz asm("$f0") = -a.right.z;
+            f->x = nx;
+            p->x = nx;
+            p->z = nz;
+            p->y = ny;
+            f->y = ny;
+            f->z = p->z;
+        }
         break;
     }
     case 1: {
@@ -93,13 +103,17 @@ void special_fx_update(Actor *actor)
             if (d->age <= d->duration)
                 s = d->age / d->duration;
             t = 1.0f - s;
+            /* nudge: raise the fade s also, so the sub and the byte conversions interleave */
+            asm("" : "=f"(s) : "0"(s));
+            /* nudge: raise the priority of the fade t subtraction */
+            asm("" : "=f"(t) : "0"(t));
             c15 = cc[15];
             c11 = cc[11];
             c13 = cc[13];
-            c14 = cc[14];
+            c8 = cc[8];
             c10 = cc[10];
             c12 = cc[12];
-            c8 = cc[8];
+            c14 = cc[14];
             c9 = cc[9];
             a = (int)(t * (float)c11 + s * (float)c15);
             r = (int)(t * (float)c8 + s * (float)c12);
@@ -117,9 +131,10 @@ void special_fx_update(Actor *actor)
             r = &actor->right;
             frame_copy_matrix(&a, r);
             pos = a.pos;
-            a.pos.x = 0.0f;
-            a.pos.y = 0.0f;
-            a.pos.z = 0.0f;
+            /* nudge: integer zero stores are the original's a.pos zeroing */
+            *(int *)&a.pos.x = 0;
+            *(int *)&a.pos.y = 0;
+            *(int *)&a.pos.z = 0;
             RwMatrixUpdate(&a);
             {
                 /* nudge: f2/f0 are the constant registers in this block */
@@ -129,19 +144,19 @@ void special_fx_update(Actor *actor)
                 /* nudge: materialise the constants here, not across the calls */
                 asm("" : "=f"(one) : "0"(one));
                 asm("" : "=f"(zinit) : "0"(zinit));
-                b.pos.x = zinit;
-                b.pos.y = zinit;
-                b.pos.z = zinit;
+                b.at.z = one;
                 b.up.y = one;
                 b.right.x = one;
+                b.pos.y = zinit;
+                b.pos.x = zinit;
                 b.up.x = zinit;
-                b.flags |= 0x20003;
                 b.right.z = zinit;
-                b.at.z = one;
                 b.right.y = zinit;
                 b.at.y = zinit;
                 b.at.x = zinit;
                 b.up.z = zinit;
+                b.pos.z = zinit;
+                b.flags |= 0x20003;
             }
             zero = 0.0f;
             if (spin[0] != zero) {
@@ -159,31 +174,37 @@ void special_fx_update(Actor *actor)
             RwMatrixMultiply(&c, &a, &b);
             c.pos = pos;
             RwMatrixUpdate(&c);
-            /* nudge: the original copies actor->right through f1/f3/f0 */
+            /* the original copies actor->right in this register-free shape */
             {
-                register float rx asm("$f1") = c.right.x;
-                register float ry asm("$f3") = c.right.y;
-                register float rz asm("$f0") = c.right.z;
+                float rx;
+                float ry;
+                float rz;
+                rx = c.right.x;
+                ry = c.right.y;
+                rz = c.right.z;
                 r->x = rx;
                 r->y = ry;
                 r->z = rz;
             }
             u = &actor->up;
-            /* nudge: the original copies actor->up through f2/f1/f0 */
+            /* nudge: the original's up.y copy uses f1 */
             {
-                register float ux asm("$f2") = c.up.x;
-                register float uy asm("$f1") = c.up.y;
-                register float uz asm("$f0") = c.up.z;
+                float ux;
+                register float uy asm("$f1");
+                float uz;
+                ux = c.up.x;
+                uy = c.up.y;
+                uz = c.up.z;
                 u->x = ux;
                 u->y = uy;
                 u->z = uz;
             }
             f = &actor->forward;
-            /* nudge: the original copies actor->forward through f1/f2/f0 */
+            /* nudge: the original's forward x/y copies use f1/f2 */
             {
                 register float fx asm("$f1");
                 register float fy asm("$f2");
-                register float fz asm("$f0");
+                float fz;
                 fx = c.at.x;
                 fy = c.at.y;
                 fz = c.at.z;
@@ -192,11 +213,11 @@ void special_fx_update(Actor *actor)
                 f->y = fy;
             }
             p = &actor->pos;
-            /* nudge: the original copies actor->pos through f1/f2/f0 */
+            /* nudge: the original's pos.y copy uses f2 */
             {
-                register float px asm("$f1");
+                float px;
                 register float py asm("$f2");
-                register float pz asm("$f0");
+                float pz;
                 px = c.pos.x;
                 py = c.pos.y;
                 pz = c.pos.z;
