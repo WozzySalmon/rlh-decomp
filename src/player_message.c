@@ -19,7 +19,7 @@
 
 
 /* The data block (+0x168 on) is reached through its own pointer, as the original does (it keeps p + 0x168 in a register); this also gives the frame the original's layout, which the shell ejection's stack copy sees. */
-#define PF(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
+#define PF(field) (DATA_OWNER(Player, base)->field)
 
 #define d ((int *)data)
 #define f ((float *)data)
