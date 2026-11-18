@@ -1,7 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 226 words differ, ours 553 words, original 553; the
- * two float quads (both packs and their loads), the draw-state mask registers and the mode read now match; left,
- * the call's delay-slot pair, the matrix pushes' cursor pair (ours a0 where the original has v1), the draw-table
- * arms' table address and the tail pushes' cursor/constant registers).
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 225 words differ, ours 553 words, original 553; the call's delay-slot pair, the head constants' copy order, the matrix pushes' cursor pair (ours a0 where the original has v1), the mode tag's constant register, the draw-table arms' table address and the tail pushes' cursor/constant registers).
  * Material callback slot 5 of the effects material node: builds the VU1 packet of one effects-material object (verified from the words, roles inferred). Like fx_pipeline_node_render without the skin: a 20-quad packet (cnt tag; header quad; the colour quad, the material's four colour bytes as floats; three rows of the camera-relative matrix: the atomic's world matrix, its three axes normalised, times the transposed 3x3 of the camera's, with the material's first word and fx_matrix_word in the spare slots), then the draw state (alpha flag, GS quad with the instance's draw type, colour, vector and scale, the clipper-dependent mode quads, one of three tails by the instance's word at +0x40), the reference to the mesh's texture data when it changed, and closes the packet and counts a use of the buffer. Returns 1.
  * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1
  * does); the packet's two float quads are packed with mfc1 / pexew / ppacw asm, which this cc1 has no pattern for and
@@ -10,7 +7,8 @@
  * The empty asm blocks are compiler barriers and write no instruction: the one before the dma-open call keeps cc1
  * from hoisting the second argument's `li` above the prologue's register saves (the original has him in the jal's
  * delay slot); the ones between the draw-table pushes keep cc1 from cross-jumping the two arms' first pushes into
- * one shared copy (the original has one push per arm). */
+ * one shared copy (the original has one push per arm). The mode byte is read into a v0-pinned local so the mask
+ * into a2 comes from v0, as in the original's lbu/andi pair. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -181,7 +179,8 @@ int fx_mat_bridge(void *instance_arg)
                          : "$f5", "$f6");
         *((u128 *)dma_cursor)++ = word;
     }
-    mode = instance->draw_flags & 7;
+    { register unsigned char df asm("$2");   /* nudge: byte in v0, mask into a2 */
+      df = instance->draw_flags; mode = df & 7; }
     PUSH_HI(0x6c0303fd01000404ULL);
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
