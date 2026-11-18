@@ -35,7 +35,7 @@ void anim_upper_bind(AnimState *anim)
      * a pointer, so rec->upper is loaded again after it. */
     if (rec->upper) {
         live = rec->live;
-        *(Hierarchy **)((char *)rec->upper + 0x50) = live;
+        *(Hierarchy **)((char *)rec->upper + (int)&((Hierarchy *)0)->parent) = live;
         matrices = live->matrices;
         node_info = live->node_info;
         upper = rec->upper;

@@ -49,10 +49,10 @@ void boss58_fire(Creature *creature)
     register float fwd_x asm("$f1");
     /* each arm loads forward.x itself: that is the original's `beql` with the else arm's load in its delay slot */
     if (creature->attach) {
-        p = (RwV3d *)((char *)path_point_position(creature->attach) + 32);
+        p = &((RwMatrix *)path_point_position(creature->attach))->at;
         fwd_x = p->x;
     } else {
-        p = (RwV3d *)((char *)creature + 0x80);
+        p = &((Actor *)creature)->forward;
         fwd_x = p->x;
     }
     forward.x = fwd_x;
@@ -70,7 +70,7 @@ void boss58_fire(Creature *creature)
         back.z = nz; back.x = nx;
     } else {
         float nx, nz;
-        p = (RwV3d *)((char *)creature + 0x60);
+        p = &creature->back_axis;
         nx = -p->x; nz = -p->z; ny = -p->y;
         back.x = nx; back.z = nz;
     }

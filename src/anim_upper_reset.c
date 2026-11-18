@@ -28,7 +28,7 @@ void anim_upper_reset(AnimState *anim)
      * the store, and the store stays above the loads). */
     if (rec->upper) {
         base = rec->base;
-        *(Hierarchy **)((char *)rec->upper + 0x50) = base;
+        *(Hierarchy **)((char *)rec->upper + (int)&((Hierarchy *)0)->parent) = base;
         matrices = base->matrices;
         node_info = base->node_info;
         upper = rec->upper;

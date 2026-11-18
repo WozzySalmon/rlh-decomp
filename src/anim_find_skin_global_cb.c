@@ -5,7 +5,7 @@
 
 void *anim_find_skin_global_cb(void *atomic, void *data)
 {
-    void *skin = RpSkinGeometryGetSkin(*(void **)((char *)atomic + 0x18));
+    void *skin = RpSkinGeometryGetSkin(((RpAtomic *)atomic)->geometry);
 
     anim_bind_instance = skin;
     return skin ? 0 : atomic;

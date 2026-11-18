@@ -38,7 +38,7 @@ void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float
             local.width = info.width;
             local.height = info.height;
         } else {
-            RwRaster *raster = *(RwRaster **)((char *)game_view + 0x60);
+            RwRaster *raster = ((RwCamera *)game_view)->raster;
 
             local.width = raster->width;
             local.height = raster->height;

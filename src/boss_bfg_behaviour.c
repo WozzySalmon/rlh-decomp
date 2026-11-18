@@ -30,7 +30,7 @@ int boss_bfg_behaviour(Creature *creature, int stage)
         *(float *)((char *)creature + 0x2ac) = 0.03f;
     }
     if (stage != boss57_last_stage) {
-        *(int *)(data + 0xf0) = 0;
+        *(int *)((char *)data + (int)&((Creature *)0)->boss_phase - 0x168) = 0;
         boss57_last_stage = stage;
     }
     switch (stage) {

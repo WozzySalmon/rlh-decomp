@@ -31,7 +31,7 @@ void boss57_arm(Creature *creature)
     extra[14] = 1.0f;
     extra[15] = 1.0f;
     pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
+    at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
     gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
     /* The 4-byte memcpy, not `boss57_weapon = gun`: with a plain assignment
      * sched1 sinks the global store below the owner store and the epilogue

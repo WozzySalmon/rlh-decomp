@@ -490,10 +490,12 @@ void creature_update(Actor *actor)
                 creature_attach_weapon(c, c->held_item, c->type != 0x1f ? 0x433 : 0x3fc);
                 if (actor_is_weapon(c->held_item)) {
                     char *data = (char *)c->held_item + 0x168;
-                    *(int *)(data + 0x2c) = (int)((float)*(int *)(data + 0x2c) * c->gun_damage_scale
+#define GUN_FIELD(name) (*(int *)((char *)data + (int)&((Weapon *)0)->name - 0x168))
+                    GUN_FIELD(damage) = (int)((float)GUN_FIELD(damage) * c->gun_damage_scale
                                                       * creature_damage_factor(c->template_model) + 0.5f);
-                    *(int *)(data + 0x5c) = (int)((float)*(int *)(data + 0x5c) * c->gun_damage_scale
+                    GUN_FIELD(alt_damage) = (int)((float)GUN_FIELD(alt_damage) * c->gun_damage_scale
                                                       * creature_damage_factor(c->template_model) + 0.5f);
+#undef GUN_FIELD
                 }
                 c->prev_state = CREATURE_STATE_IDLE;
             }

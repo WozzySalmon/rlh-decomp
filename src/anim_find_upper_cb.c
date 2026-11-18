@@ -6,7 +6,7 @@
 
 void *anim_find_upper_cb(void *atomic, void **out)
 {
-    if (RpSkinGeometryGetSkin(*(void **)((char *)atomic + 0x18))) {
+    if (RpSkinGeometryGetSkin(((RpAtomic *)atomic)->geometry)) {
         *out = atomic;
         return 0;
     }

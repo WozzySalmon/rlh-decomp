@@ -19,10 +19,11 @@
 #include "path.h"
 #include "water.h"
 
-#define QFIELD(query, off) (*(int *)((char *)(query) + (off)))
-
 int actor_segment_test(SegmentQuery *query)
 {
+    /* The four filter words are SegmentQuery.kind_type_tests; the byte-pointer form keeps their
+     * original base and instruction order. */
+#define Q_FIELD(name) (*(int *)((char *)q + (int)&((SegmentQuery *)0)->name))
     /* nudge: keep the second actor copy in $4 as the original has it */
     SegmentQuery *q;
     Actor *a;
@@ -41,13 +42,13 @@ int actor_segment_test(SegmentQuery *query)
         return 0;
     if ((q->mode & 2) && a->body != 0 && ((Body *)a->body)->wall_kind < 0)
         return 0;
-    if (QFIELD(q, 0x30) != 0 && b->kind != QFIELD(q, 0x30))
+    if (Q_FIELD(kind_type_tests[0]) != 0 && b->kind != Q_FIELD(kind_type_tests[0]))
         return 0;
-    if (QFIELD(q, 0x34) != 0 && b->kind == QFIELD(q, 0x34))
+    if (Q_FIELD(kind_type_tests[4]) != 0 && b->kind == Q_FIELD(kind_type_tests[4]))
         return 0;
-    if (QFIELD(q, 0x38) != 0 && b->type != QFIELD(q, 0x38))
+    if (Q_FIELD(kind_type_tests[8]) != 0 && b->type != Q_FIELD(kind_type_tests[8]))
         return 0;
-    if (QFIELD(q, 0x3c) != 0 && b->type == QFIELD(q, 0x3c))
+    if (Q_FIELD(kind_type_tests[12]) != 0 && b->type == Q_FIELD(kind_type_tests[12]))
         return 0;
     if (q->categories != 0 && !(b->class_flags & q->categories))
         return 0;
@@ -246,3 +247,5 @@ int actor_segment_test(SegmentQuery *query)
         return (int)q->current;
     }
 }
+
+#undef Q_FIELD

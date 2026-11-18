@@ -5,6 +5,7 @@
  * the prototype in trigger.h has five, so the file reads t1 itself (the brief's rule for a register the caller
  * left). */
 #include "trigger.h"
+#include "script.h"
 
 void actions_mention_line(void *actions, int count, Actor *sender, int message, int data)
 {
@@ -16,9 +17,9 @@ void actions_mention_line(void *actions, int count, Actor *sender, int message, 
     line = (int *)data;
     action = (int *)actions;
     while (count--) {
-        if (!(action[1] & 0x20)) {
+        if (!(((ScriptAction *)action)->mask & 0x20)) {
             args = action + 1;
-            switch ((unsigned int)action[0]) {
+            switch ((unsigned int)((ScriptAction *)action)->id) {
             case 0x48:
                 if (args[3] == *line)
                     *reply = 1;
@@ -45,6 +46,6 @@ void actions_mention_line(void *actions, int count, Actor *sender, int message, 
                 break;
             }
         }
-        action = (int *)((char *)action + 0x84);
+        action = (int *)((char *)action + sizeof(ScriptAction));
     }
 }

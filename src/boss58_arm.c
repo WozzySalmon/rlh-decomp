@@ -32,7 +32,7 @@ void boss58_arm(Creature *creature)
     gun_data.fire_setting = 123;
     gun_data.damage = 75;
     pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
+    at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
     gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
     memcpy(&boss58_weapon, &gun, sizeof(gun));
     gun->owner = (Actor *)creature;

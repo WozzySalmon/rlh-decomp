@@ -21,7 +21,7 @@ int actor_play_sound(int sound, Actor *actor, int a2, float f12, float f13, int 
     if (sound == 0 || sound_track_count >= 50)
         return 0;
     r = sound_records;
-    for (i = 0; i < sound_record_count; i++, r = (SoundRecord *)((char *)r + 0x3c)) {
+    for (i = 0; i < sound_record_count; i++, r++) {
         if (r->id != sound || r->track == 0)
             continue;
         t = &sound_tracks[sound_track_count++];

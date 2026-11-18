@@ -34,7 +34,7 @@ void anim_crossfade_bind(AnimState *anim)
              * own block and reads both of the parent's arrays before the index. */
             if (rec->upper) {
                 live = rec->live;
-                *(Hierarchy **)((char *)rec->upper + 0x50) = live;
+                *(Hierarchy **)((char *)rec->upper + (int)&((Hierarchy *)0)->parent) = live;
                 matrices = live->matrices;
                 node_info = live->node_info;
                 upper = rec->upper;

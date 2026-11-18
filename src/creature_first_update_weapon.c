@@ -9,8 +9,6 @@
 #include "actor_kind.h"
 #include "system.h"
 
-#define D(type, off) (*(type *)(data + (off)))
-
 void creature_first_update_weapon(Actor *actor)
 {
     Creature *creature = (Creature *)actor;
@@ -37,15 +35,15 @@ void creature_first_update_weapon(Actor *actor)
         gun_data.word_48 = 1;
         gun_data.fire_setting = 0x77;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
+        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         /* nudge: the tied asm copies the new actor's pointer and emits no instruction. It makes the load of its type
          * wait one cycle behind the asm, so the scheduler issues the lui of creature_update first, as the original
          * does; plain C always put the load first (lw, lui, addiu). */
         asm("" : "=r"(held) : "0"(gun));
         actor->update = creature_update;
-        D(int, 0x6c) = held->type;
-        D(int, 0x74) = (int)held;
+        *(int *)((char *)data + (int)&((Creature *)0)->weapon_type - 0x168) = held->type;
+        *(int *)((char *)data + (int)&((Creature *)0)->weapon - 0x168) = (int)held;
     }
     creature_update(actor);
 }

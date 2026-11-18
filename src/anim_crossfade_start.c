@@ -35,7 +35,7 @@ void anim_crossfade_start(AnimState *anim)
              * for the two stores after it (verified: the words). */
             if (rec->upper) {
                 live = rec->live;
-                *(Hierarchy **)((char *)rec->upper + 0x50) = live;
+                *(Hierarchy **)((char *)rec->upper + (int)&((Hierarchy *)0)->parent) = live;
                 matrices = live->matrices;
                 node_info = live->node_info;
                 upper = rec->upper;

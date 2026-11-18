@@ -71,7 +71,7 @@ void actor_spawn_gib_burst(float scale, Actor *a, RwV3d *position, int count)
             ModelHoldRecord *rec = &model_hold_records[a->model];
 
             if (rec->joint_is_world == 0) {
-                RwV3d *local = (RwV3d *)((char *)bone + 0x40);
+                RwV3d *local = &((RwFrame *)bone)->modelling.pos;
                 RwMatrix *m = &rec->hold;
                 RwMatrix *w;
                 float x = local->x, y = local->y, zz = local->z;

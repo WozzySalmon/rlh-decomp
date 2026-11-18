@@ -6,8 +6,6 @@
 #include "creature.h"
 #include "actor_kind.h"
 
-#define D(type, off) (*(type *)(data + (off)))
-
 void creature_gun_shoot(Actor *actor)
 {
     Creature *creature = (Creature *)actor;
@@ -34,12 +32,12 @@ void creature_gun_shoot(Actor *actor)
         gun_data.fire_setting = 120;
         gun_data.word_a0 = 315;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
+        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
-        D(int, 0x74) = (int)gun;                  /* creature->weapon */
-        ACTOR_FIELD(gun, int, 0xa0) = (int)actor;  /* gun->owner */
+        *(int *)((char *)data + (int)&((Creature *)0)->weapon - 0x168) = (int)gun;                  /* creature->weapon */
+        *(int *)((char *)gun + (int)&((Actor *)0)->owner) = (int)actor;  /* gun->owner */
         actor->update = creature_update;
-        D(int, 0x6c) = ((Actor *)D(int, 0x74))->type;   /* creature->weapon_type */
+        *(int *)((char *)data + (int)&((Creature *)0)->weapon_type - 0x168) = ((Actor *)*(int *)((char *)data + (int)&((Creature *)0)->weapon - 0x168))->type;   /* creature->weapon_type */
     }
     creature_update(actor);
 }
