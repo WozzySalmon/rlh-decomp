@@ -1,4 +1,4 @@
-/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 514 words, original 515; block order and most registers in the missile-facing and floor-probe sections fixed; register choice and store order remain).
+/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 210 words differ, ours 514 words, original 515; the first camera-save block's address and owner-velocity order, the first floor probe's saved pointer, and the later register choice and store order still differ).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
  * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
@@ -40,23 +40,23 @@ int player_scope_camera(float fov, int zoom, int buttons)
 {
     Actor *missile = (Actor *)zoom;
     register char *md asm("$20") = ACTOR_DATA(missile);   /* nudge: its data block stays in $20 */
-    register RwV3d *mpos asm("$19");   /* nudge: the original holds the missile's position pointer in $19 */
-    register RwV3d *fp asm("$21");     /* nudge: and the local at sp+144 in $21 */
+    RwV3d *mpos;
+    RwV3d *fp;
     float qy;
-    register int btns asm("$22") = buttons;               /* nudge: the buttons stay in $22 */
+    int btns = buttons;
     float eye[4];
     float look[4];
     float probe[4];
     RwMatrix m;
-    register RwMatrix *pm asm("$16");  /* nudge: the original keeps &m in s0 */
+    RwMatrix *pm;
     float vel[4];
     float cam[4];
     float fwd[4];
     RwV3d *q;
     float yaw_in, pitch_in, turn, f, ground;
-    register float prev asm("$f3");  /* nudge: the old floor height stays in f3 */
+    float prev;
     register float speed asm("$f4");   /* nudge: the original keeps the turn speed in f4 */
-    register float speed2 asm("$f6");  /* nudge: it compares the same value through f6 */
+    float speed2;
     float p0, p1, p2, pf;
     int i;
 
@@ -77,6 +77,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         missile_turn = 0.0f;
         missile_flag_78c = 0;
         camera_eye_position((RwV3d *)eye, &game_camera);
+        asm volatile("" ::: "memory");  /* nudge: keep the saved-eye stores in order */
         scope_saved_eye.x = eye[0];
         scope_saved_eye.y = eye[1];
         scope_saved_eye.z = eye[2];
@@ -173,7 +174,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         asm("" : "=m"(cam[2]) : "0"(cam[2]));
     }
     {
-        register float vx asm("$f8"), vy asm("$f3"), vz asm("$f7");  /* nudge: the scaled velocity's registers */
+        float vx, vy, vz;
         vy = f * cam[1];
         vx = f * cam[0];
         vz = f * cam[2];
@@ -206,7 +207,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         }
     }
     {
-        register float qx asm("$f2");  /* nudge: the floor probe's facing x is in f2 */
+        float qx;
 
         q = missile->attach ? actor_target_position(missile->attach) : mpos;
         prev = missile_floor;
