@@ -2421,3 +2421,4 @@ r2014	body_resolve_contact	src/body_resolve_contact.c	1011	0	0	yes	(replay-check
 r2015	emitter_spawn	src/emitter_spawn.c	515	0	0	yes	(replay-checked; retry from r2004: best.c 515 words)
 r2016	fx_quads_update	src/fx_quads_update.c	150	0	0	yes	(replay-checked; retry from r1971: best.c 150 words; best_r1971.c 155 with the original loop shape, 1 short)
 r2017	inventory_list_rows	src/inventory_list_rows.c	29	0	0	yes	(replay-checked; retry from r1905: best.c 29 words)
+r2018	scout_pod_create	src/scout_pod_create.c	39	0	0	yes	(replay-checked; retry from r1910: best.c 39 words, length right)
