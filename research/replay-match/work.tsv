@@ -2292,3 +2292,4 @@ r1885	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r180
 r1886	boss_move_toward_target	src/boss_move_toward_target.c	98	0	0		(unreached; retry from r1864: 98 words in src, same length)
 r1887	debug_draw_box	src/debug_draw_box.c	189	0	0		(unreached; retry from r1866: start from its best.c, the original frame, 6 words short)
 r1888	emitter_run_init	src/emitter_run_init.c	14	0	0	yes	(replay-checked; retry from r1629: plain C at 3 words (fill pointer in t0, the original v1), src has a pasted sq)
+r1889	spline_tangent	src/spline_tangent.c	83	0	0	yes	(replay-checked; retry from r1764: 7 words with the RwV3d * return in a scratch header and a volatile cast to remove)
