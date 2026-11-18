@@ -100,7 +100,9 @@ BANNED = [(re.compile(r"\b(FUN|DAT|LAB|PTR)_[0-9a-fA-F]{5,}"), "a Ghidra name (F
           (re.compile(r'"\+m"'), '"+m" in inline asm (banned; a tied "=m" output only on the function\'s own locals)'),
           (re.compile(r'asm\s*(?:volatile|__volatile__)?\s*\(\s*""\s*:\s*"=&?[rf]"\s*\([^)]*\)\s*:\s*(?!"0")"'),
            'an empty asm with a register output not tied to its input ("0"): the output\'s value is undefined '
-           '(r1751)')]
+           '(r1751)'),
+          (re.compile(r'(?<![\w])volatile\b(?!\s*\()(?!\s*""\s*\))'),
+           'volatile outside an asm statement (on a global, a local or through a cast; r1838)')]
 DECL = re.compile(r"^(extern\b|(?!static\b|typedef\b|return\b|OWN\()[A-Za-z_][\w \t\*]*\b\w+\s*\([^;{]*\)\s*;)")
 COAUTHOR = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
