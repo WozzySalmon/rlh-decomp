@@ -2270,3 +2270,4 @@ r1863	level_world_load	src/level_world_load.c	95	0	0		(unreached; retry from r17
 r1864	boss_move_toward_target	src/boss_move_toward_target.c	119	0	0		(unreached; retry from r1775: 119 words in src, thirty-second round)
 r1865	model_create_mesh_clump	src/model_create_mesh_clump.c	20	0	0		(unreached; retry from r1858: 20 words in src, same length)
 r1866	debug_draw_box	src/debug_draw_box.c	189	0	0		(unreached; retry from r1782: 189 words in src, thirty-second round)
+r1867	movie_subtitle_draw_text_line	src/movie_subtitle_draw_text_line.c	306	0	0		(unreached; retry from r1703: 306 words in src, thirty-first round)
