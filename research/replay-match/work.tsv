@@ -2467,3 +2467,4 @@ r2059	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; r
 r2060	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; retry from r2027: src/ 11 words; r2027 9 words used asms in the byte loop, rejected)
 r2061	item_draw_viewer	src/item_draw_viewer.c	15	0	0	yes	(replay-checked; retry from r2029: best.c 15 words, one scheduler tie at +0x100)
 r2062	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r2019: best.c 18 words)
+r2063	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	3	0	0	yes	(replay-checked; retry from r2055: best.c 3 words, the count store anti-dependence)
