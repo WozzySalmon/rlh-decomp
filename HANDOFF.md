@@ -469,7 +469,7 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 - **2026-11-18: 2566 of 2694 functions match byte for byte** (95%; the 7 "inside" entries of
   `research/status.md`'s 2701 are jump-table cases or not C). 128 don't: about 72 big ones (400+ words) that the
-  owner will match with a big model himself, and about 56 small or medium ones, the hard tail (the replay-match
+  owner will match with a big model themselves, and about 56 small or medium ones, the hard tail (the replay-match
   batches ran to r2140; `research/replay-match/work.tsv`). Don't start new helper rounds on the big ones.
 - **Helpers:** both OpenCode Go DeepSeek accounts are out until about 2026-11-22 (test with a one-line `pi -p`
   first). Meanwhile the free `opencode-go/hy4-flash-free` model through Pi (provider `pi`) does the work. No
