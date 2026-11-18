@@ -1,4 +1,4 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 115 words differ, ours 480 words, original 480; the frame and first 0x124 bytes match; the forward pointer copy, the phase-3 stores and the later float registers still differ).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 91 words differ, ours 480 words, original 480; the forward pointer copy, the inline matrix-row copies and the last-position base now match; the phase-3 store order, trace-setup float registers and the else arm pointer still differ).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -106,6 +106,15 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
     return r;
 }
 
+/* The original copies each matrix row word by word through two pointers (an inline helper: it keeps the loads and
+ * stores of one row together). */
+static __inline__ void copy_row(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 void boss5c_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
@@ -113,16 +122,8 @@ void boss5c_attack(Creature *creature)
     register char *block asm("$21");
     float frame[56] __attribute__((aligned(16)));
     int answer;
-    RwV3d *p, *q, *r, *u, *pb, *pp, *pl;
+    RwV3d *p, *q, *pb, *pp, *pl;
     float reach, radius, dist;
-    /* nudge: the original's float registers in the trace-setup block. */
-    register float total asm("$f4");
-    register float by asm("$f3");
-    register float ax asm("$f5");
-    register float ay asm("$f6");
-    register float az asm("$f1");
-    register float bx asm("$f0");
-    register float bz asm("$f2");
     Actor *found;
 
     pb = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
@@ -149,11 +150,12 @@ void boss5c_attack(Creature *creature)
     TOWARD->x = PLAYER->x - bx; }
     UNIT_VECTOR(TOWARD, FORWARD);
     if (creature->attach) {
+        RwV3d *pt;
         q = path_point_position(creature->attach);
-        p = (RwV3d *)((char *)q + 32);
-        FORWARD->x = p->x;
-        FORWARD->y = p->y;
-        FORWARD->z = p->z;
+        pt = (RwV3d *)((char *)q + 32);
+        FORWARD->x = pt->x;
+        FORWARD->y = pt->y;
+        FORWARD->z = pt->z;
     } else {
         p = &self->forward;
         FORWARD->x = p->x;
@@ -163,15 +165,27 @@ void boss5c_attack(Creature *creature)
     actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&answer, 0);
     if (*(int *)(block + 0xf0) == 3) {
         /* Order shapes the scheduler's component stores only; each component ends with the same value. */
+        float sx;
+        float sy;
+        float sz;
+        register float ex asm("$f3"); /* nudge: the original's phase-3 x sum stays in f3 */
+        float ey;
+        float ez;
         AIM->y = 0.0f;
-        SCALED->x = FORWARD->x * 15.0f;
-        SCALED->z = FORWARD->z * 15.0f;
-        SCALED->y = FORWARD->y * 15.0f;
-        END->y = SCALED->y + TOWARD->y;
-        END->z = SCALED->z + TOWARD->z;
-        END->x = SCALED->x + TOWARD->x;
-        AIM->x = END->x;
-        AIM->z = END->z;
+        sx = FORWARD->x * 15.0f;
+        sz = FORWARD->z * 15.0f;
+        sy = FORWARD->y * 15.0f;
+        SCALED->x = sx;
+        SCALED->z = sz;
+        SCALED->y = sy;
+        ey = SCALED->y + TOWARD->y;
+        ez = SCALED->z + TOWARD->z;
+        ex = SCALED->x + TOWARD->x;
+        END->y = ey;
+        END->z = ez;
+        END->x = ex;
+        AIM->x = ex;
+        AIM->z = ez;
         UNIT_VECTOR(AIM, END);
         reach = creature->armor->field_08;
     } else {
@@ -181,27 +195,37 @@ void boss5c_attack(Creature *creature)
         UNIT_VECTOR(AIM, END);
         reach = creature->armor->field_08 * 1.5f;
     }
-    radius = body_radius(self);
-    total = reach + radius;
-    by = BOSS->y + 0.5f;
-    BOSS->y = by;
-    START->x = BOSS->x;
-    START->y = BOSS->y;
-    START->z = BOSS->z;
-    ax = AIM->x;
-    ay = AIM->y;
-    az = AIM->z;
-    SCALED->x = ax * total;
-    SCALED->y = ay * total;
-    SCALED->z = az * total;
-    bx = BOSS->x;
-    bz = BOSS->z;
-    END->x = bx + SCALED->x;
-    END->y = by + SCALED->y;
-    END->z = bz + SCALED->z;
-    END2->x = END->x;
-    END2->y = END->y;
-    END2->z = END->z;
+    {
+        /* nudge: the original's float registers in the trace-setup block. */
+        register float total asm("$f4");
+        register float by asm("$f3");
+        register float ax asm("$f5");
+        register float ay asm("$f6");
+        register float az asm("$f1");
+        register float bx asm("$f0");
+        register float bz asm("$f2");
+        radius = body_radius(self);
+        total = reach + radius;
+        by = BOSS->y + 0.5f;
+        BOSS->y = by;
+        START->x = BOSS->x;
+        START->y = BOSS->y;
+        START->z = BOSS->z;
+        ax = AIM->x;
+        ay = AIM->y;
+        az = AIM->z;
+        SCALED->x = total * ax;
+        SCALED->z = total * az;
+        SCALED->y = total * ay;
+        bx = BOSS->x;
+        bz = BOSS->z;
+        END->x = bx + SCALED->x;
+        END->y = by + SCALED->y;
+        END->z = bz + SCALED->z;
+        END2->x = END->x;
+        END2->y = END->y;
+        END2->z = END->z;
+    }
     if (collision_trace_ray_surface(START, END2, V(0x60), HIT_NORMAL, 0, 0, 0, -1)) {
         END2->x = radius * AIM->x;
         END2->y = radius * AIM->y;
@@ -245,26 +269,19 @@ void boss5c_attack(Creature *creature)
     }
     pl = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     self->last_pos.x = pl->x;
-    self->last_pos.y = pl->y;
-    self->last_pos.z = pl->z;
-    BOSS->y = self->last_pos.y;
+    { RwV3d *lp = &self->last_pos;
+    lp->y = pl->y;
+    lp->z = pl->z;
+    BOSS->y = lp->y; }
     actor_set_body_position(self, BOSS);
     self->flags2 |= 0x40000;
     matrix_from_direction((RwMatrix *)START, AIM);
     /* The original copies each row word by word: its x as the actor's own field, y and z off a pointer to the row
      * (inferred: 0x10f7e0-0x10f834, one load per word, and the forward row uses the else arm's pointer). */
-    self->right.x = START->x;
-    r = &self->right;
-    r->y = START->y;
-    r->z = START->z;
-    self->up.x = V(0x90)->x;
-    u = &self->up;
-    u->y = V(0x90)->y;
-    u->z = V(0x90)->z;
-    self->forward.x = V(0xa0)->x;
+    copy_row(&self->right, START);
+    copy_row(&self->up, V(0x90));
     p = &self->forward;
-    p->y = V(0xa0)->y;
-    p->z = V(0xa0)->z;
+    copy_row(p, V(0xa0));
     dist = distance_via(BOSS, PLAYER, V(0xc0), V(0xd0));
     if (answer)
         return;
