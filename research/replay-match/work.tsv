@@ -2379,3 +2379,4 @@ r1972	actor_query_iterate	src/actor_query_iterate.c	9	0	0	yes	(replay-checked; r
 r1973	particle_trail_emit	src/particle_trail_emit.c	205	0	0	yes	(replay-checked; retry from r1548: best.c 205 words, length right)
 r1974	fx_emitters_update	src/fx_emitters_update.c	236	0	0	yes	(replay-checked; retry from r1961: best.c 236 words, 7 short)
 r1975	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(replay-checked; retry from r1892: best.c 1 word, the frame address the original rebuilds)
+r1976	npc_choose_step_aside	src/npc_choose_step_aside.c	31	0	0	yes	(replay-checked; retry from r1916: best.c 31 words, first at +0x188)
