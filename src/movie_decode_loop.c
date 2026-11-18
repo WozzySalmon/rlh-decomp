@@ -89,3 +89,10 @@ int movie_decode_loop(MovieMpeg *mpeg)
     sceMpegReset(mpeg);
     return result;
 }
+
+/* movie_mpeg_error_callback 0x163d98 (no export entry: in movie_decode_loop's range): movie_mpeg_init's callback
+ * of type 0; returns 1 (verified). */
+int movie_mpeg_error_callback(void)
+{
+    return 1;
+}

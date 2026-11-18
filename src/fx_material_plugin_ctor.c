@@ -20,3 +20,10 @@ void *fx_material_plugin_ctor(void *material)
     }
     return material;
 }
+
+/* fx_material_plugin_dtor 0x1804d0 (no export entry: in fx_material_plugin_ctor's range): the plugin's
+ * destructor; returns the material and frees nothing (verified). */
+void *fx_material_plugin_dtor(void *material)
+{
+    return material;
+}

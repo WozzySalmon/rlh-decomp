@@ -12,3 +12,10 @@ int rw_file_eof(void *file)
         __assert("C:/Projects/RunLikeHell/SOURCE/skyfs.cpp", 532, "fptr");
     return !(RWFILE_POSITION(file) < RWFILE_LENGTH(file));
 }
+
+/* rw_file_flush_stub 0x15a2b0 (no export entry: in rw_file_eof's range): the stub the game installs as the file
+ * table's flush; returns 0 (verified: jr ra, v0 = 0). */
+int rw_file_flush_stub(void *file)
+{
+    return 0;
+}

@@ -18,7 +18,7 @@ extern int intro_unknown_100 AT(0x411100);      /* zeroed by gamestate4a_cb0; no
 void gamestate4a_cb0(void);                     /* 0x1000c8: the intro's enter */
 void intro_skip(void);                          /* 0x100130: the pad bit 0x40 skip */
 void gamestate4a_cb3(void);                     /* 0x100340: empty */
-void intro_nothing(void) AT(0x100160);          /* unnamed in the export: the empty routine (jr ra) between intro_skip and gamestate4a_cb1, which gamestate4a_cb2 tail-calls (verified: the words) */
+void intro_nothing(void) AT_FN(0x100160);          /* unnamed in the export: the empty routine (jr ra) between intro_skip and gamestate4a_cb1, which gamestate4a_cb2 tail-calls (verified: the words) */
 void gamestate4b_cb0(void);                     /* 0x100348: plays the intro movie, then state 0x4a */
 void gamestate4b_cb1(void);                     /* 0x100378: empty */
 void gamestate4b_cb2(void);                     /* 0x100380: empty */

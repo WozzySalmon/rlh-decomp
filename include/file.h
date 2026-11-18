@@ -67,7 +67,7 @@ typedef struct RwFileFunctions {
     int (*tell)(void *file);                                                /* +0x28 (left as it was; role from the library's defaults) */
 } RwFileFunctions;
 RwFileFunctions *RwOsGetFileInterface(void);   /* 0x23b798: the engine's table */
-int rw_file_flush_stub(void *file) AT(0x15a2b0);   /* unnamed (2 words: jr ra, v0 = 0): the stub the game installs as the table's flush; it sits after rw_file_eof inside the export's range for it (verified: disassembly) */
+int rw_file_flush_stub(void *file) AT_FN(0x15a2b0);   /* unnamed (2 words: jr ra, v0 = 0): the stub the game installs as the table's flush; it sits after rw_file_eof inside the export's range for it (verified: disassembly) */
 extern int rw_file_plugin_offset AT(0x411230);   /* the offset RenderWare gave the file-interface plugin in the engine instance (0x3dd000 +): where the saved default table lives (verified: rw_file_interface_install stores it, restore reads it) */
 extern int rw_file_install_count AT(0x411234);   /* how many times the game's file interface is installed (verified: install adds 1, restore takes 1) */
 void *rw_file_interface_install(void *engine, int offset, int size);   /* 0x15a2b8: the plugin constructor: saves the default table at the plugin's offset and puts the game's functions in the table (verified) */

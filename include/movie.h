@@ -210,7 +210,7 @@ int mpeg_has_no_pending_frame(MovieMpeg *mpeg);   /* 0x279b60: Sony's (named by 
 int sceMpegGetPicture(MovieMpeg *mpeg, void *destination, int size);   /* 0x279af8: Sony's (arguments inferred from movie_decode_loop) */
 int sceMpegIsEnd(MovieMpeg *mpeg);   /* 0x279b50: Sony's */
 int sceMpegReset(MovieMpeg *mpeg);   /* 0x279b70: Sony's */
-int movie_mpeg_error_callback(void) AT(0x163d98);   /* unnamed: returns 1; the callback type 0 of movie_mpeg_init (verified: 2 words, inside movie_decode_loop's exported range) */
+int movie_mpeg_error_callback(void) AT_FN(0x163d98);   /* unnamed: returns 1; the callback type 0 of movie_mpeg_init (verified: 2 words, inside movie_decode_loop's exported range) */
 int movie_mpeg_nodata_callback(void);   /* 0x163da0: yields, refills the ring; returns 1 */
 int movie_mpeg_stop_dma_callback(void);   /* 0x163dd0 */
 int movie_mpeg_restart_dma_callback(void);   /* 0x163df8 */

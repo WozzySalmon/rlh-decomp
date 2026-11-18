@@ -6,6 +6,7 @@
  * routines after it (0x1651c8 and 0x1651d0, each a jump to mem_free_tracked; 0x1651d8, an empty routine; then
  * automap_state_compare at 0x1651e0), which this file does not replace. */
 #include "automap.h"
+#include "save.h"
 
 void automap_free_sections(void *sections_array)
 {
@@ -33,4 +34,31 @@ void automap_free_sections(void *sections_array)
         mem_free_tracked(sections);
         mem_layer_pop(3);
     }
+}
+
+/* The next four routines have no export entry: the export folds them into automap_free_sections' range, so they
+ * are written here, in the original's order (verified from the words). */
+
+/* automap_free_item 0x1651c8: the legend list's free callback: frees the item. */
+void automap_free_item(void *item)
+{
+    mem_free_tracked(item);
+}
+
+/* automap_free_item_labels 0x1651d0: the label list's free callback, the same. */
+void automap_free_item_labels(void *item)
+{
+    mem_free_tracked(item);
+}
+
+/* automap_free_item_none 0x1651d8: the lock list's free callback: frees nothing. */
+void automap_free_item_none(void *item)
+{
+}
+
+/* automap_state_compare 0x1651e0: 1 when the two records' first words (the game state) are equal; installed by
+ * automap_reset_cache. */
+int automap_state_compare(void *a, void *b)
+{
+    return *(int *)a == *(int *)b;
 }

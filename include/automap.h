@@ -123,8 +123,8 @@ extern int automap_loaded AT(0x40fbb0);          /* set when the automap's floor
 
 /* Helpers the export merged into its neighbours: the list callbacks. */
 void automap_free_sections(void *sections);       /* 0x1650e0: the free callback of automap_states (verified: install in automap_reset_cache) */
-int automap_state_compare(void *a, void *b) AT(0x1651e0);   /* unnamed: 1 when the two records' first words (the game state) are equal (verified: disassembly; installed by automap_reset_cache) */
-int automap_lock_compare(void *a, void *b) AT(0x165218);    /* unnamed, merged into automap_name_empty's export: 1 when two lock records' x and z are equal (verified: disassembly) */
+int automap_state_compare(void *a, void *b) AT_FN(0x1651e0);   /* unnamed: 1 when the two records' first words (the game state) are equal (verified: disassembly; installed by automap_reset_cache) */
+int automap_lock_compare(void *a, void *b) AT_FN(0x165218);    /* unnamed, merged into automap_name_empty's export: 1 when two lock records' x and z are equal (verified: disassembly) */
 
 int automap_floor_for_player(void);               /* 0x164358 */
 AutomapRoom *automap_find_room_by_id(int id);     /* 0x165658 */
@@ -235,8 +235,8 @@ void automap_restore_section_saved(int state, AutomapSection *saved, AutomapSect
 void automap_restore_section_new(int state, AutomapSection *sections, int floor);   /* 0x167968 (inferred) */
 void automap_restore_sections(int state, AutomapNode *node, AutomapNode *old);   /* 0x167a88 (inferred) */
 void automap_restore_visited(int state, AutomapNode *node);   /* 0x167cc0 (inferred) */
-void automap_free_item(void *item) AT(0x1651c8);     /* unnamed: tail-calls mem_free_tracked (verified); the legend list's free callback */
-void automap_free_item_labels(void *item) AT(0x1651d0);   /* unnamed: the same, the label list's (verified) */
-void automap_free_item_none(void *item) AT(0x1651d8);   /* unnamed: returns at once, the lock list's free callback (verified) */
+void automap_free_item(void *item) AT_FN(0x1651c8);     /* unnamed: tail-calls mem_free_tracked (verified); the legend list's free callback */
+void automap_free_item_labels(void *item) AT_FN(0x1651d0);   /* unnamed: the same, the label list's (verified) */
+void automap_free_item_none(void *item) AT_FN(0x1651d8);   /* unnamed: returns at once, the lock list's free callback (verified) */
 
 #endif

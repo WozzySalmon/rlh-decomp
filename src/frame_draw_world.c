@@ -105,3 +105,9 @@ yes:
     draw = 1;
     goto test;
 }
+
+/* sound_error_ignore 0x1ad9a8 (no export entry: at the end of frame_draw_world's range): an empty routine;
+ * game_init registers it as the sound error callback (verified: jr ra). */
+void sound_error_ignore(void)
+{
+}

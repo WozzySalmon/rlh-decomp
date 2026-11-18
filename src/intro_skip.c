@@ -11,3 +11,9 @@ void intro_skip(void)
         intro_image = 5;
     }
 }
+
+/* intro_nothing 0x100160 (no export entry: in intro_skip's range): an empty routine; gamestate4a_cb2 tail-calls
+ * it (verified: jr ra). */
+void intro_nothing(void)
+{
+}

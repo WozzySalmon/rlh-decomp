@@ -22,7 +22,7 @@ void *fx_material_plugin_ctor(void *material);   /* 0x180480 */
 int fx_material_plugin_register(void);           /* 0x180440 (return value open) */
 void *fx_pipeline_create(void);                  /* 0x1803f0: the effects material pipeline, 0 on failure (inferred from fx_pipelines_create) */
 int RpAtomicRegisterPlugin(int size, int plugin_id, void *constructor, void *destructor, void *copy);   /* 0x21d800: the export's name; returns the plugin data's offset (batch 57; five arguments verified from the call) */
-void *fx_material_plugin_dtor(void *material) AT(0x1804d0);   /* unnamed: the second routine in fx_material_plugin_ctor's export range, returns its argument (verified) */
+void *fx_material_plugin_dtor(void *material) AT_FN(0x1804d0);   /* unnamed: the second routine in fx_material_plugin_ctor's export range, returns its argument (verified) */
 void *fx_pipeline_build(void *locked);   /* 0x1801a0: builds the effects pipelines and keeps them in two globals; takes the locked pipeline fx_pipeline_create made but the words never read it (inferred), returns the pipeline or 0 */
 extern void *fx_material_node_pipeline AT(0x41005c);   /* the effects pipeline's material node pipeline (id 0x114), the inner pipeline of the finished one (batch 57; verified use, role inferred; stored in fx_pipeline_build, gp-relative outside delay slots, so that file owns it) */
 extern void *fx_built_pipeline AT(0x410058);   /* the finished effects pipeline, kept by fx_pipeline_build (batch 57; verified: its store in a delay slot, so another file's) */
