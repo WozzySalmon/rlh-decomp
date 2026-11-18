@@ -1,4 +1,7 @@
-/* actor_back_away_step 0x199808: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the fuse pointer copy written as an attach if/else per row (GCC cross-jumps the arms into one shared store block, so each arm loads the row's x by its own base), the p1 components and the query sums in named float locals, the y+1.0 after the query sums, and the row's x chain pinned to $f1).
+/* actor_back_away_step 0x199808: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the fuse pointer
+ * copy written as an attach if/else per row (GCC cross-jumps the arms into one shared store block, so each arm
+ * loads the row's x by its own base), the p1 components and the query sums in named float locals, the y+1.0 after
+ * the query sums, and the row's x chain pinned to $f1).
  * * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed
  * ramp, and, for type 31 (inferred), looks along its facing for something behind it (a wall line test,
  * then an actor segment query): if the way is blocked its state (+0x270) becomes NPC_STATE_SCRIPT and it

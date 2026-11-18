@@ -1,4 +1,6 @@
-/* actor_attacked_by_type 0x18f8c0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the guard's do/while, the bottom test's pool local pinned to $5 and the int-typed cursor store give the original's body tail).
+/* actor_attacked_by_type 0x18f8c0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the guard's
+ * do/while, the bottom test's pool local pinned to $5 and the int-typed cursor store give the original's body
+ * tail).
  * Sends message 0x5b (sender `actor`, data a stack word set to 0) to each actor in the actor list whose type
  * (+0x24) equals `type`, in turn, until the word it answers with is nonzero; returns that answer, or 0 (verified
  * from the disassembly; the port's notes call it a state query). The walk is the inlined pool iterator (pool and

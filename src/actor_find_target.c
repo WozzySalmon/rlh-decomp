@@ -1,4 +1,6 @@
-/* actor_find_target 0x196048: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since cone.h now takes the int arguments first, as the original's calls evaluate them, and the return value is set in v0 before a shared out label).
+/* actor_find_target 0x196048: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since cone.h now
+ * takes the int arguments first, as the original's calls evaluate them, and the return value is set in v0 before a
+ * shared out label).
  * Picks a target for `self` among the actors of
  * the classes in `cls` (an actor search around it, range = the larger of its
  * armour's near range and twice the sight range, at most `range`; 12 when

@@ -1,4 +1,11 @@
-/* actor_turn_flat 0x18c580: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the rotation arm uses three aligned ca/sv/perp blocks and the dead F.y zero is held after the F.z store by a memory barrier). Turns the actor's facing about y toward `point` (away: from it) by at most `step` radians. The wanted direction D is the flat, normalised offset (the opposite when away); the current F is the flat forward of the attachment's path point or of the actor. Within `step` of D it takes D and returns 1; else F is rotated by +-step (sign from F x D's y) through the sin/cos tables. The new facing goes through actor_face_direction with up = +y and its three rows are copied into actor+0x60/0x70/0x80 (verified from the disassembly; the +0x70 row is the matrix's up row, named `up` in actor.h). */
+/* actor_turn_flat 0x18c580: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the rotation
+ * arm uses three aligned ca/sv/perp blocks and the dead F.y zero is held after the F.z store by a memory barrier).
+ * Turns the actor's facing about y toward `point` (away: from it) by at most `step` radians. The wanted direction
+ * D is the flat, normalised offset (the opposite when away); the current F is the flat forward of the attachment's
+ * path point or of the actor. Within `step` of D it takes D and returns 1; else F is rotated by +-step (sign from
+ * F x D's y) through the sin/cos tables. The new facing goes through actor_face_direction with up = +y and its
+ * three rows are copied into actor+0x60/0x70/0x80 (verified from the disassembly; the +0x70 row is the matrix's up
+ * row, named `up` in actor.h). */
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"

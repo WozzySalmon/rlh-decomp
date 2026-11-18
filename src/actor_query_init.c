@@ -1,4 +1,6 @@
-/* actor_query_init 0x196e90: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the wrapped angle reaches the second loop in $f1 and the difference in $f0, and the clears are the original's sibling routine at 0x196f40 (a static function reached by a tail call) with the last store in the return delay slot).
+/* actor_query_init 0x196e90: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the wrapped angle
+ * reaches the second loop in $f1 and the difference in $f0, and the clears are the original's sibling routine at
+ * 0x196f40 (a static function reached by a tail call) with the last store in the return delay slot).
  * Starts an actor search at a centre with a radius and a cone angle (degrees, wrapped
  * into 0..360); every filter is cleared. The original's clears are the sibling routine at 0x196f40, inside this
  * function's export range: it is a static function here, reached by the tail call. */

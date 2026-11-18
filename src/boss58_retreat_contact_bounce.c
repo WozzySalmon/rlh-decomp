@@ -1,4 +1,5 @@
-/* boss58_retreat_contact_bounce 0x109790: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three matrix rows are copied by a
+/* boss58_retreat_contact_bounce 0x109790: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+ * the three matrix rows are copied by a
  * file-local v3_set inline on the fields' own addresses, creature_jump_land's helper: lwc1/swc1 per component,
  * the first store folded off the actor base. That lets the scheduler interleave the body load, the two constants
  * and the bpos/bslide bases between the right row's stores as the original does, where the plain per-field

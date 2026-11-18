@@ -1,4 +1,6 @@
-/* actor_hit_side 0x1a3b40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since each arm loads facing.x into a float pinned to $f1 (its $f0 is taken by facing.y), the three side values are temporaries assigned before they are negated, and the not-attach arm reads through src set in the arm).
+/* actor_hit_side 0x1a3b40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since each arm loads
+ * facing.x into a float pinned to $f1 (its $f0 is taken by facing.y), the three side values are temporaries
+ * assigned before they are negated, and the not-attach arm reads through src set in the arm).
  * Which side of the actor the point `from` is on: hit_side with the actor's position, its
  * facing axis, its right axis negated, and the two-way flag. An attached actor uses the attachment's position and
  * matrix (at and right rows) instead of its own forward (+0x80) and right (+0x60) (verified). */

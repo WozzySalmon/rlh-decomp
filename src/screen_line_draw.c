@@ -1,4 +1,6 @@
-/* screen_line_draw 0x1d0b88: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour pointer pinned to s0 (the allocator ranks the second vertex's pointer above it), and the original's two do/while(0) blocks, which 8-align the labels after them).
+/* screen_line_draw 0x1d0b88: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour pointer
+ * pinned to s0 (the allocator ranks the second vertex's pointer above it), and the original's two do/while(0)
+ * blocks, which 8-align the labels after them).
  * Draws one screen-space line between (x0, y0) and (x1, y1) with the caller's 4-byte
  * colour, or the default line colour from 0x410668 when the caller passes none. Its two immediate-mode vertices take
  * the near screen depth and 1/near of game_view as reciprocal depth, and the colour's four bytes become 0..255

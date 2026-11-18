@@ -1,4 +1,6 @@
-/* cinematic_ready 0x1d0968: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinning the first read in v1 and tying it through an empty asm stops cse replacing it with the constant 1; a second empty asm on the result stops combine folding the tail into one movz, giving the original's copy plus movn).
+/* cinematic_ready 0x1d0968: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinning the first
+ * read in v1 and tying it through an empty asm stops cse replacing it with the constant 1; a second empty asm on
+ * the result stops combine folding the tail into one movz, giving the original's copy plus movn).
  * 1 only in cinematic mode 1 with the letterbox fully in, no fade, no chase-camera frame
  * and no struggle running. */
 #include "screenfx.h"

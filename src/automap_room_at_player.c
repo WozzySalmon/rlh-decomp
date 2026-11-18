@@ -1,4 +1,9 @@
-/* automap_room_at_player 0x1656a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since tied empty asms keep the two index copies, the $7 pin and $3 clobber place the second copy and the first triangle address in the original's order). Finds the room the player stands in: from the player's position (x - 256, 256 - z) takes the floor's grid cell, tests each triangle of the cell with region_point_in_polygon and, on the first hit, stores the triangle's material in automap_room_id (nothing outside the floor's bounds). */
+/* automap_room_at_player 0x1656a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since tied
+ * empty asms keep the two index copies, the $7 pin and $3 clobber place the second copy and the first triangle
+ * address in the original's order).
+ * Finds the room the player stands in: from the player's position (x - 256, 256 - z) takes the floor's grid cell,
+ * tests each triangle of the cell with region_point_in_polygon and, on the first hit, stores the triangle's
+ * material in automap_room_id (nothing outside the floor's bounds). */
 #include "automap.h"
 #include "gameplay.h"
 #include "path.h"

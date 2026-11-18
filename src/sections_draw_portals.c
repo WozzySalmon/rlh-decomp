@@ -1,4 +1,6 @@
-/* sections_draw_portals 0x1e9818: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since extra asm input operands raised the allocator priority of i and i+1, and reading door_portal_count into count before the tail label let reorg copy that load into the branch delay slots).
+/* sections_draw_portals 0x1e9818: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since extra asm
+ * input operands raised the allocator priority of i and i+1, and reading door_portal_count into count before the
+ * tail label let reorg copy that load into the branch delay slots).
  * Draws a world section's translucent geometry and, recursively, its neighbours
  * through the door portals. Sections 31 and up are ignored. It marks the section SECTION_PORTAL_DRAWN, then goes
  * through every door portal: the section on the portal's far side is the other one of its pair (the pair the trigger
