@@ -1,4 +1,4 @@
-# Handoff (2026-11-08)
+# Handoff (2026-11-08; section 10 brought up to date 2026-11-18)
 
 For the next agent. Read `AGENTS.md` (the rules) and `README.md` (setup and
 scripts) first; this page is the state of the work and what to do next.
@@ -464,3 +464,33 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 - **After every function matches** (the owner, 2026-11-14): a readability clean-up: name the raw numbers,
   shorten each file's long first comment line, rename `unknown_*` fields, and replace pins, empty `asm`
   statements and `goto`s with plain C wherever match_check.py still says MATCH.
+
+### 10. Matching to 2566, then the clean-up (2026-11-16 to 18)
+
+- **2026-11-18: 2566 of 2694 functions match byte for byte** (95%; the 7 "inside" entries of
+  `research/status.md`'s 2701 are jump-table cases or not C). 128 don't: about 72 big ones (400+ words) that the
+  owner will match with a big model himself, and about 56 small or medium ones, the hard tail (the replay-match
+  batches ran to r2140; `research/replay-match/work.tsv`). Don't start new helper rounds on the big ones.
+- **Helpers:** both OpenCode Go DeepSeek accounts are out until about 2026-11-22 (test with a one-line `pi -p`
+  first). Meanwhile the free `opencode-go/hy4-flash-free` model through Pi (provider `pi`) does the work. No
+  Claude (Sonnet) helpers. think and lap-boi take extra helpers through `build/lead/remote.sh`; for
+  `delegate_task` there, `environmentId` and `projectId` go inside `target`.
+- **The clean-up runs now** (the owner, 2026-11-18, changing "only after the matching"), on matching files and,
+  with the built code unchanged (`scripts/linkhash.py`), on the others. Each change keeps MATCH, or the same
+  linkhash. The brief: `build/lead/cleanup_brief.md` (jobs goto, unknown, numbers, offsets, ties, fields, misc);
+  collect a batch with `build/lead/collect_clean.sh NAME "MESSAGE" "MODEL"`. Done: gotos (c001-c029: 343 to 110,
+  each left one measured), `unknown_*` fields (u001-u030), named numbers (n001-n006: render states, actor
+  messages, actor kinds, player, NPC and creature states), raw offsets (o001-o005), pins and empty asms the
+  match doesn't need (p001-p030), unused locals, first lines wrapped, `"+m"`/`"+r"` asm operands in the tied
+  form through `Vec4f` (t001-t002; only `water_contact` keeps one), header fields from the offsets left
+  (f001-f003), and single-file items (m001-m002, c030-c035). Lessons: give each header to one helper only (f001
+  to f003 named the same words three ways); `gate.py collect` merges against the tree's start.
+- **Open owner questions** (`build/lead/later.txt`): a `text_clip` record over the four clip edges (a second name,
+  as `text_clip_saved`) to replace text_draw_run's and text_align_width's literal-address reads (held in
+  `build/held/lead4/`); formation_free_slot's raw high-half constant; player_build_input's `stick_prev1_gp`; whether
+  to merge variables pinned to one register (77 files; the lead advises not). Header changes that move a
+  non-matching big function's code (actor_send_message void, player_find_lock_target's fifth argument, ...) wait
+  for the big-model run.
+- **Functions hidden in another's range with no C of their own** (ammo_defaults' 19 routines inside
+  weapon_message, static_node_instance inside static_bridge): matching work, not clean-up; `match_check.py`'s
+  "the export's range runs N words further" lines list the candidates.
