@@ -42,8 +42,8 @@ void creature_first_update_weapon(Actor *actor)
          * does; plain C always put the load first (lw, lui, addiu). */
         asm("" : "=r"(held) : "0"(gun));
         actor->update = creature_update;
-        *(int *)((char *)data + (int)&((Creature *)0)->weapon_type - 0x168) = held->type;
-        *(int *)((char *)data + (int)&((Creature *)0)->weapon - 0x168) = (int)held;
+        DATA_OWNER(Creature, data)->weapon_type = held->type;
+        DATA_OWNER(Creature, data)->weapon = held;
     }
     creature_update(actor);
 }

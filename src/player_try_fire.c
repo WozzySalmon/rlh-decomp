@@ -27,8 +27,8 @@ int player_try_fire(Player *p, int alt_fire)
 {
     /* The original reads these fields off the data-block bases, so the field addresses are taken from
      * the struct and the block base is subtracted: the build keeps the same loads. */
-#define P_FIELD(type, name) (*(type *)((char *)body + (int)&((Player *)0)->name - 0x168))
-#define W_FIELD(name)       (*(int *)((char *)wd + (int)&((Weapon *)0)->name - 0x168))
+#define P_FIELD(type, name) (*(type *)&DATA_OWNER(Player, body)->name)
+#define W_FIELD(name)       (DATA_OWNER(Weapon, wd)->name)
     char *body = ACTOR_DATA(p);                 /* the player's data block */
     Weapon *weapon = P_FIELD(Weapon *, weapon);
     int *wd = (int *)ACTOR_DATA(weapon);        /* the weapon's data block */

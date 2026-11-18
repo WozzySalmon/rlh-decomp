@@ -34,10 +34,10 @@ void creature_gun_shoot(Actor *actor)
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
-        *(int *)((char *)data + (int)&((Creature *)0)->weapon - 0x168) = (int)gun;                  /* creature->weapon */
+        *(int *)&DATA_OWNER(Creature, data)->weapon = (int)gun;                  /* creature->weapon */
         *(int *)((char *)gun + (int)&((Actor *)0)->owner) = (int)actor;  /* gun->owner */
         actor->update = creature_update;
-        *(int *)((char *)data + (int)&((Creature *)0)->weapon_type - 0x168) = ((Actor *)*(int *)((char *)data + (int)&((Creature *)0)->weapon - 0x168))->type;   /* creature->weapon_type */
+        DATA_OWNER(Creature, data)->weapon_type = ((Actor *)*(int *)&DATA_OWNER(Creature, data)->weapon)->type;   /* creature->weapon_type */
     }
     creature_update(actor);
 }

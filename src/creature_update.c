@@ -490,7 +490,7 @@ void creature_update(Actor *actor)
                 creature_attach_weapon(c, c->held_item, c->type != 0x1f ? 0x433 : 0x3fc);
                 if (actor_is_weapon(c->held_item)) {
                     char *data = (char *)c->held_item + 0x168;
-#define GUN_FIELD(name) (*(int *)((char *)data + (int)&((Weapon *)0)->name - 0x168))
+#define GUN_FIELD(name) (DATA_OWNER(Weapon, data)->name)
                     GUN_FIELD(damage) = (int)((float)GUN_FIELD(damage) * c->gun_damage_scale
                                                       * creature_damage_factor(c->template_model) + 0.5f);
                     GUN_FIELD(alt_damage) = (int)((float)GUN_FIELD(alt_damage) * c->gun_damage_scale
