@@ -2221,3 +2221,5 @@ r1814	camera_free_look	src/camera_free_look.c	51	0	0		(retry from r1803: best.c 
 r1815	fx_mat_bridge	src/fx_mat_bridge.c	226	0	0		(unreached; retry from r1809: 226 words in src, same length now, thirty-second round)
 r1816	fx_pipeline_node_render	src/fx_pipeline_node_render.c	254	0	0		(unreached; retry from r1694: 254 words in src, ours 8 words long, thirty-first round)
 r1817	ring_fx_draw_quads	src/ring_fx_draw_quads.c	177	0	0		(unreached; retry from r1537: 177 words in src, same length, twenty-fourth round)
+r1818	special_fx_update	src/special_fx_update.c	208	0	0		(unreached; retry from r1808: 208 words in src, same length, thirty-second round)
+r1819	player_scope_camera	src/player_scope_camera.c	270	0	0		(unreached; retry from r1684: 270 words in src, thirty-first round)
