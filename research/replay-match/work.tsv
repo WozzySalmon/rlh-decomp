@@ -2423,3 +2423,4 @@ r2016	fx_quads_update	src/fx_quads_update.c	150	0	0	yes	(replay-checked; retry f
 r2017	inventory_list_rows	src/inventory_list_rows.c	29	0	0	yes	(replay-checked; retry from r1905: best.c 29 words)
 r2018	scout_pod_create	src/scout_pod_create.c	39	0	0	yes	(replay-checked; retry from r1910: best.c 39 words, length right)
 r2019	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r1917: best.c 18 words, first at +0x15c)
+r2020	shield_flash_animate	src/shield_flash_animate.c	45	0	0	yes	(replay-checked; retry from r1909: best.c 45 words of 101)
