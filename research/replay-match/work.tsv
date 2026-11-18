@@ -2475,3 +2475,5 @@ r2067	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	2	0	
 r2068	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1859: 54 words in src, frame fill, post-call block and VU0 block)
 r2069	debug_draw_cylinder	src/debug_draw_cylinder.c	37	0	0		(unreached; retry from r2024: src at 37 words, call-argument reloads before mflo)
 r2070	item_draw_viewer	src/item_draw_viewer.c	8	0	0	yes	(replay-checked; retry from r2061: best.c 8 words, one sched2 tie at +0x100)
+r2071	automap_label_draw	src/automap_label_draw.c	207	0	0	yes	(replay-checked; retry from r1897: best.c 2 words, the frame address gcse keeps in s2)
+r2071	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(replay-checked; retry from r1975: best.c 1 word, the frame address the original rebuilds)
