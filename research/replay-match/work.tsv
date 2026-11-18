@@ -2541,3 +2541,4 @@ r2131	sound_update	src/sound_update.c	201	0	0	yes	(replay-checked; retry from r2
 r2132	sound_update	src/sound_update.c	135	0	0	yes	(replay-checked; retry from r2131: best.c 135 words (the lead-braced file), length right)
 r2133	sound_update	src/sound_update.c	104	0	0	yes	(replay-checked; retry from r2132: best.c 104 words, length right)
 r2134	collision_clip_polygon_band	src/collision_clip_polygon_band.c	158	0	0	yes	(replay-checked; retry from r2124: best.c 158 words, length right)
+r2135	collision_clip_polygon_band_alt	src/collision_clip_polygon_band_alt.c	348	0	0	yes	(replay-checked; retry from r2009: best.c 348 words, length right; apply r2124 lessons from the twin)
