@@ -2509,3 +2509,4 @@ r2099	ring_fx_draw_quads	src/ring_fx_draw_quads.c	177	0	0		(unreached; retry fro
 r2100	debug_draw_box	src/debug_draw_box.c	183	0	0		(unreached; retry from r1887: src at 183 words of 216, same length; structure first)
 r2101	special_fx_update	src/special_fx_update.c	172	0	0		(unreached; retry from r1860: src at 172 words of 374, same length; structure first)
 r2102	iris_door_build_mesh	src/iris_door_build_mesh.c	9	0	0		(unreached; retry from r2094: src at 9 words, the tail stride/guard registers and the clump call delay slot)
+r2103	sound_track_frame	src/sound_track_frame.c	123	0	0	yes	(replay-checked; retry from r2008: best.c 123 words, length right; structure first)
