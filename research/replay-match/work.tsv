@@ -2495,3 +2495,4 @@ r2086	scene_mgr_update	src/scene_mgr_update.c	130	0	0	yes	(replay-checked; retry
 r2087	particle_upload	src/particle_upload.c	2	0	0	yes	(replay-checked; retry from r2051: best.c 2 words, one swapped pair; trace the tie in rank_for_schedule)
 r2087	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	4	0	0	yes	(replay-checked; retry from r2050: best.c 4 words, the tail store order; trace the tie)
 r2088	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; retry from r2059: best.c 6 words, the exclusion arm branch and a preheader pair)
+r2089	fx_quads_update	src/fx_quads_update.c	4	0	0	yes	(replay-checked; retry from r2074: best.c 4 words, two equal-priority corner sums and their stores)
