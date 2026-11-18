@@ -2503,3 +2503,4 @@ r2093	flash_quad_draw	src/flash_quad_draw.c	25	0	0	yes	(replay-checked; retry fr
 r2094	iris_door_build_mesh	src/iris_door_build_mesh.c	11	0	0		(unreached; retry from r2048: src at 11 words, the tail stride registers and the clump call delay slot)
 r2095	explosion_debris_particles	src/explosion_debris_particles.c	6	0	0	yes	(replay-checked; retry from r2076: best.c 6 words but two shared-register pin pairs to remove; zero/rate store groups)
 r2096	pad_handle_state_change	src/pad_handle_state_change.c	11	0	0		(unreached; retry from r2060: src 11 words, actuator setup order and the errors < 100 register)
+r2097	capture_copy_framebuffer	src/capture_copy_framebuffer.c	76	0	0	yes	(replay-checked; retry from r2041: best.c 76 words, loop preheaders and store order)
