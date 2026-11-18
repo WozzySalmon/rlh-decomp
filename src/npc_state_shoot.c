@@ -10,9 +10,9 @@
 #include "weapon.h"
 
 /* a field of the character's data block (+0x168 on), read through that base pointer */
-#define ND(field) (*(typeof(((Npc *)0)->field) *)(data + ((int)&((Npc *)0)->field - 0x168)))
+#define ND(field) (DATA_OWNER(Npc, data)->field)
 /* a field of the gun's data block (+0x168 on), read through that base pointer */
-#define WD(field) (*(typeof(((Weapon *)0)->field) *)(wd + ((int)&((Weapon *)0)->field - 0x168)))
+#define WD(field) (DATA_OWNER(Weapon, wd)->field)
 
 static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
 {

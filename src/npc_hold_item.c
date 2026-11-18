@@ -11,7 +11,7 @@
 
 /* An Npc field reached through the actor's data block. The block starts at +0x168 in Npc,
  * so the field's offset in Npc minus 0x168 is its offset from d (verified from the field comments). */
-#define NPC_FIELD(d, field) (*(typeof(((Npc *)0)->field) *)((d) + (int)&((Npc *)0)->field - 0x168))
+#define NPC_FIELD(d, field) (DATA_OWNER(Npc, d)->field)
 
 /* d = *s, one component at a time: the original's matrix row copies are lwc1/swc1 pairs (inferred from the words). */
 static __inline__ void v3_copy(RwV3d *d, RwV3d *s)

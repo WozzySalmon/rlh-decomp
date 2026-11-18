@@ -7,7 +7,7 @@
 #include "system.h"
 
 /* The manager seen from its data block's base: the fields are read off that base, as the original does. */
-#define MGR(d) ((SceneMgr *)((d) - 0x168))
+#define MGR(d) DATA_OWNER(SceneMgr, d)
 
 void scene_mgr_bars_reset(SceneMgr *mgr)
 {

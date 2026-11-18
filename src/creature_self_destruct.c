@@ -51,7 +51,7 @@ typedef struct {
 #define copy4(to, from) (*(unsigned int *)(to) = *(unsigned int *)(from))
 #define V3COPY(to, from) do { (to)->x = (from)->x; (to)->y = (from)->y; (to)->z = (from)->z; } while (0)
 /* d is creature's data block (+0x168); get the creature back from it to name its fields. */
-#define ACTOR_OF(d) ((Creature *)((char *)(d) - 0x168))
+#define ACTOR_OF(d) DATA_OWNER(Creature, d)
 
 void creature_self_destruct(Creature *creature)
 {

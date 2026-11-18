@@ -17,7 +17,7 @@
  * reads armed (+0xa0), ladder_timer (+0x80), follow_actor (+0x70), step_radius (+0x68), weapon (+0x74) and
  * upper_request (+0xa4) off it (verified: addiu s2,s0,360, then 128(s2), 160(s2), 112(s2), 104(s2), 116(s2),
  * 164(s2)). */
-#define PF(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
+#define PF(field) (DATA_OWNER(Player, base)->field)
 
 void player_change_state(Player *p, PlayerCommand *cmd)
 {

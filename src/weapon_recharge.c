@@ -9,7 +9,7 @@
 /* The fields are Weapon's, but the caller passes the data block's address. The original adds each
  * field offset straight to that pointer (ammo at +0x24), which GCC only does with the cast inline:
  * a Weapon * local makes it subtract 0x168 once and add Weapon's offsets instead. */
-#define WEAPON_OF(data) ((Weapon *)((char *)(data) - 0x168))
+#define WEAPON_OF(data) DATA_OWNER(Weapon, data)
 
 void weapon_recharge(void *data)
 {

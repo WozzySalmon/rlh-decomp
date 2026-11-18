@@ -8,7 +8,7 @@
 
 /* The data block (+0x168 on) is read through its own pointer: the original keeps p + 0x168 in s1 and reads
  * ladder_timer (+0x80), upper_request (+0xa4) and weapon (+0x74) off it. */
-#define PF(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
+#define PF(field) (DATA_OWNER(Player, base)->field)
 
 void player_ladder_step(Player *p)
 {

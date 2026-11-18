@@ -11,7 +11,7 @@
 #include "player.h"
 
 /* a field of the player's data block (+0x168 on), through that base pointer */
-#define PD(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
+#define PD(field) (DATA_OWNER(Player, base)->field)
 
 int player_pose_clip(Player *p)
 {

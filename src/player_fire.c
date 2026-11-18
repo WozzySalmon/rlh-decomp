@@ -12,8 +12,8 @@
 /* The player's and the weapon's own words (+0x168 on) are read through a base pointer: the original keeps
  * p + 0x168 in s1 and the weapon's in s3, and reads weapon (+0x74), weapon_type (+0x6c), armed (+0xa0) and
  * upper_request (+0xa4) off it, and the weapon's mode_flags (+0x1c) and fire_range (+0x4c). */
-#define PF(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
-#define WF(field) (*(typeof(((Weapon *)0)->field) *)(wbase + ((int)&((Weapon *)0)->field - 0x168)))
+#define PF(field) (DATA_OWNER(Player, base)->field)
+#define WF(field) (DATA_OWNER(Weapon, wbase)->field)
 
 int player_fire(Player *p, int a1)
 {

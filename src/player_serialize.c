@@ -15,7 +15,7 @@
 #include "journal.h"
 
 /* A field of the player's data block, named through Player: base is actor + 0x168. */
-#define PD(field) (((Player *)(base - 0x168))->field)
+#define PD(field) (DATA_OWNER(Player, base)->field)
 
 int player_serialize(Player *p, int mode, char *buffer)
 {

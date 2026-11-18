@@ -7,7 +7,7 @@
 
 /* The player's own words (+0x168 on) are read through a base pointer: the original keeps p + 0x168 in s0 and reads
  * the weapon (+0x74) off it. */
-#define PF(field) (*(typeof(((Player *)0)->field) *)(base + ((int)&((Player *)0)->field - 0x168)))
+#define PF(field) (DATA_OWNER(Player, base)->field)
 
 int player_run_clip(Player *p)
 {
