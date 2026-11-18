@@ -1,8 +1,5 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 35 words differ, ours 480 words, original 480; the
- * pointer arms, the phase-3 statement order, the trace block's store position and the final BOSS.y store (before
- * actor_set_body_position, from self->last_pos.y) now follow the original; the phase-3 z registers, the trace
- * block's call-argument and store interleaving, the final block's argument order and the answer's register
- * remain).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 480 words, original 480; the
+ * phase-3 z registers and the trace block call/store interleaving still differ).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -174,6 +171,7 @@ void boss5c_attack(Creature *creature)
         float ex;
         float ey;
         float ez;
+        asm volatile("" : : "f"(ez)); /* nudge: one more reference changes ez register allocation */
         AIM->y = 0.0f;
         sx = FORWARD->x * 15.0f;
         sz = FORWARD->z * 15.0f;
@@ -189,7 +187,7 @@ void boss5c_attack(Creature *creature)
         END->z = ez;
         AIM->x = ex;
         AIM->z = ez;
-        asm("" : "=m"(AIM->x) : "0"(AIM->x));
+        asm("" : "=f"(ex) : "0"(ex)); /* nudge: a second set of ex keeps the scratch END.x store */
         UNIT_VECTOR(AIM, END);
         reach = creature->armor->field_08;
     } else {
@@ -289,6 +287,7 @@ void boss5c_attack(Creature *creature)
     p = &self->forward;
     copy_row(p, V(0xa0));
     dist = distance_via(BOSS, PLAYER, V(0xc0), V(0xd0));
+    asm volatile("" ::: "memory"); /* nudge: the fence puts the answer load in v0 */
     if (answer)
         return;
     if (dist < 2.0f) {
