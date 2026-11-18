@@ -1,9 +1,11 @@
-/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 146 words differ, ours 247 words, original
+/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 82 words differ, ours 248 words, original
    248).
-   The frame, the two render-state calls, the size lookup (one shared call, the mesh loaded afresh in each arm) and
-   the frustum loop's countdown are the original's; the change block now agrees from its packed expression through
-   the info checks, and the draw-type block's registers agree. Left: the prologue's save order, the gp-relative
-   render-state and draw-flags globals, the final flags masks, the sphere registers and the frustum loop's branch.
+   The frame, the two render-state calls, the size lookup (one shared call, the mesh loaded afresh in each arm), the
+   changes block, the draw-type chain and the tail from the draw flags on are the original's. Left: the prologue's
+   save order (the original's `move s2,a0` sits in the first call's delay slot), the sphere registers of the frustum
+   test, the two branches into the change block's join (the original's are `beql` with the join's load in their
+   slots), the 8-byte alignment nop before that join, and the order of the clear block and the first two calls of the
+   matrix block.
    The effects
    pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
@@ -27,11 +29,12 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     RwMatrix *view;
     register int *arec asm("$6");
-    register unsigned char *change asm("$8");
+    unsigned char *change;
     int *visible_out;
     int visible, i, morphs;
-    register unsigned int df asm("$3");
-    register int vis asm("$4");
+    int lf;
+    unsigned int df;
+    int vis;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
@@ -40,12 +43,12 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     instance->mesh = geometry->mesh;
     if (geometry->morph_count != 1) {
         asm volatile("" ::: "memory");   /* nudge: the original does not CSE the mesh load into the arms */
-        base = (char *)atomic + atomic_instance_offset;
+        { register int off asm("$4"); off = atomic_instance_offset; base = (char *)atomic + off; }
         count = geometry->mesh->count;
         do { } while (0);   /* nudge: gives the original's 8-byte alignment nop before the other arm */
     } else {
         asm volatile("" ::: "memory");   /* nudge: the same in this arm */
-        base = (char *)geometry + geometry_instance_offset;
+        { register int off asm("$4"); off = geometry_instance_offset; base = (char *)geometry + off; }
         count = geometry->mesh->count;
     }
     instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
@@ -95,10 +98,12 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
             }
         }
     }
-    do { } while (0);   /* nudge: alignment before the tail */
     asm volatile("");   /* nudge: alignment before the tail */
+    lf = *(int *)((char *)atomic + 0x4c);
     geom->lock_flags = 0;
-    { register int m1 asm("$3"); m1 = -2; *(int *)((char *)atomic + 0x4c) &= m1; }
+    do {   /* nudge: the loop head label the original's pad aligns */
+        { register int m1 asm("$3"); m1 = -2; *(int *)((char *)atomic + 0x4c) = lf & m1; }
+    } while (0);
     instance->flags &= ~1u;
 
     view = (RwMatrix *)(render_camera + 0x20);
@@ -123,7 +128,6 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
             goto again;
     }
     do { } while (0);   /* nudge: out alignment */
-    do { } while (0);   /* nudge: extra alignment */
 out:
     vis = visible;
     df = *(unsigned int *)instance->mesh;
@@ -131,6 +135,7 @@ out:
         instance->draw_type = 4;
         instance->draw_flags = instance_base_draw_flags;
     } else if ((df & 0xff) == 0 || (df & 2)) {
+        do { } while (0);   /* nudge: the original's 8-byte alignment nop before this arm */
         instance->draw_type = 3;
         instance->draw_flags = instance_base_draw_flags | 4;
     } else if (df & 0x10) {
@@ -143,7 +148,6 @@ out:
         instance->draw_type = 1;
         instance->draw_flags = instance_base_draw_flags | 0x14;
     }
-    do { } while (0);   /* nudge: extra alignment */
     if (vis != 2)
         instance->draw_flags |= 2;
     instance->bit6 = ((int)atomic->geometry->flags >> 6) & 1;
