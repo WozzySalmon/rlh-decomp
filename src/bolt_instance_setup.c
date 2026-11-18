@@ -29,13 +29,13 @@ int bolt_instance_setup(BoltNode *node, BoltInstanceBuffers *buffers)
 
     if (object->count != 0) {
         /* nudge: the original keeps one stepped base, a stepped +12 pointer and a +4 pointer re-derived from
-           the stepped base for each of the three float rows, in the registers below. */
-        register float *p3 asm("$10") = (float *)&(*params)[3];
-        register float *p1 asm("$24") = &(*params)[1];
+           the stepped base for each of the three float rows. */
+        float *p3 = (float *)&(*params)[3];
+        float *p1 = &(*params)[1];
         register float *e3 asm("$9") = (float *)&(*end)[3];
-        register float *e1 asm("$15") = &(*end)[1];
+        float *e1 = &(*end)[1];
         register float *s3 asm("$5") = (float *)&(*start)[3];
-        register float *s1 asm("$14") = &(*start)[1];
+        float *s1 = &(*start)[1];
         float *sw;
 
         do {

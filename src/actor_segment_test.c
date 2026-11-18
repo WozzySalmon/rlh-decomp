@@ -23,9 +23,9 @@
 
 int actor_segment_test(SegmentQuery *query)
 {
-    /* nudge: pin the query and the two actor copies to the registers the original uses */
-    register SegmentQuery *q asm("$18");
-    register Actor *a asm("$5");
+    /* nudge: keep the second actor copy in $4 as the original has it */
+    SegmentQuery *q;
+    Actor *a;
     register Actor *b asm("$4");
     RwV3d hit, dir, closest, v, scaled;
     int reply;
@@ -90,7 +90,6 @@ int actor_segment_test(SegmentQuery *query)
         RwV3d *h;
         float hx, hy, frac;
 
-        asm volatile("" : : : "$4"); /* nudge: keep the actor copy next to the call */
         if (!water_segment_test(a, &q->from, &q->to, &hit))
             return 0;
         frac = segment_closest_param_xz(&q->from, &q->to, &hit);
@@ -117,7 +116,6 @@ int actor_segment_test(SegmentQuery *query)
         asm("" : "=r"(arg0) : "0"(arg0));
         asm("" : "=r"(arg1) : "0"(arg1));
         asm("" : "=r"(from) : "0"(from));
-        asm("" : "=r"(to) : "0"(to));
         hp = &hit;
         asm("" : "=r"(hp) : "0"(hp)); /* nudge: keep the hit base off the stack */
 
@@ -146,7 +144,6 @@ int actor_segment_test(SegmentQuery *query)
             asm("" : "=f"(tx) : "0"(tx)); /* nudge: keep this load ahead of fx */
             fx = q->from.x;
             asm("" : "=f"(fx) : "0"(fx)); /* nudge: keep this load ahead of the y pair */
-            asm volatile("" ::: "memory"); /* nudge: place dir.z before to.y load */
             ty = to->y;
             asm volatile("" ::: "memory"); /* nudge: keep from.y load after to.y */
             fy = from->y;

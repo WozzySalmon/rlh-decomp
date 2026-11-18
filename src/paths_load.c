@@ -26,9 +26,9 @@ void paths_load(int paths, int count, void *base)
     PathOffsetTable *table2;
     PathOffsetTable *p0;
     register PathOffsetTable *t asm("$7");
-    register int *slot asm("$4");
+    int *slot;
     register unsigned int i asm("$6");
-    register int e asm("$5");
+    int e;
     register unsigned int n asm("$3");
     register int bse asm("$8");
     int off;
@@ -43,11 +43,10 @@ void paths_load(int paths, int count, void *base)
     }
     {
         volatile int *vb = (volatile int *)block;
-        register int b2 asm("$5") = vb[2];
+        int b2 = vb[2];
         register int b0 asm("$4") = vb[0];
         register int b1 asm("$6") = vb[1];
         table2 = b2 ? (PathOffsetTable *)(b2 + bse) : 0;
-        asm("" : "=r"(table2) : "0"(table2));
         table1 = b1 ? (PathOffsetTable *)(b1 + bse) : 0;
         p0 = b0 ? (PathOffsetTable *)(b0 + bse) : 0;
         asm("" : "=r"(table0) : "0"(p0)); /* nudge */
@@ -66,14 +65,11 @@ void paths_load(int paths, int count, void *base)
     do { } while (0);
 next0:
     off = i << 2;
-    asm("" : "=r"(off) : "0"(off));
     slot = (int *)((char *)t + 4);
     asm volatile("" : : "r"(slot));
     slot = (int *)((char *)slot + off);
-    asm volatile("" ::: "memory");
     t = table0;
     asm("" : "=r"(t) : "0"(t));
-    asm volatile("" : : "r"(t));
     e = *slot;
     i++;
     asm volatile("" ::: "memory");
@@ -90,14 +86,11 @@ second:
     do { } while (0);
 next1:
     off = i << 2;
-    asm("" : "=r"(off) : "0"(off));
     slot = (int *)((char *)t + 4);
     asm volatile("" : : "r"(slot));
     slot = (int *)((char *)slot + off);
-    asm volatile("" ::: "memory");
     t = table1;
     asm("" : "=r"(t) : "0"(t));
-    asm volatile("" : : "r"(t));
     e = *slot;
     i++;
     asm volatile("" ::: "memory");
@@ -114,14 +107,11 @@ third:
     do { } while (0);
 next2:
     off = i << 2;
-    asm("" : "=r"(off) : "0"(off));
     slot = (int *)((char *)t + 4);
     asm volatile("" : : "r"(slot));
     slot = (int *)((char *)slot + off);
-    asm volatile("" ::: "memory");
     t = table2;
     asm("" : "=r"(t) : "0"(t));
-    asm volatile("" : : "r"(t));
     e = *slot;
     i++;
     asm volatile("" ::: "memory");

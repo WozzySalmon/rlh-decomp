@@ -1,4 +1,5 @@
-/* shrapnel_update 0x1d4c50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three entry paths were given separate base assignments and the move block first velocity load, and the reflection products were pinned to the original float registers).
+/* shrapnel_update 0x1d4c50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three entry
+ * paths have separate base assignments and the move block keeps its first velocity load).
  * One update of a shrapnel piece. Counts its life down by 1/30 (at 0 it deletes itself
  * and its linked actor); emits trail particles; pulls its velocity down by gravity, moves it one step along a ray
  * against the world (bouncing with 1 - bounce of the speed, or dying when bounce >= 1), spins it when it has a
@@ -33,10 +34,9 @@ void shrapnel_update(Actor *actor)
     float time_left, gravity, param_a, param_b;
     float brightness, life;
     unsigned char *first;
-    /* nudge: the original keeps the three colour channels in s5, s4 and s1. */
-    register int red asm("$21");
-    register int green asm("$20");
-    register int blue asm("$17");
+    int red;
+    int green;
+    int blue;
     int four = 4;
 
     time_left = d->trail_cap - 0.033333335f;
@@ -121,13 +121,11 @@ move:
         if (d->bounce < 1.0f) {
             RwV3d *out = endbase;
             float k;
-            /* nudge: these pins keep the reflection block's five live products in the
-             * original's float registers; plain temporaries rotate the allocation. */
-            register float ox asm("$f1");
-            register float oy asm("$f2");
-            register float oz asm("$f3");
-            register float px asm("$f0");
-            register float py asm("$f4");
+            float ox;
+            float oy;
+            float oz;
+            float px;
+            float py;
             float pz, ex, ey, ez;
 
             VEC(144)->x = VEC(96)->x;

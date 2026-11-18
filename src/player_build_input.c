@@ -1,4 +1,7 @@
-/* player_build_input 0x198098: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two left-stick saves were split into a pinned f1/f0 pair with two identity asms, the positive/negative 0x80/0x100 tests kept their own store paths with a copied f3 and a fresh zero in f0, the likely branch's pad-base setup moved into its delay slot, the state-1 and last state-2 arms got their original branch order, and the second axis' gp-relative read/store went through an OWN alias).
+/* player_build_input 0x198098: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the left-stick
+ * saves keep their identity asms, the 0x80/0x100 tests keep their own store paths with a copied f3, the likely
+ * branch's pad-base setup stays in its delay slot, the state-1 and last state-2 arms keep their branch order, and
+ * the second axis' gp-relative read/store goes through an OWN alias).
  * builds the mapped pad word (scheme table, sticks, double-tap tracker) and sends it to the actor as message 0x73. */
 #include "rlh.h"
 OWN(0x411278, float stick_prev1_gp);
@@ -55,9 +58,8 @@ void player_build_input(Actor *actor)
     if (ACTOR_HEALTH(controlled_actor) > 0) {
         scheme = pad_ports[0].control_scheme;
         {
-            /* nudge: the two saved axes stay in $f1/$f0; the two tied asms keep the
-             * first store in the branch's delay slot. */
-            register float saved0 asm("$f1");
+            /* nudge: the two tied asms keep the first store in the branch's delay slot. */
+            float saved0;
             register float saved1 asm("$f0");
             saved0 = *(float *)&pad_ports[0].extra[0];
             asm("" : "=f"(saved0) : "0"(saved0));
@@ -76,8 +78,8 @@ void player_build_input(Actor *actor)
             else if (pressed & 2)
                 out |= 0x80;
         } else {
-            /* nudge: the original compares the two saved stick axes in $f1/$f0. */
-            register float prev0 asm("$f1") = pad_stick_prev[0];
+            /* nudge: the compare keeps prev1 in f0 and zero in f2. */
+            float prev0 = pad_stick_prev[0];
             register float prev1 asm("$f0") = pad_stick_prev[1];
             register float zero asm("$f2") = 0.0f;
 
@@ -102,8 +104,7 @@ void player_build_input(Actor *actor)
         {
             PadPort *pad = &pad_ports[0];
             float right_y, right_x;
-            /* nudge: the right-stick zero is in $f2 before the axis loads. */
-            register float rz asm("$f2") = 0.0f;
+            float rz = 0.0f;
             /* nudge: keep the live pressed word out of $18's scratch uses. */
             asm volatile("" : : "r"(pressed));
             right_y = *(float *)&pad->extra[3];

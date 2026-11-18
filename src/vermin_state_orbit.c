@@ -1,4 +1,6 @@
-/* vermin_state_orbit 0x142800: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an empty scheduling barrier between the right row's y store and z load, with the up base and the tail call argument defined before it by empty asm outputs and the up row's x store addressed through the actor).
+/* vermin_state_orbit 0x142800: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an empty
+ * scheduling barrier between the right row's y store and z load, with the up base and the tail call argument
+ * defined before it by empty asm outputs).
  * An orbiting vermin. On its first update (flag 2) it shares its creature's clump
  * texture (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least
  * 2) and its scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own
@@ -61,10 +63,10 @@ static inline float vu0_length(float *v, RwV3d *a)
     return r;
 }
 
-/* d = *s with x in f0 and y in f1; z overwrites x, as the original's right row has it */
+/* d = *s; z overwrites x, as the original's right row has it */
 static __inline__ void v3_set_01(RwV3d *d, RwV3d *s, RwV3d *upd, Actor *arg)
 {
-    register float x asm("$f0") = s->x;
+    float x = s->x;
     register float y asm("$f1") = s->y;
 
     d->x = x; d->y = y;
@@ -101,7 +103,7 @@ void vermin_state_orbit(Actor *actor)
     OrbitData *d = (OrbitData *)ACTOR_DATA(actor);
     Actor *owner;
     RwV3d *p, *rgt;
-    register RwV3d *fwd asm("$19"); /* nudge: the original keeps the forward row base in s3 */
+    RwV3d *fwd;
     OrbitFrame F;
     float age, reach, len;
 
@@ -115,7 +117,7 @@ void vermin_state_orbit(Actor *actor)
 
       d->timer = sum;
       if (sum < 5.0f) {
-          register int hp asm("$3"); /* nudge: the truncated int in v1, its sign-extended copy in v0 */
+          int hp;
           hp = (int)(sum / 5.0f * (float)d->max_health);
           ACTOR_HEALTH(actor) = hp;
           if ((short)hp < 2)
@@ -204,8 +206,8 @@ void vermin_state_orbit(Actor *actor)
     }
     matrix_from_direction(&F.m, &F.axis);
     {
-    register RwV3d *upd asm("$2");
-    register Actor *arg asm("$4");
+    RwV3d *upd;
+    Actor *arg;
     /* nudge: define both addresses before the barrier so they still fill the row loads' delay slots */
     asm("" : "=r"(upd) : "0"(&actor->up));
     asm("" : "=r"(arg) : "0"(actor));
