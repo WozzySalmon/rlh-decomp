@@ -1,4 +1,4 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 208 words differ, ours 374 words, original 374; the mode-0 negated-vector store and reload order, the colour-fade byte load order, the spin b-matrix constant schedule and the c-to-actor copy interleaving still differ).
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 188 words differ, ours 374 words, original 374; the mode-0 pos-z store and reload order, the colour-fade byte-load schedule, the spin b-matrix constant schedule and the c-to-actor copy interleaving still differ).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
@@ -49,6 +49,8 @@ void special_fx_update(Actor *actor)
         r->x = p->x;
         p->y = -a.at.y;
         r->y = p->y;
+        /* nudge: keep the pos-z store/reload order the original has */
+        asm("" : "=m"(p->z) : "0"(p->z), "r"(r));
         p->z = -a.at.z;
         r->z = p->z;
         u->x = a.up.x;
@@ -91,20 +93,20 @@ void special_fx_update(Actor *actor)
             if (d->age <= d->duration)
                 s = d->age / d->duration;
             t = 1.0f - s;
-            c9 = cc[9];
+            c15 = cc[15];
+            c11 = cc[11];
             c13 = cc[13];
             c14 = cc[14];
             c10 = cc[10];
-            c8 = cc[8];
-            c15 = cc[15];
-            c11 = cc[11];
             c12 = cc[12];
-            r = (int)(t * (float)c8 + s * (float)c12);
-            b = (int)(t * (float)c10 + s * (float)c14);
+            c8 = cc[8];
+            c9 = cc[9];
             a = (int)(t * (float)c11 + s * (float)c15);
+            r = (int)(t * (float)c8 + s * (float)c12);
             g = (int)(t * (float)c9 + s * (float)c13);
+            b = (int)(t * (float)c10 + s * (float)c14);
             ACTOR_FIELD(actor, int, 0x2a8) =
-                (r & 0xff) + ((g & 0xff) << 8) + ((b & 0xff) << 16) + (a << 24);
+                (r & 0xff) + (a << 24) + ((b & 0xff) << 16) + ((g & 0xff) << 8);
         }
     }
     if (spin) {
@@ -127,21 +129,21 @@ void special_fx_update(Actor *actor)
                 /* nudge: materialise the constants here, not across the calls */
                 asm("" : "=f"(one) : "0"(one));
                 asm("" : "=f"(zinit) : "0"(zinit));
+                b.pos.x = zinit;
+                b.pos.y = zinit;
+                b.pos.z = zinit;
                 b.up.y = one;
                 b.right.x = one;
-                b.at.z = one;
-                b.pos.z = zinit;
-                b.pos.y = zinit;
-                b.pos.x = zinit;
                 b.up.x = zinit;
+                b.flags |= 0x20003;
                 b.right.z = zinit;
+                b.at.z = one;
                 b.right.y = zinit;
                 b.at.y = zinit;
                 b.at.x = zinit;
                 b.up.z = zinit;
-                b.flags |= 0x20003;
-                zero = zinit;
             }
+            zero = 0.0f;
             if (spin[0] != zero) {
                 axis.x = 1.0f; axis.y = 0.0f; axis.z = 0.0f;
                 RwMatrixRotate(&b, &axis, spin[0] * (1.0f / 30.0f), 2);
@@ -157,26 +159,56 @@ void special_fx_update(Actor *actor)
             RwMatrixMultiply(&c, &a, &b);
             c.pos = pos;
             RwMatrixUpdate(&c);
-            r->x = c.right.x;
-            r->y = c.right.y;
-            r->z = c.right.z;
+            /* nudge: the original copies actor->right through f1/f3/f0 */
+            {
+                register float rx asm("$f1") = c.right.x;
+                register float ry asm("$f3") = c.right.y;
+                register float rz asm("$f0") = c.right.z;
+                r->x = rx;
+                r->y = ry;
+                r->z = rz;
+            }
             u = &actor->up;
-            u->x = c.up.x;
-            u->y = c.up.y;
-            u->z = c.up.z;
+            /* nudge: the original copies actor->up through f2/f1/f0 */
+            {
+                register float ux asm("$f2") = c.up.x;
+                register float uy asm("$f1") = c.up.y;
+                register float uz asm("$f0") = c.up.z;
+                u->x = ux;
+                u->y = uy;
+                u->z = uz;
+            }
             f = &actor->forward;
-            f->x = c.at.x;
-            f->y = c.at.y;
-            f->z = c.at.z;
+            /* nudge: the original copies actor->forward through f1/f2/f0 */
+            {
+                register float fx asm("$f1");
+                register float fy asm("$f2");
+                register float fz asm("$f0");
+                fx = c.at.x;
+                fy = c.at.y;
+                fz = c.at.z;
+                f->x = fx;
+                f->z = fz;
+                f->y = fy;
+            }
             p = &actor->pos;
-            p->y = c.pos.y;
-            p->x = c.pos.x;
-            p->z = c.pos.z;
+            /* nudge: the original copies actor->pos through f1/f2/f0 */
+            {
+                register float px asm("$f1");
+                register float py asm("$f2");
+                register float pz asm("$f0");
+                px = c.pos.x;
+                py = c.pos.y;
+                pz = c.pos.z;
+                p->y = py;
+                p->x = px;
+                p->z = pz;
+            }
         }
         if (spin[3] != 0.0f)
             actor->model_scale = actor->model_scale + spin[3] * (1.0f / 30.0f);
     }
-    if (d->duration < d->age)
+    if (d->age > d->duration)
         actor_delete(actor);
     d->age = d->age + 1.0f / 30.0f;
 }
