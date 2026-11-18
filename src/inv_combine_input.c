@@ -1,8 +1,8 @@
 /* inv_combine_input 0x1778c8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the choice is
  * stored through a pointer type, in another alias set than the kind's int load, so the kind load carries no memory
  * dependence on that store and the item_index load is scheduled before it; the two refusal flags are this file's own
- * gp-relative data, the pressed word is read as pad_ports[0].word_108, and the block's three values are pinned to
- * a1, a0 and v1).
+ * gp-relative data, the pressed word is read as pad_ports[0].word_108, and the block's kind and index are pinned to
+ * a0 and v1).
  * The combine page's input. Any press clears the two refusal flags. Pad bits 4 and 8 go to the map and
  * journal pages (sound 0x158); Up (0x1000) and Down (0x4000) move the items carousel's centre, skipping the first part when it is an item
  * (messages 0x27 / 0x28, slide +-1, sound 0x157; with 4 or more entries it wraps); with a choice made, 0x8000 / 0x2000 step the
@@ -107,9 +107,9 @@ int inv_combine_input(void)
     }
     if (pad_ports[0].word_108 & 0x80) {
         if (current->actor.kind == KIND_MERGE_ITEM) {
-            register MenuView *view asm("$5") = MENU_VIEW();   /* nudge: the original holds the view in a1 */
-            register int kind asm("$4") = current->actor.kind;  /* nudge: ... the kind in a0 */
-            register unsigned short old_index asm("$3") = inventory_menu.item_index;   /* nudge: ... and the index in v1 */
+            MenuView *view = MENU_VIEW();
+            register int kind asm("$4") = current->actor.kind;  /* nudge: the original holds the kind in a0 */
+            register unsigned short old_index asm("$3") = inventory_menu.item_index;   /* nudge: the index in v1 */
 
             /* The choice is written through a pointer type so this store is in another alias set than the kind
              * load above it: with both as int the kind load carries an extra memory dependence on this store, and

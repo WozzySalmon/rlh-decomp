@@ -1,4 +1,6 @@
-/* player_init 0x1370d8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record-typed first-block reads and the void ** zero store fixed the two gp-relative store addresses; empty memory asms with named stat locals and register pins fixed the stat block's schedule).
+/* player_init 0x1370d8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record-typed first-block
+ * reads and the void ** zero store fixed the two gp-relative store addresses; empty memory asms with named stat
+ * locals and register pins fixed the stat block's schedule).
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
  * differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the pre-update hook to
  * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then
@@ -47,7 +49,6 @@ void player_init(Player *p)
     p->actor.flags |= 0x800100;
     p->actor.pre_update = player_build_input;
     asm volatile("" : : "m"(breath_on));
-    asm volatile("" ::: "memory");   /* the original stores the hook before the stat block; without the barrier GCC sinks it to +0xc4. Writes no instruction. */
     /* nudge: the empty memory asms in this block fix the order of independent stat accesses. */
     sp = (NpcStats *)p->stats;
     st = PD(unsigned short, 0x18);

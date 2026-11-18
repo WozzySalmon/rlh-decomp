@@ -1,8 +1,7 @@
 /* impact_spark_streak_add 0x1c4a30: byte for byte the original's (match_check.py: MATCH, 2026-11-17, from r1410's
  * file; the texture is read as bitmap_slots[1], the same word as fx.h's particle_texture at 0x3c1064, in the
- * lui/offset form the game uses, so no header changes; the colour and the two float arguments are pinned to s3,
- * $f21 and $f20; a tied empty asm keeps the trail loop's countdown after the second store; an empty do/while gives
- * the tail's alignment nop).
+ * lui/offset form the game uses, so no header changes; the colour is pinned to s3; a tied empty asm keeps the trail
+ * loop's countdown after the second store; an empty do/while gives the tail's alignment nop).
  * Starts the next of the 32 spark bursts with one particle at `position` flying
  * at velocity / 30 an update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from
  * `colour` (alpha rising or falling over the keys, or the default keys when colour is 0); a streak (mote 0) also
@@ -16,10 +15,10 @@ OWN(0x410580, int spark_particle_next);
 
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity)
 {
-    /* nudge: the pins keep the colour and the two float arguments in the original's registers */
+    /* nudge: the pin keeps the colour in the original's register */
     register unsigned char *col asm("$19") = colour;
-    register float secs asm("$f21") = seconds;
-    register float grav asm("$f20") = gravity;
+    float secs = seconds;
+    float grav = gravity;
     int burst_index;
     SparkBurst *burst;
     SparkBurst *b2;
