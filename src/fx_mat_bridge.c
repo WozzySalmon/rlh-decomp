@@ -1,4 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 241 words differ, ours 551 words, original 553; the
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 226 words differ, ours 553 words, original 553; the
  * two float quads (both packs and their loads), the draw-state mask registers and the mode read now match; left,
  * the call's delay-slot pair, the matrix pushes' cursor pair (ours a0 where the original has v1), the draw-table
  * arms' table address and the tail pushes' cursor/constant registers).
@@ -80,6 +80,7 @@ int fx_mat_bridge(void *instance_arg)
     data = fx_material_plugin_data(atomic);
     head.w[0] = 0;
     head.w[1] = 0;
+    asm volatile("" ::: "memory");   /* nudge: keep the two zero stores ahead of the constant stores */
     head.w[2] = 0x01000101;
     head.w[3] = 0x6c0403cc;
     PUSH_QUAD(&head.q);
@@ -186,7 +187,7 @@ int fx_mat_bridge(void *instance_arg)
         mode |= 8;
     if (mode & 8) {
         PUSH_QUAD(&bolt_draw_tables[2]);
-        asm volatile("");   /* compiler barrier: keeps this arm's push out of a merged block */
+        asm volatile("" : : "r"(&bolt_draw_tables[3]));   /* nudge: a second address expression makes the arm end one word later, so both arm labels get their original 8-byte pads */
         src = &bolt_draw_tables[3];
     } else {
         PUSH_QUAD(&bolt_draw_tables[0]);
