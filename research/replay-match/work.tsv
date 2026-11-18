@@ -2399,3 +2399,4 @@ r1992	vermin_explode	src/vermin_explode.c	99	0	0	yes	(replay-checked; retry from
 r1993	boss5e_update	src/boss5e_update.c	181	0	0	yes	(replay-checked; retry from r1556: best.c 181 words)
 r1994	fx_static_node_instance	src/fx_static_node_instance.c	358	0	0	yes	(replay-checked; retry from r1568: best.c 358 words, 14 short)
 r1995	rwsky_light_pipeline_build_packet	src/rwsky_light_pipeline_build_packet.c	360	0	0	yes	(replay-checked; retry from r1570: best.c 360 words, 17 short)
+r1996	sparks_update	src/sparks_update.c	460	0	0	yes	(replay-checked; retry from r1093: best.c (its rebuild16.c) 460 words, 11 short)
