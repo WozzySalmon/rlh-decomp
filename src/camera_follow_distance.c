@@ -1,4 +1,6 @@
-/* camera_follow_distance 0x111570: byte for byte the original's (match_check.py: MATCH, 2026-11-17, separating the pre-clamp result from eased, restoring the eye position into dir after the final stores, and using a plain non-volatile float asm to keep the clamp copy while the normalize scratch pointer is computed after the eye.x load).
+/* camera_follow_distance 0x111570: byte for byte the original's (match_check.py: MATCH, 2026-11-17, separating the
+ * pre-clamp result from eased, restoring the eye position into dir after the final stores, and keeping the clamp
+ * copy while the normalize scratch pointer is computed after the eye.x load).
  * The follow camera's eye distance from
  * its look point, eased. The probe pulls the desired eye in; then an actor
  * query (radius word 12 + 0.5, options 0x6c) from the look point to that
@@ -58,9 +60,9 @@ static __inline__ void normalize_local(RwV3d *v, float *w)
 
 float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d *trail)
 {
-    register float lx asm("$f6") = look->x;   /* nudge: look's components stay in f6-f8 */
-    register float ly asm("$f7") = look->y;
-    register float lz asm("$f8") = look->z;
+    float lx = look->x;
+    float ly = look->y;
+    float lz = look->z;
     CameraWords *words = (CameraWords *)ACTOR_DATA(&camera->actor);
     RwV3d e, trail_copy, end, step, dir, ev;
     float v[8] __attribute__((aligned(16)));
@@ -68,9 +70,13 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     Actor *hit;
     unsigned int count;
     int near_hit = 0, eases_in;
-    register float d asm("$f2"), g asm("$f3"), result asm("$f0");
+    float d;
+    float g;
+    float result;
     register float eased asm("$f4");
-    register float factor asm("$f1"), floor asm("$f5"), ease asm("$f0");
+    register float factor asm("$f1");
+    float floor;
+    register float ease asm("$f0");
 
     camera_follow_target();
     e.x = eye->x;
@@ -120,7 +126,6 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     }
     result = 0.25f < eased ? eased : 0.25f;
     eased = result;
-    asm("" : "+f"(eased)); /* nudge: keep clamp copy */
     dir.x = eye->x - lx;
     evp = (float *)&ev;
     dir.y = eye->y - ly;

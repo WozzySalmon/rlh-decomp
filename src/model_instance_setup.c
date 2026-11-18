@@ -1,4 +1,6 @@
-/* model_instance_setup 0x152278: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the camera read is taken before the fence so the lui+load pair is free to fill clocks 7 and 8, and the frustum loop advances plane before its counter test so the first plane load outranks the neg.s).
+/* model_instance_setup 0x152278: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the camera
+ * read is taken before the fence so the lui+load pair is free to fill clocks 7 and 8, and the frustum loop
+ * advances plane before its counter test so the first plane load outranks the neg.s).
  * RenderWare PS2 atomic pipeline callback that prepares a model instance for
  * drawing: finds its cached mesh data, notes what changed since the last draw, builds the draw flags and type from
  * the mesh header and a frustum test of the atomic's sphere, and applies the world lights. Returns 1. */
@@ -45,7 +47,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     MeshChangeRecord *drec;
     ModelInstance *inst = instance;
     RwMatrix **out = matrix_out;
-    register RpAtomic *atom asm("$19"); /* nudge: the atomic stays in the original's saved $19 */
+    RpAtomic *atom;
     char *cam;
     int *visiblep;
 

@@ -30,9 +30,9 @@ static __inline__ float boss_vu0_distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, R
                                      * and for the lqc2, so the later stores are 4(v0)/8(v0)/16(v0), not sp offsets */
     float *pv1;
 
-    /* nudge: the six copies' registers (and the a->z load ordered before a->y); with them the whole helper's
-     * copy block, its reloads and its lqc2 operands match the original */
-    { register float ax asm("$f4") = a->x; register float az asm("$f0") = a->z;
+    /* nudge: the remaining copy pins and the a->z load ordered before a->y keep this helper's copy block,
+     * its reloads and its lqc2 operands matching the original */
+    { float ax = a->x; float az = a->z;
       register float bx_ asm("$f1") = b->x; register float ay asm("$f5") = a->y;
       register float by asm("$f2") = b->y; register float bz_ asm("$f3") = b->z;
       p0->x = ax; p0->z = az; p1->x = bx_;
@@ -118,10 +118,10 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         sd->z = *(volatile float *)&unit.z;
     }
     boss_vu0_normalize_in_place(&side);
-    {   /* nudge: the two boss words' registers; the statement order below does the rest of the allocation */
+    {
         float sx = side.x;
-        register float bx asm("$f7") = boss_pos.x;
-        register float bz asm("$f3") = boss_pos.z;
+        float bx = boss_pos.x;
+        float bz = boss_pos.z;
         float tx = target_pos.x;
         float tz = target_pos.z;
         float sz;

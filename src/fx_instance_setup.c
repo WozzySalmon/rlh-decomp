@@ -16,18 +16,16 @@
    placed after that statement delays the frame load by one clock, so the view load, ready a clock earlier, wins
    its memory slot (fence1 alone left both in one clock and the loads swapped; a tied asm on `view` needs the
    addiu, which is two clocks late).
-   Nudges, none of which writes an instruction of its own: an empty `asm volatile("" ::: "memory")` between the
-   two RwRenderStateSet calls gives the prologue's save order and the original's `daddu s2,a0` in the first
-   call's delay slot; `mask` is a local pinned to $7 and set to -2 before the change test, which puts the
-   original's `addiu a3,zero,-2` in that test's delay slot (without it reorg annuls the branch and takes the
-   join's load, which costs the pad and 60 words); the tail's mask is written as a read-modify-write of the
-   0x4c word, which puts the original's `sh zero,12(t1)` of the lock flag between the `addiu` and the `and`;
-   a fence right after `visible_out = &visible` makes that copy depend on it, so sched2 issues it first, as
-   in overlay_node_instance (r1813), and an `ap` local pinned to $4 holds the call's argument; a fence right
-   after `atomic = instance->atomic` puts the morph test's `addiu v0,zero,1` beside the geometry load; fences in the two cache arms, after the cache store and after
-   `instance->flags &= ~1u` keep the original's load and store order; `off` locals pinned to $4 give the cache
-   arms' `addu` operand order; the `do { } while (0)` around one cache arm and at the end of the frustum loop
-   give two of the original's .p2align 3 nops. */
+   Nudges, none of which writes an instruction of its own: `mask` is pinned to $7 and set to -2 before the
+   change test, which puts the original's `addiu a3,zero,-2` in that test's delay slot (without it reorg annuls
+   the branch and takes the join's load, which costs the pad and 60 words); the tail's mask is written as a
+   read-modify-write of the 0x4c word, which puts the original's `sh zero,12(t1)` of the lock flag between the
+   `addiu` and the `and`; a fence right after `visible_out = &visible` makes that copy depend on it, so sched2
+   issues it first, as in overlay_node_instance (r1813); a fence right after `atomic = instance->atomic` puts
+   the morph test's `addiu v0,zero,1` beside the geometry load; fences in the two cache arms, after the cache
+   store and after `instance->flags &= ~1u` keep the original's load and store order; `off` locals pinned to
+   $4 give the cache arms' `addu` operand order; the `do { } while (0)` around one cache arm and at the end
+   of the frustum loop give two of the original's .p2align 3 nops. */
 #include "model_instance.h"
 #include "light.h"
 #include "door.h"
@@ -45,7 +43,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     float *sphere, *plane;
     char *camera;
     RwMatrix *view;
-    register int *arec asm("$6");
+    int *arec;
     register int mask asm("$7");
     unsigned char *change;
     int *visible_out;
@@ -55,7 +53,6 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     int vis;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
-    asm volatile("" ::: "memory");   /* nudge: the prologue saves come out in the original's order only with a fence here */
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     atomic = instance->atomic;
     asm volatile("" ::: "memory");   /* nudge: the fence holds the atomic load first, so the morph test's li 1 issues beside the geometry load (lead, r1828) */
@@ -83,7 +80,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     }
     mask = -2;
     if (!(geom->flags & 0x01000000)) {
-        register MeshInstanceCache *cache asm("$6");
+        MeshInstanceCache *cache;
         MeshInstanceData *data;
         mesh = instance->mesh;
         flags = (int)instance->flags & mask;   /* the original masks with the signed -2 (addiu, not lui/ori) */
@@ -134,7 +131,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
       view = (RwMatrix *)(cam + 0x20); }
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
-        register RpAtomic *ap asm("$4");   /* nudge: the original sets a0 from atomic before the visible store */
+        RpAtomic *ap;
         visible_out = &visible;
         asm volatile("" ::: "memory"); /* nudge: the fence depends on &visible, so sched2 schedules that copy first */
         ap = atomic;

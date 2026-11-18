@@ -1,4 +1,12 @@
-/* fire_update 0x1b0718: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the buffer's address is computed once into the plain pointer pv that the two lqc2 read, so the loop pass hoists it into the loop entry jump's delay slot, and the pinned $18 store base is set from that pointer, which keeps the six stores base-relative instead of folded into stack offsets). One update of a fire. Its triggers (A and B set, C clear) light it for FIRE_LIFETIME seconds (or until they end) and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a spline, alarm nearby creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius or region, as many as its strength allows. A fire that is out and was a timed one deletes itself (verified from the disassembly; the meaning of the messages is inferred). */
+/* fire_update 0x1b0718: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the buffer's address is
+ * computed once into the plain pointer pv that the two lqc2 read, so the loop pass hoists it into the loop entry
+ * jump's delay slot, and the pinned $18 store base is set from that pointer, which keeps the six stores
+ * base-relative instead of folded into stack offsets).
+ * One update of a fire. Its triggers (A and B set, C clear) light it for FIRE_LIFETIME seconds (or until they end)
+ * and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a spline, alarm
+ * nearby creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius or region,
+ * as many as its strength allows. A fire that is out and was a timed one deletes itself (verified from the
+ * disassembly; the meaning of the messages is inferred). */
 #include "fire.h"
 #include "actor_update.h"
 #include "camera_track.h"
@@ -160,10 +168,9 @@ static __inline__ void fire_travel(Actor *actor, FireData *d)
     dv = &dir;
     {
         float r = path_spline_nearest(&pos, &ahead, d->spline, dv, 0.0f, d->ramp);
-        /* nudge: the original reloads dir.x/y/z into $f2/$f1/$f0 after the spline call */
-        register float dx asm("$f2");
-        register float dy asm("$f1");
-        register float dz asm("$f0");
+        float dx;
+        float dy;
+        float dz;
         dx = dir.x;
         dy = dir.y;
         unit[0] = dx;

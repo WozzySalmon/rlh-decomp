@@ -1,12 +1,14 @@
-/* lock_marker_set 0x1dfbf8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinning the texture-slot pointer to $7 and expanding the new slot's signed remainder with a named minus_one and next put the two constants, the second texture load and the final two stores in the original order).
+/* lock_marker_set 0x1dfbf8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, with the record bases
+ * pinned and the signed remainder named, the two constants, the second texture load and the final two stores keep
+ * the original order).
  * Gives `actor` the lock marker (a square of two triangles in one of the first 16 smoke
  * streak slots, textured with bitmap slot 67), or finds the one it has. Does nothing for a null actor, and when
  * the actor has none and `add` is zero. A new marker takes the next slot (the counter runs 0 to 15), its angle
  * starts at 0. Whether new or found, every call then sets the slot's active flag to `add`, its radius and turn
  * rate, the quad's six vertices (colour bytes from `colour` in the vertex's blue, green, red, alpha order, the uvs
  * of a unit square) and a life of 30 (verified from the words; the marker's meaning is the port's note).
- * nudge: marker/$6, quad/$5, c/$4, lastc/$5 and slotp/$7 pin the record bases, the shade pointers and the texture
- * slot pointer to the original's registers; zero/$f0 and one/$f1 pin the two float constants.
+ * nudge: marker/$6 and quad/$5 keep the two record bases in the original's registers; the other locals
+ * need no pins.
  * `minus_one` and the explicit signed remainder keep the `li -1` before the stride and schedule the texture load
  * after the shift.
  * The two `asm volatile("" ::: "memory")` statements are compiler barriers: without the first, the `li` of
@@ -26,12 +28,12 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
     register SmokeStreak *marker asm("$6");
     register SmokeStreakQuad *quad asm("$5");
     SmokeStreakVertex *vertex;
-    register unsigned char *c asm("$4");
-    register unsigned char *lastc asm("$5");
-    register float zero asm("$f0");
-    register float one asm("$f1");
+    unsigned char *c;
+    unsigned char *lastc;
+    float zero;
+    float one;
 
-    register void **slotp asm("$7");
+    void **slotp;
     int minus_one;
     int next;
     if (actor == 0)
@@ -79,7 +81,6 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
     asm volatile("" ::: "memory");
     vertex->v = zero;
     vertex = &quad->vertices[1];
-    asm volatile("" ::: "memory");
     c = vertex->colour;
     asm volatile("" : "=r"(c) : "0"(c));
     vertex->colour[0] = colour[2];
@@ -134,6 +135,5 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
     asm volatile("" ::: "memory");
     marker->life = 30;
     vertex->v = one;
-    asm volatile("" ::: "memory");
     marker->delay = 0;
 }

@@ -1,4 +1,6 @@
-/* door_spawn_message 0x101788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the 0x77 arm's count, maximum, new count and literal were pinned to the original's registers inside the arm, both list loops indexed a local head, and an empty asm kept actor out of the 121 loop's pointer).
+/* door_spawn_message 0x101788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, with the count and
+ * literal pinned in the 0x77 arm, both list loops indexing a local head, and one empty asm keeping actor out of
+ * the 121 loop's pointer).
  * Message handler of the door-spawn entity (kind 62).
  * 0x77 (119): asks to use it: *data = 0 unless both triggers are set and the blocking one is clear; otherwise
  *   *data = 1 and the use count rises, and when it reaches the maximum the timer is set to the period plus 1.
@@ -8,8 +10,8 @@
  * disassembly; roles inferred).
  * The parameters go through pinned copies (the original copies actor to s4, message to s3 and sender to s7).
  * Both list loops index a local copy of the list head, which GCC strength-reduces to the original's stepped
- * pointer with its head copy. In 0x77 the count and the maximum are pinned to v1/a0 and the new count and the
- * literal 1 to v0/v1, so the guard's test and the stores land in the original's registers and delay slots.
+ * pointer with its head copy. In 0x77 the count and the literal 1 stay in v1, so the guard's test and the
+ * stores land in the original's registers and delay slots; the maximum and the new count are plain locals.
  * The empty asm after the 121 loop keeps actor's register out of that loop's pointer (verified: match_check). */
 #include "scriptent.h"
 #include "gameplay.h"
@@ -35,9 +37,9 @@ int door_spawn_message(Actor *actor, Actor *sender, int message_in, int *data, i
             *dp = 0;
         } else {
             register int c asm("$3") = d->count;   /* nudge: the original keeps count in v1 */
-            register int x asm("$4") = d->max_count; /* nudge: the original keeps max in a0 */
+            int x = d->max_count;
             if (c < x) {
-                register int used asm("$2") = c + 1;  /* nudge: the original computes the new count in v0 */
+                int used = c + 1;
                 register int one asm("$3") = 1;        /* nudge: the original holds the literal in v1 */
 
                 *dp = one;
