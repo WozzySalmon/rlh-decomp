@@ -2193,3 +2193,4 @@ r1786	actor_joint_world_matrix	src/actor_joint_world_matrix.c	129	0	0		(retry fr
 r1787	actor_select_lights	src/actor_select_lights.c	105	0	0		(retry from r1475: best105.c (105 words), thirty-first round)
 r1788	scout_pod_create	src/scout_pod_create.c	41	0	0		(retry from r1777: novol.c (41 words), thirty-second round)
 r1789	npc_choose_step_aside	src/npc_choose_step_aside.c	114	0	0		(retry from r1482: best.c (114 words), thirty-first round)
+r1790	ammo_release	src/ammo_release.c	38	0	0		(retry from r1495: best38.c (38 words), thirty-first round)
