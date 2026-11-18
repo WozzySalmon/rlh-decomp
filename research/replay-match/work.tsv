@@ -2288,3 +2288,4 @@ r1881	player_fire_shot	src/player_fire_shot.c	211	0	0		(unreached; retry from r1
 r1882	water_grid_create	src/water_grid_create.c	692	0	0		(unreached; retry from r1697: 692 words in src)
 r1883	door_register_portal	src/door_register_portal.c	3	0	0		(unreached; retry from r1820: 3 words in src)
 r1884	fx_mat_bridge	src/fx_mat_bridge.c	225	0	0		(unreached; retry from r1815: 225 words in src)
+r1885	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r1805: 8 words in src)
