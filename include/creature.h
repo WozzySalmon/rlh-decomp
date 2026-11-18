@@ -6,6 +6,7 @@
 #include "rlh.h"
 #include "gameplay.h"
 #include "actor.h"
+#include "grid.h"
 #include "explosion.h"   /* explosion_spawn */
 #include "effect_start.h"
 #include "actor_create.h"   /* actor_create */
@@ -94,7 +95,7 @@ typedef struct Creature {
     int boss_phase;              /* +0x258 boss 0x57's melee / gun phase state (boss57_update sets 15 on a stage change; verified use) */
     float lost_sight_timer;      /* +0x25c seconds a chase has gone without sight of the target, counted in 1/30 steps (verified use in creature_chase_check; role inferred) */
     float field_260;             /* +0x260 creature_sight: a timer counted in 1/30 steps while an upper clip plays (verified use; role inferred) */
-    char unknown_264[0x04];
+    int charge_effect_handle;    /* +0x264 boss 0x58's charge-up effect handle; 0 none (verified use: boss58_phase_attack) */
     ActorArmor *armor;           /* +0x268 the armour / type record (verified: creature_apply_type_record, creature_serialize) */
     short health;                /* +0x26c (verified) */
     char unknown_26e[0x02];
@@ -220,7 +221,9 @@ typedef struct AttackRow {
  * rest is open here. */
 typedef struct AttackRecord {
     int clip;                    /* +0x00 (verified) */
-    char unknown_04[0x18];
+    char unknown_04[0x14];
+    int damage;                  /* +0x18 the attack's damage, scaled when it makes a gun-fire actor
+                                  * (verified use: the creature_first_update_gun files) */
 } AttackRecord;
 
 /* The AI table's 16-byte rows (0x2b3a40): type, group, then open. */
@@ -407,7 +410,9 @@ typedef struct SegmentQuery {
     Actor *ignore;               /* +0x64 (verified: segment_query_set_ignore) */
     unsigned int mode;           /* +0x68 bit 1: skip an actor whose body +0x154 is negative; bit 3: the first hit ends the walk (inferred) */
     int done;                    /* +0x6c (verified) */
-    char unknown_70[0x10];       /* +0x70 the grid walk's state (inferred) */
+    GridQuery grid_state;        /* +0x70 the actor-grid box walk's state (verified: passed to
+                                  * actor_grid_query_box and actor_grid_next) */
+    char unknown_7c[0x04];
 } SegmentQuery;
 SegmentQuery *segment_query_init(SegmentQuery *query, RwV3d *from, RwV3d *to);
 void segment_query_set_categories(SegmentQuery *query, int categories);

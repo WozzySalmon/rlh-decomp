@@ -168,14 +168,14 @@ int boss58_phase_attack(Creature *creature)
         DIR->z = p->z;
         DIR->y = DIR->y + 1.0f;
         if (effect_block)
-            *(int *)(block + 0xfc) = effect_start(self, effect_block[7], 0.0f, DIR, 1, 0);
+            DATA_OWNER(Creature, block)->charge_effect_handle = effect_start(self, effect_block[7], 0.0f, DIR, 1, 0);
         DATA_OWNER(Creature, block)->boss_phase = 2;
         boss58_point_y = 0.0f;
         boss58_point_x = rand_float_range(7.0f, 9.0f);
         break;
     case 2:
         phase_value = boss58_phase_value() + 1.0f;
-        effect_block = *(int **)(block + 0xfc);
+        effect_block = (int *)(unsigned int)DATA_OWNER(Creature, block)->charge_effect_handle;
         creature->anim->rate = phase_value;
         frame_set_matrix(creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->back_axis, MATRIX);
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
@@ -229,7 +229,7 @@ int boss58_phase_attack(Creature *creature)
         }
         return 1;
     case 3:
-        effect_stop(*(int *)(block + 0xfc), 1);
+        effect_stop(DATA_OWNER(Creature, block)->charge_effect_handle, 1);
         PLAYER->y = BOSS->y;
         V(0x20)->x = PLAYER->x;
         V(0x20)->y = PLAYER->y;

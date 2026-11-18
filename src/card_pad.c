@@ -30,7 +30,7 @@ int card_pad(CardObject *card, char *name, int port)
     register int hi asm("$16"); /* nudge: hold the literal %hi in s0 */
     used = card_save_dir_used_clusters(card, name, 0);
     {
-        CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
+        CardFreeEntry *e = &card->vtable->free_clusters;
 
         if (e->fn((char *)card + e->adjust) - used < 2)
             return 0;
@@ -46,12 +46,12 @@ int card_pad(CardObject *card, char *name, int port)
     }
     used = card_save_dir_used_clusters(card, name, 0);
     {
-        CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
+        CardFreeEntry *e = &card->vtable->free_clusters;
 
         chunks = (e->fn((char *)card + e->adjust) - used) / 24;
     }
     {
-        CardFreeEntry *e = (CardFreeEntry *)((char *)card->vtable + 0x28);
+        CardFreeEntry *e = &card->vtable->free_clusters;
 
         rest = (e->fn((char *)card + e->adjust) - used) - chunks * 24;
     }

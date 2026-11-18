@@ -24,6 +24,7 @@ void ui_camera_begin(int sub_rect, int colour_raster, int depth_raster, int clea
         char *view = (char *)game_view;    /* the camera's rasters through one base: the original loads game_view once */
         ui_saved_colour_raster = *(void **)(view + 0x60);
         ui_saved_depth_raster = ui_saved_colour_raster;
+        /* RwCamera.depth_raster: the depth raster */
         *(void **)(view + 0x64) = (void *)depth_raster;
         *(void **)(view + 0x60) = (void *)colour_raster;
         rw_sky2_texcache_lock_raster((void *)colour_raster, 1);
@@ -43,11 +44,13 @@ void ui_camera_begin(int sub_rect, int colour_raster, int depth_raster, int clea
         if (ui_saved_raster_b == 0)
             ui_saved_raster_b = RwRasterCreate(0, 0, 0, 1);
         RwRasterSubRaster(ui_saved_raster_a, *(void **)((char *)game_view + 0x60), (void *)sub_rect);
+        /* RwCamera.depth_raster: the depth raster */
         RwRasterSubRaster(ui_saved_raster_b, *(void **)((char *)game_view + 0x64), (void *)sub_rect);
         view = (char *)game_view;
         colour = ui_saved_raster_a;
         depth = ui_saved_raster_b;
         *(void **)(view + 0x60) = colour;
+        /* RwCamera.depth_raster: the depth raster */
         *(void **)(view + 0x64) = depth;
         ui_raster_swapped = 1;
     }

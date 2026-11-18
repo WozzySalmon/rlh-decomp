@@ -9,6 +9,7 @@
 #include "system.h"
 
 #define D(type, off) (*(type *)(data + (off)))
+/* data +0x74 is Creature.weapon; the named field changes the built words here. */
 
 void creature_first_update_gun_alt(Actor *actor)
 {
@@ -29,7 +30,7 @@ void creature_first_update_gun_alt(Actor *actor)
         gun_data.word_1c = 32;
         gun_data.word_20 = 32639;
         gun_data.word_24 = 10;
-        gun_data.damage = (int)((float)*(int *)((char *)record + 0x18)
+        gun_data.damage = (int)((float)record->damage
                                 * DATA_OWNER(Creature, data)->gun_damage_scale
                                 * creature_damage_factor(creature->template_model));
         gun_data.word_34 = 100.0f;

@@ -10,11 +10,15 @@ typedef struct CardCountEntry { short adjust; short pad; int (*fn)(void *self, i
 typedef struct CardInitEntry { short adjust; short pad; void (*fn)(void *self); } CardInitEntry;
 typedef struct CardSaveEntry { short adjust; short pad; int (*fn)(void *self, char *name, int size, char *data, int a4); } CardSaveEntry;
 
+typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
+
 typedef struct CardVtable {
     char unknown_00[0x10];
     CardCountEntry count;        /* +0x10 number of saves on the card (inferred; arg 0) */
     CardInitEntry init;          /* +0x18 first-use setup (inferred) */
-    char unknown_20[0x20];
+    char unknown_20[0x08];
+    CardFreeEntry free_clusters; /* +0x28 free-cluster count entry (verified use: card_pad) */
+    char unknown_30[0x10];
     CardSaveEntry save;          /* +0x40 writes a save file: name, size, data (inferred) */
 } CardVtable;
 
@@ -167,7 +171,6 @@ int card_write(CardObject *card, char *name, int size, char *data, int port);   
 int card_status_has_bit_0x100(CardObject *card, int port);   /* 0x1a1d88: card_get_status_flags(card, port) & 0x100 (verified: disassembly) */
 void card_startup_check(CardObject *card);   /* 0x1afd88: at start-up, builds the save list when a card with saves is present (inferred); the argument's only use is resetting its saved progress to 2 (verified) */
 /* The vtable entry at +0x28: how many clusters the card has free (inferred from card_pad's use; the entry's call takes only `this`). */
-typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
 CardSaveInfo *card_slot_clear(CardSaveInfo *slot);   /* 0x1a0ad8: zeroes a save slot record's attribute, size, status and 0x14-byte name; returns the slot (verified: disassembly) */
 CardObject *card_object_state_init(CardObject *card);   /* 0x1a0b18: the card object's state: base vtable, no open file, the slot records cleared, 3 retries, status and counts zeroed; returns the card (verified: disassembly) */
 extern CardVtable card_derived_vtable AT(0x3fa350);   /* the vtable card_object_init installs at +0xbf4: the derived class's, the one card_save_entry_label is slot 0xc of (verified: the address stored)  */

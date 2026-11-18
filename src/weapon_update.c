@@ -20,7 +20,9 @@ OWN(0x40f850, int weapon_loop_sound);
 OWN(0x40f738, int scope_view_active);
 
 #define TICK 0.03333333507180214f   /* 1/30 (0x3d088889) */
-/* The weapon's own data block (actor + 0x168), reached through one base. */
+/* The weapon's own data block (actor + 0x168), reached through one base. The raw offsets name these
+ * Weapon fields: 0x24 ammo, 0x44 capacity, 0xbc field_224, 0xd8 effect_actor, 0xdc effect_timer,
+ * 0xe0 effect_handle, 0xe8 beam, 0xf8 reload_pending, 0xfc state_flags. */
 #define WD_I(off) (*(int *)(d + (off)))
 #define WD_F(off) (*(float *)(d + (off)))
 #define WD_P(off) (*(void **)(d + (off)))
@@ -59,7 +61,7 @@ void weapon_update(Weapon *weapon)
 
     holder = 0;
     if (actor->attach)
-        holder = *(Actor **)((char *)actor->attach + 0x10);
+        holder = *(Actor **)((char *)actor->attach + 0x10);   /* Attach.parent */
     if (!holder)
         holder = actor->owner;
     if (holder)
@@ -127,7 +129,7 @@ void weapon_update(Weapon *weapon)
                 ((RwV3d *)&L.area.up)->x = rx;
                 ((RwV3d *)&L.area.up)->y = ry;
                 if (attach)
-                    shooter = *(Actor **)((char *)attach + 0x10);
+                    shooter = *(Actor **)((char *)attach + 0x10);   /* Attach.parent */
                 else
                     shooter = actor->owner;
                 if (!weapon_trace(shooter, &L.muzzle, (RwV3d *)&L.area.up,

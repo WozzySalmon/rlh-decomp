@@ -25,7 +25,12 @@
 
 extern Actor *controlled_actor AT(0x410124);
 
-/* Fields of the creature record past what Creature names. */
+/* The creature record is reached through its data-block base. The named forms change the built words, so F keeps
+ * the raw offsets. They name these Creature fields: +0x1b8 actions_count, +0x1bc actions_cursor,
+ * +0x1c0 actions_mask, +0x1d0 field_1d0, +0x1e4 held_item, +0x1e8 field_1e8, +0x1ec hold_trigger,
+ * +0x204 voice_handle, +0x208 enable_flag, +0x210 field_210, +0x214 field_214, +0x218 field_218,
+ * +0x244 field_244, +0x248 field_248, +0x23c partner, +0x250 field_250, +0x258 boss_phase,
+ * +0x29c route_flags. */
 #define F(type, off) (*(type *)((char *)rec + (off) - 0x168))
 #define AI(c) ((AiRecord *)(c)->link)
 /* The voice lip-sync record at 0x2b36c0 (creature_track): +0x10 the speaking creature, +0x14 and +0x18

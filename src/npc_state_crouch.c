@@ -12,8 +12,8 @@ int npc_state_crouch(Actor *actor)
 
     if (actor->anim->clip != 134)
         actor_start_clip(actor, 134, 17);
-    *(float *)(d + 200) += FRAME_TIME;
-    if (*(float *)(d + 200) > 3.0f) {
+    DATA_OWNER(Npc, d)->stuck_timer += FRAME_TIME;
+    if (DATA_OWNER(Npc, d)->stuck_timer > 3.0f) {
         ACTOR_STATE(actor) = NPC_STATE_IDLE;
     } else {
         target = ((Npc *)actor)->target;

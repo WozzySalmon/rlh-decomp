@@ -35,7 +35,9 @@ typedef struct ModelInstance {
     unsigned char draw_flags;    /* +0x28 (verified use, roles open) */
     unsigned char draw_type;     /* +0x29 1 to 4, from the mesh flags (verified) */
     unsigned char bit6;          /* +0x2a geometry flags bit 6 (verified) */
-    char unknown_2b[0x05];
+    unsigned char texture_index; /* +0x2b packed texture index used to pick the DMA reference
+                                  * (verified use: the node renderers) */
+    char unknown_2c[0x04];
 } ModelInstance;
 
 /* Offsets of the pipeline's plugin data in an atomic and in a geometry

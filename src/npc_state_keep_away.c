@@ -21,24 +21,24 @@ int npc_state_keep_away(Actor *actor)
     int next_state;
 
     if (actor->flags2 & 0x100000) {
-        *(float *)(d + 200) += FRAME_TIME;
-        if (*(float *)(d + 200) > 3.0f) {
+        DATA_OWNER(Npc, d)->stuck_timer += FRAME_TIME;
+        if (DATA_OWNER(Npc, d)->stuck_timer > 3.0f) {
             actor_start_idle(actor);
             do { next_state = NPC_STATE_CROUCH; } while (0);   /* keeps the li before the timer's clear in the code, as the
                                                    original has them */
-            *(int *)(d + 200) = 0;
+            DATA_OWNER(Npc, d)->stuck_timer = 0.0f;
             ACTOR_STATE(actor) = next_state;
             return;
         }
-    } else if (!(actor->flags2 & 0x20000) && *(float *)(d + 200) > 0.0f) {
-        *(float *)(d + 200) -= FRAME_TIME;
+    } else if (!(actor->flags2 & 0x20000) && DATA_OWNER(Npc, d)->stuck_timer > 0.0f) {
+        DATA_OWNER(Npc, d)->stuck_timer -= FRAME_TIME;
     }
     if (target == 0 || (target->flags & 0x1000001)) {
         next_state = NPC_STATE_IDLE;
         ACTOR_STATE(actor) = next_state;
         return;
     }
-    range = (float)*(unsigned int *)(d + 0x2c);
+    range = (float)(unsigned int)DATA_OWNER(Npc, d)->field_194;
     if (range < 10.0f)
         range = 10.0f;
     p = target->attach ? actor_target_position(target->attach) : &target->pos;

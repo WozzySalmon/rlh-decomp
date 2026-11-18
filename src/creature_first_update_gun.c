@@ -8,6 +8,8 @@
 #include "system.h"
 
 #define D(type, off) (*(type *)(data + (off)))
+/* data +0x00 is Creature.template_model, +0x74 Creature.weapon, +0x6c Creature.weapon_type,
+ * +0xa4 Creature.gun_damage_scale (the named fields change the built words here). */
 
 void creature_first_update_gun(Actor *actor)
 {
@@ -28,7 +30,7 @@ void creature_first_update_gun(Actor *actor)
         gun_data.word_1c = 32;
         gun_data.word_20 = 32639;
         gun_data.word_24 = 10;
-        gun_data.damage = (int)((float)*(int *)((char *)record + 0x18) * D(float, 0xa4)
+        gun_data.damage = (int)((float)record->damage * D(float, 0xa4)
                                 * creature_damage_factor(D(int, 0)));
         gun_data.word_34 = 100.0f;
         gun_data.word_40 = 0.5f;
@@ -37,10 +39,10 @@ void creature_first_update_gun(Actor *actor)
         gun_data.word_44 = 1;
         gun_data.word_48 = 1;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));
+        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));  /* Creature.back_axis */
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         D(int, 0x74) = (int)gun;
-        ACTOR_FIELD(gun, int, 0xa0) = (int)actor;
+        ACTOR_FIELD(gun, int, 0xa0) = (int)actor;   /* Actor.owner */
         actor->update = creature_update;
         D(int, 0x6c) = ((Actor *)D(int, 0x74))->type;
     }

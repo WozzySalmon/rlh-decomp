@@ -174,7 +174,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                 }
                 lock_range = data->lock_range;
                 if (attach_pin) {
-                    fwd = (RwV3d *)((char *)path_point_position(attach_pin) + 0x20);
+                    fwd = (RwV3d *)((char *)path_point_position(attach_pin) + 0x20);   /* RwMatrix.at */
                     fwd_x = fwd->x;
                     attach_pin = actor->attach;
                 } else {
@@ -213,7 +213,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                 RwV3d *fwd;
 
                 if (actor->attach) {
-                    fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
+                    fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);   /* RwMatrix.at */
                     v3copy(&u.qtmp, fwd);
                 } else {
                     v3copy(&u.qtmp, &actor->forward);
@@ -273,7 +273,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
         RwV3d *fwd;
 
         if (actor->attach) {
-            fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
+            fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);   /* RwMatrix.at */
             fwd_x = fwd->x;
         } else {
             fwd = &actor->forward;

@@ -19,7 +19,7 @@ void *anim_frame_pose_to_keys_cb(void *frame, PoseKeysInfo *info)
 
     rot_track = rw_frameanim_frame_find_rotation_track(frame, to);
     if (rot_track) {
-        RtQuatConvertFromMatrix(quat, (char *)frame + 0x10);   /* the frame's matrix (RwFrame +0x10) */
+        RtQuatConvertFromMatrix(quat, (char *)frame + 0x10);   /* RwFrame.modelling */
         rw_frameanim_track_set_rotation_key(rot_track, 0, quat);
         other = rw_frameanim_frame_find_rotation_track(frame, from);
         if (other && frame != info->root_frame) {
@@ -31,7 +31,7 @@ void *anim_frame_pose_to_keys_cb(void *frame, PoseKeysInfo *info)
     }
     trans_track = rw_frameanim_frame_find_translation_track(frame, to);
     if (trans_track) {
-        rw_frameanim_track_set_translation_key(trans_track, 0, (char *)frame + 0x40);   /* its translation (matrix +0x30) */
+        rw_frameanim_track_set_translation_key(trans_track, 0, (char *)frame + 0x40);   /* RwFrame.modelling.pos */
         other = rw_frameanim_frame_find_translation_track(frame, from);
         if (other && frame != info->root_frame) {
             rw_frameanim_track_set_translation_key(trans_track, 1, rw_frameanim_track_get_translation_key(other, 0));

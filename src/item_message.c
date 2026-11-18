@@ -139,7 +139,7 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
     }
     if (message == MSG_DELETE) {
         Weapon *w = (Weapon *)actor;
-        int *count = (int *)ACTOR_DATA(w);   /* stack_count is word 5 of the item's data block */
+        int *count = (int *)ACTOR_DATA(w);   /* count[5] is Weapon.stack_count at data +0x14 */
 
         if (count[5] == 0 || data != 0) {
             count[5] = 0;

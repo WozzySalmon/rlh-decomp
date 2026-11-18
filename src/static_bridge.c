@@ -161,6 +161,7 @@ int static_bridge(void *arg)
     mask = 0xfc007fff;
     *gs_word &= mask;
     }
+    /* ModelInstance.draw_type is the byte at +0x29 */
     *gs_word |= (((unsigned int)draw_state_bits | instance[0x29]) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
     /* the material's colours: the four bytes at +0x44, the last at the alpha scale 0.00197 (verified: the mul.s
@@ -210,7 +211,7 @@ int static_bridge(void *arg)
         a = shades[0];
         asm("" : "=f"(a) : "0"(a));
         b = shades[1];
-        d = *(float *)((char *)instance + 0x1c);
+        d = *(float *)((char *)instance + 0x1c);   /* ModelInstance.scale */
         __asm__ volatile("mul.s $f5,%2,%5\n\tmfc1 %0,%4\n\tmfc1 %1,$f5\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
                          "mul.s $f6,%3,%5\n\tmul.s $f5,%6,%5\n\tmfc1 %0,$f6\n\tmfc1 %1,$f5\n\tppacw %0,%0,%1"
                          : "=&r"(word), "=&r"(pair) : "f"(b), "f"(c), "f"(d), "f"(k), "f"(a) : "$f5", "$f6");
@@ -218,7 +219,7 @@ int static_bridge(void *arg)
     }
     {
     {
-        register unsigned char raw asm("$2") = *(unsigned char *)((char *)instance + 0x28);
+        register unsigned char raw asm("$2") = *(unsigned char *)((char *)instance + 0x28);  /* ModelInstance.draw_flags */
         register u64 c asm("$3") = 0x6c0303fd01000404ULL;
         register u128 w asm("$5");
                 mode = raw & 7;
@@ -271,13 +272,14 @@ int static_bridge(void *arg)
       __asm__ volatile("pcpyld %0, %2, %1" : "=r"(_w) : "r"(mode), "r"(_hi));
       *((u128 *)dma_cursor)++ = _w; }
     }
-    flags = *(unsigned char *)((char *)instance + 0x28);
+    flags = *(unsigned char *)((char *)instance + 0x28);   /* ModelInstance.draw_flags */
     { unsigned int m10 = 0x10, m8 = 8;
       unsigned int b10 = flags & m10, b8 = flags & m8;
       bits = b8 | b10; }
     { unsigned int m20 = 0x20;
       unsigned int b20 = flags & m20, b2 = bits >> 2;
-      idx_byte = b2 | (b20 >> 5); instance[0x2b] = idx_byte; asm("" : "=r"(idx_byte) : "0"(idx_byte)); }
+      idx_byte = b2 | (b20 >> 5); instance[0x2b] = idx_byte; /* ModelInstance.texture_index */
+      asm("" : "=r"(idx_byte) : "0"(idx_byte)); }
     asm volatile("" ::: "$3");
     shared = *(char **)((char *)instance + 4);
     {

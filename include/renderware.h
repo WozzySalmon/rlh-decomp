@@ -482,7 +482,8 @@ typedef struct RwCamera {
     char unknown_08[0x18];
     RwMatrix view_matrix;        /* +0x20 (verified: automap_label_draw copies it whole to transform a point)  */
     void *raster;                /* +0x60 the raster it draws into (verified: the blur passes set it) */
-    char unknown_64[0x04];
+    int depth_raster;            /* +0x64 the depth raster / z-buffer; 0 none (verified: camera_create_view,
+                                  * ui_camera_begin, shadow_camera_create) */
     float view_window_x;         /* +0x68 (inferred: RwCameraSetViewWindow's first value) */
     float view_window_y;         /* +0x6c RwCameraSetViewWindow's second value (verified: it stores the pair at +0x68, then their reciprocals at +0x70, +0x74) */
     char unknown_70[0x10];

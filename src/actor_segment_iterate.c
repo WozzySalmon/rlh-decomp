@@ -56,7 +56,7 @@ static __inline__ void start_grid(SegmentQuery *query, int extra)
     radius = box_length(&half);
     if (extra)
         radius += 4.0f;
-    query->current = actor_grid_query_box(radius, &actor_grid, &centre, (void *)((char *)query + 0x70));
+    query->current = actor_grid_query_box(radius, &actor_grid, &centre, &query->grid_state);
 }
 
 void *actor_segment_iterate(SegmentQuery *query)
@@ -76,7 +76,7 @@ void *actor_segment_iterate(SegmentQuery *query)
     } else {
         query->current = query->current->grid_next;
         if (query->current == 0)
-            query->current = actor_grid_next(&actor_grid, (void *)((char *)query + 0x70));
+            query->current = actor_grid_next(&actor_grid, &query->grid_state);
     }
     if (query->current != 0) {
         for (;;) {
@@ -87,7 +87,7 @@ void *actor_segment_iterate(SegmentQuery *query)
             query->current = query->current->grid_next;
             if (query->current != 0)
                 continue;
-            query->current = actor_grid_next(&actor_grid, (void *)((char *)query + 0x70));
+            query->current = actor_grid_next(&actor_grid, &query->grid_state);
             if (query->current == 0)
                 break;
         }
