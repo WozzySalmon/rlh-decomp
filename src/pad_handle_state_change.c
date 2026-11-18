@@ -1,7 +1,8 @@
-/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 344 words, original
- * 344; a block-local read of id with a memory fence after it gives one case-7 store word; left: two case-7 words,
- * the byte-loop setup, the second retry call's address add and port move, and the second retry loop's test
- * register).
+/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 344 words, original
+ * 344; seven words in the actuator setup before the byte loop (the 1 and the base add come out swapped, the
+ * address sum is associated base first, the 255/1 constants in other slots) and four where both actuator retry
+ * tests put the compare in v0 not a0; nudges: a fence and a keep-alive asm on the case-7 id copy, an input-only
+ * asm on flag so the act_align high half takes s3).
  * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term id (`id`) and the second argument, logs
  * which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON,
  * 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog mode (scePadSetMainMode,
@@ -96,10 +97,11 @@ void pad_handle_state_change(int port, int i, int f)
         } else {
             fourteen = 14;
             { int cid = id; asm volatile("" ::: "memory"); /* nudge: id read first */
-              p->connection[3] = cid; }
-            p->connection[2] = fourteen;
+              p->connection[2] = fourteen;
+              p->connection[3] = cid;
+              msg = "CTRL%d: CAN'T SWITCH MODES\n";
+              asm volatile("" : : "r"(cid)); /* nudge: keep the id copy live past its store */ }
             msg = "CTRL%d: CAN'T SWITCH MODES\n";
-            asm("" : "=r"(msg) : "0"(msg)); /* nudge: raise the format address' priority */
             debug_printf(msg, port);
             debug_printf("CTRL%d: ANALOG TYPE 2 CONTROLLER\n", port);
         }
@@ -158,7 +160,6 @@ void pad_handle_state_change(int port, int i, int f)
         errors = 0;
         p->act_align[1] = 1;
         always = 1;
-        asm("" : "=r"(always) : "0"(always));
         p->act_align[0] = 0;
         base = (unsigned char *)pad_ports + 387;
         asm("" : "=r"(base) : "0"(base)); /* nudge: keep the global part of the address */
@@ -177,6 +178,7 @@ void pad_handle_state_change(int port, int i, int f)
                 errors++;
         } while (!result && errors < 100);
         }
+        asm volatile("" : : "r"(flag)); /* nudge: keep s5 busy so the act_align hi takes s3 */
 act_failed:
         if (errors >= 100)
 act_align_fail_print:
