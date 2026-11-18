@@ -2349,3 +2349,4 @@ r1942	actor_select_lights	src/actor_select_lights.c	7	0	0	yes	(replay-checked; r
 r1943	creature_ambush_wait	src/creature_ambush_wait.c	162	0	0	yes	(replay-checked; retry from r1923: best.c 162 words, one short)
 r1944	player_aim_and_fire	src/player_aim_and_fire.c	191	0	0	yes	(replay-checked; retry from r1533: best.c 191 words)
 r1945	body_collide_walls	src/body_collide_walls.c	382	0	0	yes	(replay-checked; retry from r1928: best.c 382 words, 6 short, frame and spills right)
+r1946	actor_joint_world_position	src/actor_joint_world_position.c	190	0	0	yes	(replay-checked; retry from r1938: merge best.c (190, compose right) with c18.c (431 words, tail right))
