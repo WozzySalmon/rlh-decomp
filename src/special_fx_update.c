@@ -1,4 +1,6 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 374 words, original 374; the mode-0 pos store and reload order, the colour-fade byte-load schedule, the spin b-matrix zero/flag schedule and the final row-copy interleaving still differ).
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 172 words differ, ours 374 words, original 374;
+ * the mode-0 pos store and reload order, the colour-fade byte-load schedule, the spin b-matrix zero/flag schedule
+ * and the final row-copy interleaving still differ).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
@@ -61,10 +63,9 @@ void special_fx_update(Actor *actor)
         u->y = a.up.y;
         u->z = a.up.z;
         {
-            /* nudge: pin the second vector's z to f0 */
             float nx = -a.right.x;
             float ny = -a.right.y;
-            register float nz asm("$f0") = -a.right.z;
+            float nz = -a.right.z;
             f->x = nx;
             p->x = nx;
             p->z = nz;
@@ -145,9 +146,9 @@ void special_fx_update(Actor *actor)
                 asm("" : "=f"(one) : "0"(one));
                 asm("" : "=f"(zinit) : "0"(zinit));
                 b.at.z = one;
+                b.pos.y = zinit;
                 b.up.y = one;
                 b.right.x = one;
-                b.pos.y = zinit;
                 b.pos.x = zinit;
                 b.up.x = zinit;
                 b.right.z = zinit;
