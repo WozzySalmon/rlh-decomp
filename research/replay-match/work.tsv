@@ -2451,3 +2451,4 @@ r2044	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	15	0	0	yes	(
 r2045	fx_quads_update	src/fx_quads_update.c	30	0	0	yes	(replay-checked; retry from r2030: best.c 30 words; corner block order left)
 r2046	flash_quad_draw	src/flash_quad_draw.c	25	0	0	yes	(replay-checked; retry from r1915: best.c 25 words)
 r2047	npc_choose_step_aside	src/npc_choose_step_aside.c	30	0	0	yes	(replay-checked; retry from r1976: best.c 30 words)
+r2048	iris_door_build_mesh	src/iris_door_build_mesh.c	12	0	0		(unreached; retry from r2040: src/ 12 words)
