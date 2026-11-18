@@ -2382,3 +2382,4 @@ r1975	automap_locks_draw	src/automap_locks_draw.c	141	0	0	yes	(replay-checked; r
 r1976	npc_choose_step_aside	src/npc_choose_step_aside.c	31	0	0	yes	(replay-checked; retry from r1916: best.c 31 words, first at +0x188)
 r1977	capture_copy_framebuffer	src/capture_copy_framebuffer.c	83	0	0	yes	(replay-checked; retry from r1911: best.c 83 words, first at +0x138)
 r1978	actor_spawn_gib_burst	src/actor_spawn_gib_burst.c	33	0	0	yes	(replay-checked; retry from r1941: best.c 33 words, first at +0x2e4)
+r1979	actor_segment_test	src/actor_segment_test.c	7	0	0	yes	(replay-checked; retry from r1471: best_final.c 7 words but with volatile casts)
