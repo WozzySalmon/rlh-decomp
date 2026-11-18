@@ -322,6 +322,11 @@ Check these first; each was rediscovered in many batches:
 - **An empty asm that clobbers one register moves the allocation around it** (r1863 level_world_load, 95 to 78): `asm volatile("" ::: "$6");` just before each batch loop's size sum emits nothing but made the allocator give the reloaded records pointer and count the original's a3/t0 (they were t0/t1). Try the clobber with each nearby register; here $4, $5, $6 and $9 all gave the same result.
 - **Every new local must be set before it is read** (r1871 model_group_load): a helper declared `float px, py, pz;` and used `pz` where src/ read `m->pos.z`, without ever setting it; the build was fine, the values were not. gate.py now refuses a new `might be used uninitialized` warning. Build with `CFLAGS_EXTRA="-Wuninitialized -Werror" scripts/build.sh FILE.c OBJ` to see them. cc1 does not warn through a `goto`: r1881 replaced an early `return 1;` with `goto out;` to a shared `out: return ret;` and set `ret` only on the other path. With a shared return, set the value on every path before its goto, and read each path yourself.
 - **A fresh `lui %hi` before each store to one global array is out of reach** (r1720 screen_sprite_set, r1721 motion_blur_build_quad): cse2 keeps the array's high part in a register across calls in every legal spelling (indexing, casts, volatile, an opaque base, pins); only separate symbol names give a `lui` each, and inventing names is not allowed. When that is what is left, report it and stop; do not spend runs on it.
+- **The type of an lvalue picks its alias set, and the alias set decides which loads may pass which stores** (r2122
+  card_settings_store, 6 words to MATCH): an int global read as `(int)*(const int *const *)&global` (the same 32
+  bits) let the first scheduler issue its load before an earlier store, as the original does. When a load and a
+  store, or two stores, are in the wrong order, try the other lvalue types on them (an int lvalue for a struct
+  field, a pointer-typed read) before adding nudges.
 
 ## The differences from pass 2's brief
 
