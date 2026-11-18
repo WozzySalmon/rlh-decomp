@@ -2262,3 +2262,4 @@ r1855	ammo_homing_move	src/ammo_homing_move.c	430	0	0		(unreached; retry from r1
 r1856	debug_draw_cylinder	src/debug_draw_cylinder.c	39	0	0		(unreached; retry from r1834: 39 words in src, a shape without the m-input asm)
 r1857	player_fire_shot	src/player_fire_shot.c	461	0	0		(unreached; retry from r1689: 461 words in src, ours 2 words long)
 r1858	model_create_mesh_clump	src/model_create_mesh_clump.c	346	0	0		(unreached; retry from r1547: 346 words in src)
+r1859	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1780: 54 words in src, same length, the newer order lessons)
