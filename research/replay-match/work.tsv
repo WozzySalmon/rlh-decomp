@@ -2205,3 +2205,4 @@ r1798	door_register_portal	src/door_register_portal.c	4	0	0		(unreached; retry f
 r1799	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	4	0	0		(unreached; retry from r1636: 4 words in src, thirty-first round)
 r1800	fx_quads_update	src/fx_quads_update.c	150	0	0		(retry from r1791: best.c (150 words), thirty-second round)
 r1801	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	21	0	0		(unreached; retry from r1785: 21 words in src, thirty-second round)
+r1802	collision_box_walls	src/collision_box_walls.c	6	0	0		(retry from r1776: best.c (6 words), thirty-third round)
