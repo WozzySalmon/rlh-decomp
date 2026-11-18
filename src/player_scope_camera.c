@@ -1,7 +1,7 @@
-/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 47 words differ, ours 515 words, original
- * 515; two probe stores come out in the opposite order, one product and its load alternate the other way, the
- * velocity and second-probe stores keep another order, and the bob block reads cam[0] and stores the missile x
- * three words early).
+/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 515 words, original
+ * 515; the bob block keeps the missile's x store and the cam[0] read late, the mask and the flags or are born with
+ * the count; the second probe's cam[0] store still leads the fp set-up; the first probe's two products and their
+ * m.right loads alternate, and the vel[0] and MD(116) stores keep the other order).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
  * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
@@ -123,8 +123,8 @@ int player_scope_camera(float fov, int zoom, int buttons)
         e0 = eye[0];
         e2 = eye[2];
         missile_hover = qy - eye[1];
+        look[1] = qy;   /* the original emits look[1] before look[0] (inferred from the schedule) */
         look[0] = e0;
-        look[1] = qy;
         look[2] = e2;
         probe[0] = e0;
         probe[1] = qy;
@@ -246,6 +246,7 @@ have_pos:
             qx = pq->x;
         }
         cam[0] = qx;
+        asm("" : "=m"(cam[1]) : "0"(cam[1]));  /* nudge: holds the cam[0] store until fp is set up (it writes nothing, cam[1] keeps its value) */
         qy2 = pq->y;
         cam[1] = qy2;
         prev2 = missile_floor;
@@ -263,21 +264,25 @@ have_pos:
     if (missile_floor_jump < missile_floor_step)
         missile_floor = missile_floor_prev;
     i = missile_bob_count;
-    missile_bob_count = i + 1;
     {
         register int mask asm("$5") = 0x2000000;  /* nudge: the flag mask is in a1 */
         register int fl asm("$3");  /* nudge: the flags word lives in v1 */
-        asm("" : "=r"(mask) : "0"(mask));  /* nudge: the mask is built before the bob constants */
+        float bobv;
+
+        missile_bob_count = i + 1;
+        asm("" : "=r"(mask) : "0"(mask), "r"(i));  /* nudge: the mask is built with the count */
         ps = sin_table;
         asm("" : "=r"(ps) : "0"(ps), "r"(i));  /* nudge: the table base follows the constants */
         fl = missile->flags;
         fl |= mask;
+        asm("" : "=r"(fl) : "0"(fl), "r"(mask));  /* nudge: the or waits on the mask */
         missile->flags = fl;
+        bobv = ps[(int)((float)i * 0.20943953f * 2048.0f / 6.2831855f) & 0x7ff];   /* the sine value, read once */
+        missile->pos.x = cam[0];   /* the original stores through the actor (144(s1)), not the pinned mpos */
+        cam[1] = missile_floor + missile_hover + bobv * 0.1f;
+        mpos->y = cam[1];
+        mpos->z = cam[2];
     }
-    mpos->x = cam[0];
-    cam[1] = missile_floor + missile_hover + ps[(int)((float)i * 0.20943953f * 2048.0f / 6.2831855f) & 0x7ff] * 0.1f;   /* 0.20943953f: the original loads 0x3e567751 at 0x13c3fc (verified; was 0.20943952f, one bit low) */
-    mpos->y = cam[1];
-    mpos->z = cam[2];
     camera_place_at_point(&game_camera, (RwV3d *)cam);
     camera_set_view_rows(&game_camera, pm);
     if (game_camera.fov != fov)
