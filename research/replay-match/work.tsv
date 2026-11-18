@@ -2259,3 +2259,4 @@ r1852	boss5c_attack	src/boss5c_attack.c	74	0	0		(unreached; retry from r1842: 74
 r1853	broken_door_make_panel	src/broken_door_make_panel.c	375	0	0		(unreached; retry from r1691: 375 words in src, broken_door_dent's run-time stride lesson)
 r1854	broken_door_dent	src/broken_door_dent.c	329	0	0		(unreached; retry from r1840: 329 words in src, the 504-word face-2 read)
 r1855	ammo_homing_move	src/ammo_homing_move.c	430	0	0		(unreached; retry from r1685: 430 words in src, same length)
+r1856	debug_draw_cylinder	src/debug_draw_cylinder.c	39	0	0		(unreached; retry from r1834: 39 words in src, a shape without the m-input asm)
