@@ -2391,3 +2391,4 @@ r1984	camera_update	src/camera_update.c	221	0	0	yes	(replay-checked; retry from 
 r1985	collision_triangle_sphere_test	src/collision_triangle_sphere_test.c	293	0	0	yes	(replay-checked; retry from r1549: best.c 293 words)
 r1986	ambience_for_actor	src/ambience_for_actor.c	232	0	0	yes	(replay-checked; retry from r1554: best.c 232 words, 1 short)
 r1987	collision_clip_polygon_band	src/collision_clip_polygon_band.c	229	0	0	yes	(replay-checked; retry from r1526: v20.c 229 words, length right; v43.c closer by instruction mix)
+r1988	sound_play_descriptor	src/sound_play_descriptor.c	182	0	0	yes	(replay-checked; retry from r1493: 182 words with OWN active_sound_count, 188 of 198)
