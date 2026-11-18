@@ -18,7 +18,8 @@ typedef struct CardVtable {
     CardInitEntry init;          /* +0x18 first-use setup (inferred) */
     char unknown_20[0x08];
     CardFreeEntry free_clusters; /* +0x28 free-cluster count entry (verified use: card_pad) */
-    char unknown_30[0x10];
+    char unknown_30[0x08];       /* +0x30..+0x37 open */
+    CardSaveEntry load;          /* +0x38 reads a save file: name, size, data (inferred: screen58_input) */
     CardSaveEntry save;          /* +0x40 writes a save file: name, size, data (inferred) */
 } CardVtable;
 

@@ -4,7 +4,7 @@
  * World line-intersect callback: for a hit nearer than the record's t (+0x20) it stores the triangle's surface
  * word (+0x28) and, unless that surface's type is 3, the triangle's first vector (+0x00), the hit flag (+0x24) and
  * the new t; returns the triangle (verified). The surface word is the sector's surface table entry the triangle's
- * +0x18 word picks, plus the sector's surface base. */
+ * surface_index (+0x18) picks, plus the sector's surface base. */
 #include "collision.h"
 
 void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data)
@@ -16,7 +16,7 @@ void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle,
     if (distance < hit->t) {
         WorldSector *sec = sector;
         unsigned short (*base)[4] = sec->surfaces;
-        unsigned int index = base[*(int *)(tri + 24)][0] + sec->surface_base;
+        unsigned int index = base[((WorldTriangle *)tri)->surface_index][0] + sec->surface_base;
         int word = ((int *)*(int **)((char *)rw_world_find_owner_of_sector(sector) + 16))[index];
 
         hit->surface = word;

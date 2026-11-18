@@ -221,7 +221,10 @@ typedef struct AttackRow {
  * rest is open here. */
 typedef struct AttackRecord {
     int clip;                    /* +0x00 (verified) */
-    char unknown_04[0x14];
+    char unknown_04[0x04];       /* +0x04..+0x07 open */
+    float stat_08;               /* +0x08 a creature stat the tweaker sets as a float (inferred: tweaker_set_creature_stat) */
+    char unknown_0c[0x08];       /* +0x0c..+0x13 open */
+    int stat_14;                 /* +0x14 a creature stat the tweaker sets as an int (inferred: tweaker_set_creature_stat) */
     int damage;                  /* +0x18 the attack's damage, scaled when it makes a gun-fire actor
                                   * (verified use: the creature_first_update_gun files) */
 } AttackRecord;

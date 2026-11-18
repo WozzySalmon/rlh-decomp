@@ -18,7 +18,7 @@
 /* One layer of a grid's mesh (0x1c bytes; verified from water_grid_create). */
 typedef struct WaterLayer {
     int uv_mode;                 /* +0x00 1 fixed mid value, 2 normal plus scaled grid position (verified: water_ripple_mesh) */
-    char unknown_04[0x04];
+    int draw_mode;               /* +0x04 2, 0 or 3 from water_init's layer_mode (verified store; role inferred) */
     unsigned char colour[4];     /* +0x08 the layer's colour bytes, from the water's word 13 or water_grid_create's colours (verified use) */
     float uv_scale;              /* +0x0c word 17 of the actor (verified: water_grid_create, water_ripple_mesh) */
     float *uvs;                  /* +0x10 (verified: water_grid_create) */

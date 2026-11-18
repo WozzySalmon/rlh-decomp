@@ -9,9 +9,9 @@
 #include "sound.h"
 #include "system.h"
 
-/* ActiveSound +8 is a word here: the descriptor's key, whose high half is
- * the category (verified: stored from descriptor +4, compared with it). */
-#define SLOT_KEY(s) (*(int *)((char *)(s) + 8))
+/* The descriptor's key word: ActiveSound.key_low and .category together (verified: stored from descriptor +4,
+ * compared with it). */
+#define SLOT_KEY(s) (*(int *)&(s)->key_low)
 
 int sound_play_descriptor(SoundDescriptor *desc, int a1, RwV3d *position, int owner)
 {

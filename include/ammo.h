@@ -150,7 +150,9 @@ void impact_spray(float degrees, RwV3d *position, RwV3d *dir, int count);   /* 0
  * Nick, characters, creatures and vermin within the blast radius, and has no region, no spline and no
  * alarm radius. */
 typedef struct DetonationMarkData {
-    char unknown_00[0x1c];       /* +0x00 unnamed; +0x14 and +0x18 are the fire's triggers A and B, 0 = always set (verified: trigger_get) */
+    char unknown_00[0x14];       /* +0x00..+0x13 unnamed */
+    int trigger_a;               /* +0x14 the fire's trigger A; 0 = always set (verified: trigger_get) */
+    int trigger_b;               /* +0x18 the fire's trigger B; 0 = always set (verified: trigger_get) */
     int trigger_c;               /* +0x1c the fire's trigger C, which must be clear: 0xff = never set (verified: fire_update) */
     char alarm_radius[0x04];     /* +0x20 the fire's alarm radius, a float word: 0, so no creature is alarmed (verified: fire_update) */
     float heat_radius;           /* +0x24 the fire's heat radius: the shot's blast radius f2c, the reach that burns (verified) */

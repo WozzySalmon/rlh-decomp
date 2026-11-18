@@ -61,8 +61,8 @@ void weapon_detonation_effects(Actor *actor)
     F.pos.y = collision_floor_height_below(&F.q.query, 0, 10.0f) + 0.15f;
 
     memset(&F.data, 0, 0x5c);
-    *(int *)&F.data.unknown_00[0x14] = 0;
-    *(int *)&F.data.unknown_00[0x18] = 0;
+    F.data.trigger_a = 0;
+    F.data.trigger_b = 0;
     F.data.trigger_c = 0xff;
     *(int *)&F.data.alarm_radius[0] = 0;
     F.data.heat_radius = r->f2c;

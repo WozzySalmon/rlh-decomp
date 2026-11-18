@@ -60,13 +60,13 @@ int tweaker_set_creature_stat(TweakerCommand *command)
                             }
                             goto next_record;
                         stat0:
-                            *(int *)((char *)&rows[r].records[n] + 24) = entry->value;
+                            rows[r].records[n].damage = entry->value;
                             goto next_record;
                         stat1:
-                            *(float *)((char *)&rows[r].records[n] + 8) = *(float *)&entry->value;
+                            rows[r].records[n].stat_08 = *(float *)&entry->value;
                             goto next_record;
                         stat2:
-                            *(int *)((char *)&rows[r].records[n] + 20) = entry->value;
+                            rows[r].records[n].stat_14 = entry->value;
                         next_record:
                             ;
                         }

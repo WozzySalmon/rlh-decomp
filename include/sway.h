@@ -9,7 +9,8 @@
  * sway_find and sway_update_actor). */
 typedef struct SwayRecord {
     int used;                    /* +0x00 nonzero: the slot is in use (verified: sway_find) */
-    char unknown_04[0x04];       /* +0x04 set to 1 by world_add_sway and 0 by sway_add_scope; never read (open) */
+    int actor_sway;              /* +0x04 1 for a swaying actor, 0 for a swaying object (inferred: the two
+                                  * writers; no reader found) */
     int tick;                    /* +0x08 updates run, counted by sway_update_actor (verified) */
     float amplitude;             /* +0x0c (verified) */
     float rate_a;                /* +0x10 the first phase's step per tick (verified) */

@@ -37,5 +37,5 @@ void sway_add_scope(void *clump, void *shaft, float a, float b, float c)
     }
     sway->mesh = shaft;
     sway->used = 1;
-    *(int *)((char *)sway + 4) = 0;   /* open: SwayRecord's unknown_04 */
+    sway->actor_sway = 0;   /* inferred: this screen's mesh is not an actor's */
 }

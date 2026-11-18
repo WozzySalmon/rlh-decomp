@@ -177,7 +177,8 @@ int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_ce
 /* A world triangle as the sweep's triangle callback receives it (collision_world_triangle_walls; layout open beyond these fields). */
 typedef struct WorldTriangle {
     RwV3d normal;                /* +0x00 the triangle's vector (verified: the callback copies it as the hit) */
-    char unknown_0c[0x10];       /* open */
+    char unknown_0c[0x0c];       /* +0x0c..+0x17 open */
+    int surface_index;           /* +0x18 the sector surface table entry picked for this triangle (inferred) */
     RwV3d *vertex[3];            /* +0x1c pointers to the three corners (verified) */
 } WorldTriangle;
 

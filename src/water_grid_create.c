@@ -190,9 +190,9 @@ fail:
         else
             water_grids[slot].layers[i].uv_scale = uv_scales[i];
         if (layer_word_4 == 0)
-            *(int *)((char *)&water_grids[slot].layers[i] + 4) = 0;
+            water_grids[slot].layers[i].draw_mode = 0;
         else
-            *(int *)((char *)&water_grids[slot].layers[i] + 4) = layer_word_4[i];
+            water_grids[slot].layers[i].draw_mode = layer_word_4[i];
         if (textures[i] > 0) {
             water_grids[slot].layers[i].texture = bitmap_slots[textures[i]];
             if (bitmap_slots[textures[i]] == 0)

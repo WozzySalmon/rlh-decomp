@@ -48,9 +48,9 @@ static __inline__ void card_get_now(void)
     }
 }
 
-/* The vtable entry at +0x38, inside CardVtable's unknown_20: the load's (adjust, function) (inferred: its arguments
- * are the save's name, its size, the buffer and 0; the same form card_create_dir uses for +0x30 and +0x20). */
-#define CARD_VENTRY_38(card) ((CardSaveEntry *)((char *)(card)->vtable + 0x38))
+/* The vtable's load entry (CardVtable.load at +0x38): its arguments are the save's name, its size, the buffer
+ * and 0 (inferred: the same form card_create_dir uses for +0x30 and +0x20). */
+#define CARD_VENTRY_38(card) (&(card)->vtable->load)
 
 void screen58_input(void)
 {

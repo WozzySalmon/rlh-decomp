@@ -75,5 +75,5 @@ void world_add_sway(Actor *actor)
         memset(sway->last, 0, count * 4);
     }
     sway->used = 1;
-    *(int *)((char *)sway + 4) = 1;   /* open: SwayRecord's unknown_04 (sway_add_scope clears it) */
+    sway->actor_sway = 1;   /* inferred: this mesh belongs to an actor (sway_add_scope clears it) */
 }
