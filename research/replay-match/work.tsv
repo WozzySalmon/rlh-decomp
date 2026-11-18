@@ -2370,3 +2370,4 @@ r1963	sound_actor_active	src/sound_actor_active.c	5	0	0	yes	(replay-checked; ret
 r1964	sound_descriptor_volume	src/sound_descriptor_volume.c	208	0	0	yes	(replay-checked; retry from r1939: best_r1939.c 208 words, length right)
 r1965	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; retry from r1942: best.c 6 words)
 r1966	decal_add	src/decal_add.c	217	0	0	yes	(replay-checked; retry from r1960: best.c 217 words, length right)
+r1967	model_instance_setup	src/model_instance_setup.c	4	0	0	yes	(replay-checked; retry from r1952: w1b.c 4 words, two sched2 ties)
