@@ -1,4 +1,6 @@
-/* actor_body_shape 0x18cd10: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the box_half_z load sits at the start of the radius-vector arm, so the delay-slot filler steals it into a branch-likely (bnel) as the original has).
+/* actor_body_shape 0x18cd10: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the box_half_z
+ * load sits at the start of the radius-vector arm, so the delay-slot filler steals it into a branch-likely (bnel)
+ * as the original has).
  * Fits the actor's collision body to its box: body +0x30/+0x34/+0x38 take the box size,
  * +0x40.. the box centre, then size and centre are trimmed per actor kind and model group (a smaller footprint for
  * most actors, a lower centre for kinds 9/0x36/0x18, ...) and the body's reach (+0x50) is set from the footprint.
@@ -12,33 +14,30 @@
 
 void actor_body_shape(Actor *actor)
 {
-    register Actor *a asm("$6");
-    register float *size asm("$10");
-    register Body *b asm("$5");
-    register int clamped asm("$13");
-    register AnimState *an asm("$8");
-    register float *half asm("$2");
+    Actor *a;
+    float *size;
+    Body *b;
+    int clamped;
+    AnimState *an;
+    float *half;
     register Body *b2 asm("$9");
     register AnimState *an2 asm("$12");
-    register int group asm("$3");
-    register int cmp asm("$2");
-    register int range asm("$2");
-    register float sx asm("$f1");
+    int group;
+    int cmp;
+    int range;
+    float sx;
     float tenth;
 
     a = actor;
     sx = a->box_size_x;
     size = &a->box_size_x;
-    asm volatile("" : : "r"(size) : "memory");  /* nudge: keep the base of the size fields in t2 */
     b = (Body *)a->body;
     clamped = 0;
     an = a->anim;
     b->box_half_x = sx;
-    asm volatile("" : : : "memory");  /* nudge: store before the base is built */
     half = &b->box_half_x;
     b2 = b;
     an2 = an;
-    asm volatile("" : : "r"(b2), "r"(an2) : "memory");  /* nudge: keep the two base copies */
     half[1] = size[1];
     half[2] = size[2];
     if (!an)
@@ -70,31 +69,24 @@ void actor_body_shape(Actor *actor)
     }
 centre:
     {
-        register float *cp asm("$2");
-        register int kind asm("$7");
+        float *cp;
+        int kind;
         register int kind2 asm("$11");
         register int nine asm("$4");
-        register float cy asm("$f0");
-        register float cz asm("$f1");
-        register float cx asm("$f0");
+        float cy;
+        float cz;
+        float cx;
 
         cx = a->box_centre_x;
-        asm volatile("" : : "f"(cx));  /* nudge: load centre x first */
         cp = &a->box_centre_x;
-        group = (int)&b->centre.x;  /* nudge: reuse v1 as the centre base */
-        asm volatile("" : : "r"(cent));  /* nudge: build the centre base before the kind load */
+        group = (int)&b->centre.x;
         kind = a->kind;
-        asm volatile("" : : "r"(kind));  /* nudge: load the kind before the store */
         b->centre.x = cx;
-        asm volatile("" : : : "memory");  /* nudge: finish the first centre store */
         nine = 9;
-        asm volatile("" : : "r"(nine));  /* nudge: kind 9 before the copy and constant */
         kind2 = kind;
         tenth = 0.1f;
-        asm volatile("" : : "r"(kind2), "f"(tenth));  /* nudge: copy the kind, then the constant */
         cy = cp[1];
         cent[1] = cy;
-        asm volatile("" : : : "memory");  /* nudge: the loads and stores alternate */
         cz = cp[2];
         cent[2] = cz;
         if (kind == nine || kind == KIND_IRIS_DOOR || kind == KIND_WATER)
@@ -149,7 +141,6 @@ radius_vector:
                 register float *pa asm("$2") = t;
                 float r;
 
-                asm volatile("" : : "r"(pa));  /* nudge: keep the vector's base in v0 */
                 h.x = b->box_half_x;
                 h.y = 0.0f;
                 h.z = hz;
@@ -178,7 +169,7 @@ radius_done:
             b->step = b->step - 0.27f;
             b->centre.y = b->centre.y + 0.27f;
         } else if (kind == KIND_CREATURE) {
-            register int model asm("$4") = a->model;
+            int model = a->model;
 
             b->centre.y = b->centre.y + 0.2f;
             if (model != 64 && model != 67 && model != 17)

@@ -1,4 +1,6 @@
-/* swarm_launch 0x144238: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the VU0 slot's x store was moved ahead of the direction stores, the direction and turn blocks kept the original's float registers, the matrix rows came from a file-local inline copy, and the last return stayed a branch).
+/* swarm_launch 0x144238: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the VU0 slot's x
+ * store was moved ahead of the direction stores, the direction and turn blocks kept the original's float
+ * registers, the matrix rows came from a file-local inline copy, and the last return stayed a branch).
  * State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts clip 84 (once) if it is not the current clip. While it is below the hive's height (the hive's y + the member's scale + half its +0x1a0) it climbs by its speed (+0x198) and the step reports not done. It asks its target (+0x27c) for its position (message 0x7e) and turns flat toward it: the new facing is the unit vector of (10 x the forward axis + the flat unit direction to the target) until the forward axis is within the cosine 0.999 of the direction (0x3f7fbe77, verified; the C had 0.998 until 2026-11-14), when the turn is done. Returns 1 when it neither climbed this step nor still had to turn, else 0.
  * The forward axis is read from the attached path point's matrix row `at` (+0x20) or the actor's forward: the original loads the row's x by its matrix offset and then takes the row's address for y and z (verified: its lwc1 32(v0) then 4(v0) form), which is why the C takes `&m->at` after reading `m->at.x`. */
 #include "vermin.h"
@@ -80,14 +82,14 @@ int swarm_launch(Actor *actor)
     actor_send_message(((Vermin *)actor)->attack_target, actor, 126, (int)&tpos, 0);
     axisp = &axis;
     {
-        register float cy asm("$f0");      /* nudge: the original's float registers for the direction block */
-        register float cx asm("$f4");
-        register float cz asm("$f3");
+        float cy;
+        float cx;
+        float cz;
         register float dy asm("$f5");
-        register float dz asm("$f2");
+        float dz;
         register float tx asm("$f1");
-        register float tz asm("$f2");
-        register float dx asm("$f1");
+        float tz;
+        float dx;
 
         cy = cur.y;
         tx = tpos.x;
@@ -108,10 +110,10 @@ int swarm_launch(Actor *actor)
             RwMatrix *m;
             float dot;
             register float axsrc asm("$f1"); /* nudge: the original loads axis.x into f1 */
-            register float ax asm("$f7");   /* nudge: the original's dot-product float registers */
-            register float ddx asm("$f8");
-            register float ay asm("$f6");
-            register float ddy asm("$f9");
+            float ax;
+            float ddx;
+            float ay;
+            float ddy;
 
             if (att) {
                 m = path_point_position(att);
@@ -129,12 +131,12 @@ int swarm_launch(Actor *actor)
             dot = ax * ddx + ay * ddy + axis.z * dir.z;
             if (dot < 0.999f) {
                 RwV3d *tv = &prod;
-                register float pz asm("$f1");   /* nudge: the original's turn-block float registers */
-                register float px asm("$f2");
+                float pz;
+                float px;
                 register float py asm("$f0");
-                register float fz asm("$f4");
-                register float fx asm("$f3");
-                register float fy asm("$f1");
+                float fz;
+                float fx;
+                float fy;
                 register float ten asm("$f0"); /* nudge: original's 10.0 constant and y product share f0 */
 
                 ten = 10.0f;

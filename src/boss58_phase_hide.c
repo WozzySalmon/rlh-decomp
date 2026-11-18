@@ -1,6 +1,6 @@
 /* boss58_phase_hide 0x109b60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the case-3 rows go
- * through file-local inline copy helpers with x/y registers pinned where the original loads them, and one tied
- * memory output on dir.x with a $17 clobber places the unit base and the dir reload in the original slots).
+ * through file-local inline copy helpers, and the tied memory output on dir.x with a $17 clobber places the unit
+ * base and the dir reload in the original slots).
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
  * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
@@ -17,7 +17,7 @@
  * value over 1e-6 and the player within 2.5, it hits the player (messages 10 twice: {3, 12, 0}, then damage 80 x
  * the gun damage scale + 0.5) and keeps the first timer at 4 or more; returns 1.
 
-The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through file-local inlined helpers; the first row's x and the other rows' x/y load registers are pinned so their loads and stores land as the original's (nudge). Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
+The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through file-local inlined helpers. The remaining register pins and tied asms place the loads and stores in the original's slots. Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
 #include "creature_update.h"
 #include "rand.h"
 #include "player.h"
@@ -46,7 +46,7 @@ static __inline__ float hide_vu0_distance(RwV3d *a, RwV3d *b)
 /* One matrix row copied member by member, as the original's three row blocks. */
 static __inline__ void hide_copy_row_first(RwV3d *dst, RwV3d *src)
 {
-    register float a asm("$f1");  /* nudge: the first row's x loads into f1 */
+    float a;
     a = src->x; dst->x = a;
     dst->y = src->y;
     dst->z = src->z;
@@ -54,7 +54,7 @@ static __inline__ void hide_copy_row_first(RwV3d *dst, RwV3d *src)
 
 static __inline__ void hide_copy_row(RwV3d *dst, RwV3d *src)
 {
-    register float a asm("$f1"), b asm("$f2");  /* nudge: the other rows' x/y registers */
+    float a, b;
     a = src->x; dst->x = a;
     b = src->y; dst->y = b;
     dst->z = src->z;
@@ -77,7 +77,7 @@ int boss58_phase_hide(Creature *creature)
     int reply2;
     RwV3d *u;
     RwV3d *tp;
-    register RwV3d *rbase asm("$2"), *ubase asm("$3");  /* nudge: the hit block's two matrix rows */
+    RwV3d *rbase, *ubase;
     RwV3d *p;
     char *data = ACTOR_DATA(creature);   /* the creature's data block, as the original works from it */
     float value;
@@ -123,7 +123,7 @@ int boss58_phase_hide(Creature *creature)
     }
     forward.x = fx;
     {
-        register float q0 asm("$f0"), q1 asm("$f1");  /* nudge: the original reuses f0/f1 across both copies */
+        register float q0, q1 asm("$f1");  /* q1 stays in f1, as in the original */
         q0 = p->y; forward.y = q0;
         q1 = p->z; forward.z = q1;
         asm volatile("" : "=m"(dir.x) : "0"(dir.x), "f"(q1) : "$17");  /* nudge: hold the dir.x load after the p.z store and the unit base after it */
@@ -161,9 +161,9 @@ int boss58_phase_hide(Creature *creature)
             c_pos.x = c_pos.x + sx; c_pos.y = c_pos.y + sy; c_pos.z = c_pos.z + sz;
         }
         {
-            register RwV3d *q asm("$3");   /* nudge: the original keeps this pointer in v1 */
+            RwV3d *q;
             RwV3d *lp;  /* the case-2 last_pos base */
-            register float rx asm("$f1");  /* nudge: the original loads the first source component into f1 */
+            float rx;
             if (creature->attach) { p = actor_target_position(creature->attach); q = p; }
             else q = &creature->pos;
             lp = &((Actor *)creature)->last_pos;
@@ -179,8 +179,8 @@ int boss58_phase_hide(Creature *creature)
     case 3:
         value = boss58_phase_value();
         {
-            register float f15 asm("$f1");  /* nudge: the original's scale is f1 */
-            register float tx asm("$f2"), ty asm("$f3"), tz asm("$f6");  /* nudge: the original's product registers */
+            float f15;
+            float tx, ty, tz;
             register float dx asm("$f4"), dy asm("$f5"), dz asm("$f0");  /* nudge: the original's direction registers */
             tp = &turn;
             f15 = 15.0f;
@@ -195,23 +195,23 @@ int boss58_phase_hide(Creature *creature)
         }
         boss_vu0_normalize_in_place(&turn);
         {
-            register float q0 asm("$f1"), q1 asm("$f0");
+            register float q0 asm("$f1"), q1;
             q0 = turn.x; unit.x = q0;
             q1 = tp->y; unit.y = q1;
             q0 = tp->z; unit.z = q0;
         }
         matrix_from_direction(&m, &unit);
         {
-        register ActorArmor *armor3 asm("$5");  /* nudge: the original keeps the armour pointer in a1 */
-        register void *attach3 asm("$6");  /* nudge: the original keeps the attach pointer in a2 */
+        ActorArmor *armor3;
+        void *attach3;
         armor3 = creature->armor;
         attach3 = creature->attach;
         hide_copy_row_first(&creature->back_axis, &m.right);
         hide_copy_row(&((Actor *)creature)->up, &m.up);
         hide_copy_row(&((Actor *)creature)->forward, &m.at);
         {
-            register float spd asm("$f1"), f08 asm("$f4");  /* nudge: the original's speed and 0.8 registers */
-            register float ux asm("$f3"), uy asm("$f6"), uz asm("$f0");  /* nudge: the original's direction registers */
+            float spd, f08;
+            float ux, uy, uz;
             f08 = 0.8f;
             spd = armor3->field_08 * f08;
             spd = spd * value;
@@ -220,9 +220,9 @@ int boss58_phase_hide(Creature *creature)
         }
         c_pos.x = c_pos.x + turn.x; c_pos.y = c_pos.y + turn.y; c_pos.z = c_pos.z + turn.z;
         {
-            register RwV3d *q asm("$3");   /* nudge: the original keeps this pointer in v1 */
+            RwV3d *q;
             RwV3d *lp;  /* the case-3 last_pos base */
-            register float rx asm("$f1");  /* nudge: the original loads the first source component into f1 */
+            float rx;
             if (attach3) { p = actor_target_position(attach3); q = p; }
             else q = &creature->pos;
             lp = &((Actor *)creature)->last_pos;
@@ -231,7 +231,6 @@ int boss58_phase_hide(Creature *creature)
         actor_set_body_position((Actor *)creature, &c_pos);
         creature->flags2 |= 0x40000;
         if (reply != 0 || dir.x * forward.x + dir.y * forward.y + dir.z * forward.z > 0.995f) {   /* 0.995: the original loads 0x3f7eb852 at 0x10a15c (verified; was 0.99) */
-            asm volatile("" ::: "memory");  /* nudge: leave the branch's delay slot empty, as the original does */
             *(int *)(data + 0xf0) = 2;
         }
         }
@@ -242,9 +241,9 @@ int boss58_phase_hide(Creature *creature)
     }
     if (value > 1e-6) {
         {
-            register float cx asm("$f4"), cz asm("$f0"), px asm("$f1");
+            register float cx, cz, px asm("$f1");
             register float cy asm("$f5"), py asm("$f2"), pz asm("$f3");
-            register float r0 asm("$f1"), r1 asm("$f0");
+            register float r0 asm("$f1"), r1;
             rbase = &m.right;
             ubase = &m.up;
             cx = c_pos.x; cz = c_pos.z; px = player_pos.x;
