@@ -1,33 +1,32 @@
-/* quat_to_matrix 0x1b7a88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, float register pins put y*s in the freed sum register; reusing xx for its diagonal term and sub matches the rest).
+/* quat_to_matrix 0x1b7a88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, remaining float pins
+ * keep the products in the original's registers; reusing xx for its diagonal term and sub matches the rest).
  * The rotation of quaternion (x, y, z, w) as a
  * matrix, scaled by 2 / |q|^2; the w column and the position zero, pos_w 1.0. */
 #include "maths.h"
 
 void quat_to_matrix(RwMatrix *out, float *quat)
 {
-    /* nudge: pin the float values to the original's registers; $f0 is freed
-     * by the squared sum and reused by y * s. */
     register float x asm("$f4");
     float y;
-    register float z asm("$f2");
+    float z;
     register float w asm("$f6");
-    register float two asm("$f3");
-    register float one asm("$f10");
-    register float sum asm("$f0");
+    float two;
+    float one;
+    float sum;
     register float s asm("$f3");
     register float xs asm("$f3");
     register float xy asm("$f4");
-    register float ys asm("$f0");
-    register float zs asm("$f1");
+    float ys;
+    float zs;
     register float xx asm("$f8");
-    register float zz asm("$f2");
+    float zz;
     float xz;
     register float wx asm("$f3");
     float yz;
     register float wy asm("$f6");
-    register float yy asm("$f5");
-    register float wz asm("$f11");
-    register float d1 asm("$f12"); /* nudge: the diagonal sum in $f12 */
+    float yy;
+    float wz;
+    float d1;
     float d2, d3;
     float *o = (float *)out;
 

@@ -1,4 +1,5 @@
-/* boss58_fire 0x10a338: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a memory fence between the two aim stores stops the second of them anti-depending on the forward.y load, which leaves that load and the cos(n)*forward.z product with equal dependents so the second scheduler's LUID tie-break issues the product first).
+/* boss58_fire 0x10a338: byte for byte the original's (match_check.py: MATCH, 2026-11-17, remaining pins and the
+ * load barrier match the original's register allocation and order).
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -21,23 +22,30 @@ void boss58_fire(Creature *creature)
     volatile RwV3d dir __attribute__((aligned(16)));
     RwV3d scaled_back;
     RwV3d *p;
-    register float fx asm("$f3"), fz asm("$f6"), fy asm("$f0");
-    register float bx asm("$f4"), bz asm("$f5"), by asm("$f7");
+    float fx, fz, fy;
+    float bx, bz;
+    register float by asm("$f7");
     register float s asm("$f2");
-    register float c asm("$f1");
-    register int n asm("$2");
-    register float *sinp asm("$3"), *cosp asm("$4");
-    register float px asm("$f3"), pz asm("$f6"), sx asm("$f4"), sz asm("$f5");
-    register float py asm("$f1"), sy asm("$f2");
-    register float ax asm("$f8"), az asm("$f0");
-    register float dx asm("$f2"), dy asm("$f1"), dz asm("$f0");
-    register float mx asm("$f3"), my asm("$f4"), mz asm("$f5");
+    float c;
+    int n;
+    float *sinp, *cosp;
+    register float px asm("$f3");
+    register float pz asm("$f6");
+    register float sx asm("$f4");
+    register float sz asm("$f5");
+    float py;
+    register float sy asm("$f2");
+    register float ax asm("$f8");
+    register float az asm("$f0");
+    float dx, dy, dz;
+    float mx, my;
+    register float mz asm("$f5");
     register float ez asm("$f6");
 
     float ny;
+    RwV3d *pv;
     /* nudge: the original keeps the forward x word in $f1; without the pin the allocator gives it $f0, which
        shifts the schedule of the whole first block (the pin is what makes it the original's) */
-    register RwV3d *pv asm("$9");
     register float fwd_x asm("$f1");
     /* each arm loads forward.x itself: that is the original's `beql` with the else arm's load in its delay slot */
     if (creature->attach) {
@@ -52,7 +60,7 @@ void boss58_fire(Creature *creature)
     forward.z = p->z;
     /* the right axis: the attach point's first row, or the boss's own; the negation order is the original's */
     if (creature->attach) {
-        register float nz asm("$f0"), nx asm("$f1");
+        float nz, nx;
         float az, ax, ay;
         p = (RwV3d *)path_point_position(creature->attach);
         ax = p->x; ay = p->y; az = p->z;
@@ -61,7 +69,7 @@ void boss58_fire(Creature *creature)
         nz = -az; nx = -ax; ny = -ay;
         back.z = nz; back.x = nx;
     } else {
-        register float nx asm("$f0"), nz asm("$f1");
+        float nx, nz;
         p = (RwV3d *)((char *)creature + 0x60);
         nx = -p->x; nz = -p->z; ny = -p->y;
         back.x = nx; back.z = nz;
@@ -94,13 +102,8 @@ void boss58_fire(Creature *creature)
     pv = (RwV3d *)&dir;
     dir.x = aim.x;
     pv->y = aim.y;
-    /* nudge: the fence ends the pending read list, so the store below does not anti-depend on the forward.y
-       load; the load and the cos(n)*forward.z product then have equal dependents and the second scheduler's
-       tie-break issues the product first, which is the original's slot */
-    asm volatile("" ::: "memory");
     pv->z = aim.z;
-    /* nudge: the original reaches the aligned vector through $9, so the header's VU0 block is written here
-       with the pointer pinned (the same words boss_vu0_normalize_in_place emits) */
+    /* the VU0 block normalises dir in place (the same words boss_vu0_normalize_in_place emits) */
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%0)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"

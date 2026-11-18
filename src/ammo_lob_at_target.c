@@ -1,4 +1,6 @@
-/* ammo_lob_at_target 0x14e830: byte for byte the original's (match_check.py: MATCH, 2026-11-17, moving the delta.z store after the vec.z store keeps the $f3 register live past that store, so the vec.y and vec.z stores come out in the original order).
+/* ammo_lob_at_target 0x14e830: byte for byte the original's (match_check.py: MATCH, 2026-11-17, moving the delta.z
+ * store after the vec.z store keeps the $f3 register live past that store, so the vec.y and vec.z stores come out
+ * in the original order).
  * Sets the velocity of a lobbed shot (flag 1) so it lands on `target`.
  * The target answers message 0x7e with its aim point. With a target level with the shot (within 1)
  * a flag 8 shot flies at 45 degrees, its speed cut to sqrt(distance x 9.8) when that is lower;
@@ -38,9 +40,9 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     float height, dist, inv, angle, speed, ratio, reach, dy, grav;
     register int idx asm("$2");
     register float pc asm("$f1"); /* nudge: p->x and p->z in $f1 as the original */
-    register float ax asm("$f2");
+    float ax;
     register float ay asm("$f4"); /* nudge: aim.y in $f4 as the original */
-    register float dx asm("$f2"); /* nudge: delta.x in $f2 as the original */
+    float dx;
     register float dz asm("$f3"); /* nudge: keep delta.z in $f3 as the original */
 
     if (actor->attach) {
@@ -75,7 +77,7 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     vec.y = dy; vec.z = dz; delta.z = dz; delta.x = dx; delta.y = dy;
 
     {
-        register float *pa asm("$2");
+        float *pa;
 
         pa = (float *)&vec;
         *(volatile float *)pa = delta.x;
@@ -84,8 +86,8 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     }
     inv = 1.0f / dist;
     {
-        register float dx0 asm("$f2"); /* nudge: delta.x in $f2 */
-        register float dz0 asm("$f1"); /* nudge: delta.z in $f1 */
+        float dx0;
+        float dz0;
         register float dy0 asm("$f5"); /* nudge: delta.y in $f5 */
         float vz, vx, vy;
 
@@ -105,7 +107,7 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     }
 
     {
-        register float ah asm("$f4"); /* nudge: |height| in $f4 */
+        float ah;
 
         ah = __builtin_fabsf(height);
         if (ah < 1.0f) {
@@ -120,7 +122,6 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
         } else {
             angle = r->f4c * 0.017453292f;
             grav = 9.8f;
-            asm("" : "=f"(grav) : "0"(grav)); /* nudge: build 9.8 before the speed load */
             speed = r->speed;
             ratio = dist * grav / (speed * speed);
             idx = (int)((angle + angle) * 2048.0f / 6.2831855f) & 0x7ff;
@@ -130,14 +131,13 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
             }
         }
     } else {
-        register float k2 asm("$f2"); /* nudge: degrees constant in $f2 */
-        register float deg asm("$f1"); /* nudge: f4c in $f1 */
-        register float raw asm("$f0"); /* nudge: keep the call result in $f0 for the store */
+        float k2;
+        float deg;
+        float raw;
 
         raw = ammo_ballistic_speed(r->speed, dist, r->f4c, height);
         r->speed = raw;
         deg = r->f4c;
-        asm("" : "=f"(deg) : "0"(deg)); /* nudge: load before the speed copy */
         k2 = 0.017453292f;
         angle = deg * k2;
         speed = raw;

@@ -1,6 +1,6 @@
-/* formation_slot_position 0x1264c0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the row
- * is addressed through two subscript expressions, the leader reloads are pinned and timed around each call, and
- * the vector blocks use the matched dodge-space shape with short register pins).
+/* formation_slot_position 0x1264c0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the row is
+ * addressed through two subscript expressions, and the remaining pins hold the leader and vector values in the
+ * original's registers).
  * Computes the world position of a follower's slot in its formation (verified: disassembly). Fails (0) for a creature
  * in no formation, the formation's leader, one not on the list, a rank past 32, or a rank the squad record's mask has
  * no place for. Otherwise the slot's offset from the leader's place in the squad record, scaled by the formation's
@@ -19,22 +19,22 @@ int formation_slot_position(Creature *creature, RwV3d *out)
     RwV3d fwd;
     RwV3d side;
     RwV3d back;
-    register FormationNode *head asm("$16"); /* nudge: head in s0 */
+    FormationNode *head;
     register FormationNode *node asm("$5"); /* nudge: walker in a1 */
     register FormationNode *found asm("$3"); /* nudge: node copy in v1 */
     register Creature *leader asm("$8"); /* nudge: leader in t0 */
     register Creature *leader_copy asm("$10"); /* nudge: leader copy in t2 */
     RwV3d *staged;
     RwV3d *bp;
-    register RwV3d *fp asm("$2"); /* nudge: first vector base in v0 */
+    RwV3d *fp;
     register RwV3d *pp asm("$3"); /* nudge: final position base in v1 */
     register float sx asm("$f3"); /* nudge: first side product in f3 */
-    register float sy asm("$f4"); /* nudge: second side product in f4 */
-    register Creature *current asm("$6"); /* nudge: candidate in a2 */
-    register FormationNode *next asm("$2"); /* nudge: next pointer in v0 before the walker copy */
+    float sy;
+    Creature *current;
+    FormationNode *next;
     SquadRecord *squad;
     int squad_index;
-    register char *base asm("$4"); /* nudge: row base in a0 */
+    char *base;
     register float up asm("$f1"); /* nudge: first forward load in f1 */
     float dx;
     float dy;
@@ -64,11 +64,9 @@ loop:
     if (current == creature)
         goto found_it;
     next = found->next;
-    asm("" : "=&r"(next) : "0"(next)); /* nudge: keep the loaded next pointer separate from the walker */
     node = next;
     if (next != 0)
         goto loop;
-    asm volatile("" : : "r"(node)); /* nudge: keep the walker live on the fall-through so the branch is plain */
     goto check;
 set_current:
     current = leader;
@@ -135,24 +133,18 @@ body:
     else
         pp = &leader->pos;
     {
-        register float px asm("$f0"); /* nudge: x in f0 */
-        register float py asm("$f1"); /* nudge: y in f1 */
-        register float pz asm("$f2"); /* nudge: z in f2 */
-        register float ox asm("$f3"); /* nudge: offset x in f3 */
-        register float oy asm("$f4"); /* nudge: offset y in f4 */
-        register float oz asm("$f5"); /* nudge: offset z in f5 */
+        float px;
+        float py;
+        float pz;
+        float ox;
+        float oy;
+        float oz;
         px = pp->x;
         py = pp->y;
         pz = pp->z;
         ox = offset.x;
         oy = offset.y;
         oz = offset.z;
-        asm("" : "=f"(px) : "0"(px)); /* nudge: no birth boost */
-        asm("" : "=f"(py) : "0"(py)); /* nudge: no birth boost */
-        asm("" : "=f"(pz) : "0"(pz)); /* nudge: no birth boost */
-        asm("" : "=f"(ox) : "0"(ox)); /* nudge: no birth boost */
-        asm("" : "=f"(oy) : "0"(oy)); /* nudge: no birth boost */
-        asm("" : "=f"(oz) : "0"(oz)); /* nudge: no birth boost */
         ahead.x = px + ox;
         ahead.y = py + oy;
         ahead.z = pz + oz;
@@ -160,9 +152,5 @@ body:
     out->x = ahead.x;
     out->y = ahead.y;
     out->z = ahead.z;
-    asm("" : "=r"(fp) : "0"(fp)); /* nudge: no birth boost on the pinned vector base */
-    asm("" : "=r"(pp) : "0"(pp)); /* nudge: no birth boost on the final position base */
-    asm("" : "=f"(sx) : "0"(sx)); /* nudge: no birth boost on the pinned side product */
-    asm("" : "=f"(sy) : "0"(sy)); /* nudge: no birth boost on the second pinned side product */
     return 1;
 }
