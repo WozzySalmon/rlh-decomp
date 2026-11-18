@@ -2482,3 +2482,4 @@ r2073	shield_flash_animate	src/shield_flash_animate.c	33	0	0	yes	(replay-checked
 r2074	fx_quads_update	src/fx_quads_update.c	18	0	0	yes	(replay-checked; retry from r2056: best.c 18 words, quad/y-store order, swapped table loads, corner schedule)
 r2075	inventory_list_rows	src/inventory_list_rows.c	29	0	0	yes	(replay-checked; retry from r2017: best.c 29 words, 27 in the dispatch/default block)
 r2076	explosion_debris_particles	src/explosion_debris_particles.c	8	0	0	yes	(replay-checked; retry from r1980: best.c 8 words, the lbu pair and the zero stores)
+r2077	spline_tangent	src/spline_tangent.c	11	0	0	yes	(replay-checked; retry from r1889: legal best.c 11 words with the RwV3d * return in a scratch header; store order of the dead vectors)
