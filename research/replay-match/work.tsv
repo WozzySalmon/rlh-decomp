@@ -2474,3 +2474,4 @@ r2066	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	27	0	0	yes	(
 r2067	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	2	0	0	yes	(replay-checked; retry from r2063: best.c 2 words, two stores swapped)
 r2068	weapon_lob_for_creature	src/weapon_lob_for_creature.c	54	0	0		(unreached; retry from r1859: 54 words in src, frame fill, post-call block and VU0 block)
 r2069	debug_draw_cylinder	src/debug_draw_cylinder.c	37	0	0		(unreached; retry from r2024: src at 37 words, call-argument reloads before mflo)
+r2070	item_draw_viewer	src/item_draw_viewer.c	8	0	0	yes	(replay-checked; retry from r2061: best.c 8 words, one sched2 tie at +0x100)
