@@ -2307,3 +2307,4 @@ r1900	boss_move_toward_target	src/boss_move_toward_target.c	28	0	0		(unreached; 
 r1901	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	262	0	0	yes	(replay-checked; retry from r1681: best.c 6 words, two store groups swapped)
 r1902	item_draw_viewer	src/item_draw_viewer.c	262	0	0	yes	(replay-checked; retry from r1765: best.c 15 words, one priority tie)
 r1903	camera_free_look	src/camera_free_look.c	23	0	0	yes	(replay-checked; retry from r1837: best.c 23 words, thirty-sixth round)
+r1904	flash_quad_draw	src/flash_quad_draw.c	31	0	0	yes	(replay-checked; retry from r1735: best.c 31 words, tint-load placement)
