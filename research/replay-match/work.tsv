@@ -2426,3 +2426,4 @@ r2019	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry 
 r2020	shield_flash_animate	src/shield_flash_animate.c	45	0	0	yes	(replay-checked; retry from r1909: best.c 45 words of 101)
 r2021	card_scan	src/card_scan.c	22	0	0		(unreached; retry from r1932: src at 22 words, one word short)
 r2022	ambience_for_actor	src/ambience_for_actor.c	54	0	0	yes	(replay-checked; retry from r2001: best.c 54 words, length right)
+r2023	motion_blur_build_quad	src/motion_blur_build_quad.c	39	0	0		(unreached; retry from r1929: src at 39 words, first at +0x168)
