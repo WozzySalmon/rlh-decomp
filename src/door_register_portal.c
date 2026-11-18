@@ -1,4 +1,6 @@
-/* door_register_portal 0x1e9b98: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 63 words, original 63; the tail's global count store, door_count store and trigger store are cyclically shifted at +0xd0, +0xe0 and +0xf0).
+/* door_register_portal 0x1e9b98: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a $5 clobber
+ * keeps the count in a1, and a tied asm on the constant with the constant and trigger pinned to v1/a0 puts the
+ * trigger load and count increment in the original order).
  * Registers a door's portal: finds the table entry with the same key and the same two sections (in either order) and,
  * when there is one, adds the door to the list of the slot after the last entry (verified from the code: it uses that
  * slot, not the match; probably a bug in the original); otherwise fills that new slot from the door's data block and
@@ -7,9 +9,10 @@
  * original does (verified from the words: the loop-exit path stores it in its jump's delay slot, the count<=0 path
  * just before the join).
  * The door reaches the function through a local (the original's daddu t6,a0,zero, and its data pointer is t6 + 360),
- * and the loop's key, section_a and index are pinned. The order of the new slot's stores at the end is shaping only
- * (they touch different fields); this order and the two no-op asms put the count increment before the section_b load
- * and keep every register the original's. Left: three stores in the tail are one place out of order. */
+ * and the loop's key, section_a and index are pinned. The constant 1 and the trigger load are pinned to the registers
+ * the original uses. One $5 clobber after the constant keeps the count in a1; the tied asm on the constant makes the
+ * trigger load issue before the section_b load and the count increment before both. The key store keeps its pointer
+ * spelling because the plain spelling changes the tail's store order. */
 #include "portal.h"
 
 OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (verified) */
@@ -24,9 +27,9 @@ void door_register_portal(Actor *door)
     register int i asm("$8");               /* nudge: the original keeps the loop index in t0 */
 
     register int entry_a asm("$6");
-    int tr;
+    register int tr asm("$4");    /* nudge: the original keeps the trigger in a0 */
     int sb;
-    int one;
+    register int one asm("$3");    /* nudge: the original keeps the constant 1 in v1 */
     int aa;
     int ab;
 
@@ -55,18 +58,18 @@ void door_register_portal(Actor *door)
         slot->section_a = a;
     }
     one = 1;
-    asm volatile("" : : "r"(door_portal_count));   /* nudge */
+    asm volatile("" ::: "$5");    /* nudge: keep the count pseudo in a1 after the store moves to the tail */
     tr = data->trigger;
-    door_portal_count = door_portal_count + 1;
+    asm("" : "=r"(one) : "0"(one), "r"(tr));    /* nudge: put the trigger load first and the increment before the section_b load */
     sb = data->section_b;
-    asm volatile("");   /* nudge: the trigger load stays above the count increment */
+    slot->door_count = one;
     *(void **)&slot->key = (void *)key;      /* nudge: as above */
     slot->section_b = sb;
-    *(void **)&slot->doors[0] = (void *)d;   /* nudge: stored as a pointer word; the plain store costs 2 words */
+    slot->doors[0] = d;
     aa = data->alt_a;
-    slot->alt_a = aa;
-    slot->door_count = one;
-    ab = data->alt_b;
     slot->trigger = tr;
+    slot->alt_a = aa;
+    ab = data->alt_b;
+    door_portal_count = door_portal_count + 1;
     slot->alt_b = ab;
 }
