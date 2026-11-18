@@ -2240,3 +2240,4 @@ r1833	fx_pipeline_node_render	src/fx_pipeline_node_render.c	234	0	0		(unreached;
 r1834	debug_draw_cylinder	src/debug_draw_cylinder.c	44	0	0		(unreached; retry from r1771: 44 words in src, sched2 order only, the r1813 fence idea)
 r1835	automap_locks_draw	src/automap_locks_draw.c	1	0	0		(retry from r1768: best.c (1 word), thirty-second round)
 r1836	ingame_menu_text_init	src/ingame_menu_text_init.c	242	0	0		(unreached; retry from r1825: 242 words in src, same length, thirty-second round)
+r1837	camera_free_look	src/camera_free_look.c	25	0	0		(retry from r1826: best.c (25 words), thirty-fifth round)
