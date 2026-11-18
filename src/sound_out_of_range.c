@@ -1,4 +1,6 @@
-/* sound_out_of_range 0x15da18: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the 64-bit flags word with two kind extractions, a shared clamp temporary and the split zero-voice tail reproduce the original's blocks).
+/* sound_out_of_range 0x15da18: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the 64-bit flags
+ * word with two kind extractions, a shared clamp temporary and the split zero-voice tail reproduce the original's
+ * blocks).
  * The voice's distance from the listener against its audible range, giving an
  * attenuation 0..1 by the voice's falloff kind (bits_84 bits 28-29: 1 a straight line from 0.2 of the range, 0 and
  * 2/3 a power-of-two curve, the latter two measured from the far end); returns 1 when that is 0 (too far to hear),
@@ -19,7 +21,7 @@ int sound_out_of_range(SoundVoice *v)
         float range, knee, t;
         unsigned long long bits, bits2;
         unsigned int flag;
-        register unsigned int kind asm("$2");   /* nudge: the original keeps the kind in v0 */
+        unsigned int kind;
         P4 a = { sound_listener_position.x, sound_listener_position.y, sound_listener_position.z, g };
         P4 b = { v->position.x, v->position.y, v->position.z, g };
         float len[4] __attribute__((aligned(16))) = { 0.0f, 0.0f, 0.0f, 0.0f };
