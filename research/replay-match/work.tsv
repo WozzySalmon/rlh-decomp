@@ -2334,3 +2334,4 @@ r1927	static_bridge	src/static_bridge.c	133	0	0	yes	(replay-checked; retry from 
 r1928	body_collide_walls	src/body_collide_walls.c	374	0	0	yes	(replay-checked; retry from r1921: best.c 374 words, 35 short)
 r1929	motion_blur_build_quad	src/motion_blur_build_quad.c	42	0	0		(unreached; retry from r1875: src at 42 words)
 r1930	actor_joint_world_position	src/actor_joint_world_position.c	219	0	0	yes	(replay-checked; retry from r1922: best.c 219 words, 11 short, one dead pad local)
+r1931	actor_select_lights	src/actor_select_lights.c	14	0	0	yes	(replay-checked; retry from r1920: best.c 14 words; its zero is intensity - intensity)
