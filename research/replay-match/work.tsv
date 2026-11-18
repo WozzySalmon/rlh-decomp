@@ -2219,3 +2219,5 @@ r1812	broken_door_dent	src/broken_door_dent.c	424	0	0		(unreached; retry from r1
 r1813	overlay_node_instance	src/overlay_node_instance.c	221	0	0		(retry from r1804: 3 words in build/pass2/r1804/best.c, thirty-second round)
 r1814	camera_free_look	src/camera_free_look.c	51	0	0		(retry from r1803: best.c (51 words), thirty-third round)
 r1815	fx_mat_bridge	src/fx_mat_bridge.c	226	0	0		(unreached; retry from r1809: 226 words in src, same length now, thirty-second round)
+r1816	fx_pipeline_node_render	src/fx_pipeline_node_render.c	254	0	0		(unreached; retry from r1694: 254 words in src, ours 8 words long, thirty-first round)
+r1817	ring_fx_draw_quads	src/ring_fx_draw_quads.c	177	0	0		(unreached; retry from r1537: 177 words in src, same length, twenty-fourth round)
