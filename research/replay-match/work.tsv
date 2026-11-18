@@ -2497,3 +2497,4 @@ r2087	explosion_puff_cloud_start	src/explosion_puff_cloud_start.c	4	0	0	yes	(rep
 r2088	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; retry from r2059: best.c 6 words, the exclusion arm branch and a preheader pair)
 r2089	fx_quads_update	src/fx_quads_update.c	4	0	0	yes	(replay-checked; retry from r2074: best.c 4 words, two equal-priority corner sums and their stores)
 r2090	camera_free_look	src/camera_free_look.c	18	0	0	yes	(replay-checked; retry from r2062: best.c 18 words, three runs of order and address form)
+r2091	scout_pod_create	src/scout_pod_create.c	26	0	0	yes	(replay-checked; retry from r2052: best.c 26 words, store orders in the two inverses and the tail)
