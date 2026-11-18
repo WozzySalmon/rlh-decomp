@@ -1,6 +1,4 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 219 words differ, ours 374 words, original 374;
- * the mode-0 negated-vector store and reload order, the colour-fade byte load order, the spin b-matrix constants
- * and the c-to-actor copy schedule still differ).
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 208 words differ, ours 374 words, original 374; the mode-0 negated-vector store and reload order, the colour-fade byte load order, the spin b-matrix constant schedule and the c-to-actor copy interleaving still differ).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
@@ -87,15 +85,24 @@ void special_fx_update(Actor *actor)
         colours[0] = colours[0] + colours[1];
         if (((int *)colours)[3]) {
             int r, g, b, a;
+            unsigned char c9, c13, c10, c14, c11, c12, c8, c15;
 
             s = 1.0f;
             if (d->age <= d->duration)
                 s = d->age / d->duration;
             t = 1.0f - s;
-            g = (int)(t * cc[9] + s * cc[13]);
-            b = (int)(t * cc[10] + s * cc[14]);
-            a = (int)(t * cc[11] + s * cc[15]);
-            r = (int)(t * cc[8] + s * cc[12]);
+            c9 = cc[9];
+            c13 = cc[13];
+            c14 = cc[14];
+            c10 = cc[10];
+            c8 = cc[8];
+            c15 = cc[15];
+            c11 = cc[11];
+            c12 = cc[12];
+            r = (int)(t * (float)c8 + s * (float)c12);
+            b = (int)(t * (float)c10 + s * (float)c14);
+            a = (int)(t * (float)c11 + s * (float)c15);
+            g = (int)(t * (float)c9 + s * (float)c13);
             ACTOR_FIELD(actor, int, 0x2a8) =
                 (r & 0xff) + ((g & 0xff) << 8) + ((b & 0xff) << 16) + (a << 24);
         }
@@ -120,18 +127,18 @@ void special_fx_update(Actor *actor)
                 /* nudge: materialise the constants here, not across the calls */
                 asm("" : "=f"(one) : "0"(one));
                 asm("" : "=f"(zinit) : "0"(zinit));
-                b.at.z = one;
                 b.up.y = one;
                 b.right.x = one;
+                b.at.z = one;
+                b.pos.z = zinit;
+                b.pos.y = zinit;
+                b.pos.x = zinit;
                 b.up.x = zinit;
                 b.right.z = zinit;
                 b.right.y = zinit;
                 b.at.y = zinit;
                 b.at.x = zinit;
                 b.up.z = zinit;
-                b.pos.z = zinit;
-                b.pos.y = zinit;
-                b.pos.x = zinit;
                 b.flags |= 0x20003;
                 zero = zinit;
             }
@@ -162,8 +169,8 @@ void special_fx_update(Actor *actor)
             f->y = c.at.y;
             f->z = c.at.z;
             p = &actor->pos;
-            p->x = c.pos.x;
             p->y = c.pos.y;
+            p->x = c.pos.x;
             p->z = c.pos.z;
         }
         if (spin[3] != 0.0f)
