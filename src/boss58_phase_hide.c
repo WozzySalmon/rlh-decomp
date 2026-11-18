@@ -79,9 +79,6 @@ int boss58_phase_hide(Creature *creature)
     RwV3d *tp;
     register RwV3d *rbase asm("$2"), *ubase asm("$3");  /* nudge: the hit block's two matrix rows */
     RwV3d *p;
-    RwV3d *last;
-    RwV3d *up_row;
-    RwV3d *fwd_row;
     char *data = ACTOR_DATA(creature);   /* the creature's data block, as the original works from it */
     float value;
 
@@ -209,9 +206,6 @@ int boss58_phase_hide(Creature *creature)
         register void *attach3 asm("$6");  /* nudge: the original keeps the attach pointer in a2 */
         armor3 = creature->armor;
         attach3 = creature->attach;
-        last = &creature->back_axis;
-        up_row = &((Actor *)creature)->up;
-        fwd_row = &((Actor *)creature)->forward;
         hide_copy_row_first(&creature->back_axis, &m.right);
         hide_copy_row(&((Actor *)creature)->up, &m.up);
         hide_copy_row(&((Actor *)creature)->forward, &m.at);
