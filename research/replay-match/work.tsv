@@ -2368,3 +2368,4 @@ r1961	fx_emitters_update	src/fx_emitters_update.c	249	0	0	yes	(replay-checked; r
 r1962	body_collide_walls	src/body_collide_walls.c	359	0	0	yes	(replay-checked; retry from r1949: best.c 359 words, 2 short)
 r1963	sound_actor_active	src/sound_actor_active.c	5	0	0	yes	(replay-checked; retry from r1951: best.c 5 words; drop its region_contains_point cast)
 r1964	sound_descriptor_volume	src/sound_descriptor_volume.c	208	0	0	yes	(replay-checked; retry from r1939: best_r1939.c 208 words, length right)
+r1965	actor_select_lights	src/actor_select_lights.c	6	0	0	yes	(replay-checked; retry from r1942: best.c 6 words)
