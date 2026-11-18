@@ -2309,3 +2309,4 @@ r1902	item_draw_viewer	src/item_draw_viewer.c	262	0	0	yes	(replay-checked; retry
 r1903	camera_free_look	src/camera_free_look.c	23	0	0	yes	(replay-checked; retry from r1837: best.c 23 words, thirty-sixth round)
 r1904	flash_quad_draw	src/flash_quad_draw.c	31	0	0	yes	(replay-checked; retry from r1735: best.c 31 words, tint-load placement)
 r1905	inventory_list_rows	src/inventory_list_rows.c	31	0	0	yes	(replay-checked; retry from r1729: best31.c 31 words, weapons-arm branch)
+r1906	fx_pipeline_node_render	src/fx_pipeline_node_render.c	155	0	0		(unreached; retry from r1896: src at 155 words, dma_cursor reload in the table arms)
