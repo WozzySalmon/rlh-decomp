@@ -1,7 +1,7 @@
-/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 86 words differ, ours 513 words, original
- * 515; the first floor probe, the camera-save block's argument moves and the scope readouts match up to the button
- * test, whose mask is now the original's 0x10000000 (was 0x1000000). Left: two probe stores are swapped, the
- * second probe's load and store order differs, and the bob block builds its sine-table base too late).
+/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 47 words differ, ours 515 words, original
+ * 515; two probe stores come out in the opposite order, one product and its load alternate the other way, the
+ * velocity and second-probe stores keep another order, and the bob block reads cam[0] and stores the missile x
+ * three words early).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
  * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
@@ -76,10 +76,10 @@ int player_scope_camera(float fov, int zoom, int buttons)
         missile_start_velocity.z = zero;
     }
     if (player_scope_pending_end == 0) {
-        register Actor *owner asm("$4");  /* nudge: the original reads missile->owner into a0 */
-        register float e0 asm("$f3");  /* nudge: eye x stays in f3 across the probe */
+        Actor *owner;
+        float e0;
         register float e2 asm("$f2");  /* nudge: eye z stays in f2 across the probe */
-        register RwV3d *pq0 asm("$2");  /* nudge: the first facing pointer lives in v0 */
+        RwV3d *pq0;
         float ground0;
         RwV3d *eo;
 
@@ -99,7 +99,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         camera_set_view_window(&game_camera, 0, fov, fov, 1.4285715f);
         owner = missile->owner;
         if (owner) {
-            RwV3d *ov = &owner->velocity;  /* nudge: build the velocity base before the state store */
+            RwV3d *ov = &owner->velocity;
 
             ((Player *)owner)->state = PLAYER_IDLE;
             ov->x = missile_start_velocity.x;
@@ -135,7 +135,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         missile_floor_prev = ground0;
         missile_floor = ground0;
 
-        goto have_pos;  /* nudge: both paths share the missile address rebuild */
+        goto have_pos;
     }
 have_pos:
     mpos = &missile->pos;
@@ -225,9 +225,9 @@ have_pos:
             m.at.x = ax;
             m.at.y = ay;
             m.at.z = az;
-            vel[0] = vx;
-            vel[2] = vz;
             MD(float, 116) = 0.0f;
+            vel[2] = vz;
+            vel[0] = vx;
             cam[0] = ax;
             cam[1] = ay;
             cam[2] = az;
@@ -235,8 +235,8 @@ have_pos:
     }
     {
         register float qx asm("$f2"), qy2 asm("$f0"), qz2 asm("$f1");  /* nudge: the facing's components stay in their original registers */
-        register float prev2 asm("$f3");  /* nudge: the old floor height stays in f3 */
-        register RwV3d *pq asm("$2");  /* nudge: the second facing pointer lives in v0 */
+        float prev2;
+        RwV3d *pq;
 
         if (missile->attach) {
             pq = actor_target_position(missile->attach);
@@ -245,11 +245,11 @@ have_pos:
             pq = mpos;
             qx = pq->x;
         }
-        prev2 = missile_floor;
-        qy2 = pq->y;
-        qz2 = pq->z;
         cam[0] = qx;
+        qy2 = pq->y;
         cam[1] = qy2;
+        prev2 = missile_floor;
+        qz2 = pq->z;
         cam[2] = qz2;
         missile_floor_prev = prev2;
         fp = fwd;
@@ -314,11 +314,15 @@ have_pos:
         sv[23] = atan2f(yaw_in, pitch_in) * 57.295776f;
     else
         sv[23] = 1000.0f;
-    actor_send_message(missile, controlled_actor, 100, (int)&scope_view, 0);
+    sv = (float *)&scope_view;   /* the scope base is built before the message call and kept */
+    actor_send_message(missile, controlled_actor, 100, (int)sv, 0);
     sv[22] = sv[20] / MD(float, 60);
     if (btns & 0x10000000) {
+        int ret;
+        ret = 1;
         guided_projectile = 0;
         MD(int, 104) = 1;
+        return ret;
     }
     return 1;
 }
