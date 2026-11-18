@@ -86,12 +86,12 @@ void anim_attach_skin_to_hierarchy(void *atomic, Hierarchy *hierarchy, void *fra
 void *anim_find_hierarchy_cb(void *atomic, Hierarchy **out);      /* 0x19afe8 */
 void anim_hierarchy_detach(AnimState *anim);                      /* 0x19b478 */
 void anim_step_interp(Hierarchy *interp, AnimState *anim, int flag, float dt);   /* 0x19ae40 */
+void anim_step_walk_rate(Hierarchy *interp, AnimState *anim, int flag);          /* 0x19af08 */
 void anim_step_run_rate(Hierarchy *interp, AnimState *anim, int flag);           /* 0x19af48 */
 int anim_step_locomotion(AnimState *anim);                        /* 0x19bc28: the locomotion rates, then the crossfade blend (verified: definition) */
 
 /* The loop callbacks the crossfade binds. anim_step_walk_cb 0x19af88 is
- * not in the export: anim_walk_cb.h has its AT (kept apart because a file
- * that defines it must not see the AT). */
+ * not in the export: anim_walk_cb.h declares it (AT_FN). */
 void *anim_step_run_cb(void *interp, AnimState *anim);
 void *anim_clip_end(void *interp, AnimState *anim);
 void *anim_upper_loop_cb(void *interp, AnimState *anim);   /* 0x19ad88 (verified: definition) */

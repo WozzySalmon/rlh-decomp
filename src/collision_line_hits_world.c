@@ -19,3 +19,15 @@ int collision_line_hits_world(void *world, RwV3d *from, RwV3d *to)
     rw_world_line_intersect(world, &line, line_any_hit_cb, &hit);
     return hit;
 }
+
+/* line_steep_hit_cb 0x1a2b88 (no export entry: in collision_line_hits_world's range): a line-test callback: a
+ * steep triangle (its vector's y below 0.99) stores the distance in *data and stops the walk; any other lets it
+ * go on (verified from the words). */
+void *line_steep_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data)
+{
+    if (((WorldTriangle *)triangle)->normal.y < 0.99f) {
+        *(float *)data = distance;
+        return 0;
+    }
+    return triangle;
+}

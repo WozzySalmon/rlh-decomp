@@ -41,27 +41,27 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x1709e8 | (unnamed) | 5 | movie_finish_trigger | src/movie_finish_trigger.c | match | no C |
 | 0x1804d0 | fx_material_plugin_dtor | 2 | fx_material_plugin_ctor | src/fx_material_plugin_ctor.c | match | C, MATCH (7353f16d) |
 | 0x183618 | static_node_instance | 27 | static_bridge | src/static_bridge.c | match | no C |
-| 0x19af88 | anim_step_walk_cb | 11 | anim_step_run_rate | src/anim_step_run_rate.c | match | no C |
+| 0x19af88 | anim_step_walk_cb | 11 | anim_step_run_rate | src/anim_step_run_rate.c | match | C, MATCH |
 | 0x19b3d8 | anim_upper_blend | 40 | anim_crossfade_apply | src/anim_crossfade_apply.c | match | no C |
 | 0x19c7c8 | anim_frame_stop_named_cb | 22 | anim_frame_pose_to_keys_cb | src/anim_frame_pose_to_keys_cb.c | match | no C |
 | 0x1a0720 | aim_trace_distance_cb | 8 | camera_set_shake_enabled | src/camera_set_shake_enabled.c | match | C, MATCH |
 | 0x1a1640 | (unnamed) | 374 | card_get_status_flags_cached | src/card_get_status_flags_cached.c | match | no C |
 | 0x1a28f8 | (unnamed) | 39 | card_create_and_write_file | src/card_create_and_write_file.c | match | no C |
 | 0x1a2ae0 | line_any_hit_cb | 4 | body_radius | src/body_radius.c | match | C, MATCH |
-| 0x1a2b88 | line_steep_hit_cb | 12 | collision_line_hits_world | src/collision_line_hits_world.c | match | no C |
+| 0x1a2b88 | line_steep_hit_cb | 12 | collision_line_hits_world | src/collision_line_hits_world.c | match | C, MATCH |
 | 0x1a2ea8 | sweep_world_triangle_cb | 97 | collision_world_triangle_walls | src/collision_world_triangle_walls.c | match | no C |
 | 0x1a79e0 | line_clear_hit_cb | 20 | collision_update | src/collision_update.c | match | no C |
 | 0x1a7ab0 | line_nearest_hit_cb | 8 | collision_line_clear | src/collision_line_clear.c | match | C, MATCH |
 | 0x1ad7e8 | cheat_clear_presses | 111 | cheat_reset | src/cheat_reset.c | match | no C |
 | 0x1ad9a8 | sound_error_ignore | 2 | frame_draw_world | src/frame_draw_world.c | match | C, MATCH (7353f16d) |
 | 0x1b0160 | (unnamed) | 22 | card_latest_save | src/card_latest_save.c | match | no C |
-| 0x1b7088 | world_segment_hit_cb | 12 | loading_image_default_init | src/loading_image_default_init.c | match | no C |
+| 0x1b7088 | world_segment_hit_cb | 12 | loading_image_default_init | src/loading_image_default_init.c | match | C, MATCH |
 | 0x1bada0 | (unnamed) | 23 | actor_pool_set_name | src/actor_pool_set_name.c | match | no C |
 | 0x1be540 | model_morph_targets_cb | 8 | model_tables_init | src/model_tables_init.c | match | C, MATCH |
 | 0x1bebc8 | model_scale_atomic_cb | 19 | model_group_measure | src/model_group_measure.c | match | no C |
 | 0x1c0ac8 | (unnamed) | 3 | model_groups_free_all | src/model_groups_free_all.c | match | no C |
 | 0x1c1dd8 | model_first_atomic_cb | 9 | model_find_skin | src/model_find_skin.c | match | C, MATCH (0000a169) |
-| 0x1c1e40 | model_find_geometry_cb | 16 | model_first_atomic | src/model_first_atomic.c | match | no C |
+| 0x1c1e40 | model_find_geometry_cb | 16 | model_first_atomic | src/model_first_atomic.c | match | C, MATCH |
 | 0x1c2858 | actor_fx_pipeline_save_cb | 6 | model_apply_growth | src/model_apply_growth.c | match | C, MATCH |
 | 0x1c28a0 | actor_fx_pipeline_restore_cb | 5 | actor_fx_pipeline_save | src/actor_fx_pipeline_save.c | match | C, MATCH |
 | 0x1cf7f8 | movie_video_put | 65 | rand_bell | src/rand_bell.c | match | no C |

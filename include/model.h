@@ -28,7 +28,7 @@
 void *model_find_skin_cb(void *atomic, void **out);       /* 0x1c1d58: stores the atomic's skin in *out (0 too); stops at the first atomic with one */
 void *model_first_atomic_cb(void *atomic, void **out) AT_FN(0x1c1dd8);   /* stores the first atomic that has geometry and is rendered; stops there (src/model_find_skin.c, after model_find_skin) */
 void *model_find_geometry(void *clump);                   /* 0x1c1e88 */
-void *model_find_geometry_cb(void *atomic, int *best) AT(0x1c1e40);   /* a separate routine the export merged (verified): keeps in best[0] the rendered atomic with the most vertices so far (best[1]) */
+void *model_find_geometry_cb(void *atomic, int *best) AT_FN(0x1c1e40);   /* a separate routine the export merged (verified): keeps in best[0] the rendered atomic with the most vertices so far (best[1]) */
 
 /* Atomic callback data of model_helper_box_from_clump: the box and whether it is still empty. */
 typedef struct HelperBoxData {

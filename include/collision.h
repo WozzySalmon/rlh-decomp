@@ -43,7 +43,7 @@ typedef struct WorldSector {
     char unknown_08[0x84];
     unsigned short surface_base;     /* +0x8c added to the entry's surface id */
 } WorldSector;
-void *world_segment_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1b7088);   /* keeps the nearest hit in a WorldSegmentHit (a separate routine the export merged; verified) */
+void *world_segment_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1b7088);   /* keeps the nearest hit in a WorldSegmentHit (a separate routine the export merged; verified) */
 int world_segment_hit_test(void *world, RwV3d *from, RwV3d *to, WorldSegmentHit *hit);   /* 0x1b70b8: traces from -> to through the world; 1 when something was hit, then hit->world is set */
 
 /* A ray against the loaded world sections (from `start` unless -1, then the rest) and the base world: the first hit's point
@@ -57,7 +57,7 @@ int hit_surface_word(int *object);                 /* 0x1d33e8: the surface type
 void *line_clear_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a79e0);   /* sets line_hit_seen; copies the triangle's first vector to data when data is set */
 void *line_nearest_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1a7ab0);   /* keeps the smaller distance in *data */
 extern int line_hit_seen AT(0x4112a0);   /* set by line_clear_hit_cb */
-void *line_steep_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a2b88);   /* collision_line_hits_world's neighbour the export merged (verified: its words): when the triangle's vector has y below 0.99 (steep) stores the distance in *data and returns 0, else returns the triangle; collision_player_probe passes it (inferred) */
+void *line_steep_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1a2b88);   /* collision_line_hits_world's neighbour the export merged (verified: its words): when the triangle's vector has y below 0.99 (steep) stores the distance in *data and returns 0, else returns the triangle; collision_player_probe passes it (inferred) */
 
 /* The Collide/*.bsp hull every collision test uses (verified: collision-research.md). */
 extern void *collision_world AT(0x410950);
