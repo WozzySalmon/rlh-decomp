@@ -1,11 +1,14 @@
-/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 189 words differ, ours 216 words, original 216;
- * the whole box loop's registers and instruction order: nine callee-saved integer registers where the original
- * saves eight, and a multiply in the loop where the original adds a strength-reduced byte offset to two array
- * bases).
- * The vertices and indices are written through advancing pointers (Im3DVertex is 0x24 bytes, so each pass writes the
- * vertex pair ending at its t1 pointer, at t1 - 0x24 and t1), the frame holds the original's locals in its slots
- * (p, local, unit, s2, s1, rx, ry, rz, the sign tables and the vertex and index arrays), and the eleven
- * loop-invariant floats are pinned to the original's $f9-$f19 so that no float register is saved.
+/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 183 words differ, ours 216 words, original 216; the box loop's whole block is scheduled otherwise: its integer registers are ours (vertex base in $13, &unit in $22, i in $24, off in $15) and one callee-saved register more than the original, so nine registers are saved where the original saves eight).
+ * The vertices and indices are written through an advancing pointer (Im3DVertex is 0x24 bytes, so each pass writes
+ * the vertex pair ending at its t1 pointer, at t1 - 0x24 and t1) and the two corners the sign tables address are
+ * reached as `base + off` with a byte offset that steps 72 a pass, as the original adds a strength-reduced offset
+ * to a hoisted base (its multiply by 72 is gone, so no `mult` is in the loop); `base` is re-set to the array's
+ * address at the end of each pass, which is where the original's `daddu` copies its base back.
+ * The frame holds the original's locals in its slots (p, local, unit, s2, s1, rx, ry, rz, the sign tables and the
+ * vertex and index arrays; s2 is declared before s1 as the original has them), and the eleven loop-invariant floats
+ * are pinned to the original's $f9-$f19 so that no float register is saved. The three `asm volatile("" ::: "memory")`
+ * fences are nudges that keep the block order the original has (the reloads of unit's slots, the first position copy
+ * ahead of the colour and index work, and the loop's step after the index stores); they write no instruction.
  * The debug view's oriented wireframe box (the port's note; collision_prop_bounds calls it with a matrix copy and the body's size): builds the 8 corners of a
  * box of size `size` about the matrix's centre row (x and y from the signs table, z from -0.5, scaled by the size, turned by the matrix's three axis rows and
  * moved by its position row; each corner pair is the near corner and the same plus size.z along the at axis), gives each vertex colour 255 and uv 0, builds
@@ -21,10 +24,13 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
     Im3DVertex vertices[8];
     float xs[4] = {0.5f, 0.5f, -0.5f, -0.5f};
     float ys[4] = {0.5f, -0.5f, -0.5f, 0.5f};
-    RwV3d p, local, unit, s1, s2, rx, ry, rz;
+    RwV3d p, local, unit, s2, s1, rx, ry, rz;
     register Im3DVertex *vertex asm("$9");
     register short *index asm("$8");
-    int i;
+    register int i asm("$24");          /* nudge: the loop counter the original keeps in $24 */
+    register int off asm("$15");        /* nudge: the step-72 byte offset the original keeps in $15 */
+    Im3DVertex *base;
+    register RwV3d *un asm("$22");      /* nudge: unit's address, which the original keeps in a saved register */
     register int n asm("$11");
     register RwV3d *u asm("$25");
     register RwV3d *a asm("$14");
@@ -64,60 +70,62 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
     vertex = vertices + 1;
     index = indices;
     n = 0;
+    off = 0;
+    base = vertices;
+    un = &unit;
     for (i = 0; i < 4; i++) {
         unit.y = yp[i];
         unit.x = xp[i];
-        unit.z = h_neg;
+        un->z = h_neg;
         asm volatile("" ::: "memory");   /* nudge: keep the three reads as reloads of unit's slots */
         local.x = unit.x * h_sx;
         local.y = unit.y * h_sy;
         local.z = unit.z * h_sz;
 
         rx.x = local.x * h_rx;
+        rx.y = local.x * h_ry;
+        rx.z = local.x * h_rz;
         ry.x = local.y * h_ux;
         rz.x = local.z * h_atx;
         s1.x = rx.x + ry.x;
         s2.x = s1.x + rz.x;
         p.x = s2.x + h_px;
-        asm volatile("");
 
-        rx.y = local.x * h_ry;
-        ry.y = local.y * *(volatile float *)&u->y;
-        rz.y = local.z * *(volatile float *)&a->y;
+        ry.y = local.y * u->y;
+        ry.z = local.y * u->z;
         s1.y = rx.y + ry.y;
-        s2.y = s1.y + rz.y;
-        p.y = s2.y + *(volatile float *)&o->y;
-        asm volatile("");
-
-        rx.z = local.x * h_rz;
-        ry.z = local.y * *(volatile float *)&u->z;
-        rz.z = local.z * *(volatile float *)&a->z;
         s1.z = rx.z + ry.z;
+        rz.y = local.z * a->y;
+        s2.y = s1.y + rz.y;
+        rz.z = local.z * a->z;
         s2.z = s1.z + rz.z;
-        p.z = s2.z + *(volatile float *)&o->z;
-        asm volatile("");
+        p.y = s2.y + o->y;
+        p.z = s2.z + o->z;
 
         unit.x = p.x;
         unit.y = p.y;
         unit.z = p.z;
         (vertex - 1)->position = unit;
+        asm volatile("" ::: "memory");   /* nudge: keep the first position copy ahead of the colour and index work */
         {
-            unsigned char *c0 = vertices[i * 2].colour;
+            /* this pass's first vertex as a byte address; 12..15 are its colour bytes (Im3DVertex +0x0c), written
+             * as byte offsets because the named field costs 18 words here */
+            unsigned char *c0 = (unsigned char *)base + off;
 
-            c0[0] = c255;
-            c0[3] = c255;
-            c0[1] = c255;
-            c0[2] = c255;
+            c0[12] = c255;
+            c0[15] = c255;
+            c0[13] = c255;
+            c0[14] = c255;
         }
         (vertex - 1)->u = 0;
         (vertex - 1)->v = 0;
         local.x = p.x + h_prod;
-        local.y = p.y + h_sz * *(volatile float *)&a->y;
-        local.z = p.z + h_sz * *(volatile float *)&a->z;
+        local.y = p.y + h_sz * a->y;
+        local.z = p.z + h_sz * a->z;
         unit.x = local.x;
         unit.y = local.y;
         unit.z = local.z;
-        vertices[i * 2 + 1].position = unit;
+        *(RwV3d *)((char *)(base + 1) + off) = unit;
         vertex->colour[0] = c255;
         vertex->colour[1] = c255;
         vertex->colour[2] = c255;
@@ -130,11 +138,17 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
         index[2] = n;
         vertex->u = 0;
         vertex->v = 0;
+        asm volatile("" ::: "memory");   /* nudge: hold the loop step after the index stores */
         index += 6;
         n += 2;
         vertex += 2;
+        off += 72;
+        /* the original re-establishes both of its pointer bases at the end of each pass (daddu t4,s2 /
+         * daddu t5,s6), values that did not change; these two re-set the same values here */
+        base = vertices;
+        un = &unit;
     }
-    if (rw_im3d_transform(vertices, 8, 0, 0)) {
+    if (rw_im3d_transform(base, 8, 0, 0)) {
         rw_im3d_render_lines(1, indices, 24);
         RwIm3DEnd();
     }
