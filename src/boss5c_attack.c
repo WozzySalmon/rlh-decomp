@@ -1,4 +1,4 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 91 words differ, ours 480 words, original 480; the forward pointer copy, the inline matrix-row copies and the last-position base now match; the phase-3 store order, trace-setup float registers and the else arm pointer still differ).
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 74 words differ, ours 480 words, original 480; the else arm's extra forward-pointer copy, the phase-3 float order, the trace block's final store order and the row-copy base remain).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -118,8 +118,7 @@ static __inline__ void copy_row(RwV3d *dst, RwV3d *src)
 void boss5c_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    /* nudge: keep the data base in s5, as the original does. */
-    register char *block asm("$21");
+    char *block;
     float frame[56] __attribute__((aligned(16)));
     int answer;
     RwV3d *p, *q, *pb, *pp, *pl;
@@ -130,19 +129,18 @@ void boss5c_attack(Creature *creature)
     BOSS->x = pb->x;
     BOSS->y = pb->y;
     BOSS->z = pb->z;
-    /* nudge: the original's player-position pointer lives in $3 across its three loads (the then arm copies
-     * the call's answer into it in the jump's delay slot, the else arm adds 144 to it in place). */
-    { register RwV3d *ppv asm("$3");
+    /* The ternary is kept in a local: the original copies the call's answer into one pointer in the join
+     * and adds 144 to that pointer in the else arm (verified in the disassembly). */
+    { RwV3d *ppv;
     ppv = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
     pp = ppv; }
     block = ACTOR_DATA(creature);
-    asm("" : "=r"(block) : "0"(block));
 
     PLAYER->x = pp->x;
     PLAYER->y = pp->y;
     PLAYER->z = pp->z;
-    /* nudge: the original keeps BOSS.x in f3 and BOSS.z in f1 here. */
-    { register float bx asm("$f3"); register float bz asm("$f1");
+    /* The two components are read into locals before the subtractions, as the original does. */
+    { float bx; float bz;
     bx = BOSS->x;
     bz = BOSS->z;
     TOWARD->z = PLAYER->z - bz;
@@ -201,12 +199,14 @@ void boss5c_attack(Creature *creature)
         register float by asm("$f3");
         register float ax asm("$f5");
         register float ay asm("$f6");
-        register float az asm("$f1");
-        register float bx asm("$f0");
-        register float bz asm("$f2");
+        float az;
+        register float half asm("$f0"); /* nudge: the 0.5 constant is in f0 */
+        float bx;
+        float bz;
         radius = body_radius(self);
         total = reach + radius;
-        by = BOSS->y + 0.5f;
+        half = 0.5f;
+        by = BOSS->y + half;
         BOSS->y = by;
         START->x = BOSS->x;
         START->y = BOSS->y;
@@ -215,8 +215,8 @@ void boss5c_attack(Creature *creature)
         ay = AIM->y;
         az = AIM->z;
         SCALED->x = total * ax;
-        SCALED->z = total * az;
         SCALED->y = total * ay;
+        SCALED->z = total * az;
         bx = BOSS->x;
         bz = BOSS->z;
         END->x = bx + SCALED->x;
