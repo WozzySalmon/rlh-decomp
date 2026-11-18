@@ -1,7 +1,7 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 375 words differ, ours 702 words, original
- * 702; the frame, the eleven hoisted addresses, the second index nest, the two 4-byte colour copies (p's dead
- * slot, then sp+208 through the corner union) and the normal-copy loop's address pair are the original's; the
- * float and integer register allocation of the six grid steps, the grid nest and the index blocks is still other).
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 265 words differ, ours 702 words, original
+ * 702; the constant 1152/3 division emits the original div, the positions/new_uvs bases and umin/umax are pinned
+ * or held as the original's, and the step statements and grid stores are reordered; the step block, grid nest and
+ * both index nests still use other registers).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
@@ -38,7 +38,8 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     union { RwV3d p; Rgba4 colour_tmp; } u;
     RwV3d n;
     union { RwV3d corner[8]; struct { char pad[96]; Rgba4 colour; } view; } corners;
-    float minx, miny, minz, maxx, maxy, maxz;   /* the bounding box of the model in world space */
+    float minx, miny, minz, maxx, maxy;
+    register float maxz asm("$f22");   /* nudge: original maxz in f22 */
     void *geometry, *new_geometry;
     int vertex_count, triangle_count;
     RwV3d *vertices, *normals, *new_vertices, *new_normals;
@@ -47,6 +48,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RwMatrix *matrix;
     int i, k, r, c;
     PanelPosition *positions;
+    register PanelPosition *ppos asm("$23");   /* nudge: original positions base in s7 */
     short *indices;
     PanelUv *new_uvs;
     int index_count;
@@ -59,6 +61,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     float umin, umax;
     BrokenDoorData *data;
     RwV3d *right, *up, *forward, *from;
+    register PanelUv *pnew_uvs asm("$22");   /* nudge: original keeps new_uvs in s6 */
 
     model_mesh_arrays(door->anim->clump, &geometry, &vertex_count, (void **)&vertices, (void **)&normals,
                       &triangle_count, (void **)&triangles, (void **)&uvs, (void **)&matrix, 1);
@@ -104,25 +107,29 @@ void broken_door_make_panel(Actor *actor, Actor *door)
 
     indices = mem_alloc_tracked(1152 * sizeof(short));
     positions = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelPosition));
+    ppos = positions;
+    asm("" : "=r"(ppos) : "0"(ppos));
     new_uvs = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelUv));
+    pnew_uvs = new_uvs;
+    asm("" : "=r"(pnew_uvs) : "0"(pnew_uvs));
     memcpy(&u.colour_tmp, broken_door_panel_colour, 4);   /* reuses p's slot after its last use (0x4b4) */
     for (k = 0; k < 8; k++)
         RwV3dTransformPoints(&corners.corner[k], &vertices[nearest[k]], 1, matrix);
 
     /* the range of the model's texture coordinates, then the steps across the grid from the corners 0, 1, 6 and 7 */
-    umin = 100.0f;
-    umax = -100.0f;
+    asm("" : "=f"(umin) : "0"(100.0f), "r"(nearest[6]));   /* nudge: hold umin until the step block */
+    asm("" : "=f"(umax) : "0"(-100.0f), "r"(nearest[6]));   /* nudge: hold umax until the step block */
     for (i = 0; i < PANEL_FACE; i++) {
         if (uvs[i].u < umin) umin = uvs[i].u;
         if (umax < uvs[i].u) umax = uvs[i].u;
     }
-    step_y = (corners.corner[6].y - corners.corner[0].y) / 12.0f;
+    y = corners.corner[0].y;
     step_v0 = (uvs[nearest[6]].v - uvs[nearest[0]].v) / 12.0f;
     step_v1 = (uvs[nearest[7]].v - uvs[nearest[1]].v) / 12.0f;
     step_x = (corners.corner[6].x - corners.corner[0].x) * 0.125f;
     step_u0 = (uvs[nearest[6]].u - uvs[nearest[0]].u) * 0.125f;
     step_u1 = (uvs[nearest[7]].u - uvs[nearest[1]].u) * 0.125f;
-    y = corners.corner[0].y;
+    step_y = (corners.corner[6].y - corners.corner[0].y) / 12.0f;
     v0 = uvs[nearest[0]].v;
     v1 = uvs[nearest[1]].v;
     for (r = 0; r < PANEL_ROWS; r++) {
@@ -131,16 +138,16 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         u1 = uvs[nearest[1]].u;
         for (c = 0; c < PANEL_COLUMNS; c++) {
             i = r * PANEL_COLUMNS + c;
-            positions[i].x = x;
-            positions[i].z = corners.corner[0].z;
-            positions[i].y = y;
-            new_uvs[i].u = u0;
-            new_uvs[i].v = v0;
-            positions[i + PANEL_FACE].x = x;
-            positions[i + PANEL_FACE].z = corners.corner[1].z;
-            positions[i + PANEL_FACE].y = y;
-            new_uvs[i + PANEL_FACE].u = u1;
-            new_uvs[i + PANEL_FACE].v = v1;
+            ppos[i + PANEL_FACE].z = corners.corner[1].z;
+            ppos[i].z = corners.corner[0].z;
+            ppos[i].y = y;
+            pnew_uvs[i].u = u0;
+            pnew_uvs[i].v = v0;
+            ppos[i + PANEL_FACE].x = x;
+            ppos[i].x = x;
+            ppos[i + PANEL_FACE].y = y;
+            pnew_uvs[i + PANEL_FACE].u = u1;
+            pnew_uvs[i + PANEL_FACE].v = v1;
             x += step_x;
             u0 += step_u0;
             u1 += step_u1;
@@ -176,10 +183,13 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         }
     }
     mem_layer_push(9, 0);
-    { int triangle_count = index_count / 3;
+    { register int triangle_div asm("$2"); register int index_total asm("$3"); int triangle_count;
+      asm("" : "=r"(triangle_div) : "0"(3));
+      asm("" : "=r"(index_total) : "0"(1152));
+      triangle_count = index_total / triangle_div;
       corners.view.colour = u.colour_tmp;
     clump = ((void *(*)(int, float *, int, short *, float *, int, Rgba4, int, int))model_create_mesh_clump)(
-                2 * PANEL_FACE, (float *)positions, triangle_count, indices, (float *)new_uvs, 0,
+                2 * PANEL_FACE, (float *)ppos, triangle_count, indices, (float *)pnew_uvs, 0,
                 corners.view.colour, 0, (int)door->anim->clump); }
     mem_layer_pop(9);
 
@@ -219,18 +229,18 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     else
         from = &door->right;
     matrix_copy(&m, from);
-    right->x = m.right.x;
+    actor->right.x = m.right.x;
     right->y = m.right.y;
     right->z = m.right.z;
     ((Body *)actor->body)->pre_cb = collision_box_walls;
-    up->x = m.up.x;
+    actor->up.x = m.up.x;
     up->y = m.up.y;
     up->z = m.up.z;
-    forward->x = m.at.x;
+    actor->forward.x = m.at.x;
     forward->y = m.at.y;
     forward->z = m.at.z;
-    if (positions) mem_free_tracked(positions);
+    if (ppos) mem_free_tracked(ppos);
     if (indices) mem_free_tracked(indices);
-    if (new_uvs) mem_free_tracked(new_uvs);
+    if (pnew_uvs) mem_free_tracked(pnew_uvs);
     actor_delete(door);
 }
