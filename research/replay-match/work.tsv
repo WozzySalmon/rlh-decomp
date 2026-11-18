@@ -2417,3 +2417,4 @@ r2010	actor_turn	src/actor_turn.c	748	0	0	yes	(replay-checked; retry from r1119:
 r2011	sound_play_descriptor	src/sound_play_descriptor.c	102	0	0	yes	(replay-checked; retry from r1998: best.c 102 words, length right)
 r2012	npc_update	src/npc_update.c	760	0	0	yes	(replay-checked; retry from r1120: best.c (its v10.c) 760 words)
 r2013	player_message	src/player_message.c	936	0	0	yes	(replay-checked; retry from r1122: best.c (its player_message.best.c) 936 in place, 80.7% sequence)
+r2014	body_resolve_contact	src/body_resolve_contact.c	1011	0	0	yes	(replay-checked; retry from r1125: best.c (its body_resolve_contact.best.c) 1011 words)
