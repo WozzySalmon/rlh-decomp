@@ -2210,3 +2210,4 @@ r1803	camera_free_look	src/camera_free_look.c	64	0	0		(retry from r1792: best.c 
 r1804	overlay_node_instance	src/overlay_node_instance.c	221	0	0		(retry from r1483: 221 words in src (177 at best in old rounds, file not kept), thirty-first round)
 r1805	colour_ramp_fill	src/colour_ramp_fill.c	8	0	0		(unreached; retry from r1648: 8 words in src, thirty-first round)
 r1806	motion_blur_build_quad	src/motion_blur_build_quad.c	54	0	0		(unreached; retry from r1721: 54 words in src, thirty-first round)
+r1807	ammo_release	src/ammo_release.c	20	0	0		(retry from r1790: novol.c (20 words), thirty-second round)
