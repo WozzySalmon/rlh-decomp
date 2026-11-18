@@ -2439,3 +2439,4 @@ r2032	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	17	0	0	yes	(
 r2033	bfg_make_dart_gun	src/bfg_make_dart_gun.c	14	0	0		(unreached; retry from r1873: src at 14 words of 134)
 r2034	rwsky_light_pipeline_node_setup	src/rwsky_light_pipeline_node_setup.c	7	0	0	yes	(replay-checked; retry from r1893: best.c 7 words of 160)
 r2035	card_scan	src/card_scan.c	2	0	0		(unreached; retry from r2021: best.c 2 words, the second guard delay slot)
+r2036	movie_frame_upload_and_draw	src/movie_frame_upload_and_draw.c	3	0	0		(unreached; retry from r1879: src at 3 words)
