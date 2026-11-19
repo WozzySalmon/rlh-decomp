@@ -1,89 +1,112 @@
-/* fx_emitters_update 0x1bd6a0: each update, for every active burst emitter:
- * spawn per_update jittered particles while ticks_left > 0, then age and
- * move its particles (colour steps clamped to 0..255, velocity with drag,
- * spin wrapped to +-2048); an emitter with no live particle is disabled. */
+/* fx_emitters_update 0x1bd6a0: byte for byte the original's (match_check.py: MATCH, 2026-11-19).
+ * Each update, for every active burst emitter: spawn per_update jittered particles while ticks_left > 0, then age
+ * and move its particles (colour steps clamped to 0..255, alpha below 0 kills the particle, velocity with drag,
+ * spin wrapped to +-2048); an emitter with no live particle is disabled (verified from the words).
+ *
+ * The shape the match needed (each verified by match_check): every burst field read as (&particle_bursts[i])->field
+ * (the original multiplies i by 160 again in each block and adds the field offset last); the spawn velocity
+ * copied through a pointer to it; the four colour channels written out one by one; p stepped at the top of the
+ * particle loop when n > 0 (the original's movz); drag read once before that loop; the velocity updated through a
+ * pointer to it (the original keeps those loads and stores in order). */
 #include "fx.h"
 #include "burst.h"
 #include "rand.h"
+
+/* The burst being updated, as the original addresses it. */
+#define BURST (&particle_bursts[i])
 
 void fx_emitters_update(void)
 {
     int i;
 
     for (i = 0; i < 256; i++) {
-        ParticleBurst *e = &particle_bursts[i];
         BurstParticle *p;
         int alive, n;
+        float drag;
 
-        if (e->ticks_left > 0) {
-            if (e->per_update > 0) {
-                int s = 0;
-                do {
-                    float spread = e->spread / 180.0f;
-                    float v[3];
-                    v[0] = e->spawn_velocity.x;
-                    v[1] = e->spawn_velocity.y;
-                    v[2] = e->spawn_velocity.z;
-                    v[0] *= rand_float_range(-spread, spread) + 1.0f;
-                    v[1] *= rand_float_range(-spread, spread) + 1.0f;
-                    v[2] *= rand_float_range(-spread, spread) + 1.0f;
-                    particle_burst_add(i, &e->spawn_position, (RwV3d *)v, e->spawn_f12, (Vec4f *)e->spawn_colour, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-                    s++;
-                } while (s < e->per_update);
+        if (BURST->ticks_left > 0) {
+            int s;
+
+            for (s = 0; s < BURST->per_update; s++) {
+                float spread = BURST->spread / 180.0f;
+                RwV3d v;
+
+                {
+                    RwV3d *sv = &BURST->spawn_velocity;
+
+                    v.x = sv->x;
+                    v.y = sv->y;
+                    v.z = sv->z;
+                }
+                v.x *= rand_float_range(-spread, spread) + 1.0f;
+                v.y *= rand_float_range(-spread, spread) + 1.0f;
+                v.z *= rand_float_range(-spread, spread) + 1.0f;
+                particle_burst_add(i, &BURST->spawn_position, &v, BURST->spawn_f12,
+                                   (Vec4f *)BURST->spawn_colour, 0.0f, 0.0f, 0.0f, 0.0f, 0);
             }
-            e->ticks_left--;
+            BURST->ticks_left--;
         }
-        if (e->stamp == 0)
+        if (BURST->stamp == 0)
             continue;
+        n = 0;
         alive = 0;
-        p = (BurstParticle *)e->particles;
-        for (n = 0; n < e->count; n++, p++) {
-            short life = (short)((unsigned short)p->life - 1);
-            float *col = (float *)&p->vec4;
+        p = BURST->particles;
+        drag = BURST->drag;
+        for (; n < BURST->count; n++) {
             float keep;
-            int k, spin;
+            short spin;
 
-            p->life = life;
-            if (life < 0)
+            if (n > 0)
+                p++;
+            if (--p->life < 0)
                 continue;
-            p->current_size = p->current_size + p->size;
+            p->current_size += p->size;
             if (p->current_size < 0.0f) {
                 p->life = -1;
                 continue;
             }
-            for (k = 0; k < 4; k++) {
-                float c = col[k] + e->colour_step.v[k];
-                if (c < 0.0f) {
-                    if (k == 3) {
-                        col[k] = c;
-                        p->life = -1;
-                        goto next;
-                    }
-                    col[k] = 0.0f;
-                } else if (255.0f < c) {
-                    col[k] = 255.0f;
-                } else {
-                    col[k] = c;
-                }
+            p->vec4.v[0] += BURST->colour_step.v[0];
+            if (p->vec4.v[0] < 0.0f)
+                p->vec4.v[0] = 0.0f;
+            else if (255.0f < p->vec4.v[0])
+                p->vec4.v[0] = 255.0f;
+            p->vec4.v[1] += BURST->colour_step.v[1];
+            if (p->vec4.v[1] < 0.0f)
+                p->vec4.v[1] = 0.0f;
+            else if (255.0f < p->vec4.v[1])
+                p->vec4.v[1] = 255.0f;
+            p->vec4.v[2] += BURST->colour_step.v[2];
+            if (p->vec4.v[2] < 0.0f)
+                p->vec4.v[2] = 0.0f;
+            else if (255.0f < p->vec4.v[2])
+                p->vec4.v[2] = 255.0f;
+            p->vec4.v[3] += BURST->colour_step.v[3];
+            if (p->vec4.v[3] < 0.0f) {
+                p->life = -1;
+                continue;
+            } else if (255.0f < p->vec4.v[3])
+                p->vec4.v[3] = 255.0f;
+            keep = 1.0f - drag;
+            {
+                RwV3d *vel = &p->velocity;
+
+                vel->x += BURST->accel.x;
+                p->spin_a += p->spin_b;
+                spin = p->spin_a;
+                vel->y += BURST->accel.y;
+                vel->z += BURST->accel.z;
+                vel->x *= keep;
+                vel->y *= keep;
+                vel->z *= keep;
+                p->position.x += vel->x;
+                p->position.y += vel->y;
+                p->position.z += vel->z;
             }
-            keep = 1.0f - e->drag;
-            p->velocity.x += e->accel.x;
-            spin = (unsigned short)p->spin_a + (unsigned short)p->spin_b;
-            p->spin_a = spin;
-            p->velocity.y += e->accel.y;
-            p->velocity.z += e->accel.z;
-            p->velocity.x *= keep;
-            p->velocity.y *= keep;
-            p->velocity.z *= keep;
-            p->position.x += p->velocity.x;
-            p->position.y += p->velocity.y;
-            p->position.z += p->velocity.z;
-            if ((short)spin < 0)
-                p->spin_a = spin + 2048;
-            else if ((short)spin >= 2049)
-                p->spin_a = spin - 2048;
+            if (spin < 0)
+                p->spin_a += 2048;
+            else if (spin > 2048)
+                p->spin_a -= 2048;
             alive++;
-        next:;
         }
         if (alive == 0)
             fx_emitter_disable(i);
