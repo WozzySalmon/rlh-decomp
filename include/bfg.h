@@ -11,7 +11,8 @@
 #include "anim.h"
 
 typedef struct BfgData {
-    char unknown_00[0x18];
+    char unknown_00[0x14];
+    float beam_time;             /* +0x14 word 5: seconds a full charge's beam lasts; bfg_beam_update drains the charge by 1/30 s over it (verified use) */
     float beam_charge_time;      /* +0x18 word 6: the charge's fill time in mode 0, seconds; also the overcharge's (verified use) */
     int beam_damage;             /* +0x1c word 7: the beam's damage per update (inferred) */
     int beam_stun;               /* +0x20 word 8: the beam's stun (inferred) */
@@ -179,7 +180,7 @@ void bfg_fire_missile(Actor *actor);                   /* 0x106d48: mode 3 */
 void bfg_fire_shot(Actor *actor);                      /* 0x106f30: mode 2 */
 int bfg_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x1071c0: the kind's message handler (data is a pointer to an int for messages 0x49, 0x4a and 0x8d) */
 void bfg_update(Actor *actor);                         /* 0x1068f0 */
-void bfg_beam_update(Actor *actor) AT(0x106218);    /* state 2, the beam firing: the routine the export merged into bfg_charge's range (not defined in src/; named here for bfg_update's jump to it; role inferred) */
+void bfg_beam_update(Actor *actor) AT_FN(0x106218);    /* state 2, the beam firing: the routine the export merged into bfg_charge's range (written in bfg_charge.c) */
 /* The two colours (RGBA bytes) of the missile exhaust bfg_missile_recoil hands particle_set_colour_range (verified
  * addresses; the bytes are read as a 4-byte struct, which the original copies unaligned). */
 typedef struct BfgColour { unsigned char rgba[4]; } BfgColour;
