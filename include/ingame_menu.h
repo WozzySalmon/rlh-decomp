@@ -51,7 +51,7 @@ struct Actor *ingame_menu_mode(void);          /* 0x175e30: returns menu_weapon 
 void ingame_menu_input(MenuView *view);       /* 0x16bb68 */
 void ingame_menu_input_goals_tab(MenuView *view);   /* 0x16bd78 */
 void ingame_menu_models_init(MenuView *view);   /* 0x16b4b0 */
-void ingame_menu_nothing(MenuView *view) AT(0x16b6f8);   /* an empty routine (jr ra; nop) the range of ingame_menu_models_init ends with; screen09_cb6 calls it with the view (verified from the words) */
+void ingame_menu_nothing(MenuView *view) AT_FN(0x16b6f8);   /* an empty routine (jr ra; nop) the range of ingame_menu_models_init ends with; screen09_cb6 calls it with the view (verified from the words; written in ingame_menu_models_init.c) */
 void ingame_menu_text_init(MenuView *view);   /* 0x16b700 */
 void screen09_cb6(void);   /* 0x16a428 */
 void screen09_cb7(void);   /* 0x16a418 */

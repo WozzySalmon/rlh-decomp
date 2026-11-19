@@ -319,7 +319,7 @@ void sndcmd_arg_u32(unsigned int value);             /* 0x15a800 */
 void sndcmd_arg_string(const char *text);              /* 0x15a838: copies the string into the argument buffer at the current word and advances the word count past it and its terminator (verified) */
 extern int sound_rpc_client[] AT(0x5212e0);   /* Sony's RPC client data; word 9 (+36) is its server pointer, 0 until bound (verified 2026-11-09: sound_rpc_init's wait loop reads lw 36; char[] made it read byte 9) */
 extern char sound_rpc_receive[] AT(0x521340);
-void sound_rpc_done(void *arg) AT(0x15a608);
+void sound_rpc_done(void *arg) AT_FN(0x15a608);   /* the sound RPC's completion callback: a jump to sound_iop_report_handler (written in sound_rpc_init.c) */
 void sceSifInitRpc(int mode);                          /* 0x297f30: Sony's; named in the export */
 int sceSifBindRpc(void *client, int rpc_number, int mode);   /* 0x298408: Sony's; named in the export (negative on failure; client->server, +0x24, is set once the IOP side answers) */
 extern int sound_rpc_pending AT_ABS(0x521240);           /* a word sound_rpc_init clears; no other direct user found (role open) */

@@ -5,8 +5,8 @@
  * the voice's stream to 0xff; initialises the SIF RPC client and binds it to the IOP's sound server (RPC id 0x12345).
  * A failed bind prints "error: sceSifBindRpc" and spins forever; a good one waits about 10000 passes of a few nops and
  * binds again until the client has a server (the word 9 of the client, +0x24, set); returns 1. The spins are `nop`s the
- * compiler pads with 4 and 3 more, so one asm nop each. The export's range runs on 3 words past the function, then
- * sound_rpc_done (0x15a608, a `j` to sound_iop_report_handler) which is a separate two-word routine. */
+ * compiler pads with 4 and 3 more, so one asm nop each. The export's range also holds sound_rpc_done (0x15a608),
+ * written below. */
 #include "sound.h"
 #include "system.h"
 
@@ -36,4 +36,12 @@ int sound_rpc_init(void)
         } while (i != -1);
     } while (sound_rpc_client[9] == 0);
     return 1;
+}
+
+/* sound_rpc_done 0x15a608 (no export entry: the export folds it into sound_rpc_init's range, so it is written here,
+ * right after it, and compared as part of it). The sound RPC's completion callback (sound_rpc_call_async passes it):
+ * reads the IOP's report through sound_iop_report_handler, a jump to it (verified from the words). */
+void sound_rpc_done(void *arg)
+{
+    sound_iop_report_handler();
 }

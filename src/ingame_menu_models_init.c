@@ -1,5 +1,5 @@
-/* ingame_menu_models_init 0x16b4b0: UNCHECKED (match_check.py: NO MATCH, 112 words differ, ours 146 words,
- * original 148; the same 62 stores with the same final values, written in the original's order through pointers to
+/* ingame_menu_models_init 0x16b4b0: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 148 words,
+ * original 148, ingame_menu_nothing included; the same 62 stores with the same final values, written in the original's order through pointers to
  * entries 0..9 of the table (e0..e9) with the page offset (20 entries, 4480 bytes) as the index, as the game keeps
  * one base register per entry; each copied model is read after the store it copies, as in the original; what is
  * left is which entry pointers live in registers and the order the bases are built).
@@ -78,4 +78,11 @@ void ingame_menu_models_init(MenuView *view)
     e6[100].model = e6[80].model;
     e5[100].model = e5[80].model;
     e2[100].model = e1[80].model;
+}
+
+/* ingame_menu_nothing 0x16b6f8 (no export entry: the export folds it into ingame_menu_models_init's range, so it is
+ * written here, right after it). An empty routine that screen09_cb6 calls with the view (verified from the words:
+ * jr ra; nop). Unchecked with its holder: match_check.py compares it only once ingame_menu_models_init matches. */
+void ingame_menu_nothing(MenuView *view)
+{
 }

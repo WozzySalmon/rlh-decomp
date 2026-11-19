@@ -28,7 +28,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1501d0 | matanim_slot_destruct | 12 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
 | 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | no C |
 | 0x15a2b0 | rw_file_flush_stub | 2 | rw_file_eof | src/rw_file_eof.c | match | C, MATCH (7353f16d) |
-| 0x15a608 | sound_rpc_done | 21 | ? |  |  | no C |
+| 0x15a608 | sound_rpc_done | 2 | sound_rpc_init | src/sound_rpc_init.c | match | C, MATCH |
 | 0x160968 | (unnamed) | 62 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
 | 0x160984 | (unnamed) | 55 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
 | 0x1609e8 | (unnamed) | 30 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
@@ -40,7 +40,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1651e0 | automap_state_compare | 5 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
 | 0x165218 | automap_lock_compare | 14 | automap_name_empty | src/automap_name_empty.c | match | C, MATCH (7353f16d) |
 | 0x169cb0 | menu_model_add_material_cb | 19 | death_banner_statics_init | src/death_banner_statics_init.c | match | C, MATCH |
-| 0x16b6f8 | ingame_menu_nothing | 2 | ingame_menu_models_init | src/ingame_menu_models_init.c | unchecked | no C |
+| 0x16b6f8 | ingame_menu_nothing | 2 | ingame_menu_models_init | src/ingame_menu_models_init.c | unchecked | C, unchecked (its holder does not match yet) |
 | 0x1709b0 | model_nth_atomic_cb | 18 | movie_finish_trigger | src/movie_finish_trigger.c | match | C, MATCH |
 | 0x1709e8 | (not a function) | 0 | movie_finish_trigger | src/movie_finish_trigger.c | match | a branch target inside model_nth_atomic_cb |
 | 0x1804d0 | fx_material_plugin_dtor | 2 | fx_material_plugin_ctor | src/fx_material_plugin_ctor.c | match | C, MATCH (7353f16d) |
