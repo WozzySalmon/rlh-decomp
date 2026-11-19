@@ -207,6 +207,7 @@ void scf_clock_jst_to_local(unsigned char *clock);   /* 0x1f12d8: converts an 8-
  * its class's record on first use and returns it (verified from the words). */
 CxxTypeInfo *cmemcard_type_info(void) AT_FN(0x1a2958);        /* written in card_create_and_write_file.c */
 CxxSiTypeInfo *crlhmemcard_type_info(void) AT_FN(0x1b0168);   /* written in card_latest_save.c */
+extern CxxTypeInfo cmemcard_type_info_record AT(0x411468);        /* CMemCard's record (verified: CRLHMemCard's names it as its base); card_create_and_write_file.c owns it gp-relative */
 extern CxxSiTypeInfo crlhmemcard_type_info_record AT(0x5236a8);   /* CRLHMemCard's record (verified) */
 
 #endif

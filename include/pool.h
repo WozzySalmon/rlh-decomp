@@ -36,6 +36,7 @@ void pool_destroy(Pool *pool, int flags);       /* 0x1ba918: flags 2 in both cal
 extern int body_pool_refs AT(0x411460);
 extern int actor_pool_refs AT(0x411464);
 void body_pool_unref(void);                     /* 0x195538 */
+void actor_pools_unref(void) AT_FN(0x1bada0);   /* the same, another file's copy (no export entry; written in actor_pool_set_name.c) */
 void actor_pools_init(void);                    /* 0x195598 */
 int *actor_list(void);   /* 0x1956b8: returns 0x523638, the actor pool's cursor word &actor_pool.next, the value
                             actor_pools_init stores at 0x410148 (verified) */

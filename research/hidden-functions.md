@@ -60,7 +60,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1ad9a8 | sound_error_ignore | 2 | frame_draw_world | src/frame_draw_world.c | match | C, MATCH (7353f16d) |
 | 0x1b0168 | crlhmemcard_type_info | 20 | card_latest_save | src/card_latest_save.c | match | C, MATCH (2 dead words before it, from 0x1b0160) |
 | 0x1b7088 | world_segment_hit_cb | 12 | loading_image_default_init | src/loading_image_default_init.c | match | C, MATCH |
-| 0x1bada0 | (unnamed) | 23 | actor_pool_set_name | src/actor_pool_set_name.c | match | no C |
+| 0x1bada0 | actor_pools_unref | 23 | actor_pool_set_name | src/actor_pool_set_name.c | match | C, MATCH |
 | 0x1be540 | model_morph_targets_cb | 8 | model_tables_init | src/model_tables_init.c | match | C, MATCH |
 | 0x1bebc8 | model_scale_atomic_cb | 18 | model_group_measure | src/model_group_measure.c | match | C, MATCH |
 | 0x1c0ac8 | frameanim_take_first | 3 | model_groups_free_all | src/model_groups_free_all.c | match | C, MATCH |

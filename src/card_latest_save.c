@@ -5,7 +5,6 @@
  * crlhmemcard_type_info (0x1b0168), written below. */
 
 #include "card.h"
-#include "card_type_info.h"
 
 int card_latest_save(CardObject *card, int count)
 {

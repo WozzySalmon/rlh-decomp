@@ -5,7 +5,7 @@
  * `handle` is the open's status re-read after its sceMcSync: the original tests that copy, not the one the call returned (verified: the `bgez` after the reload), which is also why the ``while`` tests `open_status` and not `handle` - the failed call's test only stays unthreaded if the two differ (the loop-exit shape of card_close_handle_retry, a MATCH). */
 #include "card.h"
 
-OWN(0x411468, CxxTypeInfo cmemcard_type_info_record);   /* CMemCard's type information (card_type_info.h) */
+OWN(0x411468, CxxTypeInfo cmemcard_type_info_record);   /* CMemCard's type information (card.h names it) */
 
 /* nudge: the test `handle >= 0` through an inline function, as decomp-permuter found (2026-11-13) */
 static inline int card_handle_ok(int handle)
