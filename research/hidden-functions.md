@@ -46,7 +46,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1804d0 | fx_material_plugin_dtor | 2 | fx_material_plugin_ctor | src/fx_material_plugin_ctor.c | match | C, MATCH (7353f16d) |
 | 0x183618 | static_node_instance | 27 | static_bridge | src/static_bridge.c | match | C, MATCH (already written there as a static function under another name; renamed) |
 | 0x19af88 | anim_step_walk_cb | 11 | anim_step_run_rate | src/anim_step_run_rate.c | match | C, MATCH |
-| 0x19b3d8 | anim_upper_blend | 40 | anim_crossfade_apply | src/anim_crossfade_apply.c | match | no C |
+| 0x19b3d8 | anim_upper_blend | 40 | anim_crossfade_apply | src/anim_crossfade_apply.c | match | C, MATCH |
 | 0x19c7c8 | anim_frame_stop_named_cb | 22 | anim_frame_pose_to_keys_cb | src/anim_frame_pose_to_keys_cb.c | match | C, MATCH |
 | 0x1a0720 | aim_trace_distance_cb | 8 | camera_set_shake_enabled | src/camera_set_shake_enabled.c | match | C, MATCH |
 | 0x1a1640 | (unnamed) | 374 | card_get_status_flags_cached | src/card_get_status_flags_cached.c | match | no C |

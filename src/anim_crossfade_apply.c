@@ -20,3 +20,28 @@ void anim_crossfade_apply(AnimState *anim)
     rec = anim_hierarchy_record_find(h);
     rw_keyframe_blend(rec->live, rec->base, rec->fade, anim->blend_weight);
 }
+
+/* anim_upper_blend 0x19b3d8 (no export entry: the export folds it into anim_crossfade_apply's range, so it is
+ * written here, right after it, and compared as part of it). anim_upper_weight's tail call: blends the live
+ * hierarchy toward the upper-body copy by upper_weight, from the live one itself while a crossfade is on
+ * (ANIM_CROSSFADE or ANIM_CROSSFADE_BIND), else from the base (verified from the words). */
+void anim_upper_blend(AnimState *anim)
+{
+    Hierarchy *h = anim->interp;
+    HierarchyRecord *rec;
+
+    if (!anim->instance) {
+        if (!h)
+            return;
+    } else {
+        h = anim_hierarchy(anim);
+    }
+    if (!h)
+        return;
+    rec = anim_hierarchy_record_find(h);
+    if (anim->mode & (ANIM_CROSSFADE | ANIM_CROSSFADE_BIND)) {
+        rw_interp_blend(rec->live, rec->live, rec->upper, anim->upper_weight);
+        return;
+    }
+    rw_interp_blend(rec->live, rec->base, rec->upper, anim->upper_weight);
+}
