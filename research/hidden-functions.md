@@ -56,7 +56,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1a2ea8 | (not hidden) | 97 | collision_world_triangle_walls | src/collision_world_triangle_walls.c | match | the export names it collision_world_triangle_walls, which has C and matches; sweep_world_triangle_cb was a second name for it |
 | 0x1a79e0 | line_clear_hit_cb | 20 | collision_update | src/collision_update.c | match | C, MATCH |
 | 0x1a7ab0 | line_nearest_hit_cb | 8 | collision_line_clear | src/collision_line_clear.c | match | C, MATCH |
-| 0x1ad7e8 | cheat_clear_presses | 111 | cheat_reset | src/cheat_reset.c | match | no C |
+| 0x1ad7e8 | cheat_clear_presses | 3 | cheat_reset | src/cheat_reset.c | match | C, MATCH |
 | 0x1ad9a8 | sound_error_ignore | 2 | frame_draw_world | src/frame_draw_world.c | match | C, MATCH (7353f16d) |
 | 0x1b0168 | crlhmemcard_type_info | 20 | card_latest_save | src/card_latest_save.c | match | C, MATCH (2 dead words before it, from 0x1b0160) |
 | 0x1b7088 | world_segment_hit_cb | 12 | loading_image_default_init | src/loading_image_default_init.c | match | C, MATCH |

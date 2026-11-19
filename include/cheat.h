@@ -43,7 +43,7 @@ void cheat_register(CheatInput *cheat);   /* 0x1ad338: makes the cheat entry on 
 int cheat_input(CheatInput *cheat);     /* 0x1ad678: returns 1 while recording, else 0 (verified) */
 int cheat_match(CheatInput *cheat);     /* 0x1ad2b8 */
 void cheat_reset(CheatInput *cheat);    /* 0x1ad7c8 */
-void cheat_clear_presses(CheatInput *cheat) AT(0x1ad7e8);   /* memset(cheat, 0, 40): zeroes the ten recorded presses; a routine of its own the export merged into cheat_reset's range (inferred from the alignment and the j into it) */
+void cheat_clear_presses(CheatInput *cheat) AT_FN(0x1ad7e8);   /* memset(cheat, 0, 40): zeroes the ten recorded presses; a routine of its own the export merged into cheat_reset's range (written in cheat_reset.c) */
 
 /* The cheat actions (no arguments; each logs a "Whoopee ..." line with debug_printf). */
 int cheat_weapon_held(int index);                  /* 0x1acfc0: 1 when weapon_slots[index] is filled (verified) */
