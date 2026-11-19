@@ -23,6 +23,18 @@ behaves the same as the original's. How to build: `README.md`.
   ones that don't yet, the replay-checked ones included. "Behaves the same" is
   the step on the way, not the finish.
 
+## Forced matches (the owner, 2026-11-19)
+
+- A match made only with a compiler trick (a register pin, an empty or
+  move-only `asm`, a `volatile` local) is a forced match: `status.py`
+  counts it apart (`match-forced`), since its C shows what GCC did, not
+  what was written.
+- Matching the functions that don't match yet comes first. Replacing the
+  tricks with plain C comes after.
+- When no plain C matches, keep the plain C as close as it gets, and mark
+  it the way any function that doesn't match is marked: how far off, in its
+  comment and its commit. Don't keep the trick to keep the match.
+
 ## The functions the replays never reach (the owner, 2026-11-08)
 
 - Nothing replays them, so they are written to **match the original byte
