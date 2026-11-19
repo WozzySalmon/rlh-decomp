@@ -4,6 +4,7 @@
 #ifndef CARD_H
 #define CARD_H
 #include "rlh.h"
+#include "cxx_rtti.h"
 
 /* A virtual-table entry: how far to move `this`, then the function. */
 typedef struct CardCountEntry { short adjust; short pad; int (*fn)(void *self, int arg); } CardCountEntry;
@@ -200,5 +201,12 @@ int card_list_save_dirs(CardObject *card, int port);   /* 0x1af178 */
 int sceMcChdir(int port, int slot, const char *path, void *table);   /* Sony's */
 int sceMcGetDir(int port, int slot, const char *path, int mode, int max, void *table);   /* Sony's */
 void scf_clock_jst_to_local(unsigned char *clock);   /* 0x1f12d8: converts an 8-byte BCD clock (second, minute, hour, 0, day, month, year-2000 at +1..+7) from JST in place (inferred) */
+
+/* The memory-card classes' type-information functions (g++ 2.x's __tf8CMemCard and __tf11CRLHMemCard; no export
+ * entry, nothing calls them directly: the run-time type code reaches them through the classes' tables). Each builds
+ * its class's record on first use and returns it (verified from the words). */
+CxxTypeInfo *cmemcard_type_info(void) AT_FN(0x1a2958);        /* written in card_create_and_write_file.c */
+CxxSiTypeInfo *crlhmemcard_type_info(void) AT_FN(0x1b0168);   /* written in card_latest_save.c */
+extern CxxSiTypeInfo crlhmemcard_type_info_record AT(0x5236a8);   /* CRLHMemCard's record (verified) */
 
 #endif

@@ -5,6 +5,8 @@
  * `handle` is the open's status re-read after its sceMcSync: the original tests that copy, not the one the call returned (verified: the `bgez` after the reload), which is also why the ``while`` tests `open_status` and not `handle` - the failed call's test only stays unthreaded if the two differ (the loop-exit shape of card_close_handle_retry, a MATCH). */
 #include "card.h"
 
+OWN(0x411468, CxxTypeInfo cmemcard_type_info_record);   /* CMemCard's type information (card_type_info.h) */
+
 /* nudge: the test `handle >= 0` through an inline function, as decomp-permuter found (2026-11-13) */
 static inline int card_handle_ok(int handle)
 {
@@ -54,4 +56,15 @@ int card_create_and_write_file(CardObject *card, int port, int slot, char *name,
         }
     }
     return result;
+}
+
+/* cmemcard_type_info 0x1a2958 (no export entry: the export folds it into card_create_and_write_file's range, after
+ * 24 dead words the original has there, so match_check.py compares it at its own address). CMemCard's
+ * type-information function, as g++ 2.x makes it: builds the record on first use (its vtable word is 0 until then)
+ * and returns it (verified from the words). */
+CxxTypeInfo *cmemcard_type_info(void)
+{
+    if (!cmemcard_type_info_record.vtable)
+        cxx_user_type_info_ctor(&cmemcard_type_info_record, "8CMemCard");
+    return &cmemcard_type_info_record;
 }
