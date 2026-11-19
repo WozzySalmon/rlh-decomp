@@ -377,3 +377,284 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
         return item_message(self, sender, message, data, reply);
     }
 }
+
+/* The per-type default sets ammo_defaults jumps to (no export entry: the export folds them into weapon_message's
+ * range, after its end; each is compared at its own address, include/ammo.h). One routine a projectile type: it
+ * stores that type's range, speed, flags and other parameters into the record (verified: the jump table at
+ * 0x3f6bc0 and each routine's stores; the stores' order is the original's). Written in run r1129. */
+void ammo_defaults_117(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 1;
+    r->speed = 45.0f;
+    r->trail = -1;
+    r->w1c = 0;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->flags = 32768;
+}
+
+void ammo_defaults_118(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 4;
+    r->f2c = 4.0f;
+    r->f30 = 1.0f;
+    r->w34 = 15;
+    r->speed = 15.0f;
+    r->f4c = 45.0f;
+    r->trail = -1;
+    r->w1c = 0;
+    r->w7c = 0;
+    r->flags = 32769;
+}
+
+void ammo_defaults_131(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 11;
+    r->f2c = 2.0f;
+    r->f30 = 0.5f;
+    r->w34 = 15;
+    r->speed = 19.0f;
+    r->f4c = 15.0f;
+    r->flags = 33537;
+    r->w1c = 0;
+    r->w7c = 0;
+    r->wac = 462;
+}
+
+void ammo_defaults_133(AmmoRecord *r)
+{
+    r->w20 = 1;
+    r->range = 150;
+    r->w1c = 10;
+    r->w24 = 1;
+    r->w28 = 12;
+    r->speed = 15.0f;
+    r->trail = -1;
+    r->flags = 536871236;
+    r->f58 = 3.0f;
+    r->f5c = 0.600000024f;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->wac = 461;
+}
+
+void ammo_defaults_129(AmmoRecord *r)
+{
+    r->range = 250;
+    r->w20 = 4;
+    r->f2c = 4.0f;
+    r->f30 = 1.0f;
+    r->w34 = 15;
+    r->speed = 8.0f;
+    r->trail = -1;
+    r->f54 = 5.0f;
+    r->flags = 28928;
+    r->w1c = 0;
+    r->w7c = 0;
+    r->wac = 463;
+}
+
+void ammo_defaults_115(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 4;
+    r->f2c = 4.0f;
+    r->f30 = 1.0f;
+    r->w34 = 15;
+    r->speed = 25.0f;
+    r->trail = -1;
+    r->w1c = 0;
+    r->w7c = 0;
+    r->flags = 256;
+}
+
+void ammo_defaults_116(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 10;
+    r->speed = 25.0f;
+    r->trail = -1;
+    r->w1c = 0;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->flags = 256;
+}
+
+void ammo_defaults_293(AmmoRecord *r)
+{
+    r->range = 30;
+    r->w1c = 90;
+    r->w20 = 4;
+    r->f2c = 4.0f;
+    r->f30 = 1.0f;
+    r->w34 = 15;
+    r->speed = 10.0f;
+    r->trail = -1;
+    r->flags = 73;
+}
+
+void ammo_defaults_120(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w1c = 10;
+    r->w20 = 1;
+    r->speed = 15.0f;
+    r->trail = -1;
+    r->flags = 260;
+    r->f58 = 0.25f;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->f5c = 0.0500000007f;
+}
+
+void ammo_defaults_127(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 11;
+    r->f2c = 2.0f;
+    r->f30 = 0.5f;
+    r->w34 = 15;
+    r->speed = 21.0f;
+    r->f4c = 30.0f;
+    r->w1c = 0;
+    r->w7c = 0;
+    r->flags = 769;
+}
+
+void ammo_defaults_125(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 1;
+    r->speed = 30.0f;
+    r->trail = -1;
+    r->w1c = 0;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->flags = 33024;
+}
+
+void ammo_defaults_126(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 1;
+    r->speed = 20.0f;
+    r->trail = -1;
+    r->flags = 33024;
+    r->w1c = 0;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->wac = 466;
+}
+
+void ammo_defaults_113(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w1c = 90;
+    r->w20 = 4;
+    r->f2c = 4.0f;
+    r->f30 = 1.0f;
+    r->w34 = 15;
+    r->speed = 19.0f;
+    r->f4c = 15.0f;
+    r->flags = 33089;
+    r->w7c = 0;
+    r->wac = 157;
+}
+
+void ammo_defaults_110(AmmoRecord *r)
+{
+    r->range = 600;
+    r->w1c = 250;
+    r->w20 = 4;
+    r->f2c = 4.0f;
+    r->f30 = 1.0f;
+    r->w34 = 20;
+    r->speed = 25.0f;
+    r->trail = -1;
+    r->f54 = 5.0f;
+    r->flags = 34048;
+    r->w7c = 0;
+    r->wac = 464;
+}
+
+void ammo_defaults_119(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w1c = 10;
+    r->w20 = 1;
+    r->speed = 25.0f;
+    r->trail = -1;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->flags = 256;
+}
+
+void ammo_defaults_128(AmmoRecord *r)
+{
+    r->wb8 = 1;
+    r->wb4 = 707;
+    r->fbc = 1.5f;
+    r->range = 150;
+    r->w20 = 1;
+    r->speed = 15.0f;
+    r->trail = -1;
+    r->flags = 1378560;
+    r->w1c = 0;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->f50 = 0.0299999993f;
+}
+
+void ammo_defaults_123(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w1c = 10;
+    r->w20 = 1;
+    r->speed = 25.0f;
+    r->trail = -1;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->flags = 33024;
+}
+
+void ammo_defaults_114(AmmoRecord *r)
+{
+    r->range = 150;
+    r->w20 = 1;
+    r->speed = 30.0f;
+    r->trail = -1;
+    r->w1c = 0;
+    r->f2c = 0.0f;
+    r->f30 = 0.0f;
+    r->w34 = 0;
+    r->w7c = 0;
+    r->flags = 256;
+}
+
+void ammo_defaults_112(AmmoRecord *r)
+{
+    r->flags = 2;
+    r->w64 = 291;
+    r->wa4 = 291;
+}

@@ -75,6 +75,29 @@ extern unsigned char ammo_smoke_colour_a[4] AT(0x40f918);
 extern unsigned char ammo_smoke_colour_b[4] AT(0x40f920);
 
 void ammo_defaults(AmmoRecord *record);    /* 0x14a558 */
+/* The per-type default sets ammo_defaults tail-calls: one routine for each type, unnamed in the export (each sits
+ * between weapon_message's end and ammo_defaults, reached only by the switch's j; verified: the jump table at
+ * 0x3f6bc0 and each routine's stores; their C is in src/weapon_message.c, which holds the whole range).
+ * The address is the table's entry for the type. */
+void ammo_defaults_110(AmmoRecord *record) AT_FN(0x14a388);   /* range 600, wac 464, flags 0x8500 (verified: its words) */
+void ammo_defaults_112(AmmoRecord *record) AT_FN(0x14a540);   /* wa4 = w64 = 291, flags 2 (verified: its words) */
+void ammo_defaults_113(AmmoRecord *record) AT_FN(0x14a320);   /* verified: its words */
+void ammo_defaults_114(AmmoRecord *record) AT_FN(0x14a4f8);   /* verified: its words */
+void ammo_defaults_115(AmmoRecord *record) AT_FN(0x14a0c8);   /* verified: its words */
+void ammo_defaults_116(AmmoRecord *record) AT_FN(0x14a120);   /* verified: its words */
+void ammo_defaults_117(AmmoRecord *record) AT_FN(0x149ec0);   /* verified: its words */
+void ammo_defaults_118(AmmoRecord *record) AT_FN(0x149f08);   /* verified: its words */
+void ammo_defaults_119(AmmoRecord *record) AT_FN(0x14a3f8);   /* verified: its words */
+void ammo_defaults_120(AmmoRecord *record) AT_FN(0x14a1c0);   /* verified: its words */
+void ammo_defaults_123(AmmoRecord *record) AT_FN(0x14a4b0);   /* verified: its words */
+void ammo_defaults_125(AmmoRecord *record) AT_FN(0x14a288);   /* verified: its words */
+void ammo_defaults_126(AmmoRecord *record) AT_FN(0x14a2d0);   /* verified: its words */
+void ammo_defaults_127(AmmoRecord *record) AT_FN(0x14a228);   /* verified: its words */
+void ammo_defaults_128(AmmoRecord *record) AT_FN(0x14a440);   /* verified: its words */
+void ammo_defaults_129(AmmoRecord *record) AT_FN(0x14a058);   /* verified: its words */
+void ammo_defaults_131(AmmoRecord *record) AT_FN(0x149f70);   /* verified: its words */
+void ammo_defaults_133(AmmoRecord *record) AT_FN(0x149fd8);   /* verified: its words */
+void ammo_defaults_293(AmmoRecord *record) AT_FN(0x14a168);   /* verified: its words */
 Actor *ammo_create(int type, RwV3d *position, void *matrix);   /* 0x14b6f8 */
 void ammo_init(Ammo *ammo);                /* 0x14bb20 */
 
