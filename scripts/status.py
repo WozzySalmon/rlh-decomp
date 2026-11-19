@@ -7,6 +7,8 @@ A function's state comes from two things the repository already has: match_check
 (about 40 s), and the coverage map (research/coverage-map.tsv: what the replays ran of the original's function).
 
     match        its C compiles to the original's words, every address right: every path is proven
+    match-forced the same, but only with a compiler trick in its file (forced(): a register pin, an empty or
+                 move-only asm statement, or a volatile local), so its C shows what GCC did, not what was written
     replays-all  no match, but the replays run every instruction of it and every branch both ways (swap_check.py
                  found it SAME): every path is proven
     replays-part SAME on the paths the replays reach; part of it never runs, so that part is unproven
@@ -39,28 +41,48 @@ NOTES = os.path.join(ROOT, "research", "status-notes.tsv")
 OUT_MD = os.path.join(ROOT, "research", "status.md")
 OUT_TSV = os.path.join(ROOT, "build", "status.tsv")
 RESULT = re.compile(r"^(src/\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS)(?: \((\d+) word)?")
-STATES = ["match", "replays-all", "replays-part", "unchecked", "inside", "missing"]
+STATES = ["match", "match-forced", "replays-all", "replays-part", "unchecked", "inside", "missing"]
 SAYS = {
-    "match": "Matches the original byte for byte",
+    "match": "Matches the original byte for byte, in plain C",
+    "match-forced": "Matches byte for byte only with a compiler trick (`forced()` in `status.py`)",
     "replays-all": "No match, but the replays run every instruction and every branch both ways",
     "replays-part": "Same on the paths the replays reach; part of it never runs",
     "unchecked": "Written, no check holds (no match, and the replays don't reach it)",
     "inside": "No file of its own, on purpose: a jump-table case in its owner's file, or not C (`status-notes.tsv`)",
     "missing": "Not written",
 }
-PROVEN = ("match", "replays-all")
+PROVEN = ("match", "match-forced", "replays-all")
 NEAR = 20        # "close to a match": this many differing words or fewer
 LIST = 20        # rows of a work list
 
 
 
-NUDGE = re.compile(r'register[^;=]*\basm\s*\(\s*"\$|\basm\s*(?:volatile|__volatile__)?\s*\(\s*""')
+ASM = r'\b(?:__asm__|asm)\s*(?:__volatile__|volatile)?\s*\(\s*'
+FORCED = re.compile(
+    r'register[^;=]*\b(?:__asm__|asm)\s*\(\s*"\$'            # a variable pinned to a register: register int x asm("$5")
+    + '|' + ASM + '""'                                            # an empty asm statement: writes nothing, but GCC may not
+                                                                  # move code across it or fold the values it names
+    + '|' + ASM + r'"(?:\s*(?:move|mov\.s)\s[^"\\]*(?:\\n\\t)?)+"'  # asm that only copies one register to another
+    + r'|^[ \t]+(?:const\s+)?volatile\s+[A-Za-z_]',               # a volatile local: its loads and stores keep their order
+    re.M)
+SOFT = re.compile(r'\bnudge\b', re.I)
 
 
-def nudge(path):
-    """Whether the file has a register pin or an empty asm statement (the status page counts them)."""
+def forced(path):
+    """Whether a file uses a compiler trick that no programmer of the original would have written: these steer GCC's
+    register choice or instruction order by force. Asm that does real work (the VU0 vector instructions, sq) is not
+    counted: the original's programmers wrote such asm too."""
     try:
-        return bool(NUDGE.search(open(path).read()))
+        return bool(FORCED.search(open(os.path.join(ROOT, path)).read()))
+    except OSError:
+        return False
+
+
+def soft(path):
+    """Whether a file's comments name a softer nudge: plain C (a block or a variable of its own, an order of
+    statements) chosen to steer GCC. Plausible code, but chosen for the compiler; the page counts them."""
+    try:
+        return bool(SOFT.search(open(os.path.join(ROOT, path)).read()))
     except OSError:
         return False
 
@@ -108,13 +130,14 @@ def marked(path):
     return at[2] if at else None
 
 
-def state(cov, check, mark, inside):
+def state(cov, check, mark, inside, trick=False):
     """A function's state (the docstring's), from its coverage row, its match_check result (file, verdict, words)
-    or None, its file's first-line verdict, and whether the notes place it in another file."""
+    or None, its file's first-line verdict, whether the notes place it in another file, and whether its file uses
+    a compiler trick (forced())."""
     if check is None:
         return "inside" if inside else "missing"
     if check[1] == "MATCH":
-        return "match"
+        return "match-forced" if trick else "match"
     if mark == "NO MATCH" or cov["ran"] == 0:
         return "unchecked"
     if cov["ran"] == cov["instructions"] and cov["both_ways"] == cov["branches"]:
@@ -131,7 +154,7 @@ def rows():
     out = []
     for name, c in cov.items():
         k = check.get(name)
-        st = state(c, k, marks.get(k[0]) if k else None, name in held)
+        st = state(c, k, marks.get(k[0]) if k else None, name in held, bool(k) and forced(k[0]))
         out.append({"address": c["address"], "name": name, "bytes": c["bytes"], "state": st,
                     "file": k[0] if k else held.get(name, ""), "match_check": k[1] if k else "",
                     "words_differ": k[2] if k and k[1] == "NO MATCH" else "",
@@ -170,13 +193,15 @@ def markdown(table):
     for st in STATES:
         row(SAYS[st], by[st])
         if st == PROVEN[-1]:
-            row("Proven on every path (the two above)", [r for r in table if r["state"] in PROVEN], bold=True)
+            row("Proven on every path (the three above)", [r for r in table if r["state"] in PROVEN], bold=True)
     row("All the game's functions", table, bold=True)
-    nudged = [r for r in by["match"] if r["file"] and nudge(r["file"])]
-    lines += ["", f"Of the {len(by['match'])} that match, {len(nudged)} do so with a compiler nudge: a register pin "
-                  "(`register ... asm(\"$n\")`) or an empty `asm` statement in the file, which writes no instruction but "
-                  "steers GCC's register choice or order (allowed as a last resort, the owner 2026-11-12; a later pass "
-                  "tries to replace them with plain C)."]
+    softer = [r for r in by["match"] if r["file"] and soft(r["file"])]
+    lines += ["", f"A forced match builds the same game, but its C shows what GCC did, not what the original's "
+                  "programmers wrote: a register pin (`register ... asm(\"$n\")`), an empty or move-only `asm` "
+                  "statement, or a volatile local steers the compiler by force (allowed as a last resort, the owner "
+                  "2026-11-12; a later pass replaces them with plain C, after the rest match: the owner 2026-11-19). "
+                  f"Of the {len(by['match'])} plain-C matches, {len(softer)} carry a comment naming a softer nudge "
+                  "(a block or a variable of its own, chosen for the compiler): plausible code, worth a look in that pass."]
     part = by["replays-part"]
     unrun = sum(r["instructions"] - r["ran"] for r in part)
     lines += ["", f"In the {len(part)} functions the replays run only in part, {unrun} of "
@@ -191,7 +216,8 @@ def markdown(table):
     for p in sorted(parts):
         some = parts[p]
         n = collections.Counter(r["state"] for r in some)
-        lines.append(f"| {p} | {len(some)} | {n['match'] + n['replays-all']} ({pct(n['match'] + n['replays-all'], len(some))}) "
+        proven = sum(n[s] for s in PROVEN)
+        lines.append(f"| {p} | {len(some)} | {proven} ({pct(proven, len(some))}) "
                      f"| {n['replays-part']} | {n['unchecked']} | {n['missing']} |")
 
     def listing(title, some, cells, head, why):
@@ -248,8 +274,9 @@ def main(argv):
     with open(OUT_MD, "w") as f:
         f.write(text)
     n = collections.Counter(r["state"] for r in table)
+    proven = sum(n[s] for s in PROVEN)
     print(f"{len(table)} functions: " + ", ".join(f"{n[s]} {s}" for s in STATES)
-          + f"; proven on every path: {n['match'] + n['replays-all']} ({pct(n['match'] + n['replays-all'], len(table))})")
+          + f"; proven on every path: {proven} ({pct(proven, len(table))})")
     print("research/status.md and build/status.tsv written")
     return 0
 

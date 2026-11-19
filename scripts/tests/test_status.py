@@ -23,6 +23,10 @@ class State(unittest.TestCase):
         self.assertEqual(status.state(cov(ran=0), ("src/a.c", "MATCH", 0), "MATCH", False), "match")
         self.assertEqual(status.state(cov(ran=3), ("src/a.c", "MATCH", 0), None, False), "match")
 
+    def test_a_match_with_a_compiler_trick_is_forced(self):
+        self.assertEqual(status.state(cov(), ("src/a.c", "MATCH", 0), None, False, True), "match-forced")
+        self.assertEqual(status.state(cov(ran=9), ("src/a.c", "NO MATCH", 3), None, False, True), "replays-part")
+
     def test_replays_prove_a_function_only_when_they_run_all_of_it(self):
         no_match = ("src/a.c", "NO MATCH", 7)
         self.assertEqual(status.state(cov(), no_match, None, False), "replays-all")
@@ -48,19 +52,37 @@ def row(name, state, nbytes=100, words="", ran=10, cited="", part="gameplay"):
             "cited": cited, "part": part}
 
 
+class Forced(unittest.TestCase):
+    def test_the_tricks(self):
+        for text in ['    register int x asm("$5");', '    register float w __asm__("$f0");',
+                     '    __asm__ __volatile__("" ::: "memory");', '    __asm__("" : "=r"(pa) : "0"(t));',
+                     '    __asm__ __volatile__("move %0, %1" : "=r"(t) : "r"(pos));',
+                     '    __asm__ __volatile__("move $21, %0\\n\\tmove $22, %1" : : "r"(a), "r"(b));',
+                     '    __asm__ __volatile__("mov.s %0, $f20" : "=f"(inner));',
+                     '    volatile RwV3d dir;']:
+            self.assertTrue(status.FORCED.search(text), text)
+
+    def test_real_asm_and_plain_c_are_not(self):
+        for text in ['    __asm__ __volatile__("vmul.xyz %0, %1, %2" : "=j"(a) : "j"(b), "j"(c));',
+                     '    __asm__ __volatile__("sq $0, %0" : "=m"(x));', '    register int i;',
+                     '    *(volatile unsigned int *)0x10000000 = 0;', 'volatile int frame_count;']:
+            self.assertFalse(status.FORCED.search(text), text)
+
+
 class Markdown(unittest.TestCase):
-    TABLE = [row("a", "match", 300), row("b", "replays-all"), row("c", "replays-part", words=3, ran=6, cited="yes"),
+    TABLE = [row("a", "match", 300), row("h", "match-forced"), row("b", "replays-all"), row("c", "replays-part", words=3, ran=6, cited="yes"),
              row("d", "replays-part", words=90, ran=2), row("e", "unchecked", words=5),
              row("f", "missing", 400, part="engine"), row("g", "inside")]
 
     def test_counts_and_shares(self):
         text = status.markdown(self.TABLE)
-        self.assertIn("| Matches the original byte for byte | 1 | 14% | 300 | 25% |", text)
-        self.assertIn("| **Proven on every path (the two above)** | **2** | **29%** | **400** | **33%** |", text)
-        self.assertIn("| **All the game's functions** | **7** | **100%** | **1200** | **100%** |", text)
+        self.assertIn("| Matches the original byte for byte, in plain C | 1 | 12% | 300 | 23% |", text)
+        self.assertIn("| Matches byte for byte only with a compiler trick (`forced()` in `status.py`) | 1 | 12% | 100 | 8% |", text)
+        self.assertIn("| **Proven on every path (the three above)** | **3** | **38%** | **500** | **38%** |", text)
+        self.assertIn("| **All the game's functions** | **8** | **100%** | **1300** | **100%** |", text)
         self.assertIn("In the 2 functions the replays run only in part, 12 of 20 instructions never run (60%)", text)
         self.assertIn("| engine | 1 | 0 (0%) | 0 | 0 | 1 |", text)
-        self.assertIn("| gameplay | 6 | 2 (33%) | 2 | 1 | 0 |", text)
+        self.assertIn("| gameplay | 7 | 3 (43%) | 2 | 1 | 0 |", text)
 
     def test_work_lists(self):
         text = status.markdown(self.TABLE)
