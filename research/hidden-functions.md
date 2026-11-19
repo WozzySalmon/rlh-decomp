@@ -69,7 +69,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1c2858 | actor_fx_pipeline_save_cb | 6 | model_apply_growth | src/model_apply_growth.c | match | C, MATCH |
 | 0x1c28a0 | actor_fx_pipeline_restore_cb | 5 | actor_fx_pipeline_save | src/actor_fx_pipeline_save.c | match | C, MATCH |
 | 0x1cf7f8 | movie_video_put | 65 | rand_bell | src/rand_bell.c | match | no C |
-| 0x1cfcf0 | (unnamed) | 39 | frame_world_position | src/frame_world_position.c | match | no C |
+| 0x1cfcf0 | matrix_to_4x4 | 39 | frame_world_position | src/frame_world_position.c | match | C, MATCH (with it, matrix_copy_rows, the export function that jumps into it, can be C) |
 | 0x1d0028 | vblank_handler | 14 | screen_noop_query | src/screen_noop_query.c | match | C, MATCH |
 | 0x1d2388 | anim_compressed_key_blend | 124 | anim_compressed_key_add | src/anim_compressed_key_add.c | match | no C |
 | 0x1d2b38 | anim_compressed_key_stream_size | 4 | anim_compressed_key_mul_recip | src/anim_compressed_key_mul_recip.c | match | C, MATCH |

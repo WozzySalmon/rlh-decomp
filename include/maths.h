@@ -106,6 +106,7 @@ float plane_distance(RwV3d *normal, RwV3d *point, float offset);   /* 0x1b5bf0: 
 void vec3_mul_matrix_transposed(RwV3d *v, RwMatrix *m, RwV3d *out);   /* 0x1b78e0: out = (v . row0, v . row1, v . row2) of m, no translation (verified) */
 void vec3_components_mul_matrix_transposed(float *x, float *y, float *z, RwMatrix *m);   /* 0x1b7978 */
 void matrix_copy(void *to, void *from);                                /* 0x1b79f8 */
+void matrix_to_4x4(RwMatrix *m, float *out) AT_FN(0x1cfcf0);   /* a RenderWare matrix as a packed 4x4, last column 0, 0, 0, 1 (no export entry; written in frame_world_position.c) */
 void quat_to_matrix(RwMatrix *out, float *quat);                       /* 0x1b7a88 */
 void matrix_to_quat(RwMatrix *m, float *quat);                         /* 0x1b7b70 */
 void quat_slerp(float *a, float *b, float *out, float t);              /* 0x1b7e10 */
