@@ -36,8 +36,8 @@ void scout_pod_place(Creature *pod, Actor *host);   /* 0x12bcf0 */
 /* A routine merged into scout_pod_grow's export (0x12bcc0, no jr of its
  * own before it): the destroy hook scout_pod_place gives a pod. It takes
  * one off the owner's pods_live when the owner has kind 3, then deletes
- * the creature (not written; the checker swaps by export). */
-void scout_pod_destroy(Actor *pod) AT(0x12bcc0);
+ * the creature (written in scout_pod_grow.c). */
+void scout_pod_destroy(Actor *pod) AT_FN(0x12bcc0);
 void scout_spawner_update(Actor *actor);   /* 0x12c098 */
 void scout_spawner_init(Actor *actor);   /* 0x12b670 */
 int scout_spawner_message(Actor *actor, Actor *sender, int message, void *data, void *reply);   /* 0x12c3e0 */

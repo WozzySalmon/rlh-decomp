@@ -23,7 +23,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 |---|---|---|---|---|---|---|
 | 0x100160 | intro_nothing | 2 | intro_skip | src/intro_skip.c | match | C, MATCH (7353f16d) |
 | 0x106218 | bfg_beam_update | 134 | bfg_charge | src/bfg_charge.c | match | no C |
-| 0x12bcc0 | scout_pod_destroy | 214 | ? |  |  | no C |
+| 0x12bcc0 | scout_pod_destroy | 11 | scout_pod_grow | src/scout_pod_grow.c | match | C, MATCH |
 | 0x1501b0 | matanim_slot_construct | 7 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
 | 0x1501d0 | matanim_slot_destruct | 12 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
 | 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | no C (an attempt is 14 words off, the load order only: see below) |

@@ -350,6 +350,7 @@ AttackRecord *creature_attack_by_index(int type, AttackRow *table, int group, un
 int creature_table_clip_or_default(Creature *creature, AttackRow *table, int default_clip);
 int creature_start_death_clip(Creature *creature);
 void creature_enter_dead_state(Creature *creature);     /* 0x116820 */
+void creature_delete(Creature *creature);               /* 0x11ec38: deletes the creature (its weapon too) */
 void creature_set_clip(Creature *creature, int clip, int mode);   /* 0x1167d0 */
 /* A creature's jump in flight: 32 records of 0x30 bytes at 0x4118d0, taken
  * in turn (creature_jump_next); Creature.partner points at its record while
