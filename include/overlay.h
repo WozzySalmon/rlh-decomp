@@ -43,7 +43,7 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out);   /* 
 extern Ps2ClusterDef static_cluster_user1 AT(0x41eaa0);   /* a copy of the library's user1 cluster with flags 0x6c00000d, made by static_pipeline_build (verified) */
 extern void *static_vu_code_array[32] AT(0x313cd0);        /* the VU code pointers handed to the static overlay's node (verified: 32 entries) */
 int static_bridge(void *instance);                        /* 0x182fe8: material callback slot 5 of the static overlay's node (the export's name): returns 1, the instance in a0 */
-void static_node_instance(void) AT(0x183618);              /* unnamed: material callback slot 4, inside static_bridge's export range (open) */
+int static_node_instance(void *instance, float **out_array) AT_FN(0x183618);   /* material callback slot 4: fills a quad per mesh entry; returns 1 (unnamed in the export; written in static_bridge.c) */
 void *static_pipeline_build(void);                                    /* 0x183688: the static overlay's render node, 0 when it could not be made (verified shape) */
 void *static_pipeline_create_with_default_instance(void *node);       /* 0x183838: the pipeline around the node, 0 on failure (verified) */
 int static_pipeline_create(void);                                     /* 0x183928: builds and keeps static_overlay_pipeline; 1 when it exists, else 0 (verified) */

@@ -333,8 +333,12 @@ int static_bridge(void *arg)
     return 1;
 }
 
-/* sibling */
-static int static_node_instance_body(void *instance, float **out_array)
+/* static_node_instance 0x183618 (no export entry: the export folds it into static_bridge's range, so it is written
+ * here, right after it, and compared as part of it). Material callback slot 4 of the static overlay's node
+ * (static_pipeline_build): for each of the mesh's count entries (the word at +4 of the instance's mesh record)
+ * writes a 16-byte quad of static_overlay_a.x, static_overlay_a.y, static_overlay_b.y, static_overlay_b.y into
+ * the array *out_array points at; returns 1 (verified from the words; roles open). */
+int static_node_instance(void *instance, float **out_array)
 {
     register unsigned int i asm("$6") = 0; /* nudge: original's counter is a2 */
     register unsigned int count asm("$7"); /* nudge: original's bound is a3 */

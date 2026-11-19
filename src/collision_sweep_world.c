@@ -31,7 +31,7 @@ int collision_sweep_world(RwV3d *from, WallList *walls, RwV3d *out, int flag, fl
     q.walls = walls;
     q.best = 1.0e37f;
     q.flag = flag;
-    found = rw_world_line_intersect(collision_world, (LineIntersection *)&s, sweep_world_triangle_cb, &q);
+    found = rw_world_line_intersect(collision_world, (LineIntersection *)&s, collision_world_triangle_walls, &q);
     if (found && q.best <= 1.0f) {
         out->x = q.hit.x;
         out->y = q.hit.y;

@@ -161,7 +161,7 @@ typedef struct SweepQuery {
     int flag;                        /* +0x40 the caller's flag (verified, meaning open) */
     WallList *walls;                 /* +0x44 the wall list (verified) */
 } SweepQuery;
-void *sweep_world_triangle_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a2ea8);   /* separate routine the export merged into collision_circle_crosses_segment */
+void *collision_world_triangle_walls(void *intersection, void *sector, void *triangle, float distance, void *data);   /* 0x1a2ea8: collision_sweep_world's line-test callback (once named sweep_world_triangle_cb here; the export names it) */
 
 int collision_sweep_world(RwV3d *from, WallList *walls, RwV3d *out, int flag, float radius, float y0, float y1);   /* 0x1a31e0 */
 float collision_segment_closest(XzPoint *a, XzPoint *b, XzPoint *p, XzPoint *out);   /* 0x1a32f8: the nearest point of a-b to p into *out; returns the fraction along a-b, unclamped (verified) */
