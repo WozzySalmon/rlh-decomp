@@ -182,7 +182,7 @@ extern volatile int movie_vsync_word_d8 AT(0x40f9d8);   /* open */
 int movie_mpeg_init(MovieMpeg *mpeg, void *buffer, int buffer_size, void *bitstream, int a4, int a5, int a6, int a7);   /* 0x1636e8 (parameters from movie_threads_start; roles open) */
 int movie_mpeg_create_decoder(MovieMpeg *mpeg, int type, int a2, int (*put)(void *, MovieChunk *, RingBuffer *), RingBuffer *ring);   /* 0x1637f8 */
 
-int movie_video_put(void *mpeg, MovieChunk *chunk, RingBuffer *ring) AT(0x1cf7f8);   /* unnamed: the MPEG put function for the video stream, next to movie_ring_write (inferred from movie_threads_start's create_decoder call) */
+int movie_video_put(void *mpeg, MovieChunk *chunk, RingBuffer *ring) AT_FN(0x1cf7f8);   /* unnamed: the MPEG put function for the video stream, movie_ring_write's twin (written in rand_bell.c) */
 void movie_decode_thread_entry(MovieMpeg *mpeg);   /* 0x163a30 */
 
 int sceMpegInit(void);   /* 0x279810: Sony's MPEG library */

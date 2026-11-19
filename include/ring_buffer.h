@@ -13,12 +13,14 @@ typedef struct RingBuffer {
     int size;                    /* +0x50008 0x50000 (verified: ring_buffer_init) */
 } RingBuffer;
 
-/* What the MPEG library hands a put function (the layout of the PS2 SDK's sceMpegCbDataStr; verified use: only
- * +8 and +0xc are read here). */
+/* What the MPEG library hands a put function (the layout of the PS2 SDK's sceMpegCbDataStr; verified use: +8 and
+ * +0xc, and movie_video_put's two 64-bit reads at +0x10 and +0x18). */
 typedef struct MovieChunk {
     char unknown_00[0x08];       /* open: no src file reads or writes it */
     char *data;                  /* +0x08 the bytes to store (verified) */
     int size;                    /* +0x0c how many (verified) */
+    long long pts;               /* +0x10 64-bit; movie_video_put hands it to movie_timestamp_push first (verified read; the SDK's pts, inferred) */
+    long long dts;               /* +0x18 64-bit; handed on second (verified read; the SDK's dts, inferred) */
 } MovieChunk;
 
 extern MovieAudio movie_audio_stream AT(0x2dbf78);   /* the movie soundtrack's stream record (verified: the first argument of movie_ring_write's calls to the movie_audio_ring_* functions) */
