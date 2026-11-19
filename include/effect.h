@@ -112,9 +112,15 @@ typedef struct Particle {
     FrameSet *frames;            /* +0x48 (verified) */
     struct Particle *next;       /* +0x4c next in the instance's particle list (verified) */
     struct Particle **prev_link; /* +0x50 the pointer that points at this one (verified: particle_free) */
-    unsigned int draw_bits;      /* +0x54 bits 0-1 go into the packet's fourth position word (particle_upload; verified, role open) */
+    /* +0x54 three one-bit flags. The original reads and writes them as bits 32-34 of a 64-bit load or store of
+     * +0x50 (ld/sd; verified: particle_upload, emitter_spawn). GCC does that for unsigned int bit-fields in an
+     * 8-byte-aligned record, so the record is aligned(8) below (verified: the match of particle_upload). */
+    unsigned int flip_u : 1;     /* set at random when the definition's flag 0x100 is set (verified: emitter_spawn);
+                                  * with flip_v, the packet's fourth position word (particle_upload). U flip: inferred */
+    unsigned int flip_v : 1;     /* the same for flag 0x200 (verified). V flip: inferred */
+    unsigned int spin_negative : 1;   /* the same for flag 0x80; when set, rotation_scale is negated (verified) */
     char unknown_58[0x08];       /* open: the record is 0x60 bytes (particle_alloc) */
-} Particle;
+} __attribute__((aligned(8))) Particle;   /* 8-aligned: see +0x54 */
 
 #define EFFECT_PREV_VALID 2      /* flags: prev_pos holds a position (verified: effect_set_matrix) */
 #define EFFECT_NO_SECTION 4      /* flags: made with section -1 (verified: effect_create) */
@@ -274,7 +280,7 @@ typedef struct ParticleCount {
 typedef struct ParticleUpload {
     ParticleCount **header;      /* +0x00 the first word of what it points at is a ParticleCount */
     char unknown_04[0x04];
-    float *positions;            /* +0x08 4 words a particle: x, y, z, and the packet bits (draw_bits & 3) */
+    float *positions;            /* +0x08 4 words a particle: x, y, z, and flip_v << 1 | flip_u */
     float *colours;              /* +0x0c 4 floats: the colour curve's x, y, z, then the alpha curve */
     float *shapes;               /* +0x10 4 floats: cos, sin of the rotation, then the size x 0.5 twice */
     unsigned long long *packets; /* +0x14 16 bytes a particle: a tag, then the raster words */

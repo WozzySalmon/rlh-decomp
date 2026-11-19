@@ -280,13 +280,10 @@ void emitter_spawn(EmitterRun *run, float step, EffectInstance *instance)
 
         /* the draw flags: bit 0 and bit 1 the random U and V flip, bit 2 the
          * random spin sign (verified) */
-        p->draw_bits = (p->draw_bits & ~1u)
-                       | (((pdef->flags & 0x100) && (random16() << 1) / 65536) ? 1u : 0u);
-        p->draw_bits = (p->draw_bits & ~2u)
-                       | (((pdef->flags & 0x200) && (random16() << 1) / 65536) ? 2u : 0u);
-        p->draw_bits = (p->draw_bits & ~4u)
-                       | (((pdef->flags & 0x80) && (random16() << 1) / 65536) ? 4u : 0u);
-        if ((pdef->flags & 0x80) && (p->draw_bits & 4))
+        p->flip_u = ((pdef->flags & 0x100) && (random16() << 1) / 65536) ? 1 : 0;
+        p->flip_v = ((pdef->flags & 0x200) && (random16() << 1) / 65536) ? 1 : 0;
+        p->spin_negative = ((pdef->flags & 0x80) && (random16() << 1) / 65536) ? 1 : 0;
+        if ((pdef->flags & 0x80) && p->spin_negative)
             p->rotation_scale = -p->rotation_scale;
 
         particle_step(p, age);
