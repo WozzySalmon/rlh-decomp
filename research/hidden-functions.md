@@ -47,14 +47,14 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x183618 | static_node_instance | 27 | static_bridge | src/static_bridge.c | match | no C |
 | 0x19af88 | anim_step_walk_cb | 11 | anim_step_run_rate | src/anim_step_run_rate.c | match | C, MATCH |
 | 0x19b3d8 | anim_upper_blend | 40 | anim_crossfade_apply | src/anim_crossfade_apply.c | match | no C |
-| 0x19c7c8 | anim_frame_stop_named_cb | 22 | anim_frame_pose_to_keys_cb | src/anim_frame_pose_to_keys_cb.c | match | no C |
+| 0x19c7c8 | anim_frame_stop_named_cb | 22 | anim_frame_pose_to_keys_cb | src/anim_frame_pose_to_keys_cb.c | match | C, MATCH |
 | 0x1a0720 | aim_trace_distance_cb | 8 | camera_set_shake_enabled | src/camera_set_shake_enabled.c | match | C, MATCH |
 | 0x1a1640 | (unnamed) | 374 | card_get_status_flags_cached | src/card_get_status_flags_cached.c | match | no C |
 | 0x1a28f8 | (unnamed) | 39 | card_create_and_write_file | src/card_create_and_write_file.c | match | no C |
 | 0x1a2ae0 | line_any_hit_cb | 4 | body_radius | src/body_radius.c | match | C, MATCH |
 | 0x1a2b88 | line_steep_hit_cb | 12 | collision_line_hits_world | src/collision_line_hits_world.c | match | C, MATCH |
 | 0x1a2ea8 | sweep_world_triangle_cb | 97 | collision_world_triangle_walls | src/collision_world_triangle_walls.c | match | no C |
-| 0x1a79e0 | line_clear_hit_cb | 20 | collision_update | src/collision_update.c | match | no C |
+| 0x1a79e0 | line_clear_hit_cb | 20 | collision_update | src/collision_update.c | match | C, MATCH |
 | 0x1a7ab0 | line_nearest_hit_cb | 8 | collision_line_clear | src/collision_line_clear.c | match | C, MATCH |
 | 0x1ad7e8 | cheat_clear_presses | 111 | cheat_reset | src/cheat_reset.c | match | no C |
 | 0x1ad9a8 | sound_error_ignore | 2 | frame_draw_world | src/frame_draw_world.c | match | C, MATCH (7353f16d) |

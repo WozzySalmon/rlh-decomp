@@ -54,7 +54,15 @@ int hit_surface_word(int *object);                 /* 0x1d33e8: the surface type
 
 /* Callbacks the export merged into collision_update (0x1a7960) and
  * collision_line_nearest's neighbour: separate routines (verified). */
-void *line_clear_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT(0x1a79e0);   /* sets line_hit_seen; copies the triangle's first vector to data when data is set */
+/* What line_clear_hit_cb fills when it is given one (verified from its words; no caller passes one: the one
+ * caller, collision_line_clear, passes 0). */
+typedef struct LineClearHit {
+    RwV3d normal; int pad0;      /* +0x00 the triangle's normal */
+    RwV3d point; int pad1;       /* +0x10 the triangle's point */
+    char unknown_20[0x34];       /* +0x20..+0x53 open */
+    float distance;              /* +0x54 the hit's distance */
+} LineClearHit;
+void *line_clear_hit_cb(void *intersection, void *sector, void *triangle, float distance, LineClearHit *data) AT_FN(0x1a79e0);   /* sets line_hit_seen and returns 0 (stops the walk); copies the triangle's normal and point and the distance to data when data is set (written in collision_update.c) */
 void *line_nearest_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1a7ab0);   /* keeps the smaller distance in *data */
 extern int line_hit_seen AT(0x4112a0);   /* set by line_clear_hit_cb */
 void *line_steep_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1a2b88);   /* collision_line_hits_world's neighbour the export merged (verified: its words): when the triangle's vector has y below 0.99 (steep) stores the distance in *data and returns 0, else returns the triangle; collision_player_probe passes it (inferred) */
@@ -177,7 +185,7 @@ int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_ce
 /* A world triangle as the sweep's triangle callback receives it (collision_world_triangle_walls; layout open beyond these fields). */
 typedef struct WorldTriangle {
     RwV3d normal;                /* +0x00 the triangle's vector (verified: the callback copies it as the hit) */
-    char unknown_0c[0x0c];       /* +0x0c..+0x17 open */
+    RwV3d point;                 /* +0x0c a point on the triangle (RenderWare's collision triangle layout, inferred; line_clear_hit_cb copies it as a vector, verified) */
     int surface_index;           /* +0x18 the sector surface table entry picked for this triangle (inferred) */
     RwV3d *vertex[3];            /* +0x1c pointers to the three corners (verified) */
 } WorldTriangle;

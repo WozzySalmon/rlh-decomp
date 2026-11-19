@@ -42,3 +42,18 @@ void *anim_frame_pose_to_keys_cb(void *frame, PoseKeysInfo *info)
     RwFrameForAllChildren(frame, (void *)anim_frame_pose_to_keys_cb, info);
     return frame;
 }
+
+/* anim_frame_stop_named_cb 0x19c7c8 (no export entry: the export folds it into anim_frame_pose_to_keys_cb's
+ * range, so it is written here, right after it; the original has two dead words before it, so match_check.py
+ * compares it at its own address). The callback anim_clip_start hands rw_frameanim_for_each_animation with the
+ * clump as its data: when both the second argument and the clump are set, stops the animation of that name on the
+ * clump and returns the animation; otherwise returns 0 (verified from the words; the second argument's role is
+ * open). */
+void *anim_frame_stop_named_cb(void *animation, void *flag, void *clump)
+{
+    if (flag && clump) {
+        rw_frameanim_stop_named(clump, rw_frameanim_get_name(animation));
+        return animation;
+    }
+    return 0;
+}

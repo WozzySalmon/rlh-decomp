@@ -75,8 +75,9 @@ void anim_lip_sync(AnimState *anim, LipSync *lip);
 /* Two routines of the animation code no export entry names (callbacks/helpers
  * the frame-animation code calls): */
 /* The frame-animation walk's callback that stops the named animation
- * (obj, flag, target) on `target` when both are non-zero (verified: its 12 instructions). */
-void *anim_frame_stop_named_cb(void *obj, void *flag, void *target) AT(0x19c7c8);
+ * (animation, flag, clump) on `clump` when both are non-zero (verified: its words; written in
+ * anim_frame_pose_to_keys_cb.c). */
+void *anim_frame_stop_named_cb(void *animation, void *flag, void *clump) AT_FN(0x19c7c8);
 /* Writes the clump's current pose into the first two keys of the "blend"
  * track (to) from the animation `from`: a walk of the clump's frames with
  * anim_frame_pose_to_keys_cb, whose data is {from, to, root_frame}
