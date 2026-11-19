@@ -11,7 +11,6 @@
 #include "screen.h"
 #include "sound.h"
 
-typedef struct PadPortWide { char unknown_00[0x108]; long pressed; } PadPortWide;   /* port 0's +0x108 word read as 64 bits (verified: ld) */
 
 void screen04_input(void)
 {

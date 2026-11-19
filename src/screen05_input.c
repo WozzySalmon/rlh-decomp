@@ -8,7 +8,6 @@
 OWN(0x40fd04, int screen05_toggle);
 
 /* pad port 0's +0x108 word read as 64 bits by the first test (verified: ld) */
-typedef struct PadPortWide { char unknown_00[0x108]; long pressed; } PadPortWide;
 
 void screen05_input(void)
 {

@@ -9,7 +9,6 @@
  * 4 / 3, 6 screen 5; any other row pops (verified; names of rows inferred). */
 #include "save_list.h"
 
-typedef struct PadPortWide { char unknown_00[0x108]; long pressed; } PadPortWide;   /* port 0's +0x108 word read as 64 bits (verified: ld) */
 typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
 /* This cast puts the float after the integers, as the original does. The header's prototype
  * moves mov.s $f12 ahead of the integer argument moves, which differs in eight words. */
