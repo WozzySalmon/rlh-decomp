@@ -168,7 +168,7 @@ class Addresses:
         self.obj, self.symbols, self.own, self.orig = obj, symbols, own, original
         self.wrong, self.checked, self.unchecked = [], 0, []
         self.rodata_refs = {}        # section: sorted offsets the code or tables point at
-        self.blocks = {}             # export function: (our .text start, end) with the file-local functions after it
+        self.blocks = {}             # function: (our .text start, end, its game address), with the file-local ones after it
 
     def where(self, name):
         if name in self.own:
@@ -181,6 +181,9 @@ class Addresses:
         if block and block[0] <= off < block[1]:
             i = (off - fstart) // 4
             return faddr + 4 * remap.get(i, i)
+        for start, end, at in self.blocks.values():
+            if start <= off < end:
+                return at + off - start
         for v, z, n in self.obj.functions:
             if v <= off < v + z:
                 if n == fname:
@@ -399,31 +402,52 @@ def check_one(job):
             # routine there (one the export folds into this function's range, reached by a jump from it), so it is
             # compared word for word as part of this function, and a jump into it resolves to that address
             # (2026-11-13: screen_sprite_draw's sibling at 0x1d1160). Outside the range it stays unchecked, as before.
-            span_bytes = range_end(SYMBOLS.function[n], n) - SYMBOLS.function[n]
-            end = v + z
+            holder = SYMBOLS.function[n]
+            last = range_end(holder, n)
+            cur = [v, v + z, n, holder]          # the block being built: our start, end, its first function, its address
+
+            def close(stop=None):        # STOP: the game address where the next block starts
+                addrs.blocks[cur[2]] = (cur[0], cur[1], cur[3])
+                mine.append((cur[0], cur[1] - cur[0], cur[2], cur[3], stop))
+
             for lv, lz, ln in fns[k + 1:]:
                 # the assembler aligns each function to 8 bytes, as the game's did: one nop word of padding
                 # may sit between them (2026-11-18: the AT_FN callbacks)
-                pad = lv - end
-                if ln in SYMBOLS.function or pad not in (0, 4) or lv + lz - v > span_bytes:
+                pad = lv - cur[1]
+                if ln in SYMBOLS.function or pad not in (0, 4):
                     break
-                if pad and any(obj.text_words(end, pad)):
+                if pad and any(obj.text_words(cur[1], pad)):
                     break
-                end = lv + lz
-            addrs.blocks[n] = (v, end)
-            mine.append((v, end - v, n))
+                at = SYMBOLS.ours.get(ln)
+                if at is not None and at != cur[3] + lv - cur[0]:
+                    # its header puts it further on: the original has dead words before it that ours lacks
+                    # (2026-11-18: an unreachable lwc1 after model_group_measure, before model_scale_atomic_cb).
+                    # The block so far ends here; this function starts the next, compared at its own address
+                    if at < cur[3] + lv - cur[0] or at + lz > last:
+                        break
+                    close(at)
+                    cur = [lv, lv + lz, ln, at]
+                    continue
+                if cur[3] + lv + lz - cur[0] > last:
+                    break
+                cur[1] = lv + lz
+            close()
         if not mine:
             return False, [f"{src}: BROKEN (defines none of the export's functions)"]
-        for v, z, n in mine:
-            faddr = SYMBOLS.function[n]
-            count = COUNTS.get(faddr) or (range_end(faddr, n) - faddr) // 4
-            if range_end(faddr, n) != SYMBOLS.end(faddr):    # its jump-table cases follow: the whole routine
+        for v, z, n, faddr, stop in mine:
+            if n not in SYMBOLS.function:      # one compared at its header's address (above): just its own words
+                count = z // 4
+            else:
+                count = COUNTS.get(faddr) or (range_end(faddr, n) - faddr) // 4
+            if n in SYMBOLS.function and range_end(faddr, n) != SYMBOLS.end(faddr):    # its jump-table cases follow
                 count = (range_end(faddr, n) - faddr) // 4
+            if stop is not None:               # the next block, compared on its own, starts there
+                count = min(count, (stop - faddr) // 4)
             target = ORIG.words(faddr, count)
             ours = obj.text_words(v, z)
             kinds = {(o - v) // 4: k for o, k, s in obj.relocs.get(".text", ()) if v <= o < v + z}
             bad, lo, lt = compare(ours, kinds, target, count)
-            span = (range_end(faddr, n) - faddr) // 4
+            span = (range_end(faddr, n) - faddr) // 4 if n in SYMBOLS.function and stop is None else count
             if bad and count < lo <= span:
                 # the coverage map's count stops at the last `jr ra`; a function whose code goes on past it (a
                 # switch's case bodies placed after its return, each ending in a jump) is longer: ours is compared
