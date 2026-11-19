@@ -6,6 +6,15 @@
  * the velocity; else rotated by the actor's matrix (its attachment's, if
  * attached) and, with flags2 0x800000, added to the velocity instead of
  * replacing it. Then plays the lower and upper clips' sound events. */
+/* NO MATCH (match_check.py, 2026-11-19: 162 words differ, ours 314 words, original 312; replays: gate.py swap,
+ * see the commit). What gave the original's shape (each verified by match_check):
+ * - the vectors declared in the blocks that use them, so the report byte sits right after `moved` (sp+16);
+ * - the circling move worked in memory by small vector helpers (copy, subtract, add), the offset vector reused
+ *   for the new offset, and the velocity copied from a temporary;
+ * - the length inlined, on a 16-byte aligned copy of the motion reached through a pointer (lqc2 0(reg));
+ * - the matrix rotation as three scaled rows (k * v) summed in temporaries.
+ * Still different (open): where the report byte is reloaded after the three branches (ours fills each branch's
+ * delay slot with it), and the schedule of the matrix rotation's loads. */
 #include "actor.h"
 #include "actor_update.h"
 #include "maths.h"
@@ -19,23 +28,57 @@
 #define ACTOR2_MOVE_LEN  0x00400000   /* root motion is a length that scales the velocity (inferred) */
 #define ACTOR2_ADD_MOVE  0x00800000   /* add the root motion to the velocity instead of setting it (verified use) */
 
-/* length on VU0 (vmul, vaddy, vaddz, vsqrt) (verified) */
-static float vu0_length(RwV3d *v)
+static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
 {
-    float t[4] __attribute__((aligned(16)));
+    o->x = v->x;
+    o->y = v->y;
+    o->z = v->z;
+}
+
+static __inline__ void v3_sub(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x - b->x;
+    o->y = a->y - b->y;
+    o->z = a->z - b->z;
+}
+
+static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+
+static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
+{
+    o->x = k * v->x;
+    o->y = k * v->y;
+    o->z = k * v->z;
+}
+
+static __inline__ void v3_mul(RwV3d *o, RwV3d *v, float k)
+{
+    o->x = v->x * k;
+    o->y = v->y * k;
+    o->z = v->z * k;
+}
+
+/* length on VU0 (vmul, vaddy, vaddz, vsqrt) of a 16-byte aligned vector (verified) */
+static __inline__ float vu0_length(RwV3d *v)
+{
+    int bits;
     float r;
 
-    t[0] = v->x; t[1] = v->y; t[2] = v->z; t[3] = 0.0f;
     __asm__ __volatile__(
-        "lqc2 $vf5, %1\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
         "vsqrt Q, $vf4x\n\t"
         "vwaitq\n\t"
-        "cfc2 $8, $vi22\n\t"
-        "mtc1 $8, %0"
-        : "=f"(r), "=m"(*(Vec4f *)t) : "1"(*(Vec4f *)t) : "$8");
+        "cfc2 %0, $vi22\n\t"
+        "mtc1 %0, %1"
+        : "=&r"(bits), "=f"(r) : "r"(v), "m"(*v));
     return r;
 }
 
@@ -49,6 +92,7 @@ void actor_anim_tick(Actor *actor)
         return;
     anim_update(anim, &moved, &report);
     if (report & 1) {
+        RwV3d a;
         float speed = actor->speed;
 
         if (speed != 0.0f) {
@@ -57,58 +101,60 @@ void actor_anim_tick(Actor *actor)
             moved.z = moved.z * speed;
         }
         if (actor->flags2 & ACTOR2_CIRCLE) {
-            RwV3d a, b, *p;
-            float dx, dy, dz, r, ang, dist, cx, sz;
+            RwV3d b, d, np, v;
+            RwV3d *p;
+            float r, ang, dist;
             int idx;
 
             p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-            a.x = p->x; a.y = p->y; a.z = p->z;
+            v3_copy(&a, p);
             if (FOLLOW_TARGET(actor) != 0) {
                 Actor *t = FOLLOW_TARGET(actor);
 
                 p = t->attach ? actor_target_position(t->attach) : &t->pos;
-                b.x = p->x; b.y = p->y; b.z = p->z;
+                v3_copy(&b, p);
             } else {
-                b = FOLLOW_POINT(actor);
+                v3_copy(&b, &FOLLOW_POINT(actor));
             }
-            dx = a.x - b.x;
-            dz = a.z - b.z;
-            dy = a.y - b.y;
-            r = vu0_sqrt(dx * dx + dz * dz);
-            ang = atan2f(dz, dx);
+            v3_sub(&d, &a, &b);
+            r = vu0_sqrt(d.x * d.x + d.z * d.z);
+            ang = atan2f(d.z, d.x);
             ang = ang + moved.x / r;
             dist = r - moved.z;
-            dy = dy + moved.y;
+            d.y = d.y + moved.y;
             actor->flags2 &= ~ACTOR2_CIRCLE;
             idx = (int)(ang * 2048.0f / 6.2831855f) & TURN_MASK;
-            cx = dist * cos_table[idx];
-            sz = dist * sin_table[idx];
-            actor->velocity.x = (b.x + cx) - a.x;
-            actor->velocity.y = (b.y + dy) - a.y;
-            actor->velocity.z = (b.z + sz) - a.z;
+            d.x = dist * cos_table[idx];
+            d.z = dist * sin_table[idx];
+            v3_add(&np, &b, &d);
+            v3_sub(&v, &np, &a);
+            v3_copy(&actor->velocity, &v);
         } else if (actor->flags2 & ACTOR2_MOVE_LEN) {
-            float len = vu0_length(&moved);
+            float len;
 
+            {
+                RwV3d *t = &a;
+
+                v3_copy(t, &moved);
+                len = vu0_length(t);
+            }
             actor->flags2 &= ~ACTOR2_MOVE_LEN;
-            actor->velocity.x = actor->velocity.x * len;
-            actor->velocity.y = actor->velocity.y * len;
-            actor->velocity.z = actor->velocity.z * len;
+            v3_mul(&actor->velocity, &actor->velocity, len);
         } else {
+            RwV3d sum2, sum1, px, py, pz;
             RwMatrix *m = actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right;
-            float x, y, z;
 
-            x = (moved.x * m->right.x + moved.y * m->up.x) + moved.z * m->at.x;
-            y = (moved.x * m->right.y + moved.y * m->up.y) + moved.z * m->at.y;
-            z = (moved.x * m->right.z + moved.y * m->up.z) + moved.z * m->at.z;
+            v3_scale(&px, &m->right, moved.x);
+            v3_scale(&py, &m->up, moved.y);
+            v3_add(&sum1, &px, &py);
+            v3_scale(&pz, &m->at, moved.z);
+            v3_add(&sum2, &sum1, &pz);
+            v3_copy(&a, &sum2);
             if (actor->flags2 & ACTOR2_ADD_MOVE) {
                 actor->flags2 &= ~ACTOR2_ADD_MOVE;
-                actor->velocity.x = actor->velocity.x + x;
-                actor->velocity.y = actor->velocity.y + y;
-                actor->velocity.z = actor->velocity.z + z;
+                v3_add(&actor->velocity, &actor->velocity, &a);
             } else {
-                actor->velocity.x = x;
-                actor->velocity.y = y;
-                actor->velocity.z = z;
+                v3_copy(&actor->velocity, &a);
             }
         }
     } else if (report & 2) {
