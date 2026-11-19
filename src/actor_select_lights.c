@@ -1,16 +1,25 @@
-/* actor_select_lights 0x129618: chooses the lights nearest an actor's model
- * for the frame it is about to draw. It searches for the Light actors (kind
- * 17) around the model's bounding sphere, widened to at least 15, and keeps
- * the four best that are on, light models (word 7 bit 0) and do not exclude
- * the actor: by the actor's kind (words 34-37), its type (words 38-41) or its
- * declaration (words 42-45). A light scores its squared distance to the actor
- * less the light's radius squared and the actor's bounding radius squared.
- * It then sets up the four shared light slots for the four best, and adds
- * their intensity to the actor's tone (+0x18); kinds 5 to 7 keep the best two
- * in their data block (+0x94 and +0x98) for the shadow to follow.
- * The scoring arithmetic, the exclusion lists and the slots are verified from
- * the disassembly; that the light's +0x30 field is its radius is inferred (the
- * port's lighting code reads it so). */
+/* actor_select_lights 0x129618: NO MATCH (match_check.py, 2026-11-19: 80 words differ, ours 299 words, original
+ * 302; replays: gate.py swap, see the commit). Chooses the lights nearest an actor's model for the frame it is
+ * about to draw. It searches for the Light actors (kind 17) around the model's bounding sphere, widened to at
+ * least 15, and keeps the four best that are on, light models (word 7 bit 0) and do not exclude the actor: by the
+ * actor's kind (words 34-37), its type (words 38-41) or its declaration (words 42-45). A light scores its squared
+ * distance to the actor less the light's radius squared and the actor's bounding radius squared. It then sets up
+ * the four shared light slots for the four best, and adds their intensity to the actor's tone (+0x18); kinds 5 to
+ * 7 keep the best two in their data block (+0x94 and +0x98) for the shadow to follow.
+ * The scoring arithmetic, the exclusion lists and the slots are verified from the disassembly; that the light's
+ * +0x30 field is its radius is inferred (the port's lighting code reads it so).
+ *
+ * What the original's shape needed (each verified by match_check):
+ * - the three skip lists as pointers set at the top of the loop body, tested in one condition joined by || with
+ *   the actor's field on the left (one shared "excluded" block, as the original's);
+ * - the vector to the light in three float locals, stored to the scratch after all six loads;
+ * - the score in two statements (the sum of squares, then less the two radii squared);
+ * - prelit set by an if; the 15 minimum as one ?: ; word 37 read as the fourth kind slot (kinds[3]);
+ * - the follow-light search as one for loop that stores and breaks.
+ * Still different (open): three instructions of the score's scheduling (the original loads the on flag earlier),
+ * and the last loop's constants: ours keeps 24 and 0.0 in registers across the loop where the original keeps
+ * 0x54 (the two multiplies by 24 are one loop invariant for our compiler run, two for the original's). Those
+ * shift the rest of the words by three. */
 #include "light.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -60,14 +69,13 @@ void actor_select_lights(Actor *self)
     LightNear near[4];
     ActorQuery query;
     LightData *data;
-    LightSkip *skip;
     RwV3d *from, *to;
     LightScratch scratch;
     Actor *cand;
     void **light;
     float radius, score, intensity, lit_radius;
     int prelit, excluded;
-    int i, next, j;
+    int i, j;
 
     if (!anim)
         return;
@@ -83,43 +91,44 @@ void actor_select_lights(Actor *self)
     sphere = rw_bounding_sphere_world(atomic);
     prelit = 0;
     if (atomic->geometry != 0 && self->kind != KIND_WATER)
-        prelit = (atomic->geometry->flags & 8) != 0;   /* geometry flag 8: the model's lighting is baked in (inferred) */
-    radius = 15.0f;
-    if (radius < sphere[3])
-        radius = sphere[3];
+        if (atomic->geometry->flags & 8) prelit = 1;   /* geometry flag 8: the model's lighting is baked in (inferred) */
+    radius = 15.0f < sphere[3] ? sphere[3] : 15.0f;
     actor_query_init_ret(&query, (int)self, (RwV3d *)sphere, radius, 0.0f);
     actor_query_set_kind(&query, KIND_LIGHT);
     while ((cand = actor_query_iterate(&query)) != 0) {
+        LightSkip *skip;
+        int *kinds, *types, *entities;
+        float dx, dy, dz;
+
         data = (LightData *)(ACTOR_DATA(cand));
+        skip = (LightSkip *)((char *)data + 0x88);
+        kinds = skip->kinds;
+        types = skip->types;
+        entities = skip->entities;
         from = self->attach ? actor_target_position(self->attach) : &self->pos;
         to = cand->attach ? actor_target_position(cand->attach) : &cand->pos;
-        scratch.offset.x = from->x - to->x;
-        scratch.offset.y = from->y - to->y;
-        scratch.offset.z = from->z - to->z;
-        score = scratch.offset.x * scratch.offset.x + scratch.offset.y * scratch.offset.y
-                + scratch.offset.z * scratch.offset.z
-                - (data->radius * data->radius + self->bounding_radius * self->bounding_radius);
+        dx = from->x - to->x;
+        dy = from->y - to->y;
+        dz = from->z - to->z;
+        scratch.offset.x = dx;
+        scratch.offset.y = dy;
+        scratch.offset.z = dz;
+        score = dx * dx + dy * dy + dz * dz;
+        score -= data->radius * data->radius + self->bounding_radius * self->bounding_radius;
         if (data->on == 0)
             continue;
-        if ((data->flags & 1) == 0)
+        if ((data->flags ^ 1) & 1)
             continue;
-        skip = (LightSkip *)((char *)data + 0x88);
         excluded = 0;
         for (i = 0; i < 4; i++) {
-            if (skip->kinds[i] != 0 && skip->kinds[i] == self->kind) {
-                excluded = 1;
-                break;
-            }
-            if (skip->types[i] != 0 && skip->types[i] == self->type) {
-                excluded = 1;
-                break;
-            }
-            if (skip->entities[i] != -1 && actor_by_decl_index(skip->entities[i]) == self) {
+            if ((kinds[i] != 0 && self->kind == kinds[i])
+                || (types[i] != 0 && self->type == types[i])
+                || (entities[i] != -1 && actor_by_decl_index(entities[i]) == self)) {
                 excluded = 1;
                 break;
             }
         }
-        if (prelit && data->exclude_word37 == 0x30)   /* word 37 == 0x30: it does not light baked lighting */
+        if (prelit && kinds[3] == 0x30)   /* word 37 == 0x30: it does not light baked lighting */
             excluded = 1;
         if (excluded)
             continue;
@@ -144,24 +153,17 @@ void actor_select_lights(Actor *self)
 
         follow->best = near[0].light;
         follow->second = 0;
-        if (near[3].light != 0) {
-            follow->second = near[1].light;
-        } else {
-            /* a partly filled list: the original looks from the far end for the
-             * last light kept but stores the entry at its own index (verified) */
-            for (i = 1; i < 4; i++) {
-                if (near[4 - i].light != 0)
-                    break;
-            }
-            if (i < 4)
+        for (i = 1; i < 4; i++) {
+            if (near[4 - i].light != 0) {
                 follow->second = near[i].light;
+                break;
+            }
         }
     }
     self->tone_a = 0.0f;
-    for (i = 0; i < 4; i = next) {
-        next = i + 1;
+    for (i = 0; i < 4; i++) {
         light = (void **)((char *)actor_light_slots + i * 24 + 4);
-        for (j = 3; j >= 0; j--) {
+        for (j = 0; j < 4; j++) {
             memset(&scratch, 0, sizeof(scratch));
             RpLightSetColor(*light, &scratch.offset);
             ((RwObject *)*light)->flags = 0;
