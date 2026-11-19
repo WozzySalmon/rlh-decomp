@@ -36,7 +36,7 @@ void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey
 
 void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key);   /* 0x1d2e38: the scheme's key-to-matrix callback */
 void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t);   /* 0x1d2578 */
-void anim_compressed_key_blend(void) AT(0x1d2388);          /* the scheme's second callback (unnamed in the export; no file defines it): arguments open */
+void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t) AT_FN(0x1d2388);   /* the scheme's blend callback: interpolate's blend with t as the weight (unnamed in the export; written in anim_compressed_key_add.c) */
 void anim_compressed_key_mul_recip(CompressedKey *a, CompressedKey *b);   /* 0x1d2770: a and b are decoded, multiplied by the reciprocal and packed back (verified) */
 int RtAnimRegisterInterpolationScheme(void *scheme);         /* 0x216568: the scheme table (id, key size, eight callbacks); the result is passed on (inferred) */
 void *RtAnimAnimationCreate(int scheme, int count, int flags, float duration);   /* 0x216a10: a new RtAnim animation with room for count keys of the given interpolation scheme (arguments verified from the call: a0 = 2, a1 = count, a2 = flags, f12 = duration; role of the flags inferred) */
