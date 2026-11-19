@@ -40,7 +40,7 @@ void spline_load_segment(SplineWalker *w);
 
 /* Parts of spline_seek's address range that spline_load_segment jumps
  * into (verified: each starts with its own loads from a0). */
-void spline_load_two_points(SplineWalker *w) AT(0x1d6e30);
+void spline_load_two_points(SplineWalker *w) AT_FN(0x1d6e30);   /* written in spline_seek.c */
 void spline_load_looped(SplineWalker *w) AT(0x1d6e78);
 void spline_load_open(SplineWalker *w) AT(0x1d70b0);
 
