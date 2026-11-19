@@ -30,7 +30,7 @@ void effects_bucket_by_section(void);          /* 0x18a6b8: pushes each live eff
 int render_subsystems_init(int *capture_args);   /* 0x18a790: 0 on success, 1 after tearing everything down (a0 points at the capture's three RwRasterCreate arguments; verified) */
 int render_subsystems_shutdown(void);   /* 0x18a828: returns 0 */
 
-int vblank_handler(int cause) AT(0x1d0028);    /* 0x1d0028: the INTC handler vblank_handler_install registers (unnamed in the export; no file defines it) */
+int vblank_handler(int cause) AT_FN(0x1d0028);    /* 0x1d0028: the INTC handler vblank_handler_install registers (unnamed in the export; written in screen_noop_query.c) */
 extern int AddIntcHandler(int cause, int (*handler)(int), int next);   /* 0x295b90 */
 extern int RemoveIntcHandler(int cause, int id);                       /* 0x295ba0 */
 

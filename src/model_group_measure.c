@@ -140,3 +140,28 @@ void model_group_measure(ModelRecord *record, void *stream, float scale)
     record->size.z = __builtin_fabsf(record->size.z);
     turn_vector2(&record->centre, (RwV3d *)record->frame[0], (RwV3d *)record->frame[1], (RwV3d *)record->frame[2]);
 }
+
+/* model_scale_atomic_cb 0x1bebc8 (no export entry: the export folds it into model_group_measure's range, so it is
+ * written here, right after it, and compared as part of it). RpClumpForAllAtomics callback model_group_load
+ * passes with the group's scale: multiplies the bounding sphere radius of each of the atomic's geometry's morph
+ * targets by *scale; always returns the atomic, so the walk goes on (verified from the words). The sphere is
+ * stored back whole, as RenderWare's RpMorphTargetSetBoundingSphere does (inferred): the copy compiles to nothing,
+ * but it makes the loop read the count and the array again each time, as the original's does. The original has
+ * two dead words before this function (an unreachable lwc1 and a nop); match_check.py compares it at its own
+ * address. */
+void *model_scale_atomic_cb(void *atomic, float *scale)
+{
+    RpGeometry *geometry = ((RpAtomic *)atomic)->geometry;
+    float by = *scale;
+    int i;
+
+    for (i = 0; i < geometry->morph_count; i++)
+    {
+        RpMorphTarget *target = &geometry->morphTarget[i];
+        RwSphere *sphere = &target->boundingSphere;
+
+        sphere->radius *= by;
+        target->boundingSphere = *sphere;
+    }
+    return atomic;
+}

@@ -91,7 +91,7 @@ void menu_models_start_clips(int first, int last, int slow);   /* 0x169e28 */
 void menu_models_update(int first, int last);                  /* 0x169e98 */
 void menu_model_alpha_fade(int index, int fade, unsigned char alpha);   /* 0x169f68 */
 void *model_for_each_material(struct RpAtomic *model, void *data);   /* 0x169d00: runs menu_model_add_material_cb over the model's geometry's materials with data; returns 0 (verified) */
-void *menu_model_add_material_cb(void *material, MenuModel *model) AT(0x169cb0);   /* RpGeometryForAllMaterials callback: stores the material pointer in the model's first free colour entry and sets that entry's three bytes (+4..+6) to the material's byte 7; always returns the material (verified from the words, role inferred) */
+void *menu_model_add_material_cb(void *material, MenuModel *model) AT_FN(0x169cb0);   /* RpGeometryForAllMaterials callback: stores the material pointer in the model's first free colour entry and sets that entry's three bytes (+4..+6) to the material's byte 7; always returns the material (verified from the words, role inferred) */
 void menu_model_matrix_init(void);   /* 0x169d70 */
 RwMatrix *menu_model_matrix(void);   /* 0x169e18 */
 
@@ -337,7 +337,7 @@ void screen34_exit(void);                     /* 0x169b40 */
 void gamestate00_cb0(void);                   /* 0x169b48 */
 void gamestate00_cb3(void);                   /* 0x169b70 */
 
-void death_banner_statics_init(void);        /* 0x169c98: zeroes the banner panel's screen and queued words (inferred); the export's range goes on into menu_model_add_material_cb at 0x169cb0 */
+void death_banner_statics_init(void);        /* 0x169c98: zeroes the banner panel's screen and queued words (inferred); the export's range goes on into menu_model_add_material_cb at 0x169cb0, written in its file */
 
 /* ---- Batch 16: the sound and controls options screens (4 to 6; their views of menu_block are above) ---- */
 extern char toggle_separator_text[2] AT_ABS(0x40fd08);   /* "/" (verified: its bytes), drawn between the two choices of screen 5 */

@@ -15,6 +15,10 @@ after that function; its header prototype takes `AT_FN(address)` (include/rlh.h)
 are checked against the address. Found with `match_check.py`'s "the export's range runs N words further" lines
 (MATCH files only; a non-matching holder's range is not reported, so the AT-declared names are the rest).
 
+Where the original has dead words between the holder and the routine (model_group_measure has an unreachable
+`lwc1` before model_scale_atomic_cb), `match_check.py` compares the routine on its own at its AT_FN address, and the
+holder up to the routine's start; the dead words stay "not compared" (2026-11-18).
+
 | address | name | words | inside the range of | holder file | holder | status |
 |---|---|---|---|---|---|---|
 | 0x100160 | intro_nothing | 2 | intro_skip | src/intro_skip.c | match | C, MATCH (7353f16d) |
@@ -35,10 +39,10 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x1651d8 | automap_free_item_none | 2 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
 | 0x1651e0 | automap_state_compare | 5 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
 | 0x165218 | automap_lock_compare | 14 | automap_name_empty | src/automap_name_empty.c | match | C, MATCH (7353f16d) |
-| 0x169cb0 | menu_model_add_material_cb | 19 | death_banner_statics_init | src/death_banner_statics_init.c | match | no C |
+| 0x169cb0 | menu_model_add_material_cb | 19 | death_banner_statics_init | src/death_banner_statics_init.c | match | C, MATCH |
 | 0x16b6f8 | ingame_menu_nothing | 2 | ingame_menu_models_init | src/ingame_menu_models_init.c | unchecked | no C |
-| 0x1709b0 | model_nth_atomic_cb | 14 | movie_finish_trigger | src/movie_finish_trigger.c | match | no C |
-| 0x1709e8 | (unnamed) | 5 | movie_finish_trigger | src/movie_finish_trigger.c | match | no C |
+| 0x1709b0 | model_nth_atomic_cb | 18 | movie_finish_trigger | src/movie_finish_trigger.c | match | C, MATCH |
+| 0x1709e8 | (not a function) | 0 | movie_finish_trigger | src/movie_finish_trigger.c | match | a branch target inside model_nth_atomic_cb |
 | 0x1804d0 | fx_material_plugin_dtor | 2 | fx_material_plugin_ctor | src/fx_material_plugin_ctor.c | match | C, MATCH (7353f16d) |
 | 0x183618 | static_node_instance | 27 | static_bridge | src/static_bridge.c | match | no C |
 | 0x19af88 | anim_step_walk_cb | 11 | anim_step_run_rate | src/anim_step_run_rate.c | match | C, MATCH |
@@ -58,7 +62,7 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x1b7088 | world_segment_hit_cb | 12 | loading_image_default_init | src/loading_image_default_init.c | match | C, MATCH |
 | 0x1bada0 | (unnamed) | 23 | actor_pool_set_name | src/actor_pool_set_name.c | match | no C |
 | 0x1be540 | model_morph_targets_cb | 8 | model_tables_init | src/model_tables_init.c | match | C, MATCH |
-| 0x1bebc8 | model_scale_atomic_cb | 19 | model_group_measure | src/model_group_measure.c | match | no C |
+| 0x1bebc8 | model_scale_atomic_cb | 18 | model_group_measure | src/model_group_measure.c | match | C, MATCH |
 | 0x1c0ac8 | (unnamed) | 3 | model_groups_free_all | src/model_groups_free_all.c | match | no C |
 | 0x1c1dd8 | model_first_atomic_cb | 9 | model_find_skin | src/model_find_skin.c | match | C, MATCH (0000a169) |
 | 0x1c1e40 | model_find_geometry_cb | 16 | model_first_atomic | src/model_first_atomic.c | match | C, MATCH |
@@ -66,7 +70,7 @@ are checked against the address. Found with `match_check.py`'s "the export's ran
 | 0x1c28a0 | actor_fx_pipeline_restore_cb | 5 | actor_fx_pipeline_save | src/actor_fx_pipeline_save.c | match | C, MATCH |
 | 0x1cf7f8 | movie_video_put | 65 | rand_bell | src/rand_bell.c | match | no C |
 | 0x1cfcf0 | (unnamed) | 39 | frame_world_position | src/frame_world_position.c | match | no C |
-| 0x1d0028 | vblank_handler | 14 | screen_noop_query | src/screen_noop_query.c | match | no C |
+| 0x1d0028 | vblank_handler | 14 | screen_noop_query | src/screen_noop_query.c | match | C, MATCH |
 | 0x1d2388 | anim_compressed_key_blend | 124 | anim_compressed_key_add | src/anim_compressed_key_add.c | match | no C |
 | 0x1d2b38 | anim_compressed_key_stream_size | 4 | anim_compressed_key_mul_recip | src/anim_compressed_key_mul_recip.c | match | C, MATCH |
 | 0x1d3168 | model_name_plugin_construct | 6 | anim_compress_keys | src/anim_compress_keys.c | match | no C |

@@ -60,7 +60,7 @@ int model_share_texture(void *a_clump, void *b_clump);                   /* 0x1c
 char *model_name_get(void *object);                   /* 0x1d33c0 */
 int model_name_has_q_prefix(void *object);            /* 0x18a498: 1 when the object's model name starts with "q_" (verified from the words: it checks 'q' or 'Q', then '_') */
 
-void *model_nth_atomic_cb(void *atomic, int *search) AT(0x1709b0);   /* RpClumpForAllAtomics callback in the export's range of movie_finish_trigger (not written): for a rendered atomic with geometry, when search[1] == search[0] stores it in search[2] and stops, else counts it in search[1] (verified from the words) */
+void *model_nth_atomic_cb(void *atomic, int *search) AT_FN(0x1709b0);   /* RpClumpForAllAtomics callback in the export's range of movie_finish_trigger (written there): for a rendered atomic with geometry, when search[1] == search[0] stores it in search[2] and stops, else counts it in search[1] (verified from the words) */
 void *model_atomic_at(void *clump, int index);   /* 0x170a00: the Nth rendered atomic of the clump, or 0 (verified) */
 void model_set_alpha(void *model, float alpha);   /* 0x1c2720 (arg types inferred from wave_draw) */
 void *model_set_material_cb(void *atomic, void *data);   /* 0x1c2630: RpClumpForAllAtomics callback of actor_fx_pipeline_set; data is its FxPipelineSetting (verified) */
@@ -85,6 +85,6 @@ extern char model_axis_neg_g[] AT(0x410540);   /* "-g" */
 extern char model_file_extension[] AT(0x410510);   /* ".pc": the second argument of the path hook (verified) */
 extern int (*model_path_hook)(char *path, char *extension) AT_ABS(0x3dd110);   /* a function pointer model_group_load calls first, with the model's path and ".pc"; a nonzero result abandons the load (verified call; never set anywhere else, so its target and role are open) */
 extern AnimState model_load_anim AT(0x4819b0);   /* the AnimState model_group_load fills (group, clump) to ask anim_setup_callbacks and anim_find_frame_by_id about the new clump (verified) */
-void *model_scale_atomic_cb(void *atomic, float *scale) AT(0x1bebc8);   /* RpClumpForAllAtomics callback model_group_load passes with the group's scale (a separate routine in model_group_measure's export range; not written) */
+void *model_scale_atomic_cb(void *atomic, float *scale) AT_FN(0x1bebc8);   /* RpClumpForAllAtomics callback model_group_load passes with the group's scale: scales each morph target's bounding sphere radius (in model_group_measure's export range; written there) */
 
 #endif
