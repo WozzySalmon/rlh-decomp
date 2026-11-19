@@ -203,6 +203,7 @@ int sound_handle_lip_data(int handle);                /* 0x1605e0 */
 int sound_handle_lip_frame(int handle);               /* 0x160678 */
 int sound_handle_set_volume(int handle, int db, int ramp);   /* ramp: stored as a halfword in the voice (+0x38, +0x3a); 0 = fail with -2 (verified) */   /* 0x160710 */
 int sound_handle_set_param(int handle, int param, void *value);   /* 0x160800 */
+int sound_handle_get_param(int handle, int param, void *value) AT_FN(0x160968);   /* the setter's twin: reads one parameter (no export entry, no caller; written in sound_handle_set_param.c) */
 int sound_handle_state(int handle);                   /* 0x160a60 */
 int voice_fx_on(int handle);                          /* 0x160b50: returns 0, -4 when the sound system is off, -3 for a bad handle (verified: disassembly, the same shape as voice_fx_off) */
 int voice_fx_off(int handle);                         /* 0x160c08 */

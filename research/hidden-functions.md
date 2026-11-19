@@ -29,9 +29,9 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | no C |
 | 0x15a2b0 | rw_file_flush_stub | 2 | rw_file_eof | src/rw_file_eof.c | match | C, MATCH (7353f16d) |
 | 0x15a608 | sound_rpc_done | 2 | sound_rpc_init | src/sound_rpc_init.c | match | C, MATCH |
-| 0x160968 | (unnamed) | 62 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
-| 0x160984 | (unnamed) | 55 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
-| 0x1609e8 | (unnamed) | 30 | sound_handle_set_param | src/sound_handle_set_param.c | match | no C |
+| 0x160968 | sound_handle_get_param | 62 | sound_handle_set_param | src/sound_handle_set_param.c | match | C, MATCH (nothing calls it) |
+| 0x160984 | (not a function) | 0 | sound_handle_set_param | src/sound_handle_set_param.c | match | a branch target inside sound_handle_get_param |
+| 0x1609e8 | (not a function) | 0 | sound_handle_set_param | src/sound_handle_set_param.c | match | a branch target inside sound_handle_get_param |
 | 0x163d98 | movie_mpeg_error_callback | 2 | movie_decode_loop | src/movie_decode_loop.c | match | C, MATCH (7353f16d) |
 | 0x1650c8 | automap_mesh_count | 5 | automap_paint_vertices | src/automap_paint_vertices.c | match | C, MATCH |
 | 0x1651c8 | automap_free_item | 6 | automap_free_sections | src/automap_free_sections.c | match | C, MATCH (7353f16d) |
