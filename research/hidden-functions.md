@@ -26,7 +26,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x12bcc0 | scout_pod_destroy | 214 | ? |  |  | no C |
 | 0x1501b0 | matanim_slot_construct | 7 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
 | 0x1501d0 | matanim_slot_destruct | 12 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
-| 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | no C |
+| 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | no C (an attempt is 14 words off, the load order only: see below) |
 | 0x15a2b0 | rw_file_flush_stub | 2 | rw_file_eof | src/rw_file_eof.c | match | C, MATCH (7353f16d) |
 | 0x15a608 | sound_rpc_done | 2 | sound_rpc_init | src/sound_rpc_init.c | match | C, MATCH |
 | 0x160968 | sound_handle_get_param | 62 | sound_handle_set_param | src/sound_handle_set_param.c | match | C, MATCH (nothing calls it) |
@@ -151,3 +151,14 @@ void spline_load_looped(SplineWalker *w)
     }
 }
 ```
+
+## pad_state_snapshot_copy: where it stands (2026-11-18)
+
+It copies 21 words of port 0's record into `pad_saved`: `[0..3]` = buttons, buttons_up, pressed, released
+(+0x100..+0x10c), `[4..19]` = the 16 analog words (+0x118..+0x154), `[20]` = the word at +0x18c (verified from the
+words). The closest attempt writes the 21 assignments through the `PadPortsView` word view (or named fields
+through a `PadPort` pointer: the same result) in the order `[0], [2], [3], [1], [4]..[19], [20]`. It gets every
+word except the order of the first 17 loads, which is 14 words off: the original loads +0x134 first and +0x130
+last, and loads the +0x138..+0x148 group after the +0x118..+0x12c one, where ours loads +0x138..+0x144 early.
+None of eight other assignment orders came closer. Not kept in `src/`, because it would turn its holder
+(pad_state_snapshot_save, MATCH) into NO MATCH.
