@@ -239,4 +239,52 @@ void automap_free_item(void *item) AT_FN(0x1651c8);     /* unnamed: tail-calls m
 void automap_free_item_labels(void *item) AT_FN(0x1651d0);   /* unnamed: the same, the label list's (verified) */
 void automap_free_item_none(void *item) AT_FN(0x1651d8);   /* unnamed: returns at once, the lock list's free callback (verified) */
 
+/* automap_to_map: turns a world position into the automap's space in place: shifted by 256 on x and z, z negated,
+ * moved by the floor object's frame, turned half a turn about x and then about y (verified: automap_locks_draw and
+ * automap_label_draw both run these words, and match with it inline). Nothing is done when the floor object has no
+ * frame. Inline, as the original's two copies show: a function of its own would be a call. */
+static __inline__ void automap_to_map(RwV3d *position)
+{
+    RwMatrix *frame_matrix = &((RwFrame *)automap_floor_table.floor->object->frame)->modelling;
+    RwMatrix *turn;
+    RwV3d v;
+    RwV3d axis;
+    float x, z;
+
+    if (frame_matrix != 0) {
+        x = position->x - 256.0f;
+        z = position->z - 256.0f;
+        position->z = z;
+        position->x = x;
+        z = 0.0f - z;
+        position->x = x - frame_matrix->pos.x;
+        z -= frame_matrix->pos.y;
+        position->z = z;
+        turn = RwMatrixCreate();
+        do {
+            turn->right.x = turn->up.y = turn->at.z = 1.0f;
+            turn->right.y = turn->right.z = turn->up.x = 0.0f;
+            turn->up.z = turn->at.x = turn->at.y = 0.0f;
+            turn->pos.x = turn->pos.y = turn->pos.z = 0.0f;
+            turn->flags |= 0x20003;
+        } while (0);
+        v.x = position->x;
+        v.y = position->y;
+        v.z = position->z;
+        axis.x = 1.0f;
+        axis.y = 0.0f;
+        axis.z = 0.0f;
+        RwMatrixRotate(turn, &axis, 180.0f, 2);
+        axis.x = 0.0f;
+        axis.y = 1.0f;
+        axis.z = 0.0f;
+        RwMatrixRotate(turn, &axis, 180.0f, 0);
+        RwV3dTransformVectors(&v, &v, 1, turn);
+        RwMatrixDestroy(turn);
+        position->x = v.x;
+        position->y = v.y;
+        position->z = v.z;
+    }
+}
+
 #endif

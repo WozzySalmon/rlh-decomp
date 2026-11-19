@@ -1,6 +1,14 @@
-/* automap_locks_draw 0x166e58: draws the lock marker model (model group 364) at each position in the list: the
- * position is shifted by 256 on x and z, z negated, moved by the floor object's frame, turned half a turn about x
- * and then about y, and put on the screen by the automap's scale and pan. */
+/* automap_locks_draw 0x166e58: byte for byte the original's (match_check.py: MATCH, 2026-11-18). What it took:
+ * - the automap globals as fields of automap_floor_table (automap.h): the original reaches scale, pan and the
+ *   floor in view from one base register holding 0x2e03c0;
+ * - the turn into map space as automap_to_map (automap.h), an inline function taking the position by pointer
+ *   (inferred: automap_label_draw runs the same words and matches with it too; screen22_draw has the same steps);
+ * - in automap_to_map, the turn matrix's identity written as RenderWare's RwMatrixSetIdentity macro (chained
+ *   stores in a do-while), which is its store order, and x and z held in locals around the first adjustment, which
+ *   is the original's order of stores and negation.
+ * Draws the lock marker model (model group 364) at each position in the list: the position is shifted by 256 on x
+ * and z, z negated, moved by the floor object's frame, turned half a turn about x and then about y, and put on the
+ * screen by the automap's scale and pan (verified: disassembly). */
 #include "automap.h"
 #include "ui_draw.h"
 
@@ -8,57 +16,21 @@ void automap_locks_draw(AutomapList *list)
 {
     RwMatrix place;
     AutomapNode *node;
+    RwV3d *saved;
+    RwV3d position;
 
     if (list == 0)
         return;
     matrix_identity(&place);
-    place.right.x = 0.11f;
-    place.up.y = 0.11f;
-    place.at.z = 0.11f;
+    place.right.x = place.up.y = place.at.z = 0.11f;
     for (node = list->head; node != 0; node = node->next) {
-        RwV3d *saved = node->data;
-        RwV3d position;
-        RwMatrix *frame_matrix = &((RwFrame *)automap_floor->object->frame)->modelling;
-
-        position = *saved;
-        if (frame_matrix != 0) {
-            RwMatrix *turn;
-            RwV3d v;
-            RwV3d axis;
-
-            position.z -= 256.0f;
-            position.x -= 256.0f;
-            position.z = 0.0f - position.z;
-            position.x -= frame_matrix->pos.x;
-            position.z -= frame_matrix->pos.y;
-            turn = RwMatrixCreate();
-            turn->right.x = 1.0f;
-            turn->at.z = 1.0f;
-            turn->up.y = 1.0f;
-            turn->right.y = 0.0f;
-            turn->right.z = 0.0f;
-            turn->up.x = 0.0f;
-            turn->up.z = 0.0f;
-            turn->at.x = 0.0f;
-            turn->at.y = 0.0f;
-            turn->pos.x = 0.0f;
-            turn->pos.y = 0.0f;
-            turn->pos.z = 0.0f;
-            turn->flags |= 0x20003;
-            v = position;
-            axis.x = 1.0f;
-            axis.y = 0.0f;
-            axis.z = 0.0f;
-            RwMatrixRotate(turn, &axis, 180.0f, 2);
-            axis.x = 0.0f;
-            axis.y = 1.0f;
-            RwMatrixRotate(turn, &axis, 180.0f, 0);
-            RwV3dTransformVectors(&v, &v, 1, turn);
-            RwMatrixDestroy(turn);
-            position = v;
-        }
-        place.pos.x = automap_pan_x * automap_scale - position.x * automap_scale;
-        place.pos.y = automap_pan_y * automap_scale - position.z * automap_scale;
+        saved = node->data;
+        position.x = saved->x;
+        position.y = saved->y;
+        position.z = saved->z;
+        automap_to_map(&position);
+        place.pos.x = automap_floor_table.pan_x * automap_floor_table.scale - position.x * automap_floor_table.scale;
+        place.pos.y = automap_floor_table.pan_y * automap_floor_table.scale - position.z * automap_floor_table.scale;
         place.pos.z = -0.1f;
         ui_model_render(&place, MODEL_CLUMP(364), 1);
     }
