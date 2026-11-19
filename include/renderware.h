@@ -259,7 +259,6 @@ void RpClumpForAllAtomics(void *clump, void *callback, void *data);        /* 0x
 void *RpClumpStreamRead(void *stream);                                         /* 0x21c598: the clump read from the stream (inferred; model_group_load) */
 void *RpClumpClone(void *clump);                                           /* 0x21c490 */
 void RtAnimAnimationDestroy(void *animation);                              /* 0x216b18: frees an RtAnim animation (result unused by clip_table_free_group; inferred) */
-void *RtAnimAnimationCreate(int scheme, int count, int flags, float duration);   /* 0x216a10: a new RtAnim animation with room for count keys of the given interpolation scheme (arguments verified from the call: a0 = 2, a1 = count, a2 = flags, f12 = duration; role of the flags inferred) */
 void *RpClumpDestroy(void *clump);
 void *RwStreamOpen(int type, int access, void *data);                      /* 0x23e958: type 3 is a memory stream over data (a LevelChunk, or a file buffer); access 1 reads (inferred from anim_clip_register) */
 int RwStreamClose(void *stream, void *data);                               /* 0x23ea00 (inferred) */

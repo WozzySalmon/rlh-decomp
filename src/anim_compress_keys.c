@@ -9,7 +9,9 @@
  * the other order the two pointer copies before the loop come out swapped). */
 #include "animkey.h"
 #include "mem.h"
-#include "renderware.h"
+#include "model_name.h"
+
+OWN(0x410688, int name_plugin_offset);   /* as the name plugin's other files own it (model_name.h) */
 
 void *anim_compress_keys(void *animation)
 {
@@ -44,4 +46,15 @@ void *anim_compress_keys(void *animation)
     }
     mem_layer_pop(10);
     return result;
+}
+
+/* model_name_plugin_construct 0x1d3168 (no export entry: the export folds it into anim_compress_keys's range, so
+ * it is written here, right after it, and compared as part of it). The name plugin's constructor
+ * (model_name_plugin_register passes it): when the plugin has its offset (above 0), clears the material's name
+ * pointer; returns the material (verified from the words). */
+void *model_name_plugin_construct(void *object)
+{
+    if (name_plugin_offset > 0)
+        ((ModelNameData *)((char *)object + name_plugin_offset))->name = 0;
+    return object;
 }

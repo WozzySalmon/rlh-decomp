@@ -63,7 +63,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1bada0 | (unnamed) | 23 | actor_pool_set_name | src/actor_pool_set_name.c | match | no C |
 | 0x1be540 | model_morph_targets_cb | 8 | model_tables_init | src/model_tables_init.c | match | C, MATCH |
 | 0x1bebc8 | model_scale_atomic_cb | 18 | model_group_measure | src/model_group_measure.c | match | C, MATCH |
-| 0x1c0ac8 | (unnamed) | 3 | model_groups_free_all | src/model_groups_free_all.c | match | no C |
+| 0x1c0ac8 | frameanim_take_first | 3 | model_groups_free_all | src/model_groups_free_all.c | match | C, MATCH |
 | 0x1c1dd8 | model_first_atomic_cb | 9 | model_find_skin | src/model_find_skin.c | match | C, MATCH (0000a169) |
 | 0x1c1e40 | model_find_geometry_cb | 16 | model_first_atomic | src/model_first_atomic.c | match | C, MATCH |
 | 0x1c2858 | actor_fx_pipeline_save_cb | 6 | model_apply_growth | src/model_apply_growth.c | match | C, MATCH |
@@ -73,7 +73,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1d0028 | vblank_handler | 14 | screen_noop_query | src/screen_noop_query.c | match | C, MATCH |
 | 0x1d2388 | anim_compressed_key_blend | 124 | anim_compressed_key_add | src/anim_compressed_key_add.c | match | no C |
 | 0x1d2b38 | anim_compressed_key_stream_size | 4 | anim_compressed_key_mul_recip | src/anim_compressed_key_mul_recip.c | match | C, MATCH |
-| 0x1d3168 | model_name_plugin_construct | 6 | anim_compress_keys | src/anim_compress_keys.c | match | no C |
+| 0x1d3168 | model_name_plugin_construct | 6 | anim_compress_keys | src/anim_compress_keys.c | match | C, MATCH |
 | 0x1d6e30 | spline_load_two_points | 18 | spline_seek | src/spline_seek.c | match | no C |
 | 0x1d6e78 | spline_load_looped | 141 | spline_seek | src/spline_seek.c | match | no C |
 | 0x1d70b0 | spline_load_open | 117 | spline_seek | src/spline_seek.c | match | no C |

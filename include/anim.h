@@ -153,8 +153,9 @@ extern ModelBox model_boxes[] AT(0x3650e0);
 extern void *anim_bind_instance AT(0x411294);
 
 /* rw_frameanim_for_each_animation's callback that keeps the first
- * animation and stops the walk (verified: its two instructions). */
-extern char frameanim_take_first[] AT(0x1c0ac8);
+ * animation in *out and stops the walk (verified: its words; written in
+ * model_groups_free_all.c). */
+void *frameanim_take_first(void *animation, void *flag, void **out) AT_FN(0x1c0ac8);
 extern int clip_table_last AT(0x41129c);      /* the last used entry's index, -1 when none (inferred) */
 
 int model_group_anim_set(int group);   /* 0x19a918 */
