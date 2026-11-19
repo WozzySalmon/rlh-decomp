@@ -17,6 +17,6 @@ void shield_flash_timers_update(void)
         if (!shield_effects[i].active)
             continue;
         for (j = 0; j < shield_effects[i].flash_count; j++)
-            shield_effects[i].flashes[j].timer += step;
+            shield_effects[i].slots[j].timer += step;
     }
 }

@@ -6,11 +6,6 @@
 #include "rlh.h"
 #include "actor.h"
 
-typedef struct ShieldFlash {
-    float timer;                 /* +0x00 seconds, +1/30 each update (verified) */
-    char unknown_04[0x10];
-} ShieldFlash;
-
 /* Where one flash was hit: 20 bytes each from effect +0x18, 8 of them (shield_flash; verified for the position).
  * The other 8 bytes are the pair shield_flash_animate interpolates each update (roles inferred). */
 typedef struct ShieldHitPoint {
@@ -19,29 +14,26 @@ typedef struct ShieldHitPoint {
     float alpha;                 /* +0x10 interpolated from the slot's b toward 0 (shield_flash_animate; role inferred) */
 } ShieldHitPoint;
 
-/* One flash's slot, 20 bytes each from effect +0xc0 (shield_flash; verified).
- * ShieldFlash below sees the same array from its timer on. */
+/* One flash's slot, 20 bytes each from effect +0xc0 (shield_flash; verified). */
 typedef struct ShieldFlashSlot {
     float a;                     /* +0x00 shield_flash's first float (role open) */
     float b;                     /* +0x04 its second (role open) */
-    float timer;                 /* +0x08 0 at the start (see ShieldFlash.timer) */
+    float timer;                 /* +0x08 seconds: 0 at the start, +1/30 each update (verified: shield_flash_timers_update) */
     float c;                     /* +0x0c its third (role open) */
     int active;                  /* +0x10 1 while in use (verified) */
 } ShieldFlashSlot;
-#define SHIELD_FLASH_SLOT(effect, i) (&((ShieldFlashSlot *)((char *)(effect) + 0xc0))[i])
+#define SHIELD_FLASH_SLOT(effect, i) (&(effect)->slots[i])
 
 typedef struct ShieldEffect {
     char unknown_00[0x18];
     ShieldHitPoint hit_points[8]; /* +0x18 (shield_flash; the count of 8 is inferred from the layout) */
     char unknown_b8[4];
     unsigned int flash_count;    /* +0xbc flashes in use (verified) */
-    char unknown_c0[8];
-    ShieldFlash flashes[1];      /* +0xc8 flash_count of them, 20 bytes each (verified; the array's real size is open) */
-    char unknown_dc[0x160 - 0xdc];
+    ShieldFlashSlot slots[8];    /* +0xc0 the flashes, flash_count of them in use (verified offsets; 8 is inferred:
+                                  * they end where active begins, as hit_points' 8 do) */
     int active;                  /* +0x160 nonzero while the effect is in use (verified) */
-    char atomic[4];              /* +0x164 the RpAtomic the effect draws, four bytes read through
-                                  * SHIELD_EFFECT_ATOMIC (verified: shield_effect_attach stores it, shield_flash_animate
-                                  * passes it to overlay_atomic_render) */
+    void *atomic;                /* +0x164 the RpAtomic the effect draws (verified: shield_effect_attach stores it,
+                                  * shield_flash_animate passes it to overlay_atomic_render) */
     Actor *owner;                /* +0x168 the actor whose shield it is (shield_flash; verified) */
 } ShieldEffect;
 extern ShieldEffect shield_effects[4] AT(0x3647b0);
@@ -59,6 +51,8 @@ typedef struct ShieldEffectParams {
 } ShieldEffectParams;
 #define SHIELD_EFFECT_PARAMS(effect) ((ShieldEffectParams *)(effect))
 #define SHIELD_EFFECT_B(effect) (*(float *)((char *)(effect) + 0xb8))      /* the second float argument (role open) */
-#define SHIELD_EFFECT_ATOMIC(effect) (*(void **)((effect)->atomic))   /* the atomic given to shield_effect_attach (verified store and use) */
+/* The atomic as shield_effect_attach stores it: through a cast pointer, which keeps that function's store order (verified:
+ * the plain field store, (effect)->atomic, gives other words there; why is open). */
+#define SHIELD_EFFECT_ATOMIC(effect) (*(void **)&(effect)->atomic)
 
 #endif
