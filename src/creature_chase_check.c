@@ -1,7 +1,10 @@
-/* creature_chase_check 0x117c88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an empty
- * asm that uses the route call's result keeps it live in v0 where the fall-through block starts, so the delay-slot
- * filler steals the shared return 0 from the branch target with an annulled slot (bnel) as the original has, where
- * a plain bne came out before).
+/* creature_chase_check 0x117c88: UNCHECKED (match_check.py: NO MATCH, 278 words differ, ours 355 words, original
+ * 360; without the pins the ai flags and the state leave v1 and v0, and one return-0 branch is a plain bne where
+ * the original's is a branch-likely (5 words shorter); 2026-11-20: was a forced match, its 31 register pins and 36
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty asm that uses the
+ * route call's result keeps it live in v0 where the fall-through block starts, so the delay-slot filler steals the
+ * shared return 0 from the branch target with an annulled slot (bnel) as the original has, where a plain bne came
+ * out before.
  * per-update check of a chasing creature.
  * Drops an invalid target (CREATURE_STATE_IDLE). A player-type (kind 6) target without
  * a weapon in clear sight is attacked at once (returns 1). A creature whose
@@ -35,18 +38,14 @@ int creature_chase_check(Creature *creature)
     RwV3d from, d, end, v;
     float scale;
     int ok, flags;
-    /* nudge: the original keeps the ai flags in v1 and the idle state constant in v0 */
-    register unsigned int ai asm("$3");
-    register int state asm("$2");
-    /* nudge: the original forms these two masks in v0 inside the ai arm */
-    register unsigned int tenth asm("$2");
-    register unsigned int not1 asm("$2");
-    /* nudge: the original reads forward.x inside each arm of the attach test, in $f1 */
-    register float fx asm("$f1");
-    /* nudge: the original keeps the forward base in v0, the move target base in a1 and the mask in a0 */
-    register RwV3d *fwd asm("$2");
+    unsigned int ai;
+    int state;
+    unsigned int tenth;
+    unsigned int not1;
+    float fx;
+    RwV3d *fwd;
     RwV3d *mt;
-    register unsigned int mask asm("$4");
+    unsigned int mask;
 
     if (!creature_target_valid(creature, target)) {
         creature->state = CREATURE_STATE_IDLE;
@@ -65,22 +64,18 @@ int creature_chase_check(Creature *creature)
         D(float, 0xf4) += 0.033333335f;
         if (3.0f < D(float, 0xf4)) {
             RwV3d *pa;
-            /* nudge: the original holds these six operands in these registers */
-            register float px asm("$f0");
-            register float py asm("$f2");
-            register float pz asm("$f5");
-            register float dx asm("$f3");
-            register float dy asm("$f1");
-            register float dz asm("$f4");
+            float px;
+            float py;
+            float pz;
+            float dx;
+            float dy;
+            float dz;
             float rx;
-            /* nudge: the original's y and z differences land in f2 and f5, and the target's null pointer in v0 */
-            register float ry asm("$f2");
-            register float rz asm("$f5");
-            register unsigned int zero asm("$2");
-            /* nudge: the original reads ai flags into v1 between the y and z differences */
-            register unsigned int flg asm("$3");
-            /* nudge: the masked flag value stays in v1 across the stores */
-            register unsigned int masked asm("$3");
+            float ry;
+            float rz;
+            unsigned int zero;
+            unsigned int flg;
+            unsigned int masked;
 
             actor_start_idle(self);
             creature->state = CREATURE_STATE_TURN_TO_POINT;
@@ -97,56 +92,40 @@ int creature_chase_check(Creature *creature)
             d.z = fwd->z;
             /* nudge: the tied asm emits no instruction; the original re-reads all three copies of the
              * forward vector from the stack. */
-            asm volatile("" : "=m"(d) : "0"(d));
-            /* nudge: empty asms keep the original's load order */
-            asm volatile("" : "=f"(px) : "0"(pa->x));
+            px = pa->x;
             mask = 0xdfffffffu;
-            asm volatile("" : "=f"(dx) : "0"(d.x));
-            asm volatile("" : "=f"(pz) : "0"(pa->z));
+            dx = d.x;
+            pz = pa->z;
             mt = &creature->move_target;
-            asm volatile("" : "=f"(py) : "0"(pa->y));
+            py = pa->y;
             rx = px - dx;
-            asm volatile("" : "=f"(dy) : "0"(d.y));
+            dy = d.y;
             zero = 0;
-            asm volatile("" : "=f"(dz) : "0"(d.z));
+            dz = d.z;
             ry = py - dy;
-            asm volatile("" : "=r"(flg) : "0"(creature->flags2));
+            flg = creature->flags2;
             rz = pz - dz;
             creature->move_target.x = rx;
             creature->target = (Actor *)zero;
-            /* nudge: keeps the target's store ahead of the remaining stores */
-            asm volatile("" ::: "memory");
             masked = flg & mask;
             from.x = rx;
-            asm volatile("" ::: "memory");
             from.z = rz;
-            asm volatile("" ::: "memory");
             from.y = ry;
-            asm volatile("" ::: "memory");
-            /* nudge: the original stores the move target's y before the flags word */
             mt->y = ry;
-            asm volatile("" : "=m"(mt->y) : "0"(mt->y));
             creature->flags2 = masked;
-            /* nudge: the tied asm emits no instruction. */
-            asm volatile("" : "=m"(from) : "0"(from));
             mt->z = from.z;
             D(float, 0xf4) = 0.0f;
             return 0;
         }
         if (creature->state == CREATURE_STATE_ATTACK || creature->state == CREATURE_STATE_MELEE) {
             RwV3d *pa;
-            /* nudge: the original holds the velocity base in a0 */
-            register RwV3d *vb asm("$4");
-            /* nudge: the original builds the 0x800000 mask in v1 inside the else arm */
-            register unsigned int flagbit asm("$3");
-            /* nudge: the original reads flags2 into v0 before the last multiply */
-            register unsigned int curflags asm("$2");
-            /* nudge: the OR of the flag bits stays in v0 until its store */
-            register unsigned int orflags asm("$2");
-            /* nudge: the original multiplies the three doubled axis values in f0, f2, f1 */
-            register float sx asm("$f0");
-            register float sy asm("$f2");
-            register float sz asm("$f1");
+            RwV3d *vb;
+            unsigned int flagbit;
+            unsigned int curflags;
+            unsigned int orflags;
+            float sx;
+            float sy;
+            float sz;
 
             pa = self->attach ? actor_target_position(self->attach) : &self->pos;
             from.x = pa->x;
@@ -154,25 +133,23 @@ int creature_chase_check(Creature *creature)
             from.z = pa->z;
             if (self->attach) {
                 RwV3d *row = (RwV3d *)path_point_position(self->attach);
-                /* nudge: the original loads and negates the matrix row as z, x, y */
-                register float az asm("$f0");
-                register float ax asm("$f1");
-                register float ay asm("$f2");
-                asm volatile("" : "=f"(az) : "0"(row->z));
-                asm volatile("" : "=f"(ax) : "0"(row->x));
-                asm volatile("" : "=f"(ay) : "0"(row->y));
+                float az;
+                float ax;
+                float ay;
+                az = row->z;
+                ax = row->x;
+                ay = row->y;
                 end.z = -az;
                 end.x = -ax;
                 end.y = -ay;
             } else {
                 RwV3d *back = &creature->back_axis;
-                /* nudge: the original loads and negates the back axis as x, z, y */
-                register float bx asm("$f0");
-                register float bz asm("$f1");
-                register float by asm("$f2");
-                asm volatile("" : "=f"(bx) : "0"(back->x));
-                asm volatile("" : "=f"(bz) : "0"(back->z));
-                asm volatile("" : "=f"(by) : "0"(back->y));
+                float bx;
+                float bz;
+                float by;
+                bx = back->x;
+                bz = back->z;
+                by = back->y;
                 end.x = -bx;
                 end.z = -bz;
                 end.y = -by;
@@ -192,33 +169,25 @@ int creature_chase_check(Creature *creature)
                 end.z = v.z;
                 if (collision_line_hits_world(world_sections[WORLD_BASE].world, &from, &end))
                     goto sight;
-                asm volatile("" : "=f"(sx) : "0"(d.x));
+                sx = d.x;
                 scale = -0.1f;
                 flagbit = 0x800000u;
             } else {
-                asm volatile("" : "=f"(sx) : "0"(d.x));
-                asm volatile("" : "=r"(flagbit) : "0"(0x800000u));
+                sx = d.x;
+                flagbit = 0x800000u;
                 scale = 0.1f;
             }
-            /* nudge: the original loads the other two axes after the two arms join */
-            asm volatile("" ::: "memory");
-            asm volatile("" : "=r"(vb) : "0"((RwV3d *)((char *)self + 240)));
-            asm volatile("" : "=f"(sy) : "0"(d.y));
-            asm volatile("" : "=f"(sz) : "0"(d.z));
+            vb = (RwV3d *)((char *)self + 240);
+            sy = d.y;
+            sz = d.z;
             sx = sx * scale;
-            asm volatile("" : "=f"(sx) : "0"(sx));
             sy = sy * scale;
-            asm volatile("" : "=f"(sy) : "0"(sy));
-            asm volatile("" : "=r"(curflags) : "0"(creature->flags2));
+            curflags = creature->flags2;
             sz = sz * scale;
-            asm volatile("" : "=f"(sz) : "0"(sz));
             orflags = curflags | flagbit;
             self->velocity.x = v.x = sx;
-            asm volatile("" ::: "memory");
             v.z = sz;
-            asm volatile("" ::: "memory");
             v.y = sy;
-            asm volatile("" ::: "memory");
             vb->y = sy;
             creature->flags2 = orflags;
             vb->z = v.z;
@@ -250,13 +219,10 @@ sight:
     {
         int chasing = flags < 0;
         if (chasing) {
-            /* nudge: keeps the second flags test out of the bgez delay slot */
-            asm volatile("" ::: "memory");
             chasing = (flags & 0x1f) != 0;
         }
         if (!chasing) {
             actor_start_idle(self);
-            /* nudge: the original builds 13 in v0 inside this arm too */
             state = CREATURE_STATE_IDLE;
             creature->target = 0;
         } else {
@@ -271,12 +237,6 @@ sight:
                 int r = actor_follow_route_to_actor(self, target);
                 if (r)
                     return 0;
-                /* nudge: no instruction. The call's result in v0 is live where the
-                 * fall-through block starts, so the delay-slot filler takes the
-                 * shared return 0 from the branch target with an annulled slot
-                 * (bnel), as the original has; without the asm it comes out as a
-                 * plain bne. */
-                asm volatile("" : : "r"(r));
             }
             D(unsigned int, 0xd0) = 0;
             state = CREATURE_STATE_IDLE;
