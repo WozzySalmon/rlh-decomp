@@ -1,6 +1,7 @@
-/* frontend_draw 0x16fef0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the two
- * screen_top/boss_bar_actor reads are gp-relative OWN globals pinned to v1, and screen_tint_draw is called with no
- * argument).
+/* frontend_draw 0x16fef0: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 66 words, original 66; the
+ * table address and the scaled index swap v0 and v1; 2026-11-20: was a forced match, its two register pins dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: the two screen_top/boss_bar_actor reads are gp-
+ * relative OWN globals pinned to v1, and screen_tint_draw is called with no argument.
  * The front end's draw after the HUD: in sub-mode 5 the "insert movie here" placeholder, a debug string
  * formatted into a stack buffer and never shown, the checkpoint notice, the held tint and the fading tint, then the top screen's
  * own draw with dithering off, and the boss bar when one is set (verified from the disassembly). */
@@ -18,8 +19,8 @@ void frontend_draw(void)
 {
     char buffer[256];
     ScreenEntry *entry;
-    register int top asm("$3");   /* nudge: the original reads these globals into v1 (no call between the load and its use) */
-    register Actor *boss asm("$3");   /* nudge: same */
+    int top;
+    Actor *boss;
 
     if (game_sub_mode == 5)
         text_draw_menu_string(insert_movie_text, 10, 350, 0);
