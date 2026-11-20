@@ -1,5 +1,8 @@
-/* actor_build_model_instance 0x191180: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * matrix copy's second word goes with no named temporary (the permuter)).
+/* actor_build_model_instance 0x191180: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 84 words,
+ * original 84; the copy's address and the second copy temporary sit in other registers (ours t0 and v0, the
+ * original t1 and v1), and the clump pointer in v1 where the original has t0; 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the matrix copy's second word
+ * goes with no named temporary (the permuter).
  * Like actor_change_model, but from a clump instead of a model group (verified from the disassembly): gives the
  * actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0), frees the old instance, and
  * with a clump makes the instance (model_instance_bounds, which also measures into actor +0x110), clears
@@ -48,7 +51,7 @@ void actor_build_model_instance(Actor *actor, void *clump)
      * The $3 pin is a compiler nudge: nothing else gave the original's $2/$3 pattern. */
     {
         long a;
-        register long b asm("$3");   /* nudge: the original's second copy temporary */
+        long b;
 
         a = src->w[0]; matrix.w[0] = a;
         matrix.w[1] = src->w[1];   /* copied direct: through a it is scheduled after the call's argument */
