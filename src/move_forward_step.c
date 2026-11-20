@@ -1,7 +1,11 @@
-/* move_forward_step 0x198748: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the two frame
- * vectors come from inlined helpers taking their addresses (delta declared first, so dir is at sp+16), the facing
- * axis's x is read in both arms of the attach test with one merged store, a memory barrier keeps the three field
- * copies ahead of the three products, and the velocity helper takes &actor->velocity so its base is built once).
+/* move_forward_step 0x198748: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 42 words, original 45;
+ * the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and
+ * the scheduler starts the products before the y and z copies are done, where the original copies all three first
+ * (3 words shorter); 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the two frame vectors come from inlined helpers taking their addresses
+ * (delta declared first, so dir is at sp+16), the facing axis's x is read in both arms of the attach test with one
+ * merged store, a memory barrier keeps the three field copies ahead of the three products, and the velocity helper
+ * takes &actor->velocity so its base is built once.
  * Adds step x the actor's facing axis (the path point's, when attached) to its
  * per-update velocity (+0xf0).
  * Matching: `dir` and `delta` live in the frame (dir at sp+16, delta at sp+0) because their addresses are taken by
@@ -32,7 +36,7 @@ void move_forward_step(Actor *actor, float step)
     RwV3d *axis;
     RwV3d delta;
     RwV3d dir;
-    register float fx asm("$f1");   /* nudge: keeps both arms' axis->x load in $f1 as the original's is */
+    float fx;
 
     if (actor->attach) {
         axis = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
@@ -44,7 +48,6 @@ void move_forward_step(Actor *actor, float step)
     dir.x = fx;
     dir.y = axis->y;
     dir.z = axis->z;
-    asm volatile("" ::: "memory");  /* nudge: the three field copies stay before the three products */
     vec_scale(&delta, &dir, step);
     vec_add(&actor->velocity, &delta);
 }
