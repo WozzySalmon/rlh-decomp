@@ -1,6 +1,9 @@
-/* bfg_fire_dart 0x106b50: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since one pointer local
- * holds the forward vector and then the unit vector, and an empty asm (a compiler nudge, no instruction) keeps the
- * up vector's setup after the forward vector's y and z copies).
+/* bfg_fire_dart 0x106b50: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 125 words, original 125; the
+ * forward vector's x is in f0 where the original has f1, and the up vector's setup (with its 1.0) comes before the
+ * forward vector's z copy where the original has it after; 2026-11-20: was a forced match, its register pin and
+ * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: one pointer local holds the
+ * forward vector and then the unit vector, and an empty asm (a compiler nudge, no instruction) keeps the up
+ * vector's setup after the forward vector's y and z copies.
  * The forward float is a register variable in $f1 for the reason bfg_fire_shot gives: that is the register the
  * original's allocation puts it in (no instruction is pasted).
  * Fires one dart burst (mode 1) when the charge is at least 1 / darts_per_charge: aims along the forward axis
@@ -54,7 +57,7 @@ void bfg_fire_dart(Actor *actor)
     RwV3d *v;
     Actor *gun;
     float cost;
-    register float x __asm__("$f1");   /* the forward vector's x, in the original's register (verified) */
+    float x;   /* the forward vector's x (the original keeps it in f1) */
 
     if (!(d->charge < 1.0f / (float)d->darts_per_charge)) {
         bfg_bone_position(&pos, actor, 2);
@@ -68,8 +71,6 @@ void bfg_fire_dart(Actor *actor)
         direction.x = x;
         direction.y = v->y;
         direction.z = v->z;
-        /* nudge: keeps the up vector's setup (and its 1.0f) after the forward vector's y and z copies, as the original schedules it */
-        asm volatile("" ::: "memory");
         v = &unit;
         set_vec(&up, 0.0f, 1.0f, 0.0f);
         direction.y = 0.0f;
