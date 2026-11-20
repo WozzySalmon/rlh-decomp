@@ -1,5 +1,8 @@
-/* inv_info_draw 0x178820: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the filled chip
- * count is a plain local that the original keeps in s3 by allocation, not a pinned one (decomp-permuter)).
+/* inv_info_draw 0x178820: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 413 words, original 413; the
+ * merged chip index is kept in another register, which swaps s2 and s3 in the rest of the function; 2026-11-20:
+ * was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * filled chip count is a plain local that the original keeps in s3 by allocation, not a pinned one (decomp-
+ * permuter).
  * The inventory pages' information panel. It places
  * the menu's model matrix (a 0.2 scale of a quarter turn about x and y), then
  * for the weapon page shows the weapon's upgrade rows, Damage, Clip and Burst:
@@ -50,7 +53,7 @@ void inv_info_draw(void)
     int count;
     int i;
     int filled;                  /* the chips filled up to the weapon's own value: s3 in the original */
-    register int j asm("$2");         /* nudge: the original keeps the merged chip index in v0 */
+    int j;
 
     font_current = 0;
     matrix_identity(&matrix);
