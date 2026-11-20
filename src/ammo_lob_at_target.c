@@ -1,6 +1,11 @@
-/* ammo_lob_at_target 0x14e830: byte for byte the original's (match_check.py: MATCH, 2026-11-17, moving the delta.z
- * store after the vec.z store keeps the $f3 register live past that store, so the vec.y and vec.z stores come out
- * in the original order).
+/* ammo_lob_at_target 0x14e830: UNCHECKED (match_check.py: NO MATCH, 165 words differ, ours 191 words, original
+ * 192; the facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and without
+ * the other four float pins and the index pin the aim maths takes other registers; the volatile casts, which went
+ * too, held some loads and stores in the original's order; 2026-11-20: was a forced match, its seven register
+ * pins, two empty asms and six volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes:
+ * moving the delta.z store after the vec.z store keeps the $f3 register live past that store, so the vec.y and
+ * vec.z stores come out in the original order.
  * Sets the velocity of a lobbed shot (flag 1) so it lands on `target`.
  * The target answers message 0x7e with its aim point. With a target level with the shot (within 1)
  * a flag 8 shot flies at 45 degrees, its speed cut to sqrt(distance x 9.8) when that is lower;
@@ -38,21 +43,21 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     RwV3d vec __attribute__((aligned(16)));
     RwV3d *forward, *p;
     float height, dist, inv, angle, speed, ratio, reach, dy, grav;
-    register int idx asm("$2");
-    register float pc asm("$f1"); /* nudge: p->x and p->z in $f1 as the original */
+    int idx;
+    float pc;
     float ax;
-    register float ay asm("$f4"); /* nudge: aim.y in $f4 as the original */
+    float ay;
     float dx;
-    register float dz asm("$f3"); /* nudge: keep delta.z in $f3 as the original */
+    float dz;
 
     if (actor->attach) {
-        register float fx asm("$f1"); /* nudge: x in $f1 as the original */
+        float fx;
 
         forward = &path_point_position(actor->attach)->at;
         fx = forward->x;
         dir.x = fx;
     } else {
-        register float fx asm("$f1"); /* nudge: x in $f1 as the original */
+        float fx;
 
         forward = &actor->forward;
         fx = forward->x;
@@ -60,7 +65,6 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     }
     dir.y = forward->y;
     dir.z = forward->z;
-    asm volatile("" : "=r"(forward));
     actor_send_message(target, actor, 0x7e, (int)&aim, 0);
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     pc = p->x; pos.x = pc; pos.y = p->y;
@@ -73,14 +77,13 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     height = pos.y - ay;
     dz = aim.z - pc;
     aim.y = pos.y; /* the original stores this dead value */
-    /* nudge: the later delta.z store keeps $f3 live past vec.z, so the two stores issue in the original order */
     vec.y = dy; vec.z = dz; delta.z = dz; delta.x = dx; delta.y = dy;
 
     {
         float *pa;
 
         pa = (float *)&vec;
-        *(volatile float *)pa = delta.x;
+        *(float *)pa = delta.x;
         pa[1] = dy; pa[2] = delta.z;
         dist = vu0_aligned_length(pa);
     }
@@ -88,21 +91,20 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     {
         float dx0;
         float dz0;
-        register float dy0 asm("$f5"); /* nudge: delta.y in $f5 */
+        float dy0;
         float vz, vx, vy;
 
         dx0 = delta.x;
         dz0 = delta.z;
-        asm("" : "=f"(dz0) : "0"(dz0), "f"(dx0)); /* nudge: x load before z */
         dy0 = delta.y;
         vz = inv * dz0;
         vx = inv * dx0;
         vy = inv * dy0;
-        *(volatile float *)&dir.z = vz;
-        *(volatile float *)&dir.x = vx;
-        *(volatile float *)&dir.y = vy;
-        *(volatile float *)&vec.x = vx;
-        *(volatile float *)&vec.y = vy;
+        *(float *)&dir.z = vz;
+        *(float *)&dir.x = vx;
+        *(float *)&dir.y = vy;
+        *(float *)&vec.x = vx;
+        *(float *)&vec.y = vy;
         vec.z = vz;
     }
 
