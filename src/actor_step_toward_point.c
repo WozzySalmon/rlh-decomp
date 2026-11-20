@@ -1,8 +1,10 @@
-/* actor_step_toward_point 0x198b50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * direction is read back out of the block and scaled into the velocity in one inlined helper, whose x product is
- * held in a local and stored back into the block only after the z product (so it stays in $f0 across the other two
- * multiplies and the z product takes $f3 as the original's) and whose velocity z is read back out of the block's
- * slot).
+/* actor_step_toward_point 0x198b50: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 63 words, original
+ * 64; the step vector's stack copy and its three stores to the actor are in another order and other slots;
+ * 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the direction is read back out of the block and scaled into the velocity in one inlined helper, whose x
+ * product is held in a local and stored back into the block only after the z product (so it stays in $f0 across
+ * the other two multiplies and the z product takes $f3 as the original's) and whose velocity z is read back out of
+ * the block's slot.
  * Sets the actor's per-update movement (velocity, +0xf0) to speed along the unit
  * direction from the actor (or its attachment's position) to the point (verified shape; role inferred). The direction
  * block is the same one actor_turn_toward_point has: the 16-byte block is filled and read back through a pointer the
@@ -51,7 +53,7 @@ static __inline__ void step_toward(RwV3d *dir, RwV3d *to, RwV3d *pos, float spee
     float *pa;
     float dx, dy, dz;
 
-    __asm__("" : "=r"(pa) : "0"(t));
+    pa = t;
     dx = to->x - pos->x; dy = to->y - pos->y; dz = to->z - pos->z;
     dir->z = dz;
     dir->x = dx;
