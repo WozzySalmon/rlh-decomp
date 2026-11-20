@@ -1,5 +1,6 @@
 /* ingame_menu_text_init 0x16b700: UNCHECKED (match_check.py: NO MATCH, 239 words differ, ours 264 words, original
- * 264; store order of the 146-store block and the registers building the table bases still differ).
+ * 264; store order of the 146-store block and the registers building the table bases still differ; 2026-11-20: its
+ * register pin dropped by the owner's rule of 2026-11-19 (239 words off with them)).
  * Fills the in-game menu pages' label lists (12-byte records: a string, then the pen's x and y as words) for the
  * quick slots (0x2ef040), the tab bar (0x2ef118) and the pages from the automap's (0x2ef1f0) on: automap, combine,
  * items, weapons, goals, journal, 18 records each, every list ended by a record with no text (verified: the stores
@@ -23,7 +24,7 @@ static __inline__ TextInit *automap_texts(void) { register TextInit *p = (TextIn
 
 void ingame_menu_text_init(MenuView *view)
 {
-    register int sr asm("$3") = (int)strings_res;
+    int sr = (int)strings_res;
     B(3).x = 40;
     A(60).text = sr + 27817;
     A(92).x = 85;
