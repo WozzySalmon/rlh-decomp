@@ -1,6 +1,8 @@
-/* door_register_portal 0x1e9b98: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a $5 clobber
- * keeps the count in a1, and a tied asm on the constant pinned to v1 puts the trigger load and count increment in
- * the original order).
+/* door_register_portal 0x1e9b98: UNCHECKED (match_check.py: NO MATCH, 47 words differ, ours 63 words, original 63;
+ * the door, the section, the index, the entry and the 1 sit in other registers, and the key, trigger and section
+ * loads are scheduled in another order; 2026-11-20: was a forced match, its five register pins and five empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: a $5 clobber keeps the count in a1, and a
+ * tied asm on the constant pinned to v1 puts the trigger load and count increment in the original order.
  * Registers a door's portal: finds the table entry with the same key and the same two sections (in either order) and,
  * when there is one, adds the door to the list of the slot after the last entry (verified from the code: it uses that
  * slot, not the match; probably a bug in the original); otherwise fills that new slot from the door's data block and
@@ -19,17 +21,17 @@ OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (
 
 void door_register_portal(Actor *door)
 {
-    register Actor *d asm("$14") = door;    /* nudge: the original copies the door to t6 and never reads a0 */
+    Actor *d = door;
     DoorPortalData *data = (DoorPortalData *)(ACTOR_DATA(d));
     DoorPortal *slot;
     int key;
-    register int a asm("$10");              /* nudge: the original keeps the door data's section_a in t2 */
-    register int i asm("$8");               /* nudge: the original keeps the loop index in t0 */
+    int a;
+    int i;
 
-    register int entry_a asm("$6");
+    int entry_a;
     int tr;
     int sb;
-    register int one asm("$3");    /* nudge: the original keeps the constant 1 in v1 */
+    int one;
     int aa;
     int ab;
 
@@ -37,8 +39,6 @@ void door_register_portal(Actor *door)
     i = 0;
     if (door_portal_count > 0) {
         key = data->key;
-        asm("" : : "r"(data));   /* nudge */
-        asm volatile("" ::: "$9");
         a = data->section_a;
     next:
         if (door_portals[i].key == key
@@ -53,14 +53,11 @@ void door_register_portal(Actor *door)
         slot->section_a = a;
     } else {
         key = data->key;
-        asm("" : : "r"(key));   /* nudge: keep the key load before the section_a load */
         a = data->section_a;
         slot->section_a = a;
     }
     one = 1;
-    asm volatile("" ::: "$5");    /* nudge: keep the count pseudo in a1 after the store moves to the tail */
     tr = data->trigger;
-    asm("" : "=r"(one) : "0"(one), "r"(tr));    /* nudge: put the trigger load first and the increment before the section_b load */
     sb = data->section_b;
     slot->door_count = one;
     *(void **)&slot->key = (void *)key;      /* nudge: as above */
