@@ -1,6 +1,10 @@
-/* npc_state_shoot 0x1343c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the row copy in a3,
- * the repeated scratch store and the pre-block vector stores were the last three differences; the prototype must
- * be void).
+/* npc_state_shoot 0x1343c8: UNCHECKED (match_check.py: NO MATCH, 242 words differ, ours 278 words, original 287;
+ * the block is reached through other registers where the original uses v0, and the floats and stack slots after it
+ * move (the pattern of npc_distance_at_least); the row's copy is not kept in a3, and the repeated scratch store
+ * goes with its volatile cast; 2026-11-20: was a forced match, its two register pins, empty asm and a volatile
+ * cast dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the row copy in a3, the repeated scratch store and the
+ * pre-block vector stores were the last three differences; the prototype must be void.
  * An armed character's shooting state. Turns to
  * its target (dropping it, back to NPC_STATE_IDLE, when it is gone or hidden). Once turned: if the gun is
  * out of rounds (or its magazine used up) or the shot is not ready it plays the armed clip and goes to
@@ -17,7 +21,7 @@
 static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
 {
     float t[4] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the block through v0 */
+    float *pa;
 
     float x, y, z;
 
@@ -26,7 +30,7 @@ static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
     t[0] = x;
     t[1] = y;
     v->x = x;
-    *(volatile float *)&t[0] = x;   /* nudge: a separate alias set keeps the original's repeated scratch store */
+    *(float *)&t[0] = x;   /* the original stores the scratch word again here */
     t[2] = z;
     v->z = z; v->y = y;
     pa[1] = y;
@@ -56,7 +60,7 @@ void npc_state_shoot(Actor *actor)
     RwV3d d;
     char *wd;
     NpcShootRow *row;
-    register NpcShootRow *shot asm("$7");   /* nudge: the original keeps row's copy in a3 */
+    NpcShootRow *shot;
     RwV3d *point;
     unsigned int frame, first, second;
     int ready, turned;
@@ -90,7 +94,6 @@ void npc_state_shoot(Actor *actor)
     }
     if (ready) {
         if (!shot) {
-            asm volatile("" ::: "$7");   /* nudge: do not reuse the row copy as zero */
             npc->target = 0;
             npc->state = 4;
             return;
