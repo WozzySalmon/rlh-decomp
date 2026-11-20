@@ -1,6 +1,8 @@
-/* creature_muzzle_position 0x1195e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the a3
- * copy of the type is a statement of its own right after the load, not an assignment inside the 31 test, so GCC
- * schedules it into the 55 test's delay slot).
+/* creature_muzzle_position 0x1195e8: UNCHECKED (match_check.py: NO MATCH, 93 words differ, ours 106 words,
+ * original 107; the type's second copy is not made (the original keeps it in a3 as well as a2), which moves every
+ * word after it by one; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the a3 copy of the type is a statement of its own right after the load,
+ * not an assignment inside the 31 test, so GCC schedules it into the 55 test's delay slot.
  * Writes the creature's muzzle world position to `out`. Types 31, and 28 with model 92, ask their held weapon
  * (message 126) unless `alt`; otherwise a model frame by the type gives it: bone 2 for 55 and 56, 3000 then 1001
  * for 26, 1020 or 1074 for 34, 3001 or 3002 by `alt` for the rest. With no frame it falls back to the attachment's
@@ -14,7 +16,7 @@
 
 int creature_muzzle_position(Creature *creature, int alt, RwV3d *out)
 {
-    register int t asm("$7");   /* the type's second copy, in the register the original keeps it in */
+    int t;   /* the type's second copy, in the register the original keeps it in */
     int type;
     void *frame;
     RwV3d *p;
