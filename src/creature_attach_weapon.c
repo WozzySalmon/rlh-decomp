@@ -1,6 +1,9 @@
-/* creature_attach_weapon 0x11d310: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since empty
- * tied asm raised the hand, 1.0 and a0 producers, the non-volatile tied fp2 copy put a2 after a3, and volatile
- * frame copies with memory-input ties set the negations among the copies).
+/* creature_attach_weapon 0x11d310: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 189 words, original
+ * 189; without the pins and the ordering asms the matrix floats, the frame pointers and the 1.0 take other
+ * registers and come in another order (first at +0xd0), as in boss_bfg_attach_part; 2026-11-20: was a forced
+ * match, its 13 register pins and ten empty asms dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: empty tied asm raised the hand, 1.0 and a0 producers, the non-volatile tied fp2 copy put a2 after a3, and
+ * volatile frame copies with memory-input ties set the negations among the copies.
  * holds `weapon` in the creature's hand (attach mode `mode` is the joint) (inferred: roles; verified: the
  * arithmetic). With a weapon: asks creature_weapon_offset for its offset and rotation, builds its matrix from the
  * rotation turned by the inverse of the hand frame of its model (held_frames: the 3x3 transposed, with the
@@ -36,7 +39,7 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
         Row4 sum, part, scaled_x, scaled_y, scaled_z;   /* the dot products' terms, kept in the frame (16 bytes a row) */
         RwMatrix *h;
         RwMatrix *fp;
-        register RwMatrix *fa asm("$4");
+        RwMatrix *fa;
         RwMatrix *fb;
         RwMatrix *fc;
         RwMatrix *fp2;
@@ -49,23 +52,17 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
         matrix_turn_z(&turned, &turned, (int)(rotation.z * 2048.0f / 360.0f));
         base = held_frames;
         hand = &base[weapon->anim->group];
-        asm("" : "=&r"(hand) : "0"(hand));   /* nudge: raise hand */
         h = &hand->matrix;
         one = 1.0f;
-        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
-        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
-        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
         fp = &frame;
         fa = &turned;
-        asm("" : "=&r"(fa) : "0"(fa), "r"(fp));   /* nudge: raise fa */
         fb = fa;
-        asm("" : "=r"(fp2) : "0"(fp));   /* nudge: a2 is a copy of a3 */
+        fp2 = fp;
         fc = fp2;
-        asm volatile("" : : "r"(fa), "r"(fb), "r"(fc));   /* nudge: argument registers */
         {
-        register float r00 asm("$f12"), r01 asm("$f13"), r02 asm("$f14");
-        register float r10 asm("$f9"), r11 asm("$f10"), r12 asm("$f11");
-        register float r20 asm("$f6"), r21 asm("$f7"), r22 asm("$f8");
+        float r00, r01, r02;
+        float r10, r11, r12;
+        float r20, r21, r22;
         r00 = h->right.x; r01 = h->up.x; r02 = h->at.x;
         inverse.right.x = r00; inverse.right.y = r01; inverse.right.z = r02;
         r10 = h->right.y; r11 = h->up.y; r12 = h->at.y;
@@ -74,9 +71,9 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
         inverse.at.x = r20; inverse.at.y = r21; inverse.at.z = r22;
         {
          float ax, az;
-         register float bx asm("$f4"), bz;
-         register float cx, cz asm("$f15");
-         register float pos, pos2 asm("$f0");   /* nudge: the original reuses the position register for each group's y product */
+         float bx, bz;
+         float cx, cz;
+         float pos, pos2;
          pos = h->pos.x;
          az = pos * r02; ax = pos * r00; pos = pos * r01;
          scaled_x.z = az; scaled_x.x = ax; scaled_x.y = pos;
@@ -93,12 +90,10 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
          pos = pos + pos2;
          az = az + cz;
          bz = -ax;
-         asm volatile("");   /* nudge: the copy below follows this negation */
          *(volatile float *)&frame.right.x = r00;
          bx = -az;
          *(volatile float *)&frame.right.y = r01;
          pos2 = -pos;
-         asm("" : "=&f"(pos2) : "0"(pos2), "m"(frame.right.y));   /* nudge: this negation follows the copy above */
          *(volatile float *)&frame.right.z = r02;
          *(volatile float *)&frame.up.x = r10; *(volatile float *)&frame.up.y = r11; *(volatile float *)&frame.up.z = r12;
          *(volatile float *)&frame.at.x = r20; *(volatile float *)&frame.at.y = r21; *(volatile float *)&frame.at.z = r22;
@@ -109,7 +104,6 @@ void creature_attach_weapon(Creature *creature, Actor *weapon, int mode)
         }
         }
         frame.flags = 0; frame.pad1 = 0; frame.pad2 = 0;
-        asm volatile("");   /* nudge: the 1.0 store belongs in the call's delay slot */
         *(float *)&fp->pad3 = one;
         matrix_multiply(fa, fb, fc);
         v3_copy(&weapon->right, &turned.right);
