@@ -1,8 +1,7 @@
-/* boss57_slam_shake 0x108138: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 105 words, original 109;
- * the first actor's position pointer is read through other registers where the original reaches it through v0, and
- * the floats and stack slots after it move (the pattern of npc_distance_at_least); the root and the squared
- * distance take other float registers; 2026-11-20: was a forced match, its three register pins dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the distance's operands go into one aligned float[8]
+/* boss57_slam_shake 0x108138: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 109 words, original 109;
+ * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
+ * the VU0 asm leaves $2 off its clobbers (was 99 words off)).
+ * The forced match's notes: the distance's operands go into one aligned float[8]
  * through a pinned pointer, a/b and the eye/delta share frame slots through block scopes (the hit record sits in
  * a's slot), and the root and the squared x distance are pinned to the original's float registers.
  * Boss 0x57's ground slam at `slam`. If
@@ -16,15 +15,17 @@
 #include "sound.h"
 #include "creature_update.h"
 
-/* The VU0 distance as scriptent_update_common.c inlines it (verified: the words are the original's there): one
- * 16-byte-aligned float[8], the operands copied in through a pinned pointer. */
+/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
+ * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
+ * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
+ * slots, as in the original. */
 static __inline__ float slam_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -38,7 +39,7 @@ static __inline__ float slam_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
