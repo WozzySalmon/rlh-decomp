@@ -1,8 +1,9 @@
-/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 344 words, original
+/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 74 words differ, ours 342 words, original
  * 344; seven words in the actuator setup before the byte loop (the 1 and the base add come out swapped, the
  * address sum is associated base first, the 255/1 constants in other slots) and four where both actuator retry
  * tests put the compare in v0 not a0; nudges: a fence and a keep-alive asm on the case-7 id copy, an input-only
- * asm on flag so the act_align high half takes s3).
+ * asm on flag so the act_align high half takes s3; 2026-11-20: its four register pins and four empty asms dropped
+ * by the owner's rule of 2026-11-19 (11 words off with them)).
  * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term id (`id`) and the second argument, logs
  * which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON,
  * 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog mode (scePadSetMainMode,
@@ -14,10 +15,10 @@
 
 void pad_handle_state_change(int port, int i, int f)
 {
-    register int flag asm("$21");   /* pins: the original keeps the third argument in s5 (nothing else gave it) */
-    register int id asm("$17");     /* and the id in s1 */
+    int flag;   /* pins: the original keeps the third argument in s5 (nothing else gave it) */
+    int id;     /* and the id in s1 */
     PadPort *p;
-    register int errors asm("$17");   /* and the retry count in s1 too: the id is dead before the first loop */
+    int errors;   /* and the retry count in s1 too: the id is dead before the first loop */
     int ok;
     PadPort *q;
     PadPort *r;
@@ -96,11 +97,11 @@ void pad_handle_state_change(int port, int i, int f)
             }
         } else {
             fourteen = 14;
-            { int cid = id; asm volatile("" ::: "memory"); /* nudge: id read first */
+            { int cid = id;
               p->connection[2] = fourteen;
               p->connection[3] = cid;
               msg = "CTRL%d: CAN'T SWITCH MODES\n";
-              asm volatile("" : : "r"(cid)); /* nudge: keep the id copy live past its store */ }
+ }
             msg = "CTRL%d: CAN'T SWITCH MODES\n";
             debug_printf(msg, port);
             debug_printf("CTRL%d: ANALOG TYPE 2 CONTROLLER\n", port);
@@ -153,7 +154,7 @@ void pad_handle_state_change(int port, int i, int f)
     p = &pad_ports[port];
     if (p->phase == 2) {
         int i;
-        register int always asm("$4");
+        int always;
         unsigned char *base;
         if (!scePadInfoAct(port, 0, -1, 0)) goto act_no_actuators;
         debug_printf("CTRL%d: ACTUATOR(S) FOUND {ASSUMING 2}\n", port);
@@ -162,7 +163,6 @@ void pad_handle_state_change(int port, int i, int f)
         always = 1;
         p->act_align[0] = 0;
         base = (unsigned char *)pad_ports[0].act_align;
-        asm("" : "=r"(base) : "0"(base)); /* nudge: keep the global part of the address */
         for (i = 3; i >= 0; i--)
             base[port * sizeof(PadPort) + 2 + 3 - i] = 255;
         if (!always) goto act_align_fail_print;
@@ -178,7 +178,6 @@ void pad_handle_state_change(int port, int i, int f)
                 errors++;
         } while (!result && errors < 100);
         }
-        asm volatile("" : : "r"(flag)); /* nudge: keep s5 busy so the act_align hi takes s3 */
 act_failed:
         if (errors >= 100)
 act_align_fail_print:
