@@ -1,5 +1,7 @@
-/* scope_offset_gauge 0x170cd0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the 255
- * is pinned to a3).
+/* scope_offset_gauge 0x170cd0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 95 words, original 95;
+ * the colour pointer, the 255 and the target pointer sit in other registers (ours a2, a1 and a3; the original a1,
+ * a3 and a2); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
+ * forced match's notes: the 255 is pinned to a3.
  * lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model is filed
  * (scope_bearing_geometry), for an aiming offset of -1 to 1. Each segment's colour bytes are those of segment 0's material (as the original
  * reads them: the colour pointer is taken once, before the loop) and its alpha is: 32 when the offset is beyond +-1; when its
@@ -23,7 +25,7 @@ void scope_offset_gauge(float offset)
         float reach = six - scaled;
         int reach_index = (int)reach;
         unsigned char *base;
-        register unsigned char full asm("$7");
+        unsigned char full;
 
         first = scope_bearing_materials[0];
         base = (unsigned char *)&((RpMaterial *)first)->color;
