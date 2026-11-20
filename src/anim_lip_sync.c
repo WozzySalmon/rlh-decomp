@@ -1,7 +1,9 @@
-/* anim_lip_sync 0x19d4f0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the step and its
- * next value go through named copies, so both inlined level extractions take their argument in a fresh register;
- * the nibble is a variable masked in the original's two shapes; and the high-nibble shift, the odd-step average
- * and the angle masks go through a temp in v0).
+/* anim_lip_sync 0x19d4f0: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 193 words, original 193;
+ * level is kept in another register than s2, and with it a1 to a3 move up by one in the clip-table walk;
+ * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the step and its next value go through named copies, so both inlined level extractions take their
+ * argument in a fresh register; the nibble is a variable masked in the original's two shapes; and the high-nibble
+ * shift, the odd-step average and the angle masks go through a temp in v0.
  * Moves the speaking model's jaw for one update from the line's lip levels: takes the 4-bit level of the current
  * step (odd steps average with the next), starts the voice on the first step, then turns the jaw node by level /
  * 15 x 20 degrees x scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004
@@ -29,7 +31,7 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
     unsigned int step, cur;
     unsigned int hi;
     unsigned int nib;
-    register unsigned int level asm("$18"); /* nudge: the original keeps level in s2 */
+    unsigned int level;
     void *hier;
     HierarchyRecord *rec;
     float angle;
