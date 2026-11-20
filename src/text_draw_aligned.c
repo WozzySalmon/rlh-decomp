@@ -1,7 +1,9 @@
-/* text_draw_aligned 0x1b1d60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the pen is
- * read once at the loop's entry and carried in s0, the loop's test reads text_pen_x again into its own local so
- * its sign extension takes v0, and an empty memory asm before the loop keeps the switch arms' stored pen out of
- * that first read).
+/* text_draw_aligned 0x1b1d60: UNCHECKED (match_check.py: NO MATCH, 94 words differ, ours 121 words, original 115;
+ * without them the registers and the order of the loads and stores differ from +0x4c on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its empty asm dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the pen is read once at the loop's entry and carried in
+ * s0, the loop's test reads text_pen_x again into its own local so its sign extension takes v0, and an empty
+ * memory asm before the loop keeps the switch arms' stored pen out of that first read.
  *
  * Draws one line of text: the advance per character is the font's line height - 5; the pen x is first moved by the mode (0 as it is, 1 ending at the
  * pen, 2 centred on it, 3 at the clip's left, 4 centred in the clip, 5 ending at the clip's right); then each character is drawn with
@@ -52,7 +54,6 @@ void text_draw_aligned(char *text, void *raster, int mode)
         text_pen_x = text_clip_right - width;
         break;
     }
-    asm volatile("" ::: "memory");   /* nudge: keeps the switch arms' stored pen out of the loop's first pen read (see above) */
     pen = text_pen_x;
     while (*text && (tested = text_pen_x) < text_clip_right) {
         if (raster)
