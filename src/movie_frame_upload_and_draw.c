@@ -1,6 +1,7 @@
-/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 292 words,
+/* movie_frame_upload_and_draw 0x1572f8: UNCHECKED (match_check.py: NO MATCH, 242 words differ, ours 287 words,
  * original 292; the inner loop's preheader still issues the dead store's sd before the original's sll (x*16), and
- * the dead movie_mode test is bnel in the original where ours is beq).
+ * the dead movie_mode test is bnel in the original where ours is beq; 2026-11-20: its five register pins, five
+ * empty asms and a volatile local dropped by the owner's rule of 2026-11-19 (3 words off with them)).
  * builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
@@ -20,19 +21,19 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     SceDmaPack pack;
     unsigned long tag_a[2] = {0x1000000000000000UL, 0xe};   /* a GIF tag, NREG 1, A+D: read-only data at 0x3f70d8 */
     unsigned long tag_b[2] = {0x1000000000008000UL, 0xe};   /* the same with EOP: at 0x3f70c8 */
-    volatile unsigned long position;
-    register unsigned char *img asm("$18") = image;   /* nudge: the original keeps the frame pointer in s2; no
+    unsigned long position;
+    unsigned char *img = image;   /* nudge: the original keeps the frame pointer in s2; no
                                                          declaration or statement order got it there */
-    register int wp asm("$19") = width;   /* nudge: the original keeps width in s3 */
-    register int hp asm("$20") = height;   /* nudge: the original keeps height in s4 */
+    int wp = width;
+    int hp = height;
     int blocks_x = wp >> 4;
-    register int blocks_y asm("$23") = hp >> 4;   /* nudge: the original keeps height >> 4 in s7 */
+    int blocks_y = hp >> 4;
     int x;
     int y;
     unsigned int *words;
     int dead;
     int mode;
-    register int w16 asm("$21");   /* nudge: width * 16 belongs in s5, height * 16 in s6 */
+    int w16;
 
     sce_dma_pack_init(&pack, (void *)((packet & 0x0fffffff) | 0x20000000));
     sce_dma_pack_reset(&pack);
@@ -46,8 +47,6 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
             y = 0;
             if (blocks_y <= 0) goto no_inner;
             dead = 0;
-            asm("" : "=r"(dead) : "0"(dead));   /* nudge: keeps the store's zero in a register */
-            asm volatile("" : : "r"(x + 1), "r"(y));   /* nudge: raise x+1 in sched1 while keeping y in s0 */
             position = (unsigned long)dead << 32;
             for (; y < blocks_y; y++) {
                 sce_dma_pack_open_cnt(&pack, 0, 0, 0);
@@ -66,10 +65,8 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
         }
     }
     mode = movie_mode;
-    asm volatile("" ::: "$2");   /* nudge: the original keeps movie_mode's value in v1 */
     if (mode != 0) {
         dead = 2;
-        asm volatile("" : : "r"(dead));   /* nudge: keeps the original's dead conditional assignment */
     }
     rect[0] = 8;
     rect[1] = 8;
@@ -80,7 +77,6 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
     rect[5] = 30976;
     rect[6] = 10240;
     rect[7] = 3584;
-    asm volatile("" ::: "memory");   /* nudge: the original loads screen05_toggle after the rect stores */
     if (screen05_toggle) {
         sce_dma_pack_open_cnt(&pack, 0, 0, 0);
         sce_dma_pack_begin_gif_tag(&pack, *(SceQword *)tag_a);
