@@ -1,5 +1,11 @@
-/* weapon_update 0x145b58: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the original's frame,
- * data-block base and statement/store order, with register pins for the beam block).
+/* weapon_update 0x145b58: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 216 words, original 219;
+ * without the pins the actor and its data block swap s0 and s1, the attachment is not reloaded in its arm, and the
+ * muzzle's three loads come in x, y, z order where the original has z, x, y (3 words shorter); 2026-11-20: was a
+ * forced match, its 13 register pins, two empty asms and four volatile casts dropped by the owner's rule of
+ * 2026-11-19).
+ * The forced
+ * match's notes: the original's frame, data-block base and statement/store order, with register pins for the beam
+ * block.
  * per-update upkeep of a weapon. Counts the wait
  * timers (+0x230, +0x234) and the effect timer (+0x244) down by 1/30 and
  * deletes the effect actor when its time is up. Asks its holder (message
@@ -37,16 +43,14 @@ struct WeaponUpdateLocals {
 
 void weapon_update(Weapon *weapon)
 {
-    /* nudge: the original keeps the actor in s1 and its data block in s0 */
-    register Actor *actor asm("$17") = (Actor *)weapon;
-    register char *d asm("$16") = ACTOR_DATA(actor);
+    Actor *actor = (Actor *)weapon;
+    char *d = ACTOR_DATA(actor);
     struct WeaponUpdateLocals L __attribute__((aligned(16)));
 
     float zero = 0.0f;
     Actor *holder;
     int loop_sound;
 
-    asm volatile("" : "=r"(d) : "0"(d));   /* nudge: materialise d before its first use */
 
     if (zero < WD_F(0xc8))
         WD_F(0xc8) = WD_F(0xc8) - TICK;
@@ -91,19 +95,19 @@ void weapon_update(Weapon *weapon)
                 {
                 RwV3d *f;
                 RwMatrix *frame;
-                register float dir_x asm("$f1");  /* nudge: the direction x value stays in f1 */
-                register float sx asm("$f4"), sy asm("$f5"), sz asm("$f2");  /* nudge: scale in f4/f5/f2 */
-                register float mz asm("$f3"), mx asm("$f0"), my asm("$f1");  /* nudge: muzzle words in f3/f0/f1 */
-                register float rz asm("$f3"), rx asm("$f0"), ry asm("$f1");  /* nudge: the sums stay in those registers */
+                float dir_x;
+                float sx, sy, sz;
+                float mz, mx, my;
+                float rz, rx, ry;
                 int shooter;
                 void *attach = actor->attach;
-                register RwV3d *muzzle asm("$18") = &L.muzzle;  /* nudge: the original reads the muzzle through s2 */
+                RwV3d *muzzle = &L.muzzle;
 
                 if (actor->attach) {
                     frame = (RwMatrix *)path_point_position(actor->attach);
                     f = &frame->at;
                     dir_x = f->x;
-                    attach = *(void * volatile *)&actor->attach;   /* reload: the original reads it in this arm */
+                    attach = *(void **)&actor->attach;   /* reload: the original reads it in this arm */
                 } else {
                     f = &actor->forward;
                     dir_x = f->x;
@@ -111,14 +115,12 @@ void weapon_update(Weapon *weapon)
                 L.forward.x = dir_x;
                 L.forward.y = f->y;
                 L.forward.z = f->z;
-                /* nudge: the tied asm emits no instruction; the original reloads the stored direction. */
-                asm volatile("" : "=m"(L.forward) : "0"(L.forward));
                 sx = L.forward.x; sy = L.forward.y; sz = L.forward.z;
                 L.scaled.x = sx * 60.0f;
                 L.scaled.y = sy * 60.0f;
                 L.scaled.z = sz * 60.0f;
-                /* volatile keeps the three loads in the original's z, x, y order */
-                mz = *(volatile float *)&muzzle->z; mx = *(volatile float *)&muzzle->x; my = *(volatile float *)&muzzle->y;
+                /* the original loads them in the order z, x, y */
+                mz = *(float *)&muzzle->z; mx = *(float *)&muzzle->x; my = *(float *)&muzzle->y;
                 rz = mz + L.scaled.z;
                 rx = mx + L.scaled.x;
                 ry = my + L.scaled.y;
