@@ -1,8 +1,8 @@
-/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 685 words differ, ours 838 words, original 838;
+/* water_grid_create 0x1e32d0: UNCHECKED (match_check.py: NO MATCH, 781 words differ, ours 841 words, original 838;
  * the slot walk multiplies slot by 192 where the original walks a grid pointer, the assignment block makes copies
  * of the grid base where the original builds three corner bases, and the layer and point loops rebuild
  * water_grids[slot] with the constant added the other way round and differ in register choice and instruction
- * order).
+ * order; 2026-11-20: its six register pins dropped by the owner's rule of 2026-11-19 (685 words off with them)).
  * The frame is the original's 336 bytes, with six float saves; the colour and corner temporaries live in v[].
  * Makes a water ripple grid in the first free slot of water_grids (verified: disassembly; names inferred) and returns its 1-based
  * number, 0 when no slot is free, the first corner edge is shorter than 1e-3 or an allocation fails (the grid is freed again).
@@ -34,20 +34,20 @@ int water_grid_create(float amplitude_limit, float coupling, float damping, floa
                       int columns, int rows, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours,
                       float *uv_scales, Actor *owner)
 {
-    register int slot asm("$22");
-    register int cols asm("$20");
+    int slot;
+    int cols;
     int total;
     int nrows;
     short *indices;
     int rows_less_one;
     int result;
-    register int i asm("$18");
+    int i;
     int j;
-    register int k asm("$21");
+    int k;
     int index;
-    register int index_count asm("$19");
+    int index_count;
     short *out;
-    register WaterGrid *g asm("$16");
+    WaterGrid *g;
     RwV3d d1;
     RwV3d d2;
     RwV3d n;
