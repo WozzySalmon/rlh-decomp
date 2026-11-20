@@ -1,6 +1,9 @@
-/* light_phase_intensity 0x1277a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, it is a switch
- * (the compare tree splits at 3) whose case 1 falls through to case 2, and case 3's phase time is pinned to $f0,
- * which keeps its multiply-divide tail apart from case 1's).
+/* light_phase_intensity 0x1277a0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 42 words, original
+ * 44; the phase arm's floats swap f0 and f1, and the arm jumps back where the original falls through to a divide
+ * (the original has two words more); 2026-11-20: was a forced match, its register pin dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: it is a switch (the compare tree splits at 3) whose case 1 falls
+ * through to case 2, and case 3's phase time is pinned to $f0, which keeps its multiply-divide tail apart from
+ * case 1's.
  * The light's intensity part-way through its current phase
  * (2 full; 1 rising over `seconds`; 3 falling; else 0) as the original writes it.
  *
@@ -28,7 +31,7 @@ float light_phase_intensity(Actor *actor, float seconds)
         return d->intensity;
     case 3:
         if (seconds != 0.0f) {
-            register float phase asm("$f0");
+            float phase;
             float gone, level;
 
             phase = d->phase_time;
