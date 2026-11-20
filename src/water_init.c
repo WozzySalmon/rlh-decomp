@@ -1,7 +1,10 @@
-/* water_init 0x1e5260: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the b corner's copy
- * is its own inline helper with the volatile x store before the scratch stores, and the else level arm keeps the
- * element stride in a local with an empty asm after it, which issues the index product and the address's low half
- * before the array's high half and the float one).
+/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 275 words differ, ours 341 words, original 350;
+ * without them the registers and the order of the loads and stores differ from +0x68 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its two register pins and nine
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the b corner's copy is its own
+ * inline helper with the volatile x store before the scratch stores, and the else level arm keeps the element
+ * stride in a local with an empty asm after it, which issues the index product and the address's low half before
+ * the array's high half and the float one.
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -19,12 +22,9 @@ static __inline__ void corner_from_centre(RwV3d *out, RwV3d *corner, RwV3d *cent
     scratch->x = corner->x - centre->x;
     scratch->y = corner->y - centre->y;
     scratch->z = corner->z - centre->z;
-    /* nudge: the volatile x store gives the original's corner store order; the tied asm on the z store gives that
-     * store a dependent without code, so the corner reload lands after the flags store */
     *(volatile float *)&out->x = scratch->x;
     out->y = scratch->y;
     out->z = scratch->z;
-    asm("" : "=m"(out->z) : "0"(out->z));
 }
 
 /* The b corner's copy issues the volatile x store before the scratch stores, as the original does for that copy. */
@@ -36,7 +36,6 @@ static __inline__ void corner_from_centre_b(RwV3d *out, RwV3d *corner, RwV3d *ce
     scratch->z = corner->z - centre->z;
     out->y = scratch->y;
     out->z = scratch->z;
-    asm("" : "=m"(out->z) : "0"(out->z));
 }
 
 void water_init(Actor *actor)
@@ -89,8 +88,6 @@ void water_init(Actor *actor)
             centre.z = pos->z;
             debug_printf("No nodes specified for the water actor at %4.2f, %4.2f, %4.2f.\n", centre.x, centre.y, centre.z);
         } else {
-            /* nudge: an else with no code makes the arm end with a jump, whose delay slot takes the corner-node load */
-            asm("");
         }
         water_corner_points(w->corner_node, &p0, &p1, &p2);
         mode = w->mode;
@@ -118,18 +115,11 @@ void water_init(Actor *actor)
             centre.y = origin.y;
             centre.z = origin.z;
         }
-        /* nudge: the flag bit is left in a register before the fence, so its lui (the block's second word in the
-         * original) is scheduled first; a constant written at the |= is held behind the fence's barrier */
-        asm("" : "=r"(mask) : "0"(0x2000000), "f"(centre.x), "f"(centre.y));
-        /* nudge: hold the base address until the centre loads */
-        asm volatile("" : : "f"(centre.x), "r"(&a), "f"(centre.y));
+        mask = 0x2000000;
         actor->pos.x = centre.x;
         ap->y = centre.y;
-        asm volatile("" ::: "memory");
         actor->flags |= mask;
         ap->z = centre.z;
-        /* nudge: the memory clobber makes GCC reload the corners and the centre from the frame, as the original does */
-        asm volatile("" ::: "memory");
         c.x = p0.x - centre.x;
         c.y = p0.y - centre.y;
         c.z = p0.z - centre.z;
@@ -183,8 +173,8 @@ void water_init(Actor *actor)
         w->rows = 2;
         w->columns = 2;
     }
-    { register int cols asm("$8") = w->columns;
-      register int rows asm("$9") = w->rows;
+    { int cols = w->columns;
+      int rows = w->rows;
       slot = water_grid_create(w->amplitude_limit, w->coupling, w->damping, w->velocity_gain,
                              cylinder, &a, &b, &c, cols, rows, 1,
                              &uv_mode, &word_4, &texture, colour, &uv_scale, actor); }
@@ -197,13 +187,9 @@ void water_init(Actor *actor)
         actor->flags |= 8;
     gi = slot - 1;
     if (w->state == 2) {
-        /* nudge: the index product is issued before the array's high half */
-        asm volatile("" : : "r"(gi), "r"(gi * (int)sizeof(WaterGrid)));
         ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 0.0f;
     } else {
         int strd = (int)sizeof(WaterGrid);
-        /* nudge: the stride is in a register before the empty asm takes a cycle */
-        asm volatile("" : : "r"(gi), "r"(strd));
         ((WaterGrid *)((char *)water_grids + gi * strd))->level = 1.0f;
     }
     w->grid = slot;
