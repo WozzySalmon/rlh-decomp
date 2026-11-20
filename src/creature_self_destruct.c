@@ -1,6 +1,8 @@
-/* creature_self_destruct 0x11cba0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two
- * BlastData words written in actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99
- * goes to a3 and the section to a1 as in the original).
+/* creature_self_destruct 0x11cba0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 295 words, original
+ * 295; the two colour constants (40 and 192) swap v0 and v1; 2026-11-20: was a forced match, its 19 register pins
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the two BlastData words written in
+ * actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99 goes to a3 and the section
+ * to a1 as in the original.
  * The creature blows up. Turns off its gravity and tells its target (message 0x4a); takes the next of 16 fade
  * records (the old user of that slot is let go), sized by its pose's height x 1.5;
  * makes the blast actor (kind 0x19) at its position and matrix; the floor below (10 units) goes into the record; plays sound 243;
@@ -49,20 +51,20 @@ void creature_self_destruct(Creature *creature)
     Creature *old;
     Actor *blast;
     DeadFade *fade;
-    register RwV3d *src asm("$2");   /* nudge: the first source pointer is v0 */
+    RwV3d *src;
     RwV3d *src2;
     Mat8 *m;
-    register float zero __asm__("$f20");   /* nudge: the original holds 0.0 in $f20 throughout */
-    register float one __asm__("$f21");   /* nudge: the original holds 1.0 in $f21 throughout */
-    register float tenth __asm__("$f24");   /* nudge: the original holds 0.1 in $f24 throughout */
+    float zero;
+    float one;
+    float tenth;
     RwV3d *at;
     float height, radius;
     int slot;
     int sec;
     int cnt99;
-    register int cnt255 asm("$3");   /* nudge: original's 255 constant register */
-    register int mid_colour asm("$2");    /* nudge: original's 0x28 byte constant register */
-    register int high_colour asm("$3");   /* nudge: original's 0xc0 byte constant register */
+    int cnt255;
+    int mid_colour;
+    int high_colour;
 
     actor_disable_gravity((Actor *)creature);
     creature->held[4] = 0;
@@ -124,18 +126,18 @@ void creature_self_destruct(Creature *creature)
         ((int (*)(Actor *, int, RwV3d *, int, int, float))effect_start)(
             (Actor *)creature, slot, &F.pos, 0, 0, zero);
     } else {
-        register float px asm("$f9");   /* nudge: original's home for this copy */
-        register float ax asm("$f11");   /* nudge: original's home for this copy */
-        register float py asm("$f0");   /* nudge: original's home for this copy */
-        register float ay asm("$f10");   /* nudge: original's home for this copy */
-        register float az asm("$f8");   /* nudge: original's home for this copy */
-        register float pz asm("$f7");   /* nudge: original's home for this copy */
-        register float bx asm("$f1");   /* nudge: original's home for this copy */
-        register float by asm("$f2");   /* nudge: original's home for this copy */
-        register float bz asm("$f3");   /* nudge: original's home for this copy */
-        register float cx asm("$f4");   /* nudge: original's home for this copy */
-        register float cy asm("$f5");   /* nudge: original's home for this copy */
-        register float cz asm("$f6");   /* nudge: original's home for this copy */
+        float px;
+        float ax;
+        float py;
+        float ay;
+        float az;
+        float pz;
+        float bx;
+        float by;
+        float bz;
+        float cx;
+        float cy;
+        float cz;
         F.floor_at.x = zero; at->y = one; F.floor_at.z = zero;
         F.v1.x = zero; F.v1.y = 0.33333334f; F.v1.z = zero;
         F.v2.x = zero; F.v2.y = tenth; F.v2.z = zero;
