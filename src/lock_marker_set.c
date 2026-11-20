@@ -1,6 +1,9 @@
-/* lock_marker_set 0x1dfbf8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, with the record bases
- * pinned and the signed remainder named, the two constants, the second texture load and the final two stores keep
- * the original order).
+/* lock_marker_set 0x1dfbf8: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 134 words, original 134;
+ * without the two pins the marker and its quad take other registers, and the argument copies move one register up
+ * (t3 and t1 for the original's t2 and t0); 2026-11-20: was a forced match, its two register pins and 20 empty
+ * asms dropped by the owner's rule of 2026-11-19). The forced match's notes: with the record bases pinned and the
+ * signed remainder named, the two constants, the second texture load and the final two stores keep the original
+ * order.
  * Gives `actor` the lock marker (a square of two triangles in one of the first 16 smoke
  * streak slots, textured with bitmap slot 67), or finds the one it has. Does nothing for a null actor, and when
  * the actor has none and `add` is zero. A new marker takes the next slot (the counter runs 0 to 15), its angle
@@ -11,9 +14,9 @@
  * need no pins.
  * `minus_one` and the explicit signed remainder keep the `li -1` before the stride and schedule the texture load
  * after the shift.
- * The two `asm volatile("" ::: "memory")` statements are compiler barriers: without the first, the `li` of
+ * The forced match had two empty memory-barrier asms: without the first, the `li` of
  * the life 30 is hoisted into the middle of the quad header; without the second, the vertex block's schedule
- * shifts (both write no instruction). An empty operand-only asm fixes the order of the quad and marker strides.
+ * shifts (both write no instruction). An empty operand-only asm fixed the order of the quad and marker strides.
  */
 
 #include "bitmap.h"
@@ -25,8 +28,8 @@ OWN(0x4107a8, int lock_marker_next);   /* the next lock marker slot (verified) *
 void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius, float turn)
 {
     int slot;
-    register SmokeStreak *marker asm("$6");
-    register SmokeStreakQuad *quad asm("$5");
+    SmokeStreak *marker;
+    SmokeStreakQuad *quad;
     SmokeStreakVertex *vertex;
     unsigned char *c;
     unsigned char *lastc;
@@ -56,7 +59,6 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
         }
         marker->texture = *slotp;
         lock_marker_next = next;
-        asm volatile("" ::: "memory");
         marker->target = actor;
         marker->angle = 0.0f;
     }
@@ -64,75 +66,57 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
     one = 1.0f;
     marker = &smoke_streaks[slot];
     quad = &smoke_streak_quads[slot];
-    asm volatile("" : : "r"(marker), "r"(quad));
     marker->active = add;
     marker->radius = radius;
     marker->turn = turn;
     marker->quad = quad;
-    asm volatile("" ::: "memory");
     vertex = &quad->vertices[0];
     c = vertex->colour;
-    asm volatile("" : "=r"(c) : "0"(c));
     vertex->colour[0] = colour[2];
     c[1] = colour[1];
     c[2] = colour[0];
     c[3] = colour[3];
     vertex->u = zero;
-    asm volatile("" ::: "memory");
     vertex->v = zero;
     vertex = &quad->vertices[1];
     c = vertex->colour;
-    asm volatile("" : "=r"(c) : "0"(c));
     vertex->colour[0] = colour[2];
     c[1] = colour[1];
     c[2] = colour[0];
     c[3] = colour[3];
     vertex->u = one;
-    asm volatile("" ::: "memory");
     vertex->v = zero;
     vertex = &quad->vertices[2];
-    asm volatile("" ::: "memory");
     c = vertex->colour;
-    asm volatile("" : "=r"(c) : "0"(c));
     vertex->colour[0] = colour[2];
     c[1] = colour[1];
     c[2] = colour[0];
     c[3] = colour[3];
     vertex->u = one;
-    asm volatile("" ::: "memory");
     vertex->v = one;
     vertex = &quad->vertices[3];
-    asm volatile("" ::: "memory");
     c = vertex->colour;
-    asm volatile("" : "=r"(c) : "0"(c));
     vertex->colour[0] = colour[2];
     c[1] = colour[1];
     c[2] = colour[0];
     c[3] = colour[3];
     vertex->u = zero;
-    asm volatile("" ::: "memory");
     vertex->v = zero;
     vertex = &quad->vertices[4];
-    asm volatile("" ::: "memory");
     c = vertex->colour;
-    asm volatile("" : "=r"(c) : "0"(c));
     vertex->colour[0] = colour[2];
     c[1] = colour[1];
     c[2] = colour[0];
     c[3] = colour[3];
     vertex->u = one;
-    asm volatile("" ::: "memory");
     vertex->v = one;
     vertex = &quad->vertices[5];
-    asm volatile("" ::: "memory");
     lastc = vertex->colour;
-    asm volatile("" : "=r"(lastc) : "0"(lastc));
     vertex->colour[0] = colour[2];
     lastc[1] = colour[1];
     lastc[2] = colour[0];
     lastc[3] = colour[3];
     vertex->u = zero;
-    asm volatile("" ::: "memory");
     marker->life = 30;
     vertex->v = one;
     marker->delay = 0;
