@@ -1,28 +1,31 @@
-/* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the
- * key fields' loads pipelined two ahead of their stores (empty asm between the statements), some of their temps pinned to
- * the original's registers, out in t1).
+/* anim_compressed_key_interpolate 0x1d2578: UNCHECKED (match_check.py: NO MATCH, 118 words differ, ours 124 words,
+ * original 125; without the pins out stays in a0 where the original copies it to t1, and the unpacked halfwords
+ * take other registers from the first instruction; 2026-11-20: was a forced match, its seven register pins and 16
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the key fields' loads pipelined
+ * two ahead of their stores (empty asm between the statements), some of their temps pinned to the original's
+ * registers, out in t1.
  * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the result with the
  * time into `out`. */
 #include "animkey.h"
 
 void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)
 {
-    register CompressedKey *o __asm__("$9");   /* nudge: the original keeps out in t1, freeing a0 */
+    CompressedKey *o;
     int v[24] __attribute__((aligned(16)));
     int flag;
-    register int q0 __asm__("$2");   /* nudge: the original unpacks quat[0] into v0 */
+    int q0;
     int q1;
     int q2, q3, q4, q5, q6;
     float ta, tb;
     float f16, f20, f21;
-    register float f17 __asm__("$f0");   /* nudge: the original keeps 1/1024 in $f0 */
+    float f17;
 
     /* the a and b key fields, each read a few instructions before it is stored (the original's registers) */
     int qa0;
-    register int qa1 __asm__("$7");   /* nudge: and quat[1] of a in a3 */
-    register int qa2 __asm__("$2");   /* nudge: quat[2] and trans[1] of a in v0 */
-    register int qa3 __asm__("$4");   /* nudge: trans[0] of a in a0 */
-    register int qb0 __asm__("$2");   /* nudge: quat[0], quat[3] and trans[2] of b in v0 */
+    int qa1;
+    int qa2;
+    int qa3;
+    int qb0;
     int qb1;
     int qb2;
 
@@ -33,53 +36,39 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
     f16 = 1.0f / 16384.0f;
     qa2 = a->quat[2];
     v[1] = qa1;
-    __asm__ __volatile__("" : : "r"(qa1));   /* nudge: pins qa1 to $7 as the original */
     qa0 = a->quat[3];
     v[2] = qa2;
     qa3 = a->trans[0];
     v[3] = qa0;
-    __asm__ __volatile__("" : : "r"(qa0));   /* nudge: pins qa0 to $3 as the original */
     qa2 = a->trans[1];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[4] = qa3;
     qa0 = a->trans[2];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[5] = qa2;
     ta = a->time;
     v[6] = qa0;
     qb0 = b->quat[0];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     *(float *)&v[7] = ta;
     f17 = 1.0f / 1024.0f;
     qb1 = b->quat[1];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[8] = qb0;
     qb2 = b->quat[2];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[9] = qb1;
     qb0 = b->quat[3];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[10] = qb2;
     qb1 = b->trans[0];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[11] = qb0;
     qb2 = b->trans[1];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[12] = qb1;
     qb0 = b->trans[2];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     v[13] = qb2;
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     tb = b->time;
     v[14] = qb0;
     *(float *)&v[15] = tb;
     *(float *)&v[16] = f16;
     *(float *)&v[17] = f17;
     v[18] = 0;
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     f20 = 16384.0f;
     *(float *)&v[19] = t;
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     f21 = 1024.0f;
     *(float *)&v[20] = f20;
     *(float *)&v[21] = f21;
@@ -156,7 +145,6 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
     q4 = v[4];
     q5 = v[5];
     q6 = v[6];
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     o->time = t;
     o->quat[0] = q0;
     o->quat[1] = q1;
@@ -164,6 +152,5 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
     o->quat[3] = q3;
     o->trans[0] = q4;
     o->trans[1] = q5;
-    __asm__ __volatile__("" ::: "memory");   /* nudge: holds the original's instruction order */
     o->trans[2] = q6;
 }
