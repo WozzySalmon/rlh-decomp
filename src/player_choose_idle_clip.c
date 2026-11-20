@@ -1,6 +1,11 @@
-/* player_choose_idle_clip 0x1375b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
+/* player_choose_idle_clip 0x1375b8: UNCHECKED (match_check.py: NO MATCH, 79 words differ, ours 267 words, original
+ * 268; GCC reuses the clip loaded for anim_clip_lookup where the original loads it again for the 0x9b test (the
+ * volatile cast that forced the reload went too: the gate refuses volatile through a cast), which changes the
+ * registers and order through the rest of the loop (reading it through table[n], or folding the mode test into one
+ * condition, is as far off or further); 2026-11-20: was a forced match, its two empty asms dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: the
  * walk is a do/while behind one 'if (count != 0)' guard instead of a for loop, so the count test is the block's
- * branch, 'changed = 0' fills its delay slot and 'e = table' follows it).
+ * branch, 'changed = 0' fills its delay slot and 'e = table' follows it.
  * Nick's idle upkeep, run each update in his
  * standing state. Picks the idle table by what he holds (none, a weapon not
  * drawn, a weapon drawn), keeps a clip of the table that is playing, and otherwise
@@ -93,17 +98,14 @@ void player_choose_idle_clip(Player *p)
                 changed = 1;
                 if (cur == 0x95 || cur == 0x9d || cur == 0xc9 || cur == 0xc8 || cur == 0xe8 || cur == 0xe9 ||
                     cur == 0xe6 || cur == 0xe7) {
-                    if (*(volatile int *)&e->clip == 0x9b) {   /* nudge: the original reloads the clip here (its lw at +364), so the mode test must not share the earlier load */
+                    if (e->clip == 0x9b) {   /* the original loads the clip again here (its lw at +0x364) */
                         mode = 0x40;
                     } else {
                         mode = 0x11;
-                        /* nudge: keeps this arm's store off the clip load above */
-                        asm volatile("" ::: "memory");
                     }
                 } else {
                     mode = 0x11;
                 }
-                asm volatile("" : "=m"(e->clip) : "0"(e->clip));   /* nudge: the original reloads the clip before the mode merge */
                 if (e->clip == base && base != 0x9b)
                     mode |= 0x40;
                 actor_start_clip(actor, e->clip, mode);
