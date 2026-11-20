@@ -1,6 +1,7 @@
-/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 221 words, original
+/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 158 words differ, ours 219 words, original
  * 221; the first save-record block still puts the 40 and 320 strides in v0 and a0 where the original has a0 and
- * v1, with the index reload and the two address sums moved with them).
+ * v1, with the index reload and the two address sums moved with them; 2026-11-20: its six register pins and two
+ * empty asms dropped by the owner's rule of 2026-11-19 (8 words off with them)).
  * Deletes the save directory `name` on `port` (verified: the words): needs the card ready (flag 4) and the name in
  * the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" + region prefix + game code + name the
  * current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8 entries) and marks the save's slot record
@@ -13,17 +14,17 @@
 
 int card_delete_save_dir(CardObject *card, char *n, int po)
 {
-    register char *name asm("$16");   /* the original keeps the name in s0 */
-    register int port asm("$23");     /* and the port in s7 */
+    char *name;   /* the original keeps the name in s0 */
+    int port;     /* and the port in s7 */
 
     int index;
     int result = -1;
     int status;
     int status_list, status_file, status_dir, tries, count;
-    register int i asm("$19");   /* nudge: the original keeps the index in s3 */
-    register int next asm("$17");   /* nudge: and the incremented index in s1 */
-    register int guard asm("$2"); /* nudge: the back-edge test's result stays in v0, as in the original */
-    register int slot asm("$21");   /* nudge: the original keeps the first slot in s5 */
+    int i;
+    int next;
+    int guard;
+    int slot;
     int slot_file, slot_dir;
     char *dir1;
     char *dir2;
@@ -74,7 +75,7 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
             if (count < 0)
                 return result;
             {
-                register int ix asm("$4"); /* nudge: an a0 copy of the index moves one address word onto the
+                int ix; /* nudge: an a0 copy of the index moves one address word onto the
                                              * original's in this block */
                 ix = index;
                 card->saves[port][ix].status = 3;
@@ -107,7 +108,7 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
                 if (result < 0)
                     return result;
                 i = next;
-                    asm("" : "=r"(next) : "0"(next)); /* nudge: keep the incremented index for the back-edge
+                     /* nudge: keep the incremented index for the back-edge
                                                          * test */
                 } while ((guard = (next < count), guard));
             }
@@ -134,7 +135,7 @@ int card_delete_save_dir(CardObject *card, char *n, int po)
         }
     }
     }
-    asm volatile("" : : "r"(*&port)); /* nudge: the extra copy of port shifts the record block's allocator;
+     /* nudge: the extra copy of port shifts the record block's allocator;
                                         * no code */
     return result;
 }
