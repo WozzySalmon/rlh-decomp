@@ -1,9 +1,11 @@
-/* boss5c_update 0x10fa50: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the phases work
- * from the creature's data block (word 60 is boss_phase), the four globals it reaches gp-relative are OWN, the two
- * positions' pointers are separate locals (the second one gives the original's jump over its else block), the
- * cases break to one shared return 1, case 7 stores flags2 before flags, the VU0 distance is the file's own inline
- * over one aligned float[8] filled through a pinned pointer from the operands' element-wise copies, and a nudge
- * pins the new state CREATURE_STATE_IDLE in a0).
+/* boss5c_update 0x10fa50: UNCHECKED (match_check.py: NO MATCH, 142 words differ, ours 323 words, original 327; the
+ * block is filled through other registers where the original uses v0, and the new idle state is not kept in a0
+ * across its two stores; 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the phases work from the creature's data block (word 60 is boss_phase),
+ * the four globals it reaches gp-relative are OWN, the two positions' pointers are separate locals (the second one
+ * gives the original's jump over its else block), the cases break to one shared return 1, case 7 stores flags2
+ * before flags, the VU0 distance is the file's own inline over one aligned float[8] filled through a pinned
+ * pointer from the operands' element-wise copies, and a nudge pins the new state CREATURE_STATE_IDLE in a0.
  * per-update behaviour of boss 0x5c, run by
  * creature_update with the boss stage. A creature with flag 2 (hidden)
  * restarts the machine. Returns 0 while the state has CREATURE_STATE_DEAD_MASK (dying,
@@ -41,7 +43,7 @@ OWN(0x411154, int boss5c_last_state);        /* boss.h names it */
 static __inline__ float boss5c_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original fills the block through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -70,7 +72,7 @@ int boss5c_update(Creature *creature, int stage)
     RwV3d boss_pos, player_pos, *p, *q;
     RwV3d arg_a, arg_b;         /* the distance's two operands, copied as its by-value parameters were */
     int state;
-    register int idle_state asm("$4");   /* nudge: the original keeps the new CREATURE_STATE_IDLE in a0 across its two stores */
+    int idle_state;
 
     if (creature->flags & 2) {
         boss5c_hits = 0;
