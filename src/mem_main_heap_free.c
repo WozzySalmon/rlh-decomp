@@ -1,9 +1,11 @@
-/* mem_main_heap_free 0x1bb300: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Frees through mem_heap_free_checked and drops its result (verified). The original is a plain call, not a tail call; the empty asm keeps GCC from making one (inferred: the real source probably had something after the call). */
+/* mem_main_heap_free 0x1bb300: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: it
+ * returns mem_heap_free_checked's result, which is why the original calls it (jal) and returns where a call whose
+ * result is dropped becomes a tail call (j); it was a forced match before, with an empty asm after the call).
+ * Frees through mem_heap_free_checked and returns its result, 0 when freed (verified from the words; that the
+ * result is returned is inferred from the call's form, see above). */
 #include "mem.h"
 
-void mem_main_heap_free(void *pointer)
+void *mem_main_heap_free(void *pointer)
 {
-    mem_heap_free_checked(pointer);
-    asm volatile("");
+    return mem_heap_free_checked(pointer);
 }

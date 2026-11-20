@@ -68,7 +68,7 @@ void mem_block_release(MemBlock *block);                    /* 0x1bb008 */
 void *mem_heap_alloc_zeroed(MemBlock *heap, unsigned int size, int align);   /* 0x1bb0a0 */
 void *mem_heap_free_checked(void *pointer);                 /* 0x1bb118: 0 when freed */
 void *mem_main_heap_alloc(int size, int align);             /* 0x1bb2d0 */
-void mem_main_heap_free(void *pointer);                     /* 0x1bb300 */
+void *mem_main_heap_free(void *pointer);                    /* 0x1bb300 */
 void *mem_layer_alloc(int layer, unsigned int size, int align);   /* 0x1bb420 */
 void *mem_layer_free(void *pointer);                        /* 0x1bb460 */
 MemTrackRec *mem_tracking_find(unsigned int pointer, unsigned int key);   /* 0x1bb4e0 */
