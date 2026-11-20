@@ -1,5 +1,8 @@
-/* actor_turn_flat 0x18c580: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the rotation
- * arm uses three aligned ca/sv/perp blocks and the dead F.y zero is held after the F.z store by a memory barrier).
+/* actor_turn_flat 0x18c580: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 207 words, original 207; the
+ * facing vector's x is in f0 where the original has f1, and the dead y zero's store comes after the away branch
+ * where the original has it in that branch's delay slot; 2026-11-20: was a forced match, its register pin and
+ * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the rotation arm uses three
+ * aligned ca/sv/perp blocks and the dead F.y zero is held after the F.z store by a memory barrier.
  * Turns the actor's facing about y toward `point` (away: from it) by at most `step` radians. The wanted direction
  * D is the flat, normalised offset (the opposite when away); the current F is the flat forward of the attachment's
  * path point or of the actor. Within `step` of D it takes D and returns 1; else F is rotated by +-step (sign from
@@ -54,7 +57,7 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
         D.y = pa[1];
         D.z = pa[2];
         {
-            register float x asm("$f1"); /* nudge: the original keeps the forward axis x in f1 */
+            float x;
             if (actor->attach) {
                 src = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
                 x = src->x;
@@ -65,8 +68,6 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
             F.x = x;
             F.y = src->y;
             F.z = src->z;
-            /* nudge: keep the dead y zero after the z store, in the away branch's delay slot. */
-            asm volatile("" ::: "memory");
             F.y = 0.0f;
         }
         if (away) {
