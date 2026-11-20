@@ -1,7 +1,10 @@
-/* mpeg_timestamp_queue_pop 0x163558: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the C shape:
- * the tail load read before the loop's guard so the delay-slot filler gives it the branch's slot, the records base
- * and pos+size as locals with an empty asm holding the original's order, and one empty asm on the count load to
- * schedule it before the start subu).
+/* mpeg_timestamp_queue_pop 0x163558: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 99 words, original
+ * 99; most of its values sit in other registers (the used count, the sector size, the head and tail, the count and
+ * the start), and the entry block's loads are in another order; 2026-11-20: was a forced match, its nine register
+ * pins, four empty asms and two volatile casts dropped by the owner's rule of 2026-11-19). The forced match's notes: the C shape: the
+ * tail load read before the loop's guard so the delay-slot filler gives it the branch's slot, the records base and
+ * pos+size as locals with an empty asm holding the original's order, and one empty asm on the count load to
+ * schedule it before the start subu.
  * Works out where the IPU has read up to in the bitstream ring (channel 4's MADR, less the 16-byte units still in
  * the IPU's FIFO per IPU_BP, plus the bytes consumed in the saved BP's current quadword, as an offset into the ring),
  * then under the ring's semaphore looks through the timestamp records (oldest first) for the one whose range
@@ -25,21 +28,21 @@ int mpeg_timestamp_queue_pop(void *queue, MovieTimestamp *out)
     int found = 0;
     unsigned int madr = D4_MADR;
     unsigned int bp = IPU_BP;
-    register int used asm("$17") = *(volatile unsigned int *)&ring->saved_ipu_bp & 0x7f;
-    register int sectors asm("$5") = *(volatile int *)&ring->sector_count;
-    register int size asm("$19") = sectors << 11;
-    register long long neg asm("$2");
-    register unsigned int buffer asm("$2");
+    int used = ring->saved_ipu_bp & 0x7f;
+    int sectors = ring->sector_count;
+    int size = sectors << 11;
+    long long neg;
+    unsigned int buffer;
     int pos;
     int i;
-    register int head0 asm("$10");
-    register int count asm("$8");
-    register int start asm("$12");
+    int head0;
+    int count;
+    int start;
     int cc;
     int index;
     int psize;
     IpuStamp *stamps;
-    register int tail0 asm("$4");
+    int tail0;
     IpuStamp *rec;
 
     madr -= (((bp >> 16) & 3) + ((bp >> 8) & 0xf)) << 4;
@@ -51,15 +54,11 @@ int mpeg_timestamp_queue_pop(void *queue, MovieTimestamp *out)
     buffer = (unsigned int)ring->buffer;
     pos = (madr + (used >> 3) + size - buffer) % size;
     i = 0;
-    asm("" : : "r"(found));
-    asm("" : : "r"(found));
     tail0 = ring->stamp_tail;
     if (head0 > 0) {
         count = ring->stamp_count;
-        asm volatile("" : "=r"(cc) : "r"(count)); /* nudge: the count load before the start subu */
         start = tail0 - head0;
         stamps = ring->stamps;
-        asm volatile("" : : "r"(stamps), "r"(count)); /* nudge: the load order of the original's entry block */
         psize = pos + size;
         for (; i < head0 && !found; i++) {
             index = (start + ring->stamp_count + i) % ring->stamp_count;
