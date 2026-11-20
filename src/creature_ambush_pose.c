@@ -1,9 +1,12 @@
-/* creature_ambush_pose 0x11a2c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind
- * data base (ACTOR_DATA) is built once and the creature's AI record is read off it before the state test, the pose
- * switch lists its cases 0,1,2,3,default, the heading copy puts the x load in each arm of the attach test, the
- * scale 5.0 is a named local loaded after the heading copy, the three temporaries are declared result, offset,
- * heading, and the result is built in locals; two compiler nudges: an empty asm with a memory clobber after the
- * heading copy (the original reloads it from its stack slot) and a $f1 pin for the heading's x).
+/* creature_ambush_pose 0x11a2c8: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 122 words, original
+ * 124; the heading read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and GCC
+ * forwards the stored heading where the original reloads it from its stack copy (2 words shorter); 2026-11-20: was
+ * a forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the kind data base (ACTOR_DATA) is built once and the creature's AI record is read off it before the
+ * state test, the pose switch lists its cases 0,1,2,3,default, the heading copy puts the x load in each arm of the
+ * attach test, the scale 5.0 is a named local loaded after the heading copy, the three temporaries are declared
+ * result, offset, heading, and the result is built in locals; two compiler nudges: an empty asm with a memory
+ * clobber after the heading copy (the original reloads it from its stack slot) and a $f1 pin for the heading's x.
  * The creature idles and takes the pose its ambush point asks for
  * (CREATURE_STATE_AMBUSH, CREATURE_STATE_AMBUSH_COVER or
  * CREATURE_STATE_AMBUSH_BEHIND; random for pose 0; CREATURE_STATE_IDLE for a
@@ -28,7 +31,7 @@ void creature_ambush_pose(Creature *creature, Actor *point)
     float rx, ry, rz;
     AiRecord *ai;
     float k;
-    register float fx asm("$f1");   /* nudge: the original loads the heading's x into $f1 in each arm */
+    float fx;
     struct AiInfo *info;
     RwV3d res, off, fwd;
     char *data = ACTOR_DATA(self);
@@ -79,7 +82,6 @@ void creature_ambush_pose(Creature *creature, Actor *point)
         fwd.x = fx;
     }
     fwd.y = f->y; fwd.z = f->z;
-    asm volatile("" ::: "memory");   /* nudge: the original reloads the heading from its stack copy; GCC would forward the stored values */
     k = 5.0f;
     off.x = fwd.x * k; off.y = fwd.y * k; off.z = fwd.z * k;
     rx = p->x - off.x; ry = p->y - off.y; rz = p->z - off.z;
