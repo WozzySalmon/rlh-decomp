@@ -1,6 +1,9 @@
-/* hud_armor_draw 0x173ae8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, hud_armour_colour is
- * AT_ABS so its address is built once into one register and reused, the calls take (from, to, amount, ...) through
- * a local cast, and the four colour words are pinned to v0, v1, a0, a1 with a memory barrier after their stores).
+/* hud_armor_draw 0x173ae8: UNCHECKED (match_check.py: NO MATCH, 28 words differ, ours 135 words, original 135; the
+ * colour words take other registers, the frame's pointer comes from s3 where the original uses s1, and the call's
+ * argument set-up moves among the four stores; 2026-11-20: was a forced match, its three register pins and empty
+ * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: hud_armour_colour is AT_ABS so its
+ * address is built once into one register and reused, the calls take (from, to, amount, ...) through a local cast,
+ * and the four colour words are pinned to v0, v1, a0, a1 with a memory barrier after their stores.
  * Draws the armour bar at height `y`: one segment
  * (model 369) per two armour charges, coloured by the charges over ten, or
  * fading to the armour flash colour while player_last_ammo is set (verified
@@ -44,9 +47,9 @@ void hud_armor_draw(float y)
         int flash[4] = { 48, 0, 255, 64 };
         unsigned char lerped[4];
         int a;
-        register int b asm("$4");
-        register int g asm("$3");
-        register int r asm("$2");   /* nudge: the original's four colour words are in v0, v1, a0, a1, in that order */
+        int b;
+        int g;
+        int r;
 
         if (hud_flash_phase >= 0) {
             r = flash[0];
@@ -64,7 +67,6 @@ void hud_armor_draw(float y)
         colour[1] = g;
         colour[2] = b;
         colour[3] = a;
-        asm volatile("" ::: "memory");   /* nudge: keeps the call's argument set-up after the four stores */
         }
         hud_fade_colour(369, colour, hud_flash_left + 1);
     } else {
