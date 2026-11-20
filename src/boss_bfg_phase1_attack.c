@@ -1,7 +1,7 @@
-/* boss_bfg_phase1_attack 0x10c7c0: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 98 words, original
- * 101; the first vector is reached through a0 where the original has v0 (the pattern of npc_distance_at_least),
- * which turns a beql into beq and adds a jump; the reply test's registers follow; 2026-11-20: was a forced match,
- * its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance
+/* boss_bfg_phase1_attack 0x10c7c0: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 101 words, original
+ * 101; 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in
+ * npc_distance_at_least, and the VU0 asm leaves $2 off its clobbers (was 60 words off)).
+ * The forced match's notes: the VU0 distance
  * copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common) and the
  * reply is tested through a v0 pin.
  * Picks, among the actors of kind 0x3a (kind_lists[0x3a]), the one closest to this boss (the VU0 distance between the
@@ -15,11 +15,11 @@
  * read into v0 ($2), as the original does (verified: disassembly; the shared inline reads them into $8). */
 static __inline__ float vu0_distance_v0(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -33,7 +33,7 @@ static __inline__ float vu0_distance_v0(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
