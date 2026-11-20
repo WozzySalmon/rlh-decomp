@@ -1,5 +1,7 @@
-/* decal_blend_state_set 0x1df250: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; one
- * register pin nudge).
+/* decal_blend_state_set 0x1df250: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 98 words, original
+ * 98; the slot's texture is loaded into v0 and copied to s1 where the original loads it straight into s1, which
+ * shifts the group loop by a word; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: written; one register pin nudge.
  * Sets the render states for decals, steps the decal pool (decal_update), then draws the live decals: it walks the
  * 256 slots, groups consecutive slots that share a texture, and draws each group's six-vertex quads as one run of
  * triangles (verified from the words; the render state numbers' meanings are open). A slot with alpha 0 ends the
@@ -12,7 +14,7 @@ void decal_blend_state_set(void)
 {
     Decal *slot;
     Decal *end;
-    register void *texture asm("$17") = 0;   /* nudge: makes GCC load the texture straight into s1 instead of through v0 */
+    void *texture = 0;
     int count = 0;
     DecalVertex *run = 0;
 
