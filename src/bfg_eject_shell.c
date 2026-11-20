@@ -1,4 +1,7 @@
-/* bfg_eject_shell 0x106430: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the negated right
+/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 165 words, original 165; the
+ * forward vector's x is in $f0 where the original keeps it in $f1, as in bfg_fire_shot; 2026-11-20: was a forced
+ * match, its register pin and memory barrier dropped by the owner's rule of 2026-11-19 (the barrier is no longer
+ * needed for the store before the 0.5/-0.5 constants). The negated right
  * vector is copied through the file-local static __inline__ helper used by weapon_eject_shell; its three loads,
  * negations and stores schedule as the original's in both attach arms).
  * Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun recoil passes model 120, bone
@@ -61,8 +64,7 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     RwV3d *v;
     float turn, angle;
     RwV3d *p;
-    register float x __asm__("$f1");   /* nudge: the forward vector's x, which the original keeps in $f1 across
-                                        * the arms' merge (nothing else moved it there; bfg_fire_shot pins it too) */
+    float x;   /* the forward vector's x */
 
     frame = anim_find_frame_by_id(actor->anim, bone);
     if (frame == 0)
@@ -87,9 +89,6 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
         v = &actor->right;
         v3neg_copy(&L.neg_right, v);
     }
-    /* a barrier: without it the scheduler moves the next block's 0.5/-0.5 constants above this store, and the
-     * original has the store first (9 words of the function's 16 left come from that) */
-    __asm__ volatile("" ::: "memory");
 
     angle = 0.0f;
     L.t.velocity_x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
