@@ -1,7 +1,9 @@
-/* fx_bsp_draw_back_to_front 0x18a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * draw's next-level record sits in a later block (so its slot is at sp+16, after the 8-byte list/swap slot), the
- * plane test is computed into a float before the two stores to next, and an empty asm in each arm that reads the
- * normal's y makes GCC give y $f6 and the plane offset $f5).
+/* fx_bsp_draw_back_to_front 0x18a1a8: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 147 words,
+ * original 147; two loaded plane components swap f5 and f6; 2026-11-20: was a forced match, its two empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the draw's next-level record sits in a
+ * later block (so its slot is at sp+16, after the 8-byte list/swap slot), the plane test is computed into a float
+ * before the two stores to next, and an empty asm in each arm that reads the normal's y makes GCC give y $f6 and
+ * the plane offset $f5.
  * Draws a translucent BSP tree's triangles and its depth-sorted particles
  * back to front from the eye at draw->eye: splits the pair range [first, end) on each node's plane into the pairs
  * behind it (kept at the front) and in front (swapped to the back), draws the far side first, then queues the
@@ -54,8 +56,6 @@ void fx_bsp_draw_back_to_front(BspNode *node, BspDraw *draw)
     next.eye = eye;
     next.pairs = draw->pairs;
     if (side < 0) {
-        /* nudge: an empty asm that reads the normal's y, so GCC ranks it after the plane offset when it picks float registers (the original has d in $f5, y in $f6) */
-        asm("" : : "f"(node->plane_normal.y));
         next.end = draw->end;
         next.first = last;
         fx_bsp_draw_back_to_front(node->next, &next);
@@ -64,8 +64,6 @@ void fx_bsp_draw_back_to_front(BspNode *node, BspDraw *draw)
         next.end = last;
         fx_bsp_draw_back_to_front(node->front, &next);
     } else {
-        /* nudge: an empty asm that reads the normal's y, so GCC ranks it after the plane offset when it picks float registers (the original has d in $f5, y in $f6) */
-        asm("" : : "f"(node->plane_normal.y));
         next.first = draw->first;
         next.end = last;
         fx_bsp_draw_back_to_front(node->front, &next);
