@@ -1,6 +1,7 @@
-/* anim_crossfade_start 0x19b0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the clip
+/* anim_crossfade_start 0x19b0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the clip
  * test is an if/else with the playing store in each arm, the upper link is written out through the parent cast,
- * and the mode bit is held in v1).
+ * and the mode bit is in v1 since rw_interp_set_anim returns a value (anim_hierarchy_types.h); in plain C since
+ * 2026-11-20, an empty asm before).
  * Starts the lower clip as a crossfade: the new clip (+0x10) goes on the record's fade hierarchy (from the loop
  * frame when mode bit 0x40) and on the live one, which gets attached to the skin; playing is set (cleared when the
  * clip is missing). */
@@ -11,7 +12,7 @@ void anim_crossfade_start(AnimState *anim)
     void *instance = anim->instance;
     Hierarchy *h = anim->interp;
     HierarchyRecord *rec;
-    register int from_loop asm("$3");   /* nudge: the original tests the mode bit in v1 */
+    int from_loop;
     Hierarchy *live, *upper;
     char *node_info, *matrices;
     void *clip;

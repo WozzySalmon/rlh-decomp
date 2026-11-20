@@ -67,10 +67,10 @@ void anim_root_sample(AnimState *anim);                           /* 0x19d7f8: s
 /* RenderWare (names from the export). */
 Hierarchy *RpSkinAtomicGetHAnimHierarchy(void *atomic);           /* 0x1f2cf0 */
 void RpSkinAtomicSetHAnimHierarchy(void *atomic, Hierarchy *hierarchy);   /* 0x1f2cd8 */
-void rw_interp_set_anim(Hierarchy *interp, void *animation);      /* 0x2168c8 */
-void RtAnimInterpolatorSetAnimLoopCallBack(Hierarchy *interp, void *callback, void *data);   /* 0x2169b0 */
+int rw_interp_set_anim(Hierarchy *interp, void *animation);       /* 0x2168c8: returns RenderWare's RwBool (inferred: RtAnimInterpolatorSetCurrentAnim; its callers treat v0 as a result, verified by anim_crossfade_start's match) */
+Hierarchy *RtAnimInterpolatorSetAnimLoopCallBack(Hierarchy *interp, void *callback, void *data);   /* 0x2169b0: returns the interpolator (inferred from RenderWare's API; its callers treat v0 as a result, verified by anim_upper_start's match) */
 void RtAnimInterpolatorSetCurrentTime(Hierarchy *interp, float time);   /* 0x215a18 */
-void RtAnimInterpolatorAddAnimTime(Hierarchy *interp, float time);      /* 0x2155b8 */
+int RtAnimInterpolatorAddAnimTime(Hierarchy *interp, float time);       /* 0x2155b8: returns RenderWare's RwBool (inferred; its callers treat v0 as a result, verified by anim_locomotion_rates' match) */
 void rw_interp_blend(Hierarchy *to, Hierarchy *a, Hierarchy *b, float t);       /* 0x215b48 */
 void rw_keyframe_blend(Hierarchy *to, Hierarchy *a, Hierarchy *b, float t);     /* 0x216c28 */
 void RpHAnimHierarchyDestroy(Hierarchy *hierarchy);               /* 0x216718 */
