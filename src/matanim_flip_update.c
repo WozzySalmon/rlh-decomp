@@ -1,6 +1,8 @@
-/* matanim_flip_update 0x14fbe0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the cases
- * follow the original's block order (5-8, 9, 2, 3, 1), and two register pins: rand()'s result in v0 and the
- * constant 2 in v1).
+/* matanim_flip_update 0x14fbe0: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 170 words, original
+ * 168; without the pins the 2 and rand()'s result take other registers, and the flip loop's schedule follows them
+ * (2 words longer); 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the cases follow the original's block order (5-8, 9, 2, 3, 1), and two
+ * register pins: rand()'s result in v0 and the constant 2 in v1.
  * Each tick steps the texture-flip entries of
  * every loaded world section: state 1 cycles the frames with the update
  * counter, state 2 waits for a random flicker (to frame 1), 3 flickers
@@ -19,8 +21,8 @@ void matanim_flip_update(void)
             continue;
         for (i = 0; i < MATANIM_ENTRIES; i++) {
             MatanimFlip *f = &matanim_flips[s][i];
-            register int two asm("$3"); /* nudge: the original's 2 is in v1; no call between its set and use */
-            register int r asm("$2"); /* nudge: keep rand()'s result in v0 as the original does */
+            int two;
+            int r;
 
             if (f->texture == 0)
                 continue;
