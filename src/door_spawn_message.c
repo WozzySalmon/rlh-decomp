@@ -1,6 +1,9 @@
-/* door_spawn_message 0x101788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, with the count and
- * literal pinned in the 0x77 arm, both list loops indexing a local head, and one empty asm keeping actor out of
- * the 121 loop's pointer).
+/* door_spawn_message 0x101788: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 111 words, original 111;
+ * the actor, the message and the sender sit in other saved registers (ours s5, s4 and s3 from other argument
+ * registers; the original s4, s3 and s5), and the count and the 1 in other registers; 2026-11-20: was a forced
+ * match, its five register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: with the count and literal pinned in the 0x77 arm, both list loops indexing a local head, and one empty
+ * asm keeping actor out of the 121 loop's pointer.
  * Message handler of the door-spawn entity (kind 62).
  * 0x77 (119): asks to use it: *data = 0 unless both triggers are set and the blocking one is clear; otherwise
  *   *data = 1 and the use count rises, and when it reaches the maximum the timer is set to the period plus 1.
@@ -21,9 +24,9 @@
 
 int door_spawn_message(Actor *actor, Actor *sender, int message_in, int *data, int *reply)
 {
-    register Actor *sd asm("$23") = sender;     /* nudge: the original keeps sender in s7 */
-    register Actor *a asm("$20") = actor;       /* nudge: the original keeps actor in s4 */
-    register int m asm("$19") = message_in;     /* nudge: the original keeps message in s3 */
+    Actor *sd = sender;
+    Actor *a = actor;
+    int m = message_in;
     int *dp = data;
     DoorSpawnData *d = DOOR_SPAWN(a);
 
@@ -36,11 +39,11 @@ int door_spawn_message(Actor *actor, Actor *sender, int message_in, int *data, i
         } else if (trigger_get(d->flag_blocked)) {
             *dp = 0;
         } else {
-            register int c asm("$3") = d->count;   /* nudge: the original keeps count in v1 */
+            int c = d->count;
             int x = d->max_count;
             if (c < x) {
                 int used = c + 1;
-                register int one asm("$3") = 1;        /* nudge: the original holds the literal in v1 */
+                int one = 1;
 
                 *dp = one;
                 d->count = used;
@@ -69,7 +72,6 @@ int door_spawn_message(Actor *actor, Actor *sender, int message_in, int *data, i
             if (list[i] == (Actor *)dp)
                 list[i] = 0;
         }
-        asm volatile("" :: "r"(a));  /* nudge: keep actor's register out of this loop */
         return 1;
     }
     }
