@@ -1,6 +1,9 @@
-/* screen02_input 0x170020: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the row helpers
- * were inlined with the original's row ++/-- shape, each pad and switch case built its own menu-block pointer, and
- * the fade amount and dispatch tests were pinned to the original's registers).
+/* screen02_input 0x170020: UNCHECKED (match_check.py: NO MATCH, 297 words differ, ours 296 words, original 302;
+ * without the pins the test result leaves v0 and the fade amount leaves $f20, so a saved float register and its
+ * save go from the first word (6 words shorter); 2026-11-20: was a forced match, its three register pins and two
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the row helpers were inlined
+ * with the original's row ++/-- shape, each pad and switch case built its own menu-block pointer, and the fade
+ * amount and dispatch tests were pinned to the original's registers.
  * The options list's input. In a level (game_state nonzero) it holds sub-mode 2. D-pad
  * up/down/left/right (0x1000, 0x4000, 0x8000, 0x2000) move the row cursor (rows 0-5 as two columns of three, 6 on
  * its own; sound 0x158); before level 0xb rows 0 and 2 are skipped to row 1. 0x810 closes the list (resume sound,
@@ -16,7 +19,7 @@ typedef void (*LerpColourFn)(unsigned char *from, unsigned char *to, int object,
 
 static __inline__ void skip_rows(int state)
 {
-    register int below asm("$2");   /* nudge: the original's test result lands in v0 */
+    int below;
     below = state < 0xb;
     if (below) {
         if (SAVE_LIST_ROW == 2)
@@ -29,9 +32,8 @@ static __inline__ void skip_rows(int state)
 static __inline__ void fade_slider_colour(void)
 {
     Rgba colour;
-    register float amount asm("$f20");   /* nudge: the original keeps its fade amount in f20 */
+    float amount;
     amount = -1.0f;
-    asm volatile("" : "=f"(amount) : "0"(amount));
 
     colour = *(Rgba *)slider_tick_colour_dim;
     ((LerpColourFn)hud_lerp_colour)(colour.c, colour.c, 0x16d, amount, 0, 1, 0);
@@ -42,7 +44,7 @@ static __inline__ void fade_slider_colour(void)
 void screen02_input(void)
 {
     int next_screen;
-    register int state asm("$4") = game_state;   /* nudge: the original keeps game_state in a0 through the first block */
+    int state = game_state;
 
     if (state != 0)
         game_sub_mode = 2;
@@ -119,7 +121,7 @@ void screen02_input(void)
             (*(signed char *)&c->bytes[6]) = 0;
             (*(signed char *)&c->bytes[4]) = 0;
             screen_push(0x27);
-            asm volatile("" ::: "memory");   /* keep the two identical cases from being cross-jumped */
+               /* keep the two identical cases from being cross-jumped */
             next_screen = 0x3e;
             goto enter;
     }
