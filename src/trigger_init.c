@@ -1,6 +1,8 @@
-/* trigger_init 0x19df10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the join's
- * centre-pointer clobber sits after the halving stores and the reused region pointer gives the point-only
- * tail its original address register).
+/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 55 words differ, ours 150 words, original 149; the
+ * region table's base, the z coordinate and the join's centre pointer sit in other registers, which moves the
+ * region block's loads; 2026-11-20: was a forced match, its two register pins and empty asm dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: the join's centre-pointer clobber sits after the halving stores
+ * and the reused region pointer gives the point-only tail its original address register.
  * prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
@@ -18,12 +20,12 @@ void trigger_init(Trigger *trigger)
     RwV3d low;
     RwV3d high;
     Region *region;
-    register Region *table asm("$2"); /* nudge: keep region_table's base in v0, as the original has it */
+    Region *table;
     float *point;
     RwV3d *centre;
     float scaled;
     float x;
-    register float z asm("$f0");   /* nudge: the original's z is in $f0 */
+    float z;
     float t;
     float t2;
     unsigned int i;
@@ -73,8 +75,6 @@ void trigger_init(Trigger *trigger)
     centre->x = centre->x * 0.5f;
     centre->y = centre->y * 0.5f;
     centre->z = centre->z * 0.5f;
-    /* nudge: stop cse2 from giving the join's centre pointer a second register */
-    asm volatile("" ::: "$2", "$3");
     x = high.x;
     x = x - trigger->search_centre.x;
     z = high.z;
@@ -84,7 +84,7 @@ void trigger_init(Trigger *trigger)
     trigger->search_radius = z;
     return;
 point_only:
-    /* nudge: a second view of the same address keeps the point-only stores off a0 */
+    /* a second view of the same address keeps the point-only stores off a0 */
     centre = &trigger->search_centre; region = (Region *)centre;
     trigger->search_centre.x = trigger->pos.x;
     ((RwV3d *)region)->y = trigger->pos.y;
