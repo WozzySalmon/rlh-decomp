@@ -1,6 +1,9 @@
-/* iris_door_init 0x1b5170: byte for byte the original's (match_check.py: MATCH, 2026-11-17, record base and
- * slot*528 moved before the float test, up.x reload laundered after both stores, shared right.y store with its
- * load laundered before the negations).
+/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 177 words differ, ours 240 words, original 241;
+ * without them the registers and the order of the loads and stores differ from +0x80 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its three register pins and six
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: record base and slot*528 moved
+ * before the float test, up.x reload laundered after both stores, shared right.y store with its load laundered
+ * before the negations.
  * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
  * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
  * plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in word 30, the opening 0, the
@@ -29,7 +32,7 @@ void iris_door_init(Actor *actor)
     DoorData *d = DOOR_DATA(actor);
     int *words = (int *)d;   /* the data block as words: word 28 (spawn_pos.x) and word 30 (spawn_pos.z) are reused here (verified use) */
     IrisDoorDeform *deform;
-    register int stride asm("$2");
+    int stride;
     IrisDoorDeform *free_slot;
     RwV3d up;
     RwV3d p;
@@ -52,13 +55,13 @@ void iris_door_init(Actor *actor)
     }
     if (actor->attach) {
         RwMatrix *m = path_point_position(actor->attach);
-        register float ux asm("$f1");
+        float ux;
 
         ux = m->up.x;
         up.x = ux;
         v = &m->up;
     } else {
-        register float ux asm("$f1");
+        float ux;
 
         ux = actor->up.x;
         up.x = ux;
@@ -66,11 +69,8 @@ void iris_door_init(Actor *actor)
     }
     up.y = v->y;
     up.z = v->z;
-    asm volatile("" ::: "memory");
     uxr = up.x;
-    asm volatile("" : "=f"(uxr) : "0"(uxr));
     stride = slot * (int)sizeof(IrisDoorDeform);
-    asm volatile("" : "=r"(stride) : "0"(stride));
     stride = (int)iris_door_deforms + stride;
     vertical = fpu_abs(uxr) > 0.1f;
     ((IrisDoorDeform *)stride)->contact_off = vertical;
@@ -89,7 +89,6 @@ void iris_door_init(Actor *actor)
         actor->flags |= 0x2000000;
         pos->y = py;
         p.y = py;
-        asm volatile("" ::: "memory");
         pos->z = p.z;
     }
     deform = &iris_door_deforms[slot];
@@ -116,7 +115,6 @@ void iris_door_init(Actor *actor)
             float rx = m->right.x;
 
             ry = m->right.y;
-            asm volatile("" : "=f"(ry) : "0"(ry));
             off.z = -rz;
             off.x = -rx;
             ry = -ry;
@@ -128,7 +126,6 @@ void iris_door_init(Actor *actor)
             ry = -r->y;
         }
         off.y = ry;
-        asm volatile("" ::: "memory");
         p.x = off.x;
         p.y = off.y;
         p.z = off.z;
