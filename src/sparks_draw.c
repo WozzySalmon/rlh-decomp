@@ -1,6 +1,8 @@
-/* sparks_draw 0x1c5568: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the pool's address
- * is formed in $3 and copied to the loop's index (a nudge pin) and the loop's step stays in its condition
- * (decomp-permuter)).
+/* sparks_draw 0x1c5568: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 83 words, original 83; the
+ * pool's address is built in v0 straight into s0 where the original builds it in v1 and copies it; 2026-11-20: was
+ * a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * pool's address is formed in $3 and copied to the loop's index (a nudge pin) and the loop's step stays in its
+ * condition (decomp-permuter).
  * Draws the live spark bursts as immediate-mode geometry:
  * one line list of eight vertices per burst (a streak's four trail segments)
  * or a triangle list of six (a mote's quad), bound to the burst's raster.
@@ -20,10 +22,7 @@ void sparks_draw(void)
     int burst;
     Im3DVertex *v;
     int count;
-    register int pool asm("$3");   /* nudge: the original forms the pool's address in $3 (lui v1 / addiu
-                                     * v1,v1 / daddu s0,v1,zero at +0x84); written plainly this compiler builds it
-                                     * in $2, or straight into the index with no copy. Set and read in two
-                                     * statements with no call between, so no value lives in it across a call. */
+    int pool;
 
     RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
