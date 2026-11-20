@@ -1,6 +1,9 @@
-/* boss_far_point_from_target 0x1074f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * boss_ambush_group is the file's own small data, out is pinned to s0, and the empty
- * asm before return keeps the epilogue's loads after the stores).
+/* boss_far_point_from_target 0x1074f0: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 43 words,
+ * original 43; out and target swap s0 and s1 (target's pseudo has the higher allocator priority), and the
+ * scheduler moves the epilogue's loads into the last stores (a copy of out in a local, a struct copy and an
+ * if/else for the fallback don't fix it); 2026-11-20: was a forced match, its register pin and empty asm dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: boss_ambush_group is the file's own small data,
+ * out is pinned to s0, and the empty asm before return keeps the epilogue's loads after the stores.
  * A path point of the ambush group that is clear and farthest from
  * `target`, into `out`; the target's own position when there is none.
  * Returns out (verified). */
@@ -13,9 +16,6 @@ OWN(0x40f564, int boss_ambush_group);
 
 RwV3d *boss_far_point_from_target(RwV3d *out, Actor *target)
 {
-    register RwV3d *o asm("$16") = out;   /* the original keeps `out` in s0 and `target` in s1;
-                                            `target` has the higher allocator priority, so unpinned
-                                            `out` takes s1 (verified with -dg) */
     RwV3d *r;
     RwV3d from, *p;
 
@@ -24,9 +24,6 @@ RwV3d *boss_far_point_from_target(RwV3d *out, Actor *target)
     r = path_farthest_clear_point(&from, boss_ambush_group);
     if (!r)
         r = target->attach ? actor_target_position(target->attach) : &target->pos;
-    o->x = r->x; o->y = r->y; o->z = r->z;
-    asm("");        /* compiler barrier: without it the post-reload scheduler
-                       hoists the epilogue loads into these stores and puts
-                       v0 = out before the last one (verified) */
-    return o;
+    out->x = r->x; out->y = r->y; out->z = r->z;
+    return out;
 }
