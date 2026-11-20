@@ -1,6 +1,8 @@
-/* matanim_uv_update 0x151278: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * hand-inlined wrap (u in each mode arm, one shared tail for v), a switch on the mode, a zero set in each arm (a
- * local), and the add arm's dv pinned to $f12).
+/* matanim_uv_update 0x151278: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 140 words, original 140;
+ * the two loaded floats of the u and v sums sit in f1 and f0 where the original has f0 and f12; 2026-11-20: was a
+ * forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the hand-
+ * inlined wrap (u in each mode arm, one shared tail for v), a switch on the mode, a zero set in each arm (a
+ * local), and the add arm's dv pinned to $f12.
  * Each tick scrolls the UV offsets of the
  * material animations of every loaded section (mode 1 adds the step, 2
  * subtracts), modulo 8 (a negative result gets 7 added, as written), with
@@ -21,7 +23,7 @@ void matanim_uv_update(void)
             MatanimUv *e = &matanim_uvs[s][i];
             int mode;
             float r, a, t, zero;
-            register float b asm("$f12");
+            float b;
 
             if (e->delay_min != 0) {
                 if (e->countdown != 0 && update_counter % e->countdown != 0)
@@ -38,7 +40,7 @@ void matanim_uv_update(void)
                 if (r < zero)
                     e->u = r + 7.0f;   /* the original adds 7, not 8 (verified) */
                 a = e->v;
-                b = e->dv;   /* nudge: dv in $f12, as the original has it */
+                b = e->dv;
                 t = a + b;
                 break;
             case 2:
