@@ -1,6 +1,9 @@
-/* container_update 0x100c50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two vector
+/* container_update 0x100c50: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 153 words, original 156;
+ * the first actor's position pointer is read through v0 where the original copies it to a0 first, and the floats
+ * and stack slots after it move (3 words shorter; the pattern of npc_distance_at_least); 2026-11-20: was a forced
+ * match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the two vector
  * copies written through a pointer (so the stores base off the first slot and b is read back for the second) and
- * the VU0 distance as this file inlines it, its operand addresses in registers and its root through v0).
+ * the VU0 distance as this file inlines it, its operand addresses in registers and its root through v0.
  * Once its opening clip is done it gives the items (state 2); while closed and its
  * flags allow, a user of the right type triggers container_give when it has no range; and it tells the receiver
  * (message 0x42, with the pending actor or none) when the player enters or leaves its range. */
@@ -13,7 +16,7 @@
 static __inline__ float container_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
