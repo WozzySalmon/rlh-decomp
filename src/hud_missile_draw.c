@@ -1,9 +1,12 @@
-/* hud_missile_draw 0x171e60: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the frame is
- * one 224-byte buffer of 16-byte slots (the position copies take the slots the last matrices reuse), the two
- * matrices are 8-aligned structs so the copy is ld/sd, the distance fills its array through a pinned base so four
- * words read back from the slots, each position choice is one conditional expression, the projectile record is
- * built once off ACTOR_DATA, the else arm adds to missile_spin in its own register, and the blend is 1 - |next -
- * heading| / 60 (only the subtraction is hoisted out of the fold loop)).
+/* hud_missile_draw 0x171e60: UNCHECKED (match_check.py: NO MATCH, 116 words differ, ours 406 words, original 410;
+ * without them the registers and the order of the loads and stores differ from +0x430 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the frame is one 224-byte buffer of 16-byte slots (the
+ * position copies take the slots the last matrices reuse), the two matrices are 8-aligned structs so the copy is
+ * ld/sd, the distance fills its array through a pinned base so four words read back from the slots, each position
+ * choice is one conditional expression, the projectile record is built once off ACTOR_DATA, the else arm adds to
+ * missile_spin in its own register, and the blend is 1 - |next - heading| / 60 (only the subtraction is hoisted
+ * out of the fold loop).
  * Draws the guided-missile HUD (shown while the player flies a guided projectile): the first time it files the
  * model's
  * materials (hud_missile_models_draw); then it draws the missile model (373) on the reticle matrix scaled by 2.5 and moved to z -0.1,
@@ -40,8 +43,7 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
     float *tb = t + 4;
     float r;
     int q;   /* the root's bits on their way to the FPU, through v0 (hardcoded in the asm) */
-    register float *pa asm("$3");   /* nudge: the original fills the array through v1 (the register the stores use), and the
-                                       pin keeps those stores from being forwarded into the second copy */
+    float *pa;
 
     pa = t;
     s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
