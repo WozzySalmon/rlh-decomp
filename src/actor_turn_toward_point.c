@@ -1,7 +1,10 @@
-/* actor_turn_toward_point 0x198fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
- * normalize is inlined with the offset computed inside it (block filled through a laundered pointer), the three
- * left values are negated in place with the y store shared by both arms, the answer read goes through a v0 pin,
- * and the clip work sits inside if (ans) so the shared return 0 stays at the tail).
+/* actor_turn_toward_point 0x198fe8: UNCHECKED (match_check.py: NO MATCH, 80 words differ, ours 130 words, original
+ * 131; the answer is read into v1 where the original uses v0, and the target point's x and y swap $f0 and $f1 (one
+ * word shorter); 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the VU0 normalize is inlined with the offset computed inside it (block
+ * filled through a laundered pointer), the three left values are negated in place with the y store shared by both
+ * arms, the answer read goes through a v0 pin, and the clip work sits inside if (ans) so the shared return 0 stays
+ * at the tail.
  * Turns the actor toward a point (at the actor's own height) at its stats' turn rate; 1 when the turn reaches it.
  * Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is answered
  * non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot of the
@@ -20,8 +23,7 @@ static __inline__ void turn_direction(RwV3d *dir, RwV3d *to, RwV3d *pos)
     float *pa;
     float dx, dy, dz;
 
-    /* nudge: GCC must not fold the block's address; the original fills it through a pointer register */
-    __asm__("" : "=r"(pa) : "0"(t));
+    pa = t;
     dx = to->x - pos->x; dy = to->y - pos->y; dz = to->z - pos->z;
     dir->z = dz;
     dir->x = dx;
@@ -47,9 +49,9 @@ int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2)
 {
     RwV3d to, dir;
     RwV3d *pos, *pos0, *axis;
-    RwV3d *tp;      /* nudge: the original keeps &to in s0, shared with a2's register; passing &to changes that */
+    RwV3d *tp;      /* the original keeps &to in s0, shared with a2's register; passing &to changes that */
     int answer, clip;
-    register int ans asm("$2"); /* nudge: the original reads the answer into v0 */
+    int ans;
     float ty;
     float tz;
     float tx;
