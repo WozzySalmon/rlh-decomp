@@ -1,18 +1,16 @@
-/* actions_mention_line 0x1cbe18: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+/* actions_mention_line 0x1cbe18: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C; a forced match from 2026-11-08 to then).
  * scans `count` script actions (0x84 bytes each) for ones not marked done (mask +4 bit 0x20) of type 0x13, 0x3c,
  * 0x48, 0x49 or 0x5c whose argument names the line `*data`, and sets *reply to 1 when one does (inferred from the
- * words and the port's note). The original takes a sixth argument, reply, in t1 (nodes_mention_line passes it);
- * the prototype in trigger.h has five, so the file reads t1 itself (the brief's rule for a register the caller
- * left). */
+ * words and the port's note). It takes a sixth argument, reply, in t1 (nodes_mention_line passes it; until
+ * 2026-11-20 the prototype had five and the file read t1 through a register pin). */
 #include "trigger.h"
 #include "script.h"
 
 /* args = action + 1; index the named ScriptAction argument words relative to it. */
 #define ARG_INDEX(name) (((int)&((ScriptAction *)0)->name) / 4 - 1)
 
-void actions_mention_line(void *actions, int count, Actor *sender, int message, int data)
+void actions_mention_line(void *actions, int count, Actor *sender, int message, int data, int *reply)
 {
-    register int *reply asm("$9");
     int *action;
     int *args;
     int *line;

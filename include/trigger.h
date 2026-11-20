@@ -78,6 +78,6 @@ void trigger_actor_edge(Trigger *trigger, struct Actor *actor);
 void trigger_use(Trigger *trigger, struct Actor *sender, int message, int data, void *reply);
 void triggers_update_all(void);
 int item_use_on_world(struct Actor *item);
-void actions_mention_line(void *actions, int count, Actor *sender, int message, int data);   /* args inferred */
+void actions_mention_line(void *actions, int count, Actor *sender, int message, int data, int *reply);   /* six arguments, reply in t1 (verified: nodes_mention_line passes it); the roles of sender and message inferred */
 
 #endif
