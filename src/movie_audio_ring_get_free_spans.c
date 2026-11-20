@@ -1,6 +1,9 @@
-/* movie_audio_ring_get_free_spans 0x156788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * a plain local for fill + 4 gives the original's addiu/addu pair, the prefix count pinned to $4 gives its lw a0
- * and the m copy to t1, and two empty asm barriers keep each *n1/*n2 store after the pointer's addu).
+/* movie_audio_ring_get_free_spans 0x156788: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 39 words,
+ * original 40; the ring pointer stays in a0 where the original copies it to t1 and keeps the prefix count in a0,
+ * which shifts every register after it, and the span stores move before the pointer additions; 2026-11-20: was a
+ * forced match, its register pin and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: a plain local for fill + 4 gives the original's addiu/addu pair, the prefix count pinned to $4 gives its
+ * lw a0 and the m copy to t1, and two empty asm barriers keep each *n1/*n2 store after the pointer's addu.
  * Where the next bytes of the movie audio go: before the ring is primed (state 0), the rest of the 40-byte prefix
  * and then the whole ring; afterwards the free space, as one span or, when it wraps, two (verified from the words;
  * the names are inferred). Results: pointer 1 and length 1, pointer 2 and length 2 (0 when unused).
@@ -12,8 +15,7 @@
 
 void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, int *n2)
 {
-    /* nudge: the original keeps the prefix count in $4 */
-    register int fill asm("$4");
+    int fill;
     int off;
     int w, n, write_pos, avail, to_end, ring, pn, pp;
 
@@ -22,8 +24,6 @@ void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, i
         n = 40 - fill;
         off = fill + 4;
         pn = (int)m + off;
-        /* nudge: keeps the *n1 store after the pointer's addu, as the original has it */
-        asm volatile("");
         *n1 = n;
         *p1 = pn;
         to_end = m->ring_data;
@@ -37,8 +37,6 @@ void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, i
             ring = m->ring_data;
             *n1 = avail;
             pp = ring + write_pos;
-            /* nudge: keeps the *n2 store after the pointer's addu, as the original has it */
-            asm volatile("");
             *n2 = 0;
             *p1 = pp;
             *p2 = 0;
