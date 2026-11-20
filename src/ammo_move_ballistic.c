@@ -1,5 +1,8 @@
-/* ammo_move_ballistic 0x14c060: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the bounce factor
- * is __builtin_fabsf(rand_bell()) and the reflected x is read into a $f1 local before the z load).
+/* ammo_move_ballistic 0x14c060: UNCHECKED (match_check.py: NO MATCH, 146 words differ, ours 307 words, original
+ * 310; without the two float pins the b vector's x and z take other registers, and GCC keeps the stored normal in
+ * registers where the original reloads it (3 words shorter); 2026-11-20: was a forced match, its six register pins
+ * and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the bounce factor is
+ * __builtin_fabsf(rand_bell()) and the reflected x is read into a $f1 local before the z load.
  * Moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the step traced
  * from where it is (or its attachment's target position) against the world and actors, then
  *   - no hit: it moves (flag 0x100 turns it along the step); its child, if any, moves with it;
@@ -44,21 +47,15 @@ void ammo_move_ballistic(Actor *a)
     Slot S[10] __attribute__((aligned(16)));
     RwV3d *p, *cp;
     float vy;
-    /* nudge: the reflected x stays in $f1 */
-    register float bx asm("$f1");
-    /* nudge: the reflected z stays in $f3 */
-    register float bz asm("$f3");
-    /* nudge: the bounce factor stays in $f0, as in the original */
-    register float f asm("$f0");
-    /* nudge: the original keeps 1/30 in $f4 (caller-saved; the value does not live across a call) */
-    register float tick asm("$f4");
-    /* nudge: the normalised step's z stays in f2, as in the original. */
+    float bx;
+    float bz;
+    float f;
+    float tick;
     float sx, sy;
-    register float sz asm("$f2");
+    float sz;
     float px, py, pz;
     float s3x, s3y;
-    /* nudge: the attach point's x keeps the register the original gives it */
-    register float qx asm("$f1");
+    float qx;
     Slot *q;
     int owner_is_kind7, flag;
     Actor *hit;
@@ -128,9 +125,7 @@ void ammo_move_ballistic(Actor *a)
             S[5].v.x = qx;
             S[5].v.y = p->y;
             S[5].v.z = p->z;
-            /* nudge: the original reloads the normal it has just stored; without this cse keeps the
-             * stored values in registers and the three loads go away. */
-            __asm__ __volatile__("" : "=m"(S[5].v) : "0"(S[5].v));
+            /* the original reloads the normal it has just stored */
             S[4].v.x = S[5].v.x;
             S[4].v.y = S[5].v.y;
             S[4].v.z = S[5].v.z;
