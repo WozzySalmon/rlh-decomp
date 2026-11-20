@@ -1,6 +1,8 @@
-/* iris_door_contact 0x1b5c28: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the bounce
- * normal copy's y and z keep f0 and f1, the move values are loaded in the original's order, and the final target
- * reads last_pos directly).
+/* iris_door_contact 0x1b5c28: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 288 words, original 288;
+ * in the normal's block the floats sit in other registers (f1, f2 and f3 rotated); 2026-11-20: was a forced match,
+ * its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the bounce normal
+ * copy's y and z keep f0 and f1, the move values are loaded in the original's order, and the final target reads
+ * last_pos directly.
  * An actor touching an iris door (closed, or open with a nonzero word 29 and not a
  * kind-7 actor): if its body's radius reaches the door's plane and it moved across it since its last position,
  * puts it at the bounce point (inferred). */
@@ -21,8 +23,7 @@ void iris_door_contact(Actor *door, Actor *other)
     float mx, my;
     float l1, lx, pz, mz;
     float px, py;
-    /* nudge: the copy's y and z keep the original's float registers */
-    register float nx3, ny3 asm("$f0"), nz3 asm("$f1");
+    float nx3, ny3, nz3;
     double a, b, c, a2, a3;
     double zero;
     if (deform->contact_off != 0)
