@@ -1,6 +1,9 @@
-/* footprint_puddle_update 0x1b2d48: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * four colour products are made in r,g,b,a order and converted in the original's a,g,b,r truncation order, each
- * result pinned to the int register the original uses).
+/* footprint_puddle_update 0x1b2d48: UNCHECKED (match_check.py: NO MATCH, 158 words differ, ours 292 words,
+ * original 292; without the pins the puddle and the creature walk take other saved registers (s3 for s4, s1
+ * moves), and so the prologue's saves move; 2026-11-20: was a forced match, its 13 register pins and 19 empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the four colour products are made in
+ * r,g,b,a order and converted in the original's a,g,b,r truncation order, each result pinned to the int register
+ * the original uses.
  * The colour scaling in the else arm is written as four `float` products in r, g, b, a order, so each takes
  * the float register the original uses (f4, f2, f3, f1), and then converted to int in the original's
  * truncation order a, g, b, r, with each trunc result pinned to the int register the original keeps it in ($5, $7,
@@ -25,7 +28,7 @@
 
 void footprint_puddle_update(Actor *puddle)
 {
-    register Actor *p asm("$20") = puddle; /* nudge: p in s4 */
+    Actor *p = puddle;
     int remove = 0;
     /* The puddle's data block starts at p + 0x168 (actor.h). */
     struct PuddleData {
@@ -43,10 +46,10 @@ void footprint_puddle_update(Actor *puddle)
         int one = 1;
 
         for (i = 0; i < 3; i++) {
-            register Actor *creature asm("$17") = kind_lists[kinds[i]].first; /* nudge: s1 */
+            Actor *creature = kind_lists[kinds[i]].first;
 
             while (creature) {
-                register int in_region asm("$16") = 0; /* nudge: s0 */
+                int in_region = 0;
                 int in_range;
                 FootprintTrail *trail;
 
@@ -81,19 +84,12 @@ void footprint_puddle_update(Actor *puddle)
             continue;
         alive = 0;
         for (k = 0; k < 32; k++) {
-            asm("" : : "r"(trail));
-            asm("" : : "r"(trail));
-            asm("" : : "r"(trail));
-            asm("" : : "r"(trail));
-            asm("" : : "r"(trail));
             trail->age[k] = trail->age[k] - trail->field_0c;
             if ((double)trail->age[k] < 0.004) {
-                register int k216 asm("$4");
+                int k216;
                 FootprintVertex *v0, *v2, *v4, *v5;
 
                 trail->age[k] = 0.0f;
-                asm volatile("" ::: "$4"); /* nudge: keep k216's mult below the age store */
-                asm("" : : "r"(stride));
                 k216 = k * stride;
 
                 {
@@ -101,37 +97,32 @@ void footprint_puddle_update(Actor *puddle)
                     v0 = (FootprintVertex *)((char *)trail + (k216 + 0x9c));
                     c = &v0->r;
                     c[0] = 0; c[1] = 0; c[2] = 0; c[3] = 0;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
-                    register FootprintVertex *v1 asm("$3"); /* nudge: the original holds this vertex in v1 */
+                    FootprintVertex *v1;
                     v1 = (FootprintVertex *)((char *)trail + (k216 + 0xc0));
                     c = &v1->r;
                     c[0] = 0; c[1] = 0; c[2] = 0; c[3] = 0;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
                     v2 = (FootprintVertex *)((char *)trail + (k216 + 0xe4));
                     c = &v2->r;
                     c[0] = 0; c[1] = 0; c[2] = 0; c[3] = 0;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
-                    register FootprintVertex *v3 asm("$3"); /* nudge: the original holds this vertex in v1 */
+                    FootprintVertex *v3;
                     v3 = (FootprintVertex *)((char *)trail + (k216 + 0x108));
                     c = &v3->r;
                     c[0] = 0; c[1] = 0; c[2] = 0; c[3] = 0;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
                     v4 = (FootprintVertex *)((char *)trail + (k216 + 0x12c));
                     c = &v4->r;
                     c[0] = 0; c[1] = 0; c[2] = 0; c[3] = 0;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 do {
                     {
@@ -142,14 +133,14 @@ void footprint_puddle_update(Actor *puddle)
                     }
                 } while (0);
             } else {
-                register int k216 asm("$4");
+                int k216;
                 float age = trail->age[k];
                 FootprintVertex *v0, *v2, *v4, *v5;
                 unsigned char r, g, b, a;
-                register int ir asm("$6"); /* nudge: the original holds r in $6 */
-                register int ig asm("$7"); /* nudge: the original holds g in $7 */
-                register int ib asm("$8"); /* nudge: the original holds b in $8 */
-                register int ia asm("$5"); /* nudge: the original holds a in $5 */
+                int ir;
+                int ig;
+                int ib;
+                int ia;
                 float fr = (float)trail->colour_r * age;
                 float fg = (float)trail->colour_g * age;
                 float fb = (float)trail->colour_b * age;
@@ -163,7 +154,6 @@ void footprint_puddle_update(Actor *puddle)
                 b = ib;
                 a = ia;
 
-                asm volatile("" ::: "$4"); /* nudge: keep k216's mult below the colour work */
                 k216 = k * stride;
 
                 {
@@ -171,44 +161,38 @@ void footprint_puddle_update(Actor *puddle)
                     v0 = (FootprintVertex *)((char *)trail + (k216 + 0x9c));
                     c = &v0->r;
                     c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
-                    register FootprintVertex *v1 asm("$3"); /* nudge: the original holds this vertex in v1 */
+                    FootprintVertex *v1;
                     v1 = (FootprintVertex *)((char *)trail + (k216 + 0xc0));
                     c = &v1->r;
                     c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
                     v2 = (FootprintVertex *)((char *)trail + (k216 + 0xe4));
                     c = &v2->r;
                     c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
-                    register FootprintVertex *v3 asm("$3"); /* nudge: the original holds this vertex in v1 */
+                    FootprintVertex *v3;
                     v3 = (FootprintVertex *)((char *)trail + (k216 + 0x108));
                     c = &v3->r;
                     c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
                     v4 = (FootprintVertex *)((char *)trail + (k216 + 0x12c));
                     c = &v4->r;
                     c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 {
                     unsigned char *c;
                     v5 = (FootprintVertex *)((char *)trail + (k216 + 0x150));
                     c = &v5->r;
                     c[0] = r; c[1] = g; c[2] = b; c[3] = a;
-                    asm volatile("" ::: "memory"); /* nudge: keep the next vertex address below these stores */
                 }
                 alive++;
             }
