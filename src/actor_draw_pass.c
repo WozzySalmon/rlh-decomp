@@ -1,6 +1,10 @@
-/* actor_draw_pass 0x18e618: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the section-visible
- * block rebuilt with a shared final test and volatile reads at the door-section tests; since v50 in
- * build/pass2/r1383).
+/* actor_draw_pass 0x18e618: UNCHECKED (match_check.py: NO MATCH, 277 words differ, ours 316 words, original 316;
+ * without the volatile local its slot at sp+0x10 goes, so the saved registers move down a slot and one more is
+ * saved (s0 to s5 where the original saves s0 to s4), the count load moves above the cursor step, and the door
+ * reads the volatile casts ordered are scheduled differently; 2026-11-20: was a forced match, its empty asm,
+ * volatile local and two volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the section-visible block rebuilt with a shared final test and volatile
+ * reads at the door-section tests; since v50 in build/pass2/r1383.
  * One pass of the actors' draw over the pool's
  * actor list. It sets the default blend (source alpha / inverse source
  * alpha), prepares the section draw on pass 0 and starts a capture on pass 2,
@@ -61,7 +65,7 @@ static __inline__ int section_visible(int section)
 void actor_draw_pass(int pass)
 {
     struct { Pool *pool; Actor **cursor; } it;
-    volatile int drawn;                 /* nudge: the original keeps a dead store of 4 at sp+0x10 */
+    int drawn;
     char *d;
     int camera;
     int pass3;
@@ -142,9 +146,9 @@ void actor_draw_pass(int pass)
                     char *door = ACTOR_DATA(*it.cursor);
 
                     visible = world_sections[*(int *)(door + 0x38)].flags & SECTION_VISIBLE_FLAGS;
-                    if (visible == 0 && *(volatile int *)(door + 0x54) != -1)
+                    if (visible == 0 && *(int *)(door + 0x54) != -1)
                         visible = world_sections[*(int *)(door + 0x54)].flags & SECTION_VISIBLE_FLAGS;
-                    if (visible == 0 && *(volatile int *)(door + 0x58) != -1)
+                    if (visible == 0 && *(int *)(door + 0x58) != -1)
                         visible = world_sections[*(int *)(door + 0x58)].flags & SECTION_VISIBLE_FLAGS;
                 }
             }
@@ -177,7 +181,6 @@ void actor_draw_pass(int pass)
 
     next:
         it.cursor = it.cursor + 1;
-        asm("" : : "g"(*actor_list_count));  /* nudge: keep the count load below the cursor step */
     } while (it.cursor < (Actor **)POOL_ITEMS(it.pool) + *actor_list_count);
     if (pass == 2) {
         wave_draw_all();
