@@ -1,6 +1,6 @@
-/* player_run_clip 0x138ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the weapon is
- * read through the player data base (+0x168) and the returned clip is pinned to $2, which keeps the call's result
- * in v1 as the original has it and lets the 0x2a return fill the branch's delay slot).
+/* player_run_clip 0x138ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
+ * weapon is read through the player data base (+0x168) and both tests are one if (armed && raised) return 0x35;
+ * it was a forced match before, with the returned clip pinned to $2).
  * The run clip: 0x2a, or 0x35 holding a weapon
  * whose raised flag is set. */
 #include "player.h"
@@ -12,15 +12,8 @@
 int player_run_clip(Player *p)
 {
     char *base = ACTOR_DATA(&p->actor);
-    /* nudge: pinning the returned clip to $2 keeps the call's result in v1 (a copy the original has) and lets the
-     * 0x2a return fill the branch's delay slot, as npc_idle_clip's pin does. */
-    register int clip asm("$2");
-    int armed;
 
-    armed = actor_is_weapon(PF(weapon));
-    clip = 0x2a;
-    if (!armed)
-        return clip;
-    clip = (PF(weapon)->mode_flags & 1) ? 0x35 : 0x2a;
-    return clip;
+    if (actor_is_weapon(PF(weapon)) && (PF(weapon)->mode_flags & 1))
+        return 0x35;
+    return 0x2a;
 }
