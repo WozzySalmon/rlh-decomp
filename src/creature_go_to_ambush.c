@@ -1,9 +1,12 @@
-/* creature_go_to_ambush 0x11a4b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * ambush point list test is one outer `if` with the body nested and a single `return 1` after it, the "no point
- * found" return 0 is its own block placed between the spot code and the group after it, the forward and up
- * vectors' x is read in each arm of the attach test, the move target is built once through `mt` with the second x
- * store before the target store, and the copy handed to actor_place_oriented follows a memory barrier; the $f1
- * pin for the forward and up x is needed for the match too).
+/* creature_go_to_ambush 0x11a4b8: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 180 words, original
+ * 183; the facing read keeps x in $f8 where the original has $f1 (the pattern of actor_aim_at_target, here further
+ * off since the value lives longer), and the stores the barrier held move (3 words shorter); 2026-11-20: was a
+ * forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the ambush point list test is one outer `if` with the body nested and a single `return 1` after it, the
+ * "no point found" return 0 is its own block placed between the spot code and the group after it, the forward and
+ * up vectors' x is read in each arm of the attach test, the move target is built once through `mt` with the second
+ * x store before the target store, and the copy handed to actor_place_oriented follows a memory barrier; the $f1
+ * pin for the forward and up x is needed for the match too.
  * Sends a creature to an ambush point (kind 0x38). With no point given it finds the nearest by route, links the
  * two (route flag 0x20000000, route goal and node, move target at the point,
  * CREATURE_STATE_AMBUSH_RUN, or that as the state to return to from
@@ -65,7 +68,7 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             AmbushPointData *d;
             RwV3d *a, *b, *c;
             /* needed for the match: each arm's x load lands in $f1 (6 words differ without it) */
-            register float fx asm("$f1");
+            float fx;
 
             d = AMBUSH_POINT_DATA(point);
             a = point->attach ? actor_target_position(point->attach) : &point->pos;
@@ -96,7 +99,6 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
             up.z = c->z;
             /* needed for the match: the fills must be in memory before the copies are made (54 words differ
                without it) */
-            asm volatile("" ::: "memory");
             /* the original hands actor_place_oriented its own copy of each vector, written out here */
             argpos.x = pos.x;
             argpos.y = pos.y;
