@@ -1,7 +1,7 @@
-/* collision_player_probe 0x1a2bc0: UNCHECKED (match_check.py: NO MATCH, 126 words differ, ours 139 words, original
- * 140; without them the registers and the order of the loads and stores differ from +0x28 on (not looked into
- * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin and
- * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: from.z is reloaded for the
+/* collision_player_probe 0x1a2bc0: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 140 words, original
+ * 140; 2026-11-20: best starts as 0.0f (was 126 words off), which gives the hit distance the original's register;
+ * open: from +0x14 on, register choice).
+ * The forced match's notes: from.z is reloaded for the
  * multiply (an empty asm tying from.z as its own input after its store stops the compiler forwarding the
  * register), hit2 is declared before hit (the slots), one result is returned once, and the first forward component
  * is pinned to $f1.
@@ -20,7 +20,7 @@ int collision_player_probe(Player *p, float distance)
     RwV3d *pos;
     RwMatrix *m;
     float fx;
-    float best;
+    float best = 0.0f;
     float t;
     int r;
 
