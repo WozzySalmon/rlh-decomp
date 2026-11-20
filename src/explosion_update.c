@@ -3,7 +3,10 @@
  * actor out over `lead` seconds and, when the ramp ends, stops the puffs growing; 2 to 4 stop the puffs growing
  * and fade them out when the ramp ends; 5 adds four fire particles each update from curves of time. At the end it
  * deletes the actor once its life has passed and adds 1/30 to its time. Written from the disassembly; roles
- * inferred. */
+ * inferred.
+ * 2026-11-20: its empty asm dropped by the owner's rule of 2026-11-19; match_check.py: NO MATCH, 565 words
+ * differ (565 with it); swap_check.py SAME without it.
+ */
 #include "explosion.h"
 #include "burst.h"
 #include "rand.h"
@@ -99,7 +102,6 @@ void explosion_update(Actor *actor)
         float window = 0.15f;       /* kept out of constant folding: the EE's divide truncates */
         float x;
 
-        __asm__("" : "=f"(window) : "0"(window));
         x = time / window;
         colour.v[0] = explosion_curve_value(x, 2, colour_keys, red_values);
         colour.v[1] = explosion_curve_value(x, 2, colour_keys, green_values);
