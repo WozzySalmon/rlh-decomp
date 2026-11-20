@@ -1,9 +1,12 @@
-/* particle_burst_alloc 0x1bcb98: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * bitmap_slots[1] is the texture the original reads at 0x3c1060+4, the slot loop is a while (a do/while is phony
- * to loop.c and loses the two daddu t0,t1,zero boundary copies), burst->particles and the clear loop share one
- * pointer, the two arg stores share one address, the scaling statements come before the stamp and the accel after
- * it, the loop test and the raster store use index*size + base (the addu's operand order), and a memory fence
- * holds burst->locked after the particles store).
+/* particle_burst_alloc 0x1bcb98: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 186 words, original
+ * 186; the locked store (+44) is scheduled after the loop's count test where the original has it before;
+ * 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: bitmap_slots[1] is
+ * the texture the original reads at 0x3c1060+4, the slot loop is a while (a do/while is phony to loop.c and loses
+ * the two daddu t0,t1,zero boundary copies), burst->particles and the clear loop share one pointer, the two arg
+ * stores share one address, the scaling statements come before the stamp and the accel after it, the loop test and
+ * the raster store use index*size + base (the addu's operand order), and a memory fence holds burst->locked after
+ * the particles store.
  * Takes a burst slot (a free one, else the oldest not locked) and a run of count
  * particles from the ring, and sets the burst up; returns the slot. */
 #include "burst.h"
@@ -73,8 +76,6 @@ int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_ra
     burst->cursor = 0;
     particle = &burst_particles[start];
     burst->particles = particle;
-    /* nudge: hold the locked store after it (the original's order) */
-    asm volatile("" ::: "memory");
     burst->locked = 0;
     if (count > 0) {
         short *life = &particle->life;
