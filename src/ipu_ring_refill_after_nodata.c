@@ -1,6 +1,9 @@
-/* ipu_ring_refill_after_nodata 0x162c00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * the last-sector xor stays first, an input asm keeps the id constant in place, and a volatile $2 clobber followed
- * by an identity on id puts movz before the two address adds while keeping a3 128 in the call delay slot).
+/* ipu_ring_refill_after_nodata 0x162c00: UNCHECKED (match_check.py: NO MATCH, 87 words differ, ours 122 words,
+ * original 120; without them the registers and the order of the loads and stores differ from +0x8 on (not looked
+ * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its four register
+ * pins and four empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the last-sector
+ * xor stays first, an input asm keeps the id constant in place, and a volatile $2 clobber followed by an identity
+ * on id puts movz before the two address adds while keeping a3 128 in the call delay slot.
  *
  * The decoder ran out of data (verified: disassembly; roles inferred). Under the ring's semaphore: if the ring is not
  * active, returns 0 (without signalling the semaphore: verified). Else stops channel 4, reads its CHCR and MADR,
@@ -33,7 +36,7 @@ int ipu_ring_refill_after_nodata(IpuRing *ring)
 {
     int built = 0;
     int cond;
-    register int t asm("$3");   /* nudge: the sum before the remainder in its own register */
+    int t;
     int nx;
     unsigned int chcr;
     int consumed;
@@ -42,7 +45,7 @@ int ipu_ring_refill_after_nodata(IpuRing *ring)
     int last;
     int before;
     int new_sectors;
-    register int tag asm("$16");   /* nudge: the original keeps the tag index in s0 */
+    int tag;
     int i;
 
     WaitSema(ring->sema);
@@ -67,8 +70,8 @@ int ipu_ring_refill_after_nodata(IpuRing *ring)
         built = 1;
     }
     for (i = 0; (cond = i < new_sectors); ) {
-            register char *tags asm("$3");     /* nudge: the original's tag pointer is in v1 here */
-            register char *buffer asm("$2");   /* nudge: and its buffer pointer in v0 */
+            char *tags;
+            char *buffer;
             int id;
             int o4, o11;
 
@@ -77,20 +80,14 @@ int ipu_ring_refill_after_nodata(IpuRing *ring)
             buffer = ipu_reload_ptr((void *volatile *)&ring->buffer);
             id = 3;
             o4 = tag << 4;
-            /* nudge: the asm's inputs keep the last-sector test first and the id constant in place */
-            asm("" : "=r"(o4) : "0"(o4), "r"(i ^ (new_sectors - 1)), "r"(tags), "r"(buffer), "r"(id));
             o11 = tag << 11;
             if ((i ^ (new_sectors - 1)) == 0) id = 0;
-            /* nudge: the volatile clobber places movz before the two address adds */
-            asm volatile("" ::: "$2");
-            /* nudge: the identity keeps a3's 128 in the call's delay slot */
-            asm("" : "=r"(id) : "0"(id));
             dma_tag_build(tags + o4, (unsigned int)(buffer + o11), id, 128);
             i++;
             t = tag + 1;
             cond = i < new_sectors;
             nx = t % ring->sector_count;
-            asm("" : : "r"(nx) : "$16"); tag = nx;
+             tag = nx;
     }
     ring->used_sectors += new_sectors;
     if (ring->used_sectors != 0) {
