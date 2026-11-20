@@ -1,7 +1,10 @@
-/* examine_update 0x101b48: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the nearness test and
- * the region flash were inlined functions of their own (their locals reuse stack slots 0, 16 and 32), each copying
- * its two points element-wise from a separate pointer, and the VU0 distance keeps its vector in a float[8] reached
- * through a pinned v0).
+/* examine_update 0x101b48: UNCHECKED (match_check.py: NO MATCH, 142 words differ, ours 196 words, original 199;
+ * the first actor's position pointer is read through other registers where the original copies it to a0 first, and
+ * the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match,
+ * its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the nearness test and the
+ * region flash were inlined functions of their own (their locals reuse stack slots 0, 16 and 32), each copying its
+ * two points element-wise from a separate pointer, and the VU0 distance keeps its vector in a float[8] reached
+ * through a pinned v0.
  * The shared script entity update, then: with both its actors set, tells the "near"
  * actor (message 0x42, with the sent actor or none) when the watched actor enters or leaves its range (armed,
  * flags allowing); with a region set and armed and flags allowing, flashes the light while the player (or the
@@ -17,7 +20,7 @@
 static __inline__ float examine_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
