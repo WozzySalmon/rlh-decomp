@@ -1,7 +1,9 @@
-/* collision_world_triangle_walls 0x1a2ea8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * the corner fill is plain field stores (load/store pairs, not batched loads) with one float temporary pinned to
- * $f1, q->flag is read into a local before it, the last-row clip read is indexed off poly, and the xz copy loads
- * both components before storing them).
+/* collision_world_triangle_walls 0x1a2ea8: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 206 words,
+ * original 206; the copied vector components go through f0 where the original uses f1; 2026-11-20: was a forced
+ * match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the corner fill is
+ * plain field stores (load/store pairs, not batched loads) with one float temporary pinned to $f1, q->flag is read
+ * into a local before it, the last-row clip read is indexed off poly, and the xz copy loads both components before
+ * storing them.
  * The sweep's triangle callback (collision_sweep_world's query in `data`). A vertical triangle (|normal.y| <
  * 0.001) adds the wall segment where it meets the query's height band. A steeper-than-walkable one (|normal.y| <
  * 0.6, or 0.5 when the query's flag is set) is clipped to the band and each of its edges whose line crosses the
@@ -50,7 +52,7 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
     RwV3d *v1;
     RwV3d *v2;
     float t0;
-    register float t1 asm("$f1"); /* nudge: the original's second corner temp is $f1 */
+    float t1;
     int flag;
 
     flag = q->flag;
