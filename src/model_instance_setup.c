@@ -1,6 +1,9 @@
-/* model_instance_setup 0x152278: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the camera
- * read is taken before the fence so the lui+load pair is free to fill clocks 7 and 8, and the frustum loop
- * advances plane before its counter test so the first plane load outranks the neg.s).
+/* model_instance_setup 0x152278: UNCHECKED (match_check.py: NO MATCH, 116 words differ, ours 238 words, original
+ * 238; without the two pins the geometry pointers take a0 and a1 where the original has t1 and t2, and the 1 is
+ * made at the start where the original makes it later; 2026-11-20: was a forced match, its six register pins and
+ * eight empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the camera read is taken
+ * before the fence so the lui+load pair is free to fill clocks 7 and 8, and the frustum loop advances plane before
+ * its counter test so the first plane load outranks the neg.s.
  * RenderWare PS2 atomic pipeline callback that prepares a model instance for
  * drawing: finds its cached mesh data, notes what changed since the last draw, builds the draw flags and type from
  * the mesh header and a frustum test of the atomic's sphere, and applies the world lights. Returns 1. */
@@ -31,9 +34,8 @@ typedef struct MeshChangeRecord {
 int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
 {
     RpAtomic *atomic = instance->atomic;
-    /* nudge: the reloaded geometry keeps the original's $9/$10 pair */
-    register RpGeometry *geometry asm("$9");
-    register RpGeometry *geom asm("$10");
+    RpGeometry *geometry;
+    RpGeometry *geom;
     MeshInstanceData *data;
     char *base;
     int count;
@@ -43,7 +45,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     int visible;
     int vis;
     int i;
-    register int neg2 asm("$7");     /* nudge: the clear mask, in the original's $7 */
+    int neg2;
     MeshChangeRecord *drec;
     ModelInstance *inst = instance;
     RwMatrix **out = matrix_out;
@@ -60,28 +62,23 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         int lcnt;
         int one;
         lg = atom->geometry;
-        asm volatile("" ::: "memory"); /* nudge: hold the morph constant near the compare */
         one = 1;
-        asm volatile("" ::: "memory"); /* nudge: hold the morph constant near the compare */
         lm = lg->mesh;
         lcnt = lg->morph_count;
         inst->mesh = lm;
         if (lcnt != one) {
-            register int off asm("$4"); /* nudge: the offset, in the original's $4 */
-            asm volatile("" ::: "memory"); /* nudge: reload the mesh in each arm */
+            int off;
             off = atomic_instance_offset;
             base = (char *)atom + off;
             count = lg->mesh->count;
         } else {
-            register int off2 asm("$4"); /* nudge: the offset, in the original's $4 */
-            asm volatile("" ::: "memory"); /* nudge: reload the mesh in each arm */
+            int off2;
             off2 = geometry_instance_offset;
             base = (char *)lg + off2;
             count = lg->mesh->count;
         }
     }
     inst->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
-    asm volatile("" ::: "memory"); /* nudge: load the cache slot before reloading the geometry */
 
     geometry = atom->geometry;
     { int mc = geometry->morph_count;
@@ -115,7 +112,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
             cached = drec->packed;
             crec = (AtomicInstanceWords *)&atom->instance_flags;
             if (pf != cached) {
-                register unsigned int nf asm("$2"); /* nudge: the new flags, in the original's $2 */
+                unsigned int nf;
                 if (((pf >> 16) & 0xff) != ((cached >> 16) & 0xff))
                     nf = of | 8;
                 else {
@@ -147,13 +144,11 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     { int fl;
       int mask;
       fl = atom->instance_flags;
-      do { mask = -2; geometry->lock_flags = 0; asm volatile("" ::: "memory"); atom->instance_flags = fl & mask; } while (0); }
+      do { mask = -2; geometry->lock_flags = 0;  atom->instance_flags = fl & mask; } while (0); }
     cam = render_camera;
-    asm volatile("" ::: "memory"); /* nudge: keep the camera load above the frame load */
     cam += 0x20;
     RwMatrixMultiply(*out, RwFrameGetLTM(atom->frame), cam);
     visiblep = &visible;
-    asm volatile("" ::: "memory"); /* nudge: the pointer copy before the constant */
     visible = 2;
     sphere = rw_bounding_sphere_world(atom);
     plane = (float *)(render_camera + camera_frustum_offset + 0x60);
