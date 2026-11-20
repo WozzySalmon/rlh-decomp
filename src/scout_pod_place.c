@@ -1,7 +1,10 @@
-/* scout_pod_place 0x12bcf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pod's own
+/* scout_pod_place 0x12bcf0: UNCHECKED (match_check.py: NO MATCH, 149 words differ, ours 201 words, original 202;
+ * the block is reached through other registers where the original uses v0, and the floats and stack slots after it
+ * move (the pattern of npc_distance_at_least); the stack slots of the copies differ too; 2026-11-20: was a forced
+ * match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the pod's own
  * record is one ACTOR_DATA base, each position pointer is a local of its own, the unit vectors work in a declared
  * 16-byte block and (for the heading) in the dead flat's, the landing point is also stored into that block before
- * land, and the frame keeps the 32 bytes the original reserves under land).
+ * land, and the frame keeps the 32 bytes the original reserves under land.
  * Lets a grown pod go: detaches it from its host and puts it either on its landing path node or a body radius from
  * the host, facing along the host's heading; scales it by the host, sends it message 0x6d with the landing point,
  * clears flags2 0x10004 and makes the host's owner its owner (counting it in pods_live, with scout_pod_destroy as
@@ -35,7 +38,7 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
  * back only three words; the block is filled and read through a pointer pinned to v0. */
 static __inline__ void unit_vector(RwV3d *v, float *t)
 {
-    register float *pa asm("$2");   /* nudge: the original fills and reads the block through v0 */
+    float *pa;
 
     pa = t;
     t[0] = v->x;
