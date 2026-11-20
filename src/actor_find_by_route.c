@@ -1,7 +1,9 @@
-/* actor_find_by_route 0x197ce8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each
- * distance is the file's v[8] inline with its first vector pinned where the original has it (v0, and a0 at the
- * node leg), the points copied into function-scope RwV3d locals, one pointer local per leg, and count=0 after the
- * start-node test).
+/* actor_find_by_route 0x197ce8: UNCHECKED (match_check.py: NO MATCH, 169 words differ, ours 225 words, original
+ * 235; the first vector is reached through other registers where the original uses v0, and the floats and stack
+ * slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its two register
+ * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: each distance is the file's v[8]
+ * inline with its first vector pinned where the original has it (v0, and a0 at the node leg), the points copied
+ * into function-scope RwV3d locals, one pointer local per leg, and count=0 after the start-node test.
  * Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are taken) the one nearest to
  * `actor` along the path graph, or 0. Each candidate is represented by its nearest path node
  * (actor_nearest_path_node_toward); the search runs from the actor's own node (path_nearest_of_wrapper, which
@@ -19,7 +21,7 @@
 static __inline__ float route_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -44,7 +46,7 @@ static __inline__ float route_distance(RwV3d *a, RwV3d *b)
 static __inline__ float route_distance_node(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$4");   /* nudge: the original reaches this call's first vector through a0 */
+    float *pa;
     float r;
 
     pa = v;
