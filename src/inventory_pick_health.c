@@ -1,6 +1,9 @@
-/* inventory_pick_health 0x1b42b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two best
- * values pinned to a3/a2 (the allocator ranks them below the loop counter and table pointer), and the amount test
- * written data->amount > best_data->amount so the item's load comes first).
+/* inventory_pick_health 0x1b42b0: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 26 words, original
+ * 26; the best item, the counter and the table pointer sit in other registers (a3, t0 and t1 rotated); best_data
+ * now starts at 0, since cc1 warns it might be read before it is set (15 words off without that); 2026-11-20: was
+ * a forced match, its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes:
+ * the two best values pinned to a3/a2 (the allocator ranks them below the loop counter and table pointer), and the
+ * amount test written data->amount > best_data->amount so the item's load comes first.
  * The held item of kind 0x17 (a health item) with the greatest amount (SpecialItemData.amount, +0x184), the first
  * of equals; 0 when none (verified). */
 #include "item.h"
@@ -11,16 +14,13 @@
 
 Actor *inventory_pick_health(void)
 {
-    /* The two best-so-far values are pinned: both live across the whole loop,
-     * so the allocator's priority floor_log2(refs) * refs / live_length ranks
-     * them below the loop counter and the table pointer (measured with -dg),
-     * and the original has them in a3 and a2; declaration and expression
-     * order did not move them. The pin writes no instruction. */
-    register Actor *best asm("$7");
-    register SpecialItemData *best_data asm("$6");
+    /* The two best-so-far values live across the whole loop; the original has them in a3 and a2. */
+    Actor *best;
+    SpecialItemData *best_data;
     int i;
 
     best = 0;
+    best_data = 0;
     for (i = 0; i < INVENTORY_ITEM_SLOTS; i++) {
         Actor *item = (Actor *)item_table[i];
         SpecialItemData *data;
