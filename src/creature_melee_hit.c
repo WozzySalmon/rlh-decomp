@@ -1,7 +1,10 @@
-/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the strike test's
- * two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are built from the
- * record's damage first).
+/* creature_melee_hit 0x119b80: UNCHECKED (match_check.py: NO MATCH, 201 words differ, ours 352 words, original
+ * 356; the first vector is reached through other registers where the original uses v0, and the floats and stack
+ * slots after it move (the pattern of npc_distance_at_least); the target takes s3 where the original has s2;
+ * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the
+ * strike test's two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are
+ * built from the record's damage first.
  * The creature's melee attack step (CREATURE_STATE_ATTACK),
  * run each update while the chosen attack record (attack_cache) plays.
  * Record words (verified from this function; roles inferred): +0 clip,
@@ -23,7 +26,7 @@
 static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 (see creature_fire) */
+    float *pa;
     float r;
 
     pa = v;
