@@ -1,9 +1,11 @@
-/* boss_bfg_phase1 0x10cdf0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each VU0 block
- * reaches its frame slot in the register the original uses (the distance's cfc2 result is tied to the t pointer
- * and the slot is read through v0/v1, the length slot pointers are pinned to v0 in state 19 and a1 in state 39,
- * the normalize slot to v0), the state 19 frame test keeps 17 in one register (a named clip constant), the axis
- * copy's three loads are held before the negations by an empty volatile asm, and last_pos is stored through a
- * pointer).
+/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 529 words differ, ours 765 words, original 767;
+ * without them the registers and the order of the loads and stores differ from +0x58 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its three register pins and two
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: each VU0 block reaches its
+ * frame slot in the register the original uses (the distance's cfc2 result is tied to the t pointer and the slot
+ * is read through v0/v1, the length slot pointers are pinned to v0 in state 19 and a1 in state 39, the normalize
+ * slot to v0), the state 19 frame test keeps 17 in one register (a named clip constant), the axis copy's three
+ * loads are held before the negations by an empty volatile asm, and last_pos is stored through a pointer.
  * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -115,7 +117,7 @@ static __inline__ float length_slots_v0(RwV3d *v, RwV3d *t)
 {
     float r;
     int q;   /* the root's bits on their way to the FPU: a separate output, so cfc2 gets v0 (the original's) */
-    register RwV3d *tt asm("$2");   /* nudge: the slot's address, in the register the original keeps it in */
+    RwV3d *tt;
 
     tt = t;
     tt->x = v->x; tt->y = v->y; tt->z = v->z;
@@ -138,7 +140,7 @@ static __inline__ float length_slots_a1(RwV3d *v, RwV3d *t)
 {
     float r;
     int q;   /* the root's bits on their way to the FPU: a separate output, so cfc2 gets v0 (the original's) */
-    register RwV3d *tt asm("$5");   /* nudge: the slot's address, in the register the original keeps it in */
+    RwV3d *tt;
 
     tt = t;
     tt->x = v->x; tt->y = v->y; tt->z = v->z;
@@ -158,9 +160,7 @@ static __inline__ float length_slots_a1(RwV3d *v, RwV3d *t)
 /* v normalized through the aligned slot t (copied there, scaled on VU0, copied back) */
 static __inline__ void normalize_slots(RwV3d *v, RwV3d *t)
 {
-    register RwV3d *tt asm("$2");   /* nudge: a pinned pointer, or the stores and the read-back fold to sp offsets
-                                       (verified: the original stores 64(sp) then 4(v0)/8(v0) and reads 64(sp) then
-                                       4(v0)/8(v0), with v0 the slot's address) */
+    RwV3d *tt;
 
     tt = t;
     tt->x = v->x; tt->y = v->y; tt->z = v->z;
@@ -270,7 +270,7 @@ int boss_bfg_phase1(Creature *creature)
 
                 p = (RwV3d *)path_point_position(self->attach);
                 nz = p->z; nx = p->x; py = p->y;
-                __asm__ __volatile__("" : : "f"(py));   /* nudge: with py live before it, the three loads come
+                   /* nudge: with py live before it, the three loads come
                                                            before the three negations, as the original's do */
                 V(48)->z = -nz;
                 V(48)->x = -nx;
@@ -282,7 +282,6 @@ int boss_bfg_phase1(Creature *creature)
                 V(48)->z = -r->z;
             }
             V(48)->y = ny;
-            __asm__ __volatile__("" ::: "memory");   /* nudge: the original stores y before the normalize copy loads */
             normalize_slots(V(32), V(64));
             if (V(32)->x * V(48)->x + V(32)->y * V(48)->y + V(32)->z * V(48)->z > 0.0f)
                 boss_bfg_side = -1.0f;
