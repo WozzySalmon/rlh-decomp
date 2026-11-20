@@ -1,7 +1,11 @@
-/* creature_idle_update 0x117768: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the state
- * dispatch is nested ifs whose bodies sit out of line in the order 15, 14, 13, the guard-ready arm has two
- * returns, a0 and a1 already hold the one actor_start_clip(..., 18) call that both mode-18 starts reach, and
- * each call after a return keeps its jal through an empty asm instead of becoming a sibling jump).
+/* creature_idle_update 0x117768: UNCHECKED (match_check.py: NO MATCH, 91 words differ, ours 168 words, original
+ * 158; the state-17 arm's call is a tail call (j) in ours where the original calls it (jal) and joins the shared
+ * epilogue, and without the pins the mode-18 call's shared arguments are set in each arm (10 words longer);
+ * returning creature_set_clip's result would need it declared to return a value (open); 2026-11-20: was a forced
+ * match, its two register pins and four empty asms dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the state dispatch is nested ifs whose bodies sit out of line in the order 15, 14, 13, the guard-ready
+ * arm has two returns, a0 and a1 already hold the one actor_start_clip(..., 18) call that both mode-18 starts
+ * reach, and each call after a return keeps its jal through an empty asm instead of becoming a sibling jump.
  * The idle state's update. Clears ai_flags'
  * low nine bits; with override_state set it goes to CREATURE_STATE_ACTIONS
  * (remembering the old one); a non-leader of a formation goes to
@@ -18,8 +22,8 @@ void creature_idle_update(Creature *creature)
 {
     char *data = (char *)creature + 0x168;   /* the original works from the data block's address */
     Actor *home;
-    register Actor *actor asm("$4");   /* nudge: a0 and a1 hold the shared mode-18 call's arguments in the original */
-    register int arg asm("$5");
+    Actor *actor;
+    int arg;
     unsigned int state;   /* unsigned: the original's switch range test is sltiu */
     int clip14, clip;   /* two locals: the state-14 clip is not kept across a call, the state-13 clip is (the original: a0 vs s2) */
     int fidget;   /* the fidget call's result: the original keeps it in v0, not in the state-13 clip's register */
@@ -72,7 +76,6 @@ void creature_idle_update(Creature *creature)
     if (state != CREATURE_STATE_GUARD_READY)
         return;
     creature_set_clip(creature, 169, 17);
-    asm volatile("" ::: "memory");   /* nudge: a jal, not a sibling jump, as the original */
     return;
 idle14:
     creature->route_goal = 0;
@@ -90,7 +93,6 @@ idle14_176:
     if (!actor_clip_done((Actor *)creature))
         return;
     actor_start_clip((Actor *)creature, 20, 81);
-    asm volatile("" ::: "memory");   /* nudge: a jal, not a sibling jump, as the original */
     return;
 idle13:
     creature->route_goal = 0;
@@ -100,7 +102,6 @@ idle13:
     if (creature->flags & ACTOR_CLIP_ONCE)
         return;
     actor_start_clip((Actor *)creature, 1, 17);
-    asm volatile("" ::: "memory");   /* nudge: a jal, not a sibling jump, as the original */
     return;
 idle13_one:
     if (D(Actor *, 0x70))   /* watched */
@@ -114,7 +115,6 @@ idle13_one:
     arg = fidget;
 start18:
     actor_start_clip(actor, arg, 18);
-    asm volatile("" ::: "memory");   /* nudge: a jal, not a sibling jump, as the original */
     return;
 attacking:
     if (!(home->flags2 & 0x1f))
