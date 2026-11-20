@@ -1,6 +1,10 @@
-/* creature_target_valid 0x117a88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0
- * distance copies its two operands into one aligned float[8] through a pinned pointer, so the caller's position
- * copies are read back from their slots, and the caller's armour record goes through a local pointer).
+/* creature_target_valid 0x117a88: UNCHECKED (match_check.py: NO MATCH, 90 words differ, ours 125 words, original
+ * 128; the first actor's position pointer is read through other registers where the original reaches it through
+ * v1, and the floats and stack slots after it move (3 words shorter; the pattern of npc_distance_at_least);
+ * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the VU0 distance copies its two operands into one aligned float[8] through a pinned pointer, so the
+ * caller's position copies are read back from their slots, and the caller's armour record goes through a local
+ * pointer.
  * Whether the creature may keep `target`:
  * it exists and is alive, is not flagged 0x1000001, and is within the
  * armour record's near range (word +0x14) or its sight range (word +0x1c)
@@ -15,7 +19,7 @@
 static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$3");   /* nudge: the original reaches the first vector through v1 */
+    float *pa;
     float r;
 
     pa = v;
