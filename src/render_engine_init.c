@@ -1,6 +1,9 @@
-/* render_engine_init 0x1d00e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an empty
- * tied asm on the free hook drops the first scheduler's register-birth priority boost, so the realloc and free low
- * addius come out in the original's order).
+/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 139 words, original 139;
+ * the four allocator hooks' address builds are scheduled in another order and other registers, and two image-
+ * format symbols swap s3 and s4; 2026-11-20: was a forced match, its three register pins and two empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty tied asm on the free hook drops
+ * the first scheduler's register-birth priority boost, so the realloc and free low addius come out in the
+ * original's order.
  * Starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the
  * render DMA, opens the engine with the game's tracked allocators, attaches the plugins, opens it and looks
  * through the video modes for the first exclusive 32-bit 512x448 one (flag 0x10 set, 0x4 clear; the count itself
@@ -28,25 +31,16 @@ void render_engine_init(int create_layers)
     char *l_bmp;
     int zero;
     int *zp;
-    /* The zeroed, resize and release hooks need $6, $2 and $7; the allocator picks other registers without them. */
-    void *(*pin_alloc)(unsigned int);
-    register void *(*pin_zeroed)(unsigned int, unsigned int) asm("$6");
-    register void *(*pin_resize)(void *, unsigned int) asm("$2");
-    register void (*pin_release)(void *) asm("$7");
 
     vblank_handler_install();
     mem_system_init(create_layers);
     render_arena_size = 0x10000;
     render_start_flag = 1;
     rwsky_dma_configure(0x1c005c, 64, 1);
-    pin_alloc = (void *(*)(unsigned int))mem_alloc_tracked;
-    pin_zeroed = (void *(*)(unsigned int, unsigned int))mem_calloc_tracked;
-    pin_resize = (void *(*)(void *, unsigned int))mem_realloc_tracked;
-    pin_release = mem_free_tracked;
-    hooks.alloc = pin_alloc;
-    hooks.alloc_zeroed = pin_zeroed;
-    hooks.resize = pin_resize;
-    hooks.release = pin_release;
+    hooks.alloc = (void *(*)(unsigned int))mem_alloc_tracked;
+    hooks.alloc_zeroed = (void *(*)(unsigned int, unsigned int))mem_calloc_tracked;
+    hooks.resize = (void *(*)(void *, unsigned int))mem_realloc_tracked;
+    hooks.release = mem_free_tracked;
     RwEngineInit(&hooks, create_layers != 0, 0x460000);
     mem_hooks_init();
     mem_layer_push(4, 0);
@@ -79,20 +73,15 @@ void render_engine_init(int create_layers)
     rw_skin_set_pipeline_callback(atomic_apply_world_lights);
     rwsky_set_mipmap_k(-4.0f);
     rwsky_set_gs_mipmap_l(0);
-    /* zp keeps the 0 passed to both texture calls in one stack slot, as the original has; the barrier keeps the five image-format symbols in s3..s7. */
+    /* zp keeps the 0 passed to both texture calls in one stack slot, as the original has. */
     zero = 0;
     RwTextureSetMipmapping(*(zp = &zero));
     RwTextureSetAutoMipmapping(zero);
     l_bmp = image_format_bmp;
-    asm volatile("" ::: "memory");
     l_rd = RtBMPImageRead;
     l_wr = RtBMPImageWrite;
     RwImageRegisterImageFormat(l_bmp, l_rd, l_wr);
     RwImageRegisterImageFormat(image_format_png, RtPNGImageRead, 0);
     RwResourcesSetArenaSize(0x460000);
     mem_layer_pop(4);
-    /* nudge: this empty tied asm gives $7 a second RTL set, so the first scheduler no longer counts the free
-       hook's low addiu as a register birth and stops raising its priority over the realloc hook's; the two low
-       additions then come out in the original's order. It emits nothing, and pin_release is dead here. */
-    asm volatile("" : "=r"(pin_release) : "0"(pin_release));
 }
