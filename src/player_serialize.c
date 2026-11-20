@@ -1,6 +1,8 @@
-/* player_serialize 0x137218: byte for byte the original's (match_check.py: MATCH, 2026-11-17, twelve empty asms
- * pad the GCSE expression hash table from 99 to 105, so reload gives the model, mode-8 mask, saved_224 address and
- * bits-1 address the original spill slots).
+/* player_serialize 0x137218: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 212 words, original 212;
+ * two stack slots swap (16 and 24 of the frame), and a call's argument setup moves; 2026-11-20: was a forced
+ * match, its register pin and twelve empty asms dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: twelve empty asms pad the GCSE expression hash table from 99 to 105, so reload gives the model, mode-8
+ * mask, saved_224 address and bits-1 address the original spill slots.
  * Saves or loads the player (mode bit 1 loads,
  * bit 3 (8) includes the actor base and +0x180). Fields in order: +0x190,
  * the held weapon, its type, +0x1f4, +0x17c, +0x228, +0x224, the model,
@@ -26,18 +28,6 @@ int player_serialize(Player *p, int mode, char *buffer)
     unsigned int bits1;
     unsigned int i;
 
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
-    asm volatile(""); /* nudge: pad GCSE insn count */
     bits0 = 0;
     bits1 = 0;
     if (!loading) {
@@ -71,7 +61,7 @@ int player_serialize(Player *p, int mode, char *buffer)
         buffer += serialize_u32(&p->saved_180, buffer, mode);
     }
     if (loading) {
-        register unsigned int bit asm("$4"); /* nudge: the original's bit is a0 */
+        unsigned int bit;
 
         if (p->actor.model == 8)
             actor_change_model(&p->actor, 8);
