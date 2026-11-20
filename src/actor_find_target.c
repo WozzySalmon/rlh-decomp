@@ -1,6 +1,9 @@
-/* actor_find_target 0x196048: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since cone.h now
- * takes the int arguments first, as the original's calls evaluate them, and the return value is set in v0 before a
- * shared out label).
+/* actor_find_target 0x196048: UNCHECKED (match_check.py: NO MATCH, 238 words differ, ours 376 words, original 377;
+ * the first vector is reached through other registers where the original uses v0 or copies it to a0, and the
+ * floats and stack slots after it move (the pattern of npc_distance_at_least); the result leaves v0, so its copy
+ * is not in the best_far test's delay slot; 2026-11-20: was a forced match, its two register pins dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: cone.h now takes the int arguments first, as the
+ * original's calls evaluate them, and the return value is set in v0 before a shared out label.
  * Picks a target for `self` among the actors of
  * the classes in `cls` (an actor search around it, range = the larger of its
  * armour's near range and twice the sight range, at most `range`; 12 when
@@ -36,7 +39,7 @@
 static __inline__ float target_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -68,11 +71,8 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
     float reach, prefer_dist;
     ActorArmor *armor;
     Actor *cand;
-    /* nudge: the original keeps this return value in v0 from before the best_far test,
-     * so its copy (`daddu v0,s7`) fills that test's delay slot; in another register cc1
-     * leaves the copy in the shared return block and the tail is two words long.
-     * No call follows the assignment, so a caller-saved pin is safe here. */
-    register Actor *result asm("$2");
+    /* the original keeps this return value in v0 from before the best_far test */
+    Actor *result;
     RwV3d a, b;
 
     if (flag & 8) {
