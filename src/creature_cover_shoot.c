@@ -5,7 +5,11 @@
  * 3 play the attack and fire on its two frames, 4 within 5 units go back to
  * CREATURE_STATE_ATTACK, else pick a point
  * beside the ambush point, 5 turn to it and walk to the ambush point, 6 wait, pause a random time and
- * idle (CREATURE_STATE_AMBUSH_COVER). Dead at health < 2 outside phases 1 and 6. */
+ * idle (CREATURE_STATE_AMBUSH_COVER). Dead at health < 2 outside phases 1 and 6.
+ * 2026-11-20: its empty asm (it clobbered the saved registers, to give the original's frame) dropped by the
+ * owner's rule of 2026-11-19; match_check.py: NO MATCH, 676 words differ (672 with it); swap_check.py SAME
+ * without it.
+ */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "collision.h"
@@ -161,5 +165,4 @@ void creature_cover_shoot(Creature *creature)
         creature_enter_dead_state(creature);
     /* The original's frame is 304 bytes and saves s0-s7, f20 and f21: creature_fire reaches actor_init, which
      * copies the caller's stack, so the frame size and saved registers must match (verified). */
-    __asm__ __volatile__("" : "=m"(hit) : "0"(hit) : "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "$f20", "$f21");
 }
