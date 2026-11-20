@@ -1,6 +1,9 @@
-/* spawn_copy 0x103268: byte for byte the original's (match_check.py: MATCH, 2026-11-17, one asm carrying both the
- * spawn_list_length memory operand and the copy read, plus a second +m after the zero store: the copy move, store,
- * list-head address base and prologue save order all land as the original's).
+/* spawn_copy 0x103268: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 142 words, original 142; a
+ * global's address is built into v1 two words earlier where the original builds it in v0 next to its load;
+ * 2026-11-20: was a forced match, its two empty asms dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: one asm carrying both the spawn_list_length memory operand and the copy read, plus a second +m
+ * after the zero store: the copy move, store, list-head address base and prologue save order all land as the
+ * original's.
  * Creates a copy of the actor named by the spawner's
  * template slot i (actor_create with the template's kind and data block) at
  * the spawner's (or the template's) position and matrix. Creatures (kind 7)
@@ -27,9 +30,7 @@ Actor *spawn_copy(Actor *spawner, int slot)
 
     /* nudge: one asm with both operands gives copy its early read without changing the
        prologue's register-save order; the later +m keeps the zero store in its original slot. */
-    asm("" : "=m"(spawn_list_length) : "r"(copy), "0"(spawn_list_length));
     *(volatile int *)&spawn_list_length = 0;
-    asm("" : "=m"(spawn_list_length) : "0"(spawn_list_length));   /* nudge: the list head's address base needs v0 */
     if ((node = actor_spawn_list) != 0) { n = 0; for (; node; node = node->next) { kind = copy->kind; spawn_list_length = ++n; } }
     else kind = copy->kind;
     if (kind == KIND_CREATURE
