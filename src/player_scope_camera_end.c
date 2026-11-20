@@ -1,7 +1,9 @@
-/* player_scope_camera_end 0x13cf80: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
+/* player_scope_camera_end 0x13cf80: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 118 words, original
+ * 118; one loaded float is in f2 where the original has f1, and the multiply that uses it moves; 2026-11-20: was a
+ * forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the
  * original's own copies of the three vectors are written out: forward and up are copied member by member into fwd
  * and upv and the call passes the three addresses, the flag resets are in the original's order, and a $f2 pin with
- * an integer clear of forward.y gives its last two stores).
+ * an integer clear of forward.y gives its last two stores.
  * Ends the scope view: puts the saved camera, view matrix and view window back,
  * stands the player up facing the saved heading, and resets the shot light and ambient colour. The shape is the
  * original's own (verified by the instruction compare): the flags and the vectors are written in its order, and
@@ -22,7 +24,7 @@ void player_scope_camera_end(void)
     RwV3d forward, up, pos;
     RwV3d fwd, upv;
     RwV3d *at;
-    register float one asm("$f2");   /* nudge: with 1.0f in the statement the allocator swaps it with scope_forward[2] (f1/f2) */
+    float one;
 
     if (scope_view_active) {   /* 0x40f738 is the scope view's flag (inferred) */
         camera_place_at_point(&game_camera, &scope_saved_eye);
