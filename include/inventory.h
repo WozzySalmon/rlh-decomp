@@ -22,6 +22,7 @@ struct ItemAndWeaponTables {
     Weapon *items[INVENTORY_ITEM_SLOTS];
     Weapon *weapons[WEAPON_TYPE_COUNT];   /* weapon_slots */
     int ammo_reserve[WEAPON_TYPE_COUNT];   /* 0x2b8af0 */
+    int class_slots[3];                    /* weapon_class_slots, 0x2b8b40 (inventory_list_rows reaches it from item_table's base) */
 };
 
 /* The item templates: 0x100 bytes each, the id at +0xc (verified: item_template_find). */
