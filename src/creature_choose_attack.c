@@ -1,8 +1,6 @@
-/* creature_choose_attack 0x116368: UNCHECKED (match_check.py: NO MATCH, 192 words differ, ours 262 words, original
- * 265; the first vector is reached through other registers where the original uses v0, and the floats and stack
- * slots after it move (the pattern of npc_distance_at_least); the answer is tested in v1 where the original uses
- * v0, and the creature's float at +20 is read without the volatile cast that ordered it; 2026-11-20: was a forced
- * match, its two register pins and a volatile cast dropped by the owner's rule of 2026-11-19).
+/* creature_choose_attack 0x116368: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 265 words, original
+ * 265; 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in
+ * npc_distance_at_least, and the VU0 asm leaves $2 off its clobbers (was 192 words off)).
  * The forced match's notes: the pick
  * result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the
  * damage block evaluates the scale conversion before reading the record and reads the record into the conversion
@@ -19,16 +17,17 @@
 
 #define D(type, off) (*(type *)(data + (off)))
 
-/* The VU0 distance as this file inlines it: one 16-byte-aligned float[8], the operands copied into it through
- * a pinned pointer, so the caller's position copies are read back out of their stack slots instead of
- * forwarded, the root's bits through v0 and the operands' addresses in registers. */
+/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
+ * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
+ * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
+ * slots, as in the original. */
 static __inline__ float target_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -42,7 +41,7 @@ static __inline__ float target_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
