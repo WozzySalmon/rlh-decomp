@@ -1,6 +1,9 @@
-/* actor_point_ahead 0x192d00: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since forward.x is
- * loaded inside each arm of the attach test (a float local pinned to $f1), forward is stored directly with a
- * memory asm after the copy, and the position is read x, y, z into locals).
+/* actor_point_ahead 0x192d00: UNCHECKED (match_check.py: NO MATCH, 43 words differ, ours 56 words, original 59;
+ * the forward vector's x is in f0 where the original has f1, and its copy through the stack is folded into
+ * registers where the original stores and reloads it; 2026-11-20: was a forced match, its register pin and empty
+ * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: forward.x is loaded inside each arm of
+ * the attach test (a float local pinned to $f1), forward is stored directly with a memory asm after the copy, and
+ * the position is read x, y, z into locals.
  * The point `distance` ahead of the actor: its forward vector (the attached path point's matrix row at +0x20, else
  * Actor.forward at +0x80) times the distance, added to its position (actor_target_position of the attachment,
  * else Actor.pos). Written through a0 (as a hidden struct-return pointer would be; v0 is not set) (verified from the disassembly).
@@ -17,8 +20,7 @@ void actor_point_ahead(RwV3d *out, Actor *actor, float distance)
     RwV3d *from;
     RwV3d *position;
     float pz, py, px;
-    /* nudge: the original loads this x in $f1 (y and z then take $f0 and $f1); no call between its set and its use */
-    register float fx asm("$f1");
+    float fx;
 
     if (actor->attach) {
         from = (RwV3d *)((char *)path_point_position(actor->attach) + 32);
@@ -32,7 +34,6 @@ void actor_point_ahead(RwV3d *out, Actor *actor, float distance)
     forward.z = from->z;
     /* nudge: the tied asm emits no instruction; it stops the multiplies reusing the copied values, so the
      * original re-reads forward from the stack. */
-    asm volatile("" : "=m"(forward) : "0"(forward));
     offset.x = distance * forward.x;
     offset.y = distance * forward.y;
     offset.z = distance * forward.z;
