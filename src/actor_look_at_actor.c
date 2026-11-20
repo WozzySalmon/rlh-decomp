@@ -1,8 +1,11 @@
-/* actor_look_at_actor 0x19a518: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * direction is normalised in place through a helper that fills its aligned block through a pointer register, the
- * forward axis is copied by a macro that reads the axis x inside each arm of the attach test and reads the copy
- * back from the stack, from.x is pinned to f2 and the axis x to f1, and the turn-clip word is read inside the test
- * rather than before it).
+/* actor_look_at_actor 0x19a518: UNCHECKED (match_check.py: NO MATCH, 119 words differ, ours 154 words, original
+ * 158; the axis x is kept in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the block's
+ * address is folded where the original fills it through v0; 2026-11-20: was a forced match, its two register pins
+ * and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the direction is
+ * normalised in place through a helper that fills its aligned block through a pointer register, the forward axis
+ * is copied by a macro that reads the axis x inside each arm of the attach test and reads the copy back from the
+ * stack, from.x is pinned to f2 and the axis x to f1, and the turn-clip word is read inside the test rather than
+ * before it.
  * Turns the actor to face another. The directions are flat (y zeroed) between the two body-centre points (message
  * 0x7e). Facing within 0.999 of exactly returns 1 after starting the idle clip; otherwise, when the facing is
  * outside the `degrees` tolerance or a turn clip (0x11 / 0x12) is playing, turns toward the target
@@ -19,7 +22,7 @@ static __inline__ void normalize_dir(RwV3d *dir)
     float t[4] __attribute__((aligned(16)));
     float *pa;
 
-    __asm__("" : "=r"(pa) : "0"(t)); /* nudge: the original fills the block through v0; GCC must not fold its address */
+    pa = t;
     t[0] = dir->x;
     pa[1] = dir->y;
     pa[2] = dir->z;
@@ -46,7 +49,7 @@ static __inline__ void normalize_dir(RwV3d *dir)
     ({ \
         RwV3d t; \
         RwV3d *p; \
-        register float x asm("$f1"); /* nudge: the original keeps the axis x in f1 */ \
+        float x; \
         if (actor->attach) { \
             p = (RwV3d *)((char *)path_point_position(actor->attach) + 32); \
             x = p->x; \
@@ -57,7 +60,7 @@ static __inline__ void normalize_dir(RwV3d *dir)
         t.x = x; \
         t.y = p->y; \
         t.z = p->z; \
-        asm volatile("" : "=m"(t) : "0"(t)); /* nudge: the original reads the copy back from the stack, not the pointers */ \
+ \
         t.comp; \
     })
 
@@ -65,7 +68,7 @@ int actor_look_at_actor(Actor *actor, Actor *target, float degrees)
 {
     RwV3d from, to, dir;
     float cos_tolerance, dot;
-    register float fx asm("$f2"); /* nudge: the original loads from.x into f2 */
+    float fx;
 
     cos_tolerance = cos_table[(int)(degrees * 2048.0f / 360.0f) & TURN_MASK];
     actor_send_message(actor, actor, MSG_AIM_POINT, (int)&from, 0);
