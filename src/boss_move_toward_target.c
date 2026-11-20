@@ -1,6 +1,9 @@
-/* boss_move_toward_target 0x107860: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * round trip's base, the per-component reuse of the step values in the products and the two fences that place that
- * base's addiu after the three unit stores give the original's words).
+/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 75 words differ, ours 347 words, original
+ * 352; without them the registers and the order of the loads and stores differ from +0xf0 on (not looked into
+ * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its six register pins
+ * and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the round trip's base,
+ * the per-component reuse of the step values in the products and the two fences that place that base's addiu after
+ * the three unit stores give the original's words.
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -26,15 +29,12 @@ static __inline__ float boss_vu0_distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, R
     RwV3d *p0 = s0;
     RwV3d *p1 = s1;
     float r;
-    register float *pv asm("$2");   /* nudge: the original keeps &v[0] in $2 (v0) for every store after the first
-                                     * and for the lqc2, so the later stores are 4(v0)/8(v0)/16(v0), not sp offsets */
+    float *pv;
     float *pv1;
 
-    /* nudge: the remaining copy pins and the a->z load ordered before a->y keep this helper's copy block,
-     * its reloads and its lqc2 operands matching the original */
     { float ax = a->x; float az = a->z;
-      register float bx_ asm("$f1") = b->x; register float ay asm("$f5") = a->y;
-      register float by asm("$f2") = b->y; register float bz_ asm("$f3") = b->z;
+      float bx_ = b->x; float ay = a->y;
+      float by = b->y; float bz_ = b->z;
       p0->x = ax; p0->z = az; p1->x = bx_;
       p0->y = ay; p1->y = by; p1->z = bz_; }
     pv = v;
@@ -102,9 +102,8 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     target_pos.x = p4->x; target_pos.y = p4->y; target_pos.z = p4->z;
     target_pos.y = point.y;
     boss_pos.y = point.y;   /* all three on the nearest actor's height: only the ground plane counts */
-    {   /* nudge: operand registers */
-        register float px asm("$f2") = point.x;   /* nudge: point.x's register; the rest of this block's operands
-                                                   * need no pin */
+    {
+        float px = point.x;
         float py = point.y;
         float bx = boss_pos.x;
         float bz = boss_pos.z;
@@ -172,11 +171,9 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         float vx = step.x;
         float vy = step.y;
         float vz = step.z;
-        asm volatile("" ::: "memory");   /* nudge: the three step loads, then the unit stores, as the original */
         *(volatile float *)&unit.x = vx;
         *(volatile float *)&unit.y = vy;
         *(volatile float *)&unit.z = vz;
-        asm volatile("" ::: "memory");   /* nudge: keeps dst's addiu after the three unit stores */
         dst = &step;
         dst->x = unit.x;
         dst->y = unit.y;
