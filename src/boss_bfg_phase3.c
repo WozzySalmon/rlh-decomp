@@ -1,6 +1,10 @@
-/* boss_bfg_phase3 0x10e520: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since state 33's
- * distance keeps its second lqc2 pointer in s3 (a pin in the file), so the else arm builds its own addiu s1,sp,64
- * then addiu s3,sp,80 at the arm's head (an empty asm holds them ahead of the copies' loads), and the mode-3 arm loads x and y into two locals ahead of its stores).
+/* boss_bfg_phase3 0x10e520: UNCHECKED (match_check.py: NO MATCH, 615 words differ, ours 713 words, original 718;
+ * without them the registers and the order of the loads and stores differ from +0x24 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its four register pins and
+ * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: state 33's distance keeps its
+ * second lqc2 pointer in s3 (a pin in the file), so the else arm builds its own addiu s1,sp,64 then addiu s3,sp,80
+ * at the arm's head (an empty asm holds them ahead of the copies' loads), and the mode-3 arm loads x and y into
+ * two locals ahead of its stores.
  * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
  * machine on Creature.boss_phase (the data block's word +0xf0; jump table
  * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always
@@ -92,11 +96,8 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
  * own (v0). */
 static __inline__ float distance_slots_state33(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
 {
-    /* nudge: the original's stores and its first lqc2 operand reach the array through s1, its second through s3; tb in a
-     * register of its own also keeps the else arm below building its two segment ends itself, instead of reloading this
-     * one's value there (where it would come before the first, in the wrong order) */
-    register float *pa asm("$17");
-    register float *tb asm("$19") = t + 4;
+    float *pa;
+    float *tb = t + 4;
     float r;
     int q;
 
@@ -125,8 +126,7 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 {
     float r;
     int q;
-    /* nudge: t in a1 as the original keeps it (the original's stores and its lqc2 reach the slot through a1) */
-    register RwV3d *tt asm("$5") = t;
+    RwV3d *tt = t;
 
     tt->x = v->x; tt->y = v->y; tt->z = v->z;
     __asm__ __volatile__(
@@ -144,8 +144,7 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 
 int boss_bfg_phase3(Creature *creature)
 {
-    /* nudge: the original keeps the actor in s0 and its data block in s2 from the prologue on */
-    register Actor *self asm("$16") = (Actor *)creature;
+    Actor *self = (Actor *)creature;
     char *block = ACTOR_DATA(self);
     char *weapon_block;
     float frame[32] __attribute__((aligned(16)));
@@ -195,9 +194,6 @@ int boss_bfg_phase3(Creature *creature)
                 /* the two segment ends, whose addresses the original builds at the head of this arm (they live across
                  * the two copies' calls, so the allocator keeps them in s1 and s3) */
                 RwV3d *from = V(0x40), *to = V(0x50);
-                /* nudge: the original builds both addresses before the copies' loads start (addiu s1,sp,64 then
-                 * addiu s3,sp,80); the empty asm holds them there and emits nothing */
-                __asm__ __volatile__("" ::: "memory");
                 COPY_POS(0x40, boss_nearest_target);
                 COPY_POS(0x50, controlled_actor);
                 boss_bfg_aim_at(V(0x60), (Creature *)self, from, to, *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
