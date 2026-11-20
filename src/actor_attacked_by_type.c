@@ -1,6 +1,8 @@
-/* actor_attacked_by_type 0x18f8c0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the guard's
- * do/while, the bottom test's pool local pinned to $5 and the int-typed cursor store give the original's body
- * tail).
+/* actor_attacked_by_type 0x18f8c0: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 56 words, original
+ * 57; the pool pointer and the stack-held list pointer swap a0 and a1, which costs one more move; 2026-11-20: was
+ * a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * guard's do/while, the bottom test's pool local pinned to $5 and the int-typed cursor store give the original's
+ * body tail.
  * Sends message 0x5b (sender `actor`, data a stack word set to 0) to each actor in the actor list whose type
  * (+0x24) equals `type`, in turn, until the word it answers with is nonzero; returns that answer, or 0 (verified
  * from the disassembly; the port's notes call it a state query). The walk is the inlined pool iterator (pool and
@@ -21,8 +23,7 @@
 int actor_attacked_by_type(Actor *actor, int type)
 {
     struct { Pool *pool; Actor **cursor; } it;
-    /* nudge: the pool's bottom-test load in $5, the original's register (see the comment above) */
-    register Pool *p asm("$5");
+    Pool *p;
     void *answer;
 
     answer = 0;
