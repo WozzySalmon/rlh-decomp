@@ -1,5 +1,8 @@
-/* boss58_phase_attack 0x10a560: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the VU0 copy
- * pointer and the view-cone argument keep the original's registers).
+/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 304 words differ, ours 525 words, original
+ * 526; without them the registers and the order of the loads and stores differ from +0x7c on (not looked into
+ * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its two register pins
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 copy pointer and the view-cone
+ * argument keep the original's registers.
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
@@ -56,7 +59,7 @@ OWN(0x40f5a0, int boss58_shots);
  * no instruction. */
 static __inline__ float length_via(RwV3d *a, RwV3d *t)
 {
-    register float *pa asm("$17");   /* nudge: the original fills the scratch slot through a register */
+    float *pa;
     float r;
 
     pa = (float *)t;
@@ -266,7 +269,7 @@ int boss58_phase_attack(Creature *creature)
               if (d4 < 2.0f) {
                 /* The read is spelled out: the original loads it in the branch's delay slot (verified). */
                 Actor *target = controlled_actor;
-                register Actor *cone_self asm("$4");   /* nudge: the original moves a0 before the float constant */
+                Actor *cone_self;
                 cone_self = self;
                 if (actor_in_view_cone(cone_self, target, 100.0f, 0)) {
                 ((int *)DIR)[0] = 100;
