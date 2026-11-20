@@ -1,16 +1,17 @@
-/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 163 words differ, ours 216 words, original 216;
+/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 222 words differ, ours 224 words, original 216;
  * loop register allocation and float schedule still differ; nine saved registers against eight and one shared
- * sign-table high half).
+ * sign-table high half; 2026-11-20: its 23 register pins and three empty asms dropped by the owner's rule of
+ * 2026-11-19 (163 words off with them)).
  * The vertices and indices are written through an advancing pointer (Im3DVertex is 0x24 bytes, so each pass writes
  * the vertex pair ending at its t1 pointer, at t1 - 0x24 and t1) and the two corners the sign tables address are
  * reached as `base + off` with a byte offset that steps 72 a pass, as the original adds a strength-reduced offset
  * to a hoisted base (its multiply by 72 is gone, so no `mult` is in the loop); `base` is re-set to the array's
  * address at the end of each pass, which is where the original's `daddu` copies its base back.
  * The frame holds the original's locals in its slots (p, local, unit, s2, s1, rx, ry, rz, the sign tables and the
- * vertex and index arrays; s2 is declared before s1 as the original has them). The eleven loop-invariant floats
- * are pinned to the original's $f9-$f19, and the first block's `lx`/`ly` are pinned to $f0/$f3; these are nudges.
- * The three `asm volatile("" ::: "memory")` fences keep the table loads, the first position copy and the loop's
- * step in the original's block order; they write no instruction and move no store across a call.
+ * vertex and index arrays; s2 is declared before s1 as the original has them). Until 2026-11-20 the eleven
+ * loop-invariant floats were pinned to the original's $f9-$f19 and the first block's `lx`/`ly` to $f0/$f3, and
+ * three empty memory-barrier asms kept the table loads, the first position copy and the loop's step in the
+ * original's block order.
  * The debug view's oriented wireframe box (the port's note; collision_prop_bounds calls it with a matrix copy
  * and the body's size): builds the 8 corners of a box of size `size` about the matrix's centre row (x and y from
  * the signs table, z from -0.5, scaled by the size, turned by the matrix's three axis rows and moved by its
@@ -30,30 +31,29 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
     float ys[4] = {0.5f, -0.5f, -0.5f, 0.5f};
     RwV3d p, local, unit, s2, s1, rx, ry, rz;
     Im3DVertex *vertex;
-    register short *index asm("$8");    /* nudge: the original's index pointer in t0 */
-    register int i asm("$24");          /* nudge: the loop counter the original keeps in $24 */
-    register int off asm("$15");        /* nudge: the step-72 byte offset the original keeps in $15 */
+    short *index;
+    int i;
+    int off;
     Im3DVertex *base;
-    register RwV3d *un asm("$17");      /* nudge: unit's address, which the original keeps in a saved register */
-    register int n asm("$11");         /* nudge: the edge counter the original keeps in t3 */
-    register RwV3d *u asm("$25");      /* nudge: the original's axes->up address in t9 */
-    register RwV3d *a asm("$14");      /* nudge: the original's axes->at address in t6 */
-    register RwV3d *o asm("$16");      /* nudge: the original's axes->pos address in s0 */
-    register float *xp asm("$21");    /* nudge: the original's xs base in s5 */
-    register float *yp asm("$5");     /* nudge: the original's ys base in a1 */
+    RwV3d *un;
+    int n;
+    RwV3d *u;
+    RwV3d *a;
+    RwV3d *o;
+    float *xp;
+    float *yp;
     int c255;
-    /* nudge: these eleven loop-invariant floats land in the original's $f9-$f19 */
-    register float h_sz asm("$f9");
-    register float h_atx asm("$f10");
-    register float h_prod asm("$f16");
-    register float h_sx asm("$f18");
-    register float h_sy asm("$f17");
-    register float h_rx asm("$f15");
-    register float h_ry asm("$f14");
-    register float h_rz asm("$f13");
-    register float h_ux asm("$f12");
-    register float h_px asm("$f11");
-    register float h_neg asm("$f19");
+    float h_sz;
+    float h_atx;
+    float h_prod;
+    float h_sx;
+    float h_sy;
+    float h_rx;
+    float h_ry;
+    float h_rz;
+    float h_ux;
+    float h_px;
+    float h_neg;
 
     h_sz = size->z;
     h_atx = axes->at.x;
@@ -79,12 +79,11 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
     base = vertices;
     un = &unit;
     for (i = 0; i < 4; i++) {
-        register float lx asm("$f0");  /* nudge: the first block's local.x in f0 */
-        register float ly asm("$f3");  /* nudge: the first block's local.y in f3 */
+        float lx;
+        float ly;
         float lz;
 
         unit.y = yp[i];
-        asm volatile("" ::: "memory");   /* nudge: keep the y store before the x store */
         unit.x = xp[i];
         un->z = h_neg;
 
@@ -115,7 +114,6 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
         unit.y = p.y;
         unit.z = p.z;
         (vertex - 1)->position = unit;
-        asm volatile("" ::: "memory");   /* nudge: keep the first position copy ahead of the colour and index work */
         {
             /* this pass's first vertex as a byte address; 12..15 are its colour bytes (Im3DVertex +0x0c), written
              * as byte offsets because the named field costs 18 words here */
@@ -142,7 +140,6 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, Rw
         index[3] = (n + 2) % 8;
         index[5] = (n + 3) % 8;
         index[1] = n + 1;
-        asm volatile("" ::: "memory");   /* nudge: hold the loop step after the index stores */
         index[4] = n + 1;
         index[2] = n;
         index[0] = n;
