@@ -1,6 +1,8 @@
-/* bfg_make_shot_gun 0x105788: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the model
- * clear moved ahead of the record tail and the type constant and its store moved to just after the damage load,
- * with the shot damage pinned to the original's register).
+/* bfg_make_shot_gun 0x105788: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 132 words, original 132;
+ * the shot record's stores and their constants are scheduled in another order and other registers (a0, a2, a3, t0
+ * rotated); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
+ * forced match's notes: the model clear moved ahead of the record tail and the type constant and its store moved
+ * to just after the damage load, with the shot damage pinned to the original's register.
  * Creates the BFG's shot gun, a weapon actor (kind 12, type 0, projectile 131) at the position of model frame 2 with
  * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x20c)
  * and fills the shot projectile record (0x411720) from the BFG's shot settings; its lifetime uses the dart's range
@@ -15,8 +17,7 @@
 void bfg_make_shot_gun(Actor *actor)
 {
     BfgData *d = BFG(actor);
-    /* nudge: the shot damage keeps the original's register, so sched1 emits the record stores in its order. */
-    register int v_dmg asm("$8");
+    int v_dmg;
     int v_dmg2;
     int v_type;
     int v_hit;
