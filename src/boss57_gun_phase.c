@@ -1,9 +1,12 @@
-/* boss57_gun_phase 0x109040: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the switch's bodies
- * in the original's order (13 last, 15 repeating its two lines), the data block's base in a local, the VU0
- * distance as a file-local inline over one pinned float[8], the original's locals reused across the cases
- * (far_point is case 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far
- * point and case 12's direction), two position pointers (the original keeps them in v0 and v1) and down left
- * uninitialised (the original has no store to it before the call)).
+/* boss57_gun_phase 0x109040: UNCHECKED (match_check.py: NO MATCH, 219 words differ, ours 281 words, original 285;
+ * the first vector is reached through other registers where the original uses v0 or copies it to a0, and the
+ * floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the switch's bodies in the
+ * original's order (13 last, 15 repeating its two lines), the data block's base in a local, the VU0 distance as a
+ * file-local inline over one pinned float[8], the original's locals reused across the cases (far_point is case
+ * 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far point and case 12's
+ * direction), two position pointers (the original keeps them in v0 and v1) and down left uninitialised (the
+ * original has no store to it before the call).
  * Boss 0x57's gun phase, a state machine on
  * Creature.boss_phase (verified: jump table at 0x3f5790, phases 11 to 18;
  * other values do nothing).
@@ -41,7 +44,7 @@ OWN(0x40f58c, int boss57_gun_started);
 static __inline__ float boss57_gun_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
