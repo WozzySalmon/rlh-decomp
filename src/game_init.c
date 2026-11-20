@@ -1,6 +1,8 @@
-/* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the card object's
- * make-on-first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture
- * array's 128 is pinned to $2 (a compiler nudge)).
+/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 264 words, original 264; the 128
+ * and the 64 swap registers (ours v1 and v0, the original v0 and v1); 2026-11-20: was a forced match, its two
+ * register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the card object's make-on-
+ * first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture array's
+ * 128 is pinned to $2 (a compiler nudge).
  * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from IOPRP241.IMG and loads the
  * IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
  * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads and sound down. */
@@ -40,7 +42,7 @@
 static __inline__ CardObject *card_get_or_create(void)
 {
     if (!card_object) {
-        register CardVtable *vt asm("$3");
+        CardVtable *vt;
         card_object = card_create();
         vt = card_object->vtable;
         vt->init.fn((char *)card_object + vt->init.adjust);
@@ -89,8 +91,7 @@ int game_init(void)
     strings_load();
     anim_register_compressed_key_scheme();
     {
-        /* nudge: the original puts 128 in v0 and 64 in v1; the pin writes no instruction, and nothing calls between the set and the store */
-        register int c0 asm("$2");
+        int c0;
         int c1;
         c0 = 128;
         c1 = 64;
