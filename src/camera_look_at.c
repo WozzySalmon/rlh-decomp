@@ -1,5 +1,8 @@
-/* camera_look_at 0x1a0280: byte for byte the original's (match_check.py: MATCH, 2026-11-17, volatile views of the
- * target and up vectors keep the store order, with a plain store to up.z so reorg fills the call delay slot).
+/* camera_look_at 0x1a0280: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 53 words, original 53; two
+ * stack vector pointers swap v1 and t0, a float constant is in f1 where the original has f2, and the up vector's
+ * stores are scheduled in another order; 2026-11-20: was a forced match, its volatile local dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: volatile views of the target and up vectors keep the store order,
+ * with a plain store to up.z so reorg fills the call delay slot.
  * Points the camera at `target` (up = +y): the
  * view rows take the look-at matrix's right and at axes negated and its
  * up axis, transposed; then the eye offset is rebuilt. */
@@ -8,8 +11,7 @@
 void camera_look_at(Camera *camera, RwV3d *target)
 {
     RwMatrix m;
-    /* nudge: volatile keeps the target and up stores in the original order */
-    volatile RwV3d up, *tp, *u = &up;
+    RwV3d up, *tp, *u = &up;
     float one;
 
     tp = &camera->target;
@@ -19,8 +21,7 @@ void camera_look_at(Camera *camera, RwV3d *target)
     up.x = 0.0f;
     one = 1.0f;
     u->y = one;
-    /* nudge: a plain store here lets reorg put it in the call delay slot */
-    *(float *)&up.z = 0.0f;
+    up.z = 0.0f;
     matrix_look_at(&m, &camera->eye, target, u);
     camera->view[0][0] = -m.right.x;
     camera->view[1][0] = -m.right.y;
