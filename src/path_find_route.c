@@ -1,5 +1,8 @@
-/* path_find_route 0x1cb1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since
- * path_distance_far is AT_ABS and the VU0 distance is two file-local copies, batch r674).
+/* path_find_route 0x1cb1d8: UNCHECKED (match_check.py: NO MATCH, 188 words differ, ours 200 words, original 209;
+ * without the pins the arrays are reached through other registers, and the arguments' copies into saved registers
+ * are made in another order (s6 to s8 differ; 9 words shorter); 2026-11-20: was a forced match, its two register
+ * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: path_distance_far is AT_ABS and the
+ * VU0 distance is two file-local copies, batch r674.
  * Finds the next node to head for on a route
  * from `from` to `to` over the path graph, depth first with `from`'s
  * flag bit 0 marking visited. A neighbour qualifies if unvisited, in
@@ -25,7 +28,7 @@ OWN(0x410594, PathNodeTable *path_nodes);   /* path.h names it; the original rea
 static __inline__ float path_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches this array through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -52,7 +55,7 @@ static __inline__ float path_distance(RwV3d *a, RwV3d *b)
 static __inline__ float path_link_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$17");   /* nudge: the original reaches this array through s1 */
+    float *pa;
     float *s;
     float r;
 
