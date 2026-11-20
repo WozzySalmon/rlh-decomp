@@ -1,6 +1,11 @@
-/* actor_segment_query 0x1944f8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1330's best4.c
- * with the fraction read plain, not through a volatile pointer, so the compiler fills two branch delay slots with
- * its load as the original does (lead, 2026-11-17)).
+/* actor_segment_query 0x1944f8: UNCHECKED (match_check.py: NO MATCH, 185 words differ, ours 251 words, original
+ * 252; the first vector is reached through other registers where the original uses v0, and the floats and stack
+ * slots after it move (the pattern of npc_distance_at_least); p0 leaves s1 (s1 and s3 swap), and the reads the
+ * volatile casts held in order are scheduled differently; 2026-11-20: was a forced match, its seven register pins,
+ * three empty asms and five volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: r1330's best4.c with
+ * the fraction read plain, not through a volatile pointer, so the compiler fills two branch delay slots with its
+ * load as the original does (lead, 2026-11-17).
  * The nearest actor the segment p0 -> p1
  * meets, closer than `limit` (a share of the segment's length): returns it
  * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2
@@ -26,17 +31,17 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
     int far, body_flag;
     int kind, group, query_mode;
     void *body;
-    register RwV3d *p_from asm("$17");  /* nudge: p0 lives in s1 in the original */
-    register float *pa asm("$2");   /* nudge: the original's first distance fills its block through v0 */
+    RwV3d *p_from;
+    float *pa;
     float *v;
-    register float *p2 asm("$2");   /* nudge: the water block's upper half is built in v0 */   /* nudge: the loop keeps the second block's base in s2 */
+    float *p2;
     float r;
     float wx;
     float wy;
-    register float wz asm("$f0");
-    register float hx asm("$f3");   /* nudge: the water copy's hit.x */
-    register float hy asm("$f4");
-    register float hz asm("$f5");
+    float wz;
+    float hx;
+    float hy;
+    float hz;
 
 #define VU0_DISTANCE_FIRST(INPUT_A, INPUT_B, STORE, LOAD, LOAD2)                          \
     ({                                                                     \
@@ -61,7 +66,7 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
 
 #define VU0_DISTANCE_LOOP(INPUT_A, INPUT_B, STORE, LOAD, LOAD2)             \
     ({                                                                     \
-        *(volatile float *)&LOAD[0] = (INPUT_A).x; STORE[0] = (INPUT_A).x; STORE[1] = (INPUT_A).y; \
+        *(float *)&LOAD[0] = (INPUT_A).x; STORE[0] = (INPUT_A).x; STORE[1] = (INPUT_A).y; \
         LOAD[0] = STORE[0]; STORE[4] = (INPUT_B).x; STORE[5] = (INPUT_B).y; \
         STORE[6] = (INPUT_B).z; STORE[2] = (INPUT_A).z; LOAD[1] = STORE[1]; \
         LOAD[2] = STORE[2]; LOAD[4] = STORE[4]; LOAD[5] = STORE[5]; \
@@ -132,8 +137,6 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
             p2 = block + 4;
             wx = p_from->x; wz = p_from->z; wy = p_from->y;
             hx = hit.x; hy = hit.y; hz = hit.z;
-            asm volatile("" : "=f"(wx), "=f"(wy), "=f"(wz) : "0"(wx), "1"(wy), "2"(wz));  /* nudge: keep the six point loads together */
-            asm volatile("" : "=f"(hx), "=f"(hy), "=f"(hz) : "0"(hx), "1"(hy), "2"(hz));
 scratch[4] = hx;
             scratch[2] = wz;
             scratch[5] = hy;
@@ -142,10 +145,10 @@ scratch[4] = hx;
             block[0] = wx;
             scratch[1] = wy;
             v[1] = wy;
-            v[2] = *(volatile float *)&scratch[2];
-            v[4] = *(volatile float *)&scratch[4];
-            v[5] = *(volatile float *)&scratch[5];
-            v[6] = *(volatile float *)&scratch[6];
+            v[2] = *(float *)&scratch[2];
+            v[4] = *(float *)&scratch[4];
+            v[5] = *(float *)&scratch[5];
+            v[6] = *(float *)&scratch[6];
             d = ({
                 __asm__ __volatile__(
                     "lqc2 $vf4, 0(%1)\n\t"
@@ -194,14 +197,13 @@ scratch[4] = hx;
             }
         }
         {
-        float fraction = query.fraction;  /* nudge: the original leaves the fraction load out of the range test's delay slot */
+        float fraction = query.fraction;  /* the original leaves this load out of the range test's delay slot */
         if (fraction < limit) {
             float hx, hy, hz;
             hx = query.hit.x; hy = query.hit.y; hz = query.hit.z;
             limit = fraction;
             result = actor;
             out->x = hx; out->y = hy; out->z = hz;
-            asm volatile("" ::: "memory");  /* nudge: the block stores come after the out stores in the original */
             block[0] = hx; block[1] = hy; block[2] = hz;
         }
         }
