@@ -7,7 +7,7 @@
 
 int game_init(void);                                  /* 0x1adf98: boots the engine, the IOP and the sound system, loads the level, then runs game_main_tick until it returns 0; returns 0 (verified) */
 void rwsky_set_display_depth(int depth);              /* 0x255778: RenderWare Sky's; named in the export (the call passes 1) */
-void pools_init_all(void);                            /* 0x1bad30 */
+int pools_init_all(void);                            /* 0x1bad30 */
 void fire_init_hook(void);                            /* 0x1b01b8 */
 int sceCdInit(int mode);                              /* 0x1f7ee0: Sony's; named in the export (the call passes 0) */
 int sceCdMmode(int media);                            /* 0x1f83b8: Sony's; named in the export (the call passes 2: DVD) */
