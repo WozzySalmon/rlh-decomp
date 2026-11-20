@@ -1,8 +1,11 @@
-/* actor_back_away_step 0x199808: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the fuse pointer
- * copy written as an attach if/else per row (GCC cross-jumps the arms into one shared store block, so each arm
- * loads the row's x by its own base), the p1 components and the query sums in named float locals, the y+1.0 after
- * the query sums, and the row's x chain pinned to $f1).
- * * its own height). Otherwise turns it toward the point (the call passes away = 0), raises its speed
+/* actor_back_away_step 0x199808: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 172 words, original
+ * 172; the x chain's float is in f0 where the original has it in f1, in both arms; 2026-11-20: was a forced match,
+ * its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the fuse pointer copy
+ * written as an attach if/else per row (GCC cross-jumps the arms into one shared store block, so each arm loads
+ * the row's x by its own base), the p1 components and the query sums in named float locals, the y+1.0 after the
+ * query sums, and the row's x chain pinned to $f1.
+ * When the actor is at least `distance` from the point (at its own height) it is done (the port's note: it
+ * returns true then). Otherwise turns it toward the point (the call passes away = 0), raises its speed
  * ramp, and, for type 31 (inferred), looks along its facing for something behind it (a wall line test,
  * then an actor segment query): if the way is blocked its state (+0x270) becomes NPC_STATE_SCRIPT and it
  * returns 0; else it plays the backstep clip 43 (actor_play_and_back_step at the armour record's +0xc
@@ -29,7 +32,7 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
     RwV3d fwd2;
     float qx, qy, qz;
     float ax, ay, az;
-    register float fx asm("$f1");   /* nudge: the original's x chain is in f1, ours came out in f0 */
+    float fx;
 
     me = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     height = me->y;
