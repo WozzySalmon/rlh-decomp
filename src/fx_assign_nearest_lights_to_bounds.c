@@ -1,6 +1,9 @@
-/* fx_assign_nearest_lights_to_bounds 0x188cb0: byte for byte the original's (match_check.py: MATCH, 2026-11-18,
- * the clear loop's counter is reserved s2 by a register-reserving asm after the length call, so the reach address
- * fills the call's delay slot).
+/* fx_assign_nearest_lights_to_bounds 0x188cb0: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 194
+ * words, original 194; without the clobber and pins the prologue's saves, the box's float components and the clear
+ * counter take other places, and the schedule follows them; 2026-11-20: was a forced match, its nine register pins
+ * and eleven empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the clear loop's
+ * counter is reserved s2 by a register-reserving asm after the length call, so the reach address fills the call's
+ * delay slot.
  * Fills the four shared light slots for the world's bounding box: it
  * searches the Light actors (kind 17) around the box's centre within half its diagonal, keeps the four nearest ones
  * that are on, light models (word 7 bit 0) and do not skip the room ambient (the skip list's word 37 not 0x30), then
@@ -51,27 +54,26 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
     RwV3d *mid;
     RwV3d *from;
     void **light;
-    register RwObject *obj asm("$3"); /* nudge: flags pointer in v1, no call here */
+    RwObject *obj;
     Actor *cand;
     float score;
     float dx, dy, dz;
     int i, next;
-    register float supx asm("$f6"); /* nudge: box sup components keep their registers */
-    register float supy asm("$f5");
+    float supx;
+    float supy;
     float supz;
     int j;
     int clear_n;
     short lit;
     int on;
-    register int near_off asm("$19"); /* nudge: the near offset is s3 */
-    register Actor **nearp asm("$2"); /* nudge: near pointer in v0 */
+    int near_off;
+    Actor **nearp;
 
-    asm volatile("");   /* nudge: keep the prologue's saves in the original order */
 
     {
-        register float infx asm("$f2"); /* nudge: inf components */
-        register float infy asm("$f1");
-        register float infz asm("$f3");
+        float infx;
+        float infy;
+        float infz;
         float sx, sy, sz;
         supx = box->sup.x;
         infx = box->inf.x;
@@ -84,25 +86,18 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
         sy = supy + infy;
         sz = supz + infz;
 
-        asm volatile("");   /* nudge: the original's 0.5f is made after the three sums */
         centre.x = sx * 0.5f;
         centre.y = sy * 0.5f;
         centre.z = sz * 0.5f;
     }
-    asm volatile("");   /* nudge: the original stores the centre before the reach sums */
     reach.x = supx - centre.x;
     {
         float ry = supy - centre.y;
-        asm volatile(""); /* nudge: the y store waits for the z subtraction */
         reach.y = ry;
     }
     reach.z = supz - centre.z;
-    asm volatile("");   /* nudge: the call's address is made after the reach stores */
     radius = RwV3dLength(&reach);
     clear_n = 3;
-    /* nudge: reserve every caller-saved register and s0/s1, so the clear counter is allocated s2 and is issued
-     * after the call, leaving the reach address for the call's delay slot (emits no instruction) */
-    asm volatile("" ::: "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17");
     {
         char *sp;
         char *lp;
@@ -168,20 +163,15 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
             obj->flags = 0;
             light++;
         }
-    asm("" : "=&r"(cand) : "0"(cand)); /* nudge: keep the last candidate live until the slot store */
         {
-            register int off asm("$2"); /* nudge: the 24, then the product, in v0 */
+            int off;
             void **slotp;
             off = 24;
             off = i * off;
-            asm("" : "=&r"(off) : "0"(off)); /* nudge: product in v0 */
             slotp = (void **)((char *)actor_light_slots + off);
-            asm("" : "=&r"(near_off) : "0"(near_off), "r"(slotp)); /* nudge: near pointer after the slot pointer */
             nearp = (Actor **)((char *)near + near_off);
-            asm("" : "=&r"(slotp) : "0"(slotp), "r"(nearp)); /* nudge: hold the store past the near pointer */
             *slotp = 0;
         }
-        asm volatile("" : : "r"(i)); /* nudge: hold i for the setup call's argument */
         if (*nearp != 0)
             actor_light_slot_setup(i, *nearp, 0xffffffff);
     }
