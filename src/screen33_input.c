@@ -1,6 +1,10 @@
-/* screen33_input 0x169820: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the row and divisor
- * pins put the divisor in the Up test slot, a live case-1 constant fills the Cross test's slot, and one memory
- * barrier keeps the row store out of the sound call's delay slot).
+/* screen33_input 0x169820: UNCHECKED (match_check.py: NO MATCH, 122 words differ, ours 169 words, original 176;
+ * without the pins the divisor 3 and the row take other registers, and the row byte's load and store move into the
+ * branches' delay slots (the volatile casts that held them went); 2026-11-20: was a forced match, its two register
+ * pins, two empty asms and two volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the row and
+ * divisor pins put the divisor in the Up test slot, a live case-1 constant fills the Cross test's slot, and one
+ * memory barrier keeps the row store out of the sound call's delay slot.
  * The main menu's input: any input restarts the
  * idle clock; Up / Down move the row (sound 0x158, wait for it); Cross
  * opens New Game (row 0), Load (row 1: the card check) or Options (row 2);
@@ -26,21 +30,18 @@ void screen33_input(void)
     player->flags |= 0x200000;   /* (open) */
 
     if (pad_ports[0].pressed & 0x4000) {
-        register int three asm("$5") = 3;   /* nudge: the divisor belongs in a1 */
-        register int row asm("$3");         /* nudge: the row load belongs in v1 */
+        int three = 3;
+        int row;
         row = menu_row;
         menu_row = (row + 1) % three;
-        /* nudge: keep the row store out of the sound call's delay slot */
-        asm volatile("" ::: "memory");
         ui_sound_play(0x158);
     }
     if (pad_ports[0].pressed & 0x1000) {
         int row;
 
-        /* The byte is read unsigned and its copy tested signed; volatile keeps
-         * the load and the store out of the branches' delay slots. */
-        row = (unsigned char)*(volatile unsigned char *)&menu_row - 1;
-        *(volatile signed char *)&menu_row = row;
+        /* The byte is read unsigned and its copy tested signed. */
+        row = (unsigned char)*(unsigned char *)&menu_row - 1;
+        *(signed char *)&menu_row = row;
         if ((signed char)row < 0)
             menu_row = 2;
         ui_sound_play(0x158);
@@ -51,8 +52,6 @@ void screen33_input(void)
 
         int one = 1;
 
-        /* nudge: keep the case-1 constant live so it fills the Cross test's slot */
-        asm volatile("" : : "r"(one));
         switch (menu_row) {
         case 1:
             menu_block.bytes[4] = 0;
