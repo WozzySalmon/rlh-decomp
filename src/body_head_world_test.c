@@ -1,5 +1,8 @@
-/* body_head_world_test 0x1a7008: byte for byte the original's (match_check.py: MATCH, 2026-11-16, push.y and
- * push.z keep the original's registers and two empty asms keep its store order).
+/* body_head_world_test 0x1a7008: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 78 words, original 78;
+ * two head-position floats swap f2 and f3 and their loads and adds are scheduled around a flag update in another
+ * order; 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: push.y and push.z keep the original's registers and two empty asms keep
+ * its store order.
  * The post callback of a joint-sphere body. Takes the head joint's (node 1001)
  * world position; the offset from the body frame's position, scaled to a length of 0.1, moves a 0.15 sphere
  * through collision_sphere_world; the body's position (+0xc0) takes the push and the actor is flagged as moved
@@ -22,9 +25,9 @@ void body_head_world_test(Body *b)
     /* push.y keeps $f3 and push.z keeps $f1, as in the original; two empty asms (one before the y store, one
        before push.z's load) keep its order, with b->pos.z read before the y store. */
     float pz;
-    register float py asm("$f3");
+    float py;
     float vy;
-    register float psz asm("$f1");
+    float psz;
 
     if (!actor_joint_world_position(b->actor, 1001, &joint))
         return;
@@ -47,10 +50,8 @@ void body_head_world_test(Body *b)
     py = push.y;
     vy = bp->y;
     vy = vy + py;
-    asm volatile("" ::: "memory");
     pz = bp->z;
     bp->y = vy;
-    asm volatile("" ::: "memory");
     psz = push.z;
     pz = pz + psz;
     bp->z = pz;
