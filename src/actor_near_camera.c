@@ -1,7 +1,9 @@
-/* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the VU0 distance
- * copies its operands into one aligned float[8] through a pinned pointer, the camera's
- * near_actors_solid word is read through a local pointer, the first branch's target pointer is
- * its own local, and pos.y = eye.y = 0.0f shares one zero register).
+/* actor_near_camera 0x18e388: UNCHECKED (match_check.py: NO MATCH, 52 words differ, ours 140 words, original 144;
+ * the first vector is read through other registers where the original reaches it through v0, and the floats and
+ * stack slots after it move (4 words shorter); 2026-11-20: was a forced match, its register pin dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the VU0 distance copies its operands into one aligned
+ * float[8] through a pinned pointer, the camera's near_actors_solid word is read through a local pointer, the
+ * first branch's target pointer is its own local, and pos.y = eye.y = 0.0f shares one zero register.
  * Whether the blended draw pass should take this actor (inferred from
  * actor_draw_pass, whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of
  * kinds and NPC types that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short
@@ -26,7 +28,7 @@
 static __inline__ float near_camera_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
