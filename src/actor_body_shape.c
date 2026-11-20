@@ -1,6 +1,8 @@
-/* actor_body_shape 0x18cd10: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the box_half_z
- * load sits at the start of the radius-vector arm, so the delay-slot filler steals it into a branch-likely (bnel)
- * as the original has).
+/* actor_body_shape 0x18cd10: UNCHECKED (match_check.py: NO MATCH, 244 words differ, ours 241 words, original 245;
+ * without the pins the body and anim copies go to other registers and the copies the original makes go (4 words
+ * shorter), which moves every word from the start; 2026-11-20: was a forced match, its six register pins dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: the box_half_z load sits at the start of the
+ * radius-vector arm, so the delay-slot filler steals it into a branch-likely (bnel) as the original has.
  * Fits the actor's collision body to its box: body +0x30/+0x34/+0x38 take the box size,
  * +0x40.. the box centre, then size and centre are trimmed per actor kind and model group (a smaller footprint for
  * most actors, a lower centre for kinds 9/0x36/0x18, ...) and the body's reach (+0x50) is set from the footprint.
@@ -20,8 +22,8 @@ void actor_body_shape(Actor *actor)
     int clamped;
     AnimState *an;
     float *half;
-    register Body *b2 asm("$9");
-    register AnimState *an2 asm("$12");
+    Body *b2;
+    AnimState *an2;
     int group;
     int cmp;
     int range;
@@ -71,8 +73,8 @@ centre:
     {
         float *cp;
         int kind;
-        register int kind2 asm("$11");
-        register int nine asm("$4");
+        int kind2;
+        int nine;
         float cy;
         float cz;
         float cx;
@@ -135,10 +137,10 @@ after_trim:
             goto radius_done;
 radius_vector:
             {
-                register float hz asm("$f0") = b->box_half_z;
+                float hz = b->box_half_z;
                 RwV3d h;
                 float t[4] __attribute__((aligned(16)));
-                register float *pa asm("$2") = t;
+                float *pa = t;
                 float r;
 
                 h.x = b->box_half_x;
