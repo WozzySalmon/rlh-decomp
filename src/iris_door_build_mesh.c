@@ -1,5 +1,7 @@
-/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 391 words, original
- * 391; the second tail loop's guard reads a0 where the original reads a2). The five-ring loop sets ring_next and
+/* iris_door_build_mesh 0x1b4b50: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 391 words, original
+ * 391; the second tail loop's guard reads a0 where the original reads a2; 2026-11-20: its two register pins and
+ * three empty asms dropped by the owner's rule of 2026-11-19 (1 word off with them)). The five-ring loop sets
+ * ring_next and
  * ring_prev as source statements before the blade-pointer copy, and its latch assigns ring from ring_next and
  * breaks at 5, giving the original's order at +0xc4. The tail loops count in ring, reset to 0 after the frame
  * ring. A pinned copy of the vertex count, made with an empty tied asm just after the frame ring, keeps the
@@ -44,7 +46,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     int ring;
     int point;
     int vertex;
-    register int faces asm("$12"); /* nudge: keep the tail count off the frame loop's counter */
+    int faces;
     int n;
     void *clump;
     float zero;
@@ -119,7 +121,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
         float height = half_y + half_y;
         float *v;
         float *t;
-        register int region asm("$10"); /* nudge: the original keeps the sector in t2 */
+        int region;
         region = 0;
 
         for (point = 0; point < 30; point++) {
@@ -196,11 +198,10 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
             vertex++;
         }
     }
-    asm volatile("" : "=r"(faces) : "0"(vertex)); /* nudge: copy the count without moving the latch insns */
+    faces = vertex;
     ring = 0;
     if (faces > 0) {
         do {
-            asm volatile("" : "=r"(ring) : "0"(ring) : "$5"); /* nudge: a1 busy, so the doubled stride is in a2 */
             vertices[(vertex + ring) * 4] = vertices[ring * 4];
             vertices[(vertex + ring) * 4 + 1] = vertices[ring * 4 + 1];
             vertices[(vertex + ring) * 4 + 2] = vertices[ring * 4 + 2];
@@ -209,7 +210,6 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     }
     for (ring = 0; ring < faces * 2; ring++)
         uvs[faces * 2 + ring] = uvs[ring];
-    asm volatile("" : "=r"(faces) : "0"(faces) : "$13"); /* nudge: keep the third loop's index registers */
     for (ring = 0; ring < n; ring += 3) {
         indices[n + ring] = indices[ring + 2] + vertex;
         indices[n + ring + 1] = indices[ring + 1] + vertex;
