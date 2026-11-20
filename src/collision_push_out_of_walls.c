@@ -1,6 +1,8 @@
-/* collision_push_out_of_walls 0x1a35f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * first pass is a goto loop (no strength reduction), the second pass is a for loop whose pointer is a pinned
- * local, the hits test and pass++ sit at the loop's top, and the old and delta points are stack structs).
+/* collision_push_out_of_walls 0x1a35f8: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 109 words,
+ * original 109; the wall pointer and the position pointer swap s0 and s1 (and so their saves in the prologue);
+ * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the first pass is a goto loop (no strength reduction), the second pass is a for loop whose pointer is a
+ * pinned local, the hits test and pass++ sit at the loop's top, and the old and delta points are stack structs.
  * Pushes the circle out of every wall in the list (once ignoring end caps, then up to 6 passes with them while two
  * or more walls still push); returns whether the last pass moved it (nonzero if a wall pushed and the pass moved
  * it at least 1e-3; verified).
@@ -16,7 +18,7 @@ int collision_push_out_of_walls(XzCircle *c, WallList *walls)
     XzPoint push, old, d;
     /* The second pass's wall pointer is s1 in the original, but GCC hands it s0 and the circle s1;
      * the asm pin puts w back in s1 (without it 21 of 109 words differ). */
-    register WallSegment *w asm("$17");
+    WallSegment *w;
     int pass, hits, i;
 
     /* A goto loop: no loop notes, so no strength reduction and no alignment nop. */
