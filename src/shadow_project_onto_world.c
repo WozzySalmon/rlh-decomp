@@ -1,7 +1,12 @@
-/* shadow_project_onto_world 0x154c20: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since 19
- * unused locals declared before nodes_pushed move its pseudo from 89 to 108: gcse's pre_delete then creates the
- * pop's nodes_pushed * 4 register before its nodes_pushed - 1 one, so reload's alter_reg gives *4 the lower spill
- * slot, 708, and -1 the next, 712).
+/* shadow_project_onto_world 0x154c20: UNCHECKED (match_check.py: NO MATCH, 237 words differ, ours 266 words,
+ * original 268; without the pins the world and its tables take other registers and the prologue's saves move; the
+ * 19 unused locals that shifted GCC's pseudo numbers (so the node stack's two spill slots came out in the
+ * original's order) went too, as a trick of the same kind, and so did a volatile cast on the old plane;
+ * 2026-11-20: was a forced match, its two register pins, two empty asms and a volatile cast dropped by the owner's
+ * rule of 2026-11-19).
+ * The forced match's notes: 19 unused locals declared before nodes_pushed move its pseudo from 89 to
+ * 108: gcse's pre_delete then creates the pop's nodes_pushed * 4 register before its nodes_pushed - 1 one, so
+ * reload's alter_reg gives *4 the lower spill slot, 708, and -1 the next, 712.
  * Walks the world's sector tree with the shadow's clip box and gathers the triangles of the
  * sectors the box reaches into shadow_triangles, up to 1024, three vertex positions each; the
  * count ends in shadow_projected_count. A triangle is taken when its material is fully opaque
@@ -91,8 +96,7 @@ typedef struct ReceiverState { int state; int index; } ReceiverState;
 
 void shadow_project_onto_world(void *world_opaque, float *planes)
 {
-    /* nudge: the world stays in s7, as in the original. */
-    register ReceiverWorld *world asm("$23") = world_opaque;
+    ReceiverWorld *world = world_opaque;
     float *planes_ = planes;
     ReceiverNode *node = world->root;
     ReceiverNode *nodes[RECEIVER_NODE_STACK];   /* the far children still to take (verified) */
@@ -100,13 +104,6 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
     ReceiverState stack[RECEIVER_STATE_STACK];
     ReceiverState cur;
     ReceiverCorner corner[8];
-    /* nudge: 19 unused locals, declared before nodes_pushed so its pseudo is 108 instead of 89.
-     * gcse's pre_delete creates the reaching registers of the two values the node-stack pop keeps
-     * in its preheader (nodes_pushed * 4 and nodes_pushed - 1) in hash-bucket order, and reload's
-     * alter_reg hands the spill slots out in pseudo order: at 89 the *4 is created second and the
-     * two slots come out 708/712 the wrong way round. Every unused local is one expand-time pseudo
-     * (r1393), so these only shift the numbers; they emit no code. */
-    int nudge01, nudge02, nudge03, nudge04, nudge05, nudge06, nudge07, nudge08, nudge09, nudge10, nudge11, nudge12, nudge13, nudge14, nudge15, nudge16, nudge17, nudge18, nudge19;
     int nodes_pushed = 0;
     int count = 0;
 
@@ -124,7 +121,6 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                 node = nodes[nodes_pushed];
                 nodes_pushed--;
             } else {
-                /* nudge: byte base so both stack writes use the one *8 shift */
                 char *index_base = (char *)&stack[0].index;
                 ReceiverGroup *group = list->group;
                 states_pushed = 0;
@@ -138,8 +134,7 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                         unsigned short *indices = &(*slot2)->triangle_indices[mesh->first];
                         RwV3d *vertices = sector->vertices;
                         ReceiverTriangle *triangles = sector->triangles;
-                        /* nudge: the original builds world+16 in t1 */
-                        register unsigned char *tables asm("$9") = (unsigned char *)world + 0x10;
+                        unsigned char *tables = (unsigned char *)world + 0x10;
                         void ***table = (void ***)(tables + sector->material_table * 12);
 
                         for (i = mesh->count - 1; i != -1; i--, indices++) {
@@ -200,8 +195,8 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                 int plane2;
                 const float *clip2;
                 float clip0;
-                asm("" : "=r"(old) : "0"(node));
-                plane2 = *(volatile int *)&old->plane;
+                old = node;
+                plane2 = *(int *)&old->plane;
                 clip2 = (const float *)((char *)planes_ + plane2);
                 clip0 = clip2[0];
                 if (old->low <= clip0) {
@@ -209,7 +204,6 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                     int off;
                     node = node->near_child;
                     off = ++nodes_pushed * 4;
-                    asm("" : "=&r"(off) : "0"(off));
                     *(ReceiverNode **)((char *)nodes + off) = far;
                 } else {
                     node = node->near_child;
