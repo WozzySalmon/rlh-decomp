@@ -1,6 +1,9 @@
-/* actor_segment_test 0x1975c8: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since the six
- * component reads are plain pinned loads in the original order, a dirz temp and small asm/fence nudges keep their
- * schedule, and both reply tests keep the original registers without a header change).
+/* actor_segment_test 0x1975c8: UNCHECKED (match_check.py: NO MATCH, 255 words differ, ours 285 words, original
+ * 292; without the pin and the opaque query copy the query leaves s2, the other actor leaves a0, and the reply is
+ * loaded into another register after the call (7 words shorter); 2026-11-20: was a forced match, its 13 register
+ * pins and 14 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the six component
+ * reads are plain pinned loads in the original order, a dirz temp and small asm/fence nudges keep their schedule,
+ * and both reply tests keep the original registers without a header change.
  * Whether the query's current actor meets its
  * segment (from -> to), after the filters (not the ignored actor, has class
  * bits, flags & 0x1000001 clear, the body's +0x154 not negative in mode
@@ -24,15 +27,14 @@ int actor_segment_test(SegmentQuery *query)
     /* The four filter words are SegmentQuery.kind_type_tests; the byte-pointer form keeps their
      * original base and instruction order. */
 #define Q_FIELD(name) (*(int *)((char *)q + (int)&((SegmentQuery *)0)->name))
-    /* nudge: keep the second actor copy in $4 as the original has it */
     SegmentQuery *q;
     Actor *a;
-    register Actor *b asm("$4");
+    Actor *b;
     RwV3d hit, dir, closest, v, scaled;
     int reply;
     float t;
 
-    asm("" : "=r"(q) : "0"(query)); /* nudge: keep the query in $18 */
+    q = query;
     a = q->current;
     b = a;
 
@@ -75,16 +77,14 @@ int actor_segment_test(SegmentQuery *query)
                 return (int)q->current;
             actor_send_message(q->current, q->ignore, MSG_NOT_FLAG, (int)&reply, 0);
             {
-                /* nudge: the reply load after the call must land in $2 as the original's
-                 * does; the header's int return keeps $2 off the allocator's shortlist */
-                register int rv asm("$2");
+                /* the original loads the reply into $2 after the call */
+                int rv;
 
                 rv = reply;
                 if (rv != 0)
                     return (int)q->current;
             }
         }
-        asm volatile("" ::: "memory"); /* nudge: keep the box's return-0 block distinct */
         return 0;
     }
     if (a->kind == KIND_WATER) {
@@ -106,23 +106,18 @@ int actor_segment_test(SegmentQuery *query)
         int reply;
         RwV3d *p, *bp, *h, *from, *to, *arg0, *arg1, *hp;
         float lo, hi, r, d2;
-        register float vx asm("$f1"); /* nudge: the attach test keeps v.x in $f1 */
+        float vx;
 
         p = a->attach ? actor_target_position(a->attach) : &a->pos;
         from = &q->from;
         to = &q->to;
         arg0 = from;
         arg1 = to;
-        /* nudge: keep the four call/load bases in the original's registers */
-        asm("" : "=r"(arg0) : "0"(arg0));
-        asm("" : "=r"(arg1) : "0"(arg1));
-        asm("" : "=r"(from) : "0"(from));
         hp = &hit;
-        asm("" : "=r"(hp) : "0"(hp)); /* nudge: keep the hit base off the stack */
 
         hit.x = p->x;
         {
-            register float py asm("$f0"), pz asm("$f1"); /* nudge: the p.y and p.z registers */
+            float py, pz;
 
             py = p->y;
             hit.y = py;
@@ -131,22 +126,16 @@ int actor_segment_test(SegmentQuery *query)
         }
         t = segment_closest_param_xz(arg0, arg1, hp);
         {
-            /* nudge: the six component loads keep the original float registers */
-            register float tz asm("$f9"), fz asm("$f5"), tx asm("$f7");
-            register float fx asm("$f4"), ty asm("$f6"), fy asm("$f3");
+            float tz, fz, tx;
+            float fx, ty, fy;
             float dirz;
 
             tz = to->z;
-            asm("" : "=f"(tz) : "0"(tz)); /* nudge: raise the first load priority */
-            asm volatile("" ::: "memory"); /* nudge: hold the following loads back */
             fz = from->z;
             dirz = tz - fz;
             tx = q->to.x;
-            asm("" : "=f"(tx) : "0"(tx)); /* nudge: keep this load ahead of fx */
             fx = q->from.x;
-            asm("" : "=f"(fx) : "0"(fx)); /* nudge: keep this load ahead of the y pair */
             ty = to->y;
-            asm volatile("" ::: "memory"); /* nudge: keep from.y load after to.y */
             fy = from->y;
             dir.z = dirz;
             dir.y = ty - fy;
@@ -165,16 +154,14 @@ int actor_segment_test(SegmentQuery *query)
                 scaled.y = t * dir.y;
                 scaled.z = t * dir.z;
                 {
-                    /* nudge: the in-range sums land in $f4/$f3 as in the original */
-                    register float cx asm("$f4") = fx + scaled.x;
-                    register float cy asm("$f3") = fy + scaled.y;
+                    float cx = fx + scaled.x;
+                    float cy = fy + scaled.y;
                     float cz = fz + scaled.z;
 
                     closest.x = cx;
                     closest.y = cy;
                     closest.z = cz;
                 }
-            asm volatile("" : : "f"(fx), "f"(fy), "f"(fz)); /* nudge: keep v's copy after closest */
             v.x = closest.x;
             v.y = closest.y;
             v.z = closest.z;
@@ -193,7 +180,6 @@ int actor_segment_test(SegmentQuery *query)
         v.x = vx;
         v.y = bp->y;
         v.z = bp->z;
-        asm volatile("" ::: "memory"); /* nudge: the height test reloads v.y from the stack */
         {
             if (0.0f < v.y) {
             lo = hit.y;
@@ -241,7 +227,6 @@ int actor_segment_test(SegmentQuery *query)
             h->z = closest.z;
         }
         actor_send_message(q->current, q->ignore, MSG_NOT_FLAG, (int)&reply, 0);
-        asm volatile("" ::: "$3"); /* nudge: steer the reply load register */
         if (reply == 0)
             return 0;
         return (int)q->current;
