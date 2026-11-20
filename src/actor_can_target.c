@@ -1,10 +1,10 @@
-/* actor_can_target 0x195cd8: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 216 words, original 219;
- * the first actor's position pointer is read through v0 where the original copies it to a0 first, and the floats
- * and stack slots after it move (3 words shorter; the pattern of npc_distance_at_least); 2026-11-20: was a forced
- * match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the kind record's
+/* actor_can_target 0x195cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the VU0
+ * blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm leaves
+ * $2 off its clobbers).
+ * The forced match's notes: the kind record's
  * base is built once (ACTOR_DATA) before the model test, the position pointers are ternaries (which is where the
  * original's jump over the else block and its duplicated load come from), the actor's flags2 is shifted as an int
- * in three steps, and the VU0 distance is the file's own inline with one aligned float[8] filled through a pinned
+ * in three steps, and the VU0 distance is the file's own inline with two u_long128 blocks filled through a float
  * pointer.
  * Whether `self` can target `target` within
  * max_distance: the target has a model, one of the sections it is in is
@@ -23,16 +23,17 @@
 #define SECTION_SEEN (SECTION_NEEDED | SECTION_DRAWN)
 #define SECTION_FLAGS(i) (world_sections[i].flags & SECTION_SEEN)
 
-/* The VU0 distance as this file inlines it: one 16-byte-aligned float[8], the operands copied into it through
- * a pinned pointer, so the caller's position copies are read back out of their stack slots instead of
- * forwarded, the root's bits through v0 and the operands' addresses in registers. */
+/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
+ * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
+ * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
+ * slots, as in the original. */
 static __inline__ float target_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -46,7 +47,7 @@ static __inline__ float target_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
