@@ -1,5 +1,8 @@
-/* fx_pipeline_node_instance 0x1804e8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a fence
- * after the &visible assignment makes that copy depend on it, as in overlay_node_instance).
+/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 242 words,
+ * original 242; the prologue's saves and the copies are in another order, the -2 mask and the instance offsets sit
+ * in other registers, and the cache store is scheduled after the mesh count load; 2026-11-20: was a forced match,
+ * its three register pins and four empty asms dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: a fence after the &visible assignment makes that copy depend on it, as in overlay_node_instance.
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
  * raster and render state 9; finds the mesh's cached data; notes what changed since the last draw; multiplies the
@@ -10,7 +13,8 @@
  * address (`lw a0,sym` / `addu a0,...`), which is the original's shape, and the else arm's `goto` makes cc1 lay the
  * atomic arm out after the early `return 0`, jumping back to the jal as the original does (verified: the words from
  * +0x44 to +0xb0 are the original's apart from the two addu sums' operand order).
- * Nudges, none of which writes an instruction of its own: an empty `asm volatile("" ::: "memory")` after the cache
+ * The forced match's nudges (dropped 2026-11-20), none of which wrote an instruction: an empty memory-clobber
+ * asm after the cache
  * store keeps the store ahead of the mesh count load (the original's order); `mask` is a local pinned to $7 and set
  * to -2 before the change test, which puts the original's `addiu a3,zero,-2` in that test's delay slot and drops
  * the `lui` copy reorg otherwise puts there; `do { ... } while (0)` around the scale computation, around the
@@ -45,25 +49,23 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     int visible;
     int mc;
-    register int mask asm("$7"); /* nudge: the original's -2 mask sits in a3 */
+    int mask;
     unsigned int hflags;
     int vis;
     int *visible_out;
     unsigned int i;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
-    asm volatile("" ::: "memory"); /* nudge: the prologue saves come out in the original's order only with a fence here */
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     instance->mesh = *(MeshHeader **)((char *)atomic->geometry + (int)&((RpGeometry *)0)->mesh);
     if (atomic->geometry->morph_count == 1) {
-        { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is geometry + a0, as the original's */ off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
+        { char *off; off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
         count = atomic->geometry->mesh->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
-        asm volatile("" ::: "memory"); /* nudge: the store must stay before the mesh count load */
     } else {
         count = atomic->geometry->mesh->count;
-        { register char *off asm("$4"); /* nudge: the offset loads into a0 and the sum is atomic + a0, as the original's */ off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off); }
+        { char *off; off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off); }
         goto cache_call;
     }
     mesh = instance->mesh;
@@ -122,7 +124,6 @@ cache_call:
     {
         RpAtomic *ap;
         visible_out = &visible;
-        asm volatile("" ::: "memory"); /* nudge: the fence depends on &visible, so sched2 schedules that copy first */
         ap = atomic;
         visible = 2;
         sphere = rw_bounding_sphere_world(ap);
