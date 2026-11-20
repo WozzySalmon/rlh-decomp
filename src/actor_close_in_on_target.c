@@ -1,5 +1,8 @@
-/* actor_close_in_on_target 0x199b58: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the last
- * step and the point ahead read their operands into named float locals before the arithmetic).
+/* actor_close_in_on_target 0x199b58: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 212 words,
+ * original 215; the first vector is reached through other registers where the original copies it to a0 first, and
+ * the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match,
+ * its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the last step and the
+ * point ahead read their operands into named float locals before the arithmetic.
  * Closes on a target. With a positive `reach` and the target nearer than it,
  * backs away from it (actor_back_away_step). Otherwise sets the actor's move point (+0x280) to the target's
  * position (mode 2: led ahead by a quarter of the distance along the target's last step, when it moved) and, by
@@ -14,7 +17,7 @@
 static __inline__ float close_in_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
