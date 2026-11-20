@@ -1,14 +1,16 @@
-/* anim_compressed_key_to_matrix 0x1d2e38: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since
- * the stack buffer is volatile (a compiler nudge): its stores keep source order, so each lh is scheduled after the
- * previous sw as in the original).
+/* anim_compressed_key_to_matrix 0x1d2e38: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 72 words,
+ * original 72; the scheduler groups the halfword loads ahead of the stack stores where the original interleaves
+ * each lh with the previous sw (the volatile buffer that kept the order is gone, and its volatile float casts with
+ * it; a union for the buffer is as far off); 2026-11-20: was a forced match, its volatile local dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the stack buffer is volatile (a compiler nudge): its
+ * stores keep source order, so each lh is scheduled after the previous sw as in the original.
  * Turns one compressed key (16-bit quaternion and translation) into a matrix on VU0 and marks the matrix's word 3
  * as 2. */
 #include "animkey.h"
 
 void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key)
 {
-    /* nudge: volatile keeps the stores in source order, so the scheduler interleaves each lh with the previous sw as the original does */
-    volatile int v[12] __attribute__((aligned(16)));
+    int v[12] __attribute__((aligned(16)));
 
     v[0] = key->quat[0];
     v[1] = key->quat[1];
@@ -17,11 +19,11 @@ void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key)
     v[4] = key->trans[0];
     v[5] = key->trans[1];
     v[6] = key->trans[2];
-    *(volatile float *)&v[7] = 1.4142135f;          /* sqrt(2) */
-    *(volatile float *)&v[8] = 1.0f / 16384.0f;
-    *(volatile float *)&v[9] = 1.0f / 1024.0f;
-    *(volatile float *)&v[10] = 16384.0f;
-    *(volatile float *)&v[11] = 1024.0f;
+    *(float *)&v[7] = 1.4142135f;          /* sqrt(2) */
+    *(float *)&v[8] = 1.0f / 16384.0f;
+    *(float *)&v[9] = 1.0f / 1024.0f;
+    *(float *)&v[10] = 16384.0f;
+    *(float *)&v[11] = 1024.0f;
     __asm__ __volatile__(
         ".set push\n\t.set noreorder\n\t"
         "lqc2 $vf1, 0(%1)\n\t"
