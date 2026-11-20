@@ -1,8 +1,5 @@
-/* corona_init 0x1ae740: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 125 words, original 125; the
- * points pointer is loaded after the texture store where the original loads it before (the order of the statements
- * doesn't move it); 2026-11-20: was a forced match, its four register pins and empty asm dropped by the owner's
- * rule of 2026-11-19. The corona count store is written through a void ** (same bits), giving it a different alias
- * set; with the active flag stored first, sched2 then issues li a0,1 before addiu t0,t0,1).
+/* corona_init 0x1ae740: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the counter is set before
+ * the points pointer and the texture word is stored after the texture (found by the permuter)).
  * Makes a corona (light flare) for an actor (verified from the words; roles inferred from the port's notes): sets up the pool on first use, takes a run of points from the
  * level's point set named by the actor's data (alloc_points), fills the next pool entry with the size, colour (alpha clamped to 0..255), point count and run, loads corona.bmp
  * into bitmap slot 52 when it is missing, copies the point set's positions into the run and marks the corona active. */
@@ -71,12 +68,11 @@ void corona_init(Actor *actor)
         bitmap_slot_load_default("corona.bmp", "coronaMask.bmp", 52);
     if (bitmap_slots[52] == 0)
         return;
-    corona->texture_word = *(int *)bitmap_slots[52];
     i = 0;
     points = corona->points;
     corona->texture = bitmap_slots[52];
+    corona->texture_word = *(int *)bitmap_slots[52];
     if (count > 0) {
-        i = 0;
         do {
             sp = (Spline *)((unsigned int)(type * sizeof(Spline)) + (unsigned int)camera_spline_table);
             step32 = i * 32;
