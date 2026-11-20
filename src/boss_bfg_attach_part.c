@@ -1,6 +1,9 @@
-/* boss_bfg_attach_part 0x10cac0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the matched
- * npc_hold_item hand-frame shape with pinned pointers, nine pinned hand floats and tied asms, plus the volatile
- * frame copies and the pointer store outside the if).
+/* boss_bfg_attach_part 0x10cac0: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 203 words, original
+ * 203; without the pins and the ordering asms the matrix floats, the frame pointers and the 1.0 take other
+ * registers and come in another order (first at +0x120); 2026-11-20: was a forced match, its 13 register pins and
+ * ten empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the matched npc_hold_item
+ * hand-frame shape with pinned pointers, nine pinned hand floats and tied asms, plus the volatile frame copies and
+ * the pointer store outside the if.
  * Attaches the BFG boss's part (the actor the declaration index at data block +0x28, creature +0x190, names) to joint 4:
  * its matrix is the rotation (49.9, -23.0, 75.6 degrees) turned onto the identity and multiplied by the inverse of
  * the hand frame of its model (held_frames: the 3x3 transposed, the position undone), its position (0.75, 1.15, -0.73);
@@ -26,7 +29,7 @@ void boss_bfg_attach_part(Creature *creature)
         RwV3d *v, *r, *u, *f, *p;
         HeldFrame *base;
         RwMatrix *fp;
-        register RwMatrix *fa asm("$4");
+        RwMatrix *fa;
         RwMatrix *fb;
         RwMatrix *fc;
         RwMatrix *fp2;
@@ -40,23 +43,17 @@ void boss_bfg_attach_part(Creature *creature)
         matrix_turn_z(&turned, &turned, (int)(rotation.z * 2048.0f / 360.0f));
         base = held_frames;
         hand = &base[weapon->anim->group];
-        asm("" : "=&r"(hand) : "0"(hand));   /* nudge: raise hand */
         h = &hand->matrix;
         one = 1.0f;
-        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
-        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
-        asm("" : "=&f"(one) : "0"(one));   /* nudge: raise 1.0 */
         fp = &frame;
         fa = &turned;
-        asm("" : "=&r"(fa) : "0"(fa), "r"(fp));   /* nudge: raise fa */
         fb = fa;
-        asm("" : "=r"(fp2) : "0"(fp));   /* nudge: a2 is a copy of a3 */
+        fp2 = fp;
         fc = fp2;
-        asm volatile("" : : "r"(fa), "r"(fb), "r"(fc));   /* nudge: argument registers */
         {
-        register float r00 asm("$f12"), r01 asm("$f13"), r02 asm("$f14");
-        register float r10 asm("$f9"), r11 asm("$f10"), r12 asm("$f11");
-        register float r20 asm("$f6"), r21 asm("$f7"), r22 asm("$f8");
+        float r00, r01, r02;
+        float r10, r11, r12;
+        float r20, r21, r22;
         r00 = h->right.x; r01 = h->up.x; r02 = h->at.x;
         inverse.right.x = r00; inverse.right.y = r01; inverse.right.z = r02;
         r10 = h->right.y; r11 = h->up.y; r12 = h->at.y;
@@ -65,9 +62,9 @@ void boss_bfg_attach_part(Creature *creature)
         inverse.at.x = r20; inverse.at.y = r21; inverse.at.z = r22;
         {
          float ax, az;
-         register float bx asm("$f4"), bz;
-         register float cx, cz asm("$f15");
-         register float pos, pos2 asm("$f0");   /* nudge: the original reuses the position register for each group's y product */
+         float bx, bz;
+         float cx, cz;
+         float pos, pos2;
          pos = h->pos.x;
          az = pos * r02; ax = pos * r00; pos = pos * r01;
          scaled_x.z = az; scaled_x.x = ax; scaled_x.y = pos;
@@ -84,12 +81,10 @@ void boss_bfg_attach_part(Creature *creature)
          pos = pos + pos2;
          az = az + cz;
          bz = -ax;
-         asm volatile("");   /* nudge: the copy below follows this negation */
          *(volatile float *)&frame.right.x = r00;
          bx = -az;
          *(volatile float *)&frame.right.y = r01;
          pos2 = -pos;
-         asm("" : "=&f"(pos2) : "0"(pos2), "m"(frame.right.y));   /* nudge: this negation follows the copy above */
          *(volatile float *)&frame.right.z = r02;
          *(volatile float *)&frame.up.x = r10; *(volatile float *)&frame.up.y = r11; *(volatile float *)&frame.up.z = r12;
          *(volatile float *)&frame.at.x = r20; *(volatile float *)&frame.at.y = r21; *(volatile float *)&frame.at.z = r22;
@@ -100,7 +95,6 @@ void boss_bfg_attach_part(Creature *creature)
         }
         }
         frame.flags = 0; frame.pad1 = 0; frame.pad2 = 0;
-        asm volatile("");   /* nudge: the 1.0 store belongs in the call's delay slot */
         *(float *)&fp->pad3 = one;
         matrix_multiply(fa, fb, fc);
         r = &weapon->right; u = &weapon->up; f = &weapon->forward; p = &weapon->pos;
