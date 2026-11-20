@@ -1,6 +1,9 @@
 /* player_message 0x13f878: the player's message handler. A dead player (no hit points) answers only messages 0x70
  * and up and 0x73. Each case sets his state, fields or answers (data = the message's block, reply = where an
- * answer goes); the cases are noted by message number. Unlisted messages return 0, handled ones 1. */
+ * answer goes); the cases are noted by message number. Unlisted messages return 0, handled ones 1.
+ * 2026-11-20: its six register pins and an empty asm dropped by the owner's rule of 2026-11-19; match_check.py:
+ * NO MATCH, 958 words differ (936 with them); swap_check.py SAME without them.
+ */
 #include "player.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -28,15 +31,14 @@
 int player_message(Player *player, Actor *sender_in, int message_in, void *data_in, void *reply_in)
 {
     /* The original keeps these six in s0..s5 (sender, p + 0x168, p, data, message, reply), so its frame holds them at the same slots; the shell ejection's stack copy (weapon_eject_shell -> actor_create) reads those slots (verified: the replays differ otherwise). */
-    register Actor *sender asm("$16") = sender_in;
-    register char *base asm("$17") = ACTOR_DATA(player);
-    register Player *p asm("$18") = player;
-    register void *data asm("$19") = data_in;
-    register int message asm("$20") = message_in;
-    register void *reply asm("$21") = reply_in;
+    Actor *sender = sender_in;
+    char *base = ACTOR_DATA(player);
+    Player *p = player;
+    void *data = data_in;
+    int message = message_in;
+    void *reply = reply_in;
     int outgoing[4];   /* the original's frame has 16 bytes at the bottom nothing uses */
 
-    __asm__ __volatile__("" : "=m"(*(struct { int words[4]; } *)outgoing) : "0"(*(struct { int words[4]; } *)outgoing));
     if (p->health <= 0 && message != 0x73 && message < 0x70)
         return 1;
 
