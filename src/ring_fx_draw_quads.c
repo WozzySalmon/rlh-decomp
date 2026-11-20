@@ -1,6 +1,7 @@
-/* ring_fx_draw_quads 0x1d1b70: UNCHECKED (match_check.py: NO MATCH, 174 words differ, ours 224 words, original
+/* ring_fx_draw_quads 0x1d1b70: UNCHECKED (match_check.py: NO MATCH, 177 words differ, ours 224 words, original
  * 224; the four vertices' colour pointers and hoisted lui addresses still differ, and centre is forwarded in
- * registers instead of reloaded for each rebuilt corner).
+ * registers instead of reloaded for each rebuilt corner; 2026-11-20: its two register pins dropped by the owner's
+ * rule of 2026-11-19 (174 words off with them)).
  * draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with the slot's progress. The
  * first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending flag. Every call sets
  * the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour bytes 0 and alpha
@@ -26,11 +27,11 @@ OWN(0x410684, float ring_fx_red_rate);         /* red lost by progress 1 (value 
 void ring_fx_draw_quads(RingFx *slot)
 {
     int i, red;
-    register int aa asm("$5");       /* nudge: keep alpha in a1 for the red block stores */
+    int aa;
     RwV3d centre, corner;
     unsigned char *c;
     float half;
-    register float hf asm("$f4");    /* nudge: hold half in $f4 across all four corners */
+    float hf;
 
     if (ring_fx_vertices_pending) {
         c = ring_fx_vertices[0].colour;
