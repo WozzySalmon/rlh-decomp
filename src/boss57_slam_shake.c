@@ -1,7 +1,10 @@
-/* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * distance's operands go into one aligned float[8] through a pinned pointer, a/b and the eye/delta share frame
- * slots through block scopes (the hit record sits in a's slot), and the root and the squared x distance are pinned
- * to the original's float registers).
+/* boss57_slam_shake 0x108138: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 105 words, original 109;
+ * the first actor's position pointer is read through other registers where the original reaches it through v0, and
+ * the floats and stack slots after it move (the pattern of npc_distance_at_least); the root and the squared
+ * distance take other float registers; 2026-11-20: was a forced match, its three register pins dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the distance's operands go into one aligned float[8]
+ * through a pinned pointer, a/b and the eye/delta share frame slots through block scopes (the hit record sits in
+ * a's slot), and the root and the squared x distance are pinned to the original's float registers.
  * Boss 0x57's ground slam at `slam`. If
  * `target_pos` is within `radius` of it (3D), the controlled actor takes a
  * hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.
@@ -18,8 +21,8 @@
 static __inline__ float slam_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
-    register float r asm("$f7");   /* nudge: the original keeps the root in f7 (set and used at once, no call between) */
+    float *pa;
+    float r;
 
     pa = v;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
@@ -46,7 +49,7 @@ void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius
         a.x = slam->x; a.y = slam->y; a.z = slam->z;
         b.x = target_pos->x; b.y = target_pos->y; b.z = target_pos->z;
         if (slam_distance(&a, &b) < radius) {
-            /* nudge: the original's hit record sits in the slot a had (both 12 bytes, a is dead here), so the
+            /* the original's hit record sits in the slot a had (both 12 bytes, a is dead here), so the
              * frame is 128 bytes and the hit is at 0(sp); a local CreatureHit gets the slot v had instead. */
             CreatureHit *hit = (CreatureHit *)&a;
             hit->type = 12; hit->joint = 0; hit->damage = (int)(damage + 0.5f);
@@ -56,11 +59,11 @@ void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius
     {
         RwV3d delta, eye;
         float amount;
-        /* nudge: the original's float registers for the falloff squared (f5, also the quotient), the 1.0 (f4)
+        /* the original's float registers for the falloff squared (f5, also the quotient), the 1.0 (f4)
          * and the squared x distance (f7); no call between each value's set and its last use. */
         float fo;
         float one;
-        register float dx2 asm("$f7");
+        float dx2;
         camera_eye_position(&eye, &game_camera);
         delta.x = slam->x - eye.x; delta.y = slam->y - eye.y; delta.z = slam->z - eye.z;
         fo = falloff * falloff;
