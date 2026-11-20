@@ -1,6 +1,9 @@
-/* hud_death_hide_objects 0x170738: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the fade step
- * is in a0 and its alpha in a1 (the alpha pinned), the comparison order it needed, and the RGBA word store from the entry
- * pointer with the three unchanged bytes re-read in the original's order).
+/* hud_death_hide_objects 0x170738: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 66 words, original
+ * 66; the loop's pointers and counters each take the register below the original's (a1 to t1 where the original
+ * has a2 to t2); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
+ * forced match's notes: the fade step is in a0 and its alpha in a1 (the alpha pinned), the comparison order it
+ * needed, and the RGBA word store from the entry pointer with the three unchanged bytes re-read in the original's
+ * order.
  * Steps the fade of every colour entry of
  * the HUD objects 0x104-0x171: `current` moves toward `fade_to` by the
  * entry's step and, when it moved, the four bytes at record+4 (the RGBA the
@@ -31,7 +34,7 @@ void hud_death_hide_objects(void)
         changed = 0;
         for (i = 0; i < 10; i++) {
             int next;
-            register int alpha asm("$5");       /* nudge: and the step in a1 */
+            int alpha;
 
             if (model->colours[i].colour == 0)
                 continue;
