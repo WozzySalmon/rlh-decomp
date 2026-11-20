@@ -1,6 +1,9 @@
-/* actor_query_iterate 0x196f90: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the grid
- * pointer pin keeps s2 and a plain call through &actor_grid emits addiu a0,s2,%lo, and the one-member cone-limit
- * wrapper avoids the uninitialized warning).
+/* actor_query_iterate 0x196f90: UNCHECKED (match_check.py: NO MATCH, 292 words differ, ours 294 words, original
+ * 298; without the pins the grid address leaves s2 and the hit stores use another base than a3, which moves the
+ * saved registers from the first word (4 words shorter); 2026-11-20: was a forced match, its 14 register pins and
+ * ten empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the grid pointer pin keeps
+ * s2 and a plain call through &actor_grid emits addiu a0,s2,%lo, and the one-member cone-limit wrapper avoids the
+ * uninitialized warning.
  * The next actor of an actor search: walks the
  * grid cells around the query's centre (radius) and returns the first actor
  * that passes the filters (not the viewer, flags & 0x1000001 clear, kind,
@@ -16,7 +19,7 @@
 #include "system.h"
 #include "water.h"
 
-typedef struct { float f; } FloatWord; /* nudge: a one-member wrapper avoids the uninitialized warning without changing the word */
+typedef struct { float f; } FloatWord; /* a one-member wrapper: cc1 gives no uninitialized warning for it */
 
 /* Unit vector on VU0, in place in the caller's 16-byte aligned slot (verified: no jal in the original). */
 static __inline__ void normalize_vu0(RwV3d *v)
@@ -59,8 +62,8 @@ Actor *actor_query_iterate(ActorQuery *query)
     RwV3d axis, endp, t, offset, hit;
     Actor *a;
     Actor *first, *next;
-    register void *pg asm("$18"); /* nudge: keep the grid address in s2 across the loop */
-    register RwV3d *ph asm("$7"); /* nudge: the hit stores use the a3 base */
+    void *pg;
+    RwV3d *ph;
     int idxv;
     unsigned int options; /* the query flags, reloaded after the attach call as in the original */
     float dist;
@@ -84,19 +87,19 @@ Actor *actor_query_iterate(ActorQuery *query)
         Actor *viewer = query->viewer;
         RwV3d *p;
         int opts;
-        register float px asm("$f1"); /* nudge: original loads the point x into f1 in both arms */
+        float px;
         float py, pz;
         float ax;
-        register float ay asm("$f1"), az asm("$f2"); /* nudge: the staged axis loads keep f1 and f2 */
+        float ay, az;
         float bx;
-        register float by asm("$f1"); /* nudge: the y reload keeps f1 */
+        float by;
         RwV3d *cp;
         float r0;
-        register float r1 asm("$f1"), r2 asm("$f2"); /* nudge: the cone's float temporaries */
-        register float r3 asm("$f3"), r4 asm("$f4"); /* nudge: the cone's float temporaries */
+        float r1, r2;
+        float r3, r4;
         float r5;
-        register float r6 asm("$f6"); /* nudge: the cone's float temporaries */
-        register float *cosbase asm("$3"); /* nudge: the cosine table's base is built before the arithmetic */
+        float r6;
+        float *cosbase;
 
         if (viewer->attach != 0) {
             p = (RwV3d *)((char *)path_point_position(viewer->attach) + 0x20);
@@ -110,8 +113,6 @@ Actor *actor_query_iterate(ActorQuery *query)
         t.y = py;
         pz = p->z;
         t.z = pz;
-        /* nudge: the original reloads each staged component into the axis */
-        __asm__ __volatile__("" ::: "memory");
         opts = query->options & 1;
         ax = t.x;
         ay = t.y;
@@ -121,7 +122,6 @@ Actor *actor_query_iterate(ActorQuery *query)
         axis.z = az;
         if (opts & 1)
             axis.y = 0.0f;
-        /* nudge: the original reloads each axis component instead of forwarding the copy */
         bx = axis.x;
         by = axis.y;
         {
@@ -135,8 +135,6 @@ Actor *actor_query_iterate(ActorQuery *query)
         }
         cp = &query->centre;
         r0 = query->cone;
-        asm("" : "=&f"(r0) : "0"(r0)); /* nudge: raise the cone load */
-        asm volatile("" ::: "memory"); /* nudge: the cone load precedes the axis x load */
         r3 = t.x;
         cosbase = cos_table;
         axis.x = r3;
@@ -148,7 +146,6 @@ Actor *actor_query_iterate(ActorQuery *query)
         r5 = 360.0f;
         r0 = r0 * r2;
         axis.y = r6;
-        asm volatile("" ::: "memory"); /* nudge: keep the axis y store before the pending mul */
         r1 = query->radius;
         r2 = p->z;
         r0 = r0 / r5;
@@ -159,11 +156,8 @@ Actor *actor_query_iterate(ActorQuery *query)
         r1 = r1 * r6;
         offset.x = r3;
         r4 = r4 + r3;
-        asm volatile("" : : "f"(r3)); /* nudge: keep r3 live past the sum */
-        asm("" : "=&f"(r4) : "0"(r4)); /* nudge: the endpoint x sum precedes the offset stores */
         offset.z = r5;
         offset.y = r1;
-        asm volatile("" ::: "memory"); /* nudge: the offset stores precede the cosine lookup */
         {
             int idx;
             idx = (int)r0 & TURN_MASK;
@@ -173,12 +167,10 @@ Actor *actor_query_iterate(ActorQuery *query)
         r2 = cp->z;
         r0 = cp->y;
         r2 = r2 + r5;
-        asm("" : "=f"(r0) : "0"(r0), "r"(idxv)); /* nudge: hold the endpoint y sum after the index calc */
         r0 = r0 + r1;
         endp.x = r4;
         endp.y = r0;
         endp.z = r2;
-        asm volatile("" ::: "memory"); /* nudge: keep the endpoint stores before the dead copy */
         t.x = r4;
         t.y = r0;
         t.z = r2;
@@ -220,8 +212,8 @@ test:
                 RwV3d *centre = &query->centre;
                 float cx;
                 float cy;
-                register float cz asm("$f4"); /* nudge: centre z loads into f4 as in the original */
-                register float ox asm("$f3"); /* nudge: the x difference lives in f3 as in the original */
+                float cz;
+                float ox;
                 float oy;
                 float oz, oz2;
                 ph = &hit;
@@ -234,10 +226,9 @@ test:
                 ph->x = ox;
                 offset.y = oy;
                 offset.z = oz;
-                asm("" : "=m"(ph->x), "=m"(offset.y), "=m"(offset.z) : "0"(ph->x), "1"(offset.y), "2"(offset.z)); /* nudge: keep the first three stores in order */
                 offset.x = ox;
                 ph->y = oy;
-                oz2 = offset.z; /* nudge: reload the z difference as the original does */
+                oz2 = offset.z; /* the original reloads the z difference here */
                 ph->z = oz2;
             }
             dist = vu0_length(ph);
