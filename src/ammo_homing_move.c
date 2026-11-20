@@ -1,7 +1,8 @@
-/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 420 words differ, ours 577 words, original 577;
+/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 533 words differ, ours 573 words, original 577;
  * block order: phase 0's float register and store order (its first subtraction is z where the original's is y, so
  * every register in the block is one place off), phase 1's own factor register and three extra reloads, phase 2's
- * e/g base shape (ours addresses g off the frame, 128(sp), the original off e's base, 16(v0))).
+ * e/g base shape (ours addresses g off the frame, 128(sp), the original off e's base, 16(v0)); 2026-11-20: its six
+ * register pins and an empty asm dropped by the owner's rule of 2026-11-19 (420 words off with them)).
  * The step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the
  * `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position
  * and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from
@@ -101,8 +102,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
     /* The original reads the first word through the unadjusted pointer (32(v0) / 128(s1), then addiu v0,
      * in the join branch's delay slot), so the load is in each arm and only the pointer becomes common. */
     {
-        /* nudge: the original's first heading load lands in $f1, not $f0. */
-        register float fx asm("$f1");
+        float fx;
         if (ammo->attach) {
             q = path_point_position(ammo->attach);
             fx = ((RwV3d *)((char *)q + 32))->x;
@@ -119,7 +119,6 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
     /* Says the copy is in memory here. Without it the compiler moves the phase load (lw v1,624) and the
      * constant 1 up into the middle of the copy and puts the pending store in the first test's delay slot;
      * the original copies all three, then tests, and fills the delay slot from case 1's first word. */
-    __asm__ __volatile__("" : "=m"(fwd) : "0"(fwd));
 
     switch (AMMO_ACTOR_0X270(ammo)) {
     case 0: {
@@ -160,9 +159,8 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
     }
     case 1: {
         RwV3d *pw, *pe;
-        /* nudge: the original keeps the second normalized vector's base in $v1 and the flag word in $v0. */
-        register RwV3d *pg asm("$3");
-        register unsigned int flags asm("$2");
+        RwV3d *pg;
+        unsigned int flags;
         Actor *target = r->homing_target;
         char *tr = (char *)target + 360;
         float ratio;
@@ -307,10 +305,9 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
     }
     case 3: {
         RwV3d *pe;
-        /* nudge: the original keeps the per-frame factor in $f0 and the two heading words in $f1/$f4. */
-        register float kk asm("$f0");
-        register float fy asm("$f1");
-        register float fz asm("$f4");
+        float kk;
+        float fy;
+        float fz;
 
         kk = r->speed * 0.033333335f;
         fy = fwd.y;

@@ -1,8 +1,13 @@
-/* creature_choose_attack 0x116368: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the pick
+/* creature_choose_attack 0x116368: UNCHECKED (match_check.py: NO MATCH, 194 words differ, ours 262 words, original
+ * 265; the first vector is reached through other registers where the original uses v0, and the floats and stack
+ * slots after it move (the pattern of npc_distance_at_least); the answer is tested in v1 where the original uses
+ * v0, and the creature's float at +20 is read without the volatile cast that ordered it; 2026-11-20: was a forced
+ * match, its two register pins and a volatile cast dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the pick
  * result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the
  * damage block evaluates the scale conversion before reading the record and reads the record into the conversion
  * call's delay slot, and the two post-pick gotos keep the drop block's store and record clear in the original's
- * order).
+ * order.
  * Picks the attack record the creature
  * will use on `target` into attack_cache (cleared first), by the target's
  * health, the distance to it and the type's AI flags; the tables are the
@@ -20,7 +25,7 @@
 static __inline__ float target_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -50,7 +55,7 @@ void creature_choose_attack(Creature *creature, Actor *target)
     RwV3d a, b, *ps, *pt;
     AttackRecord *p;   /* the raw pick, kept in v0 for the cache store */
     int ok_ranged, fallback_ok, answer;
-    register int ans asm("$2");   /* nudge: the answer test uses v0 in the original */
+    int ans;
     float dist, range, damage, reply;
 
     D(int, 0x5c) = 0;                          /* attack_cache */
@@ -109,7 +114,7 @@ void creature_choose_attack(Creature *creature, Actor *target)
             {
                 double sc;
                 rec = (AttackRecord *)D(int, 0x5c);
-                sc = fptodp(*(volatile float *)((char *)creature + 20));
+                sc = fptodp(*(float *)((char *)creature + 20));
                 damage = ((float *)rec)[2];
                 if (dpcmp(sc, 1e-6) > 0)
                     damage *= creature->model_scale;
