@@ -1,7 +1,10 @@
-/* light_animate 0x127910: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the ambient lerp
- * keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed
+/* light_animate 0x127910: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 271 words, original 271; in
+ * the final colour mix the second colour's x, y and z go to $f4, $f5 and $f3 where the original has $f3, $f4 and
+ * $f5, and one multiply moves (separate locals for them in either order don't change it); 2026-11-20: was a forced
+ * match, its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the ambient
+ * lerp keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed
  * colour's type is read into a local first, which puts it in $a1 before the store, and a two-register nudge lands
- * amb_b's x and y in $f3 and $f4).
+ * amb_b's x and y in $f3 and $f4.
  * One step of an animated light (data word +0x38 is
  * its phase): the phase clock runs 1/30 s a step; at a phase's end the next
  * phase starts (sounds, the one-shot switch-off, the start effect); then the
@@ -16,7 +19,6 @@ void light_animate(Actor *actor)
     LightData *d = (LightData *)(ACTOR_DATA(actor));
     RwV3d cur, full, dim, out, amb_a, amb_b, diff;
     float duration, intensity, t, k, mix;
-    register float bx asm("$f3"), by asm("$f4");   /* nudge: the original loads amb_b's x and y into $f3 and $f4 */
     int old_phase, advance, type;
     Actor *linked;
     char *cont;
@@ -92,15 +94,13 @@ void light_animate(Actor *actor)
     light_current_colour(&amb_b, d->colour2, 1.0f);
     k = d->min_brightness;
     mix = 1.0f - k;
-    bx = amb_b.x;
-    by = amb_b.y;
-    diff.x = amb_a.x - bx;
-    diff.y = amb_a.y - by;
+    diff.x = amb_a.x - amb_b.x;
+    diff.y = amb_a.y - amb_b.y;
     diff.z = amb_a.z - amb_b.z;
     mix = mix * intensity;
     k = k + mix;
-    out.x = (bx + diff.x * intensity) * k;
-    out.y = (by + diff.y * intensity) * k;
+    out.x = (amb_b.x + diff.x * intensity) * k;
+    out.y = (amb_b.y + diff.y * intensity) * k;
     out.z = (amb_b.z + diff.z * intensity) * k;
     set_ambient_colour(0, out.x, out.y, out.z);
 }
