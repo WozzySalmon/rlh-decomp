@@ -1,5 +1,5 @@
-/* cutscene_parse_subtitle 0x161128: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * byte's shift is split from its sign extension by an identity asm, putting the space constant between them).
+/* cutscene_parse_subtitle 0x161128: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
+ * the identity asm between the byte's shift and its sign extension is no longer needed).
  * Parses "<spaces><number><spaces>text" and stores a pointer to the text in the
  * subtitle table at that number (no bounds check; verified). */
 #include "cutscene.h"
@@ -24,7 +24,6 @@ void cutscene_parse_subtitle(char *line)
     }
     c = *(unsigned char *)line;
     t = c << 24;
-    asm("" : "=r"(t) : "0"(t)); /* nudge: keep the shift and the sign extension in separate RTL insns */
     spc = ' ';
     n = 0;
     if ((t >> 24) != spc) {
