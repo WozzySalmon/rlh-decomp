@@ -4,7 +4,12 @@
  * node field_18c and route to it, 5 follow the route, 6 walk to the node, 7 choose the next node from the
  * graph, 1 wait for a clear line (or turn to the player), 9 run the node's arrival actions, 2 walk to the
  * move target turning and choosing the walk clip by the direction, 4 shoot with the event frame, 8 turn and
- * pick an attack, 3 play the attack and fire on its two frames. Phase 7 / 2 / 4 end by a random 2 to 5 s timer. */
+ * pick an attack, 3 play the attack and fire on its two frames. Phase 7 / 2 / 4 end by a random 2 to 5 s timer.
+ * 2026-11-20: its empty asm (it clobbered the saved registers, to give the original's frame) and the frame pad
+ * local only that asm used were dropped by the owner's rule of 2026-11-19; the end label now ends with a return,
+ * since cc1 crashed on the bare label; match_check.py: NO MATCH, 816 words differ (815 with the asm);
+ * swap_check.py SAME without it.
+ */
 #include "creature_update.h"
 #include "collision.h"
 #include "path.h"
@@ -30,7 +35,6 @@ void creature_patrol_attack(Creature *creature)
     float dist, side, fore;
     int cur, want;
     float timer;
-    struct { RwV3d v; float pad[4]; } frame_pad;
 
     actor_send_message(self, self, MSG_AIM_POINT, (int)&me, 0);
     actor_send_message(controlled_actor, self, MSG_AIM_POINT, (int)&tgt, 0);
@@ -215,5 +219,5 @@ retimer:
 lost:
     creature->state = CREATURE_STATE_IDLE;
 done:
-    __asm__ __volatile__("" : "=m"(frame_pad) : "0"(frame_pad) : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21");
+    return;
 }
