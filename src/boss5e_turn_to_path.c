@@ -1,6 +1,9 @@
-/* boss5e_turn_to_path 0x10bdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, pinning the
- * attachment in a0 and reloading it inside each call arm puts the reloads in the branches delay slots, and a float
- * barrier after each y load reproduces the side vector negation block).
+/* boss5e_turn_to_path 0x10bdc0: UNCHECKED (match_check.py: NO MATCH, 105 words differ, ours 136 words, original
+ * 134; without the pins the attachment pointer is reloaded and the two z components take other float registers;
+ * GCC also clears a0 for the first call where the original doesn't; 2026-11-20: was a forced match, its three
+ * register pins and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: pinning
+ * the attachment in a0 and reloading it inside each call arm puts the reloads in the branches delay slots, and a
+ * float barrier after each y load reproduces the side vector negation block.
  * Turns boss 0x5e toward a path point at its
  * armour record's turn rate (+0x10) with actor_turn_at_rate (`away` is
  * passed on), at the boss's own height, and returns that result. Then picks
@@ -43,11 +46,10 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
     float qx, qy, qz, tx, ty, tz;
     float ax;
     float ay;
-    /* nudge: the last component of each negated vector stays in f0/f1. */
-    register float az asm("$f0");
+    float az;
     float ex;
-    register float ez asm("$f1");
-    register void *att asm("$4");   /* nudge: keep the attachment pointer in a0 across the first test */
+    float ez;
+    void *att;
     void *att3;
     att = actor->attach;
     if (att) {
@@ -88,7 +90,6 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
         az = m->z;
         ax = m->x;
         ay = m->y;
-        asm volatile("" : "=f"(ay) : "0"(ay));   /* nudge: keep the three loads together */
         az = -az;
         ax = -ax;
         ay = -ay;
@@ -100,7 +101,6 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
         ex = p->x;
         ez = p->z;
         ay = p->y;
-        asm volatile("" : "=f"(ay) : "0"(ay));   /* nudge: keep the three loads together */
         ex = -ex;
         ez = -ez;
         ay = -ay;
