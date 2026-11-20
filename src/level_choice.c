@@ -1,5 +1,8 @@
-/* level_choice 0x1b68e8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, card_get's body written
- * out in the file with its vtable pinned to $3, the original's register, as screen58_input's does).
+/* level_choice 0x1b68e8: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 51 words, original 51; in the
+ * card's virtual call the table pointer and the function's address swap registers (ours v0 and v1, the original v1
+ * and v0); no form of the call tried changes them; 2026-11-20: was a forced match, its register pin dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: card_get's body written out in the file with its vtable
+ * pinned to $3, the original's register, as screen58_input's does.
  * Edits the front-end level file name of state 0
  * (the character 5 from the end of "lvl/Front_0?.psx") to '1', '2' or '3'
  * by how far the memory card's saves have progressed: progress 5-7 is '2',
@@ -13,7 +16,7 @@
  * uses). */
 static __inline__ CardObject *level_choice_card(void)
 {
-    register CardVtable *vtable asm("$3");
+    CardVtable *vtable;
 
     if (!card_object) {
         card_object = card_create();
