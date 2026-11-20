@@ -1,6 +1,7 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 172 words differ, ours 374 words, original 374;
+/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 303 words differ, ours 369 words, original 374;
  * the mode-0 pos store and reload order, the colour-fade byte-load schedule, the spin b-matrix zero/flag schedule
- * and the final row-copy interleaving still differ).
+ * and the final row-copy interleaving still differ; 2026-11-20: its eight register pins and four empty asms
+ * dropped by the owner's rule of 2026-11-19 (172 words off with them)).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
@@ -48,10 +49,9 @@ void special_fx_update(Actor *actor)
         f = &actor->forward;
         p = &a.pos;
         {
-            /* nudge: pin ny and nz to the original's f2/f0 */
             float nx = -a.at.x;
-            register float ny asm("$f2") = -a.at.y;
-            register float nz asm("$f0") = -a.at.z;
+            float ny = -a.at.y;
+            float nz = -a.at.z;
             r->y = ny;
             p->x = nx;
             p->z = nz;
@@ -104,10 +104,6 @@ void special_fx_update(Actor *actor)
             if (d->age <= d->duration)
                 s = d->age / d->duration;
             t = 1.0f - s;
-            /* nudge: raise the fade s also, so the sub and the byte conversions interleave */
-            asm("" : "=f"(s) : "0"(s));
-            /* nudge: raise the priority of the fade t subtraction */
-            asm("" : "=f"(t) : "0"(t));
             c15 = cc[15];
             c11 = cc[11];
             c13 = cc[13];
@@ -132,19 +128,14 @@ void special_fx_update(Actor *actor)
             r = &actor->right;
             frame_copy_matrix(&a, r);
             pos = a.pos;
-            /* nudge: integer zero stores are the original's a.pos zeroing */
             *(int *)&a.pos.x = 0;
             *(int *)&a.pos.y = 0;
             *(int *)&a.pos.z = 0;
             RwMatrixUpdate(&a);
             {
-                /* nudge: f2/f0 are the constant registers in this block */
-                register float one asm("$f2") = 1.0f;
-                register float zinit asm("$f0") = 0.0f;
+                float one = 1.0f;
+                float zinit = 0.0f;
 
-                /* nudge: materialise the constants here, not across the calls */
-                asm("" : "=f"(one) : "0"(one));
-                asm("" : "=f"(zinit) : "0"(zinit));
                 b.at.z = one;
                 b.pos.y = zinit;
                 b.up.y = one;
@@ -188,10 +179,9 @@ void special_fx_update(Actor *actor)
                 r->z = rz;
             }
             u = &actor->up;
-            /* nudge: the original's up.y copy uses f1 */
             {
                 float ux;
-                register float uy asm("$f1");
+                float uy;
                 float uz;
                 ux = c.up.x;
                 uy = c.up.y;
@@ -201,10 +191,9 @@ void special_fx_update(Actor *actor)
                 u->z = uz;
             }
             f = &actor->forward;
-            /* nudge: the original's forward x/y copies use f1/f2 */
             {
-                register float fx asm("$f1");
-                register float fy asm("$f2");
+                float fx;
+                float fy;
                 float fz;
                 fx = c.at.x;
                 fy = c.at.y;
@@ -214,10 +203,9 @@ void special_fx_update(Actor *actor)
                 f->y = fy;
             }
             p = &actor->pos;
-            /* nudge: the original's pos.y copy uses f2 */
             {
                 float px;
-                register float py asm("$f2");
+                float py;
                 float pz;
                 px = c.pos.x;
                 py = c.pos.y;
