@@ -1,6 +1,8 @@
-/* screen_quad_draw_textured 0x1d1208: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the first
- * call's arguments are pinned to a0/a1 and materialized before the corner loads by an empty asm use, with the
- * first y load pinned to f3).
+/* screen_quad_draw_textured 0x1d1208: UNCHECKED (match_check.py: NO MATCH, 85 words differ, ours 216 words,
+ * original 216; without the three pins the quad's y, shade and flat flags take other registers, and the render-
+ * state calls' argument set-up moves; 2026-11-20: was a forced match, its four register pins and two empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the first call's arguments are pinned to
+ * a0/a1 and materialized before the corner loads by an empty asm use, with the first y load pinned to f3.
  * Draws one textured quad as an immediate-mode primitive: four
  * vertices built on the stack, each from one corner position's x and y, the near screen z (a call per
  * corner), the engine's reciprocal near distance, and one corner uv; the 4-byte colour record becomes
@@ -22,9 +24,9 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     ShadowQuadVertex quad[4];
     const unsigned char *c;
     float rhw;
-    register float y0 asm("$f3");
-    register int shade asm("$4");
-    register int flat asm("$5");
+    float y0;
+    int shade;
+    int flat;
 
     fallback = screen_line_colour;
     rhw = 1.0f / ((RwCamera *)game_view)->near_plane;
@@ -53,19 +55,14 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     quad[3].colour[2] = (float)c[2];
     quad[3].colour[3] = (float)c[3];
     quad[0].rhw = rhw;
-    /* nudge: keeps the first RwRenderStateSet(7, 1)'s argument loads behind the colour stores, as the original has */
-    asm volatile("" ::: "memory");
     shade = 7;
     flat = 1;
-    /* nudge: materialize the first call's arguments before the corner loads */
-    asm volatile("" : : "r"(shade), "r"(flat));
     quad[1].rhw = rhw;
     quad[2].rhw = rhw;
     quad[3].rhw = rhw;
 
     /* The corners in the packet's order: p2, p3, p1, p0 with uvs (u0, v1), (u1, v1), (u1, v0), (u0, v0). */
     quad[0].position.x = p2->x;
-    /* nudge: the original uses f3 for the first y load */
     y0 = p2->y;
     quad[0].position.y = y0;
     quad[0].u = u0;
@@ -98,7 +95,7 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     RwRenderStateSet(8, 1);
     gs_reg_set(1, 1);
     {
-        register int fog asm("$3");   /* nudge: the original's fog flag load is v1 */
+        int fog;
         fog = fog_enabled;
         if (fog)
             RwRenderStateSet(14, 1);
