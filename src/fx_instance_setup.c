@@ -1,7 +1,10 @@
-/* fx_instance_setup 0x17f518: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a fence right after
+/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 233 words differ, ours 246 words, original 248;
+ * without them the registers and the order of the loads and stores differ from +0x10 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its five register pins and
+ * seven empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a fence right after
  * reading the global into a block-local holds the multiply argument's frame load one clock back, so sched2 issues
- * the view load before it).
-   The effects pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
+ * the view load before it.
+ * The effects pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
    the words, the common part by comparison with model_instance_setup). Returns 1.
@@ -16,7 +19,7 @@
    placed after that statement delays the frame load by one clock, so the view load, ready a clock earlier, wins
    its memory slot (fence1 alone left both in one clock and the loads swapped; a tied asm on `view` needs the
    addiu, which is two clocks late).
-   Nudges, none of which writes an instruction of its own: `mask` is pinned to $7 and set to -2 before the
+   The forced match's nudges (dropped 2026-11-20), none of which wrote an instruction: `mask` is pinned to $7 and set to -2 before the
    change test, which puts the original's `addiu a3,zero,-2` in that test's delay slot (without it reorg annuls
    the branch and takes the join's load, which costs the pad and 60 words); the tail's mask is written as a
    read-modify-write of the 0x4c word, which puts the original's `sh zero,12(t1)` of the lock flag between the
@@ -35,7 +38,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
 {
     RpAtomic *atomic;
     RpGeometry *geometry;
-    register RpGeometry *geom asm("$9"), *geom2 asm("$10");
+    RpGeometry *geom, *geom2;
     MeshHeader *mesh;
     unsigned int flags, packed, cached;
     char *base;
@@ -44,7 +47,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     RwMatrix *view;
     int *arec;
-    register int mask asm("$7");
+    int mask;
     unsigned char *change;
     int *visible_out;
     int visible, morphs;
@@ -55,21 +58,17 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     atomic = instance->atomic;
-    asm volatile("" ::: "memory");   /* nudge: the fence holds the atomic load first, so the morph test's li 1 issues beside the geometry load (lead, r1828) */
     geometry = atomic->geometry;
     instance->mesh = geometry->mesh;
     if (geometry->morph_count != 1) {
-        asm volatile("" ::: "memory");   /* nudge: the original does not CSE the mesh load into the arms */
-        { register int off asm("$4"); off = atomic_instance_offset; base = (char *)atomic + off; }
+        { int off; off = atomic_instance_offset; base = (char *)atomic + off; }
         count = geometry->mesh->count;
         do { } while (0);   /* nudge: gives the original's 8-byte alignment nop before the other arm */
     } else {
-        asm volatile("" ::: "memory");   /* nudge: the same in this arm */
-        { register int off asm("$4"); off = geometry_instance_offset; base = (char *)geometry + off; }
+        { int off; off = geometry_instance_offset; base = (char *)geometry + off; }
         count = geometry->mesh->count;
     }
     instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
-    asm volatile("" ::: "memory");   /* nudge: keep the cache store ahead of the geometry reload */
     geom = atomic->geometry;
     geom2 = geom;
     morphs = geom->morph_count;
@@ -121,19 +120,14 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
           *(int *)((char *)atomic + 0x4c) = *(int *)((char *)atomic + 0x4c) & m1; }
     } while (0);
     instance->flags &= ~1u;
-    asm volatile("" ::: "memory");   /* nudge: keep the view address below the flags store */
 
     { char *cam;
       cam = render_camera;
-      asm volatile("" ::: "memory");   /* nudge: the fence holds the frame load of the multiply's argument
-                                        * below the cam load, so sched2 issues the view load (one clock
-                                        * earlier) before it, as the original does */
       view = (RwMatrix *)(cam + 0x20); }
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
         RpAtomic *ap;
         visible_out = &visible;
-        asm volatile("" ::: "memory"); /* nudge: the fence depends on &visible, so sched2 schedules that copy first */
         ap = atomic;
         visible = 2;
         sphere = rw_bounding_sphere_world(ap);
