@@ -1,7 +1,10 @@
-/* player_build_input 0x198098: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the left-stick
- * saves keep their identity asms, the 0x80/0x100 tests keep their own store paths with a copied f3, the likely
- * branch's pad-base setup stays in its delay slot, the state-1 and last state-2 arms keep their branch order, and
- * the second axis' gp-relative read/store goes through an OWN alias).
+/* player_build_input 0x198098: UNCHECKED (match_check.py: NO MATCH, 348 words differ, ours 422 words, original
+ * 424; the pad's pressed word and the input table's base swap s1 and s2, the stick compares and their stores come
+ * in another order; 2 words shorter, which shifts the rest; 2026-11-20: was a forced match, its six register pins
+ * and five empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the left-stick saves
+ * keep their identity asms, the 0x80/0x100 tests keep their own store paths with a copied f3, the likely branch's
+ * pad-base setup stays in its delay slot, the state-1 and last state-2 arms keep their branch order, and the
+ * second axis' gp-relative read/store goes through an OWN alias.
  * builds the mapped pad word (scheme table, sticks, double-tap tracker) and sends it to the actor as message 0x73. */
 #include "rlh.h"
 OWN(0x411278, float stick_prev1_gp);
@@ -19,8 +22,7 @@ static __inline__ float dupf(float x) { return x; }
 void player_build_input(Actor *actor)
 {
     unsigned int out;
-    /* nudge: the pad's pressed word lives in $18 across the calls in the original. */
-    register unsigned int pressed asm("$18") = 0;
+    unsigned int pressed = 0;
     unsigned int held = 0;
     unsigned int now;
     PadMapRow *row, *end;
@@ -58,12 +60,9 @@ void player_build_input(Actor *actor)
     if (ACTOR_HEALTH(controlled_actor) > 0) {
         scheme = pad_ports[0].control_scheme;
         {
-            /* nudge: the two tied asms keep the first store in the branch's delay slot. */
             float saved0;
-            register float saved1 asm("$f0");
+            float saved1;
             saved0 = *(float *)&pad_ports[0].extra[0];
-            asm("" : "=f"(saved0) : "0"(saved0));
-            asm("" : "=f"(saved0) : "0"(saved0));
             saved1 = *(float *)&pad_ports[0].extra[1];
             pad_stick_prev[0] = saved0;
             stick_prev1_gp = saved1;
@@ -78,22 +77,17 @@ void player_build_input(Actor *actor)
             else if (pressed & 2)
                 out |= 0x80;
         } else {
-            /* nudge: the compare keeps prev1 in f0 and zero in f2. */
             float prev0 = pad_stick_prev[0];
-            register float prev1 asm("$f0") = pad_stick_prev[1];
-            register float zero asm("$f2") = 0.0f;
+            float prev1 = pad_stick_prev[1];
+            float zero = 0.0f;
 
-            /* nudge: copy prev1 into $f3 to fill the mtc1 hazard slot. */
-            register float copy1 asm("$f3");
-            asm("" : "=f"(prev1) : "0"(prev1));
+            float copy1;
             copy1 = dupf(prev1);
             if (!(zero < copy1)) {
                 if (zero < prev0)
                     out |= 0x80;
             } else {
                 unsigned int bits = out;
-                /* nudge: keep this arm's 0x80 store separate from the other arm's. */
-                asm("" : "=r"(bits) : "0"(bits));
                 out = bits | 0x80;
             }
             if (copy1 < 0.0f)
@@ -105,8 +99,6 @@ void player_build_input(Actor *actor)
             PadPort *pad = &pad_ports[0];
             float right_y, right_x;
             float rz = 0.0f;
-            /* nudge: keep the live pressed word out of $18's scratch uses. */
-            asm volatile("" : : "r"(pressed));
             right_y = *(float *)&pad->extra[3];
             right_x = *(float *)&pad->extra[2];
 
@@ -129,8 +121,7 @@ void player_build_input(Actor *actor)
     for (n = 3; n != -1; n--) {
         unsigned int start = out;
         int state;
-        /* nudge: the double-tap strength flag is kept in $18 across libgcc calls. */
-        register int strong asm("$18");
+        int strong;
 
         if (((start ^ 1) & 1) != 0) {
             if (start & double_taps[n].mask)
