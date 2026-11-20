@@ -1,5 +1,9 @@
-/* collision_sphere_triangle_cb 0x1a6b00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, staged
- * each cross product with pinned float registers and fences, and moved the ab reloads into the negation branch).
+/* collision_sphere_triangle_cb 0x1a6b00: UNCHECKED (match_check.py: NO MATCH, 234 words differ, ours 263 words,
+ * original 264; without the pins the corner pointers swap t2 and t3 and the corner floats take other registers;
+ * the reads of a that volatile casts held in order are scheduled differently; 2026-11-20: was a forced match, its
+ * 19 register pins, 115 empty asms and three volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: staged
+ * each cross product with pinned float registers and fences, and moved the ab reloads into the negation branch.
  * The world-intersect callback of collision_sphere_world. Builds the
  * triangle's unit normal and
  * the three edge-side vectors (the normal turned to face the same way as normal x (a - c) crossed with b - a), asks
@@ -18,7 +22,7 @@ void *collision_sphere_triangle_cb(void *intersection, void *sector, void *trian
     RwV3d tmp;
     RwV3d *a = tri->vertex[0], *b = tri->vertex[1], *c = tri->vertex[2];
     register RwV3d *p2 = &f.corner[2].v;
-    register RwV3d *p1 asm("$10") = &f.corner[1].v;
+    RwV3d *p1 = &f.corner[1].v;
     RwV3d *pn = &f.normal.v;
     RwV3d *e0 = &f.edge_normal[0].v, *e1 = &f.edge_normal[1].v, *e2 = &f.edge_normal[2].v;
     int i, lim;
@@ -34,40 +38,40 @@ void *collision_sphere_triangle_cb(void *intersection, void *sector, void *trian
     register float yy;
     register float zz2;
     /* Pins keep the first cross's operands and products in the original's registers. */
-    register float c0x asm("$f2");
-    register float c0y asm("$f0");
+    float c0x;
+    float c0y;
     register float c0z;
     register float n0x;
     register float q1;
     register float q2;
     register float q3;
-    register float q4 asm("$f3");
+    float q4;
     register float q5;
-    register float q6 asm("$f0");
+    float q6;
     register float zload;
-    register float zero asm("$f8");
+    float zero;
     /* The test call's first two arguments are prepared before the second edge. */
-    register void *call_arg0 asm("$4");
-    register void *call_arg1 asm("$5");
+    void *call_arg0;
+    void *call_arg1;
     /* Pins keep the first edge's dot product operands in the original's registers. */
     register float cz;
-    register float cx asm("$f0");
+    float cx;
     register float by;
-    register float bz asm("$f1");
+    float bz;
     /* Pins keep the edge vectors' long-lived components in the original's registers. */
     register float abx;
-    register float cay asm("$f3");
-    register float caz asm("$f6");
+    float cay;
+    float caz;
     register float bcx;
     /* Scratch products for the three edge crosses. */
     register float pr1;
     register float pr2;
     register float pr3;
     register float pr4;
-    register float pr5 asm("$f0");
-    register float pr6 asm("$f3");
+    float pr5;
+    float pr6;
     /* The second corner's x stays in its own float register. */
-    register float bx asm("$f8");
+    float bx;
     /* The first corner's components and the normal stay in these registers. */
     register float ax;
     register float bcy;
@@ -76,12 +80,12 @@ void *collision_sphere_triangle_cb(void *intersection, void *sector, void *trian
     register float p1y;
     register float ny;
     register float nz;
-    register float nx asm("$f3");
-    register float aby asm("$f0");
+    float nx;
+    float aby;
     register float abz;
     register float cax;
-    register float ay asm("$f9");
-    register float az asm("$f4");
+    float ay;
+    float az;
 
     for (i = 2; i != -1; i--) { do { } while (0); }
     lim = 2;
@@ -89,24 +93,24 @@ again:
     lim--;
     if (lim != -1) goto again;
 
-    ax = *(volatile float *)&a->x; dir.x = ax;
-    ay = *(volatile float *)&a->y; dir.y = ay;
-    az = *(volatile float *)&a->z; dir.z = az;
+    ax = *(float *)&a->x; dir.x = ax;
+    ay = *(float *)&a->y; dir.y = ay;
+    az = *(float *)&a->z; dir.z = az;
     f.corner[0].v.x = dir.x; f.corner[0].v.z = dir.z; f.corner[0].v.y = dir.y;
-    bx = b->x; dir.x = bx; asm volatile(""); abx = bx - ax; asm volatile("");
-    by = b->y; dir.y = by; asm volatile("");
+    bx = b->x; dir.x = bx;  abx = bx - ax; 
+    by = b->y; dir.y = by; 
     bz = b->z;
-    f.corner[1].v.x = dir.x; asm volatile("");
-    dir.z = bz; asm volatile("");
-    f.corner[1].v.y = dir.y; asm volatile(""); f.corner[1].v.z = dir.z;
+    f.corner[1].v.x = dir.x; 
+    dir.z = bz; 
+    f.corner[1].v.y = dir.y;  f.corner[1].v.z = dir.z;
 
-    cx = c->x; dir.x = cx; asm volatile("");
-    cax = ax - cx; asm volatile(""); bcx = cx - bx; asm volatile("");
-    dir.y = c->y; asm volatile("");
-    cz = c->z; asm volatile("");
-    f.corner[2].v.y = dir.y; asm volatile("");
-    f.corner[2].v.z = cz; asm volatile("");
-    dir.z = cz; asm volatile("");
+    cx = c->x; dir.x = cx; 
+    cax = ax - cx;  bcx = cx - bx; 
+    dir.y = c->y; 
+    cz = c->z; 
+    f.corner[2].v.y = dir.y; 
+    f.corner[2].v.z = cz; 
+    dir.z = cz; 
     f.corner[2].v.x = dir.x;
 
     cay = ay - p2->y; caz = az - p2->z;
@@ -119,30 +123,30 @@ again:
     pr4 = cax * aby;
     pr5 = aby * caz;
     pr6 = cay * abz;
-    bcz = p2->z; asm volatile("");
-    ny = pr3 - pr2; asm volatile("");
-    p1z = p1->z; asm volatile("");
-    bcy = p2->y; asm volatile("");
-    nz = pr4 - pr1; asm volatile("");
-    p1y = p1->y; asm volatile("");
-    nx = pr6 - pr5; asm volatile("");
-    ny = -ny; asm volatile("");
-    bc.x = bcx; asm volatile("");
-    bcz = bcz - p1z; asm volatile("");
-    tmp.z = nz; asm volatile("");
-    bcy = bcy - p1y; asm volatile("");
-    f.normal.v.x = nx; asm volatile("");
-    tmp.y = ny; asm volatile("");
-    bc.z = bcz; asm volatile("");
-    bc.y = bcy; asm volatile("");
-    ny2 = ny * ny; asm volatile("");
-    tmp.x = nx; asm volatile("");
-    pn->y = ny; asm volatile("");
-    zz = tmp.z; asm volatile("");
-    pn->z = zz; asm volatile("");
-    nz2 = zz * zz; asm volatile("");
-    xx = f.normal.v.x; asm volatile("");
-    x2 = xx * xx; asm volatile("");
+    bcz = p2->z; 
+    ny = pr3 - pr2; 
+    p1z = p1->z; 
+    bcy = p2->y; 
+    nz = pr4 - pr1; 
+    p1y = p1->y; 
+    nx = pr6 - pr5; 
+    ny = -ny; 
+    bc.x = bcx; 
+    bcz = bcz - p1z; 
+    tmp.z = nz; 
+    bcy = bcy - p1y; 
+    f.normal.v.x = nx; 
+    tmp.y = ny; 
+    bc.z = bcz; 
+    bc.y = bcy; 
+    ny2 = ny * ny; 
+    tmp.x = nx; 
+    pn->y = ny; 
+    zz = tmp.z; 
+    pn->z = zz; 
+    nz2 = zz * zz; 
+    xx = f.normal.v.x; 
+    x2 = xx * xx; 
     sum = x2 + ny2 + nz2;
 
     len = vu0_sqrt(sum);
@@ -154,91 +158,91 @@ again:
     yy = yy * inv; zz2 = zz2 * inv;
     pn->y = yy; pn->z = zz2;
 
-    c0z = ca.z; n0x = f.normal.v.x; c0x = ca.x; asm volatile("");
-    q1 = yy * c0z; asm volatile("");
-    c0y = ca.y; asm volatile("");
-    q2 = n0x * c0z; asm volatile("");
-    q3 = c0x * zz2; asm volatile("");
-    q4 = n0x * c0y; asm volatile("");
-    q5 = c0x * yy; asm volatile("");
-    q2 = q2 - q3; asm volatile("");
-    q6 = c0y * zz2; asm volatile("");
-    q4 = q4 - q5; asm volatile("");
-    q2 = -q2; asm volatile("");
-    q1 = q1 - q6; asm volatile("");
-    tmp.z = q4; asm volatile("");
-    tmp.y = q2; asm volatile("");
-    f.edge_normal[0].v.x = q1; asm volatile("");
-    tmp.x = q1; asm volatile("");
-    e0->y = q2; asm volatile("");
+    c0z = ca.z; n0x = f.normal.v.x; c0x = ca.x; 
+    q1 = yy * c0z; 
+    c0y = ca.y; 
+    q2 = n0x * c0z; 
+    q3 = c0x * zz2; 
+    q4 = n0x * c0y; 
+    q5 = c0x * yy; 
+    q2 = q2 - q3; 
+    q6 = c0y * zz2; 
+    q4 = q4 - q5; 
+    q2 = -q2; 
+    q1 = q1 - q6; 
+    tmp.z = q4; 
+    tmp.y = q2; 
+    f.edge_normal[0].v.x = q1; 
+    tmp.x = q1; 
+    e0->y = q2; 
     zload = tmp.z; e0->z = zload;
     q6 = f.edge_normal[0].v.x; ny2 = ab.x; q6 = q6 * ny2;
-    q3 = ab.y; asm volatile("");
-    q1 = ab.z; asm volatile("");
+    q3 = ab.y; 
+    q1 = ab.z; 
     if (q6 + e0->y * q3 + e0->z * q1 < zero) {
-        q6 = f.normal.v.x; zload = pn->y; q2 = pn->z; asm volatile("");
-        zload = -zload; q2 = -q2; q6 = -q6; asm volatile("");
-        tmp.y = zload; asm volatile("");
-        tmp.z = q2; asm volatile("");
-        tmp.x = q6; asm volatile("");
-        f.normal.v.x = q6; pn->y = zload; asm volatile("");
-        q6 = tmp.z; pn->z = q6; asm volatile("");
-        zload = e0->y; asm volatile("");
-        q2 = e0->z; asm volatile("");
-        q6 = f.edge_normal[0].v.x; asm volatile("");
-        zload = -zload; q2 = -q2; q6 = -q6; asm volatile("");
-        tmp.y = zload; asm volatile("");
-        tmp.z = q2; asm volatile("");
-        f.edge_normal[0].v.x = q6; asm volatile("");
-        tmp.x = q6; asm volatile("");
-        e0->y = zload; asm volatile("");
+        q6 = f.normal.v.x; zload = pn->y; q2 = pn->z; 
+        zload = -zload; q2 = -q2; q6 = -q6; 
+        tmp.y = zload; 
+        tmp.z = q2; 
+        tmp.x = q6; 
+        f.normal.v.x = q6; pn->y = zload; 
+        q6 = tmp.z; pn->z = q6; 
+        zload = e0->y; 
+        q2 = e0->z; 
+        q6 = f.edge_normal[0].v.x; 
+        zload = -zload; q2 = -q2; q6 = -q6; 
+        tmp.y = zload; 
+        tmp.z = q2; 
+        f.edge_normal[0].v.x = q6; 
+        tmp.x = q6; 
+        e0->y = zload; 
         e0->z = tmp.z;
-        ny2 = ab.x; asm volatile("");
-        q3 = ab.y; asm volatile("");
-        q1 = ab.z; asm volatile("");
+        ny2 = ab.x; 
+        q3 = ab.y; 
+        q1 = ab.z; 
     }
 
-    q4 = pn->z; asm volatile("");
-    call_arg0 = &f; asm volatile("");
-    q2 = f.normal.v.x; asm volatile("");
-    call_arg1 = push; asm volatile("");
-    q6 = pn->y; asm volatile("");
-    zz2 = ny2 * q4; asm volatile("");
-    zload = q2 * q1; asm volatile("");
-    ny2 = ny2 * q6; asm volatile("");
-    q4 = q3 * q4; asm volatile("");
-    q2 = q2 * q3; asm volatile("");
-    zload = zload - zz2; asm volatile("");
-    q6 = q6 * q1; asm volatile("");
-    q2 = q2 - ny2; asm volatile("");
-    zload = -zload; asm volatile("");
-    q6 = q6 - q4; asm volatile("");
-    tmp.z = q2; asm volatile("");
-    tmp.y = zload; asm volatile("");
-    tmp.x = q6; asm volatile("");
-    f.edge_normal[1].v.x = q6; asm volatile("");
-    e1->y = zload; asm volatile("");
+    q4 = pn->z; 
+    call_arg0 = &f; 
+    q2 = f.normal.v.x; 
+    call_arg1 = push; 
+    q6 = pn->y; 
+    zz2 = ny2 * q4; 
+    zload = q2 * q1; 
+    ny2 = ny2 * q6; 
+    q4 = q3 * q4; 
+    q2 = q2 * q3; 
+    zload = zload - zz2; 
+    q6 = q6 * q1; 
+    q2 = q2 - ny2; 
+    zload = -zload; 
+    q6 = q6 - q4; 
+    tmp.z = q2; 
+    tmp.y = zload; 
+    tmp.x = q6; 
+    f.edge_normal[1].v.x = q6; 
+    e1->y = zload; 
     e1->z = tmp.z;
 
-    q3 = pn->z; q1 = bc.z; c0x = f.normal.v.x; asm volatile("");
-    n0x = bc.x; asm volatile("");
-    c0y = pn->y; asm volatile("");
-    ny2 = c0x * q1; asm volatile("");
-    zz = bc.y; asm volatile("");
-    zz2 = n0x * q3; asm volatile("");
-    n0x = n0x * c0y; asm volatile("");
-    c0x = c0x * zz; asm volatile("");
-    ny2 = ny2 - zz2; asm volatile("");
-    c0y = c0y * q1; asm volatile("");
-    zz = zz * q3; asm volatile("");
-    ny2 = -ny2; asm volatile("");
-    c0x = c0x - n0x; asm volatile("");
-    c0y = c0y - zz; asm volatile("");
-    tmp.y = ny2; asm volatile("");
-    tmp.z = c0x; asm volatile("");
-    f.edge_normal[2].v.x = c0y; asm volatile("");
-    tmp.x = c0y; asm volatile("");
-    e2->y = ny2; asm volatile("");
+    q3 = pn->z; q1 = bc.z; c0x = f.normal.v.x; 
+    n0x = bc.x; 
+    c0y = pn->y; 
+    ny2 = c0x * q1; 
+    zz = bc.y; 
+    zz2 = n0x * q3; 
+    n0x = n0x * c0y; 
+    c0x = c0x * zz; 
+    ny2 = ny2 - zz2; 
+    c0y = c0y * q1; 
+    zz = zz * q3; 
+    ny2 = -ny2; 
+    c0x = c0x - n0x; 
+    c0y = c0y - zz; 
+    tmp.y = ny2; 
+    tmp.z = c0x; 
+    f.edge_normal[2].v.x = c0y; 
+    tmp.x = c0y; 
+    e2->y = ny2; 
     e2->z = tmp.z;
 
     if (collision_triangle_sphere_test(call_arg0, call_arg1, &dir, &t) == 1) {
