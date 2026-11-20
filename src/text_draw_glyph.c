@@ -1,6 +1,9 @@
-/* text_draw_glyph 0x1b1178: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since pinning the
- * 15-bit blue clamp to a1 and the 24-bit channel-2 clamp to v1, folding the top bit into the red term of the
- * 15-bit pack, and tying the green channel's source byte load before its sum).
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 129 words differ, ours 311 words, original 315;
+ * without them the registers and the order of the loads and stores differ from +0x40 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its two register pins and five
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: pinning the 15-bit blue clamp
+ * to a1 and the 24-bit channel-2 clamp to v1, folding the top bit into the red term of the 15-bit pack, and tying
+ * the green channel's source byte load before its sum.
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)
@@ -70,34 +73,30 @@ void text_draw_glyph(char c, void *raster)
                 continue;
             if (bytes == 2) {
                 float r, g, b;
-                register unsigned short blue asm("$5");   /* nudge: blue in a1 */
+                unsigned short blue;
                 r = (s[0] >> 3) * alpha + (((*(unsigned short *)d) & 0x7c00) >> 10) * inverse;
                 out[0] = r < 31.0f ? (int)r : 31;
                 lim1 = 31.0f;
-                asm volatile("" : "=f"(lim1) : "0"(lim1));
                 g = (s[1] >> 3) * alpha + (((*(unsigned short *)d) & 0x3e0) >> 5) * inverse;
                 out[1] = g < lim1 ? (int)g : 31;
                 lim2 = 31.0f;
-                asm volatile("" : "=f"(lim2) : "0"(lim2));
                 b = (s[2] >> 3) * alpha + ((*(unsigned short *)d) & 0x1f) * inverse;
                 if (b < lim2) blue = (unsigned short)(int)b; else blue = 31;
                 out[2] = blue;
                 *(unsigned short *)d = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (blue & 0x1f);
             } else {
                 float r, g, b;
-                register unsigned char b2 asm("$3");   /* nudge: channel-2 clamp in v1 */
+                unsigned char b2;
                 int sv;
                 r = s[0] * alpha + d[0] * inverse;
                 out[0] = r < 255.0f ? (int)r : 255;
                 lim1 = 255.0f;
-                asm volatile("" : "=f"(lim1) : "0"(lim1));
-                sv = s[1]; asm("" : "=r"(sv) : "0"(sv));
+                sv = s[1]; 
                 g = sv * alpha + d[1] * inverse;
                 lim2 = lim1;
                 if (g < lim1) out[1] = (int)g;
                 else {
                     out[1] = 255;
-                    asm volatile("" ::: "memory");
                     lim2 = 255.0f;
                 }
                 b = s[2] * alpha + d[2] * inverse;
