@@ -1,6 +1,7 @@
-/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 256 words differ, ours 702 words, original
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 414 words differ, ours 700 words, original
  * 702; reordered two step statements, three tail pointer assignments and two frees; the step block, grid nest and
- * both index nests still use other registers, and the eleven spilled addresses still take other slots).
+ * both index nests still use other registers, and the eleven spilled addresses still take other slots; 2026-11-20:
+ * its five register pins and six empty asms dropped by the owner's rule of 2026-11-19 (256 words off with them)).
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
@@ -37,7 +38,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RwV3d n;
     union { RwV3d corner[8]; struct { char pad[96]; MeshColour colour; } view; } corners;
     float minx, miny, minz, maxx, maxy;
-    register float maxz asm("$f22");   /* nudge: original maxz in f22 */
+    float maxz;
     void *geometry, *new_geometry;
     int vertex_count, triangle_count;
     RwV3d *vertices, *normals, *new_vertices, *new_normals;
@@ -46,7 +47,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RwMatrix *matrix;
     int i, k, r, c;
     PanelPosition *positions;
-    register PanelPosition *ppos asm("$23");   /* nudge: original positions base in s7 */
+    PanelPosition *ppos;
     short *indices;
     PanelUv *new_uvs;
     int index_count;
@@ -59,7 +60,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     float umin, umax;
     BrokenDoorData *data;
     RwV3d *right, *up, *forward, *from;
-    register PanelUv *pnew_uvs asm("$22");   /* nudge: original keeps new_uvs in s6 */
+    PanelUv *pnew_uvs;
 
     model_mesh_arrays(door->anim->clump, &geometry, &vertex_count, (void **)&vertices, (void **)&normals,
                       &triangle_count, (void **)&triangles, (void **)&uvs, (void **)&matrix, 1);
@@ -106,17 +107,15 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     indices = mem_alloc_tracked(1152 * sizeof(short));
     positions = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelPosition));
     ppos = positions;
-    asm("" : "=r"(ppos) : "0"(ppos));
     new_uvs = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelUv));
     pnew_uvs = new_uvs;
-    asm("" : "=r"(pnew_uvs) : "0"(pnew_uvs));
     memcpy(&u.colour_tmp, broken_door_panel_colour, 4);   /* reuses p's slot after its last use (0x4b4) */
     for (k = 0; k < 8; k++)
         RwV3dTransformPoints(&corners.corner[k], &vertices[nearest[k]], 1, matrix);
 
     /* the range of the model's texture coordinates, then the steps across the grid from the corners 0, 1, 6 and 7 */
-    asm("" : "=f"(umin) : "0"(100.0f), "r"(nearest[6]));   /* nudge: hold umin until the step block */
-    asm("" : "=f"(umax) : "0"(-100.0f), "r"(nearest[6]));   /* nudge: hold umax until the step block */
+    umin = 100.0f;
+    umax = -100.0f;
     for (i = 0; i < PANEL_FACE; i++) {
         if (uvs[i].u < umin) umin = uvs[i].u;
         if (umax < uvs[i].u) umax = uvs[i].u;
@@ -181,9 +180,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         }
     }
     mem_layer_push(9, 0);
-    { register int triangle_div asm("$2"); register int index_total asm("$3"); int triangle_count;
-      asm("" : "=r"(triangle_div) : "0"(3));
-      asm("" : "=r"(index_total) : "0"(1152));
+    { int triangle_div; register int index_total; int triangle_count;
+      triangle_div = 3;
+      index_total = 1152;
       triangle_count = index_total / triangle_div;
       corners.view.colour = u.colour_tmp;
     clump = ((void *(*)(int, float *, int, short *, float *, int, MeshColour, int, int))model_create_mesh_clump)(
