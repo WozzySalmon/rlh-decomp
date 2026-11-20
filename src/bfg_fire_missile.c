@@ -1,4 +1,5 @@
-/* bfg_fire_missile 0x106d48: byte for byte the original's (match_check.py: MATCH, 2026-11-20: the forward vector's x starts as 0.0f, which puts it in $f1 as in the original).
+/* bfg_fire_missile 0x106d48: byte for byte the original's (match_check.py: MATCH, 2026-11-20 : the forward
+ * vector's x starts as 0.0f, which puts it in $f1 as in the original).
  * Fires a missile (mode 3) once the charge is spent (0 or less; with charge left it returns to state 0): places the
  * missile gun (data +0xa8) at the position of model frame 8 with the BFG's orientation, stops the effects, plays clip
  * 0x99 (play-once) at rate 1.0 and hitscans with the gun and the missile record (0x411650) at the player; the
