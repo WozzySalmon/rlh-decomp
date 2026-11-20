@@ -1,6 +1,9 @@
-/* automap_build_grid 0x165d68: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the triangle
- * pointer is pinned to a2 and stored through slot after seven bounds/cell-width stores written as volatile float
- * views (one no-op asm holds the store there)).
+/* automap_build_grid 0x165d68: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 223 words, original 223;
+ * the triangle pointer and the vertex limit swap registers (ours a1 and a2, the original a2 and a1), and three
+ * float stores of the bounds are scheduled around the slot store in another order; 2026-11-20: was a forced match,
+ * its two register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * triangle pointer is pinned to a2 and stored through slot after seven bounds/cell-width stores written as
+ * volatile float views (one no-op asm holds the store there).
  * For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell
  * size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each
  * cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices
@@ -21,7 +24,7 @@ void automap_build_grid(void)
         unsigned int tri_count;
         /* nudge: the original reads the table into a2 and stores it to its stack slot after the bounds
          * stores. Its last use here is before the free call, so a caller-saved pin is safe. */
-        register AutomapTriangle *triangles asm("$6");
+        AutomapTriangle *triangles;
         AutomapTriangle *slot;
         unsigned short count;
         int v;
@@ -38,7 +41,7 @@ void automap_build_grid(void)
         {
             /* nudge: the original keeps the count in a1 and compares it signed; the field read alone
              * gives a2, a nudge for nothing else in the function gives it. */
-            register int vlimit asm("$5");
+            int vlimit;
 
             vlimit = floor->vertex_count;
             for (v = 0; v < vlimit; v++) {
@@ -71,7 +74,6 @@ void automap_build_grid(void)
         /* nudge: the tied asm emits no instruction; it feeds the store written just after it from the same
          * value, which keeps that store at the original's place in the schedule. */
         slot = triangles;
-        asm("" : "=m"(slot) : "0"(slot));
         slot = triangles;
         if (floor->cell_triangles) {
             mem_free_tracked(floor->cell_triangles);
