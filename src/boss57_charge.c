@@ -1,7 +1,10 @@
-/* boss57_charge 0x107de0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0 distance
- * is a file-local inline over one pinned float[8] (as scriptent_update_common), the two points are copied once
- * more into locals before it, the player's height is set before the message call, mode = 0 is set after the idle
- * call, and the walk/run test is written as !(range * 1.2f < distance)).
+/* boss57_charge 0x107de0: UNCHECKED (match_check.py: NO MATCH, 96 words differ, ours 144 words, original 148; the
+ * first actor's position pointer is read through other registers where the original copies it to a0 first, and the
+ * floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance is a file-
+ * local inline over one pinned float[8] (as scriptent_update_common), the two points are copied once more into
+ * locals before it, the player's height is set before the message call, mode = 0 is set after the idle call, and
+ * the walk/run test is written as !(range * 1.2f < distance).
  * Boss 0x57 closes on the player. Asks the player
  * its state (message 0x39); the distance on the ground plane is compared
  * with 3x the boss's scale (verified). Within it and with the state under
@@ -18,7 +21,7 @@
 static __inline__ float boss57_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
