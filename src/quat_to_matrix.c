@@ -1,29 +1,32 @@
-/* quat_to_matrix 0x1b7a88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, remaining float pins
- * keep the products in the original's registers; reusing xx for its diagonal term and sub matches the rest).
+/* quat_to_matrix 0x1b7a88: UNCHECKED (match_check.py: NO MATCH, 45 words differ, ours 57 words, original 57;
+ * without the eight float pins every product and sum takes another register, and the schedule follows them;
+ * 2026-11-20: was a forced match, its eight register pins dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: remaining float pins keep the products in the original's registers; reusing xx for its diagonal
+ * term and sub matches the rest.
  * The rotation of quaternion (x, y, z, w) as a
  * matrix, scaled by 2 / |q|^2; the w column and the position zero, pos_w 1.0. */
 #include "maths.h"
 
 void quat_to_matrix(RwMatrix *out, float *quat)
 {
-    register float x asm("$f4");
+    float x;
     float y;
     float z;
-    register float w asm("$f6");
+    float w;
     float two;
     float one;
     float sum;
-    register float s asm("$f3");
-    register float xs asm("$f3");
-    register float xy asm("$f4");
+    float s;
+    float xs;
+    float xy;
     float ys;
     float zs;
-    register float xx asm("$f8");
+    float xx;
     float zz;
     float xz;
-    register float wx asm("$f3");
+    float wx;
     float yz;
-    register float wy asm("$f6");
+    float wy;
     float yy;
     float wz;
     float d1;
@@ -60,7 +63,7 @@ void quat_to_matrix(RwMatrix *out, float *quat)
     o[2] = xz - wy;
     d2 = xz + wy;
     o[6] = yz + wx;
-    xx = one - (xx + zz); /* nudge: reuse $f8 for the diagonal term and its sub */
+    xx = one - (xx + zz);
     o[5] = xx;
     o[10] = one - d1;
     o[4] = xy - wz;
