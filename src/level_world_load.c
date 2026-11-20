@@ -1,8 +1,9 @@
-/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 78 words differ, ours 573 words, original 573;
+/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 573 words, original 573;
  * register choice only: the two batch loops keep their gathered-size pointer in a2 and the record pointer in a1
  * where the original has a1/a2, so their call-argument and global reloads follow; the rest is the debug_printf
  * format/next order, the bitmap and section blocks' pointer-before-size stores, the record stride in v0 not a0,
- * level_header at +0x98 in v1, and the prologue's five zero stores).
+ * level_header at +0x98 in v1, and the prologue's five zero stores; 2026-11-20: its register pin and two empty
+ * asms dropped by the owner's rule of 2026-11-19 (78 words off with them)).
  * Behaviour fix verified from the original's words (2026-11-17, r1700): `ok = 0` tests texture_dictionary_load's
  * result, not stream_buffer_alloc_default's (the original's `movn s3,zero,v0` at +0x170 is in the delay slot of
  * `jal stream_buffer_alloc_default`, so v0 there is still texture_dictionary_load's; stream_buffer_alloc_default's
@@ -29,7 +30,7 @@ OWN(0x4109e8, int effect_record_count);
 
 void level_world_load(const char *name)
 {
-    register int movie asm("$2");  /* nudge: the original keeps movie in v0 */
+    int movie;
     LevelRecord *record;
     LevelChunk chunk;               /* sp+0 */
     LevelChunk extra;               /* sp+16: a second pointer and word for a bitmap slot */
@@ -166,7 +167,6 @@ void level_world_load(const char *name)
                 /* nudge: an empty asm that mentions a2 and emits no code; it changes which
                  * registers the batch loop's reloaded values get, giving the original's a3
                  * for the records pointer and t0 for the count (records/count were t0/t1) */
-                asm volatile("" ::: "$6");
                 model_sizes[current] += level_model_records[i].word[4];
                 if (model_sizes[current] > buffer_limit) {
                     model_sizes[current] -= level_model_records[i].word[4];
@@ -222,7 +222,6 @@ void level_world_load(const char *name)
                 /* nudge: an empty asm that mentions a2 and emits no code; it changes which
                  * registers the batch loop's reloaded values get, giving the original's a3
                  * for the records pointer and t0 for the count (records/count were t0/t1) */
-                asm volatile("" ::: "$6");
                 anim_sizes[current] += level_anim_records[i].word[4];
                 if (anim_sizes[current] > buffer_limit) {
                     anim_sizes[current] -= level_anim_records[i].word[4];
