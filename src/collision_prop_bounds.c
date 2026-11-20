@@ -1,6 +1,9 @@
-/* collision_prop_bounds 0x1a7260: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
+/* collision_prop_bounds 0x1a7260: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 74 words, original
+ * 71; without the pins and the ordering asms the floats and the three vector pointers take other registers and the
+ * loads of the up and at vectors come in another order (ours 3 words longer); 2026-11-20: was a forced match, its
+ * eleven register pins and eight empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes:
  * reordering the half stores and tail, delaying the pos loads with a tied asm on the pos base, and reading at.y
- * and pos.z through volatile views removed the last store and load order differences).
+ * and pos.z through volatile views removed the last store and load order differences.
  *
  * Debug draw: refreshes the body's bounds, copies its frame's right, up and at rows through temporaries (0x10 apart on the stack), puts the body's position plus (0, size.y / 2, 0) as the centre row, and draws the oriented box (debug_draw_box) with the body's size (+0x70) (verified: the words; the argument roles are inferred). */
 #include "collision.h"
@@ -12,50 +15,44 @@ void collision_prop_bounds(Body *body)
     RwV3d right, up, at, centre, half;
     RwMatrix *m;
     RwV3d *pos;
-    register RwV3d *uptr asm("$6");
-    register RwV3d *atptr asm("$7");
-    register RwV3d *posptr asm("$8");
+    RwV3d *uptr;
+    RwV3d *atptr;
+    RwV3d *posptr;
     float f0;
     float f1;
-    register float f2 asm("$f2");
-    register float f3 asm("$f3");
-    register float f4 asm("$f4");
-    register float f5 asm("$f5");
-    register float f6 asm("$f6");
-    register float f7 asm("$f7");
-    register float f8 asm("$f8");
-    register float f9 asm("$f9");
+    float f2;
+    float f3;
+    float f4;
+    float f5;
+    float f6;
+    float f7;
+    float f8;
+    float f9;
 
     body_update_bounds(body);
     m = body->frame;
     pos = &body->pos;
     f4 = body->size.y;
-    uptr = &out.up; asm volatile("" : "=r"(uptr) : "0"(uptr)); /* nudge: hold the base here */
+    uptr = &out.up;
     f7 = m->right.x;
     atptr = &out.at;
     f8 = m->right.y;
     posptr = &out.pos;
     f9 = m->right.z;
-    asm volatile("" : : "r"(&body->size));
     right.x = f7;
     right.y = f8;
     right.z = f9;
     f6 = m->up.y;
-    asm("" : "=f"(f6) : "0"(f6)); /* nudge: up.y load before up.z */
     f0 = m->up.z;
     f1 = 0.5f;
     f4 = f4 * f1;
     f5 = m->up.x;
-    asm("" : "=f"(f5) : "0"(f5), "f"(f4)); /* nudge: up.x load after the half-size multiply */
     up.z = f0;
     up.x = f5;
     up.y = f6;
     f2 = m->at.z;
     f0 = m->at.x;
-    asm("" : "=f"(f0) : "0"(f0), "f"(f2)); /* nudge: at.x after at.z */
     f1 = *(volatile float *)&m->at.y; /* nudge: volatile read keeps this load before body->pos.x */
-    asm("" : "=f"(f1) : "0"(f1), "f"(f0), "f"(f2)); /* nudge: at.y load ordering */
-    asm("" : "=f"(f1) : "0"(f1), "f"(f0)); /* nudge: at.y after at.x */
     f3 = body->pos.x;
     *(volatile float *)&at.z = f2; /* nudge: hold the at.z store in place */
     *(volatile float *)&half.x = 0.0f; /* nudge: keep the zero store with the at-row stores */
@@ -64,7 +61,6 @@ void collision_prop_bounds(Body *body)
     half.y = f4;
     half.z = 0.0f;
     f2 = *(volatile float *)&half.x;
-    asm("" : "=r"(pos) : "0"(pos), "f"(f3)); /* nudge: delay pos loads */
     f0 = *(volatile float *)&pos->z; /* nudge: volatile read puts this load before pos->y */
     f1 = pos->y;
     f3 = f3 + f2;
