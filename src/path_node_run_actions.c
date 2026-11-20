@@ -1,7 +1,10 @@
-/* path_node_run_actions 0x1c7598: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * carry-on returns share one return block at the tail, so the store that clears the route node fills the delay
- * slot of the branch next to it, the arm repeats the target test as the original's second beq a2,zero does, and
- * the a0 node copy needs the pin since GCC otherwise reuses t0 and spends one word fewer).
+/* path_node_run_actions 0x1c7598: UNCHECKED (match_check.py: NO MATCH, 53 words differ, ours 59 words, original
+ * 60; the node is passed in t0 where the original copies it to a0 first (one word shorter), so the rest of the
+ * function shifts by a word; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the carry-on returns share one return block at the tail, so the store
+ * that clears the route node fills the delay slot of the branch next to it, the arm repeats the target test as the
+ * original's second beq a2,zero does, and the a0 node copy needs the pin since GCC otherwise reuses t0 and spends
+ * one word fewer.
  * Steps an actor along its route toward `target` (0 for none). Arriving at the target clears the route node.
  * Otherwise it finds a route to the target (flag 0x40000000 when there is none, 0x80000000 when there is one), or
  * takes the next node and runs that node's actions (mode 8). Returns 1 when the actor may carry on, 0 when it was
@@ -20,7 +23,7 @@ int path_node_run_actions(Actor *actor, PathNode *target)
     PathNode *node;
 
     if (target) {
-        register PathNode *copy asm("$4");   /* the node again, in a0: the original's `daddu a0,t0,zero` (+0x20) */
+        PathNode *copy;   /* the node again, in a0: the original's `daddu a0,t0,zero` (+0x20) */
 
         node = ACTOR_ROUTE_NODE(actor);
         copy = node;
