@@ -1,5 +1,11 @@
-/* bolt_node_render 0x1851a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the closing pcpyld's
- * spare early-clobber output and the do/while(0) around the last call).
+/* bolt_node_render 0x1851a0: UNCHECKED (match_check.py: NO MATCH, 98 words differ, ours 287 words, original 289;
+ * the draw reference's index is the texture index field as stored (the forced match read an unset byte local that
+ * its pin left holding that value; without the pin the index was garbage and swap_check.py showed a different draw
+ * reference); without the pins and the barrier the call's tag and the old reference take other registers and the
+ * prologue's saves move after the tag is built (2 words shorter); 2026-11-20: was a forced match, its 35 register
+ * pins, twelve empty asms and two volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the closing pcpyld's
+ * spare early-clobber output and the do/while(0) around the last call.
  * The bolt pipeline node's render callback (slot 5): it opens the bolt's DMA packet and
  * writes: the A+D tag word; the three constant quads (a two-word A+D pair, the GIF register pair's data built from
  * two 64-bit constants, and the camera's view window with the object word); the 0x6c0103fa GIF tag with the alpha
@@ -63,12 +69,10 @@ int bolt_node_render(struct ModelInstance *instance)
     int *buffer;
     unsigned int *gs_word;
     u64 tag;
-    register unsigned int old_ref asm("$4");
+    unsigned int old_ref;
 
-    __asm__ volatile("" ::: "memory");   /* nudge: the original saves its registers before it builds the call's tag */
     {
-        register unsigned int tag asm("$4") = 0x88000501;
-        asm volatile("" ::: "memory");   /* nudge: keep the saves above the tag */
+        unsigned int tag = 0x88000501;
         rwsky_dma_open_packet(tag, -16);
     }
     PUSH_PAIR(0x1000000d, 0);                      /* the A+D tag: 13 packet words follow */
@@ -81,15 +85,13 @@ int bolt_node_render(struct ModelInstance *instance)
     quad.d[0] = 0xc026400000000000ULL;
     PUSH_QUAD(&quad);
     {
-        register unsigned int obj asm("$5");
+        unsigned int obj;
         register float wx, wy;
         wx = ((RwCamera *)render_camera)->view_window_x;
-        /* nudge: the tied asm emits no instruction; it loads the object word after the camera base. */
-        asm volatile("" : "=r"(obj) : "0"(bolt_object_word));
+        obj = bolt_object_word;
         quad.f[0] = wx;
         wy = ((RwCamera *)render_camera)->view_window_y;
         quad.w[2] = 0;
-        asm volatile("" : : "m"(quad.w[2]));   /* nudge */
         quad.f[1] = wy;
         quad.w[3] = obj;
     }
@@ -98,10 +100,10 @@ int bolt_node_render(struct ModelInstance *instance)
     PUSH_HI(0x6c0103fa01000404ULL);
     draw_alpha_flag = ((unsigned char *)instance)[0x47] != 0xff;
     if (draw_alpha_flag | draw_state_a) {
-        register unsigned long long mask asm("$2") = 0x40;
+        unsigned long long mask = 0x40;
         draw_state_bits |= mask;
     } else {
-        register unsigned long long mask asm("$2") = ~0x40;
+        unsigned long long mask = ~0x40;
         draw_state_bits &= mask;
     }
     gs_word = &draw_gs_quad[1];
@@ -113,25 +115,22 @@ int bolt_node_render(struct ModelInstance *instance)
         /* The colour quad: the game's own pack (one asm block, the four mul.s inside as the original's source had
          * them, owner 2026-11-15). Values $f3/$f1/$f2/$f0 = the instance's bytes 0x44/0x46/0x45/0x47, factors
          * $f7 = 0.0039215689 and $f6 = 0.0019700117, the two products $f5/$f4 (verified: the original's +0x274). */
-        register float k asm("$f7");
-        register float ka asm("$f6");
-        register float va asm("$f3"), vb asm("$f2"), vc asm("$f1"), vd asm("$f0");
-        register u128 word asm("$2");
-        register unsigned int pair asm("$3");
+        float k;
+        float ka;
+        float va, vb, vc, vd;
+        u128 word;
+        unsigned int pair;
 
         unsigned char c0;
-        register unsigned char c1 asm("$3"), c2 asm("$6"), c3 asm("$5");
+        unsigned char c1, c2, c3;
 
         k = 0.0039215689f;
         c0 = ((unsigned char *)instance)[0x44];
-        asm volatile("");   /* nudge */
         ka = 0.0019700117f;
-        asm volatile("");   /* nudge */
-        c1 = *(volatile unsigned char *)((unsigned char *)instance + 0x46);
-        c2 = *(volatile unsigned char *)((unsigned char *)instance + 0x45);
+        c1 = *(unsigned char *)((unsigned char *)instance + 0x46);
+        c2 = *(unsigned char *)((unsigned char *)instance + 0x45);
         c3 = ((unsigned char *)instance)[0x47];
         va = c0;
-        __asm__ volatile("" : : "f"(va));   /* nudge */
         vc = c1;
         vb = c2;
         vd = c3;
@@ -148,18 +147,17 @@ int bolt_node_render(struct ModelInstance *instance)
     {
         float *data = *(float **)((char *)instance + 0x3c);
 
-        /* nudge: the same quad shape for the vector and scale: values $f0 (scale) - $f3, one factor $f4, the
+        /* the same quad shape for the vector and scale: values $f0 (scale) - $f3, one factor $f4, the
          * products $f5 and $f6 (verified against the original's +0x2f0). */
-        register float kf asm("$f4") = 255.00002f;
-        register float vx asm("$f2"), vy asm("$f1"), vz asm("$f3"), vd asm("$f0");
-        register u128 word asm("$2");
-        register unsigned int pair asm("$3");
+        float kf = 255.00002f;
+        float vx, vy, vz, vd;
+        u128 word;
+        unsigned int pair;
 
         vx = data[0];
         vy = data[1];
         vz = data[2];
         vd = instance->scale;
-        __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy), "f"(vd));   /* nudge: the original loads all four before its first mul.s */
         __asm__ volatile("mul.s $f5,%3,%6\n\tmfc1 %0,%2\n\tmfc1 %1,$f5\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
                          "mul.s $f6,%5,%6\n\tmul.s $f5,%4,%6\n\tmfc1 %0,$f6\n\tmfc1 %1,$f5\n\tppacw %0,%0,%1"
                          : "=&r"(word), "=&r"(pair)
@@ -170,16 +168,13 @@ int bolt_node_render(struct ModelInstance *instance)
     bolt_node_write_draw_params(instance);
     flags = instance->draw_flags;
     {
-        register unsigned char b asm("$2");
         unsigned int code;
 
         code = (flags & 0x10) >> 2 | (flags & 8) >> 2 | (flags & 0x20) >> 5;
         instance->texture_index = code;
-        asm volatile("" ::: "memory");   /* nudge: the byte store comes before the pointer load */
         shared = (char *)instance->shared_record;
         old_ref = draw_dma_ref;
-        __asm__ volatile("" ::: "memory");   /* nudge */
-        ref = (*(int **)(shared + 0x24))[b];
+        ref = (*(int **)(shared + 0x24))[instance->texture_index];
     }
     if (old_ref != ref) {
         PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);
@@ -188,14 +183,14 @@ int bolt_node_render(struct ModelInstance *instance)
     owner = **(BoltBufferOwner ***)((char *)instance + 0x30);
     buffer = &owner->uses;
     {
-        register u128 *cursor asm("$2");
-        register u64 hi asm("$3");
-        register u128 word asm("$3");
-        register unsigned int m200 asm("$4") = 0x02000000;
-        register unsigned int m300 asm("$5") = 0x03000000;
-        register unsigned int m5000 asm("$6") = 0x50000000;
-        register u64 lo asm("$4");
-        register u64 shifted asm("$2");
+        u128 *cursor;
+        u64 hi;
+        u128 word;
+        unsigned int m200 = 0x02000000;
+        unsigned int m300 = 0x03000000;
+        unsigned int m5000 = 0x50000000;
+        u64 lo;
+        u64 shifted;
         u64 addr = (u64)(unsigned int)buffer[2];
         shifted = addr << 32;
         hi = ((u64)(unsigned int)(*(int *)(shared + 0x20) | m200) << 32) | m300;
@@ -205,29 +200,25 @@ int bolt_node_render(struct ModelInstance *instance)
         *cursor++ = word;
         dma_cursor = (unsigned long long *)cursor;
     }
-    asm volatile("" ::: "$3");   /* nudge: leave v1 free for the closing word's packed result */
     {
-        /* nudge: the spare early-clobber output stops GCC 2.9 merging the packed word into the low word's
-         * register, so pcpyld writes v1 from a0 as the original has it. */
-        register u64 _dummy asm("$5");
+        /* pcpyld writes v1 from a0 in the original */
+        u64 _dummy;
         u64 _lo = 0xf0000000, _hi = 0; u128 _w;
         __asm__ volatile("pcpyld %0, %2, %3" : "=&r"(_w), "=&r"(_dummy) : "r"(_hi), "r"(_lo));
         *((u128 *)dma_cursor)++ = _w;
-        asm volatile("" : : "r"(_dummy));   /* nudge: keep the spare result live until the allocator has chosen */
     }
     rwsky_dma_open_packet(1, 0);
     {
-        register int uses asm("$3");
+        int uses;
         DIntr();
         uses = owner->uses + 1;
         owner->uses = uses;
         EIntr();
     }
     {
-        register int one asm("$2") = 1;
+        int one = 1;
         if (++buffer[1] == one)
-            do { rwsky_dma_register_buffer(buffer); } while (0);   /* nudge: the loop exit's 8-byte alignment
-                                                                     * gives the original's nop before the epilogue */
+            do { rwsky_dma_register_buffer(buffer); } while (0);   /* the original has a nop before the epilogue here */
     }
     return 1;
 }
