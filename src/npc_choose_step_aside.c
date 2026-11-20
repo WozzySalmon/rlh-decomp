@@ -1,6 +1,10 @@
-/* npc_choose_step_aside 0x1327a8: byte for byte the original's (match_check.py: MATCH, 2026-11-18, a pruned nudge
- * set from r2054's best: two limit-copy chains with dot inputs, a single radius copy, and a duplicate t.x store
- * split by an empty volatile asm give the original's reach product, dot sum and test delay slot).
+/* npc_choose_step_aside 0x1327a8: UNCHECKED (match_check.py: NO MATCH, 241 words differ, ours 304 words, original
+ * 307; the block is reached through other registers where the original uses v0, and the floats and stack slots
+ * after it move (the pattern of npc_distance_at_least); the float pins' values take other registers, and the empty
+ * loop that served as a barrier went too (241 words off without it, 240 with it); 2026-11-20: was a forced match,
+ * its 16 register pins and 27 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a
+ * pruned nudge set from r2054's best: two limit-copy chains with dot inputs, a single radius copy, and a duplicate
+ * t.x store split by an empty volatile asm give the original's reach product, dot sum and test delay slot.
  * Picks a clear spot beside the character for
  * it to step aside from `other` (Nick) and stores it as its move target;
  * returns nonzero when one was found. Tries to the side across the line
@@ -19,24 +23,20 @@ static __inline__ RwV3d *position_of(Actor *a)
  * as the original does; the block is filled through a pointer register. */
 static __inline__ void flat_normalize(RwV3d *n, RwV3d *t, RwV3d *p, RwV3d *q)
 {
-    register float *pa asm("$2"); /* nudge: the original fills the block through v0 */
+    float *pa;
     float px;
     float qx;
     float pz;
-    register float qz asm("$f3");
+    float qz;
     float zero;
     px = p->x; qx = q->x; pz = p->z; qz = q->z;
-    __asm__("" : "=f"(pz) : "0"(pz)); /* nudge: the z-operand loads keep the original's order */
-    __asm__("" : "=f"(qz) : "0"(qz));
     pa = (float *)t;
     px = px - qx;
     n->y = 0.0f;
-    asm volatile("" ::: "memory"); /* nudge: keep the zero opaque so the second test makes its own */
     pz = pz - qz;
     zero = n->y;
     t->x = px;
     n->z = pz;
-    asm volatile("" ::: "memory"); /* nudge: keep this store last */
     n->x = px;
     pa[1] = zero;
     pa[2] = n->z;
@@ -69,18 +69,18 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
     RwV3d *clear_x;
     float reach, side;
     float dot;
-    register float tx asm("$f0"); /* nudge: original candidate registers */
-    register float ty asm("$f1");
-    register float tz asm("$f5");
+    float tx;
+    float ty;
+    float tz;
     float px0;
-    register float py0 asm("$f2");
-    register float pz0 asm("$f3");
-    register float tx2 asm("$f2"); /* nudge: the second candidate's registers */
-    register float ty2 asm("$f3");
-    register float tz2 asm("$f5");
+    float py0;
+    float pz0;
+    float tx2;
+    float ty2;
+    float tz2;
     float px2;
-    register float py2 asm("$f0");
-    register float pz2 asm("$f1");
+    float py2;
+    float pz2;
     float tx3; /* the third candidate's registers: plain locals, no pin */
     float ty3;
     float tz3;
@@ -89,7 +89,7 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
     float py3;
     float pz3;
     float *row;
-    register float dx asm("$f1"); /* nudge: the original keeps the axis x in f1 */
+    float dx;
     int found;
     {
         RwV3d *pv = position_of(actor);
@@ -107,7 +107,6 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         dx = row[0];
     }
     d.x = dx; d.y = row[1]; d.z = row[2];
-    __asm__ volatile("" : "=m"(d) : "0"(d)); /* nudge: keep the axis copy before the difference */
 
     flat_normalize(&n, &t, &p, &q);
     {
@@ -117,25 +116,18 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
     }
     {
         float dz;
-        register float dy asm("$f2");
-        register float rad5 asm("$f5"); /* nudge: the radius stays in f5 */
-        register float lim asm("$f6");
+        float dy;
+        float rad5;
+        float lim;
         dz = d.z;
         dot = d.x * n.x + (dy = d.y) * n.y + dz * n.z;
         lim = 0.99f;
-        asm("" : "=f"(lim) : "0"(lim)); /* nudge: base limit copy */
-        asm("" : "=f"(lim) : "0"(lim), "f"(dot)); /* nudge: distinct limit copy */
-        asm("" : "=f"(lim) : "0"(lim)); /* nudge: extra limit copy */
-        asm("" : "=f"(lim) : "0"(lim), "f"(dot)); /* nudge: distinct limit copy */
         rad5 = actor->bounding_radius;
-        asm("" : "=f"(rad5) : "0"(rad5)); /* nudge: radius copy 0 */
         reach = rad5 * 1.25f;
         side = reach;
-        t.x = n.z; /* nudge: store before test */
-        asm volatile(""); /* nudge: split the x stores */
+        t.x = n.z;
         t.x = n.z;
         if (lim < dot) {
-        asm("" : "=f"(side) : "0"(side)); /* nudge: plain side copy */
         if (rand_short() & 1)
             side = -reach;
         tx = t.x; ty = t.y; tz = t.z;
@@ -182,17 +174,10 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
             v = path_point_position(other->attach);
             nz = v->z;
             nx = v->x;
-            __asm__("" : "=f"(nz) : "0"(nz)); /* nudge: keep these loads before the y load */
-            asm("" : "=f"(nz) : "0"(nz), "f"(reach)); /* nudge: vary the third copy */
-            __asm__("" : "=f"(nx) : "0"(nx));
-            asm("" : "=f"(nx) : "0"(nx), "f"(side)); /* nudge: vary the third copy */
             ny = v->y;
-            __asm__("" : "=f"(ny) : "0"(ny)); /* nudge: keep the y load with the other two */
-            asm("" : "=f"(ny) : "0"(ny), "f"(reach)); /* nudge: vary the third copy */
             nz = -nz;
             nx = -nx;
             ny = -ny;
-            asm volatile(""); /* nudge */
             scratch0.z = nz;
             scratch0.x = nx;
         } else {
@@ -205,14 +190,11 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
             nx = -nx;
             nz = -nz;
             ny = -ny;
-            do { } while (0); /* nudge */
+
             scratch0.x = nx;
             scratch0.z = nz;
-            asm volatile("" ::: "$f3"); /* nudge */
-            asm volatile("" ::: "$f0"); /* nudge */
         }
         scratch0.y = ny;
-        asm("" : "=m"(scratch0.y) : "0"(scratch0.y)); /* nudge: the shared y store leads the join */
         {
             float a3;
             float a4;
@@ -234,7 +216,7 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
                 px0 = p.x; py0 = p.y; pz0 = p.z;
                 tx = reach * tx; ty = reach * ty; tz = reach * tz;
                 xx = px0 + tx; xy = py0 + ty; xz = pz0 + tz;
-                scratch2.x = tx; /* nudge: keep the arm's own x store */
+                scratch2.x = tx;
             } else {
                 tx = t.x; ty = t.y; tz = t.z;
                 px0 = p.x; py0 = p.y; pz0 = p.z;
@@ -246,11 +228,9 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
             x.x = xx;
             x.y = xy;
             x.z = xz;
-            asm volatile("" ::: "memory"); /* nudge: keep this store in order */
             scratch2.z = tz;
             scratch1.x = xx; scratch1.y = xy; scratch1.z = xz;
         }
-        asm volatile("" ::: "$16"); /* nudge: rebuild the &x argument after the stores */
         if (npc_step_aside_clear(actor, &x)) {
             found = 1;
             goto join;
@@ -263,7 +243,6 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         x.x = scratch1.x; x.y = scratch1.y; x.z = scratch1.z;
         clear_actor = actor;
         clear_x = &x;
-        __asm__ volatile("" : "=r"(clear_actor) : "0"(clear_actor)); /* nudge: the original makes these argument moves here */
 last_call:
         found = npc_step_aside_clear(clear_actor, clear_x);
     }
@@ -278,8 +257,6 @@ store:
     {
         RwV3d *mt = &((Npc *)actor)->move_target;
         mt->x = x.x; mt->y = x.y;
-        asm volatile("" ::: "memory"); /* nudge */
-        asm("" : "=m"(x.z) : "0"(x.z)); /* nudge */
         mt->z = x.z;
     }
     ((Npc *)actor)->step_radius = actor->bounding_radius * 0.25f;
