@@ -1,5 +1,9 @@
-/* actor_face_direction 0x18c268: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the empty memory
- * fences and the target order of the six stores, six products and three subtractions fix the early block).
+/* actor_face_direction 0x18c268: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 106 words, original
+ * 112; without the three float pins the direction's components take other float registers from the first
+ * instruction (one up from the original's), and the stores' order changes (6 words shorter; the pattern of
+ * actor_matrix_look_along); 2026-11-20: was a forced match, its 16 register pins and eleven empty asms dropped by
+ * the owner's rule of 2026-11-19). The forced match's notes: the empty memory fences and the target order of the
+ * six stores, six products and three subtractions fix the early block.
  * Builds an orientation from a facing `direction` and an `up` axis (the vector read
  * first, which is normalised in place and becomes out->up): side = direction x up; fills out: right = -side, up =
  * the normalised up, at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when
@@ -20,52 +24,51 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     float t1;
     float t2;
     float len;
-    register float pz asm("$f0"); /* nudge */
-    register float py asm("$f2"); /* nudge */
+    float pz;
+    float py;
     float px;
-    register float a asm("$f5"); /* nudge */
+    float a;
     float b;
     float c;
-    register float d asm("$f0"); /* nudge */
+    float d;
     float e;
-    register float f asm("$f2"); /* nudge */
+    float f;
     float sx;
     float sy;
-    register float sz asm("$f5"); /* nudge */
+    float sz;
     float qy;
-    register float qx asm("$f0"); /* nudge */
+    float qx;
     float qz;
     float s0;
     float rx;
-    register float ry asm("$f3"); /* nudge */
-    register float rz asm("$f5"); /* nudge */
+    float ry;
+    float rz;
     float nx;
     float ny;
     float nz;
     float ax;
     float ay;
     float az;
-    register float m1 asm("$f7"); /* nudge: product rx*nz */
+    float m1;
     float m2;
     float m3;
     float m4;
     float m5;
-    register float m6 asm("$f0"); /* nudge: product ny*rz */
+    float m6;
     float diff;
     float fr0;
-    register float fr1 asm("$f1"); /* nudge */
-    register float fr2 asm("$f2"); /* nudge */
+    float fr1;
+    float fr2;
 
 
-    register float len2 asm("$f3"); /* nudge */
-    register RwMatrix *m asm("$7") = out; /* nudge */
+    float len2;
+    RwMatrix *m = out;
     RwV3d *at;
-    register RwV3d *upv asm("$4"); /* nudge */
+    RwV3d *upv;
     int ok = 0;
     RwV3d side, tmp;
 
     ux = up->x; uy = up->y;
-    asm volatile("" : "=r"(at), "=r"(out)); /* nudge: pin at row, retire out */
     uz = up->z;
     t0 = ux * ux; t1 = uy * uy; t2 = uz * uz;
     len = vu0_sqrt(t0 + t1 + t2);
@@ -85,30 +88,21 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     at = &m->at;
     rx = sx / len2;
     upv = &m->up;
-    asm volatile("" : : "r"(upv) : "memory"); /* nudge */
     rz = sz / len2;
-    asm volatile("" : : "r"(1)); /* nudge: materialise 1 early */
-    asm volatile("" : "=f"(nx)); /* nudge */
     nx = ux / len;
-    asm volatile("" : "=f"(ny)); /* nudge */
     ny = uy / len;
     ry = sy / len2;
 
-    asm volatile("" ::: "memory"); /* nudge */
     up->z = nz;
     side.x = rx;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     m1 = rx * nz;
     side.z = rz;
     m2 = nx * rz;
     up->x = nx;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     up->y = ny;
     m3 = rx * ny;
     side.y = ry;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     m4 = nx * ry;
-    asm volatile("" ::: "memory"); /* nudge: fence */
     diff = m2 - m1;
     m6 = ny * rz;
     m5 = ry * nz;
@@ -130,7 +124,6 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     upv->y = fr0;
     fr1 = up->z;
     upv->z = fr1;
-    asm volatile("" ::: "memory"); /* nudge: reload side */
     fr0 = side.x;
     fr1 = side.y;
     fr2 = side.z;
