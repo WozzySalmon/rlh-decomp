@@ -1,6 +1,8 @@
-/* letterbox_draw 0x1d05a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the corner
- * stores' order was set from the scheduler's ranking: the store whose value register dies there goes first, so the
- * 512 store to quad[6].x closes the block, and the empty asm on quad[0].x raises that store's clock).
+/* letterbox_draw 0x1d05a0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 113 words, original 113; four
+ * stack stores of the quad setup are scheduled in another order; 2026-11-20: was a forced match, its register pin
+ * and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the corner stores' order was
+ * set from the scheduler's ranking: the store whose value register dies there goes first, so the 512 store to
+ * quad[6].x closes the block, and the empty asm on quad[0].x raises that store's clock.
  * Draws the cinematic letterbox as two black bars over the 512 x 448 frame, each four
  * immediate-mode vertices at the near screen depth, reciprocal depth 1/near of game_view and opaque black, drawn as
  * one primitive each. The top bar runs from the frame's top down to the height `amount * 56 / total`; the bottom bar
@@ -19,7 +21,7 @@ void letterbox_draw(float amount, float total)
     RwIm2DVertex *bottom;
     float rhw;
     float bar;
-    register float rest asm("$f2");
+    float rest;
     int i;
 
     top = &quad[0];
@@ -66,9 +68,6 @@ void letterbox_draw(float amount, float total)
     quad[6].y = rest;
     quad[7].y = rest;
     quad[0].x = 0.0f;
-    /* nudge: the tied asm on the stored field emits no instruction; it gives that store one more step in its
-     * dependence chain, so the scheduler issues it at the original's clock. */
-    asm("" : "=m"(quad[0].x) : "0"(quad[0].x));
     quad[0].y = bar;
     quad[7].x = 0.0f;
     quad[6].x = 512.0f;
