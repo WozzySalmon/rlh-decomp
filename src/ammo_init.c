@@ -1,6 +1,9 @@
-/* ammo_init 0x14bb20: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the 113..129 jump table,
- * the type-127 colour pair addressed through ammo_last_tint, the pinned VU0 vector bases, and the shared
- * velocity-z store give every word and address).
+/* ammo_init 0x14bb20: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 252 words, original 255; the
+ * holder's facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the
+ * shared velocity-z store reads another register; 2026-11-20: was a forced match, its five register pins and empty
+ * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the 113..129 jump table, the type-127
+ * colour pair addressed through ammo_last_tint, the pinned VU0 vector bases, and the shared velocity-z store give
+ * every word and address.
  * Finishes a new projectile. Takes the holder's forward
  * axis (the attachment's, else the actor's), loads the type's defaults, sets
  * class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke
@@ -38,12 +41,12 @@ void ammo_init(Ammo *ammo)
     RwV3d *f;
     RwV3d fwd;
     float v[4] __attribute__((aligned(16)));
-    register float fx asm("$f1");  /* nudge: the original keeps the holder x in f1 */
-    register float zvel asm("$f2");  /* nudge: the shared velocity-z store reads f2 */
+    float fx;
+    float zvel;
     float vx, vy;
     int flag80;
     unsigned int flags;
-    register unsigned int flags_copy asm("$4");  /* nudge: and the copy used by the no-velocity test in a0 */
+    unsigned int flags_copy;
 
     if (actor->attach) {
         f = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
@@ -55,7 +58,6 @@ void ammo_init(Ammo *ammo)
     fwd.x = fx;
     fwd.y = f->y;
     fwd.z = f->z;
-    asm volatile("" ::: "memory");  /* nudge: keep the forward copies before the defaults call */
     r->word6c = 0;
     ammo_defaults(r);
     if (r->flags & 0x800)
@@ -95,7 +97,7 @@ void ammo_init(Ammo *ammo)
             float *cos_base;
             float *sin_base;
             register float sine, cosine;
-            register float tmp asm("$f0");  /* nudge: the original reuses f0 for the vector words */
+            float tmp;
             float vx;
             float tmp1;
             float *pa;
@@ -139,7 +141,7 @@ void ammo_init(Ammo *ammo)
             goto life;
         }
     } else {
-        register int flag2 asm("$2");  /* nudge: the original flag-2 test lands in v0 */
+        int flag2;
         float *pa;
         float tx;
         float ty;
