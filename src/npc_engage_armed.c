@@ -1,6 +1,9 @@
-/* npc_engage_armed 0x134be8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0
- * distance blocks got their own helpers and stack shapes, the kind-data base and reply-value register were made
- * explicit, and the shared idle-store tail was written out at both call sites).
+/* npc_engage_armed 0x134be8: UNCHECKED (match_check.py: NO MATCH, 225 words differ, ours 256 words, original 263;
+ * the first vector is reached through other registers where the original uses v0 or copies it to a0, and the
+ * floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its
+ * three register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the two VU0 distance
+ * blocks got their own helpers and stack shapes, the kind-data base and reply-value register were made explicit,
+ * and the shared idle-store tail was written out at both call sites.
  * An armed character engaging its target. Drops
  * the target (NPC_STATE_IDLE, or NPC_STATE_FOLLOW when it strayed beyond the follow distance of the
  * actor it follows) when the target is out of range. Stuck against a wall for 3 s it goes idle. Without
@@ -17,7 +20,7 @@ static __inline__ float follow_distance(RwV3d *from, RwV3d *to)
 {
     RwV3d p, q;
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original fills the aligned pair through v0 */
+    float *pa;
     float r;
 
     p.x = from->x; p.y = from->y; p.z = from->z;
@@ -44,7 +47,7 @@ static __inline__ float follow_distance(RwV3d *from, RwV3d *to)
 static __inline__ float melee_distance(RwV3d *p, RwV3d *q)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original fills the aligned pair through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -74,7 +77,7 @@ void npc_engage_armed(Actor *actor)
     float a, b, c, d2;
     float near_range;
     int reply;
-    register int answer asm("$2");   /* nudge: the original tests the reply straight from v0 (no call before the test) */
+    int answer;
     Actor *saved;
     unsigned int flags2;
     int raw_range;
