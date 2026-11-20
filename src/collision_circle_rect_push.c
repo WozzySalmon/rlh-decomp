@@ -1,6 +1,9 @@
-/* collision_circle_rect_push 0x1aa8f0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since an
- * empty asm statement is the one RTL difference that stops cc1 merging the original's two identical push-along-x
- * blocks, and a register pin keeps the abs() copy the original makes at 0x1aa914).
+/* collision_circle_rect_push 0x1aa8f0: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 130 words,
+ * original 130; without the three float pins and the empty asm the difference vector, the zero and the rotated
+ * values take other registers, and cc1 drops the original's first mov.s copy; 2026-11-20: was a forced match, its
+ * four register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty
+ * asm statement is the one RTL difference that stops cc1 merging the original's two identical push-along-x blocks,
+ * and a register pin keeps the abs() copy the original makes at 0x1aa914.
  * Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`)
  * in x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which
  * is inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or
@@ -12,11 +15,11 @@ int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, fl
 {
     XzPoint d, a, c;
     float dx, dz, az;
-    register float ax asm("$f4");  /* nudge: the empty asm below stops cc1 copying dx into ax (mov.s $f4,$f8, the original's first word); the pin brings the copy back */
+    float ax;
     float hx, hz, dep, sx, sz;
-    register float rx asm("$f6"), rz;
-    register float zero asm("$f7") = 0.0f;
-    register float czz asm("$f0");
+    float rx, rz;
+    float zero = 0.0f;
+    float czz;
 
     dx = circle->x - rect->x;
     d.x = dx;
@@ -74,7 +77,6 @@ int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, fl
     if (zero <= dx)
         sx = 1.0f;
     push->z = zero;
-    asm volatile("" ::: "memory");  /* nudge: emits no instruction. The original keeps two copies of this "push along x" block (0x1aa8f0+0x158 and +0x1a8) whose words are identical, so cc1's post-reload cross-jump merges them; this insn is the one difference in the RTL and blocks that. */
     push->x = sx;
     goto fin;
         }
