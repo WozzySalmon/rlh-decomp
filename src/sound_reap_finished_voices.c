@@ -1,4 +1,7 @@
-/* sound_reap_finished_voices 0x15e680: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+/* sound_reap_finished_voices 0x15e680: UNCHECKED (match_check.py: NO MATCH, 35 words differ, ours 110 words,
+ * original 110; the release pointer is in another register, and from there the list pointer and the two constants
+ * each sit one saved register off (ours s1, s5, s4; the original s0, s4, s3); 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19).
  * What it does (verified: disassembly): when sound is on, first walks the streams (56 bytes each): asks the IOP
  * about each one's channel (the stream record is the status record's first 0x20 bytes; channel advances by 2 for a
  * stereo stream, else 1), and a stream that is claimed (flags & 5 == 5) and no longer busy has the stream-source
@@ -43,7 +46,7 @@ void sound_reap_finished_voices(void)
     v = sound_voice_list;
     while (v != 0) {
         if (v->state == 4 || v->state == 7) {
-            register SoundVoice *release asm("$4");
+            SoundVoice *release;
             SoundVoice *next;
 
             if ((int)(*(unsigned long long *)&v->bits_80 >> 59) & 1) {
