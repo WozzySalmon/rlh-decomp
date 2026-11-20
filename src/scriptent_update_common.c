@@ -1,6 +1,9 @@
-/* scriptent_update_common 0x102748: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * VU0 distance fills one aligned float[8] through a pinned pointer, so the actor position copies are read back
- * from their stack slots, and each position reaches its copy through a local pointer).
+/* scriptent_update_common 0x102748: UNCHECKED (match_check.py: NO MATCH, 61 words differ, ours 107 words, original
+ * 110; the first vector is read through other registers where the original copies it to a0 first, and the floats
+ * after it move (3 words shorter; the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance fills one
+ * aligned float[8] through a pinned pointer, so the actor position copies are read back from their stack slots,
+ * and each position reaches its copy through a local pointer.
  * The common update of the script entities that need no use message (needs_use clear): when armed (state 1) and
  * its flags allow, and either it has no range or the controlled actor has its user type and is within range, it
  * sends itself message 0x29 (fire), sets its output flag and clears the other. */
@@ -13,7 +16,7 @@
 static __inline__ float scriptent_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
