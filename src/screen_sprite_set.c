@@ -1,5 +1,7 @@
-/* screen_sprite_set 0x1d0f18: UNCHECKED (match_check.py: NO MATCH, 73 words differ, ours 135 words, original 139;
- * first at +0x5c). The original reaches each vertex x store through a fresh lui %hi + swc1 %lo, with base s1 and
+/* screen_sprite_set 0x1d0f18: UNCHECKED (match_check.py: NO MATCH, 128 words differ, ours 136 words, original 139;
+ * first at +0x5c; 2026-11-20: its three register pins and five empty asms dropped by the owner's rule of
+ * 2026-11-19 (73 words off with them)). The original reaches each vertex x store through a fresh lui %hi + swc1
+ * %lo, with base s1 and
  * scratch s0. Through the header's one array name cc1 keeps one high part live and folds three of those four
  * stores into the saved base. The 1 - inset values are computed once into locals, so the first call's delay slot,
  * vertex 0's colour stores and vertex 1's post-call stores are the original's words. From vertex 1's x store on,
@@ -20,15 +22,14 @@ void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float
     int rect[4];
     /* nudge: the original's two rectangle differences are `subu t0,t0,a2` (the height, $8) then
      * `subu a3,a3,a1` (the width, $7); the pins give both the registers and that order */
-    register int w asm("$7");
-    register int h asm("$8");
+    int w;
+    int h;
     char *raster;
     float half_u, half_v;
     float rhw;
     float omv;
     float omu;
-    /* nudge: the original keeps the vertex the code fills in $16 (s0), the base of every other store */
-    register ShadowQuadVertex *q asm("$16");
+    ShadowQuadVertex *q;
 
     w = x1 - x0;
     h = y1 - y0;
@@ -49,13 +50,11 @@ void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float
     q->rhw = rhw;
     q->u = half_u;
     q->v = omv;
-    asm volatile("" ::: "memory");      /* nudge: the original's colour stores of vertex 0 follow its u/v stores */
     q->colour[0] = 255.0f;
     q->colour[1] = 255.0f;
     q->colour[2] = 255.0f;
     q->colour[3] = 255.0f;
     q = &screen_sprite_vertices[1];
-    asm volatile("" ::: "memory");      /* nudge: each vertex's stores stay one group, as the original's do */
     screen_sprite_vertices[1].position.x = (float)(rect[0] + rect[2]);
     q->position.y = (float)(rect[1] + rect[3]);
     q->position.z = RwIm2DGetNearScreenZ();
@@ -65,11 +64,8 @@ void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float
     q->colour[0] = 255.0f;
     q->colour[3] = 255.0f;
     q->colour[1] = 255.0f;
-    /* nudge: keep vertex 1's last colour store after its other colour stores */
-    asm volatile("" ::: "memory");
     q->colour[2] = 255.0f;
     q = &screen_sprite_vertices[2];
-    asm volatile("" ::: "memory");      /* nudge: vertex 2's stores stay one group, as the original's do */
     screen_sprite_vertices[2].position.x = (float)(rect[0] + rect[2]);
     q->position.y = (float)rect[1];
     q->position.z = RwIm2DGetNearScreenZ();
@@ -81,7 +77,6 @@ void screen_sprite_set(int slot, int x0, int y0, int x1, int y1, float u0, float
     q->colour[1] = 255.0f;
     q->colour[2] = 255.0f;
     q = &screen_sprite_vertices[3];
-    asm volatile("" ::: "memory");      /* nudge: vertex 3's stores stay one group, as the original's do */
     screen_sprite_vertices[3].position.x = (float)rect[0];
     q->position.y = (float)rect[1];
     q->position.z = RwIm2DGetNearScreenZ();
