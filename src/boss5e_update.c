@@ -1,6 +1,9 @@
-/* boss5e_update 0x10bfd8: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since the
- * three push values reload from their stack slots before the final from sums and the last_pos base
- * is born early). dir carries the push vector into the final sums with the same values as the source.
+/* boss5e_update 0x10bfd8: UNCHECKED (match_check.py: NO MATCH, 184 words differ, ours 374 words, original 381;
+ * without the pins ai_flags and the forward x take other registers, and GCC forwards the stored forward vector
+ * where the original reloads it from the stack (7 words shorter); 2026-11-20: was a forced match, its ten register
+ * pins and five empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the three push
+ * values reload from their stack slots before the final from sums and the last_pos base is born early.
+ * dir carries the push vector into the final sums with the same values as the source.
  * Per-update behaviour of boss 0x5e, run by
  * creature_update with the boss stage; stages other than 1 return 0.
  * The first update records the boss's owner (Actor.owner) and position,
@@ -101,7 +104,7 @@ int boss5e_update(Creature *creature, int stage)
             d[60] = 1;
             actor_send_message(self, self, 63, (int)controlled_actor, 0);
             {
-                register int flags asm("$2"); /* nudge: the original reads ai_flags into v0 */
+                int flags;
                 flags = d[52];
                 d[52] = flags | 1;
             }
@@ -164,7 +167,7 @@ int boss5e_update(Creature *creature, int stage)
             register float px;
             register float py;
             register float pz;
-            register float fpx asm("$f1"); /* nudge: the forward x load reaches $f1 in the original */
+            float fpx;
             if (creature->attach) {
                 q = &path_point_position(creature->attach)->at;
                 fpx = q->x;
@@ -173,7 +176,6 @@ int boss5e_update(Creature *creature, int stage)
                 fpx = q->x;
             }
             fwd.x = fpx; fwd.y = q->y; fwd.z = q->z;
-            asm volatile("" ::: "memory"); /* nudge: keep the forward copy before the dot products */
             dx = dir.x; dy = dir.y;
             fx = fwd.x; fy = fwd.y; fz = fwd.z;
             px = fx * dx; py = fy * dy;
@@ -181,7 +183,7 @@ int boss5e_update(Creature *creature, int stage)
             dot = px + py + pz;
             dy = 0.707f;
             if (dy < dot) {
-                register int dmg asm("$2"); /* nudge: the second damage constant lands in v0 */
+                int dmg;
 
                 hit.damage = 1;
                 hit.type = 12;
@@ -212,7 +214,6 @@ int boss5e_update(Creature *creature, int stage)
                 fwd.z = -rz;
                 fwd.x = -rx;
                 ry = -ry;
-                asm("" : "=m"(fwd.y) : "0"(fwd.y), "f"(ry)); /* nudge: give the y load a dependent */
             } else {
                 register float bx;
                 register float bz;
@@ -224,20 +225,19 @@ int boss5e_update(Creature *creature, int stage)
                 fwd.z = -bz;
                 ry = -ry;
             }
-            fwd.y = ry; /* nudge: make the later read reload from the stack */
+            fwd.y = ry;
         }
         from.x = player_pos.x; from.z = player_pos.z; from.y = player_pos.y;
         {
-            register float fx asm("$f6"); /* nudge: the forward factors use $f6/$f7/$f5 */
+            float fx;
             register float fy;
             register float fz;
             register float zero;
-            register float m asm("$f0"); /* nudge: the negated armour value reuses $f0 */
+            float m;
             {
-                register float ax asm("$f0"); /* nudge: the dot products use $f0/$f1/$f2 */
-                register float ay asm("$f1");
-                register float az asm("$f2");
-                asm("" : "=m"(fwd.y) : "0"(fwd.y), "f"(fwd.x)); /* nudge: force the y reload after x */
+                float ax;
+                float ay;
+                float az;
                 fx = fwd.x; ax = dir.x;
                 fy = fwd.y; ay = dir.y;
                 ax = fx * ax;
@@ -253,8 +253,8 @@ int boss5e_update(Creature *creature, int stage)
             else
                 m = creature->armor->field_08;
             {
-                register float pz asm("$f2"); /* nudge: the push products land in $f2/$f1/$f0 */
-                register float px asm("$f1");
+                float pz;
+                float px;
                 pz = m * fz;
                 px = m * fx;
                 m = m * fy;
@@ -266,10 +266,7 @@ int boss5e_update(Creature *creature, int stage)
                 dir.y = m;
             }
         }
-        asm volatile("" ::: "$16"); /* nudge: keep the push stores ahead of the reloads and the address base */
         { RwV3d *lp = &controlled_actor->last_pos;
-        /* nudge: tied memory outputs make all three push values reload from the stack here */
-        asm("" : "=m"(dir.x), "=m"(dir.y), "=m"(dir.z) : "0"(dir.x), "1"(dir.y), "2"(dir.z), "f"(from.x), "f"(from.y), "f"(from.z));
         from.x = from.x + dir.x;
         from.y = from.y + dir.y;
         from.z = from.z + dir.z;
