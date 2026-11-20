@@ -1,6 +1,8 @@
-/* player_hit_clip 0x138b48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since per-arm float
- * locals for b make the scheduler batch the loads as the original does, the a block copies x inside each arm
- * (pinned to $f1) and pa/pb are conditional expressions).
+/* player_hit_clip 0x138b48: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 124 words, original 124; the
+ * facing vector's x is in f0 where the original has f1, in both arms; 2026-11-20: was a forced match, its register
+ * pin dropped by the owner's rule of 2026-11-19). The forced match's notes: per-arm float locals for b make the
+ * scheduler batch the loads as the original does, the a block copies x inside each arm (pinned to $f1) and pa/pb
+ * are conditional expressions.
  * The clip for a hit on the player. While
  * stunned (PLAYER_STUNNED) or dead (PLAYER_DEAD) it is one of two down clips by the sign of
  * a random bell number (only if the down flag is 1 or he is dead; else 0);
@@ -17,7 +19,7 @@ int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
 {
     RwV3d a, b;
     RwV3d *pa, *pb, *v;
-    register float ax asm("$f1");   /* nudge: the original keeps this value in $f1 */
+    float ax;
     int side;
 
     if (p->state == PLAYER_STUNNED || p->state == PLAYER_DEAD) {
