@@ -1,6 +1,8 @@
-/* cct_setup 0x169098: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the CCT screen's two
- * pointer fields are stored as words in the original's int alias set, which puts the byte store and the robot
- * store where the original has them, and row_4 stays in t2 (one register pin)).
+/* cct_setup 0x169098: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 78 words, original 78; two values
+ * swap t1 and t2 (the screen table's address and a loaded word); 2026-11-20: was a forced match, its register pin
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the CCT screen's two pointer fields are
+ * stored as words in the original's int alias set, which puts the byte store and the robot store where the
+ * original has them, and row_4 stays in t2 (one register pin).
  * Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu
  * and cursor matrices and the rows' heights. */
 #include "cct.h"
@@ -14,7 +16,7 @@ void cct_setup(Actor *cct)
 
     int fb;
     int fa;
-    register int r4 asm("$10");   /* nudge: the original keeps row_4's word in t2 */
+    int r4;
     int ad;
     int fu;
 
