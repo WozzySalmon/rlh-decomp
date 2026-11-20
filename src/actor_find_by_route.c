@@ -1,7 +1,7 @@
-/* actor_find_by_route 0x197ce8: UNCHECKED (match_check.py: NO MATCH, 169 words differ, ours 225 words, original
- * 235; the first vector is reached through other registers where the original uses v0, and the floats and stack
- * slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its two register
- * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: each distance is the file's v[8]
+/* actor_find_by_route 0x197ce8: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 235 words, original
+ * 235; 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in
+ * npc_distance_at_least, and the VU0 asm leaves $2 off its clobbers (was 169 words off)).
+ * The forced match's notes: each distance is the file's v[8]
  * inline with its first vector pinned where the original has it (v0, and a0 at the node leg), the points copied
  * into function-scope RwV3d locals, one pointer local per leg, and count=0 after the start-node test.
  * Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are taken) the one nearest to
@@ -13,18 +13,17 @@
  * it stores the straight actor-to-candidate distance instead (verified from the disassembly; kept as is). */
 #include "path.h"
 
-/* The VU0 distance as this file inlines it (verified: the words are the original's): one 16-byte-aligned
- * float[8], the two points copied into it through a pinned pointer, so the copies of the two points are read
- * back out of their stack slots instead of forwarded, and the stores base off the first vector's address.
- * The second call site (the candidate's node to the candidate) has the original's array base in a0, so it
- * takes the same body with the pointer pinned there. */
+/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
+ * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
+ * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
+ * slots, as in the original. */
 static __inline__ float route_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -38,18 +37,18 @@ static __inline__ float route_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
 /* route_distance again, its first vector's base in a0 as the original's second call site has it. */
 static __inline__ float route_distance_node(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -63,7 +62,7 @@ static __inline__ float route_distance_node(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
