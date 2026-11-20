@@ -1,7 +1,10 @@
-/* ammo_release 0x14f448: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since dropping the row
- * pins to plain pointers (r1807) left only the up row's z load one slot above its y store: hiding the z source
- * pointer's base from the alias analysis with a tied empty asm keeps the load behind the store, three extra asm
- * references on up_dst keep its $4, and the forward row's y is pinned to $f2 inside its copy inline).
+/* ammo_release 0x14f448: UNCHECKED (match_check.py: NO MATCH, 183 words differ, ours 243 words, original 243;
+ * without the pins s1 and s2 swap (the actor's data base and the release state), and the matrix rows' copies are
+ * scheduled differently; 2026-11-20: was a forced match, its five register pins and seven empty asms dropped by
+ * the owner's rule of 2026-11-19). The forced match's notes: dropping the row pins to plain pointers (r1807) left
+ * only the up row's z load one slot above its y store: hiding the z source pointer's base from the alias analysis
+ * with a tied empty asm keeps the load behind the store, three extra asm references on up_dst keep its $4, and the
+ * forward row's y is pinned to $f2 inside its copy inline.
  * A projectile is released. If it has flag 0x8000
  * it stops its two effects and, by type (0x6e, 0x71, 0x75, 0x76, 0x7b,
  * 0x7d, 0x7e, 0x83), starts an effect from the effect container's table
@@ -42,8 +45,7 @@ static __inline__ void copy_row_xy_x(float *xd, RwV3d *dst, RwV3d *src, float x)
 /* The forward row's y, which the original keeps in $f2. */
 static __inline__ void copy_row_xy_y2(float *xd, RwV3d *dst, RwV3d *src, float x)
 {
-    /* nudge: the original reads and writes this y in $f2. */
-    register float y asm("$f2") = src->y;
+    float y = src->y;
 
     *xd = x; dst->y = y;
 }
@@ -59,8 +61,7 @@ void ammo_release(Actor *actor)
 
     if (flags & 0x8000) {
         RwV3d *pos;
-        /* nudge: the original moves the position into $6 per arm. */
-        register RwV3d *pos_arg asm("$6");
+        RwV3d *pos_arg;
         int effect;
         float scale;
         float cond_scale;
@@ -68,13 +69,12 @@ void ammo_release(Actor *actor)
         effect_stop(r->trail, 0);
         effect_stop(r->trail2, 0);
         {
-            /* nudge: the original loads the container flag into $4, then
-             * builds its data base from the same high half in a delay slot. */
-            register void *container asm("$4") = effect_container;
+            /* the original loads the container flag into $4, then builds its data base from the same high half
+             * in a delay slot */
+            void *container = effect_container;
 
             if (container) {
-                /* nudge: the original keeps the container data base in $18. */
-                register char *data asm("$18") = ACTOR_DATA(container);
+                char *data = ACTOR_DATA(container);
 
                 switch (actor->type) {
             case 0x7b:
@@ -122,8 +122,6 @@ void ammo_release(Actor *actor)
                 pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                 effect = *(int *)(data + 0x58);
                 scale = 0.5f;
-                /* nudge: keep this scale block apart from the 0x71 scale block. */
-                asm volatile("" ::: "memory");
                 pos_arg = pos;
                 goto emit;
             case 0x71: {
@@ -153,15 +151,9 @@ void ammo_release(Actor *actor)
                 copy_row_xy_x(&actor->up.x, up_dst, up_src, m.m.up.x);
                 {
                     RwV3d *zs = up_src;
-                    /* nudge: hide the z source's base so the scheduler keeps
-                     * the z load after the y store, as the original has them. */
-                    asm("" : "=r"(zs) : "0"(zs));
                     copy_row_z(up_dst, zs);
                 }
                 copy_row_xy_y2(&actor->forward.x, fwd_dst, at_src, m.m.at.x);
-                /* nudge: three more references to up_dst raise it above up_src
-                 * in local-alloc, so it keeps $4 and up_src $5, as the original. */
-                asm volatile("" : : "r"(up_dst), "r"(up_dst), "r"(up_dst));
                 copy_row_z(fwd_dst, at_src);
                 pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                 effect = *(int *)(data + 0x6c);
@@ -183,12 +175,6 @@ void ammo_release(Actor *actor)
         int fx_b = r->fx_b;
         int fx_a = r->fx_a;
         float duration = r->fx_scale;
-        /* nudge: the position and at copies go before the scale load. */
-        asm("" : "=r"(pos) : "0"(pos));
-        asm("" : "=r"(at) : "0"(at));
-        /* nudge: raise the priority of the integer argument loads. */
-        asm("" : "=r"(fx_b) : "0"(fx_b));
-        asm("" : "=r"(fx_a) : "0"(fx_a));
 
         special_fx_spawn(duration, fx_b, fx_a, pos, at, actor);
     }
@@ -197,8 +183,7 @@ void ammo_release(Actor *actor)
     if (r->beam)
         beam_release(r->beam - 1);
     {
-        /* nudge: the original reuses $16 for the child pointer. */
-        register Actor *child asm("$16") = actor->first_child;
+        Actor *child = actor->first_child;
 
         while (child) {
             actor_delete(child);
