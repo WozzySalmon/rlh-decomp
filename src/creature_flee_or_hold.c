@@ -1,6 +1,6 @@
-/* creature_flee_or_hold 0x119310: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 133 words, original
- * 133; the VU0 block's result is read into a0 where the original uses v0; 2026-11-20: was a forced match, its two
- * register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the distance's two aligned
+/* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the close-in
+ * call's result goes into tmp, the local the VU0 distance's bits also use (found by the permuter)).
+ * The forced match's notes: the distance's two aligned
  * copies are one 32-byte array filled through one pointer, the kind data base is built once (ACTOR_DATA), here and
  * there use separate pointer locals, and a compiler nudge pins the first copy pointer and the VU0 result register
  * to v0.
@@ -73,6 +73,7 @@ void creature_flee_or_hold(Creature *creature)
         if (1.0f <= answer)
             actor_start_idle(actor);
     }
-    if (actor_close_in_on_target(actor, target, 1.0f, 0.0f, 0))
+    tmp = actor_close_in_on_target(actor, target, 1.0f, 0.0f, 0);
+    if (tmp)
         actor_start_idle(actor);
 }
