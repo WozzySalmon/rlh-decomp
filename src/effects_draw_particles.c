@@ -1,7 +1,10 @@
-/* effects_draw_particles 0x17db78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * used-bit loops keep the texture table's base load inside the loop (an empty asm memory barrier stops GCC
- * hoisting it; the bitfield reading does not), the texture loop reads the element through a pointer local so its
- * address adds base plus offset, and the mask as a signed -2 gives addiu where an unsigned view builds lui+ori).
+/* effects_draw_particles 0x17db78: UNCHECKED (match_check.py: NO MATCH, 95 words differ, ours 168 words, original
+ * 170; GCC hoists effect_system.textures out of the loop where the original reloads it inside, so the loop's
+ * registers move (t0 for t2, a0 and a1 for a2 and a3); 2026-11-20: was a forced match, its two empty asms dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: the used-bit loops keep the texture table's base
+ * load inside the loop (an empty asm memory barrier stops GCC hoisting it; the bitfield reading does not), the
+ * texture loop reads the element through a pointer local so its address adds base plus offset, and the mask as a
+ * signed -2 gives addiu where an unsigned view builds lui+ori.
  * Draws `count` of the depth-sorted particles from `first` on: sets the render states for particles (saving the
  * old), clears the "used" bit of every texture, sets it for those the particles use, binds each used texture's
  * raster in turn, submits the batch through the particle pipeline, and restores the states (verified). */
@@ -38,9 +41,7 @@ void effects_draw_particles(DepthEntry **list, int first, int count)
     for (i = 0; i < effect_system.texture_count; i++) {
         EffectTexture *t;
 
-        /* nudge: without it GCC hoists effect_system.textures to the loop's head;
-           the original reloads it inside (its loop keeps the index, not a pointer) */
-        asm volatile("" ::: "memory");
+        /* the original reloads effect_system.textures inside the loop (its loop keeps the index, not a pointer) */
         t = &effect_system.textures[i];
         /* the signed view gives the original's addiu -2 mask (the unsigned one is lui+ori) */
         *(int *)&t->flags &= -2;
@@ -49,9 +50,7 @@ void effects_draw_particles(DepthEntry **list, int first, int count)
         Particle *p;
         int tex;
 
-        /* nudge: without it GCC hoists effect_system.textures to the loop's head;
-           the original reloads it inside, and schedules it before the frame loads */
-        asm volatile("" ::: "memory");
+        /* the original reloads effect_system.textures inside the loop, before the frame loads */
         p = entries[i].particle;
         tex = p->frames->textures[p->frame];
         effect_system.textures[tex].flags |= 1;
