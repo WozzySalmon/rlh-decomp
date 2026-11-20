@@ -1,6 +1,8 @@
-/* boss_pick_nearest_target 0x1075a0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * candidate's x is read after the attach if/else, and the two VU0 operands go into one aligned float[8] (v[0]
- * frame-relative, the rest through pa and pb, pb pinned to s2) from the by-value copies).
+/* boss_pick_nearest_target 0x1075a0: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 90 words, original
+ * 90; the second VU0 operand's address and the best candidate swap saved registers (s3 / s2 where the original has
+ * s2 / s3), as in weapon_nearest_target; 2026-11-20: was a forced match, its register pin dropped by the owner's
+ * rule of 2026-11-19). The candidate's x is read after the attach if/else, and the two VU0 operands go into one
+ * aligned float[8] (v[0] frame-relative, the rest through pa and pb) from the by-value copies.
  * Picks the actor of kind 0x4b closest to this boss (the distance taken on VU0 between the boss's position, the attach
  * point's when attached, and the candidate's) and stores it in boss_nearest_target (0 when there is none). Despite
  * the port's old name it does not turn the boss (verified: disassembly; roles inferred). */
@@ -23,10 +25,8 @@ void boss_pick_nearest_target(Creature *creature)
     RwV3d arg_a;
     RwV3d arg_b;
     float v[8] __attribute__((aligned(16)));
-    /* nudge: pa and pb are the operand block's two bases, kept in s0 and s2 across the loop as the original does;
-     * without pb's pin GCC's CSE forwards the copies into the block and pb takes the other saved register */
-    float *pa;
-    register float *pb asm("$18");
+    float *pa;   /* the operand block's two bases */
+    float *pb;
     RwV3d *p;
     Actor *candidate;
     Actor *best;
