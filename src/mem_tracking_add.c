@@ -1,6 +1,8 @@
-/* mem_tracking_add 0x1bb570: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a named temp
- * for the used count keeps the layer store before the used store, with register nudges for the layer size and the
- * next peak).
+/* mem_tracking_add 0x1bb570: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 121 words, original 121;
+ * the new record pointer and a loaded word swap a2 and a3, and the used store is scheduled before the layer store;
+ * 2026-11-20: was a forced match, its two register pins and empty asm dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: a named temp for the used count keeps the layer store before the used store, with
+ * register nudges for the layer size and the next peak.
  * records an allocation in the tracking table and updates the per-layer used, peak and high-water statistics. */
 #include "mem.h"
 
@@ -15,12 +17,12 @@ void mem_tracking_add(unsigned int pointer, unsigned int size, int layer)
 {
     MemTrackRec *rec = mem_tracking_find(pointer, 0);
     unsigned int count = mem_state.count + 1;
-    register unsigned int layer_size asm("$6");   /* nudge: the original keeps the layer size in a2 */
+    unsigned int layer_size;
     unsigned int end;
     unsigned int offset;
     unsigned int high;
     unsigned int used_amt;
-    register unsigned int next asm("$2");   /* nudge: the original keeps the new peak in v0 */
+    unsigned int next;
     int i;
 
     mem_state.count = count;
@@ -31,8 +33,6 @@ void mem_tracking_add(unsigned int pointer, unsigned int size, int layer)
     layer_size = heap_state[layer];
     rec->layer = layer;
     mem_state.used[layer] = used_amt + size;
-    __asm__ __volatile__("" ::: "memory");   /* nudge: keeps the used store after the layer store,
-                                              * the original's order */
     rec->pointer = pointer;
     mem_state.total_used += size;
 
