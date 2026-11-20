@@ -1,6 +1,9 @@
-/* tangent_points_to_circle_xz 0x1b9818: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * VU0 distance copies its operands into one aligned float[8] through a pointer pinned to v0, and the second point
- * is built in a local b that out_b is stored from).
+/* tangent_points_to_circle_xz 0x1b9818: UNCHECKED (match_check.py: NO MATCH, 102 words differ, ours 105 words,
+ * original 109; without them the registers and the order of the loads and stores differ from +0x0 on (not looked
+ * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance copies its operands into
+ * one aligned float[8] through a pointer pinned to v0, and the second point is built in a local b that out_b is
+ * stored from.
  * Given a point P (from), a circle's centre Q (centre) and its radius: when P is farther
  * than the radius from Q, writes the two tangent points of the circle seen from P (on the ground plane, x and z; the height interpolated
  * from the line) to out_a and out_b and returns 1, else returns 0 (verified from the disassembly; the port's notes). The distances are
@@ -12,7 +15,7 @@
 static __inline__ float vu0_distance_any(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 and reloads the copies */
+    float *pa;
     float r;
 
     pa = v;
