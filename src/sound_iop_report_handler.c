@@ -1,6 +1,9 @@
-/* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * r1308's version (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte
- * pointer before the base, which puts the base's high half in a0 as the original has it).
+/* sound_iop_report_handler 0x15b038: UNCHECKED (match_check.py: NO MATCH, 64 words differ, ours 365 words,
+ * original 365; the report count and the record pointer take s2 and t7 where the original has s0 and s2, so the
+ * prologue saves one register more and the rest shifts by a word; 2026-11-20: was a forced match, its two register
+ * pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: r1308's version
+ * (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte pointer before the
+ * base, which puts the base's high half in a0 as the original has it.
  * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
  * [0] the number of channel reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
  * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0 and voice->stream
@@ -42,11 +45,11 @@ void sound_iop_report_handler(void)
     int n;
     int k;
     int m;
-    register int w asm("$10");
+    int w;
     int serial;
     int channel;
     int bits;
-    register int high asm("$9");
+    int high;
     int slot;
 
     count = r(0);
@@ -73,14 +76,12 @@ void sound_iop_report_handler(void)
             sndcmd_channel_state[channel] = 1;
         sndcmd_channel_b3[channel] = (w >> 2) & 3;
         { int shifted;
-          asm volatile("" : "=r"(shifted) : "0"(w >> 10)); /* nudge: separate shift */
-          asm volatile("" ::: "$14");
+          shifted = w >> 10;
           slot = shifted & 0x3f; }
         if (w & 3) {
             sndcmd_status_b7 = w & 3;
             sndcmd_status_b9 = channel;
         }
-        asm volatile("" ::: "$13");   /* nudge: see note */
         high = w >> 16;
         sndcmd_channel_h0[channel] = high;
         sndcmd_channel_w2[channel] = r(k + 2);
