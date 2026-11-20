@@ -1,6 +1,11 @@
-/* player_init_tuning_tables 0x136700: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * block-local record pointers and the chained 1.0 stores set the blocks, the remaining register float pins place
- * the run constants in the original's registers, and records 2 and 1 put their field_20 store after field_1c).
+/* player_init_tuning_tables 0x136700: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 606 words,
+ * original 606; in each record block two float constants swap registers (ours f3 and f0, the original f0 and f3:
+ * the last word's and field_20's), and the first block builds its constants in another order; the run-step stores
+ * are now plain constant stores; 2026-11-20: was a forced match, its nine register pins dropped by the owner's
+ * rule of 2026-11-19). The forced
+ * match's notes: block-local record pointers and the chained 1.0 stores set the blocks, the remaining register
+ * float pins place the run constants in the original's registers, and records 2 and 1 put their field_20 store
+ * after field_1c.
  * Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of move_profile.h; 12 records of 0x40 bytes, the ones npc_type_table points at) with their boot values, a static initialiser like move_set_profile (verified from the disassembly: stores only; roles of the records open). Records 11 down to 3 get one set (health 100, walk 0.0446667, run 0.249, turn 6, field_20 90.0, steps 2.68 and 14.94), records 2 and 1 another (health 30, walk 0.0333333, run 0.0666667, 2.0 and 4.0), and the default record 0 (npc_default_type_record) is zero but for its 1.0s and a 0.0 / 0.0 (a NaN) in the last two words. As in move_set_profile, the word at +0xc is the walk step unless 0.0 >= 1e-6 (the original compares through the soft-float routine). Each block's last two stores (+0x38, +0x3c) are written after the next block's variables, as the original schedules them. */
 #include "move_profile.h"
 #include "npc.h"
@@ -11,7 +16,7 @@ void player_init_tuning_tables(void)
         MoveProfile *p = &npc_type_record_11;
         float walk = 0.044666667f;
         float zero = 0.0f;
-        register float run asm("$f0") = 0.249f;  /* nudge: the original keeps 0.249 in $f0 */
+        float run = 0.249f;
         float turn = 6.0f;
         p->max_health = 100;
         p->run_step = run;
@@ -34,7 +39,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -55,7 +60,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -76,7 +81,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -97,7 +102,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -118,7 +123,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -139,7 +144,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -160,7 +165,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
@@ -181,7 +186,7 @@ void player_init_tuning_tables(void)
         float walk = 0.044666667f;
         float zero = 0.0f;
         p->max_health = 100;
-        { register float run asm("$f1") = 0.249f; p->run_step = run; }  /* nudge: original register */
+        p->run_step = 0.249f;
         { float turn = 6.0f; p->turn_rate = turn; }
         { float near = 90.0f; p->field_20 = near; }
         p->field_30 = 1.0f;
