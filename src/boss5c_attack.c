@@ -1,7 +1,8 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 480 words, original 480; the
+/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 363 words differ, ours 475 words, original 480; the
  * phase-3 component loads and products sit in other float registers, the z sum in $f20 where the original has $f0,
  * and its END.x scratch store goes through $f0 instead of straight from the x sum; the trace block puts the BOSS.y
- * store before the a1/a2 argument moves and delays START.z).
+ * store before the a1/a2 argument moves and delays START.z; 2026-11-20: its six register pins and six empty asms
+ * dropped by the owner's rule of 2026-11-19 (30 words off with them)).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -78,8 +79,7 @@ static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
 {
     float r;
     float v[8] __attribute__((aligned(16)));
-    /* nudge: the original stores the second scratch vector through $3. */
-    register float *vp asm("$3");
+    float *vp;
     vp = v;
 
     ta->x = a->x;
@@ -174,7 +174,6 @@ void boss5c_attack(Creature *creature)
         float ex;
         float ey;
         float ez;
-        asm volatile("" : : "f"(ez)); /* nudge: one more reference changes ez register allocation */
         AIM->y = 0.0f;
         sx = FORWARD->x * 15.0f;
         sy = FORWARD->y * 15.0f;
@@ -190,7 +189,6 @@ void boss5c_attack(Creature *creature)
         END->z = ez;
         AIM->x = ex;
         AIM->z = ez;
-        asm("" : "=f"(ex) : "0"(ex)); /* nudge: a second set of ex keeps the scratch END.x store */
         UNIT_VECTOR(AIM, END);
         reach = creature->armor->field_08;
     } else {
@@ -201,13 +199,12 @@ void boss5c_attack(Creature *creature)
         reach = creature->armor->field_08 * 1.5f;
     }
     {
-        /* nudge: the original's float registers in the trace-setup block. */
-        register float total asm("$f4");
-        register float by asm("$f3");
-        register float ax asm("$f5");
-        register float ay asm("$f6");
+        float total;
+        float by;
+        float ax;
+        float ay;
         float az;
-        register float half asm("$f0"); /* nudge: the 0.5 constant is in f0 */
+        float half;
         float bx;
         float bz;
         radius = body_radius(self);
@@ -257,11 +254,8 @@ void boss5c_attack(Creature *creature)
             float ny = -AIM->y;
             float nz = -AIM->z;
             AIM->x = nx;
-            asm("" : "=m"(AIM->x) : "0"(AIM->x));
             AIM->y = ny;
-            asm("" : "=m"(AIM->y) : "0"(AIM->y));
             AIM->z = nz;
-            asm("" : "=m"(AIM->z) : "0"(AIM->z));
             /* Dead (END2 is overwritten below), but the original copies the turned aim there too. */
             END2->x = nx;
             END2->y = ny;
@@ -290,7 +284,6 @@ void boss5c_attack(Creature *creature)
     p = &self->forward;
     copy_row(p, V(0xa0));
     dist = distance_via(BOSS, PLAYER, V(0xc0), V(0xd0));
-    asm volatile("" ::: "memory"); /* nudge: the fence puts the answer load in v0 */
     if (answer)
         return;
     if (dist < 2.0f) {
