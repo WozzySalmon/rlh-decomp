@@ -1,7 +1,7 @@
-/* screen02_input 0x170020: UNCHECKED (match_check.py: NO MATCH, 297 words differ, ours 296 words, original 302;
- * without the pins the test result leaves v0 and the fade amount leaves $f20, so a saved float register and its
- * save go from the first word (6 words shorter); 2026-11-20: was a forced match, its three register pins and two
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the row helpers were inlined
+/* screen02_input 0x170020: UNCHECKED (match_check.py: NO MATCH, 100 words differ, ours 298 words, original 302;
+ * 2026-11-20: the fade amount starts as 0.0f (was 297 words off); open: the test result leaves v0 and the saved
+ * float register's save (4 words shorter)).
+ * The forced match's notes: the row helpers were inlined
  * with the original's row ++/-- shape, each pad and switch case built its own menu-block pointer, and the fade
  * amount and dispatch tests were pinned to the original's registers.
  * The options list's input. In a level (game_state nonzero) it holds sub-mode 2. D-pad
@@ -32,7 +32,7 @@ static __inline__ void skip_rows(int state)
 static __inline__ void fade_slider_colour(void)
 {
     Rgba colour;
-    float amount;
+    float amount = 0.0f;
     amount = -1.0f;
 
     colour = *(Rgba *)slider_tick_colour_dim;
