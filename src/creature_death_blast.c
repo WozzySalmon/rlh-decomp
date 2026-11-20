@@ -7,7 +7,11 @@
  * damage as the caller's registers had them (open: the original reads f20-f22 and s5 unset).
  *
  * The locals are laid out as the original's frame (one block, by the original's stack offsets) since
- * explosion_spawn and the hit messages reach actor_init, which copies the stack above its caller. */
+ * explosion_spawn and the hit messages reach actor_init, which copies the stack above its caller.
+ * 2026-11-20: its empty asm (it clobbered the saved registers, to give the original's frame) dropped by the
+ * owner's rule of 2026-11-19; match_check.py: NO MATCH, 412 words differ (413 with the empty asm); swap_check.py
+ * SAME without it.
+ */
 #include "creature.h"
 #include "attach.h"
 #include "collision.h"
@@ -154,5 +158,4 @@ void creature_death_blast(Creature *creature)
         }
     }
     creature->health = 0;
-    __asm__ __volatile__("" : "=m"(*(struct { Slot16 f[18]; } *)F) : "0"(*(struct { Slot16 f[18]; } *)F) : "s0", "s1", "s2", "s3", "s4", "s5", "$f20", "$f21", "$f22");
 }
