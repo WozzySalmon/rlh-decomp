@@ -1,6 +1,9 @@
-/* sections_draw_portals 0x1e9818: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since extra asm
- * input operands raised the allocator priority of i and i+1, and reading door_portal_count into count before the
- * tail label let reorg copy that load into the branch delay slots).
+/* sections_draw_portals 0x1e9818: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 159 words, original
+ * 159; without the pin and the extra uses the loop index, its +1 and the -1 sentinel take other saved registers
+ * (s4, s3 and s2 where the original has s2, s3 and s3), and one branch-likely becomes a plain branch; 2026-11-20:
+ * was a forced match, its register pin and two empty asms dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: extra asm input operands raised the allocator priority of i and i+1, and reading
+ * door_portal_count into count before the tail label let reorg copy that load into the branch delay slots.
  * Draws a world section's translucent geometry and, recursively, its neighbours
  * through the door portals. Sections 31 and up are ignored. It marks the section SECTION_PORTAL_DRAWN, then goes
  * through every door portal: the section on the portal's far side is the other one of its pair (the pair the trigger
@@ -30,7 +33,7 @@ void sections_draw_portals(int section)
     int count;
     int next;
     void *world;
-    register int d asm("$17");   /* nudge: the original keeps d in s1 */
+    int d;
     Actor *door;
 
     if ((unsigned int)section >= 31)
@@ -56,7 +59,6 @@ void sections_draw_portals(int section)
                 do {
                     if (trigger_get(door_portals[i].key)) {
                         d = door_portals[i].door_count - 1;
-                        asm volatile("" : : "r"(i), "r"(i), "r"(i), "r"(i), "r"(i), "r"(i), "r"(i), "r"(i));   /* nudge: extra i refs raise i's allocator priority above the camera's */
                         if (d != -1) {
                             do {
                                 door = door_portals[i].doors[d];
@@ -74,7 +76,6 @@ void sections_draw_portals(int section)
                 } while (0);
             }
             count = door_portal_count;
-            asm volatile("" : : "r"(i + 1), "r"(i + 1), "r"(i + 1), "r"(i + 1));   /* nudge: extra i+1 refs put that temp in s3, ahead of the camera */
         tail_label:
             i++;
             if (i < count)
