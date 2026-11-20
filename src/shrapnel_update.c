@@ -1,5 +1,10 @@
-/* shrapnel_update 0x1d4c50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three entry
- * paths have separate base assignments and the move block keeps its first velocity load).
+/* shrapnel_update 0x1d4c50: UNCHECKED (match_check.py: NO MATCH, 88 words differ, ours 345 words, original 345;
+ * the actor and the two base pointers take other saved registers (s2 for the original's s3, s1 for s2), and so the
+ * prologue's saves move; the volatile casts, which went too, held some loads and stores in the original's order;
+ * 2026-11-20: was a forced match, its register pin, empty asm and four volatile casts dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: the three entry paths have separate base
+ * assignments and the move
+ * block keeps its first velocity load.
  * One update of a shrapnel piece. Counts its life down by 1/30 (at 0 it deletes itself
  * and its linked actor); emits trail particles; pulls its velocity down by gravity, moves it one step along a ray
  * against the world (bouncing with 1 - bounce of the speed, or dying when bounce >= 1), spins it when it has a
@@ -17,8 +22,6 @@ typedef struct Slot16 { float f[4]; } Slot16;
 
 static __inline__ RwV3d *shrapnel_base(Actor *actor, float dummy)
 {
-    /* nudge: consume the x load without emitting code. */
-    asm("" : : "f"(dummy));
     return &actor->pos;
 }
 
@@ -26,9 +29,9 @@ void shrapnel_update(Actor *actor)
 {
     Slot16 F[11];
     ShrapnelData *d = SHRAPNEL(actor);
-    /* nudge: s0 is the original's shared base pointer (colour, actor position, final stores); s1 is its
-     * copy_end / reflection output pointer. */
-    register RwV3d *base asm("$16");
+    /* base: the shared base pointer (colour, actor position, final stores; the original keeps it in s0);
+     * endbase: the copy end / reflection output pointer (s1). */
+    RwV3d *base;
     RwV3d *endbase;
     RwV3d *pos;
     float time_left, gravity, param_a, param_b;
@@ -143,15 +146,15 @@ move:
             oy = FL(132) * k;
             oz = FL(136) * k;
             pz = oz * 0.033333335f;
-            *(volatile float *)&FL(136) = oz;
+            *(float *)&FL(136) = oz;
             px = ox * 0.033333335f;
-            *(volatile float *)&FL(128) = ox;
+            *(float *)&FL(128) = ox;
             py = oy * 0.033333335f;
-            *(volatile float *)&FL(132) = oy;
+            *(float *)&FL(132) = oy;
             ex = VEC(80)->x + px;
             ey = VEC(80)->y + py;
             ez = VEC(80)->z + pz;
-            *(volatile float *)&d->velocity.x = ox;
+            *(float *)&d->velocity.x = ox;
             d->velocity.y = oy;
             d->velocity.z = oz;
             VEC(144)->x = ex;
