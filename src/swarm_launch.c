@@ -1,6 +1,9 @@
-/* swarm_launch 0x144238: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the VU0 slot's x
- * store was moved ahead of the direction stores, the direction and turn blocks kept the original's float
- * registers, the matrix rows came from a file-local inline copy, and the last return stayed a branch).
+/* swarm_launch 0x144238: UNCHECKED (match_check.py: NO MATCH, 102 words differ, ours 202 words, original 206;
+ * without them the registers and the order of the loads and stores differ from +0x130 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its five register pins and four
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 slot's x store was
+ * moved ahead of the direction stores, the direction and turn blocks kept the original's float registers, the
+ * matrix rows came from a file-local inline copy, and the last return stayed a branch.
  * State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts clip 84 (once) if it is not the current clip. While it is below the hive's height (the hive's y + the member's scale + half its +0x1a0) it climbs by its speed (+0x198) and the step reports not done. It asks its target (+0x27c) for its position (message 0x7e) and turns flat toward it: the new facing is the unit vector of (10 x the forward axis + the flat unit direction to the target) until the forward axis is within the cosine 0.999 of the direction (0x3f7fbe77, verified; the C had 0.998 until 2026-11-14), when the turn is done. Returns 1 when it neither climbed this step nor still had to turn, else 0.
  * The forward axis is read from the attached path point's matrix row `at` (+0x20) or the actor's forward: the original loads the row's x by its matrix offset and then takes the row's address for y and z (verified: its lwc1 32(v0) then 4(v0) form), which is why the C takes `&m->at` after reading `m->at.x`. */
 #include "vermin.h"
@@ -85,9 +88,9 @@ int swarm_launch(Actor *actor)
         float cy;
         float cx;
         float cz;
-        register float dy asm("$f5");
+        float dy;
         float dz;
-        register float tx asm("$f1");
+        float tx;
         float tz;
         float dx;
 
@@ -97,19 +100,17 @@ int swarm_launch(Actor *actor)
         dy = cy - cy;
         tz = tpos.z;
         cz = cur.z;
-        asm volatile("" : : "f"(cz)); /* nudge: the original loads cur.z before the x subtraction */
         dx = tx - cx;
         tpos.y = cy;
         dz = tz - cz;
         dir.y = dy;
         *(volatile float *)&axisp->x = dx; /* slot.x first, as the original's store order */
-        asm volatile("" : : "f"(dx)); /* nudge: keep the slot.x store ahead of the dir.x store */
         dir.x = dx; dir.z = dz;
         UNIT_VECTOR_DIR(&dir, axisp, att = actor->attach);
         {
             RwMatrix *m;
             float dot;
-            register float axsrc asm("$f1"); /* nudge: the original loads axis.x into f1 */
+            float axsrc;
             float ax;
             float ddx;
             float ay;
@@ -125,7 +126,6 @@ int swarm_launch(Actor *actor)
             }
             axis.y = p->y;
             axis.z = p->z;
-            asm volatile("" ::: "memory"); /* nudge: the original reloads the axis and dir from memory for the dot product */
             ax = axis.x; ddx = dir.x;
             ay = axis.y; ddy = dir.y;
             dot = ax * ddx + ay * ddy + axis.z * dir.z;
@@ -133,11 +133,11 @@ int swarm_launch(Actor *actor)
                 RwV3d *tv = &prod;
                 float pz;
                 float px;
-                register float py asm("$f0");
+                float py;
                 float fz;
                 float fx;
                 float fy;
-                register float ten asm("$f0"); /* nudge: original's 10.0 constant and y product share f0 */
+                float ten;
 
                 ten = 10.0f;
                 pz = axis.z * ten;
@@ -164,7 +164,6 @@ int swarm_launch(Actor *actor)
         }
     }
     if (done) {
-        asm volatile("" ::: "memory"); /* nudge: keep the original's branch and two separate return values */
         return turned;
     }
     return 0;
