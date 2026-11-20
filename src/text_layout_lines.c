@@ -1,6 +1,8 @@
-/* text_layout_lines 0x1b1668: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the font is
- * built as offset + font_table, glyph_codes is indexed by a plain int, and the clip record's edges are read
- * through text_clip_saved, r1644).
+/* text_layout_lines 0x1b1668: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 274 words, original 274;
+ * in the clip blocks the distance, the denominator and the span sit in other float registers; 2026-11-20: was a
+ * forced match, its three register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * font is built as offset + font_table, glyph_codes is indexed by a plain int, and the clip record's edges are
+ * read through text_clip_saved, r1644.
  * Lays out and draws one character of a text run at the pen. It maps the
  * character to a glyph in the current font (a '\\' starts a two-character pad-code sequence; the digit of
  * a '\\_N' form comes from the control scheme's table), scales the glyph's size by the scale, takes its
@@ -30,11 +32,9 @@ void text_layout_lines(char c, int advance, float scale)
     int offset;
     int x, y, x2, y2;
     float u0, v0, u1, v1;
-    /* nudge: the original keeps the clip distance in $f0, the division's denominator in $f1 and the
-     * texture span in $f2 in each of the four clip blocks (no call between each set and use). */
-    register float dd asm("$f0");
-    register float dy asm("$f1");
-    register float sp asm("$f2");
+    float dd;
+    float dy;
+    float sp;
     int ch;
     int adv;
     signed char digit;
