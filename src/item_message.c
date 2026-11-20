@@ -1,6 +1,9 @@
-/* item_message 0x127180: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the 0x24 arm fills
- * mine from temps in the order y, z, x, with the scale pinned to $f12 and the middle value to $f1, as the
- * original's three loads and two argument loads come out in that register order).
+/* item_message 0x127180: UNCHECKED (match_check.py: NO MATCH, 185 words differ, ours 222 words, original 225; the
+ * first vector is reached through other registers where the original uses v0, and the floats and stack slots after
+ * it move (the pattern of npc_distance_at_least); the scale and the middle value leave $f12 and $f1; 2026-11-20:
+ * was a forced match, its three register pins dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the 0x24 arm fills mine from temps in the order y, z, x, with the scale pinned to $f12 and the middle
+ * value to $f1, as the original's three loads and two argument loads come out in that register order.
  * messages of the pickup items. 5 (touch): an item nobody holds, within 1.5
  * of the sender and in its 90 degree view, tells the sender (message 7); 6 (pick up): an item nobody
  * holds attaches to the sender; 0x24 shows it in the viewer; 0x20 uses it; 0x27/0x28 un/highlight;
@@ -29,7 +32,7 @@ static inline unsigned int holder_of(void *attach)
 static __inline__ float item_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -77,12 +80,10 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         return 1;
     }
     if (message == MSG_SHOW) {
-        /* nudge: the original keeps the scale in $f12 and the middle value in $f1; without them
-         * GCC 2.9 lifts the three values into $f0/$f1/$f2 and orders the loads and the call's two
-         * argument loads the other way round */
-        register float scale asm("$f12");
+        /* the original keeps the scale in $f12 and the middle value in $f1 */
+        float scale;
         float x;
-        register float y asm("$f1");
+        float y;
         float z;
         int slot = ((int *)v)[5];
 
