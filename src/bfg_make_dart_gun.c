@@ -1,6 +1,8 @@
-/* bfg_make_dart_gun 0x105350: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 134 words, original 134;
+/* bfg_make_dart_gun 0x105350: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 134 words, original 134;
  * the type and hit-type constants are pinned and wait on the lifetime float; left is the word_31 store one range
- * slot late, the tint load/store and model store, and the register restores interleaved with the float tail).
+ * slot late, the tint load/store and model store, and the register restores interleaved with the float tail;
+ * 2026-11-20: its three register pins, an empty asm and two volatile casts dropped by the owner's rule of
+ * 2026-11-19 (14 words off with them)).
  * Creates the BFG's dart gun, a weapon actor (kind 12, type 0, projectile 133) at the position of model frame 2 with
  * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x208) and
  * fills the dart projectile record (0x411580) from the BFG's dart settings (verified: disassembly; roles inferred,
@@ -15,10 +17,9 @@
 void bfg_make_dart_gun(Actor *actor)
 {
     BfgData *d = BFG(actor);
-    /* nudge: constants kept in the registers the original's stores use. */
-    register int v_type asm("$6");
-    register int v_hit asm("$7");
-    register int v_hit2 asm("$8");
+    int v_type;
+    int v_hit;
+    int v_hit2;
     float dart_lf;
     BfgGunCreate data;
     RwV3d pos;
@@ -67,14 +68,13 @@ void bfg_make_dart_gun(Actor *actor)
     bfg_dart_record.flags = 0x20000144;
     v_type = 133;
     v_hit = 1;
-    *(volatile int *)&bfg_dart_record.falloff = 0;
+    *(int *)&bfg_dart_record.falloff = 0;
     v_hit2 = 12;
     dart_lf = d->dart_range / d->dart_speed * 30.0f + 0.5f;
     bfg_dart_record.lifetime = (int)dart_lf;
     bfg_dart_record.tint = d->dart_tint;
-    *(volatile int *)&bfg_dart_record.model = 0;
+    *(int *)&bfg_dart_record.model = 0;
     bfg_dart_record.type = v_type;
-    asm("" : "=&r"(v_type), "=&r"(v_hit), "=&r"(v_hit2) : "0"(v_type), "1"(v_hit), "2"(v_hit2), "f"(dart_lf));
     bfg_dart_record.hit_type = v_hit;
     bfg_dart_record.hit_type2 = v_hit2;
 }
