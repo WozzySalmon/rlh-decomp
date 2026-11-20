@@ -1,7 +1,4 @@
-/* bfg_fire_missile 0x106d48: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 122 words, original 122;
- * the forward vector's x is in $f0 where the original keeps it in $f1 (loads at the two arms and its store), and
- * copying the vector whole moves far more (as in bfg_fire_shot); 2026-11-20: was a forced match, its register pin
- * dropped by the owner's rule of 2026-11-19).
+/* bfg_fire_missile 0x106d48: byte for byte the original's (match_check.py: MATCH, 2026-11-20: the forward vector's x starts as 0.0f, which puts it in $f1 as in the original).
  * Fires a missile (mode 3) once the charge is spent (0 or less; with charge left it returns to state 0): places the
  * missile gun (data +0xa8) at the position of model frame 8 with the BFG's orientation, stops the effects, plays clip
  * 0x99 (play-once) at rate 1.0 and hitscans with the gun and the missile record (0x411650) at the player; the
@@ -30,7 +27,8 @@ void bfg_fire_missile(Actor *actor)
     BfgAlignedMatrix matrix;
     BfgAlignedMatrix *src;
     RwV3d *v;
-    float x;   /* the forward vector's x */
+    float x = 0.0f;   /* the forward vector's x; the zero start value gives it the charge test's zero register,
+                         $f1, by the allocator's copy preference, as in the original (inferred) */
     Actor *gun;
     Actor *missile;
 
