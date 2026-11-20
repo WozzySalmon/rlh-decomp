@@ -1,5 +1,8 @@
-/* bolts_draw 0x186150: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the stores sit in
- * the order its scheduler leaves them, the last store and the list load pinned by two empty asm barriers).
+/* bolts_draw 0x186150: UNCHECKED (match_check.py: NO MATCH, 150 words differ, ours 156 words, original 158;
+ * without the pin and barriers the matrix base leaves s0, and the scheduler moves the pos.y store and the bolt
+ * list's load up; 2026-11-20: was a forced match, its register pin and two empty asms dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: the stores sit in the order its scheduler leaves them, the last store
+ * and the list load pinned by two empty asm barriers.
  * Draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the
  * render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores
  * the states; returns 0 (verified). */
@@ -14,7 +17,7 @@ int bolts_draw(void)
     PipelineStash *stash;
     float zero = 0.0f;
     float one = 1.0f;
-    register RwMatrix *m asm("$16") = &bolt_matrix; /* nudge: the original keeps the matrix base in s0 */
+    RwMatrix *m = &bolt_matrix;
 
     /* the store order is the original's: GCC's pre-reload scheduler moves
        at.z, the last 1.0f store here, up to the head of the run, which puts it
@@ -31,13 +34,7 @@ int bolts_draw(void)
     m->up.z = zero;
     m->pos.z = zero;
     m->at.z = one;
-    /* nudge: without this barrier the scheduler hoists the pos.y store, the
-       last use of `zero`, above the at.z/up.y pair */
-    asm volatile("" ::: "memory");
     m->pos.y = zero;
-    /* nudge: without this barrier the bolt_pool.active load's lui is hoisted
-       above that last store */
-    asm volatile("" ::: "memory");
     list = bolt_pool.active;
     if (list != 0) {
         RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &saved[0]);
