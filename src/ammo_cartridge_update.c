@@ -1,6 +1,10 @@
-/* ammo_cartridge_update 0x14f850: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the store base
- * is copied through an empty asm output with the x value as an input, and the two position values and two spin
- * constants are pinned to the original registers, which gives the original instruction order).
+/* ammo_cartridge_update 0x14f850: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 99 words, original
+ * 99; at the end the new position's x and y are loaded into $f1 and $f2 where the original has $f0 and $f1, and
+ * the 2048.0 constant is made after the stores where the original makes it between them (the plain field stores, a
+ * struct copy and an inline setter are as far off or further); 2026-11-20: was a forced match, its four register
+ * pins and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the store base is
+ * copied through an empty asm output with the x value as an input, and the two position values and two spin
+ * constants are pinned to the original registers, which gives the original instruction order.
  * A spent cartridge falls under gravity,
  * bounces on its floor height (the first bounce plays its sound, 0.35 of
  * the speed kept), spins about X, and is deleted at its third floor hit. A
@@ -40,25 +44,14 @@ void ammo_cartridge_update(Cartridge *cartridge)
             }
         }
         {
-            RwV3d *tmp;
-            RwV3d *dst;
-            int moved = ACTOR_MOVED;
-            register float x asm("$f0") = p.x;    /* nudge: keep the x value in $f0 */
-            register float y asm("$f1") = p.y;    /* nudge: keep the y value in $f1 */
-            tmp = &actor->pos;
-            /* nudge: dst reads tmp through the tied asm, which emits no instruction and hides the store base. */
-            asm("" : "=r"(dst) : "0"(tmp), "f"(x));
-            asm("" :: "r"(moved));    /* nudge: place the mask after the position loads */
-            actor->pos.x = x;
-            dst->y = y;
-            dst->z = p.z;
-            actor->flags |= moved;
+            RwV3d *pos = &actor->pos;
+
+            actor->pos.x = p.x;
+            pos->y = p.y;
+            pos->z = p.z;
         }
-        {
-            register float scale asm("$f2") = 2048.0f;    /* nudge: the original's scale constant is in $f2 */
-            register float degrees asm("$f1") = 360.0f;   /* nudge: the original's divisor constant is in $f1 */
-            actor_spin_x(actor, (int)(r->spin * scale / degrees));
-        }
+        actor->flags |= ACTOR_MOVED;
+        actor_spin_x(actor, (int)(r->spin * 2048.0f / 360.0f));
     } else {
         r->bounces = r->bounces + 1;
     }
