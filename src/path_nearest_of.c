@@ -1,6 +1,8 @@
-/* path_nearest_of 0x1cb8b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an asm memory barrier
- * puts the two vector bases before the link pointer and loop counter, three pins hold the VU0 bases and flag load,
- * and path_distance_far[2] reads the second float).
+/* path_nearest_of 0x1cb8b8: UNCHECKED (match_check.py: NO MATCH, 181 words differ, ours 256 words, original 268;
+ * the two arguments swap s2 and s3, and the walk's first vector is not held in s1 across it (12 words shorter);
+ * 2026-11-20: was a forced match, its three register pins and empty asm dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: an asm memory barrier puts the two vector bases before the link pointer
+ * and loop counter, three pins hold the VU0 bases and flag load, and path_distance_far[2] reads the second float.
  * depth-first search outward along the node links from `from` for the nearest of
  * `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only
  * when its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with
@@ -19,7 +21,7 @@ OWN(0x4112c0, PathNode *path_nearest_node);
  * that register. The second vector is at +16. The found path's base is a0; the walk's is s1, held across it. */
 static __inline__ float path_distance(RwV3d *a, RwV3d *b, float *v)
 {
-    register float *pa asm("$4");   /* nudge: the original reaches this call's first vector through a0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -43,7 +45,7 @@ static __inline__ float path_distance(RwV3d *a, RwV3d *b, float *v)
 /* path_distance again, its first vector's base in s1 as the walk (the second call site) has it. */
 static __inline__ float path_distance_step(RwV3d *a, RwV3d *b, float *v)
 {
-    register float *pa asm("$17");   /* nudge: the walk reaches its first vector through s1, held across it */
+    float *pa;
     float *s;
     float r;
 
@@ -130,14 +132,13 @@ int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidat
         short *p;
         int walk_link;
 
-        asm volatile("" ::: "memory");   /* nudge: emit the vector bases before the link pointer */
         p = from->links;
         for (k = 7; k >= 0; k--, p++) {
             walk_link = *(short *)p;
             if ((unsigned short)walk_link == 0xffff)
                 continue;
             n = path_nodes->nodes[walk_link];
-            { register int fl asm("$3"); fl = n->flags; if (fl & 1) continue; }
+            { int fl; fl = n->flags; if (fl & 1) continue; }
             if (n->group != from->group)
                 continue;
             actions = n->actions;
