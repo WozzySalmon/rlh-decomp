@@ -1,7 +1,10 @@
-/* impact_spark_streak_add 0x1c4a30: byte for byte the original's (match_check.py: MATCH, 2026-11-17, from r1410's
- * file; the texture is read as bitmap_slots[1], the same word as fx.h's particle_texture at 0x3c1064, in the
- * lui/offset form the game uses, so no header changes; the colour is pinned to s3; a tied empty asm keeps the trail
- * loop's countdown after the second store; an empty do/while gives the tail's alignment nop).
+/* impact_spark_streak_add 0x1c4a30: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 240 words, original
+ * 240; the three arguments take other saved registers (s3, s4, s2 where the original has s2, s4, s3) and the
+ * colour pointer leaves s3; 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: from r1410's file; the texture is read as bitmap_slots[1], the
+ * same word as fx.h's particle_texture at 0x3c1064, in the lui/offset form the game uses, so no header changes;
+ * the colour is pinned to s3; a tied empty asm keeps the trail loop's countdown after the second store; an empty
+ * do/while gives the tail's alignment nop.
  * Starts the next of the 32 spark bursts with one particle at `position` flying
  * at velocity / 30 an update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from
  * `colour` (alpha rising or falling over the keys, or the default keys when colour is 0); a streak (mote 0) also
@@ -15,8 +18,7 @@ OWN(0x410580, int spark_particle_next);
 
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity)
 {
-    /* nudge: the pin keeps the colour in the original's register */
-    register unsigned char *col asm("$19") = colour;
+    unsigned char *col = colour;
     float secs = seconds;
     float grav = gravity;
     int burst_index;
@@ -88,11 +90,8 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
             v.y = position->y;
             v.z = position->z;
             s->to = v;
-            /* nudge: keep the countdown decrement after the second segment store */
-            asm volatile("" : "=r"(n) : "0"(n));
             s++;
         }
-        /* nudge: the empty loop aligns the tail as the original's nop does */
         do { } while (0);
     }
     {
