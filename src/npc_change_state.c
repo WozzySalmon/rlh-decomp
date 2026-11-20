@@ -1,7 +1,9 @@
-/* npc_change_state 0x1323e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the switch's
- * cases are in the original's block order, the kind's data base is one $17 variable for the four data-block fields
- * while health and state go off the actor, and three empty asm nudges stop the cross-jumps the original does not
- * make).
+/* npc_change_state 0x1323e0: UNCHECKED (match_check.py: NO MATCH, 130 words differ, ours 189 words, original 195;
+ * without the pin the actor and its data base swap s0 and s1, and the clip-done join shares the state store where
+ * the original keeps its own copy (6 words shorter); 2026-11-20: was a forced match, its register pin and three
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the switch's cases are in the
+ * original's block order, the kind's data base is one $17 variable for the four data-block fields while health and
+ * state go off the actor, and three empty asm nudges stop the cross-jumps the original does not make.
  * Carries out a state command: NpcCommand.state holds one of npc.h's NPC_CMD_* values, and the case for it starts
  * that command's clip and sets the state (and sometimes state_return or arm_state). NPC_CMD_WEAPON_POSE and
  * NPC_CMD_WEAPON_DRAW / NPC_CMD_WEAPON_PUT_AWAY raise or lower the gun (they need a held item and an arm state),
@@ -30,7 +32,7 @@ void npc_change_state(Actor *actor, NpcCommand *command)
 {
     Npc *npc = (Npc *)actor;
     /* the data block: weapon is d+0x74, arm_state d+0xb4, variant_hold d+0x70, step_radius d+0x68 */
-    register char *d asm("$17") = ACTOR_DATA(actor);   /* nudge: pinned so the data base is $17 and the actor $16, as the original's */
+    char *d = ACTOR_DATA(actor);
     Actor *hold;
     int state;
 
@@ -102,18 +104,15 @@ void npc_change_state(Actor *actor, NpcCommand *command)
         }
         if (actor_clip_done(actor))
             actor_start_clip(actor, current, 0x42);
-        asm volatile("" ::: "memory");   /* nudge: keeps the clip-done join on its own copy of the state store */
         npc->state = NPC_STATE_NONE;
         return;
     }
     case NPC_CMD_LAY_DOWN:
         actor_start_clip(actor, 0x13, 1);
-        asm volatile("" ::: "memory");   /* nudge: the original keeps this call out of NPC_CMD_POSE_224's block */
         state = NPC_STATE_HOLD_POSE;
         break;
     case NPC_CMD_SIT:
         actor_start_clip(actor, 0x25, 1);
-        asm volatile("" ::: "memory");   /* nudge: as NPC_CMD_LAY_DOWN */
         state = NPC_STATE_HOLD_POSE;
         break;
     case NPC_CMD_GET_UP:
