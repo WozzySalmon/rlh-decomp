@@ -1,6 +1,9 @@
-/* bsp_insert_polygon 0x187150: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the final
- * list walk is a for loop with count++ in its step, a memory barrier keeps the same-plane case's two stores in the
- * original's order, and &zero is taken in a pointer after the first struct copy).
+/* bsp_insert_polygon 0x187150: UNCHECKED (match_check.py: NO MATCH, 90 words differ, ours 1205 words, original
+ * 1213; without them the registers and the order of the loads and stores differ from +0x0 on (not looked into
+ * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its empty asm and
+ * volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: the final list walk is a
+ * for loop with count++ in its step, a memory barrier keeps the same-plane case's two stores in the original's
+ * order, and &zero is taken in a pointer after the first struct copy.
  * Inserts a triangle into the plane tree (verified from the words; the names of the cases are inferred).
  * A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three corners are measured
  * against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as 0). If the triangle's plane
@@ -37,7 +40,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
     BspPolygon **far_link;
     RwV3d zero;
     RwV3d *zp;   /* &zero is taken after the first struct copy: the original keeps it in s7 from there to the memset */
-    volatile int error;
+    int error;
     BspPolygon *p;
     BspPolygon *head;
     BspPolygon *q;
@@ -53,7 +56,6 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
     if (same || opposite) {
         head = node->polygon;
         polygon->next = head;
-        asm volatile("" ::: "memory");   /* nudge: keeps the two stores in the original's order */
         node->polygon = polygon;
     } else {
         sides[0] = node->plane_normal.x * VERTEX(polygon, 0)->position.x + node->plane_normal.y * VERTEX(polygon, 0)->position.y
