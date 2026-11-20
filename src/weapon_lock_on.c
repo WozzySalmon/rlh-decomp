@@ -1,6 +1,10 @@
-/* weapon_lock_on 0x146ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, 330 words: the point
- * copy keeps x in f1, the attach reloads are read fresh per path (a0), and the damage/hit-kind stores sit in their
- * own arms).
+/* weapon_lock_on 0x146ad8: UNCHECKED (match_check.py: NO MATCH, 305 words differ, ours 324 words, original 330;
+ * the weapon and its data pointer swap s0 and s1, the target position's loads come in another order, and the
+ * facing values stay in registers where the original reloads them from the stack; 6 words shorter, which shifts
+ * the rest; 2026-11-20: was a forced match, its three register pins, nine empty asms and seven volatile casts
+ * dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: 330 words: the point copy keeps x in f1, the attach reloads are
+ * read fresh per path (a0), and the damage/hit-kind stores sit in their own arms.
  * A shot hit `hit`. Works out where (the given point, the water's surface for water, else
  * asks the actor by message 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus
  * the actor's body radius and the weapon does damage: records the hit actor, then for water ripples and sparks,
@@ -17,7 +21,7 @@
  * filled through a pointer pinned to v0, the root back through v0. */
 static __inline__ float lock_distance(RwV3d *a, RwV3d *b, float *v)
 {
-    register float *pa asm("$2");   /* nudge: the original's stores base off v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -47,7 +51,6 @@ static __inline__ void scale_row(float *dst, float *out, RwV3d *fwd, float fx, f
     pa[0] = fx;
     pa[1] = fwd->y;
     pa[2] = fwd->z;
-    asm volatile("" ::: "memory");  /* nudge: the products reload the row from the stack */
     {
         float sx;
         float sy;
@@ -103,13 +106,11 @@ static __inline__ void v3copy(RwV3d *d, RwV3d *s)
 static __inline__ void v3copy_pt(RwV3d *d, RwV3d *s)
 {
     float z;
-    register float x asm("$f1");
+    float x;
     float y;
 
     z = s->z;
-    asm("" : "=&f"(z) : "0"(z));
     x = s->x;
-    asm("" : "=&f"(x) : "0"(x));
     y = s->y;
     d->x = x;
     d->y = y;
@@ -140,8 +141,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
     void *attach_pin;
     RwV3d *pt = point;
     RwV3d *pt_arg;
-    /* nudge: the original holds the first component in f1 across each attach test. */
-    register float fwd_x asm("$f1");
+    float fwd_x;
     int flags;
     int four;
 
@@ -152,11 +152,8 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                 float pz, px, py;
 
                 pz = pt->z;
-                asm volatile("" ::: "memory");  /* nudge: keep the z load first */
                 px = pt->x;
-                asm("" : "=&f"(px) : "0"(px));  /* nudge: x's load before y's */
                 py = pt->y;
-                asm volatile("" ::: "memory");  /* nudge: keep all loads before the stores */
                 p.x = px;
                 p.y = py;
                 p.z = pz;
@@ -193,18 +190,16 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
 
                     bz = from->z;
                     bx = from->x;
-                    asm("" : "=&f"(bx) : "0"(bx));
-                    asm("" : "=&f"(bx) : "0"(bx));
                     by = from->y;
                     sz = bz + ((RwV3d *)vu)->z;
                     sx = bx + ((RwV3d *)vu)->x;
                     sy = by + ((RwV3d *)vu)->y;
-                    *(volatile float *)&p.z = sz;
-                    *(volatile float *)&p.x = sx;
-                    *(volatile float *)&p.y = sy;
-                    *(volatile float *)&u.qtmp.x = sx;
-                    *(volatile float *)&u.qtmp.y = sy;
-                    *(volatile float *)&u.qtmp.z = sz;
+                    *(float *)&p.z = sz;
+                    *(float *)&p.x = sx;
+                    *(float *)&p.y = sy;
+                    *(float *)&u.qtmp.x = sx;
+                    *(float *)&u.qtmp.y = sy;
+                    *(float *)&u.qtmp.z = sz;
                 }
             }
             water = 1;
@@ -253,7 +248,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
 
         dist = lock_distance(&r, &u.s50, vu);
         rad = hit->body ? ((Body *)hit->body)->radius : 0.0f;
-        range = *(volatile float *)&data->lock_range;
+        range = *(float *)&data->lock_range;
         if (range + rad < dist)
             return;
     }
@@ -282,7 +277,6 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
         r.x = fwd_x;
         r.y = fwd->y;
         r.z = fwd->z;
-        asm volatile("" ::: "memory");  /* nudge: the call's arguments come after the row's stores */
         impact_sparks(&p, 3, 8, 0, &r, &r, 0, 2.0f, 4.905000209808350f);
     }
     if (alt == 0) {
