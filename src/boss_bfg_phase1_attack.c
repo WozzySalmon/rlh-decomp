@@ -1,6 +1,9 @@
-/* boss_bfg_phase1_attack 0x10c7c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0
- * distance copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common) and
- * the reply is tested through a v0 pin).
+/* boss_bfg_phase1_attack 0x10c7c0: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 98 words, original
+ * 101; the first vector is reached through a0 where the original has v0 (the pattern of npc_distance_at_least),
+ * which turns a beql into beq and adds a jump; the reply test's registers follow; 2026-11-20: was a forced match,
+ * its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance
+ * copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common) and the
+ * reply is tested through a v0 pin.
  * Picks, among the actors of kind 0x3a (kind_lists[0x3a]), the one closest to this boss (the VU0 distance between the
  * position the boss has, or its attach point's, and the candidate's) that answers message 114 with 0; returns it, or 0
  * (verified: disassembly; the role is inferred from the port's note). */
@@ -13,7 +16,7 @@
 static __inline__ float vu0_distance_v0(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 (see scriptent_update_common) */
+    float *pa;
     float r;
 
     pa = v;
@@ -47,7 +50,7 @@ Actor *boss_bfg_phase1_attack(Creature *creature)
     float best_distance;
     float distance;
     int reply;
-    register int r asm("$2");   /* nudge: the original tests the reply in v0 (no call between the load and the test) */
+    int r;
 
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     mine.x = p->x;
