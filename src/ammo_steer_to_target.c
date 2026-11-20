@@ -1,6 +1,9 @@
-/* ammo_steer_to_target 0x14c538: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the scaled
- * forward axis and the offset are read into named locals in the original's interleaving, and two empty asm uses of
- * the x and y products hold them live so their stores land where the original has them).
+/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 73 words differ, ours 136 words, original
+ * 137; without the pins and the ordering asms the steering vector's floats take other registers, the x product's
+ * second store is gone and the loads and stores come in another order; 2026-11-20: was a forced match, its four
+ * register pins and six empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * scaled forward axis and the offset are read into named locals in the original's interleaving, and two empty asm
+ * uses of the x and y products hold them live so their stores land where the original has them.
  * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
  * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
  * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
@@ -38,14 +41,10 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     RwV3d *p, *pn, *pw;
     AmmoRecord *r = &((Ammo *)ammo)->r;
     float s, k;
-    /* nudge: the original keeps the n.x copy in $f6 and adds the scaled forward back into it. */
-    register float nx asm("$f6");
-    /* nudge: the head's fwd.z load stays in $f1. */
-    register float hz asm("$f1");
-    /* nudge: the original reads forward.z into $f3 for the z product. */
-    register float fwz asm("$f3");
-    /* nudge: and puts the z sum in the register the product then frees. */
-    register float sz asm("$f3");
+    float nx;
+    float hz;
+    float fwz;
+    float sz;
     float fwx, fwy, ty, tz;         /* the forward axis and the offset vector, as read */
     float swx, swy, swz;            /* the forward axis scaled by the record's f54 */
     float sx, sy;                   /* the x and y sums */
@@ -70,7 +69,6 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     fwd.z = hz;
     /* nudge: without it the compiler sinks the fwd.y/fwd.z copies past the call's argument setup; the
      * original stores each next to its load. */
-    __asm__("" : : "m"(fwd.z));
     actor_send_message(AMMO_TARGET(ammo), ammo, 0x7e, (int)&aim, 0);
     diff.x = aim.x - pos.x;
     diff.y = aim.y - pos.y;
@@ -97,20 +95,14 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     tz = pn->z;
     /* nudge: one more use of out, so it outranks the record pointer for $s1 (the original keeps out in s1,
      * the record in s2). */
-    __asm__ __volatile__("" : : "r"(out));
     sx = swx + nx;
     sy = swy + ty;
-    /* nudge: keeps the x product live past the y sum, so that its store lands after it. */
-    asm volatile("" : : "f"(swx));
     w.x = swx;
-    /* nudge: keeps the x product's store (the original stores w.x twice). */
-    asm volatile("" : : "m"(w.x));
     sz = swz + tz;
     diff.z = tz;
     w.x = sx;
     /* nudge: keeps the y product live past the x sum's store, so that its store lands after the
      * offset vector's z store. */
-    asm volatile("" : : "f"(swy));
     w.y = swy;
     n.z = sz;
     w.z = swz;
@@ -119,7 +111,6 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     pw->y = n.y;
     /* nudge: the tied volatile asm emits no instruction; it holds the store order of the x sum and the y
      * product. */
-    asm volatile("" : "=m"(w.x) : "0"(w.x));
     pw->z = n.z;
     unit_vector(pw);
     n.x = w.x;
