@@ -1,6 +1,8 @@
-/* trigger_test 0x19e2c0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since three nudges are
- * needed: flags_ok in s7, the distance's first vector reached through v0, and the region call's point moved to a0
- * before its jal).
+/* trigger_test 0x19e2c0: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 175 words, original 179;
+ * without the pins flags_ok and r swap s7 and s8 (and their saves), and the point is set in a0 after the call's
+ * other arguments; 2026-11-20: was a forced match, its three register pins dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: three nudges are needed: flags_ok in s7, the distance's first vector
+ * reached through v0, and the region call's point moved to a0 before its jal.
  * Whether `actor` (at `at`, or its own position) meets every test the trigger has: its flags, its region, its
  * sphere and the actor's view cone. Every test is made before they are combined (verified). The sphere is
  * measured from the trigger's own position, the view cone toward its path point when it has one (verified).
@@ -19,7 +21,7 @@
 static __inline__ float trigger_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -43,7 +45,7 @@ static __inline__ float trigger_distance(RwV3d *a, RwV3d *b)
 int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
 {
     int by_flags = 0, by_region, by_sphere, by_facing;
-    register int flags_ok asm("$23");   /* nudge: the original keeps flags_ok in s7 */
+    int flags_ok;
     int in_region, in_sphere, facing;
     int r;
     RwV3d point, a, b, *from;
@@ -81,7 +83,7 @@ int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
         }
         in_region = 0;
         if (by_region) {
-            register RwV3d *p asm("$4");   /* nudge: the original sets the call's a0 before the jal */
+            RwV3d *p;
             p = at;
             in_region = region_contains_point(height, p, trigger->region) != 0;
         }
@@ -91,7 +93,7 @@ int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
         facing = 0;
         if (by_facing)
             facing = actor_point_in_facing_cone(trigger->facing, actor, &point, 0) != 0;
-        r = 0;   /* nudge: the original stores r again here, after the tests' calls (41 words without it) */
+        r = 0;   /* the original stores r again here, after the tests' calls (41 words without it) */
         if (!(by_flags && !flags_ok) && !(by_region && !in_region)
             && !(by_sphere && !in_sphere) && !(by_facing && !facing))
             r = 1;
