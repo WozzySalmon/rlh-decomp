@@ -1,5 +1,8 @@
-/* automap_page_draw 0x16a858: byte for byte the original's (match_check.py: MATCH, 2026-11-17, three v0 pins and
- * an empty asm rebuild the pen address in the branch delay slot).
+/* automap_page_draw 0x16a858: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 81 words, original 81; the
+ * address of the text table is built in v1 where the original uses v0 (the forms through a base pointer, an index
+ * and a record pointer don't change it; the latter two are further off); 2026-11-20: was a forced match, its three
+ * register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: three v0 pins
+ * and an empty asm rebuild the pen address in the branch delay slot.
  * The automap page: its models and labels (all bright), dithering back on, the UI camera
  * ended, then the map itself (screen22_draw) (verified from the disassembly). */
 #include "ui_draw.h"
@@ -10,11 +13,6 @@ OWN(0x40fcc8, unsigned char text_colour_bright[4]);   /* the header's name; gp-r
 void automap_page_draw(MenuView *view)
 {
     int i;
-    /* nudge: the test's base, its loaded text pointer and the pen's base all use v0 one after another, as the
-     * original does; the asm below gives the pen's base its own pseudo so the address is rebuilt after the test. */
-    register MenuPageText *base asm("$2");
-    register char *first asm("$2");
-    register unsigned char *b2 asm("$2");
     unsigned char *pen;
 
     for (i = 0; menu_automap_models[i].model != 0; i++) {
@@ -22,13 +20,8 @@ void automap_page_draw(MenuView *view)
 
         ui_model_render(view, rec->clump, 1);
     }
-    base = menu_automap_texts;
-    first = base->text;
-    if (first != 0) {
-        /* nudge: the tied asm emits no instruction, but it keeps the pen's address separate from the test
-         * load's address. */
-        asm volatile("" : "=r"(b2) : "0"(&menu_automap_texts[0]));
-        pen = b2 + 8;
+    if (menu_automap_texts[0].text != 0) {
+        pen = (unsigned char *)&menu_automap_texts[0] + 8;
 
         do {
             text_set_clip(10, 10, 438, 630);
