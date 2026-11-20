@@ -50,7 +50,7 @@ void pool_build_free_list(Pool *pool);                         /* 0x1bab28 */
 int pool_free_storage(Pool *pool);                             /* 0x1bab80 */
 void actor_pool_set_name(const char *name);                    /* 0x1bad90 */
 void actor_pools_construct_once(void);                         /* 0x1bae00 */
-void actor_pool_create(int count);                             /* 0x1bae68 */
+int actor_pool_create(int count);                             /* 0x1bae68 */
 void body_pool_set_name(const char *name);                     /* 0x1baeb8 */
 
 #endif
