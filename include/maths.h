@@ -115,7 +115,7 @@ void matrix_turn_x(RwMatrix *out, RwMatrix *in, int angle);            /* 0x1b8a
 void matrix_turn_y(RwMatrix *out, RwMatrix *in, int angle);            /* 0x1b8ba0 */
 void matrix_translate(RwMatrix *out, RwMatrix *in, float x, float y, float z);   /* 0x1b91a0 */
 void vec3_transform_many(RwMatrix *m, float *out, float *in, unsigned int count);   /* 0x1b94e8: vectors 16 bytes apart */
-void vec3_reflect(RwV3d *out, RwV3d *v, RwV3d *n);                     /* 0x1b96e8 */
+RwV3d *vec3_reflect(RwV3d *out, RwV3d *v, RwV3d *n);                     /* 0x1b96e8 */
 /* The next axis of three after i, a table of ints {1, 2, 0} (inferred; read by matrix_to_quat). */
 extern int quat_next_axis[3] AT(0x35e730);
 
