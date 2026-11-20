@@ -1,5 +1,8 @@
-/* camera_update 0x1151e0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the copy tails,
- * state dispatch and normalisation store order reproduce the original's blocks).
+/* camera_update 0x1151e0: UNCHECKED (match_check.py: NO MATCH, 255 words differ, ours 345 words, original 355;
+ * without the pins the copy arms build the call's argument after the loads, and the first component leaves $f1
+ * (the pattern of actor_aim_at_target; 10 words shorter); 2026-11-20: was a forced match, its four register pins
+ * and five empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the copy tails, state
+ * dispatch and normalisation store order reproduce the original's blocks.
  * One update of a scene camera (kind 11). Tracks
  * whether both its activation flags are set, hands the current-camera slot
  * back when they drop, performs a queued camera swap, then by state: 0 idle
@@ -30,7 +33,7 @@ void camera_update(CameraActor *camera)
     SplineWalker walker;
     CameraWords *w = &camera->words;
     RwV3d *fwd, *p;
-    register RwV3d *pf asm("$4");  /* nudge: the copy arms build the call's a0 before the loads */
+    RwV3d *pf;
     SplineWalker *wp;
     Actor *actor;
     float dist1, dist2, len, inv, nx, nz;
@@ -68,7 +71,7 @@ void camera_update(CameraActor *camera)
             goto track;
         }
         if (w->follow_mode == 1) {
-            register float dx asm("$f1");  /* nudge: the original loads the first component into $f1 */
+            float dx;
 
             actor = actor_by_decl_index(w->stick_decl);
             if (actor->attach) {
@@ -81,7 +84,6 @@ void camera_update(CameraActor *camera)
             d.x = dx;
             d.y = fwd->y;
             d.z = fwd->z;
-            asm volatile("" ::: "memory");  /* nudge: reload the stored components below */
             d.y = 0.0f;
             q.x = -d.x;
             q.y = 0.0f;
@@ -135,18 +137,16 @@ void camera_update(CameraActor *camera)
             r.z = nz;
             r.x = nx;
             r.y = inv2;
-            asm volatile("" ::: "memory");  /* nudge: the normalised vector's stores come first */
             f.x = nx;
             f.y = inv2;
             f.z = nz;
             if (follow == three) {
                 float dx3;
-                register float dy3 asm("$f0");
+                float dy3;
                 float dz3;
 
                 dx3 = d.x;
                 pf = &f;
-                asm("" : "=r"(pf) : "0"(pf), "f"(dx3));  /* nudge: the argument copy follows the x load */
                 dy3 = d.y;
                 dz3 = d.z;
                 f.x = dx3;
@@ -180,11 +180,10 @@ use_d:
     {
         float dx2;
         float dy2;
-        register float dz2 asm("$f2");
+        float dz2;
 
         dx2 = d.x;
         pf = &f;
-        asm("" : "=r"(pf) : "0"(pf), "f"(dx2));  /* nudge: the argument copy follows the x load */
         dy2 = d.y;
         dz2 = d.z;
         f.x = dx2;
@@ -192,7 +191,6 @@ use_d:
         f.z = dz2;
         camera_set_stick_frame(pf);
     }
-    asm volatile("" ::: "memory");  /* nudge: keep the two copy tails apart */
     goto track;
     case 2:
         if (!both)
