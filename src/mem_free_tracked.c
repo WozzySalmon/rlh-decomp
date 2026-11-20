@@ -1,23 +1,23 @@
-/* mem_free_tracked 0x1bb888: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a memory barrier
- * after each free stops GCC 2.9's sibling call (j) and gives the original's jal with one shared epilogue).
- * Removes a pointer from the tracking table and frees it from the main heap (layer 6) or its layer; untracked
- * pointers are left alone. */
+/* mem_free_tracked 0x1bb888: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: each
+ * arm returns its free's result, which is why the original calls them (jal) and returns through one shared
+ * epilogue where a call whose result is dropped becomes a tail call (j); it was a forced match before, with an
+ * empty asm after each free).
+ * Removes a pointer from the tracking table and frees it from the main heap (layer 6) or its layer, and returns
+ * that free's result (inferred from the calls' form); untracked pointers are left alone, and then nothing is
+ * returned (verified: v0 is not set on that path). Its callers were built seeing it return nothing (save.h, which
+ * this file skips by MEM_FREE_TRACKED_DEFINITION). */
+#define MEM_FREE_TRACKED_DEFINITION
 #include "mem.h"
 
-/* The original's two frees are jal with one shared epilogue after them (verified: the words), so each is followed
- * by a memory barrier: without it GCC 2.9 turns a call a void function ends with into a sibling call (j X). */
-void mem_free_tracked(void *block)
+void *mem_free_tracked(void *block)
 {
     int layer;
 
     if (block) {
         layer = mem_tracking_remove((unsigned int)block);
-        if (layer == 6) {
-            mem_main_heap_free(block);
-            __asm__ __volatile__("" ::: "memory");
-        } else if (layer != 13) {
-            mem_layer_free(block);
-            __asm__ __volatile__("" ::: "memory");
-        }
+        if (layer == 6)
+            return mem_main_heap_free(block);
+        if (layer != 13)
+            return mem_layer_free(block);
     }
 }

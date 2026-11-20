@@ -62,6 +62,12 @@ void save_restore(char *name, int size, int mode);     /* 0x1ccfe8: loads the sa
 
 int stream_read_is_active(void);                  /* 0x1d93d0 */
 void persist_reset(void);                         /* 0x1cc768: (ends level_reset_actors' tail call; arguments none read, verified)  */
-void mem_free_tracked(void *block);               /* 0x1bb888 */
+#ifndef MEM_FREE_TRACKED_DEFINITION
+/* 0x1bb888. Its callers were built seeing no result (verified: strings_free_level and water_grid_free use v0
+ * for a temporary right after the call, as GCC does after a void call, and match only so); its own file returns
+ * the free's result (src/mem_free_tracked.c), so in the original the two saw different declarations (inferred).
+ * That file defines MEM_FREE_TRACKED_DEFINITION to skip this one. */
+void mem_free_tracked(void *block);
+#endif
 
 #endif
