@@ -1,5 +1,8 @@
-/* boss58_fire 0x10a338: byte for byte the original's (match_check.py: MATCH, 2026-11-17, remaining pins and the
- * load barrier match the original's register allocation and order).
+/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 83 words differ, ours 137 words, original 138;
+ * without them the registers and the order of the loads and stores differ from +0x18 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its twelve register pins, empty
+ * asm, volatile local and a volatile cast dropped by the owner's rule of 2026-11-19). The forced match's notes: remaining pins and
+ * the load barrier match the original's register allocation and order.
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -19,34 +22,32 @@ void boss58_fire(Creature *creature)
     RwV3d forward;
     RwV3d back;
     RwV3d aim;
-    volatile RwV3d dir __attribute__((aligned(16)));
+    RwV3d dir __attribute__((aligned(16)));
     RwV3d scaled_back;
     RwV3d *p;
     float fx, fz, fy;
     float bx, bz;
-    register float by asm("$f7");
-    register float s asm("$f2");
+    float by;
+    float s;
     float c;
     int n;
     float *sinp, *cosp;
-    register float px asm("$f3");
-    register float pz asm("$f6");
-    register float sx asm("$f4");
-    register float sz asm("$f5");
+    float px;
+    float pz;
+    float sx;
+    float sz;
     float py;
-    register float sy asm("$f2");
-    register float ax asm("$f8");
-    register float az asm("$f0");
+    float sy;
+    float ax;
+    float az;
     float dx, dy, dz;
     float mx, my;
-    register float mz asm("$f5");
-    register float ez asm("$f6");
+    float mz;
+    float ez;
 
     float ny;
     RwV3d *pv;
-    /* nudge: the original keeps the forward x word in $f1; without the pin the allocator gives it $f0, which
-       shifts the schedule of the whole first block (the pin is what makes it the original's) */
-    register float fwd_x asm("$f1");
+    float fwd_x;
     /* each arm loads forward.x itself: that is the original's `beql` with the else arm's load in its delay slot */
     if (creature->attach) {
         p = &((RwMatrix *)path_point_position(creature->attach))->at;
@@ -64,8 +65,6 @@ void boss58_fire(Creature *creature)
         float az, ax, ay;
         p = (RwV3d *)path_point_position(creature->attach);
         ax = p->x; ay = p->y; az = p->z;
-        /* nudge: the barrier keeps the three loads ahead of the three negations, as in the original */
-        asm volatile("" : : "f"(az), "f"(ax), "f"(ay));
         nz = -az; nx = -ax; ny = -ay;
         back.z = nz; back.x = nx;
     } else {
@@ -81,8 +80,7 @@ void boss58_fire(Creature *creature)
     c = cosp[n];
     s = sinp[n];
     fx = forward.x; fz = forward.z; bx = back.x; bz = back.z; fy = forward.y; by = back.y;
-    /* nudge: the original keeps this store between the products; volatile only orders it, the value is 0 */
-    *(volatile float *)&aim.y = 0.0f;
+    *(float *)&aim.y = 0.0f;
     px = c * fx;
     dir.x = px;
     pz = c * fz;

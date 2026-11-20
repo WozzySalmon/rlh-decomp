@@ -1,4 +1,4 @@
-/* bfg_charge 0x1060f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
+/* bfg_charge 0x1060f8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C).
  * The export's range also holds the next routine, bfg_beam_update (state 2, 0x106218), written below.
  * BFG state 1 (charging). Raises the charge (data +0x88) by 1/30 s over the charge fill time (beam_charge_time in
  * mode 0, else other_charge_time), at most to 1.0; while the overcharge (+0x8c) is above 0 and below 1.0 raises it by
@@ -64,12 +64,9 @@ void bfg_beam_update(Actor *actor)
         actor->anim->rate = d->charge + d->charge;
         bfg_glow(actor);
         if (d->charge <= 0.0f) {
-            register int state __asm__("$2");   /* nudge: the original builds the 1 in v0 */
-
             actor_send_message(d->beam, actor, 1, 0, 0);
-            state = 1;
             d->charge = 0.0f;
-            ACTOR_STATE(actor) = state;
+            ACTOR_STATE(actor) = 1;
         } else {
             bfg_bone_position(&pos, actor, 2);
             if (actor->attach)

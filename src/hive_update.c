@@ -1,4 +1,4 @@
-/* hive_update 0x12fb40: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+/* hive_update 0x12fb40: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C).
  * Hive update (verified: disassembly; roles inferred). Keeps the hive at the position of the declared actor in
  * data +0x44 (looked up once into +0x5c). While trigger +0x3c is set it counts a release timer (+0x54) down and,
  * when it runs out and fewer swarms than +0x2c were released (counted in +0x48, or +0x50 when +0x38 is zero),
@@ -47,17 +47,12 @@ void hive_update(Actor *actor)
     }
     if (trigger_get(*(int *)(d + 0x40))) {
         actor_send_message(controlled_actor, actor, MSG_IS_DOWN, (int)&reply, 0);
-        {
-            register int replied asm("$2");
-
-            replied = reply;
-            if (replied == 0) {
-                *(float *)(d + 0x58) -= FRAME_TIME;
-                if (*(float *)(d + 0x58) <= 0.0f && *(int *)(d + 0x4c) < *(int *)(d + 0x30)) {
-                    if (hive_send_attacker(actor, controlled_actor)) {
-                        (*(int *)(d + 0x4c))++;
-                        *(float *)(d + 0x58) = *(float *)(d + 0x34);
-                    }
+        if (reply == 0) {
+            *(float *)(d + 0x58) -= FRAME_TIME;
+            if (*(float *)(d + 0x58) <= 0.0f && *(int *)(d + 0x4c) < *(int *)(d + 0x30)) {
+                if (hive_send_attacker(actor, controlled_actor)) {
+                    (*(int *)(d + 0x4c))++;
+                    *(float *)(d + 0x58) = *(float *)(d + 0x34);
                 }
             }
         }

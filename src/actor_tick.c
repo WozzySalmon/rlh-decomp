@@ -1,6 +1,6 @@
-/* actor_tick 0x18e0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the tint branch
- * stores the new amount before clamping it, into a limit local and a result local, and the veto flag is pinned to
- * $v0).
+/* actor_tick 0x18e0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the tint branch
+ * stores the new amount before clamping it, into a limit local and a result local; in plain C: the veto flag's
+ * register pin is no longer needed with actor_send_message declared void, as the game has it).
  * One update of an actor: message 0x7b may veto it,
  * then the timers, the kind's hooks and update function, the animation,
  * the move, message 0x43 for characters, its attached children and the
@@ -9,8 +9,6 @@
 
 void actor_tick(Actor *actor)
 {
-    /* Pin (a declaration, not code): the original loads the veto flag in $v0;
-     * no source shape tried moved it off $v1 without the pin. */
     float v;
     float rate;
     float lim;
@@ -19,11 +17,9 @@ void actor_tick(Actor *actor)
     Actor *child;
     void (*update)(Actor *);
     unsigned int flags;
-    register int veto asm("$2");
 
     actor_send_message(actor, actor, MSG_TICK_VETO, (int)&vetoed, 0);
-    veto = vetoed;
-    if (veto)
+    if (vetoed)
         return;
     actor->flags &= ~ACTOR_MOVED;
     actor_tick_timers(actor);

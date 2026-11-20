@@ -1,5 +1,6 @@
-/* player_try_fire 0x137be8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since batch r723:
- * MATCH with player_fire_button_state taking the Player it is passed).
+/* player_try_fire 0x137be8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since batch r723:
+ * MATCH with player_fire_button_state taking the Player it is passed; in plain C: the armed-flag load's $2 pin is
+ * not needed with actor_send_message declared void).
  * The upper-body fire step of a held button
  * (alt_fire for the alternate). Asks the weapon for its rounds (message 0x13),
  * refuses with a message box when the weapon type is disabled, then checks the
@@ -34,15 +35,13 @@ int player_try_fire(Player *p, int alt_fire)
     int *wd = (int *)ACTOR_DATA(weapon);        /* the weapon's data block */
     int ammo = 0, ok, cost, enabled, clip, ready, idx;
     unsigned int mode_flags;
-    register unsigned int m asm("$2");     /* nudge: the original's armed-flag load sits in $2 (batch r723) */
 
     if (!alt_fire)
         cost = W_FIELD(cost);
     else
         cost = W_FIELD(alt_cost);
     actor_send_message(&weapon->actor, &p->actor, MSG_AMMO, (int)&ammo, 0);
-    m = W_FIELD(mode_flags);
-    if (!(m & 0x10))
+    if (!(W_FIELD(mode_flags) & 0x10))
         alt_fire = 0;
     idx = P_FIELD(int, weapon_type) - WEAPON_FIRST_TYPE;
     if (alt_fire)

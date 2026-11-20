@@ -1,7 +1,10 @@
-/* player_aim_input 0x13e2a8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since r1003's
+/* player_aim_input 0x13e2a8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 234 words, original 234; a
+ * zero store through s1 (+80) is scheduled after the next call's argument copy where the original has it before;
+ * 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: r1003's
  * two-word gap: pin the turn call's first argument to $4 before the state store, anchor the state constant below
  * the dodge-timer store with an empty asm reading it, and hold the state store behind that argument with a second
- * empty asm).
+ * empty asm.
  * The player's aiming state each update: keeps or drops the lock target, moves toward
  * it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the
  * upper-body machine. */
@@ -24,7 +27,7 @@ void player_aim_input(Player *p, int flags)
     Actor *keep, *target, *last;
     char *data = ACTOR_DATA(&p->actor);
     int mode;
-    register int alt asm("$2");   /* nudge: the original compares the alternate-fire flag from $2 */
+    int alt;
     float speed;
     float now;
     int msg[2];
@@ -99,15 +102,13 @@ void player_aim_input(Player *p, int flags)
         }
     } else {
         int idle;
-        register Player *self asm("$4");  /* nudge: build the turn call's first argument before the state store */
+        Player *self;
         player_dodge_timer = 0;
         /* barrier: keep the state constant below the dodge-timer store */
-        asm volatile("" : : "m"(player_dodge_timer));
         idle = PLAYER_IDLE;
         p->actor.speed = 0;
         self = p;
         /* barrier: hold the state store until the turn call's first argument is built */
-        asm volatile("" : "=m"(p->state) : "0"(p->state));
         p->state = idle;
         player_aim_flag_730 = 0;
         player_aim_flag_774 = 0;

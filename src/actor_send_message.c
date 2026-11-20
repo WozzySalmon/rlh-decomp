@@ -8,15 +8,13 @@
  * flags, view cone). Roles of the message numbers are inferred, the logic
  * verified. The game's own file defines it with no return value: the early
  * exits set no v0 and the switch's cases leave v0 to whatever they computed
- * (the original's epilogue never writes it), while other files use its
- * result, so include/actor.h keeps the int form and this file's copy of the
- * prototype is renamed out of the way. */
-#define actor_send_message actor_send_message_int_proto
+ * (the original's epilogue never writes it); no caller uses a result
+ * (2026-11-20: include/actor.h declares it void too, which gives its callers
+ * the original's registers after the call). */
 #include "actor_update.h"
 #include "system.h"
 #include "timer.h"
 #include "cone.h"
-#undef actor_send_message
 
 /* The messages are named in include/actor.h. */
 #define CENTRE_JOINT       0x447

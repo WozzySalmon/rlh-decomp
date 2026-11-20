@@ -1,4 +1,4 @@
-/* boss_message_hook 0x10f178: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+/* boss_message_hook 0x10f178: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C).
  * Message hook shared by the BFG boss (stage unused); Creature.boss_phase is
  * reached through the data block at +0x168 (+0xf0). Message 10 (a hit):
  * nothing in phase 24 (returns 1); with no shield actor (boss_shield) 0;
@@ -32,13 +32,8 @@ int boss_message_hook(Creature *creature, int stage, Actor *sender, int message,
             return 0;
         answer = 0;
         actor_send_message(boss_shield, (Actor *)creature, MSG_QUERY_STATE, (int)&answer, 0);
-        {
-            register int replied asm("$2");
-
-            replied = answer;
-            if (replied)
-                return 0;
-        }
+        if (answer)
+            return 0;
         actor_send_message(boss_shield, sender, MSG_HIT, (int)data, reply);
         break;
     case MSG_QUERY_STATE:

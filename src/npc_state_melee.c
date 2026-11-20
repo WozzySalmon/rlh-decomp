@@ -1,7 +1,7 @@
-/* npc_state_melee 0x135008: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the VU0 distance is
+/* npc_state_melee 0x135008: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the VU0 distance is
  * written out in the loop with its two operand addresses set before the loop (s1, s5), the query and
- * the position copies declared so the frame order comes out, best and best_distance assigned after the query call,
- * and the first hit value pinned to v0).
+ * the position copies declared so the frame order comes out, best and best_distance assigned after the query call;
+ * in plain C: the first hit value's v0 pin is not needed with actor_send_message declared void).
  * Melee state. On the clip's event frame it finds, among the characters (query filter 4) within 4 units and
  * a 60 degree cone in front whose height span overlaps its own, the nearest, and sends it two hit messages
  * 10 ({0x46, 0, 0} then {1, 12, 0}); otherwise it ends to NPC_STATE_IDLE when the clip is done, or turns
@@ -71,12 +71,10 @@ void npc_state_melee(Actor *actor)
         }
         if (best) {
             int hit[3];
-            register int first asm("$2");   /* nudge: the original's first hit value lands in v0 */
 
             hit[0] = 0x46; hit[1] = hit[2] = 0;
             actor_send_message(best, actor, MSG_HIT, (int)hit, 0);
-            first = 1;
-            hit[0] = first;
+            hit[0] = 1;
             hit[1] = 12;
             hit[2] = 0;
             actor_send_message(best, actor, MSG_HIT, (int)hit, 0);

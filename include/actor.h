@@ -282,6 +282,13 @@ void actor_step_toward_point(Actor *actor, RwV3d *point, float speed);   /* 0x19
 #define MSG_PLAYER_CONTACT  0x85   /* a body contact with the player: *data = 1 when the contact may push him (player_message; verified) */
 #define MSG_IN_VIEW         0x91   /* data = a cone angle; *reply = the sender is in the actor's view cone (actor_send_message; verified) */
 
-int actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);   /* 0x18fc40 */
+/* 0x18fc40: returns nothing (verified: no path sets v0, and no caller reads it). One file was built seeing an int
+ * result: src/creature_update.c defines ACTOR_SEND_MESSAGE_SEEN_INT (see there). */
+#ifdef ACTOR_SEND_MESSAGE_SEEN_INT
+#define ACTOR_SEND_MESSAGE_RESULT int
+#else
+#define ACTOR_SEND_MESSAGE_RESULT void
+#endif
+ACTOR_SEND_MESSAGE_RESULT actor_send_message(Actor *target, Actor *sender, int message, int data, void *reply);
 
 #endif

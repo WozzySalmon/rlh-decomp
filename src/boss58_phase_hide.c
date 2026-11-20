@@ -1,6 +1,10 @@
-/* boss58_phase_hide 0x109b60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the case-3 rows go
- * through file-local inline copy helpers, and the tied memory output on dir.x with a $17 clobber places the unit
- * base and the dir reload in the original slots).
+/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 261 words differ, ours 500 words, original 501;
+ * the float temporaries of the direction, turn and distance blocks sit in other registers and some local vector
+ * values are kept in registers where the original reloads them from the stack; 2026-11-20: was a forced match, its
+ * twelve register pins, four empty asms and eight volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes:
+ * the case-3 rows go through file-local inline copy helpers, and the tied memory output on dir.x with a $17
+ * clobber places the unit base and the dir reload in the original slots.
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
  * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
@@ -66,7 +70,7 @@ OWN(0x40f594, float boss58_point_y);
 int boss58_phase_hide(Creature *creature)
 {
     RwV3d c_pos __attribute__((aligned(16)));
-    register float fx asm("$f1");  /* nudge: the original copies the forward axis through f1 */
+    float fx;
     RwV3d player_pos;
     RwV3d dir;
     RwV3d forward;
@@ -123,10 +127,9 @@ int boss58_phase_hide(Creature *creature)
     }
     forward.x = fx;
     {
-        register float q0, q1 asm("$f1");  /* q1 stays in f1, as in the original */
+        float q0, q1;
         q0 = p->y; forward.y = q0;
         q1 = p->z; forward.z = q1;
-        asm volatile("" : "=m"(dir.x) : "0"(dir.x), "f"(q1) : "$17");  /* nudge: hold the dir.x load after the p.z store and the unit base after it */
         u = &unit;                      /* the pointer form here: the original's unit copy reads back through it */
         q0 = dir.x; u->x = q0;
         q1 = dir.y; u->y = q1;
@@ -181,21 +184,20 @@ int boss58_phase_hide(Creature *creature)
         {
             float f15;
             float tx, ty, tz;
-            register float dx asm("$f4"), dy asm("$f5"), dz asm("$f0");  /* nudge: the original's direction registers */
+            float dx, dy, dz;
             tp = &turn;
             f15 = 15.0f;
             tx = forward.x * f15; ty = forward.y * f15; tz = forward.z * f15;
             dx = dir.x; dy = dir.y; dz = dir.z;
-            *(volatile float *)&turn.x = tx; *(volatile float *)&turn.y = ty; *(volatile float *)&turn.z = tz;
+            *(float *)&turn.x = tx; *(float *)&turn.y = ty; *(float *)&turn.z = tz;
             dx = tx + dx; dy = ty + dy; dz = tz + dz;
             unit.x = dx; unit.y = dy; unit.z = dz;
             turn.x = unit.x;
-            asm("" : "=m"(turn.x) : "0"(turn.x));  /* nudge: raise the sum-x store above the product-z store */
-            tp->y = dy; tp->z = *(volatile float *)&unit.z;
+            tp->y = dy; tp->z = *(float *)&unit.z;
         }
         boss_vu0_normalize_in_place(&turn);
         {
-            register float q0 asm("$f1"), q1;
+            float q0, q1;
             q0 = turn.x; unit.x = q0;
             q1 = tp->y; unit.y = q1;
             q0 = tp->z; unit.z = q0;
@@ -241,9 +243,9 @@ int boss58_phase_hide(Creature *creature)
     }
     if (value > 1e-6) {
         {
-            register float cx, cz, px asm("$f1");
-            register float cy asm("$f5"), py asm("$f2"), pz asm("$f3");
-            register float r0 asm("$f1"), r1;
+            float cx, cz, px;
+            float cy, py, pz;
+            float r0, r1;
             rbase = &m.right;
             ubase = &m.up;
             cx = c_pos.x; cz = c_pos.z; px = player_pos.x;
@@ -252,19 +254,16 @@ int boss58_phase_hide(Creature *creature)
             turn.x = px; turn.y = py; turn.z = pz;
             unit.x = cx; unit.y = cy;
             rbase->x = cx; rbase->y = cy;
-            /* nudge: the original reloads these four values from the local vectors */
-            rbase->z = *(volatile float *)&unit.z;
-            asm volatile("" ::: "memory");
-            r0 = *(volatile float *)&turn.x; ((RwMatrix *)rbase)->up.x = r0;
-            r1 = *(volatile float *)&turn.y; ((RwMatrix *)rbase)->up.y = r1;
-            r0 = *(volatile float *)&turn.z; ((RwMatrix *)rbase)->up.z = r0;
+            rbase->z = *(float *)&unit.z;
+            r0 = *(float *)&turn.x; ((RwMatrix *)rbase)->up.x = r0;
+            r1 = *(float *)&turn.y; ((RwMatrix *)rbase)->up.y = r1;
+            r0 = *(float *)&turn.z; ((RwMatrix *)rbase)->up.z = r0;
         }
         {
-            register float dist asm("$f2");  /* nudge: the original compares the distance in f2 */
+            float dist;
             dist = hide_vu0_distance(rbase, ubase);
             if (dist < 2.5f) {
             actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
-            asm volatile("" ::: "$3");  /* nudge: keep v1 busy so the reply reload lands in v0 */
             if (reply2 == 0) {
                 ((int *)&unit)[0] = 3;
                 ((int *)&unit)[1] = 12;

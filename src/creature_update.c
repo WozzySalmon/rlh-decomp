@@ -5,6 +5,11 @@
  * script, ending by setting the next state. Every case returns; the ones
  * that finish a walk set CREATURE_STATE_IDLE. Labels: verified from the
  * disassembly unless marked. */
+/* Built seeing actor_send_message with an int result, as include/actor.h had it until 2026-11-20 (inferred:
+ * with the void declaration this file's compiled C leaves another value in v0 at a later call, and the replays
+ * differ at update 131 of playthrough-20261107-044514/u0124343-C2D78a, a creature's actions_count). With this
+ * defined, actor.h declares it with an int result. */
+#define ACTOR_SEND_MESSAGE_SEEN_INT
 #include "script.h"
 #include "actor_kind.h"
 #include "sound.h"
