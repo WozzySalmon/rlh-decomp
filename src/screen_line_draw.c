@@ -1,6 +1,8 @@
-/* screen_line_draw 0x1d0b88: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the colour pointer
- * pinned to s0 (the allocator ranks the second vertex's pointer above it), and the original's two do/while(0)
- * blocks, which 8-align the labels after them).
+/* screen_line_draw 0x1d0b88: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 127 words, original 127;
+ * the colour pointer is kept in s1 where the original has s0, and with it the instructions around the choice of
+ * the colour shift by one; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the colour pointer pinned to s0 (the allocator ranks the second vertex's
+ * pointer above it), and the original's two do/while(0) blocks, which 8-align the labels after them.
  * Draws one screen-space line between (x0, y0) and (x1, y1) with the caller's 4-byte
  * colour, or the default line colour from 0x410668 when the caller passes none. Its two immediate-mode vertices take
  * the near screen depth and 1/near of game_view as reciprocal depth, and the colour's four bytes become 0..255
@@ -13,8 +15,7 @@
 void screen_line_draw(int x0, int y0, int x1, int y1, const unsigned char *colour)
 {
     RwRGBA default_colour;
-    register const unsigned char *c asm("$16");   /* nudge: the original keeps the colour pointer in s0 and the
-                                                   * second vertex's pointer in s1 (the allocator ranks w above c) */
+    const unsigned char *c;   /* the colour pointer: the original keeps it in s0 and the second vertex's pointer in s1 */
     RwIm2DVertex *v;
     RwIm2DVertex *w;
     float rhw;
