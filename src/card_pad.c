@@ -1,6 +1,10 @@
-/* card_pad 0x1af8e0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the FAILURE string's high
- * half is built in the write-loop preheader in a $16-pinned int and kept live by two tied empty asms at the printf
- * sites, and the done >= chunks write path goes through finish before tail).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 42 words differ, ours 197 words, original 197; the
+ * address's high half and two values sit in other saved registers (s6, s7 and s8 rotated) from the original's, and
+ * in the last loop the original keeps a high half in s0 and the -1 in s6 where ours puts the -1 in s0; 2026-11-20:
+ * was a forced match, its register pin and three empty asms dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: the FAILURE string's high half is built in the write-loop preheader in a
+ * $16-pinned int and kept live by two tied empty asms at the printf sites, and the done >= chunks write path goes
+ * through finish before tail.
  * The string's %hi is now built in the write-loop preheader by `hi` pinned to $16, and two tied empty asms keep
  * it live so each printf adds the low half to s0 (verified from the original's words and the compiled words).
  * On the write path where done >= chunks, control goes through `finish` before `tail`: the original's branch at
@@ -27,7 +31,7 @@ int card_pad(CardObject *card, char *name, int port)
     int used, chunks, rest, done, result, handle, tries, status;
     int full, minus_one, ok;
 
-    register int hi asm("$16"); /* nudge: hold the literal %hi in s0 */
+    int hi;
     used = card_save_dir_used_clusters(card, name, 0);
     {
         CardFreeEntry *e = &card->vtable->free_clusters;
@@ -42,7 +46,6 @@ int card_pad(CardObject *card, char *name, int port)
         card_close_handle_retry(card);
         if (result < 0)
             return result;
-        asm volatile("");  /* nudge: keep the return value in the branch's delay slot */
     }
     used = card_save_dir_used_clusters(card, name, 0);
     {
@@ -103,7 +106,6 @@ check:
     if (result == minus_one) {
         if (chunks - done < 6)
             goto ok_check;
-        asm("" : "=r"(hi) : "0"(hi)); /* nudge: keep %hi live */
         printf("****MEMCARD FAILURE****PADDING FILE****\n");
         goto finish;
     }
@@ -118,7 +120,6 @@ write_chunk:
         continue;
     if (chunks - done < 6)
         goto ok_short;
-    asm("" : "=r"(hi) : "0"(hi)); /* nudge: keep %hi live */
         printf("****MEMCARD FAILURE****PADDING FILE****\n");
     result = -1;
     break;
