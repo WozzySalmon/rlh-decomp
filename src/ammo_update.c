@@ -4,7 +4,10 @@
  * straight or ballistically, drives its beam, counts its life down, steers
  * the scope camera, and when the life is spent (or flag 0x40000000)
  * detonates, deletes it and plays its impact sound (verified from the
- * disassembly; roles of the tests inferred). */
+ * disassembly; roles of the tests inferred).
+ * 2026-11-20: its register pin (the matrix in s0) dropped by the owner's rule of 2026-11-19; match_check.py: NO
+ * MATCH, 445 words differ (446 with it); swap_check.py SAME without it.
+ */
 #include "ammo.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -47,7 +50,7 @@ void ammo_update(Actor *a)
     RwV3d *p;
     float f20;
     int s3, s4;
-    register RwMatrix *M __asm__("$16");   /* s0: the original sets it only on some paths and ammo_detonate saves it */
+    RwMatrix *M;   /* s0: the original sets it only on some paths and ammo_detonate saves it */
 
     if (a->flags & 2)
         weapon_projectile_first_update(a);
