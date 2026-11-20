@@ -1,6 +1,8 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 151 words differ, ours 631 words,
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 360 words differ, ours 623 words,
  * original 631; packet-constant pins, a cached atomic pointer read after the memset, &ortho after the LTM calls;
- * the table arms still reload dma_cursor where the original forwards a0, so the mode pair and the tails shift).
+ * the table arms still reload dma_cursor where the original forwards a0, so the mode pair and the tails shift;
+ * 2026-11-20: its 33 register pins and fifteen empty asms dropped by the owner's rule of 2026-11-19 (151 words off
+ * with them)).
  * What r1833 changed, each free-built
  * and measured: (1) MAKE128 now lists the low half first, `pcpyld %0, %2, %1`, as bolt_node_write_draw_params
  * does, so a packed word coalesces with its low half (the tails' `pcpyld v0,v1,v0`) as the original's does; the
@@ -88,20 +90,20 @@ int fx_pipeline_node_render(void *instance_arg)
     RwMatrix *camera_ltm;
     RwMatrix *atomic_ltm;
     int i;
-    register unsigned int mode asm("$6");   /* nudge: the original keeps the draw mode in a2 from the colour quad on */
-    register BoltQuad *src asm("$3");   /* nudge: the original's table push source is in v1 */
+    unsigned int mode;
+    BoltQuad *src;
     unsigned char flags;
     char *shared;
     int ref;
     FxBufferOwner *owner;
     int *buffer;
     unsigned int *gs_word;
-    register unsigned int alpha asm("$3");   /* nudge: the alpha flag lands in v1, as the original has it */
+    unsigned int alpha;
     unsigned char c0;
-    register unsigned char c1 asm("$3"), c2 asm("$6"), c3 asm("$5");   /* nudge: the colour quad's byte reads */
+    unsigned char c1, c2, c3;
     RwMatrix *pm;
     RpAtomic *atomic_head;
-    register RwMatrix *po asm("$18");
+    RwMatrix *po;
 
     skin = *(void **)((char *)geometry + rp_skin_geometry_offset);
     if (instance->mesh_record == (char *)instance->mesh + (instance->mesh->record_offset + 16)) {
@@ -109,18 +111,15 @@ int fx_pipeline_node_render(void *instance_arg)
         extra = bones * 4 + 1;
     }
     quads = extra + 20;
-    asm("" : "=&r"(quads) : "0"(quads));   /* nudge: keep quads' addiu first */
     rwsky_dma_open_packet(0x88000501, -(extra + 23));
     if (quads != 0)
         PUSH_PAIR_HI((unsigned int)(quads | 0x10000000), 0);
     pm = &m;
     memset(pm, 0, 64);
     atomic_head = instance->atomic;
-    asm volatile("" ::: "$16");   /* nudge: allocation around the plugin-data call */
     data = fx_material_plugin_data(atomic_head);
     head.w[0] = 0;
     head.w[1] = 0;
-    asm volatile("" ::: "memory");   /* nudge: keep the two zero stores ahead of the constant stores */
     head.w[2] = 0x01000101;
     head.w[3] = 0x6c0403cc;
     PUSH_QUAD(&head.q);
@@ -151,7 +150,7 @@ int fx_pipeline_node_render(void *instance_arg)
         bone = rw_skin_compute_bone_matrices(atomic, skin);
         PUSH_PAIR(0, ((u64)(unsigned int)((((bones << 2) & 0xff) << 16) | 0x6c0002cc) << 32) | 0x01000404);
         for (i = 0; i < bones; i++, bone += 16) {
-            register u128 q0 asm("$2") = *(u128 *)(bone + 0);   /* nudge: the bone loop's first lq lands in v0 */
+            u128 q0 = *(u128 *)(bone + 0);
             u128 q1 = *(u128 *)(bone + 4);
             u128 q2 = *(u128 *)(bone + 8);
             u128 q3 = *(u128 *)(bone + 12);
@@ -161,10 +160,9 @@ int fx_pipeline_node_render(void *instance_arg)
             PUSH_QVAL(q3);
         }
     }
-    { register u64 hi asm("$3"); hi = 0x6c0103fa01000404ULL; PUSH_HI(hi); }
+    { u64 hi; hi = 0x6c0103fa01000404ULL; PUSH_HI(hi); }
     /* nudge: one no-op asm shifts the pseudo numbers so the bone loop's draw_state_a and draw_regs_a
      * loads land in the original's t3 and t2. Five more were dropped: they changed no word. */
-    asm volatile("");
     alpha = ((unsigned char *)instance)[0x47] != 0xff;
     draw_alpha_flag = alpha;
     if (alpha | draw_state_a)
@@ -172,7 +170,7 @@ int fx_pipeline_node_render(void *instance_arg)
     else
         draw_state_bits &= ~0x40ULL;
     gs_word = &draw_gs_quad[1];
-    { register unsigned int mask asm("$2") = 0xfc007fff;   /* nudge: the gs mask is built in v0 */
+    { unsigned int mask = 0xfc007fff;
       *gs_word &= mask; }
     *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
     PUSH_QUAD(gs_word - 1);
@@ -181,25 +179,21 @@ int fx_pipeline_node_render(void *instance_arg)
         /* nudge: the original's colour quad is one mfc1 / pexew / ppacw word, its values in $f0-$f3, its two
          * factors in $f6/$f7 and its two products in $f5/$f4 (verified against the original's +0x4f8) : without
          * the pins this compiler puts every product in the register of the value it multiplies. */
-        register float k asm("$f7"), ka asm("$f6");
-        register float va asm("$f3"), vb asm("$f2"), vc asm("$f1"), vd asm("$f0");
-        register float p5 asm("$f5"), p4 asm("$f4");
+        float k, ka;
+        float va, vb, vc, vd;
+        float p5, p4;
         u128 word;
         unsigned int pair;
         k = 0.0039215689f;
         c0 = ((unsigned char *)instance)[0x44];
-        asm volatile("");   /* nudge: the original reads byte 0x44 before the second factor */
         ka = 0.0019700117f;
-        asm volatile("");   /* nudge */
         c1 = ((unsigned char *)instance)[0x46];
         c2 = ((unsigned char *)instance)[0x45];
         c3 = ((unsigned char *)instance)[0x47];
         va = c0;
-        __asm__ volatile("" : : "f"(va));   /* nudge: the original reads the four bytes 0x44, 0x46, 0x45, 0x47 */
         vc = c1;
         vb = c2;
         vd = c3;
-        __asm__ volatile("" : : "f"(va), "f"(vc), "f"(vb), "f"(vd));
         p5 = vd * ka;
         p4 = vb * k;
         PACK_PAIR1(word, pair, p5, p4);
@@ -214,16 +208,15 @@ int fx_pipeline_node_render(void *instance_arg)
          * products $f5 and $f6 (verified against the original's +0x584). The vector pointer is a fresh local: the
          * original loads it into a caller-saved register (verified: lw v0,60(s5)), not into the plugin data's s3. */
         float *vec = *(float **)((char *)instance + 0x3c);
-        register float kf asm("$f4") = 255.00002f;
-        register float vx asm("$f2"), vy asm("$f1"), vz asm("$f3"), vd asm("$f0");
-        register float p5 asm("$f5"), p6 asm("$f6");
+        float kf = 255.00002f;
+        float vx, vy, vz, vd;
+        float p5, p6;
         u128 word;
-        register unsigned int pair asm("$3");
+        unsigned int pair;
         vx = vec[0];
         vy = vec[1];
         vz = vec[2];
         vd = instance->scale;
-        __asm__ volatile("" : : "f"(vz), "f"(vx), "f"(vy), "f"(vd));   /* nudge: and all four before its first mul.s */
         p5 = vy * kf;
         PACK_PAIR1(word, pair, vd, p5);
         p5 = vx * kf;    /* written in this order: the original's mul.s comes out z then x */
@@ -231,17 +224,14 @@ int fx_pipeline_node_render(void *instance_arg)
         PACK_PAIR2(word, pair, p6, p5);
         *((u128 *)dma_cursor)++ = word;
     }
-    asm volatile("" ::: "$2");   /* nudge: move the mode byte mask */
-    { register unsigned char df asm("$2");   /* nudge: byte in v0, mask into a2 */
+    { unsigned char df;
       df = instance->draw_flags; mode = df & 7; }
-    /* nudge: the mode tag's high half lands in v1, as the original has it. */
-    { register u64 h asm("$3") = 0x6c0303fd01000404ULL; u64 l = 0; u128 w; __asm__ volatile("pcpyld %0, %1, %2" : "=&r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
+    { u64 h = 0x6c0303fd01000404ULL; u64 l = 0; u128 w; __asm__ volatile("pcpyld %0, %1, %2" : "=&r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
         PUSH_QUAD(&bolt_draw_tables[2]);
         src = &bolt_draw_tables[3];
-        asm volatile("" : "=r"(src) : "0"(src));   /* nudge: keep the table arms separate */
     } else {
         PUSH_QUAD(&bolt_draw_tables[0]);
         src = &bolt_draw_tables[1];
@@ -253,7 +243,7 @@ int fx_pipeline_node_render(void *instance_arg)
     {
         /* nudge: a local cursor for the mode push, pinned to a0: the original reloads dma_cursor here and keeps
          * that base (a0, already +16) for the three tails, whose stores then sit at offsets 0, 16, 32, 48, 64. */
-        register u128 *mc asm("$4");
+        u128 *mc;
         unsigned int _lo = mode;
         u64 _hi = ((u64)draw_word_b << 32) | draw_word_a;
         u128 _w;
@@ -264,16 +254,13 @@ int fx_pipeline_node_render(void *instance_arg)
         dma_cursor = (unsigned long long *)mc;
     }
     if (*(int *)((char *)instance + 0x40) != 0) {
-        /* nudge: the tail's first packed word lands in v0, as the original has it. */
-        { u64 h = 0x5000000400000000ULL; u64 l = 0; register u128 w asm("$2"); __asm__ volatile("pcpyld %0, %1, %2" : "=r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
+        { u64 h = 0x5000000400000000ULL; u64 l = 0; register u128 w; __asm__ volatile("pcpyld %0, %1, %2" : "=r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
         PUSH_PAIR(0x1000000000008003ULL, 14);
         PUSH_PAIR(draw_regs_a, 71);
         PUSH_PAIR(draw_regs_c, 20);
         PUSH_PAIR(draw_regs_b, 8);
     } else if ((int)(draw_regs_a & 1)) {
         u128 z = 0;
-        asm("" : "=r"(z) : "0"(z));   /* nudge: one register for the arm's two zero quads, as the original's one por */
-        asm volatile("" : : "r"(draw_regs_a));   /* nudge: one extra reference raises draw_regs_a's global-alloc priority, so it takes t2 as the original's */
         *((u128 *)dma_cursor)++ = z;
         *((u128 *)dma_cursor)++ = z;
         draw_regs_a &= ~1ULL;
@@ -298,17 +285,15 @@ int fx_pipeline_node_render(void *instance_arg)
     }
     owner = **(FxBufferOwner ***)((char *)instance + 0x30);
     buffer = &owner->uses;
-    { register u64 lo asm("$4"), hi asm("$3");
+    { u64 lo, hi;
       lo = ((u64)owner->address << 32) | 0x50000000;
       hi = ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000;
       PUSH_PAIR(lo, hi); }
-    { register u64 hi asm("$4"); hi = 0xf0000000; PUSH_PAIR(hi, 0); }
+    { u64 hi; hi = 0xf0000000; PUSH_PAIR(hi, 0); }
     rwsky_dma_open_packet(1, 0);
     DIntr();
-    asm volatile("" ::: "$2");   /* nudge: counter register */
     owner->uses++;
     EIntr();
-    asm volatile("" ::: "$2");   /* nudge: the counter stays in v1, as the original has it */
     if (++buffer[1] == 1)
         rwsky_dma_register_buffer(buffer);
     return 1;
