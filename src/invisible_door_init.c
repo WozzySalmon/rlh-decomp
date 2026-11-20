@@ -1,4 +1,5 @@
-/* invisible_door_init 0x12d9c0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the field_110
+/* invisible_door_init 0x12d9c0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C, no
+ * register pins; the field_110
  * store is written as a pointer store (the original's alias set: as an int store it heads the body stores' chain
  * and is scheduled above the centre stores) and the centre stores are written 0, 0.1, 0).
  * Invisible door init (verified: disassembly; roles inferred). Sets the output trigger (data +0x1c) to whether
@@ -18,10 +19,10 @@ void invisible_door_init(Actor *actor)
     InvisibleDoorData *d = INVISIBLE_DOOR_DATA(actor);
     Body *body;
     float *size, *centre;
-    register ActorKindRecord *record __asm__("$4");   /* a0: the kind record, and the kind after it, in the original's registers (verified) */
+    ActorKindRecord *record;
     float px, pz;
     int kind;
-    register int field40 __asm__("$5");   /* a1: the record's field_40, in the original's register (verified) */
+    int field40;
     unsigned int flags;
     unsigned int bits;
 
