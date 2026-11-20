@@ -1,7 +1,9 @@
-/* atomic_apply_world_lights 0x1521a0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since
+/* atomic_apply_world_lights 0x1521a0: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 54 words,
+ * original 54; the light flags and the 3 swap v0 and v1, and two floats sit one register off; 2026-11-20: was a
+ * forced match, its three register pins dropped by the owner's rule of 2026-11-19). The forced match's notes:
  * pinning the flags mask to $3 gives the original's lw v1/li v0,3/andi v1,v1,3/bne v1,v0, summing in $f1 with the
  * scale and 1/scale in $f12 gives the rest, keeping the sqrt.s volatile holds the 0.0 test below it in $f0, and a
- * do/while (0) around the compute arm 8-aligns the apply label (the original's nop before it)).
+ * do/while (0) around the compute arm 8-aligns the apply label (the original's nop before it).
  * Unless lighting is turned off, finds the atomic's world scale (the length of
  * its inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere. */
 #include "model_instance.h"
@@ -14,9 +16,9 @@ void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
     RwMatrix *ltm;
     RpGeometry *geometry;
     MeshHeader *mesh;
-    register float sum asm("$f1");      /* nudge: the original sums in $f1 */
-    register float scale asm("$f12");   /* nudge: the original's world scale and 1/scale are in $f12 */
-    register int flags asm("$3");       /* nudge: the original masks and tests the flags in $v1 against 3 in $v0 */
+    float sum;
+    float scale;
+    int flags;
     float inverse_scale;
 
     if (atomic_lights_off)
