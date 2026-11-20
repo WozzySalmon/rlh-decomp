@@ -1,6 +1,9 @@
-/* scriptent_use_message 0x102460: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the 0x12 arm as
- * a positive if with braces (not a negative early return), which keeps it a block of its own and drops a0 from
- * reorg's live set at the shared return 1, so the cone branch's slot takes a0 = actor as the original does).
+/* scriptent_use_message 0x102460: UNCHECKED (match_check.py: NO MATCH, 135 words differ, ours 182 words, original
+ * 185; the first actor's position pointer is read through other registers where the original copies it to a0
+ * first, and the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a
+ * forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the 0x12
+ * arm as a positive if with braces (not a negative early return), which keeps it a block of its own and drops a0
+ * from reorg's live set at the shared return 1, so the cone branch's slot takes a0 = actor as the original does.
  * The "use" entity's message handler.
  * 0x2c (the player uses it): when armed (state 1) and needing a use, with
  * the right user type, its two flags set and its blocking flag clear, and
@@ -17,7 +20,7 @@
 static __inline__ float scriptent_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
