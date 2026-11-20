@@ -1,7 +1,8 @@
-/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 301 words differ, ours 428 words,
+/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 406 words differ, ours 412 words,
  * original 428; the original's frame layout and register assignment: our four volatile locals take the frame's
  * first 16 bytes where the original spills box width, colour, alignment and font there, so every slot offset and
- * most registers differ, and the header block's store schedule follows from that).
+ * most registers differ, and the header block's store schedule follows from that; 2026-11-20: its four register
+ * pins and five volatile locals dropped by the owner's rule of 2026-11-19 (301 words off with them)).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),
@@ -24,24 +25,24 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
                                            int colour, signed char align, int font, float scale_x, float scale_y,
                                            const char *text, int *out_a, int *out_b, int flag)
 {
-    register unsigned long *pk asm("$20") = (unsigned long *)packet;  /* nudge: the original keeps the packet in s4 */
+    unsigned long *pk = (unsigned long *)packet;
     /* nudge (batch r1679): the original keeps the line height, the previous and the current character and the
      * alignment shift in its frame and re-reads them, where a plain local of ours sits in a register; these four
      * `volatile`s give that frame traffic (they change no result). The original's slots sit lower in its frame
      * (its glyph, vertex and cursor values hold every saved register). These `volatile`s and the four register
      * pins are the closest shape found (392 words differing -> 301; cmp.py). Deleting any one of the `volatile`s
      * puts a reload spill slot one step lower and loses 12 to 80 words (batch r1867 swept all 32 combinations). */
-    volatile int line_height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
+    int line_height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
     int first = 0;
     int quad;
-    register int pen asm("$21") = 0;  /* nudge: the original keeps the pen in s5 */
-    volatile int prev = 0;
+    int pen = 0;
+    int prev = 0;
     int count = 0;
-    register int i asm("$19");  /* nudge: the original keeps the loop counter in s3 */
-    register const char *c asm("$17");  /* nudge: original keeps the text cursor in s1 */
-    volatile SubtitleVertex *vtx;
+    int i;
+    const char *c;
+    SubtitleVertex *vtx;
     int y_base;
-    volatile int shift;
+    int shift;
 
     if (flag) {
         int x1 = x + box_width;
@@ -85,7 +86,7 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
     y_base = y + line_height;
     c = text;
     for (i = 0; i < strlen(text); i++) {
-        volatile int cur = (unsigned char)*c;   /* nudge: spilled and re-read in the original, see above */
+        int cur = (unsigned char)*c;
         int prevc = prev;
         signed char ch = *c;
 
