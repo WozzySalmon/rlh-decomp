@@ -1,6 +1,10 @@
-/* anim_tick 0x195230: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the wrap arm reloads the
- * bound, the two mirrored index/counter locals pin the original's registers, both removal copies use the
- * actor_sound_stop shape, and the loop-frame local is masked after the record load).
+/* anim_tick 0x195230: UNCHECKED (match_check.py: NO MATCH, 139 words differ, ours 165 words, original 164; without
+ * the pins the last-track pointer and the frame halfword take other registers, and the saved registers shift by
+ * one (s3 for the original's s2); the volatile cast on the frame read went too; 2026-11-20: was a forced match,
+ * its 15 register pins, six empty asms and a volatile cast dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes:
+ * the wrap arm reloads the bound, the two mirrored index/counter locals pin the original's registers, both removal
+ * copies use the actor_sound_stop shape, and the loop-frame local is masked after the record load.
  * One update of the playing sound tracks: each steps a frame and plays that frame's events. A track past its last
  * frame loops (to its loop frame) while its channel group has sounds,
  * else it is removed: the last entry moves into its place and is ticked
@@ -16,12 +20,12 @@ OWN(0x410114, int sound_track_count);
 
 static __inline__ int remove1(SoundTrack *dst, RwV3d *pv, SoundTrack *base, SoundTrack *slot_track, int mask)
 {
-    register SoundTrack *last asm("$4"); /* nudge: original's last pointer in $a0 */
+    SoundTrack *last;
     RwV3d *lp;
     int c;
-    register unsigned short fr asm("$2"); /* nudge: original's frame halfword in $v0 */
-    register int snd asm("$7"); /* nudge: original's sound in $a3 */
-    register long f asm("$3"); /* nudge: original's flags accumulator in $v1 */
+    unsigned short fr;
+    int snd;
+    long f;
 
     sound_duck_release(slot_track->slot);
     c = sound_track_count;
@@ -41,7 +45,6 @@ static __inline__ int remove1(SoundTrack *dst, RwV3d *pv, SoundTrack *base, Soun
     TRACK(pv)->frame = fr;
     TRACK(pv)->volume_change = last->volume_change;
     TRACK(pv)->volume = last->volume;
-    asm volatile("" ::: "memory"); /* nudge: keep the flags load after the field stores */
     f = *(long *)&TRACK(pv)->flags;
     f = (f & mask) | (last->flags & 1);
     *(long *)&TRACK(pv)->flags = f;
@@ -50,12 +53,12 @@ static __inline__ int remove1(SoundTrack *dst, RwV3d *pv, SoundTrack *base, Soun
 
 static __inline__ int remove2(SoundTrack *t, RwV3d *pv, SoundTrack *base, int mask)
 {
-    register SoundTrack *last asm("$3"); /* nudge: original's last pointer in $v1 */
-    register RwV3d *pp asm("$4"); /* nudge: original's source position base in $a0 */
-    register SoundRecord *rec asm("$6"); /* nudge: original's record in $a2 */
-    register void *own asm("$7"); /* nudge: original's owner in $a3 */
-    register int m asm("$8"); /* nudge: original's sound in $t0 */
-    register long fl asm("$5"); /* nudge: original's flags accumulator in $a1 */
+    SoundTrack *last;
+    RwV3d *pp;
+    SoundRecord *rec;
+    void *own;
+    int m;
+    long fl;
     int c;
     int frame;
 
@@ -68,7 +71,7 @@ static __inline__ int remove2(SoundTrack *t, RwV3d *pv, SoundTrack *base, int ma
     TRACK(pv)->pos.x = pp[0].x;
     TRACK(pv)->slot = last->slot;
     TRACK(pv)->pos.y = pp[0].y;
-    frame = *(volatile unsigned short *)&last->frame;
+    frame = *(unsigned short *)&last->frame;
     TRACK(pv)->pos.z = pp[0].z;
     rec = last->record;
     fl = *(long *)&TRACK(pv)->flags;
@@ -81,10 +84,8 @@ static __inline__ int remove2(SoundTrack *t, RwV3d *pv, SoundTrack *base, int ma
     TRACK(pv)->sound = m;
     TRACK(pv)->frame = frame;
     TRACK(pv)->volume = last->volume;
-    asm volatile("" ::: "memory"); /* nudge: keep the flags store last */
     fl |= last->flags & 1;
     *(long *)&TRACK(pv)->flags = fl;
-    asm volatile(""); /* nudge: keep the two inlined copies apart */
     return c;
 }
 
@@ -92,13 +93,13 @@ void anim_tick(void)
 {
     SoundTrack *t;
     RwV3d *pv;
-    register int i asm("$18"); /* nudge: original's counter in $s2 */
+    int i;
     int j;
     SoundTrack *base;
     int mask;
-    register int n asm("$9"); /* nudge: original's loop bound in $t1 */
-    register int entry asm("$3"); /* nudge: original's entry count in $v1 */
-    register int more asm("$2"); /* nudge: original's loop condition in $v0 */
+    int n;
+    int entry;
+    int more;
     i = 0;
     j = 0;
     t = sound_tracks;
@@ -113,18 +114,16 @@ void anim_tick(void)
         SoundRecord *r;
         unsigned int frame;
         unsigned int last;
-        register unsigned int f asm("$2"); /* nudge: original's frame value in $v0 */
+        unsigned int f;
         r = t->record;
         f = t->frame + 1;
         t->frame = f;
-        asm volatile("" ::: "memory"); /* nudge: keep the frame store above the next load */
         last = r->last_frame;
         frame = f & 0xffff;
 
         if (last < frame) {
             t->frame = r->loop_frame;
             frame = t->frame;
-            asm volatile("" ::: "memory"); /* nudge: keep the loop-frame store before the wrap test */
             if (!(frame < last)) {
                 if (sound_slot_count(t->slot) == 0) {
                     i--;
@@ -149,7 +148,7 @@ void anim_tick(void)
             n = sound_track_count;
             goto bottom;
         } else if (r->last_frame == 1 && sound_actor_playing(t->sound)) {
-            asm volatile("" : "=r"(n) : "0"(sound_track_count)); /* nudge: count reload after the sound test */
+            n = sound_track_count;
             t->frame++;
             t++;
         } else {
