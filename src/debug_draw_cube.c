@@ -1,5 +1,8 @@
-/* debug_draw_cube 0x1b0240: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the colour
- * loop's pointer is set up after its four byte loads, behind an array address held in a0).
+/* debug_draw_cube 0x1b0240: UNCHECKED (match_check.py: NO MATCH, 134 words differ, ours 179 words, original 179;
+ * without them the registers and the order of the loads and stores differ from +0x30 on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its 18 register pins and twelve
+ * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the colour loop's pointer is
+ * set up after its four byte loads, behind an array address held in a0.
  *
  * The debug view's wireframe cube: sets the render states (1 to 0, 7, 6 and 8 to 1), builds the 8 corners of a cube of side `size` about the centre
  * (centre +- size / 2), gives each vertex the colour's bytes 2, 1, 0, 3, transforms them (rw_im3d_transform) and, if that works, draws the 12 edges
@@ -28,7 +31,7 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     RwV3d pos;
     Im3DVertex vertices[8];
     RwV3d corner;
-    register int i asm("$6");   /* nudge: the original's colour-loop counter is in a2 */
+    int i;
 
     pos.x = centre->x;
     pos.y = centre->y;
@@ -39,24 +42,22 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     {
     float xx;
-    register float yy asm("$f2"), zz asm("$f0");
+    float yy, zz;
     xx=pos.x - half;
     yy=pos.y - half;
     zz=pos.z - half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[0].position=corner;
     }
 
     {
-    float xx; register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; float yy; float zz;
     xx=pos.x + half;
     yy=pos.y - half;
     zz=pos.z - half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[1].position=corner;
@@ -64,24 +65,22 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
 
     {
     float xx;
-    register float yy asm("$f2"), zz asm("$f0");
+    float yy, zz;
     xx=pos.x + half;
     yy=pos.y - half;
     zz=pos.z + half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[2].position=corner;
     }
 
     {
-    float xx; register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; float yy; float zz;
     xx=pos.x - half;
     yy=pos.y - half;
     zz=pos.z + half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[3].position=corner;
@@ -89,24 +88,22 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
 
     {
     float xx;
-    register float yy asm("$f2"), zz asm("$f0");
+    float yy, zz;
     xx=pos.x - half;
     yy=pos.y + half;
     zz=pos.z - half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[4].position=corner;
     }
 
     {
-    float xx; register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; float yy; float zz;
     xx=pos.x + half;
     yy=pos.y + half;
     zz=pos.z - half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[5].position=corner;
@@ -114,46 +111,38 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
 
     {
     float xx;
-    register float yy asm("$f2"), zz asm("$f0");
+    float yy, zz;
     xx=pos.x + half;
     yy=pos.y + half;
     zz=pos.z + half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[6].position=corner;
     }
 
     {
-    float xx; register float yy asm("$f2"); register float zz asm("$f0");
+    float xx; float yy; float zz;
     xx=pos.x - half;
     yy=pos.y + half;
     zz=pos.z + half;
     corner.x=xx;
-    __asm__ __volatile__("");
     corner.y=yy;
     corner.z=zz;
     vertices[7].position=corner;
     }
     {
-        __asm__ __volatile__("");   /* nudge: keeps the loop's address set-ups out of the corner block */
         {
-            /* nudge: the array's address in a0 from here on, so it is built ahead of the colour loads and
-             * the requested vertices argument needs no copy (a0 is dead after the call, which reads it) */
-            register Im3DVertex *va asm("$4") = vertices;
-            __asm__ __volatile__("");   /* nudge: keeps the colour pointer's set-up below the first byte load */
+            Im3DVertex *va = vertices;
             {
                 unsigned char *p = vertices[0].colour;
 
                 for (i = 7; i >= 0; i--) {
-                    __asm__ __volatile__("");   /* nudge: keeps the four byte stores ahead of the pointer step */
                     p[0] = colour[2];
                     p[1] = colour[1];
                     p[2] = colour[0];
                     p[3] = colour[3];
                     p += sizeof(Im3DVertex);
-                    __asm__ __volatile__("");   /* nudge: likewise, and keeps the decrement after the step */
                 }
             }
             if (rw_im3d_transform(va, 8, 0, 0)) {
