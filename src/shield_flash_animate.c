@@ -1,4 +1,5 @@
-/* shield_flash_animate 0x1b9b80: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since every access
+/* shield_flash_animate 0x1b9b80: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since every
+ * access
  * is written as shield_effects[i].field, the flash slots as the record's own slots[j] array (shield.h), and the atomic
  * as a pointer field: the original recomputes i * 364 at each use and keeps one copy of the slot's address per
  * access, which this form gives).

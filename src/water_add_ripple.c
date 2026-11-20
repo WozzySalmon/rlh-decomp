@@ -1,4 +1,5 @@
-/* water_add_ripple 0x1e4150: byte for byte the original's (match_check.py: MATCH, 2026-11-20, written from the disassembly).
+/* water_add_ripple 0x1e4150: byte for byte the original's (match_check.py: MATCH, 2026-11-20, written from the
+ * disassembly).
  * Adds a ripple of the given strength to a water grid at a point (relative to the
  * water). A cylinder grid raises the height of its nearest point by strength times (1 - d) for each of the four
  * smallest squared distances d under 1; a plane grid spreads it over the four points of the cell the point falls
