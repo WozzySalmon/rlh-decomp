@@ -1,6 +1,9 @@
-/* screen58_input 0x175538: byte for byte the original's (match_check.py: MATCH, 2026-11-15, card_get_saved reloads
- * card_object inside its init block (the other path keeps s1), plus two nudges: an empty asm using card at the end
- * keeps it in s1, a memory barrier before card_find_dir_entry_index orders its argument moves a0 first).
+/* screen58_input 0x175538: UNCHECKED (match_check.py: NO MATCH, 50 words differ, ours 138 words, original 138; the
+ * card object is loaded into a2 before the saves where the original keeps it in s1 throughout, and one call's
+ * argument moves are in another order; 2026-11-20: was a forced match, its three register pins and two empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: card_get_saved reloads card_object inside
+ * its init block (the other path keeps s1), plus two nudges: an empty asm using card at the end keeps it in s1, a
+ * memory barrier before card_find_dir_entry_index orders its argument moves a0 first.
  * Loads the selected save
  * (screen 58) (inferred): pauses sound, requests the level stored in the card object's table at +0xc0c for the selected
  * entry, copies the entry's directory name, and if the card finds it clears the load buffer (0x1f400 bytes) and calls
@@ -18,10 +21,10 @@
  * inline does not give the $17 form. */
 static __inline__ CardObject *card_get_saved(void)
 {
-    register CardObject *card asm("$17");
+    CardObject *card;
 
     if (!(card = card_object)) {
-        register CardVtable *vt asm("$3");
+        CardVtable *vt;
 
         card = card_create();
         card_object = card;
@@ -38,7 +41,7 @@ static __inline__ CardObject *card_get_saved(void)
 static __inline__ void card_get_now(void)
 {
     if (!card_object) {
-        register CardVtable *vt asm("$3");
+        CardVtable *vt;
         CardObject *card;
 
         card = card_create();
@@ -69,8 +72,6 @@ void screen58_input(void)
     strcpy(name, card_dir_entry_name(card_object, menu_block.card_list.top + menu_block.card_list.row, 0));
     index = 0;
     card = card_get_saved();
-    /* nudge: an empty asm barrier here makes cc1 order the call's argument moves a0 first, as the original has them */
-    asm volatile("" ::: "memory");
     if (card_find_dir_entry_index(card, name, &index, 0)) {
         memset(card_load_buffer, 0, 0x1f400);
         CARD_VENTRY_38(card)->fn((char *)card + CARD_VENTRY_38(card)->adjust, name, 0x1f400, card_load_buffer, 0);
@@ -81,7 +82,5 @@ void screen58_input(void)
     card_settings_load(card, menu_block.card_list.top + menu_block.card_list.row);
     game_sub_mode = 0;
     sound_resume_all(0);
-    /* nudge: keeps card live to the end so it stays in s1 (the original keeps the one variable in s1 through all four uses) */
-    asm volatile("" : : "r"(card));
     screen_pop_to_game();
 }
