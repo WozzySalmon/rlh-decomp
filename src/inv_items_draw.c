@@ -1,5 +1,8 @@
-/* inv_items_draw 0x176210: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a zero local
- * pinned to $f21 made both dx and dz copy dy's register).
+/* inv_items_draw 0x176210: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 399 words, original 396;
+ * without the two float pins the zero and the scale take other registers and the two copies chain off each other,
+ * which moves the rest of the draw loop (3 words longer); 2026-11-20: was a forced match, its two register pins
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: a zero local pinned to $f21 made both dx
+ * and dz copy dy's register.
  * The items page's carousel. inventory_list_rows fills the seven entries around the cursor; the five from rows[1] to
  * rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale, moved by the items
  * carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its neighbour's place, the
@@ -48,7 +51,7 @@ void inv_items_draw(void)
         float scale;
         float middle_scale;
         float ratio;
-        register float zero asm("$f21");   /* nudge: both copies below must read $f21, not chain off each other */
+        float zero;
 
         item = inventory_item_at(rows[i + 1]);
         if (!item)
@@ -130,7 +133,7 @@ void inv_items_draw(void)
     if (inventory_menu.item_slide == 0.0f)
         return;
     {
-        register float t asm("$f0");          /* the original keeps both arms' scale in $f0 */
+        float t;          /* the original keeps both arms' scale in $f0 */
         float edge_scale = 0.0f;
 
         if (inventory_menu.item_slide < edge_scale) {
