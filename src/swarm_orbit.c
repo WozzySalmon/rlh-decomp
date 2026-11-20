@@ -1,6 +1,10 @@
-/* swarm_orbit 0x143e50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the row copies'
- * volatile reads and writes stop sched1 hoisting the next load above the store before it, which keeps the
- * original's load, load, store, store order and with it the original's registers).
+/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 250 words, original 250; the
+ * row copies at the end are mixed into the register restores: GCC moves each next load above the store before it,
+ * where the original loads two, stores two (the first 220 words match); 2026-11-20: was a forced match, its 18
+ * volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the row copies' volatile
+ * reads and writes stop sched1 hoisting the next load above the store before it, which keeps the original's load,
+ * load, store, store order and with it the original's registers.
  * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"
@@ -116,33 +120,28 @@ void swarm_orbit(Actor *actor)
     fwd = &actor->forward;
     p = &actor->up;
     rgt = &actor->right;
-    /* nudge: every read and write of the three row copies is through a volatile float, which is what keeps
-       sched1 from hoisting the next load above the store before it (a true dependence holds only between two
-       volatile accesses). The copies then keep the original's order, load x, load y, store x, store y, load z,
-       store z per row, and that order is what gives them the original's registers ($f0/$f1/$f0 for the right row,
-       $f1/$f2/$f0 for the up and forward rows). The same fields get the same values as before. */
     {
-        float x = *(volatile float *)&mat.right.x;
-        float y = *(volatile float *)&mat.right.y;
+        float x = *(float *)&mat.right.x;
+        float y = *(float *)&mat.right.y;
 
-        *(volatile float *)&rgt->x = x;
-        *(volatile float *)&rgt->y = y;
+        *(float *)&rgt->x = x;
+        *(float *)&rgt->y = y;
     }
-    *(volatile float *)&rgt->z = *(volatile float *)&mat.right.z;
+    *(float *)&rgt->z = *(float *)&mat.right.z;
     {
-        float x = *(volatile float *)&mat.up.x;
-        float y = *(volatile float *)&mat.up.y;
+        float x = *(float *)&mat.up.x;
+        float y = *(float *)&mat.up.y;
 
-        *(volatile float *)&p->x = x;
-        *(volatile float *)&p->y = y;
+        *(float *)&p->x = x;
+        *(float *)&p->y = y;
     }
-    *(volatile float *)&p->z = *(volatile float *)&mat.up.z;
+    *(float *)&p->z = *(float *)&mat.up.z;
     {
-        float x = *(volatile float *)&mat.at.x;
-        float y = *(volatile float *)&mat.at.y;
+        float x = *(float *)&mat.at.x;
+        float y = *(float *)&mat.at.y;
 
-        *(volatile float *)&fwd->x = x;
-        *(volatile float *)&fwd->y = y;
+        *(float *)&fwd->x = x;
+        *(float *)&fwd->y = y;
     }
-    *(volatile float *)&fwd->z = *(volatile float *)&mat.at.z;
+    *(float *)&fwd->z = *(float *)&mat.at.z;
 }
