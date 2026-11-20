@@ -1,7 +1,8 @@
-/* actor_move_to_side_of_target 0x199eb8: UNCHECKED (match_check.py: NO MATCH, 56 words differ, ours 148 words,
- * original 149; the facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target),
- * and the side point's z and the stored copy take other float registers; 2026-11-20: was a forced match, its ten
- * register pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+/* actor_move_to_side_of_target 0x199eb8: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 149 words,
+ * original 149; 2026-11-20: dx2 starts as 0.0f (was 56 words off), which moves the side point's floats to the
+ * original's registers; open: the facing read keeps x in $f0 where the original has $f1 (the pattern of
+ * actor_aim_at_target)).
+ * The forced match's notes: the
  * three identity copies share one no-unit asm and a tied write of t.x with px as an extra input puts the t.x load
  * in its original clock.
  * Moves the actor to a point beside the target: the target's position plus
@@ -93,7 +94,7 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         float dy;
         float ox2;
         float dz2;
-        float dx2;
+        float dx2 = 0.0f;
         float reload;
         float fx2b;
         float szb;
