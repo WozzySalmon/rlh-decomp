@@ -1,8 +1,10 @@
-/* sound_occlusion_update 0x15de38: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * fade length is read for occlusion_left as a two-byte record, whose HImode load has no alias set and so stays
- * above the bits_88 store as the original's does, where a plain unsigned short load gets the short alias set,
- * passes that store and comes out four words later; and the bits_88 words are one 64-bit value, with a nudge
- * keeping the set bits in $2).
+/* sound_occlusion_update 0x15de38: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 116 words, original
+ * 116; a halfword load and an or are scheduled in another order and other registers; 2026-11-20: was a forced
+ * match, its register pin and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: the fade length is read for occlusion_left as a two-byte record, whose HImode load has no alias set and
+ * so stays above the bits_88 store as the original's does, where a plain unsigned short load gets the short alias
+ * set, passes that store and comes out four words later; and the bits_88 words are one 64-bit value, with a nudge
+ * keeping the set bits in $2.
  * Every occlusion_interval updates asks the tester whether the voice is hidden,
  * and starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a
  * state-4 voice fades, any other jumps; steps the fade one tick; counts the update. */
@@ -23,7 +25,7 @@ void sound_occlusion_update(SoundVoice *v)
 {
     unsigned int count;
     float target;
-    register long long bits asm("$2");   /* nudge: the original keeps the set bits in $2 (verified) */
+    long long bits;
     long long old;
     unsigned short flags;
 
@@ -47,7 +49,6 @@ void sound_occlusion_update(SoundVoice *v)
                     goto fade_step;
                 }
                 flags = v->flags;
-                asm volatile("" : : : "memory");   /* nudge: read v->flags before the bit test, as the original does */
                 bits = old | 0x200;
                 target = gain;
             } else {
@@ -56,9 +57,7 @@ void sound_occlusion_update(SoundVoice *v)
                     goto fade_step;
                 }
                 flags = v->flags;
-                asm volatile("" : : : "memory");   /* nudge: read v->flags before the bit test, as the original does */
                 bits = old & (~0x200);
-                asm volatile("" : : : "memory");   /* nudge: keep the flags read above this arm's constant (verified) */
                 target = 1.0f;
             }
             v->flags = flags | 0x8000;
