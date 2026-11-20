@@ -9,6 +9,13 @@
 typedef struct Vec4f { float v[4]; } Vec4f;   /* four floats as one 16-byte block (a VU0 quad); also the
                                                    view an asm operand takes to tie all four words */
 
+/* A 128-bit integer, Sony's name for it (eetypes.h): the R5900's quadword (lq / sq, lqc2). A local of this
+ * type is a scalar that GCC first gives a register and moves to the stack only when its address is taken
+ * (ADDRESSOF), so the first CSE pass can't fold a pointer to it into stack offsets, and stores through that
+ * pointer stay register-based (inferred, 2026-11-20: npc_distance_at_least matches with a VU0 block of this
+ * type filled through a float pointer, where a float[4] block's stores fold onto sp). */
+typedef unsigned int u_long128 __attribute__((mode(TI)));
+
 typedef struct RwMatrix {
     RwV3d right; unsigned int flags;   /* +0x00; flags: RenderWare's */
     RwV3d up; unsigned int pad1;       /* +0x10 */

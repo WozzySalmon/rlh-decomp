@@ -1,29 +1,28 @@
-/* npc_distance_at_least 0x135828: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 71 words, original
- * 75; the first vector is read through a1 and v0 where the original copies it to a1 first, and the floats and the
- * stack slots after it move (4 words shorter); 2026-11-20: was a forced match, its register pin dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the VU0 distance is a file-local inline that copies both
- * points into locals and then into one aligned float[8] through a pinned pointer.
+/* npc_distance_at_least 0x135828: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
+ * VU0 blocks are two u_long128 locals filled through a float pointer, and the VU0 asm leaves $2 off its clobbers).
  * 1 when the distance between the two
  * actors' positions (the attachment's point when it has one) is at least
  * `distance`, measured on VU0. */
 #include "npc.h"
 #include "creature.h"
 
-/* The VU0 distance as scriptent_update_common inlines it: one 16-byte-aligned float[8] filled through a pinned
- * pointer, so the caller's position copies are read back from their slots. The operands are taken by value, so
- * the points are copied once more on the way in (the original has three layers of copies). */
+/* The VU0 distance as scriptent_update_common inlines it (inferred): both points copied into locals, then into
+ * two 16-byte blocks (u_long128, maths.h) through one float pointer to the first, the second point at p[4], which
+ * is the next block on the stack (vb is declared first, so it sits above va). The asm writes $2 (cfc2) without
+ * naming it as clobbered, as the original's evidently did: the compiler gives the first block's pointer v0. */
 static __inline__ float npc_distance(RwV3d *pa0, RwV3d *pb0)
 {
     RwV3d a, b;
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
+    u_long128 vb, va;
+    float *p, *q;
     float r;
 
     a.x = pa0->x; a.y = pa0->y; a.z = pa0->z;
     b.x = pb0->x; b.y = pb0->y; b.z = pb0->z;
-    pa = v;
-    pa[0] = a.x; pa[1] = a.y; pa[2] = a.z;
-    pa[4] = b.x; pa[5] = b.y; pa[6] = b.z;
+    p = (float *)&va;
+    q = (float *)&vb;
+    p[0] = a.x; p[1] = a.y; p[2] = a.z;
+    p[4] = b.x; p[5] = b.y; p[6] = b.z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -35,7 +34,7 @@ static __inline__ float npc_distance(RwV3d *pa0, RwV3d *pb0)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(p), "r"(q) : "memory");
     return r;
 }
 
