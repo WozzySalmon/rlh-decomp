@@ -1,6 +1,9 @@
-/* spline_halley_nearest 0x1d7e40: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the blend keeps
- * its three a products and the a.z store in temporaries, with two empty asm barriers holding the a.z store ahead
- * of the b.x product and the two late point loads behind the p.x sum, and w2z pinned to f4).
+/* spline_halley_nearest 0x1d7e40: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 172 words, original
+ * 172; the blend's floats take other registers and the scheduler moves the second point's loads, where the
+ * barriers held the original's order; 2026-11-20: was a forced match, its register pin and two empty asms dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: the blend keeps its three a products and the a.z
+ * store in temporaries, with two empty asm barriers holding the a.z store ahead of the b.x product and the two
+ * late point loads behind the p.x sum, and w2z pinned to f4.
  * Up to ten Halley steps along the walker's spline toward where its distance to
  * the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
 #include "spline.h"
@@ -22,7 +25,7 @@ void spline_halley_nearest(SplineWalker *w, float tolerance)
             float x;
             float w2x;
             float w2y;
-            register float w2z asm("$f4");
+            float w2z;
             float ax, ay, az, bx, px;
             RwV3d *p1 = &w->control[1].pos, *p2 = &w->control[2].pos;
 
@@ -36,14 +39,10 @@ void spline_halley_nearest(SplineWalker *w, float tolerance)
             ay = u * y;
             az = u * z;
             a.z = az;
-            /* nudge: keep this store ahead of the b.x product, as in the original's schedule. */
-            asm volatile("" : : "m"(a.z));
             bx = t * w2x;
             a.x = ax;
             a.y = ay;
             px = a.x + bx;
-            /* nudge: hold the late point loads and the a stores behind this sum. */
-            asm volatile("" : : "m"(p2->y), "m"(p2->z), "m"(a.x), "m"(a.y), "m"(a.z));
             w2y = p2->y;
             w2z = p2->z;
             b.y = t * w2y;
