@@ -1,7 +1,10 @@
-/* impact_random_perpendicular_pair 0x1c2db8: byte for byte the original's (match_check.py: MATCH, 2026-11-14,
- * since both VU0 normalises are inlined over one 16-byte buffer (a Slot pair: the random vector, then the buffer)
- * whose y/z are reached through a pointer pinned to s2 and made opaque by an empty asm after the loop, with b's
- * y/z read into locals before the copies, and len2 computed after a's stores).
+/* impact_random_perpendicular_pair 0x1c2db8: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 133 words,
+ * original 133; without the opaque buffer pointer GCC's alias analysis lets the y and z copies move above the
+ * second vector's stores and the floats take other registers; 2026-11-20: was a forced match, its register pin and
+ * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: both VU0 normalises are inlined
+ * over one 16-byte buffer (a Slot pair: the random vector, then the buffer) whose y/z are reached through a
+ * pointer pinned to s2 and made opaque by an empty asm after the loop, with b's y/z read into locals before the
+ * copies, and len2 computed after a's stores.
  * Two unit vectors a and b perpendicular to `axis` and to each other: a = axis x (a random vector), b = axis x a;
  * both normalised on VU0. */
 #include "fx.h"
@@ -26,7 +29,7 @@ void impact_random_perpendicular_pair(RwV3d *axis, RwV3d *a, RwV3d *b)
 {
     Slot S[2] __attribute__((aligned(16)));
     float len2;
-    register RwV3d *t asm("$18") = &S[1].v;   /* nudge: s2, as the original */
+    RwV3d *t = &S[1].v;
     float ty, tz;
 
     do {
@@ -41,7 +44,6 @@ void impact_random_perpendicular_pair(RwV3d *axis, RwV3d *a, RwV3d *b)
     b->x = axis->y * a->z - axis->z * a->y;
     b->y = axis->z * a->x - axis->x * a->z;
     b->z = axis->x * a->y - axis->y * a->x;
-    __asm__("" : "=r"(t) : "0"(t));   /* nudge: makes the buffer pointer opaque to GCC's alias analysis, so the y/z copies stay after b's stores as in the original */
     ty = b->y; tz = b->z;
     S[1].v.x = b->x; t->y = ty; t->z = tz;
     NORMALISE(t);
