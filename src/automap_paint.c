@@ -1,16 +1,20 @@
-/* automap_paint 0x165440: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the floor is read
- * through automap_floor_table at each use, i / 32 divides signed, and the shifted word is held in v0).
+/* automap_paint 0x165440: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 71 words, original 71; the
+ * shifted word is in v1 and the loop's -1 and +31 in v0 where the original has them the other way round; it
+ * returns RpGeometryUnlock's result (automap.h: void *), which gives the original's jal and jr ra at the end
+ * (inferred; its callers don't read it); 2026-11-20: was a forced match, its register pin and empty asm dropped by
+ * the owner's rule of 2026-11-19). The forced match's notes: the floor is read through automap_floor_table at each
+ * use, i / 32 divides signed, and the shifted word is held in v0.
  * When the floor has geometry whose vertex colours can be locked, colours every explored vertex blue (0, 0, 200,
- * 255), prints how many, and unlocks. */
+ * 255), prints how many, and unlocks, returning the unlock's result (inferred from the call's form). */
 #include "automap.h"
 #include "system.h"
 
-void automap_paint(void)
+void *automap_paint(void)
 {
     AutomapGeometry *geometry = automap_floor_table.floor->geometry;
     unsigned char (*colours)[4];
     int n, i;
-    register int bit asm("$2");   /* nudge: the original keeps the shifted bit word in v0, the rest of the loop in v1 */
+    int bit;
 
     if (geometry == 0)
         return;
@@ -33,6 +37,5 @@ void automap_paint(void)
         }
     }
     debug_printf("Verts colored: %d\n", n);
-    RpGeometryUnlock(automap_floor_table.floor->geometry);
-    asm volatile("" ::: "memory");   /* nudge: the original's last call is a jal and its own jr ra, not a sibling jump */
+    return RpGeometryUnlock(automap_floor_table.floor->geometry);
 }

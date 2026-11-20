@@ -129,7 +129,7 @@ int automap_lock_compare(void *a, void *b) AT_FN(0x165218);    /* unnamed, merge
 int automap_floor_for_player(void);               /* 0x164358 */
 AutomapRoom *automap_find_room_by_id(int id);     /* 0x165658 */
 void automap_room_at_player(void);                /* 0x1656a0 */
-void automap_paint(void);                         /* 0x165440 */
+void *automap_paint(void);                         /* 0x165440 */
 void automap_reset_cache(void);                   /* 0x1648b8 */
 void automap_free_room_buffers(void);             /* 0x1663f0: frees each floor's section buffers (unless a save is loading), drops the saved state and clears automap_loaded (the port's notes) */
 void automap_load(void);                          /* 0x166558: loads the automap (the port's notes; arguments open: none set up by screen09_cb6) */
