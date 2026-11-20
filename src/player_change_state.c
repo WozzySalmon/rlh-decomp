@@ -1,6 +1,10 @@
-/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the posed
- * arm's two paths end in one p->state = 0 store, which reorg copies into the mismatch branch's delay slot; written
- * as two stores, the branch at +0x2d8 targets the other one, 1 word different).
+/* player_change_state 0x139250: UNCHECKED (match_check.py: NO MATCH, 302 words differ, ours 375 words, original
+ * 374; the typing case sets its new state (27) in v1 and stores it at once, where the original sets it in v0 for a
+ * store shared with the later cases; that one extra word shifts the rest (3 words differ when aligned; four plain
+ * forms of the case compile the same); 2026-11-20: was a forced match, its register pin dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: the posed arm's two paths end in one p->state = 0 store, which
+ * reorg copies into the mismatch branch's delay slot; written as two stores, the branch at +0x2d8 targets the
+ * other one, 1 word different.
  * Runs a state command on the player (the script and cutscene controller's way in). command->state picks the case,
  * from a jump table of 45 (the PLAYER_CMD_* values in player.h): the ladder commands (3 to 0xa) turn gravity off
  * and play the ladder clips, PLAYER_CMD_DIE the death, PLAYER_CMD_FOLLOW_ACTOR names an actor to keep a distance
@@ -52,7 +56,7 @@ void player_change_state(Player *p, PlayerCommand *cmd)
     case PLAYER_CMD_TYPING: {
         /* The new state is asked for in $2: the original keeps it for the shared store at the end of the function
          * (verified: without the pin the function comes out 1 word longer). */
-        register int st asm("$2");
+        int st;
 
         PF(ladder_timer) = (float)cmd->count;
         player_start_clip_unless_playing(p, PLAYER_TYPING_CLIP, 0x11);
