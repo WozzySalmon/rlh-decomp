@@ -1,6 +1,11 @@
-/* region_point_in_polygon 0x1b9588: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the numerator
- * is a local computed before the zero test, i = next at the loop bottom keeps points[i*2] indexed rather than a
- * walking pointer, and three register pins for the crossing count, 1/denom and second*inv).
+/* region_point_in_polygon 0x1b9588: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 62 words, original
+ * 62; the points pointer and the crossing count swap registers (ours a3 and t0, the original t0 and a3); the
+ * reciprocal is now kept in denom and the two products in num and second, which gives the original's float
+ * registers (the declaration order, unsigned, % 2, a for loop and pointer reads don't change the swap);
+ * 2026-11-20: was a forced match, its three register pins dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: the numerator is a local computed before the zero test, i = next at the loop bottom keeps
+ * points[i*2] indexed rather than a walking pointer, and three register pins for the crossing count, 1/denom and
+ * second*inv.
  * crossing-number test of (x, z) against a
  * polygon of `count` (x, z) pairs: a ray of length 100000 - z from the
  * point is intersected with each edge by Cramer's rule; an odd number of crossings
@@ -11,7 +16,7 @@
 int region_point_in_polygon(float *points, int count, float x, float z)
 {
     int i = 0;
-    register int crossings asm("$7") = 0;   /* nudge: the original keeps the crossing count in a3 */
+    int crossings = 0;
 
     if (count > 0) {
         float far = 100000.0f - z;
@@ -28,11 +33,11 @@ int region_point_in_polygon(float *points, int count, float x, float z)
             float num = ex * dz - ez * dx;
 
             if (denom != 0.0f) {
-                register float inv asm("$f2") = 1.0f / denom;   /* nudge: the original divides into denom's own register */
-                float u = num * inv;
-                register float v asm("$f3") = second * inv;   /* nudge: the original multiplies into second's own register */
+                denom = 1.0f / denom;
+                num *= denom;
+                second *= denom;
 
-                if (0.0f <= u && u < 1.0f && 0.0f <= v && v < 1.0f)
+                if (0.0f <= num && num < 1.0f && 0.0f <= second && second < 1.0f)
                     crossings++;
             }
             i = next;
