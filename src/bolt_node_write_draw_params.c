@@ -1,6 +1,9 @@
-/* bolt_node_write_draw_params 0x185050: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * arm's cursor was pinned to a0 for the shared push and an empty asm output on each arm's first table pointer gave
- * the second table a fresh lui/addiu in the branch delay slot).
+/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 71 words,
+ * original 84; without the pins the packet word and its tag sit in v0 and a0 where the original has v1 and a0, and
+ * GCC builds the 64-bit GIF tag constants once at the start where the original builds them at each store (13 words
+ * shorter); 2026-11-20: was a forced match, its 15 register pins and nine empty asms dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: the arm's cursor was pinned to a0 for the shared push and an empty asm
+ * output on each arm's first table pointer gave the second table a fresh lui/addiu in the branch delay slot.
  * Writes the bolt draw packet at the DMA cursor: a GIF tag word, two of the
  * constant quads (chosen by whether bit 3 of the mode, which the clipper state may add, is set) and a closing word
  * of the mode bits; draw_word_a is 0x20 when draw_mode is 3, else cleared (verified). The two clipper tests are the
@@ -30,59 +33,49 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 
 void bolt_node_write_draw_params(void *object)
 {
-    register u128 word asm("$3");                 /* nudge: the original's packet word is in v1 and its tag in a0 */
-    register unsigned long long tag asm("$4");    /* nudge: plain locals put them in v0 and a0 instead */
-    register int ts asm("$3");                     /* nudge: clipper load in v1 */
-    register BoltQuad *tables asm("$3");          /* nudge: table base in v1 */
-    register u128 *arm_cursor asm("$4");          /* nudge: the arm's push cursor stays in a0 through the join */
-    register unsigned int mode asm("$6");
-    register unsigned int raw asm("$2");        /* nudge: mode in a2 through the whole function */
+    u128 word;
+    unsigned long long tag;
+    int ts;
+    BoltQuad *tables;
+    u128 *arm_cursor;
+    unsigned int mode;
+    unsigned int raw;
 
     raw = ((unsigned char *)object)[0x28];
     mode = raw & 7;
     tag = 0x6c0303fd01000404ULL;
     MAKE128(word, tag, 0);
     {
-        register unsigned long long *cursor asm("$2");
+        unsigned long long *cursor;
         cursor = dma_cursor;
         *((u128 *)cursor)++ = word;
         dma_cursor = cursor;
     }
-    __asm__ __volatile__("" ::: "memory");        /* nudge: keeps the clipper load below the push, as the original's */
     ts = true_ts_clipper;
     do {
         if ((ts != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4))) mode |= 8;
     } while (0);
     if (mode & 8) {
-        register BoltQuad *first asm("$3");
+        BoltQuad *first;
         first = &bolt_draw_tables[2];
         arm_cursor = (u128 *)dma_cursor;
         *arm_cursor++ = *(u128 *)first;
         dma_cursor = (unsigned long long *)arm_cursor;
-        __asm__ __volatile__("");
-        /* nudge: the tied output reads first, and emits no instruction. */
-        __asm__ __volatile__("" : "=r"(first) : "0"(first));
         do { tables = &bolt_draw_tables[3]; } while (0);
     } else {
-        register BoltQuad *first asm("$3");
+        BoltQuad *first;
         first = &bolt_draw_tables[0];
         arm_cursor = (u128 *)dma_cursor;
         *arm_cursor++ = *(u128 *)first;
         dma_cursor = (unsigned long long *)arm_cursor;
-        __asm__ __volatile__("");
-        /* nudge: the tied output reads first, and emits no instruction. */
-        __asm__ __volatile__("" : "=r"(first) : "0"(first));
         do { tables = &bolt_draw_tables[1]; } while (0);
     }
     {
-        register u128 *next asm("$5");
+        u128 *next;
         next = arm_cursor + 1;
-        __asm__ __volatile__("" ::: "memory");
         *arm_cursor = *(u128 *)tables;
-        __asm__ __volatile__("" ::: "memory");
         dma_cursor = (unsigned long long *)next;
     }
-    __asm__ __volatile__("" ::: "memory");
     {
         int dm = draw_mode;
         draw_word_a = 0;
@@ -90,16 +83,15 @@ void bolt_node_write_draw_params(void *object)
             draw_word_a = 0x20;
     }
     {
-        register u64 hi asm("$4");
-        register u128 last asm("$3");
-        register unsigned long wb asm("$2");
+        u64 hi;
+        u128 last;
+        unsigned long wb;
         wb = draw_word_b;
         {
-            register unsigned long wa asm("$3");
+            unsigned long wa;
             u64 shifted;
             wa = draw_word_a;
             shifted = (u64)wb << 32;
-            __asm__ __volatile__("" : "=r"(shifted) : "0"(shifted));
             hi = shifted | wa;
         }
         MAKE128(last, hi, mode);
