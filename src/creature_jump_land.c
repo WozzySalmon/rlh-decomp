@@ -1,8 +1,10 @@
-/* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the vector
- * copies are component by component (v3_set, and x of forward stored off the actor), the unit-vector slot is
- * filled and read back through a float pointer pinned to v0 (nudge), the dead branch is the if arm, and flags and
- * flags2 are tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a
- * barrier)).
+/* creature_jump_land 0x116a10: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 151 words, original 151;
+ * the landing vector is copied through stack slots where the original stores it through a pointer in v0, and two
+ * floats swap f1 and f2; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: the vector copies are component by component (v3_set, and x of forward
+ * stored off the actor), the unit-vector slot is filled and read back through a float pointer pinned to v0
+ * (nudge), the dead branch is the if arm, and flags and flags2 are tested as one 64-bit word through a union view
+ * (it keeps the order with the 32-bit clear without a barrier).
  * Ends a creature's jump. Puts it at the
  * floor height of its jump record, faces it along its flat forward (the
  * attachment's first row +0x20 when attached) with matrix_from_direction,
@@ -36,7 +38,7 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
 static __inline__ void unit_vector(RwV3d *v)
 {
     float slot[4] __attribute__((aligned(16)));
-    register float *t asm("$2");   /* nudge: a pointer pinned to v0 for the slot: the original reaches it through v0 and keeps its loads in order with the stores (unpinned, GCC knows the slot and moves them); no call between its set and its last use */
+    float *t;
 
     t = slot;
 
