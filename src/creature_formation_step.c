@@ -1,7 +1,10 @@
-/* creature_formation_step 0x123500: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
- * helper is a plain block (a do-while loop 8-aligned the label after it), the forward vector is reloaded from its
- * stack copy (a memory-barrier nudge), and three register nudges: the second VU0 operand address pinned to s4, the
- * armour pointer to v0, the forward vector's first float to f1).
+/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 85 words differ, ours 267 words, original
+ * 270; without them the registers and the order of the loads and stores differ from +0x60 on (not looked into
+ * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its three register
+ * pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 helper is a
+ * plain block (a do-while loop 8-aligned the label after it), the forward vector is reloaded from its stack copy
+ * (a memory-barrier nudge), and three register nudges: the second VU0 operand address pinned to s4, the armour
+ * pointer to v0, the forward vector's first float to f1.
  * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
  * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
  * Otherwise it reads the leader's alert level, asks
@@ -60,7 +63,7 @@ void creature_formation_step(Creature *creature)
 
     int *block = &creature->template_model;
     float v[8] __attribute__((aligned(16)));
-    register float *pb __asm__("$20"); /* nudge: the original keeps the second VU0 operand address in s4 (the allocator gives it s2, ahead of the leader and the move target) */
+    float *pb;
 
     leader = formation_leader(creature);
     if (block[0xc8 / 4] < 0 || !leader || leader == creature) {
@@ -93,8 +96,7 @@ void creature_formation_step(Creature *creature)
         b.x = slot.x; b.y = slot.y; b.z = slot.z;
         VU0_DISTANCE(after, &a, &b);
         {
-            /* nudge: the original reads the armour record through v0 (the allocator picks v1 without the pin) */
-            register ActorArmor *armor __asm__("$2") = creature->armor;
+            ActorArmor *armor = creature->armor;
 
             formation_limit_speed(creature, (after - before + OFS(armor, float, 8)) / OFS(armor, float, 8));
         }
@@ -103,7 +105,7 @@ void creature_formation_step(Creature *creature)
     }
     if (walked && alert == 0.0f) {
         RwV3d *face;
-        register float fx __asm__("$f1"); /* nudge: the original loads this first float of the forward vector into f1 */
+        float fx;
 
         r = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         if (leader->attach) {
@@ -114,7 +116,6 @@ void creature_formation_step(Creature *creature)
             fx = face->x;
         }
         b.x = fx; b.y = face->y; b.z = face->z;
-        asm volatile("" ::: "memory"); /* nudge: the original reloads the forward vector from its stack copy, and does not take it from the registers it was loaded in */
         {
             float sx = r->x + b.x, sy = r->y + b.y, sz = r->z + b.z;
 
