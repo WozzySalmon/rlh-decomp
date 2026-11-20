@@ -1,6 +1,7 @@
-/* bfg_make_missile_gun 0x105568: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 136 words, original
- * 136; 2026-11-17, r1509: the record's stores follow the matching shot gun's shape with pinned constants; left is the
- * first scheduler's order of the word_31 zero store, the range store and the constant 12)
+/* bfg_make_missile_gun 0x105568: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 136 words, original
+ * 136; 2026-11-17, r1509: the record's stores follow the matching shot gun's shape with pinned constants; left is
+ * the first scheduler's order of the word_31 zero store, the range store and the constant 12; 2026-11-20: its nine
+ * register pins dropped by the owner's rule of 2026-11-19 (3 words off with them))
  * Creates the BFG's missile gun, a weapon actor (kind 12, type 0, projectile 129) at the position of model frame 8
  * with the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data
  * (+0x210) and fills the missile projectile record (0x411650) from the BFG's missile settings (verified:
@@ -15,16 +16,15 @@
 void bfg_make_missile_gun(Actor *actor)
 {
     BfgData *d = BFG(actor);
-    /* nudge: pin the record's constants to the registers the original uses, so sched1 emits its store order. */
-    register int v_range asm("$4");
-    register int v_dmg asm("$7");
-    register int v_type asm("$6");
-    register int v_hit asm("$12");
-    register int v_dmg2 asm("$9");
-    register int v_hit2 asm("$10");
-    register int v_fall asm("$11");
-    register int v_flags asm("$13");
-    register int v_neg asm("$14");
+    int v_range;
+    int v_dmg;
+    int v_type;
+    int v_hit;
+    int v_dmg2;
+    int v_hit2;
+    int v_fall;
+    int v_flags;
+    int v_neg;
     BfgGunCreate data;
     RwV3d pos;
     BfgAlignedMatrix matrix;
