@@ -1,6 +1,9 @@
-/* ammo_message 0x14eb30: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a0 pinned to the case's
- * actor copy and used as an extra input of the tied message asm, so reorg skips the redundant a0 reload and fills
- * the MSG_USE branch delay slot with a1).
+/* ammo_message 0x14eb30: UNCHECKED (match_check.py: NO MATCH, 280 words differ, ours 579 words, original 582; the
+ * first vector is reached through other registers where the original uses v0, and the floats and stack slots after
+ * it move (the pattern of npc_distance_at_least); the record base leaves s2; 2026-11-20: was a forced match, its
+ * six register pins and twelve empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a0
+ * pinned to the case's actor copy and used as an extra input of the tied message asm, so reorg skips the redundant
+ * a0 reload and fills the MSG_USE branch delay slot with a1.
  * The projectile's message handler. Message 1 (placed / thrown) sets up the type's effects
  * and light, then moves it to the sender's muzzle and sets its owner; 2 clears flag 0x40000000; 5 and 6 attach or
  * pick it up (5: kills it, with message 7 to the sender, when within 1.5 of it); 32 uses the grenade types and
@@ -42,7 +45,7 @@ static __inline__ RwV3d *sender_position(Actor *sender)
 static __inline__ float ammo_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -65,7 +68,7 @@ static __inline__ float ammo_distance(RwV3d *a, RwV3d *b)
 
 int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
-    register AmmoRecord *r asm("$18") = &((Ammo *)actor)->r; /* nudge: original record base in s2 */
+    AmmoRecord *r = &((Ammo *)actor)->r;
     float offset[3];
     RwV3d muzzle;
 
@@ -78,7 +81,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         /* message 1: set up the type's effects */
         {
         int ty;
-        asm volatile("" ::: "$18");   /* nudge: break cse without a dependent load */
         ty = r->type;
         switch (ty) {
         case 118: {
@@ -112,7 +114,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             muzzle_light_template(255, 100.0f, 2.0f);
             light = actor_spawn_attached(actor, &muzzle_light_record);
             cont = effect_container;
-            asm("" : "=&r"(cont) : "0"(cont));   /* nudge: rank the container load above the two stores */
             r->word6c = (int)light;
             ACTOR_FIELD(light, int, 0x1c0) = 1;
             if (cont != 0 && r->w98 == 0) {
@@ -205,7 +206,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             && scope_view_active == 0) {
             RwV3d *pos = &actor->pos;
             float fx, fy, fz, ox;
-            register float oy asm("$f4"), oz asm("$f5");
+            float oy, oz;
 
             int fl;
             ox = offset[0];
@@ -213,20 +214,14 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             oy = offset[1];
             fy = muzzle.y + oy;
             muzzle.x = fx;
-            asm("" : "=m"(muzzle.x) : "0"(muzzle.x), "r"(sender));   /* nudge: rank the muzzle.x store above the flags OR */
             pos->x = fx;
             pos->y = fy;
             muzzle.y = fy;
             oz = offset[2];
             fz = muzzle.z + oz;
-            asm("" : "=f"(fz) : "0"(fz));
-            asm("" : "=f"(fz) : "0"(fz));
             fl = actor->flags;
             fl |= 0x2000000;
-            asm("" : "=r"(fl) : "0"(fl));   /* nudge: raise the flags OR */
             muzzle.z = fz;
-            asm volatile("" ::: "memory");   /* nudge */
-            asm("" : "=m"(muzzle.z) : "0"(muzzle.z), "r"(fl));   /* nudge */
             pos->z = muzzle.z;
             actor->flags = fl;
         }
@@ -234,7 +229,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
     }
 
     case MSG_STOP:
-        asm volatile("" ::: "$18");   /* nudge: break cse at the switch join */
         r->flags &= 0xbfffffff;
         return 1;
 
@@ -285,7 +279,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         }
         r->life_frames = -1;
         actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
-        asm volatile("" ::: "memory");   /* nudge: keep this tail apart from the same call in MSG_USE */
         return 1;
 
     case MSG_TAKE_ITEM:
@@ -298,10 +291,9 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
     case MSG_USE: {
         int local;
         Actor *item;
-        register int lv asm("$2");  /* nudge: the flag test is in v0 */
+        int lv;
 
-        { register Actor *pa0 asm("$4"); pa0 = actor;
-          asm("" : "=r"(message) : "0"(message), "r"(pa0));   /* nudge: a0 live over the test */
+        { Actor *pa0; pa0 = actor;
         }
         if ((unsigned int)(actor->type - 121) >= 2)
             return item_message(actor, sender, message, data, reply);
@@ -318,7 +310,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
                 *(int *)reply = 1;
             return 1;
         }
-        asm("" : "=r"(lv) : "0"(lv));   /* nudge: end the flag register's life */
         actor_send_message(item, actor, MSG_DELETE, 0, 0);
         return 1;
     }

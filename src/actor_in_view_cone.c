@@ -1,7 +1,12 @@
-/* actor_in_view_cone 0x1966b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is its
- * sibling actor_point_in_facing_cone's shape (the forward vector set in both arms of the attach test and volatile,
- * the dead y store kept by zeroing y after z, the clamp as a ternary into cosv, the x read pinned to f1) with the
- * target attach read made volatile so the scheduler leaves that load after the forward copies).
+/* actor_in_view_cone 0x1966b8: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 127 words, original
+ * 130; the facing read keeps x in $f2 where the original has $f1 (the pattern of actor_aim_at_target), the forward
+ * vector's second copy is forwarded where the original reads the words again, and the target's attachment read
+ * moves up among the copies; 2026-11-20: was a forced match, its register pin, volatile local and a volatile cast
+ * dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: it is its sibling actor_point_in_facing_cone's shape (the
+ * forward vector set in both arms of the attach test and volatile, the dead y store kept by zeroing y after z, the
+ * clamp as a ternary into cosv, the x read pinned to f1) with the target attach read made volatile so the
+ * scheduler leaves that load after the forward copies.
  * Whether `target` lies within a cone of
  * `angle` degrees (full angle; 360 or more always passes) around the
  * viewer's forward axis, judged flat on the floor plane (by the cosine
@@ -15,11 +20,11 @@
 int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
 {
     RwV3d direction, fwd;
-    volatile RwV3d forward;   /* volatile: the original re-reads these three words for the second copy */
+    RwV3d forward;   /* the original re-reads these three words for the second copy */
     RwV3d *f, *tp, *vp;
     void *att;
     float dot, cosv;
-    register float fx asm("$f1");   /* nudge: the original's x read lands in $f1 */
+    float fx;
 
     if (angle >= 360.0f)
         return 1;
@@ -36,7 +41,7 @@ int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
     fwd.x = forward.x;
     fwd.y = forward.y;
     fwd.z = forward.z;
-    att = *(void * volatile *)&target->attach;   /* nudge: a plain read is scheduled up among the forward copies */
+    att = target->attach;
     if (att)
         tp = actor_target_position(att);
     else
