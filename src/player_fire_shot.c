@@ -1,8 +1,9 @@
-/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 204 words differ, ours 563 words, original 563;
+/* player_fire_shot 0x13c6b0: UNCHECKED (match_check.py: NO MATCH, 494 words differ, ours 554 words, original 563;
  * the prologue's parameter copies interleave differently inside the save set, the negation block stores dir before
  * pitched.at, the aim block's vec register choice and its three copy-in stores (deleted as redundant where the
  * original keeps them), the tail's weapon-data base (s1 plus a copy to s7 where the original uses a2) and the shot
- * block's second base and store order).
+ * block's second base and store order; 2026-11-20: its seven register pins and ten empty asms dropped by the
+ * owner's rule of 2026-11-19 (204 words off with them)).
  * Every block's shape now follows the original's: the prologue save set, the scope-start and velocity bases, the
  * aim arms' copy-in stores, the sin/pad/clamp block, the shared ready store, one shared return at `out`, and the
  * forward vector stored through scope_view.forward off the record's base. Left is register choice and a few
@@ -38,7 +39,6 @@ static __inline__ void unit_vector(RwV3d *vec, RwV3d *slot)
 {
     RwV3d *t = slot;
 
-    __asm__("" : "=&r"(t) : "0"(t));
     t->x = vec->x;
     t->y = vec->y;
     t->z = vec->z;
@@ -64,13 +64,12 @@ static __inline__ void unit_vector(RwV3d *vec, RwV3d *slot)
 
 int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
 {
-    /* nudge: pin the original's long-lived values to their registers */
-    register Player *p asm("$19");
-    register RwV3d *pos asm("$20");
-    register int buttons asm("$18") = in_buttons;
-    register char *pd asm("$22");
-    register Weapon *w asm("$17");
-    register char *wd asm("$23");
+    Player *p;
+    RwV3d *pos;
+    int buttons = in_buttons;
+    char *pd;
+    Weapon *w;
+    char *wd;
     RwV3d dir;
     RwV3d tmp;
     RwV3d vec;
@@ -83,18 +82,15 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
     int alt, spent;
     int ret;
 
-    asm("" : "=r"(p) : "0"(in_p));
-    asm("" : "=r"(pos) : "0"(in_pos));
+    p = in_p;
+    pos = in_pos;
     pd = ACTOR_DATA(p);
-    asm("" : "=r"(pd) : "0"(pd));
 
     if (scope_start_done == 0) {
         float zero = 0.0f;
         RwV3d *v = &scope_start_velocity;
         float *px = &scope_start_velocity.x;   /* nudge: the original keeps a second base for the x store */
 
-        asm("" : "=f"(zero) : "0"(zero));
-        asm("" : "=r"(px) : "0"(px));
         scope_start_done = 1;
         v->y = zero;
         v->z = zero;
@@ -110,9 +106,8 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
             light_set_shot_flag();
         }
         {
-            register float zero asm("$f12") = 0.0f;
+            float zero = 0.0f;
 
-            asm("" : "=f"(zero) : "0"(zero));
             scope_pitch = zero;
             default_view_window = game_camera.fov;
             scope_yaw = zero;
@@ -124,7 +119,6 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
         matrix_copy(scope_saved_view, game_camera.view);
         camera_set_view_window(&game_camera, 0, range, range, 1.4285715f);
         {
-            /* nudge: a pointer local keeps the original's second base for the y and z stores (`addiu v1,s3,240`) */
             RwV3d *vel = &p->actor.velocity;
 
             vel->x = scope_start_velocity.x;
@@ -134,7 +128,6 @@ int player_fire_shot(Player *in_p, int in_buttons, RwV3d *in_pos, float range)
         }
         if (p->target != 0) {
             actor_send_message(p->target, (Actor *)p, MSG_AIM_POINT, (int)&tmp, 0);
-            asm volatile("" ::: "$f0");   /* nudge: with $f0 clobbered the vec.x/vec.y subtraction results land in the registers the original uses (cf. r1863) */
             vec.x = tmp.x - pos->x;
             vec.y = tmp.y - pos->y;
             vec.z = tmp.z - pos->z;
@@ -287,11 +280,9 @@ read_wait:
 read_alt_wait:
     spent = DATA(wd, 0xcc, float) <= 0.0f;
 decided:
-    asm volatile("" ::: "$2");   /* nudge: keeps $v0 out of the reply/spent tests so they take the original's registers (cf. r1863) */
     if (reply == 0) {
         actor_send_message((Actor *)DATA(pd, 0x74, Weapon *), (Actor *)p, 0x60, 0, 0);
     } else if (spent && (scope_view.target == 0 || scope_view.target->kind != KIND_NPC)) {
-        asm volatile("" ::: "$9");   /* nudge: keeps $t1 out of the shot block; its reads then come off the one base the original uses (cf. r1863) */
         shot[0] = pos->x;
         shot[1] = pos->y;
         shot[2] = pos->z;
