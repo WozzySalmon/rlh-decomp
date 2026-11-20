@@ -1,7 +1,12 @@
-/* fire_update 0x1b0718: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the buffer's address is
- * computed once into the plain pointer pv that the two lqc2 read, so the loop pass hoists it into the loop entry
- * jump's delay slot, and the pinned $18 store base is set from that pointer, which keeps the six stores
- * base-relative instead of folded into stack offsets).
+/* fire_update 0x1b0718: UNCHECKED (match_check.py: NO MATCH, 382 words differ, ours 521 words, original 525; the
+ * fire and its data pointer swap s0/s1 and s2/s3 and the frame is 16 bytes larger; the corner array v[] is stored
+ * by stack offsets where the original stores it through one base register; 4 words shorter, which shifts the rest;
+ * 2026-11-20: was a forced match, its four register pins and a volatile cast dropped by the owner's rule of
+ * 2026-11-19).
+ * The forced
+ * match's notes: the buffer's address is computed once into the plain pointer pv that the two lqc2 read, so the
+ * loop pass hoists it into the loop entry jump's delay slot, and the pinned $18 store base is set from that
+ * pointer, which keeps the six stores base-relative instead of folded into stack offsets.
  * One update of a fire. Its triggers (A and B set, C clear) light it for FIRE_LIFETIME seconds (or until they end)
  * and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a spline, alarm
  * nearby creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius or region,
@@ -44,14 +49,9 @@ static __inline__ float vu0_distance_local(RwV3d *a, RwV3d *b)
 {
     RwV3d ca, cb;
     float v[8] __attribute__((aligned(16)));
-    /* nudge: the original fills v[8] through one base kept in $18 (its stores are 176(sp) for v[0] and
-     * 4/8/16/20/24 of that base for v[1], v[2] and v[4..6]). The pin stops GCC folding those stores into
-     * stack offsets; pv, the plain pointer the pin is set from, is what the two lqc2 read, so the address is
-     * loop invariant and the loop pass hoists it into the loop entry jump's delay slot (addiu s2,sp,176) */
     float *pv;
-    register float *pa asm("$18");
-    /* nudge: the second point's base is built in the join's delay slot, in v0 */
-    register float *pb asm("$2");
+    float *pa;
+    float *pb;
     float r;
 
     ca.x = a->x; ca.y = a->y; ca.z = a->z;
@@ -118,10 +118,8 @@ static __inline__ void fire_travel(Actor *actor, char *d)
     float step;
 
     RwV3d *p;
-    /* nudge: the original keeps &dir in $16 across calls */
-    register RwV3d *dv asm("$16");
-    /* nudge: the original keeps the unit-vector base in v0 for its stores and reloads */
-    register float *up asm("$2") = unit;
+    RwV3d *dv;
+    float *up = unit;
 
     body = &actor->pos;
     p = position_of(actor);
@@ -260,8 +258,7 @@ void fire_update(Actor *actor)
 
             actor_query_set_filter(&query, (mask & 8) ? ((mask & 7) | 0x80) : (mask & 7));
         }
-        /* nudge: a volatile read keeps message[0] from being hoisted into the loop preheader */
-            while (*(volatile int *)&message[0] > 0 && (other = actor_query_iterate(&query)) != 0) {
+            while (*(int *)&message[0] > 0 && (other = actor_query_iterate(&query)) != 0) {
             RwV3d target;
             int hit;
             RwV3d *p = position_of(other);
