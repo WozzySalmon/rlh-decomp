@@ -1,5 +1,7 @@
-/* special_fx_table_find 0x1c2ab0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, guarded
- * do/while with an explicit increment on the payload mismatch branch and the index zeroed before the slot).
+/* special_fx_table_find 0x1c2ab0: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 59 words, original
+ * 59; the found entry, the counters and the table base sit in other registers (t0 to t3 rotated); 2026-11-20: was
+ * a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: guarded
+ * do/while with an explicit increment on the payload mismatch branch and the index zeroed before the slot.
  * Looks through the special-effect table for the first entry with this key (*key) and kind (and, for kinds 2
  * and 5, whose first payload word is the parameter), takes a free instance slot (special_fx_free_slot), copies
  * the entry into its data and returns that, or 0 when nothing matched (verified from the words).
@@ -15,7 +17,7 @@ OWN(0x410544, int special_fx_table_count);   /* entries in special_fx_table (ver
 
 SpecialFxEntry *special_fx_table_find(int *key, int kind, int parameter)
 {
-    register SpecialFxEntry *found asm("$8");
+    SpecialFxEntry *found;
     int i;
 
     i = 0;
