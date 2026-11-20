@@ -1,6 +1,9 @@
-/* actor_move_to_side_of_target 0x199eb8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * the three identity copies share one no-unit asm and a tied write of t.x with px as an extra input puts the t.x
- * load in its original clock).
+/* actor_move_to_side_of_target 0x199eb8: UNCHECKED (match_check.py: NO MATCH, 56 words differ, ours 148 words,
+ * original 149; the facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target),
+ * and the side point's z and the stored copy take other float registers; 2026-11-20: was a forced match, its ten
+ * register pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * three identity copies share one no-unit asm and a tied write of t.x with px as an extra input puts the t.x load
+ * in its original clock.
  * Moves the actor to a point beside the target: the target's position plus
  * `side` (x, z used) turned into the ACTOR's own frame (its forward axis, or the path point's third row when
  * attached). Returns 1 at once if the actor is already nearer the target (flat) than the offset's length;
@@ -37,7 +40,7 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
     if (actor->attach) {
         m = path_point_position(actor->attach);
         {
-            register float fx asm("$f1");
+            float fx;
 
             fx = m->at.x;
             fwd.x = fx;
@@ -45,7 +48,7 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         src = &m->at;
     } else {
         {
-            register float fx asm("$f1");
+            float fx;
 
             fx = actor->forward.x;
             fwd.x = fx;
@@ -74,15 +77,15 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
     {
         /* The remaining pinned locals use the original's FPRs; pins emit no instruction. */
         float sx;
-        register float sz asm("$f3");
-        register float fz asm("$f1");
+        float sz;
+        float fz;
         float nx;
-        register float fx2 asm("$f7");
+        float fx2;
         float pz;
         float px;
         float ty;
         float nxz;
-        register float oy asm("$f5");
+        float oy;
         float zfx;
         float tz;
         float oz2;
@@ -90,11 +93,11 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         float dy;
         float ox2;
         float dz2;
-        register float dx2 asm("$f6");
+        float dx2;
         float reload;
-        register float fx2b asm("$f7");
-        register float szb asm("$f3");
-        register float fzb asm("$f1");
+        float fx2b;
+        float szb;
+        float fzb;
 
         sz = side->z;
         sx = side->x;
@@ -106,11 +109,7 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         fzb = fz;
         fx2b = fx2;
         szb = sz;
-        /* nudge: the three identity copies share one no-unit asm, which gives the loads the original's clocks. */
-        asm("" : "=f"(fzb), "=f"(fx2b), "=f"(szb) : "0"(fzb), "1"(fx2b), "2"(szb));
         nxz = nx * fzb;
-        /* nudge: a tied write of t.x with px as an extra input holds the t.x load until its original clock. */
-        asm("" : "=m"(t.x) : "0"(t.x), "f"(px));
         tx = t.x;
         ty = t.y;
         off.y = 0.0f;
@@ -130,7 +129,6 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         dest.y = dy;
         dest.z = dz2;
         dest.x = dx2;
-        asm volatile("" ::: "memory");
         reload = dest.z;
         mt->z = reload;
     }
