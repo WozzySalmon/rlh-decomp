@@ -1,6 +1,9 @@
-/* screen63_input 0x175818: byte for byte the original's (match_check.py: MATCH, 2026-11-17, tied the shared count
- * to a register with empty asms in both entry paths and the pop block, and pinned the constant 63 to a1 so it is
- * emitted before the index).
+/* screen63_input 0x175818: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 106 words, original 106; the
+ * shared pop test's operands are set up another way: the original loads a byte into a2 in each path where ours
+ * copies a pointer into v1, and the 63 and the stack address move; 2026-11-20: was a forced match, its two
+ * register pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: tied
+ * the shared count to a register with empty asms in both entry paths and the pop block, and pinned the constant 63
+ * to a1 so it is emitted before the index.
  * Watches controller 1. Skipped while the player
  * is hidden in a fade, as the original tests. A controller that is back
  * (status 1) pops screen 0x3f; one that is gone (status 2) clears the pad
@@ -16,10 +19,8 @@ void screen63_input(void)
     int status;
     unsigned char n;
     int idx;
-    /* nudge: the original materialises 63 in a1 before the index in the shared pop test */
-    register int want asm("$5");
-    /* nudge: the original has the stack's address in a0 before the shared pop test, set in each path */
-    register int *stk asm("$4");
+    int want;
+    int *stk;
 
     if (controlled_actor
         && (!fade_idle() || pad_check_hold)
@@ -35,8 +36,6 @@ void screen63_input(void)
             } while (pad_status(0) != 1);
         }
         n = screen_count;
-        /* nudge: keeps the count load ahead of the stack address in this path */
-        asm("" : "=r"(n) : "0"(n));
         stk = screen_stack;
         controller_state = 0;
         goto pop;
@@ -46,11 +45,8 @@ void screen63_input(void)
     switch (status) {
     case 1:
         n = screen_count;
-        asm volatile("" ::: "memory");
         stk = screen_stack;
     pop:
-        /* nudge: ties the count to a register so 63 is emitted first in the pop test */
-        asm("" : "=r"(n) : "0"(n));
         idx = n - 1;
         want = 63;
         if (stk[idx] != want)
