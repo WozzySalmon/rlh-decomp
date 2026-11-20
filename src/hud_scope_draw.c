@@ -1,7 +1,8 @@
-/* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the original's
- * aim block rebuilds the scope_view base from s5 in each place it needs one, and writing the from position as an
- * if/else, so the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the
- * jump).
+/* hud_scope_draw 0x170ed8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 370 words, original 370; the
+ * aim block loads its target into v1 where the original has v0; 2026-11-20: was a forced match, its three register
+ * pins and two identity asm statements dropped by the owner's rule of 2026-11-19. Writing the from position as an
+ * if/else, so the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump
+ * there).
  * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
  * draws
  * the scope model (372) on the reticle matrix moved to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's
@@ -53,17 +54,12 @@ void hud_scope_draw(void)
     Aligned3 to_target, forward, side, work;
     int rounds[2];
     struct Actor *target;
-    /* nudge: the aim block's scope_view base is rebuilt into v0 (an identity asm below), and the aim
-       target it loads in v0 as the original does */
-    register ScopeView *sv2 asm("$2");
-    register struct Actor *aim asm("$2");
+    struct Actor *aim;
     float offset;
     float side_dot;
     float forward_dot;
     RwV3d *from;
     RwV3d *to;
-    /* nudge: the lamp's scope_view base is rebuilt into v1 as the original does */
-    register ScopeView *sv3 asm("$3");
     RwV3d *w;
     float dz;
     float sz;
@@ -120,9 +116,7 @@ void hud_scope_draw(void)
             from = actor_target_position(controlled_actor->attach);
         else
             from = &controlled_actor->pos;
-        /* an identity asm, so the base is built again here, as the original rebuilds it */
-        asm("" : "=r"(sv2) : "0"(&scope_view));
-        aim = sv2->target;
+        aim = scope_view.target;
         to = &aim->pos;
         if (aim->attach != 0)
             to = actor_target_position(aim->attach);
@@ -181,9 +175,7 @@ void hud_scope_draw(void)
         if (side_dot < 0.0f)
             offset = -offset;
         scope_offset_gauge(offset);
-        /* an identity asm, so the base is built again here, as the original rebuilds it */
-        asm("" : "=r"(sv3) : "0"(&scope_view));
-        scope_centre_lamp(sv3->target->kind == KIND_NPC, offset);
+        scope_centre_lamp(scope_view.target->kind == KIND_NPC, offset);
     } else {
         offset = 1000.0f;
         scope_offset_gauge(offset);
