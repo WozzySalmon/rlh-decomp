@@ -1,6 +1,8 @@
-/* actor_query_state 0x18fa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the answer
- * keeps its own local (v0), the result is pinned to v1, six gotos with four labels stay, and flags with flags2
- * are read as one 64-bit word).
+/* actor_query_state 0x18fa28: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 132 words, original 133;
+ * the result is kept in v0 where the original has v1, so each yes path's set-up and branch swap places (one word
+ * longer there); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
+ * forced match's notes: the answer keeps its own local (v0), the result is pinned to v1, six gotos with four
+ * labels stay, and flags with flags2 are read as one 64-bit word.
  * Answers a numbered state question about an actor and writes the answer over the number: message 0x39's value
  * tests (0, at least 1 and under 2, 2), message 0x5a, the attacked-by query for kinds 7, 6 and 5, a flags test and
  * an animation clip test. The roles of the numbers are inferred, the logic verified.
@@ -18,7 +20,7 @@ void actor_query_state(Actor *actor, int *question)
     struct { float value; int answer; } q;
     int a;          /* the answer written to q.answer */
     float value;    /* message 0x39's value, read before the compare */
-    register int result asm("$3");   /* the original keeps the result in v1; it never lives across a call */
+    int result;   /* the answer returned (the original keeps it in v1) */
     float threshold;
 
     q.answer = 0;
