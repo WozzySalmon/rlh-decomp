@@ -1,6 +1,9 @@
-/* biogrowth_update 0x12f888: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r1273's 2-word file
- * with an empty tied asm after the b64 load and the float loads in the order v18, v20, v21, v22 (lead,
- * 2026-11-17)).
+/* biogrowth_update 0x12f888: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 81 words, original 80;
+ * without the three float pins the growth values are loaded into other registers and from other offsets first, and
+ * the table base takes t1 where the original has t0; 2026-11-20: was a forced match, its 18 register pins, an
+ * empty asm and two volatile casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: r1273's 2-word file with an
+ * empty tied asm after the b64 load and the float loads in the order v18, v20, v21, v22 (lead, 2026-11-17).
  * Once, when the Biogrowth is shown (flag 2) and
  * has a clump, gives the clump its growth parameters (the actor's words from
  * +0x168 on, see the port's biogrowth.md) and sets the actor's fx_mode to 3. */
@@ -18,50 +21,32 @@ void biogrowth_update(Actor *actor)
 {
     float *d;
     GrowthParameters g;
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v4 asm("$f0");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v5 asm("$f1");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v6 asm("$f2");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v0 asm("$f3");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v1 asm("$f15");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v2 asm("$f14");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v3 asm("$f13");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v7 asm("$f4");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v8 asm("$f5");
+    float v4;
+    float v5;
+    float v6;
+    float v0;
+    float v1;
+    float v2;
+    float v3;
+    float v7;
+    float v8;
     float v9;
     float v12;
     float v13;
     float v14;
     float v15;
     float v11;
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v19 asm("$f12");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v20 asm("$f0");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v21 asm("$f1");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v22 asm("$f2");
-    /* nudge: this word stays in the register the clump reads it from. */
-    register float v18 asm("$f3");
-    /* nudge: texture lands in a2 where the callee reads it. */
-    register void *texture asm("$6");
-    /* nudge: the slot table base stays in t0. */
-    register void **slots asm("$8");
-    /* nudge: keep the b64 slot address in a2 after texture is stored. */
-    register void **p64 asm("$6");
+    float v19;
+    float v20;
+    float v21;
+    float v22;
+    float v18;
+    void *texture;
+    void **slots;
+    void **p64;
     int i64;
     void * b68;
-    /* nudge: keep this slot lookup in the register the clump stores use. */
-    register void * b64 asm("$8");
+    void * b64;
 
     if (!actor)
         return;
@@ -110,14 +95,13 @@ void biogrowth_update(Actor *actor)
     v20 = d[0x7c / 4];
     v21 = d[0x70 / 4];
     v22 = d[0x74 / 4];
-    *(volatile float *)&g.w[19] = v19;
+    *(float *)&g.w[19] = v19;
     g.w[20] = v20;
     b68 = slots[((int *)d)[0x68 / 4]];
     ((int *)&g)[0x44 / 4] = (int)b68;
-    i64 = *(volatile int *)&((int *)d)[0x64 / 4];
+    i64 = *(int *)&((int *)d)[0x64 / 4];
     p64 = &slots[i64];
     b64 = *p64;
-    asm("" : "=&r"(b64) : "0"(b64));   /* nudge: one more step after the b64 load, so it is scheduled before the float loads; emits nothing */
     ((int *)&g)[0x40 / 4] = (int)b64;
     g.w[21] = v21;
     g.w[22] = v22;
