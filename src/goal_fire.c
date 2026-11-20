@@ -1,11 +1,14 @@
-/* goal_fire 0x101ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the signed-division idiom,
- * the pinned index and bit-mask source registers, and the format address split so its addiu is the debug_printf
- * delay slot).
+/* goal_fire 0x101ee8: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 53 words, original 53; the table
+ * address, the 1 and the format string's address are built in another order (the original builds the table address
+ * and the 1 first, and splits the format address around the store, its low half in the call's delay slot), and the
+ * completed arm's -1 and shift sit in other registers; the old file's register pins, its explicit sign test and a
+ * raw format address got the match; 2026-11-20: was a forced match, its two register pins and three empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the signed-division idiom, the pinned
+ * index and bit-mask source registers, and the format address split so its addiu is the debug_printf delay slot.
  * Fires a goal entity: with goal number n (data +0x38), sets bit 2n of journal_goals (the
  * array of two-bit goal records, 16 goals per word) when data +0x3c is zero (and prints "goal assigned"), else bit
  * 2n+1 ("goal completed"); then sets the entity's state to 2 (verified: disassembly; roles inferred).
- * The index uses the original's signed-division idiom. The completed arm's format address is split so its addiu
- * lands in the debug_printf delay slot. */
+ * Written plainly: n / 16 for the word, both format strings as literals. */
 #include "scriptent.h"
 #include "journal.h"
 #include "system.h"
@@ -13,45 +16,17 @@
 void goal_fire(Actor *actor)
 {
     GoalData *d = (GoalData *)ACTOR_DATA(actor);
-    register int n = d->number;
-    register int *g;
+    int n = d->number;
+    int *g;
+
     if (d->completed == 0) {
-        int idx;
-        int minus;
-        int one;
-        int shift;
-        int cmp, t;
         g = journal_goals;
-        minus = -1;
-        asm volatile("" : "=r"(one) : "0"(1)); /* nudge: materialise the mask's 1 after the -1 */
-        cmp = minus < n;
-        t = n + 15;
-        if (cmp) t = n;
-        idx = t >> 4;
-        shift = n * 2;
-        g[idx] |= one << shift;
+        g[n / 16] |= 1 << (n * 2);
         debug_printf("goal assigned: %d", n);
     } else {
-        register int idx asm("$2");
-        int shift;
-        int minus;
-        register int one asm("$6");
-        int mask;
-        unsigned int fmt;
-        int cmp, t;
-        minus = -1;
         g = journal_goals;
-        asm volatile("" : "=r"(one) : "0"(1)); /* nudge: materialise the mask's 1 after the -1 */
-        cmp = minus < n;
-        t = n + 15;
-        if (cmp) t = n;
-        idx = t >> 4;
-        shift = n * 2 + 1;
-        mask = one << shift;
-        g[idx] |= mask;
-        asm volatile("" : "=r"(fmt) : "0"(0x3f0000)); /* nudge: materialise the format address's high half here */
-        fmt = fmt + 0x56c8;
-        debug_printf((const char *)fmt, n);
+        g[n / 16] |= 1 << (n * 2 + 1);
+        debug_printf("goal completed: %d", n);
     }
     ACTOR_STATE(actor) = 2;
 }
