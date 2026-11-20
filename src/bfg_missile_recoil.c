@@ -1,6 +1,9 @@
-/* bfg_missile_recoil 0x106720: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the unit
- * vector is filled and read back through a pointer local, the scale is the -4.0 / 2.0 division done at run time,
- * and particle_missile_exhaust is declared with its floats first, as the original writes them).
+/* bfg_missile_recoil 0x106720: UNCHECKED (match_check.py: NO MATCH, 66 words differ, ours 114 words, original 116;
+ * the forward vector's floats sit in other registers (its x in f2 where the original has f1) and the unit vector
+ * is built before the forward vector's y and z copies where the original builds it after; 2026-11-20: was a forced
+ * match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * unit vector is filled and read back through a pointer local, the scale is the -4.0 / 2.0 division done at run
+ * time, and particle_missile_exhaust is declared with its floats first, as the original writes them.
  * This file goes with the proposed include/ammo.h (floats first) and needs src/particle_missile_exhaust.c's
  * parameter list permuted the same way in its signature only (its body is unchanged; every parameter keeps its
  * register, and its built code is identical, checked with cmp.py).
@@ -44,7 +47,7 @@ void bfg_missile_recoil(Actor *actor)
     RwV3d *v;
     void *frame;
     int current;
-    register float x __asm__("$f1");   /* nudge: the original's forward x is in $f1 (no instruction) */
+    float x;
 
     if (actor->anim->clip != 153 || actor_clip_done(actor)) {
         ACTOR_STATE(actor) = 0;
@@ -71,8 +74,6 @@ void bfg_missile_recoil(Actor *actor)
                 direction.x = x;
                 direction.y = v->y;
                 direction.z = v->z;
-                /* nudge: the original builds the unit vector after the forward vector's y and z copies (no instruction) */
-                asm volatile("" ::: "memory");
                 v = &unit;
                 {
                     RwV3d *u = v;
