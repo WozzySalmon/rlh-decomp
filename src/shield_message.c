@@ -1,6 +1,8 @@
-/* shield_message 0x130180: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the function
- * ends in one shared return 1 (the cases break out of the switch, the default returns 0) and case 33 keeps its two
- * calls in if/else arms).
+/* shield_message 0x130180: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 189 words, original 189; the
+ * actor is kept in t0 where the original has t1, and the two argument moves before one call are in the other
+ * order; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: the function ends in one shared return 1 (the cases break out of the switch, the default returns
+ * 0) and case 33 keeps its two calls in if/else arms.
  * The shield's messages (verified: disassembly; roles inferred from the port's note and the data offsets). Data block (+0x168):
  * +0x18 maximum strength, +0x2c current strength, +0x28 a float copied to +0x34 while the strength is above 0 (else +0x34
  * is 0), +0x38 the owner actor, found by shield_update. Message 10 (damage; data[1] is the damage type): with no strength left it
@@ -29,7 +31,7 @@ OWN(0x40f6f8, float shield_flash_c);        /* 2.3 */
 
 int shield_message(Actor *self, Actor *sender, int message, void *data, void *reply)
 {
-    register Actor *actor asm("$9") = self;   /* the original keeps the actor in t1 throughout (verified: disassembly) */
+    Actor *actor = self;   /* the original keeps the actor in t1 throughout (verified: disassembly) */
     char *d = ACTOR_DATA(actor);
     Actor *owner;
     RwV3d vec;
