@@ -1,5 +1,8 @@
-/* beam_create 0x1c56d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an identity asm tie on
- * the end-field base with the beam base as an input holds the end address add until after the start address add).
+/* beam_create 0x1c56d0: UNCHECKED (match_check.py: NO MATCH, 136 words differ, ours 167 words, original 169;
+ * without the pins the texture row and the length swap s1 and s2 (and their saves), and the x scale takes another
+ * float register; 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: an identity asm tie on the end-field base with the beam base as
+ * an input holds the end address add until after the start address add.
  * Takes the next slot of the 32-beam ring and sets a beam from `start` to `end`: widths, a life of seconds x 30 +
  * 0.5 updates, the 0xAARRGGBB colour as floats (kept twice), the texture row (clamped to 0 or 1) and a per-update
  * alpha change of fade / 30; returns the slot. */
@@ -10,13 +13,13 @@ OWN(0x410584, int beam_next);
 
 int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width, float repeat, float seconds, float fade)
 {
-    register int r asm("$17");   /* nudge: the original keeps the texture row in s1 */
+    int r;
     int slot;
     Beam *beam;
     RwV3d *dst;
     int wide;
     int life;
-    register float sx asm("$f0");
+    float sx;
     float c0;
     float c1;
     int off;
@@ -29,8 +32,7 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
     else if (r >= 2)
         r = 1;
     slot = beam_next;
-    /* nudge: the offset copy gives the daddu v0,s2,zero and the second address add */
-    asm("" : "=r"(off) : "0"(slot * 800));
+    off = slot * 800;
     beam = &beams[slot];
     sp = (RwV3d *)((char *)beams + off);
     sx = start->x;
@@ -41,8 +43,6 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
     beam->quarter_a = 0.25f;
     *(float *)&beam->zero_18 = 0.0f;
     end_base = (char *)&beams[0].end;
-    /* nudge: the beam-base input holds the end address add until after the start address add */
-    asm("" : "=r"(end_base) : "0"(end_base), "r"(beam));
     dst = (RwV3d *)(slot * 800 + (int)end_base);
     dst->x = end->x;
     dst->y = end->y;
