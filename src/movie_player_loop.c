@@ -1,5 +1,8 @@
-/* movie_player_loop 0x158d50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an identity asm on
- * the byte counter blocks GCSE's PRE hoist of the loop test, and a pin to s2 gives the original's register set).
+/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 108 words differ, ours 157 words, original 155;
+ * without them the registers and the order of the loads and stores differ from +0x4 on (not looked into further: a
+ * large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin and empty asm
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: an identity asm on the byte counter blocks
+ * GCSE's PRE hoist of the loop test, and a pin to s2 gives the original's register set.
  * The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass and, when a button in the
  * allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks the decoder to stop; fills
  * the file ring from the file in 64 KB reads; yields to the other threads (thread_yield) every pass, read or not
@@ -22,7 +25,7 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
     int previous;
     int mask;
     int to_read;
-    register int to_demux asm("$18"); /* nudge: the original keeps the byte counter in s2 */
+    int to_demux;
     int free_bytes;
     int stored;
     int n;
@@ -42,7 +45,6 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
         else
             movie_result = 0;
         now = movie_result;
-        asm volatile("" : "=r"(to_demux) : "0"(to_demux)); /* nudge: hide the counter from PRE */
         pressed = (previous ^ now) & now & mask;
         previous = now;
         if (pressed) {
