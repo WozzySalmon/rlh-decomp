@@ -1,6 +1,10 @@
-/* vermin_state_orbit 0x142800: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an empty
- * scheduling barrier between the right row's y store and z load, with the up base and the tail call argument
- * defined before it by empty asm outputs).
+/* vermin_state_orbit 0x142800: UNCHECKED (match_check.py: NO MATCH, 107 words differ, ours 284 words, original
+ * 285; the stack block is reached through v1 where the original uses v0, the floats read from it take other
+ * registers, and the right row's y store and z load are reordered (the scheduling barrier and the volatile casts
+ * that held them went); 2026-11-20: was a forced match, its four register pins, four empty asms and two volatile
+ * casts dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: an empty scheduling barrier between the right row's y
+ * store and z load, with the up base and the tail call argument defined before it by empty asm outputs.
  * An orbiting vermin. On its first update (flag 2) it shares its creature's clump
  * texture (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least
  * 2) and its scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own
@@ -45,7 +49,7 @@ typedef struct OrbitFrame {
 /* length of a vector on VU0, filling the frame's aligned step block through a pointer pinned to v0 */
 static inline float vu0_length(float *v, RwV3d *a)
 {
-    register float *pa asm("$2");
+    float *pa;
     float r;
 
     pa = v;
@@ -67,22 +71,18 @@ static inline float vu0_length(float *v, RwV3d *a)
 static __inline__ void v3_set_01(RwV3d *d, RwV3d *s, RwV3d *upd, Actor *arg)
 {
     float x = s->x;
-    register float y asm("$f1") = s->y;
+    float y = s->y;
 
     d->x = x; d->y = y;
-    /* nudge: without this barrier the scheduler puts the right row's z load above its y store */
-    asm volatile("");
     x = s->z;
-    *(volatile float *)&d->z = x;
-    /* nudge: keep the two addresses computed before the barrier live past it */
-    asm volatile("" : : "r"(upd), "r"(arg));
+    *(float *)&d->z = x;
 }
 
 /* d = *s with x in f1: it can then only be loaded after the row above frees f1.
  * base->up.x keeps the x store off the pinned up-row base, as the original has it. */
 static __inline__ void v3_set_11(RwV3d *d, RwV3d *s, Actor *base)
 {
-    register float x asm("$f1") = *(volatile float *)&s->x;
+    float x = *(float *)&s->x;
     float y = s->y;
 
     base->up.x = x; d->y = y;
@@ -113,7 +113,7 @@ void vermin_state_orbit(Actor *actor)
             vermin_texture_shared = 1;
         }
     }
-    { register float sum asm("$f0") = d->timer + 0.033333335f; /* nudge: the sum stays in f0, as the original has it */
+    { float sum = d->timer + 0.033333335f;
 
       d->timer = sum;
       if (sum < 5.0f) {
@@ -208,9 +208,8 @@ void vermin_state_orbit(Actor *actor)
     {
     RwV3d *upd;
     Actor *arg;
-    /* nudge: define both addresses before the barrier so they still fill the row loads' delay slots */
-    asm("" : "=r"(upd) : "0"(&actor->up));
-    asm("" : "=r"(arg) : "0"(actor));
+    upd = &actor->up;
+    arg = actor;
     v3_set_01(&actor->right, &F.m.right, upd, arg);
     v3_set_11(upd, &F.m.up, actor);
     v3_set(&actor->forward, &F.m.at);
