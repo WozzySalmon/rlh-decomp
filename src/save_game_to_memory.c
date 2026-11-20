@@ -1,6 +1,9 @@
-/* save_game_to_memory 0x1ccdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * checkpoint_size is the file's own gp-relative data (OWN), the loop index is unsigned (sltiu), and card_get's
- * body is written out with its vtable pinned to $3, which gives the init call the original's v1/v0).
+/* save_game_to_memory 0x1ccdc0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 137 words, original 137;
+ * in the card's virtual call the table pointer and the function's address swap registers (ours v0 and v1, the
+ * original v1 and v0), as in level_choice; 2026-11-20: was a forced match, its register pin dropped by the owner's
+ * rule of 2026-11-19). The forced match's notes: checkpoint_size is the file's own gp-relative data (OWN), the
+ * loop index is unsigned (sltiu), and card_get's body is written out with its vtable pinned to $3, which gives the
+ * init call the original's v1/v0.
  * Builds a save in memory. Mode 0x49 is the
  * automatic checkpoint (marker 0x68, inventory, the persistent data; its
  * size kept in checkpoint_size; returns 1). Any other mode is the card
@@ -44,7 +47,7 @@ int save_game_to_memory(int unused, int mode)
     p += serialize_u32(&index, p, mode);
     size = p - buffer;
     if (!card_object) {
-        register CardVtable *vt asm("$3");   /* nudge: the original loads the vtable into v1 and the init function into v0 */
+        CardVtable *vt;
         card_object = card_create();
         vt = card_object->vtable;
         vt->init.fn((char *)card_object + vt->init.adjust);
