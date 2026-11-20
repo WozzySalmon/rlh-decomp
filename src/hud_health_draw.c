@@ -1,6 +1,9 @@
-/* hud_health_draw 0x173898: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the two health
- * colours are AT_ABS so their four-byte copies build their addresses apart, and the call's two colour addresses come
- * before the float). Draws the health bar at height `y`: one
+/* hud_health_draw 0x173898: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 148 words, original 148;
+ * the three colour words reloaded from the stack go to other registers (v0, v1 and a0 rotated); 2026-11-20: was a
+ * forced match, its three register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: the two health colours are AT_ABS so their four-byte copies build their addresses apart, and the
+ * call's two colour addresses come before the float.
+ * Draws the health bar at height `y`: one
  * segment (model 368) per tenth of the maximum, ceiling, coloured by the
  * health fraction, or fading to the heal flash colour while player_last_heal
  * is set (verified from the disassembly; roles inferred). */
@@ -47,9 +50,9 @@ void hud_health_draw(float y)
         int heal[4] = { 48, 255, 0, 64 };
         unsigned char lerped[4];
         int a;
-        register int b asm("$4");
-        register int g asm("$3");
-        register int r asm("$2");   /* nudge: the original's four colour words are in v0, v1, a0, a1, in that order */
+        int b;
+        int g;
+        int r;
 
         if (hud_flash_phase >= 0) {
             r = heal[0];
@@ -67,7 +70,6 @@ void hud_health_draw(float y)
         colour[1] = g;
         colour[2] = b;
         colour[3] = a;
-        asm volatile("" ::: "memory");   /* nudge: keeps the call's argument set-up after the four stores */
         }
         hud_fade_colour(368, colour, hud_flash_left + 1);
     } else {
