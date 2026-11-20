@@ -1,6 +1,11 @@
-/* sound_out_of_range 0x15da18: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the 64-bit flags
- * word with two kind extractions, a shared clamp temporary and the split zero-voice tail reproduce the original's
- * blocks).
+/* sound_out_of_range 0x15da18: UNCHECKED (match_check.py: NO MATCH, 129 words differ, ours 218 words, original
+ * 224; the second extraction of the bits reuses the first's value where the original computes it again, and the
+ * distance read through the len array is forwarded where the original reloads it (the volatile cast in its macro
+ * went); 2026-11-20: was a forced match, its empty asm and a volatile cast dropped by the owner's rule of
+ * 2026-11-19).
+ * The forced
+ * match's notes: the 64-bit flags word with two kind extractions, a shared clamp temporary and the split zero-
+ * voice tail reproduce the original's blocks.
  * The voice's distance from the listener against its audible range, giving an
  * attenuation 0..1 by the voice's falloff kind (bits_84 bits 28-29: 1 a straight line from 0.2 of the range, 0 and
  * 2/3 a power-of-two curve, the latter two measured from the far end); returns 1 when that is 0 (too far to hear),
@@ -25,7 +30,7 @@ int sound_out_of_range(SoundVoice *v)
         P4 a = { sound_listener_position.x, sound_listener_position.y, sound_listener_position.z, g };
         P4 b = { v->position.x, v->position.y, v->position.z, g };
         float len[4] __attribute__((aligned(16))) = { 0.0f, 0.0f, 0.0f, 0.0f };
-#define DIST (*(volatile float *)&len[3])
+#define DIST (*(float *)&len[3])
 
         __asm__ __volatile__(
             "lqc2 $vf1, 0(%2)\n\t"
@@ -55,7 +60,7 @@ int sound_out_of_range(SoundVoice *v)
         else
             knee = range * 0.2f;
 
-        asm volatile("" : "=r"(bits2) : "0"(bits));   /* nudge: a second value for the second extraction */
+        bits2 = bits;
         kind = (unsigned int)(bits2 >> 60) & 3;
         if (kind == 1) {
             if (range <= DIST) {
