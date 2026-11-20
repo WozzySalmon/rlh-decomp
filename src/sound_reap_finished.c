@@ -1,6 +1,8 @@
-/* sound_reap_finished 0x1562c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the file's
- * own gp-relative count, a rotated goto loop with the test as a variable, the index's own offset local, and a pin
- * on the element pointer reproduce the original's 47 words).
+/* sound_reap_finished 0x1562c8: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 47 words, original 47;
+ * the index + 1 and the table address are built in another order, and the table entry's pointer and the loaded
+ * sound swap v0 and v1; 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: the file's own gp-relative count, a rotated goto loop with the test as
+ * a variable, the index's own offset local, and a pin on the element pointer reproduce the original's 47 words.
  * Removes the active sounds whose handle has
  * finished: unlinks each from its group, and swaps it with the last entry
  * of the active list, which is dropped from the count (verified). */
@@ -13,15 +15,13 @@ void sound_reap_finished(void)
     /* The element pointer stays in v1. */
     unsigned int i = 0;
     unsigned int next;
-    register ActiveSound *s asm("$3");
+    ActiveSound *s;
     ActiveSound *last;
     unsigned int more;
     int n;
 
     if (active_sound_count == 0)
         return;
-    /* nudge: keep i live for the addiu that forms next in the branch's delay slot. */
-    asm("" : "=r"(i) : "0"(i));
     next = i + 1;
     for (;;) {
         goto test;
