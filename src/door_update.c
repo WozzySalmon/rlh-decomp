@@ -1,7 +1,10 @@
-/* door_update 0x12a778: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since an input asm keeps
- * the closed case's requested constant live while a volatile state read stays out of the earlier branch slots, and
- * identity asms forming zero and the flag around a shared label let reorg fill both trigger_set predecessors'
- * delay slots).
+/* door_update 0x12a778: UNCHECKED (match_check.py: NO MATCH, 100 words differ, ours 161 words, original 162;
+ * without the pins the actor leaves s0 for s1 and the state leaves v1, and the state's reload moves up (the
+ * volatile cast that held it went); 2026-11-20: was a forced match, its two register pins, four empty asms and a
+ * volatile cast dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: an input asm keeps the closed case's
+ * requested constant live while a volatile state read stays out of the earlier branch slots, and identity asms
+ * forming zero and the flag around a shared label let reorg fill both trigger_set predecessors' delay slots.
  * One update of a door. First applies the requested
  * state (word 10): 1 and 0x8001 start opening, 4 and 0x8004 start closing,
  * any other is stored as the state. Then runs the current state: closed
@@ -14,9 +17,9 @@
 
 void door_update(Actor *actor)
 {
-    register Actor *a asm("$16");   /* nudge: the original keeps the actor in s0 */
+    Actor *a;
     DoorData *d;
-    register unsigned int state asm("$3");   /* nudge: the original keeps the state in v1 */
+    unsigned int state;
     int next;
     int zero;
     int flag;
@@ -48,10 +51,8 @@ void door_update(Actor *actor)
         if ((trigger_get(d->flag_a) && trigger_get(d->flag_b))
             || (d->automatic && door_someone_near(a))) {
             req = 1;
-            /* nudge: keep the requested constant live for the earlier slots */
-            asm volatile("" : : "r"(req));
-            /* The volatile view keeps this reload out of the earlier slots. */
-            state = *(volatile int *)&ACTOR_STATE(a);
+            /* the original reloads the state here */
+            state = *(int *)&ACTOR_STATE(a);
             d->requested = req;
             goto check;
         }
@@ -85,8 +86,6 @@ void door_update(Actor *actor)
             if (done) {
                 zero = 0;
                 d->requested = DOOR_CLOSED;
-                /* nudge: keep the store ahead of the jump to the shared call */
-                asm volatile("" ::: "memory");
                 goto shared_flag;
             }
         }
@@ -98,12 +97,8 @@ void door_update(Actor *actor)
             int done = actor_clip_done(a);
             if (done) {
                 zero = 0;
-                /* nudge: form the call's zero early, so reorg fills the branch slots */
-                asm volatile("" : "=r"(zero) : "0"(zero));
 shared_flag:
                 flag = d->open_flag;
-                /* nudge: load the argument where the jump's slot can copy it */
-                asm volatile("" : "=r"(flag) : "0"(flag));
                 trigger_set(flag, zero);
             }
         }
