@@ -1,5 +1,7 @@
-/* spline_tangent 0x1d8a48: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since the dead s3.x
- * store moved to the tail with p3->x held in $f9).
+/* spline_tangent 0x1d8a48: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 86 words, original 86;
+ * without the four float pins the blend's products and sums take other registers and the schedule follows them;
+ * 2026-11-20: was a forced match, its seven register pins dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: the dead s3.x store moved to the tail with p3->x held in $f9.
  * The Catmull-Rom curve's first derivative at t, from four control points. (verified)
  *
  * Values (inferred from the original's words, and the same as src/spline_tangent.c):
@@ -12,16 +14,16 @@
 
 RwV3d *spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t)
 {
-    register float q11 asm("$f9"); /* nudge: p3->x stays in $f9 when the dead store moves to the tail */
+    float q11;
     float t2, b0, b1, b2, b3, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9;
     RwV3d sum3, sum2, s0, s1, s2, s3;
     float outx;
-    register float q10 asm("$f13"); /* nudge: p3->z stays in $f13, the original's mul.s $f13,$f3,$f13 */
-    register float sx asm("$f4");   /* nudge: the original's sum2.x hold in $f4 */
-    register float tz asm("$f8");   /* nudge: the original's sum3.z hold in $f8 */
-    register float ty asm("$f7");   /* nudge: the original's sum3.y hold in $f7 */
-    register float sy asm("$f12");  /* nudge: the original's sum2.y hold in $f12 */
-    register float sz asm("$f14");  /* nudge: the original's sum2.z hold in $f14 */
+    float q10;
+    float sx;
+    float tz;
+    float ty;
+    float sy;
+    float sz;
 
     t2 = t * t;
     b0 = t2 * -1.5f + (t + t) - 0.5f;
