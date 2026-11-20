@@ -1,7 +1,11 @@
-/* actor_point_in_facing_cone 0x1968c0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the
+/* actor_point_in_facing_cone 0x1968c0: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 114 words,
+ * original 117; the facing read keeps x in another float register where the original has $f1 (the pattern of
+ * actor_aim_at_target), and the forward vector's second copy is forwarded from registers where the original reads
+ * the three words again (the volatile local that forced it went; 3 words shorter); 2026-11-20: was a forced match,
+ * its register pin and volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: the
  * flat-floor zero comes after the z difference (so the dead y store stays), the forward vector is set in both arms
  * of the attach test and is volatile (the original re-reads it for the dot product), the acosf clamp is a nested
- * ternary into its own float, the constant is 57.295776f, and the x read is pinned to f1).
+ * ternary into its own float, the constant is 57.295776f, and the x read is pinned to f1.
  * Whether a point lies within a cone of `angle` degrees (full angle; 360 or
  * more always passes) around the actor's forward axis, flat on the floor
  * plane (the angle by acosf, not the cosine table). Outside, *behind is set
@@ -15,10 +19,10 @@
 int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *behind)
 {
     RwV3d direction, fwd;
-    volatile RwV3d forward;   /* volatile: the original re-reads these three words for the second copy */
+    RwV3d forward;   /* the original re-reads these three words for the second copy */
     RwV3d *f, *vp;
     float dot, cosv;
-    register float fx asm("$f1");   /* nudge: the original's x read lands in $f1 */
+    float fx;
 
     if (angle >= 360.0f)
         return 1;
