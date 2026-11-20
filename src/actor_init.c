@@ -1,5 +1,8 @@
-/* actor_init 0x18b530: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a final tied asm on
- * r1 after the serial store raised the kind-record store's priority over the global serial store).
+/* actor_init 0x18b530: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 277 words, original 277; the -1
+ * and the copy loop's counters take other registers and the scheduler moves the serial and armour stores the empty
+ * asms held; 2026-11-20: was a forced match, its two register pins, six empty asms and a volatile cast dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: a final tied asm on r1 after the serial store raised the kind-record
+ * store's priority over the global serial store.
  * Clears a fresh actor and fills it from its kind's record: position and matrix rows when
  * given, 256 bytes of kind data copied to +0x168 (exactly as the original, which may read past the caller's
  * template), kind, type (0 takes data+0x0c), serial, hooks, armour copy, health, animation record, model, child
@@ -53,29 +56,23 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
     {
         ActorKindRecord *r1 = actor_kinds[kind];
         struct ActorArmor *armor;
-        register int message asm("$4");
+        int message;
         int field24;
         int serial;
-        register int m asm("$6");
+        int m;
         void (*destroy)(Actor *);
         void (*free_hook)(Actor *);
-        asm("" : "=&r"(r1) : "0"(r1)); /* nudge: priority */
-        asm("" : "=&r"(r1) : "0"(r1)); /* nudge: priority */
 
         serial = actor_next_serial;
         actor->serial = serial;
         serial = serial + 1;
         armor = r1->armor;
-        asm("" : "=&r"(serial) : "0"(serial), "r"(armor)); /* nudge */
         m = -1;
         actor->type = type;
         actor->kind_record = r1;
-        *(void (*volatile *)(Actor *))&actor->pre_update = 0;
+        *(void (**)(Actor *))&actor->pre_update = 0;
         actor_next_serial = serial;
-        asm("" : "=&r"(r1) : "0"(r1)); /* nudge */
-        asm volatile("" ::: "memory");
         message = r1->message;
-        asm volatile("" ::: "memory");
         field24 = r1->field_24;
         actor->update = r1->update;
         actor->field_2c = m;
@@ -101,7 +98,7 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
 
     actor->flags = r2->flags | 2;
     actor->class_flags = r2->class_flags;
-    *(void **)&actor->model = *(void **)&r2->model; /* read as a pointer: the original orders it so (nudge) */
+    *(void **)&actor->model = *(void **)&r2->model; /* read as a pointer: the original orders it so */
     ACTOR_SPEED_RAMP(actor) = 1.0f;
     actor->field_100 = r2->field_38;
     }
