@@ -53,7 +53,8 @@ What `check` fails on (everything the round's README sections had the lead check
   header change (--lead) or behaviour fix (--lead --behaviour-fix) caused it and the file's first line gives the
   new count; or, with --lead --unforce (2026-11-20, the owner's rule of 2026-11-19: a forced match's trick goes
   even when its plain C doesn't match), unless the file used a compiler trick at HEAD (status.py's forced()),
-  uses none now, and its first line gives the new count;
+  uses none now, and its first line gives the new count (a file that didn't match at HEAD either may then be
+  further off, on the same terms: 2026-11-20);
 - a first line that says MATCH or NO MATCH wrongly, or, in a changed file, gives the wrong count or leaves the
   verdict's parenthesis open;
 - a changed src file in a batch with no results file (its helper didn't finish: `restore-unfinished`), but not with
@@ -653,6 +654,12 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False, unforce=Fal
             if s == "WORSE" and f in src_changed and lead and (inc_changed or behaviour_fix) \
                     and claim_for(key) == ("NO MATCH", a[1]):
                 print(f"  (allowed with --lead: {key} is {a[1] - b[1]} words further off, as its first line says)")
+            elif s == "WORSE" and f in src_changed and lead and unforce and forced_at_head(f) \
+                    and not forced_now(f) and claim_for(key) == ("NO MATCH", a[1]):
+                # The owner's rule of 2026-11-19 holds for a file that didn't match either (2026-11-20): its tricks
+                # go, and the file's first line gives the new count.
+                print(f"  (allowed with --lead --unforce: {key} loses its compiler trick and is {a[1] - b[1]} words "
+                      "further off, as its first line says)")
             elif s == "WORSE" and f in src_changed:
                 fails.append(f"{key}: WORSE ({b[1]} -> {a[1]} words differ): restore it (git checkout -- {f})")
     for key, (v, w) in after.items():
