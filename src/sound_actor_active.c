@@ -1,6 +1,10 @@
-/* sound_actor_active 0x12af58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the region
- * point is a block-local passed through a0, the call's pointer pins stay, one input-only asm keeps a region test
- * plain, and the camera height add is hoisted above its test).
+/* sound_actor_active 0x12af58: UNCHECKED (match_check.py: NO MATCH, 227 words differ, ours 295 words, original
+ * 301; the first vector is reached through other registers where the original uses v0 or copies it to a0, and the
+ * floats and stack slots after it move (the pattern of npc_distance_at_least); the controlled actor is in v1 where
+ * the original keeps it in a2 until the call; 2026-11-20: was a forced match, its three register pins and empty
+ * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the region point is a block-local
+ * passed through a0, the call's pointer pins stay, one input-only asm keeps a region test plain, and the camera
+ * height add is hoisted above its test.
  * Whether a sound actor should be playing now:
  * its triggers are set and the controlled actor and/or the camera are in
  * its range and region, with the last tests kept for hysteresis. */
@@ -23,7 +27,7 @@ static __inline__ void reserve_block(void *b)
 
 static __inline__ float active_distance(RwV3d *a, RwV3d *b, float *buf)
 {
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float *pb;
     float r;
 
@@ -82,8 +86,8 @@ int sound_actor_active(Actor *actor)
         if (!(s->range_mode == 1 && s->range_mode2 == 1)) {
             unsigned char in_region;
             int in_range;
-            register Actor *ca asm("$6");   /* nudge: the controlled actor pointer is in a2 until the call */
-            register RwV3d *pa0 asm("$4");   /* nudge: the region point is built in a0 before the call */
+            Actor *ca;
+            RwV3d *pa0;
             p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
             a.x = p->x; a.y = p->y; a.z = p->z;
             ca = controlled_actor;
@@ -102,8 +106,6 @@ int sound_actor_active(Actor *actor)
                 h2 = h;
             if (has_region) {
                 if (ca2->attach != 0) {
-                    /* nudge: keep the fall-through point address live on this path, so the test stays a plain beq */
-                    asm volatile("" : : "r"(&ca2->pos));
                     pt = actor_target_position(ca2->attach);
                 } else {
                     pt = &ca2->pos;
