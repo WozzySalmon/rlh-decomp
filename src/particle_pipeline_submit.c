@@ -1,6 +1,10 @@
-/* particle_pipeline_submit 0x152f58: byte for byte the original's (match_check.py: MATCH, 2026-11-17, splitting
- * 0x20003 into an early 0x20000 and a late |3 around a non-volatile flags read puts lui v1, mtc1 zero, the flags
- * lw and ori in the original's order).
+/* particle_pipeline_submit 0x152f58: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 76 words, original
+ * 76; the stash and matrix stores are reordered by the scheduler and the flag bits take another register, where
+ * volatile pointers, a pin and barriers held the original's order (the stash's global is stored after its fields'
+ * loads in ours); 2026-11-20: was a forced match, its register pin, four empty asms and two volatile locals and two volatile casts
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: splitting 0x20003 into an early 0x20000
+ * and a late |3 around a non-volatile flags read puts lui v1, mtc1 zero, the flags lw and ori in the original's
+ * order.
  * Draws `count` particle entries through the particle pipeline (stash filled,
  * true-TL clipper off while it runs); makes the identity matrix it draws with on first use. */
 #include "effect.h"
@@ -16,25 +20,22 @@ void particle_pipeline_submit(DepthEntry *list, int count)
     RwMatrix *matrix;
     void *pipeline;
     int count_low;
-    volatile PipelineStash *vs;
+    PipelineStash *vs;
 
     if (particle_matrix == 0) {
         RwMatrix *m = RwMatrixCreate();
-        volatile RwMatrix *vm = m;
-        register int bits asm("$3");   /* nudge: the original keeps the flag bits in v1 and the flags word in a0 */
+        RwMatrix *vm = m;
+        int bits;
         int flags;
         int hi;
         float zero, one;
 
         particle_matrix = m;
-        asm volatile("" ::: "memory");   /* nudge: keeps the stores after the global's, as in the original */
         one = 1.0f;
         hi = 0x20000;
         zero = 0.0f;
-        asm volatile("" : : "r"(hi), "f"(zero));   /* nudge: split constant setup around the flags load */
         flags = vm->flags;
         bits = hi | 3;
-        asm volatile("" : : "r"(bits));   /* nudge: split constant setup around the flags load */
         flags |= bits;
         vm->right.x = one;
         vm->pos.x = zero;
@@ -57,13 +58,12 @@ void particle_pipeline_submit(DepthEntry *list, int count)
     matrix = particle_matrix;
     pipeline = particle_pipeline;
     count_low = count & 0xffff;
-    asm volatile("" ::: "memory");   /* nudge: the stores below stay in the original's order */
     vs->vertices = list;
     vs->count = count;
     vs->unknown_0c = 0;
     vs->unknown_34 = 0;
-    clipper = *(volatile int *)&true_tl_clipper;
-    *(DepthEntry * volatile *)&particle_submitted = list;
+    clipper = true_tl_clipper;
+    particle_submitted = list;
     vs->stride = 8;
     vs->matrix = matrix;
     vs->pipeline = pipeline;
