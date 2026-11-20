@@ -1,7 +1,10 @@
-/* card_build_save_slot_list 0x174220: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * name copies index card_list_text (in-struct stores, so card_list_count stays in t0), the for loop sits outside
- * the if (count > 0) scan, the fill loop is for (; i < 8; i++) if (i < limit + count), the table is named directly
- * so GCSE keeps its high half in s5, the vtable and one loop value are pinned).
+/* card_build_save_slot_list 0x174220: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 206 words,
+ * original 206; at each card call the card table pointer and the called function's address swap registers (ours v0
+ * and v1, the original v1 and v0), and i + 1 is formed later in another register; 2026-11-20: was a forced match,
+ * its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the name copies
+ * index card_list_text (in-struct stores, so card_list_count stays in t0), the for loop sits outside the if (count
+ * > 0) scan, the fill loop is for (; i < 8; i++) if (i < limit + count), the table is named directly so GCSE keeps
+ * its high half in s5, the vtable and one loop value are pinned.
  * Builds the memory-card screens' list of eight entry texts (card_list_text, 39 bytes each; verified from the
  * words, roles inferred):
  * clears the table, keeps the default text (string table offset 27000: the empty slot's) in a local, asks the card for the number of saves
@@ -22,7 +25,7 @@ OWN(0x40fed4, int card_list_limit);   /* screen40_input.c */
 static __inline__ CardObject *card_get3(void)
 {
     if (!card_object) {
-        register CardVtable *vt asm("$3");
+        CardVtable *vt;
         card_object = card_create();
         vt = card_object->vtable;
         vt->init.fn((char *)card_object + vt->init.adjust);
@@ -44,7 +47,7 @@ void card_build_save_slot_list(void)
     int i;
     int status;
     int j;
-    register int next asm("$7");   /* nudge: i + 1, which the original computes before the name copy, in a3; set after the call and used before the next one */
+    int next;
 
     text = (char *)strings_res + 27000;
     memset(card_list_text, 0, 312);
