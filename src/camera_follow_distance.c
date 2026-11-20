@@ -1,6 +1,9 @@
-/* camera_follow_distance 0x111570: byte for byte the original's (match_check.py: MATCH, 2026-11-17, separating the
- * pre-clamp result from eased, restoring the eye position into dir after the final stores, and keeping the clamp
- * copy while the normalize scratch pointer is computed after the eye.x load).
+/* camera_follow_distance 0x111570: UNCHECKED (match_check.py: NO MATCH, 151 words differ, ours 225 words, original
+ * 229; the block is reached through other registers where the original uses v0, and the floats and stack slots
+ * after it move (the pattern of npc_distance_at_least); the eased value takes another float register; 2026-11-20:
+ * was a forced match, its four register pins dropped by the owner's rule of 2026-11-19). The forced match's notes:
+ * separating the pre-clamp result from eased, restoring the eye position into dir after the final stores, and
+ * keeping the clamp copy while the normalize scratch pointer is computed after the eye.x load.
  * The follow camera's eye distance from
  * its look point, eased. The probe pulls the desired eye in; then an actor
  * query (radius word 12 + 0.5, options 0x6c) from the look point to that
@@ -18,7 +21,7 @@ OWN(0x40f60c, float camera_follow_eased);   /* gp-relative here (own_fix.py) */
 
 static __inline__ float distance_local(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1, float *t)
 {
-    register float *pa asm("$2");   /* nudge: original's operand base is v0 */
+    float *pa;
     float r;
 
     s0->x = a->x; s0->y = a->y; s0->z = a->z;
@@ -73,10 +76,10 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     float d;
     float g;
     float result;
-    register float eased asm("$f4");
-    register float factor asm("$f1");
+    float eased;
+    float factor;
     float floor;
-    register float ease asm("$f0");
+    float ease;
 
     camera_follow_target();
     e.x = eye->x;
