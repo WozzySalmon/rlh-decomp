@@ -1,13 +1,16 @@
-/* automap_add_lock 0x165398: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since OWN
- * automap_loaded (gp-relative), the floor read through automap_floor_table.floor, and an empty asm after
- * mem_layer_pop for the one shared epilogue).
- * When the automap is loaded, adds a locked door's position to the floor's lock list unless one is there already.
+/* automap_add_lock 0x165398: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: it
+ * returns mem_layer_pop's result, which is why the original calls it (jal) and returns where a call whose result
+ * is dropped becomes a tail call (j); it was a forced match before, with an empty asm after mem_layer_pop). OWN
+ * automap_loaded (gp-relative), and the floor read through automap_floor_table.floor.
+ * When the automap is loaded, adds a locked door's position to the floor's lock list unless one is there already,
+ * and then returns mem_layer_pop's result (inferred from the call's form); on the early returns nothing is
+ * returned (verified: v0 is not set there).
  */
 #include "automap.h"
 
 OWN(0x40fbb0, int automap_loaded);
 
-void automap_add_lock(RwV3d *position)
+unsigned int automap_add_lock(RwV3d *position)
 {
     RwV3d *lock;
 
@@ -22,6 +25,5 @@ void automap_add_lock(RwV3d *position)
     lock->y = position->y;
     lock->z = position->z;
     list_add(automap_floor_table.floor->section->locks, 0, lock);
-    mem_layer_pop(3);
-    asm volatile("" ::: "memory");   /* nudge: the original calls it and returns through the one shared epilogue, not a tail call */
+    return mem_layer_pop(3);
 }

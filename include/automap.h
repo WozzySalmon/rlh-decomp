@@ -135,7 +135,7 @@ void automap_free_room_buffers(void);             /* 0x1663f0: frees each floor'
 void automap_load(void);                          /* 0x166558: loads the automap (the port's notes; arguments open: none set up by screen09_cb6) */
 int automap_name_empty(char **record, const char *name);   /* 0x1651f8 */
 void automap_label(int id, int kind, RwV3d *position);     /* 0x165250 */
-void automap_add_lock(RwV3d *position);           /* 0x165398 */
+unsigned int automap_add_lock(RwV3d *position);           /* 0x165398 */
 
 /* The sorted lists the automap keeps (list.c, 0x17ae60-): the arguments are inferred from the calls. */
 void list_free_all(AutomapList *list);            /* 0x17ae60 */
