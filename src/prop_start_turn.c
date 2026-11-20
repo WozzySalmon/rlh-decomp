@@ -1,6 +1,10 @@
-/* prop_start_turn 0x12d2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the dir copy is
- * reloaded (asm +m on dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, x is
- * pinned to f1, the x load sits in each arm, and fabsf is used).
+/* prop_start_turn 0x12d2b8: UNCHECKED (match_check.py: NO MATCH, 66 words differ, ours 148 words, original 148;
+ * the facing read keeps x in another float register where the original has $f1 (the pattern of
+ * actor_aim_at_target), the block is filled through a0 where the original uses v0, and GCC forwards dir.x and
+ * dir.z where the original reloads them; 2026-11-20: was a forced match, its two register pins and empty asm
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the dir copy is reloaded (asm +m on
+ * dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, x is pinned to f1, the x
+ * load sits in each arm, and fabsf is used.
  * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in
  * degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or
  * more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target
@@ -15,7 +19,7 @@
 static __inline__ void prop_vu0_normalize(RwV3d *v)
 {
     float t[4] __attribute__((aligned(16)));
-    register float *pa asm("$2"); /* nudge: the original fills the block through v0 */
+    float *pa;
 
     pa = t;
     t[0] = v->x;
@@ -40,7 +44,7 @@ void prop_start_turn(Actor *actor, float target, float rate)
     PropData *p = (PropData *)(ACTOR_DATA(actor));
     RwV3d *f;
     RwV3d dir;
-    register float fx asm("$f1"); /* nudge: the original loads x into f1, no call between its set and its store */
+    float fx;
     float angle;
 
     if (actor->attach) {
@@ -53,7 +57,6 @@ void prop_start_turn(Actor *actor, float target, float rate)
     dir.x = fx;
     dir.y = f->y;
     dir.z = f->z;
-    asm volatile("" : "=m"(dir.x), "=m"(dir.z) : "0"(dir.x), "1"(dir.z)); /* nudge: the original reloads dir.x and dir.z (not y: its load equals the 0.0f it stored) */
     dir.y = 0.0f;
     prop_vu0_normalize(&dir);
     angle = (float)atan2((double)dir.x, (double)dir.z) * 57.295776f; /* constant is the original's 0x42652ee0 (verified) */
