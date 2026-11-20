@@ -1,8 +1,13 @@
-/* creature_fire 0x119798: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the creature's and the
- * weapon's data blocks are read from their bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled
- * through a pinned pointer, the unit vector copies its two vectors through a pointer pinned to v0 and copies the
- * result back through it (all twelve stores), the mode-flags flag is one variable whose test the original's shared
- * clear and set stores follow, and a nudge reads the answer into v0).
+/* creature_fire 0x119798: UNCHECKED (match_check.py: NO MATCH, 207 words differ, ours 237 words, original 249; the
+ * first vector is reached through other registers where the original uses v0 or copies it to a0, and the floats
+ * and stack slots after it move (the pattern of npc_distance_at_least); the stores the volatile casts held in
+ * order move (12 words shorter); 2026-11-20: was a forced match, its three register pins and three volatile casts
+ * dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the creature's and the weapon's data blocks are read from their
+ * bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled through a pinned pointer, the unit
+ * vector copies its two vectors through a pointer pinned to v0 and copies the result back through it (all twelve
+ * stores), the mode-flags flag is one variable whose test the original's shared clear and set stores follow, and a
+ * nudge reads the answer into v0.
  * The creature's shooting step. Asks its target
  * for its centre (message 126). A type 31 holding a gun toggles the gun's
  * alternate-mode bit (mode_flags bit 31) by the distance to the target
@@ -31,11 +36,11 @@
  * direction it is passed as. */
 static inline void unit_vector(RwV3d *out, RwV3d *in)
 {
-    register float *p asm("$2");   /* nudge: the original reaches the vector through v0 */
+    float *p;
     p = (float *)out;
-    *(volatile float *)&p[0] = in->x;
-    *(volatile float *)&p[1] = in->y;
-    *(volatile float *)&p[2] = in->z;
+    *(float *)&p[0] = in->x;
+    *(float *)&p[1] = in->y;
+    *(float *)&p[2] = in->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%0)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -58,7 +63,7 @@ static inline void unit_vector(RwV3d *out, RwV3d *in)
 static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -131,9 +136,8 @@ void creature_fire(Creature *creature, int primary, int secondary)
         }
     } else if (creature->type == 58) {
         if (WEAPON) {
-            /* nudge: the original reads the answer into v0, not v1 (no call lies between the read
-             * and its test) */
-            register int r asm("$2");
+            /* the original reads the answer into v0 */
+            int r;
             actor_send_message((Actor *)WEAPON, (Actor *)creature, 73, (int)&reply, 0);
             r = reply;
             if (r == 0)
