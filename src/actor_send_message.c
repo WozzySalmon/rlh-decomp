@@ -1,6 +1,10 @@
-/* actor_send_message 0x18fc40: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the game's file
- * defines it void (no v0 on any path) and the centre case works through three stack vectors with the axis read
- * back at the original's registers; the switch's cases are in its order).
+/* actor_send_message 0x18fc40: UNCHECKED (match_check.py: NO MATCH, 68 words differ, ours 155 words, original 158;
+ * in the joint-position case the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern
+ * of actor_aim_at_target), and the copy of the vector is forwarded from registers where the original stores it and
+ * loads it back from the stack; 2026-11-20: was a forced match, its two register pins and three empty asms dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: the game's file defines it void (no v0 on any
+ * path) and the centre case works through three stack vectors with the axis read back at the original's registers;
+ * the switch's cases are in its order.
  * Delivers a message to an actor: its kind's
  * handler (Actor.message) first, unless the actor is deleted, and if the
  * handler leaves it unanswered a set of generic messages every actor
@@ -66,13 +70,13 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         RwV3d *base;
         RwV3d *o;
         float *p;
-        register float ax asm("$f1");    /* nudge: the axis's first word crosses the arm */
+        float ax;
         float mx;
         float my;
         float mz;
         float tx;
         float ty;
-        register float tz asm("$f3");    /* nudge: as above */
+        float tz;
         float half;
 
         r = actor_joint_world_position(actor, CENTRE_JOINT, (RwV3d *)out);
@@ -93,7 +97,6 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         axis.x = ax;
         axis.y = p[1];
         axis.z = p[2];
-        asm volatile("" ::: "memory");   /* nudge: the axis is read back from its slots */
         mx = half * axis.x;
         my = half * axis.y;
         mz = half * axis.z;
@@ -107,10 +110,8 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         tx += offset.x;
         ty += offset.y;
         tz += offset.z;
-        asm volatile("" : "=f"(tx), "=f"(ty), "=f"(tz) : "0"(tx), "1"(ty), "2"(tz));   /* nudge: keeps the three registers */
         o->z = tz;
         o->x = tx;
-        asm volatile("" ::: "memory");   /* nudge: as above */
         o->y = ty;
         pos.x = tx;
         pos.y = ty;
