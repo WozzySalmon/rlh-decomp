@@ -1,6 +1,8 @@
-/* spawn_mode2 0x1038d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the template-decl
- * base and the re-check loop are written as the original has them and spawned stays in its stack slot, with a
- * volatile view of it and a v0 pin on the serial).
+/* spawn_mode2 0x1038d0: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 130 words, original 130; the
+ * spawned actor's reload from its stack slot and the serial swap v0 and v1; 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the template-decl base and
+ * the re-check loop are written as the original has them and spawned stays in its stack slot, with a volatile view
+ * of it and a v0 pin on the serial.
  * Spawner mode 2: respawns the whole group. Reaps
  * gone creatures; does nothing while any template slot still has a
  * creature; otherwise, with a delay it starts the countdown when something
@@ -52,10 +54,9 @@ Actor *spawn_mode2(Actor *spawner)
         if (slots[k].actor && !spawn_copy_dead(&slots[k], d->keep_corpses == 0))
             continue;
         if (spawn_allowed(spawner)) {
-            register int serial asm("$2");   /* nudge: the original holds the serial in v0 */
+            int serial;
             spawned = spawn_copy(spawner, k);
             slots[k].actor = spawned;
-            /* nudge: the volatile view makes the original's reload of spawned from its stack slot */
             serial = OFS(*(Actor *volatile *)&spawned, int, 0x28);
             slots[k].serial = serial;
         }
