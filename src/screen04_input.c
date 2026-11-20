@@ -1,4 +1,8 @@
-/* screen04_input 0x16d1c0: byte for byte the original's (match_check.py: MATCH, 2026-11-09). The sound options
+/* screen04_input 0x16d1c0: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 121 words, original 120; the
+ * sound level is kept in a register and sign-extended with a shift pair where the original reloads the byte (lbu,
+ * then lb after the store), one word more in ours; 2026-11-20: was a forced match, its empty asm dropped by the
+ * owner's rule of 2026-11-19).
+ * The sound options
  * screen's input. Pad bits 0x1000 / 0x4000 (up, down) swap the cursor row (0 output
  * mode, 1 volume) and the two rows' values (menu_block.sound.level is the active row's value, .other the other's) and play sound 0x158. Left (0x8000)
  * lowers and right (0x2000) raises the active value, clamped to 0..2 for the output mode and 0..10 for the volume; on the volume row it applies
@@ -39,7 +43,6 @@ void screen04_input(void)
         if (menu_block.sound.row == 1) {
             if (menu_block.sound.level >= 11)
                 menu_block.sound.level--;
-            asm volatile("" : "=m"(menu_block.sound.level) : "0"(menu_block.sound.level));
             sound_set_master(menu_block.sound.level * 0.1f);
         }
         ui_sound_play(0x158);
