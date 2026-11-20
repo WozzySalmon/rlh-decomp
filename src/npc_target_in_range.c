@@ -1,7 +1,10 @@
-/* npc_target_in_range 0x134970: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the flags and
- * flags2 test is one 64-bit mask, the height test is a software double, the VU0 distance copies two aligned
- * float[4] slots into one float[8] through a pointer pinned to v1, and two empty memory barriers keep the stats
- * pointer loads in v0 as the original has them).
+/* npc_target_in_range 0x134970: UNCHECKED (match_check.py: NO MATCH, 92 words differ, ours 154 words, original
+ * 158; the first actor's position is read through other registers and the stats loads leave v0 (the pattern of
+ * npc_distance_at_least; 4 words shorter); 2026-11-20: was a forced match, its register pin and two empty asms
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the flags and flags2 test is one 64-bit
+ * mask, the height test is a software double, the VU0 distance copies two aligned float[4] slots into one float[8]
+ * through a pointer pinned to v1, and two empty memory barriers keep the stats pointer loads in v0 as the original
+ * has them.
  * 1 when the character's target is alive and within reach, 0 otherwise.
  * Alive: not null, not flagged 0xc or flags2 bit 0 (read as one 64-bit mask over flags and flags2), health above
  * 0. Within reach: the 3D distance, on VU0, is at most the near range, or at most the far range scaled by the
@@ -19,8 +22,7 @@
 static __inline__ float npc_distance(float *a, float *b)
 {
     float v[8] __attribute__((aligned(16)));
-    /* nudge, needed for the match: the original reaches the first vector through v1 */
-    register float *pa asm("$3");
+    float *pa;
     float r;
 
     pa = v;
@@ -70,12 +72,9 @@ int npc_target_in_range(Actor *actor, Actor *target)
     va[0] = a.x; va[1] = a.y; va[2] = a.z;
     vb[0] = b.x; vb[1] = b.y; vb[2] = b.z;
     distance = npc_distance(va, vb);
-    asm volatile("" ::: "memory");   /* nudge, needed for the match: with the one after the call, keeps the
-                                        stats loads in v0 */
     reply = 0.0f;
     far_reach = (float)npc->stats->far_range;
     actor_send_message(target, actor, MSG_MOVE_SPEED, (int)&reply, 0);
-    asm volatile("" ::: "memory");   /* nudge, needed for the match: see the one above */
     far_reach = far_reach * reply;
     near_reach = (float)npc->stats->near_range;
     if (distance <= near_reach || distance <= far_reach)
