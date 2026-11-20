@@ -1,7 +1,10 @@
-/* collision_box_walls 0x1a5d60: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the four
- * tied empty asms on the z product and its store were only propping up the schedule: with the product in its own
- * local and no asm, the quad, the corner block and the a1 copy all fall into the original's order, and the pins on
- * hx, hzz, rz, ry and the right-arm az/ay came out with no word changed).
+/* collision_box_walls 0x1a5d60: UNCHECKED (match_check.py: NO MATCH, 46 words differ, ours 222 words, original
+ * 222; without the six float pins the row products take other registers (one up from the original's in most
+ * places), and the schedule follows them; 2026-11-20: was a forced match, its eight register pins dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the four tied empty asms on the z product and its store
+ * were only propping up the schedule: with the product in its own local and no asm, the quad, the corner block and
+ * the a1 copy all fall into the original's order, and the pins on hx, hzz, rz, ry and the right-arm az/ay came out
+ * with no word changed.
  * Places the body from its frame, then adds the walls of its box: half lengths
  * box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6
  * makes it a single wall along the other axis; both under makes none; otherwise four segments round the corners
@@ -32,13 +35,13 @@ void collision_box_walls(Body *b)
     RwV3d *at;
     float y0, y1;
     float hz;
-    register float ay asm("$f2"); /* nudge: qat->y sits in $f2 in the original's quad */
+    float ay;
 
     body_place_from_matrix(b);
     if ((double)b->box_half_x < SIDE_MIN) {
         if ((double)b->box_half_z < SIDE_MIN)
             return;
-        { register float ax asm("$f0"); /* nudge: the at row's x is loaded into $f0 */
+        { float ax;
           float az, ay;
         hz = b->box_half_z;
         ma = b->frame;
@@ -56,7 +59,7 @@ void collision_box_walls(Body *b)
         c.x = p.x - e.x;
         a.z = p.z + e.z;
         c.z = p.z - e.z;
-        { register float py asm("$f4"); /* nudge: the p.y +- e.y pair works in $f4 */
+        { float py;
         py = p.y;
         a.y = py + e.y;
         c.y = py - e.y;
@@ -66,7 +69,7 @@ void collision_box_walls(Body *b)
     }
     if ((double)b->box_half_z < SIDE_MIN) {
         { float rz, ry;
-          register float rx asm("$f0"); /* nudge: the right row's x is loaded into $f0 */
+          float rx;
         mb = b->frame;
         rx = mb->right.x;
         ry = mb->right.y;
@@ -90,9 +93,9 @@ void collision_box_walls(Body *b)
     y0 = b->pos.y;
     y1 = y0 + b->step;
     {
-    register float ax asm("$f3"), az asm("$f4"); /* nudge: the at row's x/z products land in $f3/$f4 */
+    float ax, az;
     float hx, hzz;
-    register float rx asm("$f1"); /* nudge: the right row's x product lands in $f1 */
+    float rx;
     float ry, rz;
     rx = m->right.x;
     ry = m->right.y;
@@ -118,7 +121,7 @@ void collision_box_walls(Body *b)
     a.y = 0.0f;
     {
     float p1x, p2x;
-    register float pya asm("$f6"); /* nudge: the corner's y column works in $f6 */
+    float pya;
     pya = a.y;
     c.y = e.y + pya + p.y;
     ay = a.z + e.z;
