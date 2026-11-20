@@ -1,6 +1,8 @@
-/* sound_pan_step 0x15ca88: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the signed old
- * pan came from an inline helper, the cl/tl declaration order and the two pan copies were corrected, and an empty
- * asm nudge kept the copies live).
+/* sound_pan_step 0x15ca88: UNCHECKED (match_check.py: NO MATCH, 118 words differ, ours 135 words, original 137;
+ * without the two pins the old pan and the channel word take other registers, and the shifts and stores around
+ * them move; 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's rule
+ * of 2026-11-19). The forced match's notes: the signed old pan came from an inline helper, the cl/tl declaration
+ * order and the two pan copies were corrected, and an empty asm nudge kept the copies live.
  * Moves the voice's current pan (+0x10/+0x12, left and right) toward its target
  * (+0x00/+0x02) by at most sound_pan_speed (flag 0x10 jumps straight there), then sends it: on its SPU voice, and
  * on its stream channel(s) when it has a stream (stereo: one side to each voice).
@@ -20,8 +22,7 @@ void sound_pan_step(SoundVoice *v)
         v->param_14 = v->pan_target[2];
         v->param_16 = v->pan_target[3];
     } else {
-        /* nudge: pin the unsigned pan to the original's register */
-        register unsigned short old_r asm("$6") = v->param_12;
+        unsigned short old_r = v->param_12;
         int dr = v->pan_target[1] - pan_signed(old_r);
         short tl = v->pan_target[0];
         short cl = v->param_10;
@@ -31,8 +32,7 @@ void sound_pan_step(SoundVoice *v)
         unsigned int ur, ul;
         int nl;
         unsigned short cur_u;
-        /* nudge: pin the copy used by the right-hand compare to t2 */
-        register unsigned short cr asm("$10");
+        unsigned short cr;
         unsigned short tgt_r = v->pan_target[1];
 
         cr = old_r;
@@ -65,10 +65,6 @@ void sound_pan_step(SoundVoice *v)
         } else {
             v->param_12 = tgt_r;
         }
-        /* nudge: keep old_r live too */
-        asm volatile("" : : "r"(old_r));
-        /* nudge: keep cr live past the compare so its sign extension gets another register */
-        asm volatile("" : : "r"(cr));
     }
     if (v->stream != -1) {
         if ((int)(*(long *)&v->bits_88 >> 1) & 1) {
