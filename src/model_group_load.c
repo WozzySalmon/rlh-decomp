@@ -1,9 +1,10 @@
-/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1333 words differ, ours 1908 words, original
+/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1354 words differ, ours 1906 words, original
  * 1910; every group branch and the shared tail now begin at the original's own offsets (the g == 0x7c arm keeps
  * its own copy of the tail, TAIL below, with its matrix in a0, as the original does) and the function is 1908 of
  * the original's 1910 words; left: the axis names in that arm sit one register later than the original's (a1/a3/t0
  * against a2/a3/t0), one addiu v0,zero,192 of the group stride is missing, and the rigid inverse's schedule
- * differs).
+ * differs; 2026-11-20: its five register pins dropped by the owner's rule of 2026-11-19 (1333 words off with
+ * them)).
  * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
  * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
  * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first
@@ -110,9 +111,9 @@ typedef struct AxisMatrix {
 void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
 {
     int g;
-    register unsigned int rec_at asm("$4");  /* pinned: a0 is the original's g x the record's size, the same
+    unsigned int rec_at;  /* pinned: a0 is the original's g x the record's size, the same
                                              * register its mult writes; here as the address offset */
-    register ModelRecord *rec asm("$20");   /* pinned: the original keeps the record in s4 and the group array's
+    ModelRecord *rec;   /* pinned: the original keeps the record in s4 and the group array's
                                              * base in s3; the allocator's priority order hands s3 to the record
                                              * otherwise, and every use of either is then wrong */
     char path[208];
@@ -130,7 +131,7 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     float *src;
     float *dst;
     int i;
-    register AxisMatrix *m asm("$5");       /* pinned: the original keeps the matrix pointer in a1 and the three
+    AxisMatrix *m;       /* pinned: the original keeps the matrix pointer in a1 and the three
                                              * axis strings behind it in a3/t0/t1; unpinned, the allocator puts the
                                              * matrix in a3 and the strings one register later (a4/t0/t1/t2) */
     const char *third;
@@ -213,10 +214,10 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
         m = (AxisMatrix *)model_groups[g].frame;
         AXES(m, model_axis_neg_r, model_axis_pos_b, model_axis_neg_g)
     } else if (g == 0x7c) {
-        register AxisMatrix *m7 asm("$4");   /* nudge: the original's g == 0x7c arm builds the matrix in a0 and
+        AxisMatrix *m7;   /* nudge: the original's g == 0x7c arm builds the matrix in a0 and
                                               * keeps its own copy of the tail below (no merge with the copy the
                                               * other branches reach) */
-        register const char *t7 asm("$8");   /* nudge: ... and holds the third name in t0 there */
+        const char *t7;
         m7 = (AxisMatrix *)model_groups[g].frame;
         AXES3(m7, model_axis_pos_b, model_axis_pos_r, t7, model_axis_pos_g)
         TAIL(m7, t7)
