@@ -1,7 +1,7 @@
-/* creature_melee_hit 0x119b80: UNCHECKED (match_check.py: NO MATCH, 201 words differ, ours 352 words, original
- * 356; the first vector is reached through other registers where the original uses v0, and the floats and stack
- * slots after it move (the pattern of npc_distance_at_least); the target takes s3 where the original has s2;
- * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
+/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
+ * VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm
+ * leaves $2 off its clobbers).
+ * The forced match's
  * notes: the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the
  * strike test's two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are
  * built from the record's damage first.
@@ -20,16 +20,17 @@
 #include "system.h"
 #include "cone.h"
 
-/* The distance on VU0 as this file inlines it (verified: the words are the original's): one 16-byte-
- * aligned float[8], its two vectors copied into it through a pointer pinned to v0, so the caller's
- * copies are read back from their slots, and the root's bits come back through v0. */
+/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
+ * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
+ * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
+ * slots, as in the original. */
 static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -43,7 +44,7 @@ static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
@@ -65,7 +66,7 @@ int creature_melee_hit(Creature *creature)
     Actor *link_actor;
     /* The frame's layout is the original's: the two closest points at sp+0 and sp+16, the copies
      * the distance takes at sp+32 and sp+48 (the first of them is also where the message's three
-     * words go), its float[8] at sp+64; the frame is 272 bytes (verified from the disassembly). */
+     * words go), its two VU0 blocks at sp+64; the frame is 272 bytes (verified from the disassembly). */
     RwV3d a __attribute__((aligned(16)));
     RwV3d b __attribute__((aligned(16)));
     union { RwV3d pt; int msg[3]; } u;   /* the distance's first point and the message's three words
