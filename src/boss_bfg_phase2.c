@@ -1,7 +1,10 @@
-/* boss_bfg_phase2 0x10d9f0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since a two-statement
- * empty-asm dependency makes the aim-at copy's z load wait for the y store, the distance copies' root goes to the
- * register of their first operand, the hit block is plain frame ints, last_pos is stored through a pointer, the
- * length copy's pointer is pinned to a1, and state 0's health floor is computed before the stores).
+/* boss_bfg_phase2 0x10d9f0: UNCHECKED (match_check.py: NO MATCH, 499 words differ, ours 714 words, original 716;
+ * without them the registers and the order of the loads and stores differ from +0xbc on (not looked into further:
+ * a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin and two empty
+ * asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a two-statement empty-asm dependency
+ * makes the aim-at copy's z load wait for the y store, the distance copies' root goes to the register of their
+ * first operand, the hit block is plain frame ints, last_pos is stored through a pointer, the length copy's
+ * pointer is pinned to a1, and state 0's health floor is computed before the stores.
  * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -92,9 +95,7 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
 {
     float r;
     int q;
-    /* nudge: t in a1 as the original keeps it (a plain pointer folds into sp+80, and then the stores and the
-     * reload of z differ) */
-    register RwV3d *tt asm("$5") = t;
+    RwV3d *tt = t;
 
     tt->x = v->x; tt->y = v->y; tt->z = v->z;
     __asm__ __volatile__(
@@ -166,13 +167,7 @@ int boss_bfg_phase2(Creature *creature)
                 COPY_POS(48, controlled_actor);
                 boss_bfg_aim_at(V(64), creature, V(32), V(48),
                                 *(float *)((char *)boss_nearest_target + (int)&((Creature *)0)->field_17c) + 0.1f);
-                /* nudge: the two empty asm statements make the z load wait for the y store (a plain x, y, z
-                 * copy hoists the z load above the stores, and GCC then drops the end test's health load out
-                 * of this block); they emit no instruction. Each output is tied to its input, and the first
-                 * also keeps the y store as an input, so the z load re-reads the stored word. */
                 { RwV3d *mt_ = &MOVE_TARGET(self); mt_->x = frame[16]; mt_->y = frame[17];
-                  __asm__("" : "=m"(frame[18]) : "0"(frame[18]), "m"(mt_->y));
-                  __asm__("" : "=m"(frame[18]) : "0"(frame[18]));
                   mt_->z = frame[18]; }
             }
         } else if (boss_bfg2_phase_timer <= 0.0f || !(boss_bfg2_health_floor < ACTOR_HEALTH(self))) {
