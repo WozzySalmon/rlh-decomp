@@ -1,6 +1,9 @@
-/* wave_draw 0x1864c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the scale product and
- * the matrix position loads were named, the step decay multiply moved before the clamps while a nudge keeps the
- * wave-system address add in the __fixunssfsi call delay slot, and the scale stores were written z, y, x).
+/* wave_draw 0x1864c8: UNCHECKED (match_check.py: NO MATCH, 181 words differ, ours 194 words, original 190; without
+ * them the registers and the order of the loads and stores differ from +0x0 on (not looked into further: a large
+ * difference, left for the matching pass); 2026-11-20: was a forced match, its register pin and empty asm dropped
+ * by the owner's rule of 2026-11-19). The forced match's notes: the scale product and the matrix position loads
+ * were named, the step decay multiply moved before the clamps while a nudge keeps the wave-system address add in
+ * the __fixunssfsi call delay slot, and the scale stores were written z, y, x.
  * Draws one expanding shockwave ring as a run of copies of the ring-wave model, from w = 1 down to 0 in steps of 1/steps (shrunk by the decay factor each copy): each copy's colour has its alpha lerped between the start and end values and faded by the ring's progress (clamped 0..255, grey 0x808080), its scale lerped between the start and end values, grown with progress and wobbled by the sine table, and its position moved from the ring's position toward the ring's local point (0, -offset, 0) (verified words; roles inferred). */
 #include "bolt.h"
 #include "maths.h"
@@ -14,8 +17,7 @@ OWN(0x4100d4, float wave_step_decay);
 
 void wave_draw(WaveRing *wave_)
 {
-    register WaveRing *wave asm("$18") = wave_;   /* nudge: the original keeps the ring in $s2 and the wave
-                                                     system's address in $s1; without the pin the two swap */
+    WaveRing *wave = wave_;
     WaveParams *ring = (WaveParams *)wave;
     RwV3d origin;
     RwV3d moved;
@@ -38,7 +40,6 @@ void wave_draw(WaveRing *wave_)
             alpha = 0.0f;
         if (255.0f < alpha)
             alpha = 255.0f;
-        asm volatile("" ::: "$17");   /* nudge: keep the wave-system address add in the __fixunssfsi call delay slot */
         colour = ((unsigned int)alpha << 24) | 0x808080;
         s = (ring->scale_end - ring->scale_start) * w + ring->scale_start;
         g = ring->scale_grow * ring->progress * s + s;
