@@ -1,7 +1,8 @@
-/* cheat_register 0x1ad338: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the entry
- * pointer is a local carried through the ten copies and reloaded from menu_cheat only after a store (the not-added
- * path jumps past the reload), the table base is set after the first entry check, and an empty memory-barrier asm
- * keeps the entry store before the count store).
+/* cheat_register 0x1ad338: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
+ * the entry pointer is a local carried through the ten copies and reloaded from menu_cheat only after a store (the
+ * not-added path jumps past the reload), the table base is set after the first entry check, the count is read
+ * into n for the test, and the store is entries[count++] = e as for the first cheat; it was a forced match before,
+ * with an empty memory-barrier asm keeping the entry store before the count store).
  * Makes the cheat entry (menu_cheat) on first use and appends the ten cheats of cheat_table to its list, each through the same inlined sequence:
  * make the entry if it is missing, and if fewer than ten are registered, store the cheat's pointer at entries[count] and count + 1 (verified from the words;
  * the parameter is passed by game_init but never read, verified). The registered count at +0x64 is read by offset (cheat.h: CHEAT_ENTRY_COUNT). */
@@ -20,10 +21,7 @@
     e = &table[k];                                                  \
     n = CHEAT_ENTRY_COUNT(c);                                       \
     if (n < 10) {                                                   \
-        c->entries[n] = e;                                          \
-        n++;                                                        \
-        asm volatile("" ::: "memory"); /* nudge: keeps the entry store before the count store, as the original orders them */ \
-        CHEAT_ENTRY_COUNT(c) = n;                                   \
+        c->entries[CHEAT_ENTRY_COUNT(c)++] = e;                     \
         c = menu_cheat;                                             \
     }
 
