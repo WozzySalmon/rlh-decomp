@@ -1,7 +1,8 @@
-/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 515 words, original
+/* player_scope_camera 0x13bea0: UNCHECKED (match_check.py: NO MATCH, 343 words differ, ours 505 words, original
  * 515; the bob block keeps the missile's x store and the cam[0] read late, the mask and the flags or are born with
  * the count; the second probe's cam[0] store still leads the fp set-up; the first probe's two products and their
- * m.right loads alternate, and the vel[0] and MD(116) stores keep the other order).
+ * m.right loads alternate, and the vel[0] and MD(116) stores keep the other order; 2026-11-20: its seventeen
+ * register pins and fourteen empty asms dropped by the owner's rule of 2026-11-19 (29 words off with them)).
  * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
  * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
  * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
@@ -42,8 +43,8 @@ OWN(0x4111e8, float missile_floor_step);     /* the change between them (inferre
 int player_scope_camera(float fov, int zoom, int buttons)
 {
     Actor *missile = (Actor *)zoom;
-    register char *md asm("$20") = ACTOR_DATA(missile);   /* nudge: its data block stays in $20 */
-    register RwV3d *mpos asm("$19");  /* nudge: keep the missile position pointer in s3 */
+    char *md = ACTOR_DATA(missile);
+    RwV3d *mpos;
     RwV3d *fp;
     float qy;
     int btns = buttons;
@@ -57,11 +58,11 @@ int player_scope_camera(float fov, int zoom, int buttons)
     float fwd[4];
     RwV3d *q;
     float *ps;
-    register float qx3 asm("$f1");  /* nudge: the facing x stays in f1 */
+    float qx3;
     float *sf;
     float *sv;
     float yaw_in, pitch_in, turn, f, ground;
-    register float speed asm("$f4");   /* nudge: the original keeps the turn speed in f4 */
+    float speed;
     float speed2;
     float p0, p1, p2, pf;
     int i;
@@ -77,7 +78,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
     if (player_scope_pending_end == 0) {
         Actor *owner;
         float e0;
-        register float e2 asm("$f2");  /* nudge: eye z stays in f2 across the probe */
+        float e2;
         RwV3d *pq0;
         float ground0;
         RwV3d *eo;
@@ -88,9 +89,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         missile_turn = 0.0f;
         missile_flag_78c = 0;
         eo = (RwV3d *)eye;
-        asm("" : "=r"(eo) : "0"(eo), "r"(&game_camera));  /* nudge: the out pointer is set before the camera pointer */
         camera_eye_position(eo, &game_camera);
-        asm volatile("" ::: "memory");  /* nudge: keep the saved-eye stores in order */
         scope_saved_eye.x = eye[0];
         scope_saved_eye.y = eye[1];
         scope_saved_eye.z = eye[2];
@@ -184,7 +183,7 @@ have_pos:
     probe[2] = p2;
     f = pf;
     {
-        register float cam0 asm("$f1");  /* nudge: the facing's x arrives in f1 */
+        float cam0;
         if (missile->attach) {
             q = (RwV3d *)((char *)path_point_position(missile->attach) + 32);
             cam0 = q->x;
@@ -195,9 +194,6 @@ have_pos:
         cam[0] = cam0;
         cam[1] = q->y;
         cam[2] = q->z;
-        asm("" : "=m"(cam[0]) : "0"(cam[0]));  /* nudge: the original reloads cam from its stack slots */
-        asm("" : "=m"(cam[1]) : "0"(cam[1]));  /* nudge: the original reloads cam from its stack slots */
-        asm("" : "=m"(cam[2]) : "0"(cam[2]));
     }
     {
         float vx, vy, vz;
@@ -205,10 +201,8 @@ have_pos:
         vx = f * cam[0];
         vz = f * cam[2];
         {
-            register float rx asm("$f6"), ry asm("$f4"), rz asm("$f1");  /* nudge: -right */
-            register float ax asm("$f5"), ay asm("$f2"), az asm("$f0");  /* nudge: -at */
-            asm("" : "=m"(m.right.x), "=m"(m.right.y), "=m"(m.right.z) : "0"(m.right.x), "1"(m.right.y), "2"(m.right.z), "m"(cam[2]));  /* nudge: right loads after cam's stores */
-            asm("" : "=m"(m.at.x), "=m"(m.at.y), "=m"(m.at.z) : "0"(m.at.x), "1"(m.at.y), "2"(m.at.z), "m"(cam[2]));  /* nudge: at loads after cam's stores */
+            float rx, ry, rz;
+            float ax, ay, az;
             rx = -m.right.x;
             ry = -m.right.y;
             rz = -m.right.z;
@@ -233,7 +227,7 @@ have_pos:
         }
     }
     {
-        register float qx asm("$f2"), qy2 asm("$f0"), qz2 asm("$f1");  /* nudge: the facing's components stay in their original registers */
+        float qx, qy2, qz2;
         float prev2;
         RwV3d *pq;
 
@@ -245,7 +239,6 @@ have_pos:
             qx = pq->x;
         }
         cam[0] = qx;
-        asm("" : "=m"(cam[1]) : "0"(cam[1]));  /* nudge: holds the cam[0] store until fp is set up (it writes nothing, cam[1] keeps its value) */
         qy2 = pq->y;
         cam[1] = qy2;
         prev2 = missile_floor;
@@ -264,17 +257,14 @@ have_pos:
         missile_floor = missile_floor_prev;
     i = missile_bob_count;
     {
-        register int mask asm("$5") = 0x2000000;  /* nudge: the flag mask is in a1 */
-        register int fl asm("$3");  /* nudge: the flags word lives in v1 */
+        int mask = 0x2000000;
+        int fl;
         float bobv;
 
         missile_bob_count = i + 1;
-        asm("" : "=r"(mask) : "0"(mask), "r"(i));  /* nudge: the mask is built with the count */
         ps = sin_table;
-        asm("" : "=r"(ps) : "0"(ps), "r"(i));  /* nudge: the table base follows the constants */
         fl = missile->flags;
         fl |= mask;
-        asm("" : "=r"(fl) : "0"(fl), "r"(mask));  /* nudge: the or waits on the mask */
         missile->flags = fl;
         bobv = ps[(int)((float)i * 0.20943953f * 2048.0f / 6.2831855f) & 0x7ff];   /* the sine value, read once */
         missile->pos.x = cam[0];   /* the original stores through the actor (144(s1)), not the pinned mpos */
@@ -304,9 +294,6 @@ have_pos:
     fwd[0] = qx3;
     fwd[1] = q->y;
     fwd[2] = q->z;
-    asm("" : "=m"(fwd[0]) : "0"(fwd[0]));  /* nudge: the original reloads fwd from its stack slots */
-    asm("" : "=m"(fwd[1]) : "0"(fwd[1]));
-    asm("" : "=m"(fwd[2]) : "0"(fwd[2]));
     {
         float len = vu0_sqrt(fwd[0] * fwd[0] + fwd[2] * fwd[2]);
 
