@@ -1,7 +1,7 @@
-/* ambience_message 0x128780: UNCHECKED (match_check.py: NO MATCH, 94 words differ, ours 188 words, original 191;
- * the first actor's position pointer is read through other registers where the original copies it to a0 first, and
- * the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match,
- * its register pin and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: an
+/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the VU0
+ * blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm leaves
+ * $2 off its clobbers).
+ * The forced match's notes: an
  * empty-asm liveness nudge makes reorg annul the two guard branch delay slots.
  * Messages 1 and 2 switch an ambience volume on
  * and off; a room-wide one (radius 0, no target) sets or restores the room
@@ -14,11 +14,11 @@
 
 static __inline__ float ambience_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -32,7 +32,7 @@ static __inline__ float ambience_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
