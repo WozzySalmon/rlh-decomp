@@ -1,7 +1,10 @@
-/* npc_take_item 0x131630: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the zero-vector
- * copy keeps the original's shape: three separate float-zero stores to the stack, the x load reused for the y
- * store with zero.z reloaded for the z store (a +m barrier stops the compiler folding them into one), the giver's
- * kind loaded between them, and the kind constant kept in v1).
+/* npc_take_item 0x131630: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 50 words, original 51; the
+ * original reloads zero.z from the stack for the third velocity copy; ours reuses the register the zero.x load
+ * left, which moves the stores around the kind load; 2026-11-20: was a forced match, its empty asm dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the zero-vector copy keeps the original's shape: three
+ * separate float-zero stores to the stack, the x load reused for the y store with zero.z reloaded for the z store
+ * (a +m barrier stops the compiler folding them into one), the giver's kind loaded between them, and the kind
+ * constant kept in v1.
  * A character takes an item from a giver (verified: disassembly; roles inferred from the port's note):
  * counts the items it holds (kind 5 or 6, on its Actor.first_child list); with none it holds the giver on
  * joint 11 (npc_hold_item), with one on joint 12, with two or more it does nothing. It then zeroes the
@@ -38,9 +41,6 @@ int npc_take_item(Actor *actor, Actor *giver)
     velocity->x = zero.x;
     velocity->y = zero.y;
     kind = giver->kind;
-    /* nudge: the original reloads zero.z for the third copy instead of reusing the register the first
-     * load of zero.x left; the compiler otherwise folds all three into one constant. */
-    asm volatile("" : "=m"(zero.z) : "0"(zero.z));
     velocity->z = zero.z;
     if (kind == player)
         ACTOR_STATE(giver) = 1;
