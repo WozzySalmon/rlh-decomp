@@ -1,7 +1,7 @@
-/* npc_engage_armed 0x134be8: UNCHECKED (match_check.py: NO MATCH, 225 words differ, ours 256 words, original 263;
- * the first vector is reached through other registers where the original uses v0 or copies it to a0, and the
- * floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its
- * three register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the two VU0 distance
+/* npc_engage_armed 0x134be8: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 263 words, original 263;
+ * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
+ * the VU0 asm leaves $2 off its clobbers (was 225 words off)).
+ * The forced match's notes: the two VU0 distance
  * blocks got their own helpers and stack shapes, the kind-data base and reply-value register were made explicit,
  * and the shared idle-store tail was written out at both call sites.
  * An armed character engaging its target. Drops
@@ -19,13 +19,13 @@
 static __inline__ float follow_distance(RwV3d *from, RwV3d *to)
 {
     RwV3d p, q;
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
     p.x = from->x; p.y = from->y; p.z = from->z;
     q.x = to->x; q.y = to->y; q.z = to->z;
-    pa = v;
+    pa = (float *)&va;
     pa[0] = p.x; pa[1] = p.y; pa[2] = p.z;
     pa[4] = q.x; pa[5] = q.y; pa[6] = q.z;
     __asm__ __volatile__(
@@ -39,18 +39,18 @@ static __inline__ float follow_distance(RwV3d *from, RwV3d *to)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
 /* The VU0 distance straight from the two copied points, as the melee check does. */
 static __inline__ float melee_distance(RwV3d *p, RwV3d *q)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;
     pa[0] = p->x; pa[1] = p->y; pa[2] = p->z;
     pa[4] = q->x; pa[5] = q->y; pa[6] = q->z;
     __asm__ __volatile__(
@@ -64,7 +64,7 @@ static __inline__ float melee_distance(RwV3d *p, RwV3d *q)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
     return r;
 }
 
