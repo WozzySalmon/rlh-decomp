@@ -1,6 +1,8 @@
-/* container_message 0x100f08: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the flattened point
- * copies are the distance's operands (so its fill reads the copies' slots) and the 0x91 branch's reply and return
- * are one local).
+/* container_message 0x100f08: UNCHECKED (match_check.py: NO MATCH, 147 words differ, ours 220 words, original 224;
+ * the block is reached through other registers where the original uses v0, and the floats and stack slots after it
+ * move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its register pin dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the flattened point copies are the distance's operands
+ * (so its fill reads the copies' slots) and the 0x91 branch's reply and return are one local.
  * Message 0x2c (use) opens it when the sender is the right type, it is closed (state 0
  * or 3), the player is idle, the sender is within range (flat) and at the right height, and looking toward it
  * (a 140 degree cone), by container_give or by sending the player its use message; messages 1 and 0x29 give to
@@ -13,7 +15,7 @@
 static __inline__ float container_message_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
