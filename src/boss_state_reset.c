@@ -1,5 +1,8 @@
-/* boss_state_reset 0x10ff70: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the saved vectors'
- * stores in the original's order (5e's z first) and its two local-vector zero words as int stores (sw zero)).
+/* boss_state_reset 0x10ff70: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 50 words, original 50; the
+ * table addresses are built in another order and other registers, and the -1 stores and the last store are
+ * scheduled among the float clears; 2026-11-20: was a forced match, its register pin and two empty asms dropped by
+ * the owner's rule of 2026-11-19). The forced match's notes: the saved vectors' stores in the original's order
+ * (5e's z first) and its two local-vector zero words as int stores (sw zero).
  * Clears the boss globals on a level reset: the timer, the phase and target handles, the four saved vectors
  * (clip146_offset, clip148_offset, reset_point, 5e_start_pos) and the weapon actor handles, then reads its zero back
  * out of a stack vector it set to 0,0,0, which the original keeps (verified in the original's code). */
@@ -20,7 +23,7 @@ void boss_state_reset(void)
 {
     RwV3d zero_vec;
     float zero;
-    register int neg asm("$6");   /* nudge: the -1 constant in $6, as the original keeps it (no call here) */
+    int neg;
 
     zero_vec.x = 0.0f;
     zero = zero_vec.x;
@@ -46,7 +49,6 @@ void boss_state_reset(void)
     boss58_point_x = zero;
     boss58_point_y = zero;
     boss58_point_z = zero;
-    asm volatile("" ::: "memory");   /* nudge: the two -1 stores must follow every float store before them */
     boss57_last_stage = neg;
     boss_ambush_group = neg;
     boss_ambush_actor = 0;
@@ -57,7 +59,6 @@ void boss_state_reset(void)
     boss5a_flag = 0;
     boss5a_counter = 0;
     boss5e_started = 0;
-    asm volatile("" ::: "memory");   /* nudge: the original's last store sits after all these clears */
     boss5e_start_pos.y = zero;
 
     boss5e_owner = 0;
