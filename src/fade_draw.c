@@ -1,6 +1,8 @@
-/* fade_draw 0x1d1798: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since three empty asm
- * barriers hold the colour and the rhw stores in the original's order; the scheduler otherwise moves every
- * alpha and rhw store in front of the colour zeroes).
+/* fade_draw 0x1d1798: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 108 words, original 108; the
+ * scheduler moves the 448.0 constant's set-up and the stores the barriers held in the original's order;
+ * 2026-11-20: was a forced match, its three empty asms dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: three empty asm barriers hold the colour and the rhw stores in the original's order; the
+ * scheduler otherwise moves every alpha and rhw store in front of the colour zeroes.
  * Draws the screen fade as one black quad over the whole 512 x 448 screen, every frame. Takes
  * 1/30 off the fade's time left (stopping at 0), works out the quad's alpha from the time left over the total
  * (fading to black: 255 minus that share of 255; from black: that share of 255), sets the 2D render states and
@@ -47,15 +49,10 @@ void fade_draw(void)
     v[2].colour[2] = 0.0f;
     v[2].colour[3] = alpha;
     v[3].colour[0] = 0.0f;
-    /* nudge: the three barriers below hold these stores in the original's order; without them the scheduler
-     * moves every alpha and rhw store up in front of the colour zeroes. */
-    asm volatile("" ::: "memory");
     v[3].colour[1] = 0.0f;
     v[3].colour[2] = 0.0f;
     v[3].colour[3] = alpha;
-    asm volatile("" ::: "memory");
     v[0].rhw = rhw;
-    asm volatile("" ::: "memory");
     v[1].rhw = rhw;
     v[2].rhw = rhw;
     v[3].rhw = rhw;
