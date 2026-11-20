@@ -51,7 +51,9 @@ What `check` fails on (everything the round's README sections had the lead check
   `gate.py swap` found it SAME as it is now; or any BROKEN file;
 - a file that matched and doesn't now, or a changed file further off than before (WORSE), unless the lead's
   header change (--lead) or behaviour fix (--lead --behaviour-fix) caused it and the file's first line gives the
-  new count;
+  new count; or, with --lead --unforce (2026-11-20, the owner's rule of 2026-11-19: a forced match's trick goes
+  even when its plain C doesn't match), unless the file used a compiler trick at HEAD (status.py's forced()),
+  uses none now, and its first line gives the new count;
 - a first line that says MATCH or NO MATCH wrongly, or, in a changed file, gives the wrong count or leaves the
   verdict's parenthesis open;
 - a changed src file in a batch with no results file (its helper didn't finish: `restore-unfinished`), but not with
@@ -456,7 +458,18 @@ def swap(files):
     return r.returncode
 
 
-def check(commit, model, lead=None, full=False, behaviour_fix=False):
+def forced_at_head(f):
+    """Whether HEAD's version of f uses a compiler trick (status.py's forced())."""
+    import status as status_tool
+    return bool(status_tool.FORCED.search(run(["git", "show", f"HEAD:{f}"]).stdout))
+
+
+def forced_now(f):
+    import status as status_tool
+    return bool(status_tool.FORCED.search(open(f, errors="replace").read()))
+
+
+def check(commit, model, lead=None, full=False, behaviour_fix=False, unforce=False):
     try:
         state = json.load(open(os.path.join(SNAP, "state.json")))
     except FileNotFoundError:
@@ -596,7 +609,16 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False):
             fails.append(f"{key}: {a[0]} after, {b[0]} before")
             continue
         if b[0] == "MATCH" and a[0] != "MATCH":
-            fails.append(f"{key}: REGRESSED: matched before, {a[0]} {a[1] or ''} now")
+            # The owner's rule (2026-11-19): a forced match's trick goes even when the plain C doesn't match;
+            # allowed with --lead --unforce when the trick was there at HEAD, is gone now, and the file's first
+            # line gives the new count.
+            if a[0] == "NO MATCH" and lead and unforce and f in src_changed and forced_at_head(f) \
+                    and not forced_now(f) and first_line_claim(f) == ("NO MATCH", a[1]):
+                print(f"  (allowed with --lead --unforce: {key} loses its compiler trick and is {a[1]} words off, "
+                      "as its first line says)")
+                status[key] = ("UNFORCED", b, a)
+            else:
+                fails.append(f"{key}: REGRESSED: matched before, {a[0]} {a[1] or ''} now")
         elif f in src_changed or b != a:
             if a[0] == "MATCH" and b[0] != "MATCH":
                 s = "NEW MATCH"
@@ -1124,7 +1146,8 @@ if __name__ == "__main__":
     elif cmd == "check":
         model = os.environ.get("GATE_MODEL", "DeepSeek V4.1 Flash")
         lead = rest[rest.index("--lead") + 1] if "--lead" in rest else None
-        sys.exit(check("--commit" in rest, model, lead, "--full" in rest, "--behaviour-fix" in rest))
+        sys.exit(check("--commit" in rest, model, lead, "--full" in rest, "--behaviour-fix" in rest,
+                       "--unforce" in rest))
     elif cmd == "self":
         sys.exit(self_check(rest))
     elif cmd == "batch":
