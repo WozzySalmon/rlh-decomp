@@ -1,5 +1,7 @@
-/* boss57_muzzle_position 0x107708: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * fallback keeps the original's two blocks, and out sits in s1 by a pin).
+/* boss57_muzzle_position 0x107708: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 85 words, original
+ * 85; the out pointer and the weapon record's base swap s1 and s2; 2026-11-20: was a forced match, its register
+ * pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the fallback keeps the original's two
+ * blocks, and out sits in s1 by a pin.
  * The boss's muzzle world position into `out`, as creature_muzzle_position but with only the 31 / 28-model-92
  * (weapon message 126), 26 (frames 3000, 1001) and default (3001 / 3002 by `alt`) cases. Returns 1 when a
  * weapon or frame gave it (verified).
@@ -11,9 +13,7 @@
 
 int boss57_muzzle_position(Creature *creature, int alt, RwV3d *out)
 {
-    /* nudge: the original keeps `out` in s1; without the pin the allocator
-     * takes s1 for the weapon-record base this function reads from +0x168. */
-    register RwV3d *o asm("$17");
+    RwV3d *o;
     int type;
     void *frame;
     RwV3d *p;
