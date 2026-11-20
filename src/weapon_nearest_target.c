@@ -1,6 +1,9 @@
-/* weapon_nearest_target 0x14a638: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0
- * distance is written out in the loop with its operand pointers in s0 (set before the loop) and s2 (pinned, the
- * second operand), the actor and candidate pointers are separate locals, and the loop entry is guarded by an if).
+/* weapon_nearest_target 0x14a638: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 93 words, original
+ * 93; the second VU0 operand's address and the best candidate swap saved registers (s3 / s2 where the original has
+ * s2 / s3); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19; the orders
+ * of the declarations and assignments don't change it). The VU0 distance is written out in the loop with its
+ * operand pointers set before the loop, the actor and candidate pointers are separate locals, and the loop entry
+ * is guarded by an if.
  * a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the
  * projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to
  * it, 0 when the list is empty (verified from the words; the kind's role is open). */
@@ -22,7 +25,7 @@ void weapon_nearest_target(Actor *ammo)
     AmmoRecord *r;
     Actor *best;
     float v[8] __attribute__((aligned(16)));
-    register float *pb asm("$18");   /* nudge: the original keeps the second operand's address in s2 */
+    float *pb;
     float *pa;
     float best_dist;
 
