@@ -1,10 +1,12 @@
-/* boss58_retreat_contact_bounce 0x109790: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * the three matrix rows are copied by a
- * file-local v3_set inline on the fields' own addresses, creature_jump_land's helper: lwc1/swc1 per component,
- * the first store folded off the actor base. That lets the scheduler interleave the body load, the two constants
- * and the bpos/bslide bases between the right row's stores as the original does, where the plain per-field
- * assignments hoisted m.at.y and delayed m.right.z. No float or pointer pin is needed in the tail; the only nudge
- * is retreat_length's v0 pin, which the VU0 copy needs).
+/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 143 words differ, ours 181 words,
+ * original 182; without them the registers and the order of the loads and stores differ from +0x90 on (not looked
+ * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin
+ * dropped by the owner's rule of 2026-11-19). The forced match's notes: the three matrix rows are copied by a
+ * file-local v3_set inline on the fields' own addresses, creature_jump_land's helper: lwc1/swc1 per component, the
+ * first store folded off the actor base. That lets the scheduler interleave the body load, the two constants and
+ * the bpos/bslide bases between the right row's stores as the original does, where the plain per-field assignments
+ * hoisted m.at.y and delayed m.right.z. No float or pointer pin is needed in the tail; the only nudge is
+ * retreat_length's v0 pin, which the VU0 copy needs.
  * Boss 0x58's contact callback while it retreats (installed at Actor.field_c4 by boss58_enter_retreat): when
  * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
  * reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its
@@ -28,7 +30,7 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
 static __inline__ float retreat_length(RwV3d *w)
 {
     float t[4] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the copy through v0 */
+    float *pa;
     float r;
 
     pa = t;
