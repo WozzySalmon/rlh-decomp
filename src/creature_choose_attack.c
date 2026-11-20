@@ -1,4 +1,4 @@
-/* creature_choose_attack 0x116368: UNCHECKED (match_check.py: NO MATCH, 194 words differ, ours 262 words, original
+/* creature_choose_attack 0x116368: UNCHECKED (match_check.py: NO MATCH, 192 words differ, ours 262 words, original
  * 265; the first vector is reached through other registers where the original uses v0, and the floats and stack
  * slots after it move (the pattern of npc_distance_at_least); the answer is tested in v1 where the original uses
  * v0, and the creature's float at +20 is read without the volatile cast that ordered it; 2026-11-20: was a forced
