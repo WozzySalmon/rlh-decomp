@@ -244,6 +244,23 @@ def first_line_claim(path):
     return "?", None
 
 
+def claim_for(key):
+    """The claim for one function of a file (key "FILE NAME"): the file's first line for the function the file is
+    named after; for a sibling written in the same file (one the export folds into its range), the first comment's
+    "NAME: MATCH" or "NAME: N words differ" when it gives one, else the first line (2026-11-20: a file with two
+    functions that don't match, static_bridge and static_node_instance, can't give both counts on its first line)."""
+    f, _, name = key.partition(" ")
+    if name and name != os.path.splitext(os.path.basename(f))[0]:
+        text = open(f, errors="replace").read()
+        head = re.sub(r"\s*\n\s*\*(?!/)\s?", " ", text[:text.find("*/")] if "*/" in text else "")
+        m = re.search(r"\b" + re.escape(name) + r": (?:NO MATCH, )?(\d+) words? differs?", head)
+        if m:
+            return "NO MATCH", int(m.group(1))
+        if re.search(r"\b" + re.escape(name) + r": MATCH\b", head):
+            return "MATCH", None
+    return first_line_claim(f)
+
+
 def unclosed(path):
     at = verdict_tool.find(open(path, errors="replace").read())
     return at is not None and at[1] is None
@@ -613,7 +630,7 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False, unforce=Fal
             # allowed with --lead --unforce when the trick was there at HEAD, is gone now, and the file's first
             # line gives the new count.
             if a[0] == "NO MATCH" and lead and unforce and f in src_changed and forced_at_head(f) \
-                    and not forced_now(f) and first_line_claim(f) == ("NO MATCH", a[1]):
+                    and not forced_now(f) and claim_for(key) == ("NO MATCH", a[1]):
                 print(f"  (allowed with --lead --unforce: {key} loses its compiler trick and is {a[1]} words off, "
                       "as its first line says)")
                 status[key] = ("UNFORCED", b, a)
@@ -634,7 +651,7 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False, unforce=Fal
             # cost a non-matching file a few words too (2026-11-14, batch r761's particle_missile_exhaust): allowed
             # with --lead and --behaviour-fix, on the same terms.
             if s == "WORSE" and f in src_changed and lead and (inc_changed or behaviour_fix) \
-                    and first_line_claim(f) == ("NO MATCH", a[1]):
+                    and claim_for(key) == ("NO MATCH", a[1]):
                 print(f"  (allowed with --lead: {key} is {a[1] - b[1]} words further off, as its first line says)")
             elif s == "WORSE" and f in src_changed:
                 fails.append(f"{key}: WORSE ({b[1]} -> {a[1]} words differ): restore it (git checkout -- {f})")
@@ -642,7 +659,7 @@ def check(commit, model, lead=None, full=False, behaviour_fix=False, unforce=Fal
         f = key.split(" ")[0]
         if not os.path.exists(f):
             continue
-        claim, n = first_line_claim(f)
+        claim, n = claim_for(key)
         if claim != v and not (claim == "NO MATCH" and v == "WRONG ADDRESS"):
             fails.append(f"{f}: its first line says {claim}, match_check.py says {v} (scripts/verdict.py {f})")
         elif f in src_changed and v == "NO MATCH" and n is not None and n != w:
@@ -773,7 +790,7 @@ def self_check(files):
     untracked = {p for st, p in changed_paths() if st == "??"}
     for key, (v, w) in sorted(res.items()):
         f = key.split(" ")[0]
-        claim, n = first_line_claim(f)
+        claim, n = claim_for(key)
         ok = claim == v and (v != "NO MATCH" or n is None or n == w)
         if f in untracked and v in ("NO MATCH", "WRONG ADDRESS") and claim == "?":
             ok = True   # the writing run: a new file that doesn't match carries no verdict (swap_check judges it)
