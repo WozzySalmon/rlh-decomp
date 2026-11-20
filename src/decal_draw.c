@@ -1,7 +1,10 @@
-/* decal_draw 0x1de6d0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the second 128-bit
- * word's halves were written as chains of empty asm nodes (one on the high mask, two on each half) and its tag
- * materialised before the shift, which gives the original's order for the two loads and three constants, with the
- * pins putting them in its registers).
+/* decal_draw 0x1de6d0: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 166 words, original 166; the
+ * texture-upload packet at +0x180 builds its two 128-bit words in other registers (the tag in v0/a1 and the count
+ * in a1/a2 swap) and reads the two loaded words from the stack in another order; 2026-11-20: was a forced match,
+ * its five register pins and six empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes:
+ * the second 128-bit word's halves were written as chains of empty asm nodes (one on the high mask, two on each
+ * half) and its tag materialised before the shift, which gives the original's order for the two loads and three
+ * constants, with the pins putting them in its registers.
  * Draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
  * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of
  * them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's
@@ -9,11 +12,6 @@
  * flag bit asks for it), pushes two ALPHA_1 values and draws the record's vertices as a line list. Near clip 0.5,
  * far clip 1000; the fog-free states are set before the loop and put back after it (verified from the words; the
  * roles of the records are inferred).
- * The nudges, all of them in the texture-upload packet at +0x180-+0x1dc, where the original's schedule and
- * registers come from the shape of its 128-bit words: the pins put the packet word, the two loaded words, the two
- * tags and the low half's 0x3f00000 in the original's registers. The empty asms take no instruction but give the
- * word the original's chain of dependences, which is what orders the two loads and the three constants as the
- * original has them (without them GCC puts each constant one slot after the load or shift it feeds).
  * The replays run only the first 25 of its 166 instructions (the early return), so only a match proves the rest.
  */
 #include "decal.h"
@@ -36,12 +34,12 @@ void decal_draw(void)
 {
     unsigned char *raster;
     unsigned int word_0, word_1;
-    register u128 word asm("$2");           /* nudge: the packet word in the original's v0 */
-    register unsigned int mlo asm("$6");    /* nudge: the low half's 0x3f00000 in the original's a2 */
-    unsigned int msk;                       /* nudge: the high half's 0xffffffe0, see the empty asm below */
-    register unsigned int w1 asm("$5");     /* nudge: the first loaded word in the original's a1 */
-    register unsigned int w0 asm("$4");     /* nudge: the second loaded word in the original's a0 */
-    register unsigned long hi asm("$6");    /* nudge: the packet's tag word in the original's a2 */
+    u128 word;
+    unsigned int mlo;
+    unsigned int msk;
+    unsigned int w1;
+    unsigned int w0;
+    unsigned long hi;
     unsigned long long lo;
     int i;
 
@@ -77,26 +75,17 @@ void decal_draw(void)
             hi = 14UL;
             MAKE128(word, hi, lo);
             *((u128 *)dma_cursor)++ = word;
-            __asm__ volatile("" : "=r"(word) : "0"(word));
             mlo = 0x3f00000;
             w1 = word_1;
             w0 = word_0;
-            /* nudge: the high mask keeps a register copy of its own, one dependence deeper than the load it feeds,
-               which is what makes the original's `lui v0,0xffff` come out before the two loads */
             msk = 0xffffffe0U;
-            asm("" : "=&r"(msk) : "0"(msk));
-            /* nudge: two empty asm nodes on the first masked half put its chain one and two levels deeper, so
-               `lui a2,0x3f0` and the load of word_0 tie and go before `and a1,a1,a2` as in the original */
             { unsigned long long x = w1 & mlo;
               unsigned long long t, u;
               unsigned int y;
               y = w0 & msk;
-              asm("" : "=&r"(t) : "0"(x));
-              asm("" : "=&r"(u) : "0"(t));
-              /* nudge: the tag's `addiu a2,zero,22` needs two levels of its own to come out before the shift */
+              t = x;
+              u = t;
               hi = 22UL;
-              asm("" : "=&r"(hi) : "0"(hi));
-              asm("" : "=&r"(hi) : "0"(hi));
               lo = u | ((unsigned long long)y << 32); }
             MAKE128(word, hi, lo);
             *((u128 *)dma_cursor)++ = word;
