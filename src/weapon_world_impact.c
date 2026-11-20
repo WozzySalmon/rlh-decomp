@@ -1,7 +1,10 @@
-/* weapon_world_impact 0x1468a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the block
- * base at actor +0x168 gives the block-relative offsets, memset takes its size from a named local, the x copy is a
- * pinned float with a memory barrier after the stores, and impact_colour_a/b are AT_ABS (the game builds their
- * addresses, so the %hi parts are separate registers)).
+/* weapon_world_impact 0x1468a8: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 139 words, original
+ * 139; the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern of
+ * actor_aim_at_target), and the y and z copies move after the argument moves where the original puts them before;
+ * 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The
+ * forced match's notes: the block base at actor +0x168 gives the block-relative offsets, memset takes its size
+ * from a named local, the x copy is a pinned float with a memory barrier after the stores, and impact_colour_a/b
+ * are AT_ABS (the game builds their addresses, so the %hi parts are separate registers).
  * A shot hits the world at `position` with
  * surface `normal`. Unless hit_kind is 9 it leaves a decal (dark, or pale
  * and twice the size for kind 3; none for kind 4) with 40 sparks, then
@@ -37,7 +40,7 @@ void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kin
     unsigned char colour2[4];
     RwV3d *forward;
     float size;
-    register float fx asm("$f1");   /* nudge: the original loads this x in $f1, where GCC picks $f0 (it holds no value across a call) */
+    float fx;
     int sound;
 
     if (d->hit_kind != 9) {
@@ -66,7 +69,6 @@ void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kin
         direction.x = fx;
         direction.y = forward->y;
         direction.z = forward->z;
-        asm volatile("" ::: "memory");   /* nudge: keeps the three float stores together before the call's argument setup, as the original's order is */
         impact_sparks(position, 3, 8, 0, normal, &direction, 0, 2.0f, 4.90500020980835f);
     } else {
         memcpy(colour, impact_colour_a, 4);
