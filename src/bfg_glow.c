@@ -1,6 +1,8 @@
-/* bfg_glow 0x1059a0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two effect blocks
- * share one frame_set_matrix call and the position row's component loads, products and stores use the original's
- * float registers).
+/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 375 words, original 375; the
+ * position rows' float temporaries sit in other registers (f0 and f2 to f9 rotated) from the original's;
+ * 2026-11-20: was a forced match, its eight register pins dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: the two effect blocks share one frame_set_matrix call and the position row's component loads,
+ * products and stores use the original's float registers.
  * Keeps the BFG's looping glow effects on its model bones: poses the model (the actor's matrix, or its attached
  * point's, through the model's joint matrix, set on the clump's frame), then keeps the glow effect (+0x90 of the data)
  * on bone 3, sized 0.1 + 0.6 x charge, starting it when it has none; and while the overcharge is above 0 keeps the
@@ -39,7 +41,7 @@ static __inline__ void bfg_pos_s1(RwV3d *d, RwV3d *s, float kk)
     float k;
     float zc;
     float xc;
-    register float yc asm("$f8");
+    float yc;
     k = kk;
     xc = s->x;
     yc = s->y;
@@ -51,10 +53,10 @@ static __inline__ void bfg_pos_s1(RwV3d *d, RwV3d *s, float kk)
 
 static __inline__ void bfg_pos_s2(RwV3d *d, RwV3d *s, float kk)
 {
-    register float k asm("$f0");  /* nudge: the last two position rows use f0 as their scalar */
-    register float xc asm("$f6");
-    register float zc asm("$f7");
-    register float yc asm("$f9");
+    float k;
+    float xc;
+    float zc;
+    float yc;
     k = kk;
     xc = s->x;
     yc = s->y;
@@ -91,10 +93,10 @@ static __inline__ void bfg_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
     RwV3d *ar1 = &a->up;
     RwV3d *ar2 = &a->at;
     RwV3d *ar3 = &a->pos;
-    register float prx asm("$f4");
-    register float pry asm("$f5");
+    float prx;
+    float pry;
     float prz;
-    register float k1 asm("$f2");
+    float k1;
     float k2;
     bfg_scaled_copy(&t0, &b->right, ar0->x);
     bfg_scaled_copy(&t1, &b->up, ar0->y);
