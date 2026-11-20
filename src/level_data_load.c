@@ -1,6 +1,8 @@
-/* level_data_load 0x1ea250: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since three header
- * loads keep their registers, one empty asm holds the last load's order, and the movie loop keeps the name table
- * base in a1).
+/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 495 words, original 495;
+ * the loads of the level header's fields into registers are scheduled in another order and other registers;
+ * 2026-11-20: was a forced match, its four register pins and empty asm dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: three header loads keep their registers, one empty asm holds the last load's order,
+ * and the movie loop keeps the name table base in a1.
  * Loads a level's data file: reads the 16-byte start, allocates the whole header
  * block in memory layer 2, reads the rest into it, then turns every offset in the header into a pointer (adds the block's
  * address), points the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds,
@@ -93,15 +95,15 @@ void level_data_load(const char *name)
      * (verified from the words). */
     {
         unsigned short item_count;
-        register int font_word asm("$10");
-        register unsigned int decl_count asm("$11");
+        int font_word;
+        unsigned int decl_count;
         int table_20_count;
         Font *fonts;
         char *paths;
         void *table_50;
         char *decls;
         void *table_20;
-        register char *items asm("$8");
+        char *items;
         item_count = level_header->item_template_count;
         font_word = level_header->font_word;
         decl_count = level_header->actor_decl_count;
@@ -112,7 +114,6 @@ void level_data_load(const char *name)
         decls = level_header->decl_table;
         table_20 = level_header->table_20;
         items = level_header->item_templates;
-        asm volatile("" : : "r"(items)); /* nudge: keep this load in target order. */
 
         font_table = fonts;
         level_font_word = font_word;
@@ -268,7 +269,7 @@ void level_data_load(const char *name)
         n = level_header->movie_count;
         movie_record_count = n;
         for (i = 0; i < n; i++) {
-            register const char **names asm("$5") = movie_names; /* nudge: name table base. */
+            const char **names = movie_names;
             char *name_pointer = (char *)(*(volatile int *)&movie_records[i].word[0] + (int)level_header);
 
             names[*(volatile int *)&movie_records[i].word[2]] = name_pointer;
