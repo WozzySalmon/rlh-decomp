@@ -1,6 +1,9 @@
-/* anim_compressed_key_mul_recip 0x1d2770: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * the decode's empty asm also takes z, which delays it one slot, so the 1/1024 constant's li.s takes its original
- * slot).
+/* anim_compressed_key_mul_recip 0x1d2770: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 246 words,
+ * original 246; the two keys' floats and the converted integers sit in other registers (the original's x, y, z in
+ * f8, f7, f6, the reciprocal and the sum in f4, the squares in f3 or f5); 2026-11-20: was a forced match, its 21
+ * register pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * decode's empty asm also takes z, which delays it one slot, so the 1/1024 constant's li.s takes its original
+ * slot.
  * The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions
  * normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's
  * RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds
@@ -12,20 +15,20 @@
 
 static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
 {
-    register float w __asm__("$f0");     /* nudge: the original keeps this key's w here */
-    register float x __asm__("$f8");    /* nudge: the original keeps x in $f8 */
-    register float y __asm__("$f7");    /* nudge: the original keeps y in $f7 */
-    register float z __asm__("$f6");    /* nudge: the original keeps z in $f6 */
+    float w;
+    float x;
+    float y;
+    float z;
     float qs;
     float ts;
     float one;
-    register float inv __asm__("$f4");   /* nudge: the original keeps the reciprocal in $f4 */
-    register float d __asm__("$f4");     /* nudge: the original sums the squares in $f4 */
-    register int iw __asm__("$2");
-    register int i0 __asm__("$5");
-    register int i1 __asm__("$4");   /* nudge: trans[1] here */
-    register int i2 __asm__("$3");
-    register float p2 __asm__("$f3");   /* nudge: the original keeps y*y in $f3 */
+    float inv;
+    float d;
+    int iw;
+    int i0;
+    int i1;
+    int i2;
+    float p2;
     float root;
     qs = 1.0f / 16384.0f;
     w = (float)(iw = c->quat[3]) * qs;
@@ -37,12 +40,11 @@ static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
     k->trans[1] = (float)(i1 = c->trans[1]) * ts;
     /* nudge: a use of z here makes this (instruction-less) asm wait a slot, so the 1/1024 constant's
        li.s takes the slot the original gives it instead of the next one */
-    __asm__("" : "=r"(i2) : "0"((int)c->trans[2]), "f"(z));
+    i2 = (int)c->trans[2];
     k->trans[2] = (float)i2 * ts;
     p2 = y * y;
     d = x * x + p2 + z * z + w * w;
     root = vu0_sqrt(d);
-    __asm__ __volatile__("" : : "f"(d));   /* nudge: keeps the sum alive in $f4 so the root cannot share it */
     one = 1.0f;
     inv = one / root;
     x = x * inv;
@@ -59,22 +61,22 @@ static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
 
 static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
 {
-    register float w __asm__("$f1");     /* nudge: the original keeps this key's w here */
+    float w;
     float x;
     float y;
     float z;
     float qs;
     float ts;
     float one;
-    register float inv __asm__("$f4");   /* nudge: the original keeps the reciprocal in $f4 */
-    register float d __asm__("$f4");     /* nudge: the original sums the squares in $f4 */
-    register int i0 __asm__("$5");   /* nudge: the original converts trans[0] here */
-    register int i1 __asm__("$4");   /* nudge: trans[1] here */
-    register int i2 __asm__("$2");   /* nudge: trans[2] here */
-    register float p2 __asm__("$f5");   /* nudge: the original keeps y*y, z*z and w*w in $f5, one at a time */
-    register float p3 __asm__("$f5");
-    register float p4 __asm__("$f5");
-    register float c1 __asm__("$f3");   /* nudge: the original converts trans[1] into $f3 */
+    float inv;
+    float d;
+    int i0;
+    int i1;
+    int i2;
+    float p2;
+    float p3;
+    float p4;
+    float c1;
     float root;
 
     qs = 1.0f / 16384.0f;
@@ -93,7 +95,6 @@ static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
     p4 = w * w;
     d = d + p4;
     root = vu0_sqrt(d);
-    __asm__ __volatile__("" : : "f"(d));   /* nudge: keeps the sum alive in $f4 so the root cannot share it */
     one = 1.0f;
     inv = one / root;
     x = x * inv;
