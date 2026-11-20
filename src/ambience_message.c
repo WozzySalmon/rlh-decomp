@@ -1,5 +1,8 @@
-/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-17, an empty-asm
- * liveness nudge makes reorg annul the two guard branch delay slots).
+/* ambience_message 0x128780: UNCHECKED (match_check.py: NO MATCH, 94 words differ, ours 188 words, original 191;
+ * the first actor's position pointer is read through other registers where the original copies it to a0 first, and
+ * the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match,
+ * its register pin and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: an
+ * empty-asm liveness nudge makes reorg annul the two guard branch delay slots.
  * Messages 1 and 2 switch an ambience volume on
  * and off; a room-wide one (radius 0, no target) sets or restores the room
  * ambient. Message 0xc asks what this volume gives the sender: when the
@@ -12,7 +15,7 @@
 static __inline__ float ambience_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");
+    float *pa;
     float r;
 
     pa = v;
@@ -90,14 +93,10 @@ ret1:
         buf.pts[5] = q->y;
         buf.pts[6] = q->z;
         dist = ambience_distance((RwV3d *)&buf.pts[0], (RwV3d *)&buf.pts[4]);
-        /* nudge: mark $2 defined before the guards, emitting no instruction */
-        asm volatile("" : "=r"(v0_live));
         if (!(dist < radius))
             goto ret1;
         if (!(d->radius < query->radius))
             goto ret1;
-        /* nudge: keep $2 live on the guards fall-through so reorg annuls them */
-        asm volatile("" : : "r"(v0_live));
         dist = dist + dist - radius;
         if (dist < 0.0f)
             dist = 0.0f;
