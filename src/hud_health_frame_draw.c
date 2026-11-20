@@ -1,7 +1,9 @@
-/* hud_health_frame_draw 0x1735e0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the four
- * flash globals are this file's own (OWN), three of the colour words are pinned to v1/a0/a1, the arrays come after the
- * memset in a block (slots 16..79 with the matrix at 80), and the clump is read through model_records (base
- * 0x3650c0)).
+/* hud_health_frame_draw 0x1735e0: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 173 words, original
+ * 173; the colour words take other registers and the call's argument set-up moves among the four stores (as
+ * hud_armor_draw); 2026-11-20: was a forced match, its three register pins and two empty asms dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the four flash globals are this file's own (OWN), three
+ * of the colour words are pinned to v1/a0/a1, the arrays come after the memset in a block (slots 16..79 with the
+ * matrix at 80), and the clump is read through model_records (base 0x3650c0).
  * Steps the health panel's flash colours
  * (green after a heal, blue after armour, then the rest colour) and draws
  * the health frame, health icon and armour icon models at height `y`
@@ -29,10 +31,10 @@ void hud_health_frame_draw(float y)
         int rest[4] = { 163, 140, 49, 255 };
         /* The original initialises this array and never reads it (verified from the words); it keeps the frame. */
         int ones[4] = { 1, 1, 1, 1 };
-        register int b asm("$4");
-        register int g asm("$3");
+        int b;
+        int g;
         int r;
-        register int a asm("$5");
+        int a;
         RwMatrix m;
 
         if (player_last_heal) {
@@ -57,7 +59,6 @@ void hud_health_frame_draw(float y)
             colour[1] = g;
             colour[2] = b;
             colour[3] = a;
-            asm volatile("" ::: "memory");   /* nudge: keeps the call's argument set-up after the four stores */
             hud_fade_colour(338, colour, hud_flash_left);
             hud_fade_colour(341, colour, hud_flash_left);
             hud_flash_left = hud_flash_left - 1;
@@ -86,7 +87,6 @@ void hud_health_frame_draw(float y)
             colour[1] = g;
             colour[2] = b;
             colour[3] = a;
-            asm volatile("" ::: "memory");   /* nudge: keeps the call's argument set-up after the four stores */
             hud_fade_colour(338, colour, hud_flash_left);
             hud_fade_colour(340, colour, hud_flash_left);
             hud_flash_left = hud_flash_left - 1;
