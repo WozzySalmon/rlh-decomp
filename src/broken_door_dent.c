@@ -1,6 +1,7 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 313 words differ, ours 502 words, original 504;
+/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 411 words differ, ours 504 words, original 504;
  * the dent block's saved pair and temp rotation (the original's s7/s8 against ours, v0/v1/a0), and 2 words of
- * length in the x loop's face-2 vertex address).
+ * length in the x loop's face-2 vertex address; 2026-11-20: its register pin dropped by the owner's rule of
+ * 2026-11-19 (313 words off with them)).
  * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
  * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
  * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
@@ -70,7 +71,7 @@ void broken_door_dent(Actor *actor, float depth)
     {
     /* nudge: $22 (s2) keeps one dent-loop base register, as the original's s7, so the y arms reload that base
        from its slot (80(sp)) instead of holding a second copy; the pin spans two call-free loops */
-    register RwV3d *vtx asm("$22");
+    RwV3d *vtx;
     vtx = vertices;
     grid = (RwV3d (*)[DOOR_COLUMNS])vtx;
     /* the second face as the same 9x13 grid, 117 vertices on: grid2[r][c] is vertices[r * 9 + c + DOOR_FACE],
