@@ -1,8 +1,9 @@
-/* cts_change_actor_state 0x121298: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * switch cases are in the original's order (11, 17, 18, 2, 14, 12, 21-25, 20, 10, 46, 26, 13), the kind record is
- * one ACTOR_DATA base for watched/field_1d0/field_1e8 (field_1d0 stored as a float), and case 17's arms 2 and 3
- * share one state/prev_state tail inside the state==CREATURE_STATE_GUARD_INACTIVE block while arm 1's follows
- * the chain).
+/* cts_change_actor_state 0x121298: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 207 words, original
+ * 207; the state argument and the data block's address swap s1 and s2; 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the switch cases are in the
+ * original's order (11, 17, 18, 2, 14, 12, 21-25, 20, 10, 46, 26, 13), the kind record is one ACTOR_DATA base for
+ * watched/field_1d0/field_1e8 (field_1d0 stored as a float), and case 17's arms 2 and 3 share one state/prev_state
+ * tail inside the state==CREATURE_STATE_GUARD_INACTIVE block while arm 1's follows the chain.
  * A script's change-state step on a creature (the command id is
  * command->command, 2..46): starts the clip and AI state that command asks for, e.g. 2 clip 0xae
  * CREATURE_STATE_GUARD_ENTER; 10 floats (gravity off); 11 kills it; 12 jumps; 13 CREATURE_STATE_KNOCKED;
@@ -16,7 +17,7 @@
 void cts_change_actor_state(Creature *creature, StateCommand *command)
 {
     Actor *actor = (Actor *)creature;
-    register char *d asm("$18"); /* nudge: the original keeps the kind base in s2, command in s1 */
+    char *d;
     int clip;
 
     /* the original builds the kind's record once and reads these three Creature fields off it:
