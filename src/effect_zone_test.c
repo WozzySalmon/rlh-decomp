@@ -1,7 +1,11 @@
-/* effect_zone_test 0x17c700: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the verdict is
- * one local set to 0 before each test group and to 1 at the end, so every failure is a plain jump to the one
- * epilogue, and region_contains_point is called with the original's argument order through a cast so its a0 copy
- * precedes the height's move to f12). Whether the player is inside an effect zone: every test the zone gives must
+/* effect_zone_test 0x17c700: UNCHECKED (match_check.py: NO MATCH, 95 words differ, ours 145 words, original 148;
+ * the first actor's position pointer is read through other registers where the original copies it to a0 first, and
+ * the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match,
+ * its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the verdict is one local
+ * set to 0 before each test group and to 1 at the end, so every failure is a plain jump to the one epilogue, and
+ * region_contains_point is called with the original's argument order through a cast so its a0 copy precedes the
+ * height's move to f12.
+ * Whether the player is inside an effect zone: every test the zone gives must
  * pass (both flags set; the player inside its region by the region rule; within its distance), and a zone with no
  * test never passes (verified).
  */
@@ -13,7 +17,7 @@
 static __inline__ float effect_zone_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
@@ -71,7 +75,7 @@ int effect_zone_test(Actor *zone, Actor *player)
     region_ok = 0;
     if (has_region) {
         r = player->attach ? actor_target_position(player->attach) : &player->pos;
-        /* nudge: the original passes the point before the height, so the copy to a0 comes before the move to f12;
+        /* the original passes the point before the height, so the copy to a0 comes before the move to f12;
          * both orders send the same values to the same registers (the height is a float, so it is f12 either way) */
         region_ok = ((int (*)(RwV3d *, float, int))region_contains_point)(r, height, z->region) != 0;
     }
