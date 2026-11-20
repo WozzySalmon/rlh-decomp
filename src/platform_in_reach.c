@@ -1,6 +1,9 @@
-/* platform_in_reach 0x1cd240: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
- * distance copies its operands into one aligned float[8] through a pinned pointer, the point and target copies are
- * member by member, and the cone branch tests 0 < reach && d <= reach in one positive condition).
+/* platform_in_reach 0x1cd240: UNCHECKED (match_check.py: NO MATCH, 113 words differ, ours 130 words, original 136;
+ * the first actor's position pointer is read through other registers where the original copies it to a0 first, and
+ * the floats and stack slots after it move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match,
+ * its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance copies
+ * its operands into one aligned float[8] through a pinned pointer, the point and target copies are member by
+ * member, and the cone branch tests 0 < reach && d <= reach in one positive condition.
  * Whether the actor is within `reach` of the point (a reach above 0); with `cone` set it must also be inside a 90
  * degree cone of the actor's facing toward the point. */
 #include "platform.h"
@@ -11,7 +14,7 @@
 static __inline__ float platform_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
