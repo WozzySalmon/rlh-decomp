@@ -1,6 +1,9 @@
-/* creature_dead_fade_step 0x11d040: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * float temporaries reuse one pinned register each (z fill then lowered y in $f0, progress then the z reload in
- * $f1) and the x store sits before the y and z stores).
+/* creature_dead_fade_step 0x11d040: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 65 words, original
+ * 65; the position pointer and its copy swap a0 and a1, and the float temporaries take other registers (the forms
+ * with the plain copy and with a struct copy are further off); 2026-11-20: was a forced match, its three register
+ * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the float temporaries reuse one
+ * pinned register each (z fill then lowered y in $f0, progress then the z reload in $f1) and the x store sits
+ * before the y and z stores.
  * One step of a dead creature's fade
  * (record in Creature.partner): advances its progress by its rate, sets the
  * position to the attach / own position with Y set to the record's base Y
@@ -11,14 +14,14 @@
 void creature_dead_fade_step(Creature *creature)
 {
     DeadFade *fade = (DeadFade *)creature->partner;
-    register RwV3d *p asm("$4");   /* nudge: p lives in a0 */
+    RwV3d *p;
     RwV3d *pos;
     unsigned int flags;
     float x;
     RwV3d at;
     /* Reusing each float temporary keeps the original's lifetimes; no value changes. */
-    register float t0 asm("$f0");  /* nudge: z fill, then the lowered y, both in $f0 */
-    register float t1 asm("$f1");  /* nudge: progress, then the z reload, both in $f1 */
+    float t0;
+    float t1;
 
     if (!fade)
         return;
