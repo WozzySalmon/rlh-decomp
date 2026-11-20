@@ -1,4 +1,7 @@
-/* bfg_fire_shot 0x106f30: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+/* bfg_fire_shot 0x106f30: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 112 words, original 112; the
+ * forward vector's x is in $f0 where the original keeps it in $f1 (loads at the two arms and its store), and
+ * copying the vector whole moves far more; 2026-11-20: was a forced match, its register pin dropped by the owner's
+ * rule of 2026-11-19).
  * Fires the shotgun blast (mode 2) once no charge is left (with charge left it returns to state 0): places the shot gun
  * (data +0xa4) at the position of model frame 13 with the BFG's orientation, stops the effects, hitscans with the gun
  * and the shot record (0x411720) at the player, plays clip 0x36 (play-once) at rate 1.0 and enters state 4 (verified:
@@ -24,7 +27,7 @@ void bfg_fire_shot(Actor *actor)
     BfgAlignedMatrix matrix;
     BfgAlignedMatrix *src;
     RwV3d *v;
-    register float x __asm__("$f1");   /* the forward vector's x, in the original's register (verified) */
+    float x;   /* the forward vector's x */
     Actor *gun;
 
     if (d->charge > 0.0f) {
