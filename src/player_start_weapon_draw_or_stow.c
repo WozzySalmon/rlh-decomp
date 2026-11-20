@@ -1,6 +1,9 @@
-/* player_start_weapon_draw_or_stow 0x139018: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the
- * player's own words read through a base at +0x168, both guards to one shared return 0, the upper request in $6
- * and PLAYER_UPPER_ONCE in $2 pinned, and a barrier keeping the upper request's store ahead of the mode's).
+/* player_start_weapon_draw_or_stow 0x139018: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 44 words,
+ * original 44; the weapon pointer, the 2 and the 22 sit in other registers and their stores come in another order;
+ * 2026-11-20: was a forced match, its two register pins and empty asm dropped by the owner's rule of 2026-11-19).
+ * The forced match's notes: the player's own words read through a base at +0x168, both guards to one shared return
+ * 0, the upper request in $6 and PLAYER_UPPER_ONCE in $2 pinned, and a barrier keeping the upper request's store
+ * ahead of the mode's.
  * Starts the weapon draw or
  * holster: sets `state`, then (holding a weapon, and not the pistol when
  * `check_pistol`) upper request 2, upper-body mode UPPER_DRAW, PLAYER_UPPER_ONCE with
@@ -16,9 +19,9 @@ int player_start_weapon_draw_or_stow(Player *p, int state, int check_pistol)
 {
     char *data = (char *)p + 0x168;
     AnimState *anim;
-    register int two asm("$6");           /* nudge: the original's upper request is in a2 */
+    int two;
     int mode;
-    register int once asm("$2");          /* nudge: the original's PLAYER_UPPER_ONCE is in v0 (after `mode` is dead) */
+    int once;
 
     p->state = state;
     player_start_clip_unless_playing(p, 1, 1);
@@ -29,7 +32,6 @@ int player_start_weapon_draw_or_stow(Player *p, int state, int check_pistol)
     anim = p->actor.anim;
     two = 2;
     mode = UPPER_DRAW;
-    asm volatile("" ::: "memory");   /* nudge: the upper request's store stays before the mode's store */
     *(int *)(data + 0xa4) = two;
     anim->state = mode;
     player_start_clip_unless_playing(p, 1, 1);
