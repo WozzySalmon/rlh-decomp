@@ -1,6 +1,10 @@
-/* vermin_state_grow 0x142c78: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the health
- * clamp shares one store tail, the axis copy's first component is pinned to f1, and the unit-vector helper writes
- * x from the caller's slot but y/z through the pinned pointer).
+/* vermin_state_grow 0x142c78: UNCHECKED (match_check.py: NO MATCH, 165 words differ, ours 228 words, original 232;
+ * the facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the first
+ * vector is reached through other registers where the original uses v0, and the floats and stack slots after it
+ * move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its five register pins and empty
+ * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the health clamp shares one store
+ * tail, the axis copy's first component is pinned to f1, and the unit-vector helper writes x from the caller's
+ * slot but y/z through the pinned pointer.
  * A growing vermin. The timer counts up 1/30 a update; until 5 s its health
  * is timer / 5 x max_health (at least 2), after that max_health. It flies to the spot `scale` units
  * ahead of its creature (along the creature's forward axis), at most the armour record's float +8 per
@@ -27,7 +31,7 @@ typedef struct GrowData {
  * (as the replays' VU0 distance does), the root comes back through cfc2 v0 */
 static inline float vu0_length(float *v, RwV3d *a)
 {
-    register float *pa asm("$2");   /* nudge: the original reaches the block through v0, with no call inside */
+    float *pa;
     float root;
 
     pa = v;
@@ -48,7 +52,7 @@ static inline float vu0_length(float *v, RwV3d *a)
 /* unit vector on VU0 (vrsqrt), over the same aligned-block shape */
 static inline void unit_vector(float *v, RwV3d *a)
 {
-    register float *pa asm("$2");   /* nudge: the original reaches the block through v0, with no call inside */
+    float *pa;
 
     pa = v;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
@@ -77,7 +81,7 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
 
 void vermin_state_grow(Actor *self)
 {
-    register Actor *actor asm("$18") = self;   /* nudge: the original's actor is in s2 */
+    Actor *actor = self;
     GrowData *d;
     Actor *owner;
     ActorArmor *armor;
@@ -113,20 +117,18 @@ health_done:
     scale = d->scale;
     if (owner->attach) {
         RwMatrix *m = path_point_position(owner->attach);
-        register float ax asm("$f1") = m->at.x;   /* nudge: axis x in f1 */
+        float ax = m->at.x;
 
         step.x = ax;
         owner_fwd = &m->at;
     } else {
-        register float ax asm("$f1") = owner->forward.x;
+        float ax = owner->forward.x;
 
         step.x = ax;
         owner_fwd = &owner->forward;
     }
     step.y = owner_fwd->y;
     step.z = owner_fwd->z;
-    /* nudge: keep the axis copy's stores before the multiplies that read them back */
-    asm volatile("" ::: "memory");
     to.x = scale * step.x;
     to.y = scale * step.y;
     to.z = scale * step.z;
