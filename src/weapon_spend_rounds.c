@@ -1,7 +1,9 @@
-/* weapon_spend_rounds 0x148408: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the block
+/* weapon_spend_rounds 0x148408: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 83 words, original 83;
+ * the ammo count and the clip size swap v0 and v1, which reverses the subtraction's operands; 2026-11-20: was a
+ * forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the block
  * base at actor +0x168 gives the block-relative offsets, mode_flags is read twice (the second read of
  * actor->attach becomes a copy), the else arm reloads mode_flags too (dead there, CSE drops it) so the reload
- * keeps s1 with no join copy, and the count is pinned to $2).
+ * keeps s1 with no join copy, and the count is pinned to $2.
  * A shot spends its rounds. Mode_flags bit 0x4000: the rounds come from the
  * holder's reserve (message 10 with the cost); else the loaded count (+0x18c)
  * drops by the cost (+0x190, or the alternate's +0x1c0 when mode_flags is
@@ -52,7 +54,7 @@ void weapon_spend_rounds(Weapon *weapon)
             actor_send_message(((Attach *)actor->attach)->parent, actor, MSG_HIT, (int)message, 0);
         flags = data->mode_flags;
     } else {
-        register int ammo asm("$2");   /* nudge: the original loads the count into v0; a plain local ties with the cost and comes out v1 */
+        int ammo;
         ammo = data->ammo;
         data->ammo = ammo - (((int)flags < 0) ? data->alt_cost : data->cost);
         flags = data->mode_flags;
