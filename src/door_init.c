@@ -1,5 +1,8 @@
-/* door_init 0x12a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since an empty
- * memory-clobber asm after the dir.z store keeps the q address setup after the reloads).
+/* door_init 0x12a1a8: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 120 words, original 123; without
+ * the volatile local the direction vector's stack stores and reloads fold into registers (the original has three
+ * words more), and its x is in f0 where the original has f1; 2026-11-20: was a forced match, its register pin,
+ * empty asm and volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty
+ * memory-clobber asm after the dir.z store keeps the q address setup after the reloads.
  * Starts a door (verified: disassembly): gives it its model, copies its position (or its attachment's) to the spawn
  * position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If world_section_ahead or
  * world_section_behind (data words 1 and 14) is unset it finds them: the sections at the door's centre one unit
@@ -24,9 +27,9 @@ void door_init(Actor *actor)
     RwV3d off;
     RwV3d q;
     RwV3d p;
-    volatile RwV3d dir;
+    RwV3d dir;
     RwV3d *fwd;
-    register float fx asm("$f1");
+    float fx;
 
     actor_change_model(actor, ACTOR_FIELD(actor, int, 0x168));
     pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -54,7 +57,6 @@ void door_init(Actor *actor)
         dir.x = fx;
         dir.y = fwd->y;
         dir.z = fwd->z;
-        asm volatile("" ::: "memory");   /* nudge: keeps the q-vector address setup after the dir stores, as the original schedules it */
         off.x = dir.x;
         off.y = dir.y;
         off.z = dir.z;
