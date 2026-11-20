@@ -1,6 +1,8 @@
-/* memcard_ascii_to_sjis 0x1597e8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the table
- * address is in a local with an empty asm after it, which keeps the post-reload scheduler from hoisting c - bias
- * above the table's lui).
+/* memcard_ascii_to_sjis 0x1597e8: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 57 words, original
+ * 59; the kind's zero and its branch are laid out differently (the original zeroes it in a branch delay slot), and
+ * the bias and the table address swap registers; 2026-11-20: was a forced match, its two register pins and empty
+ * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the table address is in a local with
+ * an empty asm after it, which keeps the post-reload scheduler from hoisting c - bias above the table's lui.
  * Maps one ASCII character to its Shift-JIS full-width code, 0 when it has none (verified: disassembly). The
  * punctuation groups (0x20-0x2f, 0x3a-0x40, 0x5b-0x60, 0x7b-0x7e) are looked up in memcard_sjis_symbols by their
  * running index; digits, upper and lower case are a range base plus the offset in the group (memcard_sjis_ranges).
@@ -17,7 +19,7 @@ unsigned short memcard_ascii_to_sjis(unsigned char ch)
 {
     int c;
     int offset = 0;
-    register int kind asm("$4") = 0;     /* the original's a0 */
+    int kind = 0;
 
     c = ch;
     if ((unsigned int)(c - 32) < 16) {
@@ -39,7 +41,7 @@ unsigned short memcard_ascii_to_sjis(unsigned char ch)
     else
         return 0;
     if (offset) {
-        register int bias asm("$2");     /* the original's v0 */
+        int bias;
 
         SjisSymbol *p;
 
@@ -48,7 +50,6 @@ unsigned short memcard_ascii_to_sjis(unsigned char ch)
          * `c - bias` above the table's lui (the same instructions in the original's order); the asm writes
          * no instruction (batch 161: 2 words to 0). */
         p = &memcard_sjis_symbols[c - bias];
-        __asm__ volatile ("");
         return p->sjis;
     }
     return memcard_sjis_ranges[kind].first + c - memcard_sjis_ranges[kind].ascii;
