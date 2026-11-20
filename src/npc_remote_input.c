@@ -1,6 +1,9 @@
-/* npc_remote_input 0x131fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since n03's pad-mask
- * y chain fixed the a0 copy pair and an empty asm feeding the weapon load into the previous-state chain made
- * sched2 issue that load before the zero.z reload).
+/* npc_remote_input 0x131fb8: UNCHECKED (match_check.py: NO MATCH, 178 words differ, ours 214 words, original 217;
+ * without the pins the data block's base and the pad mask take other registers (s2 and s1 swap), and the voice
+ * read at the end follows; 2026-11-20: was a forced match, its six register pins and nine empty asms dropped by
+ * the owner's rule of 2026-11-19). The forced match's notes: n03's pad-mask y chain fixed the a0 copy pair and an
+ * empty asm feeding the weapon load into the previous-state chain made sched2 issue that load before the zero.z
+ * reload.
  * Drives a character from the stick/button bits of a controller (a remote-controlled
  * character). Returns at once if the free-look camera is on, the character is mid-clip, in
  * NPC_STATE_KNOCKDOWN, NPC_STATE_QUICK_TURN or NPC_STATE_ONE_SHOT and so on; otherwise it stops it,
@@ -23,15 +26,15 @@
 void npc_remote_input(Actor *actor, unsigned int bits)
 {
     Npc *npc = (Npc *)actor;
-    register char *d asm("$18");   /* nudge: the data block's base is $18 (s2) in the original, read to the voice at the end */
+    char *d;
     /* Read the weapon, kind and voice through the data block's owner, by the names in include/npc.h. */
     RwV3d zero;
     RwV3d *velocity;
     Actor *weapon;
-    register int pword asm("$2");   /* nudge: the pad mask is $2 (v0) in the original */
-    register Actor *a0 asm("$4");   /* nudge: one $4 (a0) value: actor_turn's actor, later the weapon copy, as in the original */
-    register unsigned int arg1 asm("$5");   /* nudge: turn's bits argument is $5 (a1) in the original */
-    register int previous asm("$21");   /* nudge: the previous state is $21 (s5) in the original, the state constant 4 in $20 */
+    int pword;
+    Actor *a0;
+    unsigned int arg1;
+    int previous;
 
     if (camera_free_look_state != 0)
         return;
@@ -59,7 +62,6 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     if (actor->flags & 0x200000)
         return;
 
-    asm volatile("" ::: "memory");   /* nudge: keep the data-base construction after the guards */
     d = ACTOR_DATA(actor);
     zero.x = 0.0f;
     zero.z = 0.0f;
@@ -70,7 +72,6 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     npc->state = NPC_STATE_IDLE;
     a0 = actor;
     arg1 = bits;
-    asm volatile("" ::: "memory");   /* nudge: the z store stays after the turn arguments */
     velocity->z = zero.z;
     if (actor_turn((Player *)a0, arg1)) {
         npc->state = NPC_STATE_RUN;
@@ -98,19 +99,15 @@ void npc_remote_input(Actor *actor, unsigned int bits)
         weapon = ND(weapon);
         pword = pad_ports[0].pressed;
         pword &= ~0x20u;
-        { register float vx asm("$f0") = zero.x;   /* nudge: x in $f0 leaves the y chain in $f1 */ float vy = zero.y, s1,s2;
+        { float vx = zero.x; float vy = zero.y, s1,s2;
           actor->velocity.x = vx;
           velocity->y = vy;
-          /* nudge: two empty steps on the y value keep the y load ahead of the pad-base addiu */
-          asm("" : "=&f"(s1) : "0"(vy));
-          asm("" : "=&f"(s2) : "0"(s1));
+          s1 = vy;
+          s2 = s1;
           velocity->z = zero.z;
-          asm("" : "=r"(pword) : "0"(pword), "f"(s2));   /* nudge: the pad mask waits for the y chain */
           pad_ports[0].pressed = pword; }
         npc->state = NPC_STATE_IDLE;
         a0 = weapon;
-        asm("" : "=r"(d) : "0"(d), "r"(a0));   /* nudge: the copy gets a dependent, so it outranks the z store */
-        asm("" : "=r"(previous) : "0"(previous), "r"(weapon));   /* nudge: the weapon load gains a dependent on the long previous-state chain */
         if (weapon != 0 && weapon->type != 0x117) {
             actor_send_message(weapon, actor, MSG_START, 0, 0);
             ND(weapon) = 0;
@@ -129,8 +126,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
         actor_sound_stop(ND(voice), 0.4f);
         { int test = previous == NPC_STATE_RUN;
           actor_play_sound(test ? 0x112 : 0x114, actor, 0, 0.0f, 0.0f, 0);
-          asm volatile("" : : "r"(previous)); /* nudge: keep previous live past the sound call */ }
-        asm volatile("" ::: "$2");   /* nudge: the voice reload takes $2 in the original */
+ }
         ND(voice) = -1;
     }
 }
