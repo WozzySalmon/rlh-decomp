@@ -1,6 +1,8 @@
-/* egg_spawner_update 0x12e220: byte for byte the original's (match_check.py: MATCH, 2026-11-17,
- * dy's $f1 pin and one empty asm give the throw block the original's load order and put the EGG argument's load
- * after dir.y's store).
+/* egg_spawner_update 0x12e220: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 135 words, original 135;
+ * the offset sum's floats sit one register off (f2..f6 rotated) from the original's; 2026-11-20: was a forced
+ * match, its four register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+ * notes: dy's $f1 pin and one empty asm give the throw block the original's load order and put the EGG argument's
+ * load after dir.y's store.
  * Egg spawner state machine (verified: disassembly; roles inferred). The first registered spawner runs
  * egg_spawner_manager each update. State 2 waits for the spawner's clip to finish, then goes to state 3. In state 3,
  * once it holds an egg (data +0x24), it throws it: the egg is sent message 0x6d with the point 3 units from the
@@ -44,9 +46,9 @@ void egg_spawner_update(Actor *spawner)
     RwV3d *p, *q, *ap;
     Actor *egg;                          /* the egg it launched, loaded where the original loads it */
     float dx, dz, k;
-    register float dy asm("$f1");
-    register float sx asm("$f3"), sy asm("$f2");
-    register float sz asm("$f4");
+    float dy;
+    float sx, sy;
+    float sz;
 
     if (spawner == egg_spawner_table[0].spawner)
         egg_spawner_manager();
@@ -103,7 +105,6 @@ void egg_spawner_update(Actor *spawner)
         dir.y = dy;
         /* nudge: this empty asm ties the EGG load below to dy, so the scheduler issues that load after dir.y's
          * store and not six words earlier, ahead of the reload of start.y (nothing crosses an empty asm). */
-        asm("" : "=&r"(d) : "0"(d), "f"(dy));
         egg = EGG;
         dir.z = dz;
         aim[1] = sy + dy;
