@@ -1,4 +1,7 @@
-/* actor_spawn_level_declarations 0x18bd00: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
+/* actor_spawn_level_declarations 0x18bd00: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 48 words,
+ * original 48; the spawn count and the declaration pointer swap registers (ours s3 and s2, the original s2 and
+ * s3), which also swaps the two saves; 2026-11-20: was a forced match, its register pin dropped by the owner's
+ * rule of 2026-11-19).
  * Makes an actor for each of the level's declarations (actor_decl_count of them in decl_table) whose flag bit 0
  * is clear and which actor_declaration_excluded(5, its +0x3c word, 0, 1) does not exclude; stores it in
  * decl_actors by declaration index, numbers it (+0x2c) with the index and sets flag 0x800; returns how many it
@@ -15,7 +18,7 @@ OWN(0x41014c, char *decl_table);   /* level_data.h names it */
 
 int actor_spawn_level_declarations(void)
 {
-    register int spawned asm("$18");
+    int spawned;
     ActorDeclaration *declaration;
     unsigned int i;
     Actor *actor;
