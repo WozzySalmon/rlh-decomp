@@ -1,9 +1,10 @@
-/* weapon_eject_shell 0x147d60: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the weapon's
- * data block is one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test, the
- * forward row's x is copied in each attach arm and the right row is negated through a helper that keeps its three
- * loads apart from the negations and the stores (so the second arm's y store is the shared tail), the model id is
- * an if/else of two stores, the shell's position is written through one base pointer, and the forward x's copy is
- * pinned to $f1).
+/* weapon_eject_shell 0x147d60: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 213 words, original 213;
+ * the facing vector's x is in f0 where the original has f1, in both arms; 2026-11-20: was a forced match, its
+ * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the weapon's data block is
+ * one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test, the forward row's x is
+ * copied in each attach arm and the right row is negated through a helper that keeps its three loads apart from
+ * the negations and the stores (so the second arm's y store is the shared tail), the model id is an if/else of two
+ * stores, the shell's position is written through one base pointer, and the forward x's copy is pinned to $f1.
  * A shot throws a spent shell casing. At the
  * weapon's ejection frame (model frame 9 when mode_flags is negative, then
  * frame 3) it makes a kind 0x1b actor with a random velocity (mostly along
@@ -106,7 +107,7 @@ void weapon_eject_shell(Weapon *weapon)
     float angle;
     /* nudge: the original keeps the forward x's copy in $f1; the same
      * load and store with a plain local come out in $f0. */
-    register float fx asm("$f1");
+    float fx;
     RwV3d *pos;
     int model;
 
