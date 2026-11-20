@@ -1,6 +1,9 @@
-/* npc_engage_unarmed 0x1352a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the VU0
- * distance copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common
- * does) with per-field position copies, and the stuck timer is read off the data block base (ACTOR_DATA)).
+/* npc_engage_unarmed 0x1352a8: UNCHECKED (match_check.py: NO MATCH, 81 words differ, ours 154 words, original 158;
+ * the first actor's position pointer is read through other registers where the original copies it to a0 first, and
+ * the floats and stack slots after it move (4 words shorter; the pattern of npc_distance_at_least); 2026-11-20:
+ * was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the
+ * VU0 distance copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common
+ * does) with per-field position copies, and the stuck timer is read off the data block base (ACTOR_DATA).
  * An unarmed character's engage state. Finds a target (class 4, 360 degrees, within 999.9; none:
  * NPC_STATE_IDLE). Stuck against a wall (flags2 0x100000) for 3 s it goes idle and to NPC_STATE_IDLE;
  * otherwise the stuck timer is cleared unless flags2 0x20000. Asks itself (message 0x39) for a float: if
@@ -16,7 +19,7 @@
 static __inline__ float npc_unarmed_distance(RwV3d *a, RwV3d *b)
 {
     float v[8] __attribute__((aligned(16)));
-    register float *pa asm("$2");   /* nudge: the original reaches the first vector through v0 */
+    float *pa;
     float r;
 
     pa = v;
