@@ -1,12 +1,12 @@
-/* motion_blur_draw_quad 0x1ba3e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since each
- * vertex group is in its own do { } while (0)).
+/* motion_blur_draw_quad 0x1ba3e0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C,
+ * since each vertex group is in its own do { } while (0)).
  * Colours the four vertices with the packed colour's bytes (as 0..255 floats), then draws the quad twice with indexed
  * triangles: first with render state 9 on, 14/6/8 off, the raster bound (state 1), 12 on and blend modes 5/6 (states
  * 10/11); after it 14 off, 6 and 8 on, no raster, 12 off, the same blend modes (verified from the calls; the states'
  * names are open).
  * The original re-reads the packed colour's four bytes from its stack slot and recomputes every `cvt.s.w` for each
- * vertex, and its four groups are never merged or reordered: the bytes are read through a volatile view of the
- * parameter (a plain read is CSE'd into one set of registers and converted once).
+ * vertex, and its four groups are never merged or reordered: the bytes are read through a pointer to the
+ * parameter, each group in its own block (2026-11-20: the volatile view this needed before is no longer needed).
  * Each group is inside its own `do { } while (0)`: its pointer's `addiu` then comes before the group's first `lbu`
  * and the first group's address build before its loads, as in the original (inferred; verified only by the match).
  */
@@ -15,7 +15,7 @@
 
 void motion_blur_draw_quad(int raster, MotionBlurColour colour)
 {
-    volatile unsigned char *c = (volatile unsigned char *)&colour;
+    unsigned char *c = (unsigned char *)&colour;
     MotionBlurVertex *v0p, *v1p, *v2p, *v3p;
     do {
         v0p = &motion_blur_quad[0];
