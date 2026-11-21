@@ -89,7 +89,10 @@ typedef struct EffectTexture {
     int width;                   /* +0x04 pixels (verified: mpps_load's RwImageCreate and stride) */
     int height;                  /* +0x08 (verified: the same) */
     int depth;                   /* +0x0c bits a pixel; 8 means indices after a 0x400-byte palette (verified: mpps_load) */
-    unsigned int flags;          /* +0x10 bit 0: used by a visible particle this frame (verified) */
+    unsigned int used : 1;       /* +0x10 bit 0: used by a visible particle this frame (verified); a one-bit field
+                                    (inferred: as a bit-field the stores to it may alias the table's pointer, so
+                                    GCC reloads effect_system.textures after them as the original does) */
+    unsigned int flags_rest : 31; /* +0x10 bits 1..31: unknown, never seen used */
 } EffectTexture;
 
 typedef struct FrameSet {

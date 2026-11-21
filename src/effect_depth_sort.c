@@ -10,7 +10,9 @@
  * effect's matrix is loaded once per effect, before its particle loop; the flag test reads the 64-bit word at +0x68
  * (the flags are its top half-word, bit 48); the particle's word at +0x2c is saved in a local that lives in memory
  * beside res (the vector store overwrites it); `sorted` is read as an int, which keeps the original's order of
- * loads and stores (a pointer-typed load is scheduled above the texture flag store).
+ * loads and stores (a pointer-typed load is scheduled above the texture flag store); the depth is read once
+ * into a local before the texture's used bit is set (2026-11-21: since that bit is a one-bit field, its store
+ * would otherwise make GCC read res[2] again).
  * The original keeps the counter at $t3, so its every exit leaves $t3 = count (0 on the empty entry); the draw's
  * sprintf later spills that $t3 into a packet pad word (swap_check, 2026-11-12: build/pass2/eds1). The file had a
  * pin for it; without the pin it still matches (clean-up pass, 2026-11-16), so $t3 is the same. */
@@ -78,11 +80,12 @@ int effect_depth_sort(float threshold, EffectInstance *first, RwMatrix *camera, 
                 : : "r"((char *)p + 32), "r"(L.res) : "memory");
             p->frame_offset = L.saved;
             if (threshold <= L.res[2]) {
+                float depth = L.res[2];   /* read once, before the flag store (the original keeps it in $f0) */
                 int tex = p->frames->textures[p->frame];
 
-                effect_system.textures[tex].flags |= 1;
+                effect_system.textures[tex].used = 1;
                 d = (DepthEntry *)(count * 8 + *(int *)&effect_system.sorted);
-                d->depth = L.res[2];
+                d->depth = depth;
                 d->particle = p;
                 count++;
             }
