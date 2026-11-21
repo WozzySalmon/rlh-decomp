@@ -526,3 +526,5 @@ pass2	batch	name	file	words_differ	bytes
 209	-	actor_send_message	src/actor_send_message.c	68	632
 210	-	path_step_walk	src/path_step_walk.c	68	516
 210	-	actor_point_in_facing_cone	src/actor_point_in_facing_cone.c	71	468
+211	-	path_step_run	src/path_step_run.c	71	528
+211	-	actor_find_target	src/actor_find_target.c	72	1508
