@@ -1,11 +1,12 @@
-/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 270 words, original
- * 270; the armour pointer and the turn block's pointer and float registers still differ, and our x sum reuses the
- * loaded float where the original reloads it from the stack).
+/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 270 words, original
+ * 270; the turn block's pointer and float registers still differ, and our x sum reuses the loaded float where the
+ * original reloads it from the stack).
  * The file was a forced match before 2026-11-20: its
- * three register pins and empty asm were dropped under the owner's rule of 2026-11-19. The VU0 helper is a plain
- * block (a do-while loop 8-aligned the label after it). Reading the stacked turn vector through a float pointer
- * reproduces the original's store-then-reload without an asm barrier, and listing the move-target pointer as an
- * input of the VU0 asm keeps the original's assignment of the two saved registers.
+ * three register pins and empty asm were dropped under the owner's rule of 2026-11-19. Reading the stacked turn
+ * vector through a float pointer reproduces the original's store-then-reload without an asm barrier.
+ * 2026-11-21: the two VU0 distances are maths.h's VU0_DISTANCE_T8 on the function's float[8] (26 -> 24); the
+ * file's own macro, which listed the move-target pointer and both halves as unused asm inputs to steer the saved
+ * registers, is gone.
  * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
  * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
  * Otherwise it reads the leader's alert level, asks
@@ -23,27 +24,6 @@
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"
-
-/* The distance from a to b taken on VU0 (the arrays are the function's own, as the original's: their addresses stay in registers across both uses).
-   A plain block, not do { } while (0): the loop would 8-align the label after it, which the original's code does not have. */
-#define VU0_DISTANCE(result, a, b) \
-    { \
-        float *pa = v; \
-        pa[0] = (a)->x; pa[1] = (a)->y; pa[2] = (a)->z; \
-        pa[4] = (b)->x; pa[5] = (b)->y; pa[6] = (b)->z; \
-        __asm__ __volatile__( \
-            "lqc2 $vf4, 0(%1)\n\t" \
-            "lqc2 $vf5, 0(%2)\n\t" \
-            "vsub.xyz $vf5, $vf5, $vf4\n\t" \
-            "vmul.xyz $vf4, $vf5, $vf5\n\t" \
-            "vaddy.x $vf4, $vf4, $vf4\n\t" \
-            "vaddz.x $vf4, $vf4, $vf4\n\t" \
-            "vsqrt Q, $vf4x\n\t" \
-            "vwaitq\n\t" \
-            "cfc2 $2, $vi22\n\t" \
-            "mtc1 $2, %0" \
-            : "=f"(result) : "r"(pa), "r"(pb), "m"(*pa), "m"(*pb), "r"(mt) : "$2"); \
-    }
 
 #define CREATURE_LAST_POS(c) OFS(c, RwV3d, 0xe0)
 #define CREATURE_FORWARD(c) OFS(c, RwV3d, 0x80)
@@ -64,7 +44,6 @@ void creature_formation_step(Creature *creature)
 
     int *block = &creature->template_model;
     float v[8] __attribute__((aligned(16)));
-    float *pb;
 
     leader = formation_leader(creature);
     if (block[0xc8 / 4] < 0 || !leader || leader == creature) {
@@ -86,16 +65,15 @@ void creature_formation_step(Creature *creature)
     else
         walked = path_step_run((Actor *)creature, (PathNode *)&slot, spacing);
     if (creature->move_target.y > -1000.0f) {
-        pb = v + 4;
         mt = &creature->move_target;
         q = &CREATURE_LAST_POS(creature);
         a.x = q->x; a.y = q->y; a.z = q->z;
         b.x = mt->x; b.y = mt->y; b.z = mt->z;
-        VU0_DISTANCE(before, &a, &b);
+        VU0_DISTANCE_T8(before, v, a, b);
         q = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         a.x = q->x; a.y = q->y; a.z = q->z;
         b.x = slot.x; b.y = slot.y; b.z = slot.z;
-        VU0_DISTANCE(after, &a, &b);
+        VU0_DISTANCE_T8(after, v, a, b);
         {
             ActorArmor *armor = creature->armor;
 
