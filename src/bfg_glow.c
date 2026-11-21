@@ -1,8 +1,7 @@
-/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 375 words, original 375; the
- * position rows' float temporaries sit in other registers (f0 and f2 to f9 rotated) from the original's;
- * 2026-11-20: was a forced match, its eight register pins dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: the two effect blocks share one frame_set_matrix call and the position row's component loads,
- * products and stores use the original's float registers.
+/* bfg_glow 0x1059a0: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 375 words, original 375; the
+ * position row's second and third scalars still land in f7 where the original has f0, with the second row's loads
+ * and adds scheduled differently).
+ * The two effect blocks share one frame_set_matrix call (verified: the words).
  * Keeps the BFG's looping glow effects on its model bones: poses the model (the actor's matrix, or its attached
  * point's, through the model's joint matrix, set on the clump's frame), then keeps the glow effect (+0x90 of the data)
  * on bone 3, sized 0.1 + 0.6 x charge, starting it when it has none; and while the overcharge is above 0 keeps the
@@ -13,6 +12,8 @@
  * 0x105e08..0x105e1c, `RwMatrixUpdate` at 0x105e20 and `effect_set_matrix` at 0x105e2c all use that pointer.
  * The compose follows include/joint_pose.h, staged here in this file so its other two users keep their code:
  * five 16-byte rotation temporaries are shared by three rows and six more hold the position row's stages.
+ * The position row is written as direct products, with the pres component stores interleaved with the sums,
+ * to keep the original's instruction shape without register pins (verified: the words).
  */
 #include "bfg.h"
 #include "item.h"
@@ -36,50 +37,6 @@ static __inline__ void bfg_vec_sum(RwV3d *d, RwV3d *a, RwV3d *b)
     d->z = a->z + b->z;
 }
 
-static __inline__ void bfg_pos_s1(RwV3d *d, RwV3d *s, float kk)
-{
-    float k;
-    float zc;
-    float xc;
-    float yc;
-    k = kk;
-    xc = s->x;
-    yc = s->y;
-    zc = s->z;
-    d->x = k * xc;
-    d->y = k * yc;
-    d->z = k * zc;
-}
-
-static __inline__ void bfg_pos_s2(RwV3d *d, RwV3d *s, float kk)
-{
-    float k;
-    float xc;
-    float zc;
-    float yc;
-    k = kk;
-    xc = s->x;
-    yc = s->y;
-    zc = s->z;
-    d->x = k * xc;
-    d->y = k * yc;
-    d->z = k * zc;
-}
-
-static __inline__ void bfg_pos_a0(RwV3d *d, RwV3d *a, RwV3d *b)
-{
-    d->z = a->z + b->z;
-    d->x = a->x + b->x;
-    d->y = a->y + b->y;
-}
-
-static __inline__ void bfg_pos_a1(RwV3d *d, RwV3d *a, RwV3d *b)
-{
-    d->x = a->x + b->x;
-    d->y = a->y + b->y;
-    d->z = a->z + b->z;
-}
-
 /* The staged compose of joint_pose.h, written here so the other files keep their words. */
 static __inline__ void bfg_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
 {
@@ -93,9 +50,6 @@ static __inline__ void bfg_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
     RwV3d *ar1 = &a->up;
     RwV3d *ar2 = &a->at;
     RwV3d *ar3 = &a->pos;
-    float prx;
-    float pry;
-    float prz;
     float k1;
     float k2;
     bfg_scaled_copy(&t0, &b->right, ar0->x);
@@ -126,29 +80,30 @@ static __inline__ void bfg_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
     r2->z = res.z;
 
     k1 = ar3->x;
-    prx = b->right.x;
-    pry = b->right.y;
-    prz = b->right.z;
-    prx = k1 * prx;
-    p0.x = prx;
-    pry = k1 * pry;
-    p0.y = pry;
-    {
-        float pz = k1 * prz;
-        p0.z = pz;
-    }
+    p0.x = k1 * b->right.x;
+    p0.y = k1 * b->right.y;
+    p0.z = k1 * b->right.z;
     k2 = ar3->y;
-    bfg_pos_s1(&p1, &b->up, k2);
-    bfg_pos_a0(&psum, &p0, &p1);
+    p1.z = k2 * b->up.z;
+    p1.x = k2 * b->up.x;
+    p1.y = k2 * b->up.y;
+    psum.x = p0.x + p1.x;
+    psum.y = p0.y + p1.y;
+    psum.z = p0.z + p1.z;
     k2 = ar3->z;
-    bfg_pos_s2(&p2, &b->at, k2);
-    bfg_pos_a1(&psum2, &psum, &p2);
+    p2.x = k2 * b->at.x;
+    p2.y = k2 * b->at.y;
+    p2.z = k2 * b->at.z;
+    psum2.x = psum.x + p2.x;
     pres.x = psum2.x + b->pos.x;
+    psum2.y = psum.y + p2.y;
+    psum2.z = psum.z + p2.z;
     pres.y = psum2.y + b->pos.y;
     pres.z = psum2.z + b->pos.z;
     r3->x = pres.x;
     r3->y = pres.y;
     r3->z = pres.z;
+
 }
 
 void bfg_glow(Actor *actor)
