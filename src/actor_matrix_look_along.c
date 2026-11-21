@@ -1,9 +1,10 @@
-/* actor_matrix_look_along 0x18c0a0: UNCHECKED (match_check.py: NO MATCH, 75 words differ, ours 107 words, original
- * 113; without the float pin and barriers the direction's components take other float registers from the first
- * instruction (f10 and f9 swap, z in f8 for the original's f6), and the stores' order changes (6 words shorter);
- * 2026-11-20: was a forced match, its register pin and two empty asms dropped by the owner's rule of 2026-11-19).
+/* actor_matrix_look_along 0x18c0a0: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 107 words, original
+ * 113; the threshold constant and the direction's z still take $f6 and $f8 where the original has $f12 and $f6,
+ * and the side reload and its stores come out six words shorter; 2026-11-20: was a forced match, its register pin
+ * and two empty asms dropped by the owner's rule of 2026-11-19).
  * The forced match's notes: the tied output sets the return in v0 at +0xf4 with one li, and one float pin puts the
- * final side reload in f1 rather than f2.
+ * final side reload in f1 rather than f2. Declaring fx, fy, fz in x/y/z order gives the first two direction
+ * components the original's registers.
  * Builds an orientation looking along `forward` with `up` as a hint: side =
  * forward x up, up = side x forward. Normalises *forward in place and overwrites *up with the new up. Fills m:
  * right = -side, up = new up, at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7
@@ -13,7 +14,7 @@
 int actor_matrix_look_along(RwMatrix *m0, RwV3d *forward, RwV3d *up)
 {
     RwMatrix *m = m0;
-    float fx = forward->x, fz = forward->z, fy = forward->y;
+    float fx = forward->x, fy = forward->y, fz = forward->z;
     float len, len2;
     RwV3d s, t;
     RwV3d *at, *upv;
