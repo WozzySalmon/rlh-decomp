@@ -1,7 +1,6 @@
-/* save_card_name 0x1cc7e0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 139 words, original 139; in
- * the card's virtual call the table pointer and the function's address swap registers (ours v0 and v1, the
- * original v1 and v0), as in level_choice; 2026-11-20: was a forced match, its register pin dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the zero loop's pointer is written i + save_name_buffer with i =
+/* save_card_name 0x1cc7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
+ * CardInitEntry.fn returns a value, which gives the card's virtual call the original's registers; it was a forced
+ * match until 2026-11-20). The forced match's notes: the zero loop's pointer is written i + save_name_buffer with i =
  * 0x12, so cc1 keeps the symbol's high half and adds the offset after it, instead of folding one address constant
  * and rebuilding it as (sym + 18) - 18 at the following strcpy.
  * Builds a card save name that no save on the card has: the game state's base name, then ".1", ".2" ...
