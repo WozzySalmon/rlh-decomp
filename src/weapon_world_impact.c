@@ -1,4 +1,4 @@
-/* weapon_world_impact 0x1468a8: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 139 words, original
+/* weapon_world_impact 0x1468a8: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 139 words, original 139, ours 139 words, original
  * 139; the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern of
  * actor_aim_at_target), and the y and z copies move after the argument moves where the original puts them before;
  * 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The
@@ -66,8 +66,8 @@ void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kin
             forward = &actor->forward;
             fx = forward->x;
         }
-        direction.x = fx;
         direction.y = forward->y;
+        direction.x = fx;
         direction.z = forward->z;
         impact_sparks(position, 3, 8, 0, normal, &direction, 0, 2.0f, 4.90500020980835f);
     } else {
