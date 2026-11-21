@@ -1,9 +1,12 @@
-/* bsp_insert_polygon 0x187150: UNCHECKED (match_check.py: NO MATCH, 90 words differ, ours 1205 words, original
- * 1213; without them the registers and the order of the loads and stores differ from +0x0 on (not looked into
- * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its empty asm and
- * volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: the final list walk is a
- * for loop with count++ in its step, a memory barrier keeps the same-plane case's two stores in the original's
- * order, and &zero is taken in a pointer after the first struct copy.
+/* bsp_insert_polygon 0x187150: UNCHECKED (match_check.py: NO MATCH, 45 words differ, ours 1205 words, original
+ * 1213; the final duplicate-check loop lacks the original's stack store of its unused error flag and uses
+ * different registers).
+ * The same/opposite case's list store is written through a BspPolygon ** view of polygon->next (the other alias set
+ * stops GCC 2.9 swapping the two stores; verified by the instruction compare). The one-byte local keeps the original's
+ * 16 bytes of frame padding and the argument's spill at 164(sp); without it the whole prologue and every stack offset
+ * is 16 bytes short (verified the same way). The original's write of 4 to its dead error flag
+ * inside the duplicate test needs a volatile local or an empty asm to survive this compiler; both are ruled out, so
+ * that store is dropped here and only the list walk differs.
  * Inserts a triangle into the plane tree (verified from the words; the names of the cases are inferred).
  * A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three corners are measured
  * against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as 0). If the triangle's plane
@@ -41,6 +44,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
     RwV3d zero;
     RwV3d *zp;   /* &zero is taken after the first struct copy: the original keeps it in s7 from there to the memset */
     int error;
+    char dead;
     BspPolygon *p;
     BspPolygon *head;
     BspPolygon *q;
@@ -55,7 +59,7 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
         && NEAR(node->plane_normal.z, -normal->z) && NEAR(node->plane_d, -d);
     if (same || opposite) {
         head = node->polygon;
-        polygon->next = head;
+        *(BspPolygon **)&polygon->next = head;
         node->polygon = polygon;
     } else {
         sides[0] = node->plane_normal.x * VERTEX(polygon, 0)->position.x + node->plane_normal.y * VERTEX(polygon, 0)->position.y
@@ -179,5 +183,6 @@ BspNode *bsp_insert_polygon(BspNode *node, BspPolygon *polygon, RwV3d *normal, f
     }
     if (count > 1000)
         error = 4;
+    (void)&dead;
     return node;
 }
