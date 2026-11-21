@@ -1,7 +1,7 @@
-/* platform_update 0x1ce150: UNCHECKED (match_check.py: NO MATCH, 277 words differ, ours 520 words, original 521;
- * without the pins the move target and the query base leave s3 and s4, and the saved registers after them move;
- * 2026-11-20: was a forced match, its ten register pins and four empty asms dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the rider loop parks other->attach in a local and uses plain c stores,
+/* platform_update 0x1ce150: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 520 words, original 521;
+ * pos shares vp's register and steps takes s5, where the original keeps pos in s3 and steps in s4; several float
+ * registers and one branch-likely still differ).
+ * The forced match's notes: the rider loop parks other->attach in a local and uses plain c stores,
  * the rate-in-radians and 6.2831855f constants are pinned to $f3/$f5 so 2048.0f takes $f6, the np.y loads are
  * pinned to $f1/$f2 with two empty tied asms that hold the d.y load and the sum one slot each, and an empty asm
  * after steps = (int)turn starts the loop preheader on a new cycle so the cos base's lui issues before the np
@@ -115,7 +115,7 @@ void platform_update(Actor *actor)
             u.move_arm.move.v.y = u.move_arm.v[1];
             u.move_arm.move.v.z = u.move_arm.v[2];
             player_kind = KIND_PLAYER;
-            pos = (RwV3d *)u.move_arm.v;
+            pos = vp;
             {
                 Actor *other;
 
