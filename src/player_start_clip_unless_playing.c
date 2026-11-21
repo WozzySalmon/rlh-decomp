@@ -6,7 +6,7 @@
  * 0x12c, the lower for the rest). */
 #include "player.h"
 
-int player_start_clip_unless_playing(Player *p, int clip, int mode)
+void player_start_clip_unless_playing(Player *p, int clip, int mode)
 {
     AnimState *anim = p->actor.anim;
 
@@ -18,9 +18,9 @@ int player_start_clip_unless_playing(Player *p, int clip, int mode)
             goto out;
     }
     actor_start_clip(&p->actor, clip, mode);
-/* the original returns nothing at all: with an int result this call is still a
- * sibling call (j actor_start_clip) as long as it is not made through a cast,
- * and the return path is this bare jr ra */
+/* the original returns nothing at all (void since 2026-11-21: player_change_state's
+ * typing case needs its callers to know v0 is free); the call is a sibling call
+ * (j actor_start_clip) and the return path is this bare jr ra */
 out:
     ;
 }
