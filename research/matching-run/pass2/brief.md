@@ -6,6 +6,33 @@ close to the original, with what still differs on its first line. **Your job: ch
 `scripts/match_check.py` says MATCH, or at least until fewer words differ.** A strict script judges the result
 (`research/matching-run/gate.py`), so only real progress counts.
 
+## Batches 163 and up: the forced matches that lost their tricks (2026-11-20)
+
+Each function in these batches **matched before 2026-11-20 only with a compiler trick**: a register pin
+(`register ... asm("$n")`), an empty or move-only `asm`, or a `volatile` local or cast. The owner's rule of
+2026-11-19 (`AGENTS.md`, "Forced matches") took the tricks out, so each now differs only where a trick used to
+steer the compiler. **Your job is to find plain C that matches without any of those tricks.** A file with a pin,
+an empty asm or a volatile doesn't count, even if it matches (`scripts/status.py`'s `forced()` decides).
+
+- **The forced version is in git:** `git log --format=%h -1 --grep="was a forced match" -- src/NAME.c` names the
+  commit that took the tricks out; `git show THAT^:src/NAME.c` is the forced match. Its pins name exactly which
+  variable needed which register, and its comments say why. Start there.
+- **Two plain-C causes found on 2026-11-20 (try these first):**
+  - A float that GCC gives `$f0` where the original has `$f1`: the global allocator takes the first free
+    register unless the variable has a copy preference. Giving the variable a start value it never uses
+    (`float x = 0.0f;`) ties it to the zero constant's register when one is nearby, which matched
+    `bfg_fire_shot` and `bfg_fire_missile`. More generally: two variables merged into one (one `int tmp` used
+    for two values) share one register, which matched `creature_flee_or_hold`.
+  - A VU0 block stored through a register pointer where ours stores sp-relative: the block is a `u_long128`
+    local (`include/maths.h`) filled through `float *p = (float *)&va;` (a `float[4]` array always folds onto
+    sp), and the VU0 asm leaves `"$2"` out of its clobbers so the pointer can take v0. This matched 13 files
+    (`npc_distance_at_least` is the model).
+- Read the `.greg` dump to see why a variable got its register: `CFLAGS_EXTRA=-da` is not wired up, so run the
+  compiler by hand as `scripts/build.sh` does (its `cpp` line, then `cc1 -quiet -O2 -G8 -da FILE.i`), and read
+  the "conflicts:" and "preferences:" lines for the pseudo.
+- None of these functions is reached by the replays. A file you bring closer but don't match is kept too (as in
+  the rest of this pass), as long as it does exactly what it did.
+
 ## Batches 119 and up: the last 128 (2026-11-16)
 
 These batches hold the 128 functions the replays never reach that still don't match, after the first pass, this

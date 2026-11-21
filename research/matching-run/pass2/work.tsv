@@ -430,3 +430,23 @@ pass2	batch	name	file	words_differ	bytes
 162	43	special_fx_table_load	src/special_fx_table_load.c	3	
 162	38	goal_list_draw	src/goal_list_draw.c	3	
 162	53	hive_release_swarm	src/hive_release_swarm.c	4	
+163	-	npc_take_item	src/npc_take_item.c	21	204
+163	-	level_data_load	src/level_data_load.c	24	1980
+164	-	card_build_save_slot_list	src/card_build_save_slot_list.c	26	824
+164	-	swarm_orbit	src/swarm_orbit.c	26	1000
+165	-	player_init	src/player_init.c	30	288
+165	-	screen62_input	src/screen62_input.c	32	888
+166	-	goal_fire	src/goal_fire.c	33	212
+166	-	sound_reap_finished_voices	src/sound_reap_finished_voices.c	35	440
+167	-	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	37	968
+167	-	mpeg_timestamp_queue_pop	src/mpeg_timestamp_queue_pop.c	37	396
+168	-	player_init_tuning_tables	src/player_init_tuning_tables.c	38	2424
+168	-	actor_step_toward_point	src/actor_step_toward_point.c	39	256
+169	-	boss_state_reset	src/boss_state_reset.c	40	200
+169	-	card_pad	src/card_pad.c	42	788
+170	-	actor_point_ahead	src/actor_point_ahead.c	43	236
+170	-	door_register_portal	src/door_register_portal.c	47	252
+171	-	memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	49	236
+171	-	screen58_input	src/screen58_input.c	50	552
+172	-	bfg_glow	src/bfg_glow.c	51	1500
+172	-	screen04_input	src/screen04_input.c	51	480
