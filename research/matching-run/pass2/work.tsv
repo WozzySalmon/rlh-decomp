@@ -536,3 +536,5 @@ pass2	batch	name	file	words_differ	bytes
 214	-	actor_turn_toward_point	src/actor_turn_toward_point.c	79	524
 215	-	player_choose_idle_clip	src/player_choose_idle_clip.c	79	1072
 215	-	actor_size_from_model	src/actor_size_from_model.c	84	372
+216	-	examine_update	src/examine_update.c	84	796
+216	-	screen_quad_draw_textured	src/screen_quad_draw_textured.c	85	864
