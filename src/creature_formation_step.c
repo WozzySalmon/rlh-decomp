@@ -1,10 +1,11 @@
-/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 85 words differ, ours 267 words, original
- * 270; without them the registers and the order of the loads and stores differ from +0x60 on (not looked into
- * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its three register
- * pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 helper is a
- * plain block (a do-while loop 8-aligned the label after it), the forward vector is reloaded from its stack copy
- * (a memory-barrier nudge), and three register nudges: the second VU0 operand address pinned to s4, the armour
- * pointer to v0, the forward vector's first float to f1.
+/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 270 words, original
+ * 270; the armour pointer and the turn block's pointer and float registers still differ, and our x sum reuses the
+ * loaded float where the original reloads it from the stack).
+ * The file was a forced match before 2026-11-20: its
+ * three register pins and empty asm were dropped under the owner's rule of 2026-11-19. The VU0 helper is a plain
+ * block (a do-while loop 8-aligned the label after it). Reading the stacked turn vector through a float pointer
+ * reproduces the original's store-then-reload without an asm barrier, and listing the move-target pointer as an
+ * input of the VU0 asm keeps the original's assignment of the two saved registers.
  * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
  * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
  * Otherwise it reads the leader's alert level, asks
@@ -41,7 +42,7 @@
             "vwaitq\n\t" \
             "cfc2 $2, $vi22\n\t" \
             "mtc1 $2, %0" \
-            : "=f"(result) : "r"(pa), "r"(pb), "m"(*pa), "m"(*pb) : "$2"); \
+            : "=f"(result) : "r"(pa), "r"(pb), "m"(*pa), "m"(*pb), "r"(mt) : "$2"); \
     }
 
 #define CREATURE_LAST_POS(c) OFS(c, RwV3d, 0xe0)
@@ -117,7 +118,8 @@ void creature_formation_step(Creature *creature)
         }
         b.x = fx; b.y = face->y; b.z = face->z;
         {
-            float sx = r->x + b.x, sy = r->y + b.y, sz = r->z + b.z;
+            float *bp = (float *)&b;
+            float sx = r->x + bp[0], sy = r->y + bp[1], sz = r->z + bp[2];
 
             a.x = sx; a.y = sy; a.z = sz;
         }
