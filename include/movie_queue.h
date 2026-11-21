@@ -43,8 +43,8 @@ typedef struct MoviePicture {
 extern MovieFrameQueue movie_frame_queue AT(0x2dbb30);   /* the movie's decoded-frame queue (verified: the address the handlers pass to the queue calls) */
 extern char mpeg_timestamp_queue[] AT(0x2dbf08);   /* the MPEG timestamp queue (open: layout) */
 int mpeg_timestamp_queue_pop(void *queue, MovieTimestamp *out);   /* 0x163558: nonzero result unused here (open) */
-void DIntr(void);   /* 0x29a7c8 */
-void EIntr(void);   /* 0x29a810 */
+int DIntr(void);    /* 0x29a7c8: returns the previous interrupt state (Sony's libkernel; declared void, fx_mat_bridge's code differs) */
+int EIntr(void);    /* 0x29a810: returns the previous interrupt state (Sony's libkernel) */
 
 int movie_mpeg_timestamp_callback(void *mpeg, MoviePicture *picture);   /* 0x163e20 */
 int ring_copy_wrapped_spans(char *dst1, int len1, char *dst2, int total, char *src1, int off, char *src2, int len2);   /* 0x163e68 (parameters inferred) */

@@ -303,7 +303,7 @@ void *rw_frameanim_track_get_rotation_key(void *track, int index);              
 void rw_frameanim_track_set_translation_key(void *track, int index, void *position);   /* 0x219e20 */
 void *rw_frameanim_track_get_translation_key(void *track, int index);             /* 0x219ee0 */
 void RwFrameForAllObjects(void *frame, void *callback, void *data);     /* 0x2430e8 */
-void RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix);
+RwMatrix *RwMatrixInvert(RwMatrix *inverse, RwMatrix *matrix);   /* returns inverse (RenderWare) */
 void RwMatrixMultiply(RwMatrix *dst, void *a, void *b);      /* 0x23d018: args inferred */
 void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix);
 

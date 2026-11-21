@@ -116,7 +116,7 @@ void frame_set_matrix(RwMatrix *source, void *frame_matrix); /* 0x1cfc18: copies
 void *RpLightCreate(int type);                               /* 0x21f238 */
 void RpLightDestroy(void *light);                            /* 0x21f318 */
 void RpLightSetRadius(void *light, float radius);            /* 0x21f378 */
-void RpLightSetColor(void *light, RwV3d *colour);            /* 0x21f3b8 */
+void *RpLightSetColor(void *light, RwV3d *colour);           /* 0x21f3b8: returns the light (RenderWare) */
 void RpLightSetConeAngle(void *light, float degrees);        /* 0x21f418 */
 void rw_object_set_frame(void *light, void *frame);          /* 0x2481c0 */
 void *RpWorldForAllLights(void *world, void *(*callback)(void *light, void *data), void *data);   /* 0x2244b8: calls callback on each light of the world until it returns 0 (inferred) */

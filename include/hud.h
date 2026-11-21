@@ -36,7 +36,7 @@ void hud_lerp_colour(float amount, unsigned char *from, unsigned char *to, int o
 
 void ui_camera_begin(int a0, int a1, int a2, int a3, int a4);   /* 0x16f180: begins an overlay pass (argument roles open) */
 void hud_end(void);                                              /* 0x16f498 */
-void gs_reg_set(int setting, int value);                         /* 0x24de50: appends a GS register write for setting n (inferred) */
+int gs_reg_set(int setting, int value);                          /* 0x24de50: appends a GS register write for setting n (inferred); returns 1 when it did, else 0 (verified: its exits set v0; declared void, frontend_draw is 8 words off) */
 void hud_scope_draw(void);                                       /* 0x170ed8 */
 void hud_scope_alt_draw(void);                                   /* 0x171538 */
 void hud_missile_draw(void);                                     /* 0x171e60 */
