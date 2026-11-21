@@ -1,8 +1,11 @@
-/* actor_init 0x18b530: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 277 words, original 277; the -1
- * and the copy loop's counters take other registers and the scheduler moves the serial and armour stores the empty
- * asms held; 2026-11-20: was a forced match, its two register pins, six empty asms and a volatile cast dropped by the owner's rule
- * of 2026-11-19). The forced match's notes: a final tied asm on r1 after the serial store raised the kind-record
- * store's priority over the global serial store.
+/* actor_init 0x18b530: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 277 words, original 277; the
+ * kind-record store and -1 take other registers, and the record's hook loads and stores are scheduled
+ * differently).
+ * The kind-record store and the -1 take other registers, and the record's hook loads and stores are scheduled
+ * differently; 2026-11-20: was a forced match, its two register pins, six empty asms and a volatile cast dropped by
+ * the owner's rule of 2026-11-19. The forced match's notes: a final tied asm on r1 after the serial store raised
+ * the kind-record store's priority over the global serial store. Reordering the independent loads and stores of
+ * that block (all the same assignments as before) takes it from 39 differing words to 13.
  * Clears a fresh actor and fills it from its kind's record: position and matrix rows when
  * given, 256 bytes of kind data copied to +0x168 (exactly as the original, which may read past the caller's
  * template), kind, type (0 takes data+0x0c), serial, hooks, armour copy, health, animation record, model, child
@@ -64,25 +67,26 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
         void (*free_hook)(Actor *);
 
         serial = actor_next_serial;
-        actor->serial = serial;
-        serial = serial + 1;
-        armor = r1->armor;
-        m = -1;
-        actor->type = type;
         actor->kind_record = r1;
-        *(void (**)(Actor *))&actor->pre_update = 0;
-        actor_next_serial = serial;
-        message = r1->message;
-        field24 = r1->field_24;
-        actor->update = r1->update;
-        actor->field_2c = m;
-        free_hook = r1->free_hook;
-        actor->message = message;
-        actor->free_hook = free_hook;
-        actor->field_c4 = field24;
         destroy = r1->destroy;
+        m = -1;
+        actor->serial = serial;
+        actor->update = r1->update;
         ACTOR_ATTACHED_CHILD(actor) = 0;
+        serial = serial + 1;
+        actor->type = type;
+        actor_next_serial = serial;
+        actor->field_2c = m;
+        *(void (**)(Actor *))&actor->pre_update = 0;
+        message = r1->message;
         actor->destroy = destroy;
+        field24 = r1->field_24;
+        free_hook = r1->free_hook;
+        actor->free_hook = free_hook;
+        actor->message = message;
+        armor = r1->armor;
+        actor->field_c4 = field24;
+
         if (armor != 0) {
             memcpy(ACTOR_ARMOR(actor), armor, 0x40);
             ((ArmorSlot *)ACTOR_ARMOR(actor))->in_use = 1;
