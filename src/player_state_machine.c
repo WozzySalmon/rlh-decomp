@@ -15,6 +15,12 @@
 #include "npc.h"
 #include "actor.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f74c, float player_stun_timer);
+OWN(0x40f750, int player_down_flag);
+OWN(0x40f754, float player_cooldown);
+OWN(0x40f764, float player_timer_764);
+
 #define FRAME_STEP 0.033333335f
 
 /* Movement helpers shared with the NPCs (prototypes as in npc.h, which cannot be included here). */
