@@ -5,6 +5,11 @@
 #include "camera_blend.h"
 #include "sound.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f5e8, int camera_blend_finish);
+OWN(0x40f5f0, int camera_blend_flag_a);
+OWN(0x40f5f4, int camera_blend_flag_b);
+
 void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
 {
     CameraWords *w = &actor_in->words;
