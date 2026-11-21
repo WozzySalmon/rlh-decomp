@@ -8,6 +8,9 @@
 #include "screen.h"
 #include "weapon.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x4102ec, int pad_failed_reads);
+
 /* the controller-removed check the original runs at these two places */
 static void controller_removed_check(void)
 {
