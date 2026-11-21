@@ -498,3 +498,5 @@ pass2	batch	name	file	words_differ	bytes
 195	-	creature_ambush_run	src/creature_ambush_run.c	37	172
 196	-	impact_random_perpendicular_pair	src/impact_random_perpendicular_pair.c	37	532
 196	-	impact_spark_streak_add	src/impact_spark_streak_add.c	37	960
+197	-	overlay_node_instance	src/overlay_node_instance.c	37	972
+197	-	actor_set_body_position	src/actor_set_body_position.c	38	308
