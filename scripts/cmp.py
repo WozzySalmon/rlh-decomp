@@ -94,4 +94,5 @@ def main():
     print("%s: %d/%d instructions differ in place; similarity %.1f%% (ours %d, target %d)" % (sym, bad, len(words), 100 * ratio, len(words), tlen))
     sys.exit(1 if bad else 0)
 
-main()
+if __name__ == "__main__":
+    main()

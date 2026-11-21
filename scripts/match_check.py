@@ -438,6 +438,11 @@ def range_end(faddr, name):
     return end
 
 
+# {function: (our words, {index: relocation type}, the original's words, matched)} of each check_one when a dict:
+# scripts/adiff.py reads the very words the verdict compared
+DETAIL = None
+
+
 def setup():
     global SYMBOLS, ORIG, COUNTS, INSIDE
     SYMBOLS, ORIG, COUNTS = sc.Symbols(), Original(sc.ELF), instruction_counts()
@@ -553,6 +558,8 @@ def check_one(job):
                 if k < count and ends and not compare(own, kinds, target[:k], k)[0]:
                     verdict = (f"MATCH ({k} words; the export's range runs {count - k} words further, from "
                                f"+{4 * k:#x}: another routine or dead words, not compared")
+            if DETAIL is not None:
+                DETAIL[n] = (ours, kinds, target, verdict is not None)
             if verdict is None:
                 ok = False
                 lines.append(f"{src}: {n}: NO MATCH ({len(bad)} word(s) differ, ours {lo} words, original {lt}, "
