@@ -1,7 +1,7 @@
-/* anim_compressed_key_interpolate 0x1d2578: UNCHECKED (match_check.py: NO MATCH, 118 words differ, ours 124 words,
- * original 125; without the pins out stays in a0 where the original copies it to t1, and the unpacked halfwords
- * take other registers from the first instruction; 2026-11-20: was a forced match, its seven register pins and 16
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the key fields' loads pipelined
+/* anim_compressed_key_interpolate 0x1d2578: UNCHECKED (match_check.py: NO MATCH, 117 words differ, ours 124 words,
+ * original 125; the halfword loads and stores use a different register cycle, and the original's copy of out to t1
+ * has no plain-C source).
+ * The forced match's notes: the key fields' loads pipelined
  * two ahead of their stores (empty asm between the statements), some of their temps pinned to the original's
  * registers, out in t1.
  * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the result with the
@@ -72,8 +72,8 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
     f21 = 1024.0f;
     *(float *)&v[20] = f20;
     *(float *)&v[21] = f21;
-    v[22] = 0;
     v[23] = 0;
+    v[22] = 0; /* the original emits the upper zero store first (verified) */
     __asm__ __volatile__(
         ".set push\n\t.set noreorder\n\t"
         "lqc2 $vf1, 0(%1)\n\t"
