@@ -1,7 +1,6 @@
-/* collision_add_wall_segment 0x1a3c88: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 39 words,
- * original 39; the point's z and x swap f0 and f1; 2026-11-20: was a forced match, its register pin dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the two copies each get their own point and the first
- * copy's z is pinned to $f1 as the original loads it.
+/* collision_add_wall_segment 0x1a3c88: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since a
+ * count read into a local before the first copy gives that point the original's float registers and store order).
+ * Each copy keeps its own point local.
  * Appends a wall segment: the x and z of a and b, the kind mask and the
  * height band low..high, to the per-frame arrays; no bounds check (verified). */
 #include "collision.h"
@@ -15,12 +14,11 @@ void collision_add_wall_segment(RwV3d *a, RwV3d *b, int kind, float low, float h
      * the two stores of the second copy did not come out as the original's. */
     {
         XzPoint p;
-        float ax = a->x;
-        float az = a->z;
+        int at = frame_walls.count;
 
-        p.z = az;
-        p.x = ax;
-        frame_walls.a[frame_walls.count] = p;
+        p.x = a->x;
+        p.z = a->z;
+        frame_walls.a[at] = p;
     }
     {
         XzPoint q;
