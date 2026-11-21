@@ -1,16 +1,10 @@
-/* footprint_puddle_update 0x1b2d48: UNCHECKED (match_check.py: NO MATCH, 158 words differ, ours 292 words,
- * original 292; without the pins the puddle and the creature walk take other saved registers (s3 for s4, s1
- * moves), and so the prologue's saves move; 2026-11-20: was a forced match, its 13 register pins and 19 empty asms
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the four colour products are made in
- * r,g,b,a order and converted in the original's a,g,b,r truncation order, each result pinned to the int register
- * the original uses.
- * The colour scaling in the else arm is written as four `float` products in r, g, b, a order, so each takes
- * the float register the original uses (f4, f2, f3, f1), and then converted to int in the original's
- * truncation order a, g, b, r, with each trunc result pinned to the int register the original keeps it in ($5, $7,
- * $8, $6 for a, g, b, r). The scheduler emits the four `trunc.w.s`/`mfc1`/`andi` groups in the order they are
- * created, so the conversions must be written a, g, b, r while the registers stay the ones the original's four
- * colours use. A `do { } while (0)` round the last zero-arm vertex block gives the original's 8-byte alignment nop
- * before the else arm, which is what makes the lengths equal.
+/* footprint_puddle_update 0x1b2d48: UNCHECKED (match_check.py: NO MATCH, 143 words differ, ours 292 words,
+ * original 292; the creature walker and in_region hold swapped saved registers after the first loop, and the
+ * per-vertex stores are scheduled in a different order). Splitting the trail loop's counter from the kinds loop's
+ * counter gives the original's prologue and its s4, s2, s3 register map.
+ * The colour scaling in the else arm is written as four `float` products in r, g, b, a order, then converted to
+ * int in the original's truncation order a, g, b, r. The scheduler emits the four `trunc.w.s`/`mfc1`/`andi`
+ * groups in the order they are created.
  *
  * What it does: one update of a puddle. Its wetness falls each update; while it is wet, every player, NPC and
  * creature (kinds 5, 6, 7) inside its region or within its range gets a trail (footprint_trail_for) and message
@@ -38,7 +32,7 @@ void footprint_puddle_update(Actor *puddle)
         float decay;            /* +0x2c: wetness lost each update */
         float wetness;          /* +0x30: remaining wetness */
     } *d = (struct PuddleData *)ACTOR_DATA(p);
-    int i, k;
+    int i, t, k;
 
     d->wetness = d->wetness - d->decay;   /* wetness -= decay */
     if ((double)d->wetness > 0.004) {
@@ -72,14 +66,14 @@ void footprint_puddle_update(Actor *puddle)
     } else {
         remove = 1;
     }
-    for (i = 0; i < FOOTPRINT_TRAILS; i++) {
+    for (t = 0; t < FOOTPRINT_TRAILS; t++) {
         FootprintTrail *trail;
         int alive;
         int stride = (int)sizeof(FootprintPrint);
 
-        if (p != footprint_trails[i].puddle)
+        if (p != footprint_trails[t].puddle)
             continue;
-        trail = &footprint_trails[i];
+        trail = &footprint_trails[t];
         if (!(trail->field_0c > 0.0f))
             continue;
         alive = 0;
