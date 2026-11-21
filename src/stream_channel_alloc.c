@@ -1,9 +1,7 @@
-/* stream_channel_alloc 0x15c328: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 60 words, original 60;
- * the 2 is built one word later, and the stream table's address goes to v0 where the original uses v1; 2026-11-20:
- * was a forced match, its two register pins and two empty asms dropped by the owner's rule of 2026-11-19). The
- * forced match's notes: the for(;;) body shape put the free claim block ahead of its test; an empty asm at
- * free_body stopped the stride hoist, an input-only asm on the peel constant moved addiu v1,2 ahead of the flags
- * load, and a v1-pinned global base with the product-first sum gave the original's claim registers.
+/* stream_channel_alloc 0x15c328: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 60 words, original 60;
+ * the claim pointer's registers and the peel's kind constant still differ: loading the stream table into the claim
+ * pointer and then stepping it by i comes closest in plain C (adding i * the stride to an unsigned copy of the
+ * pointer gave 3, as a pointer passed through an integer)).
  * Claims a stream (sets bit 0 of its flags): the first free one, or with a nonzero
  * argument the first whose flags & 3 == 2; returns its index, -1 none, -4 sound not initialised. */
 #include "sound.h"
@@ -34,11 +32,10 @@ int stream_channel_alloc(int prefer_kind2)
     for (;;) {
     free_body:
         if ((s[i].flags & 7) == 0) {
-            SoundStream *gg;
             s[i].byte_12 = 0;
             found = i;
-            gg = sound_streams;
-            p = (SoundStream *)((i * sizeof(SoundStream)) + (unsigned int)gg);
+            p = sound_streams;
+            p += i;
             goto claim;
         }
     increment:
@@ -50,11 +47,10 @@ int stream_channel_alloc(int prefer_kind2)
         if ((s[i].flags & 3) != 2)
             goto increment;
         {
-            SoundStream *gg;
             s[i].byte_12 = 0;
             found = i;
-            gg = sound_streams;
-            p = (SoundStream *)((i * sizeof(SoundStream)) + (unsigned int)gg);
+            p = sound_streams;
+            p += i;
         }
         goto claim;
     }
