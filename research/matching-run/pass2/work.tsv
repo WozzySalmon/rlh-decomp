@@ -524,3 +524,5 @@ pass2	batch	name	file	words_differ	bytes
 208	-	actor_scale_to_size	src/actor_scale_to_size.c	64	280
 209	-	prop_start_turn	src/prop_start_turn.c	66	592
 209	-	actor_send_message	src/actor_send_message.c	68	632
+210	-	path_step_walk	src/path_step_walk.c	68	516
+210	-	actor_point_in_facing_cone	src/actor_point_in_facing_cone.c	71	468
