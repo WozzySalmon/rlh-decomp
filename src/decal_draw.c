@@ -1,10 +1,8 @@
-/* decal_draw 0x1de6d0: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 166 words, original 166; the
- * texture-upload packet at +0x180 builds its two 128-bit words in other registers (the tag in v0/a1 and the count
- * in a1/a2 swap) and reads the two loaded words from the stack in another order; 2026-11-20: was a forced match,
- * its five register pins and six empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes:
- * the second 128-bit word's halves were written as chains of empty asm nodes (one on the high mask, two on each
- * half) and its tag materialised before the shift, which gives the original's order for the two loads and three
- * constants, with the pins putting them in its registers.
+/* decal_draw 0x1de6d0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 166 words, original 166; in
+ * the texture-upload packet at +0x194 the packet cursor and the loaded texture word swap v1 and a0. 2026-11-21:
+ * each packet word is pushed by a do { } while (0) ADDTOPKT macro with its own 128-bit local, 23 -> 12 words;
+ * 2026-11-20: was a forced match, its five register pins and six empty asms dropped by the owner's rule of
+ * 2026-11-19).
  * Draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
  * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of
  * them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's
@@ -29,16 +27,14 @@ OWN(0x41079c, int overlay_alpha_1);    /* the ALPHA_1 value decal_draw pushes af
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 #define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
+/* One quadword on the packet at dma_cursor: high half h, low half l, as a do { } while (0) macro the way
+ * RenderWare's packet macro is written (gs_push_alpha_1 and particle_upload have the same). */
+#define ADDTOPKT(h, l) do { u128 w_; lo = (l); hi = (h); MAKE128(w_, hi, lo); *((u128 *)dma_cursor)++ = w_; } while (0)
 
 void decal_draw(void)
 {
     unsigned char *raster;
     unsigned int word_0, word_1;
-    u128 word;
-    unsigned int mlo;
-    unsigned int msk;
-    unsigned int w1;
-    unsigned int w0;
     unsigned long hi;
     unsigned long long lo;
     int i;
@@ -71,24 +67,8 @@ void decal_draw(void)
             word_0 = word_0 & 0xfff8001f;
             rw_sky2_raster_set_tex_words(raster, word_0, word_1);
             rwsky_dma_ensure_packet_space(1, 0);
-            lo = 0x1000000000008001UL;
-            hi = 14UL;
-            MAKE128(word, hi, lo);
-            *((u128 *)dma_cursor)++ = word;
-            mlo = 0x3f00000;
-            w1 = word_1;
-            w0 = word_0;
-            msk = 0xffffffe0U;
-            { unsigned long long x = w1 & mlo;
-              unsigned long long t, u;
-              unsigned int y;
-              y = w0 & msk;
-              t = x;
-              u = t;
-              hi = 22UL;
-              lo = u | ((unsigned long long)y << 32); }
-            MAKE128(word, hi, lo);
-            *((u128 *)dma_cursor)++ = word;
+            ADDTOPKT(14UL, 0x1000000000008001UL);
+            ADDTOPKT(22UL, (word_1 & 0x3f00000) | ((unsigned long long)(word_0 & 0xffffffe0U) << 32));
         }
         gs_push_alpha_1(level_text_records[i].alpha_1);
         gs_push_alpha_1(overlay_alpha_1);
