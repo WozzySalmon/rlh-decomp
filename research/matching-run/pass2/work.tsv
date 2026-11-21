@@ -540,3 +540,5 @@ pass2	batch	name	file	words_differ	bytes
 216	-	screen_quad_draw_textured	src/screen_quad_draw_textured.c	85	864
 217	-	shadow_receivers_instance	src/shadow_receivers_instance.c	87	644
 217	-	shrapnel_update	src/shrapnel_update.c	88	1380
+218	-	creature_idle_update	src/creature_idle_update.c	91	632
+218	-	effect_set_matrix	src/effect_set_matrix.c	91	464
