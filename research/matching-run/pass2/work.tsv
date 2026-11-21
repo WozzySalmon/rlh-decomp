@@ -528,3 +528,5 @@ pass2	batch	name	file	words_differ	bytes
 210	-	actor_point_in_facing_cone	src/actor_point_in_facing_cone.c	71	468
 211	-	path_step_run	src/path_step_run.c	71	528
 211	-	actor_find_target	src/actor_find_target.c	72	1508
+212	-	npc_hold_item	src/npc_hold_item.c	72	788
+212	-	actor_matrix_look_along	src/actor_matrix_look_along.c	75	452
