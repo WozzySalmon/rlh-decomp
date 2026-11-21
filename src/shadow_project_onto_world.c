@@ -1,12 +1,8 @@
-/* shadow_project_onto_world 0x154c20: UNCHECKED (match_check.py: NO MATCH, 237 words differ, ours 266 words,
- * original 268; without the pins the world and its tables take other registers and the prologue's saves move; the
- * 19 unused locals that shifted GCC's pseudo numbers (so the node stack's two spill slots came out in the
- * original's order) went too, as a trick of the same kind, and so did a volatile cast on the old plane;
- * 2026-11-20: was a forced match, its two register pins, two empty asms and a volatile cast dropped by the owner's
- * rule of 2026-11-19).
- * The forced match's notes: 19 unused locals declared before nodes_pushed move its pseudo from 89 to
- * 108: gcse's pre_delete then creates the pop's nodes_pushed * 4 register before its nodes_pushed - 1 one, so
- * reload's alter_reg gives *4 the lower spill slot, 708, and -1 the next, 712.
+/* shadow_project_onto_world 0x154c20: UNCHECKED (match_check.py: NO MATCH, 104 words differ, ours 265 words,
+ * original 268; the other callee-saved registers, the node stack's two spill slots and the old plane's test still
+ * differ).
+ * The material table base is built in the table expression, with no separate local for it: the world then reaches
+ * the original's callee-saved register. The old plane's components are read only where they are used.
  * Walks the world's sector tree with the shadow's clip box and gathers the triangles of the
  * sectors the box reaches into shadow_triangles, up to 1024, three vertex positions each; the
  * count ends in shadow_projected_count. A triangle is taken when its material is fully opaque
@@ -134,8 +130,7 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                         unsigned short *indices = &(*slot2)->triangle_indices[mesh->first];
                         RwV3d *vertices = sector->vertices;
                         ReceiverTriangle *triangles = sector->triangles;
-                        unsigned char *tables = (unsigned char *)world + 0x10;
-                        void ***table = (void ***)(tables + sector->material_table * 12);
+                        void ***table = (void ***)((unsigned char *)world + 0x10 + sector->material_table * 12);
 
                         for (i = mesh->count - 1; i != -1; i--, indices++) {
                             ReceiverTriangle *triangle = &triangles[*indices];
