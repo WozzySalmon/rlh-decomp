@@ -1,37 +1,12 @@
-/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 142 words, original 142;
- * the else arm's load and store schedule, the call's argument-move positions and the VU0 blocks' stack offsets).
+/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 142 words, original 142;
+ * the else arm's load and store schedule and the call's argument-move positions; 2026-11-21: the VU0 distance is
+ * written out with maths.h's VU0_DISTANCE_T8, which put its blocks at the original's stack offsets, 39 -> 32).
  * The aim-trace helper for message 0x64's aim record.
  * Traces the aim ray of an aim record (message 0x64's data; verified from the disassembly, roles inferred): first asks aim_trace_find_actor (the game camera's view, the actor under the aim); when it finds one the ray from the record's start to that point is traced against the world surfaces and a nearer surface point replaces the hit point; when it finds none the ray runs 500 units along the record's direction through weapon_trace. The hit point, normal and actor go to the record, and the distance from the start to the hit point on VU0. */
 #include "weapon.h"
 #include "camera.h"
 #include "collision.h"
 
-/* The VU0 distance with both points copied into two u_long128 blocks (maths.h) through one float pointer each;
- * the VU0 asm writes $2 without naming it as clobbered, as the original's evidently did, so the pointers take
- * v1 and a2, as the original's lqc2 base registers do. */
-static __inline__ float aim_vu0_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *p, *q;
-    float r;
-
-    p = (float *)&va; q = (float *)&vb;
-    p[0] = a->x; p[1] = a->y; p[2] = a->z;
-    p[4] = b->x; p[5] = b->y; p[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(p), "r"(q) : "memory");
-    return r;
-}
 
 /* An inlined member-wise store. Written out in the caller, the record's point and normal go through other
  * argument registers and the compiler reloads values across the inline VU0 block (verified in the words). */
@@ -44,6 +19,7 @@ void weapon_aim_trace(void *data)
 {
     AimRecord *rec = (AimRecord *)data;
     RwV3d point, surface, normal, from, to, scaled;
+    float t[8] __attribute__((aligned(16)));
     float k;
     int aa0;
     RwV3d *aa1, *aa2;
@@ -94,5 +70,5 @@ void weapon_aim_trace(void *data)
     aim_v3_store(&rec->normal, &normal);
     from.x = rec->from.x; from.y = rec->from.y; from.z = rec->from.z;
     to.x = point.x; to.y = point.y; to.z = point.z;
-    rec->distance = aim_vu0_distance(&from, &to);
+    VU0_DISTANCE_T8(rec->distance, t, from, to);
 }
