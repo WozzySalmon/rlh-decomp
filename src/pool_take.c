@@ -1,6 +1,6 @@
-/* pool_take 0x1babd8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 33 words, original 33; the bound
- * test is a branch-likely with the element load in its delay slot where the original has a plain branch and the
- * load after it; 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of 2026-11-19). The
+/* pool_take 0x1babd8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the element's read is a
+ * block of its own (a do-while(0), presumably a macro's; found by the permuter)).
+ * The
  * forced match's notes: the bound test is repeated after the refill (which gives the original's single return 0),
  * the cursor advances inside the index (items[next++]), and an empty asm memory barrier keeps the compiler from
  * moving the cursor store above the element load.
@@ -24,7 +24,7 @@ void *pool_take(Pool *pool)
         next = pool->next;
     }
     if (next < pool->count) {
-        element = pool->items[next++];
+        do { element = pool->items[next++]; } while (0);   /* a block of its own (presumably a macro's in the original): with it the words match */
         /* The barrier writes no code. The original loads the element before it
          * stores the new cursor, and without it the compiler moves that store
          * above the load (verified: the words differ at +0x6c otherwise). */
