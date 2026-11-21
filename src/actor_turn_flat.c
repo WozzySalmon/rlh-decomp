@@ -1,7 +1,7 @@
-/* actor_turn_flat 0x18c580: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 207 words, original 207; the
- * facing vector's x is in f0 where the original has f1, and the dead y zero's store comes after the away branch
- * where the original has it in that branch's delay slot; 2026-11-20: was a forced match, its register pin and
- * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the rotation arm uses three
+/* actor_turn_flat 0x18c580: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 207 words, original 207; the
+ * forward y load sits before the facing x store, and the facing z store fills the away branch's delay slot where
+ * the original puts the y zero; 2026-11-20: was a forced match, its register pin and empty asm dropped by the
+ * owner's rule of 2026-11-19). The forced match's notes: the rotation arm uses three
  * aligned ca/sv/perp blocks and the dead F.y zero is held after the F.z store by a memory barrier.
  * Turns the actor's facing about y toward `point` (away: from it) by at most `step` radians. The wanted direction
  * D is the flat, normalised offset (the opposite when away); the current F is the flat forward of the attachment's
@@ -65,8 +65,8 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
                 src = &actor->forward;
                 x = src->x;
             }
-            F.x = x;
             F.y = src->y;
+            F.x = x;
             F.z = src->z;
             F.y = 0.0f;
         }
