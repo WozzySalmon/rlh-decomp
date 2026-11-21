@@ -1,7 +1,6 @@
-/* sound_iop_report_handler 0x15b038: UNCHECKED (match_check.py: NO MATCH, 64 words differ, ours 365 words,
- * original 365; the report count and the record pointer take s2 and t7 where the original has s0 and s2, so the
- * prologue saves one register more and the rest shifts by a word; 2026-11-20: was a forced match, its two register
- * pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: r1308's version
+/* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one variable
+ * holds two values, as in the original (found by a merge scan)).
+ * The forced match's notes: r1308's version
  * (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte pointer before the
  * base, which puts the base's high half in a0 as the original has it.
  * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
@@ -44,8 +43,7 @@ void sound_iop_report_handler(void)
     int i;
     int n;
     int k;
-    int m;
-    int w;
+    int m;   /* the report word, then the index of the status block: one variable for both, as in the original (inferred) */
     int serial;
     int channel;
     int bits;
@@ -68,21 +66,21 @@ void sound_iop_report_handler(void)
     }
     k = 0;
     for (i = 0; i < count; i++) {
-        w = r(k + 1);
-        channel = (w >> 4) & 0x3f;
+        m = r(k + 1);
+        channel = (m >> 4) & 0x3f;
         if (((signed char *)sndcmd_channel_state)[channel] == 3)
             sndcmd_channel_state[channel] = 4;
         else
             sndcmd_channel_state[channel] = 1;
-        sndcmd_channel_b3[channel] = (w >> 2) & 3;
+        sndcmd_channel_b3[channel] = (m >> 2) & 3;
         { int shifted;
-          shifted = w >> 10;
+          shifted = m >> 10;
           slot = shifted & 0x3f; }
-        if (w & 3) {
-            sndcmd_status_b7 = w & 3;
+        if (m & 3) {
+            sndcmd_status_b7 = m & 3;
             sndcmd_status_b9 = channel;
         }
-        high = w >> 16;
+        high = m >> 16;
         sndcmd_channel_h0[channel] = high;
         sndcmd_channel_w2[channel] = r(k + 2);
         sndcmd_channel_w1[channel] = r(k + 3) & 0xffff;
