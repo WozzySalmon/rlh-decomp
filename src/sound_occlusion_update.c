@@ -1,13 +1,9 @@
-/* sound_occlusion_update 0x15de38: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 116 words, original
- * 116; a halfword load and an or are scheduled in another order and other registers; 2026-11-20: was a forced
- * match, its register pin and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's
- * notes: the fade length is read for occlusion_left as a two-byte record, whose HImode load has no alias set and
- * so stays above the bits_88 store as the original's does, where a plain unsigned short load gets the short alias
- * set, passes that store and comes out four words later; and the bits_88 words are one 64-bit value, with a nudge
- * keeping the set bits in $2.
+/* sound_occlusion_update 0x15de38: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since each
+ * fade arm writes its own bits and target and cc1 merges the two copies).
  * Every occlusion_interval updates asks the tester whether the voice is hidden,
  * and starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a
- * state-4 voice fades, any other jumps; steps the fade one tick; counts the update. */
+ * state-4 voice fades, any other jumps; steps the fade one tick; counts the update.
+ * Each arm writes the fade's stores with its own bits and target; cc1 merges the two copies. */
 #include "rlh.h"
 
 /* The occlusion tester the voice is tested with, reached gp-relative here (verified: lw -29804(gp)). */
@@ -25,7 +21,6 @@ void sound_occlusion_update(SoundVoice *v)
 {
     unsigned int count;
     float target;
-    long long bits;
     long long old;
     unsigned short flags;
 
@@ -48,24 +43,39 @@ void sound_occlusion_update(SoundVoice *v)
                 if (((int) (old >> 9)) & 1) {
                     goto fade_step;
                 }
-                flags = v->flags;
-                bits = old | 0x200;
-                target = gain;
+                /* The fade's stores belong to the arm that picked its target and bits. */
+                {
+                    long long bits;
+
+                    flags = v->flags;
+                    bits = old | 0x200;
+                    target = gain;
+                    v->flags = flags | 0x8000;
+                    *((long long *) (&v->bits_88)) = bits;
+                    v->occlusion_total = ss->occlusion_fade;
+                    *(FadeRecord *) &v->occlusion_left = *(FadeRecord *) &ss->occlusion_fade;
+                    v->occlusion_to = target;
+                    v->occlusion_from = v->occlusion_gain;
+                }
             } else {
                 old = *((long long *) (&v->bits_88));
                 if (((unsigned) (((int) (old >> 9)) & 1)) != 1) {
                     goto fade_step;
                 }
-                flags = v->flags;
-                bits = old & (~0x200);
-                target = 1.0f;
+                {
+                    long long bits;
+
+                    flags = v->flags;
+                    bits = old & (~0x200);
+                    target = 1.0f;
+                    v->flags = flags | 0x8000;
+                    *((long long *) (&v->bits_88)) = bits;
+                    v->occlusion_total = ss->occlusion_fade;
+                    *(FadeRecord *) &v->occlusion_left = *(FadeRecord *) &ss->occlusion_fade;
+                    v->occlusion_to = target;
+                    v->occlusion_from = v->occlusion_gain;
+                }
             }
-            v->flags = flags | 0x8000;
-            *((long long *) (&v->bits_88)) = bits;
-            v->occlusion_total = ss->occlusion_fade;
-            *(FadeRecord *) &v->occlusion_left = *(FadeRecord *) &ss->occlusion_fade;
-            v->occlusion_to = target;
-            v->occlusion_from = v->occlusion_gain;
         }
     }
 fade_step:
