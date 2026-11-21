@@ -532,3 +532,5 @@ pass2	batch	name	file	words_differ	bytes
 212	-	actor_matrix_look_along	src/actor_matrix_look_along.c	75	452
 213	-	actor_face_direction	src/actor_face_direction.c	76	448
 213	-	automap_room_at_player	src/automap_room_at_player.c	76	756
+214	-	creature_init	src/creature_init.c	76	804
+214	-	actor_turn_toward_point	src/actor_turn_toward_point.c	79	524
