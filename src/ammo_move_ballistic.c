@@ -1,8 +1,8 @@
-/* ammo_move_ballistic 0x14c060: UNCHECKED (match_check.py: NO MATCH, 146 words differ, ours 307 words, original
- * 310; without the two float pins the b vector's x and z take other registers, and GCC keeps the stored normal in
- * registers where the original reloads it (3 words shorter); 2026-11-20: was a forced match, its six register pins
- * and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the bounce factor is
- * __builtin_fabsf(rand_bell()) and the reflected x is read into a $f1 local before the z load.
+/* ammo_move_ballistic 0x14c060: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 310 words, original
+ * 310;
+ * the step scratch pointer and the attach point use other registers). The bounce factor is
+ * __builtin_fabsf(rand_bell()) scaled in one expression, the step's z product comes after the y store, and the
+ * hit normal is read back through q after its three stores.
  * Moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the step traced
  * from where it is (or its attachment's target position) against the world and actors, then
  *   - no hit: it moves (flag 0x100 turns it along the step); its child, if any, moves with it;
@@ -63,9 +63,10 @@ void ammo_move_ballistic(Actor *a)
     vy = r->velocity.y - 0.32666668f;
     tick = TICK;
     S[0].v.x = r->velocity.x * tick;
-    S[0].v.z = r->velocity.z * tick;
     r->velocity.y = vy;
     S[0].v.y = vy * tick - 0.005444445f;
+    S[0].v.z = r->velocity.z * tick;
+
     p = a->attach ? actor_target_position(a->attach) : &a->pos;
     sx = S[0].v.x;
     sy = S[0].v.y;
@@ -126,9 +127,12 @@ void ammo_move_ballistic(Actor *a)
             S[5].v.y = p->y;
             S[5].v.z = p->z;
             /* the original reloads the normal it has just stored */
-            S[4].v.x = S[5].v.x;
-            S[4].v.y = S[5].v.y;
-            S[4].v.z = S[5].v.z;
+            {
+                float nx = q->v.x, ny = q->v.y, nz = q->v.z;
+                S[4].v.x = nx;
+                S[4].v.y = ny;
+                S[4].v.z = nz;
+            }
         } else {
             AMMO_TARGET(a) = 0;
         }
@@ -147,13 +151,13 @@ void ammo_move_ballistic(Actor *a)
             S[8].v.y = S[5].v.y;
             S[8].v.z = S[5].v.z;
             vec3_reflect(&S[6].v, &S[7].v, &S[8].v);
-            f = __builtin_fabsf(rand_bell());
+            f = __builtin_fabsf(rand_bell()) * 0.5f + 0.5f;
             bx = S[6].v.x;
-            bz = S[6].v.z;
-            f = f * 0.5f + 0.5f;
             S[6].v.x = bx * f;
             S[6].v.y = S[6].v.y * f;
+            bz = S[6].v.z;
             S[6].v.z = bz * f;
+
             r->velocity.x = S[6].v.x;
             r->velocity.y = S[6].v.y;
             r->velocity.z = S[6].v.z;
