@@ -724,3 +724,15 @@ pass2	batch	name	file	words_differ	bytes
 277	-	automap_build_grid	src/automap_build_grid.c	18	892
 277	-	npc_take_item	src/npc_take_item.c	19	204
 277	-	colour_ramp_fill	src/colour_ramp_fill.c	8	568
+278	-	bfg_make_missile_gun	src/bfg_make_missile_gun.c	20	544
+278	-	memcard_ascii_to_sjis	src/memcard_ascii_to_sjis.c	21	236
+278	-	screen58_input	src/screen58_input.c	21	552
+278	-	bfg_make_dart_gun	src/bfg_make_dart_gun.c	22	536
+278	-	overlay_node_instance	src/overlay_node_instance.c	22	972
+278	-	actors_free_deleted	src/actors_free_deleted.c	23	268
+279	-	actor_spawn_message	src/actor_spawn_message.c	23	672
+279	-	decal_draw	src/decal_draw.c	23	664
+279	-	creature_formation_step	src/creature_formation_step.c	24	1080
+279	-	player_init	src/player_init.c	24	284
+279	-	special_fx_table_find	src/special_fx_table_find.c	24	236
+279	-	spline_halley_nearest	src/spline_halley_nearest.c	24	688
