@@ -649,3 +649,6 @@ pass2	batch	name	file	words_differ	bytes
 264	-	creature_apply_type_record	src/creature_apply_type_record.c	15	120
 264	-	creature_dodge	src/creature_dodge.c	15	296
 264	-	inventory_pick_health	src/inventory_pick_health.c	17	104
+265	-	iris_door_contact	src/iris_door_contact.c	16	1152
+265	-	static_overlay_draw	src/static_overlay_draw.c	16	584
+265	-	platform_in_reach	src/platform_in_reach.c	17	544
