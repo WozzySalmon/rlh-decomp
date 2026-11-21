@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULT = re.compile(r"^(\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS|BROKEN)"
+RESULT = re.compile(r"^(\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS|UNCHECKED ADDRESS|BROKEN)"
                     r"(?: \((\d+) word\(s\) differ, ours (\d+) words, original (\d+))?")
 
 
@@ -198,7 +198,7 @@ def main():
             print(f"{f}: no verdict found after `NAME 0xADDRESS: `"); bad += 1
             continue
         i, end, kind, old_reason, count = at
-        if v in ("BROKEN", "WRONG ADDRESS"):
+        if v in ("BROKEN", "WRONG ADDRESS", "UNCHECKED ADDRESS"):
             print(f"{f}: {v}: not written"); bad += 1
             continue
         unclosed = end is None

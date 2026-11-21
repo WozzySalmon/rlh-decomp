@@ -3,7 +3,8 @@
     RLH_DATA=... python3 -m unittest scripts/tests/test_match_check.py
 
 A file that matches is a MATCH; a wrong OWN address is a WRONG ADDRESS though every word matches; a changed
-instruction is NO MATCH; and the match build's assembler (SN's ps2eeas) has the game's delay-slot rule.
+instruction is NO MATCH; a constant table's trailing zero element is compared; and the match build's assembler
+(SN's ps2eeas) has the game's delay-slot rule.
 Needs the toolchain (`compilers/`) and Wine.
 """
 import os
@@ -21,6 +22,7 @@ import match_check as mc  # noqa: E402
 import swap_check as sc  # noqa: E402
 
 SCREEN05 = os.path.join(HERE, "fixtures", "screen05_enter.c")
+HUD_HEALTH = os.path.join(os.path.dirname(SCRIPTS), "src", "hud_health_draw.c")
 
 
 def variant(old, new, work):
@@ -51,6 +53,19 @@ class Declarations(unittest.TestCase):
         self.assertEqual(sc.own_addresses(SCREEN05), {"screen05_toggle": 0x40fd04})
 
 
+class DataItems(unittest.TestCase):
+    def test_layout(self):
+        class O: symbols = [(".sdata", 4, 4, "b", True)]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "a.s")
+            with open(p, "w") as f:
+                f.write('\t.sdata\n\t.align\t2\na:\n\t.ascii\t"%d\\000"\n\t.align\t2\nb:\n\t.word\t0\n'
+                        '\t.rdata\n\t.align\t3\n$LC0:\n\t.word\t48\n\t.word\t0\n\t.text\n\tnop\n')
+            self.assertEqual(mc.data_items(p, O), {".sdata": [(0, 3), (4, 8)], ".rodata": [(0, 8)]})
+            O.symbols = [(".sdata", 8, 4, "b", True)]
+            self.assertIsNone(mc.data_items(p, O))
+
+
 class Verdicts(unittest.TestCase):
     def test_match(self):
         ok, lines = mc.check((SCREEN05, False))
@@ -70,6 +85,19 @@ class Verdicts(unittest.TestCase):
             ok, lines = mc.check((variant("screen05_toggle ^ 1", "screen05_toggle ^ 2", work), False))
         self.assertFalse(ok)
         self.assertIn("NO MATCH", lines[0])
+
+    def test_trailing_zero_of_a_table(self):
+        # 2026-11-21: the read-only compare stopped at our data's last non-zero byte, so { 48, 255, 0, 0 } in place
+        # of the original's { 48, 255, 0, 64 } was a MATCH
+        with tempfile.TemporaryDirectory() as work, open(HUD_HEALTH) as f:
+            text = f.read()
+            assert "{ 48, 255, 0, 64 }" in text
+            bad = os.path.join(work, "hud_health_draw.c")
+            with open(bad, "w") as g:
+                g.write(text.replace("{ 48, 255, 0, 64 }", "{ 48, 255, 0, 0 }"))
+            ok, lines = mc.check((bad, False))
+        self.assertFalse(ok)
+        self.assertIn("WRONG ADDRESS", lines[0])
 
     def test_a_name_twice(self):
         with tempfile.TemporaryDirectory() as work:

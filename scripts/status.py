@@ -40,7 +40,7 @@ MAP_NOTES = os.path.join(ROOT, "research", "coverage-map.md")
 NOTES = os.path.join(ROOT, "research", "status-notes.tsv")
 OUT_MD = os.path.join(ROOT, "research", "status.md")
 OUT_TSV = os.path.join(ROOT, "build", "status.tsv")
-RESULT = re.compile(r"^(src/\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS)(?: \((\d+) word)?")
+RESULT = re.compile(r"^(src/\S+\.c): (\w+): (MATCH|NO MATCH|WRONG ADDRESS|UNCHECKED ADDRESS)(?: \((\d+) word)?")
 STATES = ["match", "match-forced", "replays-all", "replays-part", "unchecked", "inside", "missing"]
 SAYS = {
     "match": "Matches the original byte for byte, in plain C",

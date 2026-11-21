@@ -115,7 +115,7 @@ def match(files):
                        capture_output=True, text=True)
     out = {}
     for line in r.stdout.splitlines():
-        m = re.match(r"(src/\S+\.c): (\w+): (MATCH|NO MATCH|BROKEN|WRONG ADDRESS)(?: \((\d+) word)?", line)
+        m = re.match(r"(src/\S+\.c): (\w+): (MATCH|NO MATCH|BROKEN|WRONG ADDRESS|UNCHECKED ADDRESS)(?: \((\d+) word)?", line)
         if m:
             out.setdefault(m.group(1), []).append((m.group(3), int(m.group(4) or 0)))
         m = re.match(r"(src/\S+\.c): (BROKEN)", line)

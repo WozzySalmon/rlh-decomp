@@ -14,6 +14,7 @@ A verdict line per function:
                         words)
   NO MATCH              words differ: how many, ours' and the original's length, the first offset
   WRONG ADDRESS         the words match but an address doesn't: which, ours and the original's
+  UNCHECKED ADDRESS     the words match but an address couldn't be checked: which
   BROKEN                doesn't build or link, or breaks a rule (why)
 Exit 0 when every function is a MATCH. --show: the per-instruction view (scripts/cmp.py) of each one that isn't.
 """
@@ -128,6 +129,9 @@ class Obj:
                 self.relocs[cur].append((int(m.group(1), 16), m.group(2), m.group(3)))
         self.functions = sorted((v, z, n) for s, v, z, n, _ in self.symbols if s == ".text" and z)
         self.defined = {n for s, v, z, n, _ in self.symbols if s not in ("*UND*", "*ABS*")}
+        # where each object the compiler wrote into a data section starts and ends (data_items); None when the
+        # compiler's assembly isn't beside the object or its layout disagrees with the object's
+        self.items = data_items(path[:-2] + ".s", self) if path.endswith(".o") else None
 
     def text_words(self, start, size):
         return list(struct.unpack("<%dI" % (size // 4), self.bytes[".text"][start:start + size]))
@@ -139,6 +143,68 @@ class Obj:
             if s == section and v <= off < v + max(z, 1) and not n.startswith("$"):
                 best = (n, v)
         return best
+
+
+DATA_SIZE = {".word": 4, ".4byte": 4, ".half": 2, ".2byte": 2, ".short": 2, ".byte": 1, ".dword": 8,
+             ".8byte": 8, ".quad": 8, ".octa": 16, ".float": 4, ".double": 8}
+SECTION_NAME = {".rdata": ".rodata"}
+
+
+def ascii_length(text):
+    """How many bytes an .ascii string's quoted text (escapes and all) assembles to."""
+    return len(re.findall(r'\\[0-7]{1,3}|\\x[0-9a-fA-F]+|\\.|[^\\]', text))
+
+
+def data_items(s_path, obj):
+    """{section: [(start, end)]}: each object the compiler's assembly (S_PATH, scripts/cc.sh's copy beside the
+    object) writes into a data section, from its first label to its last byte, so the read-only compare runs
+    through an object's last byte, zero or not, and stops before the alignment after it (2026-11-21: the old
+    stop at the last non-zero byte let a constant table's trailing zero elements go unchecked). None when there
+    is no assembly or a named symbol's offset in it disagrees with the object's."""
+    if not os.path.exists(s_path):
+        return None
+    off, items, cur, prev, open_item = {}, {}, ".text", ".text", {}
+    labels = {}
+    for line in open(s_path, errors="replace"):
+        line = line.split("#", 1)[0] if '"' not in line else line
+        m = re.match(r"^([$\w.]+):", line)
+        if m:
+            if cur != ".text":
+                labels[(cur, m.group(1))] = off.get(cur, 0)
+                open_item[cur] = True
+            line = line[m.end():]
+        p = line.split(None, 1)
+        if not p:
+            continue
+        d, arg = p[0], (p[1].strip() if len(p) > 1 else "")
+        if d in (".text", ".data", ".sdata", ".rdata", ".sbss", ".bss", ".lit4", ".lit8"):
+            prev, cur = cur, SECTION_NAME.get(d, d)
+        elif d == ".section":
+            prev, cur = cur, SECTION_NAME.get(arg.split(",")[0].split()[0], arg.split(",")[0].split()[0])
+        elif d == ".previous":
+            prev, cur = cur, prev
+        elif cur == ".text":
+            continue
+        elif d in (".align", ".p2align"):
+            a = 1 << int(arg.split(",")[0], 0)
+            off[cur] = (off.get(cur, 0) + a - 1) // a * a
+        elif d in DATA_SIZE or d in (".ascii", ".asciz", ".string", ".space", ".skip"):
+            if d in DATA_SIZE:
+                n = DATA_SIZE[d] * len([v for v in arg.split(",") if v.strip()])
+            elif d in (".space", ".skip"):
+                n = int(arg.split(",")[0], 0)
+            else:
+                n = sum(ascii_length(s) + (d != ".ascii") for s in re.findall(r'"((?:[^"\\]|\\.)*)"', arg))
+            start = off.get(cur, 0)
+            if open_item.pop(cur, False) or not items.get(cur):
+                items.setdefault(cur, []).append([start, start + n])
+            else:
+                items[cur][-1][1] = start + n
+            off[cur] = start + n
+    for s, v, z, n, _ in obj.symbols:
+        if (s, n) in labels and labels[(s, n)] != v:
+            return None
+    return {s: [tuple(i) for i in v] for s, v in items.items()}
 
 
 # ---- comparing words
@@ -221,10 +287,17 @@ class Addresses:
         starts = sorted(self.rodata_refs.get(section, ()))
         k = bisect.bisect_right(starts, off)
         end = starts[k] if k < len(starts) else len(ours)
+        if section in (".lit4", ".lit8"):
+            end = min(end, off + (4 if section == ".lit4" else 8))   # the assembler's own literal: one value
+        else:
+            # through the last byte of the object OFF is in (data_items), zero or not; never the alignment after it
+            item = next((e for s, e in (self.obj.items or {}).get(section, ()) if s <= off < e), None)
+            if item is None:
+                self.unchecked.append(f"{section}+{off:#x}: no object of the compiler's assembly holds it")
+                return
+            end = min(end, item)
         chunk = ours[off:end]
         relocated = {o - off: (kind, sym) for o, kind, sym in self.obj.relocs.get(section, ()) if off <= o < end}
-        last = max([i for i, b in enumerate(chunk) if b] + [r + 2 for r in relocated], default=-1)
-        chunk = chunk[:min(len(chunk), last + 2)]                # through one NUL or the last relocated word, not padding
         game = self.orig.read(theirs, len(chunk))
         if game is None:
             self.wrong.append(f"+{at:#x} {what}: {section}+{off:#x} points at {theirs:#x}, outside the executable")
@@ -255,7 +328,7 @@ class Addresses:
     def function(self, fname, faddr, fstart, ours, target, remap):
         """Every relocation of the function at our .text FSTART, OURS its words, TARGET the original's."""
         rel = [(o, k, s) for o, k, s in self.obj.relocs.get(".text", ()) if fstart <= o < fstart + 4 * len(ours)]
-        hi = {}
+        hi, waiting = {}, {}         # waiting: {symbol: the %hi no %lo has used yet}
         idx = lambda o: (o - fstart) // 4
         for o, kind, sym in rel:
             i = idx(o)
@@ -265,20 +338,28 @@ class Addresses:
             w, t = ours[i], target[j]
             at = 4 * j
             if kind == "R_MIPS_HI16":
-                hi[sym] = (i, j)
+                # Each %hi is checked with a %lo (2026-11-21: keyed by the symbol alone, a later %hi hid an earlier
+                # one from the check). The ELF rule: every %hi still waiting pairs with its symbol's next %lo, as
+                # two paths' `lui` can share one load. A %lo after that uses the %hi of its own base register,
+                # failing that the symbol's latest.
+                hi[sym] = hi[(sym, (w >> 16) & 31)] = (i, j)
+                waiting.setdefault(sym, []).append((i, j))
             elif kind == "R_MIPS_LO16":
-                if sym not in hi:
+                latest = hi.get((sym, (w >> 21) & 31), hi.get(sym))
+                pairs = list(dict.fromkeys(waiting.pop(sym, []) or ([latest] if latest else [])))
+                if not pairs:
                     self.unchecked.append(f"+{at:#x} %lo({sym}) without %hi"); continue
-                hi_i, hi_j = hi[sym]
-                ahl = ((ours[hi_i] & 0xFFFF) << 16) + sext16(w)
-                theirs = (((target[hi_j] & 0xFFFF) << 16) + sext16(t)) & 0xFFFFFFFF
-                if sym == ".text":
-                    self.note(at, "a code address", self.text_address(ahl, fname, faddr, fstart, remap), theirs)
-                elif sym.startswith("."):
-                    self.data(sym, ahl, at, "%hi/%lo", theirs)
-                else:
-                    a = self.where(sym)
-                    self.note(at, f"%hi/%lo {sym}" + (f"+{ahl:#x}" if ahl else ""), None if a is None else (a + ahl) & 0xFFFFFFFF, theirs)
+                for hi_i, hi_j in pairs:
+                    ahl = ((ours[hi_i] & 0xFFFF) << 16) + sext16(w)
+                    theirs = (((target[hi_j] & 0xFFFF) << 16) + sext16(t)) & 0xFFFFFFFF
+                    if sym == ".text":
+                        self.note(at, "a code address", self.text_address(ahl, fname, faddr, fstart, remap), theirs)
+                    elif sym.startswith("."):
+                        self.data(sym, ahl, at, "%hi/%lo", theirs)
+                    else:
+                        a = self.where(sym)
+                        self.note(at, f"%hi/%lo {sym}" + (f"+{ahl:#x}" if ahl else ""),
+                                  None if a is None else (a + ahl) & 0xFFFFFFFF, theirs)
             elif kind == "R_MIPS_26":
                 a26 = (w & 0x3FFFFFF) << 2
                 theirs = ((t & 0x3FFFFFF) << 2) | ((faddr + at + 4) & 0xF0000000)
@@ -301,6 +382,8 @@ class Addresses:
                     self.note(at, f"gp-relative {sym}", None if a is None else a + sext16(w) + bias, theirs)
             else:
                 self.unchecked.append(f"+{at:#x} {kind} {sym}")
+        for hi_i, hi_j in sorted(p for ps in waiting.values() for p in ps):
+            self.unchecked.append(f"+{4 * hi_j:#x} a %hi no %lo uses")
 
 
 def rodata_refs(obj):
@@ -486,9 +569,14 @@ def check_one(job):
                 lines.append(f"{src}: {n}: WRONG ADDRESS (the words match; {len(addrs.wrong)} of "
                              f"{addrs.checked + len(addrs.wrong)} addresses wrong)")
                 lines += ["    " + w for w in addrs.wrong]
+            elif addrs.unchecked:
+                # an address nothing could check is not a match (2026-11-21: it used to print MATCH beside them)
+                ok = False
+                lines.append(f"{src}: {n}: UNCHECKED ADDRESS (the words match; {addrs.checked} addresses right, "
+                             f"{len(addrs.unchecked)} not checked)")
+                lines += ["    " + u for u in addrs.unchecked]
             else:
-                extra = f"; unchecked: {', '.join(addrs.unchecked)}" if addrs.unchecked else ""
-                lines.append(f"{src}: {n}: {verdict}, {addrs.checked} addresses right{extra})")
+                lines.append(f"{src}: {n}: {verdict}, {addrs.checked} addresses right)")
         # the normal build must still link, as swap_check.py and linkhash.py link it
         try:
             with contextlib.redirect_stderr(io.StringIO()):
