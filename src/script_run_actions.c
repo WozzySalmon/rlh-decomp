@@ -40,6 +40,10 @@
 #include "camera_scene.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x41059c, int save_game_flag);
+OWN(0x4105a0, int script_choice_result);
+
 /* argument n of the action as a word / as a float (the action is 30 words from +0xc; verified) */
 #define PF(n) (((float *)act)[n])
 /* the actor named by argument n into e0, or the action is skipped (no debug line, no stop flags) */
