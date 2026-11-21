@@ -712,3 +712,15 @@ pass2	batch	name	file	words_differ	bytes
 275	-	boss57_run_attack	src/boss57_run_attack.c	19	612
 275	-	collision_push_out_of_walls	src/collision_push_out_of_walls.c	21	436
 275	-	platform_stop_facing	src/platform_stop_facing.c	21	160
+276	-	actor_point_ahead	src/actor_point_ahead.c	11	236
+276	-	boss_state_reset	src/boss_state_reset.c	12	200
+276	-	bfg_make_shot_gun	src/bfg_make_shot_gun.c	13	528
+276	-	fx_pipeline_node_instance	src/fx_pipeline_node_instance.c	13	968
+276	-	card_build_save_slot_list	src/card_build_save_slot_list.c	14	824
+276	-	swarm_orbit	src/swarm_orbit.c	15	1000
+277	-	actor_build_model_instance	src/actor_build_model_instance.c	16	336
+277	-	egg_spawner_update	src/egg_spawner_update.c	16	540
+277	-	menu_view_init	src/menu_view_init.c	18	528
+277	-	automap_build_grid	src/automap_build_grid.c	18	892
+277	-	npc_take_item	src/npc_take_item.c	19	204
+277	-	colour_ramp_fill	src/colour_ramp_fill.c	8	568
