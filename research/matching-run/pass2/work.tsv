@@ -506,3 +506,5 @@ pass2	batch	name	file	words_differ	bytes
 199	-	vermin_state_dying	src/vermin_state_dying.c	42	228
 200	-	fx_quads_draw	src/fx_quads_draw.c	42	416
 200	-	fire_init	src/fire_init.c	44	488
+201	-	quat_to_matrix	src/quat_to_matrix.c	45	228
+201	-	shadow_camera_set_origin	src/shadow_camera_set_origin.c	48	208
