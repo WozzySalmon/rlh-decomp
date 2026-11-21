@@ -586,3 +586,5 @@ pass2	batch	name	file	words_differ	bytes
 239	-	boss5e_update	src/boss5e_update.c	184	1524
 240	-	actor_segment_query	src/actor_segment_query.c	185	1008
 240	-	path_find_route	src/path_find_route.c	188	836
+241	-	static_bridge	src/static_bridge.c	215	1692
+241	-	sound_actor_active	src/sound_actor_active.c	227	1204
