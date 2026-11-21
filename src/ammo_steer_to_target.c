@@ -1,9 +1,10 @@
-/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 73 words differ, ours 136 words, original
- * 137; without the pins and the ordering asms the steering vector's floats take other registers, the x product's
- * second store is gone and the loads and stores come in another order; 2026-11-20: was a forced match, its four
- * register pins and six empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
- * scaled forward axis and the offset are read into named locals in the original's interleaving, and two empty asm
- * uses of the x and y products hold them live so their stores land where the original has them.
+/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 137 words, original
+ * 137; out and the record pointer still hold s2/s1 instead of the original's s1/s2, the fwd.z store follows the
+ * call's argument moves, and the scaled-vector block's float registers and stores are scheduled differently).
+ * The forced match read the forward axis and the offset into named locals and used empty asms to hold two product
+ * stores in place. Those tricks are gone. The order of the plain statements below was chosen to keep as much of
+ * the original's interleaving of loads, products and stores as this compiler gives without them (verified by
+ * match_check).
  * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
  * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
  * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
@@ -42,7 +43,6 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     AmmoRecord *r = &((Ammo *)ammo)->r;
     float s, k;
     float nx;
-    float hz;
     float fwz;
     float sz;
     float fwx, fwy, ty, tz;         /* the forward axis and the offset vector, as read */
@@ -65,10 +65,7 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
         fwd.x = p->x;
         fwd.y = p->y;
     }
-    hz = p->z;
-    fwd.z = hz;
-    /* nudge: without it the compiler sinks the fwd.y/fwd.z copies past the call's argument setup; the
-     * original stores each next to its load. */
+    fwd.z = p->z;
     actor_send_message(AMMO_TARGET(ammo), ammo, 0x7e, (int)&aim, 0);
     diff.x = aim.x - pos.x;
     diff.y = aim.y - pos.y;
@@ -79,38 +76,32 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     pn->z = diff.z;
     unit_vector(pn);
     nx = n.x;
-    diff.x = nx;
     pw = &w;
+    fwy = fwd.y;
     s = r->f54;
     /* The scaled forward axis and the offset: the reads, the products and the sums are named locals so
      * that the original's interleaving of its loads, products and stores comes out (verified). */
-    fwx = fwd.x;
     ty = pn->y;
-    fwy = fwd.y;
+    fwx = fwd.x;
     swx = s * fwx;
     fwz = fwd.z;
-    diff.y = ty;
-    swy = s * fwy;
-    swz = s * fwz;
-    tz = pn->z;
-    /* nudge: one more use of out, so it outranks the record pointer for $s1 (the original keeps out in s1,
-     * the record in s2). */
-    sx = swx + nx;
-    sy = swy + ty;
     w.x = swx;
-    sz = swz + tz;
-    diff.z = tz;
-    w.x = sx;
-    /* nudge: keeps the y product live past the x sum's store, so that its store lands after the
-     * offset vector's z store. */
-    w.y = swy;
-    n.z = sz;
+    diff.x = nx;
+    swy = s * fwy;
+    sy = swy + ty;
+    tz = pn->z;
+    swz = s * fwz;
+    sx = swx + nx;
     w.z = swz;
-    n.x = sx;
+    w.x = sx;
+    diff.z = tz;
+    diff.y = ty;
     n.y = sy;
+    sz = swz + tz;
+    n.z = sz;
+    w.y = swy;
+    n.x = sx;
     pw->y = n.y;
-    /* nudge: the tied volatile asm emits no instruction; it holds the store order of the x sum and the y
-     * product. */
     pw->z = n.z;
     unit_vector(pw);
     n.x = w.x;
