@@ -1,6 +1,7 @@
-/* boss57_slam_shake 0x108138: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 109 words, original 109;
- * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
- * the VU0 asm leaves $2 off its clobbers (was 99 words off)).
+/* boss57_slam_shake 0x108138: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 109 words, original 109;
+ * the distance takes f0 where the original keeps it in f7, and the shake's floats take other registers;
+ * 2026-11-21: the distance, the hit and the shake are three inline helpers, whose locals share the frame's slots
+ * as the original's do (GCC reuses an inlined function's stack slots after it), 33 -> 15).
  * The forced match's notes: the distance's operands go into one aligned float[8]
  * through a pinned pointer, a/b and the eye/delta share frame slots through block scopes (the hit record sits in
  * a's slot), and the root and the squared x distance are pinned to the original's float registers.
@@ -15,64 +16,54 @@
 #include "sound.h"
 #include "creature_update.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float slam_distance(RwV3d *a, RwV3d *b)
+/* The VU0 distance between two points, through copies of both and two 16-byte blocks (u_long128) filled through
+ * one float pointer to the first: the second point goes in at p[4], which is the block vb, as GCC places it right
+ * after va (verified: our words up to the distance's result are the original's, the stores at +16 to +24 and the
+ * second lqc2 from the same slot included). */
+static __inline__ float point_distance(RwV3d *pa, RwV3d *pb)
 {
+    RwV3d a, b;
     u_long128 va, vb;
-    float *pa;
+    float *p;
     float r;
 
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
+    a.x = pa->x; a.y = pa->y; a.z = pa->z;
+    b.x = pb->x; b.y = pb->y; b.z = pb->z;
+    p = (float *)&va;
+    p[0] = a.x; p[1] = a.y; p[2] = a.z;
+    p[4] = b.x; p[5] = b.y; p[6] = b.z;
+    VU0_DISTANCE_T8_ASM(r, p, (float *)&vb);
     return r;
+}
+
+/* Sends `to` a hit (message 10) of the given type, joint and damage. */
+static __inline__ void send_hit(Actor *to, Actor *from, int type, int joint, int damage)
+{
+    CreatureHit hit;
+
+    hit.type = type;
+    hit.joint = joint;
+    hit.damage = damage;
+    actor_send_message(to, from, MSG_HIT, (int)&hit, 0);
+}
+
+/* Shakes the game camera by `shake`, less with the square of the flat distance from the camera's eye to `point`
+ * over `falloff` (none at or beyond it). */
+static __inline__ void shake_from_point(RwV3d *point, float shake, float falloff)
+{
+    RwV3d delta, eye;
+    float amount;
+
+    camera_eye_position(&eye, &game_camera);
+    delta.x = point->x - eye.x; delta.y = point->y - eye.y; delta.z = point->z - eye.z;
+    amount = shake * (1.0f - (delta.x * delta.x + delta.z * delta.z) / (falloff * falloff));
+    if (amount > 0.0f)
+        camera_shake(&game_camera, amount, 0.1f, 0.5f, 1.5000001f);
 }
 
 void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius, float damage, float shake, float falloff)
 {
-    {
-        RwV3d a, b;
-        a.x = slam->x; a.y = slam->y; a.z = slam->z;
-        b.x = target_pos->x; b.y = target_pos->y; b.z = target_pos->z;
-        if (slam_distance(&a, &b) < radius) {
-            /* the original's hit record sits in the slot a had (both 12 bytes, a is dead here), so the
-             * frame is 128 bytes and the hit is at 0(sp); a local CreatureHit gets the slot v had instead. */
-            CreatureHit *hit = (CreatureHit *)&a;
-            hit->type = 12; hit->joint = 0; hit->damage = (int)(damage + 0.5f);
-            actor_send_message(controlled_actor, boss, MSG_HIT, (int)hit, 0);
-        }
-    }
-    {
-        RwV3d delta, eye;
-        float amount;
-        /* the original's float registers for the falloff squared (f5, also the quotient), the 1.0 (f4)
-         * and the squared x distance (f7); no call between each value's set and its last use. */
-        float fo;
-        float one;
-        float dx2;
-        camera_eye_position(&eye, &game_camera);
-        delta.x = slam->x - eye.x; delta.y = slam->y - eye.y; delta.z = slam->z - eye.z;
-        fo = falloff * falloff;
-        one = 1.0f;
-        dx2 = delta.x * delta.x;
-        fo = (dx2 + delta.z * delta.z) / fo;
-        amount = shake * (one - fo);
-        if (amount > 0.0f)
-            camera_shake(&game_camera, amount, 0.1f, 0.5f, 1.5000001f);
-    }
+    if (point_distance(slam, target_pos) < radius)
+        send_hit(controlled_actor, boss, 12, 0, (int)(damage + 0.5f));
+    shake_from_point(slam, shake, falloff);
 }
