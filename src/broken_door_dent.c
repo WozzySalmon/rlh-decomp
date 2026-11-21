@@ -12,7 +12,9 @@
  * normals are rebuilt as iris_door_deform does, but with the z edge components times 3 and the first face's
  * normals subtracted, the second's added; each is normalised on VU0. The second face's stores reach their
  * vertices two ways, as the original does: through the index k (the y loop and the x loop's -= arm) and through
- * its own grid alias grid2 (the x loop's += arm), the same element. */
+ * its own grid alias grid2 (the x loop's += arm), the same element.
+ * 2026-11-21: with the address of `actor` taken (no instruction) it is 302 words off: this compiler makes no tail
+ * call in a function with an address-taken local or parameter; the plain form is not found yet. */
 #include "broken_door.h"
 #include "model.h"
 #include "camera_actor.h"

@@ -13,7 +13,9 @@
  * none follows its route goal (CREATURE_STATE_ROUTE when a route starts,
  * CREATURE_STATE_GO_TO_GOAL when it walks to the goal point), and in
  * CREATURE_STATE_IDLE, CREATURE_STATE_GUARD_INACTIVE and
- * CREATURE_STATE_GUARD_READY plays the idle clips (inferred). */
+ * CREATURE_STATE_GUARD_READY plays the idle clips (inferred).
+ * 2026-11-21: with any local's address taken (no instruction) it is 42 words off: this compiler makes no tail
+ * call in a function with an address-taken local or parameter; the plain form is not found yet. */
 #include "creature.h"
 
 #define D(type, off) (*(type *)(data + (off)))   /* a field of the data block at +0x168 */

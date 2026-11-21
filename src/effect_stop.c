@@ -9,7 +9,12 @@
  * the out-of-line store of effect_system.active), an empty memory barrier stops GCC's global CSE hoisting the
  * join's instance->next load into the unlink, and a barrier after effect_instance_free keeps the call a jal.
  * Frees a live effect's emitters (and, with bit 0 of the flags, its particles); once no particles remain, unlinks
- * the effect from the active list and frees it. */
+ * the effect from the active list and frees it.
+ * 2026-11-21: it matches when the address of `instance` is taken anywhere (`(void)&instance;`, no instruction):
+ * this compiler makes no tail call in a function with an address-taken local or parameter, even one later kept in
+ * a register, and that also moves the next-pointer reload to the join; so the original's code took the instance
+ * pointer's address somewhere. Its plain form is not found yet, and the bare address-of is a compiler steer, so it
+ * is not used. */
 #include "effect.h"
 
 void effect_stop(int handle, int particles_too)

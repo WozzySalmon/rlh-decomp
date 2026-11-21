@@ -8,7 +8,11 @@
  * 0x2d3 it first checks the doorway is clear (door_blocked_check, kept in
  * word 32) and waits if not. Otherwise, if the open clip is still running
  * forwards it turns it round, else plays the open clip backwards (mode 6)
- * and the close sound. */
+ * and the close sound.
+ * 2026-11-21: it matches when the address of `actor` is taken anywhere (`(void)&actor;`, no instruction): this
+ * compiler makes no tail call in a function with an address-taken local or parameter, even one later kept in a
+ * register, so the original's code took one somewhere; its plain form is not found yet, and the bare address-of
+ * is a compiler steer, so it is not used. */
 #include "door.h"
 
 void door_start_close(Actor *actor)
