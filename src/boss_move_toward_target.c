@@ -1,6 +1,8 @@
 /* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 116 words differ in place, 12 aligned,
  * ours 349 words, original 352; the original reads its unit copy of the step back from the stack and stores step.x
- * again from it, where ours keeps the values in registers and drops the store that writes the same value back).
+ * again from it, where ours keeps the values in registers and drops the store that writes the same value back;
+ * 2026-11-21: the closing distance is maths.h's VU0_DISTANCE_T8 on an aligned float[8] of its own after the copies
+ * into step and scaled, in place of an inline helper that wrote the second point past its first block: same count).
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -18,43 +20,6 @@
 
 OWN(0x40f56c, Actor *boss_nearest_target);
 
-/* The VU0 distance of two vectors as this file has it: the points copied into the caller's dead slots, then
- * into two u_long128 blocks reached through one float pointer each (maths.h); the VU0 asm writes $2 without
- * naming it as clobbered, as the original's evidently did, so the first block's pointer takes v0. */
-static __inline__ float boss_vu0_distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1)
-{
-    u_long128 va, vb;
-    RwV3d *p0 = s0;
-    RwV3d *p1 = s1;
-    float r;
-    float *pv;
-    float *pv1;
-
-    { float ax = a->x, ay = a->y, az = a->z;
-      float bx_ = b->x, by = b->y, bz_ = b->z;
-      p0->x = ax; p0->z = az; p1->x = bx_;
-      p0->y = ay; p1->y = by; p1->z = bz_; }
-    pv = (float *)&va;
-    pv1 = (float *)&vb;
-    pv[0] = p0->x;
-    pv[1] = p0->y;
-    pv[2] = p0->z;
-    pv[4] = p1->x; pv[5] = p1->y; pv[6] = p1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%2)\n\t"
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pv1), "r"(pv) : "memory");
-    return r;
-}
-
 int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run, float speed, Actor *target)
 {
     RwV3d point __attribute__((aligned(16)));
@@ -67,6 +32,7 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     RwV3d minus;
     RwV3d step __attribute__((aligned(16)));
     RwV3d scaled;
+    float u[8] __attribute__((aligned(16)));
     RwV3d *p1, *p2, *p3, *p4, *sd;
     float d_left, d_right;
     float rad;
@@ -206,5 +172,12 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         path_step_walk((Actor *)creature, &candidate_far, 1.0f);
     if (use_path)
         return 0;
-    return speed <= boss_vu0_distance_slots(&boss_pos, &target_pos, &step, &scaled);
+    {
+        float d;
+
+        step.x = boss_pos.x; step.y = boss_pos.y; step.z = boss_pos.z;
+        scaled.x = target_pos.x; scaled.y = target_pos.y; scaled.z = target_pos.z;
+        VU0_DISTANCE_T8(d, u, step, scaled);
+        return speed <= d;
+    }
 }
