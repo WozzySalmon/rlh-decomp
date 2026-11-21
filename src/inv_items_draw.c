@@ -1,8 +1,9 @@
-/* inv_items_draw 0x176210: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 399 words, original 396;
- * without the two float pins the zero and the scale take other registers and the two copies chain off each other,
- * which moves the rest of the draw loop (3 words longer); 2026-11-20: was a forced match, its two register pins
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: a zero local pinned to $f21 made both dx
- * and dz copy dy's register.
+/* inv_items_draw 0x176210: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 396 words, original 396;
+ * the loop's zero copies still chain through f22 where the original copies from f21 twice, and the tail's 1.0
+ * constant and slide scale take f0 and f1 the other way round).
+ * 2026-11-20: was a forced match, its two float pins dropped by the owner's rule of 2026-11-19. Writing the tail's
+ * edge scale as `1.0f + slide` and `1.0f - slide` gives the original's frame size and block order; the two pins
+ * were what settled its float registers.
  * The items page's carousel. inventory_list_rows fills the seven entries around the cursor; the five from rows[1] to
  * rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale, moved by the items
  * carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its neighbour's place, the
@@ -17,13 +18,12 @@
  * and inventory_combine_page_draw). Open: float data[3] is never written, so the message gets whatever the stack
  * held there.
  *
- * What the match took, as the compiler chose it: the arms' 0.3/1.0/-1.0/0.059/-0.109 constants and their registers,
- * the back blocks' statement order (dx, dz, dy in the positive arm), `if (i == 2)` written as a bare constant in the
- * negative arm rather than through `centre` (that alone fixed the preheader's 1.0/-1.0 order and the merged scale
- * block's registers), the loop's zero held in a local pinned to $f21 so dx and dz both copy dy's register instead of
- * cse chaining one copy off the other, the clears split around middle_scale so that dy holds the zero, the tail's
- * edge scale pinned to $f0, and the 0.025 store written in an else arm so that reorg moves it into the branch's
- * delay slot and makes the branch likely (bc1fl), as the original has it. */
+ * What the compiler needed: the arms' 0.3/1.0/-1.0/0.059/-0.109 constants and their registers, the back blocks'
+ * statement order (dx, dz, dy in the positive arm), `if (i == 2)` written as a bare constant in the negative arm
+ * rather than through `centre` (that alone fixed the preheader's 1.0/-1.0 order and the merged scale block's
+ * registers), the clears split around middle_scale so that dy holds the zero, and the 0.025 store written in an else
+ * arm so that reorg moves it into the branch's delay slot and makes the branch likely (bc1fl), as the original has
+ * it. */
 #include "ui_draw.h"
 #include "actor_kind.h"
 #include "inventory_menu.h"
@@ -138,8 +138,7 @@ void inv_items_draw(void)
 
         if (inventory_menu.item_slide < edge_scale) {
             item = inventory_item_at(rows[0]);
-            t = inventory_menu.item_slide;    /* loaded straight into $f0, then + 1.0 */
-            t = t + 1.0f;
+            t = 1.0f + inventory_menu.item_slide;
             dx = t * -0.15f;
             dy = t * 0.1f;
             dz = t * 0.3f;
