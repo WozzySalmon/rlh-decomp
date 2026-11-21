@@ -496,3 +496,5 @@ pass2	batch	name	file	words_differ	bytes
 194	-	move_forward_step	src/move_forward_step.c	34	180
 195	-	anim_attach_skin_to_hierarchy	src/anim_attach_skin_to_hierarchy.c	36	224
 195	-	creature_ambush_run	src/creature_ambush_run.c	37	172
+196	-	impact_random_perpendicular_pair	src/impact_random_perpendicular_pair.c	37	532
+196	-	impact_spark_streak_add	src/impact_spark_streak_add.c	37	960
