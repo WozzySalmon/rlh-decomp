@@ -1,11 +1,11 @@
-/* actor_segment_query 0x1944f8: UNCHECKED (match_check.py: NO MATCH, 185 words differ, ours 251 words, original
- * 252; the first vector is reached through other registers where the original uses v0, and the floats and stack
- * slots after it move (the pattern of npc_distance_at_least); p0 leaves s1 (s1 and s3 swap), and the reads the
- * volatile casts held in order are scheduled differently; 2026-11-20: was a forced match, its seven register pins,
- * three empty asms and five volatile casts dropped by the owner's rule of 2026-11-19).
+/* actor_segment_query 0x1944f8: UNCHECKED (match_check.py: NO MATCH, 176 words differ, ours 251 words, original
+ * 252; the p0 copy still leaves s3 where the original keeps p0 in s1, so the water block's base and its float
+ * registers move; the first VU0 pointer and the water block's upper pointer now match).
  * The forced match's notes: r1330's best4.c with
  * the fraction read plain, not through a volatile pointer, so the compiler fills two branch delay slots with its
  * load as the original does (lead, 2026-11-17).
+ * The three VU0 asms leave $2 off their clobbers, as in npc_distance_at_least, so their block pointers take the
+ * original's registers (2026-11-21).
  * The nearest actor the segment p0 -> p1
  * meets, closer than `limit` (a share of the segment's length): returns it
  * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2
@@ -60,7 +60,7 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
             "vwaitq\n\t"                                                    \
             "cfc2 $2, $vi22\n\t"                                            \
             "mtc1 $2, %0"                                                   \
-            : "=f"(r) : "r"(LOAD), "r"(LOAD2) : "$2", "memory");       \
+            : "=f"(r) : "r"(LOAD), "r"(LOAD2) : "memory");       \
         r;                                                                 \
     })
 
@@ -82,7 +82,7 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
             "vwaitq\n\t"                                                    \
             "cfc2 $2, $vi22\n\t"                                            \
             "mtc1 $2, %0"                                                   \
-            : "=f"(r) : "r"(LOAD), "r"(LOAD2) : "$2", "memory");            \
+            : "=f"(r) : "r"(LOAD), "r"(LOAD2) : "memory");            \
         r;                                                                 \
     })
 
@@ -161,7 +161,7 @@ scratch[4] = hx;
                     "vwaitq\n\t"
                     "cfc2 $2, $vi22\n\t"
                     "mtc1 $2, %0"
-                    : "=f"(wz) : "r"(v), "r"(p2) : "$2", "memory");
+                    : "=f"(wz) : "r"(v), "r"(p2) : "memory");
                 wz;
             }) / total;
             if (d < limit) {
