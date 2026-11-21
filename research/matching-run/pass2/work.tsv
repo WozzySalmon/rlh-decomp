@@ -484,3 +484,5 @@ pass2	batch	name	file	words_differ	bytes
 188	-	anim_compressed_key_to_matrix	src/anim_compressed_key_to_matrix.c	27	288
 189	-	spline_halley_nearest	src/spline_halley_nearest.c	27	688
 189	-	spline_newton_crossing	src/spline_newton_crossing.c	27	624
+190	-	hud_armor_draw	src/hud_armor_draw.c	28	540
+190	-	hud_death_hide_objects	src/hud_death_hide_objects.c	30	264
