@@ -1,7 +1,5 @@
-/* card_startup_check 0x1afd88: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 87 words, original 87;
- * at each card call the card table pointer and the called function's address swap registers (ours v0
- * and v1, the original v1 and v0); 2026-11-20: was a forced match, its four register pins dropped by the owner's
- * rule of 2026-11-19).
+/* card_startup_check 0x1afd88: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
+ * CardInitEntry.fn returns a value).
  *
  * At start-up: resets the card object's saved progress to 2 (the argument is the card object), refreshes the status, and when port 0's status
  * flags do not have 0x10 but have 0x100 and the card holds more than 0 saves (vtable count entry, argument 0), builds the save slot list
