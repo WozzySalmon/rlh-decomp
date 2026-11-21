@@ -1,6 +1,6 @@
-/* actor_back_away_step 0x199808: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 172 words, original
- * 172; the x chain's float is in f0 where the original has it in f1, in both arms; 2026-11-20: was a forced match,
- * its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the fuse pointer copy
+/* actor_back_away_step 0x199808: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the facing x and
+ * the query's y are one variable, qy (found by a scan that merges a pinned variable into another of its type)).
+ * The forced match's notes: the fuse pointer copy
  * written as an attach if/else per row (GCC cross-jumps the arms into one shared store block, so each arm loads
  * the row's x by its own base), the p1 components and the query sums in named float locals, the y+1.0 after the
  * query sums, and the row's x chain pinned to $f1.
@@ -30,9 +30,8 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
     RwV3d query;
     RwV3d half;
     RwV3d fwd2;
-    float qx, qy, qz;
+    float qx, qy, qz;   /* qy also holds the facing x first: one variable for both, as in the original (inferred) */
     float ax, ay, az;
-    float fx;
 
     me = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     height = me->y;
@@ -48,14 +47,14 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
         p1 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         if (actor->attach) {
             m = path_point_position(actor->attach);
-            fx = m->at.x;
-            fwd.x = fx;
+            qy = m->at.x;
+            fwd.x = qy;
             f = &m->at;
             fwd.y = f->y;
             fwd.z = f->z;
         } else {
-            fx = actor->forward.x;
-            fwd.x = fx;
+            qy = actor->forward.x;
+            fwd.x = qy;
             f = &actor->forward;
             fwd.y = f->y;
             fwd.z = f->z;
@@ -74,14 +73,14 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
         p1 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         if (actor->attach) {
             m = path_point_position(actor->attach);
-            fx = m->at.x;
-            fwd2.x = fx;
+            qy = m->at.x;
+            fwd2.x = qy;
             f = &m->at;
             fwd2.y = f->y;
             fwd2.z = f->z;
         } else {
-            fx = actor->forward.x;
-            fwd2.x = fx;
+            qy = actor->forward.x;
+            fwd2.x = qy;
             f = &actor->forward;
             fwd2.y = f->y;
             fwd2.z = f->z;
