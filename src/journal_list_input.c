@@ -1,5 +1,5 @@
-/* journal_list_input 0x179b38: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 135 words, original 135;
- * the first halfword zero store is scheduled before the substate store and the entry load where the original makes
+/* journal_list_input 0x179b38: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 135 words, original 135;
+ * the two halfword zero stores are scheduled before the open-entry load and store where the original makes
  * the two halfword stores after them; 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of
  * 2026-11-19). The
  * forced match's notes: the file declares its own gp-relative stick counters (OWN), reads the stick and pressed
@@ -71,10 +71,9 @@ void journal_list_input(void)
         entry = journal_view.current;
         if (entry != 0 && entry->kind == 0) {
             journal_view.substate = JOURNAL_ENTRY;
+            journal_view.open_entry = entry->extra;
             journal_view.entry_scroll = 0;
-            tmp = entry->extra;
             journal_view.entry_scroll_target = 0;
-            journal_view.open_entry = tmp;
         }
     }
     pressed = pad_ports[0].pressed;
