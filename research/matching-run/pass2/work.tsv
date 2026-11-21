@@ -568,3 +568,5 @@ pass2	batch	name	file	words_differ	bytes
 230	-	npc_change_state	src/npc_change_state.c	130	780
 231	-	beam_create	src/beam_create.c	136	676
 231	-	anim_tick	src/anim_tick.c	139	656
+232	-	boss5c_update	src/boss5c_update.c	142	1308
+232	-	ammo_move_ballistic	src/ammo_move_ballistic.c	146	1240
