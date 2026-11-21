@@ -1,10 +1,7 @@
-/* world_section_at_fn 0x1e9188: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 145 words, original
- * 145; the saved registers swap (s0 and s1, s3 and s4) without the pin and the extra uses that raised the loop
- * index's priority; the volatile casts, which went too, held some loads and stores in the original's order;
- * 2026-11-20: was a forced match, its register pin, eight empty asms and a volatile cast dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: lead: the collision_world load read through a volatile
- * pointer,
- * after the nudge asms, so the delay-slot filler leaves it in place (from r1218's 2-word file).
+/* world_section_at_fn 0x1e9188: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 145 words, original
+ * 145; the saved registers still swap (i/count and &p/found pointer), flagged and the found base take each other's
+ * registers, and the collision_world load lands in the preheader branch's delay slot)
+ * :
  * The world section holding a point (second argument unused): every loaded,
  * unswapped section whose box holds the point and whose world a line 100 below it meets is a candidate; one
  * candidate is the answer, several are told apart by collision_line_test (nearest wins, a section needed or drawn
@@ -51,14 +48,12 @@ int world_section_at_fn(RwV3d *point, int hint)
     }
     if (count < 2)
         goto done;
-    saved = *(void **)&collision_world; /* the original never puts this load in a delay slot */
-    best_dist = 1000.0f;
     count--;
+    best_dist = 1000.0f;
+    saved = *(void **)&collision_world;
     if (count == 0xffffffff)
         goto restore;
-    do {
-        flagged = 0;
-    } while (0);
+    do { flagged = 0; } while (0);
 next:
     collision_world = world_sections[found[count]].world;
     if (collision_line_test(&p, &end, 0, &dist) == 0)
