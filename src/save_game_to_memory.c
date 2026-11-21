@@ -1,7 +1,6 @@
-/* save_game_to_memory 0x1ccdc0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 137 words, original 137;
- * in the card's virtual call the table pointer and the function's address swap registers (ours v0 and v1, the
- * original v1 and v0), as in level_choice; 2026-11-20: was a forced match, its register pin dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: checkpoint_size is the file's own gp-relative data (OWN), the
+/* save_game_to_memory 0x1ccdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
+ * CardInitEntry.fn returns a value, which gives the card's virtual call the original's registers; it was a forced
+ * match until 2026-11-20). The forced match's notes: checkpoint_size is the file's own gp-relative data (OWN), the
  * loop index is unsigned (sltiu), and card_get's body is written out with its vtable pinned to $3, which gives the
  * init call the original's v1/v0.
  * Builds a save in memory. Mode 0x49 is the
