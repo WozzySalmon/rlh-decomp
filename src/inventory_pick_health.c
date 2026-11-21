@@ -1,9 +1,5 @@
-/* inventory_pick_health 0x1b42b0: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 26 words, original
- * 26; the best item, the counter and the table pointer sit in other registers (a3, t0 and t1 rotated); best_data
- * now starts at 0, since cc1 warns it might be read before it is set (15 words off without that); 2026-11-20: was
- * a forced match, its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes:
- * the two best values pinned to a3/a2 (the allocator ranks them below the loop counter and table pointer), and the
- * amount test written data->amount > best_data->amount so the item's load comes first.
+/* inventory_pick_health 0x1b42b0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 26 words, original
+ * 26; the two best-so-far values sit in a2/a3 where the original has a3/a2).
  * The held item of kind 0x17 (a health item) with the greatest amount (SpecialItemData.amount, +0x184), the first
  * of equals; 0 when none (verified). */
 #include "item.h"
@@ -28,7 +24,10 @@ Actor *inventory_pick_health(void)
         if (item == 0 || item->kind != KIND_HEALTH_ITEM)
             continue;
         data = ITEM_DATA(item);
-        if (best == 0 || data->amount > best_data->amount) {
+        if (best == 0) {
+            best = item;
+            best_data = data;
+        } else if (data->amount > best_data->amount) {
             best = item;
             best_data = data;
         }
