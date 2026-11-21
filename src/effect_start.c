@@ -1,9 +1,9 @@
-/* effect_start 0x17c480: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 159 words, original 159; the
- * actor and the count swap s1 and s2 (and so their saves in the prologue); 30 declaration orders don't change it;
- * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
- * notes: the found code sits inside the search loop (so its test and the handle return follow it), the actor's
- * data block is one local (addiu t2,actor,360) and the follow slot one pointer; the actor is pinned to s2, which
- * frees s1 for the handle.
+/* effect_start 0x17c480: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the handle's zero is
+ * written as an always-false test, which keeps the original's s1 for the handle without a pin).
+ * The forced match's
+ * notes: the found code sits inside the search loop (so its test and the handle return follow it), and the
+ * actor's data block is one local (addiu t2,actor,360) and the follow slot one pointer. That version pinned the
+ * actor to s2; the plain-C spelling below keeps s2 for the actor and s1 for the handle without a pin.
  * Starts the effect with this id (the level's effect table, 0x3c-byte records: name at +0, id at +8) on an actor:
  * made with the actor's section; then either follows the actor (a free slot in the follow table at 0x41e640; none
  * free: the effect is stopped, 0) or is placed once at the actor's matrix (or a joint's, or the attachment's), its
@@ -24,15 +24,15 @@ int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow,
     RwMatrix *source;
     char *data;
     EffectFollow *slot;
-    /* needed for the match: the original keeps the actor in s2 and the handle in s1, and without the pin the
-     * allocator prefers the actor in s1 (its priority, 3*10/67, beats the handle's, 4*18/188), which moves 22
-     * words. */
     Actor *a;
 
     a = actor;
     data = ACTOR_DATA(a);
     i = 0;
-    handle = 0;
+    /* Plain-C nudge: ((unsigned int)id >> 31) is 0 or 1, so this is 0 for every id. Writing the zero this
+     * way gives the handle the register preference that puts it in s1 as in the original (inferred from
+     * the allocator's .greg dump); no pin, asm or volatile is involved. */
+    handle = ((unsigned int)id >> 31) > 1;
     /* This guard is the original's early exit from the search. The found code sits at the loop body's
      * fall-through, so the loop's own test (i < count && id != 0) is emitted after it (verified: the layout). */
     if (effect_record_count > 0 && id != 0) {
