@@ -1,4 +1,4 @@
-/* ammo_init 0x14bb20: UNCHECKED (match_check.py: NO MATCH, 173 words differ, ours 252 words, original 255; the
+/* ammo_init 0x14bb20: UNCHECKED (match_check.py: NO MATCH, 171 words differ, ours 252 words, original 255; the
  * holder's facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the
  * shared velocity-z store reads another register; 2026-11-20: was a forced match, its five register pins and empty
  * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the 113..129 jump table, the type-127
@@ -55,8 +55,8 @@ void ammo_init(Ammo *ammo)
         f = &actor->forward;
         fx = f->x;
     }
-    fwd.x = fx;
     fwd.y = f->y;
+    fwd.x = fx;
     fwd.z = f->z;
     r->word6c = 0;
     ammo_defaults(r);
