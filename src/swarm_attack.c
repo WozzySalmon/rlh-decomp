@@ -1,9 +1,5 @@
-/* swarm_attack 0x144570: UNCHECKED (match_check.py: NO MATCH, 121 words differ, ours 202 words, original 204;
- * without them the registers and the order of the loads and stores differ from +0x6c on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its six register pins, three
- * empty asms and six volatile casts dropped by the owner's rule of 2026-11-19). The forced match's notes: the remaining direction, dot
- * and turn pins keep the original's float registers, the turn products and the VU0 normalise share one scratch
- * slot, and the row copies come from one file-local inline helper.
+/* swarm_attack 0x144570: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 202 words, original 204; the dot and turn blocks keep different float registers, and the original's extra reloads of the forward axis are missing). The turn products and the VU0 normalise share one scratch slot, and the row copies
+ * come from one file-local inline helper.
  * State 2 of a swarm member: flies at its target (the actor in +0x27c) and returns 1 when it is done (verified from the disassembly; roles inferred). It asks the target for its position (message 0x7e), builds the unit direction to it and its length, and asks the controlled actor (message 0x71). When that answers 0 and the target is within 1, it explodes (vermin_explode, size 1, damage the call's fifth argument +0x1a4), deletes itself and returns 0. When the target is behind it (dot with its forward axis below 0) it returns 1. Otherwise it turns toward the target as swarm_return does (new facing = unit vector of 10 x forward + direction), moves along the old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
@@ -12,7 +8,8 @@
 #include "boss.h"
 
 /* The VU0 length of *v through a 16-byte aligned scratch vector given by the caller (the original shares that slot with
- * the forward-axis copy); the scratch is reached through v0, which also takes the root's bits back (verified: the original does). */
+ * the forward-axis copy); the scratch is reached through v0, which also takes the root's bits back (verified: the original does).
+ * The asm leaves $2 out of its clobbers so the pointer takes v0. */
 #define VEC3_LENGTH(v, slotp, r)                       \
     {                                                   \
         RwV3d *t = (slotp);          \
@@ -27,7 +24,7 @@
             "vwaitq\n\t"                                \
             "cfc2 $2, $vi22\n\t"                        \
             "mtc1 $2, %0"                               \
-            : "=f"(r) : "r"(t) : "$2", "memory");       \
+            : "=f"(r) : "r"(t) : "memory");       \
     }
 
 static __inline__ void copy_row(RwV3d *dst, RwV3d *src)
@@ -74,9 +71,9 @@ int swarm_attack(Actor *actor)
         tz = tpos.z;
         cz = cur.z;
         dy = ty - cy;
-        *(float *)&axisp->x = dx; /* the slot's x is stored before the z subtraction */
         dz = tz - cz;
         dir.x = dx; dir.y = dy;
+        *(float *)&axisp->x = dx; /* the slot's x is stored here, after dir.x and dir.y (inferred) */
         *(float *)&dir.z = dz; /* the original stores dir.z after dir.x and dir.y */
         VEC3_LENGTH(&dir, vp, len);
     }
@@ -107,8 +104,8 @@ int swarm_attack(Actor *actor)
         }
         axis.y = ap->y;
         axis.z = ap->z;
-        ddx = dir.x; ax = axis.x;
         ddy = dir.y; ay = axis.y;
+        ddx = dir.x; ax = axis.x;
         dot = ddx * ax + ddy * ay + dir.z * axis.z;
         if (dot < 0.0f)
             return 1;
@@ -123,15 +120,15 @@ int swarm_attack(Actor *actor)
             float ten;
 
             ten = 10.0f;
-            pz = axis.z * ten;
             px = axis.x * ten;
+            *(float *)&prod.x = px; /* keep the dead product store the original has */
             py = axis.y * ten;
+            fy = py + dir.y;
+            pz = axis.z * ten;
+            prod.y = py;
             *(float *)&prod.z = pz; /* keep the product store before the sum */
             fz = pz + dir.z;
             fx = px + dir.x;
-            *(float *)&prod.x = px; /* keep the dead product store the original has */
-            fy = py + dir.y;
-            prod.y = py;
             face.z = fz; face.x = fx; face.y = fy;
             tv->x = face.x;
             tv->y = face.y;
