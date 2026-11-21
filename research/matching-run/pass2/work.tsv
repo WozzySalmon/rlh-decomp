@@ -490,3 +490,7 @@ pass2	batch	name	file	words_differ	bytes
 191	-	fade_draw	src/fade_draw.c	31	432
 192	-	region_contains_point	src/region_contains_point.c	31	140
 192	-	anim_lip_sync	src/anim_lip_sync.c	32	772
+193	-	actor_spawn_message	src/actor_spawn_message.c	23	672
+193	-	particle_pipeline_submit	src/particle_pipeline_submit.c	33	304
+194	-	actor_query_state	src/actor_query_state.c	34	532
+194	-	move_forward_step	src/move_forward_step.c	34	180
