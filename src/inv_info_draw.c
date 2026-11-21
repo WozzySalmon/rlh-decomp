@@ -1,8 +1,6 @@
-/* inv_info_draw 0x178820: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 413 words, original 413; the
- * merged chip index is kept in another register, which swaps s2 and s3 in the rest of the function; 2026-11-20:
- * was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the
- * filled chip count is a plain local that the original keeps in s3 by allocation, not a pinned one (decomp-
- * permuter).
+/* inv_info_draw 0x178820: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the chip-row
+ * test is written with the second row first, so the merged chip index lands in v0 and the filled count and
+ * matrix base take the original's s3 and s2).
  * The inventory pages' information panel. It places
  * the menu's model matrix (a 0.2 scale of a quarter turn about x and y), then
  * for the weapon page shows the weapon's upgrade rows, Damage, Clip and Burst:
@@ -94,11 +92,13 @@ void inv_info_draw(void)
             if (count > 0) {
                 filled = (block->damage - tpl->damage) / 2;
                 for (i = 0; i < count; i++) {
-                    if (i < 8) {
-                        j = i;
-                    } else {
+                    /* Written with the second-row test first: the source order decides which pseudo
+                     * gets v0 here, and with it which registers hold filled and the matrix base. */
+                    if (i >= 8) {
                         j = i - 8;
                         matrix.pos.y = -0.0095f;
+                    } else {
+                        j = i;
                     }
                     matrix.pos.x = x0 + (float)j * step;
                     if (i < filled)
