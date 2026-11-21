@@ -520,3 +520,5 @@ pass2	batch	name	file	words_differ	bytes
 206	-	spline_tangent	src/spline_tangent.c	59	344
 207	-	creature_go_to_ambush	src/creature_go_to_ambush.c	60	732
 207	-	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	60	776
+208	-	water_ripple_mesh	src/water_ripple_mesh.c	61	760
+208	-	actor_scale_to_size	src/actor_scale_to_size.c	64	280
