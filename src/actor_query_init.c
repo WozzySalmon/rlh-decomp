@@ -1,12 +1,11 @@
-/* actor_query_init 0x196e90: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 54 words, original 54; the
- * cone value and the constant sit in other float registers (f0, f1 and f2 rotated); 2026-11-20: was a forced
- * match, its two register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes:
- * the wrapped angle reaches the second loop in $f1 and the difference in $f0, and the clears are the original's
- * sibling routine at 0x196f40 (a static function reached by a tail call) with the last store in the return delay
- * slot.
+/* actor_query_init 0x196e90: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the second
+ * loop's difference has a zero start value and the last clear is a do-while).
  * Starts an actor search at a centre with a radius and a cone angle (degrees, wrapped
  * into 0..360); every filter is cleared. The original's clears are the sibling routine at 0x196f40, inside this
- * function's export range: it is a static function here, reached by the tail call. */
+ * function's export range: it is a static function here, reached by the tail call.
+ * The second loop's difference is declared with a zero start value it never uses, which ties it to the zero
+ * constant's register (verified: match_check.py MATCH). The last clear is a do-while so its store lands in the
+ * sibling routine's return delay slot. */
 #include "actor.h"
 
 static void query_clear_filters(ActorQuery *query);
@@ -31,15 +30,17 @@ void actor_query_init(ActorQuery *query, int a1, RwV3d *centre, float radius, fl
             query->cone = cone;
         }
     }
-    if (360.0f <= query->cone) {
+    {
         float c = query->cone;
-        float d;
+        float d = 0.0f;
 
-        do {
-            d = c - 360.0f;
-            c = d;
-        } while (360.0f <= d);
-        query->cone = d;
+        if (360.0f <= c) {
+            do {
+                d = c - 360.0f;
+                c = d;
+            } while (360.0f <= d);
+            query->cone = d;
+        }
     }
     query_clear_filters(query);
 }
@@ -54,5 +55,6 @@ static void query_clear_filters(ActorQuery *query)
     query->class_any = 0;
     query->class_none = 0;
     query->current = 0;
-    query->skip = 0;
+    /* nudge: the one-statement block keeps the last store where the original schedules it (9 words without) */
+    do { query->skip = 0; } while (0);
 }
