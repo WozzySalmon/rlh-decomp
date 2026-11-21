@@ -1,7 +1,7 @@
-/* model_instance_setup 0x152278: UNCHECKED (match_check.py: NO MATCH, 116 words differ, ours 238 words, original
- * 238; without the two pins the geometry pointers take a0 and a1 where the original has t1 and t2, and the 1 is
- * made at the start where the original makes it later; 2026-11-20: was a forced match, its six register pins and
- * eight empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the camera read is taken
+/* model_instance_setup 0x152278: UNCHECKED (match_check.py: NO MATCH, 88 words differ, ours 238 words, original
+ * 238; the geometry pointer is reloaded where the original copies it, the mesh count is read through its pointer,
+ * and the change flags and -2 masks land in other registers).
+ * The forced match's notes: the camera read is taken
  * before the fence so the lui+load pair is free to fill clocks 7 and 8, and the frustum loop advances plane before
  * its counter test so the first plane load outranks the neg.s.
  * RenderWare PS2 atomic pipeline callback that prepares a model instance for
@@ -55,8 +55,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
 
     atom = inst->atomic;
     {
-        /* the mesh lookup's temporaries; the two fences below keep the morph
-         * constant next to the compare it is tested against */
+        /* the mesh lookup's temporaries (verified: the geometry's +0x60 is its mesh pointer) */
         RpGeometry *lg;
         MeshHeader *lm;
         int lcnt;
@@ -82,7 +81,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
 
     geometry = atom->geometry;
     { int mc = geometry->morph_count;
-      geom = geometry;
+      geom = inst->atomic->geometry; /* the same geometry as lg, read through the instance (verified) */
       inst->morph_count = mc;
       if (mc >= 2) {
         int *srec = (int *)((char *)atom + 0x4c);
@@ -112,20 +111,13 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
             cached = drec->packed;
             crec = (AtomicInstanceWords *)&atom->instance_flags;
             if (pf != cached) {
-                unsigned int nf;
+                /* the two |8 stores share one block in the original (verified from its branches) */
                 if (((pf >> 16) & 0xff) != ((cached >> 16) & 0xff))
-                    nf = of | 8;
-                else {
-                    unsigned int p24;
-                    unsigned int c24;
-                    p24 = pf >> 24;
-                    c24 = cached >> 24;
-                    if (p24 != c24)
-                        nf = of | 8;
-                    else
-                        nf = of | 4;
-                }
-                inst->flags = nf;
+                    inst->flags = of | 8;
+                else if ((pf >> 24) != (cached >> 24))
+                    inst->flags = of | 8;
+                else
+                    inst->flags = of | 4;
             }
             if (geom->lock_flags) {
                 if (geom->lock_flags & 1)
