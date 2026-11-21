@@ -1,14 +1,14 @@
-/* anim_compressed_key_mul_recip 0x1d2770: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 246 words,
- * original 246; the two keys' floats and the converted integers sit in other registers (the original's x, y, z in
- * f8, f7, f6, the reciprocal and the sum in f4, the squares in f3 or f5); 2026-11-20: was a forced match, its 21
- * register pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
- * decode's empty asm also takes z, which delays it one slot, so the 1/1024 constant's li.s takes its original
- * slot.
+/* anim_compressed_key_mul_recip 0x1d2770: byte for byte the original's (match_check.py: MATCH, 2026-11-20, both
+ * decodes scale x, y, z, w, sum four squares in one expression and reuse the sum as the reciprocal).
  * The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions
  * normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's
  * RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds
  * a second routine at 0x1d2b38 (anim_compressed_key_stream_size: the animation's key count times 22), written at
- * the end of this file. */
+ * the end of this file.
+ *
+ * Plain C shapes the registers: both decodes scale the quaternion x, y, z, w in that order, accumulate the four
+ * squares in one expression, and reuse the square sum as the reciprocal. That puts the three shared constants in
+ * $f20/$f21/$f22 and the sum and reciprocal in $f4, as the original has them, without a register pin. */
 #include "animkey.h"
 #include "maths.h"
 #include "system.h"
@@ -22,35 +22,30 @@ static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
     float qs;
     float ts;
     float one;
-    float inv;
     float d;
     int iw;
     int i0;
     int i1;
     int i2;
-    float p2;
     float root;
     qs = 1.0f / 16384.0f;
-    w = (float)(iw = c->quat[3]) * qs;
     x = (float)c->quat[0] * qs;
     y = (float)c->quat[1] * qs;
     z = (float)c->quat[2] * qs;
+    w = (float)(iw = c->quat[3]) * qs;
     ts = 1.0f / 1024.0f;
     k->trans[0] = (float)(i0 = c->trans[0]) * ts;
     k->trans[1] = (float)(i1 = c->trans[1]) * ts;
-    /* nudge: a use of z here makes this (instruction-less) asm wait a slot, so the 1/1024 constant's
-       li.s takes the slot the original gives it instead of the next one */
     i2 = (int)c->trans[2];
     k->trans[2] = (float)i2 * ts;
-    p2 = y * y;
-    d = x * x + p2 + z * z + w * w;
+    d = x * x + y * y + z * z + w * w;
     root = vu0_sqrt(d);
     one = 1.0f;
-    inv = one / root;
-    x = x * inv;
-    y = y * inv;
-    z = z * inv;
-    w = w * inv;
+    d = one / root;
+    x = x * d;
+    y = y * d;
+    z = z * d;
+    w = w * d;
     k->quat[0] = x;
     k->quat[1] = y;
     k->quat[2] = z;
@@ -68,14 +63,10 @@ static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
     float qs;
     float ts;
     float one;
-    float inv;
     float d;
     int i0;
     int i1;
     int i2;
-    float p2;
-    float p3;
-    float p4;
     float c1;
     float root;
 
@@ -88,19 +79,14 @@ static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
     k->trans[0] = (float)(i0 = c->trans[0]) * ts;
     k->trans[1] = (c1 = (float)(i1 = c->trans[1]) * ts);
     k->trans[2] = (float)(i2 = c->trans[2]) * ts;
-    p2 = y * y;
-    d = x * x + p2;
-    p3 = z * z;
-    d = d + p3;
-    p4 = w * w;
-    d = d + p4;
+    d = x * x + y * y + z * z + w * w;
     root = vu0_sqrt(d);
     one = 1.0f;
-    inv = one / root;
-    x = x * inv;
-    y = y * inv;
-    z = z * inv;
-    w = w * inv;
+    d = one / root;
+    x = x * d;
+    y = y * d;
+    z = z * d;
+    w = w * d;
     k->quat[0] = x;
     k->quat[1] = y;
     k->quat[2] = z;
