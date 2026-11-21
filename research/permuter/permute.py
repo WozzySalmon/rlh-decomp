@@ -501,7 +501,14 @@ def main(argv):
         for n in names:
             if from_file and len(names) != 1:
                 sys.exit("permute.py run --from FILE: one NAME")
-            row = run(n, opt["--seconds"], opt["-j"], rows[n] if go_on and cmd == "batch" else None, from_file)
+            try:
+                row = run(n, opt["--seconds"], opt["-j"], rows[n] if go_on and cmd == "batch" else None, from_file)
+            except SystemExit as e:
+                if cmd != "batch":
+                    raise
+                # one function the permuter can't take (e.g. a name the export doesn't have) doesn't end a batch
+                print(e, flush=True)
+                continue
             rows[n] = row
             write_results(rows)
             print(say(row), flush=True)
