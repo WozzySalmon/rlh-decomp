@@ -1,6 +1,6 @@
-/* screen59_input 0x175400: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 55 words, original 55; the
- * card table pointer and the called function's address swap registers (ours v0 and v1, the original v1 and v0) at
- * both calls; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
+/* screen59_input 0x175400: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
+ * CardInitEntry.fn returns a value).
+ * The
  * forced match's notes: card_get's body is written out with the vtable pointer pinned to $3 (a nudge, as
  * screen62_input does).
  * Deletes the selected save (screen 59) (inferred): card_delete_save_dir on the directory
