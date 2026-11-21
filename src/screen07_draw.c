@@ -1,9 +1,8 @@
-/* screen07_draw 0x16e798: UNCHECKED (match_check.py: NO MATCH, 55 words differ, ours 193 words, original 195;
- * without the volatile local the three axis stores are scheduled with the other work and the reloads are folded,
- * so the arrow block's words move (the original has two words more); 2026-11-20: was a forced match, its volatile
- * local dropped by the owner's rule of 2026-11-19). The forced match's notes: the arrow axis is stored through a
- * volatile local but reloaded through plain float views, which puts the 0.011f constant build after the three axis
- * loads without moving the text_layout float moves out of their call delay slots.
+/* screen07_draw 0x16e798: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the arrow axis's y
+ * store goes through a pointer, z is read before x, and the unused up_axis words are stored as integer zeros).
+ * The arrow axis's y store goes through a pointer so all three stores and their lwc1 reloads stay in the original's
+ * order; reading z before x gives those reloads the original's f2/f0/f1 registers (verified from the words). The
+ * unused up_axis.y and up_axis.z words are written as integer zeros, as the original stores them.
  * Draws the control-scheme screen (screen 7): the controller diagram (model 370) at 1.2 scale, the load bar (333,
  * at -0.05, -0.22), the label model (412) twice (0.7 scale at 0.174, 0.13; then 1.2 by 0.7 at -0.11), the title text (string 0x69ec), the help
  * strip (0x79f9, at 135, 405) and the scheme's name (string_lookup in the table at 0x3bda38, by the scheme in menu_block[5]); then,
@@ -58,18 +57,20 @@ void screen07_draw(void)
     text_set_colour(colour.c);
     text_layout(string_lookup(controls_scheme_names, menu_block.brightness.level), 0, 0, 1, 0, one);
     matrix_identity(&place);
-    right_axis.x = 0.0f;
-    right_axis.y = -1.0f;
-    right_axis.z = 0.0f;
+    { RwV3d *p = &right_axis;
+      right_axis.x = 0.0f;
+      p->y = -1.0f;
+      right_axis.z = 0.0f;
+    }
     /* the stores below are the original's emission order (the scheduler keeps the order it is given here); the
      * matrix's rows are independent, so any order is the same behaviour */
-    rx = *(float *)&right_axis.x;
-    rz = *(float *)&right_axis.z;
-    ry = *(float *)&right_axis.y;
+    rz = right_axis.z;
+    rx = right_axis.x;
+    ry = right_axis.y;
     up_axis.x = one;
-    up_axis.y = 0.0f;
+    *(int *)&up_axis.y = 0;
     place.right.x = rx;
-    up_axis.z = 0.0f;
+    *(int *)&up_axis.z = 0;
     place.right.z = rz;
     place.up.y = rz;
     place.right.y = ry;
