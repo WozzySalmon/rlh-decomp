@@ -1,4 +1,4 @@
-/* fx_assign_nearest_lights_to_bounds 0x188cb0: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 194
+/* fx_assign_nearest_lights_to_bounds 0x188cb0: UNCHECKED (match_check.py: NO MATCH, 58 words differ, ours 194
  * words, original 194; without the clobber and pins the prologue's saves, the box's float components and the clear
  * counter take other places, and the schedule follows them; 2026-11-20: was a forced match, its nine register pins
  * and eleven empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the clear loop's
@@ -9,7 +9,9 @@
  * that are on, light models (word 7 bit 0) and do not skip the room ambient (the skip list's word 37 not 0x30), then
  * clears each slot's four RenderWare lights and sets the slot up from the light it kept. The scoring, the skip tests
  * and the slot walk are verified from the words; the union of the search's vector with the clearing colour is the
- * original's (both live at sp+0xa0). */
+ * original's (both live at sp+0xa0).
+ * 2026-11-21: 60 -> 58 from the callees' real return types (gs_reg_set, DIntr/EIntr, RpLightSetColor, RwMatrixInvert).
+ */
 #include "light.h"
 #include "actor_kind.h"
 #include "attach.h"

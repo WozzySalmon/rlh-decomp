@@ -1,11 +1,13 @@
-/* atomic_apply_world_lights 0x1521a0: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 54 words,
+/* atomic_apply_world_lights 0x1521a0: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 54 words,
  * original 54; the light flags and the 3 swap v0 and v1, and two floats sit one register off; 2026-11-20: was a
  * forced match, its three register pins dropped by the owner's rule of 2026-11-19). The forced match's notes:
  * pinning the flags mask to $3 gives the original's lw v1/li v0,3/andi v1,v1,3/bne v1,v0, summing in $f1 with the
  * scale and 1/scale in $f12 gives the rest, keeping the sqrt.s volatile holds the 0.0 test below it in $f0, and a
  * do/while (0) around the compute arm 8-aligns the apply label (the original's nop before it).
  * Unless lighting is turned off, finds the atomic's world scale (the length of
- * its inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere. */
+ * its inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere.
+ * 2026-11-21: 17 -> 13 from the callees' real return types (gs_reg_set, DIntr/EIntr, RpLightSetColor, RwMatrixInvert).
+ */
 #include "model_instance.h"
 #include "light.h"
 #include "renderware.h"

@@ -1,4 +1,4 @@
-/* screen_quad_draw_textured 0x1d1208: UNCHECKED (match_check.py: NO MATCH, 85 words differ, ours 216 words,
+/* screen_quad_draw_textured 0x1d1208: UNCHECKED (match_check.py: NO MATCH, 83 words differ, ours 216 words,
  * original 216; without the three pins the quad's y, shade and flat flags take other registers, and the render-
  * state calls' argument set-up moves; 2026-11-20: was a forced match, its four register pins and two empty asms
  * dropped by the owner's rule of 2026-11-19). The forced match's notes: the first call's arguments are pinned to
@@ -9,7 +9,9 @@
  * four floats per vertex, white when none is given (0x410668). Sets the 2D render states (14, the
  * vertex alpha, off first and on again only when fog is enabled at the end; the texture state only
  * when a texture is given), brackets the primitive with gs_reg_set(1, 0) and (1, 1) and draws it as
- * primitive 5 (verified from the words; the states' roles inferred). */
+ * primitive 5 (verified from the words; the states' roles inferred).
+ * 2026-11-21: 85 -> 83 from the callees' real return types (gs_reg_set, DIntr/EIntr, RpLightSetColor, RwMatrixInvert).
+ */
 #include "ui_draw.h"
 #include "renderware.h"
 #include "camera_scene.h"

@@ -1,4 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 242 words differ, ours 553 words, original 553; the
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 234 words differ, ours 553 words, original 553; the
  * call's delay-slot pair, the head constants' copy order, the matrix pushes' cursor pair, the mode tag's packed
  * word register, the draw-table arms' table address and the tail cursor/constant order; 2026-11-20: its 34
  * register pins, sixteen empty asms and two volatile casts dropped by the owner's rule of 2026-11-19 (145 words
@@ -15,6 +15,7 @@
  * into a2 comes from v0, as in the original's lbu/andi pair.
  * 2026-11-21: RenderWare-style packet pushes (each branch pushes both its draw tables; a 64-bit mode where
  * the original keeps one).
+ * 2026-11-21: 242 -> 234 from the callees' real return types (gs_reg_set, DIntr/EIntr, RpLightSetColor, RwMatrixInvert).
  */
 #include "renderware.h"
 #include "model_instance.h"
