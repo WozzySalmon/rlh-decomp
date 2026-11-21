@@ -1,6 +1,7 @@
-/* scout_pod_create 0x12b808: NO MATCH (match_check.py, 2026-11-19: 17 words differ, ours 276 words, original 276,
- * all in the last 20 instructions; replays: gate.py swap, see the commit). Makes the pod of a slot from a declared
- * actor. The pod starts at the slot's offset (scout_pod_offset) with the matrix turn(slot rotation) *
+/* scout_pod_create 0x12b808: NO MATCH (match_check.py, 2026-11-21: 15 words differ, ours 276 words, original 276;
+ * the flag/command setup after actor_create uses other registers; replays: gate.py swap, see the commit). Makes the
+ * pod of a slot from a declared actor. The pod starts at the slot's offset (scout_pod_offset) with the matrix
+ * turn(slot rotation) *
  * inverse(hand frame of the host animation group); it is hidden and uncollidable (flags2 0x10004, flags 0x80000),
  * scaled 0.01, and told state command 0x12 (message 0x47). Returns the pod, or 0 when the declared actor does not
  * exist. (verified from the disassembly; hand frames as npc_hold_item)
@@ -100,8 +101,8 @@ Creature *scout_pod_create(Actor *host, int decl, int slot)
         hand_frame_inverse(&hostinv, &held_frames[host->anim->group]);
         matrix_multiply(&mat, &turned, &hostinv);
         pod = actor_create(declared->kind, 0, &offset, &mat, ACTOR_DATA(declared), 0, 0);
-        pod->flags |= 0x80000;
         pod->flags2 |= 0x10004;
+        pod->flags |= 0x80000;
         pod->model_scale = 0.01f;
         cmd.command = 0x12;
         actor_send_message(pod, 0, MSG_CHANGE_STATE, (int)&cmd, 0);

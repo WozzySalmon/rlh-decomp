@@ -106,10 +106,7 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     dx = dir->x;
     dy = dir->y;
     dz = dir->z;
-    {
-        float c2048, c360;
-        turn = (cone * (c2048 = 2048.0f)) / (c360 = 360.0f);
-    }
+    turn = cone * 2048.0f / 360.0f;
     angle = (int)turn & TURN_MASK;
     nz = &zero.pos;
     nz->x = a.pos.x;
