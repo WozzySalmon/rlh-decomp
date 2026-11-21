@@ -1,9 +1,5 @@
-/* actor_near_camera 0x18e388: UNCHECKED (match_check.py: NO MATCH, 52 words differ, ours 140 words, original 144;
- * the first vector is read through other registers where the original reaches it through v0, and the floats and
- * stack slots after it move (4 words shorter); 2026-11-20: was a forced match, its register pin dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the VU0 distance copies its operands into one aligned
- * float[8] through a pinned pointer, the camera's near_actors_solid word is read through a local pointer, the
- * first branch's target pointer is its own local, and pos.y = eye.y = 0.0f shares one zero register.
+/* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the VU0 distance
+ * fills two u_long128 blocks through float pointers, leaving $2 out of the asm clobbers).
  * Whether the blended draw pass should take this actor (inferred from
  * actor_draw_pass, whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of
  * kinds and NPC types that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short
@@ -23,17 +19,19 @@
 #include "sound.h"
 #include "weapon.h"
 
-/* The VU0 distance as scriptent_update_common inlines it: one 16-byte-aligned float[8], the operands copied into it
- * through a pinned pointer (so the flattened copies are read back from their slots), the root's bits through v0. */
+/* The VU0 distance as scriptent_update_common inlines it (inferred): two u_long128 blocks, filled through one
+ * float pointer to the first with the second point at p[4]. The asm writes $2 (cfc2) without naming it as
+ * clobbered, as the original's evidently did, so the compiler gives the first block's pointer v0. */
 static __inline__ float near_camera_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
+    u_long128 vb, va;
+    float *p, *q;
     float r;
 
-    pa = v;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    p = (float *)&va;
+    q = (float *)&vb;
+    p[0] = a->x; p[1] = a->y; p[2] = a->z;
+    p[4] = b->x; p[5] = b->y; p[6] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -45,7 +43,7 @@ static __inline__ float near_camera_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(p), "r"(q) : "memory");
     return r;
 }
 
