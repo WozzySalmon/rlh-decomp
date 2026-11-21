@@ -1,19 +1,15 @@
-/* collision_box_walls 0x1a5d60: UNCHECKED (match_check.py: NO MATCH, 46 words differ, ours 222 words, original
- * 222; without the six float pins the row products take other registers (one up from the original's in most
- * places), and the schedule follows them; 2026-11-20: was a forced match, its eight register pins dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the four tied empty asms on the z product and its store
- * were only propping up the schedule: with the product in its own local and no asm, the quad, the corner block and
- * the a1 copy all fall into the original's order, and the pins on hx, hzz, rz, ry and the right-arm az/ay came out
- * with no word changed.
+/* collision_box_walls 0x1a5d60: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the quad's
+ * right.z/at.y scratch is shared and each scaled extent keeps its own temporary).
  * Places the body from its frame, then adds the walls of its box: half lengths
  * box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6
  * makes it a single wall along the other axis; both under makes none; otherwise four segments round the corners
  * (verified).
- * Matching (verified by match_check.py): 222 words, the original's word for word. The registers the original
- * uses come from register pins (each marked below); the local `e`/`p`/point vectors are its stack slots and the
- * quad's statement order is its schedule. The corner y values are this file's `pos.y +- e.y +- p.y` where src/
- * writes 0.0f, as in the earlier files of this batch: collision_add_wall_segment reads only a point's x and z,
- * so the stored y never reaches anything. No store moves across a call. */
+ * The local `e`/`p`/point vectors are the original's stack slots and the quad's statement order is its schedule.
+ * In the quad one scratch local carries right.z and then at.y, and the at.x scratch is the later centre-y local;
+ * that sharing plus a fresh local for each scaled extent gives the original's float registers without a pin.
+ * The corner y values are this file's `pos.y +- e.y +- p.y` where src/ writes 0.0f, as in the earlier files of
+ * this batch: collision_add_wall_segment reads only a point's x and z, so the stored y never reaches anything.
+ * No store moves across a call. */
 #include "collision.h"
 
 #define SIDE_MIN 1e-6   /* a double (verified) */
@@ -35,7 +31,7 @@ void collision_box_walls(Body *b)
     RwV3d *at;
     float y0, y1;
     float hz;
-    float ay;
+    float ay, at_x;
 
     body_place_from_matrix(b);
     if ((double)b->box_half_x < SIDE_MIN) {
@@ -99,22 +95,19 @@ void collision_box_walls(Body *b)
     float ry, rz;
     rx = m->right.x;
     ry = m->right.y;
-    rz = m->right.z;
+    ax = m->right.z;
     hx = b->box_half_x;
-    rx = hx * rx;
-    e.x = rx;
+    { float ex = hx * rx; e.x = ex; }
     { float ey = hx * ry; e.y = ey; }
-    e.z = hx * rz;
+    e.z = hx * ax;
     qat = &m->at;
-    ax = qat->x;
-    ay = qat->y;
+    at_x = qat->x;
+    rz = qat->y;
     az = qat->z;
     hzz = b->box_half_z;
-    ax = hzz * ax;
-    p.x = ax;
-    az = hzz * az;
-    p.z = az;
-    hzz = hzz * ay;
+    { float px = hzz * at_x; p.x = px; }
+    { float pz = hzz * az; p.z = pz; }
+    hzz = hzz * rz;
     p.y = hzz;
     }
     vec_copy(&a, &b->pos);
