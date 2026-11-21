@@ -13,7 +13,7 @@ int lightning_segment_hit(Actor *actor, RwV3d *start, RwV3d *end, Actor **hit, R
     RwV3d b, a, c;
     int surface = 0;
 
-    *hit = actor_segment_query(2.0f, actor, start, end, point, 26);
+    *hit = actor_segment_query(actor, start, end, point, 26, 2.0f);
     if (*hit) {
         a.x = start->x;
         a.y = start->y;

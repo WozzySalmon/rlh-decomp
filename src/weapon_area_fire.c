@@ -78,7 +78,7 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
         }
         if (!collision_line_clear(&target, &pos))
             continue;
-        blocker = actor_segment_query(huge_limit(), 0, POSITION(a), POSITION(t), &point, 56);
+        blocker = actor_segment_query(0, POSITION(a), POSITION(t), &point, 56, huge_limit());
         if (blocker && blocker != t && (blocker->kind == KIND_DOOR || blocker->kind == KIND_WATER || blocker->kind == KIND_INVISIBLE_DOOR))
             continue;
         dist = vu0_distance(&pos, &target);

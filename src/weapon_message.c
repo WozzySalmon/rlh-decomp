@@ -115,7 +115,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
 
                     fwd = *p;
                     actor_send_message(target, self, MSG_AIM_POINT, (int)&start, 0);
-                    hit_actor = actor_segment_query(w->lock_range, sender, &fwd, &start, &end, 0x3a);
+                    hit_actor = actor_segment_query(sender, &fwd, &start, &end, 0x3a, w->lock_range);
                     locked = hit_actor;
                     if (hit_actor) {
                         weapon_lock_on(w, hit_actor, alt, &end, 0);
@@ -150,7 +150,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                         RwV3d *e = &end, *ep = &endp;
                         float radius = huge_radius();
 
-                        hit = (int)actor_segment_query(radius, sender, p, e, ep, 0x3a);
+                        hit = (int)actor_segment_query(sender, p, e, ep, 0x3a, radius);
                     }
                     res = weapon_trace(sender, &start, &end, &hit, &apoint, &point, 0, 0);
                     if (res == 1) {

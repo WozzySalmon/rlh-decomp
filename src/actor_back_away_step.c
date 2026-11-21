@@ -95,7 +95,7 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
         query.x = qx;
         query.y = qy;
         query.z = qz;
-        if (actor_segment_query(2.0f, actor, &query, &away, &away, 108)) {
+        if (actor_segment_query(actor, &query, &away, &away, 108, 2.0f)) {
             ACTOR_STATE(actor) = NPC_STATE_SCRIPT;
             return 0;
         }

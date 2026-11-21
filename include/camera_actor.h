@@ -96,7 +96,7 @@ void camera_reselect(void);                          /* 0x19ec70 */
 int camera_set_focus_actor(Actor *actor);             /* 0x193158: 0 when it already was the focus (verified: its definition); callers holding a CameraActor pass &camera->actor */
 int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *clear);   /* 0x110ee0: how many probes hit */
 Actor *camera_follow_target(void);                  /* 0x193150: the actor the camera follows */
-Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode);   /* 0x1944f8: the nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of its length), or 0; the hit point goes to `out` (verified: its definition) */
+Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode, float limit);   /* 0x1944f8: (its float last since 2026-11-21: weapon_area_fire sets it after the pointers, 627 -> 616 aligned words, every other caller as before) the nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of its length), or 0; the hit point goes to `out` (verified: its definition) */
 int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up);  /* 0x18c0a0 */
 
 /* The unit vector of *v on VU0 (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq),

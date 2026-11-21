@@ -248,7 +248,7 @@ void boss5c_attack(Creature *creature)
         AIM->y = END2->y;
         AIM->z = END2->z;
     } else {
-        found = actor_segment_query(2.0f, self, BOSS, END, START, 26);
+        found = actor_segment_query(self, BOSS, END, START, 26, 2.0f);
         if (found && found != controlled_actor) {
             float nx = -AIM->x;
             float ny = -AIM->y;

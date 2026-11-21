@@ -106,7 +106,7 @@ void camera_free_look(CameraActor *camera, Actor *subject)
     back.y = neg.y + p.y;
     back.z = neg.z + p.z;
     collision_line_test(&p, &back, &back, 0);
-    actor_segment_query(1.5f, 0, &p, &back, &back, 108);
+    actor_segment_query(0, &p, &back, &back, 108, 1.5f);
     words->word42 = 0.0f;
     words->blend_used = 0.12f;
     v3_copy(&camera->actor.pos, &back);

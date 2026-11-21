@@ -20,7 +20,7 @@ int beam_trace_hit(Actor *ignore, RwV3d *from, RwV3d *to, Actor **hit_actor, RwV
     int surface = 0;
     int type;
 
-    *hit_actor = actor_segment_query(2.0f, ignore, from, to, hit_point, 26);
+    *hit_actor = actor_segment_query(ignore, from, to, hit_point, 26, 2.0f);
     if (*hit_actor) {
         a.x = from->x;
         a.y = from->y;

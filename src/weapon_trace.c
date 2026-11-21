@@ -32,7 +32,7 @@ int weapon_trace(Actor *shooter, RwV3d *from, RwV3d *to, int *actor_hit, RwV3d *
 
     flag = flag != 0;
     mode = flag2 ? (flag | 0x3a) : (flag | 0x38);
-    *actor_hit = (int)actor_segment_query(9.999999933815813e+36f, shooter, from, to, actor_point, mode);
+    *actor_hit = (int)actor_segment_query(shooter, from, to, actor_point, mode, 9.999999933815813e+36f);
     start = shooter ? actor_target_index(shooter) : -1;
     if (*actor_hit) {
         ray_from.x = from->x; ray_from.y = from->y; ray_from.z = from->z;

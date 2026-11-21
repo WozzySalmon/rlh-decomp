@@ -86,7 +86,7 @@ void creature_cover_shoot(Creature *creature)
             AttackRecord *rec;
 
             creature->boss_phase = 3;
-            blocker = actor_segment_query(1.0f, self, &me.v, &tgt.v, &hit.v, 8);
+            blocker = actor_segment_query(self, &me.v, &tgt.v, &hit.v, 8, 1.0f);
             if (blocker && blocker->kind == KIND_CREATURE) {
                 actor_start_clip(self, 0x70, 0x12);
                 creature->boss_phase = 4;

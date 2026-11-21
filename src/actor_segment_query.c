@@ -18,7 +18,7 @@
 #include "collision.h"
 #include "water.h"
 
-Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode)
+Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsigned int mode, float limit)
 {
     Actor *result, *actor;
     RwV3d centre, hit;
