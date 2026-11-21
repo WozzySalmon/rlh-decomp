@@ -7,6 +7,9 @@
 #include "chase.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f7b8, int player_fine_move_enabled);
+
 /* The guarded normalisation the compiler inlined: a vector with every part under 1e-6 is left alone (verified). */
 static void normalize_guarded(float *x, float *y, float *z)
 {
