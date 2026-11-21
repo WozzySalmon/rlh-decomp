@@ -598,3 +598,5 @@ pass2	batch	name	file	words_differ	bytes
 245	-	platform_start_segment	src/platform_start_segment.c	264	1196
 246	-	actor_draw_pass	src/actor_draw_pass.c	277	1264
 246	-	platform_update	src/platform_update.c	277	2084
+247	-	creature_chase_check	src/creature_chase_check.c	278	1440
+247	-	ammo_message	src/ammo_message.c	280	2328
