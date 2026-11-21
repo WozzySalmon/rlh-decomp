@@ -1,7 +1,7 @@
-/* actor_look_at_actor 0x19a518: UNCHECKED (match_check.py: NO MATCH, 119 words differ, ours 154 words, original
- * 158; the axis x is kept in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the block's
- * address is folded where the original fills it through v0; 2026-11-20: was a forced match, its two register pins
- * and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the direction is
+/* actor_look_at_actor 0x19a518: UNCHECKED (match_check.py: NO MATCH, 93 words differ, ours 155 words, original
+ * 158; the axis copies come back from registers where the original reads the stack, and the direction operands
+ * take other float registers).
+ * The forced match's notes: the direction is
  * normalised in place through a helper that fills its aligned block through a pointer register, the forward axis
  * is copied by a macro that reads the axis x inside each arm of the attach test and reads the copy back from the
  * stack, from.x is pinned to f2 and the axis x to f1, and the turn-clip word is read inside the test rather than
@@ -15,33 +15,9 @@
 #include "attach.h"
 #include "camera_actor.h"
 
-/* dir = its own unit vector on VU0, as camera_vu0_normalize does, but filling the 16-byte block through
- * a pointer register and leaving the block's fourth word unwritten (verified: the original does both). */
-static __inline__ void normalize_dir(RwV3d *dir)
-{
-    float t[4] __attribute__((aligned(16)));
-    float *pa;
-
-    pa = t;
-    t[0] = dir->x;
-    pa[1] = dir->y;
-    pa[2] = dir->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(pa) : "memory");
-    dir->x = t[0];
-    dir->y = pa[1];
-    dir->z = pa[2];
-}
-
+/* The direction's own unit vector on VU0, filled through a float pointer to an aligned block that shares its
+ * stack slot with the first forward-axis copy (the original's block is at the same address as that copy).
+ * The fourth word of the block is left unwritten (verified from the disassembly). */
 /* The actor's forward axis (the attach matrix's row at +0x20 of the path point, else the actor's forward
  * axis at +0x80) copied to a vector of its own and one component of it read back. The x is read inside
  * each arm of the choice, as the original's loads show (verified: one lwc1 per arm). */
@@ -67,6 +43,8 @@ static __inline__ void normalize_dir(RwV3d *dir)
 int actor_look_at_actor(Actor *actor, Actor *target, float degrees)
 {
     RwV3d from, to, dir;
+    /* The aligned VU0 block and the first forward-axis copy share one stack slot, as in the original. */
+    union { u_long128 b; RwV3d v; } blk;
     float cos_tolerance, dot;
     float fx;
 
@@ -77,8 +55,41 @@ int actor_look_at_actor(Actor *actor, Actor *target, float degrees)
     dir.x = to.x - fx;
     dir.y = 0.0f;
     dir.z = to.z - from.z;
-    normalize_dir(&dir);
-    dot = dir.x * FORWARD_EXPR(x);
+    {
+        float *np = (float *)&blk;
+        np[0] = dir.x;
+        np[1] = dir.y;
+        np[2] = dir.z;
+        __asm__ __volatile__(
+            "lqc2 $vf5, 0(%0)\n\t"
+            "vmul.xyz $vf4, $vf5, $vf5\n\t"
+            "vaddy.x $vf4, $vf4, $vf4\n\t"
+            "vaddz.x $vf4, $vf4, $vf4\n\t"
+            "vrsqrt Q, $vf0w, $vf4x\n\t"
+            "vwaitq\n\t"
+            "vmulq.xyz $vf5, $vf5, Q\n\t"
+            "vnop\n\t"
+            "sqc2 $vf5, 0(%0)"
+            : : "r"(np) : "memory");
+        dir.x = np[0];
+        dir.y = np[1];
+        dir.z = np[2];
+    }
+    {
+        RwV3d *p;
+        float x;
+        if (actor->attach) {
+            p = (RwV3d *)((char *)path_point_position(actor->attach) + 32);
+            x = p->x;
+        } else {
+            p = &actor->forward;
+            x = p->x;
+        }
+        blk.v.x = x;
+        blk.v.y = p->y;
+        blk.v.z = p->z;
+        dot = dir.x * blk.v.x;
+    }
     dot += dir.y * FORWARD_EXPR(y);
     dot += dir.z * FORWARD_EXPR(z);
     if ((double)dot > 0.999) {
