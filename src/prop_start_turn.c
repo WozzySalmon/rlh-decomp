@@ -1,28 +1,27 @@
-/* prop_start_turn 0x12d2b8: UNCHECKED (match_check.py: NO MATCH, 66 words differ, ours 148 words, original 148;
- * the facing read keeps x in another float register where the original has $f1 (the pattern of
- * actor_aim_at_target), the block is filled through a0 where the original uses v0, and GCC forwards dir.x and
- * dir.z where the original reloads them; 2026-11-20: was a forced match, its two register pins and empty asm
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the dir copy is reloaded (asm +m on
- * dir.x/dir.z), a local VU0 normalize fills its block through a pointer pinned to v0, x is pinned to f1, the x
- * load sits in each arm, and fabsf is used.
+/* prop_start_turn 0x12d2b8: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 148 words, original 148;
+ * the facing read keeps x and z in $f0 where the original has $f1, the vector base is in a0 where the original has
+ * v0, and the block pointer is built four instructions earlier).
  * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in
  * degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or
  * more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target
  * (turn_target), the signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle),
- * and sets turning. */
+ * and sets turning. The flat direction is normalised on VU0 through a 16-byte local; its x and z components share
+ * one float local, so both are reloaded from the direction vector after the copy. */
 #include "gameplay.h"
 #include "attach.h"
 #include "camera_actor.h"
 #include "system.h"
 
-/* The unit vector of *v on VU0, as camera_vu0_normalize does, but filling the 16-byte block through a pointer pinned to v0 and leaving its fourth word unwritten (as the original does). */
+/* The unit vector of *v on VU0, as camera_vu0_normalize does. The 16-byte local filled through a float pointer
+ * gives the block pointer v0, as in npc_distance_at_least; the fourth word is left unwritten, as the original
+ * does. */
 static __inline__ void prop_vu0_normalize(RwV3d *v)
 {
-    float t[4] __attribute__((aligned(16)));
+    u_long128 t;
     float *pa;
 
-    pa = t;
-    t[0] = v->x;
+    pa = (float *)&t;
+    pa[0] = v->x;
     pa[1] = v->y;
     pa[2] = v->z;
     __asm__ __volatile__(
@@ -36,7 +35,7 @@ static __inline__ void prop_vu0_normalize(RwV3d *v)
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)\n\t"
         : : "r"(pa) : "memory");
-    v->x = t[0]; v->y = pa[1]; v->z = pa[2];
+    v->x = pa[0]; v->y = pa[1]; v->z = pa[2];
 }
 
 void prop_start_turn(Actor *actor, float target, float rate)
@@ -56,7 +55,8 @@ void prop_start_turn(Actor *actor, float target, float rate)
     }
     dir.x = fx;
     dir.y = f->y;
-    dir.z = f->z;
+    fx = f->z;
+    dir.z = fx;
     dir.y = 0.0f;
     prop_vu0_normalize(&dir);
     angle = (float)atan2((double)dir.x, (double)dir.z) * 57.295776f; /* constant is the original's 0x42652ee0 (verified) */
