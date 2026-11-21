@@ -530,3 +530,5 @@ pass2	batch	name	file	words_differ	bytes
 211	-	actor_find_target	src/actor_find_target.c	72	1508
 212	-	npc_hold_item	src/npc_hold_item.c	72	788
 212	-	actor_matrix_look_along	src/actor_matrix_look_along.c	75	452
+213	-	actor_face_direction	src/actor_face_direction.c	76	448
+213	-	automap_room_at_player	src/automap_room_at_player.c	76	756
