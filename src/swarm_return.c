@@ -1,9 +1,7 @@
-/* swarm_return 0x1448a0: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 184 words, original 188;
- * without them the registers and the order of the loads and stores differ from +0x64 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its five register pins and two
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the turn products and the VU0
- * normalise share one inline scratch slot, the component sums stay in the direction components registers, and the
- * z product is stored after the aligned copys x store.
+/* swarm_return 0x1448a0: UNCHECKED (match_check.py: NO MATCH, 87 words differ, ours 184 words, original 188; the
+ * length helper reaches its scratch through a plain pointer with $2 off the asm clobbers, which gives the hive
+ * pointer and the scratch v1 and v0; the turn block still takes other float registers and the store order differs
+ * from +0xf8).
  * State 3 of a swarm member: flies back to its hive (verified from the disassembly; roles inferred). The target is the hive's position lifted by the member's scale (data +0x19c). When the member is within +0x1a0 of it the step returns 1. Otherwise it turns toward the target: the new facing is the unit vector of (10 x its own forward axis + the unit vector to the target), it moves along its old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
@@ -12,7 +10,8 @@
 #include "boss.h"
 
 /* The VU0 length of *v through a 16-byte aligned scratch vector given by the caller (the original shares that slot with
- * the forward-axis copy); the scratch is reached through v0, which also takes the root's bits back (verified: the original does). */
+ * the forward-axis copy). The asm leaves $2 off its clobber list: cfc2 writes v0 and the scratch pointer takes v0
+ * before it (observed in the generated code). */
 #define VEC3_LENGTH(v, slot, r)                         \
     {                                                   \
         RwV3d *t = &(slot);          \
@@ -28,12 +27,11 @@
             "vwaitq\n\t"                                \
             "cfc2 $2, $vi22\n\t"                        \
             "mtc1 $2, %0"                               \
-            : "=f"(r) : "r"(t) : "$2", "memory");       \
+            : "=f"(r) : "r"(t) : "memory");       \
     }
 
-/* The turn products and the VU0 normalise are one inline body: the original's products and the normalise's
- * aligned copy share one 16-byte slot. The component sums are shaped by the float pins so each stays in the
- * direction component's register, and pz is split from the z store so that store lands after the copy's x store. */
+/* The turn products and the VU0 normalise are one inline body: the products and the normalise's aligned copy
+ * share one 16-byte slot. The z product is a local of its own, separate from the z sum. */
 static __inline__ void turn_and_normalize(RwV3d *vec, RwV3d *ax, RwV3d *dr)
 {
     RwV3d prod __attribute__((aligned(16)));
@@ -41,7 +39,7 @@ static __inline__ void turn_and_normalize(RwV3d *vec, RwV3d *ax, RwV3d *dr)
     float sx;
     float sy;
     float sz;
-    float pz;   /* the z product's value, stored after the aligned copy's x */
+    float pz;   /* the z product, kept apart from the z sum */
 
     t = &prod;
     prod.x = ax->x * 10.0f;
