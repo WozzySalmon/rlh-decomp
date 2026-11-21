@@ -1,8 +1,8 @@
-/* platform_start_segment 0x1cdb80: UNCHECKED (match_check.py: NO MATCH, 264 words differ, ours 295 words, original
- * 299; the first vector is reached through other registers where the original uses v0, and the floats and stack
- * slots after it move (the pattern of npc_distance_at_least); the facing x leaves $f1 (the pattern of
- * actor_aim_at_target); 2026-11-20: was a forced match, its six register pins and three empty asms dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the original's stack slots, VU0 length and forward-copy
+/* platform_start_segment 0x1cdb80: UNCHECKED (match_check.py: NO MATCH, 124 words differ, ours 295 words, original
+ * 299; the VU0 block is a u_long128 local filled through a float pointer with $2 left out of the asm clobbers; the
+ * first block matches, but the frame is 16 bytes longer and the facing/atan2 call setup, rate arms and final query
+ * setup still differ).
+ * The forced match's notes: the original's stack slots, VU0 length and forward-copy
  * shapes, pinned float conversions and rate arms, and assigning d after the target guard reproduced all 299 words.
  * Sets the platform off toward its target stop (nothing when `target` is 0). A
  * lift (no turntable): remaining = the angle between the platform's forward axis and the stop's facing in table
@@ -18,13 +18,16 @@
 
 OWN(0x410608, float platform_rider_lift);
 
+/* The VU0 length block is a u_long128 local (maths.h) reached through a float pointer, as in
+ * npc_distance_at_least: the block's pointer then stays in a register and lands in v0. The asm writes $2
+ * (cfc2) without naming it as clobbered, as the original's evidently did; the pointer is dead after the asm. */
 static __inline__ float segment_vec_length(RwV3d *v)
 {
-    float t[4] __attribute__((aligned(16)));
+    u_long128 t;
     float r;
     float *pa;
 
-    pa = t;
+    pa = (float *)&t;
     pa[0] = v->x;
     pa[1] = v->y;
     pa[2] = v->z;
@@ -38,7 +41,7 @@ static __inline__ float segment_vec_length(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "$2");
+        : "=f"(r) : "r"(pa) : "memory");
     return r;
 }
 
