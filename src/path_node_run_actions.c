@@ -1,10 +1,5 @@
-/* path_node_run_actions 0x1c7598: UNCHECKED (match_check.py: NO MATCH, 53 words differ, ours 59 words, original
- * 60; the node is passed in t0 where the original copies it to a0 first (one word shorter), so the rest of the
- * function shifts by a word; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the carry-on returns share one return block at the tail, so the store
- * that clears the route node fills the delay slot of the branch next to it, the arm repeats the target test as the
- * original's second beq a2,zero does, and the a0 node copy needs the pin since GCC otherwise reuses t0 and spends
- * one word fewer.
+/* path_node_run_actions 0x1c7598: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the arm
+ * re-reads the route node for its second target test).
  * Steps an actor along its route toward `target` (0 for none). Arriving at the target clears the route node.
  * Otherwise it finds a route to the target (flag 0x40000000 when there is none, 0x80000000 when there is one), or
  * takes the next node and runs that node's actions (mode 8). Returns 1 when the actor may carry on, 0 when it was
@@ -12,8 +7,7 @@
  * The `if (!next) goto carry_on` is the one goto left, and it is needed for the match: written as `return 1`, GCC
  * gives each of the three carry-on returns a `li v0,1` of its own and the function comes out a word short.
  * `target` is tested again inside its own arm (the original's second `beq a2,zero` at +0x40, verified in the
- * words). The node copy in a0 for that second test (the original's `daddu a0,t0,zero` at +0x20) needs the pin;
- * without it GCC compares t0 and the function is one word short.
+ * words). The route node is read again for that test, giving the pointer in a0 that the original copies at +0x20.
  */
 #include "script.h"
 #include "path.h"
@@ -23,14 +17,14 @@ int path_node_run_actions(Actor *actor, PathNode *target)
     PathNode *node;
 
     if (target) {
-        PathNode *copy;   /* the node again, in a0: the original's `daddu a0,t0,zero` (+0x20) */
+        PathNode *copy;   /* re-read for the second test, in a0 as the original's +0x20 copy */
 
         node = ACTOR_ROUTE_NODE(actor);
-        copy = node;
         if (node == target && (ACTOR_ROUTE_FLAGS(actor) & 0x20000000)) {
             ACTOR_ROUTE_NODE(actor) = 0;
             return 1;
         }
+        copy = ACTOR_ROUTE_NODE(actor);   /* the same node as `node`: nothing writes it in between */
         if (target && copy != target) {   /* the target again, as the original's second test does (+0x40) */
             PathNode *found;
 
