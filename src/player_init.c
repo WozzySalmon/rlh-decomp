@@ -1,8 +1,10 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 71 words, original 71; the stat
- * block's loads and stores are scheduled in another order (the anim pointer and the flags load move); 2026-11-20:
- * was a forced match, its three register pins and seven empty asms dropped by the owner's rule of 2026-11-19). The
- * forced match's notes: record-typed first-block reads and the void ** zero store fixed the two gp-relative store
- * addresses; empty memory asms with named stat locals and register pins fixed the stat block's schedule.
+/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 71 words, original 71; the stat
+ * block's flags, stat pointer and anim pointer land in other registers (ours v1/a1/v0, the original's a0/v0/a1),
+ * and two stores sit a word or two off).
+ * Plain C: copying the actor flags through one local and reordering independent stat stores by a build-and-compare
+ * search took 30 to 24 words. The forced match's notes: record-typed first-block reads and the void ** zero store
+ * fixed the two gp-relative store addresses; empty memory asms with named stat locals and register pins fixed the
+ * stat block's schedule.
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
  * differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the pre-update hook to
  * player_build_input and the flags, copies the saved health/sight values into the stat block, resets the timers, then
@@ -48,15 +50,14 @@ void player_init(Player *p)
     p->state = PLAYER_IDLE;
     p->actor.anim->state = UPPER_HOLD;
     actor_set_controlled(&p->actor);
-    p->actor.flags |= 0x800100;
-    p->actor.pre_update = player_build_input;
+    flags = p->actor.flags | 0x800100;
+    p->actor.flags = flags;
     sp = (NpcStats *)p->stats;
     st = PD(unsigned short, 0x18);
     sight = PD(float, 0x20);
-    sp->start_health = st;
     flags = p->actor.flags2;
     f02 = PD(unsigned short, 0x1c);
-    sp->field_20 = sight;
+    sp->start_health = st;
     flags |= 0x40;
     sp->field_02 = f02;
     anim = p->actor.anim;
@@ -66,8 +67,10 @@ void player_init(Player *p)
     one = 1.0f;
     PD(int, 0xc4) = 0;
     player_timer_764 = 0.0f;
+    sp->field_20 = sight;
     clump = anim->clump;
     p->health = hp;
+    p->actor.pre_update = player_build_input;
     PD(float, 0x60) = one;
     breath_on = 0;
     talk_owner = 0;
