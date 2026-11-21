@@ -1,10 +1,8 @@
-/* particle_pipeline_submit 0x152f58: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 76 words, original
- * 76; the stash and matrix stores are reordered by the scheduler and the flag bits take another register, where
- * volatile pointers, a pin and barriers held the original's order (the stash's global is stored after its fields'
- * loads in ours); 2026-11-20: was a forced match, its register pin, four empty asms and two volatile locals and two volatile casts
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: splitting 0x20003 into an early 0x20000
- * and a late |3 around a non-volatile flags read puts lui v1, mtc1 zero, the flags lw and ori in the original's
- * order.
+/* particle_pipeline_submit 0x152f58: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 76 words, original
+ * 76; the matrix's one and zero constants, the flag bits' ori and the flags load are scheduled ahead of the
+ * stores, and the global's and the vertex list's stores sit later than the original's).
+ * It was a forced match before 2026-11-20:
+ * a pin, four empty asms, two volatile locals and two volatile casts held that order.
  * Draws `count` particle entries through the particle pipeline (stash filled,
  * true-TL clipper off while it runs); makes the identity matrix it draws with on first use. */
 #include "effect.h"
@@ -25,23 +23,17 @@ void particle_pipeline_submit(DepthEntry *list, int count)
     if (particle_matrix == 0) {
         RwMatrix *m = RwMatrixCreate();
         RwMatrix *vm = m;
-        int bits;
         int flags;
-        int hi;
         float zero, one;
 
         particle_matrix = m;
         one = 1.0f;
-        hi = 0x20000;
         zero = 0.0f;
-        flags = vm->flags;
-        bits = hi | 3;
-        flags |= bits;
-        vm->right.x = one;
-        vm->pos.x = zero;
+        flags = vm->flags | 0x20003;
         vm->flags = flags;
         vm->at.z = one;
         vm->up.y = one;
+        vm->right.x = one;
         vm->up.x = zero;
         vm->right.z = zero;
         vm->right.y = zero;
@@ -50,6 +42,7 @@ void particle_pipeline_submit(DepthEntry *list, int count)
         vm->up.z = zero;
         vm->pos.z = zero;
         vm->pos.y = zero;
+        vm->pos.x = zero;
     }
     if (list == 0 || count <= 0 || particle_pipeline == 0)
         return;
@@ -62,13 +55,13 @@ void particle_pipeline_submit(DepthEntry *list, int count)
     vs->count = count;
     vs->unknown_0c = 0;
     vs->unknown_34 = 0;
-    clipper = true_tl_clipper;
     particle_submitted = list;
     vs->stride = 8;
     vs->matrix = matrix;
     vs->pipeline = pipeline;
     vs->primitive = 3;
     stash->count_38 = count_low;
+    clipper = true_tl_clipper;
     rwsky_select_true_tl_clipper(0);
     RxPipelineExecute(particle_pipeline, &stash->unknown_0c, 1);
     rwsky_select_true_tl_clipper(clipper);
