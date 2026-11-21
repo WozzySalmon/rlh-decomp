@@ -1,10 +1,9 @@
-/* platform_stop_facing 0x1cdae0: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 37 words, original 40;
- * the copy through here is not stored and read back: GCC writes out and the stack copy straight from the registers
- * it loaded, where the original stores the three components and reloads them, and the first coordinate is in f2
- * where the original has f1; 3 words shorter; 2026-11-20: was a forced match, its three register pins and empty
- * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the first coordinate is loaded inside
- * each arm (x = p->x, pinned to $f1), the copy goes through two locals (here, there) with an asm barrier that
- * makes it reload, and two of the reload's three registers are pinned (compiler nudges: float allocation order).
+/* platform_stop_facing 0x1cdae0: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 40 words, original 40;
+ * reading the copy back through a float view of here makes GCC store its three components and reload them as the
+ * original does; left: the first coordinate is in f3 where the original has f1, the source pointer is in a1 where
+ * the original has v0, and the reload builds its base in v1 instead of using sp directly).
+ * This was a forced match before 2026-11-20: its three register pins and its empty asm were dropped by the
+ * owner's rule. Reading through the float view is plain C and took the gap from 24 words to 21.
  * Out := a stop's facing direction: the third
  * matrix row of its attached actor (path_point_position), else its own
  * forward axis; returns out. The path point lookup's result is not used
@@ -16,6 +15,7 @@
 RwV3d *platform_stop_facing(RwV3d *out, Actor *stop)
 {
     RwV3d *p;
+    float *fp;
     RwV3d there;
     RwV3d here;
     float rx;
@@ -35,9 +35,10 @@ RwV3d *platform_stop_facing(RwV3d *out, Actor *stop)
     here.x = x;
     here.y = p->y;
     here.z = p->z;
-    rx = here.x;
-    ry = here.y;
-    rz = here.z;
+    fp = (float *)&here;
+    rx = fp[0];
+    ry = fp[1];
+    rz = fp[2];
     there.x = rx;
     out->x = rx;
     there.y = ry;
