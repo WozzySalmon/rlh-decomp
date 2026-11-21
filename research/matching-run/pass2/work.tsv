@@ -550,3 +550,5 @@ pass2	batch	name	file	words_differ	bytes
 221	-	bolt_node_render	src/bolt_node_render.c	98	1156
 222	-	creature_fire	src/creature_fire.c	99	996
 222	-	door_update	src/door_update.c	100	648
+223	-	screen02_input	src/screen02_input.c	100	1208
+223	-	boss5e_turn_to_path	src/boss5e_turn_to_path.c	105	536
