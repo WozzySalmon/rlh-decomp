@@ -628,3 +628,6 @@ pass2	batch	name	file	words_differ	bytes
 257	-	player_serialize	src/player_serialize.c	6	848
 257	-	frontend_draw	src/frontend_draw.c	8	264
 257	-	inv_combine_input	src/inv_combine_input.c	8	1248
+258	-	actors_delete_level	src/actors_delete_level.c	9	180
+258	-	stream_channel_alloc	src/stream_channel_alloc.c	9	240
+258	-	letterbox_draw	src/letterbox_draw.c	9	452
