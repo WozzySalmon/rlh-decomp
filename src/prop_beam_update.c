@@ -15,6 +15,9 @@
 #include "player.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f6c0, int prop_beam_ready);
+
 void prop_beam_update(Actor *actor)
 {
     PropData *p = (PropData *)(ACTOR_DATA(actor));
