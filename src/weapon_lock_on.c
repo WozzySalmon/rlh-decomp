@@ -1,8 +1,6 @@
-/* weapon_lock_on 0x146ad8: UNCHECKED (match_check.py: NO MATCH, 305 words differ, ours 324 words, original 330;
- * the weapon and its data pointer swap s0 and s1, the target position's loads come in another order, and the
- * facing values stay in registers where the original reloads them from the stack; 6 words shorter, which shifts
- * the rest; 2026-11-20: was a forced match, its three register pins, nine empty asms and seven volatile casts
- * dropped by the owner's rule of 2026-11-19).
+/* weapon_lock_on 0x146ad8: UNCHECKED (match_check.py: NO MATCH, 302 words differ, ours 327 words, original 330;
+ * the weapon and its data pointer still swap s0 and s1, the forward row's reloads and the point copy's float
+ * registers differ; 3 words shorter).
  * The forced match's notes: 330 words: the point copy keeps x in f1, the attach reloads are
  * read fresh per path (a0), and the damage/hit-kind stores sit in their own arms.
  * A shot hit `hit`. Works out where (the given point, the water's surface for water, else
@@ -18,15 +16,13 @@
 #include "system.h"
 
 /* The VU0 distance as this file inlines it (verified in the words): one aligned float[8] at +0x50,
- * filled through a pointer pinned to v0, the root back through v0. */
-static __inline__ float lock_distance(RwV3d *a, RwV3d *b, float *v)
+ * filled through two float pointers into that block, the root back through $2. */
+static __inline__ float lock_distance(RwV3d *a, RwV3d *b, float *pa, float *pb)
 {
-    float *pa;
     float r;
 
-    pa = v;
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    pb[0] = b->x; pb[1] = b->y; pb[2] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -38,12 +34,12 @@ static __inline__ float lock_distance(RwV3d *a, RwV3d *b, float *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
     return r;
 }
 
-/* Scale a forward row through its stack copy, as the original does: the memory barrier keeps the
- * three products reading the stores back instead of forwarding the forward components. */
+/* Scale a forward row through its stack copy, as the original does: the three products read the
+ * row back from the stack instead of forwarding the forward components. */
 static __inline__ void scale_row(float *dst, float *out, RwV3d *fwd, float fx, float scale)
 {
     float *pa = dst;
@@ -185,14 +181,12 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                     float sx;
                     float sy;
                     float bz;
-                    float bx;
                     float by;
 
                     bz = from->z;
-                    bx = from->x;
                     by = from->y;
                     sz = bz + ((RwV3d *)vu)->z;
-                    sx = bx + ((RwV3d *)vu)->x;
+                    sx = from->x + ((RwV3d *)vu)->x;
                     sy = by + ((RwV3d *)vu)->y;
                     *(float *)&p.z = sz;
                     *(float *)&p.x = sx;
@@ -246,7 +240,12 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
         float rad;
         float range;
 
-        dist = lock_distance(&r, &u.s50, vu);
+        {
+            float *vua = (float *)&vu[0];
+            float *vub = vua + 4;
+
+            dist = lock_distance(&r, &u.s50, vua, vub);
+        }
         rad = hit->body ? ((Body *)hit->body)->radius : 0.0f;
         range = *(float *)&data->lock_range;
         if (range + rad < dist)
