@@ -103,7 +103,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             r->word6c = 0;
             if (effect_container != 0) {
                 effect_data = ACTOR_DATA(effect_container);
-                r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 104), sender_position(sender), 1, 0.0f, 0);
+                r->trail = effect_start(actor, *(int *)(effect_data + 104), sender_position(sender), 1, 0.0f, 0);
             }
             break;
         }
@@ -122,8 +122,8 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             if (cont != 0 && r->w98 == 0) {
                 char *effect_data = ACTOR_DATA(cont);
 
-                *(void **)&r->trail = (void *)((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 84), 0, 1, 0.0f, 2);
-                *(void **)&r->trail2 = (void *)((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 92), 0, 1, 0.0f, 2);
+                *(void **)&r->trail = (void *)effect_start(actor, *(int *)(effect_data + 84), 0, 1, 0.0f, 2);
+                *(void **)&r->trail2 = (void *)effect_start(actor, *(int *)(effect_data + 92), 0, 1, 0.0f, 2);
             }
             break;
         }
@@ -140,14 +140,14 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         }
         case 117:
             if (effect_container != 0)
-                r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, ACTOR_FIELD(effect_container, int, 0x1c8), 0, 1, 1.75f, 2);
+                r->trail = effect_start(actor, ACTOR_FIELD(effect_container, int, 0x1c8), 0, 1, 1.75f, 2);
             break;
         case 123: {
             char *effect_data;
 
             if (effect_container != 0) {
                 effect_data = ACTOR_DATA(effect_container);
-                r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 20), sender_position(sender), 1, 0.0f, 0);
+                r->trail = effect_start(actor, *(int *)(effect_data + 20), sender_position(sender), 1, 0.0f, 0);
             }
             break;
         }
@@ -155,8 +155,8 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             if (effect_container != 0) {
                 char *effect_data = ACTOR_DATA(effect_container);
 
-                r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 36), sender_position(sender), 0, 2.0f, 0);
-                ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(sender, *(int *)(effect_data + 48), sender_position(sender), 1, 0.0f, 0);
+                r->trail = effect_start(actor, *(int *)(effect_data + 36), sender_position(sender), 0, 2.0f, 0);
+                effect_start(sender, *(int *)(effect_data + 48), sender_position(sender), 1, 0.0f, 0);
             }
             break;
         case 121:
@@ -171,7 +171,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
 
                 if (0.0f < r->f2c)
                     scale = 2.0f;
-                r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 56), sender_position(sender), 0, scale, 0);
+                r->trail = effect_start(actor, *(int *)(effect_data + 56), sender_position(sender), 0, scale, 0);
             } else {
                 debug_printf("NO PARTICLE CONTAINER ON LEVEL!!!\n");
             }
@@ -189,7 +189,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
 
                 if (0.0f < r->f2c)
                     scale = 2.0f;
-                r->trail = ((int (*)(Actor *, int, RwV3d *, int, float, int))effect_start)(actor, *(int *)(effect_data + 64), sender_position(sender), 1, scale, 0);
+                r->trail = effect_start(actor, *(int *)(effect_data + 64), sender_position(sender), 1, scale, 0);
             } else {
                 debug_printf("NO PARTICLE CONTAINER ON LEVEL!!!\n");
             }

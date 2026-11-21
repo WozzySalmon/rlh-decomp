@@ -26,7 +26,7 @@
  * starts; the container actor at +0x168 + offset; verified offsets). */
 #define CONTAINER_WORD(off) (*(int *)(ACTOR_DATA(effect_container) + (off)))
 
-#define START_EFFECT(a, e, s, p, f, j) effect_start((a), (e), (s), (p), (f), (j))
+#define START_EFFECT(a, e, s, p, f, j) effect_start((a), (e), (p), (f), (s), (j))
 
 /* The 64 bytes of a matrix, 8-aligned, so its copy is ld/sd pairs. */
 typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;

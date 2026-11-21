@@ -36,7 +36,7 @@ void egg_sack_burst(Actor *actor)
     pos.v.y = pos.v.y + 0.1f;
     hit.damage = sack->burst_damage;
     if (sack->burst_effect != 0) {
-        effect_start(actor, sack->burst_effect, 0.0f, &pos.v, 0, 0);
+        effect_start(actor, sack->burst_effect, &pos.v, 0, 0.0f, 0);
     } else {
         Slot v1, v2, v3, p2;
 

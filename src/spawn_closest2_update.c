@@ -14,7 +14,7 @@ void spawn_closest2_update(Actor *actor)
 
     if (inside) {
         if (z->effect != 0 && z->handle == 0) {
-            z->handle = effect_start(actor, z->effect, 0.0f, 0, 0, 0);
+            z->handle = effect_start(actor, z->effect, 0, 0, 0.0f, 0);
             if (z->handle != 0) {
                 effect_set_scale(z->handle, z->scale);
                 trigger_set(z->flag_set, 1);

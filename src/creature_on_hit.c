@@ -241,7 +241,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                         impact_spray(10.0f, &joint_pos, &dir, 10);
                     }
                 } else if (effect_container != 0) {
-                    effect_start((Actor *)creature, effect_container->blood_effect, 0.3f, 0, 1, joint);
+                    effect_start((Actor *)creature, effect_container->blood_effect, 0, 1, 0.3f, joint);
                 }
                 health_ratio = (float)creature->health / (float)creature->armor->max_health;
                 if (!creature_is_down(creature)) {
@@ -376,7 +376,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
                     creature->state = CREATURE_STATE_DEATH_CLIP;
                     creature->flags = creature->flags | 0x1000000;
                     if (creature->field_1ac != 0)
-                        effect_start((Actor *)creature, creature->field_1ac, 0.0f, &scratch, 0, 0);
+                        effect_start((Actor *)creature, creature->field_1ac, &scratch, 0, 0.0f, 0);
                     return;
                 } else {
                     float near_range = 1.0f, far_range = 5.0f, scale, d;

@@ -157,7 +157,7 @@ int boss58_phase_attack(Creature *creature)
         DIR->z = p->z;
         DIR->y = DIR->y + 1.0f;
         if (effect_block)
-            DATA_OWNER(Creature, block)->charge_effect_handle = effect_start(self, effect_block[7], 0.0f, DIR, 1, 0);
+            DATA_OWNER(Creature, block)->charge_effect_handle = effect_start(self, effect_block[7], DIR, 1, 0.0f, 0);
         DATA_OWNER(Creature, block)->boss_phase = 2;
         boss58_point_y = 0.0f;
         boss58_point_x = rand_float_range(7.0f, 9.0f);

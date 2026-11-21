@@ -371,7 +371,7 @@ void creature_update(Actor *actor)
             return;
         if (c->anim->clip == 0xdf)
             return;
-        effect_start(actor, c->death_effect, 0.0f, position_of(actor), 0, 0);
+        effect_start(actor, c->death_effect, position_of(actor), 0, 0.0f, 0);
         return;
     case CREATURE_STATE_WALK_TO_POINT:
         if (actor_walk_until_distance(actor, &c->move_target, CREATURE_REACH(c)))

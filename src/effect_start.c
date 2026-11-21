@@ -16,7 +16,7 @@
 #include "light.h"
 
 
-int effect_start(Actor *actor, int id, float scale, RwV3d *position, int follow, int joint)
+int effect_start(Actor *actor, int id, RwV3d *position, int follow, float scale, int joint)
 {
     int handle;
     int i, j;

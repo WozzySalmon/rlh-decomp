@@ -143,7 +143,7 @@ void bfg_glow(Actor *actor)
             frame_world_position(frame, &u.effect.pos);
             handle = d->glow_effect;
             if (handle == -1) {
-                d->glow_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &u.effect.pos, 0, 0);
+                d->glow_effect = effect_start(actor, effect_container->bfg_glow_effect, &u.effect.pos, 0, 0.1f, 0);
             } else {
                 RwMatrix *source;
                 RwMatrix *mat;
@@ -169,7 +169,7 @@ void bfg_glow(Actor *actor)
                 handle = d->overcharge_effect;
                 if (handle == -1) {
                     if (effect_container)
-                        d->overcharge_effect = effect_start(actor, effect_container->bfg_glow_effect, 0.1f, &u.effect.pos, 0, 0);
+                        d->overcharge_effect = effect_start(actor, effect_container->bfg_glow_effect, &u.effect.pos, 0, 0.1f, 0);
                 } else {
                     RwMatrix *source;
                     RwMatrix *mat;

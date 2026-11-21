@@ -67,7 +67,7 @@ void light_animate(Actor *actor)
                     if (d->start_effect && effect_container) {
                         cont = ACTOR_DATA(effect_container);
                         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-                        effect_start(actor, *(int *)(cont + 0x2c), 0.0f, pos, 0, 0);   /* the container's light_on_effect (item.h) */
+                        effect_start(actor, *(int *)(cont + 0x2c), pos, 0, 0.0f, 0);   /* the container's light_on_effect (item.h) */
                     }
                 }
             }

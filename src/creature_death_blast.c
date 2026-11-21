@@ -46,7 +46,7 @@ void creature_death_blast(Creature *creature)
     actor_send_message(self, self, MSG_AIM_POINT, (int)VEC(16), 0);
     if (creature->field_1ac) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        effect_start(self, creature->field_1ac, 0.0f, p, 0, 0);
+        effect_start(self, creature->field_1ac, p, 0, 0.0f, 0);
     }
     type = creature->type;
     if (type == 41 || type == 57 || type == 56) {

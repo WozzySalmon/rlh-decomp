@@ -1,4 +1,4 @@
-/* weapon_muzzle_fx 0x1479e0: UNCHECKED (match_check.py: NO MATCH, 152 words differ, ours 222 words, original 224;
+/* weapon_muzzle_fx 0x1479e0: UNCHECKED (match_check.py: NO MATCH, 148 words differ, ours 222 words, original 224;
  * colour and record registers, smoke product order, two merged blocks).
  * What is left: the colour
  * word and record pointer take other registers, the smoke products and stores move, and two shared blocks are
@@ -41,7 +41,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         int sound, handle;
         if (alt) {
             zero = 0.0f;
-            handle = effect_start(actor, *(int *)(d + WEP_OFF(alt_fire_effect)), zero, &muzzle, 1, 0);
+            handle = effect_start(actor, *(int *)(d + WEP_OFF(alt_fire_effect)), &muzzle, 1, zero, 0);
             sound = *(int *)(d + WEP_OFF(alt_fire_sound));
             *(int *)(d + WEP_OFF(effect_handle)) = handle;
             weapon_loop_sound = actor_play_sound(sound, actor, 0, zero, zero, 0);
@@ -50,7 +50,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
             if (!((*(unsigned int *)(d + WEP_OFF(state_flags)) ^ 1) & 1))
                 return;
             zero = 0.0f;
-            handle = effect_start(actor, *(int *)(d + WEP_OFF(fire_effect)), zero, &muzzle, 1, 0);
+            handle = effect_start(actor, *(int *)(d + WEP_OFF(fire_effect)), &muzzle, 1, zero, 0);
             sound = *(int *)(d + WEP_OFF(fire_sound));
             *(unsigned int *)(d + WEP_OFF(state_flags)) |= 1;
             *(int *)(d + WEP_OFF(effect_handle)) = handle;
@@ -171,6 +171,6 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         float tail_zero = 0.0f;
         int effect = alt ? *(int *)(d + WEP_OFF(alt_fire_effect)) : *(int *)(d + WEP_OFF(fire_effect));
         Actor *tail_actor = actor;
-        *(int *)(d + WEP_OFF(effect_handle)) = effect_start(tail_actor, effect, tail_zero, &muzzle, 1, 0);
+        *(int *)(d + WEP_OFF(effect_handle)) = effect_start(tail_actor, effect, &muzzle, 1, tail_zero, 0);
     }
 }

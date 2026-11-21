@@ -58,7 +58,7 @@ int special_item_message(Actor *actor, Actor *sender, int message, int data, voi
         if (type == 0x117 && !(s = (SpecialItemData *)ACTOR_DATA(actor))->on) {
             s->on = 1;
             if (effect_container)
-                s->effect_handle = effect_start(actor, effect_container->effect, 0.0f, 0, 1, 2);
+                s->effect_handle = effect_start(actor, effect_container->effect, 0, 1, 0.0f, 2);
             s->sound_handle = actor_play_sound(s->start_sound, actor, 0, 0.0f, 0.0f, 0);
         }
     } else if (message == 0x90) {

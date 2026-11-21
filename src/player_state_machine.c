@@ -523,7 +523,7 @@ void player_state_machine(Player *p)
         int n;
 
         if (actor_joint_world_matrix(&p->actor, 3000, &m) != 0 && effect_container != 0)
-            effect_start(&p->actor, effect_container->breath_effect, 0.0f, 0, 1, 3000);
+            effect_start(&p->actor, effect_container->breath_effect, 0, 1, 0.0f, 3000);
         n = rand_index(breath_jitter << 1);
         breath_next = breath_next + (n - breath_jitter + breath_interval);
         if ((int)update_counter >= breath_next)

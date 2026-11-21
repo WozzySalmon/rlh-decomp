@@ -125,8 +125,7 @@ void creature_self_destruct(Creature *creature)
     creature_blast_next = (creature_blast_next + 1) % 16;
     if (slot) {
         fade->rate = fade->rate + fade->rate;
-        ((int (*)(Actor *, int, RwV3d *, int, int, float))effect_start)(
-            (Actor *)creature, slot, &F.pos, 0, 0, zero);
+        effect_start((Actor *)creature, slot, &F.pos, 0, zero, 0);
     } else {
         float px;
         float ax;
