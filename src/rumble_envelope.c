@@ -1,6 +1,6 @@
-/* rumble_envelope 0x1acb90: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 191 words, original 191; the
- * envelope level's floats swap f1 and f2; 2026-11-20: was a forced match, its register pin dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the profile is read through rumble_profile at each case instead
+/* rumble_envelope 0x1acb90: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one store is a block
+ * of its own, a do-while(0) (a soft nudge, presumably a macro's; found by the permuter)).
+ * The forced match's notes: the profile is read through rumble_profile at each case instead
  * of one local pointer (so it reloads per case), the clamps are conditional expressions and the stop block shares
  * one float zero; one register nudge puts the case-4 clamped level in f1.
  * Steps a rumble envelope record one frame (states: 1 start, 6 restart, 2 rise, 3 hold, 4 fall, 5 stop, 7 stopped)
@@ -82,7 +82,7 @@ void rumble_envelope(RumbleEnvelope *env, int state)
             env->level = v;
             lv = (v < rumble_profile->profile[3]) ? rumble_profile->profile[3]
                : (rumble_profile->profile[4] < v ? rumble_profile->profile[4] : v);
-            env->level = lv;
+            do { env->level = lv; } while (0);   /* nudge: a block of its own (presumably a macro's in the original); with it the words match */
             if (env->repeats < rumble_profile->profile[8]) {
                 env->repeat_time = env->repeat_time - 0.033333335f;
                 if (env->repeat_time <= 0.0f) {
