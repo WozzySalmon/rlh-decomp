@@ -29,9 +29,10 @@ Python in .venv/) changes the C at random (a temporary for an expression, statem
 compiles each try and keeps the ones whose instructions come closer to the target's. It is for what the helpers'
 runs ended on: register choice and the order of instructions.
 
-Its own score can't be the verdict here: it compares objdump's text, and the target (the original's words) has no
-relocations where ours has a symbol, so every call and every global costs the same few points in every try. That
-moves no try past another, but 0 is never reached. `judge` is the verdict: it builds the best-scoring tries as the
+Its own score can't be the verdict here: it compares objdump's text. The target (the original's words) has no
+relocations of its own; target.o is given base.c's where its instructions line up with ours (target_relocations,
+2026-11-21), so a try that gives the original's words scores 0 and the run stops there (--stop-on-zero; before,
+every call and global cost a few points in every try and 0 was never reached). `judge` is the verdict: it builds the best-scoring tries as the
 match build does and counts the differing words with match_check.py's own compare. A try is the preprocessed file
 with one function, in the permuter's formatting, comments gone: it shows what change makes the code match; the
 change is then made in src/NAME.c by hand (or by a helper), and match_check.py judges that.
@@ -43,6 +44,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -119,8 +121,32 @@ def unchecked(every=False):
     for line in r.stdout.splitlines():
         m = re.match(r"^(src/\S+\.c): (\w+): NO MATCH \((\d+) word", line)
         if m:
-            rows.append((m.group(1), m.group(2), int(m.group(3))))
+            rows += by_function(m.group(1), m.group(2), int(m.group(3)))
     return sorted(rows, key=lambda row: (row[2], row[1]))
+
+
+def by_function(path, name, words):
+    """[(file, function, words differing)] for match_check.py's row of NAME: a file whose AT_FN functions sit in
+    NAME's range gets a row per function that differs, so the permuter is pointed at the one that does
+    (2026-11-21: loading_image_default_init's 2 words are world_segment_hit_cb's)."""
+    if mc.SYMBOLS is None:
+        mc.setup()
+    text = open(path, errors="replace").read()
+    if not any(re.search(rf"\b{n}\s*\(", text) for n in code_names().values()):
+        return [(path, name, words)]
+    with tempfile.TemporaryDirectory() as tmp:
+        obj = os.path.join(tmp, "f.o")
+        b = subprocess.run(["scripts/build.sh", path, obj], env=dict(os.environ, MATCH_BUILD="1"), capture_output=True)
+        if b.returncode:
+            return [(path, name, words)]
+        known = set(mc.SYMBOLS.function) | set(code_names().values())
+        rows = []
+        for _, _, n in mc.Obj(obj).functions:
+            if n in known:
+                w = words_off(obj, n)
+                if w:
+                    rows.append((path, n, w))
+    return rows or [(path, name, words)]
 
 
 def file_of(name):
@@ -134,14 +160,35 @@ def file_of(name):
     return hits[0]
 
 
+def code_names():
+    """{address: name} of the functions a header places with AT_FN (in another function's export range)."""
+    lo, hi = mc.sc.CODE
+    return {a: n for n, a in mc.SYMBOLS.ours.items() if lo <= a < hi and n not in mc.SYMBOLS.data}
+
+
 def original(name):
-    """(address, the original's words) of NAME, the range match_check.py compares."""
+    """(address, the original's words) of NAME: the range match_check.py compares, its jump-table cases included
+    (match_check.range_end), up to the first AT_FN function inside it; for an AT_FN function (2026-11-21: a
+    callback in another's range, like world_segment_hit_cb in loading_image_default_init's), its address up to
+    the next function."""
     if mc.SYMBOLS is None:
         mc.setup()
-    if name not in mc.SYMBOLS.function:
-        sys.exit(f"permute.py: {name}: not a function of the export")
-    addr = mc.SYMBOLS.function[name]
-    count = mc.COUNTS.get(addr) or (mc.SYMBOLS.end(addr) - addr) // 4
+    at_fn = code_names()
+    if name in mc.SYMBOLS.function:
+        addr = mc.SYMBOLS.function[name]
+        end = mc.range_end(addr, name)
+        count = mc.COUNTS.get(addr) or (end - addr) // 4
+        if end != mc.SYMBOLS.end(addr):            # its jump-table cases follow its own return
+            count = (end - addr) // 4
+    elif name in at_fn.values():
+        addr = mc.SYMBOLS.ours[name]
+        end = mc.SYMBOLS.end(addr)
+        count = (end - addr) // 4
+    else:
+        sys.exit(f"permute.py: {name}: not a function of the export, nor one a header places with AT_FN")
+    inner = [a for a in at_fn if addr < a < addr + 4 * count]
+    if inner:
+        count = (min(inner) - addr) // 4
     return addr, mc.ORIG.words(addr, count)
 
 
@@ -219,30 +266,85 @@ def setup(name, start=None, src=None):
     with open(base, "w") as f:
         f.write(start if start is not None else text)
     addr, target = original(name)
-    with open(os.path.join(d, "target.s"), "w") as f:
-        f.write(f"# {name} {addr:#x}: the original's words\n.text\n.globl {name}\n.type {name}, @function\n{name}:\n")
-        f.writelines(f".word {w:#010x}\n" for w in target)
-        f.write(f".size {name}, . - {name}\n")
-    subprocess.run(["mips-linux-gnu-as", "-EL", "-o", os.path.join(d, "target.o"), os.path.join(d, "target.s")], check=True)
     cc1 = one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1"))
     write_script(os.path.join(d, "compile-sn.sh"), COMPILE.format(
         cc1=cc1, prefix=WINE["WINEPREFIX"], scratch=scratch_dir(name),
         sn=os.path.join(TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe")))
     write_script(os.path.join(d, "compile-fast.sh"), COMPILE_FAST.format(
         cc1=cc1, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"), gas=os.path.join(TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")))
+    # the -01 release's `as` leaves out the nop after an mtc1 to a partner register, as ps2eeas does, but differs
+    # from it elsewhere: each is tried, and the search uses the first that gives ps2eeas's words for base.c
+    # (2026-11-21, the 122 functions within 20 words: 91 agree with the first, 6 more with the second)
+    write_script(os.path.join(d, "compile-fast01.sh"), COMPILE_FAST.format(
+        cc1=cc1, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"),
+        gas=os.path.join(TOOLS, "ee-gcc2.9-991111-01", "ee", "bin", "as")))
     subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)
-    sn = function_words(build(d, base, "compile-sn.sh"), name)
-    fast = function_words(build(d, base, "compile-fast.sh"), name)
-    kind = "fast" if sn is not None and sn == fast else "sn"
+    sn_obj = build(d, base, "compile-sn.sh")
+    write_target(d, name, addr, target, target_relocations(sn_obj, name, target) if sn_obj else {})
+    sn = function_words(sn_obj, name)
+    kind = "sn"
+    for fast in ("fast", "fast01"):
+        if sn is not None and function_words(build(d, base, f"compile-{fast}.sh"), name) == sn:
+            kind = fast
+            break
     shutil.copy(os.path.join(d, f"compile-{kind}.sh"), os.path.join(d, "compile.sh"))
     with open(os.path.join(d, "assembler"), "w") as f:
         f.write(kind + "\n")
-    print(f"{name}: the search assembles with " + ("GNU as (fast)" if kind == "fast" else
+    print(f"{name}: the search assembles with " + (f"GNU as ({kind})" if kind != "sn" else
           "ps2eeas (GNU as gives other words for base.c)"), flush=True)
     with open(os.path.join(d, "settings.toml"), "w") as f:
         f.write(f'func_name = "{name}"\ncompiler_type = "gcc"\n'
                 'objdump_command = "mips-linux-gnu-objdump -drz -m mips:5900"\n')
     return d
+
+
+def target_relocations(obj_path, name, target):
+    """{index in TARGET: (relocation type, symbol, our word)}: base.c's relocations, at the original's instructions
+    that line up with ours (scripts/adiff.py's alignment) and are the same instruction but for the relocated
+    field. The target.o they go into shows each such instruction as the permuter shows ours, `jal NAME`,
+    `%lo(NAME+N)`, so a try that gives the original's words scores 0 and --stop-on-zero ends the run there
+    (2026-11-21: with bare words in target.o every call and global cost a few points in every try, and no run
+    could stop early). The symbols are base.c's: `judge`, the verdict, never reads target.o."""
+    import adiff
+    obj = mc.Obj(obj_path)
+    hit = [(v, z) for v, z, n in obj.functions if n == name]
+    if not hit:
+        return {}
+    v, z = hit[0]
+    ours = obj.text_words(v, z)
+    rel = {(o - v) // 4: (k, sym) for o, k, sym in obj.relocs.get(".text", ()) if v <= o < v + z}
+    od, td = adiff.cmp.dis_all(ours), adiff.cmp.dis_all(target)
+    sm = adiff.difflib.SequenceMatcher(None, [adiff.shape(x) for x in od], [adiff.shape(x) for x in td],
+                                       autojunk=False)
+    out = {}
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag != "equal":
+            continue
+        for k in range(i2 - i1):
+            i, j = i1 + k, j1 + k
+            if i in rel:
+                m = mc.MASK.get(rel[i][0], 0xFFFFFFFF)
+                if (ours[i] & m) == (target[j] & m):
+                    out[j] = (rel[i][0], rel[i][1], ours[i])
+    return out
+
+
+def write_target(d, name, addr, target, relocs):
+    """target.s and target.o: the original's words, each one in RELOCS (target_relocations) with our relocated
+    field and the relocation."""
+    with open(os.path.join(d, "target.s"), "w") as f:
+        f.write(f"# {name} {addr:#x}: the original's words; base.c's relocations where its instructions line up\n"
+                f".set noreorder\n.text\n.globl {name}\n.type {name}, @function\n{name}:\n")
+        for j, w in enumerate(target):
+            if j in relocs:
+                kind, sym, ours = relocs[j]
+                m = mc.MASK.get(kind, 0xFFFFFFFF)
+                f.write(f".reloc ., {kind}, {sym}\n")
+                w = (w & m) | (ours & ~m & 0xFFFFFFFF)
+            f.write(f".word {w:#010x}\n")
+        f.write(f".size {name}, . - {name}\n")
+    subprocess.run(["mips-linux-gnu-as", "-EL", "-o", os.path.join(d, "target.o"), os.path.join(d, "target.s")],
+                   check=True, capture_output=True)
 
 
 def scratch_dir(name):
@@ -339,7 +441,7 @@ def run(name, seconds, threads, earlier=None, src=None):
     global RUNNING
     with open(log, "w") as f:
         p = RUNNING = subprocess.Popen([PYTHON, os.path.join(PERMUTER, "permuter.py"), "-j", str(threads), "--better-only",
-                              "--best-only", d], stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=d)
+                              "--best-only", "--stop-on-zero", d], stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=d)
         try:
             p.wait(timeout=seconds)
         except subprocess.TimeoutExpired:

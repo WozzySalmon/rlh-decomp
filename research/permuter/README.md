@@ -23,7 +23,11 @@ what it found.
 - `base.c`: `src/NAME.c` through the release's own `cpp`, the match build's way (`-DMATCH_BUILD`: globals in the
   game's form), with every other function of the file cut down to its declaration (the permuter's
   `strip_other_fns.py`).
-- `target.o`: the original's words for the function, as an object (`.word`s; it has no relocations).
+- `target.o`: the original's words for the function, as an object (`.word`s), with `base.c`'s relocations at the
+  instructions that line up with ours (2026-11-21, `target_relocations`), so the permuter's score can reach 0. The
+  range is `match_check.py`'s: a function's jump-table cases included, up to the first `AT_FN` function inside it;
+  an `AT_FN` function (a callback in another's export range) can be set up by its own name, and `list`/`batch`
+  name it when the words that differ are its.
 - `compile-sn.sh`: the match build of an already preprocessed file: `cc1 -O2 -G8`, then the game's assembler,
   `ps2eeas`, under Wine. `permute.py` keeps a Wine server running (`wineserver -p`), which makes an assemble
   0.08 s instead of 0.8 s. Every verdict (`judge`) is this script's.
@@ -31,8 +35,12 @@ what it found.
   `ee-gcc2.9-991111`, 2 ms instead of 85. `sn_like.pl` rewrites the compiler's output into the forms `ps2eeas`
   gives: another file's small global not gp-relative (the compiler writes the `.extern` lines after the code, and
   `ps2eeas` is one-pass), except in a branch's delay slot, and `li.s` as `lui`/`ori`/`mtc1`.
-- `compile.sh`, the permuter's: a copy of `compile-fast.sh` when it gives `compile-sn.sh`'s words for `base.c`
-  (relocated fields masked), else of `compile-sn.sh`; the file `assembler` says which (`fast`, `sn`), and so does
+- `compile-fast01.sh` (2026-11-21): the same with the GNU assembler of `ee-gcc2.9-991111-01`, which leaves out the
+  nop after an `mtc1` to a partner register as `ps2eeas` does, but differs from it elsewhere. Of the 122 functions
+  within 20 words of a match: 91 agree with `compile-fast.sh`, 6 more with this one, 25 with neither.
+- `compile.sh`, the permuter's: a copy of the first of `compile-fast.sh`, `compile-fast01.sh` that gives
+  `compile-sn.sh`'s words for `base.c` (relocated fields masked), else of `compile-sn.sh`; the file `assembler`
+  says which (`fast`, `fast01`, `sn`), and so does
   the row's `assembler` column. Fast on 153 of the 162 functions within 20 words of a match, 550 of all 804 that
   don't match (2026-11-13); what it doesn't copy is the nop `ps2eeas` leaves out after an `mtc1` to a partner
   register, and `li.d`/`dli`. The permuter makes about 360 tries a second on 20 threads with it, 105 without
@@ -44,9 +52,11 @@ what it found.
 ## The verdict is match_check's, not the permuter's score
 
 The permuter scores a try by comparing objdump's text with the target's: 5 a differing field, 60 a reordered
-instruction, 100 one too many or too few. The target has no relocations, so where ours names a symbol (a call, a
-global) the field always differs: the same few points in every try. That moves no try past another, but the score
-never reaches 0, so the permuter can't say "matched".
+instruction, 100 one too many or too few. Until 2026-11-21 the target had no relocations, so where ours names a
+symbol (a call, a global) the field always differed and the score never reached 0. Now `target.o` carries
+`base.c`'s relocations where the instructions line up: a function that matches scores 0 (`hud_health_draw`: 95
+before), and `run` passes `--stop-on-zero`, so a run that finds the original's words ends there. The symbols in
+`target.o` are `base.c`'s, so a score of 0 is still only the permuter's word.
 
 `permute.py judge NAME` says it: it builds the permuter's best-scoring tries (`output-SCORE-N/source.c`) with
 `compile.sh` and counts the words that differ from the original's with `match_check.py`'s own compare. Checked:
