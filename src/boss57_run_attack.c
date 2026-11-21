@@ -1,10 +1,11 @@
-/* boss57_run_attack 0x1082f0: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 153 words, original 153;
- * the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and
- * the y and z loads move after the direction maths where the original keeps the three loads together; 2026-11-20:
- * was a forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: the length is boss.h's boss_vu0_length_in_place over the hit record's own aligned slot (copy of
- * dir, no separate temporary), the forward's x is loaded in each arm of the attach test (pinned $f1), the forward
- * is copied before a memory barrier, and the gun scale is read off the kind's record base.
+/* boss57_run_attack 0x1082f0: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 153 words, original 153;
+ * the facing read keeps x in $f0 where the original has $f1 and the y/z loads sit after the direction maths where
+ * the original keeps them together).
+ * The forced match's notes: the length is boss.h's
+ * boss_vu0_length_in_place over the hit record's own aligned slot, the forward x is loaded in each arm of the
+ * attach test, and the gun scale is read off the kind's record base.
+ * The forward y store, dir.z, the forward z store, then dir.x and dir.y are written in that order for the
+ * scheduler only; the statements are independent and the function's behaviour is unchanged.
  * Boss 0x57's run attack. Runs clip 42 at the
  * speed of its armour record's word +0x08; on the upper clip's frame 14, if
  * the controlled actor is closer than 3x the boss's scale and in front of
@@ -25,7 +26,6 @@ void boss57_run_attack(Creature *creature)
     RwV3d *tv;
     float *d = (float *)ACTOR_DATA(creature);
     float len, range, dot;
-    float fx;
     int in_reach;
 
     actor_step_run_clip((Actor *)creature, 42, creature->armor->field_08);
@@ -38,16 +38,16 @@ void boss57_run_attack(Creature *creature)
     b.x = p->x; b.y = p->y; b.z = p->z;
     if (creature->attach) {
         p = &path_point_position(creature->attach)->at;
-        fx = p->x;
+        fwd.x = p->x;
     } else {
         p = &((Actor *)creature)->forward;
-        fx = p->x;
+        fwd.x = p->x;
     }
-    fwd.x = fx;
-    fwd.y = p->y; fwd.z = p->z;
+    fwd.y = p->y;
+    dir.z = b.z - a.z;
+    fwd.z = p->z;
     dir.x = b.x - a.x;
     dir.y = b.y - a.y;
-    dir.z = b.z - a.z;
     tv = (RwV3d *)&hit;
     tv->x = dir.x; tv->y = dir.y; tv->z = dir.z;
     len = boss_vu0_length_in_place(tv);
