@@ -1,266 +1,54 @@
-/* player_init_tuning_tables 0x136700: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 606 words,
- * original 606; in each record block two float constants swap registers (ours f3 and f0, the original f0 and f3:
- * the last word's and field_20's), and the first block builds its constants in another order; the run-step stores
- * are now plain constant stores; 2026-11-20: was a forced match, its nine register pins dropped by the owner's
- * rule of 2026-11-19). The forced
- * match's notes: block-local record pointers and the chained 1.0 stores set the blocks, the remaining register
- * float pins place the run constants in the original's registers, and records 2 and 1 put their field_20 store
- * after field_1c.
- * Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of move_profile.h; 12 records of 0x40 bytes, the ones npc_type_table points at) with their boot values, a static initialiser like move_set_profile (verified from the disassembly: stores only; roles of the records open). Records 11 down to 3 get one set (health 100, walk 0.0446667, run 0.249, turn 6, field_20 90.0, steps 2.68 and 14.94), records 2 and 1 another (health 30, walk 0.0333333, run 0.0666667, 2.0 and 4.0), and the default record 0 (npc_default_type_record) is zero but for its 1.0s and a 0.0 / 0.0 (a NaN) in the last two words. As in move_set_profile, the word at +0xc is the walk step unless 0.0 >= 1e-6 (the original compares through the soft-float routine). Each block's last two stores (+0x38, +0x3c) are written after the next block's variables, as the original schedules them. */
+/* player_init_tuning_tables 0x136700: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
+ * twelve records are filled by one inline setter, and the last two words are computed from the walk, run and turn
+ * values instead of written as constants).
+ * Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of move_profile.h; 12 records of
+ * 0x40 bytes, the ones npc_type_table points at) with their boot values, a static initialiser like
+ * move_set_profile (verified from the disassembly: stores only; roles of the records open). Records 11 down to 3
+ * get one set (health 100, walk 0.0446667, run 0.249, turn 6, field_20 90.0), records 2 and 1 another (health 30,
+ * walk 0.0333333, run 0.0666667, turn 6, field_20 0.0), and the default record 0 (npc_default_type_record) is zero
+ * but for its 1.0s. As in move_set_profile, the word at +0xc is the walk step unless 0.0 >= 1e-6 (the original
+ * compares through the soft-float routine). */
 #include "move_profile.h"
 #include "npc.h"
 
+/* One record's values. field_38 and field_3c are the walk and run steps times 360 / turn (verified: in single
+ * precision these give the original's stored words exactly, 2.68, 14.94, 2.0000002 and 4.0000005, and the
+ * default record's turn of 0 gives its 0 / 0, a NaN; the meaning is inferred: the distance walked or run while
+ * turning a full circle). The store order is the original's (verified: the words). */
+static __inline__ void profile_set(MoveProfile *p, int health, float walk, float run, float turn, float f20)
+{
+    float again = 0.0f;   /* the +0xc word's own value, 0; below 1e-6 it takes the walk step (role open) */
+
+    p->max_health = health;
+    p->armor = 0;
+    p->walk_step = walk;
+    p->run_step = run;
+    p->turn_rate = turn;
+    p->field_14 = 0;
+    p->field_18 = 0;
+    p->field_1c = 0;
+    p->field_20 = f20;
+    p->field_24 = 0;
+    p->field_2c = 0;
+    p->field_28 = 1.0f;
+    p->field_30 = 1.0f;
+    p->walk_step_again = ((double)again < 1e-6) ? walk : again;
+    p->field_38 = walk * 360.0f / turn;
+    p->field_3c = run * 360.0f / turn;
+}
+
 void player_init_tuning_tables(void)
 {
-    {   /* record 11 */
-        MoveProfile *p = &npc_type_record_11;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        float run = 0.249f;
-        float turn = 6.0f;
-        p->max_health = 100;
-        p->run_step = run;
-        p->turn_rate = turn;
-        p->field_20 = 90.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 10 */
-        MoveProfile *p = &npc_type_record_10;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 9 */
-        MoveProfile *p = &npc_type_record_9;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 8 */
-        MoveProfile *p = &npc_type_record_8;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 7 */
-        MoveProfile *p = &npc_type_record_7;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 6 */
-        MoveProfile *p = &npc_type_record_6;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 5 */
-        MoveProfile *p = &npc_type_record_5;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 4 */
-        MoveProfile *p = &npc_type_record_4;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 3 */
-        MoveProfile *p = &npc_type_record_3;
-        float walk = 0.044666667f;
-        float zero = 0.0f;
-        p->max_health = 100;
-        p->run_step = 0.249f;
-        { float turn = 6.0f; p->turn_rate = turn; }
-        { float near = 90.0f; p->field_20 = near; }
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.68f;
-        p->field_3c = 14.94f;
-    }
-    {   /* record 2 */
-        MoveProfile *p = &npc_type_record_2;
-        float walk = 0.033333335f;
-        float zero = 0.0f;
-        p->max_health = 30;
-        p->run_step = 0.06666667f;
-        p->turn_rate = 6.0f;
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_20 = zero;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.0000002f;
-        p->field_3c = 4.0000005f;
-    }
-    {   /* record 1 */
-        MoveProfile *p = &npc_type_record_1;
-        float walk = 0.033333335f;
-        float zero = 0.0f;
-        p->max_health = 30;
-        p->run_step = 0.06666667f;
-        p->turn_rate = 6.0f;
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = walk;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_20 = zero;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-        p->field_38 = 2.0000002f;
-        p->field_3c = 4.0000005f;
-    }
-    {   /* record 0, the default (npc_default_type_record) */
-        MoveProfile *p = (MoveProfile *)npc_default_type_record;
-        float zero = 0.0f;
-        p->max_health = 0;
-        p->field_30 = 1.0f;
-        p->armor = 0;
-        p->walk_step = zero;
-        p->run_step = zero;
-        p->turn_rate = zero;
-        p->field_14 = 0;
-        p->field_18 = 0;
-        p->field_1c = 0;
-        p->field_20 = zero;
-        p->field_24 = 0;
-        p->field_2c = 0;
-        p->field_30 = p->field_28 = 1.0f;
-        p->walk_step_again = ((double)zero < 1e-6) ? 0.0f : zero;
-        p->field_3c = p->field_38 = 0.0f / zero;   /* chained: the original stores +0x3c, then +0x38, from one register */
-    }
+    profile_set(&npc_type_record_11, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_10, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_9, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_8, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_7, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_6, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_5, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_4, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_3, 100, 0.044666667f, 0.249f, 6.0f, 90.0f);
+    profile_set(&npc_type_record_2, 30, 0.033333335f, 0.06666667f, 6.0f, 0.0f);
+    profile_set(&npc_type_record_1, 30, 0.033333335f, 0.06666667f, 6.0f, 0.0f);
+    profile_set((MoveProfile *)npc_default_type_record, 0, 0.0f, 0.0f, 0.0f, 0.0f);
 }
