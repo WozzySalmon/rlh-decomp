@@ -472,3 +472,9 @@ pass2	batch	name	file	words_differ	bytes
 182	-	movie_player_loop	src/movie_player_loop.c	108	620
 183	-	hud_missile_draw	src/hud_missile_draw.c	116	1640
 183	-	swarm_attack	src/swarm_attack.c	121	816
+184	-	collision_push_out_of_walls	src/collision_push_out_of_walls.c	21	436
+184	-	inv_info_draw	src/inv_info_draw.c	21	1652
+185	-	actor_face_point_full	src/actor_face_point_full.c	22	284
+185	-	boss57_run_attack	src/boss57_run_attack.c	22	612
+186	-	effect_start	src/effect_start.c	22	636
+186	-	actors_free_deleted	src/actors_free_deleted.c	23	268
