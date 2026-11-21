@@ -1,10 +1,5 @@
-/* boss5e_turn_to_path 0x10bdc0: UNCHECKED (match_check.py: NO MATCH, 54 words differ, ours 133 words,
- * original 134; the side vector's negated y takes f4 and its stack store folds into the dot product, where the
- * original keeps y in f2 and reloads the slot). Reusing the attachment for the second attach test puts its reload
- * in the branch's delay slot without a pin, and writing the negated x/z values straight into the vector removes
- * the extra a0 clear. The forced match's notes: pinning the attachment in a0 and reloading it inside each call
- * arm put the reloads in the branches delay slots, and a float barrier after each y load reproduced the side
- * vector negation block.
+/* boss5e_turn_to_path 0x10bdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since each
+ * side vector loads x, y, z into named locals, negates them in that order, and stores n.y inside its arm).
  * Turns boss 0x5e toward a path point at its
  * armour record's turn rate (+0x10) with actor_turn_at_rate (`away` is
  * passed on), at the boss's own height, and returns that result. Then picks
@@ -87,20 +82,27 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
     dir.z = pn->z;
     if (att) {
         m = (RwV3d *)path_point_position(att);
-        az = -m->z;
-        ax = -m->x;
-        ay = -m->y;
+        ax = m->x;
+        ay = m->y;
+        az = m->z;
+        ax = -ax;
+        ay = -ay;
+        az = -az;
         n.z = az;
         n.x = ax;
+        n.y = ay;
     } else {
         p = &actor->right;
-        ex = -p->x;
-        ez = -p->z;
-        ay = -p->y;
+        ex = p->x;
+        ay = p->y;
+        ez = p->z;
+        ex = -ex;
+        ay = -ay;
+        ez = -ez;
         n.x = ex;
         n.z = ez;
+        n.y = ay;
     }
-    n.y = ay;
     dot = n.x * dir.x + n.y * dir.y + n.z * dir.z;
     turned = actor_turn_at_rate(actor, &toward, away, creature->armor->field_10);
     if (__builtin_fabsf(dot) < 0.001f)
