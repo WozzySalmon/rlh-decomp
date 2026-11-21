@@ -584,3 +584,5 @@ pass2	batch	name	file	words_differ	bytes
 238	-	path_nearest_of	src/path_nearest_of.c	181	1072
 239	-	ammo_release	src/ammo_release.c	183	972
 239	-	boss5e_update	src/boss5e_update.c	184	1524
+240	-	actor_segment_query	src/actor_segment_query.c	185	1008
+240	-	path_find_route	src/path_find_route.c	188	836
