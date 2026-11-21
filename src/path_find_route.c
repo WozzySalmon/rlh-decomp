@@ -1,8 +1,9 @@
-/* path_find_route 0x1cb1d8: UNCHECKED (match_check.py: NO MATCH, 188 words differ, ours 200 words, original 209;
+/* path_find_route 0x1cb1d8: UNCHECKED (match_check.py: NO MATCH, 150 words differ, ours 204 words, original 209;
  * without the pins the arrays are reached through other registers, and the arguments' copies into saved registers
  * are made in another order (s6 to s8 differ; 9 words shorter); 2026-11-20: was a forced match, its two register
  * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: path_distance_far is AT_ABS and the
- * VU0 distance is two file-local copies, batch r674.
+ * VU0 distance is two file-local copies, batch r674. 2026-11-21: both distances are maths.h's VU0_DISTANCE_T8 on
+ * one float[8] among the locals (188 -> 150).
  * Finds the next node to head for on a route
  * from `from` to `to` over the path graph, depth first with `from`'s
  * flag bit 0 marking visited. A neighbour qualifies if unvisited, in
@@ -13,41 +14,12 @@
  * the first that reaches `to`. *distance receives the best length (the
  * "far" constant when none). Returns the node to go to next, 0 if no
  * route (verified). */
+#include "maths.h"
 #include "script.h"
 #include "path.h"
 
 OWN(0x410594, PathNodeTable *path_nodes);   /* path.h names it; the original reaches it gp-relative */
 
-/* The VU0 distance as this file inlines it, twice: the original's words for the two call sites differ only in
- * the register that holds the 16-byte-aligned float[8]: v0 for the one-shot measurement below, s1 for the link
- * length inside the loop (a value that stays in a saved register across the loop's calls), which is why there
- * are two file-local copies (verified: with each, match_check.py has the original's words). The two points are
- * copied into the array through a pinned pointer, so the copies read the caller's argument slots back instead
- * of forwarding them, and the stores base off the first vector's address (v[0]'s store through sp, the rest
- * through the register); the root's bits come back through v0. */
-static __inline__ float path_distance(RwV3d *a, RwV3d *b)
-{
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
-    float r;
-
-    pa = v;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
-    return r;
-}
 
 /* The link distance inside the loop: the same block with the array's base in s1. `s` is the array's address kept
  * across the loop (the original computes it once, in the loop's preheader) and `pa` is the pinned register the
@@ -86,6 +58,7 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
     int reached = (from == to);
     PathNode *node;
     RwV3d a, b;
+    float t[8] __attribute__((aligned(16)));
     short *p2;
     int i;
 
@@ -112,7 +85,7 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
         if (want_distance) {
             a.x = from->pos.x; a.y = from->pos.y; a.z = from->pos.z;
             b.x = to->pos.x; b.y = to->pos.y; b.z = to->pos.z;
-            best = path_distance(&a, &b);
+            VU0_DISTANCE_T8(best, t, a, b);
         }
     } else {
         for (i = 0, p2 = from->links; i < 8; i++, p2++) {
