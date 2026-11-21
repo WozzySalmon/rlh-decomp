@@ -1,8 +1,8 @@
-/* shrapnel_update 0x1d4c50: UNCHECKED (match_check.py: NO MATCH, 88 words differ, ours 345 words, original 345;
- * the actor and the two base pointers take other saved registers (s2 for the original's s3, s1 for s2), and so the
- * prologue's saves move; the volatile casts, which went too, held some loads and stores in the original's order;
- * 2026-11-20: was a forced match, its register pin, empty asm and four volatile casts dropped by the owner's rule
- * of 2026-11-19). The forced match's notes: the three entry paths have separate base
+/* shrapnel_update 0x1d4c50: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 345 words, original 345;
+ * the actor and the two base pointers take other saved registers (ours s2,s1,s3,s0 where the original has
+ * s3,s2,s0,s1), and the bounce block's float order follows the volatile casts that were removed; writing the final
+ * x store through base cuts 4 words).
+ * The forced match's notes: the three entry paths have separate base
  * assignments and the move
  * block keeps its first velocity load.
  * One update of a shrapnel piece. Counts its life down by 1/30 (at 0 it deletes itself
@@ -170,7 +170,8 @@ move:
             d->trail_cap = 0.0f;
         }
     }
-    actor->pos.x = FL(64);
+    /* base is &actor->pos on every path to here. */
+    base->x = FL(64);
     base->y = FL(68);
     base->z = FL(72);
     actor->flags |= 0x2000000;
