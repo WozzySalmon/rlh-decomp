@@ -7,6 +7,10 @@
  * timer counts the step down (verified from the words). */
 #include "effect.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x410014, float particle_live);
+OWN(0x410024, int particle_velocity_swap);
+
 /* A random share in [0, 1) from VU0's R register, into v[0]: R holds a
  * value in [1, 2) (verified: the port's R5900 interpreter, PCSX2's rule), so
  * the share is R - 1.0, as the original's blocks take it (verified). v is
