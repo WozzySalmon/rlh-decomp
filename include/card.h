@@ -8,7 +8,9 @@
 
 /* A virtual-table entry: how far to move `this`, then the function. */
 typedef struct CardCountEntry { short adjust; short pad; int (*fn)(void *self, int arg); } CardCountEntry;
-typedef struct CardInitEntry { short adjust; short pad; void (*fn)(void *self); } CardInitEntry;
+/* fn returns a value (inferred, 2026-11-21: save_card_name and save_game_to_memory match with it; the installed
+ * card_sync_retry sets no v0, and every caller ignores the result). */
+typedef struct CardInitEntry { short adjust; short pad; int (*fn)(void *self); } CardInitEntry;
 typedef struct CardSaveEntry { short adjust; short pad; int (*fn)(void *self, char *name, int size, char *data, int a4); } CardSaveEntry;
 
 typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
