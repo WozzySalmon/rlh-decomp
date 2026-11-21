@@ -580,3 +580,5 @@ pass2	batch	name	file	words_differ	bytes
 236	-	weapon_muzzle_fx	src/weapon_muzzle_fx.c	169	896
 237	-	ammo_init	src/ammo_init.c	173	1020
 237	-	anim_compressed_key_add	src/anim_compressed_key_add.c	175	1328
+238	-	npc_remote_input	src/npc_remote_input.c	178	868
+238	-	path_nearest_of	src/path_nearest_of.c	181	1072
