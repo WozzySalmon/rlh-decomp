@@ -602,3 +602,5 @@ pass2	batch	name	file	words_differ	bytes
 247	-	ammo_message	src/ammo_message.c	280	2328
 248	-	actor_query_iterate	src/actor_query_iterate.c	292	1192
 248	-	player_change_state	src/player_change_state.c	302	1496
+249	-	weapon_lock_on	src/weapon_lock_on.c	305	1320
+249	-	player_build_input	src/player_build_input.c	348	1696
