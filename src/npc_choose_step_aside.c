@@ -1,10 +1,9 @@
-/* npc_choose_step_aside 0x1327a8: UNCHECKED (match_check.py: NO MATCH, 241 words differ, ours 304 words, original
- * 307; the block is reached through other registers where the original uses v0, and the floats and stack slots
- * after it move (the pattern of npc_distance_at_least); the float pins' values take other registers, and the empty
- * loop that served as a barrier went too (241 words off without it, 240 with it); 2026-11-20: was a forced match,
- * its 16 register pins and 27 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a
- * pruned nudge set from r2054's best: two limit-copy chains with dot inputs, a single radius copy, and a duplicate
- * t.x store split by an empty volatile asm give the original's reach product, dot sum and test delay slot.
+/* npc_choose_step_aside 0x1327a8: UNCHECKED (match_check.py: NO MATCH, 216 words differ, ours 305 words, original
+ * 307; the VU0 block and its operand now match, but the caller's scratch vector is a separate stack slot from
+ * that block, so the float registers and store schedule after it move; 2026-11-20: was a forced match, its 16
+ * register pins and 27 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a pruned
+ * nudge set from r2054's best: two limit-copy chains with dot inputs, a single radius copy, and a duplicate t.x
+ * store split by an empty volatile asm give the original's reach product, dot sum and test delay slot.
  * Picks a clear spot beside the character for
  * it to step aside from `other` (Nick) and stores it as its move target;
  * returns nonzero when one was found. Tries to the side across the line
@@ -19,23 +18,21 @@ static __inline__ RwV3d *position_of(Actor *a)
     return a->attach ? actor_target_position(a->attach) : &a->pos;
 }
 
-/* The flat difference p - q, made a unit vector on VU0 in the 16-byte block t,
- * as the original does; the block is filled through a pointer register. */
+/* The flat difference p - q, made a unit vector on VU0 in a 16-byte block (maths.h's u_long128), then copied
+ * back to the caller's scratch vector. The pointer view of that scalar is what keeps the block's stores off sp
+ * and gives the asm the original's v0 operand, without a register pin. */
 static __inline__ void flat_normalize(RwV3d *n, RwV3d *t, RwV3d *p, RwV3d *q)
 {
+    u_long128 block;
     float *pa;
-    float px;
-    float qx;
-    float pz;
-    float qz;
-    float zero;
+    float px, qx, pz, qz, zero;
     px = p->x; qx = q->x; pz = p->z; qz = q->z;
-    pa = (float *)t;
+    pa = (float *)&block;
     px = px - qx;
     n->y = 0.0f;
     pz = pz - qz;
     zero = n->y;
-    t->x = px;
+    pa[0] = px;
     n->z = pz;
     n->x = px;
     pa[1] = zero;
@@ -50,15 +47,15 @@ static __inline__ void flat_normalize(RwV3d *n, RwV3d *t, RwV3d *p, RwV3d *q)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%2)\n\t"
-        : "=m"(*t) : "0"(*t), "r"(pa));
-    n->x = t->x;
+        : "=m"(block) : "0"(block), "r"(pa));
+    n->x = pa[0];
     n->y = pa[1];
     {
         float nzr;
         nzr = pa[2];
         n->z = nzr;
     }
-    t->y = zero;
+    t->x = pa[0]; t->y = zero; t->z = pa[2];
 }
 
 int npc_choose_step_aside(Actor *actor, Actor *other)
