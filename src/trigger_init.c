@@ -1,16 +1,16 @@
-/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 55 words differ, ours 150 words, original 149; the
- * region table's base, the z coordinate and the join's centre pointer sit in other registers, which moves the
- * region block's loads; 2026-11-20: was a forced match, its two register pins and empty asm dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the join's centre-pointer clobber sits after the halving stores
- * and the reused region pointer gives the point-only tail its original address register.
+/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 149 words, original 149; our
+ * loop counter is a0 and the search-centre pointer a1 (the original swaps them), so the centre pointer is copied
+ * before the sum stores and the tail's words move by one slot).
+ * Keeping every search-centre access through one pointer, using that pointer in the point-only tail too, and
+ * halving y before x gives the original's region-table registers and the original's x/z subtraction registers.
  * prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
  * sphere's x/z extent (radius x 1.1) around the position when it has a radius, grown over the region's polygon
  * points (x, z); the search centre is the box's middle (y: twice the position's y halved) and the search radius
  * the larger of its half extents in x and z.
- * The loop counter is pinned to $5 (a1) because the original's counter is a1 and its search-centre pointer a0;
- * no plain local gave that assignment (with the pin every other instruction of the loop is the original's).
+ * What remains unchecked: our loop counter is a0 and the centre pointer a1 (the original has them the other
+ * way round), so the centre pointer needs a copy before the sum stores and the tail's words move by one slot.
  */
 #include "trigger.h"
 #include "path.h"
@@ -72,8 +72,8 @@ void trigger_init(Trigger *trigger)
     centre->x = high.x + low.x;
     centre->y = high.y + low.y;
     centre->z = high.z + low.z;
-    centre->x = centre->x * 0.5f;
     centre->y = centre->y * 0.5f;
+    centre->x = centre->x * 0.5f;
     centre->z = centre->z * 0.5f;
     x = high.x;
     x = x - trigger->search_centre.x;
@@ -84,10 +84,10 @@ void trigger_init(Trigger *trigger)
     trigger->search_radius = z;
     return;
 point_only:
-    /* a second view of the same address keeps the point-only stores off a0 */
-    centre = &trigger->search_centre; region = (Region *)centre;
+    /* the region block and this tail share the search-centre pointer, as the words require */
+    centre = &trigger->search_centre;
     trigger->search_centre.x = trigger->pos.x;
-    ((RwV3d *)region)->y = trigger->pos.y;
-    ((RwV3d *)region)->z = trigger->pos.z;
+    centre->y = trigger->pos.y;
+    centre->z = trigger->pos.z;
     trigger->search_radius = 0.0f;
 }
