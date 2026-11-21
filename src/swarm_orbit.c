@@ -1,10 +1,9 @@
-/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 250 words, original 250; the
- * row copies at the end are mixed into the register restores: GCC moves each next load above the store before it,
- * where the original loads two, stores two (the first 220 words match); 2026-11-20: was a forced match, its 18
- * volatile casts dropped by the owner's rule of 2026-11-19).
- * The forced match's notes: the row copies' volatile
- * reads and writes stop sched1 hoisting the next load above the store before it, which keeps the original's load,
- * load, store, store order and with it the original's registers.
+/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 250 words, original 250; the
+ * row copies' x/y temporaries come out f2/f1 where the original has f0/f1 for the right row and f1/f2 for the
+ * other two).
+ * The rows are read through float views of the contiguous
+ * matrix rows and written through float views of the actor's RwV3d rows; keeping x and y as one pair of locals across
+ * the three rows is what stops sched1 hoisting each next load above the previous store.
  * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"
@@ -121,27 +120,15 @@ void swarm_orbit(Actor *actor)
     p = &actor->up;
     rgt = &actor->right;
     {
-        float x = *(float *)&mat.right.x;
-        float y = *(float *)&mat.right.y;
-
-        *(float *)&rgt->x = x;
-        *(float *)&rgt->y = y;
+        float x, y;
+        x = ((float *)&mat)[0]; y = ((float *)&mat)[1];
+        *(float *)rgt = x; *((float *)rgt + 1) = y;
+        *((float *)rgt + 2) = ((float *)&mat)[2];
+        x = ((float *)&mat)[4]; y = ((float *)&mat)[5];
+        *(float *)p = x; *((float *)p + 1) = y;
+        *((float *)p + 2) = ((float *)&mat)[6];
+        x = ((float *)&mat)[8]; y = ((float *)&mat)[9];
+        *(float *)fwd = x; *((float *)fwd + 1) = y;
+        *((float *)fwd + 2) = ((float *)&mat)[10];
     }
-    *(float *)&rgt->z = *(float *)&mat.right.z;
-    {
-        float x = *(float *)&mat.up.x;
-        float y = *(float *)&mat.up.y;
-
-        *(float *)&p->x = x;
-        *(float *)&p->y = y;
-    }
-    *(float *)&p->z = *(float *)&mat.up.z;
-    {
-        float x = *(float *)&mat.at.x;
-        float y = *(float *)&mat.at.y;
-
-        *(float *)&fwd->x = x;
-        *(float *)&fwd->y = y;
-    }
-    *(float *)&fwd->z = *(float *)&mat.at.z;
 }
