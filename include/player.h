@@ -197,7 +197,7 @@ Weapon *player_add_inventory_item(Player *p, Weapon *item);    /* 0x138868 */
 int player_hit_clip(Player *p, Actor *from, int *side, int *flag);   /* 0x138b48 */
 
 /* Callees outside this batch. */
-int player_start_clip_unless_playing(Player *p, int a1, int a2);   /* 0x137568 */
+void player_start_clip_unless_playing(Player *p, int a1, int a2);   /* 0x137568 */
 int player_pick_talk_clip(Player *p);                    /* 0x1379e8 */
 int player_serialize(Player *p, int mode, char *buffer);   /* 0x137218 */
 void player_start_aim_clip(Player *p);                   /* 0x137b28 */
