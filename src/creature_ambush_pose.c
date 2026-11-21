@@ -1,12 +1,16 @@
-/* creature_ambush_pose 0x11a2c8: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 122 words, original
- * 124; the heading read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and GCC
- * forwards the stored heading where the original reloads it from its stack copy (2 words shorter); 2026-11-20: was
- * a forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19). The forced match's
- * notes: the kind data base (ACTOR_DATA) is built once and the creature's AI record is read off it before the
- * state test, the pose switch lists its cases 0,1,2,3,default, the heading copy puts the x load in each arm of the
- * attach test, the scale 5.0 is a named local loaded after the heading copy, the three temporaries are declared
- * result, offset, heading, and the result is built in locals; two compiler nudges: an empty asm with a memory
- * clobber after the heading copy (the original reloads it from its stack slot) and a $f1 pin for the heading's x.
+/* creature_ambush_pose 0x11a2c8: UNCHECKED (match_check.py: NO MATCH, 35 words differ, ours 120 words, original
+ * 124; the scale constant takes $f1 where the original has $f0, the products and the result stores are scheduled
+ * differently, and two stack reloads are missing).
+ * The scale constant takes $f1 where the original has $f0, the products and the result stores are scheduled
+ * differently, and two stack reloads are missing; 2026-11-20: was a forced match, its register pin and empty asm
+ * dropped by the owner's rule of 2026-11-19. The forced match's notes: the kind data base (ACTOR_DATA) is built
+ * once and the creature's AI record is read off it before the state test, the pose switch lists its cases
+ * 0,1,2,3,default, the heading copy puts the x load in each arm of the attach test, the scale 5.0 is a named local
+ * loaded after the heading copy, the three temporaries are declared result, offset, heading, and the result is
+ * built in locals; two compiler nudges: an empty asm with a memory clobber after the heading copy (the original
+ * reloads it from its stack slot) and a $f1 pin for the heading's x. Reusing the scale local for the heading's
+ * x before setting it to 5.0 gives the original's $f1 load without the pin, and writing the result straight into
+ * its fields takes 40 differing words to 35.
  * The creature idles and takes the pose its ambush point asks for
  * (CREATURE_STATE_AMBUSH, CREATURE_STATE_AMBUSH_COVER or
  * CREATURE_STATE_AMBUSH_BEHIND; random for pose 0; CREATURE_STATE_IDLE for a
@@ -31,7 +35,6 @@ void creature_ambush_pose(Creature *creature, Actor *point)
     float rx, ry, rz;
     AiRecord *ai;
     float k;
-    float fx;
     struct AiInfo *info;
     RwV3d res, off, fwd;
     char *data = ACTOR_DATA(self);
@@ -74,17 +77,26 @@ void creature_ambush_pose(Creature *creature, Actor *point)
     p = self->attach ? actor_target_position(self->attach) : &self->pos;
     if (self->attach) {
         f = &path_point_position(self->attach)->at;
-        fx = f->x;
-        fwd.x = fx;
+        k = f->x;
+        fwd.x = k;
     } else {
         f = &self->forward;
-        fx = f->x;
-        fwd.x = fx;
+        k = f->x;
+        fwd.x = k;
     }
-    fwd.y = f->y; fwd.z = f->z;
     k = 5.0f;
-    off.x = fwd.x * k; off.y = fwd.y * k; off.z = fwd.z * k;
-    rx = p->x - off.x; ry = p->y - off.y; rz = p->z - off.z;
-    res.x = rx; res.y = ry; res.z = rz;
-    v3copy(&creature->move_target, &res);
+    fwd.y = f->y;
+    fwd.z = f->z;
+    off.y = fwd.y * k;
+    off.x = fwd.x * k;
+    off.z = fwd.z * k;
+    rx = p->x - off.x;
+    ry = p->y - off.y;
+    rz = p->z - off.z;
+    res.z = rz;
+    res.y = ry;
+    res.x = rx;
+    creature->move_target.x = res.x;
+    creature->move_target.z = res.z;
+    creature->move_target.y = res.y;
 }
