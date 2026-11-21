@@ -554,3 +554,5 @@ pass2	batch	name	file	words_differ	bytes
 223	-	boss5e_turn_to_path	src/boss5e_turn_to_path.c	105	536
 224	-	vermin_state_orbit	src/vermin_state_orbit.c	107	1140
 224	-	actor_in_view_cone	src/actor_in_view_cone.c	109	520
+225	-	trigger_test	src/trigger_test.c	109	716
+225	-	inv_items_draw	src/inv_items_draw.c	110	1584
