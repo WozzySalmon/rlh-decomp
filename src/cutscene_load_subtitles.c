@@ -1,6 +1,6 @@
-/* cutscene_load_subtitles 0x161248: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 56 words, original
- * 56; the ',' and the loaded character swap v0 and v1; 2026-11-20: was a forced match, its register pin dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: the -1 written through a word view of the global (the
+/* cutscene_load_subtitles 0x161248: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the character
+ * read is held in an int before each compare (found by the permuter)).
+ * The forced match's notes: the -1 written through a word view of the global (the
  * original stores sw -1) and ',' pinned to v0, which nothing else gave.
  * Clears the subtitle table, then parses every language text line that starts "Cutscene,". */
 #include "cutscene.h"
@@ -8,7 +8,9 @@
 
 void cutscene_load_subtitles(void)
 {
-    int count, i, j;
+    int count;
+    int c;   /* the character just read, as an int (with a char the compare comes out 3 words off) */
+    int i, j;
     int comma;
 
     *(int *)&cutscene_current_actor = -1;   /* the original stores a word -1 here, so the global is an int, not a
@@ -23,11 +25,13 @@ void cutscene_load_subtitles(void)
         char *text = inner_thought_find(i);
 
         for (j = 0; j < 25; j++) {
-            if (*text != *key)
+            c = *text;
+            if (c != *key)
                 break;
             text++;
             comma = ',';
-            if (*text == comma) {
+            c = *text;
+            if (c == comma) {
                 cutscene_parse_subtitle(text + 1);
                 break;
             }
