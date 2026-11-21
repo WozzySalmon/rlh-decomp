@@ -1,9 +1,9 @@
-/* weapon_muzzle_fx 0x1479e0: UNCHECKED (match_check.py: NO MATCH, 169 words differ, ours 218 words, original 224;
- * without the pin the colour word leaves s2, the zero is copied, and the loads and stores that volatile casts held
- * in order move; 2026-11-20: was a forced match, its twelve register pins, 23 empty asms and six volatile casts
- * dropped by the owner's rule of 2026-11-19).
- * The forced match's notes: one tied copy before each product's extra-input tie, and no ties
- * on the from reloads, puts both products and the q17 copy around the alpha division as the original has them.
+/* weapon_muzzle_fx 0x1479e0: UNCHECKED (match_check.py: NO MATCH, 152 words differ, ours 222 words, original 224;
+ * colour and record registers, smoke product order, two merged blocks).
+ * What is left: the colour
+ * word and record pointer take other registers, the smoke products and stores move, and two shared blocks are
+ * merged. 2026-11-20: this was a forced match; the owner's rule removed its twelve register pins, 23 empty asms
+ * and six volatile casts.
  * A shot at the weapon's muzzle. Type 0x129 starts
  * its loop effect and sound (primary: once, guarded by state bit 0; alternate:
  * every shot). Other weapons whose mode_flags have 0x200 (and not 0x40 on an
@@ -61,9 +61,9 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
 
     flags = *(unsigned int *)(d + WEP_OFF(mode_flags));
     if (alt) {
-        if (flags & 0x40)
-            return;
         if (!(flags & 0x200))
+            return;
+        if (flags & 0x40)
             return;
     } else {
         if (!(flags & 0x200))
@@ -109,20 +109,17 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         q18 = q17;
         px = muzzle.x;
         rx = -rx;
-
         py = muzzle.y;
         ry = -ry;
-
         pz = muzzle.z;
         fp0 = -fp0;
-
         pos.x = px;
-        back.x = rx;
         back.y = ry;
+        back.x = rx;
         back.z = fp0;
         pos.y = py;
-        pos.z = pz;
         scaled.x = sx;
+        pos.z = pz;
         scaled.y = sy;
         scaled.z = quarter;
         shot_smoke_streak(0.019999999552965164f, 0.3333333432674408f, 0.0f, 1.3200000524520874f,
@@ -154,8 +151,8 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
            * its refresh-only flag, then the weapon remembers the actor */
           LightData *ld = (LightData *)ACTOR_DATA(light);
           ld->skip_decl[0] = -1;
-          ld->skip_decl[1] = -1;
           ld->skip_decl[2] = -1;
+          ld->skip_decl[1] = -1;
           ld->refresh_only_global = 1;
           ld->skip_decl[3] = -1;
           *(Actor **)(d + WEP_OFF(effect_actor)) = light;
