@@ -558,3 +558,5 @@ pass2	batch	name	file	words_differ	bytes
 225	-	inv_items_draw	src/inv_items_draw.c	110	1584
 226	-	weapon_update	src/weapon_update.c	110	876
 226	-	matanim_flip_update	src/matanim_flip_update.c	114	672
+227	-	model_instance_setup	src/model_instance_setup.c	116	952
+227	-	anim_compressed_key_interpolate	src/anim_compressed_key_interpolate.c	118	500
