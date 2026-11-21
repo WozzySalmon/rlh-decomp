@@ -26,7 +26,7 @@ if not (os.environ.get("RLH_ELF") or os.environ.get("RLH_DATA")):
 import elf_fix  # noqa: E402
 import swap_check as sc  # noqa: E402
 
-MATRIX = os.path.join(ROOT, "src", "matrix_identity.c")
+MATRIX = os.path.join(HERE, "fixtures", "matrix_identity.c")   # its loop form, before the matching rewrite (2026-11-16)
 CLIP = os.path.join(HERE, "fixtures", "anim_clip_length.c")
 MATRIX_AT, CLIP_AT = 0x1B7888, 0x19DEB8
 SIN_TABLE = 0x35E740           # include/maths.h

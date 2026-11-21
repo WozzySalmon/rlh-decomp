@@ -131,6 +131,20 @@ def slurp(path, binary=False):
 
 
 AT_RE = re.compile(r"([^;{}]*?)\bAT(?:_ABS|_FN)?\(\s*(0x[0-9A-Fa-f]+)\s*\)")
+AT_ONLY = re.compile(r"\bAT(?:_ABS|_FN)?\(\s*(0x[0-9A-Fa-f]+)\s*\)")
+
+
+def at_declarations(text):
+    """AT_RE.findall(text), without its lazy prefix's search from every position (a quarter of a second over the
+    headers, on every match_check.py run): each statement's text up to an AT(...), and the address."""
+    out = []
+    for part in re.split(r"[;{}]", text):
+        if "AT" in part:
+            prev = 0
+            for m in AT_ONLY.finditer(part):
+                out.append((part[prev:m.start()], m.group(1)))
+                prev = m.end()
+    return out
 # OWN(address, type name);  a global of the original's own file (include/rlh.h), in a src file
 OWN_RE = re.compile(r"\bOWN\(\s*(0x[0-9A-Fa-f]+)\s*,([^;{}]*)\)\s*;")
 
@@ -157,7 +171,7 @@ def header_addresses(include=INCLUDE):
         text = re.sub(r"^\s*#.*$", " ", text, flags=re.M)   # rlh.h's own #define AT
         if OWN_RE.search(text):
             raise SystemExit(f"{path}: OWN(...) belongs in the file whose data it is, not a header")
-        for decl, addr in AT_RE.findall(text):
+        for decl, addr in at_declarations(text):
             name = declared_name(decl)
             if not name:
                 raise SystemExit(f"{path}: no name before AT({addr})")

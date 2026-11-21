@@ -19,7 +19,10 @@ G=$(echo "$flags" | grep -oE -- '-G[0-9]+' || echo -G8)
 tmp=$(mktemp -d)
 # shellcheck disable=SC2086 # flags is a word list
 run "$cc1" -quiet $flags "$src" -o "$tmp/out.s" </dev/null
-AS="$T/compilers/ee-gcc2.96/ee/bin/as"
-"$AS" "$G" -EL -mabi=eabi -o "$out" "$tmp/out.s"
+# CC_S_ONLY=1 (environment): the .s beside OUT only, no object (scripts/build.sh assembles it itself)
+if [ -z "$CC_S_ONLY" ]; then
+    AS="$T/compilers/ee-gcc2.96/ee/bin/as"
+    "$AS" "$G" -EL -mabi=eabi -o "$out" "$tmp/out.s"
+fi
 cp "$tmp/out.s" "${out%.o}.s"
 rm -rf "$tmp"
