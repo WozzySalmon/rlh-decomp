@@ -482,3 +482,5 @@ pass2	batch	name	file	words_differ	bytes
 187	-	decal_draw	src/decal_draw.c	23	664
 188	-	platform_stop_facing	src/platform_stop_facing.c	24	160
 188	-	anim_compressed_key_to_matrix	src/anim_compressed_key_to_matrix.c	27	288
+189	-	spline_halley_nearest	src/spline_halley_nearest.c	27	688
+189	-	spline_newton_crossing	src/spline_newton_crossing.c	27	624
