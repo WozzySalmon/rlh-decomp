@@ -1,11 +1,8 @@
-/* weapon_update 0x145b58: UNCHECKED (match_check.py: NO MATCH, 110 words differ, ours 216 words, original 219;
- * without the pins the actor and its data block swap s0 and s1, the attachment is not reloaded in its arm, and the
- * muzzle's three loads come in x, y, z order where the original has z, x, y (3 words shorter); 2026-11-20: was a
- * forced match, its 13 register pins, two empty asms and four volatile casts dropped by the owner's rule of
- * 2026-11-19).
- * The forced
- * match's notes: the original's frame, data-block base and statement/store order, with register pins for the beam
- * block.
+/* weapon_update 0x145b58: UNCHECKED (match_check.py: NO MATCH, 90 words differ, ours 216 words, original 219; the
+ * beam block's float registers and a few branch delay slots still differ).
+ * Using the muzzle address pointer for two of the three component loads gives the actor s1, its data block s0 and
+ * the muzzle pointer s2 as in the original, without register pins. The frame, data-block base and statement and
+ * store order are the original's.
  * per-update upkeep of a weapon. Counts the wait
  * timers (+0x230, +0x234) and the effect timer (+0x244) down by 1/30 and
  * deletes the effect actor when its time is up. Asks its holder (message
@@ -100,8 +97,8 @@ void weapon_update(Weapon *weapon)
                 float mz, mx, my;
                 float rz, rx, ry;
                 int shooter;
-                void *attach = actor->attach;
                 RwV3d *muzzle = &L.muzzle;
+                void *attach = actor->attach;
 
                 if (actor->attach) {
                     frame = (RwMatrix *)path_point_position(actor->attach);
@@ -120,7 +117,7 @@ void weapon_update(Weapon *weapon)
                 L.scaled.y = sy * 60.0f;
                 L.scaled.z = sz * 60.0f;
                 /* the original loads them in the order z, x, y */
-                mz = *(float *)&muzzle->z; mx = *(float *)&muzzle->x; my = *(float *)&muzzle->y;
+                mz = muzzle->z; mx = L.muzzle.x; my = muzzle->y;
                 rz = mz + L.scaled.z;
                 rx = mx + L.scaled.x;
                 ry = my + L.scaled.y;
