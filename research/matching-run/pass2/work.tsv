@@ -588,3 +588,5 @@ pass2	batch	name	file	words_differ	bytes
 240	-	path_find_route	src/path_find_route.c	188	836
 241	-	static_bridge	src/static_bridge.c	215	1692
 241	-	sound_actor_active	src/sound_actor_active.c	227	1204
+242	-	collision_sphere_triangle_cb	src/collision_sphere_triangle_cb.c	234	1056
+242	-	shadow_project_onto_world	src/shadow_project_onto_world.c	237	1072
