@@ -494,3 +494,5 @@ pass2	batch	name	file	words_differ	bytes
 193	-	particle_pipeline_submit	src/particle_pipeline_submit.c	33	304
 194	-	actor_query_state	src/actor_query_state.c	34	532
 194	-	move_forward_step	src/move_forward_step.c	34	180
+195	-	anim_attach_skin_to_hierarchy	src/anim_attach_skin_to_hierarchy.c	36	224
+195	-	creature_ambush_run	src/creature_ambush_run.c	37	172
