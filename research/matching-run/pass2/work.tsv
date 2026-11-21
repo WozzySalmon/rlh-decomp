@@ -464,3 +464,7 @@ pass2	batch	name	file	words_differ	bytes
 178	-	bsp_clip_vertex_at_plane	src/bsp_clip_vertex_at_plane.c	84	656
 179	-	creature_formation_step	src/creature_formation_step.c	85	1080
 179	-	ipu_ring_refill_after_nodata	src/ipu_ring_refill_after_nodata.c	87	480
+180	-	bsp_insert_polygon	src/bsp_insert_polygon.c	90	4852
+180	-	text_draw_aligned	src/text_draw_aligned.c	94	460
+181	-	swarm_return	src/swarm_return.c	97	752
+181	-	swarm_launch	src/swarm_launch.c	102	824
