@@ -1,4 +1,4 @@
-/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 264 words, original 264; the 128
+/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 264 words, original 264; the 128
  * and the 64 swap registers (ours v1 and v0, the original v0 and v1); 2026-11-20: was a forced match, its two
  * register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the card object's make-on-
  * first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture array's
