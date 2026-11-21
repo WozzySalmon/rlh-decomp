@@ -1,7 +1,6 @@
-/* loading_image_default_init 0x1b7078: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 16 words,
- * original 16; in world_segment_hit_cb the four stores come in another order (ours flag, triangle index, distance,
- * sector; the original flag, sector, triangle index, distance); written in the original's statement order the
- * distance's float store is scheduled first, and this order (flag, distance, sector, index) is the closest;
+/* loading_image_default_init 0x1b7078: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 16 words,
+ * original 16; in world_segment_hit_cb ours emits the flag, triangle index, sector, distance stores and the
+ * original the flag, sector, triangle index, distance; writing flag, sector, distance, index brings cc1 closest;
  * 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of 2026-11-19). The
  * forced match's notes: written.
  * A static constructor that sets the loading screen's picture name to the
@@ -29,8 +28,8 @@ void *world_segment_hit_cb(void *intersection, void *sector, void *triangle, flo
         int index = ((WorldTriangle *)triangle)->surface_index;
 
         hit->hit = 1;
-        hit->distance = distance;
         hit->sector = sector;
+        hit->distance = distance;
         hit->triangle_index = index;
     }
     return triangle;
