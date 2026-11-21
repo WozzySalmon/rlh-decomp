@@ -1,6 +1,6 @@
-/* actor_close_in_on_target 0x199b58: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
- * the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm
- * leaves $2 off its clobbers).
+/* actor_close_in_on_target 0x199b58: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C:
+ * the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write
+ * in bounds; before, it wrote the second point past the end of a 16-byte block).
  * The forced match's notes: the last step and the
  * point ahead read their operands into named float locals before the arithmetic.
  * Closes on a target. With a positive `reach` and the target nearer than it,
@@ -11,33 +11,6 @@
 #include "npc.h"
 #include "attach.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float close_in_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
 
 /* The point an actor's position is read from; a fresh local at every use, as the original's per-block
  * registers show. */
@@ -49,6 +22,8 @@ static __inline__ RwV3d *actor_point(Actor *a)
 int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode)
 {
     RwV3d a, b;                 /* the two points of the reach test; then the target's last step and the point ahead of it */
+    float t[8] __attribute__((aligned(16)));
+    float vu0_dist;
     RwV3d *mt;
     float px, py, pz, lx, ly, lz;   /* the last step's operands, read out before the three subtractions (verified: the original's block loads them all first) */
 
@@ -61,7 +36,8 @@ int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float re
             RwV3d *q = actor_point(actor);
             b.x = q->x; b.y = q->y; b.z = q->z;
         }
-        if (close_in_distance(&a, &b) < reach)
+        VU0_DISTANCE_T8(vu0_dist, t, a, b);
+        if (vu0_dist < reach)
             return actor_back_away_step(actor, actor_point(target), reach);
     }
     {

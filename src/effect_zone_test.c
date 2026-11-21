@@ -1,6 +1,6 @@
-/* effect_zone_test 0x17c700: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the VU0
- * blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm leaves
- * $2 off its clobbers).
+/* effect_zone_test 0x17c700: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
+ * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
+ * bounds; before, it wrote the second point past the end of a 16-byte block).
  * The forced match's notes: the verdict is one local
  * set to 0 before each test group and to 1 at the end, so every failure is a plain jump to the one epilogue, and
  * region_contains_point is called with the original's argument order through a cast so its a0 copy precedes the
@@ -13,33 +13,6 @@
 #include "creature.h"
 #include "trigger.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float effect_zone_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
 
 int effect_zone_test(Actor *zone, Actor *player)
 {
@@ -48,6 +21,7 @@ int effect_zone_test(Actor *zone, Actor *player)
     int flags_ok, distance_ok;
     int region_ok;
     RwV3d zone_pos, player_pos, *p, *q, *r;
+    float t[8] __attribute__((aligned(16)));
     float distance, height;
     int ret;
 
@@ -66,7 +40,7 @@ int effect_zone_test(Actor *zone, Actor *player)
     player_pos.x = q->x;
     player_pos.y = q->y;
     player_pos.z = q->z;
-    distance = effect_zone_distance(&zone_pos, &player_pos);
+    VU0_DISTANCE_T8(distance, t, zone_pos, player_pos);
 
     height = player->height + player->height;
     if (1.7f < height)
