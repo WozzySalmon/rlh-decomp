@@ -36,6 +36,13 @@
 #include "body.h"
 #include "player.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f574, int boss57_melee_attacks);
+OWN(0x40f578, int boss57_melee_volleys);
+OWN(0x40f57c, float boss57_melee_leap_ratio);
+OWN(0x40f580, float boss57_melee_timer);
+OWN(0x40f584, int boss57_melee_started);
+
 void boss57_melee_phase(Creature *creature)
 {
     Actor *self = (Actor *)creature;
