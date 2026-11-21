@@ -1,10 +1,8 @@
-/* creature_jump_land 0x116a10: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 151 words, original 151;
- * the landing vector is copied through stack slots where the original stores it through a pointer in v0, and two
- * floats swap f1 and f2; 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the vector copies are component by component (v3_set, and x of forward
- * stored off the actor), the unit-vector slot is filled and read back through a float pointer pinned to v0
- * (nudge), the dead branch is the if arm, and flags and flags2 are tested as one 64-bit word through a union view
- * (it keeps the order with the 32-bit clear without a barrier).
+/* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
+ * scratch block is a u_long128 local filled through a float pointer). The vector copies are component by component
+ * (v3_set, and x of forward stored off the actor); the unit-vector scratch is a u_long128 filled and read back
+ * through a float pointer, which the VU0 asm leaves in v0; the dead branch is the if arm; and flags and flags2 are
+ * tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a barrier).
  * Ends a creature's jump. Puts it at the
  * floor height of its jump record, faces it along its flat forward (the
  * attachment's first row +0x20 when attached) with matrix_from_direction,
@@ -33,14 +31,15 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
     d->z = s->z;
 }
 
-/* The unit vector of *v on VU0, on a copy in an aligned scratch slot reached through a register, and back
- * (as camera_vu0_normalize, but the copy's pointer is a variable of its own: the original's stores go through it). */
+/* The unit vector of *v on VU0, on a copy in an aligned u_long128 scratch slot reached through a float pointer,
+ * and back (as camera_vu0_normalize, but a float array would fold every store onto sp; the 128-bit local keeps the
+ * pointer, which the asm leaves in v0, live for the stores and the read back). */
 static __inline__ void unit_vector(RwV3d *v)
 {
-    float slot[4] __attribute__((aligned(16)));
+    u_long128 slot;
     float *t;
 
-    t = slot;
+    t = (float *)&slot;
 
     t[0] = v->x;
     t[1] = v->y;
