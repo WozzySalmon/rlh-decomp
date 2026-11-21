@@ -1,14 +1,30 @@
-/* actor_model_center 0x194a18: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 61 words, original 61;
- * the position pointer is in v0 and the box centre is read off the actor where the original keeps the position in
- * v1 and reaches the centre through v0 (a pointer to the centre is 41 words off; the earlier, contorted form of
- * the forced match is 55); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the position pointer is pinned to v1 (unpinned, GCC keeps the call's
- * result in v0 and branches around the else) and the matrix pointer m is reused for the box centre's address,
- * which gives the centre's x folded off the actor and v0 for its address.
+/* actor_model_center 0x194a18: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the two
+ * arms copy the position and box centre through their own static inline helpers, which gives the original's
+ * address bases and register copies without a pin).
  * The centre of the actor's model box: its
  * position plus the box centre (+0x120), minus it instead when the actor
- * is upside down (its matrix's up axis points down) (verified). */
+ * is upside down (its matrix's up axis points down) (verified).
+ * Each arm copies the position and the box centre through its own inline helper (verified: the
+ * two copies compile to the original's separate address bases and register copies). */
 #include "path.h"
+
+static __inline__ void centre_add(RwV3d *pos, Actor *actor, RwV3d *out)
+{
+    RwV3d *centre = &ACTOR_BOX_CENTRE(actor);
+
+    out->x = pos->x + centre->x;
+    out->y = pos->y + centre->y;
+    out->z = pos->z + centre->z;
+}
+
+static __inline__ void centre_sub(RwV3d *pos, Actor *actor, RwV3d *out)
+{
+    RwV3d *centre = &ACTOR_BOX_CENTRE(actor);
+
+    out->x = pos->x - centre->x;
+    out->y = pos->y - centre->y;
+    out->z = pos->z - centre->z;
+}
 
 void actor_model_center(Actor *actor, RwV3d *out)
 {
@@ -18,13 +34,9 @@ void actor_model_center(Actor *actor, RwV3d *out)
     m = actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)ACTOR_MATRIX(actor);
     if (0.0f <= m->up.y) {
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        out->x = pos->x + ACTOR_BOX_CENTRE(actor).x;
-        out->y = pos->y + ACTOR_BOX_CENTRE(actor).y;
-        out->z = pos->z + ACTOR_BOX_CENTRE(actor).z;
+        centre_add(pos, actor, out);
     } else {
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        out->x = pos->x - ACTOR_BOX_CENTRE(actor).x;
-        out->y = pos->y - ACTOR_BOX_CENTRE(actor).y;
-        out->z = pos->z - ACTOR_BOX_CENTRE(actor).z;
+        centre_sub(pos, actor, out);
     }
 }
