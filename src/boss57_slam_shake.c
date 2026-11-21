@@ -1,10 +1,7 @@
-/* boss57_slam_shake 0x108138: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 109 words, original 109;
- * the distance takes f0 where the original keeps it in f7, and the shake's floats take other registers;
- * 2026-11-21: the distance, the hit and the shake are three inline helpers, whose locals share the frame's slots
- * as the original's do (GCC reuses an inlined function's stack slots after it), 33 -> 15).
- * The forced match's notes: the distance's operands go into one aligned float[8]
- * through a pinned pointer, a/b and the eye/delta share frame slots through block scopes (the hit record sits in
- * a's slot), and the root and the squared x distance are pinned to the original's float registers.
+/* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
+ * distance and the camera's squared flat distance are one variable, d, and the squared distance is the result of a
+ * small inline whose locals reuse the frame's slots; 15 words differed before).
+ * 2026-11-20: was a forced match, its pins dropped by the owner's rule of 2026-11-19.
  * Boss 0x57's ground slam at `slam`. If
  * `target_pos` is within `radius` of it (3D), the controlled actor takes a
  * hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.
@@ -47,23 +44,26 @@ static __inline__ void send_hit(Actor *to, Actor *from, int type, int joint, int
     actor_send_message(to, from, MSG_HIT, (int)&hit, 0);
 }
 
-/* Shakes the game camera by `shake`, less with the square of the flat distance from the camera's eye to `point`
- * over `falloff` (none at or beyond it). */
-static __inline__ void shake_from_point(RwV3d *point, float shake, float falloff)
+/* The square of the flat (x, z) distance from the game camera's eye to `point`. */
+static __inline__ float eye_flat_distance2(RwV3d *point)
 {
     RwV3d delta, eye;
-    float amount;
 
     camera_eye_position(&eye, &game_camera);
     delta.x = point->x - eye.x; delta.y = point->y - eye.y; delta.z = point->z - eye.z;
-    amount = shake * (1.0f - (delta.x * delta.x + delta.z * delta.z) / (falloff * falloff));
-    if (amount > 0.0f)
-        camera_shake(&game_camera, amount, 0.1f, 0.5f, 1.5000001f);
+    return delta.x * delta.x + delta.z * delta.z;
 }
 
 void boss57_slam_shake(Actor *boss, RwV3d *slam, RwV3d *target_pos, float radius, float damage, float shake, float falloff)
 {
-    if (point_distance(slam, target_pos) < radius)
+    float d;
+    float amount;
+
+    d = point_distance(slam, target_pos);
+    if (d < radius)
         send_hit(controlled_actor, boss, 12, 0, (int)(damage + 0.5f));
-    shake_from_point(slam, shake, falloff);
+    d = eye_flat_distance2(slam);
+    amount = shake * (1.0f - d / (falloff * falloff));
+    if (amount > 0.0f)
+        camera_shake(&game_camera, amount, 0.1f, 0.5f, 1.5000001f);
 }

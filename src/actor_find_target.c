@@ -1,8 +1,9 @@
-/* actor_find_target 0x196048: UNCHECKED (match_check.py: NO MATCH, 72 words differ, ours 378 words, original 377;
- * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
- * the VU0 asm leaves $2 off its clobbers (was 238 words off)).
- * The forced match's notes: cone.h now takes the int arguments first, as the
- * original's calls evaluate them, and the return value is set in v0 before a shared out label.
+/* actor_find_target 0x196048: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 377 words, original 377;
+ * the tail sets the result to 0 again before the `prefer` test, where the original keeps the v0 it set before
+ * the best_far test, and the dead-fade test picks with movn where the original has movz; 2026-11-20: the VU0
+ * blocks are u_long128 locals filled through a float pointer and the VU0 asm leaves $2 off its clobbers (was 238
+ * words off); 2026-11-21: the distance to `prefer` written out where it is used (maths.h's VU0_DISTANCE_T8 on an
+ * aligned float[8] among the locals) and the tail as plain returns, 72 -> 4).
  * Picks a target for `self` among the actors of
  * the classes in `cls` (an actor search around it, range = the larger of its
  * armour's near range and twice the sight range, at most `range`; 12 when
@@ -19,10 +20,9 @@
  * The original reads $f27 as its caller left it when `prefer` is 0 (its
  * distance to the preferred actor stays unset; verified from the
  * disassembly, trap 13), so `prefer_dist` is declared unset here too.
- * The tail is one return value in `result` (pinned to v0, so the original's
- * `daddu v0,s7` sits before the best_far test and fills its delay slot),
- * a shared `out:` return of `best_far` for the no-target cases, and the
- * dead-fade test as a conditional move (movz v0,zero,v1; verified). */
+ * The tail returns best_far when there is one, else `prefer` unless it is in
+ * the dead-fade state (a conditional move in the original: movz v0,zero,v1;
+ * verified). */
 #include "actor.h"
 #include "actor_kind.h"
 #include "actor_update.h"
@@ -30,34 +30,6 @@
 #include "gameplay.h"
 #include "maths.h"
 #include "creature.h"   /* CREATURE_STATE_DEAD_FADE */
-
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float target_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
 
 Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float angle, float range)
 {
@@ -73,6 +45,7 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
     /* the original keeps this return value in v0 from before the best_far test */
     Actor *result;
     RwV3d a, b;
+    float t[8] __attribute__((aligned(16)));
 
     if (flag & 8) {
         reach = 12.0f;
@@ -106,7 +79,7 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
             b.x = q->x;
             b.y = q->y;
             b.z = q->z;
-            prefer_dist = target_distance(&a, &b);
+            VU0_DISTANCE_T8(prefer_dist, t, a, b);
         }
     }
 
@@ -169,14 +142,10 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
         best_far = best_cone;
     else if (best_alt != 0)
         best_far = best_alt;
-    result = best_far;
     if (best_far != 0)
-        goto out;
-    if (prefer != 0) {
-        if (ACTOR_FIELD(prefer, int, 0x270) == CREATURE_STATE_DEAD_FADE)
-            return best_far;   /* 0 here: best_far is known 0 past the test above */
-        return prefer;
-    }
-out:
+        return best_far;
+    result = best_far;
+    if (prefer != 0)
+        result = ACTOR_FIELD(prefer, int, 0x270) == CREATURE_STATE_DEAD_FADE ? 0 : prefer;
     return result;
 }

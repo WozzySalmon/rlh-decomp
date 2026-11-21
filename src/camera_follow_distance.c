@@ -1,8 +1,8 @@
-/* camera_follow_distance 0x111570: UNCHECKED (match_check.py: NO MATCH, 46 words differ, ours 226 words,
- * original 229; the tail's normalize block stores the direction and scratch components in a different order and
- * reloads them into different float registers). Plain C reaches the earlier blocks: the VU0 blocks are two
- * u_long128 locals filled through a float pointer, the ease factor is local to each branch, the distance stays
- * out of eased until the inner test, and the direction components are split stores.
+/* camera_follow_distance 0x111570: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since its VU0
+ * distance and normalize are written out where they are used).
+ * The distance copies its two points into dir and ev, then into an aligned float[8] (maths.h's VU0_DISTANCE_T8);
+ * the normalize fills ev's slot through a float pointer (VU0_NORMALIZE_AT). The ease factor is local to each
+ * branch and the distance stays out of eased until the inner test.
  * The follow camera's eye distance from
  * its look point, eased. The probe pulls the desired eye in; then an actor
  * query (radius word 12 + 0.5, options 0x6c) from the look point to that
@@ -18,50 +18,6 @@
 
 OWN(0x40f60c, float camera_follow_eased);   /* gp-relative here (own_fix.py) */
 
-static __inline__ float distance_local(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1)
-{
-    u_long128 vb, va;
-    float *pa, *pb;
-    float r;
-
-    s0->x = a->x; s0->y = a->y; s0->z = a->z;
-    s1->y = b->y; s1->z = b->z; s1->x = b->x;
-    pa = (float *)&va;
-    pb = (float *)&vb;
-    pa[0] = s0->x; pa[1] = s0->y; pa[2] = s0->z;
-    pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
-    return r;
-}
-
-static __inline__ void normalize_local(RwV3d *v, float *w)
-{
-    w[0] = v->x; w[1] = v->y; w[2] = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(w) : "memory");
-    v->x = w[0]; v->y = w[1]; v->z = w[2];
-}
-
 float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d *trail)
 {
     float lx = look->x;
@@ -69,6 +25,7 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     float lz = look->z;
     CameraWords *words = (CameraWords *)ACTOR_DATA(&camera->actor);
     RwV3d e, trail_copy, end, step, dir, ev;
+    float t[8] __attribute__((aligned(16)));
     Actor *hit;
     unsigned int count;
     int near_hit = 0, eases_in;
@@ -103,7 +60,9 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     lx = look->x; ly = look->y; lz = look->z;
     end.x = lx; end.y = ly; end.z = lz;
     step.x = e.x; step.y = e.y; step.z = e.z;
-    d = distance_local(&end, &step, &dir, &ev);
+    dir.x = end.x; dir.y = end.y; dir.z = end.z;
+    ev.x = step.x; ev.y = step.y; ev.z = step.z;
+    VU0_DISTANCE_T8(d, t, dir, ev);
     if (near_hit && 1.0f < d)
         d = d - 0.4f;
     g = camera_follow_eased;
@@ -128,13 +87,16 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     }
     result = 0.25f < eased ? eased : 0.25f;
     eased = result;
-    dir.x = eye->x;
-    dir.x -= lx;
-    dir.y = eye->y;
-    dir.y -= ly;
-    dir.z = eye->z;
-    dir.z -= lz;
-    normalize_local(&dir, (float *)&ev);
+    dir.x = eye->x - lx;
+    dir.y = eye->y - ly;
+    dir.z = eye->z - lz;
+    {
+        float *pa = (float *)&ev;
+
+        pa[0] = dir.x; pa[1] = dir.y; pa[2] = dir.z;
+        VU0_NORMALIZE_AT(pa);
+        dir.x = pa[0]; dir.y = pa[1]; dir.z = pa[2];
+    }
     eye->x = dir.x * eased + lx;
     eye->y = dir.y * eased + ly;
     eye->z = dir.z * eased + lz;

@@ -1,9 +1,5 @@
-/* actor_find_by_route 0x197ce8: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 235 words, original
- * 235; 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in
- * npc_distance_at_least, and the VU0 asm leaves $2 off its clobbers (was 169 words off)).
- * The forced match's notes: each distance is the file's v[8]
- * inline with its first vector pinned where the original has it (v0, and a0 at the node leg), the points copied
- * into function-scope RwV3d locals, one pointer local per leg, and count=0 after the start-node test.
+/* actor_find_by_route 0x197ce8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since its three
+ * VU0 distances are written out where they are used, the second on copies of its points in a frame slot).
  * Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are taken) the one nearest to
  * `actor` along the path graph, or 0. Each candidate is represented by its nearest path node
  * (actor_nearest_path_node_toward); the search runs from the actor's own node (path_nearest_of_wrapper, which
@@ -13,58 +9,11 @@
  * it stores the straight actor-to-candidate distance instead (verified from the disassembly; kept as is). */
 #include "path.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float route_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
-/* route_distance again, its first vector's base in a0 as the original's second call site has it. */
-static __inline__ float route_distance_node(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
+/* The VU0 distances are maths.h's VU0_DISTANCE_T8, written out where they are used. The first and the last are on
+ * `t` with the two points as they are; the one from the found actor to its node copies both points into the two
+ * halves of `t` first (T_POINT) and takes the distance on `u` (verified: the original's slots at sp+32 and
+ * sp+64). */
+#define T_POINT(n) ((RwV3d *)(t + 4 * (n)))
 
 Actor *actor_find_by_route(Actor *actor, int kind, int type, float *distance)
 {
@@ -73,6 +22,8 @@ Actor *actor_find_by_route(Actor *actor, int kind, int type, float *distance)
     int count;
     int index;
     RwV3d mine, theirs;
+    float t[8] __attribute__((aligned(16)));
+    float u[8] __attribute__((aligned(16)));
 
     start = actor_nearest_path_node_toward(actor, actor);
     if (!start)
@@ -97,17 +48,16 @@ Actor *actor_find_by_route(Actor *actor, int kind, int type, float *distance)
             p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
             mine.x = p->x; mine.y = p->y; mine.z = p->z;
             theirs.x = start->pos.x; theirs.y = start->pos.y; theirs.z = start->pos.z;
-            to_node = route_distance(&mine, &theirs);
+            VU0_DISTANCE_T8(to_node, t, mine, theirs);
             found = route_candidate_actors[index];
             {
-                RwV3d to_actor, to_node_pos;
                 PathNode *node;
 
                 q = found->attach ? actor_target_position(found->attach) : &found->pos;
-                to_actor.x = q->x; to_actor.y = q->y; to_actor.z = q->z;
+                T_POINT(0)->x = q->x; T_POINT(0)->y = q->y; T_POINT(0)->z = q->z;
                 node = route_candidate_nodes[index];
-                to_node_pos.x = node->pos.x; to_node_pos.y = node->pos.y; to_node_pos.z = node->pos.z;
-                from_node = route_distance_node(&to_actor, &to_node_pos);
+                T_POINT(1)->x = node->pos.x; T_POINT(1)->y = node->pos.y; T_POINT(1)->z = node->pos.z;
+                VU0_DISTANCE_T8(from_node, u, *T_POINT(0), *T_POINT(1));
                 *distance = *distance + (to_node + from_node);
             }
         } else {
@@ -119,7 +69,7 @@ Actor *actor_find_by_route(Actor *actor, int kind, int type, float *distance)
             found = route_candidate_actors[index];
             q = found->attach ? actor_target_position(found->attach) : &found->pos;
             theirs.x = q->x; theirs.y = q->y; theirs.z = q->z;
-            *distance = route_distance(&mine, &theirs);
+            VU0_DISTANCE_T8(*distance, t, mine, theirs);
         }
     }
     return route_candidate_actors[index];

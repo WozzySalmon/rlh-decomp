@@ -1,12 +1,14 @@
-/* prop_start_turn 0x12d2b8: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 148 words, original 148;
- * the facing read keeps x and z in $f0 where the original has $f1, the vector base is in a0 where the original has
- * v0, and the block pointer is built four instructions earlier).
+/* prop_start_turn 0x12d2b8: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 148 words, original 148;
+ * the forward-axis pointer is in a0 where the original has v0, so the block pointer (v0) is built before the
+ * copies instead of after them. 2026-11-21: the axis copied through the one float local, x, y and z in turn,
+ * 13 -> 9. Using the axis pointer variable again as the block pointer gives the original's registers (5 words),
+ * not taken: it reuses a variable to place registers).
  * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in
  * degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or
  * more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target
  * (turn_target), the signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle),
- * and sets turning. The flat direction is normalised on VU0 through a 16-byte local; its x and z components share
- * one float local, so both are reloaded from the direction vector after the copy. */
+ * and sets turning. The flat direction is normalised on VU0 through a 16-byte local; its x, y and z components share
+ * one float local, so they are reloaded from the direction vector after the copy. */
 #include "gameplay.h"
 #include "attach.h"
 #include "camera_actor.h"
@@ -54,7 +56,8 @@ void prop_start_turn(Actor *actor, float target, float rate)
         fx = f->x;
     }
     dir.x = fx;
-    dir.y = f->y;
+    fx = f->y;
+    dir.y = fx;
     fx = f->z;
     dir.z = fx;
     dir.y = 0.0f;

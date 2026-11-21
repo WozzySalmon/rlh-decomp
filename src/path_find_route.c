@@ -1,9 +1,10 @@
-/* path_find_route 0x1cb1d8: UNCHECKED (match_check.py: NO MATCH, 150 words differ, ours 204 words, original 209;
- * without the pins the arrays are reached through other registers, and the arguments' copies into saved registers
- * are made in another order (s6 to s8 differ; 9 words shorter); 2026-11-20: was a forced match, its two register
- * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: path_distance_far is AT_ABS and the
- * VU0 distance is two file-local copies, batch r674. 2026-11-21: both distances are maths.h's VU0_DISTANCE_T8 on
- * one float[8] among the locals (188 -> 150).
+/* path_find_route 0x1cb1d8: UNCHECKED (match_check.py: NO MATCH, 57 words differ, ours 210 words, original 209;
+ * 10 when aligned: the walk's second VU0 block address (sp+48) is hoisted out of the loop and kept on the stack
+ * where the original builds it in the loop, and the no-distance exit's two words sit in another block;
+ * 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of 2026-11-19). The forced
+ * match's notes: path_distance_far is AT_ABS and the VU0 distance is two file-local copies, batch r674.
+ * 2026-11-21: both distances are maths.h's VU0_DISTANCE_T8 on one float[8] among the locals, written out where
+ * they are used (188 -> 150 -> 57).
  * Finds the next node to head for on a route
  * from `from` to `to` over the path graph, depth first with `from`'s
  * flag bit 0 marking visited. A neighbour qualifies if unvisited, in
@@ -19,36 +20,6 @@
 #include "path.h"
 
 OWN(0x410594, PathNodeTable *path_nodes);   /* path.h names it; the original reaches it gp-relative */
-
-
-/* The link distance inside the loop: the same block with the array's base in s1. `s` is the array's address kept
- * across the loop (the original computes it once, in the loop's preheader) and `pa` is the pinned register the
- * stores go through; the asm takes `s` for both operands, so its operand addresses are the original's. */
-static __inline__ float path_link_distance(RwV3d *a, RwV3d *b)
-{
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
-    float *s;
-    float r;
-
-    s = v;
-    pa = s;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(s), "r"(s + 4) : "memory");   /* no $2 clobber: the original keeps s+4 in v0 across it */
-    return r;
-}
 
 PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned int flags, int want_distance, float *distance)
 {
@@ -115,7 +86,12 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
             }
             a.x = from->pos.x; a.y = from->pos.y; a.z = from->pos.z;
             b.x = node->pos.x; b.y = node->pos.y; b.z = node->pos.z;
-            total = total + path_link_distance(&a, &b);
+            {
+                float dd;
+
+                VU0_DISTANCE_T8(dd, t, a, b);
+                total = total + dd;
+            }
             if (total < best) {
                 best = total;
                 result = node;
