@@ -1,8 +1,8 @@
-/* ingame_menu_tabs_draw 0x16a638: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 135 words, original
- * 136; without the pins the tab index and the record stride take other saved registers (s3 for the original's s4)
- * and the 224 stride constant is made where it is used; 2026-11-20: was a forced match, its five register pins and
- * three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the tab record stride is
- * a register variable in s1, so the bottom loop test's address reuses s1 (the dead stride) where a plain 224
+/* ingame_menu_tabs_draw 0x16a638: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 136 words, original
+ * 136; the tab index and the model-record base still take s3 and s4 where the original has s4 and s3, and the
+ * label y load lacks the original's extra pointer copy).
+ * The forced match's notes: the tab record stride is a register variable in s1, so the bottom loop test's address
+ * reuses s1 (the dead stride) where a plain 224
  * constant could not, and the entry test is a separate guard before a for (;;) loop with one combined break test.
  * The in-game menu's tab bar: each tab's model and label, bright when it is the
  * current page's tab (automap 0, combine / items / weapons 1, goals / journal 2) and dim otherwise; the models
@@ -16,8 +16,6 @@ OWN(0x40fcc8, unsigned char text_colour_bright[4]);
 void ingame_menu_tabs_draw(MenuView *view)
 {
     int i;
-
-    MenuPageModel *models;
 
     int stride;
 
@@ -57,10 +55,9 @@ void ingame_menu_tabs_draw(MenuView *view)
             }
         }
         stride = 224;
-        models = menu_tab_models;
-        rec = model_records + ((MenuPageModel *)((char *)models + i * stride))->model;
+        rec = model_records + ((MenuPageModel *)((char *)menu_tab_models + i * stride))->model;
         ui_model_render(view, rec->clump, 1);
-        { int off = i * 12;
+        { unsigned short off = i * 12;
           char *base = (char *)menu_tab_texts;
           MenuPageText *p;
           MenuPageText *q;
