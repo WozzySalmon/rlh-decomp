@@ -12,6 +12,9 @@
 #include "gameplay.h"
 #include "model.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f8d4, unsigned int ammo_last_tint);
+
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
