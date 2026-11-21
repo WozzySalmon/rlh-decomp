@@ -1,10 +1,5 @@
-/* actor_aim_at_target 0x196ae8: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 191 words, original
- * 191; both facing reads keep the vector's x in $f0 where the original has $f1 (the pattern of bfg_fire_shot and
- * bfg_eject_shell), and in the second one the two argument moves come before the y and z copies where the original
- * puts them after; one float store also comes after the call it precedes in the original; 2026-11-20: was a forced
- * match, its two register pins and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's
- * notes: the flash block's float values were pinned to the
- * original's registers and its y store was kept ahead of the joint store.
+/* actor_aim_at_target 0x196ae8: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 191 words, original 191;
+ * the upper and lower facing x still takes f0 instead of the original's f1).
  * Aims the actor at the target, or asks the target whether it can be aimed at and
  * shows a hit flash at it for the player. Written out from the disassembly; the fallback sums and the meaning of
  * the messages are inferred.
@@ -79,7 +74,8 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
         to.x = x;
         to.y = axis->y;
         to.z = axis->z;
-        actor_model_center(actor, &dir);
+        /* nudge: the one-statement block puts the call's argument moves after the y and z copies (12 words without) */
+        do { actor_model_center(actor, &dir); } while (0);
         if (target) {
             actor_model_center(target, &from);
         } else {
@@ -98,14 +94,14 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
             joint.z = pz;
             h = target->height + 0.5f;
             y = py + h;
-            at.y = y;
             colour[2] = 0x71;
             colour[1] = 0x4b;
             colour[0] = 0x11;
             colour[3] = 0xff;
+            joint.y = y;
             at.x = px;
             at.z = pz;
-            joint.y = y;
+            at.y = y;
             flash_add(0.25f, target, &at, colour);
         }
     }
