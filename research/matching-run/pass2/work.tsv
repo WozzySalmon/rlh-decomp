@@ -637,3 +637,6 @@ pass2	batch	name	file	words_differ	bytes
 260	-	boss57_muzzle_position	src/boss57_muzzle_position.c	11	340
 260	-	camera_look_at	src/camera_look_at.c	11	212
 260	-	creature_jump_land	src/creature_jump_land.c	11	604
+261	-	soft_voice_release	src/soft_voice_release.c	11	176
+261	-	inv_quick_slots_draw	src/inv_quick_slots_draw.c	12	376
+261	-	screen63_input	src/screen63_input.c	12	424
