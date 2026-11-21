@@ -1,9 +1,8 @@
-/* automap_paint 0x165440: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 71 words, original 71; the
- * shifted word is in v1 and the loop's -1 and +31 in v0 where the original has them the other way round; it
- * returns RpGeometryUnlock's result (automap.h: void *), which gives the original's jal and jr ra at the end
- * (inferred; its callers don't read it); 2026-11-20: was a forced match, its register pin and empty asm dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: the floor is read through automap_floor_table at each
- * use, i / 32 divides signed, and the shifted word is held in v0.
+/* automap_paint 0x165440: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 71 words, original 71; the
+ * loop head's table address and signed-division -1 are swapped, and the back edge reloads the -1).
+ * Naming the i / 32 index puts the
+ * shifted bit word in v0 as the original has it. It returns RpGeometryUnlock's result (automap.h: void *), which
+ * gives the original's jal and jr ra at the end (inferred; its callers don't read it).
  * When the floor has geometry whose vertex colours can be locked, colours every explored vertex blue (0, 0, 200,
  * 255), prints how many, and unlocks, returning the unlock's result (inferred from the call's form). */
 #include "automap.h"
@@ -15,6 +14,7 @@ void *automap_paint(void)
     unsigned char (*colours)[4];
     int n, i;
     int bit;
+    int idx;   /* the i / 32 index, named so the shifted bit word takes v0 (inferred from the instructions) */
 
     if (geometry == 0)
         return;
@@ -27,7 +27,8 @@ void *automap_paint(void)
     /* the floor is re-read from the table at each use (verified: a `lw` of +0x1490 before every field
      * read); it is a signed shift of a signed word in the original (srav, not an unsigned srlv) */
     for (i = 0; i < automap_floor_table.floor->vertex_count; i++) {
-        bit = (int)automap_floor_table.floor->explored[i / 32] >> i;
+        idx = i / 32;
+        bit = (int)automap_floor_table.floor->explored[idx] >> i;
         if (bit & 1) {
             colours[i][0] = 0;
             colours[i][1] = 0;
