@@ -11,6 +11,9 @@
 #include "collision.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x410288, int body_walls_ready);
+
 #define MOVE_MIN 1e-6          /* squared, and the moved distance (doubles, verified) */
 #define SLIDE_MIN 0.0001f
 #define STUCK_UNDER 0.01f
