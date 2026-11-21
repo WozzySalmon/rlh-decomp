@@ -1,4 +1,4 @@
-/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 261 words differ, ours 500 words, original 501;
+/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 258 words differ, ours 500 words, original 501;
  * the float temporaries of the direction, turn and distance blocks sit in other registers and some local vector
  * values are kept in registers where the original reloads them from the stack; 2026-11-20: was a forced match, its
  * twelve register pins, four empty asms and eight volatile casts dropped by the owner's rule of 2026-11-19).
@@ -191,7 +191,7 @@ int boss58_phase_hide(Creature *creature)
             dx = dir.x; dy = dir.y; dz = dir.z;
             *(float *)&turn.x = tx; *(float *)&turn.y = ty; *(float *)&turn.z = tz;
             dx = tx + dx; dy = ty + dy; dz = tz + dz;
-            unit.x = dx; unit.y = dy; unit.z = dz;
+            unit.y = dy; unit.x = dx; unit.z = dz;
             turn.x = unit.x;
             tp->y = dy; tp->z = *(float *)&unit.z;
         }
