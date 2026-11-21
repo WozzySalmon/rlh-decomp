@@ -1,8 +1,7 @@
-/* particle_step 0x17e208: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 147 words, original 147; one
- * stack save of f22 is scheduled three words earlier than the original's; 2026-11-20: was a forced match, its
- * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the flags shift and mask are
- * split into two statements, which puts the flags in v1 and the velocity pointer in a1, and a barrier keeps the
- * step store after v[2].
+/* particle_step 0x17e208: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 147 words, original 147; the
+ * step store is scheduled one instruction early, before the gravity term's negate and store, and the gravity term
+ * multiplies before negating). The flags shift and mask are split into two statements, which puts the flags in v1
+ * and the velocity pointer in a1.
  * advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and
  * gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
 #include "effect.h"
@@ -27,7 +26,7 @@ void particle_step(Particle *p, float step)
         p->size = 0.0f;
     v[0] = p->size;
     v[1] = def->drag;
-    v[2] = -def->gravity * 4.9f;
+    v[2] = -(def->gravity * 4.9f);
     v[3] = step;
     __asm__ __volatile__("lqc2 $vf1, %0" : "=m"(*(Vec4f *)v) : "0"(*(Vec4f *)v) : "memory");
     v[0] = 0.5f;
