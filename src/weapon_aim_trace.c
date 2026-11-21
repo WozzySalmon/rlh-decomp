@@ -1,27 +1,23 @@
-/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 138 words, original 142;
- * without them the registers and the order of the loads and stores differ from +0x44 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its five register pins and two
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the first VU0 pointer and four
- * call arguments stay in the original's registers, one empty asm feeds the other argument moves, and an inlined
- * member-wise record store.
+/* weapon_aim_trace 0x1481d0: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 142 words, original 142;
+ * the else arm's load and store schedule, the call's argument-move positions and the VU0 blocks' stack offsets).
  * The aim-trace helper for message 0x64's aim record.
  * Traces the aim ray of an aim record (message 0x64's data; verified from the disassembly, roles inferred): first asks aim_trace_find_actor (the game camera's view, the actor under the aim); when it finds one the ray from the record's start to that point is traced against the world surfaces and a nearer surface point replaces the hit point; when it finds none the ray runs 500 units along the record's direction through weapon_trace. The hit point, normal and actor go to the record, and the distance from the start to the hit point on VU0. */
 #include "weapon.h"
 #include "camera.h"
 #include "collision.h"
 
-/* The VU0 distance with both points copied into one 16-byte aligned float[8], the first vector reached through
- * v1, as the original's first lqc2 does (verified in the words). */
+/* The VU0 distance with both points copied into two u_long128 blocks (maths.h) through one float pointer each;
+ * the VU0 asm writes $2 without naming it as clobbered, as the original's evidently did, so the pointers take
+ * v1 and a2, as the original's lqc2 base registers do. */
 static __inline__ float aim_vu0_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
-    float *pb;
+    u_long128 va, vb;
+    float *p, *q;
     float r;
 
-    pa = v; pb = v + 4;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    p = (float *)&va; q = (float *)&vb;
+    p[0] = a->x; p[1] = a->y; p[2] = a->z;
+    p[4] = b->x; p[5] = b->y; p[6] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -33,7 +29,7 @@ static __inline__ float aim_vu0_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(pb) : "$2", "memory");
+        : "=f"(r) : "r"(p), "r"(q) : "memory");
     return r;
 }
 
