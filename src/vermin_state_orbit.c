@@ -1,8 +1,6 @@
-/* vermin_state_orbit 0x142800: UNCHECKED (match_check.py: NO MATCH, 107 words differ, ours 284 words, original
- * 285; the stack block is reached through v1 where the original uses v0, the floats read from it take other
- * registers, and the right row's y store and z load are reordered (the scheduling barrier and the volatile casts
- * that held them went); 2026-11-20: was a forced match, its four register pins, four empty asms and two volatile
- * casts dropped by the owner's rule of 2026-11-19).
+/* vermin_state_orbit 0x142800: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 285 words, original 285;
+ * the orbit-offset block's off.y and ownerpos float registers rotate, the pair of delta stores moves one word, and
+ * the matrix row copies use another float register rotation).
  * The forced match's notes: an empty scheduling barrier between the right row's y
  * store and z load, with the up base and the tail call argument defined before it by empty asm outputs.
  * An orbiting vermin. On its first update (flag 2) it shares its creature's clump
@@ -46,7 +44,8 @@ typedef struct OrbitFrame {
     float speed;
 } OrbitFrame;
 
-/* length of a vector on VU0, filling the frame's aligned step block through a pointer pinned to v0 */
+/* length of a vector on VU0, filling the frame's aligned step block through the block's pointer; the asm leaves
+ * $2 out of its clobbers so that pointer can use v0, as the original's code has it */
 static inline float vu0_length(float *v, RwV3d *a)
 {
     float *pa;
@@ -63,23 +62,17 @@ static inline float vu0_length(float *v, RwV3d *a)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "$2", "memory");
+        : "=f"(r) : "r"(pa) : "memory");
     return r;
 }
 
-/* d = *s; z overwrites x, as the original's right row has it */
+/* d = *s */
 static __inline__ void v3_set_01(RwV3d *d, RwV3d *s, RwV3d *upd, Actor *arg)
 {
-    float x = s->x;
-    float y = s->y;
-
-    d->x = x; d->y = y;
-    x = s->z;
-    *(float *)&d->z = x;
+    d->x = s->x; d->y = s->y; d->z = s->z;
 }
 
-/* d = *s with x in f1: it can then only be loaded after the row above frees f1.
- * base->up.x keeps the x store off the pinned up-row base, as the original has it. */
+/* d = *s with x through base->up.x, which keeps the x store off the up-row base */
 static __inline__ void v3_set_11(RwV3d *d, RwV3d *s, Actor *base)
 {
     float x = *(float *)&s->x;
@@ -105,6 +98,7 @@ void vermin_state_orbit(Actor *actor)
     RwV3d *p, *rgt;
     RwV3d *fwd;
     OrbitFrame F;
+    RwV3d *sptr;
     float age, reach, len;
 
     if (actor->flags & 2) {
@@ -176,13 +170,15 @@ void vermin_state_orbit(Actor *actor)
     }
     F.speed = d->speed * actor->model_scale;
     vermin_orbit_offset(&F.off, &F.axis, &F.side, &d->orbit_angle, &d->orbit_step, &F.speed);
+    sptr = &F.step;
+    /* the cur and delta components are written in pairs, as the original's stores come out */
     F.cur.x = F.cur.x + F.off.x;
-    F.cur.y = F.cur.y + F.off.y;
-    F.cur.z = F.cur.z + F.off.z;
     F.delta.x = F.cur.x - F.ownerpos.x;
+    F.cur.y = F.cur.y + F.off.y;
     F.delta.y = F.cur.y - F.ownerpos.y;
+    F.cur.z = F.cur.z + F.off.z;
     F.delta.z = F.cur.z - F.ownerpos.z;
-    len = vu0_length(F.step, &F.delta);
+    len = vu0_length(sptr, &F.delta);
     if (reach < len) {
         float k = reach / len;
 
