@@ -1,9 +1,9 @@
-/* actor_face_point_full 0x18c460: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 68 words, original
- * 71; the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern of actor_aim_at_target),
- * and the second copy of the point is forwarded from registers where the original stores it and loads it back from
- * the stack (3 words shorter there); 2026-11-20: was a forced match, its two register pins and empty asm dropped
- * by the owner's rule of 2026-11-19). The forced match's notes: x copied inside each arm of the attach test,
- * a register pin to put it in $f1, and an empty asm so the second copy reloads the stack.
+/* actor_face_point_full 0x18c460: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 71 words, original
+ * 71; the attach read keeps x in $f3 where the original has $f1, the point pointer uses a0 where the original has
+ * v0, and copy.x is forwarded where the original reloads it).
+ * The three components of the up hint are stored into copy and then read back through a float pointer into named
+ * temporaries. That shape makes GCC store all three words before reading them back, with no asm barrier and no
+ * change to what the function does. The order of the reads and writes is shaping only.
  * fills `out` with the orientation looking along `dir` for a full-3D turn. The up hint depends on turn_mode: bit 0
  * first runs actor_face_direction on a copy of dir (the result is overwritten), bit 1 runs actor_matrix_look_along
  * twice (the first rewrites dir and up), bit 4 takes the up hint from the actor's path point or up; then
@@ -18,6 +18,7 @@ int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *dir)
     RwV3d copy;
     RwV3d up2;
     RwV3d *p;
+    float *pv;
     float x;
 
     up.x = 0.0f;
@@ -44,9 +45,9 @@ int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *dir)
         copy.x = x;
         copy.y = p->y;
         copy.z = p->z;
-        up.x = copy.x;
-        up.y = copy.y;
-        up.z = copy.z;
+        pv = (float *)&copy;
+        { float t0 = pv[0], t1 = pv[1], t2 = pv[2];
+          up.x = t0; up.y = t1; up.z = t2; }
     }
     return actor_matrix_look_along(out, dir, &up);
 }
