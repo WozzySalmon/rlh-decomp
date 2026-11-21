@@ -1,6 +1,6 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 352 words, original
- * 352; the step round trip's base address is materialised three words before the original's, so its unit.y and
- * unit.z reloads come off v0 instead of sp).
+/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 116 words differ in place, 12 aligned,
+ * ours 349 words, original 352; the original reads its unit copy of the step back from the stack and stores step.x
+ * again from it, where ours keeps the values in registers and drops the store that writes the same value back).
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -111,7 +111,7 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         unit.z = bz - pz;
         side.x = unit.x;
         sd->y = unit.y;
-        sd->z = *(volatile float *)&unit.z;
+        sd->z = unit.z;
     }
     boss_vu0_normalize_in_place(&side);
     {
@@ -160,18 +160,13 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
             step.x = plus.x - point.x; step.y = plus.y - point.y; step.z = plus.z - point.z;
         }
     }
-    /* the original writes its step copies to memory and reloads them (three stores, three reloads each way): the
-     * volatile stores below keep the unit copies from being folded away. `dst` is the base the original reloads
+    /* the step is copied to unit and back before the in-place normalize. `dst` is the base the original reloads
      * through (0(v0), 4(v0), 8(v0)) and later reads step.y/step.z with, so it has to outlive this block. */
     {
         RwV3d *dst;
-        float *sp = (float *)&step;
-        float vx = sp[0];
-        float vy = sp[1];
-        float vz = sp[2];
-        *(volatile float *)&unit.x = vx;
-        *(volatile float *)&unit.y = vy;
-        *(volatile float *)&unit.z = vz;
+        unit.x = step.x;
+        unit.y = step.y;
+        unit.z = step.z;
         step.x = unit.x;
         dst = &step;
         dst->y = unit.y;
