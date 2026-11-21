@@ -1,4 +1,5 @@
-/* npc_choose_step_aside 0x1327a8: UNCHECKED (match_check.py: NO MATCH, 214 words differ, ours 305 words, original 307, ours 305 words, original
+/* npc_choose_step_aside 0x1327a8: UNCHECKED (match_check.py: NO MATCH, 214 words differ, ours 305 words, original
+ * 307, ours 305 words, original
  * 307; the VU0 block and its operand now match, but the caller's scratch vector is a separate stack slot from
  * that block, so the float registers and store schedule after it move; 2026-11-20: was a forced match, its 16
  * register pins and 27 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a pruned

@@ -1,4 +1,5 @@
-/* actor_look_at_actor 0x19a518: UNCHECKED (match_check.py: NO MATCH, 92 words differ, ours 155 words, original 158, ours 155 words, original
+/* actor_look_at_actor 0x19a518: UNCHECKED (match_check.py: NO MATCH, 92 words differ, ours 155 words, original
+ * 158, ours 155 words, original
  * 158; the axis copies come back from registers where the original reads the stack, and the direction operands
  * take other float registers).
  * The forced match's notes: the direction is
