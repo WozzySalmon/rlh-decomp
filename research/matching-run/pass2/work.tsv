@@ -488,3 +488,5 @@ pass2	batch	name	file	words_differ	bytes
 190	-	hud_death_hide_objects	src/hud_death_hide_objects.c	30	264
 191	-	hud_health_frame_draw	src/hud_health_frame_draw.c	30	692
 191	-	fade_draw	src/fade_draw.c	31	432
+192	-	region_contains_point	src/region_contains_point.c	31	140
+192	-	anim_lip_sync	src/anim_lip_sync.c	32	772
