@@ -1,6 +1,6 @@
-/* weapon_eject_shell 0x147d60: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 213 words, original 213;
- * the facing vector's x is in f0 where the original has f1, in both arms; 2026-11-20: was a forced match, its
- * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the weapon's data block is
+/* weapon_eject_shell 0x147d60: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the upward speed
+ * is also assigned to fx in the same statement (found by the permuter)).
+ * The forced match's notes: the weapon's data block is
  * one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test, the forward row's x is
  * copied in each attach arm and the right row is negated through a helper that keeps its three loads apart from
  * the negations and the stores (so the second arm's y store is the shared tail), the model id is an if/else of two
@@ -142,7 +142,7 @@ void weapon_eject_shell(Weapon *weapon)
 
     memset(&L.t, 0, 52);
     L.t.velocity_x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
-    L.t.velocity_y = (L.neg_right.y + rand_float_range(1.5f, 2.5f)) * TICK;
+    L.t.velocity_y = fx = (L.neg_right.y + rand_float_range(1.5f, 2.5f)) * TICK;
     L.t.velocity_z = (L.neg_right.z + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
     L.t.word8 = 0;
     L.t.spin = rand_float_range(-15.0f, 15.0f);
