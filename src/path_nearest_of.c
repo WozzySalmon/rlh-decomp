@@ -1,32 +1,37 @@
-/* path_nearest_of 0x1cb8b8: UNCHECKED (match_check.py: NO MATCH, 181 words differ, ours 256 words, original 268;
- * the two arguments swap s2 and s3, and the walk's first vector is not held in s1 across it (12 words shorter);
+/* path_nearest_of 0x1cb8b8: UNCHECKED (match_check.py: NO MATCH, 125 words differ, ours 268 words, original 268;
+ * the two VU0 blocks are separate u_long128 locals each filled through its own float pointer, so the frame's slots
+ * and the registers that reach them differ from the original's, which keeps both blocks in one 32-byte area;
  * 2026-11-20: was a forced match, its three register pins and empty asm dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: an asm memory barrier puts the two vector bases before the link pointer
- * and loop counter, three pins hold the VU0 bases and flag load, and path_distance_far[2] reads the second float.
+ * 2026-11-19).
  * depth-first search outward along the node links from `from` for the nearest of
  * `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only
  * when its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with
  * `first` they restart. Returns the nearest candidate node found so far (0 none); *index gets its index, *distance
  * the best distance. */
 #include "path.h"
+#include "maths.h"
 #include "script.h"
 
 OWN(0x410594, PathNodeTable *path_nodes);   /* path.h names it; the original reaches it gp-relative */
 OWN(0x4112bc, float path_nearest_distance);   /* the original reaches it gp-relative */
 OWN(0x4112c0, PathNode *path_nearest_node);
 
-/* The VU0 distance as this file inlines it (inferred: the words are the original's): one 16-byte-aligned
- * float[8], the two points copied into it through a pointer pinned where the original reaches the first
- * vector, so the copies are read back out of their stack slots instead of forwarded, and the stores base off
- * that register. The second vector is at +16. The found path's base is a0; the walk's is s1, held across it. */
-static __inline__ float path_distance(RwV3d *a, RwV3d *b, float *v)
+/* The VU0 distance as this file inlines it (inferred: the words are the original's): two 16-byte blocks
+ * (u_long128, maths.h), `va` and the following `vb`, written through one float pointer to the first; the
+ * second point goes into p[4] and is read back from that block by the VU0 asm. Keeping the blocks as
+ * u_long128 locals makes the stores reload from the stack instead of forwarding their registers. The asm
+ * writes $2 (cfc2) without naming it as clobbered, as the original's evidently did. The found path's base
+ * is a0; the walk's is s1, held across it. */
+static __inline__ float path_distance(RwV3d *a, RwV3d *b, u_long128 *ba, u_long128 *bb)
 {
-    float *pa;
+    float *p, *q;
     float r;
 
-    pa = v;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    p = (float *)ba;
+    q = (float *)bb;
+
+    p[0] = a->x; p[1] = a->y; p[2] = a->z;
+    q[0] = b->x; q[1] = b->y; q[2] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -38,21 +43,21 @@ static __inline__ float path_distance(RwV3d *a, RwV3d *b, float *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(p), "r"(q) : "memory");
     return r;
 }
 
 /* path_distance again, its first vector's base in s1 as the walk (the second call site) has it. */
-static __inline__ float path_distance_step(RwV3d *a, RwV3d *b, float *v)
+static __inline__ float path_distance_step(RwV3d *a, RwV3d *b, u_long128 *ba, u_long128 *bb)
 {
-    float *pa;
-    float *s;
+    float *p, *q;
     float r;
 
-    s = v;
-    pa = s;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    p = (float *)ba;
+    q = (float *)bb;
+
+    p[0] = a->x; p[1] = a->y; p[2] = a->z;
+    q[0] = b->x; q[1] = b->y; q[2] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -64,7 +69,7 @@ static __inline__ float path_distance_step(RwV3d *a, RwV3d *b, float *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(s), "r"(s + 4) : "$2", "memory");
+        : "=f"(r) : "r"(p), "r"(q) : "memory");
     return r;
 }
 
@@ -81,7 +86,7 @@ static __inline__ int candidate_index(PathNode **candidates, int count, PathNode
 int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidates, int *index, float *distance, int first, float limit)
 {
     RwV3d a, b;
-    float v[8] __attribute__((aligned(16)));
+    u_long128 vb, va;
     int found, k, link;
     PathNode *n;
     char *actions;
@@ -127,7 +132,7 @@ int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidat
         path_nearest_node = best;
         a.x = from->pos.x; a.y = from->pos.y; a.z = from->pos.z;
         b.x = best->pos.x; b.y = best->pos.y; b.z = best->pos.z;
-        path_nearest_distance = limit + path_distance(&a, &b, v);
+        path_nearest_distance = limit + path_distance(&a, &b, &va, &vb);
     } else {
         short *p;
         int walk_link;
@@ -157,11 +162,11 @@ int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidat
                 ax = from->pos.x; ay = from->pos.y; az = from->pos.z;
                 a.x = ax; a.y = ay; a.z = az;
                 b.x = n->pos.x; b.y = n->pos.y; b.z = n->pos.z;
-                path_distance_step(&a, &b, v);   /* the original computes the leg and drops it (inferred from its words) */
+                path_distance_step(&a, &b, &va, &vb);   /* the original computes the leg and drops it (inferred from its words) */
                 a.x = ax; a.y = ay; a.z = az;
                 b.x = n->pos.x; b.y = n->pos.y; b.z = n->pos.z;
             }
-            path_nearest_of(actor, n, count, candidates, index, 0, 0, limit + path_distance_step(&a, &b, v));
+            path_nearest_of(actor, n, count, candidates, index, 0, 0, limit + path_distance_step(&a, &b, &va, &vb));
         }
     }
     from->flags &= 0xfffe;
