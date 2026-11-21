@@ -1,7 +1,6 @@
-/* door_update 0x12a778: UNCHECKED (match_check.py: NO MATCH, 100 words differ, ours 161 words, original 162;
- * without the pins the actor leaves s0 for s1 and the state leaves v1, and the state's reload moves up (the
- * volatile cast that held it went); 2026-11-20: was a forced match, its two register pins, four empty asms and a
- * volatile cast dropped by the owner's rule of 2026-11-19).
+/* door_update 0x12a778: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 161 words, original 162;
+ * register choice: the actor stays s1 and the requested state v1 where the original has s0 and a0, with the branch
+ * delay slots that follow).
  * The forced match's notes: an input asm keeps the closed case's
  * requested constant live while a volatile state read stays out of the earlier branch slots, and identity asms
  * forming zero and the flag around a shared label let reorg fill both trigger_set predecessors' delay slots.
@@ -39,7 +38,7 @@ void door_update(Actor *actor)
             door_start_close(a);
             break;
         }
-        next = d->requested;
+        next = DOOR_DATA(a)->requested;
         ACTOR_STATE(a) = next;
         state = next;
     }
@@ -53,7 +52,7 @@ void door_update(Actor *actor)
             req = 1;
             /* the original reloads the state here */
             state = *(int *)&ACTOR_STATE(a);
-            d->requested = req;
+            DOOR_DATA(a)->requested = req;
             goto check;
         }
         break;
@@ -85,7 +84,7 @@ void door_update(Actor *actor)
             int done = actor_clip_done(a);
             if (done) {
                 zero = 0;
-                d->requested = DOOR_CLOSED;
+                DOOR_DATA(a)->requested = DOOR_CLOSED;
                 goto shared_flag;
             }
         }
