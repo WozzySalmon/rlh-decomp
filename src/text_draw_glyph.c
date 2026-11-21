@@ -1,9 +1,12 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 129 words differ, ours 311 words, original 315;
- * without them the registers and the order of the loads and stores differ from +0x40 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its two register pins and five
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: pinning the 15-bit blue clamp
- * to a1 and the 24-bit channel-2 clamp to v1, folding the top bit into the red term of the 15-bit pack, and tying
- * the green channel's source byte load before its sum.
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 84 words differ, ours 313 words, original 315;
+ * 25 aligned. 2026-11-21: the two clamped channels as short (was 129 words as unsigned short and unsigned char;
+ * an int is worse). Left: the original has no extension at all after the conversion where ours sign-extends, it
+ * keeps a jump at the end of each of those clamps' then arms, and the 31.0f / 255.0f limit is loaded again only
+ * on a clamp's else path, so ours is 2 words short;
+ * 2026-11-20: was a forced match, its two register pins and five empty asms dropped by the owner's rule of
+ * 2026-11-19). The forced match's notes: pinning the 15-bit blue clamp to a1 and the 24-bit channel-2 clamp to v1,
+ * folding the top bit into the red term of the 15-bit pack, and tying the green channel's source byte load before
+ * its sum.
  *
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen x by 8. Otherwise the
  * glyph (character - 33) of the current font is copied from the font texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for writing)
@@ -73,7 +76,7 @@ void text_draw_glyph(char c, void *raster)
                 continue;
             if (bytes == 2) {
                 float r, g, b;
-                unsigned short blue;
+                short blue;   /* the clamped blue, 0..31 (its type is open: the original has no extension after the conversion) */
                 r = (s[0] >> 3) * alpha + (((*(unsigned short *)d) & 0x7c00) >> 10) * inverse;
                 out[0] = r < 31.0f ? (int)r : 31;
                 lim1 = 31.0f;
@@ -81,12 +84,12 @@ void text_draw_glyph(char c, void *raster)
                 out[1] = g < lim1 ? (int)g : 31;
                 lim2 = 31.0f;
                 b = (s[2] >> 3) * alpha + ((*(unsigned short *)d) & 0x1f) * inverse;
-                if (b < lim2) blue = (unsigned short)(int)b; else blue = 31;
+                if (b < lim2) blue = (int)b; else blue = 31;
                 out[2] = blue;
                 *(unsigned short *)d = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (blue & 0x1f);
             } else {
                 float r, g, b;
-                unsigned char b2;
+                short b2;   /* the clamped third channel, 0..255 (type open, as blue above) */
                 int sv;
                 r = s[0] * alpha + d[0] * inverse;
                 out[0] = r < 255.0f ? (int)r : 255;
@@ -100,7 +103,7 @@ void text_draw_glyph(char c, void *raster)
                     lim2 = 255.0f;
                 }
                 b = s[2] * alpha + d[2] * inverse;
-                if (b < lim2) b2 = (unsigned char)(int)b; else b2 = 255;
+                if (b < lim2) b2 = (int)b; else b2 = 255;
                 out[2] = b2;
 
                 d[0] = out[0];
