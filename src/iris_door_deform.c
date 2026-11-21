@@ -1,8 +1,7 @@
-/* iris_door_deform 0x1b5538: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 249 words, original 249;
- * two vector components are stored to and reloaded from fixed stack slots where the original reaches them through
- * a pointer in v1; 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of 2026-11-19). The
- * forced match's notes: the 0.0 clamp is an if/else if that keeps the third clamp off the negative case's path,
- * and the normalize's slot is an inline that holds its address in a register.
+/* iris_door_deform 0x1b5538: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the slot
+ * address is a fresh local in each pass of the normalize loop). The 0.0 clamp is an if/else if that keeps the
+ * third clamp off the negative case's path, and the normalize's slot is an inline that holds its address in a
+ * register.
  * Reshapes an iris door's mesh (rings 0 to 4 of its 6 rings of 30 points are moved; vertices 180-359, the other
  * face, copy 0-179) for its opening, but only when the opening differs from the one last drawn (by 1e-6 or more).
  * Ring k (0 to 4) has the radius r x (o + (1 - o) k / 4) with o the opening held to 0..0.99 (the aperture closes
@@ -30,8 +29,8 @@ static __inline__ void unit_vector(RwV3d *vec, RwV3d *slot)
 {
     RwV3d *t = slot;
 
-    /* nudge: keeps the slot's address in a register, which is how the original reaches y and z; without it they
-     * become 36(sp) and 40(sp) instead of 4(v1) and 8(v1) (4 words differ). */
+    /* The caller makes the slot's address a fresh local in each pass of its loop, so y and z go through that
+     * address in a register while x stays stack-relative, as in the original. */
     slot->x = vec->x;
     t->y = vec->y;
     t->z = vec->z;
@@ -129,8 +128,11 @@ void iris_door_deform(IrisDoorDeform *deform, void *clump)
     {
         RwV3d *v = normals;
 
-        for (i = 0; i < IRIS_VERTICES; i++)
-            unit_vector(&v[i], &unit);
+        for (i = 0; i < IRIS_VERTICES; i++) {
+            RwV3d *slotp = &unit;
+
+            unit_vector(&v[i], slotp);
+        }
     }
     RpGeometryUnlock(geo);
 }
