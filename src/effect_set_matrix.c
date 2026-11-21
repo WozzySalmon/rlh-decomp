@@ -1,9 +1,11 @@
-/* effect_set_matrix 0x17d910: UNCHECKED (match_check.py: NO MATCH, 91 words differ, ours 111 words, original 116;
- * the scheduler moves the w words' stores ahead of the z words' where the original stores z first, and the flag
- * word and mask take other registers; 2026-11-20: was a forced match, its seven empty asms dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the flags word is read and written as the 64-bit word it shares
- * with section (the original's ld/dli/dsll32), the position copy is a count-down pointer loop, 1.0 is set before
- * the stores, and compiler barriers (nudges) keep the original's store/load order.
+/* effect_set_matrix 0x17d910: UNCHECKED (match_check.py: NO MATCH, 61 words differ, ours 115 words, original 116;
+ * the flag word loads into a2 where the original has v0, the matrix's first word loads into f0 where the original
+ * has f1, the 1.0 constant takes f3 where the original has f2, and the comparison keeps the input matrix's
+ * position load).
+ * The flags word is read and written as the 64-bit word it shares with section (the original's ld/dli/dsll32),
+ * the position copy is a count-down pointer loop, and 1.0 is set before the stores. The position comparison reads
+ * the input matrix's position, which holds the values the stores write; that keeps the earlier loads out of the
+ * scheduler's way without a compiler barrier.
  * Sets a live effect's matrix (w column 0, 0, 0, 1), keeping the position of the update before; when the position
  * moved, asks for the world section it is in. 0, or 2 for a dead handle. */
 #include "effect.h"
@@ -44,7 +46,7 @@ int effect_set_matrix(int handle, RwMatrix *matrix)
     e->matrix[13] = matrix->pos.y;
     e->matrix[14] = matrix->pos.z;
     e->matrix[15] = one;
-    if (e->prev_pos[0] != e->matrix[12] || e->prev_pos[1] != e->matrix[13] || e->prev_pos[2] != e->matrix[14]) {
+    if (e->prev_pos[0] != matrix->pos.x || e->prev_pos[1] != matrix->pos.y || e->prev_pos[2] != matrix->pos.z) {
         point.x = e->matrix[12];
         point.y = e->matrix[13];
         point.z = e->matrix[14];
