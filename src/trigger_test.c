@@ -1,6 +1,7 @@
-/* trigger_test 0x19e2c0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 179 words, original 179;
- * by_flags and flags_ok take s7 and s8 the other way round, and the region call's point is copied into a0 after
- * the height's move to f12, in the jal's delay slot).
+/* trigger_test 0x19e2c0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 179 words, original 179;
+ * the region call's point is copied into a0 after the height's move to f12, in the jal's delay slot, and the
+ * last two tests branch on flags_ok/by_flags instead of by_flags/flags_ok (2026-11-21: reading flags_ok first
+ * in the flags test put the two long-lived flags in the original's s7 and s8, 12 -> 4)).
  * 2026-11-20: was a forced match, its three register pins dropped by the owner's rule of 2026-11-19.
  * 2026-11-21: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the
  * locals (the same 12 words), so every write is in bounds; before, it wrote the second point past the end of a
@@ -71,7 +72,7 @@ int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
         if (by_facing)
             facing = actor_point_in_facing_cone(trigger->facing, actor, &point, 0) != 0;
         r = 0;   /* the original stores r again here, after the tests' calls (41 words without it) */
-        if (!(by_flags && !flags_ok) && !(by_region && !in_region)
+        if (!(!flags_ok && by_flags) && !(by_region && !in_region)
             && !(by_sphere && !in_sphere) && !(by_facing && !facing))
             r = 1;
     }
