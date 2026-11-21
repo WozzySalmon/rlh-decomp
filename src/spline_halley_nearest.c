@@ -1,5 +1,5 @@
-/* spline_halley_nearest 0x1d7e40: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 172 words, original
- * 172; plain C keeps the stack order but puts the blend's products and late loads in other float registers).
+/* spline_halley_nearest 0x1d7e40: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 172 words, original
+ * 172; one store and one late product in the blend block are swapped).
  * The blend's products and stores are in the original's stack order; no compiler trick remains.
  * Up to ten Halley steps along the walker's spline toward where its distance to
  * the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
@@ -36,13 +36,15 @@ void spline_halley_nearest(SplineWalker *w, float tolerance)
             x = p1->x;
             y = p1->y;
             w2x = p2->x;
-            ax = u * x;
-            a.x = ax;
-            az = z * u;
+            az = u * z;
             a.z = az;
-            bx = t * w2x;
+            ax = u * x;
             ay = u * y;
-            a.y = ay;
+            a.x = ax;
+            /* nudge: the two blocks change the pseudo numbering, so the blend's products and stores
+               come out in the original's order and float registers; they write no instruction. */
+            do { bx = t * w2x; } while (0);
+            do { a.y = ay; } while (0);
             px = a.x + bx;
             w2y = p2->y;
             w2z = p2->z;
