@@ -32,6 +32,6 @@ void movie_shutdown_hook(void);   /* 0x1cfb28: does nothing */
 int ring_buffer_write_span(RingBuffer *ring, char **out);   /* 0x1cfb30: the free bytes after the write position as one span: sets *out and returns the free count; 0 and *out untouched when full (verified: no wrap handling) */
 void ring_buffer_commit(RingBuffer *ring, int count);   /* 0x1cfb60: counts up to `count` bytes (no more than are free) as written */
 int ring_buffer_read_span(RingBuffer *ring, char **out);   /* 0x1cfba8: the stored bytes as one span starting at the read position (write_pos - used, modulo size): sets *out and returns the stored count; 0 when empty (verified) */
-void ring_buffer_consume(RingBuffer *ring, int count);   /* 0x1cfbf0: counts up to `count` stored bytes as read */
+int ring_buffer_consume(RingBuffer *ring, int count);   /* 0x1cfbf0: counts up to `count` stored bytes as read; returns how many (verified 2026-11-21: the original leaves the count in v0; the one caller ignores it) */
 
 #endif

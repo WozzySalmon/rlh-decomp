@@ -63,7 +63,8 @@ void matanim_models(void);   /* 0x151240: white ambient, then material animation
  * slot (its index is kept in the material by the plugin). The bytes the
  * handlers use are verified; the rest open. */
 typedef struct MatanimSlot {
-    char used[3];                /* +0x00 its first halfword is 0 while the slot is free and 1 once taken (verified: matanim_slot_alloc and the plugin's destructor at 0x1501d0 read and write it as a halfword); the third byte is open */
+    unsigned short used;         /* +0x00 0 while the slot is free and 1 once taken (verified: matanim_slot_alloc and the plugin's destructor at 0x1501d0 read and write it as a halfword) */
+    char unknown_02;             /* +0x02 open */
     unsigned char flip;          /* +0x03 index of the material's flip / UV entry in its section's tables; 0 none (verified) */
     unsigned char actor;         /* +0x04 index of its colour / actor entry (matanim_rgbs); 0 none (verified) */
     unsigned char option;        /* +0x05 byte set by matanim_cmd_set_slot_option_byte (verified; role open) */

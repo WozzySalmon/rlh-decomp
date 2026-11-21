@@ -1,8 +1,5 @@
-/* boss58_phase_attack 0x10a560: UNCHECKED (match_check.py: NO MATCH, 304 words differ, ours 525 words, original
- * 526; without them the registers and the order of the loads and stores differ from +0x7c on (not looked into
- * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its two register pins
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 copy pointer and the view-cone
- * argument keep the original's registers.
+/* boss58_phase_attack 0x10a560: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
+ * length is written out where it is used, on a pointer to the frame slot).
  * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK
  * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
@@ -53,31 +50,20 @@ OWN(0x40f5a0, int boss58_shots);
 #define MATRIX ((RwMatrix *)((char *)frame + 0x30))   /* the effect's matrix (case 2) */
 #define MSG V(0x70)          /* a message's three words */
 
-/* The length of a vector copied into a scratch slot reached by a register, taken on VU0 (verified: the original
- * does it). The original's last component is read back from the frame after the first stores (verified: its copy
- * loads it again instead of reusing the register), so the copy goes through the pinned pointer pa; the pin writes
- * no instruction. */
-static __inline__ float length_via(RwV3d *a, RwV3d *t)
-{
-    float *pa;
-    float r;
-
-    pa = (float *)t;
-    pa[0] = a->x;
-    pa[1] = a->y;
-    pa[2] = a->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "$2", "memory");
-    return r;
-}
+/* The length of a vector on VU0, written out where it is used: the vector is copied into a frame slot through a
+ * pointer to it (verified: the original stores the first word at the slot's sp offset and the other two through the
+ * pointer's register, with the last component read back from the frame). */
+#define LENGTH_AT(OUT, PA) \
+    __asm__ __volatile__( \
+        "lqc2 $vf5, 0(%1)\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vsqrt Q, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "cfc2 $2, $vi22\n\t" \
+        "mtc1 $2, %0" \
+        : "=f"(OUT) : "r"(PA) : "$2", "memory")
 
 /* vu0_distance with the two copies in one aligned array of eight floats, the second four floats on (verified: the
  * original stores both through one base register and the asm takes t and t + 4); the last component is read back
@@ -193,7 +179,14 @@ int boss58_phase_attack(Creature *creature)
         DIR->x = PLAYER->x - BOSS->x;
         DIR->y = 0.0f;
         DIR->z = PLAYER->z - BOSS->z;
-        dist = length_via(DIR, MSG);
+        {
+            float *pa = (float *)MSG;
+
+            pa[0] = DIR->x;
+            pa[1] = DIR->y;
+            pa[2] = DIR->z;
+            LENGTH_AT(dist, pa);
+        }
         if (dist < 5.0f && phase_value >= 1.99f) {
             send_message(controlled_actor, self, MSG_IS_DOWN, (int)&frame[32], 0);
             if (*(int *)&frame[32] == 0) {

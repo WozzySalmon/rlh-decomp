@@ -1,12 +1,10 @@
-/* hud_missile_draw 0x171e60: UNCHECKED (match_check.py: NO MATCH, 116 words differ, ours 406 words, original 410;
- * without them the registers and the order of the loads and stores differ from +0x430 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the frame is one 224-byte buffer of 16-byte slots (the
- * position copies take the slots the last matrices reuse), the two matrices are 8-aligned structs so the copy is
- * ld/sd, the distance fills its array through a pinned base so four words read back from the slots, each position
- * choice is one conditional expression, the projectile record is built once off ACTOR_DATA, the else arm adds to
- * missile_spin in its own register, and the blend is 1 - |next - heading| / 60 (only the subtraction is hoisted
- * out of the fold loop).
+/* hud_missile_draw 0x171e60: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
+ * distance is written out at the call with maths.h's VU0_DISTANCE_T8 on the frame's aligned eight floats).
+ * The locals are one 224-byte frame of 16-byte slots (the position copies take the slots the last matrices reuse;
+ * the original's layout, verified from the offsets); the matrices are 8-aligned structs so the copy is ld/sd; each
+ * position choice is one conditional expression; the projectile record is built once off ACTOR_DATA; the blend is
+ * 1 - |next - heading| / 60. Open: the overlapping slots point to inline helpers in the original rather than a
+ * hand-laid frame (an attempt with inline helpers got the frame but not the registers).
  * Draws the guided-missile HUD (shown while the player flies a guided projectile): the first time it files the
  * model's
  * materials (hud_missile_models_draw); then it draws the missile model (373) on the reticle matrix scaled by 2.5 and moved to z -0.1,
@@ -34,36 +32,6 @@ typedef struct AlignedMatrix {
     long align8[0];
     RwMatrix matrix;
 } AlignedMatrix;
-
-/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned array t, the
- * second four floats on (as boss_bfg_phase1 has it; verified: the original's copies read back out of the slots for four of
- * the six words). */
-static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
-{
-    float *tb = t + 4;
-    float r;
-    int q;   /* the root's bits on their way to the FPU, through v0 (hardcoded in the asm) */
-    float *pa;
-
-    pa = t;
-    s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
-    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    pa[0] = s0->x; pa[1] = s0->y; pa[2] = s0->z;
-    pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%2)\n\t"
-        "lqc2 $vf5, 0(%3)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r), "=&r"(q) : "r"(pa), "r"(tb) : "memory");
-    return r;
-}
 
 /* The original's locals are one 224-byte frame of 16-byte slots, the vector ones reused for the last matrices
  * (verified: the offsets of the disassembly). */
@@ -166,7 +134,9 @@ void hud_missile_draw(void)
         TO->x = p->x;
         TO->y = p->y;
         TO->z = p->z;
-        distance = distance_slots(FROM, TO, SLOT0, SLOT1, T);
+        SLOT0->x = FROM->x; SLOT0->y = FROM->y; SLOT0->z = FROM->z;
+        SLOT1->x = TO->x; SLOT1->y = TO->y; SLOT1->z = TO->z;
+        VU0_DISTANCE_T8(distance, T, *SLOT0, *SLOT1);
         record = (AmmoRecord *)ACTOR_DATA((Actor *)guided_projectile);
         if (distance < record->f30)
             value = 1.0f;

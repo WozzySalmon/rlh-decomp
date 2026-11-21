@@ -1,11 +1,9 @@
-/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 529 words differ, ours 765 words, original 767;
- * without them the registers and the order of the loads and stores differ from +0x58 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its three register pins and two
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: each VU0 block reaches its
- * frame slot in the register the original uses (the distance's cfc2 result is tied to the t pointer and the slot
- * is read through v0/v1, the length slot pointers are pinned to v0 in state 19 and a1 in state 39, the normalize
- * slot to v0), the state 19 frame test keeps 17 in one register (a named clip constant), the axis copy's three
- * loads are held before the negations by an empty volatile asm, and last_pos is stored through a pointer.
+/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 767 words, original 767;
+ * the axis copy's three loads in state 19: the original loads all three before the first negation, ours negates z
+ * before loading y, which also moves the y store at the join; 2026-11-21: was 529, the two lengths and the
+ * normalize written out where they are used on a pointer to their frame slot, so the first store goes to the slot's
+ * sp offset and the rest through the pointer as in the original; 2026-11-20: was a forced match, its register pins
+ * and empty asms dropped by the owner's rule of 2026-11-19).
  * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -108,75 +106,33 @@ static __inline__ float distance_slots_f0(RwV3d *frame_a, RwV3d *frame_b, RwV3d 
     return r;
 }
 
-/* maths.h's vu0_vec3_length with the point copied into the aligned slot t: the first store folds to sp, the
- * other two go through the slot's address (verified: swc1 (sp), 4(reg), 8(reg) with the z source reloaded). The
- * original reaches that address through a different register in each place it uses the block, so each place has its
- * own copy pinned: v0 in state 19 (this one, whose cfc2 then reuses v0), a1 in state 39 (the next). A plain pointer
- * local folds all three stores to sp offsets. */
-static __inline__ float length_slots_v0(RwV3d *v, RwV3d *t)
-{
-    float r;
-    int q;   /* the root's bits on their way to the FPU: a separate output, so cfc2 gets v0 (the original's) */
-    RwV3d *tt;
-
-    tt = t;
-    tt->x = v->x; tt->y = v->y; tt->z = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
+/* The VU0 length and normalize, written out where they are used on a pointer to a frame slot: the first store
+ * goes to the slot's sp offset and the other two through the pointer, as the original's do (verified). In
+ * LENGTH_AT_TIED the root's bits come back in the pointer's own register (the original's cfc2 v0 in state 19). */
+#define VU0_LENGTH_BODY \
+        "lqc2 $vf5, 0(%1)\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vsqrt Q, $vf4x\n\t" \
         "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(q) : "1"(tt) : "memory");
-    return r;
-}
-
-/* The state 39 copy of the length above: the slot's address is in a1 there, and the cfc2 result in v0 (a1 is a
- * separate output, not tied to the slot pointer). */
-static __inline__ float length_slots_a1(RwV3d *v, RwV3d *t)
-{
-    float r;
-    int q;   /* the root's bits on their way to the FPU: a separate output, so cfc2 gets v0 (the original's) */
-    RwV3d *tt;
-
-    tt = t;
-    tt->x = v->x; tt->y = v->y; tt->z = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=&r"(q) : "r"(tt) : "memory");
-    return r;
-}
-
-/* v normalized through the aligned slot t (copied there, scaled on VU0, copied back) */
-static __inline__ void normalize_slots(RwV3d *v, RwV3d *t)
-{
-    RwV3d *tt;
-
-    tt = t;
-    tt->x = v->x; tt->y = v->y; tt->z = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(tt) : "memory");
-    v->x = tt->x; v->y = tt->y; v->z = tt->z;
-}
+#define LENGTH_AT(OUT, PA) \
+    __asm__ __volatile__(VU0_LENGTH_BODY "cfc2 $2, $vi22\n\tmtc1 $2, %0" : "=f"(OUT) : "r"(PA) : "$2", "memory")
+#define LENGTH_AT_TIED(OUT, PA) \
+    { int bits_; __asm__ __volatile__(VU0_LENGTH_BODY "cfc2 %1, $vi22\n\tmtc1 %1, %0" \
+                                      : "=f"(OUT), "=r"(bits_) : "1"(PA) : "memory"); }
+#define NORMALIZE_AT(PA) \
+    __asm__ __volatile__( \
+        "lqc2 $vf5, 0(%0)\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vrsqrt Q, $vf0w, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "vmulq.xyz $vf5, $vf5, Q\n\t" \
+        "vnop\n\t" \
+        "sqc2 $vf5, 0(%0)" \
+        : : "r"(PA) : "memory")
 
 static __inline__ RwV3d *position_of(Actor *a)
 {
@@ -282,7 +238,13 @@ int boss_bfg_phase1(Creature *creature)
                 V(48)->z = -r->z;
             }
             V(48)->y = ny;
-            normalize_slots(V(32), V(64));
+            {
+                float *pa = (float *)V(64);
+
+                pa[0] = V(32)->x; pa[1] = V(32)->y; pa[2] = V(32)->z;
+                NORMALIZE_AT(pa);
+                V(32)->x = pa[0]; V(32)->y = pa[1]; V(32)->z = pa[2];
+            }
             if (V(32)->x * V(48)->x + V(32)->y * V(48)->y + V(32)->z * V(48)->z > 0.0f)
                 boss_bfg_side = -1.0f;
             else
@@ -298,7 +260,12 @@ int boss_bfg_phase1(Creature *creature)
                 V(32)->x = V(16)->x - V(0)->x;
                 V(32)->y = V(16)->y - V(0)->y;
                 V(32)->z = V(16)->z - V(0)->z;
-                dist = length_slots_v0(V(32), V(48));
+                {
+                    float *pa = (float *)V(48);
+
+                    pa[0] = V(32)->x; pa[1] = V(32)->y; pa[2] = V(32)->z;
+                    LENGTH_AT_TIED(dist, pa);
+                }
                 actor_rotate_y(self, (int)(boss_bfg_side * (ACTOR_ARMOR(controlled_actor)->field_08 * 0.9f) / dist * 2048.0f / 6.2831855f));
             }
         }
@@ -384,13 +351,20 @@ int boss_bfg_phase1(Creature *creature)
         } else {
             send_message(controlled_actor, self, MSG_IS_DOWN, (int)&m_push, 0);
             if (m_push != 0) {
+                float len;
+
                 COPY_POS(32, boss_bfg_target);
                 V(48)->x = V(16)->x - V(32)->x;
                 V(48)->y = V(16)->y - V(32)->y;
                 V(48)->z = V(16)->z - V(32)->z;
-                dist = length_slots_a1(V(48), V(64));
-                if (dist < 4.0f) {
-                    float scale = ACTOR_ARMOR(self)->field_08 / dist;
+                {
+                    float *pa = (float *)V(64);
+
+                    pa[0] = V(48)->x; pa[1] = V(48)->y; pa[2] = V(48)->z;
+                    LENGTH_AT(len, pa);
+                }
+                if (len < 4.0f) {
+                    float scale = ACTOR_ARMOR(self)->field_08 / len;
 
                     V(48)->x = V(48)->x * scale;
                     V(48)->y = V(48)->y * scale;

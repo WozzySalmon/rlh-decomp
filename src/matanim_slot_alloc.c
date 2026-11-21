@@ -13,9 +13,9 @@ int matanim_slot_alloc(void *material, int section)
     MatanimSlot *slots = (MatanimSlot *)(base + 1);
 
     for (i = 0; i < 0x800; i++) {
-        if (*(unsigned short *)slots[i].used == 0) {
+        if (slots[i].used == 0) {
             slots[i].section[0] = section;
-            *(unsigned short *)slots[i].used = 1;
+            slots[i].used = 1;
             matanim_set_slot_index(material, i);
             return i;
         }

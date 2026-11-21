@@ -1,10 +1,9 @@
-/* boss_bfg_phase3 0x10e520: UNCHECKED (match_check.py: NO MATCH, 615 words differ, ours 713 words, original 718;
- * without them the registers and the order of the loads and stores differ from +0x24 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its four register pins and
- * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: state 33's distance keeps its
- * second lqc2 pointer in s3 (a pin in the file), so the else arm builds its own addiu s1,sp,64 then addiu s3,sp,80
- * at the arm's head (an empty asm holds them ahead of the copies' loads), and the mode-3 arm loads x and y into
- * two locals ahead of its stores.
+/* boss_bfg_phase3 0x10e520: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 718 words, original 718;
+ * the mode-3 arm's move-target copy: the original reads z again after its y and mode stores and reaches y and z
+ * through the target's pointer, ours loads all three first; 2026-11-21: was 615, state 33's distance and the length
+ * written out where they are used, so their first store goes to the slot's sp offset and the rest through the
+ * pointer as in the original; 2026-11-20: was a forced match, its register pins and empty asm dropped by the
+ * owner's rule of 2026-11-19).
  * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
  * machine on Creature.boss_phase (the data block's word +0xf0; jump table
  * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always
@@ -91,56 +90,29 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
     return r;
 }
 
-/* State 33's distance: there the original fills the aligned array and reaches it again through s1 (the weapon block's
- * register, free in this state's block), reads the second operand through s3, and the cfc2 result takes a register of its
- * own (v0). */
-static __inline__ float distance_slots_state33(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
-{
-    float *pa;
-    float *tb = t + 4;
-    float r;
-    int q;
+/* The VU0 distance between two points, written out where it is used: the points are copied to the frame slots s0
+ * and s1, then into the aligned eight floats at t (maths.h's VU0_DISTANCE_T8), so the first store goes to t's sp
+ * offset and the rest through its pointer as in the original (verified). */
+#define SLOT_DISTANCE(OUT, A, B, S0, S1, T) \
+    { \
+        (S0)->x = (A)->x; (S0)->y = (A)->y; (S0)->z = (A)->z; \
+        (S1)->x = (B)->x; (S1)->y = (B)->y; (S1)->z = (B)->z; \
+        VU0_DISTANCE_T8(OUT, (float *)(T), *(S0), *(S1)); \
+    }
 
-    pa = t;
-    s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
-    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    pa[0] = s0->x; pa[1] = s0->y; pa[2] = s0->z;
-    pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%2)\n\t"
-        "lqc2 $vf5, 0(%3)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=&r"(q) : "r"(pa), "r"(tb) : "memory");
-    return r;
-}
-
-/* the length of the vector at v, copied to the aligned slot t (no fourth word) */
-static __inline__ float length_slots(RwV3d *v, RwV3d *t)
-{
-    float r;
-    int q;
-    RwV3d *tt = t;
-
-    tt->x = v->x; tt->y = v->y; tt->z = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=&r"(q) : "r"(tt) : "memory");
-    return r;
-}
+/* The VU0 length of a vector, written out where it is used on a pointer to its frame slot (the first store goes
+ * to the slot's sp offset, the other two through the pointer, as in the original; verified). */
+#define LENGTH_AT(OUT, PA) \
+    __asm__ __volatile__( \
+        "lqc2 $vf5, 0(%1)\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vsqrt Q, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "cfc2 $2, $vi22\n\t" \
+        "mtc1 $2, %0" \
+        : "=f"(OUT) : "r"(PA) : "$2", "memory")
 
 int boss_bfg_phase3(Creature *creature)
 {
@@ -181,7 +153,7 @@ int boss_bfg_phase3(Creature *creature)
             COPY_POS(0x00, self);
             COPY_POS(0x10, controlled_actor);
             if (line_of_sight(self, controlled_actor, 0, 0) &&
-                ({ distance_slots_state33(V(0x00), V(0x10), V(0x20), V(0x30), (float *)V(0x40)); }) < 30.0f) {
+                ({ float d_; SLOT_DISTANCE(d_, V(0x00), V(0x10), V(0x20), V(0x30), (float *)V(0x40)); d_; }) < 30.0f) {
                 { RwV3d *mt_;
                   RwV3d *q_;
                   if (boss_bfg_target->attach) q_ = actor_target_position(boss_bfg_target->attach);
@@ -320,7 +292,12 @@ int boss_bfg_phase3(Creature *creature)
                 V(0x20)->x = V(0x10)->x - V(0x00)->x;
                 V(0x20)->y = V(0x10)->y - V(0x00)->y;
                 V(0x20)->z = V(0x10)->z - V(0x00)->z;
-                dist = length_slots(V(0x20), V(0x30));
+                {
+                    float *pa = (float *)V(0x30);
+
+                    pa[0] = V(0x20)->x; pa[1] = V(0x20)->y; pa[2] = V(0x20)->z;
+                    LENGTH_AT(dist, pa);
+                }
                 if (dist < 4.0f) {
                     float scale = ACTOR_ARMOR(self)->field_08 / dist;
 

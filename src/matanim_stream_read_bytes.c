@@ -1,7 +1,5 @@
-/* matanim_stream_read_bytes 0x150168: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 38 words, original
- * 38; in matanim_slot_destruct the slot address's addu takes its operands in the other order (ours offset + base,
- * the original base + offset); the other address forms tried are further off; 2026-11-20: was a forced match, its
- * empty asm dropped by the owner's rule of 2026-11-19).
+/* matanim_stream_read_bytes 0x150168: byte for byte the original's (match_check.py: MATCH,
+ * 2026-11-21, since MatanimSlot.used is a halfword field and the destructor indexes the record's slots).
  * Copies count bytes from the matanim data at the current read offset and advances the offset. */
 #include "matanim.h"
 #include "save.h"
@@ -32,12 +30,8 @@ void *matanim_slot_destruct(void *material)
     if (matanim_plugin_offset > 0) {
         int index = *(int *)((char *)material + matanim_plugin_offset);
 
-        if (index >= 0) {   /* the slot's used halfword, from the record's base (MatanimRecord.slots is at +4) */
-            char *base = (char *)MATANIM_RECORD;
-
-            base += index * sizeof(MatanimSlot);
-            *(short *)(base + 4) = 0;
-        }
+        if (index >= 0)
+            MATANIM_RECORD->slots[index].used = 0;   /* through the record's base (MatanimRecord.slots is at +4) */
     }
     return material;
 }
