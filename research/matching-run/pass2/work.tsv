@@ -570,3 +570,5 @@ pass2	batch	name	file	words_differ	bytes
 231	-	anim_tick	src/anim_tick.c	139	656
 232	-	boss5c_update	src/boss5c_update.c	142	1308
 232	-	ammo_move_ballistic	src/ammo_move_ballistic.c	146	1240
+233	-	scout_pod_place	src/scout_pod_place.c	149	808
+233	-	bolts_draw	src/bolts_draw.c	150	632
