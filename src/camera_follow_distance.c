@@ -1,9 +1,8 @@
-/* camera_follow_distance 0x111570: UNCHECKED (match_check.py: NO MATCH, 151 words differ, ours 225 words, original
- * 229; the block is reached through other registers where the original uses v0, and the floats and stack slots
- * after it move (the pattern of npc_distance_at_least); the eased value takes another float register; 2026-11-20:
- * was a forced match, its four register pins dropped by the owner's rule of 2026-11-19). The forced match's notes:
- * separating the pre-clamp result from eased, restoring the eye position into dir after the final stores, and
- * keeping the clamp copy while the normalize scratch pointer is computed after the eye.x load.
+/* camera_follow_distance 0x111570: UNCHECKED (match_check.py: NO MATCH, 46 words differ, ours 226 words,
+ * original 229; the tail's normalize block stores the direction and scratch components in a different order and
+ * reloads them into different float registers). Plain C reaches the earlier blocks: the VU0 blocks are two
+ * u_long128 locals filled through a float pointer, the ease factor is local to each branch, the distance stays
+ * out of eased until the inner test, and the direction components are split stores.
  * The follow camera's eye distance from
  * its look point, eased. The probe pulls the desired eye in; then an actor
  * query (radius word 12 + 0.5, options 0x6c) from the look point to that
@@ -19,14 +18,16 @@
 
 OWN(0x40f60c, float camera_follow_eased);   /* gp-relative here (own_fix.py) */
 
-static __inline__ float distance_local(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1, float *t)
+static __inline__ float distance_local(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1)
 {
-    float *pa;
+    u_long128 vb, va;
+    float *pa, *pb;
     float r;
 
     s0->x = a->x; s0->y = a->y; s0->z = a->z;
     s1->y = b->y; s1->z = b->z; s1->x = b->x;
-    pa = t;
+    pa = (float *)&va;
+    pb = (float *)&vb;
     pa[0] = s0->x; pa[1] = s0->y; pa[2] = s0->z;
     pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
     __asm__ __volatile__(
@@ -40,7 +41,7 @@ static __inline__ float distance_local(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1,
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(t + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
     return r;
 }
 
@@ -68,8 +69,6 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     float lz = look->z;
     CameraWords *words = (CameraWords *)ACTOR_DATA(&camera->actor);
     RwV3d e, trail_copy, end, step, dir, ev;
-    float v[8] __attribute__((aligned(16)));
-    float *evp;
     Actor *hit;
     unsigned int count;
     int near_hit = 0, eases_in;
@@ -77,7 +76,6 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     float g;
     float result;
     float eased;
-    float factor;
     float floor;
     float ease;
 
@@ -104,36 +102,39 @@ float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d
     }
     lx = look->x; ly = look->y; lz = look->z;
     end.x = lx; end.y = ly; end.z = lz;
-    step.y = e.y; step.z = e.z; step.x = e.x;
-    d = distance_local(&end, &step, &dir, &ev, v);
+    step.x = e.x; step.y = e.y; step.z = e.z;
+    d = distance_local(&end, &step, &dir, &ev);
     if (near_hit && 1.0f < d)
         d = d - 0.4f;
     g = camera_follow_eased;
     if (g < d) {
-        factor = 0.2f;
+        float factor = 0.2f;
         floor = 0.001f;
         ease = g + (d - g) / d * factor;
         eased = (floor < ease) ? ease : (floor + 0.0f);
         result = eased < d ? eased : d;
         eased = result;
     } else {
-        eased = d;
         if (d < g && eases_in) {
-            factor = 0.2f;
+            float factor = 0.2f;
             floor = 0.001f;
             ease = g + (d - g) / d * factor;
             eased = (floor < ease) ? ease : (floor + 0.0f);
             result = d < eased ? eased : d;
             eased = result;
+        } else {
+            eased = d;
         }
     }
     result = 0.25f < eased ? eased : 0.25f;
     eased = result;
-    dir.x = eye->x - lx;
-    evp = (float *)&ev;
-    dir.y = eye->y - ly;
-    dir.z = eye->z - lz;
-    normalize_local(&dir, evp);
+    dir.x = eye->x;
+    dir.x -= lx;
+    dir.y = eye->y;
+    dir.y -= ly;
+    dir.z = eye->z;
+    dir.z -= lz;
+    normalize_local(&dir, (float *)&ev);
     eye->x = dir.x * eased + lx;
     eye->y = dir.y * eased + ly;
     eye->z = dir.z * eased + lz;
