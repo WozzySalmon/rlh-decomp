@@ -1,7 +1,6 @@
-/* screen62_input 0x173ea8: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 222 words, original 222; at
- * each card call the card table pointer and the called function's address swap registers (ours v0 and v1, the
- * original v1 and v0); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the save list's rules are the original's blocks reached by goto, and
+/* screen62_input 0x173ea8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
+ * CardInitEntry.fn returns a value).
+ * The forced match's notes: the save list's rules are the original's blocks reached by goto, and
  * card_get's body pins the vtable pointer to $3.
  * The memory-card check screen's input (screen 62; inferred): refreshes the card status; with bit 0x10 of port 0's
  * flags it pushes screen 50 (the original tests intro_enabled there and pushes 50 either way); without bit 0x100
