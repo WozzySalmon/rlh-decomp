@@ -6,6 +6,10 @@
 #include "sound.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40fb18, unsigned short sound_voice_serial);
+OWN(0x40fb28, SoundVoice *sound_voices);
+
 static unsigned int with_bit(unsigned int word, unsigned int bit, unsigned int value)
 {
     return (word & ~(1u << bit)) | ((value & 1) << bit);
