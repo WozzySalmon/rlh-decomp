@@ -1,4 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 329 words differ, ours 547 words, original 553; the
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 321 words differ, ours 547 words, original 553; the
  * call's delay-slot pair, the head constants' copy order, the matrix pushes' cursor pair, the mode tag's packed
  * word register, the draw-table arms' table address and the tail cursor/constant order; 2026-11-20: its 34
  * register pins, sixteen empty asms and two volatile casts dropped by the owner's rule of 2026-11-19 (145 words
@@ -192,9 +192,10 @@ int fx_mat_bridge(void *instance_arg)
         src = &bolt_draw_tables[1];
     }
     PUSH_QUAD(src);
-    draw_word_a = 0;
     if (draw_mode == 3)
         draw_word_a = 32;
+    else
+        draw_word_a = 0;
     PUSH_PAIR(mode, ((u64)draw_word_b << 32) | draw_word_a);
     if (*(int *)((char *)instance + 0x40) != 0) {
         { u64 hi;
