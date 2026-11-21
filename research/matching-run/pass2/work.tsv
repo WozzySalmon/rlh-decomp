@@ -578,3 +578,5 @@ pass2	batch	name	file	words_differ	bytes
 235	-	vermin_state_grow	src/vermin_state_grow.c	165	928
 236	-	player_weapon_grip_fallback	src/player_weapon_grip_fallback.c	167	676
 236	-	weapon_muzzle_fx	src/weapon_muzzle_fx.c	169	896
+237	-	ammo_init	src/ammo_init.c	173	1020
+237	-	anim_compressed_key_add	src/anim_compressed_key_add.c	175	1328
