@@ -514,3 +514,5 @@ pass2	batch	name	file	words_differ	bytes
 203	-	ingame_menu_tabs_draw	src/ingame_menu_tabs_draw.c	51	544
 204	-	actor_near_camera	src/actor_near_camera.c	52	576
 204	-	path_node_run_actions	src/path_node_run_actions.c	53	240
+205	-	footprint_trail_for	src/footprint_trail_for.c	53	448
+205	-	shadow_draw_im2d_quad	src/shadow_draw_im2d_quad.c	54	224
