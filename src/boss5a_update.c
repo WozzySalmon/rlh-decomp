@@ -1,7 +1,8 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 911 words differ, ours 953 words, original 982; the
+/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 765 words differ, ours 957 words, original 982; the
  * local axis pointers, the f1 x pin and the drag's f1 x pin took 630 to 620; four alignment words in the forward-
  * copy and negated-right macros and the state 5/10 forward-copy schedule remain; 2026-11-20: its two register pins
- * and eleven empty asms dropped by the owner's rule of 2026-11-19 (620 words off with them)).
+ * and eleven empty asms dropped by the owner's rule of 2026-11-19 (620 words off with them); 2026-11-21: the
+ * distance written out where it is used, on a pointer to its frame slot, took 911 to 765).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
@@ -46,36 +47,6 @@ OWN(0x411124, float boss5a_last_distance);
 /* The original's locals are one 0xd0-byte frame of 16-byte slots, reused by each state (verified: the offsets of the
  * disassembly): S(n) is the vector at sp + 16 n; the four words after the seven slots are the replies of message 113. */
 typedef struct { RwV3d v; float pad; } Slot;
-
-/* The distance from a to b on VU0, the points passed by value through two argument slots and two aligned slots
- * (as boss_pick_nearest_target and boss_bfg_phase3 do; verified), the root left in v0. */
-static __inline__ float distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1, RwV3d *ta, RwV3d *tb)
-{
-    float r;
-
-    RwV3d *u;   /* nudge: the same address as ta in a register, so y and z do not fold to the stack */
-
-    s0->x = a->x; s0->y = a->y; s0->z = a->z;
-    s1->x = b->x; s1->y = b->y; s1->z = b->z;
-    u = ta;
-    ta->x = s0->x;
-    u->y = s0->y;
-    u->z = s0->z;
-    tb->x = s1->x; tb->y = s1->y; tb->z = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(ta), "r"(tb) : "$2", "memory");
-    return r;
-}
 
 /* Copies the boss's forward axis (the attach matrix's row at +32, else the actor's forward axis at +0x80) to *dst, the
  * x loaded in each arm of the choice as the original does (verified: the order of its loads). */
@@ -202,7 +173,15 @@ int boss5a_update(Creature *creature, int stage)
     p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
     PLAYER->x = p->x; PLAYER->y = p->y; PLAYER->z = p->z;
     BOSS->y = PLAYER->y;
-    dist = distance_slots(BOSS, PLAYER, S(2), S(3), S(4), S(5));
+    {
+        float *pa = (float *)S(4);   /* the distance's aligned pair: the first store folds, the rest go through pa */
+
+        S(2)->x = BOSS->x; S(2)->y = BOSS->y; S(2)->z = BOSS->z;
+        S(3)->x = PLAYER->x; S(3)->y = PLAYER->y; S(3)->z = PLAYER->z;
+        pa[0] = S(2)->x; pa[1] = S(2)->y; pa[2] = S(2)->z;
+        pa[4] = S(3)->x; pa[5] = S(3)->y; pa[6] = S(3)->z;
+        __asm__ __volatile__("lqc2 $vf4, 0(%1)\n\tlqc2 $vf5, 0(%2)\n\tvsub.xyz $vf5, $vf5, $vf4\n\tvmul.xyz $vf4, $vf5, $vf5\n\tvaddy.x $vf4, $vf4, $vf4\n\tvaddz.x $vf4, $vf4, $vf4\n\tvsqrt Q, $vf4x\n\tvwaitq\n\tcfc2 $2, $vi22\n\tmtc1 $2, %0" : "=f"(dist) : "r"(pa), "r"(pa + 4) : "memory");
+    }
     if (!boss5a_started) {
         boss5a_last_distance = dist;
         boss5a_started = 1;
