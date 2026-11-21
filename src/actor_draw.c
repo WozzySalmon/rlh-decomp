@@ -40,6 +40,9 @@
 #include "system.h"
 #include "weapon.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x410118, int actor_draw_debug_cubes);
+
 
 /* Actor flags (+0x08) this function reads and writes. */
 #define ACTOR_FLAG_MODEL_FRAME 0x8u   /* give the clump's frame the matrix instead of drawing (inferred: the branch) */
