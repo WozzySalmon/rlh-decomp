@@ -37,7 +37,13 @@ an empty asm or a volatile doesn't count, even if it matches (`scripts/status.py
 - **The lead does not take these either (2026-11-20):** a local or a call's arguments put in a stack struct, or
   reached through a pointer to them, only so GCC keeps them in memory (it works as a `volatile` would); an
   if/else rewritten as a web of gotos for a few words; a chained assignment to a variable nothing reads
-  (`x = m = y;`). If your best is worse than the file's start, leave the file as it was.
+  (`x = m = y;`); a variable given a wider or narrower type than its value needs (a `double` for a float, an
+  `int` for a `short`) only to steer registers; a value stored back where it was just read. If your best is
+  worse than the file's start, leave the file as it was.
+- **A VU0 asm's block addresses must be the blocks themselves** (`(float *)&va`, `(float *)&vb`). Batch 211's
+  actor_find_target passed `pa + 4` for the second block; the replays then crashed in about 30 cases. A field
+  rewritten as a cast and an offset must load the same addresses as the original (`--show`): batch 227 read a
+  pointer field as an embedded struct.
 - Batches 163-183 hold functions the replays never reach. **From batch 184 the functions are reached by the
   replays**: a MATCH is proven on every path as before, and a file you bring closer is kept only if the lead's
   replay check (`swap_check.py`) finds it the same, so never change what it does, not even on a path that looks
