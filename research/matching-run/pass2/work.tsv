@@ -562,3 +562,5 @@ pass2	batch	name	file	words_differ	bytes
 227	-	anim_compressed_key_interpolate	src/anim_compressed_key_interpolate.c	118	500
 228	-	sound_pan_step	src/sound_pan_step.c	118	548
 228	-	actor_look_at_actor	src/actor_look_at_actor.c	119	632
+229	-	lock_marker_set	src/lock_marker_set.c	121	536
+229	-	screen33_input	src/screen33_input.c	122	704
