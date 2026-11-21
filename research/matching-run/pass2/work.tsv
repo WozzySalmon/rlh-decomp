@@ -619,3 +619,6 @@ pass2	batch	name	file	words_differ	bytes
 254	-	spawn_copy	src/spawn_copy.c	4	568
 254	-	weapon_spend_rounds	src/weapon_spend_rounds.c	4	332
 254	-	actor_turn_flat	src/actor_turn_flat.c	5	828
+255	-	cct_setup	src/cct_setup.c	5	312
+255	-	collision_surface_hit_cb	src/collision_surface_hit_cb.c	5	204
+255	-	journal_list_input	src/journal_list_input.c	5	540
