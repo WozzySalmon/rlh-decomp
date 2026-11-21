@@ -9,6 +9,12 @@
 #include "actor_update.h"
 #include "scene_mgr.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f730, int player_aim_flag_730);
+OWN(0x40f750, int player_down_flag);
+OWN(0x40f7b8, int player_fine_move_enabled);
+OWN(0x40f7c8, int player_arm_toggle);
+
 
 void player_aim_and_fire(Player *p, int flags)
 {
