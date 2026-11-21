@@ -1,10 +1,6 @@
-/* actor_send_message 0x18fc40: UNCHECKED (match_check.py: NO MATCH, 68 words differ, ours 155 words, original 158;
- * in the joint-position case the facing read keeps the vector's x in $f0 where the original has $f1 (the pattern
- * of actor_aim_at_target), and the copy of the vector is forwarded from registers where the original stores it and
- * loads it back from the stack; 2026-11-20: was a forced match, its two register pins and three empty asms dropped
- * by the owner's rule of 2026-11-19). The forced match's notes: the game's file defines it void (no v0 on any
- * path) and the centre case works through three stack vectors with the axis read back at the original's registers;
- * the switch's cases are in its order.
+/* actor_send_message 0x18fc40: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 158 words, original 158;
+ * the joint case keeps the facing word in $f0 where the original has $f1, builds the row base in a0 where the
+ * original has v0, and its scaled sums and dead copies use other float registers and store slots).
  * Delivers a message to an actor: its kind's
  * handler (Actor.message) first, unless the actor is deleted, and if the
  * handler leaves it unanswered a set of generic messages every actor
@@ -60,10 +56,8 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
          * which it also copies to a dead fourth use (the stores after the
          * write to *data). The axis goes through memory and is read back for
          * the scaling; the sum's components are computed into floats.
-         * Nudges below: this compiler has to be kept from forwarding the
-         * stores into the reads and, for the axis, from choosing another
-         * float register (caller-saved, with no call between its set and
-         * last use). */
+         * The scale reads the axis back through a float pointer, as the
+         * original's loads from the stack do. */
         RwV3d pos;
         RwV3d offset;
         RwV3d axis;
@@ -97,9 +91,7 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         axis.x = ax;
         axis.y = p[1];
         axis.z = p[2];
-        mx = half * axis.x;
-        my = half * axis.y;
-        mz = half * axis.z;
+        { float *ap = (float *)&axis; mx = half * ap[0]; mz = half * ap[2]; my = half * ap[1]; }
         offset.x = mx;
         offset.y = my;
         offset.z = mz;
