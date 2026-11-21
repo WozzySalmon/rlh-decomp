@@ -1,11 +1,7 @@
-/* ammo_lob_at_target 0x14e830: UNCHECKED (match_check.py: NO MATCH, 165 words differ, ours 191 words, original
- * 192; the facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and without
- * the other four float pins and the index pin the aim maths takes other registers; the volatile casts, which went
- * too, held some loads and stores in the original's order; 2026-11-20: was a forced match, its seven register
- * pins, two empty asms and six volatile casts dropped by the owner's rule of 2026-11-19).
- * The forced match's notes:
- * moving the delta.z store after the vec.z store keeps the $f3 register live past that store, so the vec.y and
- * vec.z stores come out in the original order.
+/* ammo_lob_at_target 0x14e830: UNCHECKED (match_check.py: NO MATCH, 58 words differ, ours 192 words, original 192;
+ * the facing read keeps x in $f0 where the original has $f1; after it the delta, aim and stack floats take other
+ * registers, and the table-base registers shift; the vector blocks keep the original's store order through two
+ * pointer spellings).
  * Sets the velocity of a lobbed shot (flag 1) so it lands on `target`.
  * The target answers message 0x7e with its aim point. With a target level with the shot (within 1)
  * a flag 8 shot flies at 45 degrees, its speed cut to sqrt(distance x 9.8) when that is lower;
@@ -79,18 +75,20 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     aim.y = pos.y; /* the original stores this dead value */
     vec.y = dy; vec.z = dz; delta.z = dz; delta.x = dx; delta.y = dy;
 
+    /* The aligned block is filled through a vector pointer; the later copy back goes through a float pointer.
+       The two spellings keep the stores and the VU0 load in the original's order. */
     {
-        float *pa;
+        RwV3d *pv = &vec;
 
-        pa = (float *)&vec;
-        *(float *)pa = delta.x;
-        pa[1] = dy; pa[2] = delta.z;
-        dist = vu0_aligned_length(pa);
+        pv->x = delta.x;
+        pv->y = dy; pv->z = delta.z;
+        dist = vu0_aligned_length((float *)&vec);
     }
     inv = 1.0f / dist;
     {
         float dx0;
         float dz0;
+        float *pvec;
         float dy0;
         float vz, vx, vy;
 
@@ -100,12 +98,9 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
         vz = inv * dz0;
         vx = inv * dx0;
         vy = inv * dy0;
-        *(float *)&dir.z = vz;
-        *(float *)&dir.x = vx;
-        *(float *)&dir.y = vy;
-        *(float *)&vec.x = vx;
-        *(float *)&vec.y = vy;
-        vec.z = vz;
+        pvec = (float *)&vec;
+        pvec[0] = vx; pvec[1] = vy; pvec[2] = vz;
+        dir.z = vz; dir.x = vx; dir.y = vy;
     }
 
     {
