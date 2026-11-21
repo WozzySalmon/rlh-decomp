@@ -354,7 +354,7 @@ int sceSifCheckStatRpc(void *client);                      /* library 0x2987c8 *
 int sound_stream_channel_start(int a0, int channel, int voice, int voice2, int a4, int a5, int a6, int a7,
                                unsigned int mode, int a9, int a10, unsigned int a11);   /* 0x15a8b0: the channel (128 = any free one) or -1 */
 int sndcmd_voice_set_pan(int voice, int left, int right);  /* 0x15ac20: command 2 */
-int sndcmd_stream_ack(int channel, int value);             /* 0x15ae08: command 9; returns 1 */
+void sndcmd_stream_ack(int channel, int value);            /* 0x15ae08: command 9; leaves 1 in v0 */
 void sndcmd_freeze_all_voices(void);                       /* 0x15ae78: command 10 */
 void sndcmd_restore_all_voice_pitches(void);               /* 0x15ae98: command 11 */
 int spu_voice_alloc_range(unsigned int first, unsigned int last);   /* 0x15b5f0: marks and returns a free SPU voice; -1 none, -2/-3 bad range */

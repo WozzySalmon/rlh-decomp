@@ -49,7 +49,7 @@ extern int *item_screen_record AT(0x40f820);   /* gp-0x7750: the item screen's v
 extern char item_screen_records[] AT(0x2b8b50);
 
 int item_message(Actor *actor, Actor *sender, int message, int data, void *reply);   /* 0x127180 */
-int item_init(Actor *actor);                                      /* 0x127508 */
+void item_init(Actor *actor);                                     /* 0x127508 */
 int item_use(Actor *item);                                        /* 0x127068: 1 when the item was given to a droid or used in the world */
 void attach_to_actor(Actor *item, Actor *parent);                  /* 0x192c68: attaches the item to the parent (verified: the first is the attached actor, the second the one it hangs on) */
 void item_highlight(Actor *item);                                 /* 0x127158: state 1 */
