@@ -1,4 +1,4 @@
-/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 83 words differ, ours 71 words,
+/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 71 words,
  * original 84; without the pins the packet word and its tag sit in v0 and a0 where the original has v1 and a0, and
  * GCC builds the 64-bit GIF tag constants once at the start where the original builds them at each store (13 words
  * shorter); 2026-11-20: was a forced match, its 15 register pins and nine empty asms dropped by the owner's rule
@@ -78,9 +78,8 @@ void bolt_node_write_draw_params(void *object)
     }
     {
         int dm = draw_mode;
-        if (dm == 3)
-            draw_word_a = 0x20;
-        else
+        draw_word_a = 0x20;
+        if (dm != 3)
             draw_word_a = 0;
     }
     {
