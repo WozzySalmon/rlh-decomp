@@ -500,3 +500,5 @@ pass2	batch	name	file	words_differ	bytes
 196	-	impact_spark_streak_add	src/impact_spark_streak_add.c	37	960
 197	-	overlay_node_instance	src/overlay_node_instance.c	37	972
 197	-	actor_set_body_position	src/actor_set_body_position.c	38	308
+198	-	actor_init	src/actor_init.c	39	1108
+198	-	creature_ambush_pose	src/creature_ambush_pose.c	40	496
