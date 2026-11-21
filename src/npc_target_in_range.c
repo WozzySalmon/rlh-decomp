@@ -1,10 +1,6 @@
-/* npc_target_in_range 0x134970: UNCHECKED (match_check.py: NO MATCH, 92 words differ, ours 154 words, original
- * 158; the first actor's position is read through other registers and the stats loads leave v0 (the pattern of
- * npc_distance_at_least; 4 words shorter); 2026-11-20: was a forced match, its register pin and two empty asms
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the flags and flags2 test is one 64-bit
- * mask, the height test is a software double, the VU0 distance copies two aligned float[4] slots into one float[8]
- * through a pointer pinned to v1, and two empty memory barriers keep the stats pointer loads in v0 as the original
- * has them.
+/* npc_target_in_range 0x134970: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the VU0
+ * scratch is two u_long128 locals with a float view of each, which gives the first block's pointer the original's
+ * register and keeps the message reply's 16-byte slot).
  * 1 when the character's target is alive and within reach, 0 otherwise.
  * Alive: not null, not flagged 0xc or flags2 bit 0 (read as one 64-bit mask over flags and flags2), health above
  * 0. Within reach: the 3D distance, on VU0, is at most the near range, or at most the far range scaled by the
@@ -17,15 +13,19 @@
 #include "creature.h"
 #include "system.h"
 
-/* The VU0 distance as this file inlines it: the caller copies the two points into aligned float[4] slots, and
- * this one copies those again into one aligned float[8] through a pointer pinned to v1. */
+/* The VU0 distance as this file inlines it (inferred): the caller stages the two points in aligned float[4]
+ * slots, then this copies them into two aligned 16-byte blocks through one float view of each block. Naming each
+ * block as an operand keeps both blocks on the stack, leaving the original's slot for the message reply. The asm
+ * writes $2 (cfc2) without naming it as clobbered, as the original's evidently did; that lets the first block's
+ * pointer take the original's register. */
 static __inline__ float npc_distance(float *a, float *b)
 {
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
+    u_long128 block_a, block_b;
+    float *pa, *pb;
     float r;
 
-    pa = v;
+    pa = (float *)&block_a;
+    pb = (float *)&block_b;
     pa[0] = a[0]; pa[1] = a[1]; pa[2] = a[2];
     pa[4] = b[0]; pa[5] = b[1]; pa[6] = b[2];
     __asm__ __volatile__(
@@ -39,7 +39,7 @@ static __inline__ float npc_distance(float *a, float *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
     return r;
 }
 
