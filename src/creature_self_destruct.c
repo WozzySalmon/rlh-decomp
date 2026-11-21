@@ -1,6 +1,6 @@
-/* creature_self_destruct 0x11cba0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 295 words, original
- * 295; the two colour constants (40 and 192) swap v0 and v1; 2026-11-20: was a forced match, its 19 register pins
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the two BlastData words written in
+/* creature_self_destruct 0x11cba0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the third
+ * (0.33333334f) is a variable set early, and the height is 1.5f times the extent (found by the permuter)).
+ * The forced match's notes: the two BlastData words written in
  * actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99 goes to a3 and the section
  * to a1 as in the original.
  * The creature blows up. Turns off its gravity and tells its target (message 0x4a); takes the next of 16 fade
@@ -59,6 +59,7 @@ void creature_self_destruct(Creature *creature)
     float tenth;
     RwV3d *at;
     float height, radius;
+    float third;
     int slot;
     int sec;
     int cnt99;
@@ -77,7 +78,7 @@ void creature_self_destruct(Creature *creature)
     }
     ACTOR_OF(d)->partner = (int *)&creature_blast_slots[creature_blast_next];
     anim_pose_bounds(creature->anim, &F.pmin, &F.pmax);
-    height = (F.pmax.y - F.pmin.y) * 1.5f;
+    height = 1.5f * (F.pmax.y - F.pmin.y);
     src = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
     F.pos.x = src->x;
     F.pos.y = src->y;
@@ -114,6 +115,7 @@ void creature_self_destruct(Creature *creature)
     blast->flags &= ~8;
     F.floor_at.x = F.pos.x;
     F.floor_at.y = F.pos.y;
+    third = 0.33333334f;
     F.floor_at.z = F.pos.z;
     fade->base_y = collision_floor_height_below(at, 0, 10.0f);
     fade->actor = blast;
@@ -139,7 +141,7 @@ void creature_self_destruct(Creature *creature)
         float cy;
         float cz;
         F.floor_at.x = zero; at->y = one; F.floor_at.z = zero;
-        F.v1.x = zero; F.v1.y = 0.33333334f; F.v1.z = zero;
+        F.v1.x = zero; F.v1.y = third; F.v1.z = zero;
         F.v2.x = zero; F.v2.y = tenth; F.v2.z = zero;
         mid_colour = 0x28; high_colour = 0xc0;
         F.colour.b[2] = mid_colour; F.colour.b[3] = high_colour;
