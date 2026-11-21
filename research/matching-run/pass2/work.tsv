@@ -634,3 +634,6 @@ pass2	batch	name	file	words_differ	bytes
 259	-	bolt_spawn	src/bolt_spawn.c	10	240
 259	-	automap_paint	src/automap_paint.c	11	284
 259	-	body_head_world_test	src/body_head_world_test.c	11	312
+260	-	boss57_muzzle_position	src/boss57_muzzle_position.c	11	340
+260	-	camera_look_at	src/camera_look_at.c	11	212
+260	-	creature_jump_land	src/creature_jump_land.c	11	604
