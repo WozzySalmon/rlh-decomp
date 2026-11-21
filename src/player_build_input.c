@@ -1,7 +1,7 @@
-/* player_build_input 0x198098: UNCHECKED (match_check.py: NO MATCH, 348 words differ, ours 422 words, original
- * 424; the pad's pressed word and the input table's base swap s1 and s2, the stick compares and their stores come
- * in another order; 2 words shorter, which shifts the rest; 2026-11-20: was a forced match, its six register pins
- * and five empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the left-stick saves
+/* player_build_input 0x198098: UNCHECKED (match_check.py: NO MATCH, 189 words differ, ours 424 words, original
+ * 424; the pad base and the pressed word still swap s1 and s2, and the stick compares and their stores keep
+ * different float registers).
+ * The forced match's notes: the left-stick saves
  * keep their identity asms, the 0x80/0x100 tests keep their own store paths with a copied f3, the likely branch's
  * pad-base setup stays in its delay slot, the state-1 and last state-2 arms keep their branch order, and the
  * second axis' gp-relative read/store goes through an OWN alias.
@@ -21,7 +21,7 @@ static __inline__ float dupf(float x) { return x; }
 
 void player_build_input(Actor *actor)
 {
-    unsigned int out;
+    unsigned int out = 0;
     unsigned int pressed = 0;
     unsigned int held = 0;
     unsigned int now;
@@ -34,7 +34,6 @@ void player_build_input(Actor *actor)
         pressed |= pad_ports[0].pressed;
         held |= pad_ports[0].buttons;
     }
-    out = 0;
     if (cinematic_ready() && !cinematic_input_allowed)
         return;
     if (continue_open)
