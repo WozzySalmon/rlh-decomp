@@ -1,9 +1,9 @@
-/* actor_segment_test 0x1975c8: UNCHECKED (match_check.py: NO MATCH, 255 words differ, ours 285 words, original
- * 292; without the pin and the opaque query copy the query leaves s2, the other actor leaves a0, and the reply is
- * loaded into another register after the call (7 words shorter); 2026-11-20: was a forced match, its 13 register
- * pins and 14 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the six component
- * reads are plain pinned loads in the original order, a dirz temp and small asm/fence nudges keep their schedule,
- * and both reply tests keep the original registers without a header change.
+/* actor_segment_test 0x1975c8: UNCHECKED (match_check.py: NO MATCH, 212 words differ, ours 286 words, original
+ * 292; the query's current actor stays in a0 with no copy into a1, and the float component loads and result stores
+ * in the two hit arms keep another order).
+ * 2026-11-20: was a forced match, its 13 register pins and 14 empty asms
+ * dropped by the owner's rule of 2026-11-19. Reading class_flags through q->current instead of the copied actor,
+ * and writing the hit fields in the original's order, take the count from 255 to 212 without a nudge.
  * Whether the query's current actor meets its
  * segment (from -> to), after the filters (not the ignored actor, has class
  * bits, flags & 0x1000001 clear, the body's +0x154 not negative in mode
@@ -52,9 +52,9 @@ int actor_segment_test(SegmentQuery *query)
         return 0;
     if (Q_FIELD(kind_type_tests[12]) != 0 && b->type == Q_FIELD(kind_type_tests[12]))
         return 0;
-    if (q->categories != 0 && !(b->class_flags & q->categories))
+    if (q->categories != 0 && !(q->current->class_flags & q->categories))
         return 0;
-    if (q->excluded != 0 && (b->class_flags & q->excluded))
+    if (q->excluded != 0 && (q->current->class_flags & q->excluded))
         return 0;
 
     if (b->field_110 == 1) {
@@ -69,9 +69,9 @@ int actor_segment_test(SegmentQuery *query)
             hx = hit.x;
             hy = hit.y;
             h = &q->hit;
-            q->fraction = t;
             h->x = hx;
             h->y = hy;
+            q->fraction = t;
             h->z = hit.z;
             if (q->mode & 8)
                 return (int)q->current;
@@ -96,11 +96,11 @@ int actor_segment_test(SegmentQuery *query)
         frac = segment_closest_param_xz(&q->from, &q->to, &hit);
         hx = hit.x;
         hy = hit.y;
-        q->fraction = frac;
         h = &q->hit;
-        h->x = hx;
         h->y = hy;
         h->z = hit.z;
+        q->fraction = frac;
+        h->x = hx;
         return (int)q->current;
     } else {
         int reply;
