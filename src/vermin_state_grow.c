@@ -1,10 +1,6 @@
-/* vermin_state_grow 0x142c78: UNCHECKED (match_check.py: NO MATCH, 165 words differ, ours 228 words, original 232;
- * the facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the first
- * vector is reached through other registers where the original uses v0, and the floats and stack slots after it
- * move (the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its five register pins and empty
- * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the health clamp shares one store
- * tail, the axis copy's first component is pinned to f1, and the unit-vector helper writes x from the caller's
- * slot but y/z through the pinned pointer.
+/* vermin_state_grow 0x142c78: UNCHECKED (match_check.py: NO MATCH, 162 words differ, ours 230 words, original 232;
+ * the forward copy's y and z stay in registers where the original stores and reloads them at 36(sp) and 40(sp), so
+ * the later stack floats shift; the final matrix rows take other registers).
  * A growing vermin. The timer counts up 1/30 a update; until 5 s its health
  * is timer / 5 x max_health (at least 2), after that max_health. It flies to the spot `scale` units
  * ahead of its creature (along the creature's forward axis), at most the armour record's float +8 per
@@ -27,8 +23,8 @@ typedef struct GrowData {
     float scale;                 /* +0x34 */
 } GrowData;
 
-/* length of a vector on VU0: the three floats go to a 16-byte-aligned block through a pointer pinned to v0
- * (as the replays' VU0 distance does), the root comes back through cfc2 v0 */
+/* length of a vector on VU0: the caller passes the aligned block's pointer as a local, so it takes v0 as in
+ * the original; cfc2 writes $2 without naming it as clobbered, as in vermin_state_dive */
 static inline float vu0_length(float *v, RwV3d *a)
 {
     float *pa;
@@ -45,7 +41,7 @@ static inline float vu0_length(float *v, RwV3d *a)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(root) : "r"(pa) : "$2", "memory");
+        : "=f"(root) : "r"(pa) : "memory");
     return root;
 }
 
@@ -66,7 +62,7 @@ static inline void unit_vector(float *v, RwV3d *a)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%1)\n\t"
-        : "=m"(*v) : "r"(pa), "0"(*v) : "$2", "memory");
+        : "=m"(*v) : "r"(pa), "0"(*v) : "memory");
     a->x = v[0]; a->y = pa[1]; a->z = pa[2];
 }
 
@@ -89,6 +85,9 @@ void vermin_state_grow(Actor *self)
     RwV3d spot, to, step;  /* +0, +16, +32: reused across the phases */
     float max_step, scale, len, age, back[4] __attribute__((aligned(16)));
     int health;
+    float *vptr;
+    /* the forward x shares the timer increment's constant register, $f1, through its start value */
+    float ax = 0.033333335f;
 
     d = (GrowData *)ACTOR_DATA(actor);
     age = d->timer + 0.033333335f;
@@ -117,12 +116,12 @@ health_done:
     scale = d->scale;
     if (owner->attach) {
         RwMatrix *m = path_point_position(owner->attach);
-        float ax = m->at.x;
 
+        ax = m->at.x;
         step.x = ax;
         owner_fwd = &m->at;
     } else {
-        float ax = owner->forward.x;
+        ax = owner->forward.x;
 
         step.x = ax;
         owner_fwd = &owner->forward;
@@ -144,7 +143,8 @@ health_done:
     step.x = spot.x - to.x;
     step.y = spot.y - to.y;
     step.z = spot.z - to.z;
-    len = vu0_length(back, &step);
+    vptr = back;
+    len = vu0_length(vptr, &step);
     if (len < 0.25f || len < max_step) {
         actor_send_message(d->owner_creature, actor, 0x4f, 0, 0);
         return;
@@ -165,11 +165,13 @@ health_done:
         RwV3d face;
         RwMatrix m;
         float tmp[4] __attribute__((aligned(16)));
+        float *vtmp;
 
         face.x = back[0] - to.x;
         face.y = 0.0f;
         face.z = back[2] - to.z;
-        unit_vector(tmp, &face);
+        vtmp = tmp;
+        unit_vector(vtmp, &face);
         matrix_from_direction(&m, &face);
         {
             RwV3d *right = &actor->right, *up = &actor->up, *fwd = &actor->forward;
