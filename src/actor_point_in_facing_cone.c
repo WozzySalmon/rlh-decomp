@@ -1,11 +1,6 @@
-/* actor_point_in_facing_cone 0x1968c0: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 114 words,
- * original 117; the facing read keeps x in another float register where the original has $f1 (the pattern of
- * actor_aim_at_target), and the forward vector's second copy is forwarded from registers where the original reads
- * the three words again (the volatile local that forced it went; 3 words shorter); 2026-11-20: was a forced match,
- * its register pin and volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: the
- * flat-floor zero comes after the z difference (so the dead y store stays), the forward vector is set in both arms
- * of the attach test and is volatile (the original re-reads it for the dot product), the acosf clamp is a nested
- * ternary into its own float, the constant is 57.295776f, and the x read is pinned to f1.
+/* actor_point_in_facing_cone 0x1968c0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 117 words,
+ * original 117; the facing x loads take $f3 where the original has $f1, and the three copy reloads go through a
+ * pointer base register where the original uses sp+32/+36/+40).
  * Whether a point lies within a cone of `angle` degrees (full angle; 360 or
  * more always passes) around the actor's forward axis, flat on the floor
  * plane (the angle by acosf, not the cosine table). Outside, *behind is set
@@ -19,10 +14,10 @@
 int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *behind)
 {
     RwV3d direction, fwd;
-    RwV3d forward;   /* the original re-reads these three words for the second copy */
+    RwV3d forward;   /* the copied row is read back through f for fwd and the dot product */
     RwV3d *f, *vp;
     float dot, cosv;
-    float fx;
+    float fx, fy, fz;
 
     if (angle >= 360.0f)
         return 1;
@@ -42,9 +37,13 @@ int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *be
     forward.x = fx;
     forward.y = f->y;
     forward.z = f->z;
-    fwd.x = forward.x;
-    fwd.y = forward.y;
-    fwd.z = forward.z;
+    f = &forward;   /* the original re-reads the stored row here, not the loaded registers */
+    fx = f->x;
+    fy = f->y;
+    fz = f->z;
+    fwd.x = fx;
+    fwd.y = fy;
+    fwd.z = fz;
     if (behind)
         *behind = 0;
     dot = direction.x * fwd.x + direction.y * fwd.y + direction.z * fwd.z;
