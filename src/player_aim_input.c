@@ -1,10 +1,10 @@
 /* player_aim_input 0x13e2a8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 234 words, original 234; a
  * zero store through s1 (+80) is scheduled after the next call's argument copy where the original has it before;
  * 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: r1003's
- * two-word gap: pin the turn call's first argument to $4 before the state store, anchor the state constant below
- * the dodge-timer store with an empty asm reading it, and hold the state store behind that argument with a second
- * empty asm.
+ * 2026-11-19; 2026-11-21: the idle branch's stores written plainly, the same 2 words). The forced match's
+ * notes: r1003's two-word gap: pin the turn call's first argument to $4 before the state store, anchor the state
+ * constant below the dodge-timer store with an empty asm reading it, and hold the state store behind that argument
+ * with a second empty asm.
  * The player's aiming state each update: keeps or drops the lock target, moves toward
  * it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the
  * upper-body machine. */
@@ -101,18 +101,12 @@ void player_aim_input(Player *p, int flags)
             player_aim_flag_774 = 0;
         }
     } else {
-        int idle;
-        Player *self;
         player_dodge_timer = 0;
-        /* barrier: keep the state constant below the dodge-timer store */
-        idle = PLAYER_IDLE;
         p->actor.speed = 0;
-        self = p;
-        /* barrier: hold the state store until the turn call's first argument is built */
-        p->state = idle;
+        p->state = PLAYER_IDLE;
         player_aim_flag_730 = 0;
         player_aim_flag_774 = 0;
-        if (actor_turn(self, flags)) {
+        if (actor_turn(p, flags)) {
             p->state = 0x2a;
         } else if (player_fine_move_enabled) {
             player_fine_move(p, flags);
