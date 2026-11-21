@@ -1,10 +1,5 @@
-/* inv_combine_input 0x1778c8: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 312 words, original 312;
- * near the end the loaded pointer and the 2 swap a1 and a2, and the kind and the old index swap v1 and a0;
- * 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: the choice is stored through a pointer type, in
- * another alias set than the kind's int load, so the kind load carries no memory dependence on that store and the
- * item_index load is scheduled before it; the two refusal flags are this file's own gp-relative data, the pressed
- * word is read as pad_ports[0].pressed, and the block's kind and index are pinned to a0 and v1.
+/* inv_combine_input 0x1778c8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the choice
+ * word is cleared with memset, giving the original's alias set and registers in the final block).
  * The combine page's input. Any press clears the two refusal flags. Pad bits 4 and 8 go to the map and
  * journal pages (sound 0x158); Up (0x1000) and Down (0x4000) move the items carousel's centre, skipping the first part when it is an item
  * (messages 0x27 / 0x28, slide +-1, sound 0x157; with 4 or more entries it wraps); with a choice made, 0x8000 / 0x2000 step the
@@ -113,10 +108,10 @@ int inv_combine_input(void)
             int kind = current->actor.kind;
             unsigned short old_index = inventory_menu.item_index;
 
-            /* The choice is written through a pointer type so this store is in another alias set than the kind
-             * load above it: with both as int the kind load carries an extra memory dependence on this store, and
-             * the scheduler then puts it before the item_index load (2 words off). Writes the same zero word. */
-            *(void **)&view->choice = 0;
+            /* Zeroing the word with memset gives the original's alias set here: the kind load then comes
+             * before the item_index load, and the pointer, count, kind and index take the original's registers.
+             * It writes the same word as view->choice = 0. */
+            memset(&view->choice, 0, sizeof(view->choice));
             inventory_menu.part_index[1] = old_index;
             inventory_menu.part_count = 2;
             inventory_menu.part_kind[1] = kind;
