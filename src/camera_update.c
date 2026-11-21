@@ -1,4 +1,4 @@
-/* camera_update 0x1151e0: UNCHECKED (match_check.py: NO MATCH, 53 words differ, ours 355 words, original 355; the
+/* camera_update 0x1151e0: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 355 words, original 355; the
  * follow-mode copy block and the branch order around the second camera_set_stick_frame tail still differ).
  * One update of a scene camera (kind 11). Tracks
  * whether both its activation flags are set, hands the current-camera slot
@@ -78,8 +78,8 @@ void camera_update(CameraActor *camera)
                 fwd = &actor->forward;
                 dx = fwd->x;
             }
-            d.x = dx;
             d.y = fwd->y;
+            d.x = dx;
             d.z = fwd->z;
             d.y = 0.0f;
             camera_forward_vector(&r, &game_camera);
