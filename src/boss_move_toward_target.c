@@ -1,9 +1,6 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 75 words differ, ours 347 words, original
- * 352; without them the registers and the order of the loads and stores differ from +0xf0 on (not looked into
- * further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its six register pins
- * and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the round trip's base,
- * the per-component reuse of the step values in the products and the two fences that place that base's addiu after
- * the three unit stores give the original's words.
+/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 352 words, original
+ * 352; the step round trip's base address is materialised three words before the original's, so its unit.y and
+ * unit.z reloads come off v0 instead of sp).
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -22,24 +19,24 @@
 OWN(0x40f56c, Actor *boss_nearest_target);
 
 /* The VU0 distance of two vectors as this file has it: the points copied into the caller's dead slots, then
- * into one 16-byte-aligned float[8] with the second four floats on. */
+ * into two u_long128 blocks reached through one float pointer each (maths.h); the VU0 asm writes $2 without
+ * naming it as clobbered, as the original's evidently did, so the first block's pointer takes v0. */
 static __inline__ float boss_vu0_distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, RwV3d *s1)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     RwV3d *p0 = s0;
     RwV3d *p1 = s1;
     float r;
     float *pv;
     float *pv1;
 
-    { float ax = a->x; float az = a->z;
-      float bx_ = b->x; float ay = a->y;
-      float by = b->y; float bz_ = b->z;
+    { float ax = a->x, ay = a->y, az = a->z;
+      float bx_ = b->x, by = b->y, bz_ = b->z;
       p0->x = ax; p0->z = az; p1->x = bx_;
       p0->y = ay; p1->y = by; p1->z = bz_; }
-    pv = v;
-    pv1 = pv + 4;
-    v[0] = p0->x;
+    pv = (float *)&va;
+    pv1 = (float *)&vb;
+    pv[0] = p0->x;
     pv[1] = p0->y;
     pv[2] = p0->z;
     pv[4] = p1->x; pv[5] = p1->y; pv[6] = p1->z;
@@ -54,7 +51,7 @@ static __inline__ float boss_vu0_distance_slots(RwV3d *a, RwV3d *b, RwV3d *s0, R
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pv1), "r"(pv) : "$2", "memory");
+        : "=f"(r) : "r"(pv1), "r"(pv) : "memory");
     return r;
 }
 
@@ -103,10 +100,10 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     target_pos.y = point.y;
     boss_pos.y = point.y;   /* all three on the nearest actor's height: only the ground plane counts */
     {
-        float px = point.x;
-        float py = point.y;
         float bx = boss_pos.x;
         float bz = boss_pos.z;
+        float px = point.x;
+        float py = point.y;
         float pz = point.z;
         sd = &side;
         unit.x = bx - px;
@@ -168,14 +165,15 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
      * through (0(v0), 4(v0), 8(v0)) and later reads step.y/step.z with, so it has to outlive this block. */
     {
         RwV3d *dst;
-        float vx = step.x;
-        float vy = step.y;
-        float vz = step.z;
+        float *sp = (float *)&step;
+        float vx = sp[0];
+        float vy = sp[1];
+        float vz = sp[2];
         *(volatile float *)&unit.x = vx;
         *(volatile float *)&unit.y = vy;
         *(volatile float *)&unit.z = vz;
+        step.x = unit.x;
         dst = &step;
-        dst->x = unit.x;
         dst->y = unit.y;
         dst->z = unit.z;
     boss_vu0_normalize_in_place(&step);
