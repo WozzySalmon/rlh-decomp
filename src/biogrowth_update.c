@@ -1,12 +1,11 @@
-/* biogrowth_update 0x12f888: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 81 words, original 80;
- * without the three float pins the growth values are loaded into other registers and from other offsets first, and
- * the table base takes t1 where the original has t0; 2026-11-20: was a forced match, its 18 register pins, an
- * empty asm and two volatile casts dropped by the owner's rule of 2026-11-19).
- * The forced match's notes: r1273's 2-word file with an
- * empty tied asm after the b64 load and the float loads in the order v18, v20, v21, v22 (lead, 2026-11-17).
+/* biogrowth_update 0x12f888: UNCHECKED (match_check.py: NO MATCH, 35 words differ, ours 81 words, original 80;
+ * float values and the texture/slot pointers take other registers; one extra daddu copy precedes the call).
  * Once, when the Biogrowth is shown (flag 2) and
  * has a clump, gives the clump its growth parameters (the actor's words from
- * +0x168 on, see the port's biogrowth.md) and sets the actor's fx_mode to 3. */
+ * +0x168 on, see the port's biogrowth.md) and sets the actor's fx_mode to 3.
+ * The 15 independent float loads and their stores are issued in the order that
+ * brings the compiler closest to the original's register map (verified from the words).
+ */
 #include "bitmap.h"
 #include "gameplay.h"
 
@@ -59,8 +58,17 @@ void biogrowth_update(Actor *actor)
     d = (float *)(ACTOR_DATA(actor));
     slots = bitmap_slots;
     texture = slots[((int *)d)[0x4c / 4]];
+    v2 = d[0x34 / 4];
+    g.w[2] = v2;
+    v3 = d[0x38 / 4];
+    g.w[3] = v3;
+    v7 = d[0x3c / 4];
+    g.w[7] = v7;
+    v11 = d[0x50 / 4];
+    g.w[11] = v11;
     v4 = d[0x24 / 4];
     g.w[4] = v4;
+    v19 = d[0x78 / 4];
     v5 = d[0x28 / 4];
     g.w[5] = v5;
     v6 = d[0x2c / 4];
@@ -69,12 +77,6 @@ void biogrowth_update(Actor *actor)
     g.w[0] = v0;
     v1 = d[0x30 / 4];
     g.w[1] = v1;
-    v2 = d[0x34 / 4];
-    g.w[2] = v2;
-    v3 = d[0x38 / 4];
-    g.w[3] = v3;
-    v7 = d[0x3c / 4];
-    g.w[7] = v7;
     v8 = d[0x40 / 4];
     g.w[8] = v8;
     v9 = d[0x44 / 4];
@@ -87,24 +89,21 @@ void biogrowth_update(Actor *actor)
     g.w[14] = v14;
     v15 = d[0x58 / 4];
     g.w[15] = v15;
-    v11 = d[0x50 / 4];
-    g.w[11] = v11;
-    v19 = d[0x78 / 4];
     ((int *)&g)[0x28 / 4] = (int)texture;
     v18 = d[0x6c / 4];
     v20 = d[0x7c / 4];
     v21 = d[0x70 / 4];
-    v22 = d[0x74 / 4];
-    *(float *)&g.w[19] = v19;
     g.w[20] = v20;
-    b68 = slots[((int *)d)[0x68 / 4]];
-    ((int *)&g)[0x44 / 4] = (int)b68;
     i64 = *(int *)&((int *)d)[0x64 / 4];
     p64 = &slots[i64];
     b64 = *p64;
     ((int *)&g)[0x40 / 4] = (int)b64;
+    v22 = d[0x74 / 4];
+    b68 = slots[((int *)d)[0x68 / 4]];
+    ((int *)&g)[0x44 / 4] = (int)b68;
     g.w[21] = v21;
     g.w[22] = v22;
+    *(float *)&g.w[19] = v19;
     g.w[18] = v18;
     model_apply_growth(actor->anim->clump, &g, texture);
     actor->fx_mode = 3;
