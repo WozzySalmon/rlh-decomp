@@ -8,6 +8,9 @@
 #include "smoke_streak.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x4107a4, int smoke_streak_next);
+
 static void set_vertex(SmokeStreakVertex *vtx, RwV3d *position, unsigned char *colour, float u, float v)
 {
     vtx->position = *position;
