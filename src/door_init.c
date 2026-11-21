@@ -1,19 +1,16 @@
-/* door_init 0x12a1a8: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 120 words, original 123; without
- * the volatile local the direction vector's stack stores and reloads fold into registers (the original has three
- * words more), and its x is in f0 where the original has f1; 2026-11-20: was a forced match, its register pin,
- * empty asm and volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty
- * memory-clobber asm after the dir.z store keeps the q address setup after the reloads.
+/* door_init 0x12a1a8: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 123 words, original 123; the
+ * forward axis's stores and reloads are scheduled in a different order, with the q vector's address setup
+ * earlier).
  * Starts a door (verified: disassembly): gives it its model, copies its position (or its attachment's) to the spawn
  * position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If world_section_ahead or
  * world_section_behind (data words 1 and 14) is unset it finds them: the sections at the door's centre one unit
  * ahead and behind along its forward axis. Registers the portal unless the trigger is 255 or both are equal.
  *
- * Three forms here are the original's instruction stream, not style (all write no instruction, or write the same
- * values): the forward axis is copied into a volatile RwV3d, so the compiler stores it and reloads it for the sums
- * as the original does instead of keeping it in registers; dir.x is assigned in each arm of the attach test, which
- * is how the original loads that component in both arms; fx is pinned to $f1 to get the original's register for
- * that load; and the position's components are read through volatile float views in the sums, which is the
- * original's reload of them from their stack copy. */
+ * Three forms here shape the instructions without changing the values: the forward axis is copied into dir and then
+ * read through a float pointer, so GCC stores its three components and reloads them for off as the original does
+ * instead of keeping them in registers; fx is loaded in both arms of the attach test and assigned after dir.y and
+ * dir.z, which gives the original's $f1 for that load; and the position's components are read through the volatile
+ * float views the file already had in the sums, which is the original's reload of them from their stack copy. */
 #include "door.h"
 #include "portal.h"
 #include "path.h"
@@ -54,12 +51,15 @@ void door_init(Actor *actor)
             fwd = &actor->forward;
             fx = fwd->x;
         }
-        dir.x = fx;
         dir.y = fwd->y;
         dir.z = fwd->z;
-        off.x = dir.x;
-        off.y = dir.y;
-        off.z = dir.z;
+        dir.x = fx;
+        {
+            float *dv = (float *)&dir;
+            off.x = dv[0];
+            off.y = dv[1];
+            off.z = dv[2];
+        }
         q.x = *(volatile float *)&p.x + off.x;
         q.y = *(volatile float *)&p.y + off.y;
         q.z = *(volatile float *)&p.z + off.z;
