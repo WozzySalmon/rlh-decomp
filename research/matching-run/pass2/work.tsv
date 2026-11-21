@@ -548,3 +548,5 @@ pass2	batch	name	file	words_differ	bytes
 220	-	vermin_state_dive	src/vermin_state_dive.c	96	672
 221	-	collision_circle_rect_push	src/collision_circle_rect_push.c	97	520
 221	-	bolt_node_render	src/bolt_node_render.c	98	1156
+222	-	creature_fire	src/creature_fire.c	99	996
+222	-	door_update	src/door_update.c	100	648
