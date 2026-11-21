@@ -1,47 +1,58 @@
-/* spline_tangent 0x1d8a48: UNCHECKED (match_check.py: NO MATCH, 59 words differ, ours 86 words, original 86;
- * without the four float pins the blend's products and sums take other registers and the schedule follows them;
- * 2026-11-20: was a forced match, its seven register pins dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: the dead s3.x store moved to the tail with p3->x held in $f9.
+/* spline_tangent 0x1d8a48: UNCHECKED (match_check.py: NO MATCH, 45 words differ, ours 86 words, original 86; the
+ * curve's products, sums and coefficients take other float registers and the schedule follows them).
  * The Catmull-Rom curve's first derivative at t, from four control points. (verified)
  *
- * Values (inferred from the original's words, and the same as src/spline_tangent.c):
+ * Values (inferred from the original's words):
  *   out->x = ((b0*p0->x + b1*p1->x) + b2*p2->x) + b3*p3->x, and likewise for y and z.
- * The dead s0..s3, sum2 and sum3 stores are kept because the original writes them. The tail stores are issued
- * in the original's order. Seven float register pins keep the original's arithmetic and stack-slot allocation.
+ * The dead s0..s3, sum2 and sum3 stores are kept because the original writes them. (verified)
+ * The coefficient and control-point loads are issued in the order that brings the compiler
+ * closest to the original's float register map; p2->x, p3->z and p3->x are read at their use.
  * Needs include/spline.h:48 to declare RwV3d *spline_tangent(...): the original returns out. (verified)
  */
 #include "spline.h"
-
 RwV3d *spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t)
 {
-    float q11;
-    float t2, b0, b1, b2, b3, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9;
-    RwV3d sum3, sum2, s0, s1, s2, s3;
+    float t2;
+    float b0;
+    float b1;
+    float b2;
+    float b3;
+    float q0;
+    float q1;
+    float q2;
+    float q3;
+    float q4;
+    float q5;
+    float q6;
+    float q8;
+    float q9;
+    RwV3d sum3;
+    RwV3d sum2;
+    RwV3d s0;
+    RwV3d s1;
+    RwV3d s2;
+    RwV3d s3;
     float outx;
-    float q10;
     float sx;
-    float tz;
-    float ty;
     float sy;
     float sz;
+    float ty;
+    float tz;
 
     t2 = t * t;
-    b0 = t2 * -1.5f + (t + t) - 0.5f;
     b1 = t2 * 4.5f - t * 5.0f;
     b2 = t2 * -4.5f + t * 4.0f + 0.5f;
     b3 = t2 * 1.5f - t;
+    b0 = t2 * -1.5f + (t + t) - 0.5f;
     q0 = p0->x;
-    q1 = p0->z;
     q2 = p0->y;
+    q1 = p0->z;
     q3 = p1->z;
     q4 = p1->x;
     q5 = p1->y;
-    q6 = p2->y;
-    q7 = p2->x;
     q8 = p2->z;
+    q6 = p2->y;
     q9 = p3->y;
-    q10 = p3->z;
-    q11 = p3->x;
     s0.x = b0 * q0;
     s0.y = b0 * q2;
     s0.z = b0 * q1;
@@ -50,7 +61,7 @@ RwV3d *spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, fl
     s1.z = b1 * q3;
     sx = s0.x + s1.x;
     sy = s0.y + s1.y;
-    s2.x = b2 * q7;
+    s2.x = b2 * p2->x;
     sz = s0.z + s1.z;
     s2.y = b2 * q6;
     s2.z = b2 * q8;
@@ -61,12 +72,12 @@ RwV3d *spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, fl
     sum3.y = ty;
     sum2.z = sz;
     sum3.z = tz;
-    s3.x = b3 * q11;
+    s3.x = b3 * p3->x;
     s3.y = b3 * q9;
-    s3.z = b3 * q10;
+    s3.z = b3 * p3->z;
     sum2.y = sy;
     outx = sum3.x + s3.x;
-    sx = tz + s3.z;   /* sx is free again: the original adds out->z in the same $f4 */
+    sx = tz + s3.z;
     out->x = outx;
     out->z = sx;
     out->y = ty + s3.y;
