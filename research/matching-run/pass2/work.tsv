@@ -552,3 +552,5 @@ pass2	batch	name	file	words_differ	bytes
 222	-	door_update	src/door_update.c	100	648
 223	-	screen02_input	src/screen02_input.c	100	1208
 223	-	boss5e_turn_to_path	src/boss5e_turn_to_path.c	105	536
+224	-	vermin_state_orbit	src/vermin_state_orbit.c	107	1140
+224	-	actor_in_view_cone	src/actor_in_view_cone.c	109	520
