@@ -1,8 +1,9 @@
-/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 83 words differ, ours 137 words, original 138;
- * without them the registers and the order of the loads and stores differ from +0x18 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its twelve register pins, empty
- * asm, volatile local and a volatile cast dropped by the owner's rule of 2026-11-19). The forced match's notes: remaining pins and
- * the load barrier match the original's register allocation and order.
+/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 137 words, original 138; the
+ * float registers and the order of the loads and stores from the forward vector at +0x18 through the muzzle stores
+ * still differ, and ours lacks the original's extra store before the rand_float_range call).
+ * 2026-11-20: was a forced match; its twelve register pins, empty asms, volatile local and volatile cast were
+ * dropped by the owner's rule of 2026-11-19. Reusing the product temporaries for the post-normalisation values
+ * gives the allocator fewer live floats and takes 83 words down to 76 without any of those tricks.
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -40,10 +41,6 @@ void boss58_fire(Creature *creature)
     float sy;
     float ax;
     float az;
-    float dx, dy, dz;
-    float mx, my;
-    float mz;
-    float ez;
 
     float ny;
     RwV3d *pv;
@@ -113,24 +110,26 @@ void boss58_fire(Creature *creature)
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)"
         : : "r"(pv) : "memory");
-    dx = dir.x;
-    aim.x = dx;
-    dx = dx + dx;
-    dy = pv->y;
-    mx = muzzle.x;
-    aim.y = dy;
-    dz = pv->z;
-    *(float *)&dir.x = dx;
-    ez = dz + dz;
-    my = muzzle.y;
-    mz = muzzle.z;
-    dy = dy + dy;
-    aim.z = dz;
-    muzzle.x = mx + dx;
-    *(float *)&dir.z = ez;
-    *(float *)&dir.y = dy;
-    muzzle.z = mz + ez;
-    muzzle.y = my + dy;
+    /* reuse the product temporaries: only nine float values are live at once (inferred from the original's
+     * allocation) */
+    by = dir.x;
+    aim.x = by;
+    by = by + by;
+    az = pv->y;
+    bz = muzzle.x;
+    aim.y = az;
+    fx = pv->z;
+    *(float *)&dir.x = by;
+    ax = fx + fx;
+    fy = muzzle.y;
+    bx = muzzle.z;
+    az = az + az;
+    aim.z = fx;
+    muzzle.x = bz + by;
+    *(float *)&dir.z = ax;
+    *(float *)&dir.y = az;
+    muzzle.z = bx + ax;
+    muzzle.y = fy + az;
     weapon_hitscan((Weapon *)boss58_weapon, &muzzle, &aim, 0, 0);
     boss58_shots += (int)rand_float_range(76.5f, 102.0f);
 }
