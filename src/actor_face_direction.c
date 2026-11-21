@@ -1,13 +1,12 @@
-/* actor_face_direction 0x18c268: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 106 words, original
- * 112; without the three float pins the direction's components take other float registers from the first
- * instruction (one up from the original's), and the stores' order changes (6 words shorter; the pattern of
- * actor_matrix_look_along); 2026-11-20: was a forced match, its 16 register pins and eleven empty asms dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: the empty memory fences and the target order of the
- * six stores, six products and three subtractions fix the early block.
+/* actor_face_direction 0x18c268: UNCHECKED (match_check.py: NO MATCH, 69 words differ, ours 106 words, original
+ * 112; plain C puts the up axis in f8/f6/f9 where the original has f8/f9/f6, so the squares, cross products and
+ * six divides use other float registers, and ours is still six words short). It was a forced match until
+ * 2026-11-20: the owner's rule took out its 16 register pins and eleven empty asms; the pins held those float
+ * registers and the fences held the target's issue order.
  * Builds an orientation from a facing `direction` and an `up` axis (the vector read
  * first, which is normalised in place and becomes out->up): side = direction x up; fills out: right = -side, up =
  * the normalised up, at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when
-/* The remaining empty memory fences keep the stores, products and subtractions in the original's order. */
+ * the up axis or the side is shorter than 1e-7 (verified from the two guarded exits). */
 #include "maths.h"
 
 static __inline__ void dir_store(RwV3d *d, float x, float y, float z)
@@ -27,12 +26,6 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     float pz;
     float py;
     float px;
-    float a;
-    float b;
-    float c;
-    float d;
-    float e;
-    float f;
     float sx;
     float sy;
     float sz;
@@ -68,15 +61,16 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     int ok = 0;
     RwV3d side, tmp;
 
-    ux = up->x; uy = up->y;
-    uz = up->z;
-    t0 = ux * ux; t1 = uy * uy; t2 = uz * uz;
-    len = vu0_sqrt(t0 + t1 + t2);
+    uz = up->z; ux = up->x;
+    uy = up->y;
+    t1 = uy * uy; t0 = ux * ux; t2 = uz * uz;
+    len = vu0_sqrt(t1 + t0 + t2);
     if (len < 1e-7f)
         return ok;
     pz = direction->z; py = direction->y; px = direction->x;
-    a = pz * ux; b = py * uz; c = px * uz; d = pz * uy; e = px * uy; f = py * ux;
-    sy = a - c; sx = b - d; sz = e - f;
+    sy = pz * ux - px * uz;
+    sx = py * uz - pz * uy;
+    sz = px * uy - py * ux;
     qy = sy * sy; side.y = sy;
     qx = sx * sx; side.x = sx;
     qz = sz * sz; side.z = sz;
@@ -112,18 +106,13 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     dir_store(direction, ax, ay, az);
     m->at.x = ax;
     tmp.x = ax;
-    fr2 = direction->y;
-    tmp.z = az;
     tmp.y = ay;
-    at->y = fr2;
-    fr0 = direction->z;
-    at->z = fr0;
-    fr1 = up->x;
-    m->up.x = fr1;
-    fr0 = up->y;
-    upv->y = fr0;
-    fr1 = up->z;
-    upv->z = fr1;
+    tmp.z = az;
+    at->y = direction->y;
+    at->z = direction->z;
+    m->up.x = up->x;
+    upv->y = up->y;
+    upv->z = up->z;
     fr0 = side.x;
     fr1 = side.y;
     fr2 = side.z;
