@@ -1,9 +1,5 @@
-/* boss_bfg_phase1_attack 0x10c7c0: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 101 words, original
- * 101; 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in
- * npc_distance_at_least, and the VU0 asm leaves $2 off its clobbers (was 60 words off)).
- * The forced match's notes: the VU0 distance
- * copies its operands into one aligned float[8] through a pinned pointer (as scriptent_update_common) and the
- * reply is tested through a v0 pin.
+/* boss_bfg_phase1_attack 0x10c7c0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
+ * distance is written out in the loop with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
  * Picks, among the actors of kind 0x3a (kind_lists[0x3a]), the one closest to this boss (the VU0 distance between the
  * position the boss has, or its attach point's, and the candidate's) that answers message 114 with 0; returns it, or 0
  * (verified: disassembly; the role is inferred from the port's note). */
@@ -11,38 +7,13 @@
 #include "actor_kind.h"
 #include "maths.h"
 
-/* The VU0 distance of maths.h's vu0_distance, but with the two operands' addresses in registers and the root's bits
- * read into v0 ($2), as the original does (verified: disassembly; the shared inline reads them into $8). */
-static __inline__ float vu0_distance_v0(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
 Actor *boss_bfg_phase1_attack(Creature *creature)
 {
     RwV3d mine;
     RwV3d theirs;
     RwV3d arg_a;
     RwV3d arg_b;
+    float t[8] __attribute__((aligned(16)));   /* the VU0 distance's two points */
     RwV3d *p;
     RwV3d *q;
     Actor *candidate;
@@ -73,7 +44,7 @@ Actor *boss_bfg_phase1_attack(Creature *creature)
         theirs.z = q->z;
         arg_a.x = mine.x; arg_a.y = mine.y; arg_a.z = mine.z;
         arg_b.x = theirs.x; arg_b.y = theirs.y; arg_b.z = theirs.z;
-        distance = vu0_distance_v0(&arg_a, &arg_b);
+        VU0_DISTANCE_T8(distance, t, arg_a, arg_b);
         if (distance < best_distance) {
             best_distance = distance;
             best = candidate;
