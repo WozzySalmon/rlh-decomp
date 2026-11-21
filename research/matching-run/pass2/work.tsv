@@ -607,3 +607,9 @@ pass2	batch	name	file	words_differ	bytes
 250	-	matanim_stream_read_bytes	src/matanim_stream_read_bytes.c	1	152
 250	-	automap_page_draw	src/automap_page_draw.c	2	328
 250	-	actor_hit_side	src/actor_hit_side.c	3	264
+251	-	anim_clip_end	src/anim_clip_end.c	3	312
+251	-	camera_message	src/camera_message.c	3	268
+251	-	particle_burst_alloc	src/particle_burst_alloc.c	3	744
+252	-	player_hit_clip	src/player_hit_clip.c	3	496
+252	-	spawn_mode2	src/spawn_mode2.c	3	520
+252	-	collision_add_wall_segment	src/collision_add_wall_segment.c	4	156
