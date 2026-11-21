@@ -1,4 +1,4 @@
-/* actor_in_view_cone 0x1966b8: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 130 words, original 130;
+/* actor_in_view_cone 0x1966b8: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 130 words, original 130;
  * the facing x keeps f2 where the original has f1, one extra address is built for the saved-vector pointer, and
  * its first word is forwarded instead of reloaded).
  * The forced match's notes: it is its sibling actor_point_in_facing_cone's shape (the
@@ -33,8 +33,8 @@ int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
         f = &viewer->forward;
         fx = f->x;
     }
-    forward.x = fx;
     forward.y = f->y;
+    forward.x = fx;
     forward.z = f->z;
     /* reusing the source pointer for the saved vector makes GCC keep the three words in memory and reload
      * them for fwd, as the original does, without a volatile local */
