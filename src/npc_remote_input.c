@@ -1,9 +1,6 @@
-/* npc_remote_input 0x131fb8: UNCHECKED (match_check.py: NO MATCH, 178 words differ, ours 214 words, original 217;
- * without the pins the data block's base and the pad mask take other registers (s2 and s1 swap), and the voice
- * read at the end follows; 2026-11-20: was a forced match, its six register pins and nine empty asms dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: n03's pad-mask y chain fixed the a0 copy pair and an
- * empty asm feeding the weapon load into the previous-state chain made sched2 issue that load before the zero.z
- * reload.
+/* npc_remote_input 0x131fb8: UNCHECKED (match_check.py: NO MATCH, 153 words differ, ours 216 words, original 217;
+ * the data block and pad mask take other registers, and the zero stores and sound tail still differ; 2026-11-20:
+ * was a forced match, its six register pins and nine empty asms dropped by the owner's rule of 2026-11-19).
  * Drives a character from the stick/button bits of a controller (a remote-controlled
  * character). Returns at once if the free-look camera is on, the character is mid-clip, in
  * NPC_STATE_KNOCKDOWN, NPC_STATE_QUICK_TURN or NPC_STATE_ONE_SHOT and so on; otherwise it stops it,
@@ -26,7 +23,7 @@
 void npc_remote_input(Actor *actor, unsigned int bits)
 {
     Npc *npc = (Npc *)actor;
-    char *d;
+    char *d = (char *)actor;   /* then advanced to this actor's data block after the guards */
     /* Read the weapon, kind and voice through the data block's owner, by the names in include/npc.h. */
     RwV3d zero;
     RwV3d *velocity;
@@ -67,12 +64,12 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     zero.z = 0.0f;
     zero.y = 0.0f;
     velocity = (RwV3d *)((char *)actor + 0xf0);
+    velocity->z = zero.z;
     actor->velocity.x = zero.x;
     velocity->y = zero.y;
     npc->state = NPC_STATE_IDLE;
     a0 = actor;
     arg1 = bits;
-    velocity->z = zero.z;
     if (actor_turn((Player *)a0, arg1)) {
         npc->state = NPC_STATE_RUN;
     } else if (player_fine_move_enabled) {
@@ -95,7 +92,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
             actor_send_message(ND(weapon), actor, 0x90, 0, 0);
     }
 
-    if ((bits & 0x400) && actor == controlled_actor) {
+    if (actor == controlled_actor && (bits & 0x400)) {
         weapon = ND(weapon);
         pword = pad_ports[0].pressed;
         pword &= ~0x20u;
