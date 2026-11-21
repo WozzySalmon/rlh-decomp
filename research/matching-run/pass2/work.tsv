@@ -625,3 +625,6 @@ pass2	batch	name	file	words_differ	bytes
 256	-	soft_voice_alloc	src/soft_voice_alloc.c	5	164
 256	-	boss57_charge	src/boss57_charge.c	6	592
 256	-	item_message	src/item_message.c	6	900
+257	-	player_serialize	src/player_serialize.c	6	848
+257	-	frontend_draw	src/frontend_draw.c	8	264
+257	-	inv_combine_input	src/inv_combine_input.c	8	1248
