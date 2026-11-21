@@ -1,9 +1,11 @@
-/* anim_compressed_key_add 0x1d2048: UNCHECKED (match_check.py: NO MATCH, 175 words differ, ours 331 words,
- * original 332; without the float pins the key's w and x take other registers, and GCC saves $f20 and $f21 in
- * another order around the argument copy; 2026-11-20: was a forced match, its 29 register pins and 18 empty asms
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the sum kept alive past the inline
- * vu0_sqrt by an empty asm use, so GCC cannot tie the root to the sum's $f4 (the root lands in $f1 then $f0); the
- * decodes' w, x, y, z, sum, y*y and trans conversion registers pinned.
+/* anim_compressed_key_add 0x1d2048: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 331 words,
+ * original 332; the blend's unpacked halfwords still take other registers and its buffer fill is scheduled
+ * differently than the original's; 2026-11-20: was a forced match, its 29 register pins and 18 empty asms dropped
+ * by the owner's rule of 2026-11-19). Both decodes now use mul_recip's plain-C shape: scale x, y, z, w in that
+ * order, sum the four squares in one expression and reuse the sum as the reciprocal. That puts the three shared
+ * constants in $f20/$f21/$f22 and the sum and reciprocal in $f4, and makes the add's 208 words exact. The blend's
+ * buffer is filled through one shared temporary without empty asms, which keeps each unpacked field next to its
+ * store.
  * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
  * packs the result back. */
 #include "animkey.h"
@@ -19,32 +21,29 @@ static inline void decode_a(StdKeyFrame *k, CompressedKey *c)
     float qs;
     float ts;
     float one;
-    float inv;
     float d;
     int i0;
     int i1;
     int i2;
-    float p2;
     float root;
-
     qs = 1.0f / 16384.0f;
-    w = (float)c->quat[3] * qs;
     x = (float)c->quat[0] * qs;
     y = (float)c->quat[1] * qs;
     z = (float)c->quat[2] * qs;
+    w = (float)c->quat[3] * qs;
     ts = 1.0f / 1024.0f;
     k->trans[0] = (float)(i0 = c->trans[0]) * ts;
     k->trans[1] = (float)(i1 = c->trans[1]) * ts;
-    k->trans[2] = (float)(i2 = c->trans[2]) * ts;
-    p2 = y * y;
-    d = x * x + p2 + z * z + w * w;
+    i2 = (int)c->trans[2];
+    k->trans[2] = (float)i2 * ts;
+    d = x * x + y * y + z * z + w * w;
     root = vu0_sqrt(d);
     one = 1.0f;
-    inv = one / root;
-    x = x * inv;
-    y = y * inv;
-    z = z * inv;
-    w = w * inv;
+    d = one / root;
+    x = x * d;
+    y = y * d;
+    z = z * d;
+    w = w * d;
     k->quat[0] = x;
     k->quat[1] = y;
     k->quat[2] = z;
@@ -62,15 +61,7 @@ static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
     float qs;
     float ts;
     float one;
-    float inv;
     float d;
-    int i0;
-    int i1;
-    int i2;
-    float p2;
-    float p3;
-    float p4;
-    float c1;
     float root;
 
     qs = 1.0f / 16384.0f;
@@ -79,22 +70,17 @@ static inline void decode_b(StdKeyFrame *k, CompressedKey *c)
     y = (float)c->quat[1] * qs;
     z = (float)c->quat[2] * qs;
     ts = 1.0f / 1024.0f;
-    k->trans[0] = (float)(i0 = c->trans[0]) * ts;
-    k->trans[1] = (c1 = (float)(i1 = c->trans[1]) * ts);
-    k->trans[2] = (float)(i2 = c->trans[2]) * ts;
-    p2 = y * y;
-    d = x * x + p2;
-    p3 = z * z;
-    d = d + p3;
-    p4 = w * w;
-    d = d + p4;
+    k->trans[0] = (float)c->trans[0] * ts;
+    k->trans[1] = (float)c->trans[1] * ts;
+    k->trans[2] = (float)c->trans[2] * ts;
+    d = x * x + y * y + z * z + w * w;
     root = vu0_sqrt(d);
     one = 1.0f;
-    inv = one / root;
-    x = x * inv;
-    y = y * inv;
-    z = z * inv;
-    w = w * inv;
+    d = one / root;
+    x = x * d;
+    y = y * d;
+    z = z * d;
+    w = w * d;
     k->quat[0] = x;
     k->quat[1] = y;
     k->quat[2] = z;
@@ -126,7 +112,7 @@ void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey
  * directly (no divide by the keys' time span): the shorter-arc blend of the two rotations, normalised, and the
  * blend of the translations, packed back into out's rotation and translation; out's time is left as it is
  * (verified from the words). Its first 50 words are the same as anim_compressed_key_interpolate's, so its loads and
- * stores are written the same way, with the same nudges. */
+ * stores are written the same way, but with no register pin or order fence. */
 void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)
 {
     CompressedKey *o;
@@ -137,54 +123,36 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
     int q2, q3, q4;
     int q5;
     int q6;
-    float ta, tb;
     float f16, f20, f21;
     float f17;
 
-    /* the a and b key fields, each read a few instructions before it is stored (the original's registers) */
-    int qa0;
-    int qa1;
-    int qa2;
-    int qa3;
-    int qb0;
-    int qb1;
-    int qb2;
-
-    qa0 = a->quat[0];
-    qa1 = a->quat[1];
+    int tmp;
+    tmp = a->quat[0];
+    v[0] = tmp;
+    tmp = a->quat[1];
+    v[1] = tmp;
     o = out;
-    v[0] = qa0;
     f16 = 1.0f / 16384.0f;
-    qa2 = a->quat[2];
-    v[1] = qa1;
-    qa0 = a->quat[3];
-    v[2] = qa2;
-    qa3 = a->trans[0];
-    v[3] = qa0;
-    qa2 = a->trans[1];
-    v[4] = qa3;
-    qa0 = a->trans[2];
-    v[5] = qa2;
-    ta = a->time;
-    v[6] = qa0;
-    qb0 = b->quat[0];
-    *(float *)&v[7] = ta;
+    tmp = a->quat[2];
+    v[2] = tmp;
+    tmp = a->quat[3];
+    v[3] = tmp;
+    tmp = a->trans[0];
+    v[4] = tmp;
+    tmp = a->trans[1];
+    v[5] = tmp;
+    tmp = a->trans[2];
+    v[6] = tmp;
+    *(float *)&v[7] = a->time;
     f17 = 1.0f / 1024.0f;
-    qb1 = b->quat[1];
-    v[8] = qb0;
-    qb2 = b->quat[2];
-    v[9] = qb1;
-    qb0 = b->quat[3];
-    v[10] = qb2;
-    qb1 = b->trans[0];
-    v[11] = qb0;
-    qb2 = b->trans[1];
-    v[12] = qb1;
-    qb0 = b->trans[2];
-    v[13] = qb2;
-    tb = b->time;
-    v[14] = qb0;
-    *(float *)&v[15] = tb;
+    v[8] = (tmp = b->quat[0]);
+    v[9] = (tmp = b->quat[1]);
+    v[10] = (tmp = b->quat[2]);
+    v[11] = (tmp = b->quat[3]);
+    v[12] = (tmp = b->trans[0]);
+    v[13] = (tmp = b->trans[1]);
+    v[14] = (tmp = b->trans[2]);
+    *(float *)&v[15] = b->time;
     *(float *)&v[16] = f16;
     *(float *)&v[17] = f17;
     v[18] = 0;
