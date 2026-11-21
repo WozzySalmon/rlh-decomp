@@ -1,8 +1,5 @@
-/* camera_update 0x1151e0: UNCHECKED (match_check.py: NO MATCH, 255 words differ, ours 345 words, original 355;
- * without the pins the copy arms build the call's argument after the loads, and the first component leaves $f1
- * (the pattern of actor_aim_at_target; 10 words shorter); 2026-11-20: was a forced match, its four register pins
- * and five empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the copy tails, state
- * dispatch and normalisation store order reproduce the original's blocks.
+/* camera_update 0x1151e0: UNCHECKED (match_check.py: NO MATCH, 53 words differ, ours 355 words, original 355; the
+ * follow-mode copy block and the branch order around the second camera_set_stick_frame tail still differ).
  * One update of a scene camera (kind 11). Tracks
  * whether both its activation flags are set, hands the current-camera slot
  * back when they drop, performs a queued camera swap, then by state: 0 idle
@@ -85,10 +82,10 @@ void camera_update(CameraActor *camera)
             d.y = fwd->y;
             d.z = fwd->z;
             d.y = 0.0f;
+            camera_forward_vector(&r, &game_camera);
             q.x = -d.x;
             q.y = 0.0f;
             q.z = -d.z;
-            camera_forward_vector(&r, &game_camera);
             dist1 = vec3_distance(&d, &r);
             dist2 = vec3_distance(&q, &r);
             if (dist2 < dist1)
@@ -192,12 +189,13 @@ use_d:
         camera_set_stick_frame(pf);
     }
     goto track;
-    case 2:
-        if (!both)
-            goto end;
 track:
         camera_track(camera);
         goto end;
+    case 2:
+        if (!both)
+            goto end;
+        goto track;
     case 0:
         near_actor = (w->activate_range != 0.0f
                       && (actor = actor_by_decl_index(w->target_decl)) != 0
