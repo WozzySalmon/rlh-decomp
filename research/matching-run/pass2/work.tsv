@@ -640,3 +640,6 @@ pass2	batch	name	file	words_differ	bytes
 261	-	soft_voice_release	src/soft_voice_release.c	11	176
 261	-	inv_quick_slots_draw	src/inv_quick_slots_draw.c	12	376
 261	-	screen63_input	src/screen63_input.c	12	424
+262	-	sound_occlusion_update	src/sound_occlusion_update.c	12	464
+262	-	actor_query_init	src/actor_query_init.c	13	216
+262	-	mem_tracking_add	src/mem_tracking_add.c	13	484
