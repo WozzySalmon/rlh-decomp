@@ -1,9 +1,7 @@
-/* actor_query_iterate 0x196f90: UNCHECKED (match_check.py: NO MATCH, 292 words differ, ours 294 words, original
- * 298; without the pins the grid address leaves s2 and the hit stores use another base than a3, which moves the
- * saved registers from the first word (4 words shorter); 2026-11-20: was a forced match, its 14 register pins and
- * ten empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the grid pointer pin keeps
- * s2 and a plain call through &actor_grid emits addiu a0,s2,%lo, and the one-member cone-limit wrapper avoids the
- * uninitialized warning.
+/* actor_query_iterate 0x196f90: UNCHECKED (match_check.py: NO MATCH, 241 words differ, ours 296 words, original
+ * 298; the grid base now stays in s2 across the search loop; the remaining words are float temporaries and store
+ * order in the cone block). The forced match's notes: the grid pointer pin keeps s2 and a plain call through
+ * &actor_grid emits addiu a0,s2,%lo, and the one-member cone-limit wrapper avoids the uninitialized warning.
  * The next actor of an actor search: walks the
  * grid cells around the query's centre (radius) and returns the first actor
  * that passes the filters (not the viewer, flags & 0x1000001 clear, kind,
@@ -254,7 +252,7 @@ next_actor:
         next = a->grid_next;
         query->current = next;
         if (next == 0) {
-            next = actor_grid_next(&actor_grid, query->grid_state);
+            next = actor_grid_next(pg, query->grid_state);
             query->current = next;
             if (next == 0)
                 goto done;
