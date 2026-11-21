@@ -1,9 +1,10 @@
-/* tangent_points_to_circle_xz 0x1b9818: UNCHECKED (match_check.py: NO MATCH, 102 words differ, ours 105 words,
- * original 109; without them the registers and the order of the loads and stores differ from +0x0 on (not looked
- * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the VU0 distance copies its operands into
- * one aligned float[8] through a pointer pinned to v0, and the second point is built in a local b that out_b is
- * stored from.
+/* tangent_points_to_circle_xz 0x1b9818: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 109 words,
+ * original 109; the original's VU0 vectors sit at sp+48 and sp+64; ours at sp+64 and sp+80 (two addiu
+ * constants and one sp-relative store)).
+ * The VU0 input is two adjacent u_long128 locals filled through one float pointer; the pointer lands in v0
+ * without a pin when $2 is left out of the asm clobbers. The original puts the two vectors at sp+48 and
+ * sp+64 and lets the second-point local overlap the first; ours puts them at sp+64 and sp+80, so only the
+ * two pointer constants and the first vector's sp-relative store differ (verified from --show).
  * Given a point P (from), a circle's centre Q (centre) and its radius: when P is farther
  * than the radius from Q, writes the two tangent points of the circle seen from P (on the ground plane, x and z; the height interpolated
  * from the line) to out_a and out_b and returns 1, else returns 0 (verified from the disassembly; the port's notes). The distances are
@@ -14,11 +15,11 @@
 /* maths.h's vu0_distance with the cfc2 result left in a register of the compiler's choosing (the original's is v0; vu0_distance's is t0). */
 static __inline__ float vu0_distance_any(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
     float r;
 
-    pa = v;
+    pa = (float *)&va;   /* vb is the next block: pa[4..6] are its three floats */
     pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -32,7 +33,7 @@ static __inline__ float vu0_distance_any(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"(pa + 4) : "memory");
     return r;
 }
 
