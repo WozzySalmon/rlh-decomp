@@ -1,8 +1,6 @@
-/* fire_init 0x1b0530: UNCHECKED (match_check.py: NO MATCH, 44 words differ, ours 120 words, original 122; the
- * box's centre is summed from the other stack slot and its floats take other registers, and GCC forwards the
- * centre where the original reloads the box after the centre stores (2 words shorter); the volatile casts, which
- * went too, held some loads and stores in the original's order; 2026-11-20: was a forced match, its two register
- * pins, an empty asm and three volatile casts dropped by the owner's rule of 2026-11-19).
+/* fire_init 0x1b0530: UNCHECKED (match_check.py: NO MATCH, 41 words differ, ours 120 words, original 122; the
+ * centre sums load their stack words into different float registers and roll them differently in the radius
+ * block, and the original has two assembler nops ours lacks).
  * The forced match's notes:
  * the box is one float[8] on the stack (min at 0, max at 16) with the kind's record read off one base
  * (actor+0x168) for every field, a pointer into the box for two of its starting stores, and compiler nudges:
@@ -38,8 +36,8 @@ void fire_init(Actor *actor)
         box[2] = 999999.0f;
         box[4] = -999999.0f;
         mx = &box[4];
-        *(float *)&mx[2] = -999999.0f;
-        *(float *)&mx[1] = -999999.0f;
+        mx[1] = -999999.0f;
+        mx[2] = -999999.0f;
         point = region->points;
         for (i = 0; i < count; i++, point += 2) {
             box[0] = point[0] > box[0] ? box[0] : point[0];
@@ -50,11 +48,11 @@ void fire_init(Actor *actor)
             box[6] = point[1] < box[6] ? box[6] : point[1];
         }
         centre = &FIRE_REGION_CENTRE(actor);
-        *(float *)(d + 96) = box[4] + box[0];
         ly = box[1];
         hy = box[5];
-        centre->y = hy + ly;
+        *(float *)(d + 96) = box[4] + box[0];
         centre->z = box[6] + box[2];
+        centre->y = ly + hy;
         *(float *)(d + 96) = *(float *)(d + 96) * 0.5f;
         vy = centre->y;
         vz = centre->z;
