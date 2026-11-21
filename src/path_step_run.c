@@ -1,12 +1,9 @@
-/* path_step_run 0x1991f8: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 131 words, original 132; the
- * barrier kept a branch-likely and the position block's base in v0; without it the branch is plain and the base
- * moves to v1, and one float takes another register; the volatile casts, which went too, held some loads and
- * stores in the original's order; 2026-11-20: was a forced match, its empty asm and three volatile casts dropped
- * by the owner's rule of 2026-11-19).
- * The forced match's notes: the fourth local vector (the scaled velocity stored and
- * read back), the velocity base pointer with volatile zero stores in the near block, to.y from from.y, the clip
- * speed written out twice, and an empty asm keeping the last return's value set at the block's end (so the base
- * takes v0 and the near test is bgezl).
+/* path_step_run 0x1991f8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, a shared tail return
+ * and the zero stores written in x, y, z order).
+ * The scaled velocity is kept in its own vector and read back for the stores; to.y comes from from.y and the
+ * clip speed is written out twice. Both return-0 paths share the tail label, which keeps the return value out of
+ * the clip call's branch delay slot and gives the near turn-rate test its branch-likely form. The near zero
+ * stores are written x, y, z so the compiler emits x, z, y (verified in the disassembly).
  * Runs the actor toward a path node (at the actor's own height). Within `radius` returns 1 (zeroing the velocity
  * if the stats' turn rate is under 1e-6). Further away: with a turn rate it turns at rate x 3 x speed ramp, raises
  * the ramp, and runs the run clip (0x2a) by min(top speed, distance); without one it sets the velocity straight at
@@ -35,8 +32,8 @@ int path_step_run(Actor *actor, PathNode *node, float radius)
         if ((double)((Npc *)actor)->stats->turn_rate < 1e-6) {
             v = &actor->velocity;
             *(float *)&v->x = 0.0f;
-            *(float *)&v->z = 0.0f;
             *(float *)&v->y = 0.0f;
+            *(float *)&v->z = 0.0f;
         }
         return 1;
     }
@@ -46,7 +43,7 @@ int path_step_run(Actor *actor, PathNode *node, float radius)
         actor_speed_scale_add(actor, node, ((Npc *)actor)->stats->run_speed);
         actor_step_run_clip(actor, 42,
                             ((Npc *)actor)->stats->run_speed < dist ? ((Npc *)actor)->stats->run_speed : dist);
-        return 0;
+        goto done;
     }
     v = &actor->velocity;
     diff.x = to.x - from.x;
@@ -59,8 +56,6 @@ int path_step_run(Actor *actor, PathNode *node, float radius)
     v->x = vel.x;
     v->y = vel.y;
     v->z = vel.z;
-    /* nudge: the empty asm keeps this return's value set at the end of the block, so the
-       velocity base takes $v0 as the original's does and the near turn-rate test comes out
-       as the original's bgezl. */
+done:
     return 0;
 }
