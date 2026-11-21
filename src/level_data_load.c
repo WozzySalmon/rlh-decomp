@@ -1,13 +1,17 @@
-/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 495 words, original 495;
- * the loads of the level header's fields into registers are scheduled in another order and other registers;
- * 2026-11-20: was a forced match, its four register pins and empty asm dropped by the owner's rule of 2026-11-19).
- * The forced match's notes: three header loads keep their registers, one empty asm holds the last load's order,
- * and the movie loop keeps the name table base in a1.
- * Loads a level's data file: reads the 16-byte start, allocates the whole header
- * block in memory layer 2, reads the rest into it, then turns every offset in the header into a pointer (adds the block's
- * address), points the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds,
- * movies, lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the
- * code; the role of each table is in level_data.h). */
+/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 495 words, original 495;
+ * 12 are the load order and registers of the ten header copies, 6 are the movie loop's loads and stores around
+ * the branch).
+ * Loads a level's data file: reads the 16-byte start, allocates the whole header block in memory layer 2,
+ * reads the rest into it, then turns every offset in the header into a pointer (adds the block's address), points
+ * the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds, movies,
+ * lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the
+ * code; the role of each table is in level_data.h). The ten copies go through locals so every load precedes the
+ * stores (verified from the words); their source order was searched against the emitted order. The movie name
+ * table is spelled as a char pointer, which gives the loop the original's a1 base. This replaced a match that
+ * depended on four register pins and an empty asm, removed under the owner's rule of 2026-11-19.
+ */
+
+
 #include "level_data.h"
 
 OWN(0x410a10, int level_file);
@@ -90,39 +94,38 @@ void level_data_load(const char *name)
     }
     creature_level_data_hook(level_header->word_f0, level_header->word_f4);
 
-    /* The ten copies go through locals: the original loads all ten block fields before it stores any of
-     * them to its globals. Three loads keep their registers, and one empty asm holds the last load's order
+    /* The ten copies go through locals so all ten fields load before any of the globals is stored
      * (verified from the words). */
     {
-        unsigned short item_count;
         int font_word;
+        void *table_50;
         unsigned int decl_count;
         int table_20_count;
         Font *fonts;
         char *paths;
-        void *table_50;
+        unsigned short item_count;
         char *decls;
-        void *table_20;
         char *items;
-        item_count = level_header->item_template_count;
-        font_word = level_header->font_word;
-        decl_count = level_header->actor_decl_count;
-        table_20_count = level_header->table_20_count;
+        void *table_20;
         fonts = level_header->font_table;
-        paths = level_header->path_points;
-        table_50 = level_header->table_50;
         decls = level_header->decl_table;
-        table_20 = level_header->table_20;
+        table_20_count = level_header->table_20_count;
+        item_count = level_header->item_template_count;
+        decl_count = level_header->actor_decl_count;
+        font_word = level_header->font_word;
+        table_50 = level_header->table_50;
         items = level_header->item_templates;
+        paths = level_header->path_points;
+        table_20 = level_header->table_20;
 
         font_table = fonts;
         level_font_word = font_word;
         path_points = paths;
         level_table_50 = table_50;
-        decl_table = decls;
-        actor_decl_count = decl_count;
         level_table_20 = table_20;
+        decl_table = decls;
         level_table_20_count = table_20_count;
+        actor_decl_count = decl_count;
         item_templates = items;
         item_template_count = item_count;
     }
@@ -269,10 +272,10 @@ void level_data_load(const char *name)
         n = level_header->movie_count;
         movie_record_count = n;
         for (i = 0; i < n; i++) {
-            const char **names = movie_names;
-            char *name_pointer = (char *)(*(volatile int *)&movie_records[i].word[0] + (int)level_header);
+            char **names = (char **)movie_names;
+            char *name_pointer = (char *)(movie_records[i].word[0] + (int)level_header);
 
-            names[*(volatile int *)&movie_records[i].word[2]] = name_pointer;
+            names[movie_records[i].word[2]] = name_pointer;
             movie_records[i].word[0] = (int)name_pointer;
         }
     } else {
