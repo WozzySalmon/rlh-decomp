@@ -622,3 +622,6 @@ pass2	batch	name	file	words_differ	bytes
 255	-	cct_setup	src/cct_setup.c	5	312
 255	-	collision_surface_hit_cb	src/collision_surface_hit_cb.c	5	204
 255	-	journal_list_input	src/journal_list_input.c	5	540
+256	-	soft_voice_alloc	src/soft_voice_alloc.c	5	164
+256	-	boss57_charge	src/boss57_charge.c	6	592
+256	-	item_message	src/item_message.c	6	900
