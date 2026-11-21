@@ -41,7 +41,7 @@
 #define AT(address)
 #define OWN(address, declaration) static declaration = {0}
 #else
-#define AT(address) __attribute__((section(".data"))) __attribute__((section(".data")))
+#define AT(address) __attribute__((section(".data")))
 #define OWN(address, declaration) extern __attribute__((section(".data"))) declaration
 #endif
 #define AT_ABS(address) __attribute__((section(".data")))
