@@ -1,8 +1,10 @@
-/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 242 words,
- * original 242; the prologue's saves and the copies are in another order, the -2 mask and the instance offsets sit
- * in other registers, and the cache store is scheduled after the mesh count load; 2026-11-20: was a forced match,
- * its three register pins and four empty asms dropped by the owner's rule of 2026-11-19). The forced match's
- * notes: a fence after the &visible assignment makes that copy depend on it, as in overlay_node_instance.
+/* fx_pipeline_node_instance 0x1804e8: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 242 words,
+ * original 242; the prologue's save order, the cache store's place against the mesh count load and the frustum
+ * block's copies; the rest is the original's).
+ * Plain C recovered the
+ * forced match's a3 mask and t0 geometry by making `mask` a `long long` (-2 still compiles to `addiu a3,zero,-2`), and
+ * its a0 offset load by declaring `off` at the head of the function; moving the geometry load above the count test
+ * gives the original's branch and delay-slot shape. What is left is scheduler order, not code shape (2026-11-20).
  * Instance callback of the effects pipeline (callback slot 1 of the PS2 "all" node): as overlay_node_instance (and
  * model_instance_setup) without the VU constants, the lights and the clearing of the lock flags. Sets the capture
  * raster and render state 9; finds the mesh's cached data; notes what changed since the last draw; multiplies the
@@ -12,7 +14,7 @@
  * The cache lookup is the family's goto form: each arm loads the offset into `base` and then adds the structure's
  * address (`lw a0,sym` / `addu a0,...`), which is the original's shape, and the else arm's `goto` makes cc1 lay the
  * atomic arm out after the early `return 0`, jumping back to the jal as the original does (verified: the words from
- * +0x44 to +0xb0 are the original's apart from the two addu sums' operand order).
+ * +0x44 to +0x74 are the original's).
  * The forced match's nudges (dropped 2026-11-20), none of which wrote an instruction: an empty memory-clobber
  * asm after the cache
  * store keeps the store ahead of the mesh count load (the original's order); `mask` is a local pinned to $7 and set
@@ -49,29 +51,30 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     int visible;
     int mc;
-    int mask;
+    long long mask;
     unsigned int hflags;
     int vis;
     int *visible_out;
     unsigned int i;
+    char *off;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     instance->mesh = *(MeshHeader **)((char *)atomic->geometry + (int)&((RpGeometry *)0)->mesh);
     if (atomic->geometry->morph_count == 1) {
-        { char *off; off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
+        off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off);
         count = atomic->geometry->mesh->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
     } else {
         count = atomic->geometry->mesh->count;
-        { char *off; off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off); }
+        off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off);
         goto cache_call;
     }
     mesh = instance->mesh;
+    geometry = atomic->geometry;
     if (mesh->count == 0)
         return 0;
-    geometry = atomic->geometry;
     mc = geometry->morph_count;
     instance->morph_count = mc;
     if (mc >= 2) {
