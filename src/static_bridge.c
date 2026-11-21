@@ -1,4 +1,4 @@
-/* static_bridge 0x182fe8: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 384 words, original 396;
+/* static_bridge 0x182fe8: UNCHECKED (match_check.py: NO MATCH, 191 words differ, ours 392 words, original 396;
  * without the register pins and the ordering asms the packet building's registers and order differ from +0x4 on
  * (not looked into further: a large difference, left for the matching pass); its sibling static_node_instance: 16
  * words differ (ours 26 words, original 26: the -17 and the packet tag are built around the saves in another
@@ -222,20 +222,20 @@ int static_bridge(void *arg)
         mode |= 8;
     if (mode & 8) {
         BoltQuad *first;
-        first = &bolt_draw_tables[2];
+        first = &bolt_draw_table_2;
         arm_cursor = (u128 *)dma_cursor;
         next = arm_cursor + 1;
         *arm_cursor = *(u128 *)first;
         dma_cursor = (unsigned long long *)next;
-        do { tables = &bolt_draw_tables[3]; } while (0);
+        do { tables = &bolt_draw_table_3; } while (0);
     } else {
         BoltQuad *first;
-        first = &bolt_draw_tables[0];
+        first = &bolt_draw_table_0;
         arm_cursor = (u128 *)dma_cursor;
         next = arm_cursor + 1;
         *arm_cursor = *(u128 *)first;
         dma_cursor = (unsigned long long *)next;
-        do { tables = &bolt_draw_tables[1]; } while (0);
+        do { tables = &bolt_draw_table_1; } while (0);
     }
     {
         *next = *(u128 *)tables;

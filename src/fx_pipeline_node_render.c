@@ -1,4 +1,4 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 360 words differ, ours 623 words,
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 318 words differ, ours 633 words,
  * original 631; packet-constant pins, a cached atomic pointer read after the memset, &ortho after the LTM calls;
  * the table arms still reload dma_cursor where the original forwards a0, so the mode pair and the tails shift;
  * 2026-11-20: its 33 register pins and fifteen empty asms dropped by the owner's rule of 2026-11-19 (151 words off
@@ -230,11 +230,11 @@ int fx_pipeline_node_render(void *instance_arg)
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
-        PUSH_QUAD(&bolt_draw_tables[2]);
-        src = &bolt_draw_tables[3];
+        PUSH_QUAD(&bolt_draw_table_2);
+        src = &bolt_draw_table_3;
     } else {
-        PUSH_QUAD(&bolt_draw_tables[0]);
-        src = &bolt_draw_tables[1];
+        PUSH_QUAD(&bolt_draw_table_0);
+        src = &bolt_draw_table_1;
     }
     PUSH_QUAD(src);
     draw_word_a = 0;

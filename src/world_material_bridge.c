@@ -158,11 +158,11 @@ int world_material_bridge(void *instance_arg)
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
-        PUSH_QUAD(&bolt_draw_tables[2]);
-        src = &bolt_draw_tables[3];
+        PUSH_QUAD(&bolt_draw_table_2);
+        src = &bolt_draw_table_3;
     } else {
-        PUSH_QUAD(&bolt_draw_tables[0]);
-        src = &bolt_draw_tables[1];
+        PUSH_QUAD(&bolt_draw_table_0);
+        src = &bolt_draw_table_1;
     }
     PUSH_QUAD(src);
     draw_word_a = 0;

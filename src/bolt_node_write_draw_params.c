@@ -1,4 +1,4 @@
-/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 73 words,
+/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 82 words,
  * original 84; without the pins the packet word and its tag sit in v0 and a0 where the original has v1 and a0, and
  * GCC builds the 64-bit GIF tag constants once at the start where the original builds them at each store (13 words
  * shorter); 2026-11-20: was a forced match, its 15 register pins and nine empty asms dropped by the owner's rule
@@ -57,18 +57,18 @@ void bolt_node_write_draw_params(void *object)
     } while (0);
     if (mode & 8) {
         BoltQuad *first;
-        first = &bolt_draw_tables[2];
+        first = &bolt_draw_table_2;
         arm_cursor = (u128 *)dma_cursor;
         *arm_cursor++ = *(u128 *)first;
         dma_cursor = (unsigned long long *)arm_cursor;
-        do { tables = &bolt_draw_tables[3]; } while (0);
+        do { tables = &bolt_draw_table_3; } while (0);
     } else {
         BoltQuad *first;
-        first = &bolt_draw_tables[0];
+        first = &bolt_draw_table_0;
         arm_cursor = (u128 *)dma_cursor;
         *arm_cursor++ = *(u128 *)first;
         dma_cursor = (unsigned long long *)arm_cursor;
-        do { tables = &bolt_draw_tables[1]; } while (0);
+        do { tables = &bolt_draw_table_1; } while (0);
     }
     {
         u128 *next;

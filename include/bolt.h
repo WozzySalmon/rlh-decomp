@@ -41,8 +41,13 @@ typedef struct BoltPool {
 extern RwMatrix bolt_matrix AT(0x41eab0);
 /* A 128-bit packet word, low then high half. */
 typedef struct BoltQuad { unsigned long long lo, hi; } BoltQuad;
-/* Four constant quads the bolt packet copies two of (colour tables chosen by the object's flag byte; contents open). */
-extern BoltQuad bolt_draw_tables[4] AT(0x3e1c00);
+/* Four constant quads the bolt packets copy two of (0 and 1, or 2 and 3 with the clipper flag; contents open).
+ * Four globals, not one array (inferred, 2026-11-21): the original builds each one's address from scratch, where
+ * an array lets GCC reach the second through the first's register. */
+extern BoltQuad bolt_draw_table_0 AT(0x3e1c00);
+extern BoltQuad bolt_draw_table_1 AT(0x3e1c10);
+extern BoltQuad bolt_draw_table_2 AT(0x3e1c20);
+extern BoltQuad bolt_draw_table_3 AT(0x3e1c30);
 extern int draw_mode AT(0x410fb4);               /* 3 sets draw_word_a to 0x20 in bolt_node_write_draw_params (verified use, role open) */
 extern unsigned int draw_word_a AT(0x410fdc);    /* low half of the packet's last word (verified use, role open) */
 extern unsigned int draw_word_b AT(0x410fe0);    /* high half (verified use, role open) */
