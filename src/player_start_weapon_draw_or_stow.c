@@ -1,4 +1,4 @@
-/* player_start_weapon_draw_or_stow 0x139018: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 44 words,
+/* player_start_weapon_draw_or_stow 0x139018: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 44 words,
  * original 44; the weapon pointer, the 2 and the 22 sit in other registers and their stores come in another order;
  * 2026-11-20: was a forced match, its two register pins and empty asm dropped by the owner's rule of 2026-11-19).
  * The forced match's notes: the player's own words read through a base at +0x168, both guards to one shared return
