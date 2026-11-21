@@ -22,6 +22,32 @@
 #include "world.h"
 #include "collision.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f5d8, int camera_focus_reset_done);
+OWN(0x40f5dc, CameraActor *scene_camera_current);
+OWN(0x40f5e0, CameraActor *scene_camera_release);
+OWN(0x40f5e4, float camera_lag_distance);
+OWN(0x40f610, CameraActor *camera_queued_current);
+OWN(0x40f614, CameraActor *camera_queued_release);
+OWN(0x40f618, int camera_swap_pending);
+OWN(0x40f61c, CameraActor *camera_swap_target);
+OWN(0x40f620, int camera_last_class);
+OWN(0x40f624, CameraActor *camera_last_tracked);
+OWN(0x40f628, int camera_spline_side);
+OWN(0x40f62c, float camera_idle_time);
+OWN(0x40f630, int camera_swing);
+OWN(0x40f634, int camera_turn_held);
+OWN(0x40f638, float camera_cut_distance);
+OWN(0x40f63c, float camera_turn_angle);
+OWN(0x40f640, int camera_spline_f_started);
+OWN(0x40f644, int camera_spline_e_started);
+OWN(0x40f648, int camera_lockon_blocked);
+OWN(0x40f64c, int camera_lockon_countdown);
+OWN(0x41116c, unsigned int camera_follow_stamp);
+OWN(0x411170, Actor *camera_lockon_target);
+OWN(0x411174, int camera_lockon_held);
+OWN(0x411178, unsigned int camera_lockon_update);
+
 #define SUBJECT_POS(a)  ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 /* the rows of an actor's matrix (right, up, forward, position), or of its path point's */
 #define SUBJECT_ROWS(a) ((a)->attach ? (RwMatrix *)path_point_position((a)->attach) : (RwMatrix *)&(a)->right)
