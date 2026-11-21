@@ -460,3 +460,5 @@ pass2	batch	name	file	words_differ	bytes
 176	-	ammo_steer_to_target	src/ammo_steer_to_target.c	73	548
 177	-	boss_move_toward_target	src/boss_move_toward_target.c	75	1408
 177	-	weapon_aim_trace	src/weapon_aim_trace.c	76	568
+178	-	boss58_fire	src/boss58_fire.c	83	552
+178	-	bsp_clip_vertex_at_plane	src/bsp_clip_vertex_at_plane.c	84	656
