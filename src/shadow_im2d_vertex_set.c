@@ -1,16 +1,12 @@
-/* shadow_im2d_vertex_set 0x1544d0: UNCHECKED (match_check.py: NO MATCH, 14 words differ, ours 24 words, original
- * 24; GCC schedules the colour word's spill and the position's x store early and the u and v stores late, where
- * the original keeps the source order (the forms with separate locals, a source pointer, byte temporaries and
- * direct field stores are as far off or further); 2026-11-20: was a forced match, its three empty asms dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: a stack-only scratch record at sp+0 with 12 named
- * padding bytes puts the colour word at sp+0 and the position at sp+16, and three empty asm memory statements keep
- * the original store order; no header change needed.
+/* shadow_im2d_vertex_set 0x1544d0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 24 words, original
+ * 24; the colour word's spill and the vertex colour pointer take the other two integer registers).
+ * A stack-only
+ * scratch record at sp+0 with 12 named padding bytes puts the colour word at sp+0 and the position at sp+16.
  * Writes a border vertex: the colour word's bytes 2, 1, 0, 3 as its colour, u and
  * v, and the position.
  * The colour is held at sp+0 and the position at sp+16 in the original (verified from its words). A stack-only
  * record with named padding gives that layout while keeping the shared header's unsigned int parameter.
- * The three empty asm statements are nudges: they hold the frame write first, the byte reads after the pointer's
- * addiu, and the position writes after u and v. */
+ * The do/while(0) around the u and v stores keeps the position stores behind them, as in the original. */
 #include "shadow.h"
 
 typedef struct {
@@ -30,8 +26,12 @@ void shadow_im2d_vertex_set(ShadowBorderVertex *vertex, unsigned int colour, flo
     d[1] = ((unsigned char *)&scratch.colour)[1];
     d[2] = ((unsigned char *)&scratch.colour)[0];
     d[3] = ((unsigned char *)&scratch.colour)[3];
-    vertex->u = u;
-    vertex->v = v;
+    /* nudge: the block keeps the position stores after the texture stores, as the original orders them (14 words
+     * without) */
+    do {
+        vertex->u = u;
+        vertex->v = v;
+    } while (0);
     scratch.position.x = x;
     scratch.position.y = y;
     scratch.position.z = z;
