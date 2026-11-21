@@ -556,3 +556,5 @@ pass2	batch	name	file	words_differ	bytes
 224	-	actor_in_view_cone	src/actor_in_view_cone.c	109	520
 225	-	trigger_test	src/trigger_test.c	109	716
 225	-	inv_items_draw	src/inv_items_draw.c	110	1584
+226	-	weapon_update	src/weapon_update.c	110	876
+226	-	matanim_flip_update	src/matanim_flip_update.c	114	672
