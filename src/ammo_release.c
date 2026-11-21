@@ -1,10 +1,13 @@
-/* ammo_release 0x14f448: UNCHECKED (match_check.py: NO MATCH, 183 words differ, ours 243 words, original 243;
- * without the pins s1 and s2 swap (the actor's data base and the release state), and the matrix rows' copies are
- * scheduled differently; 2026-11-20: was a forced match, its five register pins and seven empty asms dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: dropping the row pins to plain pointers (r1807) left
+/* ammo_release 0x14f448: UNCHECKED (match_check.py: NO MATCH, 116 words differ, ours 244 words, original 243; the
+ * actor's data base and the container's data base still take s2 and s1 where the original has s1 and s2, the late
+ * record pointer costs one extra word, and the matrix row copies are scheduled differently).
+ * The forced match's notes: dropping the row pins to plain pointers (r1807) left
  * only the up row's z load one slot above its y store: hiding the z source pointer's base from the alias analysis
  * with a tied empty asm keeps the load behind the store, three extra asm references on up_dst keep its $4, and the
  * forward row's y is pinned to $f2 inside its copy inline.
+ * The record base for the fx and beam tail is rebuilt from the actor in its own block: that keeps the
+ * first half's record pointer (s2 here, s1 in the original) out of the tail's live range and took the
+ * 183-word difference to 116 (2026-11-21). The remaining gap is the s1/s2 swap and the matrix row copies.
  * A projectile is released. If it has flag 0x8000
  * it stops its two effects and, by type (0x6e, 0x71, 0x75, 0x76, 0x7b,
  * 0x7d, 0x7e, 0x83), starts an effect from the effect container's table
@@ -169,19 +172,23 @@ void ammo_release(Actor *actor)
         }
         flags = r->flags;
     }
-    if (flags & 0x20000) {
-        RwV3d *pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        RwV3d *at = actor->attach ? path_point_position(actor->attach) : &actor->right;
-        int fx_b = r->fx_b;
-        int fx_a = r->fx_a;
-        float duration = r->fx_scale;
+    {
+        AmmoRecord *late = (AmmoRecord *)ACTOR_DATA(actor);
 
-        special_fx_spawn(duration, fx_b, fx_a, pos, at, actor);
+        if (flags & 0x20000) {
+            RwV3d *pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+            RwV3d *at = actor->attach ? path_point_position(actor->attach) : &actor->right;
+            int fx_b = late->fx_b;
+            int fx_a = late->fx_a;
+            float duration = late->fx_scale;
+
+            special_fx_spawn(duration, fx_b, fx_a, pos, at, actor);
+        }
+        if ((int)actor == guided_projectile)
+            guided_projectile = 0;
+        if (late->beam)
+            beam_release(late->beam - 1);
     }
-    if ((int)actor == guided_projectile)
-        guided_projectile = 0;
-    if (r->beam)
-        beam_release(r->beam - 1);
     {
         Actor *child = actor->first_child;
 
