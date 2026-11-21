@@ -566,3 +566,5 @@ pass2	batch	name	file	words_differ	bytes
 229	-	screen33_input	src/screen33_input.c	122	704
 230	-	sound_out_of_range	src/sound_out_of_range.c	129	896
 230	-	npc_change_state	src/npc_change_state.c	130	780
+231	-	beam_create	src/beam_create.c	136	676
+231	-	anim_tick	src/anim_tick.c	139	656
