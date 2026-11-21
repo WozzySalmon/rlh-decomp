@@ -1,6 +1,6 @@
-/* collision_world_triangle_walls 0x1a2ea8: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 206 words,
- * original 206; the copied vector components go through f0 where the original uses f1; 2026-11-20: was a forced
- * match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the corner fill is
+/* collision_world_triangle_walls 0x1a2ea8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one
+ * variable holds two values, as in the original (found by a merge scan)).
+ * The forced match's notes: the corner fill is
  * plain field stores (load/store pairs, not batched loads) with one float temporary pinned to $f1, q->flag is read
  * into a local before it, the last-row clip read is indexed off poly, and the xz copy loads both components before
  * storing them.
@@ -45,23 +45,22 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
     XzPoint prev, next;
     float threshold = 0.6f;
     int counted;
-    float ny;
+    float ny;   /* also the corner copies' second temporary: one variable for both, as in the original (inferred) */
     int i;
     int n;
     RwV3d *v0;
     RwV3d *v1;
     RwV3d *v2;
     float t0;
-    float t1;
     int flag;
 
     flag = q->flag;
     v0 = tri->vertex[0]; v1 = tri->vertex[1]; v2 = tri->vertex[2];
-    t0 = v0->x; corners[0][0] = t0; t1 = v0->y; corners[0][1] = t1; t0 = v0->z; corners[0][2] = t0;
+    t0 = v0->x; corners[0][0] = t0; ny = v0->y; corners[0][1] = ny; t0 = v0->z; corners[0][2] = t0;
     cp = &corners[1][0];
-    t1 = v1->x; corners[1][0] = t1; t0 = v1->y; cp[1] = t0; t1 = v1->z; cp[2] = t1;
+    ny = v1->x; corners[1][0] = ny; t0 = v1->y; cp[1] = t0; ny = v1->z; cp[2] = ny;
     cp = &corners[2][0];
-    t0 = v2->x; corners[2][0] = t0; t1 = v2->y; cp[1] = t1; t0 = v2->z; cp[2] = t0;
+    t0 = v2->x; corners[2][0] = t0; ny = v2->y; cp[1] = ny; t0 = v2->z; cp[2] = t0;
     cp = &last.x;
     if (flag)
         threshold = 0.5f;
