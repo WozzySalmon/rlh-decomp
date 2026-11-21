@@ -1,6 +1,6 @@
-/* camera_look_point 0x1108b0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 107 words, original 107;
- * the constant and the loaded height swap f1 and f2, and the difference is formed in f0 where the original has f1;
- * 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of 2026-11-19). The forced
+/* camera_look_point 0x1108b0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the drop below the
+ * height is its own value in h before rise = height - h (found by the permuter)).
+ * The forced
  * match's notes: the out copy is three member assignments, the two caps are conditional expressions, the model-
  * centre call is the kind check's else with a return and the y adjustment follows the if, the 0.6 factor is a
  * local, and two nudges pin it to $f1.
@@ -46,6 +46,7 @@ void camera_look_point(Actor *viewer, Actor *target, int joint, RwV3d *out)
         return;
     }
     k = 0.6f;
-    rise = height - height / 1.7f * k * dist / 36.0f;
+    h = height / 1.7f * k * dist / 36.0f;
+    rise = height - h;
     out->y = out->y + rise;
 }
