@@ -1,12 +1,10 @@
-/* creature_init 0x11e230: UNCHECKED (match_check.py: NO MATCH, 76 words differ, ours 200 words, original 201; the
- * spot's x is kept in another float register where the original has $f1, and GCC forwards point.y where the
- * original reloads it from the stack for its two tests (one word shorter); 2026-11-20: was a forced match, its
- * register pin and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the kind's own
- * +0x168 data block is built once into s1 and every field past it is read off that base, the spot's vector is
- * copied word by word with its first word loaded in each arm and the rest after the merge, the switch's case
- * bodies are in the original's order, the two nudges below give the original's $f1 and its point.y reload, and
- * creature_vermin_value is the three words at 0x2b4778 that the original builds, with the proposed creature.h
- * line.
+/* creature_init 0x11e230: UNCHECKED (match_check.py: NO MATCH, 73 words differ, ours 199 words, original 201; the
+ * spot's x is still in $f0 where the original has $f1, and point.y is forwarded instead of reloaded from the stack
+ * for its two tests).
+ * The kind's own +0x168 data block is built once into s1 and every field past it is read off that base (verified),
+ * the spot's vector is copied word by word with its first word loaded in each arm and the rest after the merge,
+ * the switch's case bodies are in the original's order, and creature_vermin_value is the three words at 0x2b4778
+ * that the original builds, with the proposed creature.h line. The abs uses the game's fpu_abs helper (verified).
  * A creature starts up. By its template type word (+0x174) it picks its first-update function and sets
  * flag bits (flags 0x10000 / 0x80, flags2 0x40 / 0x1000); the type record is applied; a creature with
  * flag 0x10000 notes whether it starts level (flag 0x20000) or below its spot (0x40000); then its
@@ -14,6 +12,7 @@
 #include "creature.h"
 #include "system.h"
 #include "gameplay.h"
+#include "spline.h"
 
 void creature_init(Creature *creature)
 {
@@ -99,7 +98,7 @@ void creature_init(Creature *creature)
         point.x = x;
         point.y = spot->y;
         point.z = spot->z;
-        if (__builtin_fabsf(point.y) < 0.1f)
+        if (fpu_abs(point.y) < 0.1f)
             creature->flags |= 0x20000;
         else if (point.y < 0.0f)
             creature->flags |= 0x40000;
