@@ -676,3 +676,15 @@ pass2	batch	name	file	words_differ	bytes
 269	-	rumble_large	src/rumble_large.c	19	400
 269	-	light_animate	src/light_animate.c	18	1084
 269	-	npc_engage_armed	src/npc_engage_armed.c	18	1052
+270	-	translucent_plugin_destruct	src/translucent_plugin_destruct.c	8	88
+270	-	fx_static_find_instance	src/fx_static_find_instance.c	10	76
+270	-	path_first_link	src/path_first_link.c	11	132
+270	-	light_phase_intensity	src/light_phase_intensity.c	12	176
+270	-	text_set_clip	src/text_set_clip.c	17	136
+270	-	player_start_weapon_draw_or_stow	src/player_start_weapon_draw_or_stow.c	10	176
+271	-	fx_bsp_draw_back_to_front	src/fx_bsp_draw_back_to_front.c	10	588
+271	-	fx_im3d_queue_triangle_list	src/fx_im3d_queue_triangle_list.c	12	536
+271	-	text_layout_lines	src/text_layout_lines.c	12	1096
+271	-	scout_pod_create	src/scout_pod_create.c	17	1104
+271	-	sections_draw_portals	src/sections_draw_portals.c	17	636
+271	-	screen_line_draw	src/screen_line_draw.c	20	508
