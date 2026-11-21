@@ -1,6 +1,7 @@
-/* npc_take_item 0x131630: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 51 words, original 51;
- * the original stores the zero vector's z and y words before loading x and reloads z after the kind load;
- * ours loads z early into $f1 and stores its zero words late).
+/* npc_take_item 0x131630: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 50 words, original 51; the
+ * original stores the zero vector's words and reloads z after the kind load; ours forwards the zero it loaded for
+ * x (2026-11-20: batch 163's 5-word version wrote z through an int pointer, which let the compiler load z before
+ * storing it, so velocity z got a stack leftover; reverted to plain float stores)).
  * A character takes an item from a giver (verified: disassembly;
  * roles inferred from the port's note): counts the items it holds (kind 5 or 6, on its Actor.first_child list);
  * with none it holds the giver on joint 11 (npc_hold_item), with one on joint 12, with two or more it does nothing.
@@ -36,10 +37,10 @@ int npc_take_item(Actor *actor, Actor *giver)
     player = KIND_PLAYER;
     zero.x = 0.0f;
     zero.y = 0.0f;
-    *(int *)&zero.z = 0;
+    zero.z = 0.0f;
     velocity = &giver->velocity;
-    velocity->x = zero.x;
     kind = giver->kind;
+    velocity->x = zero.x;
     velocity->z = zero.z;
     velocity->y = zero.y;
     if (kind == player)
