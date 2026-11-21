@@ -1,7 +1,6 @@
-/* hud_health_draw 0x173898: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 148 words, original 148;
- * the three colour words reloaded from the stack go to other registers (v0, v1 and a0 rotated); 2026-11-20: was a
- * forced match, its three register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: the two health colours are AT_ABS so their four-byte copies build their addresses apart, and the
+/* hud_health_draw 0x173898: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the four colour
+ * words are stored straight from the source arrays, without r/g/b/a locals, as in hud_armor_draw).
+ * The two health colours are AT_ABS so their four-byte copies build their addresses apart, and the
  * call's two colour addresses come before the float.
  * Draws the health bar at height `y`: one
  * segment (model 368) per tenth of the maximum, ceiling, coloured by the
@@ -49,27 +48,19 @@ void hud_health_draw(float y)
         {
         int heal[4] = { 48, 255, 0, 64 };
         unsigned char lerped[4];
-        int a;
-        int b;
-        int g;
-        int r;
 
         if (hud_flash_phase >= 0) {
-            r = heal[0];
-            g = heal[1];
-            b = heal[2];
-            a = heal[3];
+            colour[0] = heal[0];
+            colour[1] = heal[1];
+            colour[2] = heal[2];
+            colour[3] = heal[3];
         } else {
             lerp_colour((unsigned char *)&from, (unsigned char *)&to, fraction, 368, 1, 0, lerped);
-            r = lerped[0];
-            g = lerped[1];
-            b = lerped[2];
-            a = lerped[3];
+            colour[0] = lerped[0];
+            colour[1] = lerped[1];
+            colour[2] = lerped[2];
+            colour[3] = lerped[3];
         }
-        colour[0] = r;
-        colour[1] = g;
-        colour[2] = b;
-        colour[3] = a;
         }
         hud_fade_colour(368, colour, hud_flash_left + 1);
     } else {
