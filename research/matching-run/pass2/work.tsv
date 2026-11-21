@@ -534,3 +534,5 @@ pass2	batch	name	file	words_differ	bytes
 213	-	automap_room_at_player	src/automap_room_at_player.c	76	756
 214	-	creature_init	src/creature_init.c	76	804
 214	-	actor_turn_toward_point	src/actor_turn_toward_point.c	79	524
+215	-	player_choose_idle_clip	src/player_choose_idle_clip.c	79	1072
+215	-	actor_size_from_model	src/actor_size_from_model.c	84	372
