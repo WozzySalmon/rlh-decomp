@@ -1,8 +1,7 @@
-/* player_change_state 0x139250: UNCHECKED (match_check.py: NO MATCH, 302 words differ, ours 375 words, original
- * 374; the typing case sets its new state (27) in v1 and stores it at once, where the original sets it in v0 for a
- * store shared with the later cases; that one extra word shifts the rest (3 words differ when aligned; four plain
- * forms of the case compile the same); 2026-11-20: was a forced match, its register pin dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the posed arm's two paths end in one p->state = 0 store, which
+/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
+ * player_start_clip_unless_playing is declared void, as it is: v0 stays free for the state constant stored in the
+ * shared epilogue). The forced
+ * match's notes: the posed arm's two paths end in one p->state = 0 store, which
  * reorg copies into the mismatch branch's delay slot; written as two stores, the branch at +0x2d8 targets the
  * other one, 1 word different.
  * Runs a state command on the player (the script and cutscene controller's way in). command->state picks the case,
@@ -53,17 +52,14 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         p->state = PLAYER_IDLE;
         player_choose_idle_clip(p);
         return;
-    case PLAYER_CMD_TYPING: {
-        /* The new state is asked for in $2: the original keeps it for the shared store at the end of the function
-         * (verified: without the pin the function comes out 1 word longer). */
-        int st;
-
+    case PLAYER_CMD_TYPING:
+        /* The callee returns nothing (void in player.h): v0 stays free for the state constant, which the
+         * original stores in the shared epilogue. With an int prototype the constant lands in v1 and gets its own
+         * store (verified in --show). */
         PF(ladder_timer) = (float)cmd->count;
         player_start_clip_unless_playing(p, PLAYER_TYPING_CLIP, 0x11);
-        st = PLAYER_TYPING_WAIT;
-        p->state = st;
+        p->state = PLAYER_TYPING_WAIT;
         return;
-    }
     case PLAYER_CMD_WEAPON_POSE:
         if (!actor_is_weapon(PF(weapon)))
             return;
