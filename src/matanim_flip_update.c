@@ -1,8 +1,7 @@
-/* matanim_flip_update 0x14fbe0: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 170 words, original
- * 168; without the pins the 2 and rand()'s result take other registers, and the flip loop's schedule follows them
- * (2 words longer); 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the cases follow the original's block order (5-8, 9, 2, 3, 1), and two
- * register pins: rand()'s result in v0 and the constant 2 in v1.
+/* matanim_flip_update 0x14fbe0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 168 words, original 168;
+ * the case 9 constant 2 lands in v0 where the original has v1).
+ * Declaring rand()'s result inside each switch arm keeps that result in v0 and the sign value in v1 without a
+ * register pin. The cases follow the original's block order (5-8, 9, 2, 3, 1).
  * Each tick steps the texture-flip entries of
  * every loaded world section: state 1 cycles the frames with the update
  * counter, state 2 waits for a random flicker (to frame 1), 3 flickers
@@ -21,9 +20,6 @@ void matanim_flip_update(void)
             continue;
         for (i = 0; i < MATANIM_ENTRIES; i++) {
             MatanimFlip *f = &matanim_flips[s][i];
-            int two;
-            int r;
-
             if (f->texture == 0)
                 continue;
             switch (f->state) {
@@ -35,12 +31,11 @@ void matanim_flip_update(void)
                 break;
             case 9:
                 RwTextureSetRaster(f->texture, f->rasters[0]);
-                two = 2;
-                f->state = two;
+                f->state = 2;
                 break;
             case 2:
                 if (update_counter % (unsigned int)(int)f->period == 0) {
-                    r = rand();
+                    int r = rand();
                     if (r / 2 * 2 == r - 1) {
                         f->state = 5;
                         RwTextureSetRaster(f->texture, f->rasters[1]);
@@ -50,7 +45,7 @@ void matanim_flip_update(void)
             case 3:
                 if (f->index == 0) {
                     if (update_counter % (unsigned int)(int)f->period == 0) {
-                        r = rand();
+                        int r = rand();
                         if (r / 2 * 2 == r - 1) {
                             f->index = f->index + 1;
                             RwTextureSetRaster(f->texture, f->rasters[f->index]);
