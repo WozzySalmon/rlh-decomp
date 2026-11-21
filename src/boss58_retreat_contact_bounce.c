@@ -1,18 +1,14 @@
-/* boss58_retreat_contact_bounce 0x109790: UNCHECKED (match_check.py: NO MATCH, 143 words differ, ours 181 words,
- * original 182; without them the registers and the order of the loads and stores differ from +0x90 on (not looked
- * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the three matrix rows are copied by a
- * file-local v3_set inline on the fields' own addresses, creature_jump_land's helper: lwc1/swc1 per component, the
- * first store folded off the actor base. That lets the scheduler interleave the body load, the two constants and
- * the bpos/bslide bases between the right row's stores as the original does, where the plain per-field assignments
- * hoisted m.at.y and delayed m.right.z. No float or pointer pin is needed in the tail; the only nudge is
- * retreat_length's v0 pin, which the VU0 copy needs.
+/* boss58_retreat_contact_bounce 0x109790: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
+ * the VU0 length's aligned block shares its stack slot with the forward-axis copy and is filled in place).
+ * The three matrix rows are copied by a file-local v3_set inline on the fields' own addresses, creature_jump_land's
+ * helper: lwc1/swc1 per component, the first store folded off the actor base (verified: the words).
  * Boss 0x58's contact callback while it retreats (installed at Actor.field_c4 by boss58_enter_retreat): when
  * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
  * reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its
  * body's goal to a point 2 x (radius + 0.5) from the other along that heading, with the slide direction the line
  * and the slide count 10, then flag 0x2000000 (verified: the arithmetic and stores; roles inferred from the port's
  * note). */
+#include "maths.h"
 #include "creature_update.h"
 #include "body.h"
 
@@ -23,29 +19,6 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
     d->x = s->x;
     d->y = s->y;
     d->z = s->z;
-}
-
-/* The VU0 length as this file inlines it: the vector is copied into an aligned float[4] through a pointer pinned
- * to v0, as the original does (verified: the original's lqc2/vmul/vaddy/vaddz/vsqrt/cfc2 v0 block, r512). */
-static __inline__ float retreat_length(RwV3d *w)
-{
-    float t[4] __attribute__((aligned(16)));
-    float *pa;
-    float r;
-
-    pa = t;
-    pa[0] = w->x; pa[1] = w->y; pa[2] = w->z;   /* t[3] is never written */
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "$2", "memory");
-    return r;
 }
 
 void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
@@ -61,6 +34,9 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
     float radius;
     float length;
     float reach;
+    /* The VU0 length's aligned block shares its stack slot with the forward-axis copy, as in the original
+     * (verified: both at sp+48). */
+    union { u_long128 b; RwV3d v; } blk;
 
     p = boss->attach ? actor_target_position(boss->attach) : &boss->pos;
     boss_pos.x = p->x; boss_pos.y = p->y; boss_pos.z = p->z;
@@ -70,9 +46,24 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
     line.y = 0.0f;
     line.x = other_pos.x - boss_pos.x;
     line.z = other_pos.z - boss_pos.z;
-    length = retreat_length(&line);
+    /* The length on VU0. The asm writes v0 without naming it a clobber: the block's pointer is in v0, as in the
+     * original, and nothing reads v0 across the asm (verified: the words match). */
+    {
+        float *pa = (float *)&blk;
+
+        pa[0] = line.x; pa[1] = line.y; pa[2] = line.z;
+        __asm__ __volatile__(
+            "lqc2 $vf5, 0(%1)\n\t"
+            "vmul.xyz $vf4, $vf5, $vf5\n\t"
+            "vaddy.x $vf4, $vf4, $vf4\n\t"
+            "vaddz.x $vf4, $vf4, $vf4\n\t"
+            "vsqrt Q, $vf4x\n\t"
+            "vwaitq\n\t"
+            "cfc2 $2, $vi22\n\t"
+            "mtc1 $2, %0"
+            : "=f"(length) : "r"(pa) : "memory");
+    }
     if (length < radius) {
-        RwV3d forward;
         RwV3d out;
         RwV3d in;
         RwV3d n;
@@ -84,13 +75,13 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
         if (boss->attach) {
             fwd = &((Actor *)boss)->forward;
             p = (RwV3d *)((char *)path_point_position(boss->attach) + 32);
-            forward.x = p->x; forward.y = p->y; forward.z = p->z;
+            blk.v.x = p->x; blk.v.y = p->y; blk.v.z = p->z;
         } else {
             fwd = &((Actor *)boss)->forward;
-            forward.x = fwd->x; forward.y = fwd->y; forward.z = fwd->z;
+            blk.v.x = fwd->x; blk.v.y = fwd->y; blk.v.z = fwd->z;
         }
         in.x = line.x; in.y = line.y; in.z = line.z;
-        n.x = forward.x; n.y = forward.y; n.z = forward.z;
+        n.x = blk.v.x; n.y = blk.v.y; n.z = blk.v.z;
         vec3_reflect(&out, &in, &n);
         matrix_from_direction(&m, &out);
         v3_set(&((Actor *)boss)->right, &m.right);
