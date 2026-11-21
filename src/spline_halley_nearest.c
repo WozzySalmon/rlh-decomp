@@ -1,9 +1,6 @@
-/* spline_halley_nearest 0x1d7e40: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 172 words, original
- * 172; the blend's floats take other registers and the scheduler moves the second point's loads, where the
- * barriers held the original's order; 2026-11-20: was a forced match, its register pin and two empty asms dropped
- * by the owner's rule of 2026-11-19). The forced match's notes: the blend keeps its three a products and the a.z
- * store in temporaries, with two empty asm barriers holding the a.z store ahead of the b.x product and the two
- * late point loads behind the p.x sum, and w2z pinned to f4.
+/* spline_halley_nearest 0x1d7e40: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 172 words, original
+ * 172; plain C keeps the stack order but puts the blend's products and late loads in other float registers).
+ * The blend's products and stores are in the original's stack order; no compiler trick remains.
  * Up to ten Halley steps along the walker's spline toward where its distance to
  * the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
 #include "spline.h"
@@ -20,13 +17,17 @@ void spline_halley_nearest(SplineWalker *w, float tolerance)
         if (w->spline->count == 2) {
             float u;
             float t;
-            float y;
+            float px;
             float z;
             float x;
             float w2x;
             float w2y;
             float w2z;
-            float ax, ay, az, bx, px;
+            float ax;
+            float ay;
+            float az;
+            float bx;
+            float y;
             RwV3d *p1 = &w->control[1].pos, *p2 = &w->control[2].pos;
 
             t = w->t;
@@ -36,20 +37,20 @@ void spline_halley_nearest(SplineWalker *w, float tolerance)
             y = p1->y;
             w2x = p2->x;
             ax = u * x;
-            ay = u * y;
-            az = u * z;
+            a.x = ax;
+            az = z * u;
             a.z = az;
             bx = t * w2x;
-            a.x = ax;
+            ay = u * y;
             a.y = ay;
             px = a.x + bx;
             w2y = p2->y;
             w2z = p2->z;
-            b.y = t * w2y;
             b.z = t * w2z;
+            b.y = t * w2y;
             p.x = px;
             b.x = bx;
-            p.y = a.y + b.y;
+            p.y = ay + b.y;
             p.z = a.z + b.z;
         } else {
             spline_point(&p, &w->control[0].pos, &w->control[1].pos, &w->control[2].pos, &w->control[3].pos, w->t);
