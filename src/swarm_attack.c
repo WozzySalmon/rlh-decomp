@@ -1,4 +1,7 @@
-/* swarm_attack 0x144570: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 202 words, original 204; the dot and turn blocks keep different float registers, and the original's extra reloads of the forward axis are missing). The turn products and the VU0 normalise share one scratch slot, and the row copies
+/* swarm_attack 0x144570: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 202 words, original 204; the
+ * dot and turn blocks keep different float registers, and the original's extra reloads of the forward axis are
+ * missing).
+ * The turn products and the VU0 normalise share one scratch slot, and the row copies
  * come from one file-local inline helper.
  * State 2 of a swarm member: flies at its target (the actor in +0x27c) and returns 1 when it is done (verified from the disassembly; roles inferred). It asks the target for its position (message 0x7e), builds the unit direction to it and its length, and asks the controlled actor (message 0x71). When that answers 0 and the target is within 1, it explodes (vermin_explode, size 1, damage the call's fifth argument +0x1a4), deletes itself and returns 0. When the target is behind it (dot with its forward axis below 0) it returns 1. Otherwise it turns toward the target as swarm_return does (new facing = unit vector of 10 x forward + direction), moves along the old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
