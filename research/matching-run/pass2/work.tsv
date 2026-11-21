@@ -462,3 +462,5 @@ pass2	batch	name	file	words_differ	bytes
 177	-	weapon_aim_trace	src/weapon_aim_trace.c	76	568
 178	-	boss58_fire	src/boss58_fire.c	83	552
 178	-	bsp_clip_vertex_at_plane	src/bsp_clip_vertex_at_plane.c	84	656
+179	-	creature_formation_step	src/creature_formation_step.c	85	1080
+179	-	ipu_ring_refill_after_nodata	src/ipu_ring_refill_after_nodata.c	87	480
