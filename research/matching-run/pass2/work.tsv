@@ -478,3 +478,5 @@ pass2	batch	name	file	words_differ	bytes
 185	-	boss57_run_attack	src/boss57_run_attack.c	22	612
 186	-	effect_start	src/effect_start.c	22	636
 186	-	actors_free_deleted	src/actors_free_deleted.c	23	268
+187	-	boss_far_point_from_target	src/boss_far_point_from_target.c	23	172
+187	-	decal_draw	src/decal_draw.c	23	664
