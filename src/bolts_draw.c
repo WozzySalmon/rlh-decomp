@@ -1,8 +1,8 @@
-/* bolts_draw 0x186150: UNCHECKED (match_check.py: NO MATCH, 150 words differ, ours 156 words, original 158;
- * without the pin and barriers the matrix base leaves s0, and the scheduler moves the pos.y store and the bolt
- * list's load up; 2026-11-20: was a forced match, its register pin and two empty asms dropped by the owner's rule
- * of 2026-11-19). The forced match's notes: the stores sit in the order its scheduler leaves them, the last store
- * and the list load pinned by two empty asm barriers.
+/* bolts_draw 0x186150: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 158 words, original 158;
+ * the matrix base takes s1 where the original has s0, and a few stores keep the scheduler's order). The forced
+ * match's notes: the stores sit in the order its scheduler leaves them, the last store and the list load pinned
+ * by two empty asm barriers.
+ * Testing bolt_pool.active before taking the list keeps the list load below the matrix stores without a barrier.
  * Draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the
  * render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores
  * the states; returns 0 (verified). */
@@ -19,9 +19,8 @@ int bolts_draw(void)
     float one = 1.0f;
     RwMatrix *m = &bolt_matrix;
 
-    /* the store order is the original's: GCC's pre-reload scheduler moves
-       at.z, the last 1.0f store here, up to the head of the run, which puts it
-       just before up.y as the original has it */
+    /* The store order is shape only: GCC's pre-reload scheduler moves at.z and pos.z up to the head of the
+       run. Testing bolt_pool.active, instead of a local list, keeps the load of the list below the stores. */
     m->pos.x = zero;
     m->right.x = one;
     m->flags |= 0x20003;
@@ -35,8 +34,8 @@ int bolts_draw(void)
     m->pos.z = zero;
     m->at.z = one;
     m->pos.y = zero;
-    list = bolt_pool.active;
-    if (list != 0) {
+    if (bolt_pool.active != 0) {
+        list = bolt_pool.active;
         RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &saved[0]);
         RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &saved[1]);
         RwRenderStateGet(rwRENDERSTATECULLMODE, &saved[2]);
