@@ -1,12 +1,13 @@
-/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 270 words, original
- * 270; the turn block's pointer and float registers still differ, and our x sum reuses the loaded float where the
- * original reloads it from the stack).
+/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 270 words, original
+ * 270; the turn block's forward-vector float is f5 where the original has f1, and the three point sums keep other
+ * float registers and a different schedule).
  * The file was a forced match before 2026-11-20: its
  * three register pins and empty asm were dropped under the owner's rule of 2026-11-19. Reading the stacked turn
  * vector through a float pointer reproduces the original's store-then-reload without an asm barrier.
  * 2026-11-21: the two VU0 distances are maths.h's VU0_DISTANCE_T8 on the function's float[8] (26 -> 24); the
  * file's own macro, which listed the move-target pointer and both halves as unused asm inputs to steer the saved
- * registers, is gone.
+ * registers, is gone. 2026-11-21: one-statement blocks around the three turn-vector stores and the sum stores take
+ * the turn block from 24 to 18 words; the face pointer and the stack stores now match.
  * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
  * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
  * Otherwise it reads the leader's alert level, asks
@@ -94,12 +95,16 @@ void creature_formation_step(Creature *creature)
             face = &CREATURE_FORWARD(leader);
             fx = face->x;
         }
-        b.x = fx; b.y = face->y; b.z = face->z;
+        /* nudge: the three one-statement blocks give the turn vector's stores the original's order
+           and float registers; they write no instruction. */
+        do { b.x = fx; } while (0);
+        do { b.y = face->y; } while (0);
+        do { b.z = face->z; } while (0);
         {
             float *bp = (float *)&b;
             float sx = r->x + bp[0], sy = r->y + bp[1], sz = r->z + bp[2];
 
-            a.x = sx; a.y = sy; a.z = sz;
+            do { a.x = sx; a.y = sy; a.z = sz; } while (0); /* nudge: the sum stores' block fixes their schedule */
         }
         if (actor_turn_toward_point((Actor *)creature, &a, 0)) {
             clip = creature->anim->clip;
