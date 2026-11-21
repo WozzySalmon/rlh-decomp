@@ -700,3 +700,15 @@ pass2	batch	name	file	words_differ	bytes
 273	-	text_draw_glyph	src/text_draw_glyph.c	129	1260
 273	-	screen33_input	src/screen33_input.c	122	704
 273	-	sound_reap_finished_voices	src/sound_reap_finished_voices.c	20	440
+274	-	boss57_slam_shake	src/boss57_slam_shake.c	15	436
+274	-	actor_move_to_side_of_target	src/actor_move_to_side_of_target.c	29	596
+274	-	actor_in_view_cone	src/actor_in_view_cone.c	12	520
+274	-	trigger_test	src/trigger_test.c	12	716
+274	-	scope_offset_gauge	src/scope_offset_gauge.c	12	380
+274	-	prop_start_turn	src/prop_start_turn.c	13	592
+275	-	actor_init	src/actor_init.c	13	1108
+275	-	water_ripple_mesh	src/water_ripple_mesh.c	18	760
+275	-	quat_to_matrix	src/quat_to_matrix.c	18	228
+275	-	boss57_run_attack	src/boss57_run_attack.c	19	612
+275	-	collision_push_out_of_walls	src/collision_push_out_of_walls.c	21	436
+275	-	platform_stop_facing	src/platform_stop_facing.c	21	160
