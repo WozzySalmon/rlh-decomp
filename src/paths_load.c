@@ -1,14 +1,14 @@
-/* paths_load 0x1cb780: UNCHECKED (match_check.py: NO MATCH, 68 words differ, ours 77 words, original 78; without
- * the pins and the ordering asms the table pointers, the counters and the block words take other registers and
- * their loads come in another order (first at +0x8); 2026-11-20: was a forced match, its six register pins, 15
- * empty asms and volatile local dropped by the owner's rule of 2026-11-19). The forced match's notes: a memory
- * fence in the head puts the table-2 and table-0 conditionals in the original order; tying the table-0 pointer
- * copy both before that fence and just before the first loop, and tying each guard's table pointer with the loop
- * table as an input, gives the original's a3-based guards and daddu t1 copy.
+/* paths_load 0x1cb780: UNCHECKED (match_check.py: NO MATCH, 66 words differ, ours 76 words, original 78; the
+ * head's table-pointer computations use other registers and order, and each loop lacks the original's per-pass
+ * table-pointer copy).
+ *
  * The level's paths block (three offsets: tables 0, 1 and 2) is relocated: each offset becomes a pointer (base
  * added, zero kept), the pointers are stored (table 2 is path_nodes) and every table's entries (a count, then that
  * many offsets) become pointers likewise (verified from the words; the first two tables have no other user, roles
- * open). With no block the three pointers are cleared. */
+ * open). With no block the three pointers are cleared.
+ *
+ * Plain C: the first two relocation loops keep their offset, entry pointer and entry value in the loop body and
+ * read the count in the guard; the third loop uses the enclosing locals. */
 #include "path.h"
 #include "level_data.h"
 
@@ -62,14 +62,16 @@ void paths_load(int paths, int count, void *base)
     if (t != 0) {
         i = 0;
         if (t->count != 0) {
+            n = t->count;
             do {
-                off = i << 2;
-                slot = (int *)((char *)t + 4);
+                int off = i << 2;
+                int *slot = (int *)((char *)t + 4);
+                int e;
                 slot = (int *)((char *)slot + off);
                 t = table0;
                 e = *slot;
                 i++;
-                n = *(volatile unsigned int *)t;
+                n = t->count;
                 *slot = e ? e + bse : 0;
             } while (i < n);
         }
@@ -79,14 +81,16 @@ void paths_load(int paths, int count, void *base)
     if (t != 0) {
         i = 0;
         if (t->count != 0) {
+            n = t->count;
             do {
-                off = i << 2;
-                slot = (int *)((char *)t + 4);
+                int off = i << 2;
+                int *slot = (int *)((char *)t + 4);
+                int e;
                 slot = (int *)((char *)slot + off);
                 t = table1;
                 e = *slot;
                 i++;
-                n = *(volatile unsigned int *)t;
+                n = t->count;
                 *slot = e ? e + bse : 0;
             } while (i < n);
         }
@@ -103,7 +107,7 @@ void paths_load(int paths, int count, void *base)
         t = table2;
         e = *slot;
         i++;
-        n = *(volatile unsigned int *)t;
+        n = t->count;
         *slot = e ? e + bse : 0;
     } while (i < n);
 }
