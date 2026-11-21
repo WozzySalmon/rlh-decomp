@@ -1,9 +1,8 @@
-/* overlay_node_instance 0x183f40: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 243 words, original
- * 243; the prologue's saves and the argument copy come in another order, and the offset sums and the stores the
- * barriers held move (the mesh count load before the visibility store); 2026-11-20: was a forced match, its three
- * register pins and three empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a fence
- * after the &visible assignment makes that copy depend on it, so sched2 schedules it before li v0,2 and the a0
- * copy.
+/* overlay_node_instance 0x183f40: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 243 words, original
+ * 243; the prologue's save order, the cache store ahead of the mesh count load, and the visible pointer's copy
+ * order still differ).
+ * The plugin offsets share one local, and the -2 mask is written straight into the flags
+ * assignment; both come out in the original's registers without a pin.
  * Instance callback of the overlay pipeline: sets the capture raster and render
  * state 9, finds the mesh's cached data (as model_instance_setup does) and notes what changed since the last draw,
  * builds the draw flags and type from the mesh header and a frustum test of the atomic's sphere, then writes the
@@ -21,6 +20,7 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     MeshHeader *mesh;
     unsigned short count;
     char *base;
+    char *off;
     char *entry;
     float *sphere, *plane;
     char *info;
@@ -28,7 +28,6 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     int visible;
     int mc;
-    int mask;
     unsigned int hflags;
     int vis;
     int *visible_out;
@@ -38,13 +37,13 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     instance->mesh = *(MeshHeader **)((char *)&atomic->geometry->mesh);
     if (atomic->geometry->morph_count == 1) {
-        { char *off; off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off); }
+        off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off);
         count = atomic->geometry->mesh->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
     } else {
         count = atomic->geometry->mesh->count;
-        { char *off; off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off); }
+        off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off);
         goto cache_call;
     }
     mesh = instance->mesh;
@@ -62,9 +61,8 @@ cache_call:
             instance->scale = sa * sb;
         } while (0);
     }
-    mask = -2;
     do { if (!(geometry->flags & 0x01000000)) {
-        flags = (int)instance->flags & mask;
+        flags = (int)instance->flags & -2;
         packed = instance->mesh->word6 | (((unsigned char)geometry->flags & 0x9f) << 16) | ((unsigned char)geometry->morph_count << 24);
         instance->packed = packed;
         instance->flags = flags;
