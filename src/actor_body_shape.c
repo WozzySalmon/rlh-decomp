@@ -1,8 +1,9 @@
-/* actor_body_shape 0x18cd10: UNCHECKED (match_check.py: NO MATCH, 244 words differ, ours 241 words, original 245;
- * without the pins the body and anim copies go to other registers and the copies the original makes go (4 words
- * shorter), which moves every word from the start; 2026-11-20: was a forced match, its six register pins dropped
- * by the owner's rule of 2026-11-19). The forced match's notes: the box_half_z load sits at the start of the
- * radius-vector arm, so the delay-slot filler steals it into a branch-likely (bnel) as the original has.
+/* actor_body_shape 0x18cd10: UNCHECKED (match_check.py: NO MATCH, 100 words differ, ours 245 words, original 245;
+ * the actor stays in a0 and the size base in t1 instead of the original's a2/t2, so the constants, the clamped
+ * flag and the radius-vector schedule use other registers).
+ * 2026-11-20: was a forced match, its six register pins
+ * dropped by the owner's rule of 2026-11-19. The original's instruction count is restored without pins by
+ * reading the body through a->body where the second copy was and leaving $2 out of the VU0 asm's clobbers.
  * Fits the actor's collision body to its box: body +0x30/+0x34/+0x38 take the box size,
  * +0x40.. the box centre, then size and centre are trimmed per actor kind and model group (a smaller footprint for
  * most actors, a lower centre for kinds 9/0x36/0x18, ...) and the body's reach (+0x50) is set from the footprint.
@@ -22,24 +23,20 @@ void actor_body_shape(Actor *actor)
     int clamped;
     AnimState *an;
     float *half;
-    Body *b2;
-    AnimState *an2;
     int group;
     int cmp;
-    int range;
+    int range = 9;
     float sx;
-    float tenth;
+    float tenth = 0.1f;
 
     a = actor;
-    sx = a->box_size_x;
     size = &a->box_size_x;
-    b = (Body *)a->body;
+    sx = a->box_size_x;
     clamped = 0;
+    b = (Body *)a->body;
     an = a->anim;
-    b->box_half_x = sx;
-    half = &b->box_half_x;
-    b2 = b;
-    an2 = an;
+    half = &((Body *)a->body)->box_half_x;
+    *half = sx;
     half[1] = size[1];
     half[2] = size[2];
     if (!an)
@@ -47,11 +44,9 @@ void actor_body_shape(Actor *actor)
     {
         group = an->group;
 
-        cmp = group < 7;
-        if (cmp)
+        if (group < 7)
             goto centre;
-        cmp = group < 96;
-        if (!cmp)
+        if (group >= 96)
             goto centre;
         cmp = 54;
         if (group == cmp) goto centre;
@@ -63,8 +58,8 @@ void actor_body_shape(Actor *actor)
         if (group == cmp) goto centre;
         cmp = 90;
         if (group == cmp) goto centre;
-        if (b->box_half_x > 1.75f)
-            b->box_half_x = 1.75f;
+        if (((Body *)a->body)->box_half_x > 1.75f)
+            ((Body *)a->body)->box_half_x = 1.75f;
         if (b->box_half_z > 1.75f)
             b->box_half_z = 1.75f;
         clamped = 1;
@@ -79,25 +74,24 @@ centre:
         float cz;
         float cx;
 
-        cx = a->box_centre_x;
         cp = &a->box_centre_x;
+        cx = a->box_centre_x;
         group = (int)&b->centre.x;
-        kind = a->kind;
+        kind = actor->kind;
         b->centre.x = cx;
         nine = 9;
-        kind2 = kind;
-        tenth = 0.1f;
+        kind2 = a->kind;
         cy = cp[1];
-        cent[1] = cy;
+        b->centre.y = cy;
         cz = cp[2];
-        cent[2] = cz;
+        b->centre.z = cz;
         if (kind == nine || kind == KIND_IRIS_DOOR || kind == KIND_WATER)
             b->centre.y = b->centre.y - (b->step * 0.5f - tenth);
-        else if (an2 && an->group == 16) {
-            float y = b2->centre.y;
+        else if (a->anim && an->group == 16) {
+            float y = ((Body *)a->body)->centre.y;
 
-            b2->step = 0.5f;
-            b2->centre.y = y - 0.25f;
+            ((Body *)a->body)->step = 0.5f;
+            ((Body *)a->body)->centre.y = y - 0.25f;
         } else {
             float h = b->step;
 
@@ -105,14 +99,14 @@ centre:
             b->step = h - tenth;
         }
         if (kind2 == KIND_PLATFORM) {
-            b->box_half_x *= 0.5f;
+            ((Body *)a->body)->box_half_x *= 0.5f;
             b->box_half_z *= 0.5f;
             a->height = 2.0f;
             b->step = 2.0f;
         } else {
             if (kind == KIND_PLAYER)
                 goto half;
-            if (an2 && (unsigned int)(an->group - 141) < 2) {
+            if (a->anim && (unsigned int)(an->group - 141) < 2) {
                 a->box_size_z = a->box_size_z - 0.6f;
                 goto after_trim;
             }
@@ -132,7 +126,7 @@ after_trim:
         {
             if (a->type != 0x66)
                 goto radius_vector;
-            b->radius = vu0_sqrt(a->box_size_x * a->box_size_x + size[1] * size[1] +
+            ((Body *)a->body)->radius = vu0_sqrt(a->box_size_x * a->box_size_x + size[1] * size[1] +
                                   size[2] * size[2]) * 0.35f;
             goto radius_done;
 radius_vector:
@@ -143,7 +137,7 @@ radius_vector:
                 float *pa = t;
                 float r;
 
-                h.x = b->box_half_x;
+                h.x = ((Body *)a->body)->box_half_x;
                 h.y = 0.0f;
                 h.z = hz;
                 pa[0] = h.x;
@@ -158,10 +152,10 @@ radius_vector:
                     "vwaitq\n\t"
                     "cfc2 $2, $vi22\n\t"
                     "mtc1 $2, %0"
-                    : "=f"(r) : "r"(pa) : "$2");
-                b->radius = r;
-                if (clamped && b->radius > 0.8f)
-                    b2->radius = 0.8f;
+                    : "=f"(r) : "r"(pa));
+                ((Body *)a->body)->radius = r;
+                if (clamped && ((Body *)a->body)->radius > 0.8f)
+                    ((Body *)a->body)->radius = 0.8f;
             }
 radius_done:
             ;
@@ -175,13 +169,10 @@ radius_done:
 
             b->centre.y = b->centre.y + 0.2f;
             if (model != 64 && model != 67 && model != 17)
-                b2->step = b2->step - 0.2f;
+                ((Body *)a->body)->step = ((Body *)a->body)->step - 0.2f;
             range = model - 71;
             if ((unsigned int)range < 4)
                 b->centre.y = b->centre.y + 0.1f;
         }
-        (void)kind2;
-        (void)b2;
-        (void)an2;
     }
 }
