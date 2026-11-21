@@ -20,6 +20,11 @@
 #include "path.h"
 #include "npc.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f748, int player_fire_flags);
+OWN(0x40f75c, Actor *talk_owner);
+OWN(0x40f764, float player_timer_764);
+
 
 /* The data block (+0x168 on) is reached through its own pointer, as the original does (it keeps p + 0x168 in a register); this also gives the frame the original's layout, which the shell ejection's stack copy sees. */
 #define PF(field) (DATA_OWNER(Player, base)->field)
