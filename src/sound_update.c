@@ -4,6 +4,10 @@
  * back to 1 when silent; 6 a lip-sync voice waiting to be released back; 7 and others: nothing). */
 #include "sound.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40fb20, void (*sound_listener_cb)(int arg, RwV3d *listener));
+OWN(0x40fb24, int sound_listener_cb_arg);
+
 void sound_update(void)
 {
     SoundVoice *v;
