@@ -542,3 +542,5 @@ pass2	batch	name	file	words_differ	bytes
 217	-	shrapnel_update	src/shrapnel_update.c	88	1380
 218	-	creature_idle_update	src/creature_idle_update.c	91	632
 218	-	effect_set_matrix	src/effect_set_matrix.c	91	464
+219	-	npc_target_in_range	src/npc_target_in_range.c	92	632
+219	-	creature_muzzle_position	src/creature_muzzle_position.c	93	428
