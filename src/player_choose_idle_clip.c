@@ -1,9 +1,8 @@
-/* player_choose_idle_clip 0x1375b8: UNCHECKED (match_check.py: NO MATCH, 79 words differ, ours 267 words, original
- * 268; GCC reuses the clip loaded for anim_clip_lookup where the original loads it again for the 0x9b test (the
- * volatile cast that forced the reload went too: the gate refuses volatile through a cast), which changes the
- * registers and order through the rest of the loop (reading it through table[n], or folding the mode test into one
- * condition, is as far off or further); 2026-11-20: was a forced match, its two empty asms dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the
+/* player_choose_idle_clip 0x1375b8: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 268 words, original
+ * 268; making the eight special clip values a switch shares their mode-setting body and takes 56 words off the
+ * gap. What is left: GCC turns those values into a range tree where the original compares each one, and it still
+ * uses a movz on the reloaded e->clip where the original branches. 2026-11-20: was a forced match, its two empty
+ * asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
  * walk is a do/while behind one 'if (count != 0)' guard instead of a for loop, so the count test is the block's
  * branch, 'changed = 0' fills its delay slot and 'e = table' follows it.
  * Nick's idle upkeep, run each update in his
@@ -95,18 +94,22 @@ void player_choose_idle_clip(Player *p)
             if (!((float)rand() * 4.656613e-10f < e->chance))
                 goto next;
             if (anim_clip_lookup(e->clip, actor->model) != 0 && e->clip != cur) {
+                int clip = e->clip;
                 changed = 1;
-                if (cur == 0x95 || cur == 0x9d || cur == 0xc9 || cur == 0xc8 || cur == 0xe8 || cur == 0xe9 ||
-                    cur == 0xe6 || cur == 0xe7) {
-                    if (e->clip == 0x9b) {   /* the original loads the clip again here (its lw at +0x364) */
+                switch (cur) {
+                case 0x95: case 0x9d: case 0xc9: case 0xc8:
+                case 0xe8: case 0xe9: case 0xe6: case 0xe7:
+                    if (clip == 0x9b) {
                         mode = 0x40;
                     } else {
                         mode = 0x11;
                     }
-                } else {
+                    break;
+                default:
                     mode = 0x11;
+                    break;
                 }
-                if (e->clip == base && base != 0x9b)
+                if (clip == base && base != 0x9b)
                     mode |= 0x40;
                 actor_start_clip(actor, e->clip, mode);
                 e->last_start = (float)update_counter * FRAME_TIME;
