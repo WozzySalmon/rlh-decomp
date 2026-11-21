@@ -522,3 +522,5 @@ pass2	batch	name	file	words_differ	bytes
 207	-	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	60	776
 208	-	water_ripple_mesh	src/water_ripple_mesh.c	61	760
 208	-	actor_scale_to_size	src/actor_scale_to_size.c	64	280
+209	-	prop_start_turn	src/prop_start_turn.c	66	592
+209	-	actor_send_message	src/actor_send_message.c	68	632
