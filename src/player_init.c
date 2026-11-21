@@ -1,8 +1,8 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 71 words, original 71; the stat
- * block's flags, stat pointer and anim pointer land in other registers (ours v1/a1/v0, the original's a0/v0/a1),
- * and two stores sit a word or two off).
+/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 71 words, original 71; the stat
+ * block's flags, stat pointer and anim pointer land in other registers, and two stores sit a word or two off).
  * Plain C: copying the actor flags through one local and reordering independent stat stores by a build-and-compare
- * search took 30 to 24 words. The forced match's notes: record-typed first-block reads and the void ** zero store
+ * search took 30 to 24 words; one-statement blocks around the sight load and the first stat store take it to 21.
+ * The forced match's notes: record-typed first-block reads and the void ** zero store
  * fixed the two gp-relative store addresses; empty memory asms with named stat locals and register pins fixed the
  * stat block's schedule.
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word when it
@@ -54,10 +54,12 @@ void player_init(Player *p)
     p->actor.flags = flags;
     sp = (NpcStats *)p->stats;
     st = PD(unsigned short, 0x18);
-    sight = PD(float, 0x20);
+    /* nudge: these two one-statement blocks change the stat block's pseudo order and registers; they
+       write no instruction. */
+    do { sight = PD(float, 0x20); } while (0);
     flags = p->actor.flags2;
     f02 = PD(unsigned short, 0x1c);
-    sp->start_health = st;
+    do { sp->start_health = st; } while (0);
     flags |= 0x40;
     sp->field_02 = f02;
     anim = p->actor.anim;
