@@ -34,6 +34,10 @@ an empty asm or a volatile doesn't count, even if it matches (`scripts/status.py
   GCC then treats the store and the float loads as unable to alias, and may load the value before it is stored,
   so the function reads a stack leftover (batch 163's npc_take_item did this; the lead reverted it). After any
   such change, check in `--show` that every load of that variable comes after its store.
+- **The lead does not take these either (2026-11-20):** a local or a call's arguments put in a stack struct, or
+  reached through a pointer to them, only so GCC keeps them in memory (it works as a `volatile` would); an
+  if/else rewritten as a web of gotos for a few words; a chained assignment to a variable nothing reads
+  (`x = m = y;`). If your best is worse than the file's start, leave the file as it was.
 - Batches 163-183 hold functions the replays never reach. **From batch 184 the functions are reached by the
   replays**: a MATCH is proven on every path as before, and a file you bring closer is kept only if the lead's
   replay check (`swap_check.py`) finds it the same, so never change what it does, not even on a path that looks
