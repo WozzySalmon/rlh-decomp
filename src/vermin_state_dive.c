@@ -1,9 +1,7 @@
-/* vermin_state_dive 0x143018: UNCHECKED (match_check.py: NO MATCH, 96 words differ, ours 167 words, original 168;
- * the block's pointer and the floats read from the stack take other registers (v1 for v0, and $f1 and $f2 swap;
- * the pattern of npc_distance_at_least); 2026-11-20: was a forced match, its register pin dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the three matrix rows are copied by one inlined component-wise
- * helper whose x and y are read into temps first (v3_set), and the VU0 length fills the frame's aligned step block
- * through a pin to $2.
+/* vermin_state_dive 0x143018: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the caller computes
+ * the step block's pointer into a local passed to the VU0 helper, and the asm leaves $2 off its clobbers, so the
+ * pointer takes v0 and the stack floats keep the original's registers). The three matrix rows are copied by one
+ * inlined component-wise helper whose x and y are read into temps first (v3_set).
  * A diving vermin. The timer counts down 1/30 a update; while the player
  * (controlled_actor) is in sight the vermin steps `speed` units straight at it and faces along that
  * direction (matrix_from_direction); within 1.5 of it, the speed is zeroed and the timer set to 0.25.
@@ -14,11 +12,12 @@
 #include "player.h"
 #include "system.h"
 
-/* length of a vector on VU0 as the original does inline (verified): the three floats go to a 16-byte-aligned
- * block through a pointer pinned to v0 (as the replays' VU0 distance does), the root comes back through cfc2 v0 */
+/* length of a vector on VU0 as the original does inline (verified): the caller passes the frame's 16-byte-aligned
+ * step block through a pointer, the root comes back through cfc2 v0. The block pointer's local live range in the
+ * caller and the missing $2 clobber are what give the pointer v0 without a register pin. */
 static inline float vu0_length(float *v, RwV3d *a)
 {
-    float *pa;   /* the original reaches the block through v0 */
+    float *pa;   /* the caller's pointer local reaches the block through v0 */
     float r;
 
     pa = v;
@@ -32,7 +31,7 @@ static inline float vu0_length(float *v, RwV3d *a)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "$2", "memory");
+        : "=f"(r) : "r"(pa) : "memory");
     return r;
 }
 
@@ -76,6 +75,7 @@ void vermin_state_dive(Actor *self)
     DiveFrame F;
     RwV3d *p, *tp, *fw;
     float len;
+    float *pa;
 
     d->timer = d->timer - 0.033333335f;
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
@@ -94,7 +94,8 @@ void vermin_state_dive(Actor *self)
         F.delta.x = F.to.x - F.from.x;
         F.delta.y = F.to.y - F.from.y;
         F.delta.z = F.to.z - F.from.z;
-        len = vu0_length(F.step, &F.delta);
+        pa = F.step;
+        len = vu0_length(pa, &F.delta);
         F.delta.x = F.delta.x / len;
         F.delta.y = F.delta.y / len;
         F.delta.z = F.delta.z / len;
