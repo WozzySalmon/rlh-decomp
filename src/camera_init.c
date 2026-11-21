@@ -1,8 +1,8 @@
-/* camera_init 0x115060: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 95 words, original 96; the
- * facing read keeps the vector's x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the
- * copy of the vector is forwarded from registers where the original stores it and loads it back from the stack;
- * 2026-11-20: was a forced match, its two register pins and empty asm dropped by the owner's rule of 2026-11-19).
- * The forced match's notes: the state test is two ifs (state != 2 sets 0, then class 0x44 sets 1: the class test
+/* camera_init 0x115060: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 96 words, original 96; the y
+ * copy before the x copy in each arm of the facing test takes the gap from 60 words to 10. What is left: the x
+ * load is in the branch delay slot here, before it in the original, and the pointer to the vector's y and z is in
+ * v1 here and v0 in the original. 2026-11-20: was a forced match, its two register pins and empty asm dropped by
+ * the owner's rule of 2026-11-19). The forced match's notes: the state test is two ifs (state != 2 sets 0, then class 0x44 sets 1: the class test
  * is not skipped for state 2), x of the forward vector pinned to f1, a memory barrier before the aligned copy, and
  * the VU0 length's pointer tied to its cfc2 scratch register.
  * init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position it starts at into
@@ -12,8 +12,8 @@
  * skip the class test), and when the state is 1 sets itself up (camera_setup). Always: word 44 takes word 1, no
  * scene camera is in force or released, and a blend is finished at once (verified: the stores, the branches and
  * calls; roles inferred). The $f1 pins, the memory barrier after the forward vector's y and z and the aligned
- * copy's pointer tied to the asm's scratch register are compiler nudges (what the original's registers and load
- * order need). */
+ * copy's pointer tied to the asm's scratch register are what the forced match needed; the x and y copies are now
+ * ordered in plain C. */
 #include "camera_actor.h"
 #include "camera_blend.h"
 #include "system.h"
@@ -55,6 +55,7 @@ void camera_init(Actor *actor)
     RwV3d dir __attribute__((aligned(16)));
     RwV3d *forward;
     float length;
+    float ax;
 
     if (actor->flags & 2) {
         void *attach = ACTOR_FIELD(actor, void *, 0xa4);
@@ -63,19 +64,16 @@ void camera_init(Actor *actor)
         w->start_pos.y = (ACTOR_FIELD(actor, void *, 0xa4) ? actor_target_position(ACTOR_FIELD(actor, void *, 0xa4)) : &actor->pos)->y;
         w->start_pos.z = (ACTOR_FIELD(actor, void *, 0xa4) ? actor_target_position(ACTOR_FIELD(actor, void *, 0xa4)) : &actor->pos)->z;
         if (ACTOR_FIELD(actor, void *, 0xa4)) {
-            float ax;
-
             forward = &path_point_position(ACTOR_FIELD(actor, void *, 0xa4))->at;
             ax = forward->x;
+            a.y = forward->y;
             a.x = ax;
         } else {
-            float ax;
-
             forward = &actor->forward;
             ax = forward->x;
+            a.y = forward->y;
             a.x = ax;
         }
-        a.y = forward->y;
         a.z = forward->z;
         {
             RwV3d *d;
