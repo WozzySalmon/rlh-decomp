@@ -7,6 +7,10 @@
 #include "save.h"
 #include "system.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x410334, char *card_region_prefix);
+OWN(0x410338, char *card_game_code);
+
 /* 0..99 to packed BCD, and back (the card's clock) */
 static unsigned char to_bcd(int v)
 {
