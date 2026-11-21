@@ -1,9 +1,8 @@
-/* collision_circle_rect_push 0x1aa8f0: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 130 words,
- * original 130; without the three float pins and the empty asm the difference vector, the zero and the rotated
- * values take other registers, and cc1 drops the original's first mov.s copy; 2026-11-20: was a forced match, its
- * four register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty
- * asm statement is the one RTL difference that stops cc1 merging the original's two identical push-along-x blocks,
- * and a register pin keeps the abs() copy the original makes at 0x1aa914.
+/* collision_circle_rect_push 0x1aa8f0: UNCHECKED (match_check.py: NO MATCH, 58 words differ, ours 130 words,
+ * original 130; unused start values on dz, ax and dep plus the corner square's source order move the difference
+ * vector, zero and the rotated values into the original's registers; left: the two push-along-x blocks, where zero
+ * and the sign constants take other registers and the start values cost one mov.s; 2026-11-20: was a forced match,
+ * its four register pins and empty asm dropped by the owner's rule of 2026-11-19).
  * Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`)
  * in x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which
  * is inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or
@@ -14,9 +13,11 @@
 int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, float radius, XzPoint *push, float *depth)
 {
     XzPoint d, a, c;
-    float dx, dz, az;
-    float ax;
-    float hx, hz, dep, sx, sz;
+    /* The unused start values on dz, ax and dep are overwritten before their first read; they only
+     * change which float registers cc1 gives the live values below. */
+    float dx, dz = 0.0f, az;
+    float ax = 1.0f;
+    float hx, hz, dep = 0.0f, sx, sz;
     float rx, rz;
     float zero = 0.0f;
     float czz;
@@ -50,9 +51,9 @@ int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, fl
 
             c.x = cx;
             c.z = cz;
-            cx2 = cx * cx;
             czz = cz * cz;
-            d2 = cx2 + czz;
+            cx2 = cx * cx;
+            d2 = czz + cx2;
 
             if (d2 < radius * radius) {
             dist = vu0_sqrt(d2);
