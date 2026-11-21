@@ -5,7 +5,13 @@
 # RLH_INCLUDE=DIR (environment): DIR is searched before include/, so a header copied there and changed can be
 # tried without touching the shared one (the matching run's helpers work in one checkout at once).
 D=$(cd "$(dirname "$0")/.." && pwd)
-CPP=$(ls "$D"/compilers/ee-gcc2.9-991111/lib/gcc-lib/ee/*/cpp)
+# The toolchain (compilers/, wineprefix32/) isn't committed: in a git worktree that has no copy of its own, the
+# main checkout's serves (as scripts/port.py finds it).
+T=$D
+if [ ! -d "$T/compilers" ]; then
+    c=$(git -C "$D" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && [ "$(basename "$c")" = .git ] && T=$(dirname "$c")
+fi
+CPP=$(ls "$T"/compilers/ee-gcc2.9-991111/lib/gcc-lib/ee/*/cpp)
 tmp=$(mktemp -d --suffix=.build)
 trap 'rm -rf "$tmp"' EXIT
 base=$(basename "${1%.*}")
@@ -18,13 +24,13 @@ if [ -n "$MATCH_BUILD" ]; then
     # The match build assembles as the game was: SN Systems' ps2eeas 1.8.19.316 at -G8 (Windows; under Wine).
     # Verified 2026-11-08 (research/matching-run/README.md, "The assembler"): it writes another file's small
     # global gp-relative in a delay slot and absolute elsewhere, and its nops and 64-bit constants are the game's.
-    SN="$D/compilers/ee-gcc2.95.2-273a/lib/gcc-lib/ee/2.95.2/ps2eeas.exe"
+    SN="$T/compilers/ee-gcc2.95.2-273a/lib/gcc-lib/ee/2.95.2/ps2eeas.exe"
     rm -f "$2"
-    WINEPREFIX="$D/wineprefix32" WINEDEBUG=-all WINEARCH=win32 wine "$SN" -G8 -o "$2" "${2%.o}.s" >"$tmp/as.err" 2>&1
+    WINEPREFIX="$T/wineprefix32" WINEDEBUG=-all WINEARCH=win32 wine "$SN" -G8 -o "$2" "${2%.o}.s" >"$tmp/as.err" 2>&1
     if [ ! -s "$2" ] || grep -q 'Error' "$tmp/as.err"; then cat "$tmp/as.err" >&2; rm -f "$2"; exit 1; fi
     exit 0
 fi
-"$D/compilers/ee-gcc2.9-991111/ee/bin/as" -G0 -EL -mabi=eabi -o "$2" "${2%.o}.s" 2>"$tmp/as.err" || { cat "$tmp/as.err" >&2; exit 1; }
+"$T/compilers/ee-gcc2.9-991111/ee/bin/as" -G0 -EL -mabi=eabi -o "$2" "${2%.o}.s" 2>"$tmp/as.err" || { cat "$tmp/as.err" >&2; exit 1; }
 # A warning is an error: "macro used after .set nomacro" is a load the
 # compiler put in a delay slot as one instruction and the assembler made two.
 if [ -s "$tmp/as.err" ]; then cat "$tmp/as.err" >&2; rm -f "$2"; exit 1; fi

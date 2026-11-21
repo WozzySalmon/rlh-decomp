@@ -2,10 +2,16 @@
 # cc.sh COMPILER "CC1 FLAGS" SRC OUT.o   (C or C++ by extension; G value taken from flags)
 set -e
 D=$(cd "$(dirname "$0")/.." && pwd)
+# The toolchain (compilers/, wineprefix32/) isn't committed: in a git worktree that has no copy of its own, the
+# main checkout's serves (as scripts/port.py finds it).
+T=$D
+if [ ! -d "$T/compilers" ]; then
+    c=$(git -C "$D" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && [ "$(basename "$c")" = .git ] && T=$(dirname "$c") || true
+fi
 comp=$1; flags=$2; src=$3; out=$4
-C="$D/compilers/$comp"
+C="$T/compilers/$comp"
 L=$(ls -d "$C"/lib/gcc-lib/ee/*/)
-export WINEPREFIX="$D/wineprefix32" WINEDEBUG=-all WINEARCH=win32
+export WINEPREFIX="$T/wineprefix32" WINEDEBUG=-all WINEARCH=win32
 run(){ if [[ $1 == *.exe ]]; then wine "$@"; else "$@"; fi; }
 case $src in *.cpp|*.cc) cc1=cc1plus;; *) cc1=cc1;; esac
 if [ -e "$L/$cc1" ]; then cc1="$L/$cc1"; else cc1="$L/$cc1.exe"; fi
@@ -13,7 +19,7 @@ G=$(echo "$flags" | grep -oE -- '-G[0-9]+' || echo -G8)
 tmp=$(mktemp -d)
 # shellcheck disable=SC2086 # flags is a word list
 run "$cc1" -quiet $flags "$src" -o "$tmp/out.s" </dev/null
-AS="$D/compilers/ee-gcc2.96/ee/bin/as"
+AS="$T/compilers/ee-gcc2.96/ee/bin/as"
 "$AS" "$G" -EL -mabi=eabi -o "$out" "$tmp/out.s"
 cp "$tmp/out.s" "${out%.o}.s"
 rm -rf "$tmp"
