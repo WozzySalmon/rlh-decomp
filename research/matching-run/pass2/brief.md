@@ -30,6 +30,10 @@ an empty asm or a volatile doesn't count, even if it matches (`scripts/status.py
 - Read the `.greg` dump to see why a variable got its register: `CFLAGS_EXTRA=-da` is not wired up, so run the
   compiler by hand as `scripts/build.sh` does (its `cpp` line, then `cc1 -quiet -O2 -G8 -da FILE.i`), and read
   the "conflicts:" and "preferences:" lines for the pseudo.
+- **Never write a value through a pointer of another type to move a store** (`*(int *)&v.z = 0;` for a float):
+  GCC then treats the store and the float loads as unable to alias, and may load the value before it is stored,
+  so the function reads a stack leftover (batch 163's npc_take_item did this; the lead reverted it). After any
+  such change, check in `--show` that every load of that variable comes after its store.
 - None of these functions is reached by the replays. A file you bring closer but don't match is kept too (as in
   the rest of this pass), as long as it does exactly what it did.
 
