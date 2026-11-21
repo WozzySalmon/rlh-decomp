@@ -1,6 +1,5 @@
-/* boss57_charge 0x107de0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 148 words, original 148;
- * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
- * the VU0 asm leaves $2 off its clobbers (was 96 words off)).
+/* boss57_charge 0x107de0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
+ * distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
  * The forced match's notes: the VU0 distance is a file-
  * local inline over one pinned float[8] (as scriptent_update_common), the two points are copied once more into
  * locals before it, the player's height is set before the message call, mode = 0 is set after the idle call, and
@@ -16,39 +15,13 @@
 #include "gameplay.h"
 #include "creature_update.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float boss57_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
 
 int boss57_charge(Creature *creature)
 {
     Actor *player = controlled_actor;
     RwV3d boss_pos, player_pos, *p;
     RwV3d a, b;
+    float t[8] __attribute__((aligned(16)));
     float state;
     float range;
     float distance;
@@ -67,7 +40,7 @@ int boss57_charge(Creature *creature)
     /* inferred: the original copies both points once more before the distance (its copies sit at sp+32 and sp+48) */
     a.x = boss_pos.x; a.y = boss_pos.y; a.z = boss_pos.z;
     b.x = player_pos.x; b.y = player_pos.y; b.z = player_pos.z;
-    distance = boss57_distance(&a, &b);
+    VU0_DISTANCE_T8(distance, t, a, b);
     if (distance <= range && state < 1.0f) {
         if (creature->anim->clip - 41U < 2U && distance <= range * 0.9f)
             actor_start_idle((Actor *)creature);
