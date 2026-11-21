@@ -688,3 +688,15 @@ pass2	batch	name	file	words_differ	bytes
 271	-	scout_pod_create	src/scout_pod_create.c	17	1104
 271	-	sections_draw_portals	src/sections_draw_portals.c	17	636
 271	-	screen_line_draw	src/screen_line_draw.c	20	508
+272	-	npc_engage_armed	src/npc_engage_armed.c	18	1052
+272	-	door_start_close	src/door_start_close.c	19	280
+272	-	boss5e_turn_to_path	src/boss5e_turn_to_path.c	54	536
+272	-	creature_ambush_run	src/creature_ambush_run.c	37	172
+272	-	door_update	src/door_update.c	49	648
+272	-	actor_attacked_by_type	src/actor_attacked_by_type.c	37	228
+273	-	player_choose_idle_clip	src/player_choose_idle_clip.c	79	1072
+273	-	camera_init	src/camera_init.c	60	384
+273	-	actor_size_from_model	src/actor_size_from_model.c	77	372
+273	-	text_draw_glyph	src/text_draw_glyph.c	129	1260
+273	-	screen33_input	src/screen33_input.c	122	704
+273	-	sound_reap_finished_voices	src/sound_reap_finished_voices.c	20	440
