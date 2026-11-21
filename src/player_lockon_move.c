@@ -10,6 +10,10 @@
 #include "system.h"
 #include "screen.h"
 
+/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+OWN(0x40f774, int player_aim_flag_774);
+OWN(0x40f778, int pad_analog_mode);
+
 int player_lockon_move(Player *p, int flags)
 {
     RwV3d v, flat, face_up, tmp;
