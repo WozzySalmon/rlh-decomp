@@ -1,12 +1,10 @@
-/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 42 words differ, ours 197 words, original 197; the
- * address's high half and two values sit in other saved registers (s6, s7 and s8 rotated) from the original's, and
- * in the last loop the original keeps a high half in s0 and the -1 in s6 where ours puts the -1 in s0; 2026-11-20:
- * was a forced match, its register pin and three empty asms dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: the FAILURE string's high half is built in the write-loop preheader in a
- * $16-pinned int and kept live by two tied empty asms at the printf sites, and the done >= chunks write path goes
- * through finish before tail.
- * The string's %hi is now built in the write-loop preheader by `hi` pinned to $16, and two tied empty asms keep
- * it live so each printf adds the low half to s0 (verified from the original's words and the compiled words).
+/* card_pad 0x1af8e0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 197 words, original 197; the
+ * FAILURE string's high half is built in v0 then completed in s0 at the write-loop entry, where the original keeps
+ * only %hi in s0; the two printf calls move a0 instead of adding the low half, and the beq/addiu/nop order at
+ * +0x1fc differs).
+ * Keeping the FAILURE string in a local pointer set in the write-loop preheader gives the original's registers for
+ * the filler name and the -1 (verified from the compiled words: 6 words remain, all at the message address and the
+ * branch order at +0x1fc). The old register pin and three empty asms are gone under the owner's 2026-11-19 rule.
  * On the write path where done >= chunks, control goes through `finish` before `tail`: the original's branch at
  * 0x234 reaches the result != full test there, while src/ went straight to tail (verified from the original's
  * words; that path is not reached by the replays).
@@ -31,7 +29,7 @@ int card_pad(CardObject *card, char *name, int port)
     int used, chunks, rest, done, result, handle, tries, status;
     int full, minus_one, ok;
 
-    int hi;
+    const char *failure_msg;
     used = card_save_dir_used_clusters(card, name, 0);
     {
         CardFreeEntry *e = &card->vtable->free_clusters;
@@ -96,7 +94,7 @@ ok_short:
     printf("****MEMCARD ****PAD < PAD_SIZE - O.K. i=%d****\n", chunks);
     goto finish;
 pad_loop:
-    hi = ((int)"****MEMCARD FAILURE****PADDING FILE****\n" >> 16); /* nudge: build the %hi in the write-loop preheader */
+    failure_msg = "****MEMCARD FAILURE****PADDING FILE****\n";
     minus_one = -1;
     ok = 0x6000;
     goto write_chunk;
@@ -106,7 +104,7 @@ check:
     if (result == minus_one) {
         if (chunks - done < 6)
             goto ok_check;
-        printf("****MEMCARD FAILURE****PADDING FILE****\n");
+        printf(failure_msg);
         goto finish;
     }
     if (result != ok)
@@ -120,7 +118,7 @@ write_chunk:
         continue;
     if (chunks - done < 6)
         goto ok_short;
-        printf("****MEMCARD FAILURE****PADDING FILE****\n");
+        printf(failure_msg);
     result = -1;
     break;
     }
