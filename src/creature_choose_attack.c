@@ -1,6 +1,5 @@
-/* creature_choose_attack 0x116368: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 265 words, original
- * 265; 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in
- * npc_distance_at_least, and the VU0 asm leaves $2 off its clobbers (was 192 words off)).
+/* creature_choose_attack 0x116368: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
+ * VU0 distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
  * The forced match's notes: the pick
  * result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the
  * damage block evaluates the scale conversion before reading the record and reads the record into the conversion
@@ -17,33 +16,6 @@
 
 #define D(type, off) (*(type *)(data + (off)))
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float target_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
 
 void creature_choose_attack(Creature *creature, Actor *target)
 {
@@ -52,6 +24,7 @@ void creature_choose_attack(Creature *creature, Actor *target)
     AiRecord *ai;
     AiInfo *info;
     RwV3d a, b, *ps, *pt;
+    float t[8] __attribute__((aligned(16)));
     AttackRecord *p;   /* the raw pick, kept in v0 for the cache store */
     int ok_ranged, fallback_ok, answer;
     int ans;
@@ -83,7 +56,7 @@ void creature_choose_attack(Creature *creature, Actor *target)
     a.x = ps->x; a.y = ps->y; a.z = ps->z;
     pt = target->attach ? actor_target_position(target->attach) : &target->pos;
     b.x = pt->x; b.y = pt->y; b.z = pt->z;
-    dist = target_distance(&a, &b);
+    VU0_DISTANCE_T8(dist, t, a, b);
     range = (creature->type == 58) ? 0.0f : (((int)info->flags < 0) ? 5.0f : 2.0f);
     ok_ranged = !((D(unsigned int, 0xd0) >> 13) & 1);
     if (creature->type == 31 && !ok_ranged)
