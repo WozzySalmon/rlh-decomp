@@ -616,3 +616,6 @@ pass2	batch	name	file	words_differ	bytes
 253	-	iris_door_deform	src/iris_door_deform.c	4	996
 253	-	particle_step	src/particle_step.c	4	588
 253	-	player_scope_camera_end	src/player_scope_camera_end.c	4	472
+254	-	spawn_copy	src/spawn_copy.c	4	568
+254	-	weapon_spend_rounds	src/weapon_spend_rounds.c	4	332
+254	-	actor_turn_flat	src/actor_turn_flat.c	5	828
