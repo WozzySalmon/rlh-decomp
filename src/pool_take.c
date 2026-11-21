@@ -24,7 +24,7 @@ void *pool_take(Pool *pool)
         next = pool->next;
     }
     if (next < pool->count) {
-        do { element = pool->items[next++]; } while (0);   /* a block of its own (presumably a macro's in the original): with it the words match */
+        do { element = pool->items[next++]; } while (0);   /* nudge: a block of its own (presumably a macro's in the original); with it the words match */
         /* The barrier writes no code. The original loads the element before it
          * stores the new cursor, and without it the compiler moves that store
          * above the load (verified: the words differ at +0x6c otherwise). */
