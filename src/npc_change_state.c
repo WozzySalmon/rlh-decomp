@@ -1,9 +1,6 @@
-/* npc_change_state 0x1323e0: UNCHECKED (match_check.py: NO MATCH, 130 words differ, ours 189 words, original 195;
- * without the pin the actor and its data base swap s0 and s1, and the clip-done join shares the state store where
- * the original keeps its own copy (6 words shorter); 2026-11-20: was a forced match, its register pin and three
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the switch's cases are in the
- * original's block order, the kind's data base is one $17 variable for the four data-block fields while health and
- * state go off the actor, and three empty asm nudges stop the cross-jumps the original does not make.
+/* npc_change_state 0x1323e0: UNCHECKED (match_check.py: NO MATCH, 93 words differ, ours 188 words, original 195;
+ * the original keeps separate actor_start_clip call blocks for NPC_CMD_SIT, _POSE_224, _GET_UP and _POSE_226 and a
+ * shared state store at the end, while ours cross-jumps those calls into earlier blocks (7 words shorter)).
  * Carries out a state command: NpcCommand.state holds one of npc.h's NPC_CMD_* values, and the case for it starts
  * that command's clip and sets the state (and sometimes state_return or arm_state). NPC_CMD_WEAPON_POSE and
  * NPC_CMD_WEAPON_DRAW / NPC_CMD_WEAPON_PUT_AWAY raise or lower the gun (they need a held item and an arm state),
@@ -14,15 +11,6 @@
  * The switch's cases are in the original's block order, and the kind's own record (the data block at actor
  * +0x168, ACTOR_DATA) is one base while health, state and state_return are read off the actor: that split is
  * the original's.
- * Compiler nudges (each writes no instruction), each so the compiler does not merge what the original keeps
- * apart:
- *  - the data base is pinned to $17 (callee-saved, it lives across the calls in the cases); with a plain
- *    local the allocator gave it $16 and the actor $17, the reverse of the original's;
- *  - NPC_CMD_LAY_DOWN and NPC_CMD_SIT: without the empty asm the compiler cross-jumps their call (and its
- *    mode argument)
- *    into NPC_CMD_POSE_224's block, which the original keeps separate;
- *  - in the posed case the clip-done test's join is retargeted to the earlier NPC_STATE_NONE store without
- *    the empty asm, and the original branches to its own copy.
  */
 #include "npc.h"
 #include "actor_update.h"
@@ -109,16 +97,16 @@ void npc_change_state(Actor *actor, NpcCommand *command)
     }
     case NPC_CMD_LAY_DOWN:
         actor_start_clip(actor, 0x13, 1);
-        state = NPC_STATE_HOLD_POSE;
-        break;
+        npc->state = NPC_STATE_HOLD_POSE;
+        return;
     case NPC_CMD_SIT:
         actor_start_clip(actor, 0x25, 1);
-        state = NPC_STATE_HOLD_POSE;
-        break;
+        npc->state = NPC_STATE_HOLD_POSE;
+        return;
     case NPC_CMD_GET_UP:
         actor_start_clip(actor, 0x22, 2);
-        state = NPC_STATE_ONE_SHOT;
-        break;
+        npc->state = NPC_STATE_ONE_SHOT;
+        return;
     case NPC_CMD_KEEP_DISTANCE:
         if (command->actor_index == -1) {
             *(int *)(d + 0x70) = 0;
@@ -145,12 +133,12 @@ void npc_change_state(Actor *actor, NpcCommand *command)
         return;
     case NPC_CMD_POSE_224:
         actor_start_clip(actor, 0xe0, 1);
-        state = NPC_STATE_HOLD_POSE;
-        break;
+        npc->state = NPC_STATE_HOLD_POSE;
+        return;
     case NPC_CMD_POSE_226:
         actor_start_clip(actor, 0xe2, 2);
-        state = NPC_STATE_ONE_SHOT;
-        break;
+        npc->state = NPC_STATE_ONE_SHOT;
+        return;
     case NPC_CMD_POSE_224_BLEND:
         actor_start_clip(actor, 0xe0, 0x11);
         npc->state = NPC_STATE_ONE_SHOT;
@@ -158,8 +146,8 @@ void npc_change_state(Actor *actor, NpcCommand *command)
         return;
     case NPC_CMD_POSE_226_BLEND:
         actor_start_clip(actor, 0xe2, 0x12);
-        state = NPC_STATE_ONE_SHOT;
-        break;
+        npc->state = NPC_STATE_ONE_SHOT;
+        return;
     default:
         return;
     }
