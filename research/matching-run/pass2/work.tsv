@@ -470,3 +470,5 @@ pass2	batch	name	file	words_differ	bytes
 181	-	swarm_launch	src/swarm_launch.c	102	824
 182	-	tangent_points_to_circle_xz	src/tangent_points_to_circle_xz.c	102	436
 182	-	movie_player_loop	src/movie_player_loop.c	108	620
+183	-	hud_missile_draw	src/hud_missile_draw.c	116	1640
+183	-	swarm_attack	src/swarm_attack.c	121	816
