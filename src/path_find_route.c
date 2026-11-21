@@ -1,10 +1,8 @@
-/* path_find_route 0x1cb1d8: UNCHECKED (match_check.py: NO MATCH, 57 words differ, ours 210 words, original 209;
- * 10 when aligned: the walk's second VU0 block address (sp+48) is hoisted out of the loop and kept on the stack
- * where the original builds it in the loop, and the no-distance exit's two words sit in another block;
- * 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: path_distance_far is AT_ABS and the VU0 distance is two file-local copies, batch r674.
- * 2026-11-21: both distances are maths.h's VU0_DISTANCE_T8 on one float[8] among the locals, written out where
- * they are used (188 -> 150 -> 57).
+/* path_find_route 0x1cb1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since both VU0
+ * distances are written out where they are used on one aligned float[8] among the locals: the direct one with
+ * maths.h's VU0_DISTANCE_T8, the walk's through a pointer to the array set before the loop (its first store through
+ * the array, the rest through the pointer, the second block's address made in the loop); 57 words differed before).
+ * 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of 2026-11-19.
  * Finds the next node to head for on a route
  * from `from` to `to` over the path graph, depth first with `from`'s
  * flag bit 0 marking visited. A neighbour qualifies if unvisited, in
@@ -31,6 +29,7 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
     RwV3d a, b;
     float t[8] __attribute__((aligned(16)));
     short *p2;
+    float *pa;
     int i;
 
     from->flags |= 1;
@@ -59,6 +58,7 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
             VU0_DISTANCE_T8(best, t, a, b);
         }
     } else {
+        pa = t;
         for (i = 0, p2 = from->links; i < 8; i++, p2++) {
             short link = *p2;
 
@@ -89,7 +89,10 @@ PathNode *path_find_route(Actor *owner, PathNode *from, PathNode *to, unsigned i
             {
                 float dd;
 
-                VU0_DISTANCE_T8(dd, t, a, b);
+                /* the first store to the slot's sp offset, the rest through pa */
+                t[0] = a.x; pa[1] = a.y; pa[2] = a.z;
+                pa[4] = b.x; pa[5] = b.y; pa[6] = b.z;
+                VU0_DISTANCE_T8_ASM(dd, pa, t + 4);
                 total = total + dd;
             }
             if (total < best) {

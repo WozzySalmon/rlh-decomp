@@ -1,6 +1,8 @@
-/* fire_update 0x1b0718: UNCHECKED (match_check.py: NO MATCH, 382 words differ, ours 521 words, original 525; the
- * fire and its data pointer swap s0/s1 and s2/s3 and the frame is 16 bytes larger; the corner array v[] is stored
- * by stack offsets where the original stores it through one base register; 4 words shorter, which shifts the rest;
+/* fire_update 0x1b0718: UNCHECKED (match_check.py: NO MATCH, 249 words differ, ours 515 words, original 525; 72
+ * when aligned: the frame is 32 bytes smaller, the spline step's unit vector block is reached through s0 where the
+ * original has v0, and the step's float registers differ; 2026-11-21: the burn loop's distance written out where
+ * it is used on an aligned float[8] of the alarm block, through a pointer to it set before the loop (its first store
+ * through the array, the rest through the pointer), in place of an inline helper (382 -> 249, 191 -> 72 aligned);
  * 2026-11-20: was a forced match, its four register pins and a volatile cast dropped by the owner's rule of
  * 2026-11-19).
  * The forced
@@ -41,39 +43,6 @@ static __inline__ void vu0_normalize(float *t)
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)"
         : : "r"(t) : "memory");
-}
-
-/* the distance from a to b on VU0: one 16-byte buffer per call, the second point at v[4..6] (verified: the
- * original copies both points there and runs two lqc2 off it) */
-static __inline__ float vu0_distance_local(RwV3d *a, RwV3d *b)
-{
-    RwV3d ca, cb;
-    float v[8] __attribute__((aligned(16)));
-    float *pv;
-    float *pa;
-    float *pb;
-    float r;
-
-    ca.x = a->x; ca.y = a->y; ca.z = a->z;
-    cb.x = b->x; cb.y = b->y; cb.z = b->z;
-    pv = v;
-    pa = pv;
-    v[0] = ca.x; pa[1] = ca.y; pa[2] = ca.z;
-    pb = v + 4;
-    pa[4] = cb.x; pa[5] = cb.y; pa[6] = cb.z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pv), "r"(pb) : "$2", "memory");
-    return r;
 }
 
 /* the point an attached actor is drawn at, else its own position */
@@ -204,6 +173,8 @@ void fire_update(Actor *actor)
         {
         RwV3d centre;
         ActorQuery query;
+        float t8[8] __attribute__((aligned(16)));
+        float *pa;
         float radius, alarm;
         int message[3];
 
@@ -258,6 +229,7 @@ void fire_update(Actor *actor)
 
             actor_query_set_filter(&query, (mask & 8) ? ((mask & 7) | 0x80) : (mask & 7));
         }
+            pa = t8;
             while (*(int *)&message[0] > 0 && (other = actor_query_iterate(&query)) != 0) {
             RwV3d target;
             int hit;
@@ -279,7 +251,14 @@ void fire_update(Actor *actor)
                     else
                         target.y = centre.y;
                 }
-                hit = vu0_distance_local(&centre, &target) < radius;
+                {
+                    float dd;
+
+                    t8[0] = centre.x; pa[1] = centre.y; pa[2] = centre.z;
+                    pa[4] = target.x; pa[5] = target.y; pa[6] = target.z;
+                    VU0_DISTANCE_T8_ASM(dd, pa, t8 + 4);
+                    hit = dd < radius;
+                }
             }
             if (hit) {
                 actor_send_message(other, actor, 10, (int)message, 0);

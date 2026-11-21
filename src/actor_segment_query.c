@@ -1,11 +1,10 @@
-/* actor_segment_query 0x1944f8: UNCHECKED (match_check.py: NO MATCH, 176 words differ, ours 251 words, original
- * 252; the p0 copy still leaves s3 where the original keeps p0 in s1, so the water block's base and its float
- * registers move; the first VU0 pointer and the water block's upper pointer now match).
- * The forced match's notes: r1330's best4.c with
- * the fraction read plain, not through a volatile pointer, so the compiler fills two branch delay slots with its
- * load as the original does (lead, 2026-11-17).
- * The three VU0 asms leave $2 off their clobbers, as in npc_distance_at_least, so their block pointers take the
- * original's registers (2026-11-21).
+/* actor_segment_query 0x1944f8: UNCHECKED (match_check.py: NO MATCH, 100 words differ, ours 249 words, original
+ * 252; 35 when aligned: p0 and the water block's pointer swap s1 and s2, and the two hit-point copies into `out`
+ * sit in other places. 2026-11-21: the segment's length is maths.h's VU0_DISTANCE_T8 on the scratch array, and
+ * the water distance copies both points into the scratch array, then into the block through the pointer set before
+ * the loop (176 -> 100); the unused locals and a self-assignment are gone).
+ * The forced match's notes: r1330's best4.c with the fraction read plain, not through a volatile pointer, so the
+ * compiler fills two branch delay slots with its load as the original does (lead, 2026-11-17).
  * The nearest actor the segment p0 -> p1
  * meets, closer than `limit` (a share of the segment's length): returns it
  * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2
@@ -32,64 +31,11 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
     int kind, group, query_mode;
     void *body;
     RwV3d *p_from;
-    float *pa;
     float *v;
-    float *p2;
-    float r;
-    float wx;
-    float wy;
-    float wz;
-    float hx;
-    float hy;
-    float hz;
 
-#define VU0_DISTANCE_FIRST(INPUT_A, INPUT_B, STORE, LOAD, LOAD2)                          \
-    ({                                                                     \
-        STORE[0] = (INPUT_A).x; STORE[1] = (INPUT_A).y; STORE[2] = (INPUT_A).z; \
-        STORE[4] = (INPUT_B).x; STORE[5] = (INPUT_B).y; STORE[6] = (INPUT_B).z; \
-        LOAD[0] = STORE[0]; LOAD[1] = STORE[1]; LOAD[2] = STORE[2];          \
-        LOAD[4] = STORE[4]; LOAD[5] = STORE[5]; LOAD[6] = STORE[6];          \
-        __asm__ __volatile__(                                                \
-            "lqc2 $vf4, 0(%1)\n\t"                                          \
-            "lqc2 $vf5, 0(%2)\n\t"                                          \
-            "vsub.xyz $vf5, $vf5, $vf4\n\t"                                 \
-            "vmul.xyz $vf4, $vf5, $vf5\n\t"                                 \
-            "vaddy.x $vf4, $vf4, $vf4\n\t"                                  \
-            "vaddz.x $vf4, $vf4, $vf4\n\t"                                  \
-            "vsqrt Q, $vf4x\n\t"                                            \
-            "vwaitq\n\t"                                                    \
-            "cfc2 $2, $vi22\n\t"                                            \
-            "mtc1 $2, %0"                                                   \
-            : "=f"(r) : "r"(LOAD), "r"(LOAD2) : "memory");       \
-        r;                                                                 \
-    })
-
-#define VU0_DISTANCE_LOOP(INPUT_A, INPUT_B, STORE, LOAD, LOAD2)             \
-    ({                                                                     \
-        *(float *)&LOAD[0] = (INPUT_A).x; STORE[0] = (INPUT_A).x; STORE[1] = (INPUT_A).y; \
-        LOAD[0] = STORE[0]; STORE[4] = (INPUT_B).x; STORE[5] = (INPUT_B).y; \
-        STORE[6] = (INPUT_B).z; STORE[2] = (INPUT_A).z; LOAD[1] = STORE[1]; \
-        LOAD[2] = STORE[2]; LOAD[4] = STORE[4]; LOAD[5] = STORE[5]; \
-        LOAD[6] = STORE[6]; \
-        __asm__ __volatile__(                                                \
-            "lqc2 $vf4, 0(%1)\n\t"                                          \
-            "lqc2 $vf5, 0(%2)\n\t"                                          \
-            "vsub.xyz $vf5, $vf5, $vf4\n\t"                                 \
-            "vmul.xyz $vf4, $vf5, $vf5\n\t"                                 \
-            "vaddy.x $vf4, $vf4, $vf4\n\t"                                  \
-            "vaddz.x $vf4, $vf4, $vf4\n\t"                                  \
-            "vsqrt Q, $vf4x\n\t"                                            \
-            "vwaitq\n\t"                                                    \
-            "cfc2 $2, $vi22\n\t"                                            \
-            "mtc1 $2, %0"                                                   \
-            : "=f"(r) : "r"(LOAD), "r"(LOAD2) : "memory");            \
-        r;                                                                 \
-    })
-
-    pa = scratch;
     centre.x = p0->x; centre.y = p0->y; centre.z = p0->z;
     hit.x = p1->x; hit.y = p1->y; hit.z = p1->z;
-    total = VU0_DISTANCE_FIRST(centre, hit, pa, pa, pa + 4);
+    VU0_DISTANCE_T8(total, scratch, centre, hit);
 
     segment_query_init(&query, p0, p1);
     result = 0;
@@ -107,7 +53,6 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
     segment_query_set_field_44(&query, excluded);
     p_from = p0;
     far = mode & 0x40;
-    far = far;
     body_flag = mode & 0x10;
     v = block;
     query_mode = 2;
@@ -134,36 +79,16 @@ Actor *actor_segment_query(float limit, Actor *ignore, RwV3d *p0, RwV3d *p1, RwV
                 continue;
             if (!water_segment_test(actor, p_from, p1, &hit))
                 continue;
-            p2 = block + 4;
-            wx = p_from->x; wz = p_from->z; wy = p_from->y;
-            hx = hit.x; hy = hit.y; hz = hit.z;
-scratch[4] = hx;
-            scratch[2] = wz;
-            scratch[5] = hy;
-            scratch[6] = hz;
-            scratch[0] = wx;
-            block[0] = wx;
-            scratch[1] = wy;
-            v[1] = wy;
-            v[2] = *(float *)&scratch[2];
-            v[4] = *(float *)&scratch[4];
-            v[5] = *(float *)&scratch[5];
-            v[6] = *(float *)&scratch[6];
-            d = ({
-                __asm__ __volatile__(
-                    "lqc2 $vf4, 0(%1)\n\t"
-                    "lqc2 $vf5, 0(%2)\n\t"
-                    "vsub.xyz $vf5, $vf5, $vf4\n\t"
-                    "vmul.xyz $vf4, $vf5, $vf5\n\t"
-                    "vaddy.x $vf4, $vf4, $vf4\n\t"
-                    "vaddz.x $vf4, $vf4, $vf4\n\t"
-                    "vsqrt Q, $vf4x\n\t"
-                    "vwaitq\n\t"
-                    "cfc2 $2, $vi22\n\t"
-                    "mtc1 $2, %0"
-                    : "=f"(wz) : "r"(v), "r"(p2) : "memory");
-                wz;
-            }) / total;
+            {
+                float dd;
+
+                ((RwV3d *)scratch)->x = p_from->x; ((RwV3d *)scratch)->y = p_from->y; ((RwV3d *)scratch)->z = p_from->z;
+                ((RwV3d *)(scratch + 4))->x = hit.x; ((RwV3d *)(scratch + 4))->y = hit.y; ((RwV3d *)(scratch + 4))->z = hit.z;
+                block[0] = scratch[0]; v[1] = scratch[1]; v[2] = scratch[2];
+                v[4] = scratch[4]; v[5] = scratch[5]; v[6] = scratch[6];
+                VU0_DISTANCE_T8_ASM(dd, v, block + 4);
+                d = dd / total;
+            }
             if (d < limit) {
                 float ox, oy, oz;
                 limit = d;
