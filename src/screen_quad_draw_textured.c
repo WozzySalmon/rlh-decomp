@@ -86,7 +86,7 @@ void screen_quad_draw_textured(int texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV
     RwRenderStateSet(12, 1);
     RwRenderStateSet(9, 2);
     if (texture != 0)
-        do { RwRenderStateSet(1, texture); } while (0);   /* the do-while 8-aligns the else label, as the original has */
+        do { RwRenderStateSet(1, texture); } while (0);   /* nudge: the do-while 8-aligns the else label, as the original has */
     else
         RwRenderStateSet(1, 0);
     gs_reg_set(1, 0);
