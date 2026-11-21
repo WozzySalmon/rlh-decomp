@@ -1,9 +1,8 @@
-/* player_weapon_grip_fallback 0x138218: UNCHECKED (match_check.py: NO MATCH, 167 words differ, ours 173 words,
- * original 169; without the hand-value pins ($f12, $f13 and others) GCC keeps them in saved float registers, so
- * the frame is 16 bytes bigger and two more saves are made; 2026-11-20: was a forced match, its 15 register pins
- * and 15 empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the a0 argument anchor
- * is non-volatile, two tied asms hold the 1.0f load in place, the argument anchors are ordered outp/third/inp, and
- * inp is pinned to $5.
+/* player_weapon_grip_fallback 0x138218: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 169 words,
+ * original 169; 1.0f in a callee-saved float instead of $f16; other float registers in the hand maths).
+ * What is left: 1.0f is kept in
+ * a callee-saved float register instead of $f16, and the hand values and products take different float registers.
+ * 2026-11-20: this was a forced match; the owner's rule removed its 15 register pins and 15 empty asms.
  * Sets a weapon actor's matrix and position from a grip record when it has
  * no joint to follow: the turn from `rotation` (degrees about x, y, z), then the model's hand frame (held_frames)
  * inverted, as npc_hold_item builds it. The weapon's position becomes `position`; flags bit 0x2000000 (moved) is
@@ -71,38 +70,79 @@ void player_weapon_grip_fallback(Weapon *weapon, void *position, void *rotation)
     hand = &held_frames[item->anim->group];
     h = &hand->matrix;
     one = 1.0f;
-    outp = &turned; fp = &frame; inp = &turned;
+    outp = &turned;
+    fp = &frame;
+    inp = &turned;
     third = fp;
-    r1x = h->right.x; r1y = h->up.x; r1z = h->at.x;
-    inv.right.x = r1x; inv.right.y = r1y; inv.right.z = r1z;
-    r2x = h->right.y; r2y = h->up.y; r2z = h->at.y;
-    inv.up.x = r2x; inv.up.y = r2y; inv.up.z = r2z;
-    r3x = h->right.z; r3y = h->up.z; r3z = h->at.z;
-    inv.at.x = r3x; inv.at.y = r3y; inv.at.z = r3z;
+    r1x = h->right.x;
+    r1y = h->up.x;
+    r1z = h->at.x;
+    inv.right.x = r1x;
+    inv.right.y = r1y;
+    inv.right.z = r1z;
+    r2x = h->right.y;
+    r2y = h->up.y;
+    r2z = h->at.y;
+    inv.up.x = r2x;
+    inv.up.y = r2y;
+    inv.up.z = r2z;
+    r3x = h->right.z;
+    r3y = h->up.z;
+    r3z = h->at.z;
+    pz = h->pos.z;
     px = h->pos.x;
-    t1x = px * r1x; t1.x = t1x; t1y = px * r1y; t1.y = t1y; t1z = px * r1z; t1.z = t1z;
+    t1x = px * r1x;
+    t1.x = t1x;
+    t1y = px * r1y;
+    t1.y = t1y;
+    t1z = px * r1z;
+    t1.z = t1z;
     py = h->pos.y;
     t2z = py * r2z;
     t2x = py * r2x;
     t2y = py * r2y;
-    s1z = t1z + t2z; t2.z = t2z;
-    s1x = t1x + t2x; t2.x = t2x;
-    s1y = t1y + t2y; t2.y = t2y; sum1.z = s1z; sum1.x = s1x; sum1.y = s1y;
-    pz = h->pos.z;
+    s1z = t1z + t2z;
+    t2.z = t2z;
+    s1x = t1x + t2x;
+    t2.x = t2x;
     t3x = pz * r3x;
     zprod = pz * r3z;
     t3y = pz * r3y;
-    s2x = s1x + t3x; t3.x = t3x;
+    s1y = t1y + t2y;
+    t2.y = t2y;
+    sum1.z = s1z;
+    sum1.x = s1x;
+    sum1.y = s1y;
+    s2x = s1x + t3x;
+    t3.x = t3x;
     s2z = s1z + zprod;
-    s2y = s1y + t3y; t3.y = t3y;
-    frame.right.x = r1x; nx = -s2x;
-    frame.right.y = r1y; nz4 = -s2z;
-    frame.right.z = r1z; ny0 = -s2y;
-    frame.up.x = r2x; frame.up.y = r2y; frame.up.z = r2z;
-    frame.at.x = r3x; frame.at.y = r3y; frame.at.z = r3z;
-    frame.pos.x = nx; frame.pos.y = ny0; frame.pos.z = nz4;
-    t3.z = zprod; sum2.x = s2x; sum2.y = s2y; sum2.z = s2z;
-    inv.pos.x = nx; inv.pos.y = ny0; inv.pos.z = nz4;
+    s2y = s1y + t3y;
+    t3.y = t3y;
+    t3.z = zprod;
+    sum2.x = s2x;
+    sum2.y = s2y;
+    sum2.z = s2z;
+    inv.at.x = r3x;
+    inv.at.y = r3y;
+    inv.at.z = r3z;
+    frame.right.x = r1x;
+    nx = -s2x;
+    frame.right.y = r1y;
+    nz4 = -s2z;
+    frame.right.z = r1z;
+    ny0 = -s2y;
+    frame.up.x = r2x;
+    frame.up.y = r2y;
+    frame.up.z = r2z;
+    frame.at.x = r3x;
+    frame.at.y = r3y;
+    frame.at.z = r3z;
+    frame.pos.x = nx;
+    frame.pos.y = ny0;
+    frame.pos.z = nz4;
+    inv.pos.x = nx;
+    inv.pos.y = ny0;
+    inv.pos.z = nz4;
     *(float *)&frame.flags = 0.0f;
     *(float *)&frame.pad1 = 0.0f;
     *(float *)&frame.pad2 = 0.0f;
