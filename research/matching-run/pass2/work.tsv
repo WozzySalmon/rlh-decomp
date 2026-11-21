@@ -572,3 +572,5 @@ pass2	batch	name	file	words_differ	bytes
 232	-	ammo_move_ballistic	src/ammo_move_ballistic.c	146	1240
 233	-	scout_pod_place	src/scout_pod_place.c	149	808
 233	-	bolts_draw	src/bolts_draw.c	150	632
+234	-	camera_follow_distance	src/camera_follow_distance.c	151	916
+234	-	footprint_puddle_update	src/footprint_puddle_update.c	158	1168
