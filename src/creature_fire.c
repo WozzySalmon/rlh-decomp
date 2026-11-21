@@ -1,6 +1,6 @@
-/* creature_fire 0x119798: UNCHECKED (match_check.py: NO MATCH, 99 words differ, ours 241 words, original 249;
- * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
- * the VU0 asm leaves $2 off its clobbers (was 207 words off)).
+/* creature_fire 0x119798: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 249 words, original 249; only
+ * the unit-vector scratch block's frame offsets differ: ours puts it at 144/160(sp) in a 288-byte frame, the
+ * original reuses my_centre's 48(sp) slot in a 256-byte frame).
  * The forced match's notes: the creature's and the weapon's data blocks are read from their
  * bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled through a pinned pointer, the unit
  * vector copies its two vectors through a pointer pinned to v0 and copies the result back through it (all twelve
@@ -26,19 +26,19 @@
 #define WEAPON (*(Weapon **)(d + 0x74))
 #define GUN_AT(off, type) (*(type *)(w + (off)))
 
-/* The original's unit vector, as it inlines it here (verified: the words are the original's):
- * out is 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). It is copied from
- * in through a pointer pinned to v0, so the stores base off v0 (the first one into the slot in holds
- * already: the volatile view keeps that store, which the original has), normalised in place, and
- * copied back to in from the same pointer. The caller needs both: my_centre normalised and the
- * direction it is passed as. */
-static inline void unit_vector(RwV3d *out, RwV3d *in)
+/* The unit vector, as it inlines it here (verified: the words are the original's): a 16-byte
+ * scratch block (u_long128) filled from the direction through an RwV3d pointer. GCC keeps that
+ * pointer in a register, so the copy-in and copy-back reach the scratch through it (the first word
+ * through its frame slot), as the original does. The normalised vector goes back into the direction
+ * the caller passes to weapon_hitscan; my_centre is dead after the caller copies it into dir. */
+static inline void unit_vector(RwV3d *in)
 {
-    float *p;
-    p = (float *)out;
-    *(float *)&p[0] = in->x;
-    *(float *)&p[1] = in->y;
-    *(float *)&p[2] = in->z;
+    u_long128 v;
+    RwV3d *t;
+    t = (RwV3d *)&v;
+    t->x = in->x;
+    t->y = in->y;
+    t->z = in->z;
     __asm__ __volatile__(
         "lqc2 $vf5, 0(%0)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -49,8 +49,8 @@ static inline void unit_vector(RwV3d *out, RwV3d *in)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(p) : "memory");
-    in->x = p[0]; in->y = p[1]; in->z = p[2];
+        : : "r"(t) : "memory");
+    in->x = t->x; in->y = t->y; in->z = t->z;
 }
 
 /* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
@@ -147,7 +147,7 @@ void creature_fire(Creature *creature, int primary, int secondary)
             my_centre.y = target_centre.y - muzzle.y;
             my_centre.z = target_centre.z - muzzle.z;
             dir.x = my_centre.x; dir.y = my_centre.y; dir.z = my_centre.z;
-            unit_vector(&my_centre, &dir);
+            unit_vector(&dir);
             weapon_hitscan(WEAPON, &muzzle, &dir, creature->target, 0);
         }
     }
@@ -157,7 +157,7 @@ void creature_fire(Creature *creature, int primary, int secondary)
             my_centre.y = target_centre.y - muzzle.y;
             my_centre.z = target_centre.z - muzzle.z;
             dir.x = my_centre.x; dir.y = my_centre.y; dir.z = my_centre.z;
-            unit_vector(&my_centre, &dir);
+            unit_vector(&dir);
             weapon_hitscan(WEAPON, &muzzle, &dir, creature->target, 0);
         }
     }
