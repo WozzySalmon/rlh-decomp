@@ -646,3 +646,6 @@ pass2	batch	name	file	words_differ	bytes
 263	-	creature_dead_fade_step	src/creature_dead_fade_step.c	14	260
 263	-	shadow_im2d_vertex_set	src/shadow_im2d_vertex_set.c	14	96
 263	-	actor_aim_at_target	src/actor_aim_at_target.c	14	764
+264	-	creature_apply_type_record	src/creature_apply_type_record.c	15	120
+264	-	creature_dodge	src/creature_dodge.c	15	296
+264	-	inventory_pick_health	src/inventory_pick_health.c	17	104
