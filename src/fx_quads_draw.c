@@ -1,8 +1,6 @@
-/* fx_quads_draw 0x1e02b8: UNCHECKED (match_check.py: NO MATCH, 42 words differ, ours 105 words, original 104; the
- * slot's texture is loaded into v0 and copied to s1 where the original loads it straight into s1 (as
- * decal_blend_state_set), and the closing render-state call's set-up moves; 2026-11-20: was a forced match, its
- * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: gs_reg_set is called as
- * returning int (decomp-permuter, 2026-11-13).
+/* fx_quads_draw 0x1e02b8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the texture is
+ * reloaded through smoke_streaks[i] rather than the loop's streak pointer, which makes GCC load it straight into
+ * s1 after the flush). gs_reg_set is called as returning int (decomp-permuter, 2026-11-13).
  * Draws the smoke streaks (the lock markers and shot smoke, smoke_streaks). When game_sub_mode is -1 or 0 it first
  * steps them (fx_quads_update). It sets the render states (7 to 2, 6 to 1, 8 to 0, 12 to 1, 10 to 5, 11 to 6, 9 to
  * 2, 8 to 0) and GS setting 1 to 0, then goes over the 96 slots: an active slot with no delay left adds its quad's
@@ -49,7 +47,7 @@ void fx_quads_draw(void)
                         RwIm3DEnd();
                     }
                 }
-                texture = streak->texture;
+                texture = smoke_streaks[i].texture;
                 count = 0;
                 run = (Im3DVertex *)streak->quad;
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)texture);
