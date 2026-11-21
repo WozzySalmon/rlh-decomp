@@ -1,9 +1,6 @@
-/* npc_engage_armed 0x134be8: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 263 words, original 263;
- * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
- * the VU0 asm leaves $2 off its clobbers (was 225 words off)).
- * The forced match's notes: the two VU0 distance
- * blocks got their own helpers and stack shapes, the kind-data base and reply-value register were made explicit,
- * and the shared idle-store tail was written out at both call sites.
+/* npc_engage_armed 0x134be8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since both VU0
+ * distances are written out where they are used, the follow check's points copied into one aligned float[8] and
+ * the distance taken on a second).
  * An armed character engaging its target. Drops
  * the target (NPC_STATE_IDLE, or NPC_STATE_FOLLOW when it strayed beyond the follow distance of the
  * actor it follows) when the target is out of range. Stuck against a wall for 3 s it goes idle. Without
@@ -14,59 +11,10 @@
 #include "cone.h"
 #include "path.h"
 
-/* The VU0 distance with the two operands copied into local points first. The followed-actor check needs this
- * extra copy level; the melee check below copies its points straight into the aligned array. */
-static __inline__ float follow_distance(RwV3d *from, RwV3d *to)
-{
-    RwV3d p, q;
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    p.x = from->x; p.y = from->y; p.z = from->z;
-    q.x = to->x; q.y = to->y; q.z = to->z;
-    pa = (float *)&va;
-    pa[0] = p.x; pa[1] = p.y; pa[2] = p.z;
-    pa[4] = q.x; pa[5] = q.y; pa[6] = q.z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
-/* The VU0 distance straight from the two copied points, as the melee check does. */
-static __inline__ float melee_distance(RwV3d *p, RwV3d *q)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = p->x; pa[1] = p->y; pa[2] = p->z;
-    pa[4] = q->x; pa[5] = q->y; pa[6] = q->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
+/* The two points of the follow check copied into the first half and second half of `t` (16 bytes apart, the
+ * fourth word of each not written), then the VU0 distance between those copies on `u` (maths.h's VU0_DISTANCE_T8);
+ * the melee check's distance is on `t` itself (verified: the original's slots at sp+32 and sp+64). */
+#define T_POINT(n) ((RwV3d *)(t + 4 * (n)))
 
 void npc_engage_armed(Actor *actor)
 {
@@ -74,7 +22,10 @@ void npc_engage_armed(Actor *actor)
     char *d = ACTOR_DATA(actor);
     Actor *target = npc->target;
     RwV3d first, second;
+    float t[8] __attribute__((aligned(16)));
+    float u[8] __attribute__((aligned(16)));
     float a, b, c, d2;
+    float md;
     float near_range;
     int reply;
     int answer;
@@ -99,7 +50,11 @@ void npc_engage_armed(Actor *actor)
             second.x = p->x; second.y = p->y; second.z = p->z;
         }
         {
-            float dist = follow_distance(&first, &second);
+            float dist;
+
+            T_POINT(0)->x = first.x; T_POINT(0)->y = first.y; T_POINT(0)->z = first.z;
+            T_POINT(1)->x = second.x; T_POINT(1)->y = second.y; T_POINT(1)->z = second.z;
+            VU0_DISTANCE_T8(dist, u, *T_POINT(0), *T_POINT(1));
             get_follow_distance(&a, &b, &c, &d2);
             if (c < dist) {
                 npc->state = NPC_STATE_FOLLOW;
@@ -135,7 +90,8 @@ void npc_engage_armed(Actor *actor)
             RwV3d *p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
             second.x = p->x; second.y = p->y; second.z = p->z;
         }
-        if (melee_distance(&first, &second) < 4.0f) {
+        VU0_DISTANCE_T8(md, t, first, second);
+        if (md < 4.0f) {
             actor_start_clip(actor, 0x8d, 0x12);
             npc->state = NPC_STATE_MELEE;
             return;

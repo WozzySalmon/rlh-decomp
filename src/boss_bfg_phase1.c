@@ -106,8 +106,9 @@ static __inline__ float distance_slots_f0(RwV3d *frame_a, RwV3d *frame_b, RwV3d 
     return r;
 }
 
-/* The VU0 length and normalize, written out where they are used on a pointer to a frame slot: the first store
- * goes to the slot's sp offset and the other two through the pointer, as the original's do (verified). In
+/* The VU0 length, written out where it is used on a pointer to a frame slot (the normalize is maths.h's
+ * VU0_NORMALIZE_AT): the first store goes to the slot's sp offset and the other two through the pointer, as the
+ * original's do (verified). In
  * LENGTH_AT_TIED the root's bits come back in the pointer's own register (the original's cfc2 v0 in state 19). */
 #define VU0_LENGTH_BODY \
         "lqc2 $vf5, 0(%1)\n\t" \
@@ -121,18 +122,6 @@ static __inline__ float distance_slots_f0(RwV3d *frame_a, RwV3d *frame_b, RwV3d 
 #define LENGTH_AT_TIED(OUT, PA) \
     { int bits_; __asm__ __volatile__(VU0_LENGTH_BODY "cfc2 %1, $vi22\n\tmtc1 %1, %0" \
                                       : "=f"(OUT), "=r"(bits_) : "1"(PA) : "memory"); }
-#define NORMALIZE_AT(PA) \
-    __asm__ __volatile__( \
-        "lqc2 $vf5, 0(%0)\n\t" \
-        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
-        "vaddy.x $vf4, $vf4, $vf4\n\t" \
-        "vaddz.x $vf4, $vf4, $vf4\n\t" \
-        "vrsqrt Q, $vf0w, $vf4x\n\t" \
-        "vwaitq\n\t" \
-        "vmulq.xyz $vf5, $vf5, Q\n\t" \
-        "vnop\n\t" \
-        "sqc2 $vf5, 0(%0)" \
-        : : "r"(PA) : "memory")
 
 static __inline__ RwV3d *position_of(Actor *a)
 {
@@ -242,7 +231,7 @@ int boss_bfg_phase1(Creature *creature)
                 float *pa = (float *)V(64);
 
                 pa[0] = V(32)->x; pa[1] = V(32)->y; pa[2] = V(32)->z;
-                NORMALIZE_AT(pa);
+                VU0_NORMALIZE_AT(pa);
                 V(32)->x = pa[0]; V(32)->y = pa[1]; V(32)->z = pa[2];
             }
             if (V(32)->x * V(48)->x + V(32)->y * V(48)->y + V(32)->z * V(48)->z > 0.0f)

@@ -98,6 +98,24 @@ static __inline__ float vu0_sqrt(float x)
 #define VU0_DISTANCE_T8(OUT, T, A, B) VU0_DISTANCE_T8_BODY(OUT, T, A, B, VU0_DISTANCE_T8_ASM)
 #define VU0_DISTANCE_T8_V0(OUT, T, A, B) VU0_DISTANCE_T8_BODY(OUT, T, A, B, VU0_DISTANCE_T8_ASM_V0)
 
+/* The vector in the 16-byte block at PA made a unit vector in place on VU0 (vmul.xyz, vaddy.x, vaddz.x, vrsqrt
+ * against vf0w, vmulq.xyz), written out where the game's code needs it: the caller fills the block through PA, a
+ * float pointer to a frame slot, and reads it back through PA. Then the first store goes to the slot's stack offset
+ * and the others through PA's register, as the original's do (verified, 2026-11-21: boss_bfg_phase1 and
+ * boss58_phase_hide). */
+#define VU0_NORMALIZE_AT(PA) \
+    __asm__ __volatile__( \
+        "lqc2 $vf5, 0(%0)\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vrsqrt Q, $vf0w, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "vmulq.xyz $vf5, $vf5, Q\n\t" \
+        "vnop\n\t" \
+        "sqc2 $vf5, 0(%0)" \
+        : : "r"(PA) : "memory")
+
 /* The distance from a to b taken on VU0, as trigger_test 0x19e2c0 does
  * (verified): both in 16-byte blocks, vsub / vmul over xyz, the sum by
  * vaddy.x then vaddz.x, the root by vsqrt. */

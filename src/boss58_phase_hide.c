@@ -1,10 +1,9 @@
-/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 258 words differ, ours 500 words, original 501;
- * the float temporaries of the direction, turn and distance blocks sit in other registers and some local vector
- * values are kept in registers where the original reloads them from the stack; 2026-11-20: was a forced match, its
- * twelve register pins, four empty asms and eight volatile casts dropped by the owner's rule of 2026-11-19).
- * The forced match's notes:
- * the case-3 rows go through file-local inline copy helpers, and the tied memory output on dir.x with a $17
- * clobber places the unit base and the dir reload in the original slots.
+/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 255 words differ, ours 500 words, original 501;
+ * 38 when aligned. Left: the forward-axis copy's stores come after the direction loads where the original keeps them
+ * in order, and case 3 drops the scaled vector's x store that the original keeps before the copy overwrites it, one
+ * word short; 2026-11-20: was a forced match, its twelve register pins, four empty asms and eight volatile casts
+ * dropped by the owner's rule of 2026-11-19; 2026-11-21: the two normalizes and the distance written out where they
+ * are used, on a float pointer to the vector's slot (the distance by maths.h's VU0_DISTANCE_T8), 67 -> 38 aligned).
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
  * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
@@ -21,31 +20,11 @@
  * value over 1e-6 and the player within 2.5, it hits the player (messages 10 twice: {3, 12, 0}, then damage 80 x
  * the gun damage scale + 0.5) and keeps the first timer at 4 or more; returns 1.
 
-The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through file-local inlined helpers. The remaining register pins and tied asms place the loads and stores in the original's slots. Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
+The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through file-local inlined helpers. Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
 #include "creature_update.h"
 #include "rand.h"
 #include "player.h"
-
-/* The distance from *a to *b on VU0; the transfer register is tied to the first pointer,
- * as in actor_follow_step, so the first row's base can stay in v0. */
-static __inline__ float hide_vu0_distance(RwV3d *a, RwV3d *b)
-{
-    float r;
-    int t;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%3)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(t) : "1"(a), "r"(b) : "memory");
-    return r;
-}
+#include "maths.h"
 
 /* One matrix row copied member by member, as the original's three row blocks. */
 static __inline__ void hide_copy_row_first(RwV3d *dst, RwV3d *src)
@@ -79,9 +58,6 @@ int boss58_phase_hide(Creature *creature)
     RwMatrix m;
     int reply;
     int reply2;
-    RwV3d *u;
-    RwV3d *tp;
-    RwV3d *rbase, *ubase;
     RwV3d *p;
     char *data = ACTOR_DATA(creature);   /* the creature's data block, as the original works from it */
     float value;
@@ -125,18 +101,15 @@ int boss58_phase_hide(Creature *creature)
         p = &((Actor *)creature)->forward;
         fx = p->x;
     }
+    forward.y = p->y;
     forward.x = fx;
+    forward.z = p->z;
     {
-        float q0, q1;
-        q0 = p->y; forward.y = q0;
-        q1 = p->z; forward.z = q1;
-        u = &unit;                      /* the pointer form here: the original's unit copy reads back through it */
-        q0 = dir.x; u->x = q0;
-        q1 = dir.y; u->y = q1;
-        q0 = dir.z; u->z = q0;
+        float *pa = (float *)&unit;
+        pa[0] = dir.x; pa[1] = dir.y; pa[2] = dir.z;
+        VU0_NORMALIZE_AT(pa);
+        dir.x = pa[0]; dir.y = pa[1]; dir.z = pa[2];
     }
-    boss_vu0_normalize_in_place(u);
-    dir.x = u->x; dir.y = u->y; dir.z = u->z;
     actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply, 0);
     value = 0.0f;
     switch (*(int *)(data + 0xf0)) {
@@ -181,26 +154,13 @@ int boss58_phase_hide(Creature *creature)
         break;
     case 3:
         value = boss58_phase_value();
+        turn.x = forward.x * 15.0f; turn.y = forward.y * 15.0f; turn.z = forward.z * 15.0f;
+        unit.x = turn.x + dir.x; unit.y = turn.y + dir.y; unit.z = turn.z + dir.z;
         {
-            float f15;
-            float tx, ty, tz;
-            float dx, dy, dz;
-            tp = &turn;
-            f15 = 15.0f;
-            tx = forward.x * f15; ty = forward.y * f15; tz = forward.z * f15;
-            dx = dir.x; dy = dir.y; dz = dir.z;
-            *(float *)&turn.x = tx; *(float *)&turn.y = ty; *(float *)&turn.z = tz;
-            dx = tx + dx; dy = ty + dy; dz = tz + dz;
-            unit.y = dy; unit.x = dx; unit.z = dz;
-            turn.x = unit.x;
-            tp->y = dy; tp->z = *(float *)&unit.z;
-        }
-        boss_vu0_normalize_in_place(&turn);
-        {
-            float q0, q1;
-            q0 = turn.x; unit.x = q0;
-            q1 = tp->y; unit.y = q1;
-            q0 = tp->z; unit.z = q0;
+            float *pa = (float *)&turn;
+            pa[0] = unit.x; pa[1] = unit.y; pa[2] = unit.z;
+            VU0_NORMALIZE_AT(pa);
+            unit.x = pa[0]; unit.y = pa[1]; unit.z = pa[2];
         }
         matrix_from_direction(&m, &unit);
         {
@@ -212,13 +172,8 @@ int boss58_phase_hide(Creature *creature)
         hide_copy_row(&((Actor *)creature)->up, &m.up);
         hide_copy_row(&((Actor *)creature)->forward, &m.at);
         {
-            float spd, f08;
-            float ux, uy, uz;
-            f08 = 0.8f;
-            spd = armor3->field_08 * f08;
-            spd = spd * value;
-            ux = unit.x; uy = unit.y; uz = unit.z;
-            turn.x = spd * ux; turn.y = spd * uy; turn.z = spd * uz;
+            float spd = armor3->field_08 * 0.8f * value;
+            turn.x = spd * unit.x; turn.y = spd * unit.y; turn.z = spd * unit.z;
         }
         c_pos.x = c_pos.x + turn.x; c_pos.y = c_pos.y + turn.y; c_pos.z = c_pos.z + turn.z;
         {
@@ -243,25 +198,10 @@ int boss58_phase_hide(Creature *creature)
     }
     if (value > 1e-6) {
         {
-            float cx, cz, px;
-            float cy, py, pz;
-            float r0, r1;
-            rbase = &m.right;
-            ubase = &m.up;
-            cx = c_pos.x; cz = c_pos.z; px = player_pos.x;
-            cy = c_pos.y; py = player_pos.y; pz = player_pos.z;
-            unit.z = cz;
-            turn.x = px; turn.y = py; turn.z = pz;
-            unit.x = cx; unit.y = cy;
-            rbase->x = cx; rbase->y = cy;
-            rbase->z = *(float *)&unit.z;
-            r0 = *(float *)&turn.x; ((RwMatrix *)rbase)->up.x = r0;
-            r1 = *(float *)&turn.y; ((RwMatrix *)rbase)->up.y = r1;
-            r0 = *(float *)&turn.z; ((RwMatrix *)rbase)->up.z = r0;
-        }
-        {
             float dist;
-            dist = hide_vu0_distance(rbase, ubase);
+            unit.x = c_pos.x; unit.y = c_pos.y; unit.z = c_pos.z;
+            turn.x = player_pos.x; turn.y = player_pos.y; turn.z = player_pos.z;
+            VU0_DISTANCE_T8(dist, (float *)&m, unit, turn);
             if (dist < 2.5f) {
             actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
             if (reply2 == 0) {
