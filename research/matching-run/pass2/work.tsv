@@ -518,3 +518,5 @@ pass2	batch	name	file	words_differ	bytes
 205	-	shadow_draw_im2d_quad	src/shadow_draw_im2d_quad.c	54	224
 206	-	biogrowth_update	src/biogrowth_update.c	59	320
 206	-	spline_tangent	src/spline_tangent.c	59	344
+207	-	creature_go_to_ambush	src/creature_go_to_ambush.c	60	732
+207	-	fx_assign_nearest_lights_to_bounds	src/fx_assign_nearest_lights_to_bounds.c	60	776
