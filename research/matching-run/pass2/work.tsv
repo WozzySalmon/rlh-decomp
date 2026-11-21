@@ -613,3 +613,6 @@ pass2	batch	name	file	words_differ	bytes
 252	-	player_hit_clip	src/player_hit_clip.c	3	496
 252	-	spawn_mode2	src/spawn_mode2.c	3	520
 252	-	collision_add_wall_segment	src/collision_add_wall_segment.c	4	156
+253	-	iris_door_deform	src/iris_door_deform.c	4	996
+253	-	particle_step	src/particle_step.c	4	588
+253	-	player_scope_camera_end	src/player_scope_camera_end.c	4	472
