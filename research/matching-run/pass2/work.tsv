@@ -450,3 +450,13 @@ pass2	batch	name	file	words_differ	bytes
 171	-	screen58_input	src/screen58_input.c	50	552
 172	-	bfg_glow	src/bfg_glow.c	51	1500
 172	-	screen04_input	src/screen04_input.c	51	480
+173	-	screen07_draw	src/screen07_draw.c	55	780
+173	-	trigger_init	src/trigger_init.c	55	596
+174	-	door_init	src/door_init.c	59	492
+174	-	anim_compressed_key_mul_recip	src/anim_compressed_key_mul_recip.c	60	984
+175	-	collision_prop_bounds	src/collision_prop_bounds.c	67	284
+175	-	paths_load	src/paths_load.c	68	312
+176	-	boss_bfg_attach_part	src/boss_bfg_attach_part.c	71	812
+176	-	ammo_steer_to_target	src/ammo_steer_to_target.c	73	548
+177	-	boss_move_toward_target	src/boss_move_toward_target.c	75	1408
+177	-	weapon_aim_trace	src/weapon_aim_trace.c	76	568
