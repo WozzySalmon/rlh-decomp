@@ -1,4 +1,4 @@
-/* screen58_input 0x175538: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 137 words, original 138; the
+/* screen58_input 0x175538: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 137 words, original 138; the
  * init block's vtable lands in v0 where the original has v1, the fourth card test is bne rather than bnel, and the
  * final card reload uses a0 rather than s1).
  * Loads the selected save
