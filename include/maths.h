@@ -51,6 +51,53 @@ static __inline__ float vu0_sqrt(float x)
     return r;
 }
 
+/* The distance between the points A and B taken on VU0, written out where the game's code needs it: both points
+ * are copied into T, an aligned float[8] that the caller declares among its other locals (A at T[0..2], B at
+ * T[4..6], the fourth word of each half not written), through one pointer to T. Then vsub / vmul over xyz, the sum
+ * by vaddy.x then vaddz.x, and the root by vsqrt, its bits through v0 into OUT (verified, 2026-11-21:
+ * boss_bfg_phase1_attack, boss57_charge and creature_choose_attack match with it, and eight files that matched
+ * with an inline helper still match). The asm writes v0 without naming it a clobber, which leaves v0 free for the
+ * first pointer as in the original; it is safe only where nothing reads v0 across the asm, which a match proves.
+ * VU0_DISTANCE_T8_V0 is the same with v0 named as clobbered, for the callers whose pointer the original keeps
+ * elsewhere (verified: creature_target_valid). */
+#define VU0_DISTANCE_T8_ASM(OUT, PA, PB) \
+    __asm__ __volatile__( \
+        "lqc2 $vf4, 0(%1)\n\t" \
+        "lqc2 $vf5, 0(%2)\n\t" \
+        "vsub.xyz $vf5, $vf5, $vf4\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vsqrt Q, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "cfc2 $2, $vi22\n\t" \
+        "mtc1 $2, %0" \
+        : "=f"(OUT) : "r"(PA), "r"(PB) : "memory")
+#define VU0_DISTANCE_T8_ASM_V0(OUT, PA, PB) \
+    __asm__ __volatile__( \
+        "lqc2 $vf4, 0(%1)\n\t" \
+        "lqc2 $vf5, 0(%2)\n\t" \
+        "vsub.xyz $vf5, $vf5, $vf4\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vsqrt Q, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "cfc2 $2, $vi22\n\t" \
+        "mtc1 $2, %0" \
+        : "=f"(OUT) : "r"(PA), "r"(PB) : "$2", "memory")
+#define VU0_DISTANCE_T8_BODY(OUT, T, A, B, ASM) \
+    { \
+        float *pa_ = (T); \
+        float *pb_ = (T) + 4; \
+ \
+        pa_[0] = (A).x; pa_[1] = (A).y; pa_[2] = (A).z; \
+        pa_[4] = (B).x; pa_[5] = (B).y; pa_[6] = (B).z; \
+        ASM(OUT, pa_, pb_); \
+    }
+#define VU0_DISTANCE_T8(OUT, T, A, B) VU0_DISTANCE_T8_BODY(OUT, T, A, B, VU0_DISTANCE_T8_ASM)
+#define VU0_DISTANCE_T8_V0(OUT, T, A, B) VU0_DISTANCE_T8_BODY(OUT, T, A, B, VU0_DISTANCE_T8_ASM_V0)
+
 /* The distance from a to b taken on VU0, as trigger_test 0x19e2c0 does
  * (verified): both in 16-byte blocks, vsub / vmul over xyz, the sum by
  * vaddy.x then vaddz.x, the root by vsqrt. */
