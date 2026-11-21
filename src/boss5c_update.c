@@ -1,11 +1,10 @@
-/* boss5c_update 0x10fa50: UNCHECKED (match_check.py: NO MATCH, 142 words differ, ours 323 words, original 327; the
- * block is filled through other registers where the original uses v0, and the new idle state is not kept in a0
- * across its two stores; 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: the phases work from the creature's data block (word 60 is boss_phase),
- * the four globals it reaches gp-relative are OWN, the two positions' pointers are separate locals (the second one
- * gives the original's jump over its else block), the cases break to one shared return 1, case 7 stores flags2
- * before flags, the VU0 distance is the file's own inline over one aligned float[8] filled through a pinned
- * pointer from the operands' element-wise copies, and a nudge pins the new state CREATURE_STATE_IDLE in a0.
+/* boss5c_update 0x10fa50: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0 blocks
+ * are two u_long128 locals filled through one float pointer and case 5 reuses the state local for the new idle
+ * state).
+ * The phases work from the creature's data block (word 60 is boss_phase), the four
+ * globals it reaches gp-relative are OWN, the two positions' pointers are separate locals (the second one gives
+ * the original's jump over its else block), the cases break to one shared return 1, case 7 stores flags2 before
+ * flags, and the VU0 distance is this file's inline over two u_long128 blocks filled through one float pointer.
  * per-update behaviour of boss 0x5c, run by
  * creature_update with the boss stage. A creature with flag 2 (hidden)
  * restarts the machine. Returns 0 while the state has CREATURE_STATE_DEAD_MASK (dying,
@@ -36,18 +35,20 @@ OWN(0x41114c, float boss5c_glow_timer);      /* boss.h names it */
 OWN(0x411150, float boss5c_pause_timer);     /* boss.h names it */
 OWN(0x411154, int boss5c_last_state);        /* boss.h names it */
 
-/* The VU0 distance as this file inlines it (verified: the words are the original's): one 16-byte-aligned float[8]
- * (the second operand at v[4..6]), filled through a pinned pointer so the operands' element-wise copies in the
- * frame are read back out of their slots, the first store frame-relative and the rest based off the vector's
- * address (4(v0), 16(v0), 20(v0), 24(v0)); the root's bits come back through v0. */
+/* The VU0 distance as this file inlines it (verified: the words are the original's): two u_long128 blocks
+ * reached through one float pointer for the stores and a second pointer for the VU0 load, so the operands'
+ * element-wise copies in the frame are read back out of their slots, the first store frame-relative and the rest
+ * based off the vector's address (4(v0), 16(v0), 20(v0), 24(v0)); the root's bits come back through v0. */
 static __inline__ float boss5c_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
+    u_long128 va, vb;
     float *pa;
+    float *pb;
     float r;
 
-    pa = v;
-    v[0] = a->x;
+    pa = (float *)&va;
+    pb = (float *)&vb;
+    pa[0] = a->x;
     pa[1] = a->y; pa[2] = a->z;
     pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
     __asm__ __volatile__(
@@ -61,7 +62,7 @@ static __inline__ float boss5c_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
     return r;
 }
 
@@ -72,7 +73,6 @@ int boss5c_update(Creature *creature, int stage)
     RwV3d boss_pos, player_pos, *p, *q;
     RwV3d arg_a, arg_b;         /* the distance's two operands, copied as its by-value parameters were */
     int state;
-    int idle_state;
 
     if (creature->flags & 2) {
         boss5c_hits = 0;
@@ -139,10 +139,10 @@ int boss5c_update(Creature *creature, int stage)
         }
         actor_start_idle(self);
         block[60] = 6;
-        idle_state = CREATURE_STATE_IDLE;
-        creature->state = idle_state;
+        state = CREATURE_STATE_IDLE;
+        creature->state = state;
         creature->anim->root_scale = 1.0f;
-        boss5c_last_state = idle_state;
+        boss5c_last_state = state;
         boss5c_hits = 0;
         break;
     case 6:
