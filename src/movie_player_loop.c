@@ -1,8 +1,6 @@
-/* movie_player_loop 0x158d50: UNCHECKED (match_check.py: NO MATCH, 108 words differ, ours 157 words, original 155;
- * without them the registers and the order of the loads and stores differ from +0x4 on (not looked into further: a
- * large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin and empty asm
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: an identity asm on the byte counter blocks
- * GCSE's PRE hoist of the loop test, and a pin to s2 gives the original's register set.
+/* movie_player_loop 0x158d50: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the byte
+ * counter is subtracted through int * to its local, which hides the value from gcse's PRE and keeps the loop
+ * test in the original's block and registers, without an asm or a pin).
  * The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass and, when a button in the
  * allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks the decoder to stop; fills
  * the file ring from the file in 64 KB reads; yields to the other threads (thread_yield) every pass, read or not
@@ -61,7 +59,8 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
         stored = ring_buffer_read_span(ring, &read_span);
         if (stored > 0) {
             n = sceMpegDemuxPss(mpeg, read_span, stored, ring->data, ring->size);
-            to_demux -= n;
+            { int *td = &to_demux; *td -= n; } /* through its address: gcse otherwise hoists to_demux < 5 out of
+                                                * the test block into s3, which costs the original's registers */
             ring_buffer_consume(ring, n);
         }
         movie_audio_pump_tick();
