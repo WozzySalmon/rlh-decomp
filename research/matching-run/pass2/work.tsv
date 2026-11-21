@@ -631,3 +631,6 @@ pass2	batch	name	file	words_differ	bytes
 258	-	actors_delete_level	src/actors_delete_level.c	9	180
 258	-	stream_channel_alloc	src/stream_channel_alloc.c	9	240
 258	-	letterbox_draw	src/letterbox_draw.c	9	452
+259	-	bolt_spawn	src/bolt_spawn.c	10	240
+259	-	automap_paint	src/automap_paint.c	11	284
+259	-	body_head_world_test	src/body_head_world_test.c	11	312
