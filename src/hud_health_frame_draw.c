@@ -1,9 +1,7 @@
-/* hud_health_frame_draw 0x1735e0: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 173 words, original
- * 173; the colour words take other registers and the call's argument set-up moves among the four stores (as
- * hud_armor_draw); 2026-11-20: was a forced match, its three register pins and two empty asms dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the four flash globals are this file's own (OWN), three
- * of the colour words are pinned to v1/a0/a1, the arrays come after the memset in a block (slots 16..79 with the
- * matrix at 80), and the clump is read through model_records (base 0x3650c0).
+/* hud_health_frame_draw 0x1735e0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the four
+ * colour words are stored straight from the source arrays, without r/g/b/a locals). The four flash globals are
+ * this file's own (OWN), the arrays follow the memset in a block (slots 16..79 with the matrix at 80), and the
+ * clump is read through model_records (base 0x3650c0).
  * Steps the health panel's flash colours
  * (green after a heal, blue after armour, then the rest colour) and draws
  * the health frame, health icon and armour icon models at height `y`
@@ -31,10 +29,6 @@ void hud_health_frame_draw(float y)
         int rest[4] = { 163, 140, 49, 255 };
         /* The original initialises this array and never reads it (verified from the words); it keeps the frame. */
         int ones[4] = { 1, 1, 1, 1 };
-        int b;
-        int g;
-        int r;
-        int a;
         RwMatrix m;
 
         if (player_last_heal) {
@@ -45,20 +39,16 @@ void hud_health_frame_draw(float y)
                 hud_flash_left = (half > 0) ? half : 1;
             }
             if (hud_flash_phase >= 0) {
-                r = heal[0];
-                g = heal[1];
-                b = heal[2];
-                a = heal[3];
+                colour[0] = heal[0];
+                colour[1] = heal[1];
+                colour[2] = heal[2];
+                colour[3] = heal[3];
             } else {
-                r = rest[0];
-                g = rest[1];
-                b = rest[2];
-                a = rest[3];
+                colour[0] = rest[0];
+                colour[1] = rest[1];
+                colour[2] = rest[2];
+                colour[3] = rest[3];
             }
-            colour[0] = r;
-            colour[1] = g;
-            colour[2] = b;
-            colour[3] = a;
             hud_fade_colour(338, colour, hud_flash_left);
             hud_fade_colour(341, colour, hud_flash_left);
             hud_flash_left = hud_flash_left - 1;
@@ -73,20 +63,16 @@ void hud_health_frame_draw(float y)
                 hud_flash_phase = hud_flash_phase - 1;
             }
             if (hud_flash_phase >= 0) {
-                r = armour[0];
-                g = armour[1];
-                b = armour[2];
-                a = armour[3];
+                colour[0] = armour[0];
+                colour[1] = armour[1];
+                colour[2] = armour[2];
+                colour[3] = armour[3];
             } else {
-                r = rest[0];
-                g = rest[1];
-                b = rest[2];
-                a = rest[3];
+                colour[0] = rest[0];
+                colour[1] = rest[1];
+                colour[2] = rest[2];
+                colour[3] = rest[3];
             }
-            colour[0] = r;
-            colour[1] = g;
-            colour[2] = b;
-            colour[3] = a;
             hud_fade_colour(338, colour, hud_flash_left);
             hud_fade_colour(340, colour, hud_flash_left);
             hud_flash_left = hud_flash_left - 1;
