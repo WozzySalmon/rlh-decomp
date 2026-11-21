@@ -1,8 +1,8 @@
-/* water_ripple_mesh 0x1e2778: UNCHECKED (match_check.py: NO MATCH, 61 words differ, ours 190 words, original 190;
- * the loop's grid pointer leaves s2 and the grid copy goes, so s0 and s1 swap and the count load takes another
- * register through the function; 2026-11-20: was a forced match, its register pin and two empty asms dropped by
- * the owner's rule of 2026-11-19). The forced match's notes: match_check.py: MATCH, 190 words, 7 addresses right,
- * 2026-11-14, with empty-asm nudges: the loop's grid pointer copied into $18, the count read in $2.
+/* water_ripple_mesh 0x1e2778: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 190 words, original 190;
+ * the loop's grid pointer and index still take s1 and s2 in the opposite order from the original, the count load
+ * takes v1, and the loop's grid pointer copy is still missing).
+ * The forced match's notes: match_check.py: MATCH, 190 words, 7 addresses right, 2026-11-14, with empty-asm nudges:
+ * the loop's grid pointer copied into $18, the count read in $2.
  * Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the
  * grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
 #include "water.h"
@@ -65,10 +65,10 @@ void water_ripple_mesh(int grid_index, void *model)
     uvs = geometry->uvs;
     if (uvs == 0)
         return;
+    g = grid;
     RpGeometryLock(geometry, 0x16);
     if (grid->vertex_count > 0) {
         i = 0;
-        g = grid;
         uv = uvs;
         do {
             WaterLayer *layer = g->layers;
