@@ -1,8 +1,6 @@
-/* actor_in_view_cone 0x1966b8: UNCHECKED (match_check.py: NO MATCH, 109 words differ, ours 127 words, original
- * 130; the facing read keeps x in $f2 where the original has $f1 (the pattern of actor_aim_at_target), the forward
- * vector's second copy is forwarded where the original reads the words again, and the target's attachment read
- * moves up among the copies; 2026-11-20: was a forced match, its register pin, volatile local and a volatile cast
- * dropped by the owner's rule of 2026-11-19).
+/* actor_in_view_cone 0x1966b8: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 130 words, original 130;
+ * the facing x keeps f2 where the original has f1, one extra address is built for the saved-vector pointer, and
+ * its first word is forwarded instead of reloaded).
  * The forced match's notes: it is its sibling actor_point_in_facing_cone's shape (the
  * forward vector set in both arms of the attach test and volatile, the dead y store kept by zeroing y after z, the
  * clamp as a ternary into cosv, the x read pinned to f1) with the target attach read made volatile so the
@@ -38,9 +36,12 @@ int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
     forward.x = fx;
     forward.y = f->y;
     forward.z = f->z;
-    fwd.x = forward.x;
-    fwd.y = forward.y;
-    fwd.z = forward.z;
+    /* reusing the source pointer for the saved vector makes GCC keep the three words in memory and reload
+     * them for fwd, as the original does, without a volatile local */
+    f = &forward;
+    fwd.x = f->x;
+    fwd.y = f->y;
+    fwd.z = f->z;
     att = target->attach;
     if (att)
         tp = actor_target_position(att);
