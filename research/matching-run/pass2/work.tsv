@@ -592,3 +592,5 @@ pass2	batch	name	file	words_differ	bytes
 242	-	shadow_project_onto_world	src/shadow_project_onto_world.c	237	1072
 243	-	npc_choose_step_aside	src/npc_choose_step_aside.c	241	1228
 243	-	npc_state_shoot	src/npc_state_shoot.c	242	1148
+244	-	actor_body_shape	src/actor_body_shape.c	244	980
+244	-	actor_segment_test	src/actor_segment_test.c	255	1168
