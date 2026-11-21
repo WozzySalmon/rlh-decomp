@@ -582,3 +582,5 @@ pass2	batch	name	file	words_differ	bytes
 237	-	anim_compressed_key_add	src/anim_compressed_key_add.c	175	1328
 238	-	npc_remote_input	src/npc_remote_input.c	178	868
 238	-	path_nearest_of	src/path_nearest_of.c	181	1072
+239	-	ammo_release	src/ammo_release.c	183	972
+239	-	boss5e_update	src/boss5e_update.c	184	1524
