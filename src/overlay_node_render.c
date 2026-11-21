@@ -81,7 +81,7 @@ int overlay_node_render(ModelInstance *instance)
     float *data;
     float *bone;
     int i;
-    unsigned int mode;
+    unsigned long mode;
     BoltQuad *src;
     unsigned char flags;
     char *shared;

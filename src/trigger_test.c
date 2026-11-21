@@ -1,7 +1,8 @@
-/* trigger_test 0x19e2c0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 179 words, original 179;
- * the region call's point is copied into a0 after the height's move to f12, in the jal's delay slot, and the
- * last two tests branch on flags_ok/by_flags instead of by_flags/flags_ok (2026-11-21: reading flags_ok first
- * in the flags test put the two long-lived flags in the original's s7 and s8, 12 -> 4)).
+/* trigger_test 0x19e2c0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 179 words, original 179;
+ * the last two tests branch on flags_ok/by_flags instead of by_flags/flags_ok (2026-11-21: reading flags_ok first
+ * in the flags test put the two long-lived flags in the original's s7 and s8, 12 -> 4; by_flags first, in any of
+ * five forms of the combined test, gives the branches but swaps s7 and s8, 10; region_contains_point's point
+ * before its height, 4 -> 2)).
  * 2026-11-20: was a forced match, its three register pins dropped by the owner's rule of 2026-11-19.
  * 2026-11-21: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the
  * locals (the same 12 words), so every write is in bounds; before, it wrote the second point past the end of a
@@ -63,7 +64,7 @@ int trigger_test(Trigger *trigger, Actor *actor, RwV3d *at)
         if (by_region) {
             RwV3d *p;
             p = at;
-            in_region = region_contains_point(height, p, trigger->region) != 0;
+            in_region = region_contains_point(p, height, trigger->region) != 0;
         }
         in_sphere = 0;
         if (by_sphere && distance <= trigger->radius)

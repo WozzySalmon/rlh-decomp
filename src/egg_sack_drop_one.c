@@ -50,6 +50,6 @@ void egg_sack_drop_one(Actor *actor, RwV3d *spot)
     position.x = spot->x;
     position.z = spot->z;
     position.y = egg_player_y + 0.05f;
-    shot_smoke_streak(actor->bounding_radius, life, direction.z, direction.z, direction.z, direction.z, direction.z,
-                      &position, dir, colour, 0);
+    shot_smoke_streak(&position, dir, colour, actor->bounding_radius, life, direction.z, direction.z, direction.z, direction.z,
+                      direction.z, 0);
 }

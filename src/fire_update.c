@@ -239,7 +239,7 @@ void fire_update(Actor *actor)
             target.y = p->y;
             target.z = p->z;
             if (F(REGION)) {
-                hit = region_contains_point(other->height + other->height, &target, F(REGION));
+                hit = region_contains_point(&target, other->height + other->height, F(REGION));
             } else {
                 float h = other->height;
 

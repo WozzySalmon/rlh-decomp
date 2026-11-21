@@ -1,5 +1,6 @@
-/* soft_voice_alloc 0x15c798: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 41 words, original 41; the
- * voice count's load is still before the store of v->prev, where the original has it after).
+/* soft_voice_alloc 0x15c798: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the null prev
+ * link is stored through an int view, which keeps it ahead of the voice count's load: stored as a pointer, the load
+ * came first, 3 words off).
  * The counts and free
  * list are this file's own gp-relative data (OWN), and the sound_system copies are in address order.
  * Takes a soft voice off the free list, initialises it, links it at the head of the in-use list and updates the counts; returns it or 0.
@@ -30,7 +31,9 @@ SoundVoice *soft_voice_alloc(void)
             sound_voice_list->prev = v;
         }
         sound_voice_list = v;
-        v->prev = 0;
+        /* nudge: an int view of the link keeps this store ahead of the count's load below, as the original orders
+         * them (stored as a pointer, GCC's alias rules let it load the count first; same value, same memory). */
+        *(int *)&v->prev = 0;
         soft_voice_active_count++;
     }
     sound_system.soft_voices_active = soft_voice_active_count;

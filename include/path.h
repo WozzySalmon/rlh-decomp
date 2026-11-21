@@ -111,7 +111,7 @@ typedef struct Region {
 } Region;
 extern Region *region_table AT(0x410990);
 int region_point_in_polygon(float *points, int count, float x, float z);   /* 0x1b9588 */
-int region_contains_point(float height, RwV3d *point, int index);   /* 0x193348: the body at `point` (feet) of `height` is inside region `index` (verified: its definition; `height` is written first because the callers evaluate it first: it is passed in f12 either way, and the argument order changes the built code) */
+int region_contains_point(RwV3d *point, float height, int index);   /* 0x193348: the body at `point` (feet) of `height` is inside region `index` (verified: its definition; the point comes before the height (verified 2026-11-21: with the height first, sound_actor_active and trigger_test set the height before the point where the original sets it in the call's delay slot, 2 words off each; the float goes in f12 either way)) */
 
 /* Camera splines: 512 of Spline (0x410a14); points of 0x20 bytes. */
 typedef struct SplinePoint {

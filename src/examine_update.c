@@ -66,7 +66,7 @@ static __inline__ void examine_flash(Actor *actor, ExamineData *d, Actor *who)
 
     p = who->attach ? actor_target_position(who->attach) : &who->pos;
     position.x = p->x; position.y = p->y; position.z = p->z;
-    if (!region_contains_point(who->height + who->field_124, &position, d->region))
+    if (!region_contains_point(&position, who->height + who->field_124, d->region))
         return;
     q = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     position.x = q->x; position.y = q->y; position.z = q->z;

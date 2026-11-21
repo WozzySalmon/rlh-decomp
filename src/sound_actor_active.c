@@ -1,7 +1,6 @@
-/* sound_actor_active 0x12af58: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 301 words, original 301;
- * the region call sets its height argument before the point where the original sets the point first and the height
- * in the call's delay slot, and one branch is a branch-likely; 2026-11-21: both VU0 distances written out where
- * they are used, 218 -> 3).
+/* sound_actor_active 0x12af58: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 301 words, original 301;
+ * one branch is a branch-likely where the original's is not; 2026-11-21: both VU0 distances written out where
+ * they are used, 218 -> 3; region_contains_point's point before its height, 3 -> 1).
  * Plain C keeps the controlled actor in a2 across the actor_target_position call: one local is re-read from
  * controlled_actor after the call, as the original's fresh load does.
  * Whether a sound actor should be playing now:
@@ -75,7 +74,7 @@ int sound_actor_active(Actor *actor)
             if (1.7f < h2)
                 h2 = h;
             if (has_region) {
-                in_region = region_contains_point(h2, actor_point(ca), s->region) != 0;
+                in_region = region_contains_point(actor_point(ca), h2, s->region) != 0;
             } else {
                 in_region = 0;
             }
@@ -101,7 +100,7 @@ int sound_actor_active(Actor *actor)
                 h3 = cy + k;
                 in_region = 0;
                 if (has_region) {
-                    in_region = region_contains_point(h3, &a, s->region) != 0;
+                    in_region = region_contains_point(&a, h3, s->region) != 0;
                 }
             }
             in_range = (has_range && dist2 <= s->play_arg_b) ? 1 : 0;

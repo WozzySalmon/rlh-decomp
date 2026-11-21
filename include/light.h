@@ -110,7 +110,7 @@ typedef struct RwObject {
 } RwObject;
 
 void *RwFrameCreate(void);                                   /* 0x243700 */
-void RwFrameDestroy(void *frame);                            /* 0x243758 */
+int RwFrameDestroy(void *frame);                             /* 0x243758: returns RenderWare's success flag (verified: declared void, world_lights_destroy is 2 words off) */
 void *RwFrameTranslate(void *frame, RwV3d *translation, int combine);   /* 0x243160 */
 void frame_set_matrix(RwMatrix *source, void *frame_matrix); /* 0x1cfc18: copies a matrix into a frame's (inferred) */
 void *RpLightCreate(int type);                               /* 0x21f238 */

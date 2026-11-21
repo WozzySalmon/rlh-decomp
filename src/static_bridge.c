@@ -1,4 +1,4 @@
-/* static_bridge 0x182fe8: UNCHECKED (match_check.py: NO MATCH, 191 words differ, ours 392 words, original 396;
+/* static_bridge 0x182fe8: UNCHECKED (match_check.py: NO MATCH, 178 words differ, ours 394 words, original 396;
  * without the register pins and the ordering asms the packet building's registers and order differ from +0x4 on
  * (not looked into further: a large difference, left for the matching pass); its sibling static_node_instance: 16
  * words differ (ours 26 words, original 26: the -17 and the packet tag are built around the saves in another
@@ -30,7 +30,10 @@
  * the same words). The floats are computed and staged in a local quad here, so the packet gets the same words and
  * the words after those two points shift.
  *
- * Replays: SAME over the six playthrough cases that reach it, 386 of its 423 instructions run. */
+ * Replays: SAME over the six playthrough cases that reach it, 386 of its 423 instructions run.
+ * 2026-11-21: RenderWare-style packet pushes (each branch pushes both its draw tables; a 64-bit mode where
+ * the original keeps one).
+ */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -109,9 +112,6 @@ int static_bridge(void *arg)
     int size;
     int i;
     unsigned int mode;
-    BoltQuad *tables;
-    u128 *arm_cursor;
-    u128 *next;
 
     instance = arg;
     { unsigned int pkt = 0x88000501;
@@ -221,26 +221,11 @@ int static_bridge(void *arg)
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
-        BoltQuad *first;
-        first = &bolt_draw_table_2;
-        arm_cursor = (u128 *)dma_cursor;
-        next = arm_cursor + 1;
-        *arm_cursor = *(u128 *)first;
-        dma_cursor = (unsigned long long *)next;
-        do { tables = &bolt_draw_table_3; } while (0);
+        PUSH_QUAD(&bolt_draw_table_2);
+        PUSH_QUAD(&bolt_draw_table_3);
     } else {
-        BoltQuad *first;
-        first = &bolt_draw_table_0;
-        arm_cursor = (u128 *)dma_cursor;
-        next = arm_cursor + 1;
-        *arm_cursor = *(u128 *)first;
-        dma_cursor = (unsigned long long *)next;
-        do { tables = &bolt_draw_table_1; } while (0);
-    }
-    {
-        *next = *(u128 *)tables;
-        next++;
-        dma_cursor = (unsigned long long *)next;
+        PUSH_QUAD(&bolt_draw_table_0);
+        PUSH_QUAD(&bolt_draw_table_1);
     }
     draw_word_a = 0;
     if (draw_mode == 3)

@@ -50,7 +50,7 @@ void footprint_puddle_update(Actor *puddle)
                 if (d->region > 0) {
                     RwV3d *at = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
 
-                    in_region = region_contains_point(creature->height, at, d->region) ? one : 0;
+                    in_region = region_contains_point(at, creature->height, d->region) ? one : 0;
                 }
                 in_range = actor_distance(p, creature) <= d->range;
                 if (in_region || in_range) {

@@ -1,6 +1,7 @@
-/* explosion_spawn 0x1d6870: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 271 words, original 271;
- * ours sets the stack address argument in the call's delay slot where the original sets it before the call;
- * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
+/* explosion_spawn 0x1d6870: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
+ * shot_smoke_streak's pointer parameters come before its floats: with the floats first, ours set the colour pointer
+ * in the call's delay slot where the original sets it before the call, 2 words off). 2026-11-20: was a forced
+ * match, its register pin dropped by the owner's rule of 2026-11-19. The
  * forced match's notes: the colour pointer is pinned to $6 so the growth copy lands in the call's delay slot.
  * Makes an explosion actor (kind 0x3d) at `pos` from a record on its own stack (colours, drift vectors, the actor and joint it follows), then starts the particles for its type: 0 a big blast (puff cloud, smoke, a flash actor), 1 and 2 a puff cloud, 3 a smoke streak and a small cloud, 4 debris along v3, 5 a particle burst. Returns the actor.
  * The record is followed on the stack by a matrix and a vector that actor_init copies along with it (256 bytes); the locals keep the original's order so those bytes are the same.
@@ -99,15 +100,13 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
         explosion_debris_particles(actor, 20, &F.p, radius, radius * 0.25f);
         break;
     case 3: {
-        /* nudge: the original sets the colour pointer ($6) before the call and the growth copy
-         * ($f15) in its delay slot; plain C puts them the other way round. */
         unsigned char *colour = (unsigned char *)&F.colour_a;
 
         v1->x = v1->x * 0.0f;
         v1->y = v1->y * 0.0f;
         v1->z = v1->z * 0.0f;
         ((unsigned char *)&F.colour_a)[3] = 128;
-        shot_smoke_streak(radius / 40.0f, life, 0.0f, radius, -128.0f / life, 0.25f, 0.25f, pos, v3, colour, (int)v1);
+        shot_smoke_streak(pos, v3, colour, radius / 40.0f, life, 0.0f, radius, -128.0f / life, 0.25f, 0.25f, (int)v1);
         explosion_puff_cloud_start(radius * 0.125f, actor, 5);
         break;
     }

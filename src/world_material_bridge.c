@@ -66,8 +66,7 @@ int world_material_bridge(void *instance_arg)
     WorldQuad head;
     float *vector;
     unsigned int *gs_word;
-    int mode;
-    void *src;
+    unsigned long mode;
     unsigned char flags;
     char *shared;
     int ref;
@@ -159,12 +158,11 @@ int world_material_bridge(void *instance_arg)
         mode |= 8;
     if (mode & 8) {
         PUSH_QUAD(&bolt_draw_table_2);
-        src = &bolt_draw_table_3;
+        PUSH_QUAD(&bolt_draw_table_3);
     } else {
         PUSH_QUAD(&bolt_draw_table_0);
-        src = &bolt_draw_table_1;
+        PUSH_QUAD(&bolt_draw_table_1);
     }
-    PUSH_QUAD(src);
     draw_word_a = 0;
     if (draw_mode == 3)
         draw_word_a = 32;

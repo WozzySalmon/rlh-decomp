@@ -1,5 +1,6 @@
-/* matanim_flip_update 0x14fbe0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 168 words, original 168;
- * the case 9 constant 2 lands in v0 where the original has v1).
+/* matanim_flip_update 0x14fbe0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
+ * RwTextureSetRaster is declared returning the texture, as RenderWare has it: declared void, the case 9 constant 2
+ * landed in v0 where the original has v1, 2 words off).
  * Declaring rand()'s result inside each switch arm keeps that result in v0 and the sign value in v1 without a
  * register pin. The cases follow the original's block order (5-8, 9, 2, 3, 1).
  * Each tick steps the texture-flip entries of

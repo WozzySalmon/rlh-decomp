@@ -122,9 +122,8 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         pos.z = pz;
         scaled.y = sy;
         scaled.z = quarter;
-        shot_smoke_streak(0.019999999552965164f, 0.3333333432674408f, 0.0f, 1.3200000524520874f,
-                          (float)(-(int)colour[3]) / 0.3333333432674408f, q17, q18,
-                          &pos, &back, colour, (int)&scaled);
+        shot_smoke_streak(&pos, &back, colour, 0.019999999552965164f, 0.3333333432674408f, 0.0f, 1.3200000524520874f,
+                          (float)(-(int)colour[3]) / 0.3333333432674408f, q17, q18, (int)&scaled);
     }
 
     { Actor *old_light = *(Actor **)(d + WEP_OFF(effect_actor));

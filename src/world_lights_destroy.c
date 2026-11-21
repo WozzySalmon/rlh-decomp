@@ -1,6 +1,7 @@
-/* world_lights_destroy 0x129150: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 50 words, original 50;
- * the loop test's result is in v0 where the original has v1; 2026-11-20: was a forced match, its register pin
- * dropped by the owner's rule of 2026-11-19; the for, do and goto forms of the loop don't change it).
+/* world_lights_destroy 0x129150: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
+ * RwFrameDestroy is declared returning RenderWare's success flag: declared void, the loop test's result was in v0
+ * where the original has v1, 2 words off). 2026-11-20: was a forced match, its register pin dropped by the owner's
+ * rule of 2026-11-19.
  * When the base world is loaded, destroys the four slots' lights and frames (verified).
  * The two slot arrays are addressed through char pointers (base + 4, base + 20) and the
  * four-light run is walked with a pointer, as the original's four separate addius show;

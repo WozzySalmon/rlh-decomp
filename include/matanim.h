@@ -147,7 +147,7 @@ typedef struct LevelMatanim {
 } LevelMatanim;
 extern LevelMatanim *level_matanim AT(0x4109c4);
 
-void RwTextureSetRaster(void *texture, void *raster);   /* 0x247dc8 */
+void *RwTextureSetRaster(void *texture, void *raster);   /* 0x247dc8: returns the texture (RenderWare; verified: declared void, matanim_flip_update keeps its constant 2 in v0 where the original has v1) */
 
 /* RenderWare calls the matanim engine code makes (addresses from the export; argument roles from the words). */
 int RpMaterialRegisterPlugin(int size, int plugin_id, void *constructor, void *destructor, void *copy);   /* 0x21faf8: returns the plugin data's offset in a material, or -1 */

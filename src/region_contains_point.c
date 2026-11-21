@@ -6,7 +6,7 @@
  * (one unit of slack below) and (x, z) is inside the polygon (verified). */
 #include "path.h"
 
-int region_contains_point(float height, RwV3d *point, int index)
+int region_contains_point(RwV3d *point, float height, int index)
 {
     Region *region = &region_table[index];
     float z;

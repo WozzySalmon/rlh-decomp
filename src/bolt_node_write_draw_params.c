@@ -1,4 +1,4 @@
-/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 62 words differ, ours 82 words,
+/* bolt_node_write_draw_params 0x185050: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 84 words,
  * original 84; without the pins the packet word and its tag sit in v0 and a0 where the original has v1 and a0, and
  * GCC builds the 64-bit GIF tag constants once at the start where the original builds them at each store (13 words
  * shorter); 2026-11-20: was a forced match, its 15 register pins and nine empty asms dropped by the owner's rule
@@ -16,7 +16,10 @@
  * push. In each arm an empty asm output on the first table pointer stops cc1 reusing its high half for the second
  * address. The pointer's empty asm output is tied to the pointer, so the asm emits no instruction; that stops
  * cc1 reusing its high half for the second address. The do/while(0) around the assignment supplies the 8-byte
- * alignment nop after that arm. */
+ * alignment nop after that arm.
+ * 2026-11-21: RenderWare-style packet pushes (each branch pushes both its draw tables; a 64-bit mode where
+ * the original keeps one).
+ */
 #include "bolt.h"
 #include "renderware.h"
 #include "shadow.h"
@@ -30,71 +33,30 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 #define PUSH_RAW(LO, HI) do { u128 _w; MAKE128(_w, (HI), (LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_PAIR(LO, HI) do { u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
+/* RenderWare's packet macro shape: both halves through long locals, in a do { } while (0) (inferred from the
+ * original's registers: no extension of the 64-bit mode, the low half already in its register). */
+#define ADDTOPKT(_a, _b) do { u128 ltmp_; long tmp1_, tmp2_; tmp1_ = (_a); tmp2_ = (_b); MAKE128(ltmp_, tmp1_, tmp2_); *((u128 *)dma_cursor)++ = ltmp_; } while (0)
 
 void bolt_node_write_draw_params(void *object)
 {
-    u128 word;
-    unsigned long long tag;
-    int ts;
-    BoltQuad *tables;
-    u128 *arm_cursor;
-    unsigned int mode;
-    unsigned int raw;
+    unsigned long mode = ((unsigned char *)object)[0x28] & 7;
 
-    raw = ((unsigned char *)object)[0x28];
-    mode = raw & 7;
-    tag = 0x6c0303fd01000404ULL;
-    MAKE128(word, tag, 0);
-    {
-        unsigned long long *cursor;
-        cursor = dma_cursor;
-        *((u128 *)cursor)++ = word;
-        dma_cursor = cursor;
-    }
-    ts = true_ts_clipper;
-    do {
-        if ((ts != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4))) mode |= 8;
-    } while (0);
+    ADDTOPKT(0x6c0303fd01000404ULL, 0);
+    if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
+        mode |= 8;
     if (mode & 8) {
-        BoltQuad *first;
-        first = &bolt_draw_table_2;
-        arm_cursor = (u128 *)dma_cursor;
-        *arm_cursor++ = *(u128 *)first;
-        dma_cursor = (unsigned long long *)arm_cursor;
-        do { tables = &bolt_draw_table_3; } while (0);
+        PUSH_QUAD(&bolt_draw_table_2);
+        PUSH_QUAD(&bolt_draw_table_3);
     } else {
-        BoltQuad *first;
-        first = &bolt_draw_table_0;
-        arm_cursor = (u128 *)dma_cursor;
-        *arm_cursor++ = *(u128 *)first;
-        dma_cursor = (unsigned long long *)arm_cursor;
-        do { tables = &bolt_draw_table_1; } while (0);
-    }
-    {
-        u128 *next;
-        next = arm_cursor + 1;
-        *arm_cursor = *(u128 *)tables;
-        dma_cursor = (unsigned long long *)next;
+        PUSH_QUAD(&bolt_draw_table_0);
+        PUSH_QUAD(&bolt_draw_table_1);
     }
     {
         int dm = draw_mode;
-        draw_word_a = 0x20;
-        if (dm != 3)
-            draw_word_a = 0;
+
+        draw_word_a = 0;
+        if (dm == 3)
+            draw_word_a = 32;
     }
-    {
-        u64 hi;
-        u128 last;
-        unsigned long wb;
-        wb = draw_word_b;
-        {
-            unsigned long wa;
-            u64 shifted;
-            wa = draw_word_a;
-            shifted = (u64)wb << 32;
-            hi = shifted | wa;
-        }
-        MAKE128(last, hi, mode);
-        *((u128 *)dma_cursor)++ = last;
-    }
+    ADDTOPKT(((u64)draw_word_b << 32) | draw_word_a, mode);
 }

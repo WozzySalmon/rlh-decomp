@@ -1,4 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 307 words differ, ours 557 words, original 553; the
+/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 242 words differ, ours 553 words, original 553; the
  * call's delay-slot pair, the head constants' copy order, the matrix pushes' cursor pair, the mode tag's packed
  * word register, the draw-table arms' table address and the tail cursor/constant order; 2026-11-20: its 34
  * register pins, sixteen empty asms and two volatile casts dropped by the owner's rule of 2026-11-19 (145 words
@@ -12,7 +12,10 @@
  * from hoisting the second argument's `li` above the prologue's register saves (the original has him in the jal's
  * delay slot); the ones between the draw-table pushes keep cc1 from cross-jumping the two arms' first pushes into
  * one shared copy (the original has one push per arm). The mode byte is read into a v0-pinned local so the mask
- * into a2 comes from v0, as in the original's lbu/andi pair. */
+ * into a2 comes from v0, as in the original's lbu/andi pair.
+ * 2026-11-21: RenderWare-style packet pushes (each branch pushes both its draw tables; a 64-bit mode where
+ * the original keeps one).
+ */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -63,8 +66,7 @@ int fx_mat_bridge(void *instance_arg)
     float *data;
     RwMatrix *camera_ltm;
     RwMatrix *atomic_ltm;
-    unsigned int mode;
-    BoltQuad *src;
+    unsigned long mode;
     unsigned char flags;
     char *shared;
     int ref;
@@ -186,12 +188,11 @@ int fx_mat_bridge(void *instance_arg)
         mode |= 8;
     if (mode & 8) {
         PUSH_QUAD(&bolt_draw_table_2);
-        src = &bolt_draw_table_3;
+        PUSH_QUAD(&bolt_draw_table_3);
     } else {
         PUSH_QUAD(&bolt_draw_table_0);
-        src = &bolt_draw_table_1;
+        PUSH_QUAD(&bolt_draw_table_1);
     }
-    PUSH_QUAD(src);
     if (draw_mode == 3)
         draw_word_a = 32;
     else

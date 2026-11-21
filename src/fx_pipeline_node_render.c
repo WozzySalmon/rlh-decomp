@@ -1,4 +1,4 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 318 words differ, ours 633 words,
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 315 words differ, ours 633 words,
  * original 631; packet-constant pins, a cached atomic pointer read after the memset, &ortho after the LTM calls;
  * the table arms still reload dma_cursor where the original forwards a0, so the mode pair and the tails shift;
  * 2026-11-20: its 33 register pins and fifteen empty asms dropped by the owner's rule of 2026-11-19 (151 words off
@@ -29,6 +29,8 @@
  * The packet's two float quads are the original's mfc1 / pexew / ppacw packs, written as two short asm blocks around the C
  * scaling (PACK_PAIR1/2: this compiler has no operator for the MMI pack) with the values, the factors and the products pinned
  * to the original's float registers; the pack at +0x4f8 and the one at +0x590 are word for word the original's (verified).
+ * 2026-11-21: RenderWare-style packet pushes (each branch pushes both its draw tables; a 64-bit mode where
+ * the original keeps one).
  */
 #include "renderware.h"
 #include "model_instance.h"
@@ -91,7 +93,6 @@ int fx_pipeline_node_render(void *instance_arg)
     RwMatrix *atomic_ltm;
     int i;
     unsigned int mode;
-    BoltQuad *src;
     unsigned char flags;
     char *shared;
     int ref;
@@ -231,12 +232,11 @@ int fx_pipeline_node_render(void *instance_arg)
         mode |= 8;
     if (mode & 8) {
         PUSH_QUAD(&bolt_draw_table_2);
-        src = &bolt_draw_table_3;
+        PUSH_QUAD(&bolt_draw_table_3);
     } else {
         PUSH_QUAD(&bolt_draw_table_0);
-        src = &bolt_draw_table_1;
+        PUSH_QUAD(&bolt_draw_table_1);
     }
-    PUSH_QUAD(src);
     draw_word_a = 0;
     if (draw_mode == 3)
         draw_word_a = 32;
