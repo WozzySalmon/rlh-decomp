@@ -1,8 +1,8 @@
-/* hud_scope_draw 0x170ed8: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 370 words, original 370; the
- * aim block loads its target into v1 where the original has v0; 2026-11-20: was a forced match, its three register
- * pins and two identity asm statements dropped by the owner's rule of 2026-11-19. Writing the from position as an
- * if/else, so the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump
- * there).
+/* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the target's
+ * position is an if/else like the from position: with the default set first, the aim block loaded its target into
+ * v1 where the original has v0, 3 words off). 2026-11-20: was a forced match, its three register pins and two
+ * identity asm statements dropped by the owner's rule of 2026-11-19. Writing the from position as an if/else, so
+ * the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump there.
  * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
  * draws
  * the scope model (372) on the reticle matrix moved to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's
@@ -117,9 +117,10 @@ void hud_scope_draw(void)
         else
             from = &controlled_actor->pos;
         aim = scope_view.target;
-        to = &aim->pos;
         if (aim->attach != 0)
             to = actor_target_position(aim->attach);
+        else
+            to = &aim->pos;
         w = &work.v;
         fx = from->x;
         tz = to->x;
