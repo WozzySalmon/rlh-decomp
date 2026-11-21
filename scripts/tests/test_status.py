@@ -6,6 +6,7 @@ No game files and no toolchain: the states and the Markdown are made from rows w
 """
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +27,24 @@ class State(unittest.TestCase):
     def test_a_match_with_a_compiler_trick_is_forced(self):
         self.assertEqual(status.state(cov(), ("src/a.c", "MATCH", 0), None, False, True), "match-forced")
         self.assertEqual(status.state(cov(ran=9), ("src/a.c", "NO MATCH", 3), None, False, True), "replays-part")
+
+    def test_which_code_is_a_trick(self):
+        cases = {
+            "void f(void) { *(volatile int *)&flag = 0; }": True,          # a volatile view steers the order
+            "int f(void) { return *(volatile int *)&p->state; }": True,
+            "void f(void) { while (*(volatile int *)&flag == 0) ; }": False,   # a busy-wait needs it
+            "int f(void) { return *(volatile int *)0x10003000; }": False,     # a hardware register
+            "/* a *(volatile int *)&x view */ int f(void) { return x; }": False,
+            "void f(void) { register int a asm(\"$5\"); }": True,
+            "void f(void) { int a; a = 1; }": False,
+        }
+        for code, trick in cases.items():
+            with tempfile.NamedTemporaryFile("w", suffix=".c", delete=False) as f:
+                f.write(code + "\n")
+            try:
+                self.assertEqual(status.forced(f.name), trick, code)
+            finally:
+                os.unlink(f.name)
 
     def test_replays_prove_a_function_only_when_they_run_all_of_it(self):
         no_match = ("src/a.c", "NO MATCH", 7)

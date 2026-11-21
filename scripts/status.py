@@ -8,12 +8,14 @@ A function's state comes from two things the repository already has: match_check
 
     match        its C compiles to the original's words, every address right: every path is proven
     match-forced the same, but only with a compiler trick in its file (forced(): a register pin, an empty or
-                 move-only asm statement, or a volatile local), so its C shows what GCC did, not what was written
+                 move-only asm statement, a volatile local, or a volatile view of a variable, `*(volatile T *)&x`,
+                 outside a busy-wait's loop condition), so its C shows what GCC did, not what was written
     replays-all  no match, but the replays run every instruction of it and every branch both ways (swap_check.py
                  found it SAME): every path is proven
     replays-part SAME on the paths the replays reach; part of it never runs, so that part is unproven
-    unchecked    written, and no check holds: its first line says UNCHECKED (no match, and the replays don't reach
-                 it), or it has no verdict and the replays never reach it
+    unchecked    written, and no check holds: its first line says UNCHECKED (no match; where the replays reach it,
+                 its code since the matching attempt isn't replay-checked: gate.py swap-checks only the files with
+                 no verdict), or it has no verdict and the replays never reach it
     inside       no file of its own, on purpose: research/status-notes.tsv says where it is and why (a jump-table
                  case the export lists as a function, which is in its owner's file; a fragment or crt0, not C)
     missing      not written
@@ -47,7 +49,7 @@ SAYS = {
     "match-forced": "Matches byte for byte only with a compiler trick (`forced()` in `status.py`)",
     "replays-all": "No match, but the replays run every instruction and every branch both ways",
     "replays-part": "Same on the paths the replays reach; part of it never runs",
-    "unchecked": "Written, no check holds (no match, and the replays don't reach it)",
+    "unchecked": "Written, no check holds (no match, and no replay check of its code as it is)",
     "inside": "No file of its own, on purpose: a jump-table case in its owner's file, or not C (`status-notes.tsv`)",
     "missing": "Not written",
 }
@@ -65,6 +67,12 @@ FORCED = re.compile(
     + '|' + ASM + r'"(?:\s*(?:move|mov\.s)\s[^"\\]*(?:\\n\\t)?)+"'  # asm that only copies one register to another
     + r'|^[ \t]+(?:const\s+)?volatile\s+[A-Za-z_]',               # a volatile local: its loads and stores keep their order
     re.M)
+# a volatile view of a variable or field, `*(volatile T *)&x` (2026-11-21, the Gemini 4 Neon audit: 23 files steer
+# GCC's order with one, as a volatile local does), but not of a constant address (a hardware register) and not
+# in a loop's condition (a busy-wait on a flag something else sets: the original's code needs it as much)
+VOLATILE_VIEW = re.compile(r'\(\s*(?:const\s+)?volatile\s+(?:const\s+)?[A-Za-z_][\w\s]*?\*+\s*\)'
+                           r'\s*(?!\(?\s*(?:0x[0-9A-Fa-f]+|\d+)\b)')
+LOOP_CONDITION = re.compile(r'\b(?:while|for)\s*\([^;{}]*$')     # the line up to the view
 SOFT = re.compile(r'\bnudge\b', re.I)
 
 
@@ -73,9 +81,17 @@ def forced(path):
     register choice or instruction order by force. Asm that does real work (the VU0 vector instructions, sq) is not
     counted: the original's programmers wrote such asm too."""
     try:
-        return bool(FORCED.search(open(os.path.join(ROOT, path)).read()))
+        text = open(os.path.join(ROOT, path)).read()
     except OSError:
         return False
+    if FORCED.search(text):
+        return True
+    code = re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+    for m in VOLATILE_VIEW.finditer(code):
+        line = code[code.rfind("\n", 0, m.start()) + 1:m.start()]
+        if not LOOP_CONDITION.search(line):
+            return True
+    return False
 
 
 def soft(path):
