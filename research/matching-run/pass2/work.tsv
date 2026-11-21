@@ -508,3 +508,7 @@ pass2	batch	name	file	words_differ	bytes
 200	-	fire_init	src/fire_init.c	44	488
 201	-	quat_to_matrix	src/quat_to_matrix.c	45	228
 201	-	shadow_camera_set_origin	src/shadow_camera_set_origin.c	48	208
+202	-	world_section_at_fn	src/world_section_at_fn.c	41	580
+202	-	collision_box_walls	src/collision_box_walls.c	46	888
+203	-	actor_sound_stop	src/actor_sound_stop.c	51	248
+203	-	ingame_menu_tabs_draw	src/ingame_menu_tabs_draw.c	51	544
