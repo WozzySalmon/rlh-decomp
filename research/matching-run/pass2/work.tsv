@@ -594,3 +594,5 @@ pass2	batch	name	file	words_differ	bytes
 243	-	npc_state_shoot	src/npc_state_shoot.c	242	1148
 244	-	actor_body_shape	src/actor_body_shape.c	244	980
 244	-	actor_segment_test	src/actor_segment_test.c	255	1168
+245	-	camera_update	src/camera_update.c	255	1420
+245	-	platform_start_segment	src/platform_start_segment.c	264	1196
