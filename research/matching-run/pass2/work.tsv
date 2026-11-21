@@ -512,3 +512,5 @@ pass2	batch	name	file	words_differ	bytes
 202	-	collision_box_walls	src/collision_box_walls.c	46	888
 203	-	actor_sound_stop	src/actor_sound_stop.c	51	248
 203	-	ingame_menu_tabs_draw	src/ingame_menu_tabs_draw.c	51	544
+204	-	actor_near_camera	src/actor_near_camera.c	52	576
+204	-	path_node_run_actions	src/path_node_run_actions.c	53	240
