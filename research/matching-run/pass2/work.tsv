@@ -560,3 +560,5 @@ pass2	batch	name	file	words_differ	bytes
 226	-	matanim_flip_update	src/matanim_flip_update.c	114	672
 227	-	model_instance_setup	src/model_instance_setup.c	116	952
 227	-	anim_compressed_key_interpolate	src/anim_compressed_key_interpolate.c	118	500
+228	-	sound_pan_step	src/sound_pan_step.c	118	548
+228	-	actor_look_at_actor	src/actor_look_at_actor.c	119	632
