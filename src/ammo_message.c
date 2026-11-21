@@ -1,8 +1,9 @@
-/* ammo_message 0x14eb30: UNCHECKED (match_check.py: NO MATCH, 280 words differ, ours 579 words, original 582; the
- * first vector is reached through other registers where the original uses v0, and the floats and stack slots after
- * it move (the pattern of npc_distance_at_least); the record base leaves s2; 2026-11-20: was a forced match, its
- * six register pins and twelve empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a0
- * pinned to the case's actor copy and used as an extra input of the tied message asm, so reorg skips the redundant
+/* ammo_message 0x14eb30: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 582 words, original 582; the
+ * record base and the data argument still take s3 and s2 instead of the original's s2 and s3, and the muzzle
+ * case's float registers and tail scheduling move after that). 2026-11-21: the VU0 scratch is two u_long128
+ * blocks filled through one float pointer, with $2 left off the asm's clobbers; that put the block pointers in
+ * v0 and v1 and took 280 to 266. The forced match's notes: a0 pinned to the case's actor copy and used as an
+ * extra input of the tied message asm, so reorg skips the redundant
  * a0 reload and fills the MSG_USE branch delay slot with a1.
  * The projectile's message handler. Message 1 (placed / thrown) sets up the type's effects
  * and light, then moves it to the sender's muzzle and sets its owner; 2 clears flag 0x40000000; 5 and 6 attach or
@@ -40,17 +41,19 @@ static __inline__ RwV3d *sender_position(Actor *sender)
     return &sender->pos;
 }
 
-/* The VU0 distance as this file inlines it: one 16-byte-aligned float[8] filled through a pinned pointer,
- * so the two points are read back from their stack copies in the original's order. */
+/* The VU0 distance as this file inlines it: two 16-byte blocks (u_long128, maths.h) filled each through its own
+ * float pointer, with the asm writing $2 (cfc2) without naming it as a clobber. GCC then
+ * gives the first block v0 and the second v1, as the original does (verified: 0x76c/0x770). */
 static __inline__ float ammo_distance(RwV3d *a, RwV3d *b)
 {
-    float v[8] __attribute__((aligned(16)));
-    float *pa;
+    u_long128 vb, va;
+    float *p, *q;
     float r;
 
-    pa = v;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    p = (float *)&va;
+    q = (float *)&vb;
+    p[0] = a->x; p[1] = a->y; p[2] = a->z;
+    q[0] = b->x; q[1] = b->y; q[2] = b->z;
     __asm__ __volatile__(
         "lqc2 $vf4, 0(%1)\n\t"
         "lqc2 $vf5, 0(%2)\n\t"
@@ -62,7 +65,7 @@ static __inline__ float ammo_distance(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+        : "=f"(r) : "r"(p), "r"(q) : "memory");
     return r;
 }
 
@@ -293,8 +296,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         Actor *item;
         int lv;
 
-        { Actor *pa0; pa0 = actor;
-        }
         if ((unsigned int)(actor->type - 121) >= 2)
             return item_message(actor, sender, message, data, reply);
         item_use(actor);
