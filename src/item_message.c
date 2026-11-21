@@ -1,9 +1,8 @@
-/* item_message 0x127180: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 225 words, original 225;
- * 2026-11-20: the VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and
- * the VU0 asm leaves $2 off its clobbers (was 185 words off)).
- * The forced match's
- * notes: the 0x24 arm fills mine from temps in the order y, z, x, with the scale pinned to $f12 and the middle
- * value to $f1, as the original's three loads and two argument loads come out in that register order.
+/* item_message 0x127180: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 225 words, original 225; the
+ * slot and scale loads, and the first and last vector stores, are in the other order).
+ * 2026-11-21: storing the first and last components straight from data, and the stores in the original's z, y, x
+ * order, cut this to 4 words. The earlier forced match kept the scale in $f12 and the middle value in $f1 with
+ * pins; plain C now gives those registers too.
  * messages of the pickup items. 5 (touch): an item nobody holds, within 1.5
  * of the sender and in its 90 degree view, tells the sender (message 7); 6 (pick up): an item nobody
  * holds attaches to the sender; 0x24 shows it in the viewer; 0x20 uses it; 0x27/0x28 un/highlight;
@@ -82,18 +81,15 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
     if (message == MSG_SHOW) {
         /* the original keeps the scale in $f12 and the middle value in $f1 */
         float scale;
-        float x;
         float y;
-        float z;
-        int slot = ((int *)v)[5];
+        int slot;
 
-        scale = v[4];
         y = v[1];
-        z = v[2];
-        x = v[0];
-        mine.x = x;
+        scale = v[4];
+        slot = ((int *)v)[5];
+        mine.z = v[2];
         mine.y = y;
-        mine.z = z;
+        mine.x = v[0];
         item_draw_viewer(scale, actor, &mine, slot);
         return 1;
     }
