@@ -604,3 +604,6 @@ pass2	batch	name	file	words_differ	bytes
 248	-	player_change_state	src/player_change_state.c	302	1496
 249	-	weapon_lock_on	src/weapon_lock_on.c	305	1320
 249	-	player_build_input	src/player_build_input.c	348	1696
+250	-	matanim_stream_read_bytes	src/matanim_stream_read_bytes.c	1	152
+250	-	automap_page_draw	src/automap_page_draw.c	2	328
+250	-	actor_hit_side	src/actor_hit_side.c	3	264
