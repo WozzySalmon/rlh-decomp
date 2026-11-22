@@ -1,7 +1,5 @@
-/* static_overlay_draw 0x1839e8: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 146 words, original
- * 146; the matrix's address is built in a1 where the original uses a0, and the zero stores of the matrix are
- * scheduled after the render-state gets where the original makes them before; 2026-11-20: was a forced match, its
- * empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the overlay globals are this
+/* static_overlay_draw 0x1839e8: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
+ * The forced match's notes: the overlay globals are this
  * file's OWN, the identity matrix is two store chains kept above the render-state gets by an empty asm, the stash
  * fields are the pipeline call's, and the work sits in a do/while whose exit aligns the epilogue (the nop).
  * Draws the static overlay: stores its arguments (two 8-byte vectors, two ints and the float x 128.1 as an int)
@@ -38,14 +36,16 @@ int static_overlay_draw(RwV2d *a, RwV2d *b, int c, float alpha, int d)
             static_overlay_matrix.up.z = static_overlay_matrix.at.x = static_overlay_matrix.at.y =
             static_overlay_matrix.right.y = static_overlay_matrix.right.z = static_overlay_matrix.up.x = 0.0f;
         static_overlay_matrix.flags |= 0x20003;
-        RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &saved[0]);
-        RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &saved[1]);
-        RwRenderStateGet(rwRENDERSTATECULLMODE, &saved[2]);
-        RwRenderStateGet(rwRENDERSTATESRCBLEND, &saved[3]);
-        RwRenderStateGet(rwRENDERSTATEDESTBLEND, &saved[4]);
-        RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &saved[5]);
-        RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &saved[6]);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+        do {    /* nudge: the saves and the first set in a block of their own (a macro's, presumably) */
+            RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &saved[0]);
+            RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &saved[1]);
+            RwRenderStateGet(rwRENDERSTATECULLMODE, &saved[2]);
+            RwRenderStateGet(rwRENDERSTATESRCBLEND, &saved[3]);
+            RwRenderStateGet(rwRENDERSTATEDESTBLEND, &saved[4]);
+            RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &saved[5]);
+            RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &saved[6]);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+        } while (0);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
