@@ -1,6 +1,5 @@
-/* actor_send_message 0x18fc40: UNCHECKED (match_check.py: NO MATCH, 27 words differ, ours 158 words, original 158;
- * the joint case keeps the facing word in $f0 where the original has $f1, builds the row base in a0 where the
- * original has v0, and its scaled sums and dead copies use other float registers and store slots).
+/* actor_send_message 0x18fc40: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 158 words, original 158;
+ * in the aim/look case, two pairs of the final six vector stores are swapped (pos.x/o->x and pos.z/pos.y)).
  * Delivers a message to an actor: its kind's
  * handler (Actor.message) first, unless the actor is deleted, and if the
  * handler leaves it unanswered a set of generic messages every actor
@@ -54,23 +53,14 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
          * the axis copied out of a joint's matrix or the actor's up row, the
          * axis scaled by half the height, and the sum with the base position,
          * which it also copies to a dead fourth use (the stores after the
-         * write to *data). The axis goes through memory and is read back for
-         * the scaling; the sum's components are computed into floats.
-         * The scale reads the axis back through a float pointer, as the
-         * original's loads from the stack do. */
+         * write to *data). */
         RwV3d pos;
         RwV3d offset;
         RwV3d axis;
         RwV3d *base;
+        RwV3d *up;
         RwV3d *o;
-        float *p;
-        float ax;
-        float mx;
-        float my;
-        float mz;
-        float tx;
-        float ty;
-        float tz;
+        float ux;
         float half;
 
         r = actor_joint_world_position(actor, CENTRE_JOINT, (RwV3d *)out);
@@ -80,34 +70,47 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
             base = actor_target_position(actor->attach);
         else
             base = &actor->pos;
-        half = actor->height * 0.5f;
+        /* nudge: reusing ux for height allocates ux to $f1 for the up.x load below */
+        ux = actor->height;
+        half = ux * 0.5f;
+        /* nudge: writing axis in both arms lets GCC cross-jump the y/z copies while reloading axis below */
         if (actor->attach) {
-            p = (float *)((char *)path_point_position(actor->attach) + 0x10);
-            ax = p[0];
+            RwMatrix *m = path_point_position(actor->attach);
+            ux = m->up.x;
+            axis.x = ux;
+            up = &m->up;
+            axis.y = up->y;
+            axis.z = up->z;
         } else {
-            ax = actor->up.x;
-            p = &actor->up.x;
+            ux = actor->up.x;
+            axis.x = ux;
+            up = &actor->up;
+            axis.y = up->y;
+            axis.z = up->z;
         }
-        axis.x = ax;
-        axis.y = p[1];
-        axis.z = p[2];
-        { float *ap = (float *)&axis; mx = half * ap[0]; mz = half * ap[2]; my = half * ap[1]; }
-        offset.x = mx;
-        offset.y = my;
-        offset.z = mz;
-        o = (RwV3d *)out;
-        tx = base->x;
-        ty = base->y;
-        tz = base->z;
-        tx += offset.x;
-        ty += offset.y;
-        tz += offset.z;
-        o->z = tz;
-        o->x = tx;
-        o->y = ty;
-        pos.x = tx;
-        pos.y = ty;
-        pos.z = tz;
+        {
+            float sx = half * axis.x;
+            float sy = half * axis.y;
+            float sz = half * axis.z;
+
+            offset.x = sx;
+            offset.y = sy;
+            offset.z = sz;
+            o = (RwV3d *)out;
+            {
+                float x = base->x + sx;
+                float y = base->y + sy;
+                float z = base->z + sz;
+
+                /* nudge: this store order matches the original's $f0-$f5 allocation and load/add schedule */
+                o->z = z;
+                pos.x = x;
+                o->x = x;
+                o->y = y;
+                pos.z = z;
+                pos.y = y;
+            }
+        }
         return;
     }
     case MSG_NOT_FLAG:
