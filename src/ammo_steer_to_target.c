@@ -1,35 +1,15 @@
-/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 30 words differ, ours 137 words, original
- * 137; out and the record pointer still hold s2/s1 instead of the original's s1/s2, the fwd.z store follows the
- * call's argument moves, and the scaled-vector block's float registers and stores are scheduled differently).
- * The forced match read the forward axis and the offset into named locals and used empty asms to hold two product
- * stores in place. Those tricks are gone. The order of the plain statements below was chosen to keep as much of
- * the original's interleaving of loads, products and stores as this compiler gives without them (verified by
- * match_check).
+/* ammo_steer_to_target 0x14c538: UNCHECKED (match_check.py: NO MATCH, 26 words differ, ours 137 words, original
+ * 137; scaled and the second VU0 buffer sit in separate blocks so the frame is 16 bytes larger (sp-176 vs sp-160),
+ * out/r still swap s2/s1, and the fwd.z store follows the message argument moves).
  * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
  * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
  * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
  * normalises the sum, turns the projectile to it with weapon_orient_to_direction when flag 0x100 is set, and
  * writes the step (that direction x speed / 30) to `out`. Returns `out` (verified from the words; the roles
- * inferred). `fwd.x` is set inside both arms: that is what makes the original's per-arm x load. */
+ * inferred). `fwd.x` and `fwd.y` are set inside both arms to keep the original's per-arm x load. */
 #include "ammo.h"
 #include "attach.h"
 #include "maths.h"
-
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
 
 RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
 {
@@ -38,16 +18,9 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     RwV3d fwd;
     RwV3d diff;
     RwV3d n __attribute__((aligned(16)));
-    RwV3d w __attribute__((aligned(16)));
-    RwV3d *p, *pn, *pw;
+    RwV3d *p;
     AmmoRecord *r = &((Ammo *)ammo)->r;
     float s, k;
-    float nx;
-    float fwz;
-    float sz;
-    float fwx, fwy, ty, tz;         /* the forward axis and the offset vector, as read */
-    float swx, swy, swz;            /* the forward axis scaled by the record's f54 */
-    float sx, sy;                   /* the x and y sums */
 
     if (ammo->attach)
         p = actor_target_position(ammo->attach);
@@ -70,51 +43,50 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     diff.x = aim.x - pos.x;
     diff.y = aim.y - pos.y;
     diff.z = aim.z - pos.z;
-    n.x = diff.x;
-    pn = &n;
-    pn->y = diff.y;
-    pn->z = diff.z;
-    unit_vector(pn);
-    nx = n.x;
-    pw = &w;
-    fwy = fwd.y;
-    s = r->f54;
-    /* The scaled forward axis and the offset: the reads, the products and the sums are named locals so
-     * that the original's interleaving of its loads, products and stores comes out (verified). */
-    ty = pn->y;
-    fwx = fwd.x;
-    swx = s * fwx;
-    fwz = fwd.z;
-    w.x = swx;
-    diff.x = nx;
-    swy = s * fwy;
-    sy = swy + ty;
-    tz = pn->z;
-    swz = s * fwz;
-    sx = swx + nx;
-    w.z = swz;
-    w.x = sx;
-    diff.z = tz;
-    diff.y = ty;
-    n.y = sy;
-    sz = swz + tz;
-    n.z = sz;
-    w.y = swy;
-    n.x = sx;
-    pw->y = n.y;
-    pw->z = n.z;
-    unit_vector(pw);
-    n.x = w.x;
-    n.y = pw->y;
-    n.z = pw->z;
-    k = r->speed * 0.033333335f;
-    w.x = k * n.x;
-    w.y = k * n.y;
-    w.z = k * n.z;
-    if (r->flags & 0x100)
-        weapon_orient_to_direction(ammo, &n);
-    out->x = w.x;
-    out->y = w.y;
-    out->z = w.z;
+    {
+        float *pn = (float *)&n;
+        pn[0] = diff.x;
+        pn[1] = diff.y;
+        pn[2] = diff.z;
+        VU0_NORMALIZE_AT(pn);
+        diff.x = pn[0];
+        diff.y = pn[1];
+        diff.z = pn[2];
+    }
+    /* nudge: separate scaled and VU0 buffer blocks keep the scaled.x store alive and match the entire
+     * scaled-vector and sum schedule/registers, at the cost of a 16-byte larger frame. */
+    {
+        RwV3d scaled __attribute__((aligned(16)));
+        s = r->f54;
+        scaled.x = s * fwd.x;
+        scaled.y = s * fwd.y;
+        scaled.z = s * fwd.z;
+        n.x = scaled.x + diff.x;
+        n.y = scaled.y + diff.y;
+        n.z = scaled.z + diff.z;
+    }
+    {
+        float buf[4] __attribute__((aligned(16)));
+        float *pw = buf;
+        pw[0] = n.x;
+        pw[1] = n.y;
+        pw[2] = n.z;
+        VU0_NORMALIZE_AT(pw);
+        n.x = pw[0];
+        n.y = pw[1];
+        n.z = pw[2];
+    }
+    {
+        RwV3d step;
+        k = r->speed * 0.033333335f;
+        step.x = k * n.x;
+        step.y = k * n.y;
+        step.z = k * n.z;
+        if (r->flags & 0x100)
+            weapon_orient_to_direction(ammo, &n);
+        out->x = step.x;
+        out->y = step.y;
+        out->z = step.z;
+    }
     return out;
 }
