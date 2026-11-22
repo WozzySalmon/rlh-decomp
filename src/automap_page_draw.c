@@ -1,7 +1,5 @@
-/* automap_page_draw 0x16a858: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 81 words, original 81; the
- * address of the text table is built in v1 where the original uses v0 (the forms through a base pointer, an index
- * and a record pointer don't change it; the latter two are further off); 2026-11-20: was a forced match, its three
- * register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's notes: three v0 pins
+/* automap_page_draw 0x16a858: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
+ * The forced match's notes: three v0 pins
  * and an empty asm rebuild the pen address in the branch delay slot.
  * The automap page: its models and labels (all bright), dithering back on, the UI camera
  * ended, then the map itself (screen22_draw) (verified from the disassembly). */
@@ -21,7 +19,11 @@ void automap_page_draw(MenuView *view)
         ui_model_render(view, rec->clump, 1);
     }
     if (menu_automap_texts[0].text != 0) {
-        pen = (unsigned char *)&menu_automap_texts[0] + 8;
+        unsigned char *texts;
+
+        do { } while (0);   /* nudge: an empty block (a macro's leftover?) keeps the table's address in v0 */
+        texts = (unsigned char *)&menu_automap_texts[0];
+        pen = texts + 8;
 
         do {
             text_set_clip(10, 10, 438, 630);
