@@ -1,6 +1,6 @@
-/* ingame_menu_tabs_draw 0x16a638: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 136 words, original
- * 136; the tab index and the model-record base still take s3 and s4 where the original has s4 and s3, and the
- * label y load lacks the original's extra pointer copy).
+/* ingame_menu_tabs_draw 0x16a638: UNCHECKED (match_check.py: NO MATCH, 20 words differ, ours 136 words, original
+ * 136; do-while(0) puts i in s4 and menu_tab_texts in s3, but hoists menu_tab_texts high half into s8 ahead of
+ * model_records and the label y load still lacks the extra pointer copy).
  * The forced match's notes: the tab record stride is a register variable in s1, so the bottom loop test's address
  * reuses s1 (the dead stride) where a plain 224
  * constant could not, and the entry test is a separate guard before a for (;;) loop with one combined break test.
@@ -28,8 +28,7 @@ void ingame_menu_tabs_draw(MenuView *view)
         ModelRecord *rec;
         text_set_colour(text_colour_bright);
         if (i < 3) {
-            { int n = 224;
-              menu_model_alpha_fade(((MenuPageModel *)((char *)menu_tab_models + i * n))->model, -1, 25); }
+            menu_model_alpha_fade(menu_tab_models[i].model, -1, 25);
 
             switch (view->page) {
             case 0:
@@ -42,14 +41,14 @@ void ingame_menu_tabs_draw(MenuView *view)
                 if (i == 1)
                     break;
             dim:
-                { int n = 224; menu_model_alpha_fade(((MenuPageModel *)((char *)menu_tab_models + i * n))->model, 64, 25); }
+                menu_model_alpha_fade(menu_tab_models[i].model, 64, 25);
                 text_set_colour(text_colour_dim);
                 break;
             case 4:
             case 5:
                 if (i == 2)
                     break;
-                { int n = 224; menu_model_alpha_fade(((MenuPageModel *)((char *)menu_tab_models + i * n))->model, 64, 25); }
+                menu_model_alpha_fade(menu_tab_models[i].model, 64, 25);
                 text_set_colour(text_colour_dim);
                 break;
             }
@@ -57,15 +56,16 @@ void ingame_menu_tabs_draw(MenuView *view)
         stride = 224;
         rec = model_records + ((MenuPageModel *)((char *)menu_tab_models + i * stride))->model;
         ui_model_render(view, rec->clump, 1);
-        { unsigned short off = i * 12;
+        /* nudge: do-while(0) keeps menu_tab_texts in s3 and i in s4 as in the original */
+        do {
+          unsigned short off = i * 12;
           char *base = (char *)menu_tab_texts;
           MenuPageText *p;
-          MenuPageText *q;
           i++;
-          p = (MenuPageText *)((int)base + (int)(off + 4) - 4); /* +4/-4 gives the add's operand order */
-          q = p;
-          text_from_fb_x(p->x, q->y);
-          text_layout(*(char **)(base + off), 0, 0, 0, 0, 1.0f); }
+          p = (MenuPageText *)((int)base + (int)(off + 4) - 4); /* nudge: +4/-4 gives the add's operand order */
+          text_from_fb_x(p->x, p->y);
+          text_layout(*(char **)(base + off), 0, 0, 0, 0, 1.0f);
+        } while (0);
         if (((MenuPageModel *)((char *)menu_tab_models + i * stride))->model == 0
             || menu_tab_texts[i].text == 0)
             break;
