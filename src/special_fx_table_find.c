@@ -1,6 +1,6 @@
-/* special_fx_table_find 0x1c2ab0: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 59 words, original
- * 59; the found entry, the counters and the table base sit in other registers (t0 to t3 rotated); 2026-11-20: was
- * a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: guarded
+/* special_fx_table_find 0x1c2ab0: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 59 words, original
+ * 59; the found pointer, table base and loop index are rotated across t0..t2 (count in t3 matches)).
+ * The forced match's notes: guarded
  * do/while with an explicit increment on the payload mismatch branch and the index zeroed before the slot.
  * Looks through the special-effect table for the first entry with this key (*key) and kind (and, for kinds 2
  * and 5, whose first payload word is the parameter), takes a free instance slot (special_fx_free_slot), copies
@@ -17,29 +17,21 @@ OWN(0x410544, int special_fx_table_count);   /* entries in special_fx_table (ver
 
 SpecialFxEntry *special_fx_table_find(int *key, int kind, int parameter)
 {
-    SpecialFxEntry *found;
     int i;
+    SpecialFxEntry *found = 0;
 
-    i = 0;
-    found = 0;
+    for (i = 0; i < special_fx_table_count; i++) {
+        SpecialFxEntry *entry = &special_fx_table[i];
 
-    if (special_fx_table_count > 0) {
-        do {
-            SpecialFxEntry *entry = &special_fx_table[i];
-
-            if (entry->key == *key && special_fx_table[i].kind == kind) {
-                if (kind == 2 || kind == 5) {
-                    if (parameter != special_fx_table[i].payload.word[0]) {
-                        i++;
-                        continue;
-                    }
-                }
-                found = special_fx_free_slot();
-                *found = *entry;
-                break;
+        if (entry->key == *key && special_fx_table[i].kind == kind) {
+            if (kind == 2 || kind == 5) {
+                if (parameter != special_fx_table[i].payload.word[0])
+                    continue;
             }
-            i++;
-        } while (i < special_fx_table_count);
+            found = special_fx_free_slot();
+            *found = *entry;
+            break;
+        }
     }
     return found;
 }
