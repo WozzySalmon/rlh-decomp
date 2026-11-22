@@ -1,5 +1,4 @@
-/* shadow_im2d_vertex_set 0x1544d0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 24 words, original
- * 24; the colour word's spill and the vertex colour pointer take the other two integer registers).
+/* shadow_im2d_vertex_set 0x1544d0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * A stack-only
  * scratch record at sp+0 with 12 named padding bytes puts the colour word at sp+0 and the position at sp+16.
  * Writes a border vertex: the colour word's bytes 2, 1, 0, 3 as its colour, u and
@@ -21,11 +20,15 @@ void shadow_im2d_vertex_set(ShadowBorderVertex *vertex, unsigned int colour, flo
     unsigned char *d;
 
     scratch.colour = colour;
-    d = vertex->colour;
-    d[0] = ((unsigned char *)&scratch.colour)[2];
-    d[1] = ((unsigned char *)&scratch.colour)[1];
-    d[2] = ((unsigned char *)&scratch.colour)[0];
-    d[3] = ((unsigned char *)&scratch.colour)[3];
+    do {    /* nudge: the byte swap in a block of its own (a macro's, presumably) */
+        unsigned char *c = (unsigned char *)&scratch.colour;
+
+        d = vertex->colour;
+        d[0] = c[2];
+        d[1] = c[1];
+        d[2] = c[0];
+        d[3] = c[3];
+    } while (0);
     /* nudge: the block keeps the position stores after the texture stores, as the original orders them (14 words
      * without) */
     do {
