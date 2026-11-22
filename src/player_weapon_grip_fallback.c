@@ -1,7 +1,4 @@
-/* player_weapon_grip_fallback 0x138218: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 169 words,
- * original 169; 1.0f in a callee-saved float instead of $f16; other float registers in the hand maths).
- * What is left: 1.0f is kept in
- * a callee-saved float register instead of $f16, and the hand values and products take different float registers.
+/* player_weapon_grip_fallback 0x138218: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * 2026-11-20: this was a forced match; the owner's rule removed its 15 register pins and 15 empty asms.
  * Sets a weapon actor's matrix and position from a grip record when it has
  * no joint to follow: the turn from `rotation` (degrees about x, y, z), then the model's hand frame (held_frames)
@@ -10,7 +7,65 @@
 #include "player.h"
 #include "npc.h"
 
-typedef struct HoldRow { float x, y, z, w; } HoldRow;
+static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
+{
+    o->x = k * v->x;
+    o->y = k * v->y;
+    o->z = k * v->z;
+}
+
+static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+
+static __inline__ void v3_set(RwV3d *o, float x, float y, float z)
+{
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
+{
+    o->x = v->x;
+    o->y = v->y;
+    o->z = v->z;
+}
+
+static __inline__ void v3_neg(RwV3d *o, RwV3d *v)
+{
+    o->x = -v->x;
+    o->y = -v->y;
+    o->z = -v->z;
+}
+
+/* inverse of a hand frame: its 3x3 transposed, with the translation that undoes its position */
+static __inline__ void hand_frame_inverse(RwMatrix *frame, HeldFrame *hand)
+{
+    RwMatrix t;
+    RwV3d sum2, sum1, a, b, c;
+
+    v3_set(&t.right, hand->matrix.right.x, hand->matrix.up.x, hand->matrix.at.x);
+    v3_set(&t.up, hand->matrix.right.y, hand->matrix.up.y, hand->matrix.at.y);
+    v3_set(&t.at, hand->matrix.right.z, hand->matrix.up.z, hand->matrix.at.z);
+    v3_scale(&a, &t.right, hand->matrix.pos.x);
+    v3_scale(&b, &t.up, hand->matrix.pos.y);
+    v3_add(&sum1, &a, &b);
+    v3_scale(&c, &t.at, hand->matrix.pos.z);
+    v3_add(&sum2, &sum1, &c);
+    v3_neg(&t.pos, &sum2);
+    v3_copy(&frame->right, &t.right);
+    v3_copy(&frame->up, &t.up);
+    v3_copy(&frame->at, &t.at);
+    v3_copy(&frame->pos, &t.pos);
+    *(float *)&frame->flags = 0.0f;
+    *(float *)&frame->pad1 = 0.0f;
+    *(float *)&frame->pad2 = 0.0f;
+    *(float *)&frame->pad3 = 1.0f;
+}
 
 static __inline__ void weapon_axis_copy(RwV3d *to, float *from)
 {
@@ -24,130 +79,16 @@ void player_weapon_grip_fallback(Weapon *weapon, void *position, void *rotation)
     Actor *item = &weapon->actor;
     float *rot = (float *)rotation;
     float *at = (float *)position;
-    RwMatrix turned, frame, inv;
-    HoldRow sum2, sum1, t1, t2, t3;
-    HeldFrame *hand;
-    RwMatrix *h;
-    float r1x;
-    float r1y;
-    float r1z;
-    float r2x;
-    float r2y;
-    float r2z;
-    float r3x;
-    float r3y;
-    float r3z;
-    float px, py;
-    float pz;
-    float zprod;
-    float t1x;
-    float t1y;
-    float t1z;
-    float t2x;
-    float t2y;
-    float t2z;
-    float t3x;
-    float t3y;
-    float s1x;
-    float s1y;
-    float s1z;
-    float s2x;
-    float s2y;
-    float s2z;
+    RwMatrix turned, frame;
     float *up_row;
     float *forward_row;
-    float nx, nz4, ny0;
-    RwMatrix *outp;
-    RwMatrix *inp;
-    RwMatrix *third;
-    RwMatrix *fp;
-    float one;
 
     matrix_identity(&turned);
     matrix_turn_x(&turned, &turned, (int)(rot[0] * 2048.0f / 360.0f));
     matrix_turn_y(&turned, &turned, (int)(rot[1] * 2048.0f / 360.0f));
     matrix_turn_z(&turned, &turned, (int)(rot[2] * 2048.0f / 360.0f));
-    hand = &held_frames[item->anim->group];
-    h = &hand->matrix;
-    one = 1.0f;
-    outp = &turned;
-    fp = &frame;
-    inp = &turned;
-    third = fp;
-    r1x = h->right.x;
-    r1y = h->up.x;
-    r1z = h->at.x;
-    inv.right.x = r1x;
-    inv.right.y = r1y;
-    inv.right.z = r1z;
-    r2x = h->right.y;
-    r2y = h->up.y;
-    r2z = h->at.y;
-    inv.up.x = r2x;
-    inv.up.y = r2y;
-    inv.up.z = r2z;
-    r3x = h->right.z;
-    r3y = h->up.z;
-    r3z = h->at.z;
-    pz = h->pos.z;
-    px = h->pos.x;
-    t1x = px * r1x;
-    t1.x = t1x;
-    t1y = px * r1y;
-    t1.y = t1y;
-    t1z = px * r1z;
-    t1.z = t1z;
-    py = h->pos.y;
-    t2z = py * r2z;
-    t2x = py * r2x;
-    t2y = py * r2y;
-    s1z = t1z + t2z;
-    t2.z = t2z;
-    s1x = t1x + t2x;
-    t2.x = t2x;
-    t3x = pz * r3x;
-    zprod = pz * r3z;
-    t3y = pz * r3y;
-    s1y = t1y + t2y;
-    t2.y = t2y;
-    sum1.z = s1z;
-    sum1.x = s1x;
-    sum1.y = s1y;
-    s2x = s1x + t3x;
-    t3.x = t3x;
-    s2z = s1z + zprod;
-    s2y = s1y + t3y;
-    t3.y = t3y;
-    t3.z = zprod;
-    sum2.x = s2x;
-    sum2.y = s2y;
-    sum2.z = s2z;
-    inv.at.x = r3x;
-    inv.at.y = r3y;
-    inv.at.z = r3z;
-    frame.right.x = r1x;
-    nx = -s2x;
-    frame.right.y = r1y;
-    nz4 = -s2z;
-    frame.right.z = r1z;
-    ny0 = -s2y;
-    frame.up.x = r2x;
-    frame.up.y = r2y;
-    frame.up.z = r2z;
-    frame.at.x = r3x;
-    frame.at.y = r3y;
-    frame.at.z = r3z;
-    frame.pos.x = nx;
-    frame.pos.y = ny0;
-    frame.pos.z = nz4;
-    inv.pos.x = nx;
-    inv.pos.y = ny0;
-    inv.pos.z = nz4;
-    *(float *)&frame.flags = 0.0f;
-    *(float *)&frame.pad1 = 0.0f;
-    *(float *)&frame.pad2 = 0.0f;
-    *(float *)&fp->pad3 = one;
-    matrix_multiply(outp, inp, third);
+    hand_frame_inverse(&frame, &held_frames[item->anim->group]);
+    matrix_multiply(&turned, &turned, &frame);
     weapon_axis_copy(&item->right, (float *)&turned.right);
     up_row = (float *)&turned.up;
     forward_row = (float *)&turned.at;
