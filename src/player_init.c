@@ -1,5 +1,6 @@
-/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 71 words, original 71; the stat
- * block's flags, stat pointer and anim pointer land in other registers, and two stores sit a word or two off).
+/* player_init 0x1370d8: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 71 words, original 71; all
+ * registers match; five instructions in +0x70..+0xd4 schedule slightly off (talk_owner zero hoisted, breath_on lui
+ * and sight/health loads and stores shifted)).
  * Plain C: copying the actor flags through one local and reordering independent stat stores by a build-and-compare
  * search took 30 to 24 words; one-statement blocks around the sight load and the first stat store take it to 21.
  * The forced match's notes: record-typed first-block reads and the void ** zero store
@@ -34,7 +35,7 @@ void player_init(Player *p)
     NpcStats *sp;
     AnimState *anim;
     unsigned short st, f02, hp;
-    float sight, one;
+    float sight;
     void *clump;
 
     /* nudge: the record-typed reads and the void ** store give these accesses the alias sets that keep the
@@ -52,28 +53,28 @@ void player_init(Player *p)
     actor_set_controlled(&p->actor);
     flags = p->actor.flags | 0x800100;
     p->actor.flags = flags;
-    sp = (NpcStats *)p->stats;
+    p->actor.pre_update = player_build_input;
+    /* nudge: a one-statement block around the stats load keeps the original's registers across the stat block
+     * without emitting any instruction; reusing `sight` for `1.0f` keeps `$f0` without hoisting into `$f1`. */
+    do { sp = (NpcStats *)p->stats; } while (0);
     st = PD(unsigned short, 0x18);
-    /* nudge: these two one-statement blocks change the stat block's pseudo order and registers; they
-       write no instruction. */
-    do { sight = PD(float, 0x20); } while (0);
+    sight = PD(float, 0x20);
+    sp->start_health = st;
     flags = p->actor.flags2;
     f02 = PD(unsigned short, 0x1c);
-    do { sp->start_health = st; } while (0);
+    sp->field_20 = sight;
     flags |= 0x40;
     sp->field_02 = f02;
     anim = p->actor.anim;
     hp = PD(unsigned short, 0x14);
     player_switch_lock = 0;
     p->actor.flags2 = flags;
-    one = 1.0f;
+    sight = 1.0f;
     PD(int, 0xc4) = 0;
     player_timer_764 = 0.0f;
-    sp->field_20 = sight;
     clump = anim->clump;
     p->health = hp;
-    p->actor.pre_update = player_build_input;
-    PD(float, 0x60) = one;
+    PD(float, 0x60) = sight;
     breath_on = 0;
     talk_owner = 0;
     talk_next = 0;
