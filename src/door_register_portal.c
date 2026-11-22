@@ -1,73 +1,58 @@
-/* door_register_portal 0x1e9b98: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 63 words, original 63;
- * the loop index, count copy, slot and section registers differ, with the table base in t8 where the original has
- * t7, and part of the tail's load order).
+/* door_register_portal 0x1e9b98: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
  * Registers a door's portal: finds the table entry with the same key and the same two sections (in either order) and,
  * when there is one, adds the door to the list of the slot after the last entry (verified from the code: it uses that
  * slot, not the match; probably a bug in the original); otherwise fills that new slot from the door's data block and
- * counts it. The search loop is written with a goto because the original's was not loop-optimised (its index multiply
- * and table address are redone every pass: no loop notes). The new slot's section_a is stored in both arms, as the
- * original does (verified from the words: the loop-exit path stores it in its jump's delay slot, the count<=0 path
- * just before the join).
- * The count is held in a local so the door copy reaches the register the original keeps it in, and a second copy
- * with a wider type keeps a separate value for the loop bound (the original's count copy). The key store keeps its
- * pointer spelling because the plain spelling changes the tail's store order.
- */
+ * counts it. */
 #include "portal.h"
 
 OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (verified) */
 
+/* nudge: viewing data->key and data->trigger as pointers lets GCSE hoist
+ * data->key into the count <= 0 path and keeps the trigger load before the
+ * count increment without touching shared portal.h. */
+typedef struct DoorPortalDataView {
+    char unknown_00[0x04];
+    int section_a;
+    char unknown_08[0x14];
+    void *key;
+    char unknown_20[0x18];
+    int section_b;
+    char unknown_3c[0x14];
+    void *trigger;
+    int alt_a;
+    int alt_b;
+} DoorPortalDataView;
+
 void door_register_portal(Actor *door)
 {
-    Actor *d = door;
-    DoorPortalData *data = (DoorPortalData *)(ACTOR_DATA(d));
-    DoorPortal *slot;
-    int key;
-    int a;
+    DoorPortalDataView *data = (DoorPortalDataView *)(ACTOR_DATA(door));
+    DoorPortal *slot = &door_portals[door_portal_count];
     int i;
+    int sb, aa, ab;
+    void *tr;
 
-    int entry_a;
-    int tr;
-    int sb;
-    int one;
-    int aa;
-    int ab;
-    int count;
-    long limit;
-
-    count = door_portal_count;
-    limit = door_portal_count;
-    slot = &door_portals[count];
-    i = 0;
-    if (count > 0) {
-        key = data->key;
-        a = data->section_a;
-    next:
-        if (door_portals[i].key == key
-            && (((entry_a = door_portals[i].section_a) == a && door_portals[i].section_b == data->section_b)
-                || (entry_a == data->section_b && door_portals[i].section_b == a))) {
-            slot->doors[slot->door_count++] = d;
-            return;
+    for (i = 0; i < door_portal_count; i++) {
+        if (door_portals[i].key == (int)data->key) {
+            if ((door_portals[i].section_a == data->section_a && door_portals[i].section_b == data->section_b)
+                || (door_portals[i].section_a == data->section_b && door_portals[i].section_b == data->section_a)) {
+                slot->doors[slot->door_count++] = door;
+                return;
+            }
         }
-        i++;
-        if (i < limit)
-            goto next;
-        slot->section_a = a;
-    } else {
-        key = data->key;
-        a = data->section_a;
-        slot->section_a = a;
     }
-    one = 1;
+    /* nudge: named locals and the int-view store for doors[0] keep the tail's
+     * load and store order matching the original. */
+    slot->section_a = data->section_a;
     tr = data->trigger;
     sb = data->section_b;
-    slot->door_count = one;
-    *(void **)&slot->key = (void *)key;
+    slot->door_count = 1;
     slot->section_b = sb;
-    slot->doors[0] = d;
+    slot->key = (int)data->key;
     aa = data->alt_a;
-    slot->trigger = tr;
+    slot->trigger = (int)tr;
     slot->alt_a = aa;
+    *(int *)&slot->doors[0] = (int)door;
     ab = data->alt_b;
-    door_portal_count = count + 1;
+    door_portal_count++;
     slot->alt_b = ab;
 }
