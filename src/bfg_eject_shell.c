@@ -1,9 +1,4 @@
-/* bfg_eject_shell 0x106430: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 165 words, original 165; the
- * forward vector's x is in $f0 where the original keeps it in $f1, as in bfg_fire_shot; 2026-11-20: was a forced
- * match, its register pin and memory barrier dropped by the owner's rule of 2026-11-19 (the barrier is no longer
- * needed for the store before the 0.5/-0.5 constants). The negated right
- * vector is copied through the file-local static __inline__ helper used by weapon_eject_shell; its three loads,
- * negations and stores schedule as the original's in both attach arms).
+/* bfg_eject_shell 0x106430: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun recoil passes model 120, bone
  * 14): makes a kind 0x1b actor with a random velocity (the actor's negated right axis plus a random vector, 1/30 per
  * update), a random spin of -15 to 15, the floor height 10 below the frame, and gives it `model`, a quarter turn of 0
@@ -90,8 +85,9 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
         v3neg_copy(&L.neg_right, v);
     }
 
+    x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;  /* nudge: x reused, set before angle */
     angle = 0.0f;
-    L.t.velocity_x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
+    L.t.velocity_x = x;
     L.t.velocity_y = (L.neg_right.y + rand_float_range(1.5f, 2.5f)) * TICK;
     L.t.velocity_z = (L.neg_right.z + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
     L.t.word8 = angle;
