@@ -111,7 +111,7 @@ int armor_charger_serialize(Actor *actor, int mode, char *buffer);   /* 0x12fa98
 #define ACTOR_OWNER(actor) (*(Actor **)((char *)(actor) + 0xa0))   /* an actor it reports to (inferred) */
 
 /* model_apply_growth 0x1c2838 hands a clump its growth parameters. */
-void model_apply_growth(void *clump, void *parameters, void *texture);   /* the texture is a bitmap_slots entry (inferred) */
+void model_apply_growth(void *clump, void *parameters);   /* two parameters: its words read only a0 and a1, and its one caller, biogrowth_update, sets no third (verified 2026-11-21) */
 
 /* The shooting range's targets: a list of (actor, open) pairs. */
 typedef struct RangeTarget { Actor *actor; int unknown_04; } RangeTarget;
