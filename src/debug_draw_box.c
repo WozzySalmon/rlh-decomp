@@ -18,12 +18,12 @@
  * position row; each corner pair is the near corner and the same plus size.z along the at axis), gives each
  * vertex colour 255 and uv 0, builds the 12 edges as (2i, 2i + 1), (2i, (2i + 2) % 8), (2i + 1, (2i + 3) % 8),
  * transforms the vertices (rw_im3d_transform) and, if that works, draws the lines (24 indices) and ends the
- * batch. Verified from the words; the last three parameters are not read here (inferred from the caller). */
+ * batch. Verified from the words. */
 #include "maths.h"
 #include "renderware.h"
 #include "system.h"
 
-void debug_draw_box(struct RwMatrix *axes, RwV3d *size, RwV3d *up, RwV3d *at, RwV3d *centre)
+void debug_draw_box(struct RwMatrix *axes, RwV3d *size)
 {
     short indices[24];
     Im3DVertex vertices[8];
