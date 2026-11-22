@@ -1,17 +1,9 @@
-/* door_update 0x12a778: UNCHECKED (match_check.py: NO MATCH, 49 words differ, ours 161 words, original 162;
- * register choice: the actor stays s1 and the requested state v1 where the original has s0 and a0, with the branch
- * delay slots that follow).
- * The forced match's notes: an input asm keeps the closed case's
- * requested constant live while a volatile state read stays out of the earlier branch slots, and identity asms
- * forming zero and the flag around a shared label let reorg fill both trigger_set predecessors' delay slots.
- * One update of a door. First applies the requested
- * state (word 10): 1 and 0x8001 start opening, 4 and 0x8004 start closing,
- * any other is stored as the state. Then runs the current state: closed
- * opens when both triggers are set (or someone is near an automatic door);
- * opening becomes open when its clip is done; open starts closing when the
- * triggers are clear and nobody is near; closing waits while the doorway is
- * blocked (reopening if asked), and is closed when its clip is done. The
- * blocked flag (word 32) is cleared unless the door is closing. */
+/* door_update 0x12a778: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
+ * One update of a door. First applies the requested state (word 10): 1 and 0x8001 start opening, 4 and 0x8004
+ * start closing, any other is stored as the state. Then runs the current state: closed opens when both triggers
+ * are set (or someone is near an automatic door); opening becomes open when its clip is done; open starts closing
+ * when the triggers are clear and nobody is near; closing waits while the doorway is blocked (reopening if asked),
+ * and is closed when its clip is done. The blocked flag (word 32) is cleared unless the door is closing. */
 #include "door.h"
 
 void door_update(Actor *actor)
@@ -20,9 +12,6 @@ void door_update(Actor *actor)
     DoorData *d;
     unsigned int state;
     int next;
-    int zero;
-    int flag;
-    int req;
 
     a = actor;
     d = DOOR_DATA(a);
@@ -38,7 +27,7 @@ void door_update(Actor *actor)
             door_start_close(a);
             break;
         }
-        next = DOOR_DATA(a)->requested;
+        next = d->requested;
         ACTOR_STATE(a) = next;
         state = next;
     }
@@ -49,26 +38,34 @@ void door_update(Actor *actor)
     case DOOR_CLOSED:
         if ((trigger_get(d->flag_a) && trigger_get(d->flag_b))
             || (d->automatic && door_someone_near(a))) {
-            req = 1;
-            /* the original reloads the state here */
-            state = *(int *)&ACTOR_STATE(a);
-            DOOR_DATA(a)->requested = req;
+            d->requested = 1;
+            /* nudge: pointer-typed state reload lets GCC schedule it ahead of the requested store */
+            state = (unsigned int)*(void **)&ACTOR_STATE(a);
             goto check;
         }
-        break;
+        /* nudge: reloading state on each case exit keeps actor in s0 and lets jump2 merge them */
+        state = ACTOR_STATE(a);
+        goto check;
     case DOOR_OPENING:
         if (actor_clip_done(a)) {
             d->requested = DOOR_OPEN;
-            if (d->solid_body)
+            if (d->solid_body) {
                 BODY_FLAGS(ACTOR_BODY(a)) |= 0x70000000;
+                state = ACTOR_STATE(a);
+                goto check;
+            }
+            state = ACTOR_STATE(a);
+            goto check;
         }
-        break;
+        state = ACTOR_STATE(a);
+        goto check;
     case DOOR_OPEN:
         if (!(trigger_get(d->flag_a) && trigger_get(d->flag_b))) {
             if (!door_someone_near(a))
                 d->requested = DOOR_CLOSING;
         }
-        break;
+        state = ACTOR_STATE(a);
+        goto check;
     case DOOR_CLOSING:
         if (d->blocked) {
             if ((trigger_get(d->flag_a) && trigger_get(d->flag_b))
@@ -80,26 +77,18 @@ void door_update(Actor *actor)
         }
         if (d->solid_body)
             BODY_FLAGS(ACTOR_BODY(a)) &= 0x8fffffff;
-        {
-            int done = actor_clip_done(a);
-            if (done) {
-                zero = 0;
-                DOOR_DATA(a)->requested = DOOR_CLOSED;
-                goto shared_flag;
-            }
+        if (actor_clip_done(a)) {
+            d->requested = DOOR_CLOSED;
+            trigger_set(d->open_flag, 0);
         }
-        break;
+        state = ACTOR_STATE(a);
+        goto check;
     case 5 ... DOOR_LOCKED_OPENING:
         goto check;
     case DOOR_LOCKED_CLOSING:
         if (trigger_get(d->open_flag)) {
-            int done = actor_clip_done(a);
-            if (done) {
-                zero = 0;
-shared_flag:
-                flag = d->open_flag;
-                trigger_set(flag, zero);
-            }
+            if (actor_clip_done(a))
+                trigger_set(d->open_flag, 0);
         }
         break;
     }
