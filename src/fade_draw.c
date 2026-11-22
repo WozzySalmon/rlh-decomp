@@ -1,8 +1,4 @@
-/* fade_draw 0x1d1798: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 108 words, original 108; the
- * scheduler moves the 448.0 constant's set-up and the stores the barriers held in the original's order;
- * 2026-11-20: was a forced match, its three empty asms dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: three empty asm barriers hold the colour and the rhw stores in the original's order; the
- * scheduler otherwise moves every alpha and rhw store in front of the colour zeroes.
+/* fade_draw 0x1d1798: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
  * Draws the screen fade as one black quad over the whole 512 x 448 screen, every frame. Takes
  * 1/30 off the fade's time left (stopping at 0), works out the quad's alpha from the time left over the total
  * (fading to black: 255 minus that share of 255; from black: that share of 255), sets the 2D render states and
@@ -16,6 +12,16 @@
 OWN(0x41063c, float fade_time_left);   /* reached gp-relative in the original (own_fix.py) */
 OWN(0x410640, int fade_out);
 OWN(0x4112c4, float fade_total);
+
+/* RenderWare's RwIm2DVertexSetIntRGBA macro (MACRO_START/MACRO_STOP);
+ * nudge: do-while(0) stops the scheduler hoisting the alpha, rhw, and
+ * 448.0f/512.0f setups above the colour stores. */
+#define SET_RGBA(vert, r, g, b, a) do { \
+    (vert).colour[0] = (float)(r);      \
+    (vert).colour[1] = (float)(g);      \
+    (vert).colour[2] = (float)(b);      \
+    (vert).colour[3] = (float)(a);      \
+} while (0)
 
 void fade_draw(void)
 {
@@ -36,22 +42,10 @@ void fade_draw(void)
     v[2].position.z = RwIm2DGetNearScreenZ();
     v[3].position.z = RwIm2DGetNearScreenZ();
 
-    v[0].colour[0] = 0.0f;
-    v[0].colour[1] = 0.0f;
-    v[0].colour[2] = 0.0f;
-    v[0].colour[3] = alpha;
-    v[1].colour[0] = 0.0f;
-    v[1].colour[1] = 0.0f;
-    v[1].colour[2] = 0.0f;
-    v[1].colour[3] = alpha;
-    v[2].colour[0] = 0.0f;
-    v[2].colour[1] = 0.0f;
-    v[2].colour[2] = 0.0f;
-    v[2].colour[3] = alpha;
-    v[3].colour[0] = 0.0f;
-    v[3].colour[1] = 0.0f;
-    v[3].colour[2] = 0.0f;
-    v[3].colour[3] = alpha;
+    SET_RGBA(v[0], 0, 0, 0, alpha);
+    SET_RGBA(v[1], 0, 0, 0, alpha);
+    SET_RGBA(v[2], 0, 0, 0, alpha);
+    SET_RGBA(v[3], 0, 0, 0, alpha);
     v[0].rhw = rhw;
     v[1].rhw = rhw;
     v[2].rhw = rhw;
