@@ -1,85 +1,44 @@
-/* spline_tangent 0x1d8a48: UNCHECKED (match_check.py: NO MATCH, 45 words differ, ours 86 words, original 86; the
- * curve's products, sums and coefficients take other float registers and the schedule follows them).
+/* spline_tangent 0x1d8a48: byte for byte the original's (match_check.py: MATCH, 2026-11-21, direct stack RwV3d
+ * scaling and summing without manual load temporaries).
  * The Catmull-Rom curve's first derivative at t, from four control points. (verified)
  *
  * Values (inferred from the original's words):
  *   out->x = ((b0*p0->x + b1*p1->x) + b2*p2->x) + b3*p3->x, and likewise for y and z.
- * The dead s0..s3, sum2 and sum3 stores are kept because the original writes them. (verified)
- * The coefficient and control-point loads are issued in the order that brings the compiler
- * closest to the original's float register map; p2->x, p3->z and p3->x are read at their use.
- * Needs include/spline.h:48 to declare RwV3d *spline_tangent(...): the original returns out. (verified)
+ * Each control point is scaled into a stack RwV3d and summed in order into stack RwV3d
+ * temporaries (matching spline_point.c's pattern; verified from the words).
  */
 #include "spline.h"
+
 RwV3d *spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t)
 {
-    float t2;
-    float b0;
-    float b1;
-    float b2;
-    float b3;
-    float q0;
-    float q1;
-    float q2;
-    float q3;
-    float q4;
-    float q5;
-    float q6;
-    float q8;
-    float q9;
-    RwV3d sum3;
-    RwV3d sum2;
-    RwV3d s0;
-    RwV3d s1;
-    RwV3d s2;
-    RwV3d s3;
-    float outx;
-    float sx;
-    float sy;
-    float sz;
-    float ty;
-    float tz;
+    float t2 = t * t;
+    float b0 = t2 * -1.5f + (t + t) - 0.5f;
+    float b1 = t2 * 4.5f - t * 5.0f;
+    float b2 = t2 * -4.5f + t * 4.0f + 0.5f;
+    float b3 = t2 * 1.5f - t;
+    RwV3d s012, s01;
+    RwV3d v0, v1, v2, v3;
 
-    t2 = t * t;
-    b1 = t2 * 4.5f - t * 5.0f;
-    b2 = t2 * -4.5f + t * 4.0f + 0.5f;
-    b3 = t2 * 1.5f - t;
-    b0 = t2 * -1.5f + (t + t) - 0.5f;
-    q0 = p0->x;
-    q2 = p0->y;
-    q1 = p0->z;
-    q3 = p1->z;
-    q4 = p1->x;
-    q5 = p1->y;
-    q8 = p2->z;
-    q6 = p2->y;
-    q9 = p3->y;
-    s0.x = b0 * q0;
-    s0.y = b0 * q2;
-    s0.z = b0 * q1;
-    s1.x = b1 * q4;
-    s1.y = b1 * q5;
-    s1.z = b1 * q3;
-    sx = s0.x + s1.x;
-    sy = s0.y + s1.y;
-    s2.x = b2 * p2->x;
-    sz = s0.z + s1.z;
-    s2.y = b2 * q6;
-    s2.z = b2 * q8;
-    sum3.x = sx + s2.x;
-    sum2.x = sx;
-    tz = sz + s2.z;
-    ty = sy + s2.y;
-    sum3.y = ty;
-    sum2.z = sz;
-    sum3.z = tz;
-    s3.x = b3 * p3->x;
-    s3.y = b3 * q9;
-    s3.z = b3 * p3->z;
-    sum2.y = sy;
-    outx = sum3.x + s3.x;
-    sx = tz + s3.z;
-    out->x = outx;
-    out->z = sx;
-    out->y = ty + s3.y;
+    v0.x = b0 * p0->x;
+    v0.y = b0 * p0->y;
+    v0.z = b0 * p0->z;
+    v1.x = b1 * p1->x;
+    v1.y = b1 * p1->y;
+    v1.z = b1 * p1->z;
+    s01.x = v0.x + v1.x;
+    s01.y = v0.y + v1.y;
+    s01.z = v0.z + v1.z;
+    v2.x = b2 * p2->x;
+    v2.y = b2 * p2->y;
+    v2.z = b2 * p2->z;
+    s012.x = s01.x + v2.x;
+    s012.y = s01.y + v2.y;
+    s012.z = s01.z + v2.z;
+    v3.x = b3 * p3->x;
+    v3.y = b3 * p3->y;
+    v3.z = b3 * p3->z;
+    out->x = s012.x + v3.x;
+    out->y = s012.y + v3.y;
+    out->z = s012.z + v3.z;
     return out;
 }
