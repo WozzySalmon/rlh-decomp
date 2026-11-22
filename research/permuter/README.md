@@ -56,7 +56,9 @@ instruction, 100 one too many or too few. Until 2026-11-21 the target had no rel
 symbol (a call, a global) the field always differed and the score never reached 0. Now `target.o` carries
 `base.c`'s relocations where the instructions line up: a function that matches scores 0 (`hud_health_draw`: 95
 before), and `run` passes `--stop-on-zero`, so a run that finds the original's words ends there. The symbols in
-`target.o` are `base.c`'s, so a score of 0 is still only the permuter's word.
+`target.o` are `base.c`'s, so a score of 0 is still only the permuter's word. Example (2026-11-22): its `game_init`
+try swaps two calls with no arguments; the words match (a call's target is a relocated field), the call addresses
+don't, and match_check says WRONG ADDRESS.
 
 `permute.py judge NAME` says it: it builds the permuter's best-scoring tries (`output-SCORE-N/source.c`) with
 `compile.sh` and counts the words that differ from the original's with `match_check.py`'s own compare. Checked:
