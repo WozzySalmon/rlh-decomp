@@ -1,7 +1,5 @@
-/* light_animate 0x127910: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 271 words, original 271; in
- * the final colour mix the second colour's x, y and z go to $f4, $f5 and $f3 where the original has $f3, $f4 and
- * $f5, and one multiply moves (separate locals for them in either order don't change it); 2026-11-20: was a forced
- * match, its two register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the ambient
+/* light_animate 0x127910: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
+ * The forced match's notes: the ambient
  * lerp keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed
  * colour's type is read into a local first, which puts it in $a1 before the store, and a two-register nudge lands
  * amb_b's x and y in $f3 and $f4.
@@ -98,9 +96,8 @@ void light_animate(Actor *actor)
     diff.y = amb_a.y - amb_b.y;
     diff.z = amb_a.z - amb_b.z;
     mix = mix * intensity;
-    k = k + mix;
-    out.x = (amb_b.x + diff.x * intensity) * k;
-    out.y = (amb_b.y + diff.y * intensity) * k;
-    out.z = (amb_b.z + diff.z * intensity) * k;
+    out.x = (amb_b.x + diff.x * intensity) * (k + mix);
+    out.y = (amb_b.y + diff.y * intensity) * (k + mix);
+    out.z = (amb_b.z + diff.z * intensity) * (k + mix);
     set_ambient_colour(0, out.x, out.y, out.z);
 }
