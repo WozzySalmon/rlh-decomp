@@ -1,7 +1,4 @@
-/* world_section_at_fn 0x1e9188: UNCHECKED (match_check.py: NO MATCH, 39 words differ, ours 145 words, original
- * 145; the saved registers still swap (i/count and &p/found pointer), flagged and the found base take each other's
- * registers, and the collision_world load lands in the preheader branch's delay slot)
- * :
+/* world_section_at_fn 0x1e9188: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * The world section holding a point (second argument unused): every loaded,
  * unswapped section whose box holds the point and whose world a line 100 below it meets is a candidate; one
  * candidate is the answer, several are told apart by collision_line_test (nearest wins, a section needed or drawn
@@ -48,31 +45,24 @@ int world_section_at_fn(RwV3d *point, int hint)
     }
     if (count < 2)
         goto done;
-    count--;
+    saved = collision_world;
     best_dist = 1000.0f;
-    saved = *(void **)&collision_world;
-    if (count == 0xffffffff)
-        goto restore;
-    do { flagged = 0; } while (0);
-next:
-    collision_world = world_sections[found[count]].world;
-    if (collision_line_test(&p, &end, 0, &dist) == 0)
-        goto skip;
-    if (world_sections[found[count]].flags & (SECTION_NEEDED | SECTION_DRAWN)) {
-        if (dist < best_dist || !flagged) {
+    flagged = 0;
+    while (count-- != 0) {
+        collision_world = world_sections[found[count]].world;
+        if (collision_line_test(&p, &end, 0, &dist) == 0)
+            continue;
+        if (world_sections[found[count]].flags & (SECTION_NEEDED | SECTION_DRAWN)) {
+            if (dist < best_dist || !flagged) {
+                best = found[count];
+                best_dist = dist;
+                flagged = 1;
+            }
+        } else if (dist < best_dist && !flagged) {
             best = found[count];
             best_dist = dist;
-            flagged = 1;
         }
-    } else if (dist < best_dist && !flagged) {
-        best = found[count];
-        best_dist = dist;
     }
-skip:
-    count--;
-    if (count != 0xffffffff)
-        goto next;
-restore:
     collision_world = saved;
 done:
     return best;
