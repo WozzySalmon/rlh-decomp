@@ -1,7 +1,6 @@
-/* actor_move_to_side_of_target 0x199eb8: UNCHECKED (match_check.py: NO MATCH, 29 words differ, ours 149 words,
- * original 149; 2026-11-20: dx2 starts as 0.0f (was 56 words off), which moves the side point's floats to the
- * original's registers; open: the facing read keeps x in $f0 where the original has $f1 (the pattern of
- * actor_aim_at_target)).
+/* actor_move_to_side_of_target 0x199eb8: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 149 words,
+ * original 149; facing x still uses f0 instead of f1, the side-offset floats use other registers, and mt->z copies
+ * from a register instead of reloading dest.z from the stack).
  * The forced match's notes: the
  * three identity copies share one no-unit asm and a tied write of t.x with px as an extra input puts the t.x load
  * in its original clock.
@@ -13,6 +12,24 @@
  * inferred) */
 #include "npc.h"
 #include "attach.h"
+
+static __inline__ void make_side_offset(RwV3d *out, const RwV3d *side, const RwV3d *fwd)
+{
+    out->x = (-side->x) * fwd->z + side->z * fwd->x;
+    out->y = 0.0f;
+    out->z = side->x * fwd->x + side->z * fwd->z;
+}
+
+static __inline__ void vec_add(RwV3d *out, const RwV3d *a, const RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
 
 int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int mode, float radius)
 {
@@ -75,63 +92,17 @@ int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int m
         right.y = -g;
         right.z = -h;
     }
+    make_side_offset(&off, side, &fwd);
+    vec_add(&dest, &t, &off);
+    mt = &ACTOR_MOVE_TARGET(actor);
+    /* nudge: writing mt->y before mt->x matches the side-offset schedule; reading dest.z through dp keeps the
+     * 149-word length */
     {
-        /* The remaining pinned locals use the original's FPRs; pins emit no instruction. */
-        float sx;
-        float sz;
-        float fz;
-        float nx;
-        float fx2;
-        float pz;
-        float px;
-        float ty;
-        float nxz;
-        float oy;
-        float zfx;
-        float tz;
-        float oz2;
-        float tx;
-        float dy;
-        float ox2;
-        float dz2;
-        float dx2 = 0.0f;
-        float reload;
-        float fx2b;
-        float szb;
-        float fzb;
+        RwV3d *dp = &dest;
 
-        sz = side->z;
-        sx = side->x;
-        fz = fwd.z;
-        nx = -sx;
-        fx2 = fwd.x;
-        pz = sz * fz;
-        px = sx * fx2;
-        fzb = fz;
-        fx2b = fx2;
-        szb = sz;
-        nxz = nx * fzb;
-        tx = t.x;
-        ty = t.y;
-        off.y = 0.0f;
-        oy = off.y;
-        oz2 = px + pz;
-        tz = t.z;
-        mt = &ACTOR_MOVE_TARGET(actor);
-        off.z = oz2;
-        dz2 = tz + oz2;
-        zfx = szb * fx2b;
-        ox2 = nxz + zfx;
-        off.x = ox2;
-        dx2 = tx + ox2;
-        mt->x = dx2;
-        dy = ty + oy;
-        mt->y = dy;
-        dest.y = dy;
-        dest.z = dz2;
-        dest.x = dx2;
-        reload = dest.z;
-        mt->z = reload;
+        mt->y = dest.y;
+        mt->x = dest.x;
+        mt->z = dp->z;
     }
 
     if (mode == 0)
