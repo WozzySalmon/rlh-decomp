@@ -1,19 +1,33 @@
-/* trigger_init 0x19df10: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 149 words, original 149; our
- * loop counter is a0 and the search-centre pointer a1 (the original swaps them), so the centre pointer is copied
- * before the sum stores and the tail's words move by one slot).
- * Keeping every search-centre access through one pointer, using that pointer in the point-only tail too, and
- * halving y before x gives the original's region-table registers and the original's x/z subtraction registers.
- * prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
+/* trigger_init 0x19df10: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
+ * Prepares a loaded trigger (verified from the words; roles inferred from the port's notes).
  * Clears its inside flag and its output flag. Without an actor type, per-actor test, sphere radius or region the
  * search sphere is just the trigger's position with radius 0. Otherwise the box of the trigger is built: the
  * sphere's x/z extent (radius x 1.1) around the position when it has a radius, grown over the region's polygon
  * points (x, z); the search centre is the box's middle (y: twice the position's y halved) and the search radius
- * the larger of its half extents in x and z.
- * What remains unchecked: our loop counter is a0 and the centre pointer a1 (the original has them the other
- * way round), so the centre pointer needs a copy before the sum stores and the tail's words move by one slot.
- */
+ * the larger of its half extents in x and z. */
 #include "trigger.h"
 #include "path.h"
+
+static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
+{
+    o->x = v->x;
+    o->y = v->y;
+    o->z = v->z;
+}
+
+static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+
+static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
+{
+    o->x = v->x * k;
+    o->y = v->y * k;
+    o->z = v->z * k;
+}
 
 void trigger_init(Trigger *trigger)
 {
@@ -22,10 +36,7 @@ void trigger_init(Trigger *trigger)
     Region *region;
     Region *table;
     float *point;
-    RwV3d *centre;
     float scaled;
-    float x;
-    float z;
     float t;
     float t2;
     unsigned int i;
@@ -68,26 +79,14 @@ void trigger_init(Trigger *trigger)
             high.z = t2;
         }
     }
-    centre = &trigger->search_centre;
-    centre->x = high.x + low.x;
-    centre->y = high.y + low.y;
-    centre->z = high.z + low.z;
-    centre->y = centre->y * 0.5f;
-    centre->x = centre->x * 0.5f;
-    centre->z = centre->z * 0.5f;
-    x = high.x;
-    x = x - trigger->search_centre.x;
-    z = high.z;
-    z = z - trigger->search_centre.z;
-    if (z < x)
-        z = x;
-    trigger->search_radius = z;
+    v3_add(&trigger->search_centre, &high, &low);
+    v3_scale(&trigger->search_centre, &trigger->search_centre, 0.5f);
+    trigger->search_radius =
+        (high.x - trigger->search_centre.x) > (high.z - trigger->search_centre.z)
+            ? (high.x - trigger->search_centre.x)
+            : (high.z - trigger->search_centre.z);
     return;
 point_only:
-    /* the region block and this tail share the search-centre pointer, as the words require */
-    centre = &trigger->search_centre;
-    trigger->search_centre.x = trigger->pos.x;
-    centre->y = trigger->pos.y;
-    centre->z = trigger->pos.z;
+    v3_copy(&trigger->search_centre, &trigger->pos);
     trigger->search_radius = 0.0f;
 }
