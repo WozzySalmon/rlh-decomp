@@ -1,13 +1,8 @@
-/* anim_lip_sync 0x19d4f0: UNCHECKED (match_check.py: NO MATCH, 32 words differ, ours 193 words, original 193;
- * level is kept in another register than s2, and with it a1 to a3 move up by one in the clip-table walk;
- * 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The forced match's
- * notes: the step and its next value go through named copies, so both inlined level extractions take their
- * argument in a fresh register; the nibble is a variable masked in the original's two shapes; and the high-nibble
- * shift, the odd-step average and the angle masks go through a temp in v0.
+/* anim_lip_sync 0x19d4f0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * Moves the speaking model's jaw for one update from the line's lip levels: takes the 4-bit level of the current
  * step (odd steps average with the next), starts the voice on the first step, then turns the jaw node by level /
  * 15 x 20 degrees x scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004
- * by -/+ level / 15 x 40) and updates the hierarchy. Clears the levels when the line ends. */
+ * by -/+ level / 15 x 40) and updates the hierarchy. Clears the levels when the line ends (verified). */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
 #include "sound.h"
@@ -36,7 +31,6 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
     HierarchyRecord *rec;
     float angle;
     RwV3d axis;
-    int node;
 
     if (!(lip->step < lip->length) || !voice_over_is_playing(lip->handle) || !lip->levels) {
         lip->levels = 0;
@@ -57,7 +51,7 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
         hi = level >> 4;
         nib = hi & 0xf;
     }
-    level = nib;
+    level = (char)nib;   /* nudge: narrowing copy keeps nib in a1 and splits it from level (s2) */
     if (step & 1) {
         cur = cur + 1;
         hi = nib + level_at(lip->levels, cur);
@@ -74,7 +68,7 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
 
     if (anim->group == 0x12) {
         float quat[4];
-        int node2;
+        int node, node2;
 
         node = rw_hanim_id_to_index(hier, 3003);
         node2 = rw_hanim_id_to_index(hier, 3004);
@@ -94,6 +88,7 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
         anim_key_quat_write(quat, hier, node2);
     } else {
         float quat[4];
+        int node;
 
         node = rw_hanim_id_to_index(hier, 3000);
         if (node == -1)
