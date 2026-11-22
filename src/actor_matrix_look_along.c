@@ -1,66 +1,68 @@
-/* actor_matrix_look_along 0x18c0a0: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 107 words, original
- * 113; the threshold constant and the direction's z still take $f6 and $f8 where the original has $f12 and $f6,
- * and the side reload and its stores come out six words shorter; 2026-11-20: was a forced match, its register pin
- * and two empty asms dropped by the owner's rule of 2026-11-19).
- * The forced match's notes: the tied output sets the return in v0 at +0xf4 with one li, and one float pin puts the
- * final side reload in f1 rather than f2. Declaring fx, fy, fz in x/y/z order gives the first two direction
- * components the original's registers.
- * Builds an orientation looking along `forward` with `up` as a hint: side =
- * forward x up, up = side x forward. Normalises *forward in place and overwrites *up with the new up. Fills m:
- * right = -side, up = new up, at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7
- * long (verified). */
+/* actor_matrix_look_along 0x18c0a0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
+ * Builds an orientation looking along `forward` with `up` as a hint: side = forward x up, up = side x forward.
+ * Normalises *forward in place and overwrites *up with the new up. Fills m: right = -side, up = new up,
+ * at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7 long (verified). */
 #include "maths.h"
 
-int actor_matrix_look_along(RwMatrix *m0, RwV3d *forward, RwV3d *up)
+static __inline__ float v3_length(RwV3d *v)
 {
-    RwMatrix *m = m0;
-    float fx = forward->x, fy = forward->y, fz = forward->z;
+    return vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+}
+
+static __inline__ void v3_cross(RwV3d *out, RwV3d *a, RwV3d *b)
+{
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = a->x * b->y - a->y * b->x;
+}
+
+static __inline__ void v3_cross_det(RwV3d *out, RwV3d *a, RwV3d *b)
+{
+    out->x = a->y * b->z - b->y * a->z;
+    out->y = -(a->x * b->z - b->x * a->z);
+    out->z = a->x * b->y - b->x * a->y;
+}
+
+static __inline__ void v3_copy(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void v3_neg(RwV3d *out, RwV3d *v)
+{
+    out->x = -v->x;
+    out->y = -v->y;
+    out->z = -v->z;
+}
+
+int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up)
+{
     float len, len2;
     RwV3d s, t;
-    RwV3d *at, *upv;
-    int ret;
-    float nx;
 
-    len = vu0_sqrt(fx * fx + fy * fy + fz * fz);
+    len = v3_length(forward);
     if (len < 1e-7f)
         return 0;
-    s.x = fy * up->z - fz * up->y;
-    s.y = fz * up->x - fx * up->z;
-    s.z = fx * up->y - fy * up->x;
-    len2 = vu0_sqrt(s.x * s.x + s.y * s.y + s.z * s.z);
+    v3_cross(&s, forward, up);
+    len2 = v3_length(&s);
     if (len2 < 1e-7f)
         return 0;
-    ret = 1;
-    {
-        float dz = fz / len, dx = fx / len, dy = fy / len;
-        float sz = s.z / len2, sx = s.x / len2, sy = s.y / len2;
-        forward->z = dz;
-        s.z = sz;
-        s.x = sx;
-        forward->x = dx;
-        forward->y = dy;
-        s.y = sy;
-    }
-    t.x = s.y * forward->z - forward->y * s.z;
-    t.y = -(s.x * forward->z - forward->x * s.z);
-    t.z = s.x * forward->y - forward->x * s.y;
+    forward->x /= len;
+    forward->y /= len;
+    forward->z /= len;
+    s.x /= len2;
+    s.y /= len2;
+    s.z /= len2;
+    v3_cross_det(&t, &s, forward);
+    /* nudge: z, y, x store order matches the original */
     up->z = t.z;
     up->y = t.y;
     up->x = t.x;
-    at = &m->at;
-    upv = &m->up;
-    m->at.x = forward->x;
-    at->y = forward->y;
-    at->z = forward->z;
-    m->up.x = up->x;
-    upv->y = up->y;
-    upv->z = up->z;
-    nx = s.x;
-    t.x = -nx;
-    t.y = -s.y;
-    t.z = -s.z;
-    m->right.x = t.x;
-    m->right.y = t.y;
-    m->right.z = t.z;
-    return ret;
+    v3_copy(&m->at, forward);
+    v3_copy(&m->up, up);
+    v3_neg(&t, &s);
+    v3_copy(&m->right, &t);
+    return 1;
 }
