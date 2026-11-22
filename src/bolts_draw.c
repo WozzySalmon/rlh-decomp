@@ -1,8 +1,4 @@
-/* bolts_draw 0x186150: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 158 words, original 158;
- * the matrix base takes s1 where the original has s0, and a few stores keep the scheduler's order). The forced
- * match's notes: the stores sit in the order its scheduler leaves them, the last store and the list load pinned
- * by two empty asm barriers.
- * Testing bolt_pool.active before taking the list keeps the list load below the matrix stores without a barrier.
+/* bolts_draw 0x186150: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * Draws the active bolts: resets the identity matrix it hands the pipeline, and with any bolt active sets the
  * render states (saving the old), runs the bolt pipeline over the list with the true clippers off, and restores
  * the states; returns 0 (verified). */
@@ -15,27 +11,17 @@ int bolts_draw(void)
     Bolt *list;
     int tl_clipper, ts_clipper, count;
     PipelineStash *stash;
-    float zero = 0.0f;
-    float one = 1.0f;
-    RwMatrix *m = &bolt_matrix;
 
-    /* The store order is shape only: GCC's pre-reload scheduler moves at.z and pos.z up to the head of the
-       run. Testing bolt_pool.active, instead of a local list, keeps the load of the list below the stores. */
-    m->pos.x = zero;
-    m->right.x = one;
-    m->flags |= 0x20003;
-    m->up.y = one;
-    m->up.x = zero;
-    m->right.z = zero;
-    m->right.y = zero;
-    m->at.y = zero;
-    m->at.x = zero;
-    m->up.z = zero;
-    m->pos.z = zero;
-    m->at.z = one;
-    m->pos.y = zero;
-    if (bolt_pool.active != 0) {
-        list = bolt_pool.active;
+    /* The original uses RenderWare's RwMatrixSetIdentityMacro (do/while(0) with chained stores). */
+    do {
+        bolt_matrix.right.x = bolt_matrix.up.y = bolt_matrix.at.z = 1.0f;
+        bolt_matrix.right.y = bolt_matrix.right.z = bolt_matrix.up.x = 0.0f;
+        bolt_matrix.up.z = bolt_matrix.at.x = bolt_matrix.at.y = 0.0f;
+        bolt_matrix.pos.x = bolt_matrix.pos.y = bolt_matrix.pos.z = 0.0f;
+        bolt_matrix.flags |= 0x20003;
+    } while (0);
+    list = bolt_pool.active;
+    if (list != 0) {
         RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &saved[0]);
         RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &saved[1]);
         RwRenderStateGet(rwRENDERSTATECULLMODE, &saved[2]);
