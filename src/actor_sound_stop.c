@@ -1,9 +1,4 @@
-/* actor_sound_stop 0x195138: UNCHECKED (match_check.py: NO MATCH, 34 words differ, ours 62 words, original 62; the
- * count and bound still take v1 and a2 where the original has a2 and v1, and the mask and record base take a3 and
- * t0 where the original has t0 and a3).
- * The forced match's notes: the guard precedes i/base/mask/n/pv, the loop tail
- * reloads the count into v1 with an empty asm, and the flags mask is a constant so the and lands after the last
- * stores.
+/* actor_sound_stop 0x195138: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
  * Stops the sounds a track serial owns, fading
  * over `fade` seconds, and drops the track: the last track moves into its
  * place (no duck release, unlike anim_tick's removal). */
@@ -12,65 +7,45 @@ OWN(0x410114, int sound_track_count);
 #include "gameplay.h"
 #include "sound.h"
 
+/* nudge: SoundTrack's flags at +0x30 has a 1-bit bitfield (in a long-aligned
+ * word), which generates the original's ld/and/lw/andi/or/sd copy of bit 0. */
+typedef struct SoundTrackFlagBit {
+    char pad_00[0x30];
+    unsigned int flag0 : 1;
+    unsigned long flag_rest : 1;
+} SoundTrackFlagBit;
+
+static __inline__ void v3assign(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 void actor_sound_stop(int handle, float fade)
 {
     int i;
-    int count;
-    int bound;
-    int n;
-    int off;
-    int m;
-    SoundTrack *t;
-    SoundTrack *base;
-    SoundTrack *last;
-    RwV3d *pp;
-    RwV3d *pv;
-    SoundRecord *rec;
-    void *own;
-    long fl;
-    int frame;
-    short slot;
+    SoundTrack *track;
 
     if (handle == 0)
         return;
     sound_stop_matching(handle, 0x265, fade);
-    t = sound_tracks;
-    count = sound_track_count;
-    bound = count;
-    i = 0;
-    if (i >= bound)
-        return;
-    base = t;
-    m = -2;
-    n = bound;
-    pv = &t->pos;
-    do {
-        if (t->sound != handle) continue;
-        n = bound - 1;
-        off = n << 6;
-        last = (SoundTrack *)((int)off + (int)base);
-        pp = (RwV3d *)((char *)last + 16);
-        pv->x = pp[0].x;
-        slot = last->slot;
-        *(unsigned short *)((char *)pv + 20) = slot;
-        pv->y = pp[0].y;
-        frame = *(unsigned short *)((char *)last + 38);
-        pv->z = pp[0].z;
-        rec = last->record;
-        fl = *(long *)((char *)pv + 32);
-        fl = fl & -2L;
-        own = last->owner;
-        m = last->sound;
-        *(float *)((char *)pv + 24) = *(float *)((char *)last + 40);
-        *(SoundRecord **)((char *)pv - 16) = rec;
-        *(void **)((char *)pv - 12) = own;
-        *(int *)((char *)pv + 16) = m;
-        *(unsigned short *)((char *)pv + 22) = frame;
-        *(float *)((char *)pv + 28) = *(float *)((char *)last + 44);
-        fl |= last->flags & 1;
-        *(long *)((char *)pv + 32) = fl;
-        break;
-    } while (i++, ({ bound = count; }), t++,
-                pv = (RwV3d *)((char *)pv + 64), i < bound);
-    sound_track_count = n;
+    track = sound_tracks;
+    for (i = 0; i < sound_track_count; track++, i++) {
+        if (track->sound == handle) {
+            SoundTrack *last = &sound_tracks[--sound_track_count];
+            SoundTrack *dst = &sound_tracks[i];
+
+            v3assign(&dst->pos, &last->pos);
+            dst->record = last->record;
+            dst->owner = last->owner;
+            dst->sound = last->sound;
+            dst->slot = last->slot;
+            dst->frame = last->frame;
+            dst->volume_change = last->volume_change;
+            dst->volume = last->volume;
+            ((SoundTrackFlagBit *)dst)->flag0 = ((SoundTrackFlagBit *)last)->flag0;
+            break;
+        }
+    }
 }
