@@ -1,6 +1,6 @@
-/* actor_set_body_position 0x194b10: UNCHECKED (match_check.py: NO MATCH, 35 words differ, ours 74 words, original
- * 77; the result pointer is copied after the attachment reload, and the axis stays in registers where the original
- * reloads it from the stack (3 words shorter)).
+/* actor_set_body_position 0x194b10: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 77 words, original
+ * 77; the result pointer is copied after the attachment reload, axis.x is forwarded instead of reloaded from
+ * 32(sp), and up = &axis adds one address setup).
  * One local carries both the
  * height and the up axis's x, which puts the axis's x in the original's $f1 without a pin.
  * Puts the actor at `to`, flags it moved,
@@ -38,14 +38,22 @@ void actor_set_body_position(Actor *actor, RwV3d *to)
     axis.x = hx;
     axis.y = up->y;
     axis.z = up->z;
-    offset.x = half * axis.x;
-    offset.y = half * axis.y;
-    offset.z = half * axis.z;
-    px = pos->x;
-    py = pos->y;
-    pz = pos->z;
-    mid.x = px + offset.x;
-    mid.y = py + offset.y;
-    mid.z = pz + offset.z;
+    /* nudge: reusing `up` for `&axis` reloads y and z from the stack, and the oz/oy/ox order puts the scaled
+     * components in f3/f4/f5 */
+    up = &axis;
+    {
+        float oz = half * up->z;
+        float oy = half * up->y;
+        float ox = half * up->x;
+        offset.x = ox;
+        offset.y = oy;
+        offset.z = oz;
+        px = pos->x;
+        py = pos->y;
+        pz = pos->z;
+        mid.x = px + ox;
+        mid.y = py + oy;
+        mid.z = pz + oz;
+    }
     d[1] = world_section_at_fn(&mid, d[1]);
 }
