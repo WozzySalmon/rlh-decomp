@@ -1,7 +1,5 @@
-/* actor_segment_iterate 0x197a58: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 162 words, original
- * 163; without the clobber the grid-next path reuses the loaded value in v0 instead of reloading it, and the
- * loop's list-walk test moves (4 words shorter there, the rest shifts); 2026-11-20: was a forced match, its empty
- * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the inlined box helpers read each
+/* actor_segment_iterate 0x197a58: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
+ * The forced match's notes: the inlined box helpers read each
  * component into a local before storing (keeping the original's load/multiply/store schedule and its dead first
  * half-vector stores), and an empty asm clobber of v0 makes the grid_next path reload query->current as the
  * original's bnel does.
@@ -82,16 +80,18 @@ void *actor_segment_iterate(SegmentQuery *query)
             query->current = actor_grid_next(&actor_grid, &query->grid_state);
     }
     if (query->current != 0) {
-        for (;;) {
-            if (actor_segment_test(query))
-                return query->current;
-            query->current = query->current->grid_next;
-            if (query->current != 0)
-                continue;
-            query->current = actor_grid_next(&actor_grid, &query->grid_state);
-            if (query->current == 0)
-                break;
-        }
+        do {    /* nudge: the loop in a block of its own (a macro's, presumably) */
+            for (;;) {
+                if (actor_segment_test(query))
+                    return query->current;
+                query->current = query->current->grid_next;
+                if (query->current != 0)
+                    continue;
+                query->current = actor_grid_next(&actor_grid, &query->grid_state);
+                if (query->current == 0)
+                    break;
+            }
+        } while (0);
     }
     return 0;
 }
