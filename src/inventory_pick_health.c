@@ -1,5 +1,4 @@
-/* inventory_pick_health 0x1b42b0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 26 words, original
- * 26; the two best-so-far values sit in a2/a3 where the original has a3/a2).
+/* inventory_pick_health 0x1b42b0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * The held item of kind 0x17 (a health item) with the greatest amount (SpecialItemData.amount, +0x184), the first
  * of equals; 0 when none (verified). */
 #include "item.h"
@@ -15,8 +14,7 @@ Actor *inventory_pick_health(void)
     SpecialItemData *best_data;
     int i;
 
-    best = 0;
-    best_data = 0;
+    best = 0;   /* best_data has no start value: it is read only once best is set */
     for (i = 0; i < INVENTORY_ITEM_SLOTS; i++) {
         Actor *item = (Actor *)item_table[i];
         SpecialItemData *data;
