@@ -1,10 +1,35 @@
-/* spline_newton_crossing 0x1d7bd0: UNCHECKED (match_check.py: NO MATCH, 24 words differ, ours 156 words, original
- * 156; plain C keeps the stack order but puts the blend's products and late loads in other float registers).
- * The blend's products and stores are in the original's stack order; no compiler trick remains.
+/* spline_newton_crossing 0x1d7bd0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * Up to ten Newton steps along the walker's spline toward where its distance to the target equals the radius;
  * stops when a step is shorter than `tolerance`. */
 #include "spline.h"
 #include "system.h"
+
+static __inline__ void vec_scale(RwV3d *out, float s, const RwV3d *v)
+{
+    float x = s * v->x;
+    float y = s * v->y;
+    float z = s * v->z;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+
+static __inline__ void vec_add(RwV3d *out, const RwV3d *a, const RwV3d *b)
+{
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static __inline__ void vec_sub(RwV3d *out, const RwV3d *a, const RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
 
 void spline_newton_crossing(SplineWalker *w, float tolerance)
 {
@@ -16,52 +41,11 @@ void spline_newton_crossing(SplineWalker *w, float tolerance)
         double length;
 
         if (w->spline->count == 2) {
-            float y2;
-            float u;
-            float z1;
-            float y1;
-            float x1;
-            float x2;
-            float t;
-            float z2;
-            float az;
-            float ax;
-            float ay;
-            float bx;
-            float px;
-            float by;
-            float bz;
-            float py;
-            float pz;
-            RwV3d *p1 = &w->control[1].pos, *p2 = &w->control[2].pos;
             RwV3d a, b;
-
-            t = w->t;
-            u = 1.0f - t;
-            z1 = p1->z;
-            x1 = p1->x;
-            y1 = p1->y;
-            ax = x1 * u;
-            x2 = p2->x;
-            az = z1 * u;
-            a.z = az;
-            ay = u * y1;
-            bx = t * x2;
-            a.y = ay;
-            a.x = ax;
-            px = ax + bx;
-            y2 = p2->y;
-            z2 = p2->z;
-            p.x = px;
-            bz = t * z2;
-            by = t * y2;
-            b.x = bx;
-            py = ay + by;
-            p.y = py;
-            b.y = by;
-            pz = bz + az;
-            p.z = pz;
-            b.z = bz;
+            float t = w->t;
+            vec_scale(&a, 1.0f - t, &w->control[1].pos);
+            vec_scale(&b, t, &w->control[2].pos);
+            vec_add(&p, &a, &b);
         } else {
             spline_point(&p, &w->control[0].pos, &w->control[1].pos, &w->control[2].pos, &w->control[3].pos, w->t);
         }
@@ -74,11 +58,7 @@ void spline_newton_crossing(SplineWalker *w, float tolerance)
             diff.z = p.z - tz;
         }
         if (w->spline->count == 2) {
-            RwV3d *p1 = &w->control[1].pos, *p2 = &w->control[2].pos;
-
-            p.y = p2->y - p1->y;
-            p.z = p2->z - p1->z;
-            p.x = p2->x - p1->x;
+            vec_sub(&p, &w->control[2].pos, &w->control[1].pos);
         } else {
             spline_tangent(&p, &w->control[0].pos, &w->control[1].pos, &w->control[2].pos, &w->control[3].pos, w->t);
         }
