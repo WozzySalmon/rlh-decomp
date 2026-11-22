@@ -1,6 +1,5 @@
-/* screen02_input 0x170020: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 302 words, original 302;
- * one closed-list case keeps its row clear on the far side of screen_push, so its menu-block base stays in s0
- * where the original has v0). The fade amount starts as 0.0f (it is always set before it is read).
+/* screen02_input 0x170020: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
+ * The fade amount starts as 0.0f (it is always set before it is read).
  * The forced match's notes: the row helpers were inlined
  * with the original's row ++/-- shape, each pad and switch case built its own menu-block pointer, and the fade
  * amount and dispatch tests were pinned to the original's registers.
@@ -126,14 +125,14 @@ void screen02_input(void)
             goto enter;
     }
     case 2:
-    {
-        MenuBlock *c = &menu_block;
-            (*(signed char *)&c->bytes[6]) = 0;
+        do {    /* nudge: the case in a block of its own (a macro's, presumably) */
+            MenuBlock *c = &menu_block;
+
+            (*(signed char *)&c->bytes[4]) = (*(signed char *)&c->bytes[6]) = 0;
             screen_push(0x28);
-            (*(signed char *)&c->bytes[4]) = 0;
             next_screen = 0x3e;
             goto enter;
-    }
+        } while (0);
     case 3:
         next_screen = 6;
         goto enter;
