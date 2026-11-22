@@ -593,7 +593,7 @@ typedef struct AmbushPointData {
 } AmbushPointData;
 #define AMBUSH_POINT_DATA(actor) ((AmbushPointData *)((char *)(actor) + 0x168))
 int creature_go_to_ambush(Creature *creature, Actor *point);   /* 0x11a4b8: 0 when none was found, else 1; point 0 looks for the nearest by route */
-void creature_ambush_pose(Creature *creature, Actor *point);   /* 0x11a2c8 */
+int creature_ambush_pose(Creature *creature, Actor *point);    /* 0x11a2c8: int because creature_ambush_run returns its result (its call is a jal, not a tail jump; 2026-11-21); what it leaves in v0 is open */
 void creature_ignite(float f12, Creature *creature, int a1, int a2);   /* 0x11ca18 (args from the one call) */
 int creature_is_down(Creature *creature);   /* 0x116790 */
 int creature_light_hit_clip(Creature *creature);   /* 0x1161c8 */

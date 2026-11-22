@@ -54,7 +54,7 @@ void creature_follow_path_target(Creature *creature);      /* 0x11c828 */
 void creature_jump_update(Creature *creature);             /* 0x117100 */
 void creature_flee_or_hold(Creature *creature);            /* 0x119310 */
 int creature_hunt_step(Creature *creature);                /* 0x119528 */
-void creature_ambush_run(Creature *creature);              /* 0x11a798 */
+int creature_ambush_run(Creature *creature);               /* 0x11a798: returns creature_ambush_pose's result on its last path (verified: jal then return, 2026-11-21); the other paths return nothing set */
 void creature_ambush_wait(Creature *creature);             /* 0x11a848 */
 void creature_cover_shoot(Creature *creature);             /* 0x11af28 */
 void creature_patrol_attack(Creature *creature);           /* 0x11b9c8 */

@@ -27,7 +27,7 @@ static __inline__ void v3copy(RwV3d *dst, RwV3d *src)
     dst->x = src->x; dst->y = src->y; dst->z = src->z;
 }
 
-void creature_ambush_pose(Creature *creature, Actor *point)
+int creature_ambush_pose(Creature *creature, Actor *point)
 {
     Actor *self = (Actor *)creature;
     AmbushPointData *d = AMBUSH_POINT_DATA(point);
