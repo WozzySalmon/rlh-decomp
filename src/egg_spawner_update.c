@@ -1,6 +1,5 @@
-/* egg_spawner_update 0x12e220: UNCHECKED (match_check.py: NO MATCH, 16 words differ, ours 135 words, original 135;
- * the offset sum's floats sit one register off (f2..f6 rotated) from the original's; 2026-11-20: was a forced
- * match, its four register pins and empty asm dropped by the owner's rule of 2026-11-19). The forced match's
+/* egg_spawner_update 0x12e220: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
+ * The forced match's
  * notes: dy's $f1 pin and one empty asm give the throw block the original's load order and put the EGG argument's
  * load after dir.y's store.
  * Egg spawner state machine (verified: disassembly; roles inferred). The first registered spawner runs
@@ -39,12 +38,13 @@ static inline void unit_vector(RwV3d *v)
 
 void egg_spawner_update(Actor *spawner)
 {
-    char *d;                             /* spawner + 0x168; set after the manager call, where the original sets s1 */
     Body *body;
     RwV3d start, dest, dir;
     float aim[4] __attribute__((aligned(16)));   /* normalised in place, then the throw point */
-    RwV3d *p, *q, *ap;
-    Actor *egg;                          /* the egg it launched, loaded where the original loads it */
+    RwV3d *p, *q;
+    char *d;                             /* spawner + 0x168; set after the manager call, where the original sets s1 */
+    float y;                             /* nudge: the aim's y through a temporary of its own */
+    RwV3d *ap;
     float dx, dz, k;
     float dy;
     float sx, sy;
@@ -95,7 +95,8 @@ void egg_spawner_update(Actor *spawner)
         sz = start.z;
         dx = ap->x;
         dir.x = dx;
-        dy = ap->y;
+        y = ap->y;
+        dy = y;
         dir.y = dy;
         dz = ap->z * k;
         dx *= k;
@@ -103,13 +104,10 @@ void egg_spawner_update(Actor *spawner)
         ap->x = sx + dx;
         dir.x = dx;
         dir.y = dy;
-        /* nudge: this empty asm ties the EGG load below to dy, so the scheduler issues that load after dir.y's
-         * store and not six words earlier, ahead of the reload of start.y (nothing crosses an empty asm). */
-        egg = EGG;
         dir.z = dz;
         aim[1] = sy + dy;
         aim[2] = sz + dz;
-        actor_send_message(egg, spawner, 0x6d, (int)ap, 0);
+        actor_send_message(EGG, spawner, 0x6d, (int)ap, 0);
         spawner->height -= 1.0f;
         EGG->flags2 &= ~0x10004;     /* bits 4 and 0x10000 (verified: lui 0xfffe, ori 0xfffb) */
         body = (Body *)spawner->body;
