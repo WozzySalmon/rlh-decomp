@@ -1,9 +1,4 @@
-/* scout_pod_place 0x12bcf0: UNCHECKED (match_check.py: NO MATCH, 60 words differ, ours 202 words, original 202;
- * the body pointer takes s1 where the original has v1, which holds the first VU0 block's readbacks four words
- * lower). The forced match's notes: the pod's own record is one ACTOR_DATA base, each position pointer is a local
- * of its own, the unit vectors work in a declared
- * 16-byte block and (for the heading) in the dead flat's, the landing point is also stored into that block before
- * land, and the frame keeps the 32 bytes the original reserves under land.
+/* scout_pod_place 0x12bcf0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * Lets a grown pod go: detaches it from its host and puts it either on its landing path node or a body radius from
  * the host, facing along the host's heading; scales it by the host, sends it message 0x6d with the landing point,
  * clears flags2 0x10004 and makes the host's owner its owner (counting it in pods_live, with scout_pod_destroy as
@@ -33,33 +28,6 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
     d->z = s->z;
 }
 
-/* The unit vector of *v on VU0, worked out in the 16-byte block *t, of which the original stores and reads
- * back only three words; the block is filled through t and read back through the local pointer pa.
-   The x, z, y order of the readbacks is shape only: it changes which value the scheduler puts in each float. */
-static __inline__ void unit_vector(RwV3d *v, float *t)
-{
-    float *pa;
-
-    pa = t;
-    t[0] = v->x;
-    pa[1] = v->y;
-    pa[2] = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(pa) : "memory");
-    v->x = t[0];
-    v->z = pa[2];
-    v->y = pa[1];
-}
-
 /* Keeps the 32 bytes the original's frame reserves under `land`, which no word of its code writes: an
    otherwise unused local would be dropped, and the frame's slots must stay the original's. */
 static __inline__ void reserved_block(float *b)
@@ -86,18 +54,20 @@ void scout_pod_place(Creature *pod, Actor *host)
 
         land.x = node->pos.x; land.y = node->pos.y; land.z = node->pos.z;
     } else {
-        /* Reading the body at the head of the arm, rather than beside the radius, keeps the pre-call register
-           setup the original has; the cost is that this pointer lands in s1 where the original has v1. */
-        Body *body = (Body *)ACTOR_BODY(host);
-
         q = host->attach ? actor_target_position(host->attach) : &host->pos;
         here.x = q->x; here.y = q->y; here.z = q->z;
         flat.x = spot.x - here.x;
         flat.y = 0.0f;
         flat.z = spot.z - here.z;
-        unit_vector(&flat, t);
         {
-            float radius = body->radius;
+            float *pa = t;
+
+            pa[0] = flat.x; pa[1] = flat.y; pa[2] = flat.z;
+            VU0_NORMALIZE_AT(pa);
+            flat.x = pa[0]; flat.y = pa[1]; flat.z = pa[2];
+        }
+        {
+            float radius = ((Body *)ACTOR_BODY(host))->radius;
 
             flat.x *= radius;
             flat.y *= radius;
@@ -117,7 +87,13 @@ void scout_pod_place(Creature *pod, Actor *host)
     else
         v3_set(&here, &p->forward);
     here.y = 0.0f;
-    unit_vector(&here, (float *)&flat);   /* the block is the one `flat` had: it is dead here */
+    {
+        float *pa = (float *)&flat;   /* the block is the one `flat` had: it is dead here */
+
+        pa[0] = here.x; pa[1] = here.y; pa[2] = here.z;
+        VU0_NORMALIZE_AT(pa);
+        here.x = pa[0]; here.y = pa[1]; here.z = pa[2];
+    }
     {
         RwMatrix m;
 
