@@ -15,7 +15,7 @@ void shadow_camera_set_origin(RwV3d *point)
     /* RenderWare's RwV3dAssign / RwV3dIncrementScaled MACRO_START/MACRO_STOP;
      * nudge: the do-while(0) blocks keep -0.5f after the position copy and
      * give m, pos and camera the original's a0, a1 and v0. */
-    do { } while (0);
+    DEBUG_STUB();
     m = &frame->modelling;
     pos = &frame->modelling.pos;
     do {

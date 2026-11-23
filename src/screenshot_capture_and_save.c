@@ -12,8 +12,8 @@
  * back to that jump; verified in the words). So the failure test inside the capture loop reaches it with
  * `goto timed_out`, and the arm returns to the conversion with `goto converted`. Plain C has to put the arm inside
  * the loop, or behind the conversion loop: 63, or 34, of the original's 154 words then differ.
- * The empty `do { } while (0)` 8-aligns the block after it: the original's nop at +0x164 (verified in the words;
- * without one the function is 2 words short).
+ * The DEBUG_STUB() (an empty `do { } while (0)`) 8-aligns the block after it: the original's nop at +0x164
+ * (verified in the words; without one the function is 2 words short).
  */
 #include "screenshot.h"
 #include "file.h"
@@ -60,8 +60,7 @@ void screenshot_capture_and_save(void)
         line++;
     } while (line < 448);
     source = (unsigned int *)capture;
-    do {
-    } while (0);   /* the alignment nop (see the top of the file) */
+    DEBUG_STUB();   /* the alignment nop (see the top of the file) */
 converted:
     line = 0;
     goto pixels;

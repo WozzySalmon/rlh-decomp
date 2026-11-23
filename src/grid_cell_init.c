@@ -8,8 +8,8 @@
  * there, as the original does.
  * The two `goto` loops stay for the match: a `do` or `for` loop gets loop notes, and loop.c then hoists its -1
  * into the preheader, where the original loads it inside the loop. The outer loop as a `do` changes 24 words.
- * The empty `do { } while (0)` in the first loop is not nothing: it makes GCC align the outer loop's head to
- * 8 bytes, the original's nop in front of its -1. Without it 4 words differ. */
+ * The DEBUG_STUB() (an empty `do { } while (0)`) in the first loop is not nothing: it makes GCC align the outer
+ * loop's head to 8 bytes, the original's nop in front of its -1. Without it 4 words differ. */
 #include "grid.h"
 
 GridCell *grid_cell_init(GridCell *cell)
@@ -18,7 +18,7 @@ GridCell *grid_cell_init(GridCell *cell)
     GridCell *c = cell;
 
     for (i = 8; i != -1; i--) {
-        do { } while (0);   /* not nothing: it aligns the outer loop's head to 8 bytes (see above) */
+        DEBUG_STUB();   /* not nothing: it aligns the outer loop's head to 8 bytes (see above) */
     }
     k = 0;
 outer:

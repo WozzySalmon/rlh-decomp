@@ -71,7 +71,7 @@ int sound_play_descriptor(SoundDescriptor *desc, int a1, RwV3d *position, int ow
     if (desc->flags & 8) {
         for (i = 0; i < (unsigned int)active_sound_count;) {
             slot = active_sounds[i];
-            do { } while (0);   /* nudge: an empty block; its loop notes keep the slot load ahead of i++, which gives
+            DEBUG_STUB();   /* nudge: an empty block; its loop notes keep the slot load ahead of i++, which gives
                                  * the original's registers (found by the permuter; it may be a compiled-out check
                                  * macro in the original: open) */
             i++;

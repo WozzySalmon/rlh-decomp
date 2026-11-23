@@ -210,7 +210,7 @@ void level_world_load(const char *name)
         i = 0;
         if (i < level_anim_count) {
             next = 1;
-            do { } while (0);
+            DEBUG_STUB();
         anim_batch:
             if (i == 0)
                 anim_sizes[current] = 0;

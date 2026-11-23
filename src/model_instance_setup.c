@@ -168,7 +168,7 @@ flags_out:
         inst->draw_type = 4;
         inst->draw_flags = instance_base_draw_flags;
     } else if ((flags & 0xff) == 0 || (flags & 2)) {
-        do { } while (0);
+        DEBUG_STUB();
         inst->draw_type = 3;
         inst->draw_flags = instance_base_draw_flags | 4;
     } else if (flags & 0x10) {

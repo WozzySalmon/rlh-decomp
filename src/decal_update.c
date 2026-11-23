@@ -38,7 +38,7 @@ void decal_update(void)
                 out[0] = colour[2];
                 out[1] = colour[1];
                 out[2] = colour[0];
-                do { } while (0);   /* nudge: an empty statement here keeps the original's instruction order */
+                DEBUG_STUB();   /* nudge: an empty statement here keeps the original's instruction order */
                 out[3] = colour[3];
             }
         }

@@ -63,7 +63,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     if (geometry->morph_count != 1) {
         { int off; off = atomic_instance_offset; base = (char *)atomic + off; }
         count = geometry->mesh->count;
-        do { } while (0);   /* nudge: gives the original's 8-byte alignment nop before the other arm */
+        DEBUG_STUB();   /* nudge: gives the original's 8-byte alignment nop before the other arm */
     } else {
         { int off; off = geometry_instance_offset; base = (char *)geometry + off; }
         count = geometry->mesh->count;
@@ -140,7 +140,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
             break;
         }
     }
-    do { } while (0);   /* nudge: out alignment */
+    DEBUG_STUB();   /* nudge: out alignment */
 out:
     vis = visible;
     df = *(unsigned int *)instance->mesh;

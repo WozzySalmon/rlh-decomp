@@ -51,6 +51,12 @@
  * range; the scripts read the address from the header (as AT) so other files' calls to it are checked:
  *     void *model_first_atomic_cb(void *atomic, void **out) AT_FN(0x1c1dd8);   */
 #define AT_FN(address)
+/* DEBUG_STUB(): an empty one-pass loop, `do { } while (0)`, where the original has one. Inferred, not verified:
+ * a debug macro (an assert or a debug print) that the release build compiles to nothing, in the form macros
+ * with several statements take (RenderWare's own are written the same way). It does nothing, but GCC still
+ * sees a loop: the original's code shows one by an alignment nop or an order that only a loop boundary gives,
+ * and each use says which. Owner's decision, 2026-11-22: plain C, not a forced match. */
+#define DEBUG_STUB() do { } while (0)
 
 typedef struct { float x, y, z; } RwV3d;   /* RenderWare's vector (verified) */
 

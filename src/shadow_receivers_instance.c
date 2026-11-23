@@ -80,7 +80,7 @@ int shadow_receivers_instance(ShadowInstance *instance)
               if (!fixed) goto weak;
             upb[3] = 0x200;
             goto at_done;
-        do { } while (0);
+        DEBUG_STUB();
         weak: upb[3] = atp[3];
         at_done:
             }

@@ -11,7 +11,7 @@ void anim_frames_pose_to_keys(void *clump, const char *from, const char *to, voi
     PoseKeysInfo info;
     void *frame;
 
-    do { } while (0);   /* nothing, and yet with it the three stores and the callback's address come in the
+    DEBUG_STUB();   /* nothing, and yet with it the three stores and the callback's address come in the
                            original's order (a macro's leftover there, presumably; decomp-permuter, 2026-11-10) */
     info.from = from;
     frame = ((void **)clump)[1];

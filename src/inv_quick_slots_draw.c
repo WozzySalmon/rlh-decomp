@@ -29,7 +29,7 @@ void inv_quick_slots_draw(MenuView *view)
     text_set_clip(10, 10, 438, 630);
     y = 0xac0000;                     /* 172.0 in 16.16 */
     base = (unsigned char *)menu_quick_slot_texts;
-    do { } while (0);   /* an empty loop: 12 words differ with it, 18 without */
+    DEBUG_STUB();   /* an empty loop: 12 words differ with it, 18 without */
     dy = -0x180000;                   /* -24.0 */
     label = quick_slot_empty_labels;
     slots = (int *)item_table;

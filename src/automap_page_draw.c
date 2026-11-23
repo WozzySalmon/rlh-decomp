@@ -21,7 +21,7 @@ void automap_page_draw(MenuView *view)
     if (menu_automap_texts[0].text != 0) {
         unsigned char *texts;
 
-        do { } while (0);   /* nudge: an empty block (a macro's leftover?) keeps the table's address in v0 */
+        DEBUG_STUB();   /* nudge: an empty block (a macro's leftover?) keeps the table's address in v0 */
         texts = (unsigned char *)&menu_automap_texts[0];
         pen = texts + 8;
 

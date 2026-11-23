@@ -178,7 +178,7 @@ Actor *actor_query_iterate(ActorQuery *query)
         goto done;
     pg = &actor_grid;
     goto test;
-    do { } while (0);
+    DEBUG_STUB();
 latch:
     a = next;
 test:

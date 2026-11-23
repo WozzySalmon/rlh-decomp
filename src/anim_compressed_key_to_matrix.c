@@ -9,38 +9,38 @@ void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key)
     int q0, q1, q2;
     float f2, f0, f1, f4;
 
-    /* nudge: pipelined loads and empty do-while(0) barriers keep each lh
+    /* nudge: pipelined loads and DEBUG_STUB() barriers keep each lh
      * interleaved with the previous sw and match the original's register cycle
      * without volatile. */
     q0 = key->quat[0];
     q1 = key->quat[1];
     v[0] = q0;
-    do { } while (0);
+    DEBUG_STUB();
     f2 = 1.4142135f;                       /* sqrt(2) */
     q2 = key->quat[2];
     v[1] = q1;
-    do { } while (0);
+    DEBUG_STUB();
     f0 = 1.0f / 16384.0f;
     q0 = key->quat[3];
     v[2] = q2;
-    do { } while (0);
+    DEBUG_STUB();
     f1 = 1.0f / 1024.0f;
     q1 = key->trans[0];
     v[3] = q0;
-    do { } while (0);
+    DEBUG_STUB();
     q2 = key->trans[1];
     v[4] = q1;
-    do { } while (0);
+    DEBUG_STUB();
     q0 = key->trans[2];
     v[5] = q2;
-    do { } while (0);
+    DEBUG_STUB();
     v[6] = q0;
     *(float *)&v[7] = f2;
     *(float *)&v[8] = f0;
-    do { } while (0);
+    DEBUG_STUB();
     f2 = 16384.0f;
     *(float *)&v[9] = f1;
-    do { } while (0);
+    DEBUG_STUB();
     f4 = 1024.0f;
     *(float *)&v[10] = f2;
     *(float *)&v[11] = f4;

@@ -6,6 +6,6 @@
 void emitter_free(EmitterRun *run)
 {
     run->next = effect_system.emitter_free;
-    do { } while (0);   /* nudge: an empty statement here keeps the original's instruction order */
+    DEBUG_STUB();   /* nudge: an empty statement here keeps the original's instruction order */
     effect_system.emitter_free = run;
 }

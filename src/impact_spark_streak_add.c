@@ -92,7 +92,7 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
             s->to = v;
             s++;
         }
-        do { } while (0);
+        DEBUG_STUB();
     }
     {
         SparkBurst *tb = &spark_bursts[burst_index];

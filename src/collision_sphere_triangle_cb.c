@@ -87,7 +87,7 @@ void *collision_sphere_triangle_cb(void *intersection, void *sector, void *trian
     float ay;
     float az;
 
-    for (i = 2; i != -1; i--) { do { } while (0); }
+    for (i = 2; i != -1; i--) { DEBUG_STUB(); }
     lim = 2;
 again:
     lim--;

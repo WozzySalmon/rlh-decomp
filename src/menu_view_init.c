@@ -54,9 +54,9 @@ void menu_view_init(void)
         m2 = 5;
     next_m2:
         m2_next = m2 - 1;
-        do { } while (0);   /* nudge: the alignment nop before the inner loop's setup */
+        DEBUG_STUB();   /* nudge: the alignment nop before the inner loop's setup */
         k = 19;
-        do { } while (0);   /* nudge: the alignment nop before the inner loop */
+        DEBUG_STUB();   /* nudge: the alignment nop before the inner loop */
     next_k2:
         k--;
         m2 = -1;            /* the limit is rematerialised inside the loop, in the outer counter's register */
@@ -72,9 +72,9 @@ void menu_view_init(void)
         m3 = 0;
     next_m3:
         m3_next = m3 - 1;
-        do { } while (0);   /* nudge: the alignment nop before the inner loop's setup */
+        DEBUG_STUB();   /* nudge: the alignment nop before the inner loop's setup */
         k = 19;
-        do { } while (0);   /* nudge: the alignment nop before the inner loop */
+        DEBUG_STUB();   /* nudge: the alignment nop before the inner loop */
     next_k3:
         k--;
         m3 = -1;
@@ -97,7 +97,7 @@ void menu_view_init(void)
         outer_next = outer - 1;
         next = row + 18;
         k = 17;
-        do { } while (0);   /* nudge: alignment before the inner loop */
+        DEBUG_STUB();   /* nudge: alignment before the inner loop */
     pinner1:
         row->text = 0;
         k--;
@@ -119,7 +119,7 @@ void menu_view_init(void)
         outer_next = outer - 1;
         next = row + 18;
         k = 17;
-        do { } while (0);   /* nudge: alignment before the inner loop */
+        DEBUG_STUB();   /* nudge: alignment before the inner loop */
     pinner2:
         row->text = 0;
         k--;
@@ -141,7 +141,7 @@ void menu_view_init(void)
         outer_next = outer - 1;
         next = row + 18;
         k = 17;
-        do { } while (0);   /* nudge: alignment before the inner loop */
+        DEBUG_STUB();   /* nudge: alignment before the inner loop */
     pinner3:
         row->text = 0;
         k--;

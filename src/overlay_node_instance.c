@@ -93,10 +93,10 @@ cache_call:
                     instance->flags |= 4;
             }
         }
-        do { } while (0);
+        DEBUG_STUB();
     } }
     while (0);
-    do { } while (0);
+    DEBUG_STUB();
 
     view = &((RwCamera *)render_camera)->view_matrix;
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
