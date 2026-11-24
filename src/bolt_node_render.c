@@ -1,9 +1,6 @@
-/* bolt_node_render 0x1851a0: UNCHECKED (match_check.py: NO MATCH, 98 words differ, ours 287 words, original 289;
- * the draw reference's index is the texture index field as stored (the forced match read an unset byte local that
- * its pin left holding that value; without the pin the index was garbage and swap_check.py showed a different draw
- * reference); without the pins and the barrier the call's tag and the old reference take other registers and the
- * prologue's saves move after the tag is built (2 words shorter); 2026-11-20: was a forced match, its 35 register
- * pins, twelve empty asms and two volatile casts dropped by the owner's rule of 2026-11-19).
+/* bolt_node_render 0x1851a0: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 289 words, original 289;
+ * same 289 words: gs_word schedule (+0x194/+0x1a8), colour byte registers (+0x234), flag shift order (+0x350), and
+ * v0/v1/a0 rotation in the closing two quads (+0x3e8)).
  * The forced match's notes: the closing pcpyld's
  * spare early-clobber output and the do/while(0) around the last call.
  * The bolt pipeline node's render callback (slot 5): it opens the bolt's DMA packet and
@@ -31,7 +28,9 @@ typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 #define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
 #define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
-#define PUSH_PAIR(LO, HI) do { u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
+#define PUSH_PAIR(LO, HI) do { \
+    u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; \
+} while (0)
 #define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
 #define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
 #define PUSH_QVAL(V) do { *((u128 *)dma_cursor)++ = (V); } while (0)
@@ -71,10 +70,8 @@ int bolt_node_render(struct ModelInstance *instance)
     u64 tag;
     unsigned int old_ref;
 
-    {
-        unsigned int tag = 0x88000501;
-        rwsky_dma_open_packet(tag, -16);
-    }
+    /* nudge: do/while(0) matches RenderWare's packet-open macro and keeps prologue saves before the call args */
+    do { rwsky_dma_open_packet(0x88000501, -16); } while (0);
     PUSH_PAIR(0x1000000d, 0);                      /* the A+D tag: 13 packet words follow */
     tag = 0x10000002;
     quad.w[2] = 0x1000404;
@@ -93,18 +90,21 @@ int bolt_node_render(struct ModelInstance *instance)
         wy = ((RwCamera *)render_camera)->view_window_y;
         quad.w[2] = 0;
         quad.f[1] = wy;
-        quad.w[3] = obj;
+        /* nudge: do/while(0) keeps quad.w[3] = obj after quad.w[2] = 0 and quad.f[1] = wy */
+        do { quad.w[3] = obj; } while (0);
     }
     PUSH_QUAD(&quad);
     ((unsigned char *)instance)[0x47] = 254;
     PUSH_HI(0x6c0103fa01000404ULL);
     draw_alpha_flag = ((unsigned char *)instance)[0x47] != 0xff;
-    if (draw_alpha_flag | draw_state_a) {
-        unsigned long long mask = 0x40;
-        draw_state_bits |= mask;
-    } else {
-        unsigned long long mask = ~0x40;
-        draw_state_bits &= mask;
+    {
+        /* nudge: shared bits local and do/while(0) store put draw_state_bits in v1 and masks in v0 */
+        unsigned long long bits;
+        if (draw_alpha_flag | draw_state_a)
+            bits = draw_state_bits | 0x40ULL;
+        else
+            bits = draw_state_bits & ~0x40ULL;
+        do { draw_state_bits = bits; } while (0);
     }
     gs_word = &draw_gs_quad[1];
     *gs_word &= 0xfc007fff;
@@ -114,26 +114,23 @@ int bolt_node_render(struct ModelInstance *instance)
     {
         /* The colour quad: the game's own pack (one asm block, the four mul.s inside as the original's source had
          * them, owner 2026-11-15). Values $f3/$f1/$f2/$f0 = the instance's bytes 0x44/0x46/0x45/0x47, factors
-         * $f7 = 0.0039215689 and $f6 = 0.0019700117, the two products $f5/$f4 (verified: the original's +0x274). */
+         * $f7 = 0.0039215689 and $f6 = 0.0019700117, products $f5/$f4 (verified: the original's +0x274). */
         float k;
         float ka;
         float va, vb, vc, vd;
         u128 word;
         unsigned int pair;
 
-        unsigned char c0;
-        unsigned char c1, c2, c3;
-
-        k = 0.0039215689f;
-        c0 = ((unsigned char *)instance)[0x44];
-        ka = 0.0019700117f;
-        c1 = *(unsigned char *)((unsigned char *)instance + 0x46);
-        c2 = *(unsigned char *)((unsigned char *)instance + 0x45);
-        c3 = ((unsigned char *)instance)[0x47];
-        va = c0;
-        vc = c1;
-        vb = c2;
-        vd = c3;
+        {
+            unsigned char c0;
+            /* nudge: do/while(0) keeps c0 load between k and ka as in the original */
+            do { k = 0.0039215689f; c0 = ((unsigned char *)instance)[0x44]; } while (0);
+            ka = 0.0019700117f;
+            va = c0;
+        }
+        vc = ((unsigned char *)instance)[0x46];
+        vb = ((unsigned char *)instance)[0x45];
+        vd = ((unsigned char *)instance)[0x47];
         __asm__ volatile("mul.s $f5,%5,%7\n\tmul.s $f4,%3,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
                          "pexew %0,%0\n\tpexew %1,%1\n\t"
                          "mul.s $f5,%4,%6\n\tmul.s $f4,%2,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
@@ -170,8 +167,12 @@ int bolt_node_render(struct ModelInstance *instance)
     {
         unsigned int code;
 
-        code = (flags & 0x10) >> 2 | (flags & 8) >> 2 | (flags & 0x20) >> 5;
-        instance->texture_index = code;
+        /* nudge: do/while(0) keeps shared_record load after the texture_index store as in the original */
+        do {
+            unsigned int t = (flags & 0x10) >> 2 | (flags & 8) >> 2;
+            do { code = t | ((flags & 0x20) >> 5); } while (0);
+            instance->texture_index = code;
+        } while (0);
         shared = (char *)instance->shared_record;
         old_ref = draw_dma_ref;
         ref = (*(int **)(shared + 0x24))[instance->texture_index];
@@ -201,13 +202,14 @@ int bolt_node_render(struct ModelInstance *instance)
         dma_cursor = (unsigned long long *)cursor;
     }
     {
-        /* pcpyld writes v1 from a0 in the original */
-        u64 _dummy;
-        u64 _lo = 0xf0000000, _hi = 0; u128 _w;
-        __asm__ volatile("pcpyld %0, %2, %3" : "=&r"(_w), "=&r"(_dummy) : "r"(_hi), "r"(_lo));
-        *((u128 *)dma_cursor)++ = _w;
+        /* nudge: do/while(0) keeps closing 0xf0000000 build and packet-close call after each dma_cursor store */
+        do {
+            u64 _lo = 0xf0000000, _hi = 0; u128 _w;
+            __asm__ volatile("pcpyld %0, %1, %2" : "=&r"(_w) : "r"(_hi), "r"(_lo));
+            *((u128 *)dma_cursor)++ = _w;
+        } while (0);
     }
-    rwsky_dma_open_packet(1, 0);
+    do { rwsky_dma_open_packet(1, 0); } while (0);
     {
         int uses;
         DIntr();
@@ -218,7 +220,8 @@ int bolt_node_render(struct ModelInstance *instance)
     {
         int one = 1;
         if (++buffer[1] == one)
-            do { rwsky_dma_register_buffer(buffer); } while (0);   /* the original has a nop before the epilogue here */
+            /* nudge: do/while(0) keeps the epilogue alignment nop after the call */
+            do { rwsky_dma_register_buffer(buffer); } while (0);
     }
     return 1;
 }
