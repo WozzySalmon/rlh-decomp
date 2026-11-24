@@ -1,6 +1,6 @@
-/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 67 words differ, ours 164 words, original
- * 164; 8 in the frame fill, 25 after rand_float_range and 7 in the VU0/velocity block; 2026-11-20: its six
- * register pins and eight empty asms dropped by the owner's rule of 2026-11-19 (40 words off with them)).
+/* weapon_lob_for_creature 0x14b888: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 164 words, original
+ * 164; record fill and direction copy before VU0 length (+0x60..+0xa4) schedule in a different order and use 3
+ * float regs instead of 2).
  * a creature throws a lobbed shot (projectile type 0x7c). Builds an AmmoRecord on the stack: the model word of the
  * creature's animation, type 124, the three integer/float arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the
  * length of the throw vector, a random spin (rand_float_range 2.5 to 7.5, at +0x7c), flags 0x80081, the life in
@@ -19,28 +19,14 @@
 #include "rand.h"
 #include "system.h"
 
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
-
 /* The length of v on VU0 with the root left in v0 ($2) (verified). */
-static inline float length_v0(RwV3d *v)
+static __inline__ float length_v0(RwV3d *v)
 {
     float r;
 
-    __asm__ __volatile__(
+    /* nudge: non-volatile asm with memory input lets GCC schedule the record stores cleanly;
+     * cfc2 overwrites v0 here, where no other value is live */
+    __asm__(
         "lqc2 $vf5, 0(%1)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
@@ -49,80 +35,60 @@ static inline float length_v0(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(v) : "memory"); /* nudge: cfc2 overwrites v0 here, where no other value is live */
+        : "=f"(r) : "r"(v), "m"(*v));
     return r;
 }
 
-Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creature, RwV3d *direction, int a2, int a3, int del)
+Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creature, RwV3d *direction,
+                               int a2, int a3, int del)
 {
     AmmoRecord record;
     char pad[0x30];                               /* the original's frame has 52 bytes here (open) */
-    RwV3d *p; register int *anim; register RwV3d *pv; RwV3d *ph;
+    RwV3d *p;
+    RwV3d *pv;
     AmmoRecord *r = &record;
     RwV3d vec __attribute__((aligned(16)));
     RwV3d horiz __attribute__((aligned(16)));
     RwMatrix matrix;
     Actor *shot;
-    float cx; register float sy; float dz;
 
     memset(&record, 0, sizeof(record));
-    vec.x = direction->x;
+    record.shape = ((Actor *)creature)->anim->group;
+    record.type = 124;
+    record.w1c = a2;
+    record.w20 = 4;
     record.f2c = f14;
     record.f30 = f13;
-    pv = &vec;
-    pv->y = direction->y;
-    anim = (int *)((Actor *)creature)->anim;
-    record.shape = *anim;
-    record.type = 124;
-    record.w20 = 4;
-    pv->z = direction->z;
-    record.w1c = a2;
     record.w34 = a3;
     record.range = 0;
-
+    pv = &vec;
+    pv->x = direction->x;
+    pv->y = direction->y;
+    pv->z = direction->z;
     record.speed = length_v0(pv);
     *(float *)&record.w7c = rand_float_range(2.5f, 7.5f);
-    vec.y = 0.0f;
-    ph = &horiz;
-    {
-    float l30;
-    float half;
-    cx = direction->x;
-    dz = direction->z;
-    l30 = life * 30.0f;
-    half = 0.5f;
-    l30 = l30 + half;
-    record.life_frames = (int)l30;
-    ph->z = dz;
-    }
-    ph->x = cx;
-    ph->y = vec.y;
-    vec.x = cx;
     *(float *)&record.life_seconds = life;
-    record.trail = -1;
     record.flags = 0x80081;
-    vec.z = dz;
+    record.life_frames = (int)(life * 30.0f + 0.5f);
+    record.trail = -1;
+    vec.x = direction->x;
+    vec.y = 0.0f;
+    vec.z = direction->z;
     {
-    float *cp = &cos_table[256];
-    float *sp = &sin_table[256];
-    dz = record.speed; /* keep the loaded length live across VU0 for the two products */
-    {
-    cx = cp[0] * dz;
-    sy = sp[0] * dz;
-    unit_vector(&horiz);
-    /* the velocity reads horiz through a pointer (the original's 4(s1) / 8(s1)); x is the same address, which the
-       compiler folds into the stack slot */
-    { float hx;
-    pv = &horiz;
-    hx = pv->x;
-    vec.x = hx;
-    record.velocity.x = cx * hx;
-    }
-    vec.y = pv->y;
-    record.velocity.z = cx * pv->z;
-    vec.z = pv->z;
-    record.velocity.y = sy;
-    }
+        float *pa = (float *)&horiz;
+        float speed_cos = cos_table[256] * record.speed;
+        float speed_sin = sin_table[256] * record.speed;
+
+        pa[0] = vec.x;
+        pa[1] = vec.y;
+        pa[2] = vec.z;
+        VU0_NORMALIZE_AT(pa);
+        vec.x = pa[0];
+        vec.y = pa[1];
+        vec.z = pa[2];
+        record.velocity.x = speed_cos * vec.x;
+        record.velocity.y = speed_sin;
+        record.velocity.z = speed_cos * vec.z;
     }
     if (((Actor *)creature)->attach)
         p = actor_target_position(((Actor *)creature)->attach);
@@ -131,7 +97,9 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
     horiz.x = p->x;
     horiz.y = p->y;
     horiz.z = p->z;
-    matrix_copy(&matrix, ((Actor *)creature)->attach ? path_point_position(((Actor *)creature)->attach) : (void *)&((Actor *)creature)->right);
+    matrix_copy(&matrix, ((Actor *)creature)->attach
+        ? path_point_position(((Actor *)creature)->attach)
+        : (void *)&((Actor *)creature)->right);
     shot = actor_create(KIND_AMMO, r->type, &horiz, &matrix, &record, (int)creature, 0);
     shot->model_scale = ((Actor *)creature)->model_scale;
     anim_copy_pose(((Actor *)creature)->anim, shot->anim);
