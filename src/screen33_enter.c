@@ -8,6 +8,6 @@ OWN(0x40fc1c, unsigned int menu_idle_start);   /* reached gp-relative in the ori
 void screen33_enter(void)
 {
     menu_idle_start = 0;
-    menu_labels_shown = 1;
+    main_menu_state.labels_shown = 1;
     game_sub_mode = 0;
 }

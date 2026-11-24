@@ -5,5 +5,5 @@
 
 void screen33_exit(void)
 {
-    menu_labels_shown = 0;
+    main_menu_state.labels_shown = 0;
 }

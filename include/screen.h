@@ -97,8 +97,13 @@ RwMatrix *menu_model_matrix(void);   /* 0x169e18 */
 
 /* Main menu (screen 33) state (verified addresses; meanings inferred). */
 extern unsigned int menu_idle_start AT(0x40fc1c);   /* update counter at the last input; 0 unset */
-extern int menu_labels_shown AT(0x40fc20);          /* set by screen33_enter, cleared by its exit */
-extern signed char menu_row AT(0x40fc24);           /* main menu cursor 0-2 */
+/* Packed 8-byte state at 0x40fc20: labels_shown (+0) and row (+4) share one small-data object, so row
+ * accesses emit `main_menu_state+4` and stay out of branch delay slots (verified: screen33_input). */
+typedef struct MainMenuState {
+    int labels_shown;            /* +0x00 set by screen33_enter, cleared by its exit (verified) */
+    signed char row;             /* +0x04 main menu cursor 0-2 (verified) */
+} MainMenuState;
+extern MainMenuState main_menu_state AT(0x40fc20);
 extern int continue_cursor AT(0x40fc14);            /* 0 Yes, 1 No (verified) */
 extern unsigned char black_tint[4] AT(0x40fc30);    /* the screen tint's colour bytes r, g, b and its alpha argument, as game_over_set_state takes them (verified uses; roles inferred) */
 extern int brightness AT(0x410660);   /* the display brightness, 78 to 178 (the export's name; verified range) */
