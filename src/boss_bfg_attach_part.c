@@ -1,18 +1,72 @@
-/* boss_bfg_attach_part 0x10cac0: UNCHECKED (match_check.py: NO MATCH, 71 words differ, ours 203 words, original
- * 203; without the pins and the ordering asms the matrix floats, the frame pointers and the 1.0 take other
- * registers and come in another order (first at +0x120); 2026-11-20: was a forced match, its 13 register pins and
- * ten empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the matched npc_hold_item
- * hand-frame shape with pinned pointers, nine pinned hand floats and tied asms, plus the volatile frame copies and
- * the pointer store outside the if.
- * Attaches the BFG boss's part (the actor the declaration index at data block +0x28, creature +0x190, names) to joint 4:
- * its matrix is the rotation (49.9, -23.0, 75.6 degrees) turned onto the identity and multiplied by the inverse of
- * the hand frame of its model (held_frames: the 3x3 transposed, the position undone), its position (0.75, 1.15, -0.73);
- * it records the part's type at data +0x6c and the part at +0x74 (verified: disassembly; roles inferred). */
+/* boss_bfg_attach_part 0x10cac0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
+ * Attaches the BFG boss's part (the actor the declaration index at data block +0x28, creature +0x190, names) to
+ * joint 4: its matrix is the rotation (49.9, -23.0, 75.6 degrees) turned onto the identity and multiplied by the
+ * inverse of the hand frame of its model (held_frames: the 3x3 transposed, the position undone), its position
+ * (0.75, 1.15, -0.73); it records the part's type at data +0x6c and the part at +0x74 (verified: disassembly;
+ * roles inferred). */
 #include "creature_update.h"
 #include "npc.h"
 #include "weapon.h"
 
-typedef struct { float x, y, z, w; } Row4;   /* a 16-byte row of temporaries (the original's frame keeps them) */
+static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
+{
+    o->x = k * v->x;
+    o->y = k * v->y;
+    o->z = k * v->z;
+}
+
+static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+
+static __inline__ void v3_set(RwV3d *o, float x, float y, float z)
+{
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
+{
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
+static __inline__ void v3_neg(RwV3d *o, RwV3d *v)
+{
+    o->x = -v->x;
+    o->y = -v->y;
+    o->z = -v->z;
+}
+
+/* inverse of a hand frame: its 3x3 transposed, with the translation that undoes its position */
+static __inline__ void hand_frame_inverse(RwMatrix *frame, HeldFrame *hand)
+{
+    RwMatrix t;
+    RwV3d sum2, sum1, a, b, c;
+
+    v3_set(&t.right, hand->matrix.right.x, hand->matrix.up.x, hand->matrix.at.x);
+    v3_set(&t.up, hand->matrix.right.y, hand->matrix.up.y, hand->matrix.at.y);
+    v3_set(&t.at, hand->matrix.right.z, hand->matrix.up.z, hand->matrix.at.z);
+    v3_scale(&a, &t.right, hand->matrix.pos.x);
+    v3_scale(&b, &t.up, hand->matrix.pos.y);
+    v3_add(&sum1, &a, &b);
+    v3_scale(&c, &t.at, hand->matrix.pos.z);
+    v3_add(&sum2, &sum1, &c);
+    v3_neg(&t.pos, &sum2);
+    v3_copy(&frame->right, &t.right);
+    v3_copy(&frame->up, &t.up);
+    v3_copy(&frame->at, &t.at);
+    v3_copy(&frame->pos, &t.pos);
+    *(float *)&frame->flags = 0.0f;
+    *(float *)&frame->pad1 = 0.0f;
+    *(float *)&frame->pad2 = 0.0f;
+    *(float *)&frame->pad3 = 1.0f;
+}
 
 void boss_bfg_attach_part(Creature *creature)
 {
@@ -22,87 +76,20 @@ void boss_bfg_attach_part(Creature *creature)
     if (weapon) {
         RwV3d position, rotation;
         RwMatrix turned, frame;
-        HeldFrame *hand;
-        RwMatrix inverse;                     /* the hand frame inverted: the 3x3 transposed, the position undone */
-        Row4 sum, part, scaled_x, scaled_y, scaled_z;   /* the dot products' terms, kept in the frame (16 bytes a row) */
-        RwMatrix *h;
-        RwV3d *v, *r, *u, *f, *p;
-        HeldFrame *base;
-        RwMatrix *fp;
-        RwMatrix *fa;
-        RwMatrix *fb;
-        RwMatrix *fc;
-        RwMatrix *fp2;
-        float one;   /* nudge: 1.0f loaded early */
 
-        position.x = 0.75f; position.y = 1.15f; position.z = -0.73f;
-        v = &rotation; v->x = 49.9f; v->y = -23.0f; v->z = 75.6f;
+        v3_set(&position, 0.75f, 1.15f, -0.73f);
+        v3_set(&rotation, 49.9f, -23.0f, 75.6f);
         matrix_identity(&turned);
         matrix_turn_x(&turned, &turned, (int)(rotation.x * 2048.0f / 360.0f));
         matrix_turn_y(&turned, &turned, (int)(rotation.y * 2048.0f / 360.0f));
         matrix_turn_z(&turned, &turned, (int)(rotation.z * 2048.0f / 360.0f));
-        base = held_frames;
-        hand = &base[weapon->anim->group];
-        h = &hand->matrix;
-        one = 1.0f;
-        fp = &frame;
-        fa = &turned;
-        fb = fa;
-        fp2 = fp;
-        fc = fp2;
-        {
-        float r00, r01, r02;
-        float r10, r11, r12;
-        float r20, r21, r22;
-        r00 = h->right.x; r01 = h->up.x; r02 = h->at.x;
-        inverse.right.x = r00; inverse.right.y = r01; inverse.right.z = r02;
-        r10 = h->right.y; r11 = h->up.y; r12 = h->at.y;
-        inverse.up.x = r10; inverse.up.y = r11; inverse.up.z = r12;
-        r20 = h->right.z; r21 = h->up.z; r22 = h->at.z;
-        inverse.at.x = r20; inverse.at.y = r21; inverse.at.z = r22;
-        {
-         float ax, az;
-         float bx, bz;
-         float cx, cz;
-         float pos, pos2;
-         pos = h->pos.x;
-         az = pos * r02; ax = pos * r00; pos = pos * r01;
-         scaled_x.z = az; scaled_x.x = ax; scaled_x.y = pos;
-         pos2 = h->pos.y;
-         bz = pos2 * r12; bx = pos2 * r10; pos2 = pos2 * r11;
-         scaled_y.z = bz; scaled_y.x = bx; scaled_y.y = pos2;
-         az = az + bz; part.z = az;
-         ax = ax + bx; part.x = ax;
-         pos = pos + pos2; part.y = pos;
-         pos2 = h->pos.z;
-         cx = pos2 * r20; cz = pos2 * r22; pos2 = pos2 * r21;
-         scaled_z.x = cx; scaled_z.y = pos2;
-         ax = ax + cx;
-         pos = pos + pos2;
-         az = az + cz;
-         bz = -ax;
-         *(volatile float *)&frame.right.x = r00;
-         bx = -az;
-         *(volatile float *)&frame.right.y = r01;
-         pos2 = -pos;
-         *(volatile float *)&frame.right.z = r02;
-         *(volatile float *)&frame.up.x = r10; *(volatile float *)&frame.up.y = r11; *(volatile float *)&frame.up.z = r12;
-         *(volatile float *)&frame.at.x = r20; *(volatile float *)&frame.at.y = r21; *(volatile float *)&frame.at.z = r22;
-         *(volatile float *)&frame.pos.x = bz; *(volatile float *)&frame.pos.y = pos2; *(volatile float *)&frame.pos.z = bx;
-         *(volatile float *)&scaled_z.z = cz;
-         *(volatile float *)&sum.x = ax; *(volatile float *)&sum.y = pos; *(volatile float *)&sum.z = az;
-         *(volatile float *)&inverse.pos.x = bz; *(volatile float *)&inverse.pos.y = pos2; *(volatile float *)&inverse.pos.z = bx;
-        }
-        }
-        frame.flags = 0; frame.pad1 = 0; frame.pad2 = 0;
-        *(float *)&fp->pad3 = one;
-        matrix_multiply(fa, fb, fc);
-        r = &weapon->right; u = &weapon->up; f = &weapon->forward; p = &weapon->pos;
-        r->x = turned.right.x; r->y = turned.right.y; r->z = turned.right.z;
+        hand_frame_inverse(&frame, &held_frames[weapon->anim->group]);
+        matrix_multiply(&turned, &turned, &frame);
+        v3_copy(&weapon->right, &turned.right);
         weapon->flags |= 0x2000000;
-        u->x = turned.up.x; u->y = turned.up.y; u->z = turned.up.z;
-        f->x = turned.at.x; f->y = turned.at.y; f->z = turned.at.z;
-        p->x = position.x; p->y = position.y; p->z = position.z;
+        v3_copy(&weapon->up, &turned.up);
+        v3_copy(&weapon->forward, &turned.at);
+        v3_copy(&weapon->pos, &position);
         attach_to_joint((Actor *)creature, weapon, 4);
         *(int *)(data + 0x6c) = weapon->type;
     }
