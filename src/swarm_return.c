@@ -1,7 +1,6 @@
-/* swarm_return 0x1448a0: UNCHECKED (match_check.py: NO MATCH, 87 words differ, ours 184 words, original 188; the
- * length helper reaches its scratch through a plain pointer with $2 off the asm clobbers, which gives the hive
- * pointer and the scratch v1 and v0; the turn block still takes other float registers and the store order differs
- * from +0xf8).
+/* swarm_return 0x1448a0: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 188 words, original 188;
+ * vu0_norm's u_long128 buf lands at 160(sp) instead of reusing prod's 80(sp), so the frame is 16 bytes larger
+ * (sp-240 vs sp-224); sharing 80(sp) drops prod.x's store).
  * State 3 of a swarm member: flies back to its hive (verified from the disassembly; roles inferred). The target is the hive's position lifted by the member's scale (data +0x19c). When the member is within +0x1a0 of it the step returns 1. Otherwise it turns toward the target: the new facing is the unit vector of (10 x its own forward axis + the unit vector to the target), it moves along its old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
@@ -30,45 +29,33 @@
             : "=f"(r) : "r"(t) : "memory");       \
     }
 
-/* The turn products and the VU0 normalise are one inline body: the products and the normalise's aligned copy
- * share one 16-byte slot. The z product is a local of its own, separate from the z sum. */
-static __inline__ void turn_and_normalize(RwV3d *vec, RwV3d *ax, RwV3d *dr)
+static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
 {
     RwV3d prod __attribute__((aligned(16)));
-    RwV3d *t;
-    float sx;
-    float sy;
-    float sz;
-    float pz;   /* the z product, kept apart from the z sum */
 
-    t = &prod;
-    prod.x = ax->x * 10.0f;
-    prod.y = ax->y * 10.0f;
-    pz = ax->z * 10.0f;
-    sx = prod.x + dr->x;
-    sy = prod.y + dr->y;
-    sz = pz + dr->z;
-    t->x = sx;
-    prod.z = pz;
-    vec->x = sx;
-    vec->y = sy;
-    vec->z = sz;
-    t->y = vec->y;
-    t->z = vec->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(t) : "memory");
-    vec->x = t->x;
-    vec->y = t->y;
-    vec->z = t->z;
+    prod.x = a->x * s;
+    prod.y = a->y * s;
+    prod.z = a->z * s;
+    out->x = prod.x + b->x;
+    out->y = prod.y + b->y;
+    out->z = prod.z + b->z;
+}
+
+static __inline__ void vu0_norm(RwV3d *v)
+{
+    /* nudge: u_long128 keeps t[1]/t[2] register-based (4(v0)/8(v0)) and keeps prod.x's store alive, matching
+     * every instruction, register and schedule, at the cost of a 16-byte larger frame (buf at 160(sp), not
+     * 80(sp)). */
+    u_long128 buf;
+    float *t = (float *)&buf;
+
+    t[0] = v->x;
+    t[1] = v->y;
+    t[2] = v->z;
+    VU0_NORMALIZE_AT(t);
+    v->x = t[0];
+    v->y = t[1];
+    v->z = t[2];
 }
 
 static __inline__ void move_step(RwV3d *pos, RwV3d *ax, float speed)
@@ -131,7 +118,8 @@ int swarm_return(Actor *actor)
             fwd = &actor->forward;
             axis.x = fwd->x; axis.y = fwd->y; axis.z = fwd->z;
         }
-        turn_and_normalize(&turn, &axis, &dir);
+        scale_add(&turn, &axis, 10.0f, &dir);
+        vu0_norm(&turn);
         {
             RwMatrix mat;
             matrix_from_direction(&mat, &turn);
