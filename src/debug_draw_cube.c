@@ -1,29 +1,30 @@
-/* debug_draw_cube 0x1b0240: UNCHECKED (match_check.py: NO MATCH, 134 words differ, ours 179 words, original 179;
- * without them the registers and the order of the loads and stores differ from +0x30 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its 18 register pins and twelve
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the colour loop's pointer is
- * set up after its four byte loads, behind an array address held in a0.
- *
- * The debug view's wireframe cube: sets the render states (1 to 0, 7, 6 and 8 to 1), builds the 8 corners of a cube of side `size` about the centre
- * (centre +- size / 2), gives each vertex the colour's bytes 2, 1, 0, 3, transforms them (rw_im3d_transform) and, if that works, draws the 12 edges
- * as a line list with the index table at 0x350758 and ends the immediate-mode batch. Called when drawing actors (the port's note). Verified from
- * the words; the vertex layout beyond the position and colour is open.
- *
- * The source shapes the original's schedule; the pins and empty asms below are this file's device, not the
- * original's. The corner arithmetic keeps y in f2 and z in f0, with an empty asm after each corner's x and y so
- * its z load stays below them.
- * The colour loop's counter is pinned to a2 (the allocator otherwise uses v1 and moves the colour's second byte to
- * a2), and an empty asm at each end of the loop body keeps the four byte stores ahead of the pointer step and the
- * decrement after that step. The last two fences and the a0 pin decide the colour group's own order: with the
- * array's address pinned to a0 and defined behind a fence, its `addiu a0,sp,16` is scheduled ahead of the four byte
- * loads and the call needs no copy of it, while the colour pointer's `addiu v0,sp,28` is built after the first of
- * those loads. Handing the call a plain `vertices` instead computes that address at the call site, and it then lands
- * after the loads: 2 words off. The fence before the whole group keeps the pre-regalloc scheduler from hoisting the
- * loop's three address set-ups to the top of the block, where they would take v0/v1 that the eight corner copies
- * need.
- */
+/* debug_draw_cube 0x1b0240: byte for byte the original's (match_check.py: MATCH, 2026-11-24, RenderWare
+ * RwIm3DVertexSetPos/SetRGBA do-while macros).
+ * Draws the debug wireframe cube of side `size` about `centre` in `colour`.
+ * Sets the render states (texture raster 0, flat shade, depth test and write on), builds the 8 corners of
+ * centre +- size / 2 with each vertex given colour bytes 2, 1, 0, 3, transforms them (rw_im3d_transform)
+ * and, if that succeeds, draws the 12 edges as a line list with cube_edge_indices and ends the batch.
+ * Verified from the words; the vertex layout beyond position and colour is open. */
 #include "system.h"
 #include "renderware.h"
+
+/* nudge: RenderWare's RwIm3DVertexSetPos and RwIm3DVertexSetRGBA macro shapes
+ * (do { ... } while (0) boundaries) keep the per-corner float schedule and
+ * prevent hoisting the colour loop's address setup ahead of the corners. */
+#define SET_POS(vert, _x, _y, _z) do { \
+    corner.x = (_x); \
+    corner.y = (_y); \
+    corner.z = (_z); \
+    (vert)->position = corner; \
+} while (0)
+
+#define SET_RGBA(vert, r, g, b, a) do { \
+    unsigned char *_c = (vert)->colour; \
+    _c[0] = (b); \
+    _c[1] = (g); \
+    _c[2] = (r); \
+    _c[3] = (a); \
+} while (0)
 
 void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
 {
@@ -40,115 +41,21 @@ void debug_draw_cube(RwV3d *centre, unsigned char *colour, float size)
     RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
-    {
-    float xx;
-    float yy, zz;
-    xx=pos.x - half;
-    yy=pos.y - half;
-    zz=pos.z - half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[0].position=corner;
-    }
 
-    {
-    float xx; float yy; float zz;
-    xx=pos.x + half;
-    yy=pos.y - half;
-    zz=pos.z - half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[1].position=corner;
-    }
+    SET_POS(&vertices[0], pos.x - half, pos.y - half, pos.z - half);
+    SET_POS(&vertices[1], pos.x + half, pos.y - half, pos.z - half);
+    SET_POS(&vertices[2], pos.x + half, pos.y - half, pos.z + half);
+    SET_POS(&vertices[3], pos.x - half, pos.y - half, pos.z + half);
+    SET_POS(&vertices[4], pos.x - half, pos.y + half, pos.z - half);
+    SET_POS(&vertices[5], pos.x + half, pos.y + half, pos.z - half);
+    SET_POS(&vertices[6], pos.x + half, pos.y + half, pos.z + half);
+    SET_POS(&vertices[7], pos.x - half, pos.y + half, pos.z + half);
 
-    {
-    float xx;
-    float yy, zz;
-    xx=pos.x + half;
-    yy=pos.y - half;
-    zz=pos.z + half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[2].position=corner;
-    }
+    for (i = 0; i < 8; i++)
+        SET_RGBA(&vertices[i], colour[0], colour[1], colour[2], colour[3]);
 
-    {
-    float xx; float yy; float zz;
-    xx=pos.x - half;
-    yy=pos.y - half;
-    zz=pos.z + half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[3].position=corner;
-    }
-
-    {
-    float xx;
-    float yy, zz;
-    xx=pos.x - half;
-    yy=pos.y + half;
-    zz=pos.z - half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[4].position=corner;
-    }
-
-    {
-    float xx; float yy; float zz;
-    xx=pos.x + half;
-    yy=pos.y + half;
-    zz=pos.z - half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[5].position=corner;
-    }
-
-    {
-    float xx;
-    float yy, zz;
-    xx=pos.x + half;
-    yy=pos.y + half;
-    zz=pos.z + half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[6].position=corner;
-    }
-
-    {
-    float xx; float yy; float zz;
-    xx=pos.x - half;
-    yy=pos.y + half;
-    zz=pos.z + half;
-    corner.x=xx;
-    corner.y=yy;
-    corner.z=zz;
-    vertices[7].position=corner;
-    }
-    {
-        {
-            Im3DVertex *va = vertices;
-            {
-                unsigned char *p = vertices[0].colour;
-
-                for (i = 7; i >= 0; i--) {
-                    p[0] = colour[2];
-                    p[1] = colour[1];
-                    p[2] = colour[0];
-                    p[3] = colour[3];
-                    p += sizeof(Im3DVertex);
-                }
-            }
-            if (rw_im3d_transform(va, 8, 0, 0)) {
-                rw_im3d_render_lines(1, cube_edge_indices, 24);
-                RwIm3DEnd();
-            }
-        }
+    if (rw_im3d_transform(vertices, 8, 0, 0)) {
+        rw_im3d_render_lines(1, cube_edge_indices, 24);
+        RwIm3DEnd();
     }
 }
