@@ -1,9 +1,6 @@
-/* model_instance_setup 0x152278: UNCHECKED (match_check.py: NO MATCH, 88 words differ, ours 238 words, original
- * 238; the geometry pointer is reloaded where the original copies it, the mesh count is read through its pointer,
- * and the change flags and -2 masks land in other registers).
- * The forced match's notes: the camera read is taken
- * before the fence so the lui+load pair is free to fill clocks 7 and 8, and the frustum loop advances plane before
- * its counter test so the first plane load outranks the neg.s.
+/* model_instance_setup 0x152278: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 238 words, original
+ * 238; lock_flags outer test uses t1 instead of t2 at +0x13c and rw_bounding_sphere_world puts atom copy instead
+ * of visible store in its delay slot).
  * RenderWare PS2 atomic pipeline callback that prepares a model instance for
  * drawing: finds its cached mesh data, notes what changed since the last draw, builds the draw flags and type from
  * the mesh header and a frustum test of the atomic's sphere, and applies the world lights. Returns 1. */
@@ -33,9 +30,7 @@ typedef struct MeshChangeRecord {
 
 int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
 {
-    RpAtomic *atomic = instance->atomic;
     RpGeometry *geometry;
-    RpGeometry *geom;
     MeshInstanceData *data;
     char *base;
     int count;
@@ -45,63 +40,51 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     int visible;
     int vis;
     int i;
-    int neg2;
     MeshChangeRecord *drec;
     ModelInstance *inst = instance;
     RwMatrix **out = matrix_out;
     RpAtomic *atom;
-    char *cam;
     int *visiblep;
+    char *off;
 
     atom = inst->atomic;
+    /* nudge: RWFUNCTION/RWASSERT loop boundary keeps addiu v0,zero,1 beside the geometry load */
+    DEBUG_STUB();
     {
-        /* the mesh lookup's temporaries (verified: the geometry's +0x60 is its mesh pointer) */
-        RpGeometry *lg;
-        MeshHeader *lm;
-        int lcnt;
-        int one;
-        lg = atom->geometry;
-        one = 1;
-        lm = lg->mesh;
-        lcnt = lg->morph_count;
-        inst->mesh = lm;
-        if (lcnt != one) {
-            int off;
-            off = atomic_instance_offset;
-            base = (char *)atom + off;
+        RpGeometry *lg = atom->geometry;
+        inst->mesh = *(MeshHeader **)((char *)lg + (int)&((RpGeometry *)0)->mesh);
+        if (lg->morph_count != 1) {
+            off = (char *)atomic_instance_offset;
+            base = (char *)((int)atom + (int)off);
             count = lg->mesh->count;
         } else {
-            int off2;
-            off2 = geometry_instance_offset;
-            base = (char *)lg + off2;
+            off = (char *)geometry_instance_offset;
+            base = (char *)((int)lg + (int)off);
             count = lg->mesh->count;
         }
     }
     inst->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
+    /* nudge: loop boundary keeps inst->cache store ahead of geometry/morph_count loads */
+    DEBUG_STUB();
 
     geometry = atom->geometry;
-    { int mc = geometry->morph_count;
-      geom = inst->atomic->geometry; /* the same geometry as lg, read through the instance (verified) */
-      inst->morph_count = mc;
-      if (mc >= 2) {
-        int *srec = (int *)((char *)atom + 0x4c);
-        inst->scale = ((float *)srec)[3] * ((float *)srec)[4];
+    {
+        int mc = geometry->morph_count;
+        inst->morph_count = mc;
+        if (mc >= 2) {
+            int *srec = (int *)((char *)atom + 0x4c);
+            inst->scale = ((float *)srec)[3] * ((float *)srec)[4];
+        }
     }
-    }
-    neg2 = -2;
-    if (!(geometry->flags & 0x01000000)) {
-        int gf;
-        int mc;
-        unsigned int w6;
+    /* nudge: do/while(0) puts addiu a3,zero,-2 in the change-test delay slot */
+    do { if (!(geometry->flags & 0x01000000)) {
         unsigned int of;
         unsigned int pf;
         MeshInstanceCache *cp;
         AtomicInstanceWords *crec;
-        gf = *(unsigned char *)&geometry->flags & 0x9f;
-        mc = geometry->morph_count & 0xff;
-        w6 = inst->mesh->word6;
-        of = inst->flags & (unsigned int)neg2;
-        pf = w6 | ((unsigned int)gf << 16) | ((unsigned int)mc << 24);
+        of = (int)inst->flags & -2;
+        pf = inst->mesh->word6 | (((unsigned char)geometry->flags & 0x9f) << 16)
+             | ((unsigned char)geometry->morph_count << 24);
         cp = inst->cache;
         data = cp->data;
         inst->packed = pf;
@@ -119,11 +102,11 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
                 else
                     inst->flags = of | 4;
             }
-            if (geom->lock_flags) {
-                if (geom->lock_flags & 1)
+            if (atom->geometry->lock_flags) {
+                if (atom->geometry->lock_flags & 1)
                     inst->flags |= 8;
                 else
-                    inst->flags |= 2 | (geom->lock_flags << 3);
+                    inst->flags |= 2 | (atom->geometry->lock_flags << 3);
             }
             if (crec->flags & 1) {
                 if (drec->instance_b != crec->b)
@@ -132,15 +115,19 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
                     inst->flags |= 4;
             }
         }
+    } } while (0);
+    do {
+        int mask = -2;
+        geometry->lock_flags = 0;
+        atom->instance_flags = (int)atom->instance_flags & mask;
+    } while (0);
+    {
+        RwMatrix *view = &((RwCamera *)render_camera)->view_matrix;
+        RwMatrixMultiply(*out, RwFrameGetLTM(atom->frame), view);
     }
-    { int fl;
-      int mask;
-      fl = atom->instance_flags;
-      do { mask = -2; geometry->lock_flags = 0;  atom->instance_flags = fl & mask; } while (0); }
-    cam = render_camera;
-    cam += 0x20;
-    RwMatrixMultiply(*out, RwFrameGetLTM(atom->frame), cam);
     visiblep = &visible;
+    /* nudge: loop boundary keeps visiblep copy ahead of visible = 2 */
+    DEBUG_STUB();
     visible = 2;
     sphere = rw_bounding_sphere_world(atom);
     plane = (float *)(render_camera + camera_frustum_offset + 0x60);
