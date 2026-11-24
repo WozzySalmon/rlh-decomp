@@ -1,21 +1,26 @@
-/* swarm_attack 0x144570: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 202 words, original 204; the
- * dot and turn blocks keep different float registers, and the original's extra reloads of the forward axis are
- * missing).
- * The turn products and the VU0 normalise share one scratch slot, and the row copies
- * come from one file-local inline helper.
- * State 2 of a swarm member: flies at its target (the actor in +0x27c) and returns 1 when it is done (verified from the disassembly; roles inferred). It asks the target for its position (message 0x7e), builds the unit direction to it and its length, and asks the controlled actor (message 0x71). When that answers 0 and the target is within 1, it explodes (vermin_explode, size 1, damage the call's fifth argument +0x1a4), deletes itself and returns 0. When the target is behind it (dot with its forward axis below 0) it returns 1. Otherwise it turns toward the target as swarm_return does (new facing = unit vector of 10 x forward + direction), moves along the old forward axis by its speed (+0x198) and returns 0. */
+/* swarm_attack 0x144570: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 204 words, original 204;
+ * vu0_norm's u_long128 buf lands at 176(sp) instead of reusing prod's 80(sp), so the frame is 16 bytes larger
+ * (sp-256 vs sp-240); sharing 80(sp) drops prod.x's store).
+ * State 2 of a swarm member: flies at its target (the actor in +0x27c) and returns 1 when it is done (verified
+ * from the disassembly; roles inferred). It asks the target for its position (message 0x7e), builds the unit
+ * direction to it and its length, and asks the controlled actor (message 0x71). When that answers 0 and the
+ * target is within 1, it explodes (vermin_explode, size 1, damage the call's fifth argument +0x1a4), deletes
+ * itself and returns 0. When the target is behind it (dot with its forward axis below 0) it returns 1. Otherwise
+ * it turns toward the target as swarm_return does (new facing = unit vector of 10 x forward + direction), moves
+ * along the old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
 #include "maths.h"
 #include "player.h"
 #include "boss.h"
 
-/* The VU0 length of *v through a 16-byte aligned scratch vector given by the caller (the original shares that slot with
- * the forward-axis copy); the scratch is reached through v0, which also takes the root's bits back (verified: the original does).
- * The asm leaves $2 out of its clobbers so the pointer takes v0. */
-#define VEC3_LENGTH(v, slotp, r)                       \
+/* The VU0 length of *v through a 16-byte aligned scratch vector given by the caller (the original shares that
+ * slot with the forward-axis copy). The asm leaves $2 off its clobber list: cfc2 writes v0 and the scratch
+ * pointer takes v0 before it (observed in the generated code). */
+#define VEC3_LENGTH(v, slot, r)                         \
     {                                                   \
-        RwV3d *t = (slotp);          \
+        RwV3d *t = &(slot);                             \
+        t->x = (v)->x;                                  \
         t->y = (v)->y;                                  \
         t->z = (v)->z;                                  \
         __asm__ __volatile__(                           \
@@ -27,14 +32,55 @@
             "vwaitq\n\t"                                \
             "cfc2 $2, $vi22\n\t"                        \
             "mtc1 $2, %0"                               \
-            : "=f"(r) : "r"(t) : "memory");       \
+            : "=f"(r) : "r"(t) : "memory");             \
     }
 
-static __inline__ void copy_row(RwV3d *dst, RwV3d *src)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
+}
+
+static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
+{
+    RwV3d prod __attribute__((aligned(16)));
+
+    prod.x = a->x * s;
+    prod.y = a->y * s;
+    prod.z = a->z * s;
+    out->x = prod.x + b->x;
+    out->y = prod.y + b->y;
+    out->z = prod.z + b->z;
+}
+
+static __inline__ void vu0_norm(RwV3d *v)
+{
+    /* nudge: u_long128 keeps t[1]/t[2] register-based (4(v0)/8(v0)) and keeps prod.x's store alive, matching
+     * every instruction, register and schedule, at the cost of a 16-byte larger frame (buf at 176(sp), not
+     * 80(sp)). */
+    u_long128 buf;
+    float *t = (float *)&buf;
+
+    t[0] = v->x;
+    t[1] = v->y;
+    t[2] = v->z;
+    VU0_NORMALIZE_AT(t);
+    v->x = t[0];
+    v->y = t[1];
+    v->z = t[2];
+}
+
+static __inline__ void move_step(RwV3d *pos, RwV3d *ax, float speed)
+{
+    RwV3d prod __attribute__((aligned(16)));
+
+    prod.x = speed * ax->x;
+    prod.y = speed * ax->y;
+    prod.z = speed * ax->z;
+    pos->x = pos->x + prod.x;
+    pos->y = pos->y + prod.y;
+    pos->z = pos->z + prod.z;
 }
 
 int swarm_attack(Actor *actor)
@@ -43,9 +89,7 @@ int swarm_attack(Actor *actor)
     RwV3d cur, tpos, dir;
     RwV3d axis __attribute__((aligned(16)));
     RwV3d face;
-    RwV3d prod __attribute__((aligned(16)));
     RwV3d *p;
-    RwV3d *ap;
     int reply;
     float len;
 
@@ -54,32 +98,10 @@ int swarm_attack(Actor *actor)
     cur.y = p->y;
     cur.z = p->z;
     actor_send_message(((Vermin *)actor)->attack_target, actor, MSG_AIM_POINT, (int)&tpos, 0);
-    {
-        float tx;
-        float ty;
-        float cx;
-        float cy;
-        float cz;
-        float tz;
-        float dx;
-        float dy;
-        float dz;
-
-        RwV3d *axisp = &axis;
-        RwV3d *vp = axisp;
-        cx = *(float *)&cur.x; /* the original loads cur.x first */
-        tx = tpos.x; ty = tpos.y;
-        dx = tx - cx;
-        cy = *(float *)&cur.y;
-        tz = tpos.z;
-        cz = cur.z;
-        dy = ty - cy;
-        dz = tz - cz;
-        dir.x = dx; dir.y = dy;
-        *(float *)&axisp->x = dx; /* the slot's x is stored here, after dir.x and dir.y (inferred) */
-        *(float *)&dir.z = dz; /* the original stores dir.z after dir.x and dir.y */
-        VEC3_LENGTH(&dir, vp, len);
-    }
+    dir.x = tpos.x - cur.x;
+    dir.y = tpos.y - cur.y;
+    dir.z = tpos.z - cur.z;
+    VEC3_LENGTH(&dir, axis, len);
     dir.x = dir.x / len;
     dir.y = dir.y / len;
     dir.z = dir.z / len;
@@ -89,71 +111,28 @@ int swarm_attack(Actor *actor)
         actor_delete(actor);
         return 0;
     }
+    if (actor->attach) {
+        copy_vec3(&axis, &((RwMatrix *)path_point_position(actor->attach))->at);
+    } else {
+        copy_vec3(&axis, &actor->forward);
+    }
+    if (dir.x * axis.x + dir.y * axis.y + dir.z * axis.z < 0.0f)
+        return 1;
+    scale_add(&face, &axis, 10.0f, &dir);
+    vu0_norm(&face);
     {
         RwMatrix mat;
-        float dot;
-        float axsrc;
-        float ax;
-        float ddx;
-        float ay;
-        float ddy;
 
-        if (actor->attach) {
-            ap = (RwV3d *)((char *)path_point_position(actor->attach) + 32);
-            axsrc = ap->x; axis.x = axsrc;
-        } else {
-            ap = &actor->forward;
-            axsrc = ap->x; axis.x = axsrc;
-        }
-        axis.y = ap->y;
-        axis.z = ap->z;
-        ddy = dir.y; ay = axis.y;
-        ddx = dir.x; ax = axis.x;
-        dot = ddx * ax + ddy * ay + dir.z * axis.z;
-        if (dot < 0.0f)
-            return 1;
-        {
-            RwV3d *tv = &prod;
-            float pz;
-            float px;
-            float py;
-            float fz;
-            float fx;
-            float fy;
-            float ten;
-
-            ten = 10.0f;
-            px = axis.x * ten;
-            *(float *)&prod.x = px; /* keep the dead product store the original has */
-            py = axis.y * ten;
-            fy = py + dir.y;
-            pz = axis.z * ten;
-            prod.y = py;
-            *(float *)&prod.z = pz; /* keep the product store before the sum */
-            fz = pz + dir.z;
-            fx = px + dir.x;
-            face.z = fz; face.x = fx; face.y = fy;
-            tv->x = face.x;
-            tv->y = face.y;
-            tv->z = face.z;
-            boss_vu0_normalize_in_place(tv);
-            face.x = tv->x; face.y = tv->y; face.z = tv->z;
-        }
         matrix_from_direction(&mat, &face);
-        copy_row(&actor->right, &mat.right);
+        copy_vec3(&actor->right, &mat.right);
         actor->flags2 |= 0x40000;
-        copy_row(&actor->up, &mat.up);
-        copy_row(&actor->forward, &mat.at);
-        {
-            float speed = *(float *)(d + 0x30);
+        copy_vec3(&actor->up, &mat.up);
+        copy_vec3(&actor->forward, &mat.at);
+    }
+    {
+        float speed = *(float *)(d + 0x30);
 
-            prod.x = speed * axis.x;
-            prod.y = speed * axis.y;
-            prod.z = speed * axis.z;
-            cur.x = cur.x + prod.x;
-            cur.y = cur.y + prod.y;
-            cur.z = cur.z + prod.z;
-        }
+        move_step(&cur, &axis, speed);
     }
     actor_set_body_position(actor, &cur);
     return 0;
