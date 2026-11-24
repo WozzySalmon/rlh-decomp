@@ -1,17 +1,10 @@
-/* weapon_update 0x145b58: UNCHECKED (match_check.py: NO MATCH, 90 words differ, ours 216 words, original 219; the
- * beam block's float registers and a few branch delay slots still differ).
- * Using the muzzle address pointer for two of the three component loads gives the actor s1, its data block s0 and
- * the muzzle pointer s2 as in the original, without register pins. The frame, data-block base and statement and
- * store order are the original's.
- * per-update upkeep of a weapon. Counts the wait
- * timers (+0x230, +0x234) and the effect timer (+0x244) down by 1/30 and
- * deletes the effect actor when its time is up. Asks its holder (message
- * 0x5a); when it gives no answer of 0 the weapon recharges (when it has a
- * recharge rate and room) and clears +0x260. For type 0x129 it handles
- * the loop sound and effect flags. A running beam (+0x250) is traced from
- * the muzzle 60 units along the holder's forward and re-aimed, or let go
- * when the trace hits nothing or the beam is gone. Finally a running
- * effect (+0x248) follows the muzzle. */
+/* weapon_update 0x145b58: byte for byte the original's (match_check.py: MATCH).
+ * Per-update upkeep of a weapon. Counts the wait timers (+0x230, +0x234) and the effect timer (+0x244) down by
+ * 1/30 and deletes the effect actor when its time is up. Asks its holder (message 0x5a); when it gives no answer
+ * of 0 the weapon recharges (when it has a recharge rate and room) and clears +0x260. For type 0x129 it handles
+ * the loop sound and effect flags. A running beam (+0x250) is traced from the muzzle 60 units along the holder's
+ * forward and re-aimed, or let go when the trace hits nothing or the beam is gone. Finally a running effect
+ * (+0x248) follows the muzzle. */
 #include "attach.h"
 #include "weapon.h"
 #include "renderware.h"
@@ -38,6 +31,31 @@ struct WeaponUpdateLocals {
     int answer, hit_actor;
 };
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void scale_vec3(RwV3d *out, RwV3d *v, float k)
+{
+    out->x = v->x * k;
+    out->y = v->y * k;
+    out->z = v->z * k;
+}
+
+static __inline__ void add_vec3(RwV3d *out, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+
 void weapon_update(Weapon *weapon)
 {
     Actor *actor = (Actor *)weapon;
@@ -47,7 +65,6 @@ void weapon_update(Weapon *weapon)
     float zero = 0.0f;
     Actor *holder;
     int loop_sound;
-
 
     if (zero < WD_F(0xc8))
         WD_F(0xc8) = WD_F(0xc8) - TICK;
@@ -90,43 +107,20 @@ void weapon_update(Weapon *weapon)
             if (beam_active(WD_I(0xe8) - 1)) {
                 weapon_muzzle_position((Weapon *)actor, &L.muzzle);
                 {
-                RwV3d *f;
-                RwMatrix *frame;
-                float dir_x;
-                float sx, sy, sz;
-                float mz, mx, my;
-                float rz, rx, ry;
                 int shooter;
                 RwV3d *muzzle = &L.muzzle;
                 void *attach = actor->attach;
 
                 if (actor->attach) {
-                    frame = (RwMatrix *)path_point_position(actor->attach);
-                    f = &frame->at;
-                    dir_x = f->x;
-                    attach = *(void **)&actor->attach;   /* reload: the original reads it in this arm */
+                    copy_vec3(&L.forward, &((RwMatrix *)path_point_position(actor->attach))->at);
+                    /* nudge: reload actor->attach in this arm, as the original does after the call */
+                    attach = *(void **)&actor->attach;
                 } else {
-                    f = &actor->forward;
-                    dir_x = f->x;
+                    copy_vec3(&L.forward, &actor->forward);
                 }
-                L.forward.x = dir_x;
-                L.forward.y = f->y;
-                L.forward.z = f->z;
-                sx = L.forward.x; sy = L.forward.y; sz = L.forward.z;
-                L.scaled.x = sx * 60.0f;
-                L.scaled.y = sy * 60.0f;
-                L.scaled.z = sz * 60.0f;
-                /* the original loads them in the order z, x, y */
-                mz = muzzle->z; mx = L.muzzle.x; my = muzzle->y;
-                rz = mz + L.scaled.z;
-                rx = mx + L.scaled.x;
-                ry = my + L.scaled.y;
-                ((RwV3d *)&L.area.pos)->x = rx;
-                ((RwV3d *)&L.area.pos)->y = ry;
-                ((RwV3d *)&L.area.pos)->z = rz;
-                ((RwV3d *)&L.area.up)->z = rz;
-                ((RwV3d *)&L.area.up)->x = rx;
-                ((RwV3d *)&L.area.up)->y = ry;
+                scale_vec3(&L.scaled, &L.forward, 60.0f);
+                add_vec3(&L.area.pos, muzzle, &L.scaled);
+                copy_vec3(&L.area.up, &L.area.pos);
                 if (attach)
                     shooter = *(Actor **)((char *)attach + 0x10);   /* Attach.parent */
                 else
