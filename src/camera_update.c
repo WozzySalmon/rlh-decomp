@@ -1,5 +1,4 @@
-/* camera_update 0x1151e0: UNCHECKED (match_check.py: NO MATCH, 51 words differ, ours 355 words, original 355; the
- * follow-mode copy block and the branch order around the second camera_set_stick_frame tail still differ).
+/* camera_update 0x1151e0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
  * One update of a scene camera (kind 11). Tracks
  * whether both its activation flags are set, hands the current-camera slot
  * back when they drop, performs a queued camera swap, then by state: 0 idle
@@ -24,22 +23,27 @@ OWN(0x40f610, CameraActor *camera_queued_current);
 OWN(0x40f614, CameraActor *camera_queued_release);
 OWN(0x40f618, int camera_swap_pending);
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 void camera_update(CameraActor *camera)
 {
     RwV3d d, q, r, f;
     SplineWalker walker;
     CameraWords *w = &camera->words;
-    RwV3d *fwd, *p;
-    RwV3d *pf;
+    RwV3d *p;
     SplineWalker *wp;
     Actor *actor;
-    float dist1, dist2, len, inv, nx, nz;
+    float dist1, dist2, len, inv;
     float inv2;
     float old_y;
     float dz;
-    float rx;
-    float rz;
-    int both = 0, near_actor, state, follow, three;
+    float rx, dy;
+    int both = 0, near_actor, state;
 
     if (trigger_get(w->flag_a))
         both = trigger_get(w->flag_b) != 0;
@@ -65,42 +69,34 @@ void camera_update(CameraActor *camera)
         if (w->follow_mode == 0) {
             camera_forward_vector(&d, &game_camera);
             camera_set_stick_frame(&d);
-            goto track;
-        }
-        if (w->follow_mode == 1) {
-            float dx;
-
+        } else if (w->follow_mode == 1) {
             actor = actor_by_decl_index(w->stick_decl);
             if (actor->attach) {
-                fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-                dx = fwd->x;
+                copy_vec3(&d, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
             } else {
-                fwd = &actor->forward;
-                dx = fwd->x;
+                copy_vec3(&d, &actor->forward);
             }
-            d.y = fwd->y;
-            d.x = dx;
-            d.z = fwd->z;
             d.y = 0.0f;
-            camera_forward_vector(&r, &game_camera);
             q.x = -d.x;
             q.y = 0.0f;
             q.z = -d.z;
+            camera_forward_vector(&r, &game_camera);
             dist1 = vec3_distance(&d, &r);
             dist2 = vec3_distance(&q, &r);
-            if (dist2 < dist1)
-                goto use_q;
-            pf = &f;
-            f.x = d.x;
-            f.y = d.y;
-            f.z = d.z;
-            goto common_store;
-        }
-        wp = &walker;
-        if ((unsigned int)(w->follow_mode - 2) < 2) {
+            if (dist2 < dist1) {
+                copy_vec3(&f, &q);
+                camera_set_stick_frame(&f);
+            } else {
+                copy_vec3(&f, &d);
+                camera_set_stick_frame(&f);
+            }
+        } else if ((unsigned int)(w->follow_mode - 2) < 2) {
             Spline *spline = camera_spline_table + w->stick_spline;
 
-            p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
+            wp = &walker;
+            p = controlled_actor->attach
+                ? actor_target_position(controlled_actor->attach)
+                : &controlled_actor->pos;
             spline_walker_init(wp, spline, p, 0.0f, 0.0f);
             spline_seek(wp, spline_polyline_nearest(wp));
             if (walker.spline->count == 2) {
@@ -108,7 +104,8 @@ void camera_update(CameraActor *camera)
                 d.y = walker.control[2].pos.y - walker.control[1].pos.y;
                 d.z = walker.control[2].pos.z - walker.control[1].pos.z;
             } else {
-                spline_tangent(&d, &walker.control[0].pos, &walker.control[1].pos, &walker.control[2].pos, &walker.control[3].pos, walker.t);
+                spline_tangent(&d, &walker.control[0].pos, &walker.control[1].pos,
+                               &walker.control[2].pos, &walker.control[3].pos, walker.t);
             }
             d.y = 0.0f;
             old_y = d.y;
@@ -122,34 +119,19 @@ void camera_update(CameraActor *camera)
             q.x = -d.x;
             q.z = -d.z;
             camera_forward_vector(&r, &game_camera);
-            rx = r.x;
-            rz = r.z;
-            len = vu0_sqrt(rx * rx + old_y + rz * rz);
+            r.y = 0.0f;
+            len = vu0_sqrt(r.x * r.x + r.y * r.y + r.z * r.z);
             inv2 = 1.0f / len;
-            follow = w->follow_mode;
-            three = 3;
-            nz = inv2 * rz;
-            nx = inv2 * rx;
-            inv2 = inv2 * old_y;  /* the reciprocal register now holds the y product */
-            r.z = nz;
-            r.x = nx;
-            r.y = inv2;
-            f.x = nx;
-            f.y = inv2;
-            f.z = nz;
-            if (follow == three) {
-                float dx3;
-                float dy3;
-                float dz3;
-
-                dx3 = d.x;
-                pf = &f;
-                dy3 = d.y;
-                dz3 = d.z;
-                f.x = dx3;
-                f.y = dy3;
-                f.z = dz3;
-                camera_set_stick_frame(pf);
+            f.x = inv2 * r.x;
+            f.y = inv2 * r.y;
+            f.z = inv2 * r.z;
+            copy_vec3(&r, &f);
+            if (w->follow_mode == 3) {
+                rx = d.x; /* nudge: cross-block local gives d.x $f2 and follow==2 d.z $f2 */
+                f.x = rx;
+                f.y = d.y;
+                f.z = d.z;
+                camera_set_stick_frame(&f);
                 dist1 = vec3_distance(&d, &r);
                 dist2 = vec3_distance(&q, &r);
                 if (dist2 < dist1)
@@ -159,45 +141,28 @@ void camera_update(CameraActor *camera)
             } else {
                 dist1 = vec3_distance(&d, &r);
                 dist2 = vec3_distance(&q, &r);
-                if (dist2 < dist1)
-                    goto use_q;
-                goto use_d;
+                if (dist2 < dist1) {
+                    copy_vec3(&f, &q);
+                    camera_set_stick_frame(&f);
+                } else {
+                    f.x = d.x; /* nudge: cross-block dy/$f1 and rx/$f2 keep d.x/$f0, d.y/$f1, d.z/$f2 */
+                    dy = d.y;
+                    rx = d.z;
+                    f.y = dy;
+                    f.z = rx;
+                    camera_set_stick_frame(&f);
+                }
             }
         }
-        goto track;
-use_q:
-    pf = &f;
-    f.x = q.x;
-    f.y = q.y;
-    f.z = q.z;
-common_store:
-    camera_set_stick_frame(pf);
-    goto track;
-use_d:
-    {
-        float dx2;
-        float dy2;
-        float dz2;
-
-        dx2 = d.x;
-        pf = &f;
-        dy2 = d.y;
-        dz2 = d.z;
-        f.x = dx2;
-        f.y = dy2;
-        f.z = dz2;
-        camera_set_stick_frame(pf);
-    }
-    goto track;
-track:
         camera_track(camera);
-        goto end;
+        break;
     case 2:
-        if (!both)
-            goto end;
-        goto track;
+        if (both)
+            camera_track(camera);
+        break;
     case 0:
-        near_actor = (w->activate_range != 0.0f
+        dy = w->activate_range;
+        near_actor = (dy != 0.0f
                       && (actor = actor_by_decl_index(w->target_decl)) != 0
                       && actor_distance_xz((Actor *)camera, actor) < w->activate_range);
         if (both || near_actor) {
@@ -206,7 +171,6 @@ track:
         }
         break;
     }
-end:
     if (camera_jitter_frames != 0) {
         camera_jitter(1.0f, 100);
         camera_jitter_frames = camera_jitter_frames - 1;
