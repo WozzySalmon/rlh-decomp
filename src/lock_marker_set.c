@@ -1,18 +1,12 @@
-/* lock_marker_set 0x1dfbf8: UNCHECKED (match_check.py: NO MATCH, 93 words differ, ours 128 words, original 134;
- * marker and quad land one register below the original's a2 and a1, the new-marker block keeps different registers
- * for its constants and texture load, and the straight-to-field colour stores leave the function six words short).
- * 2026-11-20: was a forced match, its two register pins and 20 empty asms dropped by the owner's rule of
- * 2026-11-19.
- * Gives `actor` the lock marker (a square of two triangles in one of the first 16 smoke
- * streak slots, textured with bitmap slot 67), or finds the one it has. Does nothing for a null actor, and when
- * the actor has none and `add` is zero. A new marker takes the next slot (the counter runs 0 to 15), its angle
- * starts at 0. Whether new or found, every call then sets the slot's active flag to `add`, its radius and turn
- * rate, the quad's six vertices (colour bytes from `colour` in the vertex's blue, green, red, alpha order, the uvs
- * of a unit square) and a life of 30 (verified from the words; the marker's meaning is the port's note).
- * `minus_one` and the explicit signed remainder keep the `li -1` before the stride and the texture load after
- * the shift. The six vertex blocks are written straight into their fields, in an order chosen to shape the
- * scheduler's alternation of colour-byte loads and stores; the order of those independent stores is not a
- * different reading of the function. No register pin, empty asm or volatile is used.
+/* lock_marker_set 0x1dfbf8: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 134 words, original 134;
+ * five words in the new-marker block: bitmap_slots[67] uses a3/a2 instead of a2/a3 and its dereference schedules
+ * one word ahead of the remainder shift).
+ * Gives `actor` the lock marker (a square of two triangles in one of the first 16 smoke streak slots, textured
+ * with bitmap slot 67), or finds the one it has. Does nothing for a null actor, and when the actor has none and
+ * `add` is zero. A new marker takes the next slot (the counter runs 0 to 15), its angle starts at 0. Whether new
+ * or found, every call then sets the slot's active flag to `add`, its radius and turn rate, the quad's six
+ * vertices (colour bytes from `colour` in the vertex's blue, green, red, alpha order, the uvs of a unit square)
+ * and a life of 30 (verified from the words; the marker's meaning is the port's note).
  */
 
 #include "bitmap.h"
@@ -21,18 +15,23 @@
 
 OWN(0x4107a8, int lock_marker_next);   /* the next lock marker slot (verified) */
 
+/* nudge: do-while(0) with a colour pointer matches RenderWare's RwIm3DVertexSetRGBA macro shape. */
+#define SET_RGBA(vert, r, g, b, a) do { \
+    unsigned char *_c = (vert)->colour; \
+    (vert)->colour[0] = (b); \
+    _c[1] = (g); \
+    _c[2] = (r); \
+    _c[3] = (a); \
+} while (0)
+
 void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius, float turn)
 {
     int slot;
     SmokeStreak *marker;
     SmokeStreakQuad *quad;
     SmokeStreakVertex *vertex;
-    float zero;
-    float one;
+    float zero, one;
 
-    void **slotp;
-    int minus_one;
-    int next;
     if (actor == 0)
         return;
     for (slot = 0; slot < 16; slot++) {
@@ -40,21 +39,19 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
             break;
     }
     if (slot == 16) {
+        SmokeStreak *init;
+        int next;
+
         if (add == 0)
             return;
         slot = lock_marker_next;
-        minus_one = -1;
-        marker = &smoke_streaks[slot];
-        slotp = (void **)bitmap_slots[67];
-        {
-            int n = slot + 1;
-            int t = (minus_one < n) ? n : slot + 16;
-            next = n - ((t >> 4) << 4);
-        }
-        marker->texture = *slotp;
+        next = slot + 1;
+        next %= 16;
+        init = &smoke_streaks[slot];
+        init->texture = *(void **)bitmap_slots[67];
         lock_marker_next = next;
-        marker->target = actor;
-        marker->angle = 0.0f;
+        init->target = actor;
+        init->angle = 0.0f;
     }
     zero = 0.0f;
     one = 1.0f;
@@ -64,48 +61,32 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
     marker->radius = radius;
     marker->turn = turn;
     marker->quad = quad;
+
     vertex = &quad->vertices[0];
-    vertex->colour[0] = colour[2];
+    SET_RGBA(vertex, colour[0], colour[1], colour[2], colour[3]);
     vertex->u = zero;
-    vertex->colour[2] = colour[0];
-    vertex->colour[3] = colour[3];
     vertex->v = zero;
-    vertex->colour[1] = colour[1];
     vertex = &quad->vertices[1];
+    SET_RGBA(vertex, colour[0], colour[1], colour[2], colour[3]);
     vertex->u = one;
-    vertex->colour[0] = colour[2];
-    vertex->colour[1] = colour[1];
-    vertex->colour[2] = colour[0];
-    vertex->colour[3] = colour[3];
     vertex->v = zero;
     vertex = &quad->vertices[2];
-    vertex->colour[0] = colour[2];
-    vertex->colour[1] = colour[1];
-    vertex->colour[2] = colour[0];
-    vertex->colour[3] = colour[3];
+    SET_RGBA(vertex, colour[0], colour[1], colour[2], colour[3]);
     vertex->u = one;
     vertex->v = one;
     vertex = &quad->vertices[3];
-    vertex->colour[3] = colour[3];
+    SET_RGBA(vertex, colour[0], colour[1], colour[2], colour[3]);
     vertex->u = zero;
-    vertex->colour[0] = colour[2];
-    vertex->colour[1] = colour[1];
-    vertex->colour[2] = colour[0];
     vertex->v = zero;
     vertex = &quad->vertices[4];
-    vertex->colour[3] = colour[3];
-    vertex->v = one;
+    SET_RGBA(vertex, colour[0], colour[1], colour[2], colour[3]);
     vertex->u = one;
-    vertex->colour[0] = colour[2];
-    vertex->colour[1] = colour[1];
-    vertex->colour[2] = colour[0];
-    vertex = &quad->vertices[5];
-    vertex->colour[0] = colour[2];
-    vertex->colour[1] = colour[1];
-    vertex->colour[2] = colour[0];
-    vertex->colour[3] = colour[3];
-    vertex->u = zero;
-    marker->life = 30;
     vertex->v = one;
+    vertex = &quad->vertices[5];
+    SET_RGBA(vertex, colour[0], colour[1], colour[2], colour[3]);
+    vertex->u = zero;
+    vertex->v = one;
+
+    marker->life = 30;
     marker->delay = 0;
 }
