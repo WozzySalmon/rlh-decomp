@@ -1,6 +1,6 @@
-/* shadow_project_onto_world 0x154c20: UNCHECKED (match_check.py: NO MATCH, 104 words differ, ours 265 words,
- * original 268; the other callee-saved registers, the node stack's two spill slots and the old plane's test still
- * differ).
+/* shadow_project_onto_world 0x154c20: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 268 words,
+ * original 268; same 268 words: the two PRE-spilled node-stack temps (nodes_pushed*4 and nodes_pushed-1) swap
+ * stack slots 708(sp) and 712(sp)).
  * The material table base is built in the table expression, with no separate local for it: the world then reaches
  * the original's callee-saved register. The old plane's components are read only where they are used.
  * Walks the world's sector tree with the shadow's clip box and gathers the triangles of the
@@ -109,7 +109,6 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
         if (node->plane < 0) {
             ReceiverSector *sector = (ReceiverSector *)node;
             ReceiverList *list = *(ReceiverList **)((char *)node + sector_receiver_plugin_offset);
-            ReceiverGroup *group;
             int states_pushed;
             int i;
 
@@ -117,7 +116,6 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                 node = nodes[nodes_pushed];
                 nodes_pushed--;
             } else {
-                char *index_base = (char *)&stack[0].index;
                 ReceiverGroup *group = list->group;
                 states_pushed = 0;
 
@@ -130,7 +128,9 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                         unsigned short *indices = &(*slot2)->triangle_indices[mesh->first];
                         RwV3d *vertices = sector->vertices;
                         ReceiverTriangle *triangles = sector->triangles;
-                        void ***table = (void ***)((unsigned char *)world + 0x10 + sector->material_table * 12);
+                        /* nudge: two-step table += keeps addiu t1,s7,16 inside the loop as in the original */
+                        void ***table = (void ***)&world->material_tables;
+                        table += sector->material_table * 3;
 
                         for (i = mesh->count - 1; i != -1; i--, indices++) {
                             ReceiverTriangle *triangle = &triangles[*indices];
@@ -138,9 +138,10 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                             void *texture = ((RpMaterial *)material)->texture;
 
                             int alpha = 255;
-                            if (((RpMaterial *)material)->color.alpha != alpha)   /* the material's alpha (verified) */
+                            /* the material's alpha and cut-out mask (verified) */
+                            if (((RpMaterial *)material)->color.alpha != alpha)
                                 continue;
-                            if (texture != 0 && ((RwTexture *)texture)->mask[0] != 0)   /* a mask name: a cut-out (verified) */
+                            if (texture != 0 && ((RwTexture *)texture)->mask[0] != 0)
                                 continue;
                             corner[0].v = vertices[triangle->vertex[0]];
                             corner[1].v = vertices[triangle->vertex[1]];
@@ -164,12 +165,9 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                             cur.state = split->state_near;
                             cur.index = split->index_near;
                             if (split->low <= clip[0]) {
-                                int off;
-                                ReceiverState *state_base = stack;
                                 states_pushed++;
-                                off = states_pushed * 8;
-                                *(unsigned int *)(index_base + off) = split->index_far;
-                                *(int *)((char *)state_base + off) = split->state_far;
+                                stack[states_pushed].index = split->index_far;
+                                stack[states_pushed].state = split->state_far;
                             }
                         } else {
                             cur.state = split->state_far;
@@ -186,22 +184,12 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
             const float *clip = (const float *)((char *)(node->plane + (int)planes_));
 
             if (clip[3] < node->high) {
-                ReceiverNode *old;
-                int plane2;
+                ReceiverNode *old = node;
                 const float *clip2;
-                float clip0;
-                old = node;
-                plane2 = *(int *)&old->plane;
-                clip2 = (const float *)((char *)planes_ + plane2);
-                clip0 = clip2[0];
-                if (old->low <= clip0) {
-                    ReceiverNode *far = old->far_child;
-                    int off;
-                    node = node->near_child;
-                    off = ++nodes_pushed * 4;
-                    *(ReceiverNode **)((char *)nodes + off) = far;
-                } else {
-                    node = node->near_child;
+                node = node->near_child;
+                clip2 = (const float *)((char *)planes_ + old->plane);
+                if (old->low <= clip2[0]) {
+                    nodes[++nodes_pushed] = old->far_child;
                 }
             } else {
                 node = node->far_child;
