@@ -1,18 +1,9 @@
-/* actor_segment_query 0x1944f8: UNCHECKED (match_check.py: NO MATCH, 100 words differ, ours 249 words, original
- * 252; 35 when aligned: p0 and the water block's pointer swap s1 and s2, and the two hit-point copies into `out`
- * sit in other places. 2026-11-21: the segment's length is maths.h's VU0_DISTANCE_T8 on the scratch array, and
- * the water distance copies both points into the scratch array, then into the block through the pointer set before
- * the loop (176 -> 100); the unused locals and a self-assignment are gone).
- * The forced match's notes: r1330's best4.c with the fraction read plain, not through a volatile pointer, so the
- * compiler fills two branch delay slots with its load as the original does (lead, 2026-11-17).
- * The nearest actor the segment p0 -> p1
- * meets, closer than `limit` (a share of the segment's length): returns it
- * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2
- * and 0x20 widen what is skipped (the query's excluded categories), 4 asks
- * for category 0x20 only (else 0xa7), 8 lets water count, 0x10 skips actors
- * with no body or a dead one, 0x40 tests doors and the like by their own
- * state, not by line of sight (read from the disassembly; the meanings are
- * inferred). Actors with flags 0x100000d are skipped (verified). */
+/* actor_segment_query 0x1944f8: byte for byte the original's (match_check.py: MATCH, 2026-11-24).
+ * The nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of the segment's length): returns it
+ * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2 and 0x20 widen what is skipped (the
+ * query's excluded categories), 4 asks for category 0x20 only (else 0xa7), 8 lets water count, 0x10 skips actors
+ * with no body or a dead one, 0x40 tests doors and the like by their own state, not by line of sight (read from
+ * the disassembly; the meanings are inferred). Actors with flags 0x100000d are skipped (verified). */
 #include "path.h"
 #include "actor_kind.h"
 #include "collision.h"
@@ -30,8 +21,6 @@ Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsi
     int far, body_flag;
     int kind, group, query_mode;
     void *body;
-    RwV3d *p_from;
-    float *v;
 
     centre.x = p0->x; centre.y = p0->y; centre.z = p0->z;
     hit.x = p1->x; hit.y = p1->y; hit.z = p1->z;
@@ -51,10 +40,8 @@ Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsi
     if (mode & 0x20)
         excluded |= 0x100;
     segment_query_set_field_44(&query, excluded);
-    p_from = p0;
     far = mode & 0x40;
     body_flag = mode & 0x10;
-    v = block;
     query_mode = 2;
     if (!body_flag)
         query_mode = 0;
@@ -66,7 +53,7 @@ Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsi
             continue;
         actor_model_center(actor, &centre);
         if (!far || ACTOR_KIND(actor) != KIND_DOOR) {
-            if (!collision_line_clear(p_from, &centre))
+            if (!collision_line_clear(p0, &centre))
                 continue;
         }
         kind = ACTOR_KIND(actor);
@@ -77,13 +64,23 @@ Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsi
             char *data = ACTOR_DATA(actor);
             if (OFS(data, int, 0x64) == 2 || OFS(data, int, 0xc) == 0x62 || !(mode & 8))
                 continue;
-            if (!water_segment_test(actor, p_from, p1, &hit))
-                continue;
+            {
+                int ok;
+                /* nudge: do/while(0) lifts p0's loop weight so p0 takes s1 and block s2 as in the original */
+                do { ok = water_segment_test(actor, p0, p1, &hit); } while (0);
+                if (!ok)
+                    continue;
+            }
             {
                 float dd;
+                float *v = block;
 
-                ((RwV3d *)scratch)->x = p_from->x; ((RwV3d *)scratch)->y = p_from->y; ((RwV3d *)scratch)->z = p_from->z;
-                ((RwV3d *)(scratch + 4))->x = hit.x; ((RwV3d *)(scratch + 4))->y = hit.y; ((RwV3d *)(scratch + 4))->z = hit.z;
+                ((RwV3d *)scratch)->x = p0->x;
+                ((RwV3d *)scratch)->y = p0->y;
+                ((RwV3d *)scratch)->z = p0->z;
+                ((RwV3d *)(scratch + 4))->x = hit.x;
+                ((RwV3d *)(scratch + 4))->y = hit.y;
+                ((RwV3d *)(scratch + 4))->z = hit.z;
                 block[0] = scratch[0]; v[1] = scratch[1]; v[2] = scratch[2];
                 v[4] = scratch[4]; v[5] = scratch[5]; v[6] = scratch[6];
                 VU0_DISTANCE_T8_ASM(dd, v, block + 4);
@@ -128,8 +125,9 @@ Actor *actor_segment_query(Actor *ignore, RwV3d *p0, RwV3d *p1, RwV3d *out, unsi
             hx = query.hit.x; hy = query.hit.y; hz = query.hit.z;
             limit = fraction;
             result = actor;
-            out->x = hx; out->y = hy; out->z = hz;
+            /* nudge: writing block before out stops jump2 from cross-jumping out's stores with water's */
             block[0] = hx; block[1] = hy; block[2] = hz;
+            out->x = hx; out->y = hy; out->z = hz;
         }
         }
     }
