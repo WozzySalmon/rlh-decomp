@@ -1,14 +1,10 @@
-/* explosion_debris_particles 0x1d5868: starts an explosion's debris. Allocates a particle burst of 2 * count
+/* explosion_debris_particles 0x1d5868: byte for byte the original's (match_check.py: MATCH, 2026-11-24, origin,
+ * zero and drift set before the colour unpack, literal 0.5f).
+ * Starts an explosion's debris. Allocates a particle burst of 2 * count
  * particles (stored as the explosion's burst slot) whose colour steps from colour_a to colour_b over the ramp
  * time, then adds each particle at the explosion's point, flung along a random direction built from two random
  * unit vectors perpendicular to `direction` (scaled by size) and `direction` itself (scaled by speed), with
  * bell-shaped jitter of 10% per axis, plus the explosion's drift (verified flow; roles inferred). */
-/* NO MATCH (match_check.py, 2026-11-19: 71 words differ, ours 314 words, original 314; replays: gate.py swap, see
- * the commit). The loop is the original's instruction for instruction: the direction built in memory by small
- * vector helpers (scale as k * v, add, copy), each part (basis a, basis b, along) in its own temporary, the sum
- * scaled by 1 / ramp into a temporary and copied to the velocity; the basis vectors scaled before `along`. The
- * setup is explosion_puff_cloud_start's (verified: the same words), with the same open difference: the order of
- * the colour conversions and stores before particle_burst_alloc. */
 #include "explosion.h"
 #include "burst.h"
 #include "maths.h"
@@ -50,7 +46,6 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
     Vec4f col_a, col_b, rates;
     RwV3d basis_a, basis_b, along, sum, pos, vel, step, sum1, part_a, part_b, part_c;
     float ramp;
-    float half;
     unsigned int ca, cb;
     int burst, i, total;
 
@@ -59,6 +54,11 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
     else
         at = &actor->pos;
     total = count * 2;
+    v3_copy(&origin, at);
+    v3_set(&zero, 0.0f, 0.0f, 0.0f);
+    drift.x = e->drift.x;
+    drift.y = e->drift.y;
+    drift.z = e->drift.z;
     ramp = e->ramp;
     ca = *(unsigned int *)e->colour_a;
     cb = *(unsigned int *)e->colour_b;
@@ -70,17 +70,11 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
     col_b.v[1] = (float)e->colour_b[1];
     col_b.v[2] = (float)(int)((cb & 0xff0000) >> 16);
     col_b.v[3] = (float)(int)(cb >> 24);
-    half = 0.5f;
-    v3_copy(&origin, at);
-    drift.x = e->drift.x;
-    drift.y = e->drift.y;
-    drift.z = e->drift.z;
     rates.v[0] = (col_b.v[0] - col_a.v[0]) / ramp;
     rates.v[1] = (col_b.v[1] - col_a.v[1]) / ramp;
     rates.v[2] = (col_b.v[2] - col_a.v[2]) / ramp;
     rates.v[3] = (col_b.v[3] - col_a.v[3]) / ramp;
-    v3_set(&zero, 0.0f, 0.0f, 0.0f);
-    burst = particle_burst_alloc(total, &zero, &rates, 0.0f, e->life, 0.0f, half, 0.0f);
+    burst = particle_burst_alloc(total, &zero, &rates, 0.0f, e->life, 0.0f, 0.5f, 0.0f);
     e->burst = burst;
     random_perpendicular_basis(direction, &basis_a, &basis_b);
     basis_a.x = basis_a.x * size;
