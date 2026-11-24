@@ -1,6 +1,4 @@
-/* npc_change_state 0x1323e0: UNCHECKED (match_check.py: NO MATCH, 93 words differ, ours 188 words, original 195;
- * the original keeps separate actor_start_clip call blocks for NPC_CMD_SIT, _POSE_224, _GET_UP and _POSE_226 and a
- * shared state store at the end, while ours cross-jumps those calls into earlier blocks (7 words shorter)).
+/* npc_change_state 0x1323e0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
  * Carries out a state command: NpcCommand.state holds one of npc.h's NPC_CMD_* values, and the case for it starts
  * that command's clip and sets the state (and sometimes state_return or arm_state). NPC_CMD_WEAPON_POSE and
  * NPC_CMD_WEAPON_DRAW / NPC_CMD_WEAPON_PUT_AWAY raise or lower the gun (they need a held item and an arm state),
@@ -22,7 +20,6 @@ void npc_change_state(Actor *actor, NpcCommand *command)
     /* the data block: weapon is d+0x74, arm_state d+0xb4, variant_hold d+0x70, step_radius d+0x68 */
     char *d = ACTOR_DATA(actor);
     Actor *hold;
-    int state;
 
     switch (command->state) {
     case NPC_CMD_DIE:
@@ -30,53 +27,53 @@ void npc_change_state(Actor *actor, NpcCommand *command)
         actor_start_clip(actor, 0x6c, 0x812);
         actor->flags |= 0x1000000;
         body_use_joint_sphere(actor);
-        state = NPC_STATE_KNOCKDOWN;
+        npc->state = NPC_STATE_KNOCKDOWN;
         break;
     case NPC_CMD_IDLE:
         npc_start_clip_unless_playing(actor, 1, 0x11);
-        state = NPC_STATE_IDLE;
+        npc->state = NPC_STATE_IDLE;
         break;
     case NPC_CMD_UNFURL:
         npc_start_clip_unless_playing(actor, 0xde, 0x11);
-        state = NPC_STATE_HOLD_POSE;
+        npc->state = NPC_STATE_HOLD_POSE;
         break;
     case NPC_CMD_WEAPON_POSE:
         if (*(Actor **)(d + 0x74) == 0)
-            return;
+            break;
         if (*(int *)(d + 0xb4) != 0)
-            return;
+            break;
         {
             NpcClipEntry *entry = npc_type_clip_entry(actor->type, npc_armed_clip_table, actor->anim->group, 1);
 
             if (entry != 0)
                 actor_start_clip(actor, entry->clip, 2);
         }
-        state = NPC_STATE_WEAPON_POSE;
+        npc->state = NPC_STATE_WEAPON_POSE;
         break;
     case NPC_CMD_WEAPON_DRAW:
         if (*(Actor **)(d + 0x74) == 0)
-            return;
+            break;
         if (*(int *)(d + 0xb4) != 0)
-            return;
+            break;
         *(int *)(d + 0xb4) = 2;
         npc->state = NPC_STATE_ARM_WEAPON;
-        return;
+        break;
     case NPC_CMD_ITEM_UNHIDE:
     {
         Actor *weapon = *(Actor **)(d + 0x74);
 
         if (weapon != 0)
             weapon->flags &= ~8;
-        return;
+        break;
     }
     case NPC_CMD_WEAPON_PUT_AWAY:
         if (*(Actor **)(d + 0x74) == 0)
-            return;
+            break;
         if (*(int *)(d + 0xb4) != 3)
-            return;
+            break;
         *(int *)(d + 0xb4) = 1;
         npc->state = NPC_STATE_ARM_WEAPON;
-        return;
+        break;
     case NPC_CMD_POSE_105:
     case NPC_CMD_POSE_182:
     case NPC_CMD_POSE_104:
@@ -87,69 +84,66 @@ void npc_change_state(Actor *actor, NpcCommand *command)
 
         if (current != clip) {
             actor_start_clip(actor, clip, 0x802);
-            npc->state = NPC_STATE_NONE;
-            return;
-        }
-        if (actor_clip_done(actor))
+        } else if (actor_clip_done(actor)) {
             actor_start_clip(actor, current, 0x42);
+        }
         npc->state = NPC_STATE_NONE;
-        return;
+        break;
     }
     case NPC_CMD_LAY_DOWN:
         actor_start_clip(actor, 0x13, 1);
         npc->state = NPC_STATE_HOLD_POSE;
-        return;
+        break;
     case NPC_CMD_SIT:
         actor_start_clip(actor, 0x25, 1);
         npc->state = NPC_STATE_HOLD_POSE;
-        return;
+        break;
     case NPC_CMD_GET_UP:
         actor_start_clip(actor, 0x22, 2);
         npc->state = NPC_STATE_ONE_SHOT;
-        return;
+        break;
     case NPC_CMD_KEEP_DISTANCE:
         if (command->actor_index == -1) {
             *(int *)(d + 0x70) = 0;
-            return;
+            break;
         }
         if (!(0.0f < command->radius)) {
             *(int *)(d + 0x70) = 0;
-            return;
+            break;
         }
         hold = actor_by_decl_index(command->actor_index);
         *(int *)(d + 0x70) = (int)hold;
         if (hold != 0) {
             if (ACTOR_HEALTH(hold) > 0) {
                 *(float *)(d + 0x68) = command->radius;
-                return;
+                break;
             }
             *(int *)(d + 0x70) = 0;
-            return;
+            break;
         }
         *(int *)(d + 0x70) = 0;
-        return;
+        break;
     case NPC_CMD_SHOUT:
         actor_send_in_radius(actor, 5, 0, 0, 2.5f);
-        return;
+        break;
     case NPC_CMD_POSE_224:
         actor_start_clip(actor, 0xe0, 1);
         npc->state = NPC_STATE_HOLD_POSE;
-        return;
+        break;
     case NPC_CMD_POSE_226:
         actor_start_clip(actor, 0xe2, 2);
         npc->state = NPC_STATE_ONE_SHOT;
-        return;
+        break;
     case NPC_CMD_POSE_224_BLEND:
         actor_start_clip(actor, 0xe0, 0x11);
         npc->state = NPC_STATE_ONE_SHOT;
         npc->state_return = NPC_STATE_IDLE;
-        return;
+        break;
     case NPC_CMD_POSE_226_BLEND:
         actor_start_clip(actor, 0xe2, 0x12);
         npc->state = NPC_STATE_ONE_SHOT;
-        return;
+        break;
     default:
-        return;
+        break;
     }
-    npc->state = state;
 }
