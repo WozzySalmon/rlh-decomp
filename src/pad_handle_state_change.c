@@ -1,9 +1,5 @@
-/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 74 words differ, ours 342 words, original
- * 344; seven words in the actuator setup before the byte loop (the 1 and the base add come out swapped, the
- * address sum is associated base first, the 255/1 constants in other slots) and four where both actuator retry
- * tests put the compare in v0 not a0; nudges: a fence and a keep-alive asm on the case-7 id copy, an input-only
- * asm on flag so the act_align high half takes s3; 2026-11-20: its four register pins and four empty asms dropped
- * by the owner's rule of 2026-11-19 (11 words off with them)).
+/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 344 words, original
+ * 344; case 7 else schedules sw s1,368(s0) at +0x2e4 before lui a0/sw v0/addiu a0 instead of +0x2f0).
  * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term id (`id`) and the second argument, logs
  * which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON,
  * 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog mode (scePadSetMainMode,
@@ -13,22 +9,15 @@
 #include "input.h"
 #include "system.h"
 
-void pad_handle_state_change(int port, int i, int f)
+void pad_handle_state_change(int port, int id, int flag)
 {
-    int flag;   /* pins: the original keeps the third argument in s5 (nothing else gave it) */
-    int id;     /* and the id in s1 */
     PadPort *p;
-    int errors;   /* and the retry count in s1 too: the id is dead before the first loop */
     int ok;
     PadPort *q;
     PadPort *r;
     PadPort *u;
     PadPort *w;
-    const char *msg;
-    int fourteen;
 
-    flag = f;
-    id = i;
     pad_clear_connection_state(port);
     p = &pad_ports[port];
     p->mode_id = id;
@@ -41,6 +30,7 @@ void pad_handle_state_change(int port, int i, int f)
         if (p->phase == 2) {
             if (flag) {
                 int result;
+                int errors;
                 debug_printf("CTRL%d: TRYING TO CHANGE TO ANALOG MODE\n", port);
                 errors = 0;
                 p->mode_id = 0;
@@ -96,14 +86,9 @@ void pad_handle_state_change(int port, int i, int f)
                 debug_printf("CTRL%d: NO ANALOG BUTTONS\n", port);
             }
         } else {
-            fourteen = 14;
-            { int cid = id;
-              p->connection[2] = fourteen;
-              p->connection[3] = cid;
-              msg = "CTRL%d: CAN'T SWITCH MODES\n";
- }
-            msg = "CTRL%d: CAN'T SWITCH MODES\n";
-            debug_printf(msg, port);
+            p->connection[2] = 14;
+            p->connection[3] = id;
+            debug_printf("CTRL%d: CAN'T SWITCH MODES\n", port);
             debug_printf("CTRL%d: ANALOG TYPE 2 CONTROLLER\n", port);
         }
         break;
@@ -153,45 +138,36 @@ void pad_handle_state_change(int port, int i, int f)
     }
     p = &pad_ports[port];
     if (p->phase == 2) {
-        int i;
-        int always;
-        unsigned char *base;
-        if (!scePadInfoAct(port, 0, -1, 0)) goto act_no_actuators;
-        debug_printf("CTRL%d: ACTUATOR(S) FOUND {ASSUMING 2}\n", port);
-        errors = 0;
-        p->act_align[1] = 1;
-        always = 1;
-        p->act_align[0] = 0;
-        base = (unsigned char *)pad_ports[0].act_align;
-        for (i = 3; i >= 0; i--)
-            base[port * sizeof(PadPort) + 2 + 3 - i] = 255;
-        if (!always) goto act_align_fail_print;
+        if (scePadInfoAct(port, 0, -1, 0)) {
+            int i;
+            int result;
+            int errors;
 
-        {
-        int result;
-        do {
-            result = scePadSetActAlign(port, 0, (unsigned char *)pad_ports[port].act_align);
-            ok = pad_wait_request_done(port);
-            if (!ok)
-                errors++;
-            if (!result)
-                errors++;
-        } while (!result && errors < 100);
+            debug_printf("CTRL%d: ACTUATOR(S) FOUND {ASSUMING 2}\n", port);
+            errors = 0;
+            p->act_align[1] = 1;
+            p->act_align[0] = 0;
+            for (i = 2; i < 6; i++)
+                pad_ports[port].act_align[i] = 255;
+            result = 0;
+            while (!result && errors < 100) {
+                result = scePadSetActAlign(port, 0, pad_ports[port].act_align);
+                ok = pad_wait_request_done(port);
+                if (!ok)
+                    errors++;
+                if (!result)
+                    errors++;
+            }
+            if (errors >= 100)
+                debug_printf("CTRL%d: ACTUATER ALIGN FAILED\n", port);
+            w = &pad_ports[port];
+            w->status_hold = 8;
+            w->status = 4;
+        } else {
+            debug_printf("CTRL%d: NO ACTUATORS\n", port);
         }
-act_failed:
-        if (errors >= 100)
-act_align_fail_print:
-            debug_printf("CTRL%d: ACTUATER ALIGN FAILED\n", port);
-        w = &pad_ports[port];
-        w->status_hold = 8;
-        w->status = 4;
-    goto act_join;
-act_no_actuators:
-    debug_printf("CTRL%d: NO ACTUATORS\n", port);
-    goto act_join;
-} else {
-    debug_printf("CTRL%d: ACTUATORS NOT SUPPORTED FOR THIS CONTROLLER\n", port);
-}
-act_join:
+    } else {
+        debug_printf("CTRL%d: ACTUATORS NOT SUPPORTED FOR THIS CONTROLLER\n", port);
+    }
     pad_ports[port].mode_changed = 0;
 }

@@ -50,7 +50,7 @@ typedef struct PadPort {
     int status;                  /* +0x178 pad_status's last result, 0 to 4 (verified) */
     unsigned char mode_changed;  /* +0x17c 1 after a disconnect (verified; role inferred) */
     char unknown_17d[6];
-    char act_align[6];           /* +0x183 the six alignment bytes scePadSetActAlign sends: 0, 1, then four
+    unsigned char act_align[6];  /* +0x183 the six alignment bytes scePadSetActAlign sends: 0, 1, then four
                                     0xff (verified: the stores and the call); the 0 and the 1 are the small and
                                     the large motor (inferred: libpad's alignment data) */
     char unknown_189[0x0b];
