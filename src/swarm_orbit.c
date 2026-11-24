@@ -1,15 +1,33 @@
-/* swarm_orbit 0x143e50: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 250 words, original 250; the
- * row copies' x/y temporaries come out f2/f1 where the original has f0/f1 for the right row and f1/f2 for the
- * other two).
- * The rows are read through float views of the contiguous
- * matrix rows and written through float views of the actor's RwV3d rows; keeping x and y as one pair of locals across
- * the three rows is what stops sched1 hoisting each next load above the previous store.
- * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis), is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat step (matrix_from_direction) and sets flag 0x40000 in flags2. */
+/* swarm_orbit 0x143e50: byte for byte the original's (match_check.py: MATCH).
+ * State 0 of a swarm member: orbits its hive (verified from the disassembly; roles inferred; cousin of
+ * vermin_state_orbit). The hive's position lifted by the member's scale (data +0x19c) is the centre; the height
+ * band runs from centre.y - (a < 3 x scale ? a / 4 : scale x 0.75) to centre.y + a / 4, with a = +0x1a0. It steps
+ * by swarm_orbit_offset (speed +0x198; the main axis is the forward axis, the side axis the negated right axis),
+ * is pulled back to within a of the centre and clamped into the band, moves there, turns to face along its flat
+ * step (matrix_from_direction) and sets flag 0x40000 in flags2. */
 #include "vermin.h"
 #include "attach.h"
 #include "maths.h"
 #include "player.h"
 #include "boss.h"
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
 
 void swarm_orbit(Actor *actor)
 {
@@ -18,7 +36,6 @@ void swarm_orbit(Actor *actor)
     RwV3d dvq __attribute__((aligned(16)));   /* the original's VU0 length copy, between dv and pull */
     RwV3d pull;
     RwV3d *p;
-    RwV3d *rgt, *fwd;
     RwMatrix mat;
     float spd;
     float a, lo, hi, len, k;
@@ -44,27 +61,14 @@ void swarm_orbit(Actor *actor)
         lo = hive.y - *(float *)(d + 0x34) * 0.75f;
     hi = hive.y + a * 0.25f;
     if (actor->attach) {
-        RwMatrix *am = path_point_position(actor->attach);
-
-        fwd = &actor->forward;
-        axis.x = am->at.x;
-        p = &am->at;
-        axis.y = p->y;
-        axis.z = p->z;
+        copy_vec3(&axis, &((RwMatrix *)path_point_position(actor->attach))->at);
     } else {
-        fwd = &actor->forward;
-        axis.x = fwd->x;
-        axis.y = fwd->y;
-        axis.z = fwd->z;
+        copy_vec3(&axis, &actor->forward);
     }
-    rgt = &actor->right;
     if (actor->attach) {
-        RwMatrix *am = path_point_position(actor->attach);
-
-        float tx = -am->right.x, ty = -am->right.y, tz = -am->right.z;
-        side.x = tx; side.y = ty; side.z = tz;
+        neg_vec3(&side, &((RwMatrix *)path_point_position(actor->attach))->right);
     } else {
-        side.x = -rgt->x; side.y = -rgt->y; side.z = -rgt->z;
+        neg_vec3(&side, &actor->right);
     }
     spd = *(float *)(d + 0x30);
     swarm_orbit_offset(&off, &axis, &side, (float *)(d + 0x28), (float *)(d + 0x2c), &spd);
@@ -116,19 +120,7 @@ void swarm_orbit(Actor *actor)
         axis.z = dz / l;
     }
     matrix_from_direction(&mat, &axis);
-    fwd = &actor->forward;
-    p = &actor->up;
-    rgt = &actor->right;
-    {
-        float x, y;
-        x = ((float *)&mat)[0]; y = ((float *)&mat)[1];
-        *(float *)rgt = x; *((float *)rgt + 1) = y;
-        *((float *)rgt + 2) = ((float *)&mat)[2];
-        x = ((float *)&mat)[4]; y = ((float *)&mat)[5];
-        *(float *)p = x; *((float *)p + 1) = y;
-        *((float *)p + 2) = ((float *)&mat)[6];
-        x = ((float *)&mat)[8]; y = ((float *)&mat)[9];
-        *(float *)fwd = x; *((float *)fwd + 1) = y;
-        *((float *)fwd + 2) = ((float *)&mat)[10];
-    }
+    copy_vec3(&actor->right, &mat.right);
+    copy_vec3(&actor->up, &mat.up);
+    copy_vec3(&actor->forward, &mat.at);
 }
