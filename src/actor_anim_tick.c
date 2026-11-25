@@ -1,20 +1,9 @@
-/* actor_anim_tick 0x191b90: runs the actor's animation one update
- * (anim_update) and turns the root motion it reports into the actor's
- * velocity (+0xf0): scaled by the actor's speed (+0x50); with flags2
- * 0x40000000 (a circling move around the follow target or point at +0x280)
- * as the new offset round that point; with 0x400000 as a length multiplying
- * the velocity; else rotated by the actor's matrix (its attachment's, if
- * attached) and, with flags2 0x800000, added to the velocity instead of
- * replacing it. Then plays the lower and upper clips' sound events. */
-/* NO MATCH (match_check.py, 2026-11-19: 162 words differ, ours 314 words, original 312; replays: gate.py swap,
- * see the commit). What gave the original's shape (each verified by match_check):
- * - the vectors declared in the blocks that use them, so the report byte sits right after `moved` (sp+16);
- * - the circling move worked in memory by small vector helpers (copy, subtract, add), the offset vector reused
- *   for the new offset, and the velocity copied from a temporary;
- * - the length inlined, on a 16-byte aligned copy of the motion reached through a pointer (lqc2 0(reg));
- * - the matrix rotation as three scaled rows (k * v) summed in temporaries.
- * Still different (open): where the report byte is reloaded after the three branches (ours fills each branch's
- * delay slot with it), and the schedule of the matrix rotation's loads. */
+/* actor_anim_tick 0x191b90: byte for byte the original's (match_check.py: MATCH).
+ * Runs the actor's animation one update (anim_update) and turns the root motion it reports into the actor's
+ * velocity (+0xf0): scaled by the actor's speed (+0x50); with flags2 0x40000000 (a circling move around the
+ * follow target or point at +0x280) as the new offset round that point; with 0x400000 as a length multiplying
+ * the velocity; else rotated by the actor's matrix (its attachment's, if attached) and, with flags2 0x800000,
+ * added to the velocity instead of replacing it. Then plays the lower and upper clips' sound events. */
 #include "actor.h"
 #include "actor_update.h"
 #include "maths.h"
@@ -22,11 +11,11 @@
 #include "anim.h"
 
 
-#define FOLLOW_TARGET(a) ACTOR_FIELD(a, Actor *, 0x27c)   /* the actor it follows / circles (inferred from its use here) */
+#define FOLLOW_TARGET(a) ACTOR_FIELD(a, Actor *, 0x27c)   /* actor it follows/circles (inferred from use here) */
 #define FOLLOW_POINT(a)  ACTOR_FIELD(a, RwV3d, 0x280)     /* the point it circles when no target (inferred) */
 #define ACTOR2_CIRCLE    0x40000000   /* root motion is a move round the follow point (inferred) */
 #define ACTOR2_MOVE_LEN  0x00400000   /* root motion is a length that scales the velocity (inferred) */
-#define ACTOR2_ADD_MOVE  0x00800000   /* add the root motion to the velocity instead of setting it (verified use) */
+#define ACTOR2_ADD_MOVE  0x00800000   /* add root motion to velocity instead of setting it (verified use) */
 
 static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
 {
@@ -51,9 +40,20 @@ static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
 
 static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
 {
-    o->x = k * v->x;
-    o->y = k * v->y;
-    o->z = k * v->z;
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void v3_zero(RwV3d *o)
+{
+    o->x = 0.0f;
+    o->y = 0.0f;
+    o->z = 0.0f;
 }
 
 static __inline__ void v3_mul(RwV3d *o, RwV3d *v, float k)
@@ -78,7 +78,7 @@ static __inline__ float vu0_length(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 %0, $vi22\n\t"
         "mtc1 %0, %1"
-        : "=&r"(bits), "=f"(r) : "r"(v), "m"(*v));
+        : "=r"(bits), "=f"(r) : "r"(v), "m"(*v));
     return r;
 }
 
@@ -142,7 +142,9 @@ void actor_anim_tick(Actor *actor)
             v3_mul(&actor->velocity, &actor->velocity, len);
         } else {
             RwV3d sum2, sum1, px, py, pz;
-            RwMatrix *m = actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right;
+            RwMatrix *m = actor->attach
+                ? (RwMatrix *)path_point_position(actor->attach)
+                : (RwMatrix *)&actor->right;
 
             v3_scale(&px, &m->right, moved.x);
             v3_scale(&py, &m->up, moved.y);
@@ -158,11 +160,8 @@ void actor_anim_tick(Actor *actor)
             }
         }
     } else if (report & 2) {
-        if (!(actor->flags2 & ACTOR2_ADD_MOVE)) {
-            actor->velocity.x = 0.0f;
-            actor->velocity.z = 0.0f;
-            actor->velocity.y = 0.0f;
-        }
+        if (!(actor->flags2 & ACTOR2_ADD_MOVE))
+            v3_zero(&actor->velocity);
     }
     if (report & 4)
         actor->flags &= ~ACTOR_CLIP_ONCE;
