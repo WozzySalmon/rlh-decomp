@@ -1,17 +1,10 @@
-/* ammo_init 0x14bb20: UNCHECKED (match_check.py: NO MATCH, 171 words differ, ours 252 words, original 255; the
- * holder's facing read keeps x in $f0 where the original has $f1 (the pattern of actor_aim_at_target), and the
- * shared velocity-z store reads another register; 2026-11-20: was a forced match, its five register pins and empty
- * asm dropped by the owner's rule of 2026-11-19). The forced match's notes: the 113..129 jump table, the type-127
- * colour pair addressed through ammo_last_tint, the pinned VU0 vector bases, and the shared velocity-z store give
- * every word and address.
- * Finishes a new projectile. Takes the holder's forward
- * axis (the attachment's, else the actor's), loads the type's defaults, sets
- * class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke
- * trail of types 119, 127 and 129, then sets the velocity: speed times the
- * forward axis (flag 1: when scope_view_active is clear, a lob at 15
- * degrees up, or 45 +- a bell-curve spread with flag 8, along the flat
- * forward; flag 2 or type 124: none), the life in updates (range / speed *
- * 30, -1 without one or with flag 0x80) and calls item_init. */
+/* ammo_init 0x14bb20: byte for byte the original's (match_check.py: MATCH).
+ * Finishes a new projectile. Takes the holder's forward axis (the attachment's, else the actor's), loads the
+ * type's defaults, sets class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke trail of
+ * types 119, 127 and 129, then sets the velocity: speed times the forward axis (flag 1: when
+ * scope_view_active is clear, a lob at 15 degrees up, or 45 +- a bell-curve spread with flag 8, along the flat
+ * forward; flag 2 or type 124: none), the life in updates (range / speed * 30, -1 without one or with flag
+ * 0x80) and calls item_init. */
 #include "attach.h"
 #include "ammo.h"
 #include "weapon.h"
@@ -19,10 +12,18 @@
 #include "rand.h"
 
 
-static __inline__ void normalize_vu0(float *pa)
+static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
+{
+    o->x = v->x;
+    o->y = v->y;
+    o->z = v->z;
+}
+
+/* VU0 in-place vector normalize with a typed memory operand (no global memory clobber so r->flags stays live). */
+static __inline__ void vu0_normalize_at(float *pa)
 {
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
+        "lqc2 $vf5, 0(%1)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -30,34 +31,32 @@ static __inline__ void normalize_vu0(float *pa)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(pa) : "memory");
+        "sqc2 $vf5, 0(%1)"
+        : "+m"(*(Vec4f *)pa) : "r"(pa));
+}
+
+static __inline__ void v3_normalize(RwV3d *v, float *pa)
+{
+    pa[0] = v->x;
+    pa[1] = v->y;
+    pa[2] = v->z;
+    vu0_normalize_at(pa);
+    v->x = pa[0];
+    v->y = pa[1];
+    v->z = pa[2];
 }
 
 void ammo_init(Ammo *ammo)
 {
     Actor *actor = &ammo->actor;
     AmmoRecord *r = &ammo->r;
-    RwV3d *f;
     RwV3d fwd;
-    float v[4] __attribute__((aligned(16)));
-    float fx;
-    float zvel;
-    float vx, vy;
-    int flag80;
-    unsigned int flags;
-    unsigned int flags_copy;
+    u_long128 buf;
 
-    if (actor->attach) {
-        f = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-        fx = f->x;
-    } else {
-        f = &actor->forward;
-        fx = f->x;
-    }
-    fwd.y = f->y;
-    fwd.x = fx;
-    fwd.z = f->z;
+    if (actor->attach)
+        v3_copy(&fwd, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
+    else
+        v3_copy(&fwd, &actor->forward);
     r->word6c = 0;
     ammo_defaults(r);
     if (r->flags & 0x800)
@@ -70,9 +69,11 @@ void ammo_init(Ammo *ammo)
         /* The two colour pairs are the words next to ammo_last_tint: 0x40f8d8/0x40f8e0
          * and 0x40f8f8/0x40f900, addressed through the named global at 0x40f8d4. */
         if (r->type != 127)
-            particle_set_colour_range((unsigned char *)(&ammo_last_tint + 1), (unsigned char *)(&ammo_last_tint + 3));
+            particle_set_colour_range((unsigned char *)(&ammo_last_tint + 1),
+                                      (unsigned char *)(&ammo_last_tint + 3));
         else
-            particle_set_colour_range((unsigned char *)(&ammo_last_tint + 9), (unsigned char *)(&ammo_last_tint + 11));
+            particle_set_colour_range((unsigned char *)(&ammo_last_tint + 9),
+                                      (unsigned char *)(&ammo_last_tint + 11));
         r->trail = particle_trail_alloc(50, 0.1666666716337204f, 0.20000000298023224f);
         break;
     case 119:
@@ -88,94 +89,50 @@ void ammo_init(Ammo *ammo)
         break;
     }
 
-    flags = r->flags;
-    flags_copy = flags;
-    if ((flags & 1) && r->type != 124) {
+    if ((r->flags & 1) && r->type != 124) {
         if (scope_view_active == 0) {
-            float degrees, angle;
+            float angle;
             int index;
-            float *cos_base;
-            float *sin_base;
-            register float sine, cosine;
-            float tmp;
-            float vx;
-            float tmp1;
-            float *pa;
-            int flag8;
+            float sine, cosine;
 
-            flag8 = flags & 8;
-            if (flag8) {
-                degrees = rand_bell() * 5.0f + 45.0f;
-                angle = degrees * 0.01745329238474369f;
-            } else {
-                degrees = rand_bell() + 15.0f;
-                angle = degrees * 0.01745329238474369f;
+            if (r->flags & 8)
+                angle = (rand_bell() * 5.0f + 45.0f) * 0.01745329238474369f;
+            else
+                angle = (rand_bell() + 15.0f) * 0.01745329238474369f;
+            {
+                /* nudge: filling pa before the table lookups matches the original's schedule of fwd.x/fwd.y. */
+                float *pa = (float *)&buf;
+
+                fwd.y = 0.0f;
+                index = (int)(angle * 2048.0f / 6.2831854820251465f) & TURN_MASK;
+                pa[0] = fwd.x;
+                pa[1] = fwd.y;
+                pa[2] = fwd.z;
+                cosine = cos_table[index] * r->speed;
+                sine = sin_table[index] * r->speed;
+                vu0_normalize_at(pa);
+                fwd.x = pa[0];
+                fwd.y = pa[1];
+                fwd.z = pa[2];
             }
-            fwd.y = 0.0f;
-            index = (int)(angle * 2048.0f / 6.2831854820251465f) & TURN_MASK;
-            pa = v;
-            pa[0] = fwd.x;
-            pa[1] = fwd.y;
-            pa[2] = fwd.z;
-            cos_base = &cos_table[index];
-            sin_base = &sin_table[index];
-            sine = *sin_base * r->speed;
-            cosine = *cos_base * r->speed;
-            normalize_vu0(pa);
-            tmp = pa[0];
             r->velocity.y = sine;
-            fwd.x = tmp;
-            vx = cosine * tmp;
-            r->velocity.x = vx;
-            tmp1 = pa[1];
-            fwd.y = tmp1;
-            flags = r->flags;
-            tmp = pa[2];
-            zvel = cosine * tmp;
-            fwd.z = tmp;
-            goto z_common;
+            r->velocity.x = cosine * fwd.x;
+            r->velocity.z = cosine * fwd.z;
         } else {
             r->velocity.x = r->speed * fwd.x;
             r->velocity.y = r->speed * fwd.y;
             r->velocity.z = r->speed * fwd.z;
-            goto life;
         }
-    } else {
-        int flag2;
-        float *pa;
-        float tx;
-        float ty;
-        float tz;
-        flag2 = flags_copy & 2;
-        if (!(flag2) && r->type != 124) {
-            pa = v;
-            pa[0] = fwd.x;
-            pa[1] = fwd.y;
-            pa[2] = fwd.z;
-            normalize_vu0(pa);
-            tx = pa[0];
-            fwd.x = tx;
-            vx = r->speed * tx;
-            ty = pa[1];
-            fwd.y = ty;
-            r->velocity.x = vx;
-            vy = r->speed * ty;
-            tz = pa[2];
-            r->velocity.y = vy;
-            zvel = r->speed * tz;
-            fwd.z = tz;
-            goto z_common;
-        }
-        goto life;
+    } else if (!(r->flags & 2) && r->type != 124) {
+        v3_normalize(&fwd, (float *)&buf);
+        r->velocity.x = r->speed * fwd.x;
+        r->velocity.y = r->speed * fwd.y;
+        r->velocity.z = r->speed * fwd.z;
     }
 
-z_common:
-    r->velocity.z = zvel;
-life:
     r->word1 = -1;
     r->word2 = 0;
-    flag80 = flags & 0x80;
-    if (!(flag80)) {
+    if (!(r->flags & 0x80)) {
         if (r->range > 0 && 0.0f < r->speed)
             r->life_frames = (int)((float)r->range / r->speed * 30.0f);
         else
