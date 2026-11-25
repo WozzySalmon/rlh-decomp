@@ -96,6 +96,6 @@ void weapon_detonation_effects(Actor *actor)
         F.spot.x = F.pos.x + cos_table[angle] * size * 0.5f;
         F.spot.y = F.pos.y;
         F.spot.z = F.pos.z + sin_table[angle] * size * 0.5f;
-        shot_smoke_streak(&F.spot, up, F.q.colour, size, 5.0f, 0.0f, 0.0f, (float)(-(int)F.q.colour[3]) / 5.0f, 0.0f, 0.5f, 0);
+        shot_smoke_streak(&F.spot, up, F.q.colour, size, 5.0f, 0.0f, 0.0f, (float)(-(int)F.q.colour[3]) / 5.0f, 0.0f, 0, 0.5f);
     }
 }

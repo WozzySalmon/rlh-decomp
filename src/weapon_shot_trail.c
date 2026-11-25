@@ -137,7 +137,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
         pos.z = muzzle.z + two_n.z;
         col[3] = 0x80;
         for (i = 0; i < count; i++) {
-            shot_smoke_streak(&pos, &neg, col, 0.1f, 3.0f, (float)i * 0.1f, 1.5f, -42.666668f, 0.25f, 0.25f, 0);
+            shot_smoke_streak(&pos, &neg, col, 0.1f, 3.0f, (float)i * 0.1f, 1.5f, -42.666668f, 0.25f, 0, 0.25f);
             pos.x += two_n.x;
             pos.y += two_n.y;
             pos.z += two_n.z;

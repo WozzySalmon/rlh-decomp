@@ -23,7 +23,7 @@ static void set_vertex(SmokeStreakVertex *vtx, RwV3d *position, unsigned char *c
 }
 
 void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour, float size, float life, float delay,
-                       float growth, float alpha_rate, float u, float v, int drift_address)
+                       float growth, float alpha_rate, float u, int drift_address, float v)
 {
     int slot;
     SmokeStreak *s;
