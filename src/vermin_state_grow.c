@@ -1,6 +1,4 @@
-/* vermin_state_grow 0x142c78: UNCHECKED (match_check.py: NO MATCH, 162 words differ, ours 230 words, original 232;
- * the forward copy's y and z stay in registers where the original stores and reloads them at 36(sp) and 40(sp), so
- * the later stack floats shift; the final matrix rows take other registers).
+/* vermin_state_grow 0x142c78: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
  * A growing vermin. The timer counts up 1/30 a update; until 5 s its health
  * is timer / 5 x max_health (at least 2), after that max_health. It flies to the spot `scale` units
  * ahead of its creature (along the creature's forward axis), at most the armour record's float +8 per
@@ -66,12 +64,11 @@ static inline void unit_vector(float *v, RwV3d *a)
     a->x = v[0]; a->y = pa[1]; a->z = pa[2];
 }
 
-/* d = *s, one component at a time, x and y into temps first (as vermin_state_dive's rows) */
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
+/* d = *s, one component at a time */
+static __inline__ void copy_vec3(RwV3d *d, RwV3d *s)
 {
-    float x = s->x, y = s->y;
-
-    d->x = x; d->y = y;
+    d->x = s->x;
+    d->y = s->y;
     d->z = s->z;
 }
 
@@ -81,13 +78,11 @@ void vermin_state_grow(Actor *self)
     GrowData *d;
     Actor *owner;
     ActorArmor *armor;
-    RwV3d *owner_pos, *owner_fwd, *p;
+    RwV3d *owner_pos, *p;
     RwV3d spot, to, step;  /* +0, +16, +32: reused across the phases */
     float max_step, scale, len, age, back[4] __attribute__((aligned(16)));
     int health;
     float *vptr;
-    /* the forward x shares the timer increment's constant register, $f1, through its start value */
-    float ax = 0.033333335f;
 
     d = (GrowData *)ACTOR_DATA(actor);
     age = d->timer + 0.033333335f;
@@ -115,19 +110,10 @@ health_done:
     owner_pos = owner->attach ? actor_target_position(owner->attach) : &owner->pos;
     scale = d->scale;
     if (owner->attach) {
-        RwMatrix *m = path_point_position(owner->attach);
-
-        ax = m->at.x;
-        step.x = ax;
-        owner_fwd = &m->at;
+        copy_vec3(&step, &path_point_position(owner->attach)->at);
     } else {
-        ax = owner->forward.x;
-
-        step.x = ax;
-        owner_fwd = &owner->forward;
+        copy_vec3(&step, &owner->forward);
     }
-    step.y = owner_fwd->y;
-    step.z = owner_fwd->z;
     to.x = scale * step.x;
     to.y = scale * step.y;
     to.z = scale * step.z;
@@ -173,12 +159,8 @@ health_done:
         vtmp = tmp;
         unit_vector(vtmp, &face);
         matrix_from_direction(&m, &face);
-        {
-            RwV3d *right = &actor->right, *up = &actor->up, *fwd = &actor->forward;
-
-            v3_set(right, &m.right);
-            v3_set(up, &m.up);
-            v3_set(fwd, &m.at);
-        }
+        copy_vec3(&actor->right, &m.right);
+        copy_vec3(&actor->up, &m.up);
+        copy_vec3(&actor->forward, &m.at);
     }
 }
