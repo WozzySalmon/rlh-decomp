@@ -1,18 +1,7 @@
-/* actor_joint_world_matrix 0x190468: writes the world matrix of joint `joint` (a frame of the actor's animation)
- * to `out`: from the frame's LTM when the model record's root_motion word is set, else the frame's matrix through
- * the model record's axis matrix, then through the actor's (or its attachment's) matrix. Returns 0 with no frame
- * or no output (verified).
- *
- * NO MATCH (match_check.py, 2026-11-19: 148 words differ, ours 276 words, original 276; was 271 of 192). What gave
- * the original's shape (verified by match_check):
- * - the model record read from its start (model_records, 0x3650c0), its root_motion word and its axis matrix at
- *   +0x80, and the LTM arm first;
- * - the frame's matrix composed by small vector helpers: each row is its x times the axis matrix's right row
- *   plus its y times the up row plus its z times the at row (each step a stack temporary, as the original's),
- *   the position row plus the position; the four rows through a pointer to the result;
- * - the out test as an if around the work, with return 0 after it.
- * Still different (open): from the end of the first row on, the original loads the axis matrix's right row
- * again for the second row earlier than ours; the rest is the same instructions in another order. */
+/* actor_joint_world_matrix 0x190468: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
+ * Writes the world matrix of joint `joint` (a frame of the actor's animation) to `out`: from the frame's LTM when
+ * the model record's root_motion word is set, else the frame's matrix through the model record's axis matrix, then
+ * through the actor's (or its attachment's) matrix. Returns 0 with no frame or no output (verified). */
 #include "joint_pose.h"
 #include "renderware.h"
 
@@ -25,9 +14,11 @@ static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
 
 static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
 {
-    o->x = k * v->x;
-    o->y = k * v->y;
-    o->z = k * v->z;
+    float x = k * v->x, y = k * v->y, z = k * v->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
 }
 
 static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
@@ -80,25 +71,25 @@ int actor_joint_world_matrix(Actor *actor, int joint, RwMatrix *out)
     if (frame == 0)
         return 0;
     if (out != 0) {
-    if (model_records[actor->model].root_motion != 0) {
-        RwMatrix *ltm = (RwMatrix *)RwFrameGetLTM(frame);
+        if ((model_records + actor->model)->root_motion != 0) {
+            RwMatrix *ltm = (RwMatrix *)RwFrameGetLTM(frame);
 
-        v3_copy(&out->right, &ltm->right);
-        v3_copy(&out->up, &ltm->up);
-        v3_copy(&out->at, &ltm->at);
-        v3_copy(&out->pos, &ltm->pos);
-    } else {
-        RwMatrix local;
-        RwMatrix *parent;
+            v3_copy(&out->right, &ltm->right);
+            v3_copy(&out->up, &ltm->up);
+            v3_copy(&out->at, &ltm->at);
+            v3_copy(&out->pos, &ltm->pos);
+        } else {
+            RwMatrix local;
+            RwMatrix *parent;
 
-        pose_compose(&local, FRAME_MATRIX(frame), (RwMatrix *)model_records[actor->model].frame);
-        if (actor->attach != 0)
-            parent = (RwMatrix *)path_point_position(actor->attach);
-        else
-            parent = (RwMatrix *)&actor->right;
-        matrix_multiply(out, parent, &local);
-    }
-    return 1;
+            pose_compose(&local, FRAME_MATRIX(frame), (RwMatrix *)(model_records + actor->model)->frame);
+            if (actor->attach != 0)
+                parent = (RwMatrix *)path_point_position(actor->attach);
+            else
+                parent = (RwMatrix *)&actor->right;
+            matrix_multiply(out, parent, &local);
+        }
+        return 1;
     }
     return 0;
 }
