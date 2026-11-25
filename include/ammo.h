@@ -140,7 +140,7 @@ void weapon_orient_to_direction(Actor *actor, RwV3d *direction);   /* 0x14bf20 (
 void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour, float size, float life, float delay, float growth, float alpha_rate, float u, float v, int drift_address);   /* 0x1df3f8 (verified: src/shot_smoke_streak.c); drift_address is 0 or the address of an RwV3d added to every corner's velocity; declared int because the definition compiles differently with a pointer parameter (verified), so callers cast; the pointers come before the floats (verified 2026-11-21: with the floats first, explosion_spawn sets the colour pointer and the growth in the other order, 2 words off; any order with the colour pointer before the growth matches, so the exact order is inferred) */
 int weapon_any_actor_near(RwV3d *position, int owner_is_kind7, float radius);   /* 0x14b548 (args inferred) */
 /* special_fx_spawn 0x1d4928: spawns a special-fx actor (ammo_release's after-effect); the integer arguments are AmmoRecord.fx_b and fx_a, then a position, a matrix and the projectile; the float is AmmoRecord.fx_scale (roles open). */
-Actor *special_fx_spawn(float duration, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source);   /* 0x1d4928: returns the new actor (verified) */
+Actor *special_fx_spawn(int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source, float duration);   /* 0x1d4928: returns the new actor (verified) */
 
 /* A spent cartridge (kind 0x1b actor; made by weapon_eject_shell), the
  * record at +0x168; ammo_cartridge_update bounces it on its floor. */

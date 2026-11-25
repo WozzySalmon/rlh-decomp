@@ -9,7 +9,7 @@
 #include "gameplay.h"
 #include "system.h"
 
-Actor *special_fx_spawn(float scale, int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source)
+Actor *special_fx_spawn(int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Actor *source, float scale)
 {
     SpecialFxData data;
     Actor *actor;
