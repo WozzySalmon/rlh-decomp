@@ -7,14 +7,6 @@ OWN(0x410114, int sound_track_count);
 #include "gameplay.h"
 #include "sound.h"
 
-/* nudge: SoundTrack's flags at +0x30 has a 1-bit bitfield (in a long-aligned
- * word), which generates the original's ld/and/lw/andi/or/sd copy of bit 0. */
-typedef struct SoundTrackFlagBit {
-    char pad_00[0x30];
-    unsigned int flag0 : 1;
-    unsigned long flag_rest : 1;
-} SoundTrackFlagBit;
-
 static __inline__ void v3assign(RwV3d *dst, RwV3d *src)
 {
     dst->x = src->x;
@@ -44,7 +36,8 @@ void actor_sound_stop(int handle, float fade)
             dst->frame = last->frame;
             dst->volume_change = last->volume_change;
             dst->volume = last->volume;
-            ((SoundTrackFlagBit *)dst)->flag0 = ((SoundTrackFlagBit *)last)->flag0;
+            /* nudge: the flags word's bit-field view (sound.h) gives the original's bit-0 copy */
+            ((SoundTrackFlagBit *)&dst->flags)->flag0 = ((SoundTrackFlagBit *)&last->flags)->flag0;
             break;
         }
     }

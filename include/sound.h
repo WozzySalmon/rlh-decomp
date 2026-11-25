@@ -31,6 +31,12 @@ typedef struct SoundTrack {
     unsigned int flags;          /* +0x30 bit 0 moved with the entry, the rest kept (verified) */
     char unknown_34[0x0c];
 } SoundTrack;
+/* SoundTrack.flags seen as bit-fields: a 1-bit field in a long-aligned word, which gives the original's
+ * ld/and/lw/andi/or/sd copy of bit 0 when a track entry is moved (verified: actor_sound_stop, anim_tick). */
+typedef struct SoundTrackFlagBit {
+    unsigned int flag0 : 1;      /* bit 0, moved with the entry */
+    unsigned long flag_rest : 1; /* makes the view long-aligned (the rest of the word is not named) */
+} SoundTrackFlagBit;
 
 extern SoundTrack sound_tracks[] AT(0x333230);
 extern int sound_track_count AT(0x410114);
