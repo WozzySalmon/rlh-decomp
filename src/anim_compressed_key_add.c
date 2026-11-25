@@ -1,11 +1,8 @@
-/* anim_compressed_key_add 0x1d2048: UNCHECKED (match_check.py: NO MATCH, 114 words differ, ours 331 words,
- * original 332; the blend's unpacked halfwords still take other registers and its buffer fill is scheduled
- * differently than the original's; 2026-11-20: was a forced match, its 29 register pins and 18 empty asms dropped
- * by the owner's rule of 2026-11-19). Both decodes now use mul_recip's plain-C shape: scale x, y, z, w in that
+/* anim_compressed_key_add 0x1d2048: UNCHECKED (match_check.py: NO MATCH, 43 words differ, ours 332 words, original
+ * 332; only the blend's buffer-fill schedule (+0x348..+0x3fc) differs; add, the VU0 body and the tail match).
+ * Both decodes now use mul_recip's plain-C shape: scale x, y, z, w in that
  * order, sum the four squares in one expression and reuse the sum as the reciprocal. That puts the three shared
- * constants in $f20/$f21/$f22 and the sum and reciprocal in $f4, and makes the add's 208 words exact. The blend's
- * buffer is filled through one shared temporary without empty asms, which keeps each unpacked field next to its
- * store.
+ * constants in $f20/$f21/$f22 and the sum and reciprocal in $f4, and makes the add's 208 words exact.
  * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
  * packs the result back. */
 #include "animkey.h"
@@ -111,56 +108,39 @@ void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey
  * (anim_register_compressed_key_scheme): anim_compressed_key_interpolate's VU0 blend with the weight t given
  * directly (no divide by the keys' time span): the shorter-arc blend of the two rotations, normalised, and the
  * blend of the translations, packed back into out's rotation and translation; out's time is left as it is
- * (verified from the words). Its first 50 words are the same as anim_compressed_key_interpolate's, so its loads and
- * stores are written the same way, but with no register pin or order fence. */
+ * (verified from the words). Its first 50 words match anim_compressed_key_interpolate's shape, with a C branch
+ * for the dot-sign negate and three reused temporaries to avoid a loop note before that branch. */
 void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)
 {
-    CompressedKey *o;
     int v[24] __attribute__((aligned(16)));
     int flag;
-    int q0;
-    int q1;
-    int q2, q3, q4;
-    int q5;
-    int q6;
-    float f16, f20, f21;
-    float f17;
+    int q0, q1, q2, q3, q4, q5, q6;
+    /* nudge: three reused temporaries keep the 96-byte frame without a DEBUG_STUB() loop note
+     * (which would 8-align the C branch label below and add a nop). */
+    int r0, r1, r2;
 
-    int tmp;
-    tmp = a->quat[0];
-    v[0] = tmp;
-    tmp = a->quat[1];
-    v[1] = tmp;
-    o = out;
-    f16 = 1.0f / 16384.0f;
-    tmp = a->quat[2];
-    v[2] = tmp;
-    tmp = a->quat[3];
-    v[3] = tmp;
-    tmp = a->trans[0];
-    v[4] = tmp;
-    tmp = a->trans[1];
-    v[5] = tmp;
-    tmp = a->trans[2];
-    v[6] = tmp;
+    r0 = a->quat[0]; v[0] = r0;
+    r1 = a->quat[1]; v[1] = r1;
+    r2 = a->quat[2]; v[2] = r2;
+    r0 = a->quat[3]; v[3] = r0;
+    r1 = a->trans[0]; v[4] = r1;
+    r2 = a->trans[1]; v[5] = r2;
+    r0 = a->trans[2]; v[6] = r0;
     *(float *)&v[7] = a->time;
-    f17 = 1.0f / 1024.0f;
-    v[8] = (tmp = b->quat[0]);
-    v[9] = (tmp = b->quat[1]);
-    v[10] = (tmp = b->quat[2]);
-    v[11] = (tmp = b->quat[3]);
-    v[12] = (tmp = b->trans[0]);
-    v[13] = (tmp = b->trans[1]);
-    v[14] = (tmp = b->trans[2]);
+    r2 = b->quat[0]; v[8] = r2;
+    r0 = b->quat[1]; v[9] = r0;
+    r1 = b->quat[2]; v[10] = r1;
+    r2 = b->quat[3]; v[11] = r2;
+    r0 = b->trans[0]; v[12] = r0;
+    r1 = b->trans[1]; v[13] = r1;
+    r2 = b->trans[2]; v[14] = r2;
     *(float *)&v[15] = b->time;
-    *(float *)&v[16] = f16;
-    *(float *)&v[17] = f17;
+    *(float *)&v[16] = 1.0f / 16384.0f;
+    *(float *)&v[17] = 1.0f / 1024.0f;
     v[18] = 0;
-    f20 = 16384.0f;
     *(float *)&v[19] = t;
-    f21 = 1024.0f;
-    *(float *)&v[20] = f20;
-    *(float *)&v[21] = f21;
+    *(float *)&v[20] = 16384.0f;
+    *(float *)&v[21] = 1024.0f;
     v[22] = 0;
     v[23] = 0;
     __asm__ __volatile__(
@@ -190,11 +170,12 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
         "vsub.xyzw $vf30, $vf30, $vf30\n\t"
         "vnop\n\t"
         "cfc2 %0, $vi17\n\t"
-        "andi %0, %0, 0x80\n\t"
-        "beq %0, $0, 1f\n\t"
-        "nop\n\t"
-        "vsub.xyzw $vf3, $vf30, $vf3\n\t"
-        "1:\n\t"
+        ".set pop"
+        : "=r"(flag) : "r"(v) : "memory");
+    if (flag & 0x80)
+        __asm__ __volatile__("vsub.xyzw $vf3, $vf30, $vf3");
+    __asm__ __volatile__(
+        ".set push\n\t.set noreorder\n\t"
         "vaddax.xyzw ACC, $vf1, $vf0\n\t"
         "vmaddaw.xyzw ACC, $vf3, $vf10\n\t"
         "vmsubw.xyzw $vf5, $vf1, $vf10\n\t"
@@ -216,16 +197,16 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
         "vftoi0.xyzw $vf6, $vf6\n\t"
         "vwaitq\n\t"
         "vmulq.xyzw $vf5, $vf5, Q\n\t"
-        "sqc2 $vf6, 16(%1)\n\t"
+        "sqc2 $vf6, 16(%0)\n\t"
         "vnop\n\t"
         "vnop\n\t"
         "vftoi0.xyzw $vf5, $vf5\n\t"
         "vnop\n\t"
         "vnop\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%1)\n\t"
+        "sqc2 $vf5, 0(%0)\n\t"
         ".set pop"
-        : "=r"(flag) : "r"(v), "r"(o) : "memory");
+        : : "r"(v) : "memory");
 
     q0 = v[0];
     q1 = v[1];
@@ -234,11 +215,11 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
     q4 = v[4];
     q5 = v[5];
     q6 = v[6];
-    o->quat[0] = q0;
-    o->trans[2] = q6;
-    o->quat[1] = q1;
-    o->quat[2] = q2;
-    o->quat[3] = q3;
-    o->trans[0] = q4;
-    o->trans[1] = q5;
+    out->quat[0] = q0;
+    out->quat[1] = q1;
+    out->quat[2] = q2;
+    out->quat[3] = q3;
+    out->trans[0] = q4;
+    out->trans[1] = q5;
+    out->trans[2] = q6;
 }
