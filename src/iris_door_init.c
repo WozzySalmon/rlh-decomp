@@ -1,25 +1,15 @@
-/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 177 words differ, ours 240 words, original 241;
- * without them the registers and the order of the loads and stores differ from +0x80 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its three register pins and six
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: record base and slot*528 moved
- * before the float test, up.x reload laundered after both stores, shared right.y store with its load laundered
- * before the negations.
- * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free
- * slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its position,
- * plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in word 30, the opening 0, the
- * aperture ratio iris_height / iris_width and the rate (1/30 over iris_open_time) in the record, precomputes the blade directions, builds the mesh
- * (alpha 128 when word 28 is set, else 255; it prints a note first when the Bio door texture is not in the level), then finds the two world
- * sections either side of the door along its x axis (world_section_ahead and world_section_behind, when either is unset) and registers the portal unless the trigger
- * word 7 is 255 or the two sections are the same.
- *
- * Detail the match needs: the up vector's x load in the two arms is pinned to $f1, or every value in the join
- * shifts a register. The memory barrier after up.z and the launder of uxr keep the reload of up.x for the abs
- * after both stores. stride is pinned to $2 and laundered so the slot*528 product sits in v0 before the float
- * constant; adding the record base before the test then puts the record address in the branch's delay slot. py
- * is a named height so p.y and pos->y store from the same register, and the barrier after pos->y keeps the
- * reload of p.z for pos->z. In the attached arm, right.y is loaded and laundered with the other two components
- * before any negation; off.y is stored once after both arms, and the barrier there keeps the reload from the
- * stack. */
+/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 241 words, original 241; in
+ * the floor-snap block +0x158..+0x180, GCC hoists the load and store of p.z ahead of p.y's add and stores and adds
+ * d->iris_height * 0.5f into $f1 instead of $f0).
+ * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free slot of
+ * the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units
+ * below its position, plus half its iris_height) and sets flag 0x2000000, stores the radius (half of
+ * iris_width), the slot in word 30, the opening 0, the aperture ratio iris_height / iris_width and the rate
+ * (1/30 over iris_open_time) in the record, precomputes the blade directions, builds the mesh (alpha 128 when
+ * word 28 is set, else 255; it prints a note first when the Bio door texture is not in the level), then finds
+ * the two world sections either side of the door along its x axis (world_section_ahead and
+ * world_section_behind, when either is unset) and registers the portal unless the trigger word 7 is 255 or the
+ * two sections are the same. */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"
@@ -27,69 +17,75 @@
 #include "attach.h"
 #include "collision.h"
 
+static __inline__ void v3_copy(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void v3_neg(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void v3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+static __inline__ void v3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
 void iris_door_init(Actor *actor)
 {
     DoorData *d = DOOR_DATA(actor);
-    int *words = (int *)d;   /* the data block as words: word 28 (spawn_pos.x) and word 30 (spawn_pos.z) are reused here (verified use) */
+    /* data block as words: word 28 (spawn_pos.x) and word 30 (spawn_pos.z) are reused here (verified use) */
+    int *words = (int *)d;
     IrisDoorDeform *deform;
-    int stride;
     IrisDoorDeform *free_slot;
     RwV3d up;
     RwV3d p;
     RwV3d q;
     RwV3d centre;
     RwV3d off;
-    RwV3d *v;
-    RwV3d *pos;
     int slot;
-    int vertical;
-    float floor_y;
-    float uxr;
-    float py;
-    float ry;
 
     for (slot = 0; slot < 32; slot++) {
         free_slot = &iris_door_deforms[slot];
         if (!free_slot->in_use)
             break;
     }
-    if (actor->attach) {
-        RwMatrix *m = path_point_position(actor->attach);
-        float ux;
+    if (actor->attach)
+        v3_copy(&up, &((RwMatrix *)path_point_position(actor->attach))->up);
+    else
+        v3_copy(&up, &actor->up);
+    if (!((iris_door_deforms + slot)->contact_off = __builtin_fabsf(up.x) > 0.1f)) {
+        RwV3d *pos = &actor->pos;
+        RwV3d *v = actor->attach ? actor_target_position(actor->attach) : pos;
 
-        ux = m->up.x;
-        up.x = ux;
-        v = &m->up;
-    } else {
-        float ux;
-
-        ux = actor->up.x;
-        up.x = ux;
-        v = &actor->up;
-    }
-    up.y = v->y;
-    up.z = v->z;
-    uxr = up.x;
-    stride = slot * (int)sizeof(IrisDoorDeform);
-    stride = (int)iris_door_deforms + stride;
-    vertical = fpu_abs(uxr) > 0.1f;
-    ((IrisDoorDeform *)stride)->contact_off = vertical;
-    if (!vertical) {
-        pos = &actor->pos;
-        v = actor->attach ? actor_target_position(actor->attach) : pos;
         p.x = v->x;
         p.y = v->y;
         p.z = v->z;
         q.x = p.x;
         q.y = p.y;
         q.z = p.z;
-        floor_y = collision_floor_height_below(&q, 0, 10.0f);
-        py = floor_y + d->iris_height * 0.5f;
-        actor->pos.x = p.x;
+        /* nudge: putting d->iris_height * 0.5f first matches its $f1/$f2 register choice. */
+        p.y = d->iris_height * 0.5f + collision_floor_height_below(&q, 0, 10.0f);
         actor->flags |= 0x2000000;
-        pos->y = py;
-        p.y = py;
-        pos->z = p.z;
+        v3_copy(&actor->pos, &p);
     }
     deform = &iris_door_deforms[slot];
     deform->radius = d->iris_width * 0.5f;
@@ -104,38 +100,20 @@ void iris_door_init(Actor *actor)
         debug_printf("Bio door texture, filename p_d_bio1.bmp, handle TEXTURE_BIO_DOOR not included in level.");
     iris_door_build_mesh(actor, deform, words[28] ? 128 : 255);
     if (d->world_section_ahead == -1 || d->world_section_behind == -1) {
-        v = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+        RwV3d *v = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+
         centre.x = v->x;
         centre.y = v->y;
         centre.z = v->z;
         centre.y += actor->height * 0.5f;
-        if (actor->attach) {
-            RwMatrix *m = path_point_position(actor->attach);
-            float rz = m->right.z;
-            float rx = m->right.x;
-
-            ry = m->right.y;
-            off.z = -rz;
-            off.x = -rx;
-            ry = -ry;
-        } else {
-            RwV3d *r = &actor->right;
-
-            off.x = -r->x;
-            off.z = -r->z;
-            ry = -r->y;
-        }
-        off.y = ry;
-        p.x = off.x;
-        p.y = off.y;
-        p.z = off.z;
-        q.x = centre.x + p.x;
-        q.y = centre.y + p.y;
-        q.z = centre.z + p.z;
+        if (actor->attach)
+            v3_neg(&off, &((RwMatrix *)path_point_position(actor->attach))->right);
+        else
+            v3_neg(&off, &actor->right);
+        v3_copy(&p, &off);
+        v3_add(&q, &centre, &p);
         d->world_section_ahead = world_section_at_fn(&q, -1);
-        q.x = centre.x - p.x;
-        q.y = centre.y - p.y;
-        q.z = centre.z - p.z;
+        v3_sub(&q, &centre, &p);
         d->world_section_behind = world_section_at_fn(&q, -1);
     }
     if (words[7] != 255 && d->world_section_ahead != d->world_section_behind)
