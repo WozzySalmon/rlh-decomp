@@ -1,8 +1,4 @@
-/* beam_create 0x1c56d0: UNCHECKED (match_check.py: NO MATCH, 136 words differ, ours 167 words, original 169;
- * without the pins the texture row and the length swap s1 and s2 (and their saves), and the x scale takes another
- * float register; 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: an identity asm tie on the end-field base with the beam base as
- * an input holds the end address add until after the start address add.
+/* beam_create 0x1c56d0: byte for byte the original's (match_check.py: MATCH).
  * Takes the next slot of the 32-beam ring and sets a beam from `start` to `end`: widths, a life of seconds x 30 +
  * 0.5 updates, the 0xAARRGGBB colour as floats (kept twice), the texture row (clamped to 0 or 1) and a per-update
  * alpha change of fade / 30; returns the slot. */
@@ -11,20 +7,23 @@
 
 OWN(0x410584, int beam_next);
 
-int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width, float repeat, float seconds, float fade)
+/* nudge: copying start and end through an inline helper before taking `beam = &beams[slot]`
+ * keeps separate base pointers for start and end and matches the register allocation. */
+static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width,
+                float repeat, float seconds, float fade)
 {
     int r;
     int slot;
     Beam *beam;
-    RwV3d *dst;
     int wide;
     int life;
-    float sx;
-    float c0;
-    float c1;
-    int off;
-    RwV3d *sp;
-    char *end_base;
 
     r = row;
     if (r < 0)
@@ -32,21 +31,12 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
     else if (r >= 2)
         r = 1;
     slot = beam_next;
-    off = slot * 800;
+    vec3_copy(&beams[slot].start, start);
     beam = &beams[slot];
-    sp = (RwV3d *)((char *)beams + off);
-    sx = start->x;
-    sp->x = sx;
-    sp->y = start->y;
-    sp->z = start->z;
     beam->start_width = start_width;
     beam->quarter_a = 0.25f;
     *(float *)&beam->zero_18 = 0.0f;
-    end_base = (char *)&beams[0].end;
-    dst = (RwV3d *)(slot * 800 + (int)end_base);
-    dst->x = end->x;
-    dst->y = end->y;
-    dst->z = end->z;
+    vec3_copy(&beams[slot].end, end);
     beam->quarter_b = 0.25f;
     beam->end_width = end_width;
     *(float *)&beam->zero_38 = 0.0f;
@@ -57,10 +47,8 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
     beam->wide = wide;
     beam->life = life;
     beam->life_total = life;
-    c0 = ((unsigned char *)&colour)[2];
-    c1 = ((unsigned char *)&colour)[1];
-    beam->colour[0] = c0;
-    beam->colour[1] = c1;
+    beam->colour[0] = ((unsigned char *)&colour)[2];
+    beam->colour[1] = ((unsigned char *)&colour)[1];
     beam->colour[2] = ((unsigned char *)&colour)[0];
     beam->colour[3] = ((unsigned char *)&colour)[3];
     memcpy(beams[slot].colour_start, beams[slot].colour, 16);
