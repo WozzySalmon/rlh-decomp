@@ -1,14 +1,15 @@
-/* debug_draw_cylinder 0x1aac80: UNCHECKED (match_check.py: NO MATCH, 144 words differ, ours 147 words, original
- * 146; second-scheduler order only: the prologue's uv0/top address registers and the `ori s6`/`addiu s8` and
- * `daddu s1,sp`/`li s4,40` pairs, the cos base's hi/lo halves around `li a0,20`, and the divide stall, which the
- * original fills with `addiu s0,36`, `daddu a1,s7`, `addiu s5,1` and the two call-argument reloads before `mflo`,
- * ours with the at-loads and the first stores only; 2026-11-20: its nine register pins and ten empty asms dropped
- * by the owner's rule of 2026-11-19 (37 words off with them)).
- * The original's stack layout (verified from the offsets; which temporary each slot is, inferred): indices sp+0, vertices sp+240, the vertex's xz pair sp+1680, colour sp+1696, top sp+1712, uv1 sp+1728, position sp+1744, uv0 sp+1760, four addresses of temporaries sp+1776-1788.
- * The debug view's wireframe cylinder (the port's note; collision_cylinder_bounds calls it with the body's position, step and radius): 20 segments round the
- * point `at`; each makes a bottom and a top vertex (at.x + radius * cos, at.y, at.z + radius * sin, and the top at at.y + height), white with alpha 0 and uv 0 (debug_line_vertex_set),
- * and three edges (2i, 2i + 1), (2i, (2i + 2) % 40), (2i + 1, (2i + 3) % 40); then transforms the 40 vertices (rw_im3d_transform), and if that works draws the 120
- * indices as lines and ends the batch. Verified from the words; the parameter roles and the table names are inferred. */
+/* debug_draw_cylinder 0x1aac80: UNCHECKED (match_check.py: NO MATCH, 40 words differ, ours 146 words, original
+ * 146; first vertex's -1 load hoists into the divide stall in t0 (pushing cos_table to t1) instead of v0 after the
+ * table loads, and s1/s4 swap in the prologue; the second half (+0x144..+0x248) matches).
+ * The original's stack layout (verified from the offsets; which temporary each slot is, inferred): indices sp+0,
+ * vertices sp+240, the vertex's xz pair sp+1680, colour sp+1696, top sp+1712, uv1 sp+1728, position sp+1744,
+ * uv0 sp+1760, four addresses of temporaries sp+1776-1788.
+ * The debug view's wireframe cylinder (the port's note; collision_cylinder_bounds calls it with the body's
+ * position, step and radius): 20 segments round the point `at`; each makes a bottom and a top vertex
+ * (at.x + radius * cos, at.y, at.z + radius * sin, and the top at at.y + height), white with alpha 0 and uv 0
+ * (debug_line_vertex_set), and three edges (2i, 2i + 1), (2i, (2i + 2) % 40), (2i + 1, (2i + 3) % 40); then
+ * transforms the 40 vertices (rw_im3d_transform), and if that works draws the 120 indices as lines and ends the
+ * batch. Verified from the words; the parameter roles and the table names are inferred. */
 #include "maths.h"
 #include "renderware.h"
 #include "system.h"
@@ -17,7 +18,7 @@ typedef struct {
     float spot[4];
     union {
         float scaled[4];
-        unsigned char colour[4];
+        signed char colour[4];
     } c;
     union {
         float dir[4];
@@ -41,60 +42,47 @@ void debug_draw_cylinder(RwV3d *at, float height, float radius)
     int i;
     int n;
     int lit = 0xffffff;
+    int col;
 
     index = indices;
     n = 0;
     for (i = 0; i < 20; i++) {
-        float *st;
-        float *ct;
-        float sv;
-        float cv;
-        float ax;
-        float az;
-        int angle;
-        int scaled = i * 2048;
-        int divisor = 20;
+        int angle = ((i * 2048) / 20) & TURN_MASK;
+        float cv = cos_table[angle];
+        float sv = sin_table[angle];
 
-        st = sin_table;
-        ct = cos_table;
-        angle = (scaled / divisor) & TURN_MASK;
-
-        ax = at->x;
-        az = at->z;
-        t.u.atxy[0] = ax;
-        t.u.atxy[1] = az;
+        t.u.atxy[0] = at->x;
+        t.u.atxy[1] = at->z;
         t.position[1] = at->y;
         t.uv0[0] = 0;
-        vertex = &vertices[n];
         t.uv0[1] = 0;
-        sv = st[angle];
-        cv = ct[angle];
         t.d.dir[0] = cv;
         t.d.dir[1] = sv;
         t.c.scaled[0] = radius * t.d.dir[0];
         t.c.scaled[1] = radius * t.d.dir[1];
-        t.spot[0] = t.u.atxy[0] + t.c.scaled[0];
-        t.spot[1] = t.u.atxy[1] + t.c.scaled[1];
-        {
-            int dark = -1;
-            t.c.colour[1] = dark;
-            t.c.colour[0] = dark;
-        }
+        t.spot[0] = t.c.scaled[0] + t.u.atxy[0];
+        t.spot[1] = t.c.scaled[1] + t.u.atxy[1];
+        vertex = &vertices[n];
+        /* nudge: assigning both -1 and 0 to `col` inside the loop keeps -1 from hoisting out of the loop
+         * and spilling `vertices` onto the stack. */
+        col = -1;
+        t.c.colour[0] = col;
+        t.c.colour[1] = col;
         t.c.colour[2] = lit;
-        t.c.colour[3] = 0;
+        col = 0;
+        t.c.colour[3] = col;
         t.position[0] = t.spot[0];
         t.position[2] = t.spot[1];
         debug_line_vertex_set(vertex, (unsigned char *)t.c.colour, (RwV3d *)&t.position[0], t.uv0);
         t.d.top[0] = t.spot[0];
         t.d.top[1] = at->y + height;
         t.d.top[2] = t.spot[1];
-        {
-            int dark = -1;
-            t.c.colour[1] = dark;
-            t.c.colour[0] = dark;
-        }
+        col = -1;
+        t.c.colour[1] = col;
+        t.c.colour[0] = col;
         t.c.colour[2] = lit;
-        t.c.colour[3] = 0;
+        col = 0;
+        t.c.colour[3] = col;
         t.u.uv1[0] = 0;
         t.u.uv1[1] = 0;
         debug_line_vertex_set(vertex + 1, (unsigned char *)t.c.colour, (RwV3d *)&t.d.top[0], t.u.uv1);
