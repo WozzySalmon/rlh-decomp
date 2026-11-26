@@ -1,8 +1,6 @@
-/* npc_state_shoot 0x1343c8: UNCHECKED (match_check.py: NO MATCH, 242 words differ, ours 278 words, original 287;
- * the block is reached through other registers where the original uses v0, and the floats and stack slots after it
- * move (the pattern of npc_distance_at_least); the row's copy is not kept in a3, and the repeated scratch store
- * goes with its volatile cast; 2026-11-20: was a forced match, its two register pins, empty asm and a volatile
- * cast dropped by the owner's rule of 2026-11-19).
+/* npc_state_shoot 0x1343c8: UNCHECKED (match_check.py: NO MATCH, 140 words differ, ours 287 words, original 287;
+ * 40 aligned words differ: shot copy lands in v0 after the wait check instead of a3 at the row branch, and CSE
+ * drops the repeated swc1 to 64(sp) before VU0_NORMALIZE_AT in both muzzle branches).
  * The forced match's notes: the row copy in a3, the repeated scratch store and the
  * pre-block vector stores were the last three differences; the prototype must be void.
  * An armed character's shooting state. Turns to
@@ -18,37 +16,6 @@
 /* a field of the gun's data block (+0x168 on), read through that base pointer */
 #define WD(field) (DATA_OWNER(Weapon, wd)->field)
 
-static __inline__ __attribute__((always_inline)) void unit_vector(RwV3d *v)
-{
-    float t[4] __attribute__((aligned(16)));
-    float *pa;
-
-    float x, y, z;
-
-    pa = t;
-    x = v->x; y = v->y; z = v->z;
-    t[0] = x;
-    t[1] = y;
-    v->x = x;
-    *(float *)&t[0] = x;   /* the original stores the scratch word again here */
-    t[2] = z;
-    v->z = z; v->y = y;
-    pa[1] = y;
-    pa[2] = v->z;   /* the original reloads the stored z for this copy */
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%2)\n\t"
-        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t), "r"(pa));
-    v->x = pa[0]; v->y = pa[1]; v->z = pa[2];
-}
-
 void npc_state_shoot(Actor *actor)
 {
     Npc *npc = (Npc *)actor;
@@ -58,6 +25,7 @@ void npc_state_shoot(Actor *actor)
     RwV3d centre;   /* the aim point: the 0x7e reply's */
     char reply[16];
     RwV3d d;
+    RwV3d tmp __attribute__((aligned(16)));
     char *wd;
     NpcShootRow *row;
     NpcShootRow *shot;
@@ -81,7 +49,6 @@ void npc_state_shoot(Actor *actor)
         return;
     actor_clip_frame(actor);
     row = ND(shoot_row);
-    shot = row;
     if (row) {
         ready = 0;
         first = row->frames & 0xff;
@@ -89,7 +56,9 @@ void npc_state_shoot(Actor *actor)
         if ((!(WD(mode_flags) & 8) || WD(burst_limit) <= 0 || WD(field_238) < WD(burst_limit))
             && WD(wait) <= 0.0f)
             ready = 1;
+        shot = row;
     } else {
+        shot = 0;
         ready = 1;
     }
     if (ready) {
@@ -106,10 +75,22 @@ void npc_state_shoot(Actor *actor)
                 actor_send_message(target, actor, 0x7e, (int)&centre, reply);
                 if (frame == first && ND(weapon)) {
                     if (npc_muzzle_position(actor, 0, &muzzle)) {
-                        d.x = centre.x - muzzle.x;
-                        d.y = centre.y - muzzle.y;
-                        d.z = centre.z - muzzle.z;
-                        unit_vector(&d);
+                        tmp.x = centre.x - muzzle.x;
+                        tmp.y = centre.y - muzzle.y;
+                        tmp.z = centre.z - muzzle.z;
+                        d.x = tmp.x;
+                        d.y = tmp.y;
+                        d.z = tmp.z;
+                        {
+                            float *pa = (float *)&tmp;
+                            pa[0] = d.x;
+                            pa[1] = d.y;
+                            pa[2] = d.z;
+                            VU0_NORMALIZE_AT(pa);
+                            d.x = pa[0];
+                            d.y = pa[1];
+                            d.z = pa[2];
+                        }
                         muzzle.x += d.x;
                         muzzle.y += d.y;
                         muzzle.z += d.z;
@@ -118,10 +99,22 @@ void npc_state_shoot(Actor *actor)
                 }
                 if (frame == second && ND(weapon)) {
                     if (npc_muzzle_position(actor, 1, &muzzle)) {
-                        d.x = centre.x - muzzle.x;
-                        d.y = centre.y - muzzle.y;
-                        d.z = centre.z - muzzle.z;
-                        unit_vector(&d);
+                        tmp.x = centre.x - muzzle.x;
+                        tmp.y = centre.y - muzzle.y;
+                        tmp.z = centre.z - muzzle.z;
+                        d.x = tmp.x;
+                        d.y = tmp.y;
+                        d.z = tmp.z;
+                        {
+                            float *pa = (float *)&tmp;
+                            pa[0] = d.x;
+                            pa[1] = d.y;
+                            pa[2] = d.z;
+                            VU0_NORMALIZE_AT(pa);
+                            d.x = pa[0];
+                            d.y = pa[1];
+                            d.z = pa[2];
+                        }
                         muzzle.x += d.x;
                         muzzle.y += d.y;
                         muzzle.z += d.z;
