@@ -1,8 +1,6 @@
-/* actor_draw_pass 0x18e618: UNCHECKED (match_check.py: NO MATCH, 277 words differ, ours 316 words, original 316;
- * without the volatile local its slot at sp+0x10 goes, so the saved registers move down a slot and one more is
- * saved (s0 to s5 where the original saves s0 to s4), the count load moves above the cursor step, and the door
- * reads the volatile casts ordered are scheduled differently; 2026-11-20: was a forced match, its empty asm,
- * volatile local and two volatile casts dropped by the owner's rule of 2026-11-19).
+/* actor_draw_pass 0x18e618: UNCHECKED (match_check.py: NO MATCH, 235 words differ, ours 315 words, original 316;
+ * only 2 aligned words differ: sw v0,16(sp) goes into the delay slot of beq to draw instead of before it with lw
+ * a2,0(a1) in the slot (1 word shorter)).
  * The forced match's notes: the section-visible block rebuilt with a shared final test and volatile
  * reads at the door-section tests; since v50 in build/pass2/r1383.
  * One pass of the actors' draw over the pool's
@@ -64,12 +62,11 @@ static __inline__ int section_visible(int section)
 
 void actor_draw_pass(int pass)
 {
-    struct { Pool *pool; Actor **cursor; } it;
-    int drawn;
+    struct { Pool *pool; void **cursor; } it;
+    int drawn[2];   /* nudge: keeps the original's sp+0x10 slot and store without a volatile local */
     char *d;
     int camera;
     int pass3;
-    float fade;
 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
@@ -80,70 +77,66 @@ void actor_draw_pass(int pass)
     camera = camera_section(&game_camera);
 
     it.pool = &actor_pool;
-    it.cursor = (Actor **)POOL_ITEMS(&actor_pool);
-    if (it.cursor < (Actor **)POOL_ITEMS(it.pool) + *actor_list_count) do {
+    it.cursor = POOL_ITEMS(&actor_pool);
+    if (it.cursor < POOL_ITEMS(it.pool) + *actor_list_count) do {
         pass3 = 3;
-        d = ACTOR_DATA(*it.cursor);
-        if ((*(int *)(d + 8) & KIND_DATA_INSTANCE) != 0 && (*it.cursor)->anim != 0) {
+        d = ACTOR_DATA((Actor *)*it.cursor);
+        if ((*(int *)(d + 8) & KIND_DATA_INSTANCE) != 0 && ((Actor *)*it.cursor)->anim != 0) {
             mem_layer_push(9, 0);
-            if ((*it.cursor)->anim->clump != 0)
-                RpClumpForAllAtomics((*it.cursor)->anim->clump, actor_atomic_preinstance_cb, 0);
+            if (((Actor *)*it.cursor)->anim->clump != 0)
+                RpClumpForAllAtomics(((Actor *)*it.cursor)->anim->clump, actor_atomic_preinstance_cb, 0);
             *(int *)(d + 8) &= ~KIND_DATA_INSTANCE;
             mem_layer_pop(9);
         }
         if (pass == 2) {
-            if (!(ACTOR_TINT_AMOUNT(*it.cursor) <= 0.0f) || (*it.cursor)->fx_mode == 2) {
-                drawn = 4;
-                goto draw;
-            }
-            goto next;
-        }
-        if (pass == pass3) {
-            if (ACTOR_TINT_AMOUNT(*it.cursor) <= 0.0f)
+            if (!(ACTOR_TINT_AMOUNT((Actor *)*it.cursor) <= 0.0f) || ((Actor *)*it.cursor)->fx_mode == 2)
+                drawn[0] = 4;
+            else
                 goto next;
-            if (ACTOR_TINT_AMOUNT(*it.cursor) >= 1.0f)
+        } else if (pass == pass3) {
+            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) <= 0.0f)
                 goto next;
-            if ((*it.cursor)->fx_mode == 2)
+            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) >= 1.0f)
                 goto next;
-            goto draw;
-        }
-        if (pass == 0) {
-            if (((*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) != 0
-                || actor_near_camera(*it.cursor) != 0) {
-                (*it.cursor)->flags |= ACTOR_FLAG_NEAR_CAMERA;
+            if (((Actor *)*it.cursor)->fx_mode == 2)
+                goto next;
+        } else if (pass == 0) {
+            if ((((Actor *)*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) != 0
+                || actor_near_camera((Actor *)*it.cursor) != 0) {
+                ((Actor *)*it.cursor)->flags |= ACTOR_FLAG_NEAR_CAMERA;
                 goto next;
             }
-            fade = ACTOR_TINT_AMOUNT(*it.cursor);
-            goto fade_check;
+            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) > 0.0f)
+                goto next;
+        } else {
+            if (((Actor *)*it.cursor)->kind == KIND_PLAYER)
+                goto next;
+            if ((((Actor *)*it.cursor)->flags & ACTOR_FLAG_NEAR_CAMERA) == 0
+                && ((Actor *)*it.cursor)->first_child == 0)
+                goto next;
+            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) > 0.0f)
+                goto next;
         }
-        if ((*it.cursor)->kind == KIND_PLAYER)
-            goto next;
-        if (((*it.cursor)->flags & ACTOR_FLAG_NEAR_CAMERA) == 0
-            && (*it.cursor)->first_child == 0)
-            goto next;
-        fade = ACTOR_TINT_AMOUNT(*it.cursor);
-    fade_check:
-        if (fade > 0.0f)
-            goto next;
 
-    draw:
-        if ((*it.cursor)->attach != 0)
+        if (((Actor *)*it.cursor)->attach != 0)
             goto next;
-        if ((*it.cursor)->anim == 0 || (*it.cursor)->anim->clump == 0)
+        if (((Actor *)*it.cursor)->anim == 0 || ((Actor *)*it.cursor)->anim->clump == 0)
             goto next;
-        if (((*it.cursor)->flags & ACTOR_FLAG_HIDDEN) != 0)
+        if ((((Actor *)*it.cursor)->flags & ACTOR_FLAG_HIDDEN) != 0)
             goto next;
-        if (((*it.cursor)->flags & ACTOR_FLAG_HIDDEN_BOTH) == ACTOR_FLAG_HIDDEN_BOTH)
+        if ((((Actor *)*it.cursor)->flags & ACTOR_FLAG_HIDDEN_BOTH) == ACTOR_FLAG_HIDDEN_BOTH)
             goto next;
-        if ((*it.cursor)->kind == KIND_PLAYER && scope_view_active != 0)
+        if (((Actor *)*it.cursor)->kind == KIND_PLAYER && scope_view_active != 0)
             goto next;
         if (camera != -1) {
             int section = *(int *)(d + 4);
             int visible = 0;
             if (section != -1) {
                 visible = world_sections[section].flags & SECTION_VISIBLE_FLAGS;
-                if (visible == 0 && ((*it.cursor)->kind == KIND_DOOR || (*it.cursor)->kind == KIND_IRIS_DOOR)) {
-                    char *door = ACTOR_DATA(*it.cursor);
+                if (visible == 0
+                    && (((Actor *)*it.cursor)->kind == KIND_DOOR
+                        || ((Actor *)*it.cursor)->kind == KIND_IRIS_DOOR)) {
+                    char *door = ACTOR_DATA((Actor *)*it.cursor);
 
                     visible = world_sections[*(int *)(door + 0x38)].flags & SECTION_VISIBLE_FLAGS;
                     if (visible == 0 && *(int *)(door + 0x54) != -1)
@@ -156,8 +149,7 @@ void actor_draw_pass(int pass)
                 goto next;
         }
 
-    visible:
-        if (pass == 1 && ((*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
+        if (pass == 1 && (((Actor *)*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
@@ -165,14 +157,15 @@ void actor_draw_pass(int pass)
             goto fade_done;
         }
         if (pass == pass3)
-            gs_reg_set(2, ((unsigned int)(ACTOR_TINT_AMOUNT(*it.cursor) * 128.1f) << 24) | 0x21);
+            gs_reg_set(2, ((unsigned int)(ACTOR_TINT_AMOUNT((Actor *)*it.cursor) * 128.1f) << 24) | 0x21);
     fade_done:
-        if ((*it.cursor)->kind == KIND_SHRAPNEL) {
-            GibData *gib = GIB_DATA(*it.cursor);
-            RpMaterialSetTexture(model_first_material((*it.cursor)->anim->clump), *(void **)gib->material);
+        if (((Actor *)*it.cursor)->kind == KIND_SHRAPNEL) {
+            GibData *gib = GIB_DATA((Actor *)*it.cursor);
+            RpMaterialSetTexture(
+                model_first_material(((Actor *)*it.cursor)->anim->clump), *(void **)gib->material);
         }
-        actor_draw(*it.cursor, pass);
-        if (pass == pass3 || (pass == 1 && ((*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
+        actor_draw((Actor *)*it.cursor, pass);
+        if (pass == pass3 || (pass == 1 && (((Actor *)*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
@@ -181,7 +174,7 @@ void actor_draw_pass(int pass)
 
     next:
         it.cursor = it.cursor + 1;
-    } while (it.cursor < (Actor **)POOL_ITEMS(it.pool) + *actor_list_count);
+    } while (it.cursor < POOL_ITEMS(it.pool) + *actor_list_count);
     if (pass == 2) {
         wave_draw_all();
         shield_flash_animate();
