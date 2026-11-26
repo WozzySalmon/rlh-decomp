@@ -1,17 +1,4 @@
-/* debug_draw_box 0x1aaec8: UNCHECKED (match_check.py: NO MATCH, 222 words differ, ours 224 words, original 216;
- * loop register allocation and float schedule still differ; nine saved registers against eight and one shared
- * sign-table high half; 2026-11-20: its 23 register pins and three empty asms dropped by the owner's rule of
- * 2026-11-19 (163 words off with them)).
- * The vertices and indices are written through an advancing pointer (Im3DVertex is 0x24 bytes, so each pass writes
- * the vertex pair ending at its t1 pointer, at t1 - 0x24 and t1) and the two corners the sign tables address are
- * reached as `base + off` with a byte offset that steps 72 a pass, as the original adds a strength-reduced offset
- * to a hoisted base (its multiply by 72 is gone, so no `mult` is in the loop); `base` is re-set to the array's
- * address at the end of each pass, which is where the original's `daddu` copies its base back.
- * The frame holds the original's locals in its slots (p, local, unit, s2, s1, rx, ry, rz, the sign tables and the
- * vertex and index arrays; s2 is declared before s1 as the original has them). Until 2026-11-20 the eleven
- * loop-invariant floats were pinned to the original's $f9-$f19 and the first block's `lx`/`ly` to $f0/$f3, and
- * three empty memory-barrier asms kept the table loads, the first position copy and the loop's step in the
- * original's block order.
+/* debug_draw_box 0x1aaec8: byte for byte the original's (match_check.py: MATCH).
  * The debug view's oriented wireframe box (the port's note; collision_prop_bounds calls it with a matrix copy
  * and the body's size): builds the 8 corners of a box of size `size` about the matrix's centre row (x and y from
  * the signs table, z from -0.5, scaled by the size, turned by the matrix's three axis rows and moved by its
@@ -23,6 +10,80 @@
 #include "renderware.h"
 #include "system.h"
 
+/* nudge: inline vector helpers with out-pointers keep the matrix rows' y/z reloads,
+ * stack temporary slots, and float schedule matching the original. */
+static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
+{
+    float x = s * src->x;
+    float y = s * src->y;
+    float z = s * src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void vec3_add_scaled(RwV3d *dst, RwV3d *a, RwV3d *b, float s)
+{
+    float x = a->x + s * b->x;
+    float y = a->y + s * b->y;
+    float z = a->z + s * b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void vec3_mul(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x * b->x;
+    float y = a->y * b->y;
+    float z = a->z * b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void vec3_set(RwV3d *dst, float x, float y, float z)
+{
+    dst->y = y;
+    dst->x = x;
+    dst->z = z;
+}
+
+/* nudge: RenderWare's RwIm3DVertexSetPos, RwIm3DVertexSetRGBA, RwIm3DVertexSetU and
+ * RwIm3DVertexSetV macro shapes (do/while(0) on Pos/RGBA and pointer access on U/V)
+ * keep the vertex store order and GIV layout. */
+#define SET_POS(vert, pt) do { \
+    unit.x = (pt).x; \
+    unit.y = (pt).y; \
+    unit.z = (pt).z; \
+    (vert)->position = unit; \
+} while (0)
+
+#define SET_RGBA(vert, r, g, b, a) do { \
+    unsigned char *_c = (vert)->colour; \
+    _c[0] = (r); \
+    _c[1] = (g); \
+    _c[2] = (b); \
+    _c[3] = (a); \
+} while (0)
+
+#define SET_U(vert, _u) ((vert)->u = (_u))
+#define SET_V(vert, _v) ((vert)->v = (_v))
+
 void debug_draw_box(struct RwMatrix *axes, RwV3d *size)
 {
     short indices[24];
@@ -30,131 +91,43 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size)
     float xs[4] = {0.5f, 0.5f, -0.5f, -0.5f};
     float ys[4] = {0.5f, -0.5f, -0.5f, 0.5f};
     RwV3d p, local, unit, s2, s1, rx, ry, rz;
-    Im3DVertex *vertex;
-    short *index;
-    int i;
-    int off;
-    Im3DVertex *base;
-    RwV3d *un;
-    int n;
-    RwV3d *u;
-    RwV3d *a;
-    RwV3d *o;
-    float *xp;
-    float *yp;
-    int c255;
-    float h_sz;
-    float h_atx;
-    float h_prod;
-    float h_sx;
-    float h_sy;
-    float h_rx;
-    float h_ry;
-    float h_rz;
-    float h_ux;
-    float h_px;
-    float h_neg;
+    int i, n, idx;
 
-    h_sz = size->z;
-    h_atx = axes->at.x;
-    h_prod = h_sz * h_atx;
-    h_sx = size->x;
-    h_sy = size->y;
-    h_rx = axes->right.x;
-    h_ry = axes->right.y;
-    h_rz = axes->right.z;
-    h_ux = axes->up.x;
-    h_px = axes->pos.x;
-    h_neg = -0.5f;
-    u = &axes->up;
-    a = &axes->at;
-    o = &axes->pos;
-    xp = xs;
-    yp = ys;
-    c255 = 255;
-    vertex = vertices + 1;
-    index = indices;
     n = 0;
-    off = 0;
-    base = vertices;
-    un = &unit;
+    idx = 0;
     for (i = 0; i < 4; i++) {
-        float lx;
-        float ly;
-        float lz;
+        vec3_set(&unit, xs[i], ys[i], -0.5f);
+        vec3_mul(&local, &unit, size);
 
-        unit.y = yp[i];
-        unit.x = xp[i];
-        un->z = h_neg;
+        vec3_scale(&rx, local.x, &axes->right);
+        vec3_scale(&ry, local.y, &axes->up);
+        vec3_add(&s1, &rx, &ry);
+        vec3_scale(&rz, local.z, &axes->at);
+        vec3_add(&s2, &s1, &rz);
+        vec3_add(&p, &s2, &axes->pos);
 
-        lx = unit.x * h_sx; local.x = lx;
-        lz = unit.z * h_sz; local.z = lz;
-        rx.z = lx * h_rz;
-        rx.y = lx * h_ry;
+        vec3_add_scaled(&local, &p, &axes->at, size->z);
 
-        ly = unit.y * h_sy; local.y = ly;
-        ry.y = ly * u->y;
-        rx.x = lx * h_rx;
-        ry.x = ly * h_ux;
-        rz.x = lz * h_atx;
-        s1.y = rx.y + ry.y;
-        rz.y = lz * a->y;
-        rz.z = lz * a->z;
-        ry.z = ly * u->z;
-        s1.x = rx.x + ry.x;
-        s2.x = s1.x + rz.x;
-        s2.y = s1.y + rz.y;
-        s1.z = rx.z + ry.z;
-        p.y = s2.y + o->y;
-        p.x = s2.x + h_px;
-        s2.z = s1.z + rz.z;
-        p.z = s2.z + o->z;
+        SET_POS(&vertices[n], p);
+        SET_RGBA(&vertices[n], 255, 255, 255, 255);
+        SET_U(&vertices[n], 0.0f);
+        SET_V(&vertices[n], 0.0f);
 
-        unit.x = p.x;
-        unit.y = p.y;
-        unit.z = p.z;
-        (vertex - 1)->position = unit;
-        {
-            /* this pass's first vertex as a byte address; 12..15 are its colour bytes (Im3DVertex +0x0c), written
-             * as byte offsets because the named field costs 18 words here */
-            unsigned char *c0 = (unsigned char *)base + off;
+        SET_POS(&vertices[n + 1], local);
+        SET_RGBA(&vertices[n + 1], 255, 255, 255, 255);
+        SET_U(&vertices[n + 1], 0.0f);
+        SET_V(&vertices[n + 1], 0.0f);
 
-            c0[12] = c255;
-            c0[15] = c255;
-            c0[13] = c255;
-            c0[14] = c255;
-        }
-        (vertex - 1)->u = 0;
-        (vertex - 1)->v = 0;
-        local.x = p.x + h_prod;
-        unit.x = local.x;
-        local.y = p.y + h_sz * a->y;
-        local.z = p.z + h_sz * a->z;
-        unit.y = local.y;
-        unit.z = local.z;
-        *(RwV3d *)((char *)(base + 1) + off) = unit;
-        vertex->colour[0] = c255;
-        vertex->colour[1] = c255;
-        vertex->colour[2] = c255;
-        vertex->colour[3] = c255;
-        index[3] = (n + 2) % 8;
-        index[5] = (n + 3) % 8;
-        index[1] = n + 1;
-        index[4] = n + 1;
-        index[2] = n;
-        index[0] = n;
-        vertex->u = 0;
-        vertex->v = 0;
-        index += 6;
+        indices[idx + 0] = n;
+        indices[idx + 1] = n + 1;
+        indices[idx + 2] = n;
+        indices[idx + 3] = (n + 2) % 8;
+        indices[idx + 4] = n + 1;
+        indices[idx + 5] = (n + 3) % 8;
         n += 2;
-        vertex += 2;
-        off += 72;
-        /* the original re-establishes both of its pointer bases at the end of each pass (daddu t4,s2 /
-         * daddu t5,s6), values that did not change; these two re-set the same values here */
-        base = vertices;
-        un = &unit;
+        idx += 6;
     }
-    if (rw_im3d_transform(base, 8, 0, 0)) {
+    if (rw_im3d_transform(vertices, 8, 0, 0)) {
         rw_im3d_render_lines(1, indices, 24);
         RwIm3DEnd();
     }
