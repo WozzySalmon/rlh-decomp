@@ -88,7 +88,8 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         inst->packed = pf;
         inst->flags = of;
         if (data) {
-            RpGeometry *geom2 = atom->geometry;   /* nudge: one read for the lock tests puts it in t2, as the original */
+            /* nudge: one read of the geometry for the lock tests puts it in t2, as the original */
+            RpGeometry *geom2 = atom->geometry;
             drec = (MeshChangeRecord *)((char *)data + 0x18);
             cached = drec->packed;
             crec = (AtomicInstanceWords *)&atom->instance_flags;
