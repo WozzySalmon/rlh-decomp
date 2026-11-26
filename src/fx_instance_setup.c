@@ -1,34 +1,11 @@
-/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 233 words differ, ours 246 words, original 248;
- * without them the registers and the order of the loads and stores differ from +0x10 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its five register pins and
- * seven empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a fence right after
- * reading the global into a block-local holds the multiply argument's frame load one clock back, so sched2 issues
- * the view load before it.
+/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 248 words, original 248;
+ * rw_bounding_sphere_world puts atomic copy instead of visible store in its delay slot).
  * The effects pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
-   RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
-   RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
-   the words, the common part by comparison with model_instance_setup). Returns 1.
-   The frame, the two render-state calls, the size lookup (one shared call, the mesh loaded afresh in each arm),
-   the changes block (both of its `beql` branches into the join, with the join's load in their annulled slots and
-   the 8-byte pad before it), the mask block, the draw-type chain, the tail from the draw flags on, the whole
-   frustum test with its loop body and the epilogue are the original's, word for word (r1828: 82 words to 7).
-   The frustum's four sphere components only land in the original's $f7,$f6,$f5,$f8 with the sum written first
-   (`sum > -sphere[3]`; the other order rotates them by one).
-   The view load's order (r1844, 2 words): the original issues `lw s0,%lo(render_camera)` (the view) before the
-   frame load `lw a0,4(s3)` of the multiply's argument; the global is read into the block-local `cam` and a fence
-   placed after that statement delays the frame load by one clock, so the view load, ready a clock earlier, wins
-   its memory slot (fence1 alone left both in one clock and the loads swapped; a tied asm on `view` needs the
-   addiu, which is two clocks late).
-   The forced match's nudges (dropped 2026-11-20), none of which wrote an instruction: `mask` is pinned to $7 and set to -2 before the
-   change test, which puts the original's `addiu a3,zero,-2` in that test's delay slot (without it reorg annuls
-   the branch and takes the join's load, which costs the pad and 60 words); the tail's mask is written as a
-   read-modify-write of the 0x4c word, which puts the original's `sh zero,12(t1)` of the lock flag between the
-   `addiu` and the `and`; a fence right after `visible_out = &visible` makes that copy depend on it, so sched2
-   issues it first, as in overlay_node_instance (r1813); a fence right after `atomic = instance->atomic` puts
-   the morph test's `addiu v0,zero,1` beside the geometry load; fences in the two cache arms, after the cache
-   store and after `instance->flags &= ~1u` keep the original's load and store order; `off` locals pinned to
-   $4 give the cache arms' `addu` operand order; the `do { } while (0)` around one cache arm and at the end
-   of the frustum loop give two of the original's .p2align 3 nops. */
+ * RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
+ * RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
+ * the words, the common part by comparison with model_instance_setup). Returns 1.
+ * The frustum's four sphere components only land in the original's $f7,$f6,$f5,$f8 with the sum written first
+ * (`sum > -sphere[3]`; the other order rotates them by one). */
 #include "model_instance.h"
 #include "light.h"
 #include "door.h"
@@ -47,42 +24,47 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     char *camera;
     RwMatrix *view;
     int *arec;
-    int mask;
     unsigned char *change;
     int *visible_out;
     int visible, morphs;
     unsigned int i;
     unsigned int df;
     int vis;
+    char *off;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     atomic = instance->atomic;
+    /* nudge: RWFUNCTION/RWASSERT loop boundary keeps addiu v0,zero,1 beside the geometry load */
+    DEBUG_STUB();
     geometry = atomic->geometry;
-    instance->mesh = geometry->mesh;
+    instance->mesh = *(MeshHeader **)((char *)geometry + (int)&((RpGeometry *)0)->mesh);
     if (geometry->morph_count != 1) {
-        { int off; off = atomic_instance_offset; base = (char *)atomic + off; }
+        off = (char *)atomic_instance_offset;
+        base = (char *)((int)atomic + (int)off);
         count = geometry->mesh->count;
         DEBUG_STUB();   /* nudge: gives the original's 8-byte alignment nop before the other arm */
     } else {
-        { int off; off = geometry_instance_offset; base = (char *)geometry + off; }
+        off = (char *)geometry_instance_offset;
+        base = (char *)((int)geometry + (int)off);
         count = geometry->mesh->count;
     }
     instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
+    /* nudge: loop boundary keeps instance->cache store ahead of geometry/morph_count loads */
+    DEBUG_STUB();
     geom = atomic->geometry;
-    geom2 = geom;
     morphs = geom->morph_count;
     instance->morph_count = morphs;
     if (morphs >= 2) {
         float *scales = (float *)((char *)atomic + 0x4c);
         instance->scale = scales[3] * scales[4];
     }
-    mask = -2;
-    if (!(geom->flags & 0x01000000)) {
+    /* nudge: do/while(0) puts addiu a3,zero,-2 in the change-test delay slot */
+    do { if (!(geom->flags & 0x01000000)) {
         MeshInstanceCache *cache;
         MeshInstanceData *data;
         mesh = instance->mesh;
-        flags = (int)instance->flags & mask;   /* the original masks with the signed -2 (addiu, not lui/ori) */
+        flags = (int)instance->flags & -2;   /* the original masks with the signed -2 (addiu, not lui/ori) */
         packed = mesh->word6 | ((((unsigned char *)geom)[8] & 0x9f) << 16)
                  | ((((unsigned char *)geom)[24] & 0xff) << 24);
         instance->packed = packed;
@@ -90,6 +72,8 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         cache = instance->cache;
         data = cache->data;
         if (data) {
+            /* nudge: reading atomic->geometry here keeps lock_flags in t2 as in the original */
+            geom2 = atomic->geometry;
             arec = (int *)((char *)atomic + 0x4c);
             change = (unsigned char *)data + 0x18;
             cached = *(unsigned int *)(change + 0x10);
@@ -114,12 +98,14 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
                     instance->flags |= 4;
             }
         }
-    }
+    } } while (0);
     do {   /* nudge: the loop head label the original's pad aligns */
         { int m1; m1 = -2; geom->lock_flags = 0;
           *(int *)((char *)atomic + 0x4c) = *(int *)((char *)atomic + 0x4c) & m1; }
     } while (0);
     instance->flags &= ~1u;
+    /* nudge: loop boundary keeps instance->flags store ahead of render_camera load */
+    DEBUG_STUB();
 
     { char *cam;
       cam = render_camera;
@@ -128,6 +114,8 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     {
         RpAtomic *ap;
         visible_out = &visible;
+        /* nudge: loop boundary keeps visible_out copy ahead of visible = 2 */
+        DEBUG_STUB();
         ap = atomic;
         visible = 2;
         sphere = rw_bounding_sphere_world(ap);
