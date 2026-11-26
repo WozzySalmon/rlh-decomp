@@ -29,7 +29,7 @@ int smoke_trail_alloc(int count, float life, float size_rate, unsigned char *col
     t.v[0] = 0.0f;
     t.v[1] = 0.0f;
     t.v[2] = 0.0f;
-    trail->burst = particle_burst_alloc(count, (RwV3d *)&t, &rates, size_rate, life, t.v[0], 0.5f, t.v[0]);
+    trail->burst = particle_burst_alloc(count, (RwV3d *)&t, size_rate, &rates, life, t.v[0], 0.5f, t.v[0]);
     trail->fresh = 1;
     trail->colour_start[0] = colour_a[2];
     trail->colour_start[1] = colour_a[1];

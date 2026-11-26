@@ -74,7 +74,7 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
     rates.v[1] = (col_b.v[1] - col_a.v[1]) / ramp;
     rates.v[2] = (col_b.v[2] - col_a.v[2]) / ramp;
     rates.v[3] = (col_b.v[3] - col_a.v[3]) / ramp;
-    burst = particle_burst_alloc(total, &zero, &rates, 0.0f, e->life, 0.0f, 0.5f, 0.0f);
+    burst = particle_burst_alloc(total, &zero, 0.0f, &rates, e->life, 0.0f, 0.5f, 0.0f);
     e->burst = burst;
     random_perpendicular_basis(direction, &basis_a, &basis_b);
     basis_a.x = basis_a.x * size;

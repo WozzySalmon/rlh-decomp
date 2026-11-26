@@ -1,9 +1,4 @@
-/* particle_missile_exhaust 0x1c37b0: UNCHECKED (match_check.py: NO MATCH, 216 words differ, ours 370 words,
- * original 368; without them the registers and the order of the loads and stores differ from +0x264 on (not looked
- * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its six register
- * pins dropped by the owner's rule of 2026-11-19). The forced match's notes: direction is read into locals after
- * the sqrtf call, a few products and the normalize slot keep their registers, and a.pos is copied into the
- * normalize slot before the sin_table load.
+/* particle_missile_exhaust 0x1c37b0: byte for byte the original's (match_check.py: MATCH).
  * Adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
  * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
  * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
@@ -15,8 +10,7 @@
  * words; the names are the port's note, roles inferred). Returns the burst.
  * The particle loop multiplies the first perpendicular vector by the cosine table and the second by the sine
  * (verified: the original's load addresses at +0x434 and +0x440 are cos_table 0x360748 and sin_table 0x35e740),
- * so the radial velocity is a x cos + b x sin. The earlier src file had the two tables the other way round.
- * The match needs the remaining register pins and the unit-vector helpers. */
+ * so the radial velocity is a x cos + b x sin. */
 #include "ammo.h"
 #include "fx.h"
 #include "burst.h"
@@ -24,11 +18,12 @@
 #include "rand.h"
 #include "system.h"
 
-/* camera_vu0_normalize's instructions on values already copied into `slot`. */
+/* camera_vu0_normalize's instructions on values already copied into `slot`.
+ * nudge: tying *slot with "=m"/"0" instead of a "memory" clobber keeps slot in s0 instead of copying to a0. */
 static __inline__ void unit_vector_inplace(RwV3d *v, RwV3d *slot)
 {
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -36,8 +31,8 @@ static __inline__ void unit_vector_inplace(RwV3d *v, RwV3d *slot)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(slot) : "memory");
+        "sqc2 $vf5, 0(%2)\n\t"
+        : "=m"(*slot) : "0"(*slot), "r"(slot));
     v->x = slot->x;
     v->y = slot->y;
     v->z = slot->z;
@@ -134,11 +129,8 @@ int particle_missile_exhaust(float cone, float life, float size, float size_rate
     zero.pos.y = 0.0f;
     zero.pos.z = 0.0f;
     brst = hnd;
-    if (brst < 0) {
-        float sr;
-        sr = size_rate;
-        brst = particle_burst_alloc(cap, nz, &rates, sr, life, 0.5f, zero.pos.x, zero.pos.x);
-    }
+    if (brst < 0)
+        brst = particle_burst_alloc(cap, nz, size_rate, &rates, life, 0.5f, zero.pos.x, zero.pos.x);
     for (hnd = 0; hnd < count; ) {
         int a2;
         hnd++;

@@ -16,7 +16,7 @@ OWN(0x410500, int burst_alt_next);    /* this file's own: the original reaches i
 int particle_burst_create(int count, RwV3d *position, void *colour, int texture, int byte_a, int byte_b, float f12, float f13)
 {
     int saved_next = burst_ring_next;
-    int slot = particle_burst_alloc(count, position, colour, f12, f13, 0.0f, 0.0f, 0.0f);
+    int slot = particle_burst_alloc(count, position, f12, colour, f13, 0.0f, 0.0f, 0.0f);
     int next, start;
     ParticleBurst *burst;
     void **entry;

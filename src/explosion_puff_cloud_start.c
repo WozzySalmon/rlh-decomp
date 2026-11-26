@@ -38,7 +38,7 @@ void explosion_puff_cloud_start(float size, Actor *actor, int count)
     rates.v[2] = (col_b.v[2] - col_a.v[2]) / ramp;
     rates.v[3] = (col_b.v[3] - col_a.v[3]) / ramp;
     zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-    burst = particle_burst_alloc(count, &zero, &rates, 0.0f, e->life, 0.0f, 0.5f, 0.0f);
+    burst = particle_burst_alloc(count, &zero, 0.0f, &rates, e->life, 0.0f, 0.5f, 0.0f);
     e->burst = burst;
     for (i = 0; i < count; i++) {
         float s = size * (rand_bell() * 0.1f + 1.0f);

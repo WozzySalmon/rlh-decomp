@@ -83,7 +83,7 @@ void impact_spray(float degrees, RwV3d *position, RwV3d *dir, int count)
     t->y = -2.4525f;
     buf.v.z = 0.0f;
     impact_spray_colour[3] = 255.0f;
-    handle = particle_burst_alloc(count, t, &rates, buf.v.z, 0.75f, 0.25f, buf.v.z, 0.05f);
+    handle = particle_burst_alloc(count, t, buf.v.z, &rates, 0.75f, 0.25f, buf.v.z, 0.05f);
     for (i = 0; i < count; i++) {
         int angle = rand_angle();
         float k = rand_float_range(0.9f, 1.1f);

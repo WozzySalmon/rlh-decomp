@@ -93,7 +93,7 @@ extern BurstParticle burst_alt_particles[128] AT(0x46cf80);
 extern int burst_alt_next AT(0x410500);            /* the next free entry of that ring (verified) */
 void particle_burst_reset(void);   /* 0x1bcb30 */
 void flashes_statics_init(void);   /* 0x1be468 */
-int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_rate, float life, float arg_b, float arg_c, float arg_e);   /* 0x1bcb98: the slot */
+int particle_burst_alloc(int count, RwV3d *position, float size_rate, Vec4f *rates, float life, float arg_b, float arg_c, float arg_e);   /* 0x1bcb98: the slot */
 void particle_burst_set(unsigned int index, RwV3d *position, float *size, Vec4f *rates, RwV3d *velocity, float *life);   /* 0x1bcfb8 */
 void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, float f12, Vec4f *vec4, float size_rate, float life_spread, float f15, float f16, int keep_size);   /* 0x1bd210 */
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour);   /* 0x1bd520: colour is r, g, b, a (inferred from actor_aim_at_target) */

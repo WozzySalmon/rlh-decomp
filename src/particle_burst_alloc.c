@@ -16,7 +16,7 @@
 OWN(0x4104f4, int particle_system_ready);
 OWN(0x4104f8, int burst_ring_next);
 
-int particle_burst_alloc(int count, RwV3d *position, Vec4f *rates, float size_rate, float life, float arg_b, float arg_c, float arg_e)
+int particle_burst_alloc(int count, RwV3d *position, float size_rate, Vec4f *rates, float life, float arg_b, float arg_c, float arg_e)
 {
     int start;
     int slot;

@@ -22,5 +22,5 @@ int particle_trail_alloc(int count, float life, float size_rate)
     ((RwV3d *)&tmp)->x = 0.0f;
     ((RwV3d *)&tmp)->y = 0.0f;
     ((RwV3d *)&tmp)->z = 0.0f;
-    return particle_burst_alloc(count, (RwV3d *)&tmp, &rates, size_rate, life, ((RwV3d *)&tmp)->x, 0.5f, ((RwV3d *)&tmp)->x);
+    return particle_burst_alloc(count, (RwV3d *)&tmp, size_rate, &rates, life, ((RwV3d *)&tmp)->x, 0.5f, ((RwV3d *)&tmp)->x);
 }
