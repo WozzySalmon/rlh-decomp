@@ -1,14 +1,8 @@
-/* actor_query_iterate 0x196f90: UNCHECKED (match_check.py: NO MATCH, 241 words differ, ours 296 words, original
- * 298; the grid base now stays in s2 across the search loop; the remaining words are float temporaries and store
- * order in the cone block). The forced match's notes: the grid pointer pin keeps s2 and a plain call through
- * &actor_grid emits addiu a0,s2,%lo, and the one-member cone-limit wrapper avoids the uninitialized warning.
- * The next actor of an actor search: walks the
- * grid cells around the query's centre (radius) and returns the first actor
- * that passes the filters (not the viewer, flags & 0x1000001 clear, kind,
- * type, class bits, the extra skip actor, world section), lies within the
- * radius and, when the cone is under 360 degrees, inside the cone around
- * the viewer's forward axis (water, kind 0x18, by a segment test instead).
- * Returns 0 when the walk is done. */
+/* actor_query_iterate 0x196f90: byte for byte the original's (match_check.py: MATCH).
+ * The next actor of an actor search: walks the grid cells around the query's centre (radius) and returns the first
+ * actor that passes the filters (not the viewer, flags & 0x1000001 clear, kind, type, class bits, the extra skip
+ * actor, world section), lies within the radius and, when the cone is under 360 degrees, inside the cone around
+ * the viewer's forward axis (water, kind 0x18, by a segment test instead). Returns 0 when the walk is done. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -18,6 +12,41 @@
 #include "water.h"
 
 typedef struct { float f; } FloatWord; /* a one-member wrapper: cc1 gives no uninitialized warning for it */
+
+/* nudge: inline vector helpers keep the component load/store order and stack reloads. */
+static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void vec3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
+{
+    float x = s * src->x, y = s * src->y, z = s * src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x, y = a->y + b->y, z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
 
 /* Unit vector on VU0, in place in the caller's 16-byte aligned slot (verified: no jal in the original). */
 static __inline__ void normalize_vu0(RwV3d *v)
@@ -60,9 +89,6 @@ Actor *actor_query_iterate(ActorQuery *query)
     RwV3d axis, endp, t, offset, hit;
     Actor *a;
     Actor *first, *next;
-    void *pg;
-    RwV3d *ph;
-    int idxv;
     unsigned int options; /* the query flags, reloaded after the attach call as in the original */
     float dist;
     FloatWord cos_limit;
@@ -83,182 +109,87 @@ Actor *actor_query_iterate(ActorQuery *query)
         use_cone = 1;
     if (use_cone) {
         Actor *viewer = query->viewer;
-        RwV3d *p;
-        int opts;
-        float px;
-        float py, pz;
-        float ax;
-        float ay, az;
-        float bx;
-        float by;
-        RwV3d *cp;
-        float r0;
-        float r1, r2;
-        float r3, r4;
-        float r5;
-        float r6;
-        float *cosbase;
 
-        if (viewer->attach != 0) {
-            p = (RwV3d *)((char *)path_point_position(viewer->attach) + 0x20);
-            px = p->x;
-        } else {
-            p = &viewer->forward;
-            px = p->x;
-        }
-        t.x = px;
-        py = p->y;
-        t.y = py;
-        pz = p->z;
-        t.z = pz;
-        opts = query->options & 1;
-        ax = t.x;
-        ay = t.y;
-        az = t.z;
-        axis.x = ax;
-        axis.y = ay;
-        axis.z = az;
-        if (opts & 1)
+        /* nudge: duplicating vec3_copy in both arms merges the shared tail into v0 as in the original. */
+        if (viewer->attach != 0)
+            vec3_copy(&t, (RwV3d *)((char *)path_point_position(viewer->attach) + 0x20));
+        else
+            vec3_copy(&t, &viewer->forward);
+        vec3_copy(&axis, &t);
+        if (query->options & 1)
             axis.y = 0.0f;
-        bx = axis.x;
-        by = axis.y;
         {
-            RwV3d *pt;
-            pt = &t;
-            pt->x = bx;
-            pt->y = by;
-            bx = axis.z;
-            pt->z = bx;
+            RwV3d *pt = &t;
+
+            vec3_copy(pt, &axis);
             normalize_vu0(pt);
+            vec3_copy(&axis, pt);
         }
-        cp = &query->centre;
-        r0 = query->cone;
-        r3 = t.x;
-        cosbase = cos_table;
-        axis.x = r3;
-        r1 = 0.5f;
-        r0 = r0 * r1;
-        r2 = 2048.0f;
-        p = &t;
-        r6 = p->y;
-        r5 = 360.0f;
-        r0 = r0 * r2;
-        axis.y = r6;
-        r1 = query->radius;
-        r2 = p->z;
-        r0 = r0 / r5;
-        r3 = r1 * r3;
-        r4 = query->centre.x;
-        r5 = r1 * r2;
-        axis.z = r2;
-        r1 = r1 * r6;
-        offset.x = r3;
-        r4 = r4 + r3;
-        offset.z = r5;
-        offset.y = r1;
-        {
-            int idx;
-            idx = (int)r0 & TURN_MASK;
-            cos_limit.f = cosbase[idx];
-            idxv = idx;
-        }
-        r2 = cp->z;
-        r0 = cp->y;
-        r2 = r2 + r5;
-        r0 = r0 + r1;
-        endp.x = r4;
-        endp.y = r0;
-        endp.z = r2;
-        t.x = r4;
-        t.y = r0;
-        t.z = r2;
+        cos_limit.f = cos_table[(int)(query->cone * 0.5f * 2048.0f / 360.0f) & TURN_MASK];
+        vec3_scale(&offset, query->radius, &axis);
+        vec3_add(&t, &query->centre, &offset);
+        vec3_copy(&endp, &t);
     }
     a = query->current;
-    if (a == 0)
-        goto done;
-    pg = &actor_grid;
-    goto test;
-    DEBUG_STUB();
-latch:
-    a = next;
-test:
-    for (;;) {
-        if (a != query->viewer && !(a->flags & 0x1000001)
-            && (query->kind == 0 || a->kind == query->kind)
-            && (query->kind_excluded == 0 || a->kind != query->kind_excluded)
-            && (query->type == 0 || a->type == query->type)
-            && (query->type_excluded == 0 || a->type != query->type_excluded)
-            && (query->class_any == 0 || (a->class_flags & query->class_any))
-            && (query->class_none == 0 || !(a->class_flags & query->class_none))
-            && query->skip != a
-            && (!((options = query->options) & 4) || ACTOR_WORLD_SECTION(a) != -1)) {
-            RwV3d *p;
+    if (a != 0) {
+        for (;;) {
+            if (a != query->viewer && !(a->flags & 0x1000001)
+                && (query->kind == 0 || a->kind == query->kind)
+                && (query->kind_excluded == 0 || a->kind != query->kind_excluded)
+                && (query->type == 0 || a->type == query->type)
+                && (query->type_excluded == 0 || a->type != query->type_excluded)
+                && (query->class_any == 0 || (a->class_flags & query->class_any))
+                && (query->class_none == 0 || !(a->class_flags & query->class_none))
+                && query->skip != a
+                && (!((options = query->options) & 4) || ACTOR_WORLD_SECTION(a) != -1)) {
+                RwV3d *p;
 
-            if (a->attach != 0) {
-                p = actor_target_position(a->attach);
-                a = query->current;
-                options = query->options;
-            } else {
-                p = &a->pos;
-            }
-            t.x = p->x;
-            t.y = p->y;
-            t.z = p->z;
-            if (options & 1)
-                t.y = query->centre.y;
-            {
-                RwV3d *centre = &query->centre;
-                float cx;
-                float cy;
-                float cz;
-                float ox;
-                float oy;
-                float oz, oz2;
-                ph = &hit;
-                cx = centre->x; cy = centre->y;
-                cz = centre->z;
-                ox = t.x - cx;
-                oy = t.y - cy;
-                oz = t.z - cz;
-
-                ph->x = ox;
-                offset.y = oy;
-                offset.z = oz;
-                offset.x = ox;
-                ph->y = oy;
-                oz2 = offset.z; /* the original reloads the z difference here */
-                ph->z = oz2;
-            }
-            dist = vu0_length(ph);
-            if (!(query->radius < dist)) {
-                if (!use_cone || query->viewer == 0)
-                    return a;
-                if (a->kind == KIND_WATER) {
-                    int wet = water_segment_test(a, &query->centre, &endp, &hit);
+                if (a->attach != 0) {
+                    p = actor_target_position(a->attach);
                     a = query->current;
-                    if (wet == 0)
-                        goto next_actor;
+                    options = query->options;
                 } else {
-                    offset.x = offset.x / dist;
-                    offset.y = offset.y / dist;
-                    offset.z = offset.z / dist;
-                    if (offset.x * axis.x + offset.y * axis.y + offset.z * axis.z < cos_limit.f)
-                        goto next_actor;
+                    p = &a->pos;
                 }
-                return a;
+                vec3_copy(&t, p);
+                if (options & 1)
+                    t.y = query->centre.y;
+                {
+                    RwV3d *ph = &hit;
+
+                    vec3_sub(&offset, &t, &query->centre);
+                    vec3_copy(ph, &offset);
+                    dist = vu0_length(ph);
+                }
+                if (!(query->radius < dist)) {
+                    if (!use_cone || query->viewer == 0)
+                        return a;
+                    if (a->kind == KIND_WATER) {
+                        int wet = water_segment_test(a, &query->centre, &endp, &hit);
+                        a = query->current;
+                        if (wet == 0)
+                            goto next_actor;
+                    } else {
+                        offset.x = offset.x / dist;
+                        offset.y = offset.y / dist;
+                        offset.z = offset.z / dist;
+                        if (offset.x * axis.x + offset.y * axis.y + offset.z * axis.z < cos_limit.f)
+                            goto next_actor;
+                    }
+                    return a;
+                }
             }
-        }
 next_actor:
-        next = a->grid_next;
-        query->current = next;
-        if (next == 0) {
-            next = actor_grid_next(pg, query->grid_state);
+            next = a->grid_next;
             query->current = next;
-            if (next == 0)
-                goto done;
+            if (next == 0) {
+                next = actor_grid_next(&actor_grid, query->grid_state);
+                query->current = next;
+                if (next == 0)
+                    break;
+            }
+            a = next;
         }
-        goto latch;
     }
-done:
     return 0;
 }
