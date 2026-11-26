@@ -1,9 +1,4 @@
-/* boss5e_update 0x10bfd8: UNCHECKED (match_check.py: NO MATCH, 184 words differ, ours 374 words, original 381;
- * without the pins ai_flags and the forward x take other registers, and GCC forwards the stored forward vector
- * where the original reloads it from the stack (7 words shorter); 2026-11-20: was a forced match, its ten register
- * pins and five empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the three push
- * values reload from their stack slots before the final from sums and the last_pos base is born early.
- * dir carries the push vector into the final sums with the same values as the source.
+/* boss5e_update 0x10bfd8: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
  * Per-update behaviour of boss 0x5e, run by
  * creature_update with the boss stage; stages other than 1 return 0.
  * The first update records the boss's owner (Actor.owner) and position,
@@ -31,13 +26,47 @@
 OWN(0x411128, int boss5e_last_state);   /* the original reads it gp-relative in this file */
 OWN(0x40f5a8, int boss5e_countdown);
 
+static __inline__ void vec3_copy(RwV3d *dst, const RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void vec3_negate(RwV3d *dst, const RwV3d *src)
+{
+    float x = src->x, y = src->y, z = src->z;
+    dst->x = -x;
+    dst->y = -y;
+    dst->z = -z;
+}
+
+static __inline__ float vec3_dot(const RwV3d *a, const RwV3d *b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+static __inline__ void vec3_scale(RwV3d *dst, const RwV3d *src, float s)
+{
+    dst->x = s * src->x;
+    dst->y = s * src->y;
+    dst->z = s * src->z;
+}
+
+static __inline__ void vec3_add(RwV3d *dst, const RwV3d *a, const RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
 /* The point an actor's position is read from. */
 static __inline__ RwV3d *actor_point(Actor *a)
 {
     return a->attach ? actor_target_position(a->attach) : &a->pos;
 }
 
-/* The VU0 length of a vector held in the16-byte stack block, as the original inlines it here. */
+/* The VU0 length of a vector held in the 16-byte stack block, as the original inlines it here. */
 static __inline__ float dir_length(RwV3d *v)
 {
     int root;
@@ -68,7 +97,7 @@ int boss5e_update(Creature *creature, int stage)
     RwV3d dir, fwd;
     CreatureHit hit;
     RwV3d from, push;
-    float len, dot, mag;
+    float len;
     int tmp, state, phase;
     register int last;
 
@@ -161,28 +190,12 @@ int boss5e_update(Creature *creature, int stage)
         dir.y = dir.y / len;
         dir.z = dir.z / len;
         if (!down) {
-            float dx;
-            float dy;
-            float fx, fy, fz;
-            register float px;
-            register float py;
-            register float pz;
-            float fpx;
-            if (creature->attach) {
-                q = &path_point_position(creature->attach)->at;
-                fpx = q->x;
-            } else {
-                q = &self->forward;
-                fpx = q->x;
-            }
-            fwd.x = fpx; fwd.y = q->y; fwd.z = q->z;
-            dx = dir.x; dy = dir.y;
-            fx = fwd.x; fy = fwd.y; fz = fwd.z;
-            px = fx * dx; py = fy * dy;
-            dx = dir.z; pz = fz * dx;
-            dot = px + py + pz;
-            dy = 0.707f;
-            if (dy < dot) {
+            /* nudge: copy in both arms so GCC merges the shared tail and reloads fwd for the dot product */
+            if (creature->attach)
+                vec3_copy(&fwd, &path_point_position(creature->attach)->at);
+            else
+                vec3_copy(&fwd, &self->forward);
+            if (vec3_dot(&fwd, &dir) > 0.707f) {
                 int dmg;
 
                 hit.damage = 1;
@@ -200,80 +213,21 @@ int boss5e_update(Creature *creature, int stage)
         player = controlled_actor;
         if (ACTOR_HEALTH(player) <= 0)
             return 1;
-        {
-            RwV3d *b = &creature->back_axis;
-            register float ry;
-            if (creature->attach) {
-                RwMatrix *m = path_point_position(creature->attach);
-                float rz;
-                float rx;
-
-                rz = m->right.z;
-                rx = m->right.x;
-                ry = m->right.y;
-                fwd.z = -rz;
-                fwd.x = -rx;
-                ry = -ry;
-            } else {
-                register float bx;
-                register float bz;
-
-                bx = b->x;
-                bz = b->z;
-                ry = b->y;
-                fwd.x = -bx;
-                fwd.z = -bz;
-                ry = -ry;
-            }
-            fwd.y = ry;
+        if (creature->attach)
+            vec3_negate(&fwd, &path_point_position(creature->attach)->right);
+        else
+            vec3_negate(&fwd, &creature->back_axis);
+        vec3_copy(&from, &player_pos);
+        /* nudge: scale and copy in both arms so GCC cross-jumps them and reloads dir for vec3_add */
+        if (vec3_dot(&fwd, &dir) < 0.0f) {
+            vec3_scale(&push, &fwd, -creature->armor->field_08);
+            vec3_copy(&dir, &push);
+        } else {
+            vec3_scale(&push, &fwd, creature->armor->field_08);
+            vec3_copy(&dir, &push);
         }
-        from.x = player_pos.x; from.z = player_pos.z; from.y = player_pos.y;
-        {
-            float fx;
-            register float fy;
-            register float fz;
-            register float zero;
-            float m;
-            {
-                float ax;
-                float ay;
-                float az;
-                fx = fwd.x; ax = dir.x;
-                fy = fwd.y; ay = dir.y;
-                ax = fx * ax;
-                fz = fwd.z;
-                ay = fy * ay;
-                az = dir.z;
-                az = fz * az;
-                dot = ax + ay + az;
-            }
-            zero = 0.0f;
-            if (dot < zero)
-                m = -creature->armor->field_08;
-            else
-                m = creature->armor->field_08;
-            {
-                float pz;
-                float px;
-                pz = m * fz;
-                px = m * fx;
-                m = m * fy;
-                push.x = px;
-                push.y = m;
-                push.z = pz;
-                dir.z = pz;
-                dir.x = px;
-                dir.y = m;
-            }
-        }
-        { RwV3d *lp = &controlled_actor->last_pos;
-        from.x = from.x + dir.x;
-        from.y = from.y + dir.y;
-        from.z = from.z + dir.z;
-        controlled_actor->last_pos.x = player_pos.x;
-        lp->y = player_pos.y;
-        lp->z = player_pos.z;
-        }
+        vec3_add(&from, &from, &dir);
+        vec3_copy(&controlled_actor->last_pos, &player_pos);
         actor_set_body_position(controlled_actor, &from);
         {
             register Actor *pflags;
