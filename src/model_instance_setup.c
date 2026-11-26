@@ -1,6 +1,4 @@
-/* model_instance_setup 0x152278: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 238 words, original
- * 238; lock_flags outer test uses t1 instead of t2 at +0x13c and rw_bounding_sphere_world puts atom copy instead
- * of visible store in its delay slot).
+/* model_instance_setup 0x152278: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
  * RenderWare PS2 atomic pipeline callback that prepares a model instance for
  * drawing: finds its cached mesh data, notes what changed since the last draw, builds the draw flags and type from
  * the mesh header and a frustum test of the atomic's sphere, and applies the world lights. Returns 1. */
@@ -90,6 +88,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         inst->packed = pf;
         inst->flags = of;
         if (data) {
+            RpGeometry *geom2 = atom->geometry;   /* nudge: one read for the lock tests puts it in t2, as the original */
             drec = (MeshChangeRecord *)((char *)data + 0x18);
             cached = drec->packed;
             crec = (AtomicInstanceWords *)&atom->instance_flags;
@@ -102,11 +101,11 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
                 else
                     inst->flags = of | 4;
             }
-            if (atom->geometry->lock_flags) {
-                if (atom->geometry->lock_flags & 1)
+            if (geom2->lock_flags) {
+                if (geom2->lock_flags & 1)
                     inst->flags |= 8;
                 else
-                    inst->flags |= 2 | (atom->geometry->lock_flags << 3);
+                    inst->flags |= 2 | (geom2->lock_flags << 3);
             }
             if (crec->flags & 1) {
                 if (drec->instance_b != crec->b)
@@ -125,9 +124,10 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         RwMatrix *view = &((RwCamera *)render_camera)->view_matrix;
         RwMatrixMultiply(*out, RwFrameGetLTM(atom->frame), view);
     }
-    visiblep = &visible;
-    /* nudge: loop boundary keeps visiblep copy ahead of visible = 2 */
+    /* nudge: a loop boundary before the visiblep copy lets the scheduler put visible = 2 in the call's delay
+     * slot, as the original's */
     DEBUG_STUB();
+    visiblep = &visible;
     visible = 2;
     sphere = rw_bounding_sphere_world(atom);
     plane = (float *)(render_camera + camera_frustum_offset + 0x60);
