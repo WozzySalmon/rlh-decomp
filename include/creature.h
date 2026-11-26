@@ -643,8 +643,18 @@ typedef struct CreatureTypeRecord {
 } CreatureTypeRecord;
 void creature_type_records_init(void);                   /* 0x125140: the boot constructor of the 17 type records */
 /* tweaker_set_creature_stat 0x115b70 (the debug tweaker's command: sets one stat of the attack records of a creature type and model group, or a damage factor). */
+/* An enum, not an int (inferred): tweaker_set_creature_stat's int stores do not alias entry->stat, so GCC keeps
+ * entry->stat live in registers from the outer switch into the inner switch instead of reloading it per record. */
+typedef enum TweakerStat {
+    TWEAKER_STAT_SKIP = -1,          /* any negative value: the entry is skipped (verified) */
+    TWEAKER_STAT_DAMAGE = 0,         /* the attack record's word +0x18, an int (verified) */
+    TWEAKER_STAT_FLOAT_08 = 1,       /* the attack record's word +0x08, a float (verified; its role open) */
+    TWEAKER_STAT_KIND = 2,           /* the attack record's word +0x14, an int (verified) */
+    TWEAKER_STAT_DAMAGE_FACTOR = 3   /* a creature_damage_factors entry, a float (verified) */
+} TweakerStat;
 typedef struct TweakerEntry {   /* 32 bytes, from command +0x10 */
-    int stat;                    /* +0x00 0 clip's word +0x18 (int), 1 word +0x08 (float), 2 word +0x14 (int), 3 a damage factor (float); negative: skipped (verified) */
+    TweakerStat stat;            /* +0x00 0 clip's word +0x18 (int), 1 word +0x08 (float), 2 word +0x14 (int),
+                                  * 3 a damage factor (float); negative: skipped (verified) */
     int key;                     /* +0x04 the clip of the attack record to change, or for a damage factor the new factor's bits (verified) */
     int table;                   /* +0x08 index into creature_attack_tables, 0..7 (verified) */
     int value;                   /* +0x0c the new value, an int or a float's bits (verified) */

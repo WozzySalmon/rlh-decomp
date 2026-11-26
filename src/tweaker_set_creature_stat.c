@@ -1,9 +1,4 @@
-/* tweaker_set_creature_stat 0x115b70: UNCHECKED (match_check.py: NO MATCH, 190 words differ, ours 217 words,
- * original 219; without them the registers and the order of the loads and stores differ from +0x34 on (not looked
- * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: TweakerCommand.type is an enum
- * (creature.h's TweakerTemplateType): the case 0..2 int stores then do not alias it, so loop.c hoists its load
- * past the row loop's entry test, as the original's (r641's 2-word shape, finished by the lead, 2026-11-17).
+/* tweaker_set_creature_stat 0x115b70: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
  * The debug tweaker's command to change creature stats (inferred: roles; verified: the branches). For each entry
  * of the command (negative stat: skipped): stats 0..2 look up the attack table the entry names
  * (creature_attack_tables; an index above 8 or an empty slot ends the command with 1), find the rows of the
@@ -13,7 +8,8 @@
  * creature_damage_factors (to the entry's key word as a float), or prints an error. Returns 0. The case 0..2 body
  * has no break: the original's found check jumps to the damage-factor code too (verified from the words: 0x115d3c
  * `bne t3,zero,0x115dd8` lands on the same block as the fallthrough after the error prints), so a stat 0..2
- * command also sets a factor when one is found. */
+ * command also sets a factor when one is found. Both TweakerCommand.type and TweakerEntry.stat are enums in
+ * creature.h so the int stores inside the record loop do not alias them. */
 #include "creature.h"
 #include "system.h"
 
@@ -23,18 +19,13 @@ int tweaker_set_creature_stat(TweakerCommand *command)
 
     for (i = 0; i < command->count; i++) {
         TweakerEntry *entry = &command->entries[i];
-        int stat = entry->stat;
-        /* the case-1 test reads this copy of stat from the entry loop's head */
-        int kind;
 
-        kind = stat;
-
-        if (stat < 0)
+        if (entry->stat < 0)
             continue;
-        switch (stat) {
-        case 0:
-        case 1:
-        case 2: {
+        switch (entry->stat) {
+        case TWEAKER_STAT_DAMAGE:
+        case TWEAKER_STAT_FLOAT_08:
+        case TWEAKER_STAT_KIND: {
             AttackRow *rows;
             int found;
             int r;
@@ -52,39 +43,37 @@ int tweaker_set_creature_stat(TweakerCommand *command)
                     for (n = 0; n < rows[r].count; n++) {
                         if (rows[r].records[n].clip == entry->key) {
                             found = 1;
-                            if (kind == 1)
-                                goto stat1;
-                            if (stat < 2) {
-                                if (stat == 0)
-                                    goto stat0;
-                            } else if (stat == 2) {
-                                goto stat2;
+                            switch (entry->stat) {
+                            case TWEAKER_STAT_DAMAGE:
+                                rows[r].records[n].damage = entry->value;
+                                break;
+                            case TWEAKER_STAT_FLOAT_08:
+                                rows[r].records[n].stat_08 = *(float *)&entry->value;
+                                break;
+                            case TWEAKER_STAT_KIND:
+                                rows[r].records[n].kind = entry->value;
+                                break;
                             }
-                            goto next_record;
-                        stat0:
-                            rows[r].records[n].damage = entry->value;
-                            goto next_record;
-                        stat1:
-                            rows[r].records[n].stat_08 = *(float *)&entry->value;
-                            goto next_record;
-                        stat2:
-                            rows[r].records[n].kind = entry->value;
-                        next_record:
-                            ;
                         }
                     }
                 }
             }
             if (!found) {
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Unable to locate game assets associated with command %s!\n", tweaker_name_for_value(5, entry->stat));
+                debug_printf(
+                    "[TweakerSetCreatureStat]\tERROR : Unable to locate game assets associated with command %s!\n",
+                    tweaker_name_for_value(5, entry->stat));
                 debug_printf("[TweakerSetCreatureStat]\tERROR : \n");
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Template Type = %s\n", tweaker_name_for_value(2, command->type));
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Model         = %s\n", tweaker_name_for_value(1, command->group));
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Animation     = %s\n", tweaker_name_for_value(0, entry->key));
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Attack Type   = %s\n", tweaker_name_for_value(3, entry->table));
+                debug_printf("[TweakerSetCreatureStat]\tERROR : Template Type = %s\n",
+                             tweaker_name_for_value(2, command->type));
+                debug_printf("[TweakerSetCreatureStat]\tERROR : Model         = %s\n",
+                             tweaker_name_for_value(1, command->group));
+                debug_printf("[TweakerSetCreatureStat]\tERROR : Animation     = %s\n",
+                             tweaker_name_for_value(0, entry->key));
+                debug_printf("[TweakerSetCreatureStat]\tERROR : Attack Type   = %s\n",
+                             tweaker_name_for_value(3, entry->table));
             }
         }
-        case 3: {
+        case TWEAKER_STAT_DAMAGE_FACTOR: {
             int r;
 
             r = 0;
@@ -96,10 +85,14 @@ int tweaker_set_creature_stat(TweakerCommand *command)
             if (creature_damage_factors[r].key != 0) {
                 creature_damage_factors[r].factor = *(float *)&entry->key;
             } else {
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Unable to locate game assets associated with command %s!\n", tweaker_name_for_value(5, entry->stat));
+                debug_printf(
+                    "[TweakerSetCreatureStat]\tERROR : Unable to locate game assets associated with command %s!\n",
+                    tweaker_name_for_value(5, entry->stat));
                 debug_printf("[TweakerSetCreatureStat]\tERROR : \n");
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Template Type = %s\n", tweaker_name_for_value(2, command->type));
-                debug_printf("[TweakerSetCreatureStat]\tERROR : Model         = %s\n", tweaker_name_for_value(1, command->group));
+                debug_printf("[TweakerSetCreatureStat]\tERROR : Template Type = %s\n",
+                             tweaker_name_for_value(2, command->type));
+                debug_printf("[TweakerSetCreatureStat]\tERROR : Model         = %s\n",
+                             tweaker_name_for_value(1, command->group));
             }
             break;
         }
