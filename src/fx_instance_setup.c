@@ -1,5 +1,4 @@
-/* fx_instance_setup 0x17f518: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 248 words, original 248;
- * rw_bounding_sphere_world puts atomic copy instead of visible store in its delay slot).
+/* fx_instance_setup 0x17f518: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
  * The effects pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
  * RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
  * RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
@@ -113,9 +112,10 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
     {
         RpAtomic *ap;
-        visible_out = &visible;
-        /* nudge: loop boundary keeps visible_out copy ahead of visible = 2 */
+        /* nudge: a loop boundary before the visible_out copy lets the scheduler put visible = 2 in the call's
+         * delay slot, as the original's */
         DEBUG_STUB();
+        visible_out = &visible;
         ap = atomic;
         visible = 2;
         sphere = rw_bounding_sphere_world(ap);
