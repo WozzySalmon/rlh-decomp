@@ -82,3 +82,15 @@ behaves the same as the original's. How to build: `README.md`.
 ## Commits
 
 Small steps, one function or one tool at a time; push each commit.
+
+## Documentation & shared vault
+
+- Keep this file (`AGENTS.md`) to durable rules and invariants. Setup and
+  scripts live in `README.md`; live progress counts in `research/status.md`
+  (and `build/progress.html` via `scripts/progress_map.py`); handoff history in
+  `HANDOFF.md`.
+- **Shared decomp Obsidian vault:** `../decomp-vault` (start from `_Index.md`
+  or search on demand with `rg`; never auto-load the whole vault). Put
+  reusable cross-game notes (EE GCC `2.9-ee-991111`, `ps2eeas`, MIPS R5900,
+  PS2 replay/swap-checking) there — never copy private RLH C code into public
+  repos.

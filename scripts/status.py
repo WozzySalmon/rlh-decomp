@@ -289,6 +289,11 @@ def main(argv):
         w.writerows(sorted(table, key=lambda r: int(r["address"], 16)))
     with open(OUT_MD, "w") as f:
         f.write(text)
+    try:
+        import progress_map
+        progress_map.generate()
+    except Exception as exc:
+        print(f"warning: could not update build/progress.html: {exc}", file=sys.stderr)
     n = collections.Counter(r["state"] for r in table)
     proven = sum(n[s] for s in PROVEN)
     print(f"{len(table)} functions: " + ", ".join(f"{n[s]} {s}" for s in STATES)
