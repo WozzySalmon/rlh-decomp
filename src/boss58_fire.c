@@ -1,6 +1,6 @@
-/* boss58_fire 0x10a338: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 138 words, original 138; buf
- * sits in its own slot at 96(sp) instead of reusing dir's 64(sp), so the frame is 16 bytes larger (sp-144 vs
- * sp-128); sharing 64(sp) lets flow.c drop dir.x's store).
+/* boss58_fire 0x10a338: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit vector is
+ * maths.h's inline vec3_normalize_inline, whose volatile scratch buffer takes the freed slot of the product before
+ * it, and the turn and the step are inline helpers).
  * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
  * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
  * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
@@ -46,17 +46,32 @@ static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
     o->z = a->z + b->z;
 }
 
+/* o = a turned toward b by the table angle n (0 to 2047). */
+static __inline__ void v3_turn(RwV3d *o, RwV3d *a, RwV3d *b, int n)
+{
+    RwV3d p;
+    RwV3d q;
+
+    v3_scale(&p, a, cos_table[n]);
+    v3_scale(&q, b, sin_table[n]);
+    v3_add(o, &p, &q);
+}
+
+/* o += v x k. */
+static __inline__ void v3_add_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    v3_scale(&p, v, k);
+    v3_add(o, o, &p);
+}
+
 void boss58_fire(Creature *creature)
 {
     RwV3d muzzle;
     RwV3d forward;
     RwV3d back;
     RwV3d aim;
-    RwV3d dir;
-    RwV3d scaled_back;
-    /* nudge: a separate VU0 buffer keeps dir.x's store alive through flow.c and matches every instruction,
-     * register and schedule, at the cost of a 16-byte larger frame (buf at 96(sp) instead of reusing 64(sp)). */
-    float buf[4] __attribute__((aligned(16)));
     int n;
 
     if (creature->attach) {
@@ -71,22 +86,10 @@ void boss58_fire(Creature *creature)
     }
     actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&muzzle, 0);
     n = boss58_shots & TURN_MASK;
-    v3_scale(&dir, &forward, cos_table[n]);
-    v3_scale(&scaled_back, &back, sin_table[n]);
-    v3_add(&aim, &dir, &scaled_back);
+    v3_turn(&aim, &forward, &back, n);
     aim.y = 0.0f;
-    {
-        float *pa = buf;
-        pa[0] = aim.x;
-        pa[1] = aim.y;
-        pa[2] = aim.z;
-        VU0_NORMALIZE_AT(pa);
-        aim.x = pa[0];
-        aim.y = pa[1];
-        aim.z = pa[2];
-    }
-    v3_scale(&dir, &aim, 2.0f);
-    v3_add(&muzzle, &muzzle, &dir);
+    vec3_normalize_inline(&aim);
+    v3_add_scaled(&muzzle, &aim, 2.0f);
     weapon_hitscan((Weapon *)boss58_weapon, &muzzle, &aim, 0, 0);
     boss58_shots += (int)rand_float_range(76.5f, 102.0f);
 }
