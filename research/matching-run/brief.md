@@ -5,8 +5,8 @@ nothing can replay them: each must compile to **the original's exact instruction
 `scripts/match_check.py`. Read `AGENTS.md` (the rules) and `include/rlh.h` (the declaration forms) first, then
 `research/matching-trial/README.md` (the trial: what matching takes here, and the compiler rules it learned).
 
-Environment for every command: `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)"`, working
-directory `/root/projects/rlh-decomp`.
+Environment for every command: `export RLH_DATA="/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)"`, working
+directory `/root/projects/rlh/rlh-decomp`.
 
 ## Your batch
 
@@ -99,7 +99,7 @@ say where the second routine starts). A huge function gets the same time box as 
 
 ## Before you reply
 
-Run `python3 research/matching-run/names_check.py` (with `RLH_PORT=/root/projects/run_like_hell_bevy` too): it lists
+Run `python3 research/matching-run/names_check.py` (with `RLH_PORT=/root/projects/rlh/run_like_hell_bevy` too): it lists
 every address with two names and every function with two prototypes. A line that names something you added is yours
 to fix (use the existing name or prototype); the older lines are known.
 

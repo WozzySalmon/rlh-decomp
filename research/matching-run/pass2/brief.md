@@ -62,12 +62,12 @@ that won't go. The run limits are the same as above.
 
 ## Before you start
 
-- Working directory: **your own tree**, the path your task names (`/root/projects/rlh-decomp/build/trees/NNN`;
+- Working directory: **your own tree**, the path your task names (`/root/projects/rlh/rlh-decomp/build/trees/NNN`;
   the lead made it with `gate.py tree NNN`). It is a whole checkout that only you work in, and every path on
-  this page is inside it. Never change anything in `/root/projects/rlh-decomp` itself. (A task that names no
-  tree: work in `/root/projects/rlh-decomp`, where other helpers work at the same time.) Environment for every
+  this page is inside it. Never change anything in `/root/projects/rlh/rlh-decomp` itself. (A task that names no
+  tree: work in `/root/projects/rlh/rlh-decomp`, where other helpers work at the same time.) Environment for every
   command:
-  `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy`
+  `export RLH_DATA="/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/rlh/run_like_hell_bevy`
 - Read `AGENTS.md` (the rules), then `research/matching-run/brief.md` (the first pass's brief: its sections
   "Declarations" and "What the trial and earlier runs learned" apply to you; where it differs from this page,
   this page wins), and the "Compiler rules learned" in `research/matching-trial/README.md`.

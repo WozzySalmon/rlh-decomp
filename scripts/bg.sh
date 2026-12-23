@@ -16,8 +16,8 @@ name=$1; shift
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$root/build/bg"
 rm -f "$root/build/bg/$name.done"
-: "${RLH_DATA:=/root/projects/RLH PS2/RLH - Run Like Hell (USA)}"
-: "${RLH_PORT:=/root/projects/run_like_hell_bevy}"
+: "${RLH_DATA:=/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)}"
+: "${RLH_PORT:=/root/projects/rlh/run_like_hell_bevy}"
 # the job's words, quoted for the inner shell
 job=$(printf '%q ' "$@")
 systemd-run --unit="rlh-$name" --collect --working-directory="$root" \

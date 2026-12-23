@@ -3,7 +3,7 @@
 # Prints each instruction (ours vs target, '!' = differs; relocated address fields are masked) and a summary line.
 # Exit 0 = MATCH.
 D=$(cd "$(dirname "$0")/../.." && pwd)
-export RLH_ELF="${RLH_ELF:-/root/projects/RLH PS2/RLH - Run Like Hell (USA)/SLUS_200.37}"
+export RLH_ELF="${RLH_ELF:-/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)/SLUS_200.37}"
 f="$1"; name="${2:-$(basename "${f%.c}")}"
 addr=$(python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); print(hex({n:a for a,n in s["functions"]}[sys.argv[2]]))' "$D/../run_like_hell_bevy/local-reference/ghidra-symbols.json" "$name") || exit 2
 o="${f%.c}.o"

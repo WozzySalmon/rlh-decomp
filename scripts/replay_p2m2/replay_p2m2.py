@@ -34,7 +34,7 @@ from pcsx2_pine import Pine  # noqa: E402
 PCSX2 = os.environ.get('RLH_PCSX2_DIR', '/root/tools/pcsx2-v2.9.162')
 QT = os.path.join(PCSX2, 'squashfs-root/usr/bin/pcsx2-qt')
 LAUNCHER = os.path.join(PCSX2, 'run-pcsx2.sh')
-ISO = os.environ.get('RLH_ISO', '/root/projects/RLH PS2/RLH - Run Like Hell (USA).iso')
+ISO = os.environ.get('RLH_ISO', '/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA).iso')
 PROFILE = os.environ.get('RLH_PCSX2_PROFILE', os.path.expanduser('~/.config/PCSX2'))
 SLOT = 28117  # PINE, away from the other tools' slots
 FPS = 59.94

@@ -14,10 +14,10 @@ A strict script judges the result (`research/matching-run/gate.py`), so only wha
 
 ## Before you start
 
-- Working directory: **your own tree**, the path your task names (`/root/projects/rlh-decomp/build/trees/wNN`).
+- Working directory: **your own tree**, the path your task names (`/root/projects/rlh/rlh-decomp/build/trees/wNN`).
   It is a whole checkout that only you work in, and every path on this page is inside it. Never change anything in
-  `/root/projects/rlh-decomp` itself. Environment for every command:
-  `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy`
+  `/root/projects/rlh/rlh-decomp` itself. Environment for every command:
+  `export RLH_DATA="/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/rlh/run_like_hell_bevy`
 - Read `AGENTS.md` (the rules); `research/matching-run/brief.md` (the first matching pass's brief: its sections
   "Declarations" and "What the trial and earlier runs learned" apply to you); **`research/matching-run/pass2/brief.md`,
   the section "What earlier batches of this pass learned"** (the compiler's habits: read it before your first
@@ -60,7 +60,7 @@ Check these first; each was rediscovered in many batches:
 ## Each function
 
 1. Read the original: `python3 scripts/fn.py NAME` (its disassembly with calls and globals named). The port's
-   one-line note of it: `grep NAME /root/projects/run_like_hell_bevy/docs/research/function-notes.tsv` (read only).
+   one-line note of it: `grep NAME /root/projects/rlh/run_like_hell_bevy/docs/research/function-notes.tsv` (read only).
    Its neighbours in `src/` (the functions just before and after it in address order were one source file) show
    the records, globals and headers it uses: copy their `#include`s.
 2. Find what it uses in `include/`: records (`grep -n "0x2c33f8\|NAME" include/*.h`), globals by address, its
