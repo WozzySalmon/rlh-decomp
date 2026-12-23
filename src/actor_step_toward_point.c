@@ -33,15 +33,6 @@ static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
     dst->z = k * v->z;
 }
 
-/* o = b - a, worked out in a vector of its own. */
-static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    RwV3d d;
-
-    sub_vec3(&d, b, a);
-    copy_vec3(o, &d);
-}
-
 /* o = v x k, worked out in a vector of its own. */
 static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
 {
