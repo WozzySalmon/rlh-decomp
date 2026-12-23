@@ -1,14 +1,12 @@
-/* actor_turn_flat 0x18c580: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 207 words, original 207; the
- * forward y load sits before the facing x store, and the facing z store fills the away branch's delay slot where
- * the original puts the y zero; 2026-11-20: was a forced match, its register pin and empty asm dropped by the
- * owner's rule of 2026-11-19). The forced match's notes: the rotation arm uses three
- * aligned ca/sv/perp blocks and the dead F.y zero is held after the F.z store by a memory barrier.
- * Turns the actor's facing about y toward `point` (away: from it) by at most `step` radians. The wanted direction
- * D is the flat, normalised offset (the opposite when away); the current F is the flat forward of the attachment's
- * path point or of the actor. Within `step` of D it takes D and returns 1; else F is rotated by +-step (sign from
- * F x D's y) through the sin/cos tables. The new facing goes through actor_face_direction with up = +y and its
- * three rows are copied into actor+0x60/0x70/0x80 (verified from the disassembly; the +0x70 row is the matrix's up
- * row, named `up` in actor.h). */
+/* actor_turn_flat 0x18c580: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
+ * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
+ * $f1)).
+ * Turns the actor's facing about y toward `point` (away: from it) by at most `step` radians. The wanted direction D
+ * is the flat, normalised offset (the opposite when away); the current F is the flat forward of the attachment's
+ * path point or of the actor. Within `step` of D it takes D and returns 1; else F is rotated by +-step (sign from F
+ * x D's y) through the sin/cos tables. The new facing goes through actor_face_direction with up = +y and its three
+ * rows are copied into actor+0x60/0x70/0x80 (verified from the disassembly; the +0x70 row is the matrix's up row,
+ * named `up` in actor.h). */
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"
@@ -32,7 +30,6 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
     {
         RwV3d dir;     /* one scratch vector: the away negation, the cross, the turned vector, then the facing */
         RwMatrix out;
-        RwV3d *src;
         int reached;
 
         v3copy(&pos, &actor->pos);
@@ -56,20 +53,11 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
         D.x = t[0];
         D.y = pa[1];
         D.z = pa[2];
-        {
-            float x;
-            if (actor->attach) {
-                src = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-                x = src->x;
-            } else {
-                src = &actor->forward;
-                x = src->x;
-            }
-            F.y = src->y;
-            F.x = x;
-            F.z = src->z;
-            F.y = 0.0f;
-        }
+        if (actor->attach)
+            v3copy(&F, &((RwMatrix *)path_point_position(actor->attach))->at);
+        else
+            v3copy(&F, &actor->forward);
+        F.y = 0.0f;
         if (away) {
             dir.x = -D.x;
             dir.y = -D.y;
