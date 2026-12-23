@@ -1,9 +1,6 @@
-/* boss58_phase_hide 0x109b60: UNCHECKED (match_check.py: NO MATCH, 255 words differ, ours 500 words, original 501;
- * 38 when aligned. Left: the forward-axis copy's stores come after the direction loads where the original keeps them
- * in order, and case 3 drops the scaled vector's x store that the original keeps before the copy overwrites it, one
- * word short; 2026-11-20: was a forced match, its twelve register pins, four empty asms and eight volatile casts
- * dropped by the owner's rule of 2026-11-19; 2026-11-21: the two normalizes and the distance written out where they
- * are used, on a float pointer to the vector's slot (the distance by maths.h's VU0_DISTANCE_T8), 67 -> 38 aligned).
+/* boss58_phase_hide 0x109b60: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the vectors go
+ * through inline copy, add and scale helpers and maths.h's inline VU0 ones, with one 16-byte slot used in turn for
+ * the step, the new facing, the distance and the hit).
  * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
  * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
@@ -26,39 +23,73 @@ The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above 
 #include "player.h"
 #include "maths.h"
 
-/* One matrix row copied member by member, as the original's three row blocks. */
-static __inline__ void hide_copy_row_first(RwV3d *dst, RwV3d *src)
+OWN(0x40f590, float boss58_point_x);
+OWN(0x40f594, float boss58_point_y);
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    float a;
-    a = src->x; dst->x = a;
+    dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
 }
 
-static __inline__ void hide_copy_row(RwV3d *dst, RwV3d *src)
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    float a, b;
-    a = src->x; dst->x = a;
-    b = src->y; dst->y = b;
-    dst->z = src->z;
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
 }
 
-OWN(0x40f590, float boss58_point_x);
-OWN(0x40f594, float boss58_point_y);
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+/* o += v x k. */
+static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(o, o, &p);
+}
+
+/* o = v x k + w. */
+static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(o, &p, w);
+}
+
+/* Sets the creature's three axes from the way it faces. */
+static __inline__ void face_along(Creature *creature, RwV3d *direction)
+{
+    RwMatrix m;
+
+    matrix_from_direction(&m, direction);
+    copy_vec3(&creature->back_axis, &m.right);
+    copy_vec3(&((Actor *)creature)->up, &m.up);
+    copy_vec3(&((Actor *)creature)->forward, &m.at);
+}
 
 int boss58_phase_hide(Creature *creature)
 {
-    RwV3d c_pos __attribute__((aligned(16)));
-    float fx;
+    RwV3d c_pos;
     RwV3d player_pos;
     RwV3d dir;
     RwV3d forward;
-    RwV3d unit __attribute__((aligned(16)));
-    RwV3d turn __attribute__((aligned(16)));
-    RwMatrix m;
     int reply;
-    int reply2;
-    RwV3d *p;
     char *data = ACTOR_DATA(creature);   /* the creature's data block, as the original works from it */
     float value;
 
@@ -87,137 +118,90 @@ int boss58_phase_hide(Creature *creature)
     }
     if (creature->state != CREATURE_STATE_BOSS58_RETREAT)
         return 0;
-    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    c_pos.x = p->x; c_pos.y = p->y; c_pos.z = p->z;
-    p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-    player_pos.x = p->x; player_pos.y = p->y; player_pos.z = p->z;
+    copy_vec3(&c_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
+    copy_vec3(&player_pos, controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos);
     dir.x = player_pos.x - c_pos.x;
     dir.y = 0.0f;
     dir.z = player_pos.z - c_pos.z;
-    if (creature->attach) {
-        p = (RwV3d *)((char *)path_point_position(creature->attach) + 32);
-        fx = p->x;
-    } else {
-        p = &((Actor *)creature)->forward;
-        fx = p->x;
-    }
-    forward.y = p->y;
-    forward.x = fx;
-    forward.z = p->z;
+    if (creature->attach)
+        copy_vec3(&forward, &((RwMatrix *)path_point_position(creature->attach))->at);
+    else
+        copy_vec3(&forward, &((Actor *)creature)->forward);
+    vec3_normalize_inline(&dir);
     {
-        float *pa = (float *)&unit;
-        pa[0] = dir.x; pa[1] = dir.y; pa[2] = dir.z;
-        VU0_NORMALIZE_AT(pa);
-        dir.x = pa[0]; dir.y = pa[1]; dir.z = pa[2];
-    }
-    actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply, 0);
-    value = 0.0f;
-    switch (*(int *)(data + 0xf0)) {
-    case 0:
-        if (actor_turn_toward_point((Actor *)creature, &player_pos, 0)) {
-            actor_start_clip((Actor *)creature, 112, 18);
-            *(int *)(data + 0xf0) = 1;
-            boss58_point_y = 0.0f;
-        }
-        break;
-    case 1:
-        if (actor_clip_done((Actor *)creature)) {
-            actor_start_clip((Actor *)creature, 95, 1);
-            *(int *)(data + 0xf0) = 2;
-        }
-        break;
-    case 2:
-        value = boss58_phase_value();
-        {
-            float speed = creature->armor->field_08 * value;
-            float sx = speed * forward.x;
-            float sy = speed * forward.y;
-            float sz = speed * forward.z;
-            unit.x = sx; unit.y = sy; unit.z = sz;
-            c_pos.x = c_pos.x + sx; c_pos.y = c_pos.y + sy; c_pos.z = c_pos.z + sz;
-        }
-        {
-            RwV3d *q;
-            RwV3d *lp;  /* the case-2 last_pos base */
-            float rx;
-            if (creature->attach) { p = actor_target_position(creature->attach); q = p; }
-            else q = &creature->pos;
-            lp = &((Actor *)creature)->last_pos;
-            rx = q->x; ((Actor *)creature)->last_pos.x = rx; lp->y = q->y; lp->z = q->z;
-        }
-        actor_set_body_position((Actor *)creature, &c_pos);
-        creature->flags2 |= 0x40000;
-        if (reply == 0) {
-            if (dir.x * forward.x + dir.y * forward.y + dir.z * forward.z < 0.0f)
-                *(int *)(data + 0xf0) = 3;
-        }
-        break;
-    case 3:
-        value = boss58_phase_value();
-        turn.x = forward.x * 15.0f; turn.y = forward.y * 15.0f; turn.z = forward.z * 15.0f;
-        unit.x = turn.x + dir.x; unit.y = turn.y + dir.y; unit.z = turn.z + dir.z;
-        {
-            float *pa = (float *)&turn;
-            pa[0] = unit.x; pa[1] = unit.y; pa[2] = unit.z;
-            VU0_NORMALIZE_AT(pa);
-            unit.x = pa[0]; unit.y = pa[1]; unit.z = pa[2];
-        }
-        matrix_from_direction(&m, &unit);
-        {
-        ActorArmor *armor3;
-        void *attach3;
-        armor3 = creature->armor;
-        attach3 = creature->attach;
-        hide_copy_row_first(&creature->back_axis, &m.right);
-        hide_copy_row(&((Actor *)creature)->up, &m.up);
-        hide_copy_row(&((Actor *)creature)->forward, &m.at);
-        {
-            float spd = armor3->field_08 * 0.8f * value;
-            turn.x = spd * unit.x; turn.y = spd * unit.y; turn.z = spd * unit.z;
-        }
-        c_pos.x = c_pos.x + turn.x; c_pos.y = c_pos.y + turn.y; c_pos.z = c_pos.z + turn.z;
-        {
-            RwV3d *q;
-            RwV3d *lp;  /* the case-3 last_pos base */
-            float rx;
-            if (attach3) { p = actor_target_position(attach3); q = p; }
-            else q = &creature->pos;
-            lp = &((Actor *)creature)->last_pos;
-            rx = q->x; ((Actor *)creature)->last_pos.x = rx; lp->y = q->y; lp->z = q->z;
-        }
-        actor_set_body_position((Actor *)creature, &c_pos);
-        creature->flags2 |= 0x40000;
-        if (reply != 0 || dir.x * forward.x + dir.y * forward.y + dir.z * forward.z > 0.995f) {   /* 0.995: the original loads 0x3f7eb852 at 0x10a15c (verified; was 0.99) */
-            *(int *)(data + 0xf0) = 2;
-        }
-        }
-        break;
-    case 4:
-    case 5:
-        break;
-    }
-    if (value > 1e-6) {
-        {
-            float dist;
-            unit.x = c_pos.x; unit.y = c_pos.y; unit.z = c_pos.z;
-            turn.x = player_pos.x; turn.y = player_pos.y; turn.z = player_pos.z;
-            VU0_DISTANCE_T8(dist, (float *)&m, unit, turn);
-            if (dist < 2.5f) {
-            actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
-            if (reply2 == 0) {
-                ((int *)&unit)[0] = 3;
-                ((int *)&unit)[1] = 12;
-                ((int *)&unit)[2] = 0;
-                actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&unit, 0);
-                ((int *)&unit)[0] = (int)(*(float *)(data + 0xa4) * 80.0f + 0.5f);
-                ((int *)&unit)[1] = 0;
-                ((int *)&unit)[2] = 0;
-                actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&unit, 0);
-                if (boss58_point_x < 4.0f)
-                    boss58_point_x = 4.0f;
+        /* one 16-byte slot, used in turn for the step, the new facing, the distance and the hit, as the original's
+         * frame shows (its own block's variables, inferred) */
+        union { RwV3d v; int hit[3]; } scratch;
+        RwV3d *facing = &scratch.v;
+
+        actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply, 0);
+        value = 0.0f;
+        switch (*(int *)(data + 0xf0)) {
+        case 0:
+            if (actor_turn_toward_point((Actor *)creature, &player_pos, 0)) {
+                actor_start_clip((Actor *)creature, 112, 18);
+                *(int *)(data + 0xf0) = 1;
+                boss58_point_y = 0.0f;
             }
+            break;
+        case 1:
+            if (actor_clip_done((Actor *)creature)) {
+                actor_start_clip((Actor *)creature, 95, 1);
+                *(int *)(data + 0xf0) = 2;
+            }
+            break;
+        case 2:
+            value = boss58_phase_value();
+            scale_vec3(&scratch.v, &forward, creature->armor->field_08 * value);
+            add_vec3(&c_pos, &c_pos, &scratch.v);
+            copy_vec3(&((Actor *)creature)->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
+            actor_set_body_position((Actor *)creature, &c_pos);
+            creature->flags2 |= 0x40000;
+            if (reply == 0) {
+                if (dir.x * forward.x + dir.y * forward.y + dir.z * forward.z < 0.0f)
+                    *(int *)(data + 0xf0) = 3;
+            }
+            break;
+        case 3:
+            value = boss58_phase_value();
+            scale_add(&scratch.v, &forward, 15.0f, &dir);
+            vec3_normalize_inline(&scratch.v);
+            face_along(creature, facing);
+            add_scaled(&c_pos, &scratch.v, creature->armor->field_08 * 0.8f * value);
+            copy_vec3(&((Actor *)creature)->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
+            actor_set_body_position((Actor *)creature, &c_pos);
+            creature->flags2 |= 0x40000;
+            if (reply != 0 || dir.x * forward.x + dir.y * forward.y + dir.z * forward.z > 0.995f) {   /* 0.995: the original loads 0x3f7eb852 at 0x10a15c (verified; was 0.99) */
+                *(int *)(data + 0xf0) = 2;
+            }
+            break;
+        case 4:
+        case 5:
+            break;
+        }
+        if (value > 1e-6) {
+            RwV3d other;
+
+            copy_vec3(&scratch.v, &c_pos);
+            copy_vec3(&other, &player_pos);
+            if (vec3_distance_inline(&scratch.v, &other) < 2.5f) {
+                int reply2;
+
+                actor_send_message(controlled_actor, (Actor *)creature, MSG_IS_DOWN, (int)&reply2, 0);
+                if (reply2 == 0) {
+                    scratch.hit[0] = 3;
+                    scratch.hit[1] = 12;
+                    scratch.hit[2] = 0;
+                    actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&scratch, 0);
+                    scratch.hit[0] = (int)(*(float *)(data + 0xa4) * 80.0f + 0.5f);
+                    scratch.hit[1] = 0;
+                    scratch.hit[2] = 0;
+                    actor_send_message(controlled_actor, (Actor *)creature, MSG_HIT, (int)&scratch, 0);
+                    if (boss58_point_x < 4.0f)
+                        boss58_point_x = 4.0f;
+                }
             }
         }
+        return 1;
     }
-    return 1;
 }
