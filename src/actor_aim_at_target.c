@@ -1,13 +1,19 @@
-/* actor_aim_at_target 0x196ae8: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 191 words, original 191;
- * the upper and lower facing x still takes f0 instead of the original's f1).
- * Aims the actor at the target, or asks the target whether it can be aimed at and
- * shows a hit flash at it for the player. Written out from the disassembly; the fallback sums and the meaning of
- * the messages are inferred.
- */
+/* actor_aim_at_target 0x196ae8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing
+ * vector is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x
+ * lands in $f1)).
+ * Aims the actor at the target, or asks the target whether it can be aimed at and shows a hit flash at it for the
+ * player. Written out from the disassembly; the fallback sums and the meaning of the messages are inferred. */
 #include "npc.h"
 #include "gameplay.h"
 #include "actor_update.h"
 #include "burst.h"
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
 void actor_aim_at_target(Actor *actor, Actor *target, int upper)
 {
@@ -26,16 +32,10 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
     float x;
 
     if (upper) {
-        if (actor->attach) {
-            axis = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-            x = axis->x;
-        } else {
-            axis = &actor->forward;
-            x = axis->x;
-        }
-        dir.x = x;
-        dir.y = axis->y;
-        dir.z = axis->z;
+        if (actor->attach)
+            copy_vec3(&dir, &((RwMatrix *)path_point_position(actor->attach))->at);
+        else
+            copy_vec3(&dir, &actor->forward);
         if (!target)
             return;
         actor_model_center(actor, &from);
@@ -64,18 +64,12 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
         actor_send_message(target, actor, 0x91, 0x8c, &reply);
         if (reply == 0)
             target = 0;
-        if (actor->attach) {
-            axis = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-            x = axis->x;
-        } else {
-            axis = &actor->forward;
-            x = axis->x;
-        }
-        to.x = x;
-        to.y = axis->y;
-        to.z = axis->z;
+        if (actor->attach)
+            copy_vec3(&to, &((RwMatrix *)path_point_position(actor->attach))->at);
+        else
+            copy_vec3(&to, &actor->forward);
         /* nudge: the one-statement block puts the call's argument moves after the y and z copies (12 words without) */
-        do { actor_model_center(actor, &dir); } while (0);
+        actor_model_center(actor, &dir);
         if (target) {
             actor_model_center(target, &from);
         } else {
