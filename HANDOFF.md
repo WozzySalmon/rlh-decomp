@@ -498,17 +498,17 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2472 functions match in plain C, 17 more only with a compiler trick; 206 don't match** (`research/status.md`,
-  regenerated). Section 10's 2566 counted matches made with tricks, most since put back to plain C (the owner,
-  2026-11-19). Of the 206: 15 are 1 to 3 words off, 74 are 4 to 20, 26 are 21 to 200, 91 are over 200 (76% of the
-  unmatched bytes).
-- **45 matched on 2026-12-23.** 33 by writing vector maths through whole-vector inline helpers, then 12 with `maths.h`'s
-  inline VU0 helpers, whose volatile scratch buffer is the original's (`research/replay-match/brief.md` has both, and how
-  to read a frame). `research/lead/variants/auto.py` tried the first on every function left; the rest need rewriting by
-  hand, one at a time. Start files: `research/lead/nearstart2/` screen22_draw (37 off), platform_update, boss5c_attack.
-- **For the owner to decide:** (1) the `volatile` in those helpers: `status.py` counts their users as plain C, because
-  the evidence beside them says it was written, but the rule of 2026-11-19 names volatile locals as tricks; (2) whether a
-  file may be built as C++, as the original was (inferred): wave_draw matches that way with no change.
+- **2476 functions match in plain C (3 of them built as C++), 17 more only with a compiler trick; 202 don't match**
+  (`research/status.md`, regenerated). Section 10's 2566 counted matches made with tricks, most since put back to plain C
+  (the owner, 2026-11-19). Of the 202: 15 are 1 to 3 words off, 74 are 4 to 20, 25 are 21 to 200, 88 are over 200
+  (76% of the unmatched bytes).
+- **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
+  inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
+  before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
+  C++ as it stands, and with 16-byte vectors: none matched, so each needs rewriting by hand.
+- **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
+  `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
+  it says it was written: put to the owner, who didn't object.
 - **Hidden functions with no C yet: 4** (`research/hidden-functions.md`): pad_state_snapshot_copy,
   spline_load_looped, spline_load_open, and the memory card one at 0x1a1648.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
