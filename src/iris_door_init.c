@@ -1,15 +1,13 @@
-/* iris_door_init 0x1b5170: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 241 words, original 241; in
- * the floor-snap block +0x158..+0x180, GCC hoists the load and store of p.z ahead of p.y's add and stores and adds
- * d->iris_height * 0.5f into $f1 instead of $f0).
- * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free slot of
- * the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units
- * below its position, plus half its iris_height) and sets flag 0x2000000, stores the radius (half of
- * iris_width), the slot in word 30, the opening 0, the aperture ratio iris_height / iris_width and the rate
- * (1/30 over iris_open_time) in the record, precomputes the blade directions, builds the mesh (alpha 128 when
- * word 28 is set, else 255; it prints a note first when the Bio door texture is not in the level), then finds
- * the two world sections either side of the door along its x axis (world_section_ahead and
- * world_section_behind, when either is unset) and registers the portal unless the trigger word 7 is 255 or the
- * two sections are the same. */
+/* iris_door_init 0x1b5170: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the floor snap's
+ * two copies go through the inline copy helper too, and the half height is added after the floor's).
+ * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free slot of the 32
+ * iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its
+ * position, plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in
+ * word 30, the opening 0, the aperture ratio iris_height / iris_width and the rate (1/30 over iris_open_time) in the
+ * record, precomputes the blade directions, builds the mesh (alpha 128 when word 28 is set, else 255; it prints a
+ * note first when the Bio door texture is not in the level), then finds the two world sections either side of the
+ * door along its x axis (world_section_ahead and world_section_behind, when either is unset) and registers the
+ * portal unless the trigger word 7 is 255 or the two sections are the same. */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"
@@ -73,17 +71,9 @@ void iris_door_init(Actor *actor)
     else
         v3_copy(&up, &actor->up);
     if (!((iris_door_deforms + slot)->contact_off = __builtin_fabsf(up.x) > 0.1f)) {
-        RwV3d *pos = &actor->pos;
-        RwV3d *v = actor->attach ? actor_target_position(actor->attach) : pos;
-
-        p.x = v->x;
-        p.y = v->y;
-        p.z = v->z;
-        q.x = p.x;
-        q.y = p.y;
-        q.z = p.z;
-        /* nudge: putting d->iris_height * 0.5f first matches its $f1/$f2 register choice. */
-        p.y = d->iris_height * 0.5f + collision_floor_height_below(&q, 0, 10.0f);
+        v3_copy(&p, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+        v3_copy(&q, &p);
+        p.y = collision_floor_height_below(&q, 0, 10.0f) + d->iris_height * 0.5f;
         actor->flags |= 0x2000000;
         v3_copy(&actor->pos, &p);
     }
