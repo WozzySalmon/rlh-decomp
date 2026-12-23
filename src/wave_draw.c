@@ -1,12 +1,12 @@
-/* wave_draw 0x1864c8: UNCHECKED (match_check.py: NO MATCH, 132 words differ, ours 191 words, original 190; Haifa
- * sched1 speculatively hoists addiu %lo(wave_system) from the __fixunssfsi delay slot to the loop head (+0x11c),
- * leaving a nop at +0x164 (191 vs 190 words) and swapping s1/s2 (ring vs &wave_system); frame, float registers and
- * loop body match).
+/* wave_draw 0x1864c8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since it is built as C++, as
+ * the original was: cc1 hoists the wave system's address out of the loop where cc1plus leaves it in the call's delay
+ * slot).
  * Draws one expanding shockwave ring as a run of copies of the ring-wave model, from w = 1 down to 0 in steps of
  * 1/steps (shrunk by the decay factor each copy): each copy's colour has its alpha lerped between the start and
  * end values and faded by the ring's progress (clamped 0..255, grey 0x808080), its scale lerped between the start
  * and end values, grown with progress and wobbled by the sine table, and its position moved from the ring's
  * position toward the ring's local point (0, -offset, 0) (verified words; roles inferred). */
+#define BUILT_AS_CXX
 #include "bolt.h"
 #include "maths.h"
 #include "model.h"
