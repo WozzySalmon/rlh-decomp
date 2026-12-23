@@ -1,11 +1,6 @@
-/* platform_start_segment 0x1cdb80: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 299 words, original
- * 299; both forward-axis copies load y before the x store where the original keeps the copy in order, with z in
- * f1, and the lift's two truncated floats take f0/f1 where the original has f2/f0. 2026-11-21: the VU0 length
- * written out at the call on a function-level aligned forward-axis local, the forward axis copied into that same
- * local afterwards (the original's frame: the length block and the copy share a slot), the y copy before the x
- * copy, and the turntable's rate as four plain assignments (124 -> 18)).
- * The forced match's notes: the original's stack slots, VU0 length and forward-copy
- * shapes, pinned float conversions and rate arms, and assigning d after the target guard reproduced all 299 words.
+/* platform_start_segment 0x1cdb80: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
+ * forward axis is copied by an inline helper in both arms of the attach test, and the turn in steps is kept in the
+ * angle variable).
  * Sets the platform off toward its target stop (nothing when `target` is 0). A
  * lift (no turntable): remaining = the angle between the platform's forward axis and the stop's facing in table
  * steps (2048 a turn), rate = that per update over the travel time (distance / speed, in updates). A turntable:
@@ -19,6 +14,20 @@
 #include "system.h"
 
 OWN(0x410608, float platform_rider_lift);
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
 
 void platform_start_segment(Actor *platform, Actor *target)
 {
@@ -60,55 +69,31 @@ void platform_start_segment(Actor *platform, Actor *target)
                 : "=f"(distance) : "r"(pa) : "memory");
         }
         {
-            RwV3d *fw;
             float angle;
-
-            float fx;
-            float fy;
-            float fz;
-            float remain_f;
             float steps_f;
-            float rate_f;
 
-            if (platform->attach) {
-                fw = (RwV3d *)((char *)path_point_position(platform->attach) + 0x20);
-                fx = fw->x;
-            } else {
-                fw = &platform->forward;
-                fx = fw->x;
-            }
-            forward.y = fw->y;
-            forward.x = fx;
-            forward.z = fw->z;
+            if (platform->attach)
+                copy_vec3(&forward, &((RwMatrix *)path_point_position(platform->attach))->at);
+            else
+                copy_vec3(&forward, &platform->forward);
             platform_stop_facing(&facing, d->target_stop);
             angle = acosf(facing.x * forward.x + facing.y * forward.y + facing.z * forward.z);
             if (angle < 0.0f)
                 angle = angle + 6.2831855f;
-            remain_f = (float)(int)(angle * 2048.0f / 6.2831855f);
+            angle = (float)(int)(angle * 2048.0f / 6.2831855f);
             steps_f = (float)(int)(distance / d->speed * 30.0f);
-            d->remaining = remain_f;
-            rate_f = (float)(int)(remain_f / steps_f);
-            d->rate = rate_f;
+            d->remaining = angle;
+            d->rate = (float)(int)(angle / steps_f);
         }
     } else {
-        RwV3d *fw;
-        float fx;
-        float fy;
-        float fz;
         float a_cur, a_next, a_now, diff, t;
 
         platform_stop_facing(&here, d->current_stop);
         platform_stop_facing(&stop, d->target_stop);
-        if (platform->attach) {
-            fw = (RwV3d *)((char *)path_point_position(platform->attach) + 0x20);
-            fx = fw->x;
-        } else {
-            fw = &platform->forward;
-            fx = fw->x;
-        }
-        delta.y = fw->y;
-        delta.x = fx;
-        delta.z = fw->z;
+        if (platform->attach)
+            copy_vec3(&delta, &((RwMatrix *)path_point_position(platform->attach))->at);
+        else
+            copy_vec3(&delta, &platform->forward);
         {
         float deg = 57.295776f;
         float zero = 0.0f;
