@@ -1,6 +1,6 @@
-/* swarm_return 0x1448a0: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 188 words, original 188;
- * vu0_norm's u_long128 buf lands at 160(sp) instead of reusing prod's 80(sp), so the frame is 16 bytes larger
- * (sp-240 vs sp-224); sharing 80(sp) drops prod.x's store).
+/* swarm_return 0x1448a0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit vector is
+ * maths.h's inline vec3_normalize_inline, whose volatile scratch buffer takes the freed slot of the product before
+ * it).
  * State 3 of a swarm member: flies back to its hive (verified from the disassembly; roles inferred). The target is the hive's position lifted by the member's scale (data +0x19c). When the member is within +0x1a0 of it the step returns 1. Otherwise it turns toward the target: the new facing is the unit vector of (10 x its own forward axis + the unit vector to the target), it moves along its old forward axis by its speed (+0x198) and returns 0. */
 #include "vermin.h"
 #include "attach.h"
@@ -39,23 +39,6 @@ static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
     out->x = prod.x + b->x;
     out->y = prod.y + b->y;
     out->z = prod.z + b->z;
-}
-
-static __inline__ void vu0_norm(RwV3d *v)
-{
-    /* nudge: u_long128 keeps t[1]/t[2] register-based (4(v0)/8(v0)) and keeps prod.x's store alive, matching
-     * every instruction, register and schedule, at the cost of a 16-byte larger frame (buf at 160(sp), not
-     * 80(sp)). */
-    u_long128 buf;
-    float *t = (float *)&buf;
-
-    t[0] = v->x;
-    t[1] = v->y;
-    t[2] = v->z;
-    VU0_NORMALIZE_AT(t);
-    v->x = t[0];
-    v->y = t[1];
-    v->z = t[2];
 }
 
 static __inline__ void move_step(RwV3d *pos, RwV3d *ax, float speed)
@@ -119,7 +102,7 @@ int swarm_return(Actor *actor)
             axis.x = fwd->x; axis.y = fwd->y; axis.z = fwd->z;
         }
         scale_add(&turn, &axis, 10.0f, &dir);
-        vu0_norm(&turn);
+        vec3_normalize_inline(&turn);
         {
             RwMatrix mat;
             matrix_from_direction(&mat, &turn);
