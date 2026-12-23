@@ -1,9 +1,5 @@
-/* boss_bfg_phase3 0x10e520: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 718 words, original 718;
- * the mode-3 arm's move-target copy: the original reads z again after its y and mode stores and reaches y and z
- * through the target's pointer, ours loads all three first; 2026-11-21: was 615, state 33's distance and the length
- * written out where they are used, so their first store goes to the slot's sp offset and the rest through the
- * pointer as in the original; 2026-11-20: was a forced match, its register pins and empty asm dropped by the
- * owner's rule of 2026-11-19).
+/* boss_bfg_phase3 0x10e520: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the move target
+ * of the aimed arm is copied by an inline helper before the mode is set).
  * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
  * machine on Creature.boss_phase (the data block's word +0xf0; jump table
  * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always
@@ -114,6 +110,13 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
         "mtc1 $2, %0" \
         : "=f"(OUT) : "r"(PA) : "$2", "memory")
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 int boss_bfg_phase3(Creature *creature)
 {
     Actor *self = (Actor *)creature;
@@ -171,11 +174,8 @@ int boss_bfg_phase3(Creature *creature)
                 boss_bfg_aim_at(V(0x60), (Creature *)self, from, to, *(float *)((char *)boss_nearest_target + 0x17c) + 0.1f);
                 /* the original loads x and y together before its stores (x into $f1, y into $f0) and its mode store
                  * between y and z; the two locals keep the loads in that shape */
-                { float fx_ = V(0x60)->x, fy_ = V(0x60)->y;
-                  RwV3d *mt_ = &MOVE_TARGET(self);
-                  mt_->x = fx_; mt_->y = fy_;
-                  boss_bfg_move_mode = 3;
-                  mt_->z = V(0x60)->z; }
+                copy_vec3(&MOVE_TARGET(self), V(0x60));
+                boss_bfg_move_mode = 3;
             }
             send_message(*(Actor **)(block + 0x74), self, 141, (int)&boss_bfg_move_mode, 0);
         }
