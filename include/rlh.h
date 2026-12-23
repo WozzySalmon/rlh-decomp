@@ -39,7 +39,11 @@
  * scripts/swap_check.py reads AT, AT_ABS (headers) and OWN (the file). */
 #ifdef MATCH_BUILD
 #define AT(address)
+#if defined(BUILT_AS_CXX) && !defined(RLH_AS_C)
+#define OWN(address, declaration) declaration = {0}   /* C++ takes no static after a header's extern */
+#else
 #define OWN(address, declaration) static declaration = {0}
+#endif
 #else
 #define AT(address) __attribute__((section(".data")))
 #define OWN(address, declaration) extern __attribute__((section(".data"))) declaration
