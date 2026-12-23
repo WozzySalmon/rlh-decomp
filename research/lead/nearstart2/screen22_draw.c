@@ -1,6 +1,6 @@
-/* START FILE, not src/: screen22_draw 205 words off, ours 422 words, original 422 (2026-12-23; src/ is 386 off but replay-checked).
- * The frame and most of the code are the original's. Left: the order of scale's three stores and of rect[2]/rect[3], the position
- * pointer's branch, and map_heading's flat/from/to copies. automap_to_map is a real inline here (its slots are reused after it). */
+/* START FILE, not src/: screen22_draw 37 words off, ours 422 words, original 422 (2026-12-23; src/ is 386 off but
+ * replay-checked). Left: the position copy (+0x188 to +0x208) and v's address, which the original keeps in s2 from
+ * before that copy. */
 /* screen22_draw 0x1667c0: draws the automap page's map: the floor's model at the automap's scale, its pan and
  * depth 0.1;
  * then the player's arrow (model group 402) at 0.1, turned to his facing, at his position on the map; the locks and the
@@ -42,29 +42,6 @@ static __inline__ ModelRecord *model_record(int group)
     return &model_records[group];
 }
 
-/* The heading of a direction on the map, in degrees from north. */
-static __inline__ float map_heading(RwV3d *axis)
-{
-    RwV3d flat;
-    RwV3d north;
-    RwV3d from;
-    RwV3d to;
-    float angle;
-
-    set_vec3(&flat, axis->x, axis->z, 0.0f);
-    set_vec3(&north, 0.0f, -1.0f, 0.0f);
-    from.x = flat.x;
-    from.y = flat.y;
-    from.z = 0.0f;
-    to.x = 0.0f;
-    to.y = -1.0f;
-    to.z = 0.0f;
-    angle = vec3_angle_between(&from, &to) * 180.0 / 3.1415927410125732;
-    if (flat.x < 0.0f)
-        angle = -angle;
-    return angle;
-}
-
 void screen22_draw(void)
 {
     if (automap_floor_table.opened && model_record(automap_floor_table.floor_index + 522)->clump != 0) {
@@ -76,7 +53,7 @@ void screen22_draw(void)
         RwV3d position;
         float angle;
 
-        scale.x = scale.y = scale.z = automap_floor_table.scale;
+        scale.z = scale.y = scale.x = automap_floor_table.scale;
         MATRIX_SET_IDENTITY(&view);
         RwMatrixScale(&view, &scale, 2);
         shift.x = automap_floor_table.pan_x * automap_floor_table.scale;
@@ -85,30 +62,50 @@ void screen22_draw(void)
         RwMatrixTranslate(&view, &shift, 2);
         rect[0] = 16;
         rect[1] = 53;
-        rect[2] = 295;
         rect[3] = 278;
+        rect[2] = 295;
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
         ui_camera_begin((int)rect, 0, 0, 0, 1);
         model_render(&view, model_record(automap_floor_table.floor_index + 522)->clump, 1);
 
         copy_vec3(&position, controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos);
-        automap_to_map(&position);
+        do {
+            automap_to_map(&position);
+        } while (0);
 
-        scale.x = scale.y = scale.z = 0.1f;
+        scale.z = scale.y = scale.x = 0.1f;
         MATRIX_SET_IDENTITY(&arrow);
         RwMatrixScale(&arrow, &scale, 2);
         {
             RwV3d v;
             RwV3d axis;
+            RwV3d flat;
+            RwV3d north;
+            RwV3d from;
+            RwV3d to;
 
-            set_vec3(&v, 1.0f, 0.0f, 0.0f);
+            v.x = 1.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
             RwMatrixRotate(&arrow, &v, 90.0f, 2);
             if (controlled_actor->attach)
                 copy_vec3(&axis, &((RwMatrix *)path_point_position(controlled_actor->attach))->at);
             else
                 copy_vec3(&axis, &controlled_actor->forward);
-            angle = map_heading(&axis);
-            set_vec3(&v, 0.0f, 0.0f, -1.0f);
+            flat.x = axis.x;
+            flat.y = axis.z;
+            flat.z = 0.0f;
+            north.x = 0.0f;
+            north.y = -1.0f;
+            north.z = 0.0f;
+            copy_vec3(&from, &flat);
+            copy_vec3(&to, &north);
+            angle = vec3_angle_between(&from, &to) * 180.0 / 3.1415927410125732;
+            if (flat.x < 0.0f)
+                angle = -angle;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = -1.0f;
             RwMatrixRotate(&arrow, &v, angle, 2);
         }
         shift.x = automap_floor_table.pan_x * automap_floor_table.scale - position.x * automap_floor_table.scale;

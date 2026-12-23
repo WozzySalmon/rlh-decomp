@@ -84,3 +84,90 @@ SET='''static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
 }
 
 '''
+
+DT='''/* o = b - a, worked out in a vector of its own. */
+static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    RwV3d d;
+
+    sub_vec3(&d, b, a);
+    copy_vec3(o, &d);
+}
+
+'''
+ADDSC='''/* o += v x k. */
+static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(o, o, &p);
+}
+
+'''
+SETSC='''/* o = v x k, worked out in a vector of its own. */
+static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    copy_vec3(o, &p);
+}
+
+'''
+DC='''/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+'''
+INC='''static __inline__ void inc_vec3(RwV3d *dst, RwV3d *v)
+{
+    dst->x += v->x;
+    dst->y += v->y;
+    dst->z += v->z;
+}
+
+'''
+
+SCALEADD='''/* o = v x k + w. */
+static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(o, &p, w);
+}
+
+'''
+
+FACE='''/* Sets the creature's three axes from the way it faces. */
+'''
+PTAL='''/* o = p + v x k. */
+static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
+{
+    RwV3d d;
+
+    scale_vec3(&d, v, k);
+    add_vec3(o, p, &d);
+}
+
+'''
+SADD2='''/* o = v x k + w, worked out in a vector of its own. */
+static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
+{
+    RwV3d r;
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(&r, &p, w);
+    copy_vec3(o, &r);
+}
+
+'''

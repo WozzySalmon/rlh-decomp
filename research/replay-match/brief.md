@@ -304,7 +304,16 @@ Check these first; each was rediscovered in many batches:
   itself, x lands in `$f1`, and the copy is read back from the stack. The same for add, subtract, scale and negate. Two
   forms of each are worth trying: storing each result at once, or reading all three into floats first (negate and
   subtract usually want the second). `research/lead/variants/` tries many versions at once.
-- **An inlined function's stack slots are given to the block locals declared after the call** (screen22_draw's frame).
+- **The original's VU0 scratch buffer is volatile, inside an inline helper** (2026-12-23; `maths.h`:
+  `vec3_normalize_inline`, `vec3_length_inline`, `vec3_distance_inline`, with the evidence beside them). Call them;
+  don't lay a buffer out by hand. It explains the "dead store the original keeps" (swarm_*, boss58_fire) and the y and
+  z that go through a register while x goes to the slot. 12 functions matched with it, 2 to 255 words off before.
+- **Read the frame as scopes.** A block's locals and an inline helper's give their stack slots back when they end, and
+  later ones take them (tested in C and C++; the older note that sibling blocks never share slots is wrong). A block's
+  locals are placed one by one; an inline helper's locals are one piece, which needs a free piece as big. So two values
+  in one slot are two scopes, not a union or a hand-laid `char frame[]`; boss_move_toward_target (116 to MATCH) and
+  boss58_phase_hide (255 to MATCH) came from drawing up the slots in order and giving each its scope.
+- **`o = v x k + w` has temporaries of its own**: the product in one vector, sometimes the sum in another, then a copy.
 - **An instruction in a call's delay slot runs before the call** (r1700 level_world_load, a behaviour fix): a `movn s3,zero,v0` in the slot of `jal B` tests the result of the call before B, not B's. When the original's words disagree with src/ on which call a test reads, say so in your results; the lead fixes the C (for a function the replays never reach) and the words then match.
 - **A scheduler priority is the insn's own cost plus the largest of its dependents' priorities** (r1709 weapon_muzzle_fx, 2 words to MATCH): a `div.s` (cost 6) outranks a `mul.s` (cost 3) feeding the same chain, so the division can never be pushed later by lowering it; raise the other insn instead. One plain tied copy after a product (`asm("" : "=f"(x) : "0"(x));`) adds a dependent and raises the product by one, without code. Take tied copies off values whose order is already right, or they move too.
 - **To hold a load back until another value exists, give an empty asm the load's memory as a tied output and that value as an extra input** (r1723 actor_move_to_side_of_target, 5 words to MATCH): `asm("" : "=m"(t.x) : "0"(t.x), "f"(px));` before `tx = t.x;` keeps the load after `px` is computed. Use it only on the function's own locals; it emits nothing and leaves the value as it was. Several identity copies can share one asm (`"=f"(a), "=f"(b) : "0"(a), "1"(b)`), which places them differently from separate asms.
