@@ -11,18 +11,18 @@ replay-checked file that doesn't match): there is no "closer" here.
 
 ## Before you start
 
-- Working directory: **your own tree**, the path your task names (`/root/projects/rlh-decomp/build/trees/rNNN`). It
+- Working directory: **your own tree**, the path your task names (`/root/projects/rlh/rlh-decomp/build/trees/rNNN`). It
   is a whole checkout that only you work in, and every path on this page is inside it. Never change anything in
-  `/root/projects/rlh-decomp` itself. Environment for every command:
-  `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy`
+  `/root/projects/rlh/rlh-decomp` itself. Environment for every command:
+  `export RLH_DATA="/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/rlh/run_like_hell_bevy`
 - Read `AGENTS.md` (the rules); then **`research/matching-run/pass2/brief.md`**: its sections "Each function",
   "What earlier batches of this pass learned", "When a header is the problem" and the rules all apply to you, with
   the differences on this page (where they differ, this page wins). Then the "Compiler rules learned" in
   `research/matching-trial/README.md`.
 - Your batch: `python3 research/matching-run/gate.py batch rNNN` lists its functions as they are now; skip any it
   says already match. `research/replay-match/work.tsv` has the same rows.
-- **Earlier close attempts:** `ls build/nearstart2/NAME.c build/lead/*keep/NAME*` (in the main checkout's
-  `build/`, read-only for you), and `grep -n NAME research/replay-match/results/*.md` for the best files earlier
+- **Earlier close attempts:** `ls research/lead/nearstart2/NAME.c research/lead/keep/*keep/NAME*` (committed,
+  read-only for you), and `grep -n NAME research/replay-match/results/*.md` for the best files earlier
   batches named. Measure each with the free compare before you start and begin from the closest. Those files may
   predate a behaviour fix: the current `src/NAME.c` decides what the function does.
 - These files were written for the replays, not for matching: they are correct, but often written freely (other

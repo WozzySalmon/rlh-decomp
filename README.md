@@ -26,6 +26,7 @@ Where every function stands, in numbers: `research/status.md` (generated: `scrip
 | `include/` | The shared structures and globals; `AT(address)` gives a global the export leaves unnamed its address, `AT_ABS(address)` one the game reaches with its address built even from a matching file, and `OWN(address, declaration)` (in a src file) a global of the original's own file, gp-relative (`rlh.h`) |
 | `scripts/` | Build, checking and research scripts (below); their tests in `scripts/tests/` |
 | `research/` | The feasibility study's notes and logs (2026-11-05); the coverage map; the pilot (`pilot.md`) and its inputs for missed branches (`inputs/`); the helpers' run (`helpers.md`) |
+| `research/lead/` | The lead's notes (`later.txt`: the backlog), near-miss start files and helper scripts; in git because `build/` isn't (its `README.md`) |
 | `research/matching-trial/` | The matching trial (2026-11-08): byte-matching C for 20 functions the replays never reach (15 of 18 match, one except for assembler nops), the compiler rules learned, and a strict checker (`check.sh`, `mcmp.py`) |
 | `pilot/feasibility/` | The feasibility samples and the first two matched functions (`creature_reaction_update`, `collision_trace_ray_surface`) |
 | `pilot/match-checks/` | The reconstructions behind the port's `docs/research/match-checks.md` |

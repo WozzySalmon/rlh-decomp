@@ -6,8 +6,9 @@
 # HOST: think (root@100.109.200.52) or lap-boi (mrbigg@100.107.46.45). The other machine needs what
 # think got on 2026-11-16: wine32, binutils-mips-linux-gnu, python3-numpy, Pi, the disc's SLUS_200.37, the
 # port's scripts/, docs/ and local-reference/.
+# build/ is never sent: with --delete, a build/ missing here would delete HOST's (2026-12-23).
 set -e
-cd /root/projects/rlh-decomp
+cd /root/projects/rlh/rlh-decomp
 case "$2" in
     think)   R=root@100.109.200.52; H=/root ;;
     lap-boi) R=mrbigg@100.107.46.45; H=/home/mrbigg ;;
@@ -15,12 +16,11 @@ case "$2" in
 esac
 P=$H/projects/rlh-decomp
 N=$3
-export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy
+export RLH_DATA="/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/rlh/run_like_hell_bevy
 case "$1" in
 start)
     python3 research/matching-run/gate.py tree "$N" | tail -1
-    rsync -a --delete --exclude=/.git/worktrees --exclude=/build/trees --exclude=/build/pass2 --exclude=/build/permuter --exclude=/build/speed \
-        --exclude=/build/pads ./ "$R:$P/"
+    rsync -a --delete --exclude=/.git/worktrees --exclude=/build/ ./ "$R:$P/"
     ssh "$R" bash -s <<EOF2
 cd $P && git worktree prune
 export PATH=$H/.local/bin:\$PATH RLH_DATA="$H/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=$H/projects/run_like_hell_bevy

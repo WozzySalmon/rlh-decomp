@@ -6,10 +6,10 @@ result: any file that doesn't MATCH afterwards fails the gate.
 
 ## Before you start
 
-- Working directory: **your own tree**, the path your task names (`/root/projects/rlh-decomp/build/trees/cNNN`).
-  Every path on this page is inside it. Never change anything in `/root/projects/rlh-decomp` itself.
+- Working directory: **your own tree**, the path your task names (`/root/projects/rlh/rlh-decomp/build/trees/cNNN`).
+  Every path on this page is inside it. Never change anything in `/root/projects/rlh/rlh-decomp` itself.
 - Environment for every command:
-  `export RLH_DATA="/root/projects/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/run_like_hell_bevy`
+  `export RLH_DATA="/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)" RLH_PORT=/root/projects/rlh/run_like_hell_bevy`
 - Read `AGENTS.md` (the rules) and `.pi/APPEND_SYSTEM.md` (the standing rules: they hold here, with this page's
   differences).
 - Scratch files only in `build/pass2/cNNN/`. Save each file before you change it:
@@ -59,7 +59,7 @@ Your task names the job. The jobs:
   Fix comments that describe the old form. Results: one row a file `| function | +m/+r before | after | removed
   | rewritten | notes |`.
 - **fields** (2026-11-18): your task names one or more offsets batches. Their results, read only, are in the main
-  checkout: `/root/projects/rlh-decomp/build/pass2/oNNN/results.md`, the second table ("offsets left"). For each
+  checkout: `/root/projects/rlh/rlh-decomp/build/pass2/oNNN/results.md`, the second table ("offsets left"). For each
   row there, decide whether the pointer really points at a struct that a header already defines (check the
   struct's size and the offsets of its fields). If it does, and the header has an `unknown_*` filler or array
   covering that offset, give the word its own named field: split the filler around it so that **every other field

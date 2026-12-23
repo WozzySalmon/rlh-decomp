@@ -4,59 +4,59 @@ ammo_steer_to_target r487 best 18 (scheduling); boss58_fire r495 best 77
 r552 hud_lerp_colour reorder: hud_health_draw now matches (r593); still blocked by hud_boss_bar_draw (r592).
 - [matches now, 2026-11-22] spline_newton_crossing: r599 got to 52 of 156 words (the helper's best was not kept; float register order in three blocks). Worth a permuter run if a starting file can be rebuilt.
 - actor_send_message (r597, matched): its file hides include/actor.h's int declaration with #define/#undef and defines it void. Tidier: declare it void in actor.h, if no other file's code changes (creature_sight.c's callers ignore the result).
-- [matches now, 2026-11-22] vec2_rotate_toward: r585 got to 16 words; start file build/nearstart2/vec2_rotate_toward.c, for a permuter --from run.
-- tweaker_set_creature_stat: r641 got to 2 of 219 words (one load's place); start file build/nearstart2/tweaker_set_creature_stat.c.
-- [matches now, 2026-11-22] spline_halley_nearest: r630 got to 25 words; start file build/nearstart2/spline_halley_nearest.c.
+- [matches now, 2026-11-22] vec2_rotate_toward: r585 got to 16 words; start file research/lead/nearstart2/vec2_rotate_toward.c, for a permuter --from run.
+- tweaker_set_creature_stat: r641 got to 2 of 219 words (one load's place); start file research/lead/nearstart2/tweaker_set_creature_stat.c.
+- [matches now, 2026-11-22] spline_halley_nearest: r630 got to 25 words; start file research/lead/nearstart2/spline_halley_nearest.c.
 - particle_upload (r608): the original reads bits 32-33 of the 8-byte word at +0x50 (the low bits of prev_link?), not draw_bits at +0x54 as effect.h says. A header question for the owner or a later pass.
 - ring_fx_draw_quads (r637): needs four symbols for four vertices of one array; blocked by the one-name-per-address rule (an asm-alias like pad_word64 might do it).
 - swarm_attack/launch/return/orbit (r632): one shared cause (the turn block and the VU0 copy); one helper for all four.
 - the transposed-hand-frame inline block (r642): creature_attach_weapon, boss_bfg_attach_part, npc_hold_item, player_weapon_grip_fallback, three places in model_group_load. One shared cause (sched1 hoists the nine loads); one helper for all.
 - AnimState 8-aligned: DONE (ad854b5).
-- actor_aim_at_target: r645 got to 8 of 191 words (two scheduling picks); start file build/nearstart2/actor_aim_at_target.c.
-- swarm_orbit: r657 got to 21 words (epilogue restores' placement); start file build/nearstart2/swarm_orbit.c (not kept in src).
-- [matches now, 2026-11-22] actor_close_in_on_target: r679 got to 26 words (float register numbering in two blocks); start file build/nearstart2/actor_close_in_on_target.c. Also: r679 says the li.d/dli 'assembler difference' (results/02.md) is wrong here; formation_limit_speed and move_set_profile are worth re-checking.
-- [matches now, 2026-11-22] serialize_actor_base: r682 got to 10 words (row-copy float load/store order); start file build/nearstart2/serialize_actor_base.c.
-- npc_remote_input: r678 got to 36 words (two schedules and the weapon's register); start file build/nearstart2/npc_remote_input.c (not kept in src).
+- actor_aim_at_target: r645 got to 8 of 191 words (two scheduling picks); start file research/lead/nearstart2/actor_aim_at_target.c.
+- swarm_orbit: r657 got to 21 words (epilogue restores' placement); start file research/lead/nearstart2/swarm_orbit.c (not kept in src).
+- [matches now, 2026-11-22] actor_close_in_on_target: r679 got to 26 words (float register numbering in two blocks); start file research/lead/nearstart2/actor_close_in_on_target.c. Also: r679 says the li.d/dli 'assembler difference' (results/02.md) is wrong here; formation_limit_speed and move_set_profile are worth re-checking.
+- [matches now, 2026-11-22] serialize_actor_base: r682 got to 10 words (row-copy float load/store order); start file research/lead/nearstart2/serialize_actor_base.c.
+- npc_remote_input: r678 got to 36 words (two schedules and the weapon's register); start file research/lead/nearstart2/npc_remote_input.c (not kept in src).
 - pad_analog_mode (r689): camera_free_look reads it with lui+lw, so it wants AT_ABS(0x40f778) in camera_actor.h; check the other files that read it before changing. camera_free_look itself is still far off (block order).
-- [matches now, 2026-11-22] player_find_lock_target fifth float arg (r693, held in build/held/r693/proposal): the original passes the stat block's +0x20 in f12 at both calls. It changes player_message's code (not matching), so it waits for player_message. With it player_aim_input is 2 words off (one store's schedule).
+- [matches now, 2026-11-22] player_find_lock_target fifth float arg (r693, held in research/lead/held/r693/proposal): the original passes the stat block's +0x20 in f12 at both calls. It changes player_message's code (not matching), so it waits for player_message. With it player_aim_input is 2 words off (one store's schedule).
 - the node_instance family (fx_instance_setup, model_instance_setup, overlay_node_instance, fx_static_node_instance, fx_pipeline_node_instance): one shared body; r701's notes list the fixes found. One helper for the family.
 - [matches now, 2026-11-22] shadow_draw_blob BUG (r698, verified by me at 0x3f7060): the original loads "circle.bmp", ours "s_circle.bmp". A behaviour fix, but the gate wants a replay check for it (no replays in this run): asked the owner 2026-11-14.
-- shadow.h (r698, held in build/held/r698/proposal): shadow_draw_blob returns int (safe alone), and shadow_im2d_vertex_set takes RwRGBA colour; the second breaks shadow_im2d_vertex_set (not matching). With both, shadow_draw_blob matches.
-- actor_init: 22 words off (r709), instruction order only at +0x1f4 and +0x318; start file build/nearstart2/actor_init.c. Helper used 1 run of 40; worth a second go.
+- shadow.h (r698, held in research/lead/held/r698/proposal): shadow_draw_blob returns int (safe alone), and shadow_im2d_vertex_set takes RwRGBA colour; the second breaks shadow_im2d_vertex_set (not matching). With both, shadow_draw_blob matches.
+- actor_init: 22 words off (r709), instruction order only at +0x1f4 and +0x318; start file research/lead/nearstart2/actor_init.c. Helper used 1 run of 40; worth a second go.
 - ingame_menu_text_init: 255 off (r724), 146 constant stores in one block; order is a scramble, and cc1 reuses earlier stored constants via loads. Needs a different idea (maybe the original fills it in a loop or from a struct copy).
-- iris_door_contact: 98 off (r718), register choice; start file build/nearstart2/iris_door_contact.c (pins toucher to $19).
-- explosion_puff_cloud_start: 100 off (r721), float register order in the colour block; start build/nearstart2/explosion_puff_cloud_start.c. Colour-read trick (word read, (float)(int)((w&0xff0000)>>16)) shared with explosion_debris_particles: pair them.
-- actor_body_shape: 117 off (r710), first 108 words equal; arm order (0.375 arm first, 0.5 block out of line); start build/nearstart2/actor_body_shape.c.
-- [matches now, 2026-11-22] automap_persist_save: 8 off (r708), only the stack slot of 'body' (48 vs 60(sp)); start build/nearstart2/automap_persist_save.c. Good permuter target.
-- [matches now, 2026-11-22] creature_choose_attack: 86 off (r722); start build/nearstart2/creature_choose_attack.c. Needs creature.h 'void creature_choose_attack' (helper checked both callers compile the same; trial header build/pass2/r722/inc/creature.h). Apply together with a match.
-- player_choose_idle_clip: 38 off (r716), third loop's preheader init order (n/changed/e) sets $20/$21; start build/nearstart2/player_choose_idle_clip.c. Permuter target.
+- iris_door_contact: 98 off (r718), register choice; start file research/lead/nearstart2/iris_door_contact.c (pins toucher to $19).
+- explosion_puff_cloud_start: 100 off (r721), float register order in the colour block; start research/lead/nearstart2/explosion_puff_cloud_start.c. Colour-read trick (word read, (float)(int)((w&0xff0000)>>16)) shared with explosion_debris_particles: pair them.
+- actor_body_shape: 117 off (r710), first 108 words equal; arm order (0.375 arm first, 0.5 block out of line); start research/lead/nearstart2/actor_body_shape.c.
+- [matches now, 2026-11-22] automap_persist_save: 8 off (r708), only the stack slot of 'body' (48 vs 60(sp)); start research/lead/nearstart2/automap_persist_save.c. Good permuter target.
+- [matches now, 2026-11-22] creature_choose_attack: 86 off (r722); start research/lead/nearstart2/creature_choose_attack.c. Needs creature.h 'void creature_choose_attack' (helper checked both callers compile the same; trial header build/pass2/r722/inc/creature.h). Apply together with a match.
+- player_choose_idle_clip: 38 off (r716), third loop's preheader init order (n/changed/e) sets $20/$21; start research/lead/nearstart2/player_choose_idle_clip.c. Permuter target.
 - VU0 distance group: npc_engage_armed (r719) has two distance sites with different stack shapes; one inline can't give both, two inlines grow the frame. Look at the other VU0-distance files together.
 - Hand-frame inline group: add scout_pod_create (r736, 244 off; build/pass2/r736/v7.c, layout-exact t1.c). npc_hold_item's 84-word block is the smallest specimen: start the group there.
-- path_nearest_of: 142 off (r732); start build/nearstart2/path_nearest_of.c. path_nearest_start_distance (0x4105a8) is path_distance_far[1]: make the array [2] in path.h when it matches.
-- [matches now, 2026-11-22] inv_combine_input: 2 off (r744): the Square block's lhu item_index / lw kind are swapped (+0x424/+0x42c). Start build/nearstart2/inv_combine_input.c. Lead tried 8 quick variants (pin order, volatile reads, local base): all 2 or worse. Top permuter target.
-- npc_state_shoot: near (r742, 288/288 words, ~24 diff lines): original stores t[0] twice in the VU0 normalize block. Start build/nearstart2/npc_state_shoot.c; needs void npc_state_shoot (header copy npc_state_shoot.npc.h).
-- vermin_state_orbit: 27 off (r745), only the final matrix copy (z loads hoisted one step early). Start build/nearstart2/vermin_state_orbit.c. Permuter target.
+- path_nearest_of: 142 off (r732); start research/lead/nearstart2/path_nearest_of.c. path_nearest_start_distance (0x4105a8) is path_distance_far[1]: make the array [2] in path.h when it matches.
+- [matches now, 2026-11-22] inv_combine_input: 2 off (r744): the Square block's lhu item_index / lw kind are swapped (+0x424/+0x42c). Start research/lead/nearstart2/inv_combine_input.c. Lead tried 8 quick variants (pin order, volatile reads, local base): all 2 or worse. Top permuter target.
+- npc_state_shoot: near (r742, 288/288 words, ~24 diff lines): original stores t[0] twice in the VU0 normalize block. Start research/lead/nearstart2/npc_state_shoot.c; needs void npc_state_shoot (header copy npc_state_shoot.npc.h).
+- vermin_state_orbit: 27 off (r745), only the final matrix copy (z loads hoisted one step early). Start research/lead/nearstart2/vermin_state_orbit.c. Permuter target.
 - creature_self_destruct (r748, 101 off; build/pass2/r748/creature_self_destruct.best.c) and creature_death_blast: the original's 'addiu v0,zero,-1; dsrl32 v0,v0,0; and' zero-extend of explosion_spawn's colour must be a 64-bit value or mask written in the source (a header type change does not give it). Pair the two.
-- explosion_debris_particles: 117 off (r759); start build/nearstart2/explosion_debris_particles.c. Colour block float registers still the shared blocker with explosion_puff_cloud_start.
+- explosion_debris_particles: 117 off (r759); start research/lead/nearstart2/explosion_debris_particles.c. Colour block float registers still the shared blocker with explosion_puff_cloud_start.
 - [matches now, 2026-11-22] water_add_ripple: 265 off (r763; build/pass2/r763/best265.c). It is void in the original (no v0 write on any path); water.h change in build/pass2/r763/proposal; callers unchanged. Apply with a match.
-- [matches now, 2026-11-22] prop_update: 43 off (r755), only the two matrix-row copy blocks' schedule (pre-RA scheduler hoists three loads). Start build/nearstart2/prop_update.c. Permuter target.
+- [matches now, 2026-11-22] prop_update: 43 off (r755), only the two matrix-row copy blocks' schedule (pre-RA scheduler hoists three loads). Start research/lead/nearstart2/prop_update.c. Permuter target.
 - joint_compose group: bfg_glow (r773), actor_joint_world_matrix (r735), actor_joint_world_position: the original's inline stages 16-byte vector temps per row. r773's 'behaviour difference' (effect matrix) checked by the lead: not real, only a different stack slot (frame_set_matrix(src, dst) fills all 64 bytes).
-- model_create_mesh_clump: 236 off (r772; build/nearstart2/model_create_mesh_clump.c, which also has the materials[0] fix). model.h:51 colour is a 4-byte struct passed by value in the original (see results r772).
-- [matches now, 2026-11-22] screen02_input: 8 off (r756): switch dispatch registers (row in a0, test in v1) and two fade calls' mov.s order. Start build/nearstart2/screen02_input.c. Lead tried 5 row forms: no change. Top permuter target.
-- [matches now, 2026-11-22] ammo_defaults (r779, HELD in build/held/r779/proposal; r1058 reconfirmed it matches, 2026-11-16; give r1129 weapon_message this whole job): a 14-word switch of tail calls to 19 unnamed routines at 0x149ec0..0x14a388 (inside weapon_message's export range). Don't merge the AT-call version (it takes the 20 bodies out of src). Do it as one job: write the 19 routines as named C functions after weapon_message (matching), then ammo_defaults calls them; together with weapon_message (r869).
+- model_create_mesh_clump: 236 off (r772; research/lead/nearstart2/model_create_mesh_clump.c, which also has the materials[0] fix). model.h:51 colour is a 4-byte struct passed by value in the original (see results r772).
+- [matches now, 2026-11-22] screen02_input: 8 off (r756): switch dispatch registers (row in a0, test in v1) and two fade calls' mov.s order. Start research/lead/nearstart2/screen02_input.c. Lead tried 5 row forms: no change. Top permuter target.
+- [matches now, 2026-11-22] ammo_defaults (r779, HELD in research/lead/held/r779/proposal; r1058 reconfirmed it matches, 2026-11-16; give r1129 weapon_message this whole job): a 14-word switch of tail calls to 19 unnamed routines at 0x149ec0..0x14a388 (inside weapon_message's export range). Don't merge the AT-call version (it takes the 20 bodies out of src). Do it as one job: write the 19 routines as named C functions after weapon_message (matching), then ammo_defaults calls them; together with weapon_message (r869).
 - REPLAY-CHECKED BEHAVIOUR FIX waiting on owner (with shadow_draw_blob circle.bmp): sound_track_frame (r780) keeps descriptor flags with mask 0xFFFF67FF; the original keeps 0x27FF (64-bit masks 0x27FFFFFFFFFF / 0x17FFFFFFFFFFF at 0x191778-0x1917d4 and 0x191984-0x1919c8). Needs a gate.py swap to commit.
-- ammo_move_ballistic: 18 off (r764), five load/arith swap pairs + NORMALISE's S[5] base (0(s3) vs 80(sp)). Start build/nearstart2/ammo_move_ballistic.c. Permuter target.
+- ammo_move_ballistic: 18 off (r764), five load/arith swap pairs + NORMALISE's S[5] base (0(s3) vs 80(sp)). Start research/lead/nearstart2/ammo_move_ballistic.c. Permuter target.
 - EXPLOSION COLOUR GROUP (cast VERIFIED r803, now in the brief) (vermin_explode r785, creature_self_destruct r748, creature_death_blast, ammo_detonate, egg_sack_burst, weapon_shot_trail): callers pass explosion_spawn's colours as a 4-byte struct (64-bit 0xffffffff mask), but explosion_spawn's own code takes a word. Idea: keep the header, and at each call site call through a cast to a function type with a 4-byte struct colour (as r739 did for inv_quick_slots_active). Try it on one, then the rest.
 - pad_update_ports (r784; build/pass2/r784/pu_best.c): the original calls rumble_small_pulse(port, <unread int>, seconds); input.h prototype could take an unused int 2nd param (as player_fire_button_state got). Check the other callers and rumble_small_pulse itself before changing.
-- [matches now, 2026-11-22] creature_reaction_update: 7 off (r783), the 9-word pos-store/ACTOR_MOVED window at +0x27c..+0x2ac (original loads start.x then start.y). Start build/nearstart2/creature_reaction_update.c. Lead tried 11 store orders/locals: 7 at best. Top permuter target.
+- [matches now, 2026-11-22] creature_reaction_update: 7 off (r783), the 9-word pos-store/ACTOR_MOVED window at +0x27c..+0x2ac (original loads start.x then start.y). Start research/lead/nearstart2/creature_reaction_update.c. Lead tried 11 store orders/locals: 7 at best. Top permuter target.
 - Turn-matrix block group: screen22_draw (r795), automap_locks_draw (r565), automap_label_draw (r672) hold the same turn-matrix block; study once.
 - NODE_INSTANCE FAMILY (r794): fx_static_node_instance's body IS model_instance_setup's word for word (205 words; only saved-register names shift). Solve model_instance_setup first, then copy its C into the family. Levers: pin matrix_out to $20; compute &atomic->instance_flags twice.
-- actor_find_target: 92 off (r790; 34 real words, sched2/allocator). Start build/nearstart2/actor_find_target.c.
+- actor_find_target: 92 off (r790; 34 real words, sched2/allocator). Start research/lead/nearstart2/actor_find_target.c.
 - static_node_instance (0x183618, 27 words inside static_bridge's export range): declared void(void) in overlay.h, but the original takes a0 (record), a1 (array) and returns 1; NO file defines it (a function without C?). Check the writing-run list; write it and fix the prototype. static_bridge best 220 (r797, build/pass2/r797/best220.c).
 - GENERAL (lead, after the matching): scan for functions hidden inside another function's export range with no C (seen: ammo_defaults' 19 routines in weapon_message's range, static_node_instance in static_bridge's). match_check's 'the export's range runs N words further' lines list the candidates.
 - sound_update (r781, 264 off): loop.c hoists a merged -1 into a saved register (as inv_items_draw). Also the original's pitch conversion is cvt.w.s where our (int)f gives trunc.w.s (same result on the EE, which always truncates; source form unknown: no src file produces cvt.w.s yet). spu_voice_alloc may take an unread int (the original passes -1 in a0).
 - FLOAT-QUAD PACK GROUP (r801): fx_mat_bridge, bolt_node_render, static_bridge, world_material_bridge, overlay_node_render, fx_static_node_render, fx_pipeline_node_render share one pack block. Blocker: mul.s result tied to its dying input. Try r770's lever (anim_compressed_key_add): an empty asm volatile("" : : "f"(input)) after the mul keeps the input live so the product gets a fresh register. Also: a zero quad is 'u128 zero = 0;' (por), not PUSH_PAIR(0,0).
-- beam_create colour as RwRGBA (r800, HELD build/held/r800/proposal): changes beam_create, prop_beam_update, weapon_shot_trail's code. r803's call-site cast does the callers without it; decide after beam_create's own match status is checked.
+- beam_create colour as RwRGBA (r800, HELD research/lead/held/r800/proposal): changes beam_create, prop_beam_update, weapon_shot_trail's code. r803's call-site cast does the callers without it; decide after beam_create's own match status is checked.
 
 BEHAVIOUR FIX WAITING ON THE OWNER (replays-part, needs one gate.py swap): body_collide_walls (src line 55):
   the attach arm reads path_point_position(attach)->pos (+0x30); the original reads +0x10 (the up row):
@@ -85,7 +85,7 @@ FLOAT-QUAD PACK GROUP, 2026-11-15 (rpack1): both quads word for word with r815's
   colour quad's four lbu/mtc1/cvt.s.w groups come out 0x45,0x47,0x44,0x46 (the original 0x44,0x46,0x45,0x47);
   only the four mul.s inside the pack's asm block gives that order (build/pass2/rpack1/boltdiag2.c, diagnostic).
   ASKED THE OWNER whether mul.s may go into the pack's asm block (the game's own source looks like one asm macro).
-  Starts: build/nearstart2/bolt_node_render.c (85; its flags must be unsigned int), fx_mat_bridge.c (330).
+  Starts: research/lead/nearstart2/bolt_node_render.c (85; its flags must be unsigned int), fx_mat_bridge.c (330).
 r840 (world_material_bridge) skipped 2026-11-15: waits on the pack asm answer
 r843 (overlay_node_render) skipped 2026-11-15: waits on the pack asm answer
 
@@ -93,27 +93,27 @@ BEHAVIOUR FIXES WAITING ON THE OWNER (replays-part, one gate.py swap): ammo_move
   line 98 `flags & 0x10000` should be 0x100000 (lui v0,0x10 at 0x14d21c, and at 0x14d220): a different flag bit;
   line 155 0.866025388240814f should be 0.866f (0x3f5db22d at 0x14d4f8).
 
-NODE_INSTANCE FAMILY, 2026-11-15 (rfam1): model_instance_setup 234 -> 172 (build/nearstart2/model_instance_setup.c,
+NODE_INSTANCE FAMILY, 2026-11-15 (rfam1): model_instance_setup 234 -> 172 (research/lead/nearstart2/model_instance_setup.c,
   from rfam1's q_c1.c) and the right lookup shape at 203 (model_instance_setup.shape.c, q_e1.c). Five batches have
   stopped at the same register allocation: give it to the permuter from 172 (permute.py run model_instance_setup
-  --from build/nearstart2/model_instance_setup.c) when nearperm2 ends; then carry it to the other four.
+  --from research/lead/nearstart2/model_instance_setup.c) when nearperm2 ends; then carry it to the other four.
 
 PERMUTER, 2026-11-15: nearperm2 done (75 functions: 10 WORDS MATCH, 55 closer; tries committed d6f77d97).
   Applying: rperm1 (creature_pick_idle_fidget, curve_scalar, curve_range, matrix_rotation_y,
   creature_follow_path_target, curve_vector, stick_axis_value), rperm2 (ingame_menu_journal_tab_draw, sparks_draw,
   inv_info_draw, shield_effect_attach, script_effects_statics_init, inventory_weapon_by_order, sound_occlusion_update),
-  rperm3 (the 2-word ones). nearperm3 FAILED (setup cleared the output-* starts; only model_instance_setup ran: 172 -> 151). nearperm4 (service, build/bg/nearperm4.log, build/lead/nearperm4.py): the 39 others within 10 words, each from its
-  best try, plus model_instance_setup from build/nearstart2; ~10 h. Then `permute.py keep` and apply.
+  rperm3 (the 2-word ones). nearperm3 FAILED (setup cleared the output-* starts; only model_instance_setup ran: 172 -> 151). nearperm4 (service, build/bg/nearperm4.log, research/lead/nearperm4.py): the 39 others within 10 words, each from its
+  best try, plus model_instance_setup from research/lead/nearstart2; ~10 h. Then `permute.py keep` and apply.
 
 BEHAVIOUR FIX WAITING ON THE OWNER (replays-part, one gate.py swap): egg_sack_burst line 40: explosion_spawn's
   second float 0.33333334f (0x3eaaaaab) should be 0.333f (0x3eaa7efa at 0x12e98c; verified by the lead; r838).
-boss_bfg_phase3: 21 words, start build/nearstart2/boss_bfg_phase3.c (r841; left only inside state 33): permuter or a near-miss helper
+boss_bfg_phase3: 21 words, start research/lead/nearstart2/boss_bfg_phase3.c (r841; left only inside state 33): permuter or a near-miss helper
 
 BEHAVIOUR FIX WAITING ON THE OWNER (replays-part, one gate.py swap): water_contact line 86 (the cylinder push):
   the original calls actor_move_body(other, last) with last = other+0xe0 (daddu a1,s6,zero at 0x1e6308, s6 =
   s1+224 at 0x1e6048; jal 0x1941e0 at 0x1e6334); the `to` it builds at 64..72(sp) is never read (the game's own
   slip). Ours passes &to. Verified by the lead, 2026-11-15 (r842 found it). The second push (line 165) not checked.
-fire_update: 521 -> 259 (r835), same 525 words and frame, only scheduling/registers left: start build/nearstart2/fire_update.c
+fire_update: 521 -> 259 (r835), same 525 words and frame, only scheduling/registers left: start research/lead/nearstart2/fire_update.c
 
 lightning_update (r848, replays-part): `int reply = 0;` (line 15) stores a zero the original never writes; the
   original reads the slot after message 0x71 (0x1d3f84), so an unanswered message reads old stack: a garbage read
@@ -129,9 +129,9 @@ r863 (fx_static_node_render) skipped: in rpack2
 r851 emitter_spawn: no behaviour difference (lead's correction in results)
 SHARED CAUSE? sound_positional_falloff (r849): the original's vectors are 8-aligned 16-byte {x,y,z,w} blocks (ld/sd copies; 12-byte row copies as 8+4 = memcpy(...,12)); the 4-aligned RwV3d can't give it. Look for other functions with ld/sd vector copies: a shared local type (e.g. a .c-local aligned vec4) may fix a family.
 
-HELD (rperm3): player.h player_start_clip_unless_playing -> void (build/held/rperm3/proposal) matches it but moves one
+HELD (rperm3): player.h player_start_clip_unless_playing -> void (research/lead/held/rperm3/proposal) matches it but moves one
   word in player_start_weapon_draw_or_stow (38 off either way): retry when that one matches.
-2-WORD NEAR MISSES (rperm3, starts in build/nearstart2/): message_box_set, muzzle_light_template (0 with
+2-WORD NEAR MISSES (rperm3, starts in research/lead/nearstart2/): message_box_set, muzzle_light_template (0 with
   -fno-schedule-insns2), npc_take_item, camera_light_setup (3): all one store a slot off, sched2's order.
 r837 ammo_message: no behaviour difference in HEAD (correction in results)
 npc_update: match_check.py now compares its whole 874-word routine (its 5 jump-table case 'functions' from status-notes.tsv; r861 found the 91-word cap): 845 off, ours 887. Uncommitted until the fixswap commit.
@@ -139,12 +139,12 @@ npc_update: match_check.py now compares its whole 874-word routine (its 5 jump-t
 SWAP RUNNING (fixswap2, 2026-11-15): boss57_melee_phase line 182 `0.7071f` should be `0.707f` (0x3f34fdf4 at
   0x108b28, verified by the lead; r850). After fixswap's commit: fix, gate.py swap, check --commit --behaviour-fix.
 boss57_melee_phase: 657 -> 35 (r850), same length and instruction set, only registers/scheduling left:
-  build/nearstart2/boss57_melee_phase.c; permuter candidate.
+  research/lead/nearstart2/boss57_melee_phase.c; permuter candidate.
 EXPLOSION ARMS: ammo_detonate (r854) and creature_death_blast (r806) both stop on the explosion arms' long straight-line store order: one group study.
 
 weapon_message (r869): its range holds 19 per-type routines (+0xbe0..+0x1278, 422 words: ammo_defaults' store
   sets) after the 760-word body; they must be 19 static functions after weapon_message, in address order. Draft:
-  build/held/r869-routines.c (210 words off). Ties in with the held ammo_defaults proposal (build/held/r779).
+  research/lead/held/r869-routines.c (210 words off). Ties in with the held ammo_defaults proposal (research/lead/held/r779).
   Body levers: case order by layout, member-wise copies, data base at w+0x168 (to 50.7%).
 SWAP RUNNING (fixswap2): collision_segment_box_entry line 140 best = 1000000.0f should be 999999.0f (0x497423f0 at 0x1a92d8, verified by the lead; r868).
 rpack2 (2026-11-15): PACK_QUAD (one asm block with the four mul.s) gives the 13 pack words at bolt/fx_mat/fxp/static_bridge.
@@ -171,7 +171,7 @@ OWNER 2026-11-15: "and after that clean up everything": after the matching run, 
 
 NOTE 2026-11-16: text_draw_run MATCHES with text_align_width's literal-address clip reads (same CLEANUP item: now 2 files). text_draw_aligned with them: 59 -> 47 (register choice left), not kept.
 
-CLEANUP RUN 2026-11-16: goto batches c002-c021 running (DeepSeek, brief build/lead/cleanup_brief.md, batches in build/lead/goto_batches.txt: line N = batch c(N+1)); c022-c029 not started yet. Collect each: review the tree's diff, gate.py collect cNNN, gate.py check --commit --lead MSG, push. Commit 0eecc077's message overstates: the diff removed 79 pins and 7 empty asm, not 95 and 10.
+CLEANUP RUN 2026-11-16: goto batches c002-c021 running (DeepSeek, brief research/lead/cleanup_brief.md, batches in research/lead/goto_batches.txt: line N = batch c(N+1)); c022-c029 not started yet. Collect each: review the tree's diff, gate.py collect cNNN, gate.py check --commit --lead MSG, push. Commit 0eecc077's message overstates: the diff removed 79 pins and 7 empty asm, not 95 and 10.
 
 CLEANUP 2026-11-16: goto round DONE (c001-c029 all committed): 343 gotos in matching files -> 110 left in 35 files, each measured and explained in its comment. unknown_* rounds running u001-u020 (one header or a few per batch); the headers below 8 fields (movie.h ... actor_update.h, about 75 headers) not batched yet. renderware.h (39) left out on purpose: RenderWare's own structs.
 LATER (rename round 2): AutomapGeometry +0x14 (16-bit vertex count, raw cast) and +0x24 (int material count) can be named by splitting their fillers (u016 left them).
@@ -190,7 +190,7 @@ CLEANUP 2026-11-16: unknown_* round DONE (u001-u029; u010 and u013 found nothing
 - path.h region_contains_point's parameters are in the reverse of the order its callers pass them (r942: effect_zone_test, sound_actor_active, trigger_test); swapping changes sound_actor_active (replay-checked, no match): held; effect_zone_test uses a call-site cast (2026-11-16)
 - r944: flash_quad_draw's matrix is its last parameter (the original's argument-move order). The header change takes
   [matches now, 2026-11-22] flashes_draw 6 -> 2 words; flash_quad_draw.c reordered is byte-identical. Not applied alone: it moves flashes_draw
-  (replay-checked, no match). Retry batch r1136 starts from it; scratch kept in build/lead/r944keep/ (2026-11-16)
+  (replay-checked, no match). Retry batch r1136 starts from it; scratch kept in research/lead/keep/r944keep/ (2026-11-16)
 - r948 player_weapon_grip_fallback: with -fno-schedule-insns our shape gives the original's block order word for word
   (registers aside). Either the source has a form that stops the first scheduling pass from moving the loads, or that
   file was built with other flags. Worth one look at other far-off float-matrix functions for the same sign (2026-11-16)
@@ -198,14 +198,14 @@ CLEANUP 2026-11-16: unknown_* round DONE (u001-u029; u010 and u013 found nothing
 - r955 spawn_copy: 2 words (the list head's address base: v1 for v0), with a pin on node, a volatile store and a +m asm; cause found in cc1's block_alloc window. Scratch in build/pass2/r955/ (the files there are fragments: rebuild one from the results' description). Permuter from it is a later try (2026-11-16)
 - r962 door_update (95): the shared tail's three entries may be cross-jumping too; retry with r1137's empty-asm lesson (2026-11-16)
 - r959 container_take: 2 words, one scheduler priority tie (an output dependence between two count stores); r578's best2 in its scratch. Later try (2026-11-16)
-- r969 save_card_name: 3 words (the loop end pointer's two-step build vs cse's refold); best in build/lead/r969keep/ (2026-11-16)
+- r969 save_card_name: 3 words (the loop end pointer's two-step build vs cse's refold); best in research/lead/keep/r969keep/ (2026-11-16)
 - r968/r978: spline_newton_crossing (35) and spline_halley_nearest (24) are stuck on one shared two-point blend block (the scheduler hoists all six point loads; the original defers two). One study for both (2026-11-16)
 - r977 text_layout_lines: 41 words when 0x410400 is one 8-byte TextClipState record (text.h names it text_clip_saved_top, an int). A text.h change with every user re-spelled; check linkhash (2026-11-16)
 - r912 shadow.h: the int return of shadow_draw_blob is in (r1006, 170a693a); the RwRGBA parameter of shadow_im2d_vertex_set is still held (shadow_draw_blob uses a function-pointer cast) (2026-11-16)
-- r976 screen33_input: 36 words, all from one delay slot in the Up test; best in build/lead/r976keep/ (2026-11-16)
-- r980 bolt_node_render: 18 words (scheduler and registers; the packet-open 2 words are shared by every rwsky_dma_open_packet render file); best in build/lead/r980keep/ (2026-11-16)
-- r1003 player_aim_input: 2 words (the order of addiu v0,1, the speed store and the state store at +0x248), the original's length with a call-site cast; scratch in build/lead/r1003keep/ (2026-11-16)
-- r975 ambience_message: 3 words (two guard branches: bc1f vs the original's bc1fl, a likely-branch the delay-slot filler won't make while $2 is dead); best in build/lead/r975keep/ (2026-11-16)
+- r976 screen33_input: 36 words, all from one delay slot in the Up test; best in research/lead/keep/r976keep/ (2026-11-16)
+- r980 bolt_node_render: 18 words (scheduler and registers; the packet-open 2 words are shared by every rwsky_dma_open_packet render file); best in research/lead/keep/r980keep/ (2026-11-16)
+- r1003 player_aim_input: 2 words (the order of addiu v0,1, the speed store and the state store at +0x248), the original's length with a call-site cast; scratch in research/lead/keep/r1003keep/ (2026-11-16)
+- r975 ambience_message: 3 words (two guard branches: bc1f vs the original's bc1fl, a likely-branch the delay-slot filler won't make while $2 is dead); best in research/lead/keep/r975keep/ (2026-11-16)
 - r1000: pad_analog_mode wants AT_ABS(0x40f778) (camera_free_look; three other unmatched files use it: held) (2026-11-16)
 - r983 automap_room_at_player: 70 at best with plain C; a banned asm("" : "+r"(a), "+r"(b)) copy nudge reaches 20 (build/pass2/r983 is collected). Ask the owner if "+r" register nudges could be allowed for cases like this.
 - r1013 actor_init: 20 words at best (build/pass2/r1013/best.c): kind/hooks order at +0x1f4 (13), flags/model order at +0x318 (7). Retry (2026-11-16)
@@ -226,7 +226,7 @@ CLEANUP 2026-11-16: unknown_* round DONE (u001-u029; u010 and u013 found nothing
 - r1099 fire_update 169 at best (build/pass2/r1099/fire_update.best169.c) (2026-11-17)
 - r1181 path_first_link 1 word at best (build/pass2/r1181/h_assign.c): beq where the original has beql; the delay-slot store must come from the branch target thread. Lead try (2026-11-17)
 - r1140 vermin_state_orbit 3 at best (build/pass2/r1140/n10.c): sched2 anti-dependency locks store z after the up row's x load. Try the pointer-type store (r1148) on that z store (2026-11-17)
-- r1140 follow-up (lead): build/lead/r1140keep/vermin_state_orbit.2words.c, 2 words: volatile stores for right.z and the up row's x load fix the up.x order; now the right.z load sits above the right.y store. Memory barriers cost 9 (2026-11-17)
+- r1140 follow-up (lead): research/lead/keep/r1140keep/vermin_state_orbit.2words.c, 2 words: volatile stores for right.z and the up row's x load fix the up.x order; now the right.z load sits above the right.y store. Memory barriers cost 9 (2026-11-17)
 - r1157 emitter_run_init 2 at best (build/pass2/r1157/best_2words.c) and r1149 effect_instance_alloc 2: same TImode zero-loop wall (quad zero in a3, original v0; v0 and v1 can't both be had). Possible fix: the zero as an MMI 'por' in asm (the MMI-pack exception) - check with the owner's rule first (2026-11-17)
 - r1113 boss57_melee_phase 3 at best (build/pass2/r1113/boss57_melee_phase.c.best.c). Header proposals (build/pass2/r1113/proposal/): actor.h:282 actor_send_message int->void (182/204 callers same .text, 22 far-off files change -> HELD, needs swap checks); actor.h:218 swap the last two args (reach float after int mode), callers same .text. Clean-up job (2026-11-17)
 - r1185 actor_query_init: the original's filter clears are a hidden sibling routine at 0x196f40 (inside the export range), now a static function in src/actor_query_init.c. List it with the other hidden functions in the clean-up (2026-11-17)
@@ -395,12 +395,12 @@ fx_pipeline_node_instance: comment lines 10-32 run to 116-117 chars (r1701)
 - DONE c035 (2026-11-18, d4e40f88): npc_hold_item and anim_tick were already clean; fire_update, creature_self_destruct,
   [matches now, 2026-11-22] paths_load done; screen02_input's LerpColourFn cast stays (the direct call is 8 words off). Unset-pin search: only
   bolt_node_render's `b` ($2, reads the texture index computed just above; `b = code` costs 18 words): owner to decide.
-CLEANUP RUN 2026-11-18 (owner: "ok well do the clean up then"; big functions left to the owner's big model): pins round finished at p030. New jobs added to cleanup_brief.md: ties (the "+m"/"+r" asm operands: t001 = 11 matching files, t002 = 22 replay-checked files, linkhash same) and fields (the offsets-left tables of o001-o005 turned into header fields: f001 = o001+o002, f002 = o003, f003 = o004+o005). All five on pi, Hy4 free (both DeepSeek accounts out until ~11-22). Collect each with build/lead/collect_clean.sh NAME "MSG" "Hy4 flash Free". Lead items next: raw address casts (frame_draw_world, text_draw_run, text_align_width), path_nearest_start_distance double name, the CLEAN-UP lines above, HANDOFF.md (still dated 2026-11-08).
+CLEANUP RUN 2026-11-18 (owner: "ok well do the clean up then"; big functions left to the owner's big model): pins round finished at p030. New jobs added to cleanup_brief.md: ties (the "+m"/"+r" asm operands: t001 = 11 matching files, t002 = 22 replay-checked files, linkhash same) and fields (the offsets-left tables of o001-o005 turned into header fields: f001 = o001+o002, f002 = o003, f003 = o004+o005). All five on pi, Hy4 free (both DeepSeek accounts out until ~11-22). Collect each with research/lead/collect_clean.sh NAME "MSG" "Hy4 flash Free". Lead items next: raw address casts (frame_draw_world, text_draw_run, text_align_width), path_nearest_start_distance double name, the CLEAN-UP lines above, HANDOFF.md (still dated 2026-11-08).
 - 2026-11-18 t001 collected (24065960). Its message says "four name element 0": it is three (curve_range, effect_create, effect_update); collision_player_probe had no +m, only a comment. Lesson for t002 and later: GCC 2.9 refuses a tied whole array ("inconsistent operand constraints"); "=m"(*(SceQword *)x) : "0"(*(SceQword *)x) (sce_dma_pack.h) ties the 16-byte quad and matched in 7 of 10; fall back to x[0] only where the quad view changes the code.
 - 2026-11-18: ties done for 32 of 33 files (t001 24065960, t002 4d149bd3, lead 281358d6). One form everywhere: "=m"(*(Vec4f *)x) : "0"(*(Vec4f *)x), Vec4f in maths.h (moved from burst.h). It matched in all ten matching files, where SceQword (TImode) failed in three and changed 14 of 17 replay-checked files. Left: water_contact's +m (every tied form changed its code); model_group_load's "+r" is only comment text. f002 collected (50083f46).
 - 2026-11-18 fields round done: f002 50083f46, f001 d0692a6f, f003 98693598 (its message says fifteen files; it is fourteen src files and six headers). LESSON: f001/f002/f003 named the same words differently (ModelInstance +0x04/+0x2c, Camera +0x20..28, AttackRecord +0x14); the lead kept one name each (shared_record, mesh_record, reset_word_20.., kind). Next time give each header to one helper only. gate.py collect merges against the tree's start, so a tree moved onto a newer HEAD gets NOT TAKEN files: copy them from build/gate/collect/NAME/ and run check --commit --lead.
 - f003 left: overlay_node_instance's '(int)&((MeshInstanceData *)0)->packed - 24' and model_group_free's '*(int *)record->unknown_58' were reverted by the lead (read worse than the raw offset).
-- OWNER QUESTION 2026-11-18 (held in build/held/lead4/): text_draw_run and text_align_width match when they read the clip edges through a new 'extern TextClipState text_clip AT(0x4103f8)' record (a second name over text_clip_top..right, the same pattern as the existing text_clip_saved), instead of literal-address macros. names_check refuses the new two-name address. Ask: is a record name over the same bytes OK (like text_clip_saved and automap_floor_table), or do literal addresses stay?
+- OWNER QUESTION 2026-11-18 (held in research/lead/held/lead4/): text_draw_run and text_align_width match when they read the clip edges through a new 'extern TextClipState text_clip AT(0x4103f8)' record (a second name over text_clip_top..right, the same pattern as the existing text_clip_saved), instead of literal-address macros. names_check refuses the new two-name address. Ask: is a record name over the same bytes OK (like text_clip_saved and automap_floor_table), or do literal addresses stay?
 - 2026-11-18 OWNER: no merging of variables pinned to one register (78 files). Checked instead: the 11 non-matching ones (ammo_detonate, ammo_homing_move, boss5a_update, debug_draw_cylinder, fx_mat_bridge, fx_pipeline_node_render, model_group_load, pad_handle_state_change, player_scope_camera, special_fx_update, vermin_explode): in every one, each variable on a shared register is last used before the next one is set (separate blocks, no loop joining them; pad_handle_state_change's id is dead before errors). No clobber. The 67 matching ones are the original's code word for word.
 
 2026-11-18 hidden functions, gate lessons:
@@ -476,9 +476,9 @@ CLEANUP RUN 2026-11-18 (owner: "ok well do the clean up then"; big functions lef
 - MAX(MIN(f,1),0) written out: the jump to the second MIN's test (not its result) needs the second MIN's
   arms swapped: !(1 < f) ? f : 1.
 2026-11-19 held (gate rule r1871, cc1 "might be used uninitialized"; both SAME in the replays):
-  build/held/explosion_puff_cloud_start.closer75.c: 75 words (HEAD 262). start0/rate0 are set on the first puff
+  research/lead/held/explosion_puff_cloud_start.closer75.c: 75 words (HEAD 262). start0/rate0 are set on the first puff
     before any use (a false alarm), but zero-initialising them costs ~180 words (the original doesn't).
-  build/held/inventory_list_rows.closer198.c: 198 words (HEAD 214). The default page reads count/shown unset, as
+  research/lead/held/inventory_list_rows.closer198.c: 198 words (HEAD 214). The default page reads count/shown unset, as
     the original does (a real read of leftovers; HEAD sets them to 0).
   Both need the owner's word on the r1871 rule before they can go in.
 - VU0 buffer slot (2026-11-23, Neon batch N): swarm_return 13, swarm_launch 15, swarm_attack 13, boss58_fire 9 words: all instructions match; the original reuses the dead product vector's 16-byte slot for the VU0 normalise buffer. Sharing the slot in C lets cse2 fold t[0] onto the slot and flow deletes the product's x store (insn_dead_p ignores alias sets); a separate local always gets its own slot. Neon tried union, cast, in-place, nested struct, const, void* helper: none. Needs a new idea (maybe the original's product store comes from a non-inlined helper or a different statement order).

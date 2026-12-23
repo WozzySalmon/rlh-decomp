@@ -89,6 +89,10 @@ Small steps, one function or one tool at a time; push each commit.
   scripts live in `README.md`; live progress counts in `research/status.md`
   (and `build/progress.html` via `scripts/progress_map.py`); handoff history in
   `HANDOFF.md`.
+- **Notes never live only in `build/`** (the owner, 2026-12-23): git ignores it,
+  and it was deleted once with the lead's notes in it. Notes, near-miss start
+  files and helper scripts go in `research/lead/`, committed. `build/` holds
+  only what can be made again or lost.
 - **Shared decomp Obsidian vault:** `../decomp-vault` (start from `_Index.md`
   or search on demand with `rg`; never auto-load the whole vault). Put
   reusable cross-game notes (EE GCC `2.9-ee-991111`, `ps2eeas`, MIPS R5900,

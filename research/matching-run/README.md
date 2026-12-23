@@ -156,7 +156,7 @@ before filling them, and `iris_door_build_mesh` takes the uv's x from v[2].
 
 **Round 11 (2026-11-09), batches 105-118: stopped.** All 14 helpers failed on the OpenCode Go subscription's usage
 limit (`429 GoUsageLimitError`) before finishing; the six files they had begun were put back as committed (their
-partial edits are in `build/lead/failed_r11/`, not committed: no first line updated, two worse). These 17, the
+partial edits are in `research/lead/failed_r11/`, not taken into `src/`: no first line updated, two worse). These 17, the
 largest (405 to 5014 words off), have not had a second pass.
 
 **Round 11 again (2026-11-11), batches 105-118, after the limit reset: 1 of 17 match, 12 closer**, no header changes:
