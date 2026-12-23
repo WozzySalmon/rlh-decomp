@@ -498,10 +498,14 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2427 functions match in plain C, 17 more only with a compiler trick; 251 don't match** (`research/status.md`,
+- **2460 functions match in plain C, 17 more only with a compiler trick; 218 don't match** (`research/status.md`,
   regenerated). Section 10's 2566 counted matches made with tricks, most since put back to plain C (the owner,
-  2026-11-19). Of the 251: 22 are 1 to 3 words off, 104 are 4 to 20, 32 are 21 to 200, 93 are over 200 (70% of the
+  2026-11-19). Of the 218: 17 are 1 to 3 words off, 79 are 4 to 20, 30 are 21 to 200, 92 are over 200 (74% of the
   unmatched bytes).
+- **33 matched on 2026-12-23** by writing vector maths through whole-vector inline helpers (`research/replay-match/brief.md`,
+  "Vector maths goes through"), all three BFG boss phases among them. `research/lead/variants/auto.py` then tried it on
+  every function left: no more matches, so what is left needs another idea or a rewrite by hand. The best start for one
+  is `research/lead/nearstart2/screen22_draw.c` (386 to 205 words, the original's length and frame).
 - **Hidden functions with no C yet: 4** (`research/hidden-functions.md`): pad_state_snapshot_copy,
   spline_load_looped, spline_load_open, and the memory card one at 0x1a1648.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
