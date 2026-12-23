@@ -1,8 +1,6 @@
-/* boss5c_attack 0x10f2d0: UNCHECKED (match_check.py: NO MATCH, 363 words differ, ours 475 words, original 480; the
- * phase-3 component loads and products sit in other float registers, the z sum in $f20 where the original has $f0,
- * and its END.x scratch store goes through $f0 instead of straight from the x sum; the trace block puts the BOSS.y
- * store before the a1/a2 argument moves and delays START.z; 2026-11-20: its six register pins and six empty asms
- * dropped by the owner's rule of 2026-11-19 (30 words off with them)).
+/* boss5c_attack 0x10f2d0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the hand-laid frame
+ * is gone for scoped 16-byte vectors, inline helpers and maths.h's inline VU0 ones, and it is built as C++, as the
+ * original was: its sibling scopes share stack slots).
  * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
  * (the port's note, inferred). Works out the flat unit direction to the
  * player and the boss's own forward axis (read through its attach record's
@@ -21,6 +19,7 @@
  * boss5c_timer to 1.5 at least and goes to phase 4; in phase 3 within 3.0 and
  * facing the player (dot > 0.99) sets phase 4 and boss5c_timer to
  * 4.5 / (1.5 x reach x 30) (inferred). */
+#define BUILT_AS_CXX
 #include "creature_update.h"
 #include "camera_actor.h"
 #include "collision.h"
@@ -30,280 +29,222 @@
 #include "body.h"
 #include "maths.h"
 
-/* The original's locals are one 0x110-byte frame in 16-byte slots, reused by it for different things (verified: the
- * offsets in the disassembly); V(offset) is the vector at a slot offset, the way ammo_detonate.c does. The answer
- * is a separate int at +0x100, after the frame's 56 floats. */
-#define V(off) ((RwV3d *)((char *)frame + (off)))
-#define BOSS V(0x00)         /* the boss's position, then moved along the aim */
-#define PLAYER V(0x10)       /* the player's position */
-#define TOWARD V(0x20)       /* the flat unit direction to the player */
-#define FORWARD V(0x30)      /* the boss's forward axis; the first unit vector's scratch slot is here too */
-#define AIM V(0x40)          /* the aim, a flat unit vector */
-#define END V(0x50)          /* the end of the trace; the aim's unit vector's scratch is here too */
-#define SCALED V(0x60)       /* the aim x a length; the world hit's point */
-#define HIT_NORMAL V(0x70)   /* the world hit's normal */
-#define START V(0x80)        /* the trace's start; the new facing's matrix is here (0x80 to 0xc0) */
-#define END2 V(0x90)
-#define AT3 V(0xa0)
-#define AIM_COPY V(0xb0)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } PaddedVec;
 
-/* camera_vu0_normalize's instructions on a vector copied through an aligned scratch slot reached by a register,
- * and back (verified: the original does it). A macro, so the slot pointer is a variable of its own (a pointer
- * parameter is folded into every access and the register-based y and z stores of the original are lost). A plain
- * compound block, not do/while(0): a loop label here 8-aligns the else arm and adds a pad word. */
-#define UNIT_VECTOR(vec, slot)                          \
-    {                                                   \
-        RwV3d *t = (slot);                              \
-        t->x = (vec)->x;                                \
-        t->y = (vec)->y;                                \
-        t->z = (vec)->z;                                \
-        __asm__ __volatile__(                           \
-            "lqc2 $vf5, 0(%0)\n\t"                       \
-            "vmul.xyz $vf4, $vf5, $vf5\n\t"             \
-            "vaddy.x $vf4, $vf4, $vf4\n\t"              \
-            "vaddz.x $vf4, $vf4, $vf4\n\t"              \
-            "vrsqrt Q, $vf0w, $vf4x\n\t"                \
-            "vwaitq\n\t"                                \
-            "vmulq.xyz $vf5, $vf5, Q\n\t"               \
-            "vnop\n\t"                                  \
-            "sqc2 $vf5, 0(%0)\n\t"                      \
-            : : "r"(t) : "memory");                     \
-        (vec)->x = t->x;                                \
-        (vec)->y = t->y;                                \
-        (vec)->z = t->z;                                \
-    }
-
-/* maths.h's vu0_distance with the two caller slots and the inline's own aligned pair, reached by a register.
- * The second copy is kept as stores and reloads, the way the original fills its 16-byte-aligned pair. */
-static __inline__ float distance_via(RwV3d *a, RwV3d *b, RwV3d *ta, RwV3d *tb)
-{
-    float r;
-    float v[8] __attribute__((aligned(16)));
-    float *vp;
-    vp = v;
-
-    ta->x = a->x;
-    ta->y = a->y;
-    ta->z = a->z;
-    tb->x = b->x;
-    tb->y = b->y;
-    tb->z = b->z;
-    vp[0] = ta->x;
-    vp[1] = ta->y;
-    vp[2] = ta->z;
-    vp[4] = tb->x;
-    vp[5] = tb->y;
-    vp[6] = tb->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(vp), "r"(vp + 4) : "$2", "memory");
-    return r;
-}
-
-/* The original copies each matrix row word by word through two pointers (an inline helper: it keeps the loads and
- * stores of one row together). */
-static __inline__ void copy_row(RwV3d *dst, RwV3d *src)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
 }
 
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = -src->x;
+    dst->y = -src->y;
+    dst->z = -src->z;
+}
+
+/* o = v x k + w, worked out in a vector of its own. */
+static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
+{
+    RwV3d r;
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(&r, &p, w);
+    copy_vec3(o, &r);
+}
+
+/* o = p + v x k. */
+static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
+{
+    RwV3d d;
+
+    scale_vec3(&d, v, k);
+    add_vec3(o, p, &d);
+}
+
+/* o = p - v x k. */
+static __inline__ void back_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
+{
+    RwV3d d;
+
+    scale_vec3(&d, v, k);
+    sub_vec3(o, p, &d);
+}
+
+/* o += v x k. */
+static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(o, o, &p);
+}
+
+/* v = -v, worked out in a vector of its own. */
+static __inline__ void turn_back(RwV3d *v)
+{
+    RwV3d r;
+
+    neg_vec3(&r, v);
+    copy_vec3(v, &r);
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
 void boss5c_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
     char *block;
-    float frame[56] __attribute__((aligned(16)));
+    PaddedVec boss;
+    PaddedVec player;
+    PaddedVec toward;   /* the flat unit direction to the player */
     int answer;
-    RwV3d *p, *q, *pb, *pp, *pl;
-    float reach, radius, dist;
-    Actor *found;
 
-    pb = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    BOSS->x = pb->x;
-    BOSS->y = pb->y;
-    BOSS->z = pb->z;
-    /* The ternary is kept in a local: the original copies the call's answer into one pointer in the join
-     * and adds 144 to that pointer in the else arm (verified in the disassembly). */
-    { RwV3d *ppv;
-    ppv = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-    pp = ppv; }
+    copy_vec3(&boss.v, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
+    copy_vec3(&player.v, controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos);
     block = ACTOR_DATA(creature);
-
-    PLAYER->x = pp->x;
-    PLAYER->y = pp->y;
-    PLAYER->z = pp->z;
-    /* The two components are read into locals before the subtractions, as the original does. */
-    { float bx; float bz;
-    bx = BOSS->x;
-    bz = BOSS->z;
-    TOWARD->z = PLAYER->z - bz;
-    TOWARD->y = 0.0f;
-    TOWARD->x = PLAYER->x - bx; }
-    UNIT_VECTOR(TOWARD, FORWARD);
-    if (creature->attach) {
-        RwV3d *pt;
-        p = &self->forward;
-        q = path_point_position(creature->attach);
-        pt = (RwV3d *)((char *)q + 32);
-        FORWARD->x = pt->x;
-        FORWARD->y = pt->y;
-        FORWARD->z = pt->z;
-    } else {
-        p = &self->forward;
-        FORWARD->x = p->x;
-        FORWARD->y = p->y;
-        FORWARD->z = p->z;
-    }
-    actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&answer, 0);
-    if (*(int *)(block + 0xf0) == 3) {
-        /* The original's components run x, y, z, in that order, for the products and for the sums (verified: the
-         * loads and adds at 0x10f464-0x10f494). Only the order changes here; each component ends with the same value. */
-        float sx;
-        float sy;
-        float sz;
-        float ex;
-        float ey;
-        float ez;
-        AIM->y = 0.0f;
-        sx = FORWARD->x * 15.0f;
-        sy = FORWARD->y * 15.0f;
-        sz = FORWARD->z * 15.0f;
-        SCALED->x = sx;
-        SCALED->y = sy;
-        SCALED->z = sz;
-        ex = SCALED->x + TOWARD->x;
-        ey = SCALED->y + TOWARD->y;
-        ez = SCALED->z + TOWARD->z;
-        END->x = ex;
-        END->y = ey;
-        END->z = ez;
-        AIM->x = ex;
-        AIM->z = ez;
-        UNIT_VECTOR(AIM, END);
-        reach = creature->armor->field_08;
-    } else {
-        AIM->x = FORWARD->x;
-        AIM->y = 0.0f;
-        AIM->z = FORWARD->z;
-        UNIT_VECTOR(AIM, END);
-        reach = creature->armor->field_08 * 1.5f;
-    }
     {
-        float total;
-        float by;
-        float ax;
-        float ay;
-        float az;
-        float half;
-        float bx;
-        float bz;
-        radius = body_radius(self);
-        total = reach + radius;
-        half = 0.5f;
-        by = BOSS->y + half;
-        START->x = BOSS->x;
-        START->y = by;
-        START->z = BOSS->z;
-        ax = AIM->x;
-        ay = AIM->y;
-        az = AIM->z;
-        SCALED->x = total * ax;
-        SCALED->y = total * ay;
-        SCALED->z = total * az;
-        bx = BOSS->x;
-        bz = BOSS->z;
-        END->x = bx + SCALED->x;
-        END->y = by + SCALED->y;
-        END->z = bz + SCALED->z;
-        END2->x = END->x;
-        END2->y = END->y;
-        END2->z = END->z;
-        BOSS->y = by;
-    }
-    if (collision_trace_ray_surface(START, END2, V(0x60), HIT_NORMAL, 0, 0, 0, -1)) {
-        END2->x = radius * AIM->x;
-        END2->y = radius * AIM->y;
-        END2->z = radius * AIM->z;
-        START->x = SCALED->x - END2->x;
-        START->y = SCALED->y - END2->y;
-        START->z = SCALED->z - END2->z;
-        AT3->x = HIT_NORMAL->x;
-        AT3->y = HIT_NORMAL->y;
-        AT3->z = HIT_NORMAL->z;
-        AIM_COPY->x = AIM->x;
-        AIM_COPY->y = AIM->y;
-        AIM_COPY->z = AIM->z;
-        vec3_reflect(END2, AT3, AIM_COPY);
-        AIM->x = END2->x;
-        AIM->y = END2->y;
-        AIM->z = END2->z;
-    } else {
-        found = actor_segment_query(self, BOSS, END, START, 26, 2.0f);
-        if (found && found != controlled_actor) {
-            float nx = -AIM->x;
-            float ny = -AIM->y;
-            float nz = -AIM->z;
-            AIM->x = nx;
-            AIM->y = ny;
-            AIM->z = nz;
-            /* Dead (END2 is overwritten below), but the original copies the turned aim there too. */
-            END2->x = nx;
-            END2->y = ny;
-            END2->z = nz;
-        }
-        END2->x = reach * AIM->x;
-        END2->y = reach * AIM->y;
-        END2->z = reach * AIM->z;
-        BOSS->x = BOSS->x + END2->x;
-        BOSS->y = BOSS->y + END2->y;
-        BOSS->z = BOSS->z + END2->z;
-    }
-    pl = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    self->last_pos.x = pl->x;
-    { RwV3d *lp = &self->last_pos;
-    lp->y = pl->y;
-    lp->z = pl->z; }
-    BOSS->y = self->last_pos.y;
-    actor_set_body_position(self, BOSS);
-    self->flags2 |= 0x40000;
-    matrix_from_direction((RwMatrix *)START, AIM);
-    /* The original copies each row word by word: its x as the actor's own field, y and z off a pointer to the row
-     * (inferred: 0x10f7e0-0x10f834, one load per word, and the forward row uses the else arm's pointer). */
-    copy_row(&self->right, START);
-    copy_row(&self->up, V(0x90));
-    p = &self->forward;
-    copy_row(p, V(0xa0));
-    dist = distance_via(BOSS, PLAYER, V(0xc0), V(0xd0));
-    if (answer)
-        return;
-    if (dist < 2.0f) {
-        int *hit = (int *)&frame[48];
+        float bx = boss.v.x;
+        float bz = boss.v.z;
 
-        *(int *)&frame[48] = 1;
-        *(int *)&frame[49] = 12;
-        *(int *)&frame[50] = 0;
-        actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-        *(int *)&frame[48] = (int)(*(float *)(block + 0xa4) * 100.0f + 0.5f);
-        *(int *)&frame[49] = 0;
-        *(int *)&frame[50] = 0;
-        actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-        if (boss5c_timer < 1.5f)
-            boss5c_timer = 1.5f;
-        *(int *)(block + 0xf0) = 4;
-    } else if (*(int *)(block + 0xf0) == 3 && dist < 3.0f) {
-        if (TOWARD->x * FORWARD->x + TOWARD->y * FORWARD->y + TOWARD->z * FORWARD->z > 0.99f) {
-            *(int *)(block + 0xf0) = 4;
-            boss5c_timer = 4.5f / (reach * 1.5f * 30.0f);
+        toward.v.z = player.v.z - bz;
+        toward.v.y = 0.0f;
+        toward.v.x = player.v.x - bx;
+    }
+    vec3_normalize_inline(&toward.v);
+    {
+        PaddedVec forward;
+        PaddedVec aim;      /* flat */
+        float reach, radius, dist;
+
+        if (creature->attach)
+            copy_vec3(&forward.v, &((RwMatrix *)path_point_position(creature->attach))->at);
+        else
+            copy_vec3(&forward.v, &self->forward);
+        actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&answer, 0);
+        if (*(int *)(block + 0xf0) == 3) {
+            set_scale_add(&aim.v, &forward.v, 15.0f, &toward.v);
+            aim.v.y = 0.0f;
+            vec3_normalize_inline(&aim.v);
+            reach = creature->armor->field_08;
+        } else {
+            copy_vec3(&aim.v, &forward.v);
+            aim.v.y = 0.0f;
+            vec3_normalize_inline(&aim.v);
+            reach = creature->armor->field_08 * 1.5f;
+        }
+        radius = body_radius(self);
+        boss.v.y += 0.5f;
+        {
+            PaddedVec end;
+
+            point_along(&end.v, &boss.v, &aim.v, reach + radius);
+            {
+                PaddedVec point;
+                PaddedVec normal;
+
+                int hit;
+
+                {
+                    PaddedVec a;
+                    PaddedVec b;
+
+                    copy_vec3(&a.v, &boss.v);
+                    copy_vec3(&b.v, &end.v);
+                    hit = collision_trace_ray_surface(&a.v, &b.v, &point.v, &normal.v, 0, 0, 0, -1);
+                }
+                if (hit) {
+                    PaddedVec back;   /* worked out and not used, as in the original (verified: its words) */
+
+                    back_along(&back.v, &point.v, &aim.v, radius);
+                    {
+                        PaddedVec turned;
+                        PaddedVec a;
+                        PaddedVec b;
+
+                        copy_vec3(&a.v, &normal.v);
+                        copy_vec3(&b.v, &aim.v);
+                        vec3_reflect(&turned.v, &a.v, &b.v);
+                        copy_vec3(&aim.v, &turned.v);
+                    }
+                } else {
+                    PaddedVec where;
+                    Actor *found = actor_segment_query(self, &boss.v, &end.v, &where.v, 26, 2.0f);
+
+                    if (found && found != controlled_actor)
+                        turn_back(&aim.v);
+                    add_scaled(&boss.v, &aim.v, reach);
+                }
+                copy_vec3(&self->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
+                boss.v.y = self->last_pos.y;
+                actor_set_body_position(self, &boss.v);
+                self->flags2 |= 0x40000;
+                {
+                    RwMatrix m;
+
+                    matrix_from_direction(&m, &aim.v);
+                    copy_vec3(&self->right, &m.right);
+                    copy_vec3(&self->up, &m.up);
+                    copy_vec3(&self->forward, &m.at);
+                    dist = point_distance(&boss.v, &player.v);
+                    if (answer)
+                        return;
+                    if (dist < 2.0f) {
+                        int hit[3];
+
+                        hit[0] = 1;
+                        hit[1] = 12;
+                        hit[2] = 0;
+                        actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
+                        hit[0] = (int)(*(float *)(block + 0xa4) * 100.0f + 0.5f);
+                        hit[1] = 0;
+                        hit[2] = 0;
+                        actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
+                        if (boss5c_timer < 1.5f)
+                            boss5c_timer = 1.5f;
+                        *(int *)(block + 0xf0) = 4;
+                    } else if (*(int *)(block + 0xf0) == 3 && dist < 3.0f) {
+                        if (toward.v.x * forward.v.x + toward.v.y * forward.v.y + toward.v.z * forward.v.z > 0.99f) {
+                            *(int *)(block + 0xf0) = 4;
+                            boss5c_timer = 4.5f / (reach * 1.5f * 30.0f);
+                        }
+                    }
+                }
+            }
         }
     }
 }
