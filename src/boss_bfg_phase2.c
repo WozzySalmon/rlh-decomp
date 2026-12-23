@@ -86,26 +86,6 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
     return r;
 }
 
-static __inline__ float length_slots(RwV3d *v, RwV3d *t)
-{
-    float r;
-    int q;
-    RwV3d *tt = t;
-
-    tt->x = v->x; tt->y = v->y; tt->z = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=&r"(q) : "r"(tt) : "memory");
-    return r;
-}
-
 #define LENGTH_AT(OUT, PA) \
     __asm__ __volatile__( \
         "lqc2 $vf5, 0(%1)\n\t" \
@@ -123,13 +103,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
 }
 
 #define self ((Actor *)creature)

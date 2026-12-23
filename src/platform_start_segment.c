@@ -22,13 +22,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 void platform_start_segment(Actor *platform, Actor *target)
 {
     PlatformData *d;

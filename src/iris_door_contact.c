@@ -44,11 +44,7 @@ void iris_door_contact(Actor *door, Actor *other)
     IrisDoorDeform *deform = iris_door_deforms + *(int *)((char *)d + 0x78);
     RwV3d *other_pos, *door_pos, *p;
     RwV3d delta, pos, normal, target, move, bounce, nrm2, vv;
-    float plane_off, dist_old, dist_new, radius, t, u, dx, dy, dz, nx1, ny1, nz1, nx2, ny2, nz2;
-    float mx, my;
-    float l1, lx, pz, mz;
-    float px, py;
-    float nx3, ny3, nz3;
+    float plane_off, dist_old, dist_new, radius, t, u;
     double a, b, c, a2, a3;
     double zero;
     if (deform->contact_off != 0)

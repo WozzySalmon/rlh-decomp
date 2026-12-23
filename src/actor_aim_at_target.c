@@ -21,7 +21,6 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
     unsigned char colour[4];
     RwV3d at;
     int reply;
-    RwV3d *axis;
     RwV3d *position;
     float px;
     float pz;
@@ -29,7 +28,6 @@ void actor_aim_at_target(Actor *actor, Actor *target, int upper)
     float pz2;
     float h;
     float y;
-    float x;
 
     if (upper) {
         if (actor->attach)

@@ -22,7 +22,6 @@ int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
 {
     RwV3d a, b;
     RwV3d *pa, *pb, *v;
-    float ax;
     int side;
 
     if (p->state == PLAYER_STUNNED || p->state == PLAYER_DEAD) {

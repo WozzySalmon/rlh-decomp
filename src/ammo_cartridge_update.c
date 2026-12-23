@@ -17,13 +17,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void inc_vec3(RwV3d *dst, RwV3d *v)
-{
-    dst->x += v->x;
-    dst->y += v->y;
-    dst->z += v->z;
-}
-
 void ammo_cartridge_update(Cartridge *cartridge)
 {
     Actor *actor = &cartridge->actor;

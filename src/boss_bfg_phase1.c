@@ -152,7 +152,6 @@ int boss_bfg_phase1(Creature *creature)
     char *block = ACTOR_DATA(creature);
     int shield_up, m_weapon, m_ready, m_fired, m_target_up, m_target_up2, m_ask, m_push, m_done;
     float frame[28] __attribute__((aligned(16)));
-    RwV3d *p;
     int done;
     float dist;
 
