@@ -1,11 +1,6 @@
-/* creature_fire 0x119798: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 249 words, original 249; only
- * the unit-vector scratch block's frame offsets differ: ours puts it at 144/160(sp) in a 288-byte frame, the
- * original reuses my_centre's 48(sp) slot in a 256-byte frame).
- * The forced match's notes: the creature's and the weapon's data blocks are read from their
- * bases (ACTOR_DATA), the VU0 distance is the one aligned float[8] filled through a pinned pointer, the unit
- * vector copies its two vectors through a pointer pinned to v0 and copies the result back through it (all twelve
- * stores), the mode-flags flag is one variable whose test the original's shared clear and set stores follow, and a
- * nudge reads the answer into v0.
+/* creature_fire 0x119798: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the distance and
+ * the unit vector are maths.h's inline helpers with their volatile scratch buffers, and the distance and the
+ * direction are inline helpers of their own).
  * The creature's shooting step. Asks its target
  * for its centre (message 126). A type 31 holding a gun toggles the gun's
  * alternate-mode bit (mode_flags bit 31) by the distance to the target
@@ -16,6 +11,7 @@
  * weapon_hitscan. */
 #include "creature.h"
 #include "weapon.h"
+#include "maths.h"
 
 /* The creature's and the weapon's data blocks (actor + 0x168) are read from
  * their bases, as the original does: its fields are at +0x14 (creature.h's
@@ -26,59 +22,40 @@
 #define WEAPON (*(Weapon **)(d + 0x74))
 #define GUN_AT(off, type) (*(type *)(w + (off)))
 
-/* The unit vector, as it inlines it here (verified: the words are the original's): a 16-byte
- * scratch block (u_long128) filled from the direction through an RwV3d pointer. GCC keeps that
- * pointer in a register, so the copy-in and copy-back reach the scratch through it (the first word
- * through its frame slot), as the original does. The normalised vector goes back into the direction
- * the caller passes to weapon_hitscan; my_centre is dead after the caller copies it into dir. */
-static inline void unit_vector(RwV3d *in)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    u_long128 v;
-    RwV3d *t;
-    t = (RwV3d *)&v;
-    t->x = in->x;
-    t->y = in->y;
-    t->z = in->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(t) : "memory");
-    in->x = t->x; in->y = t->y; in->z = t->z;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    u_long128 va, vb;
-    float *pa;
-    float r;
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
 
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
+/* o = b - a, worked out in a vector of its own. */
+static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    RwV3d d;
+
+    sub_vec3(&d, b, a);
+    copy_vec3(o, &d);
+}
+
+/* How far the creature's centre is from the point. */
+static __inline__ float distance_to_point(Creature *creature, RwV3d *point)
+{
+    RwV3d centre;
+    RwV3d a;
+    RwV3d b;
+
+    actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&centre, 0);
+    copy_vec3(&a, &centre);
+    copy_vec3(&b, point);
+    return vec3_distance_inline(&a, &b);
 }
 
 void creature_fire(Creature *creature, int primary, int secondary)
@@ -89,9 +66,6 @@ void creature_fire(Creature *creature, int primary, int secondary)
     RwV3d dir __attribute__((aligned(16)));
     RwV3d muzzle __attribute__((aligned(16)));
     RwV3d target_centre __attribute__((aligned(16)));
-    RwV3d my_centre __attribute__((aligned(16)));
-    RwV3d ca __attribute__((aligned(16)));
-    RwV3d cb __attribute__((aligned(16)));
     CreatureLink *link;
     char *d = ACTOR_DATA(creature);
     char *w;
@@ -106,10 +80,7 @@ void creature_fire(Creature *creature, int primary, int secondary)
             return;
         link = CREATURE_AT(0xe4, CreatureLink *);
         if (link->word_0c >= 0 && (GUN_AT(0x1c, unsigned int) & 0x10) != 0) {
-            actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&my_centre, 0);
-            ca.x = my_centre.x; ca.y = my_centre.y; ca.z = my_centre.z;
-            cb.x = target_centre.x; cb.y = target_centre.y; cb.z = target_centre.z;
-            dist = creature_distance(&ca, &cb);
+            dist = distance_to_point(creature, &target_centre);
             range = creature_weapon_lob_range((Actor *)WEAPON, 1);
             set = GUN_AT(0x68, float) * 6.0f < dist && dist < range;
             if (set && (unsigned int)CREATURE_AT(0x14, int) < GUN_AT(0x58, int) + 2)
@@ -143,21 +114,15 @@ void creature_fire(Creature *creature, int primary, int secondary)
     }
     if (primary && WEAPON) {
         if (creature_muzzle_position(creature, 0, &muzzle)) {
-            my_centre.x = target_centre.x - muzzle.x;
-            my_centre.y = target_centre.y - muzzle.y;
-            my_centre.z = target_centre.z - muzzle.z;
-            dir.x = my_centre.x; dir.y = my_centre.y; dir.z = my_centre.z;
-            unit_vector(&dir);
+            direction_to(&dir, &muzzle, &target_centre);
+            vec3_normalize_inline(&dir);
             weapon_hitscan(WEAPON, &muzzle, &dir, creature->target, 0);
         }
     }
     if (secondary && WEAPON) {
         if (creature_muzzle_position(creature, 1, &muzzle)) {
-            my_centre.x = target_centre.x - muzzle.x;
-            my_centre.y = target_centre.y - muzzle.y;
-            my_centre.z = target_centre.z - muzzle.z;
-            dir.x = my_centre.x; dir.y = my_centre.y; dir.z = my_centre.z;
-            unit_vector(&dir);
+            direction_to(&dir, &muzzle, &target_centre);
+            vec3_normalize_inline(&dir);
             weapon_hitscan(WEAPON, &muzzle, &dir, creature->target, 0);
         }
     }
