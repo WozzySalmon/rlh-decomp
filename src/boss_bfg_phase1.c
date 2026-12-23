@@ -1,9 +1,5 @@
-/* boss_bfg_phase1 0x10cdf0: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 767 words, original 767;
- * the axis copy's three loads in state 19: the original loads all three before the first negation, ours negates z
- * before loading y, which also moves the y store at the join; 2026-11-21: was 529, the two lengths and the
- * normalize written out where they are used on a pointer to their frame slot, so the first store goes to the slot's
- * sp offset and the rest through the pointer as in the original; 2026-11-20: was a forced match, its register pins
- * and empty asms dropped by the owner's rule of 2026-11-19).
+/* boss_bfg_phase1 0x10cdf0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the negated right
+ * axis of state 19 comes from an inline helper in both arms of the attach test).
  * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -139,6 +135,17 @@ static __inline__ RwV3d *position_of(Actor *a)
 #define POSITION_OF(a) position_of(a)
 #define COPY_POS(off, a) { RwV3d *q_; if ((a)->attach) q_ = actor_target_position((a)->attach); else q_ = &(a)->pos; V(off)->x = q_->x; V(off)->y = q_->y; V(off)->z = q_->z; }
 
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
 int boss_bfg_phase1(Creature *creature)
 {
     Actor *self = (Actor *)creature;
@@ -199,7 +206,6 @@ int boss_bfg_phase1(Creature *creature)
         break;
     case 19: {
         int frame_no = actor_clip_frame(self);
-        float ny;
         int clip = 17;   /* the original keeps 17 in one register for both tests (li v1,17 / bne v0,v1 /
                             slt v0,v1,v0), which a constant written twice does not give */
 
@@ -210,23 +216,10 @@ int boss_bfg_phase1(Creature *creature)
             V(32)->x = V(16)->x - V(0)->x;
             V(32)->y = 0.0f;
             V(32)->z = V(16)->z - V(0)->z;
-            if (self->attach) {
-                float nz, nx, py;
-
-                p = (RwV3d *)path_point_position(self->attach);
-                nz = p->z; nx = p->x; py = p->y;
-                   /* nudge: with py live before it, the three loads come
-                                                           before the three negations, as the original's do */
-                V(48)->z = -nz;
-                V(48)->x = -nx;
-                ny = -py;
-            } else {
-                RwV3d *r = &self->right;
-                V(48)->x = -r->x;
-                ny = -r->y;
-                V(48)->z = -r->z;
-            }
-            V(48)->y = ny;
+            if (self->attach)
+                neg_vec3(V(48), &((RwMatrix *)path_point_position(self->attach))->right);
+            else
+                neg_vec3(V(48), &self->right);
             {
                 float *pa = (float *)V(64);
 
