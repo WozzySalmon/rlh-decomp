@@ -455,8 +455,9 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 - **Waiting on the owner:** two behaviour fixes in replay-checked files, each needing one `gate.py swap`:
   shadow_draw_blob loads "circle.bmp" (ours "s_circle.bmp"), and sound_track_frame keeps the flags mask 0x27FF
   (ours 0xFFFF67FF).
-- **The lead's notes moved** (2026-11-15) from `build/trees/near1/` to `build/lead/`: `later.txt` (near misses
-  with their start files in `build/nearstart2/`, the shared-cause groups, held proposals, loose ends),
+- **The lead's notes moved** (2026-11-15) from `build/trees/near1/` to `build/lead/`, then
+  (2026-12-23) to `research/lead/`, in git: `later.txt` (near misses
+  with their start files in `research/lead/nearstart2/`, the shared-cause groups, held proposals, loose ends),
   `nearmiss-list.txt`, `rows.txt`. The packet recheck's output is now `build/lead/recheck-run/recheck-out/`.
 - **Permuter run `rlh-nearperm2`** (service; log `build/bg/nearperm2.log`, done when `build/bg/nearperm2.done`
   exists): creature_follow_path_target matched in every word, inventory_find_weapon 8 to 2,
@@ -473,24 +474,36 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   batches ran to r2140; `research/replay-match/work.tsv`). Don't start new helper rounds on the big ones.
 - **Helpers:** both OpenCode Go DeepSeek accounts are out until about 2026-11-22 (test with a one-line `pi -p`
   first). Meanwhile the free `opencode-go/hy4-flash-free` model through Pi (provider `pi`) does the work. No
-  Claude (Sonnet) helpers. think and lap-boi take extra helpers through `build/lead/remote.sh`; for
+  Claude (Sonnet) helpers. think and lap-boi take extra helpers through `research/lead/remote.sh`; for
   `delegate_task` there, `environmentId` and `projectId` go inside `target`.
 - **The clean-up runs now** (the owner, 2026-11-18, changing "only after the matching"), on matching files and,
   with the built code unchanged (`scripts/linkhash.py`), on the others. Each change keeps MATCH, or the same
-  linkhash. The brief: `build/lead/cleanup_brief.md` (jobs goto, unknown, numbers, offsets, ties, fields, misc);
-  collect a batch with `build/lead/collect_clean.sh NAME "MESSAGE" "MODEL"`. Done: gotos (c001-c029: 343 to 110,
+  linkhash. The brief: `research/lead/cleanup_brief.md` (jobs goto, unknown, numbers, offsets, ties, fields, misc);
+  collect a batch with `research/lead/collect_clean.sh NAME "MESSAGE" "MODEL"`. Done: gotos (c001-c029: 343 to 110,
   each left one measured), `unknown_*` fields (u001-u030), named numbers (n001-n006: render states, actor
   messages, actor kinds, player, NPC and creature states), raw offsets (o001-o005), pins and empty asms the
   match doesn't need (p001-p030), unused locals, first lines wrapped, `"+m"`/`"+r"` asm operands in the tied
   form through `Vec4f` (t001-t002; only `water_contact` keeps one), header fields from the offsets left
   (f001-f003), and single-file items (m001-m002, c030-c035). Lessons: give each header to one helper only (f001
   to f003 named the same words three ways); `gate.py collect` merges against the tree's start.
-- **Open owner questions** (`build/lead/later.txt`): a `text_clip` record over the four clip edges (a second name,
+- **Open owner questions** (`research/lead/later.txt`): a `text_clip` record over the four clip edges (a second name,
   as `text_clip_saved`) to replace text_draw_run's and text_align_width's literal-address reads (held in
-  `build/held/lead4/`); formation_free_slot's raw high-half constant; player_build_input's `stick_prev1_gp`; whether
+  `research/lead/held/lead4/`); formation_free_slot's raw high-half constant; player_build_input's `stick_prev1_gp`; whether
   to merge variables pinned to one register (77 files; the lead advises not). Header changes that move a
   non-matching big function's code (actor_send_message void, player_find_lock_target's fifth argument, ...) wait
   for the big-model run.
 - **Functions hidden in another's range with no C of their own** (ammo_defaults' 19 routines inside
   weapon_message, static_node_instance inside static_bridge): matching work, not clean-up; `match_check.py`'s
   "the export's range runs N words further" lines list the candidates.
+
+### 11. Where it stands, and the lost build/ folder (2026-12-23)
+
+- **2427 functions match in plain C, 17 more only with a compiler trick; 251 don't match** (`research/status.md`,
+  regenerated). Section 10's 2566 counted matches made with tricks, most since put back to plain C (the owner,
+  2026-11-19). Of the 251: 22 are 1 to 3 words off, 104 are 4 to 20, 32 are 21 to 200, 93 are over 200 (70% of the
+  unmatched bytes).
+- **Hidden functions with no C yet: 4** (`research/hidden-functions.md`): pad_state_snapshot_copy,
+  spline_load_looped, spline_load_open, and the memory card one at 0x1a1648.
+- **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
+  `research/lead/` now, in git (its `README.md` says what was not recovered). `build/` on pi was refilled with what
+  think had; `build/pads/` and `build/permuter/` are gone (the pads are made again when needed).
