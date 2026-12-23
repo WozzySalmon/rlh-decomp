@@ -10,6 +10,10 @@ import os,sys,subprocess,re,shutil
 from concurrent.futures import ThreadPoolExecutor
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','..')); S=ROOT+'/build/variants'
 ENV=dict(os.environ); ENV.setdefault('RLH_DATA','/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)')
+CXX=re.compile(r'^#define BUILT_AS_CXX\b',re.M)
+def as_cxx(t):
+    """The same text built as C++ (rlh.h's BUILT_AS_CXX)."""
+    i=t.index('*/')+3; return t if CXX.search(t) else t[:i]+'#define BUILT_AS_CXX\n'+t[i:]
 def src(n): return open(f'{ROOT}/src/{n}.c').read()
 def rep(t,*prs):
     for a,b in prs:
@@ -25,7 +29,10 @@ def cc(k,t):
     n,tag=k; d=f'{S}/{n}/_{tag}'; os.makedirs(d,exist_ok=True); p=f'{d}/{n}.c'; open(p,'w').write(t); D=f'{ROOT}/compilers/ee-gcc2.9-991111/lib/gcc-lib/ee'
     cpp=f'{D}/{os.listdir(D)[0]}/cpp'
     r=subprocess.run([cpp,'-lang-c',f'-I{ROOT}/include','-D__GNUC__=2','-D__GNUC_MINOR__=9','-D__mips__','-D__R5900__','-DMATCH_BUILD',p,'-o',f'{d}/{n}.i'],capture_output=True)
-    r=subprocess.run([f'{ROOT}/scripts/cc.sh','ee-gcc2.9-991111','-O2 -G8 -Werror-implicit-function-declaration',f'{d}/{n}.i',f'{d}/{n}.o'],env=dict(ENV,CC_S_ONLY='1'),capture_output=True,text=True)
+    u,fl=f'{d}/{n}.i','-Werror-implicit-function-declaration'
+    if CXX.search(t):   # built as C++, as scripts/build.sh does
+        i=open(u).read(); u,fl=f'{d}/{n}.cc','-fno-exceptions -fno-rtti'; open(u,'w').write('extern "C" {\n'+i+'\n}\n')
+    r=subprocess.run([f'{ROOT}/scripts/cc.sh','ee-gcc2.9-991111','-O2 -G8 '+fl,u,f'{d}/{n}.o'],env=dict(ENV,CC_S_ONLY='1'),capture_output=True,text=True)
     try: s=open(f'{d}/{n}.s').read()
     except OSError: s='ERR'+r.stderr[-200:]
     s='\n'.join(l for l in s.split('\n') if not l.lstrip().startswith(('.file','#')))

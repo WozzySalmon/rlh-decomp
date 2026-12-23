@@ -314,10 +314,10 @@ Check these first; each was rediscovered in many batches:
   takes 48 bytes as C++ and 80 as C), and the original's do share. So in C, where the original gives two scopes one
   slot, use an inline helper, or one variable for both, and say so. boss_move_toward_target (116 to MATCH) and
   boss58_phase_hide (255 to MATCH) came from drawing up the slots in order this way.
-- **The original was compiled as C++** (inferred, 2026-12-23): the slot sharing above, and `src/wave_draw.c`, 132 words
-  off as C, matches unchanged when cc1plus compiles it (as `extern "C"`, `-fno-exceptions -fno-rtti`); 192 of 200
-  matching files picked at random still match that way too. Whether files may be built as C++ is the owner's to decide;
-  until then `src/` stays C.
+- **The original was compiled as C++** (inferred, 2026-12-23): the slot sharing above, and `wave_draw`, 132 words off as
+  C, matches unchanged as C++; 192 of 200 matching files picked at random match that way too. A function that matches
+  only as C++ gets the line `#define BUILT_AS_CXX` after its comment (the owner's decision, 2026-12-23; `include/rlh.h`):
+  every script then builds it with cc1plus. Try both on a function whose frame has sibling scopes in one slot.
 - **`o = v x k + w` has temporaries of its own**: the product in one vector, sometimes the sum in another, then a copy.
 - **An instruction in a call's delay slot runs before the call** (r1700 level_world_load, a behaviour fix): a `movn s3,zero,v0` in the slot of `jal B` tests the result of the call before B, not B's. When the original's words disagree with src/ on which call a test reads, say so in your results; the lead fixes the C (for a function the replays never reach) and the words then match.
 - **A scheduler priority is the insn's own cost plus the largest of its dependents' priorities** (r1709 weapon_muzzle_fx, 2 words to MATCH): a `div.s` (cost 6) outranks a `mul.s` (cost 3) feeding the same chain, so the division can never be pushed later by lowering it; raise the other insn instead. One plain tied copy after a product (`asm("" : "=f"(x) : "0"(x));`) adds a dependent and raises the product by one, without code. Take tied copies off values whose order is already right, or they move too.

@@ -102,6 +102,15 @@ def soft(path):
     except OSError:
         return False
 
+
+def cxx(path):
+    """Whether a file is built as C++ (rlh.h's BUILT_AS_CXX: its words can't come from C)."""
+    try:
+        return bool(re.search(r"^#define BUILT_AS_CXX\b", open(os.path.join(ROOT, path)).read(), re.M))
+    except OSError:
+        return False
+
+
 def coverage():
     """{name: row} of the coverage map, the row's numbers as ints."""
     rows = {}
@@ -217,7 +226,9 @@ def markdown(table):
                   "statement, or a volatile local steers the compiler by force (allowed as a last resort, the owner "
                   "2026-11-12; a later pass replaces them with plain C, after the rest match: the owner 2026-11-19). "
                   f"Of the {len(by['match'])} plain-C matches, {len(softer)} carry a comment naming a softer nudge "
-                  "(a block or a variable of its own, chosen for the compiler): plausible code, worth a look in that pass."]
+                  "(a block or a variable of its own, chosen for the compiler): plausible code, worth a look in that pass."
+                  f" {sum(bool(r['file']) and cxx(r['file']) for r in by['match'])} are built as C++, as the original was "
+                  "(inferred), since their words can't come from C (`BUILT_AS_CXX` in `include/rlh.h`; the owner 2026-12-23)."]
     part = by["replays-part"]
     unrun = sum(r["instructions"] - r["ran"] for r in part)
     lines += ["", f"In the {len(part)} functions the replays run only in part, {unrun} of "

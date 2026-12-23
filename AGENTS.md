@@ -52,6 +52,9 @@ behaves the same as the original's. How to build: `README.md`.
 ## How functions are written
 
 - The compiler is EE GCC 2.9-ee-991111 at `-O2 -G8` (`scripts/build.sh`).
+- **C, but a function may be built as C++ when it matches only that way** (the
+  owner, 2026-12-23): the line `#define BUILT_AS_CXX` in its file
+  (`include/rlh.h`), the code still C. The original was C++ (inferred).
 - Use the function's real name from the Ghidra export (the port's
   `local-reference/ghidra-symbols.json`; a one-line note of each is in the
   port's `docs/research/function-notes.tsv`). Never write Ghidra's `FUN_` or

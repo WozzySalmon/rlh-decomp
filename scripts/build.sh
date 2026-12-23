@@ -19,7 +19,15 @@ base=$(basename "${1%.*}")
 match=; [ -n "$MATCH_BUILD" ] && match=-DMATCH_BUILD
 inc=; [ -n "$RLH_INCLUDE" ] && inc="-I$RLH_INCLUDE"
 "$CPP" -lang-c $inc -I"$D/include" -D__GNUC__=2 -D__GNUC_MINOR__=9 -D__mips__ -D__R5900__ $match "$1" -o "$tmp/$base.i" || exit 1
-CC_S_ONLY=1 "$D/scripts/cc.sh" ee-gcc2.9-991111 "-O2 -G8 -Werror-implicit-function-declaration ${CFLAGS_EXTRA}" "$tmp/$base.i" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
+# A file with the line `#define BUILT_AS_CXX` goes through the release's C++ compiler, cc1plus, as the original's did
+# (inferred), for the functions whose words C can't give: sibling blocks share stack slots only there (the owner's
+# decision, 2026-12-23; include/rlh.h). It stays C, compiled as extern "C". RLH_AS_C=1 (environment): as C all the same.
+unit="$tmp/$base.i"; flags="-O2 -G8 -Werror-implicit-function-declaration"
+if grep -q '^#define BUILT_AS_CXX\b' "$1" && [ -z "$RLH_AS_C" ]; then
+    unit="$tmp/$base.cc"; flags="-O2 -G8 -fno-exceptions -fno-rtti"
+    { echo 'extern "C" {'; cat "$tmp/$base.i"; echo '}'; } > "$unit"
+fi
+CC_S_ONLY=1 "$D/scripts/cc.sh" ee-gcc2.9-991111 "$flags ${CFLAGS_EXTRA}" "$unit" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
 if [ -n "$MATCH_BUILD" ]; then
     # The match build assembles as the game was: SN Systems' ps2eeas 1.8.19.316 at -G8 (Windows; under Wine).
     # Verified 2026-11-08 (research/matching-run/README.md, "The assembler"): it writes another file's small

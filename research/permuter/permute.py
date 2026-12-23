@@ -79,8 +79,8 @@ COMPILE = """#!/bin/bash
 # EE GCC 2.9-991111's cc1 at -O2 -G8, then the game's assembler, SN Systems' ps2eeas, under Wine (scripts/build.sh).
 mkdir -p {scratch} && tmp=$(mktemp -d -p {scratch})
 trap 'rm -rf "$tmp"' EXIT
-cp "$1" "$tmp/in.i"
-{cc1} -quiet -O2 -G8 -Werror-implicit-function-declaration "$tmp/in.i" -o "$tmp/out.s" </dev/null || exit 1
+{front}
+{cc1} -quiet -O2 -G8 {flags} "$tmp/{unit}" -o "$tmp/out.s" </dev/null || exit 1
 WINEPREFIX={prefix} WINEDEBUG=-all WINEARCH=win32 wine {sn} -G8 -o "$tmp/out.o" "$tmp/out.s" >"$tmp/as.err" 2>&1
 if [ ! -s "$tmp/out.o" ] || grep -q 'Error' "$tmp/as.err"; then cat "$tmp/as.err" >&2; exit 1; fi
 cp "$tmp/out.o" "$3"
@@ -98,7 +98,8 @@ COMPILE_FAST = """#!/bin/bash
 # gives compile-sn.sh's words for base.c; every verdict is compile-sn.sh's.
 mkdir -p {scratch} && tmp=$(mktemp -d -p {scratch})
 trap 'rm -rf "$tmp"' EXIT
-{cc1} -quiet -O2 -G8 -Werror-implicit-function-declaration "$1" -o "$tmp/out.s" </dev/null || exit 1
+{front}
+{cc1} -quiet -O2 -G8 {flags} "$tmp/{unit}" -o "$tmp/out.s" </dev/null || exit 1
 perl {sn_like} "$tmp/out.s" > "$tmp/g.s" || exit 1
 {gas} -G8 -o "$3" "$tmp/g.s" 2>"$tmp/as.err" || {{ cat "$tmp/as.err" >&2; exit 1; }}
 """
@@ -266,17 +267,23 @@ def setup(name, start=None, src=None):
     with open(base, "w") as f:
         f.write(start if start is not None else text)
     addr, target = original(name)
-    cc1 = one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1"))
+    # a file built as C++ (rlh.h's BUILT_AS_CXX), as scripts/build.sh builds it
+    with open(src, errors="replace") as f:
+        cxx = re.search(r"^#define BUILT_AS_CXX\b", f.read(), re.M) is not None
+    cc1 = one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1plus" if cxx else "cc1"))
+    lang = (dict(front="{ echo 'extern \"C\" {'; cat \"$1\"; echo '}'; } > \"$tmp/in.cc\"", unit="in.cc",
+                 flags="-fno-exceptions -fno-rtti") if cxx else
+            dict(front='cp "$1" "$tmp/in.i"', unit="in.i", flags="-Werror-implicit-function-declaration"))
     write_script(os.path.join(d, "compile-sn.sh"), COMPILE.format(
-        cc1=cc1, prefix=WINE["WINEPREFIX"], scratch=scratch_dir(name),
+        cc1=cc1, **lang, prefix=WINE["WINEPREFIX"], scratch=scratch_dir(name),
         sn=os.path.join(TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe")))
     write_script(os.path.join(d, "compile-fast.sh"), COMPILE_FAST.format(
-        cc1=cc1, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"), gas=os.path.join(TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")))
+        cc1=cc1, **lang, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"), gas=os.path.join(TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")))
     # the -01 release's `as` leaves out the nop after an mtc1 to a partner register, as ps2eeas does, but differs
     # from it elsewhere: each is tried, and the search uses the first that gives ps2eeas's words for base.c
     # (2026-11-21, the 122 functions within 20 words: 91 agree with the first, 6 more with the second)
     write_script(os.path.join(d, "compile-fast01.sh"), COMPILE_FAST.format(
-        cc1=cc1, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"),
+        cc1=cc1, **lang, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"),
         gas=os.path.join(TOOLS, "ee-gcc2.9-991111-01", "ee", "bin", "as")))
     # not captured: the server stays up holding the pipe, and the wait for its end would never return
     subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

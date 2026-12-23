@@ -57,6 +57,11 @@
  * sees a loop: the original's code shows one by an alignment nop or an order that only a loop boundary gives,
  * and each use says which. Owner's decision, 2026-11-22: plain C, not a forced match. */
 #define DEBUG_STUB() do { } while (0)
+/* BUILT_AS_CXX: a src file that defines it (a line of its own, after the comment) is compiled by the release's C++
+ * compiler, as extern "C" (scripts/build.sh). The original was C++ (inferred, 2026-12-23): there, the locals of
+ * sibling blocks share stack slots, which cc1 never does for C, so some functions' words can't come from C. Only for a
+ * function that doesn't match as C (test_match_check.py checks); the file stays C otherwise. Owner's decision,
+ * 2026-12-23. */
 
 typedef struct { float x, y, z; } RwV3d;   /* RenderWare's vector (verified) */
 

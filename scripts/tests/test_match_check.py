@@ -8,6 +8,7 @@ instruction is NO MATCH; a constant table's trailing zero element is compared; a
 Needs the toolchain (`compilers/`) and Wine.
 """
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -104,6 +105,26 @@ class Verdicts(unittest.TestCase):
             ok, lines = mc.check((variant("OWN(0x40fd04,", "OWN(0x2ef960,", work), False))
         self.assertFalse(ok)
         self.assertIn("which is already named", lines[0])
+
+
+class BuiltAsCxx(unittest.TestCase):
+    """rlh.h's BUILT_AS_CXX is only for a function that matches as C++ and doesn't as C (the owner, 2026-12-23)."""
+    def test_each_one_needs_it(self):
+        src = os.path.join(os.path.dirname(SCRIPTS), "src")
+        marked = []
+        for name in sorted(os.listdir(src)):
+            with open(os.path.join(src, name), errors="replace") as f:
+                if re.search(r"^#define BUILT_AS_CXX\b", f.read(), re.M):
+                    marked.append(os.path.join(src, name))
+        self.assertTrue(marked)
+        for path in marked:
+            with self.subTest(os.path.basename(path)):
+                self.assertTrue(mc.check((path, False))[0], "matches as C++")
+                os.environ["RLH_AS_C"] = "1"
+                try:
+                    self.assertFalse(mc.check((path, False))[0], "matches as C too: take the line out")
+                finally:
+                    del os.environ["RLH_AS_C"]
 
 
 class Assembler(unittest.TestCase):
