@@ -1,56 +1,44 @@
-/* actor_in_view_cone 0x1966b8: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 130 words, original 130;
- * the facing x keeps f2 where the original has f1, one extra address is built for the saved-vector pointer, and
- * its first word is forwarded instead of reloaded).
- * The forced match's notes: it is its sibling actor_point_in_facing_cone's shape (the
- * forward vector set in both arms of the attach test and volatile, the dead y store kept by zeroing y after z, the
- * clamp as a ternary into cosv, the x read pinned to f1) with the target attach read made volatile so the
- * scheduler leaves that load after the forward copies.
- * Whether `target` lies within a cone of
- * `angle` degrees (full angle; 360 or more always passes) around the
- * viewer's forward axis, judged flat on the floor plane (by the cosine
- * table, not acosf, as its sibling actor_point_in_facing_cone). Outside the
- * cone, *behind is set to 1 when the dot product is not negative. */
+/* actor_in_view_cone 0x1966b8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the forward
+ * vector is copied whole by an inline helper in both arms of the attach test, and copied on by the same helper).
+ * Whether `target` lies within a cone of `angle` degrees (full angle; 360 or more always passes) around the viewer's
+ * forward axis, judged flat on the floor plane (by the cosine table, not acosf, as its sibling
+ * actor_point_in_facing_cone). Outside the cone, *behind is set to 1 when the dot product is not negative. */
 #include "cone.h"
 #include "attach.h"
 #include "creature.h"
 #include "maths.h"
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
 int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
 {
     RwV3d direction, fwd;
     RwV3d forward;   /* the original re-reads these three words for the second copy */
-    RwV3d *f, *tp, *vp;
-    void *att;
+    RwV3d *tp, *vp;
     float dot, cosv;
-    float fx;
 
     if (angle >= 360.0f)
         return 1;
-    if (viewer->attach) {
-        f = (RwV3d *)((char *)path_point_position(viewer->attach) + 0x20);
-        fx = f->x;
-    } else {
-        f = &viewer->forward;
-        fx = f->x;
-    }
-    forward.y = f->y;
-    forward.x = fx;
-    forward.z = f->z;
-    /* reusing the source pointer for the saved vector makes GCC keep the three words in memory and reload
-     * them for fwd, as the original does, without a volatile local */
-    f = &forward;
-    fwd.x = f->x;
-    fwd.y = f->y;
-    fwd.z = f->z;
-    att = target->attach;
-    if (att)
-        tp = actor_target_position(att);
+    if (viewer->attach)
+        copy_vec3(&forward, &((RwMatrix *)path_point_position(viewer->attach))->at);
     else
-        tp = &target->pos;
+        copy_vec3(&forward, &viewer->forward);
+    copy_vec3(&fwd, &forward);
+    tp = target->attach ? actor_target_position(target->attach) : &target->pos;
     vp = viewer->attach ? actor_target_position(viewer->attach) : &viewer->pos;
-    direction.x = tp->x - vp->x;
-    direction.y = tp->y - vp->y;
-    direction.z = tp->z - vp->z;
+    sub_vec3(&direction, tp, vp);
     direction.y = 0.0f;      /* after the z difference, so the original's (dead) y store stays */
     vec3_normalize_unguarded(&direction);
     if (behind)
