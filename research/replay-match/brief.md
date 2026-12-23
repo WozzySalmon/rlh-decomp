@@ -318,6 +318,12 @@ Check these first; each was rediscovered in many batches:
   C, matches unchanged as C++; 192 of 200 matching files picked at random match that way too. A function that matches
   only as C++ gets the line `#define BUILT_AS_CXX` after its comment (the owner's decision, 2026-12-23; `include/rlh.h`):
   every script then builds it with cc1plus. Try both on a function whose frame has sibling scopes in one slot.
+- **The original's vectors are 16 bytes** (inferred, 2026-12-23): x, y, z and an unused word, as the actor's fields are
+  spaced. It shows as a last vector that finds no free slot in C++: a freed 12-byte local gives back 12 bytes, not 16.
+  Declare the locals `PaddedVec` (`{ RwV3d v; float unused; }`): platform_update went from 37 words to MATCH with it.
+- **An inline helper's frame has a base register, set where the helper starts.** An address built before the code that
+  seems to need it (screen22_draw's s2, before the position is looked up) says how early the helper begins, so what
+  comes after it is inside the helper. A helper that starts one statement earlier took that function from 37 to MATCH.
 - **`o = v x k + w` has temporaries of its own**: the product in one vector, sometimes the sum in another, then a copy.
 - **An instruction in a call's delay slot runs before the call** (r1700 level_world_load, a behaviour fix): a `movn s3,zero,v0` in the slot of `jal B` tests the result of the call before B, not B's. When the original's words disagree with src/ on which call a test reads, say so in your results; the lead fixes the C (for a function the replays never reach) and the words then match.
 - **A scheduler priority is the insn's own cost plus the largest of its dependents' priorities** (r1709 weapon_muzzle_fx, 2 words to MATCH): a `div.s` (cost 6) outranks a `mul.s` (cost 3) feeding the same chain, so the division can never be pushed later by lowering it; raise the other insn instead. One plain tied copy after a product (`asm("" : "=f"(x) : "0"(x));`) adds a dependent and raises the product by one, without code. Take tied copies off values whose order is already right, or they move too.

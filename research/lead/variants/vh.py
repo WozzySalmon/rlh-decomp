@@ -171,3 +171,13 @@ static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
 }
 
 '''
+
+PADT='/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame\'s slots, the actor\'s fields). */\ntypedef struct { RwV3d v; float unused; } PaddedVec;\n\n'
+def pad(c,names,a=0,z=None):
+    """The locals NAMES declared as 16-byte vectors in c[a:z]."""
+    z=len(c) if z is None else z; s=c[a:z]
+    for x in names:
+        s=re.sub(r'\bRwV3d %s;'%x,f'PaddedVec {x};',s); s=re.sub(r'&%s\b(?![\.\[])'%x,f'&{x}.v',s); s=re.sub(r'(?<![\w>.])%s\.(?=[xyz]\b)'%x,f'{x}.v.',s)
+    return c[:a]+s+c[z:]
+def after_includes(t,h):
+    i=t.rindex('#include'); j=t.index('\n',i)+1; return t[:j]+'\n'+h+t[j:].lstrip('\n')
