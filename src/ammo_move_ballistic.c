@@ -1,8 +1,5 @@
-/* ammo_move_ballistic 0x14c060: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 310 words, original
- * 310;
- * the step scratch pointer and the attach point use other registers). The bounce factor is
- * __builtin_fabsf(rand_bell()) scaled in one expression, the step's z product comes after the y store, and the
- * hit normal is read back through q after its three stores.
+/* ammo_move_ballistic 0x14c060: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the forward
+ * axis and the hit normal are copied by an inline helper).
  * Moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the step traced
  * from where it is (or its attachment's target position) against the world and actors, then
  *   - no hit: it moves (flag 0x100 turns it along the step); its child, if any, moves with it;
@@ -40,6 +37,13 @@ typedef struct Slot { RwV3d v; float pad; } Slot;
         "sqc2 $vf5, 0(%0)" \
         : : "r"(s) : "memory")
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 void ammo_move_ballistic(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;
@@ -55,7 +59,6 @@ void ammo_move_ballistic(Actor *a)
     float sz;
     float px, py, pz;
     float s3x, s3y;
-    float qx;
     Slot *q;
     int owner_is_kind7, flag;
     Actor *hit;
@@ -82,8 +85,7 @@ void ammo_move_ballistic(Actor *a)
     q = &S[5];
     S[1].v.z = pz;
     sz = S[0].v.z;
-    sz = pz + sz;
-    S[2].v.z = sz;
+    S[2].v.z = pz + sz;
     S[5].v.x = sx;
     q->v.y = sy;
     q->v.z = S[0].v.z;
@@ -116,23 +118,11 @@ void ammo_move_ballistic(Actor *a)
                 r->life_frames = 0;
                 return;
             }
-            if (a->attach) {
-                p = (RwV3d *)((char *)path_point_position(a->attach) + 0x20);
-                qx = p->x;
-            } else {
-                p = &a->forward;
-                qx = p->x;
-            }
-            S[5].v.x = qx;
-            S[5].v.y = p->y;
-            S[5].v.z = p->z;
-            /* the original reloads the normal it has just stored */
-            {
-                float nx = q->v.x, ny = q->v.y, nz = q->v.z;
-                S[4].v.x = nx;
-                S[4].v.y = ny;
-                S[4].v.z = nz;
-            }
+            if (a->attach)
+                copy_vec3(&S[5].v, &((RwMatrix *)path_point_position(a->attach))->at);
+            else
+                copy_vec3(&S[5].v, &a->forward);
+            copy_vec3(&S[4].v, &S[5].v);
         } else {
             AMMO_TARGET(a) = 0;
         }
