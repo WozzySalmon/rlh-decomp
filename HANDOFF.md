@@ -498,14 +498,17 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2460 functions match in plain C, 17 more only with a compiler trick; 218 don't match** (`research/status.md`,
+- **2472 functions match in plain C, 17 more only with a compiler trick; 206 don't match** (`research/status.md`,
   regenerated). Section 10's 2566 counted matches made with tricks, most since put back to plain C (the owner,
-  2026-11-19). Of the 218: 17 are 1 to 3 words off, 79 are 4 to 20, 30 are 21 to 200, 92 are over 200 (74% of the
+  2026-11-19). Of the 206: 15 are 1 to 3 words off, 74 are 4 to 20, 26 are 21 to 200, 91 are over 200 (76% of the
   unmatched bytes).
-- **33 matched on 2026-12-23** by writing vector maths through whole-vector inline helpers (`research/replay-match/brief.md`,
-  "Vector maths goes through"), all three BFG boss phases among them. `research/lead/variants/auto.py` then tried it on
-  every function left: no more matches, so what is left needs another idea or a rewrite by hand. The best start for one
-  is `research/lead/nearstart2/screen22_draw.c` (386 to 205 words, the original's length and frame).
+- **45 matched on 2026-12-23.** 33 by writing vector maths through whole-vector inline helpers, then 12 with `maths.h`'s
+  inline VU0 helpers, whose volatile scratch buffer is the original's (`research/replay-match/brief.md` has both, and how
+  to read a frame). `research/lead/variants/auto.py` tried the first on every function left; the rest need rewriting by
+  hand, one at a time. Start files: `research/lead/nearstart2/` screen22_draw (37 off), platform_update, boss5c_attack.
+- **For the owner to decide:** (1) the `volatile` in those helpers: `status.py` counts their users as plain C, because
+  the evidence beside them says it was written, but the rule of 2026-11-19 names volatile locals as tricks; (2) whether a
+  file may be built as C++, as the original was (inferred): wave_draw matches that way with no change.
 - **Hidden functions with no C yet: 4** (`research/hidden-functions.md`): pad_state_snapshot_copy,
   spline_load_looped, spline_load_open, and the memory card one at 0x1a1648.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
