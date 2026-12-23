@@ -1,6 +1,6 @@
-/* swarm_launch 0x144238: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 206 words, original 206;
- * vu0_norm's u_long128 buf lands at 192(sp) instead of reusing prod's 112(sp), so the frame is 16 bytes larger
- * (sp-288 vs sp-272); sharing 112(sp) drops prod.x's store).
+/* swarm_launch 0x144238: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit vector is
+ * maths.h's inline vec3_normalize_inline, whose volatile scratch buffer takes the freed slot of the product before
+ * it).
  * State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts clip 84 (once) if
  * it is not the current clip. While it is below the hive's height (the hive's y + the member's scale + half its
  * +0x1a0) it climbs by its speed (+0x198) and the step reports not done. It asks its target (+0x27c) for its
@@ -31,23 +31,6 @@ static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
     out->x = prod.x + b->x;
     out->y = prod.y + b->y;
     out->z = prod.z + b->z;
-}
-
-static __inline__ void vu0_norm(RwV3d *v)
-{
-    /* nudge: u_long128 keeps t[1]/t[2] register-based (4(v0)/8(v0)) and keeps prod.x's store alive, matching
-     * every instruction, register and schedule, at the cost of a 16-byte larger frame (buf at 192(sp), not
-     * 112(sp)). */
-    u_long128 buf;
-    float *t = (float *)&buf;
-
-    t[0] = v->x;
-    t[1] = v->y;
-    t[2] = v->z;
-    VU0_NORMALIZE_AT(t);
-    v->x = t[0];
-    v->y = t[1];
-    v->z = t[2];
 }
 
 int swarm_launch(Actor *actor)
@@ -107,7 +90,7 @@ int swarm_launch(Actor *actor)
     }
     if (axis.v.x * dir.x + axis.v.y * dir.y + axis.v.z * dir.z < 0.999f) {
         scale_add(&face, &axis.v, 10.0f, &dir);
-        vu0_norm(&face);
+        vec3_normalize_inline(&face);
         turned = 0;
         {
             RwMatrix mat;
