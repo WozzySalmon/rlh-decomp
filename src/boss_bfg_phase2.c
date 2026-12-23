@@ -1,10 +1,5 @@
-/* boss_bfg_phase2 0x10d9f0: UNCHECKED (match_check.py: NO MATCH, 499 words differ, ours 714 words, original 716;
- * without them the registers and the order of the loads and stores differ from +0xbc on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its register pin and two empty
- * asms dropped by the owner's rule of 2026-11-19). The forced match's notes: a two-statement empty-asm dependency
- * makes the aim-at copy's z load wait for the y store, the distance copies' root goes to the register of their
- * first operand, the hit block is plain frame ints, last_pos is stored through a pointer, the length copy's
- * pointer is pinned to a1, and state 0's health floor is computed before the stores.
+/* boss_bfg_phase2 0x10d9f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the move target
+ * is copied by an inline helper and the length is written out where it is used, as in boss_bfg_phase3).
  * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
  * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
  * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
@@ -111,6 +106,32 @@ static __inline__ float length_slots(RwV3d *v, RwV3d *t)
     return r;
 }
 
+#define LENGTH_AT(OUT, PA) \
+    __asm__ __volatile__( \
+        "lqc2 $vf5, 0(%1)\n\t" \
+        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
+        "vaddy.x $vf4, $vf4, $vf4\n\t" \
+        "vaddz.x $vf4, $vf4, $vf4\n\t" \
+        "vsqrt Q, $vf4x\n\t" \
+        "vwaitq\n\t" \
+        "cfc2 $2, $vi22\n\t" \
+        "mtc1 $2, %0" \
+        : "=f"(OUT) : "r"(PA) : "$2", "memory")
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
 #define self ((Actor *)creature)
 int boss_bfg_phase2(Creature *creature)
 {
@@ -167,8 +188,7 @@ int boss_bfg_phase2(Creature *creature)
                 COPY_POS(48, controlled_actor);
                 boss_bfg_aim_at(V(64), creature, V(32), V(48),
                                 *(float *)((char *)boss_nearest_target + (int)&((Creature *)0)->field_17c) + 0.1f);
-                { RwV3d *mt_ = &MOVE_TARGET(self); mt_->x = frame[16]; mt_->y = frame[17];
-                  mt_->z = frame[18]; }
+                copy_vec3(&MOVE_TARGET(self), V(64));
             }
         } else if (boss_bfg2_phase_timer <= 0.0f || !(boss_bfg2_health_floor < ACTOR_HEALTH(self))) {
             C_FIELD(int, boss_phase) = 25;
@@ -242,7 +262,12 @@ int boss_bfg_phase2(Creature *creature)
                 V(64)->x = V(48)->x - V(32)->x;
                 V(64)->y = V(48)->y - V(32)->y;
                 V(64)->z = V(48)->z - V(32)->z;
-                dist = length_slots(V(64), V(80));
+                {
+                    float *pa = (float *)V(80);
+
+                    pa[0] = V(64)->x; pa[1] = V(64)->y; pa[2] = V(64)->z;
+                    LENGTH_AT(dist, pa);
+                }
                 if (dist < 4.0f) {
                     float scale = ACTOR_ARMOR(self)->field_08 / dist;
 
