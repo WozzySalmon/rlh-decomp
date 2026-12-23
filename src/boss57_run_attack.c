@@ -1,22 +1,33 @@
-/* boss57_run_attack 0x1082f0: UNCHECKED (match_check.py: NO MATCH, 19 words differ, ours 153 words, original 153;
- * the facing read keeps x in $f0 where the original has $f1 and the y/z loads sit after the direction maths where
- * the original keeps them together).
- * The forced match's notes: the length is boss.h's
- * boss_vu0_length_in_place over the hit record's own aligned slot, the forward x is loaded in each arm of the
- * attach test, and the gun scale is read off the kind's record base.
- * The forward y store, dir.z, the forward z store, then dir.x and dir.y are written in that order for the
- * scheduler only; the statements are independent and the function's behaviour is unchanged.
- * Boss 0x57's run attack. Runs clip 42 at the
- * speed of its armour record's word +0x08; on the upper clip's frame 14, if
- * the controlled actor is closer than 3x the boss's scale and in front of
- * it (dot of the boss's forward with the unit direction to it above 0.2),
- * sends it two hits (message 10): damage 3 type 12, then its gun damage
- * scale x 20 + 0.5 type 0 (verified). */
+/* boss57_run_attack 0x1082f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the positions
+ * and the forward axis are copied by an inline helper (the axis in both arms of the attach test), and the direction
+ * is an inline subtract).
+ * Boss 0x57's run attack. Runs clip 42 at the speed of its armour record's word +0x08; on the upper clip's frame 14,
+ * if the controlled actor is closer than 3x the boss's scale and in front of it (dot of the boss's forward with the
+ * unit direction to it above 0.2), sends it two hits (message 10): damage 3 type 12, then its gun damage scale x 20
+ * + 0.5 type 0 (verified). */
 #include "creature.h"
 #include "attach.h"
 #include "gameplay.h"
 #include "creature_update.h"
 #include "boss.h"
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
 
 void boss57_run_attack(Creature *creature)
 {
@@ -32,24 +43,17 @@ void boss57_run_attack(Creature *creature)
     if (actor_upper_clip_frame((Actor *)creature) != 14)
         return;
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    a.x = p->x; a.y = p->y; a.z = p->z;
+    copy_vec3(&a, p);
     player = controlled_actor;
     p = player->attach ? actor_target_position(player->attach) : &player->pos;
-    b.x = p->x; b.y = p->y; b.z = p->z;
-    if (creature->attach) {
-        p = &path_point_position(creature->attach)->at;
-        fwd.x = p->x;
-    } else {
-        p = &((Actor *)creature)->forward;
-        fwd.x = p->x;
-    }
-    fwd.y = p->y;
-    dir.z = b.z - a.z;
-    fwd.z = p->z;
-    dir.x = b.x - a.x;
-    dir.y = b.y - a.y;
+    copy_vec3(&b, p);
+    if (creature->attach)
+        copy_vec3(&fwd, &((RwMatrix *)path_point_position(creature->attach))->at);
+    else
+        copy_vec3(&fwd, &((Actor *)creature)->forward);
+    sub_vec3(&dir, &b, &a);
     tv = (RwV3d *)&hit;
-    tv->x = dir.x; tv->y = dir.y; tv->z = dir.z;
+    copy_vec3(tv, &dir);
     len = boss_vu0_length_in_place(tv);
     dir.x = dir.x / len;
     dir.y = dir.y / len;
