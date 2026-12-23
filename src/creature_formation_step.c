@@ -1,33 +1,42 @@
-/* creature_formation_step 0x123500: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 270 words, original
- * 270; the turn block's forward-vector float is f5 where the original has f1, and the three point sums keep other
- * float registers and a different schedule).
- * The file was a forced match before 2026-11-20: its
- * three register pins and empty asm were dropped under the owner's rule of 2026-11-19. Reading the stacked turn
- * vector through a float pointer reproduces the original's store-then-reload without an asm barrier.
- * 2026-11-21: the two VU0 distances are maths.h's VU0_DISTANCE_T8 on the function's float[8] (26 -> 24); the
- * file's own macro, which listed the move-target pointer and both halves as unused asm inputs to steer the saved
- * registers, is gone. 2026-11-21: one-statement blocks around the three turn-vector stores and the sum stores take
- * the turn block from 24 to 18 words; the face pointer and the stack stores now match.
+/* creature_formation_step 0x123500: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
+ * leader's forward axis is copied by an inline helper in both arms of the attach test and added by another, in place
+ * of the one-statement blocks).
  * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
- * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
- * Otherwise it reads the leader's alert level, asks
- * formation_offsets for the squad and spacing (spacing halved), and when the leader is in
- * CREATURE_STATE_MELEE or CREATURE_STATE_SELF_DESTRUCT, or came from CREATURE_STATE_SELF_DESTRUCT,
- * attacks the leader's target and stops. Else it takes its slot position in
- * the formation (formation_slot_position; its own position stays when it has none) and walks to it
- * (path_step_walk, at alert level 0) or runs to it (path_step_run, radius the spacing). With a move target set (y
- * above -1000) it changes the formation's speed limit by (distance now - distance before + run speed) / run speed,
- * the distances to the slot taken on VU0 from the previous position (+0xe0) and from the current one. When the
- * step returned nonzero at alert 0 it turns toward its own position plus the leader's forward vector; once the
- * turn is done it plays clip 1 (mode 17) or, when clip 1 already plays with nothing watched, an idle fidget (mode
- * 18). The move target ends as the slot position. The block at +0x168 is addressed through one base register
- * (formation index +0xc8, watched actor +0x70), as the original does. */
+ * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE. Otherwise it reads the leader's alert
+ * level, asks formation_offsets for the squad and spacing (spacing halved), and when the leader is in
+ * CREATURE_STATE_MELEE or CREATURE_STATE_SELF_DESTRUCT, or came from CREATURE_STATE_SELF_DESTRUCT, attacks the
+ * leader's target and stops. Else it takes its slot position in the formation (formation_slot_position; its own
+ * position stays when it has none) and walks to it (path_step_walk, at alert level 0) or runs to it (path_step_run,
+ * radius the spacing). With a move target set (y above -1000) it changes the formation's speed limit by (distance
+ * now - distance before + run speed) / run speed, the distances to the slot taken on VU0 from the previous position
+ * (+0xe0) and from the current one. When the step returned nonzero at alert 0 it turns toward its own position plus
+ * the leader's forward vector; once the turn is done it plays clip 1 (mode 17) or, when clip 1 already plays with
+ * nothing watched, an idle fidget (mode 18). The move target ends as the slot position. The block at +0x168 is
+ * addressed through one base register (formation index +0xc8, watched actor +0x70), as the original does. */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"
 
 #define CREATURE_LAST_POS(c) OFS(c, RwV3d, 0xe0)
 #define CREATURE_FORWARD(c) OFS(c, RwV3d, 0x80)
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
 
 void creature_formation_step(Creature *creature)
 {
@@ -84,28 +93,12 @@ void creature_formation_step(Creature *creature)
         mt = &creature->move_target;
     }
     if (walked && alert == 0.0f) {
-        RwV3d *face;
-        float fx;
-
         r = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        if (leader->attach) {
-            face = (RwV3d *)((char *)path_point_position(leader->attach) + 32);
-            fx = face->x;
-        } else {
-            face = &CREATURE_FORWARD(leader);
-            fx = face->x;
-        }
-        /* nudge: the three one-statement blocks give the turn vector's stores the original's order
-           and float registers; they write no instruction. */
-        do { b.x = fx; } while (0);
-        do { b.y = face->y; } while (0);
-        do { b.z = face->z; } while (0);
-        {
-            float *bp = (float *)&b;
-            float sx = r->x + bp[0], sy = r->y + bp[1], sz = r->z + bp[2];
-
-            do { a.x = sx; a.y = sy; a.z = sz; } while (0); /* nudge: the sum stores' block fixes their schedule */
-        }
+        if (leader->attach)
+            copy_vec3(&b, &((RwMatrix *)path_point_position(leader->attach))->at);
+        else
+            copy_vec3(&b, &CREATURE_FORWARD(leader));
+        add_vec3(&a, r, &b);
         if (actor_turn_toward_point((Actor *)creature, &a, 0)) {
             clip = creature->anim->clip;
             if (clip != 1) {
