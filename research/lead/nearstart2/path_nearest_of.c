@@ -1,0 +1,141 @@
+/* path_nearest_of 0x1cb8b8: depth-first search outward along the node links from `from` for the nearest of `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only when its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with `first` they restart. Returns the nearest candidate node found so far (0 none); *index gets its index, *distance the best distance. */
+#include "path.h"
+#include "script.h"
+
+OWN(0x410594, PathNodeTable *path_nodes);   /* path.h names it; the original reaches it gp-relative */
+OWN(0x4112bc, float path_nearest_distance);   /* at_abs? no: the original reaches it gp-relative */
+OWN(0x4112c0, PathNode *path_nearest_node);
+
+/* The VU0 distance as this file inlines it (inferred: the words are the original's): one 16-byte-aligned
+ * float[8], the two points copied into it through a pointer pinned where the original reaches the first
+ * vector, so the copies are read back out of their stack slots instead of forwarded, and the stores base off
+ * that register. The second vector is at +16. The found path's base is a0; the walk's is s1, held across it. */
+static __inline__ float path_distance(RwV3d *a, RwV3d *b, float *v)
+{
+    register float *pa asm("$4");   /* nudge: the original reaches this call's first vector through a0 */
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+    return r;
+}
+
+/* path_distance again, its first vector's base in s1 as the walk (the second call site) has it. */
+static __inline__ float path_distance_step(RwV3d *a, RwV3d *b, float *v)
+{
+    register float *pa asm("$17");   /* nudge: the walk reaches its first vector through s1, held across it */
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa), "r"(v + 4) : "$2", "memory");
+    return r;
+}
+
+static __inline__ int candidate_index(PathNode **candidates, int count, PathNode *node)
+{
+    int i;
+
+    for (i = 0; i < count; i++)
+        if (candidates[i] == node)
+            break;
+    return i;
+}
+
+int path_nearest_of(Actor *actor, PathNode *from, int count, PathNode **candidates, int *index, float *distance, int first, float limit)
+{
+    RwV3d a, b;
+    float v[8] __attribute__((aligned(16)));
+    int found, k, link;
+    PathNode *n;
+    char *actions;
+
+    if (first) {
+        path_nearest_node = 0;
+        path_nearest_distance = path_distance_far[1];   /* 0x4105a8: the second element of that array (1e38f) */
+    }
+    if (path_nearest_distance < limit)
+        return 0;
+    from->flags |= 1;
+    found = candidate_index(candidates, count, from);
+    if (found == count) {
+        for (k = 0; k < 8 && found == count; k++) {
+            link = from->links[k];
+            if ((unsigned short)link == 0xffff)
+                continue;
+            n = path_nodes->nodes[link];
+            found = candidate_index(candidates, count, n);
+            if (found < count) {
+                int blocked = 0;
+
+                script_run_actions(actor, n->actions, n->action_count, 4, &blocked);
+                if (blocked)
+                    found = count;
+                break;
+            }
+        }
+    }
+    if (found < count) {
+        PathNode *best = candidates[found];
+
+        *index = found;
+        path_nearest_node = best;
+        a.x = from->pos.x; a.y = from->pos.y; a.z = from->pos.z;
+        b.x = best->pos.x; b.y = best->pos.y; b.z = best->pos.z;
+        path_nearest_distance = limit + path_distance(&a, &b, v);
+    } else {
+        short *p = from->links;
+
+        for (k = 7; k >= 0; k--, p++) {
+            link = *p;
+            if ((unsigned short)link == 0xffff)
+                continue;
+            n = path_nodes->nodes[link];
+            if (n->flags & 1)
+                continue;
+            if (n->group != from->group)
+                continue;
+            actions = n->actions;
+            if (actions && n->action_count > 0) {
+                int blocked = 0;
+
+                script_run_actions(actor, actions, n->action_count, 4, &blocked);
+                if (blocked)
+                    continue;
+            }
+            a.x = from->pos.x; a.y = from->pos.y; a.z = from->pos.z;
+            b.x = n->pos.x; b.y = n->pos.y; b.z = n->pos.z;
+            path_distance_step(&a, &b, v);   /* the original computes the leg and drops it (inferred from its words) */
+            path_nearest_of(actor, n, count, candidates, index, 0, 0, limit + path_distance_step(&a, &b, v));
+        }
+    }
+    from->flags &= 0xfffe;
+    if (distance)
+        *distance = path_nearest_distance;
+    return (int)path_nearest_node;
+}

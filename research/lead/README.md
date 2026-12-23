@@ -1,0 +1,24 @@
+# The lead's notes
+
+Notes, near-miss start files and helper scripts for the matching work. **They live here, in git, on purpose.**
+They used to be in `build/`, which git ignores, and were lost when that folder was deleted (found 2026-12-23).
+Never keep a note, or a best attempt you want again, only in `build/`: put it here and commit it.
+
+| Path | What |
+|---|---|
+| `later.txt` | The backlog: near misses with their start files, causes shared by several functions, held proposals, loose ends, open owner questions |
+| `cleanup_brief.md`, `collect_clean.sh` | The clean-up pass's brief for helpers, and the script that collects a batch |
+| `remote.sh` | Runs a helper's batch on think or lap-boi |
+| `nearstart/`, `nearstart2/` | The closest attempt at a function, to start from (`NAME.c`) |
+| `held/` | Changes held back, waiting for another function or an owner's decision |
+| `keep/` | Best attempts kept from single batches (`rNNNkeep/`) |
+| `failed_r11/` | Partial edits of a round that stopped on a usage limit |
+| the rest | Batch lists and small one-off scripts of the runs in November 2026 |
+
+**Old paths.** Results files in `research/` and comments in `src/` still name the old places: `build/lead/X` is
+`research/lead/X` (`build/lead/rNNNkeep/` is `research/lead/keep/rNNNkeep/`), `build/nearstart2/X` is
+`research/lead/nearstart2/X`, `build/held/X` is `research/lead/held/X`.
+
+**What was recovered (2026-12-23).** From think's older copy of the project. `later.txt` was brought up to its last
+version (2026-11-25, 86,271 bytes, the size logged then) by repeating the logged edits. Not recovered: most of
+`build/pass2/` (2,161 of the 2,523 paths the notes cite) and all of `build/permuter/`.

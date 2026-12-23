@@ -1,0 +1,28 @@
+src/actor_turn_toward_point.c src/anim_advance.c src/anim_has_joint.c src/anim_hierarchy_detach.c src/anim_locomotion_rates.c src/anim_pose_bounds.c
+src/beam_trace_hit.c src/boss57_gun_phase.c src/boss_bfg_phase2.c src/cnd_eval_actor_state.c src/collision_statics_init.c src/creature_fire.c
+src/death_push.c src/footprint_trail_for.c src/inv_weapons_input.c src/iris_door_deform.c src/machinery_init.c src/matanim_load.c
+src/missile_heading_lamps.c src/pad_query_mode_changed.c src/platform_summoner_message.c src/player_change_state.c src/sections_mark_visible.c src/sections_update_draw.c
+src/spawn_mode1.c src/spawn_mode3.c src/weapon_muzzle_position.c src/actor_follow_step.c src/actor_route_to_node.c src/anim_aim_pose.c
+src/anim_find_frame_by_id.c src/camera_message.c src/collision_circle_vs_wall.c src/creature_go_to_ambush.c src/creature_set_clip.c src/effect_start.c
+src/fx_im3d_flush.c src/grid_cell_init.c src/grid_init.c src/inv_combine_accept.c src/light_make_world_light.c src/mem_find_free_block.c
+src/npc_state_keep_away.c src/path_route.c src/sound_handle_set_param.c src/sound_handle_set_volume.c src/sound_handle_stop.c src/sound_stop_all.c
+src/spawn_copy_dead.c src/boss57_muzzle_position.c src/boss57_update.c src/camera_setup.c
+src/creature_muzzle_position.c src/flashes_statics_init.c src/path_node_run_actions.c src/screenshot_capture_and_save.c
+src/scriptent_update_common.c src/voice_fx_off.c src/voice_fx_on.c
+src/holo_target_update.c src/model_name_plugin_stream_read.c src/script_effects_statics_init.c
+src/attach_matrix.c src/collision_push_out_of_walls.c
+src/frame_draw_world.c src/trigger_test.c
+src/heading_step_up.c src/level_change.c
+src/npc_target_in_range.c
+src/egg_sack_update.c
+src/actor_query_state.c
+src/screen62_input.c
+src/npc_init.c
+src/water_segment_test.c
+src/iris_door_update.c
+src/pad_wait_state_settled.c
+src/spawn_closest_message.c
+src/tweaker_process_script.c
+src/card_refresh_status.c
+src/door_message.c
+src/cnd_combine.c

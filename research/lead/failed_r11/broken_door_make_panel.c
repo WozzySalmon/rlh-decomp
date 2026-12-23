@@ -1,0 +1,218 @@
+/* broken_door_make_panel 0x1e6f88: UNCHECKED (match_check.py: NO MATCH, 650 words differ, ours 683 words, original 702; the algorithm is all there and the corner-search block matches in shape; the stack layout, register allocation and the scheduling of the grid-building loops and the hoisted addresses (the original also hoists actor+0x168 and the actor's three matrix rows before the first loop) differ).
+ * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
+ * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
+ * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.7071), the
+ * one nearest each of the box's 8 corners is kept (corner k: x max when bit 2 is set, y max for bit 1, z max for
+ * bit 0). A new 9 x 13 vertex grid, two faces of 117 vertices (234), 192 quads each (384 triangles, 1152 indices) is
+ * interpolated between four of those corners (0, 1, 6 and 7; positions, and texture coordinates from the door model's),
+ * its mesh is made with model_create_mesh_clump, and the corner normals copied into it. The new clump goes to the
+ * broken-door actor (actor_build_model_instance), whose body gets the callback collision_box_walls and its matrix and
+ * section are taken from the door's. The three temporary arrays are freed. */
+#include "broken_door.h"
+#include "model.h"
+#include "renderware.h"
+#include "mem.h"
+#include "save.h"
+#include "maths.h"
+#include "path.h"
+#include "attach.h"
+#include "body.h"
+#include "actor_create.h"
+#include "collision.h"
+
+#define PANEL_COLUMNS 9
+#define PANEL_ROWS 13
+#define PANEL_FACE (PANEL_COLUMNS * PANEL_ROWS)   /* 117 vertices per face (verified) */
+
+typedef struct PanelPosition { float x, y, z, pad; } PanelPosition;   /* the mesh positions: 16 bytes each (verified) */
+typedef struct PanelUv { float u, v; } PanelUv;
+
+void broken_door_make_panel(Actor *actor, Actor *door)
+{
+    int nearest[8];                    /* the vertex number of the nearest vertex to each corner */
+    float best[8] = { 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f, 1e37f };   /* squared distance of the nearest vertex to each corner */
+    RwV3d p, n;
+    RwV3d corner[8];                   /* the world position of each */
+    float minx, miny, minz, maxx, maxy, maxz;   /* the bounding box of the model in world space */
+    void *geometry, *new_geometry;
+    int vertex_count, triangle_count;
+    RwV3d *vertices, *normals, *new_vertices, *new_normals;
+    unsigned short (*triangles)[4];
+    PanelUv *uvs;
+    RwMatrix *matrix;
+    int i, k, r, c;
+    PanelPosition *positions;
+    short *indices;
+    PanelUv *new_uvs;
+    int index_count;
+    unsigned char colour[4];
+    void *clump;
+    RwV3d normal0, normal1;
+    RwV3d section_point;
+    RwMatrix m;
+    float x, y, u0, v0, u1, v1;
+    float step_x, step_y, step_u0, step_u1, step_v0, step_v1;
+    float umin, umax;
+    BrokenDoorData *data;
+    RwV3d *right, *up, *forward, *from;
+
+    model_mesh_arrays(door->anim->clump, &geometry, &vertex_count, (void **)&vertices, (void **)&normals,
+                      &triangle_count, (void **)&triangles, (void **)&uvs, (void **)&matrix, 1);
+    minx = miny = minz = 1e37f;
+    maxx = maxy = maxz = -1e37f;
+    data = BROKEN_DOOR_DATA(actor);
+    right = &actor->right;
+    up = &actor->up;
+    forward = &actor->forward;
+    for (i = 0; i < vertex_count; i++) {
+        RwV3dTransformPoints(&p, &vertices[i], 1, matrix);
+        if (p.x < minx) minx = p.x;
+        if (p.y < miny) miny = p.y;
+        if (p.z < minz) minz = p.z;
+        if (maxx < p.x) maxx = p.x;
+        if (maxy < p.y) maxy = p.y;
+        if (maxz < p.z) maxz = p.z;
+    }
+    for (i = 0; i < vertex_count; i++) {
+        RwV3dTransformPoints(&p, &vertices[i], 1, matrix);
+        RwV3dTransformVectors(&n, &normals[i], 1, matrix);
+        if (__builtin_fabsf(p.y - miny) > 0.01f && __builtin_fabsf(p.y - maxy) > 0.01f)
+            continue;
+        if (n.z > -0.707f && n.z < 0.707f)
+            continue;
+        {
+            float d;
+
+            d = (p.x - minx) * (p.x - minx) + (p.y - miny) * (p.y - miny) + (p.z - minz) * (p.z - minz);
+            if (d < best[0]) { best[0] = d; nearest[0] = i; }
+            d = (p.x - minx) * (p.x - minx) + (p.y - miny) * (p.y - miny) + (p.z - maxz) * (p.z - maxz);
+            if (d < best[1]) { best[1] = d; nearest[1] = i; }
+            d = (p.x - minx) * (p.x - minx) + (p.y - maxy) * (p.y - maxy) + (p.z - minz) * (p.z - minz);
+            if (d < best[2]) { best[2] = d; nearest[2] = i; }
+            d = (p.x - minx) * (p.x - minx) + (p.y - maxy) * (p.y - maxy) + (p.z - maxz) * (p.z - maxz);
+            if (d < best[3]) { best[3] = d; nearest[3] = i; }
+            d = (p.x - maxx) * (p.x - maxx) + (p.y - miny) * (p.y - miny) + (p.z - minz) * (p.z - minz);
+            if (d < best[4]) { best[4] = d; nearest[4] = i; }
+            d = (p.x - maxx) * (p.x - maxx) + (p.y - miny) * (p.y - miny) + (p.z - maxz) * (p.z - maxz);
+            if (d < best[5]) { best[5] = d; nearest[5] = i; }
+            d = (p.x - maxx) * (p.x - maxx) + (p.y - maxy) * (p.y - maxy) + (p.z - minz) * (p.z - minz);
+            if (d < best[6]) { best[6] = d; nearest[6] = i; }
+            d = (p.x - maxx) * (p.x - maxx) + (p.y - maxy) * (p.y - maxy) + (p.z - maxz) * (p.z - maxz);
+            if (d < best[7]) { best[7] = d; nearest[7] = i; }
+        }
+    }
+
+    indices = mem_alloc_tracked(1152 * sizeof(short));
+    positions = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelPosition));
+    new_uvs = mem_alloc_tracked(2 * PANEL_FACE * sizeof(PanelUv));
+    for (k = 0; k < 8; k++)
+        RwV3dTransformPoints(&corner[k], &vertices[nearest[k]], 1, matrix);
+    memcpy(colour, broken_door_panel_colour, 4);
+
+    /* the texture coordinates of the corners 0, 1, 6 and 7 and the steps across the grid */
+    umin = 100.0f;
+    umax = -100.0f;
+    for (i = 0; i < PANEL_FACE; i++) {
+        if (uvs[i].u < umin) umin = uvs[i].u;
+        if (umax < uvs[i].u) umax = uvs[i].u;
+    }
+    step_y = (corner[6].y - corner[0].y) / 12.0f;
+    step_v0 = (uvs[nearest[6]].v - uvs[nearest[0]].v) / 12.0f;
+    step_v1 = (uvs[nearest[7]].v - uvs[nearest[1]].v) / 12.0f;
+    step_x = (corner[6].x - corner[0].x) * 0.125f;
+    step_u0 = (uvs[nearest[6]].u - uvs[nearest[0]].u) * 0.125f;
+    step_u1 = (uvs[nearest[7]].u - uvs[nearest[1]].u) * 0.125f;
+    y = corner[0].y;
+    v0 = uvs[nearest[0]].v;
+    v1 = uvs[nearest[1]].v;
+    for (r = 0; r < PANEL_ROWS; r++) {
+        x = corner[0].x;
+        u0 = uvs[nearest[0]].u;
+        u1 = uvs[nearest[1]].u;
+        for (c = 0; c < PANEL_COLUMNS; c++) {
+            i = r * PANEL_COLUMNS + c;
+            positions[i].x = x;
+            positions[i].y = y;
+            positions[i].z = corner[0].z;
+            new_uvs[i].u = u0;
+            new_uvs[i].v = v0;
+            positions[i + PANEL_FACE].x = x;
+            positions[i + PANEL_FACE].y = y;
+            positions[i + PANEL_FACE].z = corner[1].z;
+            new_uvs[i + PANEL_FACE].u = u1;
+            new_uvs[i + PANEL_FACE].v = v1;
+            x += step_x;
+            u0 += step_u0;
+            u1 += step_u1;
+        }
+        y += step_y;
+        v0 += step_v0;
+        v1 += step_v1;
+    }
+    index_count = 0;
+    for (r = 0; r < PANEL_ROWS - 1; r++) {
+        for (c = 0; c < PANEL_COLUMNS - 1; c++) {
+            i = r * PANEL_COLUMNS + c;
+            indices[index_count++] = i;
+            indices[index_count++] = i + 1;
+            indices[index_count++] = i + PANEL_COLUMNS + 1;
+            indices[index_count++] = i;
+            indices[index_count++] = i + PANEL_COLUMNS + 1;
+            indices[index_count++] = i + PANEL_COLUMNS;
+        }
+    }
+    for (r = 0; r < PANEL_ROWS - 1; r++) {
+        for (c = 0; c < PANEL_COLUMNS - 1; c++) {
+            i = r * PANEL_COLUMNS + c + PANEL_FACE;
+            indices[index_count++] = i;
+            indices[index_count++] = i + 1;
+            indices[index_count++] = i + PANEL_COLUMNS + 1;
+            indices[index_count++] = i;
+            indices[index_count++] = i + PANEL_COLUMNS + 1;
+            indices[index_count++] = i + PANEL_COLUMNS;
+        }
+    }
+    mem_layer_push(9, 0);
+    clump = model_create_mesh_clump(2 * PANEL_FACE, (float *)positions, index_count / 3, indices, (float *)new_uvs, 0,
+                                    *(unsigned int *)colour, 0, (int)door->anim->clump);
+    mem_layer_pop(9);
+
+    model_mesh_arrays(clump, &new_geometry, 0, (void **)&new_vertices, (void **)&new_normals, 0, 0, 0, 0, 1);
+    RwV3dTransformVectors(&normal0, &normals[nearest[0]], 1, matrix);
+    RwV3dTransformVectors(&normal1, &normals[nearest[1]], 1, matrix);
+    actor_build_model_instance(actor, clump);
+    RpGeometryLock(new_geometry, 6);
+    ((Body *)actor->body)->centre.x = 0;
+    for (i = 0; i < PANEL_FACE; i++) {
+        new_normals[i] = normal0;
+        new_normals[i + PANEL_FACE] = normal1;
+    }
+    rw_frame_get_root_dirty_flags(*(void **)((char *)model_find_geometry(clump) + 4));
+    RpGeometryUnlock(new_geometry);
+
+    if (door->attach)
+        from = actor_target_position(door->attach);
+    else
+        from = &door->pos;
+    section_point = *from;
+    data->section = world_section_at_fn(&section_point, -1);
+    if (door->attach)
+        from = path_point_position(door->attach);
+    else
+        from = &door->right;
+    matrix_copy(&m, from);
+    actor->right.x = m.right.x;
+    right->y = m.right.y;
+    right->z = m.right.z;
+    ((Body *)actor->body)->pre_cb = collision_box_walls;
+    actor->up.x = m.up.x;
+    up->y = m.up.y;
+    up->z = m.up.z;
+    actor->forward.x = m.at.x;
+    forward->y = m.at.y;
+    forward->z = m.at.z;
+    if (positions) mem_free_tracked(positions);
+    if (indices) mem_free_tracked(indices);
+    if (new_uvs) mem_free_tracked(new_uvs);
+    actor_delete(door);
+}
