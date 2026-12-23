@@ -1,15 +1,11 @@
-/* platform_update 0x1ce150: UNCHECKED (match_check.py: NO MATCH, 215 words differ, ours 520 words, original 521;
- * pos shares vp's register and steps takes s5, where the original keeps pos in s3 and steps in s4; several float
- * registers and one branch-likely still differ).
- * The forced match's notes: the rider loop parks other->attach in a local and uses plain c stores,
- * the rate-in-radians and 6.2831855f constants are pinned to $f3/$f5 so 2048.0f takes $f6, the np.y loads are
- * pinned to $f1/$f2 with two empty tied asms that hold the d.y load and the sum one slot each, and an empty asm
- * after steps = (int)turn starts the loop preheader on a new cycle so the cos base's lui issues before the np
- * address.
+/* platform_update 0x1ce150: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the scratch union
+ * is gone for scoped locals and inline helpers, with three 16-byte vectors, and it is built as C++, as the original
+ * was: its two arms share stack slots).
  * One update of a platform (lift or turntable). While it has a target stop it moves (or
  * turns) one step, carrying along the actors standing on it (actors with flags2 bit 3 within its radius), and
  * starts the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger
  * flag. */
+#define BUILT_AS_CXX
 #include "platform.h"
 #include "actor_kind.h"
 #include "maths.h"
@@ -20,82 +16,75 @@
 
 OWN(0x410608, float platform_rider_lift);
 
-static __inline__ float vu0_length3(float *v)
-{
-    float r;
-
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(v), "m"(*v) : "$2");
-    return r;
-}
-
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: its frame's slots and the actor's fields). */
 typedef struct { RwV3d v; float unused; } PaddedVec;
 
-typedef union {
-    struct {
-        PaddedVec move, cur, stop, delta;
-        float v[4] __attribute__((aligned(16)));
-        ActorQuery query;
-    } move_arm;
-    struct {
-        char unused[16];
-        PaddedVec dir;
-        RwMatrix m;
-        PaddedVec centre, c, o, d, np;
-        ActorQuery query;
-    } turn_arm;
-} PlatformScratch;
-
-static __inline__ void platform_copy_v3(RwV3d *dst, RwV3d *src)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
 }
 
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* o = v x k, worked out in a vector of its own. */
+static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    copy_vec3(o, &p);
+}
+
 void platform_update(Actor *actor)
 {
-    PlatformScratch u;
     PlatformData *p = PLATFORM(actor);
 
     if (actor->flags & 2)
         platform_setup(actor);
     if (p->target_stop) {
+        RwV3d move;
+
         if (!p->turntable) {
-            RwV3d *at, *vp;
-            int player_kind;
-            RwV3d *pos;
-            ActorQuery *q;
-            float step, limit, used;
+            PaddedVec cur;
+            PaddedVec stop;
+            PaddedVec delta;
+            float step, limit;
 
-            q = q;
-
-            at = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-            u.move_arm.cur.v.x = at->x;
-            u.move_arm.cur.v.y = at->y;
-            u.move_arm.cur.v.z = at->z;
-            platform_stop_position(&u.move_arm.stop.v, p->target_stop);
-            vp = (RwV3d *)u.move_arm.v;
-            u.move_arm.delta.v.x = u.move_arm.stop.v.x - u.move_arm.cur.v.x;
-            u.move_arm.delta.v.y = u.move_arm.stop.v.y - u.move_arm.cur.v.y;
-            u.move_arm.delta.v.z = u.move_arm.stop.v.z - u.move_arm.cur.v.z;
-            u.move_arm.v[0] = u.move_arm.delta.v.x; vp->y = u.move_arm.delta.v.y; vp->z = u.move_arm.delta.v.z;
-            step = (p->speed * 0.033333335f) / vu0_length3(u.move_arm.v);
-            used = p->remaining;
+            copy_vec3(&cur.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+            platform_stop_position(&stop.v, p->target_stop);
+            sub_vec3(&delta.v, &stop.v, &cur.v);
+            step = p->speed * 0.033333335f / vec3_length_inline(&delta.v);
             limit = p->rate;
-            if (used < limit)
-                limit = used;
+            if (p->remaining < limit)
+                limit = p->remaining;
             if (1.0f <= step) {
                 step = 1.0f;
-                limit = used;
+                limit = p->remaining;
                 p->current_stop = p->target_stop;
                 if (p->previous_stop != p->target_stop) {
                     platform_route_to(p->previous_stop, actor);
@@ -108,59 +97,41 @@ void platform_update(Actor *actor)
                     actor_send_message(p->current_stop, actor, 0x16, 0, 0);
                 }
             }
-            u.move_arm.v[0] = step * u.move_arm.delta.v.x;
-            u.move_arm.v[1] = step * u.move_arm.delta.v.y;
-            u.move_arm.v[2] = step * u.move_arm.delta.v.z;
-            u.move_arm.move.v.x = u.move_arm.v[0];
-            u.move_arm.move.v.y = u.move_arm.v[1];
-            u.move_arm.move.v.z = u.move_arm.v[2];
-            player_kind = KIND_PLAYER;
-            pos = vp;
+            set_scaled(&move, &delta.v, step);
             {
+                ActorQuery query;
                 Actor *other;
 
-                q = &u.move_arm.query;
-                actor_query_init_ret(q, 0, &u.move_arm.cur.v, actor->bounding_radius, 360.0f);
-                actor_query_set_filter(q, 0xa7);
-                actor_query_set_options(q, 1);
-                while ((other = actor_query_iterate(q)) != 0) {
+                actor_query_init_ret(&query, 0, &cur.v, actor->bounding_radius, 360.0f);
+                actor_query_set_filter(&query, 0xa7);
+                actor_query_set_options(&query, 1);
+                while ((other = actor_query_iterate(&query)) != 0) {
                     if (other->flags2 & 8) {
-                        RwV3d *op;
-                        float ox, oy;
-                        float oz __attribute__((unused));
-                        int kind;
-                        if (other->attach)
-                            op = actor_target_position(other->attach);
-                        else
-                            op = &other->pos;
-                        ox = op->x; oy = op->y; oz = op->z;
+                        RwV3d to;
 
-                        kind = other->kind;
-                        u.move_arm.v[0] = ox + u.move_arm.move.v.x;
-                        u.move_arm.v[1] = oy + u.move_arm.move.v.y;
-                        u.move_arm.v[2] = oz + u.move_arm.move.v.z;
-                        if (kind == player_kind)
-                            u.move_arm.v[1] = u.move_arm.cur.v.y + u.move_arm.move.v.y + platform_rider_lift;
-                        actor_set_body_position(other, pos);
-                        actor_move_body(other, pos);
+                        add_vec3(&to, other->attach ? actor_target_position(other->attach) : &other->pos, &move);
+                        if (other->kind == KIND_PLAYER)
+                            to.y = cur.v.y + move.y + platform_rider_lift;
+                        actor_set_body_position(other, &to);
+                        actor_move_body(other, &to);
                     }
                 }
             }
-            u.move_arm.v[0] = u.move_arm.cur.v.x + u.move_arm.move.v.x;
-            u.move_arm.v[1] = u.move_arm.cur.v.y + u.move_arm.move.v.y;
-            u.move_arm.v[2] = u.move_arm.cur.v.z + u.move_arm.move.v.z;
-            actor_set_body_position(actor, (RwV3d *)u.move_arm.v);
+            {
+                RwV3d to;
+
+                add_vec3(&to, &cur.v, &move);
+                actor_set_body_position(actor, &to);
+            }
             p->remaining = p->remaining - limit;
         } else {
-            float angle, turn;
-            int arrived;
-            int idx;
-            float *cos_base;
-            float *sinp;
-            RwV3d *at;
+            RwV3d dir;
+            RwMatrix m;
+            RwV3d centre;
+            ActorQuery query;
             Actor *destination;
-            ActorQuery *tq;
-            int steps;
+            Actor *other;
+            int arrived, idx, steps;
 
             if (fpu_abs(p->rate) < fpu_abs(p->remaining - p->target_angle)) {
                 p->remaining = p->remaining + p->rate;
@@ -169,38 +140,22 @@ void platform_update(Actor *actor)
                 p->remaining = p->target_angle;
                 arrived = 1;
             }
-            angle = p->remaining;
-            if (angle < 0.0f) {
-                p->remaining = angle + 360.0f;
-                angle = p->remaining;
-            } else if (360.0f < angle) {
-                p->remaining = angle - 360.0f;
-                angle = p->remaining;
-            }
-            u.turn_arm.dir.v.y = 0.0f;
-            idx = (int)((angle * 2048.0f) / 360.0f) & TURN_MASK;
-            cos_base = cos_table;
-            sinp = sin_table + idx;
-            {
-                float sx = *sinp;
-                float cz = cos_base[idx];
-                u.turn_arm.dir.v.x = sx;
-                u.turn_arm.dir.v.z = cz;
-            }
-            matrix_from_direction(&u.turn_arm.m, &u.turn_arm.dir);
-            platform_copy_v3(&actor->right, &u.turn_arm.m.right);
-            platform_copy_v3(&actor->up, &u.turn_arm.m.up);
-            platform_copy_v3(&actor->forward, &u.turn_arm.m.at);
-            at = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-            u.turn_arm.centre.v.x = at->x;
-            u.turn_arm.centre.v.y = at->y;
-            u.turn_arm.centre.v.z = at->z;
-            {
-            Actor *other;
-            tq = &u.turn_arm.query;
-            actor_query_init_ret(tq, 0, &u.turn_arm.centre.v, actor->bounding_radius, 360.0f);
-            actor_query_set_filter(tq, 0xa7);
-            actor_query_set_options(tq, 1);
+            if (p->remaining < 0.0f)
+                p->remaining = p->remaining + 360.0f;
+            else if (360.0f < p->remaining)
+                p->remaining = p->remaining - 360.0f;
+            idx = (int)(p->remaining * 2048.0f / 360.0f) & TURN_MASK;
+            dir.z = cos_table[idx];
+            dir.y = 0.0f;
+            dir.x = sin_table[idx];
+            matrix_from_direction(&m, &dir);
+            copy_vec3(&actor->right, &m.right);
+            copy_vec3(&actor->up, &m.up);
+            copy_vec3(&actor->forward, &m.at);
+            copy_vec3(&centre, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+            actor_query_init_ret(&query, 0, &centre, actor->bounding_radius, 360.0f);
+            actor_query_set_filter(&query, 0xa7);
+            actor_query_set_options(&query, 1);
             if (arrived) {
                 destination = p->previous_stop;
                 p->current_stop = p->target_stop;
@@ -214,58 +169,29 @@ void platform_update(Actor *actor)
                     actor_send_message(destination, actor, 0x16, 0, 0);
                 }
             }
-            if (0.0f < p->rate)
-                turn = (p->rate * 2048.0f) / 360.0f;
-            else
-                turn = ((p->rate + 360.0f) * 2048.0f) / 360.0f;
-            steps = (int)turn;
-            while ((other = actor_query_iterate(tq)) != 0) {
+            steps = (int)((0.0f < p->rate ? p->rate : p->rate + 360.0f) * 2048.0f / 360.0f);
+            while ((other = actor_query_iterate(&query)) != 0) {
                 if (other->flags2 & 8) {
-                    RwV3d *cp, *op;
-                    float dist, a;
-                    Actor *att;
-                    float rider_rate;
-                    float cx;
-                    float cz;
+                    RwV3d c;
+                    RwV3d o;
+                    RwV3d d;
+                    RwV3d np;
+                    float dist, angle_to;
+                    int turned;
 
-                    cp = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-                    att = other->attach;
-                    u.turn_arm.c.v.x = cp->x;
-                    u.turn_arm.c.v.y = cp->y;
-                    u.turn_arm.c.v.z = cp->z;
-                    op = att ? actor_target_position(att) : &other->pos;
-                    u.turn_arm.o.v.x = op->x;
-                    u.turn_arm.o.v.y = op->y;
-                    u.turn_arm.o.v.z = op->z;
-                    u.turn_arm.d.v.x = u.turn_arm.o.v.x - u.turn_arm.c.v.x;
-                    u.turn_arm.d.v.y = u.turn_arm.o.v.y - u.turn_arm.c.v.y;
-                    u.turn_arm.d.v.z = u.turn_arm.o.v.z - u.turn_arm.c.v.z;
-                    dist = vu0_sqrt(u.turn_arm.d.v.x * u.turn_arm.d.v.x + u.turn_arm.d.v.z * u.turn_arm.d.v.z);
-                    a = atan2f(u.turn_arm.d.v.z, u.turn_arm.d.v.x);
-                    {
-                        float cy;
-                        float dy;
-                        cy = u.turn_arm.c.v.y;
-                        dy = u.turn_arm.d.v.y;
-                        u.turn_arm.np.v.y = cy + dy;
-                    }
-                    rider_rate = p->rate;
-                    {
-                        float rad = rider_rate * 0.017453292f;
-                        float tau = 6.2831855f;
-                        idx = (int)(((a - rad) * 2048.0f) / tau) & TURN_MASK;
-                    }
-                    u.turn_arm.d.v.x = dist * cos_table[idx];
-                    u.turn_arm.d.v.z = dist * sin_table[idx];
-                    cz = u.turn_arm.c.v.z;
-                    cx = u.turn_arm.c.v.x;
-                    u.turn_arm.np.v.z = cz + u.turn_arm.d.v.z;
-                    u.turn_arm.np.v.x = cx + u.turn_arm.d.v.x;
-                    actor_set_body_position(other, &u.turn_arm.np);
-                    actor_move_body(other, &u.turn_arm.np);
+                    copy_vec3(&c, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+                    copy_vec3(&o, other->attach ? actor_target_position(other->attach) : &other->pos);
+                    sub_vec3(&d, &o, &c);
+                    dist = vu0_sqrt(d.x * d.x + d.z * d.z);
+                    angle_to = atan2f(d.z, d.x);
+                    turned = (int)((angle_to - p->rate * 0.017453292f) * 2048.0f / 6.2831855f) & TURN_MASK;
+                    d.x = dist * cos_table[turned];
+                    d.z = dist * sin_table[turned];
+                    add_vec3(&np, &c, &d);
+                    actor_set_body_position(other, &np);
+                    actor_move_body(other, &np);
                     actor_rotate_y(other, steps);
                 }
-            }
             }
         }
         p->moving = p->target_stop != 0;
