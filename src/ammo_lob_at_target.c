@@ -1,6 +1,5 @@
-/* ammo_lob_at_target 0x14e830: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 192 words, original 192;
- * the VU0 length's u_long128 scratch sits at 80(sp) (frame 160) where the original shares 64(sp) (frame 144) with
- * the subtract/scale temporary, shifting the stack save/restore offsets and two stores).
+/* ammo_lob_at_target 0x14e830: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the length is
+ * one of maths.h's inline VU0 helpers, with their volatile scratch buffer).
  * Sets the velocity of a lobbed shot (flag 1) so it lands on `target`.
  * The target answers message 0x7e with its aim point. With a target level with the shot (within 1)
  * a flag 8 shot flies at 45 degrees, its speed cut to sqrt(distance x 9.8) when that is lower;
@@ -12,24 +11,6 @@
 #include "attach.h"
 #include "maths.h"
 #include "system.h"
-
-static __inline__ float vu0_aligned_length(float *v)
-{
-    float r;
-    int t;
-
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(t) : "1"(v) : "memory");
-    return r;
-}
 
 static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
 {
@@ -49,18 +30,6 @@ static __inline__ void v3_sub_to(RwV3d *dst, RwV3d *a, RwV3d *b)
     dst->x = tmp.x;
     dst->y = tmp.y;
     dst->z = tmp.z;
-}
-
-static __inline__ float vu0_len_of(RwV3d *v)
-{
-    /* nudge: u_long128 keeps the VU0 scratch copy through v0 so flow does not drop the first store */
-    u_long128 tmp;
-    RwV3d *pv = (RwV3d *)&tmp;
-
-    pv->x = v->x;
-    pv->y = v->y;
-    pv->z = v->z;
-    return vu0_aligned_length((float *)pv);
 }
 
 static __inline__ void v3_scale_to(RwV3d *dst, RwV3d *v, float k)
@@ -94,7 +63,7 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     height = pos.y - aim.y;
     aim.y = pos.y; /* the original stores this dead value */
     v3_sub_to(&delta, &aim, &pos);
-    dist = vu0_len_of(&delta);
+    dist = vec3_length_inline(&delta);
     inv = 1.0f / dist;
     v3_scale_to(&dir, &delta, inv);
 
