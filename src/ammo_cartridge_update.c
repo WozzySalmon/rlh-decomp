@@ -1,10 +1,5 @@
-/* ammo_cartridge_update 0x14f850: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 99 words, original
- * 99; at the end the new position's x and y are loaded into $f1 and $f2 where the original has $f0 and $f1, and
- * the 2048.0 constant is made after the stores where the original makes it between them (the plain field stores, a
- * struct copy and an inline setter are as far off or further); 2026-11-20: was a forced match, its four register
- * pins and two empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the store base is
- * copied through an empty asm output with the x value as an input, and the two position values and two spin
- * constants are pinned to the original registers, which gives the original instruction order.
+/* ammo_cartridge_update 0x14f850: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the new
+ * position is copied to the actor by an inline helper).
  * A spent cartridge falls under gravity,
  * bounces on its floor height (the first bounce plays its sound, 0.35 of
  * the speed kept), spins about X, and is deleted at its third floor hit. A
@@ -14,6 +9,20 @@
 #include "gameplay.h"
 #include "actor.h"
 
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void inc_vec3(RwV3d *dst, RwV3d *v)
+{
+    dst->x += v->x;
+    dst->y += v->y;
+    dst->z += v->z;
+}
 
 void ammo_cartridge_update(Cartridge *cartridge)
 {
@@ -43,13 +52,7 @@ void ammo_cartridge_update(Cartridge *cartridge)
                 return;
             }
         }
-        {
-            RwV3d *pos = &actor->pos;
-
-            actor->pos.x = p.x;
-            pos->y = p.y;
-            pos->z = p.z;
-        }
+        copy_vec3(&actor->pos, &p);
         actor->flags |= ACTOR_MOVED;
         actor_spin_x(actor, (int)(r->spin * 2048.0f / 360.0f));
     } else {
