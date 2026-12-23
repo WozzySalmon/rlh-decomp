@@ -1,8 +1,5 @@
-/* vermin_state_orbit 0x142800: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 285 words, original 285;
- * the orbit-offset block's off.y and ownerpos float registers rotate, the pair of delta stores moves one word, and
- * the matrix row copies use another float register rotation).
- * The forced match's notes: an empty scheduling barrier between the right row's y
- * store and z load, with the up base and the tail call argument defined before it by empty asm outputs.
+/* vermin_state_orbit 0x142800: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the axes, the
+ * matrix rows and the sums go through inline copy, negate, add and subtract helpers).
  * An orbiting vermin. On its first update (flag 2) it shares its creature's clump
  * texture (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least
  * 2) and its scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own
@@ -66,36 +63,43 @@ static inline float vu0_length(float *v, RwV3d *a)
     return r;
 }
 
-/* d = *s */
-static __inline__ void v3_set_01(RwV3d *d, RwV3d *s, RwV3d *upd, Actor *arg)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    d->x = s->x; d->y = s->y; d->z = s->z;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* d = *s with x through base->up.x, which keeps the x store off the up-row base */
-static __inline__ void v3_set_11(RwV3d *d, RwV3d *s, Actor *base)
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
 {
-    float x = *(float *)&s->x;
-    float y = s->y;
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
 
-    base->up.x = x; d->y = y;
-    d->z = s->z;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* d = *s, one component at a time: x and y are read first, then stored, then z */
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    float x = s->x, y = s->y;
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
 
-    d->x = x; d->y = y;
-    d->z = s->z;
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
 }
 
 void vermin_state_orbit(Actor *actor)
 {
     OrbitData *d = (OrbitData *)ACTOR_DATA(actor);
     Actor *owner;
-    RwV3d *p, *rgt;
+    RwV3d *p;
     RwV3d *fwd;
     OrbitFrame F;
     RwV3d *sptr;
@@ -156,28 +160,15 @@ void vermin_state_orbit(Actor *actor)
         src = fwd;
         F.axis.y = src->y; F.axis.z = src->z;
     }
-    rgt = &actor->right;
-    if (actor->attach) {
-        RwMatrix *am = path_point_position(actor->attach);
-
-        { float x = am->right.x, y = am->right.y, z = am->right.z;
-
-          F.side.z = -z; F.side.x = -x; F.side.y = -y; }
-    } else {
-        { float x = rgt->x, y = rgt->y, z = rgt->z;
-
-          F.side.x = -x; F.side.y = -y; F.side.z = -z; }
-    }
+    if (actor->attach)
+        neg_vec3(&F.side, &((RwMatrix *)path_point_position(actor->attach))->right);
+    else
+        neg_vec3(&F.side, &actor->right);
     F.speed = d->speed * actor->model_scale;
     vermin_orbit_offset(&F.off, &F.axis, &F.side, &d->orbit_angle, &d->orbit_step, &F.speed);
     sptr = &F.step;
-    /* the cur and delta components are written in pairs, as the original's stores come out */
-    F.cur.x = F.cur.x + F.off.x;
-    F.delta.x = F.cur.x - F.ownerpos.x;
-    F.cur.y = F.cur.y + F.off.y;
-    F.delta.y = F.cur.y - F.ownerpos.y;
-    F.cur.z = F.cur.z + F.off.z;
-    F.delta.z = F.cur.z - F.ownerpos.z;
+    add_vec3(&F.cur, &F.cur, &F.off);
+    sub_vec3(&F.delta, &F.cur, &F.ownerpos);
     len = vu0_length(sptr, &F.delta);
     if (reach < len) {
         float k = reach / len;
@@ -201,14 +192,8 @@ void vermin_state_orbit(Actor *actor)
         F.axis.z = dz / l;
     }
     matrix_from_direction(&F.m, &F.axis);
-    {
-    RwV3d *upd;
-    Actor *arg;
-    upd = &actor->up;
-    arg = actor;
-    v3_set_01(&actor->right, &F.m.right, upd, arg);
-    v3_set_11(upd, &F.m.up, actor);
-    v3_set(&actor->forward, &F.m.at);
-    vermin_update(arg);
-    }
+    copy_vec3(&actor->right, &F.m.right);
+    copy_vec3(&actor->up, &F.m.up);
+    copy_vec3(&actor->forward, &F.m.at);
+    vermin_update(actor);
 }
