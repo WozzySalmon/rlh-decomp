@@ -1,41 +1,11 @@
-/* tangent_points_to_circle_xz 0x1b9818: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 109 words,
- * original 109; the original's VU0 vectors sit at sp+48 and sp+64; ours at sp+64 and sp+80 (two addiu
- * constants and one sp-relative store)).
- * The VU0 input is two adjacent u_long128 locals filled through one float pointer; the pointer lands in v0
- * without a pin when $2 is left out of the asm clobbers. The original puts the two vectors at sp+48 and
- * sp+64 and lets the second-point local overlap the first; ours puts them at sp+64 and sp+80, so only the
- * two pointer constants and the first vector's sp-relative store differ (verified from --show).
+/* tangent_points_to_circle_xz 0x1b9818: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
+ * distance is one of maths.h's inline VU0 helpers, with their volatile scratch buffer).
  * Given a point P (from), a circle's centre Q (centre) and its radius: when P is farther
  * than the radius from Q, writes the two tangent points of the circle seen from P (on the ground plane, x and z; the height interpolated
  * from the line) to out_a and out_b and returns 1, else returns 0 (verified from the disassembly; the port's notes). The distances are
  * taken on VU0 like vu0_distance and vu0_sqrt (inferred). */
 #include "ammo.h"
 #include "maths.h"
-
-/* maths.h's vu0_distance with the cfc2 result left in a register of the compiler's choosing (the original's is v0; vu0_distance's is t0). */
-static __inline__ float vu0_distance_any(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;   /* vb is the next block: pa[4..6] are its three floats */
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(pa + 4) : "memory");
-    return r;
-}
 
 int tangent_points_to_circle_xz(RwV3d *from, RwV3d *centre, RwV3d *out_a, RwV3d *out_b, float radius)
 {
@@ -50,7 +20,7 @@ int tangent_points_to_circle_xz(RwV3d *from, RwV3d *centre, RwV3d *out_a, RwV3d 
     mid.z = (from->z + cz) * 0.5f;
     p.x = mid.x; p.y = mid.y; p.z = mid.z;
     d.x = cx; d.y = cy; d.z = cz;
-    half = vu0_distance_any(&p, &d);
+    half = vec3_distance_inline(&p, &d);
     dist = half + half;
     if (dist <= radius)
         return 0;
