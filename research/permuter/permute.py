@@ -278,7 +278,8 @@ def setup(name, start=None, src=None):
     write_script(os.path.join(d, "compile-fast01.sh"), COMPILE_FAST.format(
         cc1=cc1, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"),
         gas=os.path.join(TOOLS, "ee-gcc2.9-991111-01", "ee", "bin", "as")))
-    subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)
+    # not captured: the server stays up holding the pipe, and the wait for its end would never return
+    subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     sn_obj = build(d, base, "compile-sn.sh")
     write_target(d, name, addr, target, target_relocations(sn_obj, name, target) if sn_obj else {})
     sn = function_words(sn_obj, name)
@@ -424,7 +425,8 @@ def run(name, seconds, threads, earlier=None, src=None):
         with open(os.path.join(REPO, earlier["best"], "source.c")) as f:
             from_try = f.read()
     d = setup(name, from_try, src)
-    subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), capture_output=True)   # kept alive: 0.08 s an assemble, not 0.8
+    # not captured: the server stays up holding the pipe, and the wait for its end would never return
+    subprocess.run(["wineserver", "-p"], env=dict(os.environ, **WINE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # kept alive: 0.08 s an assemble, not 0.8
     score = base_score(d)
     row = {"name": name, "file": file_of(name), "score_base": score, "seconds": 0, "tries": "", "best": "",
            "assembler": open(os.path.join(d, "assembler")).read().strip()}
