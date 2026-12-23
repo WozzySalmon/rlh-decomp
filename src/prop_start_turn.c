@@ -1,14 +1,11 @@
-/* prop_start_turn 0x12d2b8: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 148 words, original 148;
- * the forward-axis pointer is in a0 where the original has v0, so the block pointer (v0) is built before the
- * copies instead of after them. 2026-11-21: the axis copied through the one float local, x, y and z in turn,
- * 13 -> 9. Using the axis pointer variable again as the block pointer gives the original's registers (5 words),
- * not taken: it reuses a variable to place registers).
- * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in
- * degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or
- * more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the target
- * (turn_target), the signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle),
- * and sets turning. The flat direction is normalised on VU0 through a 16-byte local; its x, y and z components share
- * one float local, so they are reloaded from the direction vector after the copy. */
+/* prop_start_turn 0x12d2b8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
+ * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
+ * $f1)).
+ * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in degrees
+ * (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or more apart
+ * the current heading is shifted by 360 so the end angle is on the right side). Stores the target (turn_target), the
+ * signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle), and sets turning. The
+ * flat direction is normalised on VU0 through a 16-byte local. */
 #include "gameplay.h"
 #include "attach.h"
 #include "camera_actor.h"
@@ -40,26 +37,23 @@ static __inline__ void prop_vu0_normalize(RwV3d *v)
     v->x = pa[0]; v->y = pa[1]; v->z = pa[2];
 }
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 void prop_start_turn(Actor *actor, float target, float rate)
 {
     PropData *p = (PropData *)(ACTOR_DATA(actor));
-    RwV3d *f;
     RwV3d dir;
-    float fx;
     float angle;
 
-    if (actor->attach) {
-        f = &path_point_position(actor->attach)->at;
-        fx = f->x;
-    } else {
-        f = &actor->forward;
-        fx = f->x;
-    }
-    dir.x = fx;
-    fx = f->y;
-    dir.y = fx;
-    fx = f->z;
-    dir.z = fx;
+    if (actor->attach)
+        copy_vec3(&dir, &((RwMatrix *)path_point_position(actor->attach))->at);
+    else
+        copy_vec3(&dir, &actor->forward);
     dir.y = 0.0f;
     prop_vu0_normalize(&dir);
     angle = (float)atan2((double)dir.x, (double)dir.z) * 57.295776f; /* constant is the original's 0x42652ee0 (verified) */
