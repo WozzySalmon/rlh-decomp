@@ -116,6 +116,65 @@ static __inline__ float vu0_sqrt(float x)
         "sqc2 $vf5, 0(%0)" \
         : : "r"(PA) : "memory")
 
+/* The game's own inline vector helpers on VU0: the vector goes through a 16-byte scratch buffer in the helper, which
+ * is VOLATILE. That the original's is (inferred, 2026-12-23) rests on this: called in place of a hand-placed buffer,
+ * they kept the match in 17 of the 18 functions tried (the 18th, creature_target_valid, needs v0 named as clobbered
+ * too), and swarm_return, swarm_attack, swarm_launch, boss58_fire and creature_fire match for the first time; the same
+ * helpers without `volatile` match in none. It shows in the words as a buffer that takes over the stack slot of an
+ * earlier inline helper's vector while that vector's own stores, dead by then, are still made. So this `volatile` is
+ * what was written, not a steer (the owner has not ruled on it yet). */
+static __inline__ void vec3_normalize_inline(RwV3d *v)
+{
+    RwV3d buffer __attribute__((aligned(16)));
+    volatile float *p = (volatile float *)&buffer;
+
+    p[0] = v->x;
+    p[1] = v->y;
+    p[2] = v->z;
+    VU0_NORMALIZE_AT(p);
+    v->x = p[0];
+    v->y = p[1];
+    v->z = p[2];
+}
+
+static __inline__ float vec3_length_inline(RwV3d *v)
+{
+    RwV3d buffer __attribute__((aligned(16)));
+    volatile float *p = (volatile float *)&buffer;
+    float r;
+
+    p[0] = v->x;
+    p[1] = v->y;
+    p[2] = v->z;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%1)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(p) : "memory");
+    return r;
+}
+
+static __inline__ float vec3_distance_inline(RwV3d *a, RwV3d *b)
+{
+    float buffer[8] __attribute__((aligned(16)));
+    volatile float *p = buffer;
+    float r;
+
+    p[0] = a->x;
+    p[1] = a->y;
+    p[2] = a->z;
+    p[4] = b->x;
+    p[5] = b->y;
+    p[6] = b->z;
+    VU0_DISTANCE_T8_ASM(r, p, p + 4);
+    return r;
+}
+
 /* The distance from a to b taken on VU0, as trigger_test 0x19e2c0 does
  * (verified): both in 16-byte blocks, vsub / vmul over xyz, the sum by
  * vaddy.x then vaddz.x, the root by vsqrt. */
