@@ -1,11 +1,8 @@
-/* bfg_fire_dart 0x106b50: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 125 words, original 125; the
- * up vector's setup (with its 1.0) comes before the forward vector's y and z copies where the original has it
- * after; 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's rule of 2026-11-19;
- * 2026-11-21: the y copy is written before the x copy, which puts x in f1 as the original has it, 12 -> 10).
- * The forced match's notes: one pointer local holds the forward vector and then the unit vector, and an empty asm
- * (a compiler nudge, no instruction) kept the up vector's setup after the forward vector's y and z copies.
- * Fires one dart burst (mode 1) when the charge is at least 1 / darts_per_charge: aims along the forward axis
- * (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
+/* bfg_fire_dart 0x106b50: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
+ * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
+ * $f1)).
+ * Fires one dart burst (mode 1) when the charge is at least 1 / darts_per_charge: aims along the forward axis (the
+ * attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
  * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that
  * share, hitscans with the gun and the dart record (0x411580) at the player (controlled_actor) and enters state 1
  * (verified: disassembly; roles inferred). */
@@ -55,23 +52,16 @@ void bfg_fire_dart(Actor *actor)
     RwV3d *v;
     Actor *gun;
     float cost;
-    float x;   /* the forward vector's x (the original keeps it in f1) */
 
     if (!(d->charge < 1.0f / (float)d->darts_per_charge)) {
         bfg_bone_position(&pos, actor, 2);
-        if (actor->attach) {
-            v = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-            x = v->x;
-        } else {
-            v = &actor->forward;
-            x = v->x;
-        }
-        direction.y = v->y;
-        direction.x = x;
-        direction.z = v->z;
-        v = &unit;
+        if (actor->attach)
+            copy_vec(&direction, &((RwMatrix *)path_point_position(actor->attach))->at);
+        else
+            copy_vec(&direction, &actor->forward);
         set_vec(&up, 0.0f, 1.0f, 0.0f);
         direction.y = 0.0f;
+        v = &unit;
         {
             RwV3d *u = v;
 
