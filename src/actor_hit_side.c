@@ -1,14 +1,19 @@
-/* actor_hit_side 0x1a3b40: UNCHECKED (match_check.py: NO MATCH, 3 words differ, ours 66 words, original 66; the
- * facing vector's x is in f0 where the original has f1; 2026-11-20: was a forced match, its two register pins
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: each arm loads facing.x into a float
- * pinned to $f1 (its $f0 is taken by facing.y), the three side values are temporaries assigned before they are
- * negated, and the not-attach arm reads through src set in the arm.
- * Which side of the actor the point `from` is on: hit_side with the actor's position, its
- * facing axis, its right axis negated, and the two-way flag. An attached actor uses the attachment's position and
- * matrix (at and right rows) instead of its own forward (+0x80) and right (+0x60) (verified). */
+/* actor_hit_side 0x1a3b40: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
+ * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
+ * $f1)).
+ * Which side of the actor the point `from` is on: hit_side with the actor's position, its facing axis, its right
+ * axis negated, and the two-way flag. An attached actor uses the attachment's position and matrix (at and right
+ * rows) instead of its own forward (+0x80) and right (+0x60) (verified). */
 #include "player.h"
 #include "creature.h"
 #include "attach.h"
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
 {
@@ -21,28 +26,10 @@ int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
         pos = actor_target_position(actor->attach);
     else
         pos = &actor->pos;
-    if (actor->attach) {
-        m = (RwMatrix *)path_point_position(actor->attach);
-        /* nudge: the original's facing.x value sits in $f1 (its $f0 takes facing.y, which a
-         * later block frees), so each arm loads it into $f1 itself. */
-        {
-            float fx;
-
-            fx = m->at.x;
-            facing.x = fx;
-        }
-        src = &m->at;
-    } else {
-        {
-            float fx;
-
-            fx = actor->forward.x;
-            facing.x = fx;
-        }
-        src = &actor->forward;
-    }
-    facing.y = src->y;
-    facing.z = src->z;
+    if (actor->attach)
+        copy_vec3(&facing, &((RwMatrix *)path_point_position(actor->attach))->at);
+    else
+        copy_vec3(&facing, &actor->forward);
     if (actor->attach) {
         m = (RwMatrix *)path_point_position(actor->attach);
         a = m->right.x;
