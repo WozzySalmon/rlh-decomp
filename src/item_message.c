@@ -1,13 +1,10 @@
-/* item_message 0x127180: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 225 words, original 225; the
- * slot and scale loads, and the first and last vector stores, are in the other order).
- * 2026-11-21: storing the first and last components straight from data, and the stores in the original's z, y, x
- * order, cut this to 4 words. The earlier forced match kept the scale in $f12 and the middle value in $f1 with
- * pins; plain C now gives those registers too.
- * messages of the pickup items. 5 (touch): an item nobody holds, within 1.5
- * of the sender and in its 90 degree view, tells the sender (message 7); 6 (pick up): an item nobody
- * holds attaches to the sender; 0x24 shows it in the viewer; 0x20 uses it; 0x27/0x28 un/highlight;
- * 0x2e sets its position, 0x2f its three axes; 0x12 consumes one (or all when data is set) and
- * removes it at the last; 0x88 answers 1 for the voice lines 0x49d/0x49e. Other messages return 0. */
+/* item_message 0x127180: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the shown position
+ * is copied by an inline helper and the scale and slot are read in the call).
+ * messages of the pickup items. 5 (touch): an item nobody holds, within 1.5 of the sender and in its 90 degree view,
+ * tells the sender (message 7); 6 (pick up): an item nobody holds attaches to the sender; 0x24 shows it in the
+ * viewer; 0x20 uses it; 0x27/0x28 un/highlight; 0x2e sets its position, 0x2f its three axes; 0x12 consumes one (or
+ * all when data is set) and removes it at the last; 0x88 answers 1 for the voice lines 0x49d/0x49e. Other messages
+ * return 0. */
 #include "item.h"
 #include "cone.h"
 #include "attach.h"
@@ -52,6 +49,13 @@ static __inline__ float item_distance(RwV3d *a, RwV3d *b)
     return r;
 }
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 int item_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
     float *v = (float *)data;
@@ -79,18 +83,8 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         return 1;
     }
     if (message == MSG_SHOW) {
-        /* the original keeps the scale in $f12 and the middle value in $f1 */
-        float scale;
-        float y;
-        int slot;
-
-        y = v[1];
-        scale = v[4];
-        slot = ((int *)v)[5];
-        mine.z = v[2];
-        mine.y = y;
-        mine.x = v[0];
-        item_draw_viewer(scale, actor, &mine, slot);
+        copy_vec3(&mine, (RwV3d *)data);
+        item_draw_viewer(v[4], actor, &mine, ((int *)v)[5]);
         return 1;
     }
     if (message == MSG_USE) {
