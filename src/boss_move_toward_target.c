@@ -1,8 +1,6 @@
-/* boss_move_toward_target 0x107860: UNCHECKED (match_check.py: NO MATCH, 116 words differ in place, 12 aligned,
- * ours 349 words, original 352; the original reads its unit copy of the step back from the stack and stores step.x
- * again from it, where ours keeps the values in registers and drops the store that writes the same value back;
- * 2026-11-21: the closing distance is maths.h's VU0_DISTANCE_T8 on an aligned float[8] of its own after the copies
- * into step and scaled, in place of an inline helper that wrote the second point past its first block: same count).
+/* boss_move_toward_target 0x107860: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
+ * vectors go through inline copy, add, subtract and scale helpers and maths.h's inline VU0 ones: the choice of side
+ * is an inline helper with one temporary, and two scratch vectors serve the last sum and then the distance).
  * Moves a boss toward a target (the argument, else the boss's own target at +0x27c). With a line of sight (and
  * `use_path` set) it steps straight at the target's position: running (`run` set: path_step_run, with the speed
  * lowered by 2 when it is over 10 while the clip is 42) or walking (path_step_walk, the same with clip 41), or,
@@ -17,31 +15,71 @@
 #include "creature_update.h"
 #include "cone.h"
 #include "path.h"
+#include "maths.h"
 
 OWN(0x40f56c, Actor *boss_nearest_target);
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+/* o = the direction from the point to `a` when `first` is set, to `b` otherwise. */
+static __inline__ void direction_to_either(RwV3d *o, RwV3d *point, RwV3d *a, RwV3d *b, int first)
+{
+    RwV3d d;
+
+    if (first)
+        sub_vec3(&d, a, point);
+    else
+        sub_vec3(&d, b, point);
+    copy_vec3(o, &d);
+}
+
 int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run, float speed, Actor *target)
 {
-    RwV3d point __attribute__((aligned(16)));
+    RwV3d point;
     RwV3d boss_pos;
     RwV3d target_pos;
-    RwV3d unit;
-    RwV3d candidate_far;
-    RwV3d side __attribute__((aligned(16)));   /* first the line from the nearest actor, then the perpendicular */
-    RwV3d plus;
-    RwV3d minus;
-    RwV3d step __attribute__((aligned(16)));
-    RwV3d scaled;
-    float u[8] __attribute__((aligned(16)));
-    RwV3d *p1, *p2, *p3, *p4, *sd;
-    float d_left, d_right;
+    RwV3d dir;
+    RwV3d far_point;
     float rad;
+    float d_left, d_right;
 
     if (!target)
         target = creature->target;
     if (line_of_sight((Actor *)creature, target, 0, 0) && use_path) {
-        p1 = target->attach ? actor_target_position(target->attach) : &target->pos;
-        point.x = p1->x; point.y = p1->y; point.z = p1->z;
+        copy_vec3(&point, target->attach ? actor_target_position(target->attach) : &target->pos);
         if (run) {
             if (creature->anim->clip == 42 && 10.0f < speed)
                 speed -= 2.0f;
@@ -57,127 +95,52 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     }
     if (!avoid && use_path)
         return 1;
-    p2 = boss_nearest_target->attach ? actor_target_position(boss_nearest_target->attach) : &boss_nearest_target->pos;
-    point.x = p2->x; point.y = p2->y; point.z = p2->z;
-    p3 = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    boss_pos.x = p3->x; boss_pos.y = p3->y; boss_pos.z = p3->z;
-    p4 = target->attach ? actor_target_position(target->attach) : &target->pos;
-    target_pos.x = p4->x; target_pos.y = p4->y; target_pos.z = p4->z;
+    copy_vec3(&point, boss_nearest_target->attach ? actor_target_position(boss_nearest_target->attach) : &boss_nearest_target->pos);
+    copy_vec3(&boss_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
+    copy_vec3(&target_pos, target->attach ? actor_target_position(target->attach) : &target->pos);
     target_pos.y = point.y;
     boss_pos.y = point.y;   /* all three on the nearest actor's height: only the ground plane counts */
+    sub_vec3(&dir, &boss_pos, &point);
+    vec3_normalize_inline(&dir);
     {
-        float bx = boss_pos.x;
-        float bz = boss_pos.z;
-        float px = point.x;
-        float py = point.y;
-        float pz = point.z;
-        sd = &side;
-        unit.x = bx - px;
-        unit.y = boss_pos.y - py;
-        unit.z = bz - pz;
-        side.x = unit.x;
-        sd->y = unit.y;
-        sd->z = unit.z;
+        /* the nearest target's own +0x17c and +0x180 words, read off its data block */
+        char *nearest = ACTOR_DATA(boss_nearest_target);
+
+        rad = (ACTOR_FIELD(nearest, float, 0x14) + ACTOR_FIELD(nearest, float, 0x18)) * 0.5f;
     }
-    boss_vu0_normalize_in_place(&side);
     {
-        float sx = side.x;
-        float bx = boss_pos.x;
-        float bz = boss_pos.z;
-        float tx = target_pos.x;
-        float tz = target_pos.z;
-        float sz;
-        float sgx;
-        float sx2;
-        unit.x = sx;
-        unit.y = sd->y;
-        sx = -2.0f * sx;
-        sz = sd->z;
-        unit.z = sz;
-        {   /* the original builds the kind's data block base once (lw then addiu v0,360) and reads the two
-             * floats at +0x14 and +0x18 off it: the nearest target's own +0x17c and +0x180 words */
-            char *nd = ACTOR_DATA(boss_nearest_target);
-            rad = (ACTOR_FIELD(nd, float, 0x14) + ACTOR_FIELD(nd, float, 0x18)) * 0.5f;
-        }
-        sx2 = sz + sz;
-        side.x = sx2;
-        side.z = sx;
-        plus.x = bx + side.x;
-        plus.z = bz + sx;
+        RwV3d side;   /* across the line from the nearest actor, two long */
+        RwV3d plus;
+        RwV3d minus;
+
+        side.x = 2.0f * dir.z;
         side.y = 0.0f;
-        minus.x = bx - side.x;
-        plus.y = boss_pos.y + side.y;
-        minus.y = boss_pos.y - side.y;
-        minus.z = bz - sx;
-        d_right = (plus.x - tx) * (plus.x - tx) + (plus.z - tz) * (plus.z - tz);
-        d_left = (minus.x - tx) * (minus.x - tx) + (minus.z - tz) * (minus.z - tz);
+        side.z = -2.0f * dir.x;
+        add_vec3(&plus, &boss_pos, &side);
+        sub_vec3(&minus, &boss_pos, &side);
+        d_right = (plus.x - target_pos.x) * (plus.x - target_pos.x) + (plus.z - target_pos.z) * (plus.z - target_pos.z);
+        d_left = (minus.x - target_pos.x) * (minus.x - target_pos.x) + (minus.z - target_pos.z) * (minus.z - target_pos.z);
+        if (d_right < d_left)
+            direction_to_either(&dir, &point, &plus, &minus, use_path);
+        else
+            direction_to_either(&dir, &point, &minus, &plus, use_path);
     }
+    vec3_normalize_inline(&dir);
+    {
+        RwV3d a;
+        RwV3d b;
 
-    if (d_right < d_left) {
-        if (use_path) {
-            step.x = plus.x - point.x; step.y = plus.y - point.y; step.z = plus.z - point.z;
-        } else {
-            step.x = minus.x - point.x; step.y = minus.y - point.y; step.z = minus.z - point.z;
-        }
-    } else {
-        if (use_path) {
-            step.x = minus.x - point.x; step.y = minus.y - point.y; step.z = minus.z - point.z;
-        } else {
-            step.x = plus.x - point.x; step.y = plus.y - point.y; step.z = plus.z - point.z;
-        }
-    }
-    /* the step is copied to unit and back before the in-place normalize. `dst` is the base the original reloads
-     * through (0(v0), 4(v0), 8(v0)) and later reads step.y/step.z with, so it has to outlive this block. */
-    {
-        RwV3d *dst;
-        unit.x = step.x;
-        unit.y = step.y;
-        unit.z = step.z;
-        step.x = unit.x;
-        dst = &step;
-        dst->y = unit.y;
-        dst->z = unit.z;
-    boss_vu0_normalize_in_place(&step);
-    /* the original's per-component copies: step.x is read from its stack slot, step.y and step.z through dst (the
-     * original's 4(v0)/8(v0)); each unit copy is followed by that component's product, which writes the register
-     * the loaded value had (x through sgx, whose store waits for unit.z, the order the original's scheduler gives).
-     * The candidate point is written to step first and copied into candidate_far for the call, which is the order
-     * the original's six stores at +0x46c to +0x47c come in. */
-    {
-        float sx;
-        float sy;
-        float sz;
-        float sgx;
-        sx = step.x;
-        unit.x = sx;
-        sy = dst->y;
-        unit.y = sy;
-        sz = dst->z;
-        sgx = rad * sx;
-        unit.z = sz;
-        scaled.x = sgx;
-        scaled.y = rad * sy;
-        scaled.z = rad * sz;
-        step.x = point.x + scaled.x;
-        candidate_far.x = step.x;
-        step.y = point.y + scaled.y;
-        candidate_far.y = step.y;
-        step.z = point.z + scaled.z;
-        candidate_far.z = step.z;
-    }
-    }
-    if (run)
-        path_step_run((Actor *)creature, (PathNode *)&candidate_far, 1.0f);
-    else
-        path_step_walk((Actor *)creature, &candidate_far, 1.0f);
-    if (use_path)
-        return 0;
-    {
-        float d;
-
-        step.x = boss_pos.x; step.y = boss_pos.y; step.z = boss_pos.z;
-        scaled.x = target_pos.x; scaled.y = target_pos.y; scaled.z = target_pos.z;
-        VU0_DISTANCE_T8(d, u, step, scaled);
-        return speed <= d;
+        scale_vec3(&b, &dir, rad);
+        add_vec3(&a, &point, &b);
+        copy_vec3(&far_point, &a);
+        if (run)
+            path_step_run((Actor *)creature, (PathNode *)&far_point, 1.0f);
+        else
+            path_step_walk((Actor *)creature, &far_point, 1.0f);
+        if (use_path)
+            return 0;
+        copy_vec3(&a, &boss_pos);
+        copy_vec3(&b, &target_pos);
+        return speed <= vec3_distance_inline(&a, &b);
     }
 }
