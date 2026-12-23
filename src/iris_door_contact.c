@@ -1,20 +1,48 @@
-/* iris_door_contact 0x1b5c28: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 288 words, original 288;
- * the bounce normal copy's x and z stores come out in the other order).
- * An actor touching an iris door (closed, or open with a nonzero word 29 and not a
- * kind-7 actor): if its body's radius reaches the door's plane and it moved across it since its last position,
- * puts it at the bounce point (inferred). */
+/* iris_door_contact 0x1b5c28: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the vectors go
+ * through inline copy, negate and subtract helpers, and the last position is read from the actor each time).
+ * An actor touching an iris door (closed, or open with a nonzero word 29 and not a kind-7 actor): if its body's
+ * radius reaches the door's plane and it moved across it since its last position, puts it at the bounce point
+ * (inferred). */
 #include "iris_door.h"
 #include "actor_kind.h"
 #include "system.h"
 #include "maths.h"
 #include "water.h"
 
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
 void iris_door_contact(Actor *door, Actor *other)
 {
     DoorData *d = DOOR_DATA(door);
     IrisDoorDeform *deform = iris_door_deforms + *(int *)((char *)d + 0x78);
     RwV3d *other_pos, *door_pos, *p;
-    RwV3d *last;
     RwV3d delta, pos, normal, target, move, bounce, nrm2, vv;
     float plane_off, dist_old, dist_new, radius, t, u, dx, dy, dz, nx1, ny1, nz1, nx2, ny2, nz2;
     float mx, my;
@@ -33,36 +61,15 @@ void iris_door_contact(Actor *door, Actor *other)
     }
     other_pos = other->attach ? actor_target_position(other->attach) : &other->pos;
     door_pos = door->attach ? actor_target_position(door->attach) : &door->pos;
-    dx = other_pos->x - door_pos->x;
-    dy = other_pos->y - door_pos->y;
-    dz = other_pos->z - door_pos->z;
-    delta.y = dy;
-    delta.x = dx;
-    delta.z = dz;
+    sub_vec3(&delta, other_pos, door_pos);
     door_pos = door->attach ? actor_target_position(door->attach) : &door->pos;
-    pos.x = door_pos->x;
-    pos.y = door_pos->y;
-    pos.z = door_pos->z;
-    if (door->attach) {
-        RwV3d *row = (RwV3d *)path_point_position(door->attach);
-        nx1 = -row->x;
-        ny1 = -row->y;
-        nz1 = -row->z;
-        normal.z = nz1;
-        normal.x = nx1;
-        normal.y = ny1;
-    } else {
-        RwV3d *rp = &door->right;
-        nx2 = -door->right.x;
-        ny2 = -rp->y;
-        nz2 = -rp->z;
-        normal.x = nx2;
-        normal.y = ny2;
-        normal.z = nz2;
-    }
+    copy_vec3(&pos, door_pos);
+    if (door->attach)
+        neg_vec3(&normal, &((RwMatrix *)path_point_position(door->attach))->right);
+    else
+        neg_vec3(&normal, &door->right);
     plane_off = -(pos.x * normal.x + pos.y * normal.y + pos.z * normal.z);
-    last = &other->last_pos;
-    dist_old = plane_distance(last, &normal, plane_off);
+    dist_old = plane_distance(&other->last_pos, &normal, plane_off);
     p = other->attach ? actor_target_position(other->attach) : &other->pos;
     dist_new = plane_distance(p, &normal, plane_off);
     radius = ((Body *)other->body)->radius;
@@ -89,27 +96,9 @@ void iris_door_contact(Actor *door, Actor *other)
         c = -c;
     t = dptofp(b / (a3 - c));
     p = other->attach ? actor_target_position(other->attach) : &other->pos;
-    l1 = last->z;
-    pz = p->z;
-    mz = pz - l1;
-    l1 = last->y;
-    lx = other->last_pos.x;
-    py = p->y;
-    px = p->x;
-    mx = px - lx;
-    my = py - l1;
-    move.x = mx;
-    move.y = my;
-    move.z = mz;
-    nx3 = normal.x;
-    nz3 = normal.z;
-    ny3 = normal.y;
-    nrm2.z = nz3;
-    nrm2.y = ny3;
-    nrm2.x = nx3;
-    vv.x = move.x;
-    vv.y = move.y;
-    vv.z = move.z;
+    sub_vec3(&move, p, &other->last_pos);
+    copy_vec3(&nrm2, &normal);
+    copy_vec3(&vv, &move);
     vec3_bounce_off_plane(&bounce, &nrm2, &vv, 1.0f);
     u = 1.0f - t;
     target.x = other->last_pos.x + move.x * t + bounce.x * u;
