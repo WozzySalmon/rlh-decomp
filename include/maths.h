@@ -171,7 +171,7 @@ static __inline__ float vec3_distance_inline(RwV3d *a, RwV3d *b)
     p[4] = b->x;
     p[5] = b->y;
     p[6] = b->z;
-    VU0_DISTANCE_T8_ASM(r, p, p + 4);
+    VU0_DISTANCE_T8_ASM(r, p, (p + 4));   /* the parentheses are for the permuter's C parser */
     return r;
 }
 
