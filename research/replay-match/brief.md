@@ -385,6 +385,31 @@ Check these first; each was rediscovered in many batches:
   1/120), and a division the compiler could have turned into a multiplication has a variable (`(float)count`) below.
 - **Two results that share a saved register, with the operand in another, are one variable set twice**
   (explosion_update: the curve position of both sets of curves).
+- **Values have types of their own, and the order of loads and stores shows it** (2026-12-24: creature_message,
+  creature_update, boss5a_update, creature_on_hit). GCC lets a load pass a store only when their types can't overlap: two
+  `int`s keep their order, an `int` and a pointer (or an `enum`, or a pointer to another type) don't. When a load sits
+  before a store that comes earlier in the C, give one of the two fields a type of its own (`enum`, `void *`); when it
+  waits, both are the same type. The scheduler's dump (`cc1plus -dR`, `variants/gdump.py NAME:TAG R`) prints each
+  memory's type number, and `REG_DEP_ANTI`/`OUTPUT` lines name the pairs it keeps in order.
+- **A second saved register holding a copy of the data block's address (`move s6,s2` at the top) is that address worked
+  out again in one case** (`ACTOR_DATA(actor)` in the case itself): GCC finds the repeat and saves it. A second variable
+  at the top is folded into the first (creature_message).
+- **A switch with a jump table but three cases, or a tree of tests one value too deep, has cases that only `break`**
+  (creature_message, creature_update). States with the top bit set are compared unsigned: `switch ((unsigned int)...)`.
+- **Cases that fall into the next one explain blocks that seem to be there twice** (npc_update).
+- **`abs.s` can be `__builtin_fabsf`** and not the asm helper: the asm one can't move as freely (boss57_melee_phase).
+- **`do { } while (0)` in a macro aligns the code after it** (stray nops); plain `{ }` does not (boss5a_update).
+- **A constant loaded right where it is used, after calls, while others are loaded early, is a variable set before the
+  calls** that got no register (creature_on_hit's 5.0; a `0` that isn't folded).
+- **Gaps between the stack slots show what was one inline function**: its locals come as one piece. A copy, a gap, then a
+  copy with the VU0 buffer behind it is `distance_to(&a, &b)`, which copies only the second point (creature_on_hit).
+- **A 4-byte colour copied with lwl/swl and masked with a 64-bit -1 is a struct passed by value.**
+- **What a called function returns (`void` or `int`) changes the registers after it** (game_init 4 to 0,
+  render_engine_init 11 to 6; `variants/rett.py`).
+- **The last-written copy of three floats with the wrong two registers: read all three into locals, then store**
+  (camera_apply's look point).
+- **Reach a record in one way only** (`w->actor.x` everywhere, no `self = &w->actor`): GCC then reuses its loads
+  (weapon_message). `if (check) { ... } return 0;` puts the shared `return 0` last (creature_sight).
 - **An empty loop of N passes at the top is C++ setting up an array of N parts** (camera_follow_probe, inferred):
   `for (n = 4; n != -1; n--) ;`.
 - **Try the float parameter in every place of a call when `mov.s $f12` sits among the pointer moves**
