@@ -1,15 +1,18 @@
-/* body_collide_walls 0x1a63b0: a body's move across the floor this
- * update (start -> pos) against the walls near it (the port's
- * findings.md, "Wall sweep"): a sweep through the world to the actor's
- * point, then the end pushed out of the walls in steps of 0.75 x radius
- * along the move, the remainder last. If the straight path to the
- * pushed-out end crosses a wall, the body goes back to its start and
- * keeps its slide. Flags2 bits say whether it met a wall and whether it
- * then moved under 0.01. */
+/* body_collide_walls 0x1a63b0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
+ * scoped 16-byte vectors, points of the floor plan are two-float vectors with inline helpers, and the actor's flags
+ * are tested as bits, and it is built as C++).
+ * A body's move across the floor this update (start -> pos) against the walls near it (the port's findings.md, "Wall
+ * sweep"): a sweep through the world to the actor's point, then the end pushed out of the walls in steps of 0.75 x
+ * radius along the move, the remainder last. If the straight path to the pushed-out end crosses a wall, the body
+ * goes back to its start and keeps its slide. Flags2 bits say whether it met a wall and whether it then moved under
+ * 0.01. */
+#define BUILT_AS_CXX
 #include "attach.h"
 #include "body.h"
 #include "collision.h"
 #include "system.h"
+#include "maths.h"
+#include "renderware.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x410288, int body_walls_ready);
@@ -20,27 +23,141 @@ OWN(0x410288, int body_walls_ready);
 #define PUSH_STEP 0.75f        /* x the radius (verified) */
 #define SLIDE_UPDATES 10
 
-/* Stays here: a small helper type for this function's locals (two floats, x and z). */
-typedef struct { float x, z; } Point2;
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* A point of the floor plan (x and z), kept as a vector is: 16 bytes. */
+typedef struct { RwV2d v; float unused[2]; } __attribute__((aligned(16))) PaddedV2;
+
+static __inline__ void flat_of(RwV2d *o, RwV3d *v)
+{
+    float x = v->x;
+    float y = v->z;
+
+    o->x = x;
+    o->y = y;
+}
+
+static __inline__ void sub_vec2(RwV2d *o, RwV2d *a, RwV2d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+
+    o->x = x;
+    o->y = y;
+}
+
+static __inline__ void add_vec2(RwV2d *o, RwV2d *a, RwV2d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+
+    o->x = x;
+    o->y = y;
+}
+
+static __inline__ void scale_vec2(RwV2d *o, RwV2d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+
+    o->x = x;
+    o->y = y;
+}
+
+static __inline__ void scale_vec2k(RwV2d *o, RwV2d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+
+    o->x = x;
+    o->y = y;
+}
+
+/* A circle on the floor plan, as collision_push_out_of_walls takes it (collision.h: XzCircle). */
+typedef struct { RwV2d centre; float radius; } __attribute__((aligned(16))) Circle;
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+/* o = the up axis of the actor's matrix, or of what it is attached to. */
+static __inline__ void actor_up(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &path_point_position(a->attach)->up);
+    else
+        copy_vec3(o, &a->up);
+}
+
+/* The actor's two flag words (+0x08 and +0x0c) as the bits this function tests together (verified: one 64-bit load). */
+typedef struct {
+    unsigned long bit_0 : 1;
+    unsigned long unknown_1 : 16;
+    unsigned long bit_17 : 1;
+    unsigned long unknown_18 : 7;
+    unsigned long moved : 1;     /* ACTOR_MOVED */
+    unsigned long unknown_26 : 38;
+} FlagBits;
+#define FLAG_BITS(a) ((FlagBits *)&(a)->flags)
 
 void body_collide_walls(Body *b)
 {
-    Actor *actor = b->actor;
-    float dx, dz, d2, len, left, radius, step, inv, ex, ez, moved = 0.0f, y, top;
-    RwV3d from, to, *point, saved;
-    XzCircle c;
-    Point2 p, q, at;
-    int walls, hit, count, i;
+    PaddedV2 d;
+    float len;
+    float left;
 
     b->travel = b->travel_start;
-    if ((actor->flags & 0x2020001) != ACTOR_MOVED)
-        goto clear;
-    dx = b->pos.x - b->start.x;
-    dz = b->pos.z - b->start.z;
-    d2 = dx * dx + dz * dz;
-    if ((double)d2 < MOVE_MIN)
-        goto clear;
-    len = vu0_sqrt(d2);
+    if (!FLAG_BITS(b->actor)->moved || FLAG_BITS(b->actor)->bit_0 || FLAG_BITS(b->actor)->bit_17) {
+        b->actor->flags2 &= ~(ACTOR2_MET_WALL | ACTOR2_WALL_STUCK);
+        return;
+    }
+    {
+        PaddedV2 to;
+        PaddedV2 from;
+
+        flat_of(&to.v, &b->pos);
+        flat_of(&from.v, &b->start);
+        sub_vec2(&d.v, &to.v, &from.v);
+    }
+    left = d.v.x * d.v.x + d.v.y * d.v.y;
+    if ((double)left < MOVE_MIN) {
+        b->actor->flags2 &= ~(ACTOR2_MET_WALL | ACTOR2_WALL_STUCK);
+        return;
+    }
+    len = vu0_sqrt(left);
     left = len;
     b->travel += left;
     if (!body_walls_ready) {
@@ -48,93 +165,117 @@ void body_collide_walls(Body *b)
         body_walls_ready = 1;
     }
     wall_list_clear(&body_walls);
-    radius = body_radius(b->actor);
-    collision_gather_wall_segments(b->actor, &b->pos, &body_walls, b->step, radius + len);
-    walls = body_walls.count;
-    from.x = b->frame->pos.x + b->offset.x;
-    from.y = b->frame->pos.y + b->offset.y;
-    from.z = b->frame->pos.z + b->offset.z;
-    y = b->pos.y;
-    point = b->actor->attach ? &path_point_position(b->actor->attach)->up : &b->actor->up;
-    to = *point;
-    top = 0.0f < to.y ? y + b->step : y - b->step;
-    hit = collision_sweep_world(&from, &body_walls, &to, b->sweep_flag != 0, b->travel, y, top);
+    {
+        float radius = body_radius(b->actor);
+        PaddedVec from;
+        PaddedVec unused;      /* the original's frame leaves these 16 bytes */
+        PaddedVec up;
+        /* both start at 0: the order of two stack slots needs two more statements here than the words show (inferred) */
+        int walls = 0;
+        int hit = 0;
+        float y;
+        float top;
+        float moved;
 
-    if (body_walls.count > 0) {
-        actor = b->actor;
-        actor->wall_point = to;
-        inv = 1.0f / len;
-        step = radius * PUSH_STEP;
-        dx *= inv;
-        dz *= inv;
-        c.x = b->start.x;
-        c.z = b->start.z;
-        c.r = radius;
-        if (0.0f < len) {
-            do {
+        collision_gather_wall_segments(b->actor, &b->pos, &body_walls, b->step, radius + len);
+        walls = body_walls.count;
+        add_vec3(&from.v, &b->frame->pos, &b->offset);
+        y = b->pos.y;
+        actor_up(&up.v, b->actor);
+        if (0.0f < up.v.y)
+            top = y + b->step;
+        else
+            top = y - b->step;
+        moved = 0.0f;
+        hit = collision_sweep_world(&from.v, &body_walls, &up.v, b->sweep_flag != 0, b->travel, y, top);
+        if (body_walls.count > 0) {
+            float step = radius * PUSH_STEP;
+            Circle c;
+
+            copy_vec3(&b->actor->wall_point, &up.v);
+            scale_vec2(&d.v, &d.v, 1.0f / len);
+            {
+                PaddedV2 start;
+
+                flat_of(&start.v, &b->start);
+                c.centre = start.v;
+            }
+            c.radius = radius;
+            while (0.0f < left) {
                 if (step < left) {
-                    c.x += step * dx;
-                    c.z += step * dz;
+                    PaddedV2 s;
+
+                    scale_vec2k(&s.v, &d.v, step);
+                    add_vec2(&c.centre, &c.centre, &s.v);
                 } else {
-                    c.x += left * dx;
-                    c.z += left * dz;
+                    PaddedV2 s;
+
+                    scale_vec2k(&s.v, &d.v, left);
+                    add_vec2(&c.centre, &c.centre, &s.v);
                 }
                 left -= step;
-                collision_push_out_of_walls(&c, &body_walls);
-            } while (0.0f < left);
-        }
-        saved = b->slide;
-        ex = c.x - b->pos.x;
-        ez = c.z - b->pos.z;
-        count = b->slide_count;
-        at.x = b->pos.x;
-        at.z = b->pos.z;
-        moved = fpu_sqrt(ex * ex + ez * ez);
-        if (SLIDE_MIN < moved) {
-            b->slide.x = ex;
-            b->slide.y = 0.0f;
-            b->slide_count = SLIDE_UPDATES;
-            b->slide.z = ez;
-            b->pos.x = c.x;
-            b->pos.z = c.z;
-            b->slide.x /= moved;
-            b->slide.z /= moved;
-            for (i = 0; i < walls; i++) {
-                p.x = b->pos.x;
-                p.z = b->pos.z;
-                q.x = b->start.x;
-                q.z = b->start.z;
-                if (segment_cross_2d((RwV3d *)&body_walls.seg[i].ax, (RwV3d *)&body_walls.seg[i].bx,
-                                     (RwV3d *)&p, (RwV3d *)&q, (float *)&at)) {
-                    b->slide_count = count;
-                    b->pos = b->start;
+                collision_push_out_of_walls((XzCircle *)&c, &body_walls);
+            }
+            {
+                PaddedV2 push;
+                PaddedVec saved;
+                PaddedV2 at;
+                int count;
+
+                copy_vec3(&saved.v, &b->slide);
+                count = b->slide_count;
+                flat_of(&at.v, &b->pos);
+                sub_vec2(&push.v, &c.centre, &at.v);
+                moved = sqrtf(push.v.x * push.v.x + push.v.y * push.v.y);
+                if (SLIDE_MIN < moved) {
+                    {
+                        PaddedVec way;
+
+                        set_vec3(&way.v, push.v.x, 0.0f, push.v.y);
+                        copy_vec3(&b->slide, &way.v);
+                        b->slide_count = SLIDE_UPDATES;
+                        b->pos.x = c.centre.x;
+                        b->pos.z = c.centre.y;
+                        b->slide.x /= moved;
+                        b->slide.z /= moved;
+                        {
+                            int i;
+
+                            for (i = 0; i < walls; i++) {
+                                PaddedV2 p;
+                                PaddedV2 q;
+
+                                flat_of(&p.v, &b->pos);
+                                flat_of(&q.v, &b->start);
+                                if (segment_cross_2d((RwV3d *)&body_walls.seg[i].ax, (RwV3d *)&body_walls.seg[i].bx, (RwV3d *)&p, (RwV3d *)&q,
+                                                     (float *)&at)) {
+                                    b->slide_count = count;
+                                    copy_vec3(&b->pos, &b->start);
+                                    moved = 0.0f;
+                                    copy_vec3(&b->slide, &saved.v);
+                                    if (count > 0)
+                                        b->slide_count = count - 1;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } else {
                     moved = 0.0f;
-                    b->slide = saved;
-                    if (count > 0)
-                        b->slide_count = count - 1;
-                    break;
+                    if (b->slide_count > 0)
+                        b->slide_count--;
                 }
             }
+        }
+        if ((double)moved > MOVE_MIN && hit) {
+            b->actor->flags2 |= ACTOR2_MET_WALL;
+            if (point_distance(&b->pos, &b->start) < STUCK_UNDER)
+                b->actor->flags2 |= ACTOR2_WALL_STUCK;
+            else
+                b->actor->flags2 &= ~ACTOR2_WALL_STUCK;
         } else {
-            moved = 0.0f;
-            if (b->slide_count > 0)
-                b->slide_count--;
+            b->actor->flags2 &= ~ACTOR2_MET_WALL;
+            b->actor->flags2 &= ~ACTOR2_WALL_STUCK;
         }
     }
-
-    if ((double)moved > MOVE_MIN && hit) {
-        unsigned int f;
-
-        actor = b->actor;
-        f = actor->flags2 | ACTOR2_MET_WALL;
-        actor->flags2 = f;
-        if (vu0_distance(&b->pos, &b->start) < STUCK_UNDER)
-            actor->flags2 = f | ACTOR2_WALL_STUCK;
-        else
-            actor->flags2 = f & ~ACTOR2_WALL_STUCK;
-        return;
-    }
-    actor = b->actor;
-clear:
-    actor->flags2 &= ~(ACTOR2_MET_WALL | ACTOR2_WALL_STUCK);
 }
