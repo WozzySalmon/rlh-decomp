@@ -309,7 +309,7 @@ void sound_pause_except_ambience(int wait);          /* 0x1564a8 */
 int sound_lip_data(int handle);                      /* 0x155d98 */
 int sound_lip_frame(int handle);                     /* 0x155db0 */
 int sound_lip_finished(int handle);                  /* 0x155dc8 */
-void sound_surround_pan(int flip, float *out_a, float *out_b, float angle);   /* 0x1595b0 */
+void sound_surround_pan(int flip, float angle, float *out_a, float *out_b);   /* 0x1595b0 */
 extern float sound_pan_table[360][2] AT(0x2dc210);   /* per degree (verified: sound_surround_pan) */
 
 /* The sound driver's command buffer (IOP RPC): sndcmd_begin starts a

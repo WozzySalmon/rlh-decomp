@@ -12,7 +12,7 @@
  * original's ldl/ldr copy of the two rows). */
 typedef struct PanPair { float x, y; } PanPair;
 
-void sound_surround_pan(int flip, float *out_a, float *out_b, float angle)
+void sound_surround_pan(int flip, float angle, float *out_a, float *out_b)
 {
     PanPair p, q;
     float a, frac;
