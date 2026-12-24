@@ -35,17 +35,6 @@ static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
     v->z = z;
 }
 
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     float x = a->x + b->x;
@@ -252,7 +241,6 @@ int player_lockon_move(Player *p, int flags)
             }
             {
                 PaddedVec local;
-                PaddedVec gap;      /* unused: the original's frame leaves these 16 bytes */
                 RwMatrix m;
 
                 matrix_copy(&m, &p->actor.right);
