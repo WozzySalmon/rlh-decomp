@@ -115,7 +115,7 @@ int creature_sight(Creature *creature)
             float rise = creature->armor->field_08 * 0.25f * 30.0f;
             float speed = jump_speed_for_distance(mine.v.y, at.v.y, rise) * 30.0f;
 
-            if (!actor_close_in_on_target(self, target, speed * creature->armor->field_08, 0.0f, 2))
+            if (!actor_close_in_on_target(self, target, speed * creature->armor->field_08, 2, 0.0f))
                 return 0;
             if ((double)creature_fully_alert(creature) > 1e-6)
                 actor_start_idle(self);
@@ -167,7 +167,7 @@ int creature_sight(Creature *creature)
             if (reach * 1.1f < distance && ATTACK_WORD4(data->attack) >= 0) {
                 moved = actor_look_at_actor(self, target, 60.0f);
             } else {
-                moved = actor_close_in_on_target(self, target, reach, 0.0f, 0);
+                moved = actor_close_in_on_target(self, target, reach, 0, 0.0f);
                 if (moved)
                     actor_start_idle(self);
             }
@@ -240,7 +240,7 @@ int creature_sight(Creature *creature)
                 else
                     offset.v.x = -reach * 0.9f;
                 if (actor_move_to_side_of_target(self, target, &offset.v, mode, 0.1f))
-                    moved = actor_close_in_on_target(self, target, reach, margin, mode);
+                    moved = actor_close_in_on_target(self, target, reach, mode, margin);
                 else
                     moved = 0;
             } else if (data->ai_flags & 0x180) {
@@ -255,7 +255,7 @@ int creature_sight(Creature *creature)
             } else {
                 if (mode == 2 && (info->flags & 0x1080) == 0x1080)
                     creature_set_clip(creature, 42, 0x51);
-                moved = actor_close_in_on_target(self, target, reach, margin, mode);
+                moved = actor_close_in_on_target(self, target, reach, mode, margin);
             }
             if (moved && data->attack) {
                 if (ATTACK_WORD4(data->attack) < 0) {
@@ -294,13 +294,13 @@ int creature_sight(Creature *creature)
             copy_vec3(&level.v, POSITION(target));
             level.v.y = POSITION(self)->y;
             if (!(data->ai_flags & 0x180)) {
-                if (mode && !actor_close_in_on_target(self, target, reach, 0.0f, 0))
+                if (mode && !actor_close_in_on_target(self, target, reach, 0, 0.0f))
                     return 0;
                 if (reply < 2.0f && 1.0f <= reply) {
                     if (1.0f < data->pause) {
                         data->pause = 0.0f;
                         if (creature->type == 26 && !actor_in_view_cone(self, target, 5.0f, 0)) {
-                            actor_close_in_on_target(self, target, 0.0f, 0.0f, 1);
+                            actor_close_in_on_target(self, target, 0.0f, 1, 0.0f);
                             if (data->attack && ATTACK_WORD14(data->attack) != 6) {
                                 AttackRecord *found = PICK(creature_attacks_approach);
                                 if (found) {

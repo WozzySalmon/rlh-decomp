@@ -97,7 +97,7 @@ void npc_engage_armed(Actor *actor)
             return;
         }
     }
-    if (!actor_close_in_on_target(actor, target, near_range, 0.0f, 2))
+    if (!actor_close_in_on_target(actor, target, near_range, 2, 0.0f))
         return;
     actor_send_message(target, actor, 0x49, (int)&reply, 0);
     answer = reply;

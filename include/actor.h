@@ -218,7 +218,7 @@ void actor_spin_x(Actor *actor, int angle);         /* 0x107440 */
  * player_on_hit, npc_message). */
 int actor_take_damage(Actor *actor, Actor *source, int amount, int type, int armour);   /* 0x192eb0 */
 int actor_clip_done(Actor *actor);   /* 0x1920e0 */
-int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode);   /* 0x199b58 */
+int actor_close_in_on_target(Actor *actor, Actor *target, float radius, int mode, float reach);   /* 0x199b58 */
 int actor_joint_world_position(Actor *actor, int joint, RwV3d *out);   /* 0x1908b8: args inferred from camera_look_point's tail call; returns 1 when the joint was found, else 0 (verified: actor_send_message tests it) */
 int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 */
 int actor_route_to_node(Actor *actor, int index);   /* 0x194000 */

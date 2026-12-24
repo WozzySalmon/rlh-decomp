@@ -60,6 +60,6 @@ void npc_engage_unarmed(Actor *actor)
     }
     if (1.0f <= answer)
         actor_start_idle(actor);
-    if (actor_close_in_on_target(actor, target, 1.0f, 0.0f, 0))
+    if (actor_close_in_on_target(actor, target, 1.0f, 0, 0.0f))
         actor_start_idle(actor);
 }

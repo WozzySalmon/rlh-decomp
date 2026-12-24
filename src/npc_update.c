@@ -160,7 +160,7 @@ void npc_update(Actor *actor)
             npc_set_state(actor, NPC_STATE_IDLE);
         break;
     case NPC_STATE_CLOSE_IN:
-        if (actor_close_in_on_target(actor, npc->target, 1.0f, 0.0f, 2))
+        if (actor_close_in_on_target(actor, npc->target, 1.0f, 2, 0.0f))
             npc_set_state(actor, NPC_STATE_IDLE);
         break;
     case NPC_STATE_STRAFE:

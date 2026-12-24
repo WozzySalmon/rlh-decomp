@@ -54,5 +54,5 @@ int boss57_charge(Creature *creature)
     } else {
         mode = 2;
     }
-    return actor_close_in_on_target((Actor *)creature, player, range, 0.0f, mode);
+    return actor_close_in_on_target((Actor *)creature, player, range, mode, 0.0f);
 }

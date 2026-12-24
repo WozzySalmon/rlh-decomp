@@ -73,7 +73,7 @@ void creature_flee_or_hold(Creature *creature)
         if (1.0f <= answer)
             actor_start_idle(actor);
     }
-    tmp = actor_close_in_on_target(actor, target, 1.0f, 0.0f, 0);
+    tmp = actor_close_in_on_target(actor, target, 1.0f, 0, 0.0f);
     if (tmp)
         actor_start_idle(actor);
 }

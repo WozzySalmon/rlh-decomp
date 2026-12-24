@@ -19,7 +19,7 @@ static __inline__ RwV3d *actor_point(Actor *a)
     return a->attach ? actor_target_position(a->attach) : &a->pos;
 }
 
-int actor_close_in_on_target(Actor *actor, Actor *target, float radius, float reach, int mode)
+int actor_close_in_on_target(Actor *actor, Actor *target, float radius, int mode, float reach)
 {
     RwV3d a, b;                 /* the two points of the reach test; then the target's last step and the point ahead of it */
     float t[8] __attribute__((aligned(16)));

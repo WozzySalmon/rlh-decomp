@@ -62,7 +62,7 @@ int actor_look_at_actor(Actor *actor, Actor *target, float degrees)
         return 1;
     }
     if (dot < cos_tolerance || actor->anim->clip == 18 || actor->anim->clip == 17) {
-        if (actor_close_in_on_target(actor, target, 1.0f, 0.0f, 0)) {
+        if (actor_close_in_on_target(actor, target, 1.0f, 0, 0.0f)) {
             actor_start_idle(actor);
             return 1;
         }

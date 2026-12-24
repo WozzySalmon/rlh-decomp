@@ -27,7 +27,7 @@ int creature_hunt_step(Creature *creature)
             else
                 creature->anim->rate = 1.0f;
         }
-        return actor_close_in_on_target((Actor *)creature, target, 1.5f, 0.0f, 2);
+        return actor_close_in_on_target((Actor *)creature, target, 1.5f, 2, 0.0f);
     }
     return 0;
 }
