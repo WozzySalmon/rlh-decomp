@@ -1,30 +1,195 @@
-/* lightning_update 0x1d3820: one update of a Lightning actor: turns the loop sound on and off with its two trigger
- * flags, moves the lit window along its path, and when the flicker phase passes 1 spawns a bolt for each lit path
- * segment; with damage on, hits and pushes off every actor a segment meets. */
+/* lightning_update 0x1d3820: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points are
+ * 16-byte vectors worked with whole-vector helpers, the copies go through one scratch vector, and the volume and
+ * fade are its own data, and it is built as C++).
+ * One update of a Lightning actor: turns the loop sound on and off with its two trigger flags, moves the lit window
+ * along its path, and when the flicker phase passes 1 spawns a bolt for each lit path segment; with damage on, hits
+ * and pushes off every actor a segment meets. */
+#define BUILT_AS_CXX
+#include "rlh.h"
+OWN(0x410740, float lightning_sound_volume);
+OWN(0x410744, float lightning_sound_fade);
 #include "lightning.h"
 #include "actor_kind.h"
 #include "bolt.h"
 #include "body.h"
+#include "maths.h"
 #include "path.h"
 #include "platform.h"
 #include "player.h"
 #include "system.h"
 
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* Where an actor is: the point it is attached at, else its own position. */
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void middle_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = (a->x + b->x) * 0.5f;
+    float y = (a->y + b->y) * 0.5f;
+    float z = (a->z + b->z) * 0.5f;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void set_vec3(RwV3d *dst, float x, float y, float z)
+{
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void load_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = src->x;
+    float y = src->y;
+    float z = src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void addi_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+static __inline__ void halfi_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = v->x * k;
+    dst->y = v->y * k;
+    dst->z = v->z * k;
+}
+
+static __inline__ void halfr_vec3(RwV3d *dst, RwV3d *v)
+{
+    dst->x = 0.5f * v->x;
+    dst->y = 0.5f * v->y;
+    dst->z = 0.5f * v->z;
+}
+
+static __inline__ void half_vec3(RwV3d *v)
+{
+    v->x *= 0.5f;
+    v->y *= 0.5f;
+    v->z *= 0.5f;
+}
+
+static __inline__ void half2_vec3(RwV3d *dst, RwV3d *v)
+{
+    float x = v->x * 0.5f;
+    float y = v->y * 0.5f;
+    float z = v->z * 0.5f;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void accum_vec3(RwV3d *dst, RwV3d *v)
+{
+    dst->x += v->x;
+    dst->y += v->y;
+    dst->z += v->z;
+}
+
+static __inline__ void accuml_vec3(RwV3d *dst, RwV3d *v)
+{
+    float x = dst->x + v->x;
+    float y = dst->y + v->y;
+    float z = dst->z + v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* Copies a point through the scratch vector t. */
+#define SET_POINT(o, p, t) \
+    { \
+        (t) = (p); \
+        (o) = (t); \
+    }
+
+/* Steps on whole vectors (macros: each one's do-while shows in the code's order). */
+#define ADD_VECTORS(o, a, b) \
+    do { \
+        add_vec3(&(o), &(a), &(b)); \
+    } while (0)
+#define SCALE_VECTOR(o, v, k) \
+    do { \
+        scale_vec3(&(o), &(v), k); \
+    } while (0)
+
 void lightning_update(Actor *actor)
 {
-    LightningData *d = LIGHTNING(actor);
-    int on = 0;
+    BoltColour core __attribute__((aligned(16)));
+    BoltColour edge __attribute__((aligned(16)));
+    LightningData *d = (LightningData *)ACTOR_DATA(actor);
+    int on = trigger_get(d->trigger_a) && trigger_get(d->trigger_b);
     int count;
-    int reply = 0;     /* the slot message 0x71 answers in; the original never clears it between segments */
-    int node_index;
-    float t;
-    BoltColour core, edge;
-    PathNode *node, *link, *prev;
+    PathNode *node;
+    PathNode *link;
+    float head;                  /* the window, shifted down by one for each segment passed */
+    float tail;
 
-    if (trigger_get(d->trigger_a)) {
-        if (trigger_get(d->trigger_b))
-            on = 1;
-    }
     if (on) {
         if (!d->was_on) {
             d->sound = actor_play_sound(0x1b7, actor, 0, lightning_sound_volume, 0.0f, 0);
@@ -34,29 +199,18 @@ void lightning_update(Actor *actor)
         actor_sound_stop(d->sound, lightning_sound_fade);
         d->tail = 0.0f;
     }
-    {
-        float head = d->head + d->window_speed;
-        float tail = d->tail + d->window_speed;
-        float phase = d->phase + d->flicker_rate;
-
-        d->was_on = on;
-        d->head = head;
-        d->tail = tail;
-        d->phase = phase;
-        if (1000.0f < head && 1000.0f < tail) {
-            d->tail = tail - 500.0f;
-            d->head = head - 500.0f;
-        }
+    d->was_on = on;
+    d->head += d->window_speed;
+    d->phase += d->flicker_rate;
+    d->tail += d->window_speed;
+    if (d->head > 1000.0f && d->tail > 1000.0f) {
+        d->head -= 500.0f;
+        d->tail -= 500.0f;
     }
     count = 0;
-    if (1.0f <= d->phase) {
-        float phase = d->phase;
-
-        do {
-            phase = phase - 1.0f;
-            count++;
-            d->phase = phase;
-        } while (1.0f <= phase);
+    while (d->phase >= 1.0f) {
+        d->phase -= 1.0f;
+        count++;
     }
     core.rgba[3] = d->colour_a[0].value;
     core.rgba[2] = d->colour_a[1].value;
@@ -66,167 +220,177 @@ void lightning_update(Actor *actor)
     edge.rgba[2] = d->colour_b[1].value;
     edge.rgba[1] = d->colour_b[2].value;
     edge.rgba[0] = d->colour_b[3].value;
-    node_index = d->path;
-    if (node_index == -1)
+    if (d->path == -1)
         return;
-    node = path_node_by_index(node_index);
+    node = path_node_by_index(d->path);
     link = path_first_link(node, 0);
-    if (!link)
-        return;
-    {
-        float head = d->head;     /* the window, shifted down by one for each segment passed */
-        float tail = d->tail;
+    head = d->head;
+    tail = d->tail;
+    while (link) {
+        PaddedVec a;
+        PaddedVec b;
+        PaddedVec from;
+        PaddedVec to;
+        PaddedVec work;
+        PathNode *prev;
+        int draw = 1;
+        int stop = 0;
 
-        for (;;) {
-            RwV3d a, b, p40, p50;
-            int draw = 1, stop = 0;
+        copy_vec3(&a.v, &node->pos);
+        copy_vec3(&b.v, &link->pos);
+        if (d->tail < d->head) {
+            PaddedVec sum;
+            PaddedVec step;
+            PaddedVec way;
+            PaddedVec way2;                  /* a slot of its own in the original */
 
-            a = node->pos;
-            b = link->pos;
-            if (d->tail < d->head) {
-                if (tail < 0.0f) {
-                    p40 = a;
-                } else if (tail < 1.0f) {
-                    float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-                    p40.x = tail * dx + a.x;
-                    p40.y = tail * dy + a.y;
-                    p40.z = tail * dz + a.z;
-                } else {
-                    draw = 0;
-                }
-                if (head < 0.0f) {
-                    stop = 1;
-                } else if (head < 1.0f) {
-                    float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-                    p50.x = head * dx + a.x;
-                    p50.y = head * dy + a.y;
-                    p50.z = head * dz + a.z;
-                } else {
-                    p50 = b;
-                }
-            } else if (head < 0.0f) {
-                p50 = b;
-                if (tail < 0.0f) {
-                    p40 = a;
-                } else if (tail < 1.0f) {
-                    float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-                    p40.x = tail * dx + a.x;
-                    p40.y = tail * dy + a.y;
-                    p40.z = tail * dz + a.z;
-                } else {
-                    draw = 0;
-                }
+            if (tail < 0.0f) {
+                SET_POINT(from.v, a.v, work.v)
+            } else if (tail < 1.0f) {
+                sub_vec3(&way.v, &b.v, &a.v);
+                times_vec3(&step.v, &way.v, tail);
+                add_vec3(&sum.v, &step.v, &a.v);
+                SET_POINT(from.v, sum.v, work.v)
             } else {
-                p40 = a;
-                if (head < 1.0f) {
-                    float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-                    p50.x = head * dx + a.x;
-                    p50.y = head * dy + a.y;
-                    p50.z = head * dz + a.z;
-                } else {
-                    p50 = b;
-                }
-            }
-            prev = node;
-            if (stop) {
                 draw = 0;
-                link = 0;
+            }
+            if (head < 0.0f) {
+                stop = 1;
+            } else if (head < 1.0f) {
+                sub_vec3(&way2.v, &b.v, &a.v);
+                times_vec3(&step.v, &way2.v, head);
+                add_vec3(&sum.v, &step.v, &a.v);
+                SET_POINT(to.v, sum.v, work.v)
             } else {
-                PathNode *next;
-
-                head = head - 1.0f;
-                tail = tail - 1.0f;
-                node = link;
-                next = path_first_link(node, prev);
-                link = (next != prev) ? next : 0;
+                SET_POINT(to.v, b.v, work.v)
             }
-            if (draw) {
-                if (d->damage_on) {
-                    RwV3d start, end, point, normal;
-                    Actor *hit = 0;
+        } else if (head < 0.0f) {
+            SET_POINT(to.v, b.v, work.v)
+            if (tail < 0.0f) {
+                SET_POINT(from.v, a.v, work.v)
+            } else if (tail < 1.0f) {
+                PaddedVec sum;
+                PaddedVec step;
+                PaddedVec way;
 
-                    start = p40;
-                    end = p50;
-                    lightning_segment_hit(actor, &start, &end, &hit, &point, &normal);
-                    if (hit) {
-                        int data[3];
+                sub_vec3(&way.v, &b.v, &a.v);
+                times_vec3(&step.v, &way.v, tail);
+                add_vec3(&sum.v, &step.v, &a.v);
+                SET_POINT(from.v, sum.v, work.v)
+            } else {
+                draw = 0;
+            }
+        } else {
+            SET_POINT(from.v, a.v, work.v)
+            if (head < 1.0f) {
+                PaddedVec sum;
+                PaddedVec step;
+                PaddedVec way;
 
-                        data[0] = (int)d->damage;
-                        data[1] = 2;
-                        data[2] = 0x446;
-                        actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
-                        if (!reply && (hit->kind - KIND_PLAYER < 2U || (hit->kind == KIND_CREATURE && hit->type != 0x29))) {
-                            RwV3d *hp, *lp;
-                            RwV3d pos, closest, push;
-                            float v[4] __attribute__((aligned(16)));
-                            float radius;
+                sub_vec3(&way.v, &b.v, &a.v);
+                times_vec3(&step.v, &way.v, head);
+                add_vec3(&sum.v, &step.v, &a.v);
+                SET_POINT(to.v, sum.v, work.v)
+            } else {
+                SET_POINT(to.v, b.v, work.v)
+            }
+        }
+        if (stop) {
+            link = 0;
+            draw = 0;
+        } else {
+            PathNode *next;
 
-                            actor_send_message(hit, actor, MSG_HIT, (int)data, 0);
-                            hp = hit->attach ? actor_target_position(hit->attach) : &hit->pos;
-                            pos.x = hp->x;
-                            pos.y = hp->y;
-                            pos.z = hp->z;
-                            t = segment_param_xz(&start, &end, &pos);
-                            {
-                                float dx = end.x - start.x;
-                                float dy = end.y - start.y;
-                                float dz = end.z - start.z;
+            prev = node;
+            head -= 1.0f;
+            tail -= 1.0f;
+            node = link;
+            next = path_first_link(node, prev);
+            if (next == prev)
+                next = 0;
+            link = next;
+        }
+        if (draw) {
+            int n;
 
-                                (void)dy;
-                                closest.x = start.x + t * dx;
-                                closest.y = pos.y;
-                                closest.z = start.z + t * dz;
-                            }
-                            v[0] = pos.x - closest.x;
-                            v[1] = pos.y - pos.y;
-                            v[2] = pos.z - closest.z;
-                            v[3] = 0.0f;
-                            __asm__ __volatile__(
-                                "lqc2 $vf5, 0(%0)\n\t"
-                                "vmul.xyz $vf4, $vf5, $vf5\n\t"
-                                "vaddy.x $vf4, $vf4, $vf4\n\t"
-                                "vaddz.x $vf4, $vf4, $vf4\n\t"
-                                "vrsqrt Q, $vf0w, $vf4x\n\t"
-                                "vwaitq\n\t"
-                                "vmulq.xyz $vf5, $vf5, Q\n\t"
-                                "vnop\n\t"
-                                "sqc2 $vf5, 0(%0)"
-                                : : "r"(v) : "memory");
-                            radius = ((Body *)hit->body)->radius + 0.05f;
-                            push.x = v[0] * radius;
-                            push.y = v[1] * radius;
-                            push.z = v[2] * radius;
-                            lp = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-                            hit->last_pos.x = lp->x;
-                            hit->flags2 |= 0x40000;
-                            hit->last_pos.y = lp->y;
-                            hit->last_pos.z = lp->z;
-                            pos.x = closest.x + push.x;
-                            pos.y = closest.y + push.y;
-                            pos.z = closest.z + push.z;
-                            actor_set_body_position(hit, &pos);
-                        }
-                    }
-                }
+            if (d->damage_on) {
+                PaddedVec point;
+                PaddedVec end;
+                PaddedVec normal;
+                PaddedVec unused;            /* never used: the original leaves its slot */
+                PaddedVec start;
+                Actor *hit;
+                int reply;
+
+                copy_vec3(&start.v, &from.v);
                 {
-                    int n = count;
+                    PaddedVec t;
 
-                    while (n-- > 0) {
-                        int h = bolt_spawn();
+                    copy_vec3(&t.v, &to.v);
+                    copy_vec3(&end.v, &t.v);
+                }
+                hit = 0;
+                lightning_segment_hit(actor, &start.v, &end.v, &hit, &point.v, &normal.v);
+                if (hit) {
+                    int data[3] __attribute__((aligned(16)));
 
-                        bolt_set_endpoints(h, &p40, &p50);
-                        bolt_set_shape(h, d->shape);
-                        bolt_set_step_base(h, d->step_base);
-                        bolt_set_jitter(h, d->jitter);
-                        bolt_set_life(h, d->life / 30.0f);
-                        bolt_set_core_colour(h, &core);
-                        bolt_set_edge_colour(h, &edge);
-                        bolt_set_half_width(h, d->half_width);
+                    data[0] = (int)d->damage;
+                    data[1] = 2;
+                    data[2] = 0x446;
+                    actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
+                    if (!reply && ((unsigned int)(hit->kind - KIND_PLAYER) < 2 || (hit->kind == KIND_CREATURE && hit->type != 0x29))) {
+                        PaddedVec pos;
+                        PaddedVec closest;
+                        PaddedVec push;
+                        float t;
+
+                        actor_send_message(hit, actor, MSG_HIT, (int)data, 0);
+                        copy_vec3(&pos.v, POSITION(hit));
+                        t = segment_param_xz(&start.v, &end.v, &pos.v);
+                        {
+                            PaddedVec way;
+
+                            sub_vec3(&way.v, &end.v, &start.v);
+                            closest.v.x = start.v.x + t * way.v.x;
+                            closest.v.y = pos.v.y;
+                            closest.v.z = start.v.z + t * way.v.z;
+                        }
+                        sub_vec3(&push.v, &pos.v, &closest.v);
+                        vec3_normalize_inline(&push.v);
+                        scale_vec3(&push.v, &push.v, ((Body *)hit->body)->radius + 0.05f);
+                        copy_vec3(&hit->last_pos, POSITION(actor));
+                        hit->flags2 |= 0x40000;
+                        {
+                            PaddedVec put;
+
+                            add_vec3(&put.v, &closest.v, &push.v);
+                            copy_vec3(&pos.v, &put.v);
+                        }
+                        actor_set_body_position(hit, &pos.v);
                     }
                 }
             }
-            if (!link)
-                break;
+            n = count;
+            while (n--) {
+                int h = bolt_spawn();
+
+                bolt_set_endpoints(h, &from.v, &to.v);
+                bolt_set_shape(h, d->shape);
+                bolt_set_step_base(h, d->step_base);
+                bolt_set_jitter(h, d->jitter);
+                bolt_set_life(h, d->life / 30.0f);
+                bolt_set_core_colour(h, &core);
+                bolt_set_edge_colour(h, &edge);
+                bolt_set_half_width(h, d->half_width);
+            }
+        } else {
+            /* The middle of the lit part, worked out and never read. */
+            float half = 0.5f;
+            PaddedVec middle;
+
+            ADD_VECTORS(work.v, from.v, to.v);
+            SCALE_VECTOR(work.v, work.v, half);
+            copy_vec3(&middle.v, &work.v);
         }
     }
 }
