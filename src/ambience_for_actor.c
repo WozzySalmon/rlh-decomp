@@ -1,20 +1,33 @@
-/* ambience_for_actor 0x128b28: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 264 words, original 264;
- * kind_lists load hoists above the first two out stores in the prologue, and the tint/colour multiply block
- * assigns t0/v0/a1 in another order).
- * The lighting an actor gets from the level's ambience volumes, and the luminance of it kept at the actor's
- * +0x1c (tone_b). Walks the kind-34 list newest first: the first volume that is on, names the actor (word 8,
- * -1 any) and does not exclude it by kind, by Actor.type or by declaration index (words 13-24) fills in its
- * colour, its intensity at the actor and its radius. Radius 0 (word 11) gives the strength everywhere; otherwise
- * the actor must be nearer than the radius, using the positions of the actor and of the volume (their
- * attachments' targets when attached), and the strength holds to half the radius and falls to nothing at the
- * edge; word 12 (the inner fraction) starts the fade later (the same fade as ambience_message's message 0xc).
- * The answer's colour is then multiplied channel by channel by the actor's tint, kind 27 never gets below half
- * white, and the colour and the intensity are turned into light_current_colour, whose luminance goes to the
- * actor. The offsets, the arithmetic and the branch order are the words' (verified); the record is a room
- * ambient's shape, whose +0xc is the intensity the fade goes to. */
+/* ambience_for_actor 0x128b28: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as C++, since
+ * the colour's parts are taken into variables that are then multiplied in place by the tint's).
+ * The lighting an actor gets from the level's ambience volumes, and the luminance of it kept
+ * at the actor's +0x1c (tone_b). Walks the kind-34 list newest first: the first volume that is on, names the actor
+ * (word 8, -1 any) and does not exclude it by kind, by Actor.type or by declaration index (words 13-24) fills in its
+ * colour, its intensity at the actor and its radius. Radius 0 (word 11) gives the strength everywhere; otherwise the
+ * actor must be nearer than the radius, using the positions of the actor and of the volume (their attachments' targets
+ * when attached), and the strength holds to half the radius and falls to nothing at the edge; word 12 (the inner
+ * fraction) starts the fade later (the same fade as ambience_message's message 0xc). The answer's colour is then
+ * multiplied channel by channel by the actor's tint, kind 27 never gets below half white, and the colour and the
+ * intensity are turned into light_current_colour, whose luminance goes to the actor (verified; the record is a room
+ * ambient's shape, whose +0xc is the intensity the fade goes to). */
+#define BUILT_AS_CXX
 #include "light.h"
 #include "actor_kind.h"
 #include "maths.h"
+
+/* a colour times a tint, channel by channel */
+static __inline__ unsigned int colour_product(unsigned int colour, unsigned int tint)
+{
+    int blue = (int)(colour & 0xff);
+    int green = (int)((colour & 0xff00) >> 8);
+    int red = (int)((colour & 0xff0000) >> 16);
+
+    red = (int)((float)(red * (int)((tint & 0xff0000) >> 16)) / 255.0f);
+    green = (int)((float)(green * (int)((tint & 0xff00) >> 8)) / 255.0f);
+    blue = (int)((float)(blue * (int)(tint & 0xff)) / 255.0f);
+
+    return (blue & 0xff) + ((green & 0xff) << 8) + ((red & 0xff) << 16);
+}
 
 void ambience_for_actor(Actor *actor, RoomAmbient *out)
 {
@@ -53,7 +66,6 @@ void ambience_for_actor(Actor *actor, RoomAmbient *out)
             continue;
         radius = d->radius;
         if (radius != 0.0f) {
-            float tbuf[8] __attribute__((aligned(16)));
             {
                 RwV3d *p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
 
@@ -68,15 +80,7 @@ void ambience_for_actor(Actor *actor, RoomAmbient *out)
                 there.y = p->y;
                 there.z = p->z;
             }
-            /* nudge: passing tbuf + 4 directly to VU0_DISTANCE_T8_ASM avoids hoisting and spilling
-             * the second pointer across the loop while keeping tbuf's base in s7. */
-            {
-                float *pa_ = tbuf;
-
-                pa_[0] = here.x; pa_[1] = here.y; pa_[2] = here.z;
-                pa_[4] = there.x; pa_[5] = there.y; pa_[6] = there.z;
-                VU0_DISTANCE_T8_ASM(dist, pa_, tbuf + 4);
-            }
+            dist = vec3_distance_inline(&here, &there);
             if (!(dist < radius))
                 continue;
             dist = dist + dist - radius;
@@ -107,21 +111,11 @@ void ambience_for_actor(Actor *actor, RoomAmbient *out)
         out->colour = 0xffffff;
     }
     {
-        unsigned int tint = actor->tint;
-        unsigned int colour = out->colour;
-        /* nudge: extracting red before green keeps GCC from folding the green shifts into lbu. */
-        int tr = (tint & 0xff0000) >> 16;
-        int tg = (tint & 0xff00) >> 8;
-        int cr = (colour & 0xff0000) >> 16;
-        int cg = (colour & 0xff00) >> 8;
-        int green = (int)((float)(cg * tg) / 255.0f);
-        int red = (int)((float)(cr * tr) / 255.0f);
-        int tb = tint & 0xff;
-        int cb = colour & 0xff;
-        int blue = (int)((float)(cb * tb) / 255.0f);
         RwV3d lit;
 
-        out->colour = ((green & 0xff) << 8) + (blue & 0xff) + ((red & 0xff) << 16);
+        unsigned int tint = actor->tint;
+
+        out->colour = colour_product(out->colour, tint);
         light_current_colour(&lit, out->colour, out->intensity);
         actor->tone_b = colour_luminance(lit.x, lit.y, lit.z);
     }
