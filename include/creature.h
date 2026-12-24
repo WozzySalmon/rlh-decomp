@@ -558,7 +558,7 @@ int actor_follow_route_to_actor(Actor *actor, Actor *target);   /* 0x193da0 */
 
 /* creature_death_spawn 0x11e560. */
 void creature_leap_attack(Actor *creature, RwV3d *to);   /* 0x116e90 (args from the one call; role inferred) */
-void actor_scale_to_size(float scale, Actor *actor, int a2);   /* 0x1912d0 (args from the one call here; roles inferred) */
+void actor_scale_to_size(Actor *actor, int a2, float scale);   /* 0x1912d0 (the scale last: verified, creature_death_spawn matches only so; args from the one call here; roles inferred) */
 extern CreatureLink creature_split_link AT(0x2b3d60);   /* the link record a creature split off a dying one gets (verified use; contents open) */
 
 /* The record creature_on_hit is called with (a message 10 payload). */

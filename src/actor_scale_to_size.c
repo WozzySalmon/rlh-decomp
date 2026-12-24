@@ -12,7 +12,7 @@
 #include "system.h"
 #include "spline.h"
 
-void actor_scale_to_size(float scale, Actor *actor, int a2)
+void actor_scale_to_size(Actor *actor, int a2, float scale)
 {
     AnimState *anim;
     ModelRecord *rec;

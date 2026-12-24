@@ -28,7 +28,7 @@ static Actor *death_spawn_copy(Creature *creature, RwV3d *pos, RwV3d *to, void *
                                (RwMatrix *)(creature->attach ? (void *)path_point_position(creature->attach) : (void *)&creature->back_axis),
                                buf, 0, 0);
 
-    actor_scale_to_size(size, copy, 1);
+    actor_scale_to_size(copy, 1, size);
     if (collision_line_hits_world(world_sections[WORLD_BASE].world, pos, to) == 0)
         creature_leap_attack(copy, to);
     else
