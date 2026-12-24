@@ -1,12 +1,9 @@
-/* impact_spark_streak_add 0x1c4a30: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since a point
+/* impact_spark_streak_add 0x1c4a30: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since a point
  * is stored by a do-while macro, as in impact_sparks).
- * The forced match's notes: from r1410's file; the texture is read as bitmap_slots[1], the same word as fx.h's
- * particle_texture at 0x3c1064, in the lui/offset form the game uses, so no header changes; the colour is pinned to
- * s3; a tied empty asm keeps the trail loop's countdown after the second store; an empty do/while gives the tail's
- * alignment nop. Starts the next of the 32 spark bursts with one particle at `position` flying at velocity / 30 an
- * update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from `colour` (alpha rising or
- * falling over the keys, or the default keys when colour is 0); a streak (mote 0) also gets four trail segments at
- * the start point. */
+ * Starts the next of the 32 spark bursts with one particle at `position` flying at velocity / 30 an update: life
+ * seconds x 30 updates (truncated), gravity -g / 900, five colour keys from `colour` (alpha rising or falling over
+ * the keys, or the default keys when colour is 0); a streak (mote 0) also gets four trail segments at the start
+ * point. The texture is read as bitmap_slots[1], the same word as fx.h's particle_texture. */
 #include "rlh.h"
 OWN(0x41057c, int spark_burst_next);
 OWN(0x410580, int spark_particle_next);
