@@ -18,7 +18,7 @@ typedef struct CompressedKeyScheme {   /* the table on the stack: RenderWare's R
     void *stream_size;           /* +0x24 */
 } CompressedKeyScheme;
 
-int anim_register_compressed_key_scheme(void)
+void anim_register_compressed_key_scheme(void)
 {
     CompressedKeyScheme scheme;
 
@@ -32,5 +32,5 @@ int anim_register_compressed_key_scheme(void)
     scheme.stream_read = (void *)anim_compressed_key_stream_read;
     scheme.stream_write = (void *)anim_compressed_key_stream_write;
     scheme.stream_size = (void *)anim_compressed_key_stream_size;
-    return RtAnimRegisterInterpolationScheme(&scheme);
+    RtAnimRegisterInterpolationScheme(&scheme);
 }

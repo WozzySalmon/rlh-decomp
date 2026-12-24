@@ -40,7 +40,7 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
 void anim_compressed_key_mul_recip(CompressedKey *a, CompressedKey *b);   /* 0x1d2770: a and b are decoded, multiplied by the reciprocal and packed back (verified) */
 int RtAnimRegisterInterpolationScheme(void *scheme);         /* 0x216568: the scheme table (id, key size, eight callbacks); the result is passed on (inferred) */
 void *RtAnimAnimationCreate(int scheme, int count, int flags, float duration);   /* 0x216a10: a new RtAnim animation with room for count keys of the given interpolation scheme (arguments verified from the call: a0 = 2, a1 = count, a2 = flags, f12 = duration; role of the flags inferred) */
-int anim_register_compressed_key_scheme(void);               /* 0x1d2f58: registers scheme 2 (24-byte keys); returns the registration's result (inferred) */
+void anim_register_compressed_key_scheme(void);              /* 0x1d2f58: registers scheme 2 (24-byte keys); returns nothing (verified: game_init, whose next constant goes to v0) */
 
 /* Batch 44 of the matching run: the compressed-key scheme's animation, as its stream callbacks and
  * anim_compressed_key_mul_recip see it. RenderWare's RtAnimAnimation, with the key array at +0x10. */
