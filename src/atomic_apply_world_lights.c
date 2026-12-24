@@ -7,19 +7,6 @@
 #include "light.h"
 #include "renderware.h"
 
-static inline float fsqrt_(float x)
-{
-    float r;
-
-    __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));
-    return r;
-}
-
-static inline float length(const RwV3d *v)
-{
-    return fsqrt_(v->x * v->x + v->y * v->y + v->z * v->z);
-}
-
 void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
 {
     RwMatrix inverse;
