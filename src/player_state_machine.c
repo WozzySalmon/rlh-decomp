@@ -1,6 +1,10 @@
-/* player_state_machine 0x139e10: Nick's state machine, run each update: picks up a carried item, counts his
- * timers, runs the upper body, then does the current state (idle, talk, wait, stun, use, melee, walks, turns,
- * ladder, script); at the end plays the breath effect on its timer. */
+/* player_state_machine 0x139e10: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
+ * sit in blocks of their own, its cases stand in the original's order, and the step helpers take their speed before
+ * the clip, and it is built as C++).
+ * Nick's state machine, run each update: picks up a carried item, counts his timers, runs the upper body, then does
+ * the current state (idle, talk, wait, stun, use, melee, walks, turns, ladder, script); at the end plays the breath
+ * effect on its timer. */
+#define BUILT_AS_CXX
 #include "sound.h"
 #include "actor_kind.h"
 #include "player.h"
@@ -14,6 +18,8 @@
 #include "camera_actor.h"
 #include "npc.h"
 #include "actor.h"
+#include "creature.h"
+#include "maths.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x40f74c, float player_stun_timer);
@@ -21,514 +27,541 @@ OWN(0x40f750, int player_down_flag);
 OWN(0x40f754, float player_cooldown);
 OWN(0x40f764, float player_timer_764);
 
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* A matrix as the original keeps one: on 16 bytes. */
+typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
 #define FRAME_STEP 0.033333335f
 
-/* Movement helpers shared with the NPCs (prototypes as in npc.h, which cannot be included here). */
+/* The player's own data block at actor +0x168, only the words this function reads (player.h names them). */
+typedef struct PlayerData {
+    int unknown_00[10];
+    int carried_item;            /* +0x28 a declared item to pick up, -1 none */
+    int unknown_2c[8];
+    void *script;                /* +0x4c */
+    int script_count;            /* +0x50 */
+    int script_cursor;           /* +0x54 */
+    int script_flags;            /* +0x58 */
+    int unknown_5c[3];
+    float step_radius;           /* +0x68 */
+    int weapon_type;             /* +0x6c */
+    int unknown_70;
+    Weapon *weapon;              /* +0x74 */
+    int unknown_78;
+    Actor *item;                 /* +0x7c */
+    float timer;                 /* +0x80 */
+    int wait_trigger;            /* +0x84 */
+    int unknown_88;
+    int saved_8c;                /* +0x8c */
+    int unknown_90[3];
+    int voice_over;              /* +0x9c */
+    int armed;                   /* +0xa0 */
+    int upper_request;           /* +0xa4 */
+} PlayerData;
+
+/* The stat block's floats: the speeds this function hands on. */
+typedef struct PlayerStats {
+    int unknown_00;
+    float walk;                  /* +0x04 */
+    float run;                   /* +0x08 */
+    int unknown_0c;
+    float turn;                  /* +0x10 */
+} PlayerStats;
+#define STATS(p) ((PlayerStats *)(p)->stats)
+
+/* His breathing: the words player.h names breath_on, _interval, _jitter and _next, as the one record they are. */
+typedef struct Breath {
+    int on;
+    int interval;
+    int jitter;
+    int next;
+} Breath;
+#define BREATH ((Breath *)&breath_on)
+
+/* The talk record: the words player.h names talk_active and talk_voice. */
+typedef struct Talk {
+    int active;
+    int unknown_04[4];
+    int voice;                   /* +0x14 */
+} Talk;
+#define TALK ((Talk *)&talk_active)
+
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+
+/* o = the way an actor faces: its forward row, or that of what it is attached to. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(o, &a->forward);
+}
 
 void player_state_machine(Player *p)
 {
-    Player *player = p;
-    AnimState *anim;
-    float *st;
-    int state;
+    Actor *actor = &p->actor;
+    PlayerData *data = (PlayerData *)ACTOR_DATA(p);
 
-    /* A carried item declared for the level is picked up. */
-    if (p->saved_190 == -1) {
-        Weapon *w = p->weapon;
+    if (data->carried_item != -1) {
+        Weapon *item = (Weapon *)actor_by_decl_index(data->carried_item);
 
-        if (w != 0 && (w->actor.flags & 8) && p->actor.anim->state != UPPER_DRAW)
-            w->actor.flags &= ~8;
-    } else {
-        Actor *a = actor_by_decl_index(p->saved_190);
-
-        if (a == 0) {
-            p->saved_190 = -1;
-        } else {
-            Weapon *item = player_add_inventory_item(p, (Weapon *)a);
-
-            p->weapon = item;
-            item->actor.flags &= ~8;
-            p->weapon_type = item->actor.type;
-            p->saved_190 = -1;
+        if (item) {
+            item = player_add_inventory_item(p, item);
+            data->weapon = item;
+            item->actor.flags &= 0xfffffff7;
+            data->weapon_type = item->actor.type;
         }
+        data->carried_item = -1;
+    } else if (data->weapon && (data->weapon->actor.flags & 8) && actor->anim->state != UPPER_DRAW) {
+        data->weapon->actor.flags &= 0xfffffff7;
     }
-    if (p->armed == 0)
+    if (!data->armed)
         player_dodge_timer = 0;
-    if (0.0f <= player_cooldown)
-        player_cooldown = player_cooldown - FRAME_STEP;
+    if (player_cooldown >= 0.0f)
+        player_cooldown -= FRAME_STEP;
     if (player_timer_764 != 0.0f)
-        player_timer_764 = player_timer_764 - FRAME_STEP;
-    state = p->state;
-    if (state != PLAYER_STUNNED) {
+        player_timer_764 -= FRAME_STEP;
+    if (p->state != PLAYER_STUNNED)
         player_upper_update(p);
-        state = p->state;
-    }
-    if (state == PLAYER_ONESHOT_CLIP) {
-        if (actor_clip_done(&p->actor))
-            player_ladder_step(p);
-    }
-    anim = p->actor.anim;
-    st = (float *)p->stats;
+    if (p->state == PLAYER_ONESHOT_CLIP && actor_clip_done(actor))
+        player_ladder_step(p);
 
     switch (p->state) {
     case PLAYER_IDLE:
-        if (p->script == 0) {
-            if (talk_active == 0 || talk_voice == 0) {
-                player_choose_idle_clip(p);
-            } else {
-                int clip = player_pick_talk_clip(p);
+        if (data->script) {
+            p->state = PLAYER_SCRIPTED;
+        } else if (TALK->active && TALK->voice) {
+            int clip = player_pick_talk_clip(p);
 
-                if (clip != 0) {
-                    if (clip == 1)
-                        player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
-                    else
-                        actor_start_clip(&p->actor, clip, 0x12);
-                    p->actor.flags &= ~0x400000;
-                }
+            if (clip) {
+                if (clip == 1)
+                    player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
+                else
+                    actor_start_clip(actor, clip, 0x12);
+                actor->flags &= 0xffbfffff;
             }
         } else {
-            p->state = PLAYER_SCRIPTED;
+            player_choose_idle_clip(p);
         }
         break;
-    case PLAYER_WEAPON_POSE: {
-        int c;
-
-        anim = p->actor.anim;
-        p->actor.flags &= ~0x400000;
-        if (anim->clip != player_pose_clip(p)) {
-            c = p->actor.anim->clip;
-            if (c == 0x95 || c == 0x9d || c == 0x96 || c == 0x97 || c == 0x2a || c == 0x35 || c == 0x98
-                || c == 0x9b || c == 0xc9 || c == 0xc8 || c == PLAYER_KICK_CLIP || c == PLAYER_RIFLE_BUTT_CLIP
-                || c == 0xe8 || c == 0xe9
-                || c == 0xe6 || c == 0xe7 || p->actor.anim->state == UPPER_RELOAD_PENDING)
-                actor_start_clip(&p->actor, player_pose_clip(p), 0x40);
-            else
-                actor_start_clip(&p->actor, player_pose_clip(p), 1);
-        }
-        break;
-    }
-    case 4:
-        /* what sets this state is open; the clip is the name table's ANIM_IDLE_DAZED */
-        actor_start_clip(&p->actor, 0xb, 0x11);
-        p->state = PLAYER_ONESHOT_CLIP;
-        p->actor.flags |= 0x400000;
-        break;
-    case PLAYER_PICKUP_WEAPON:
-        if (p->actor.anim->clip != PLAYER_PICKUP_CLIP)
-            actor_start_clip(&p->actor, PLAYER_PICKUP_CLIP, 0x12);
-        if (actor_clip_on_event_frame(&p->actor)) {
-            actor_detach_stub(p->item);
-            actor_send_message(p->item, &p->actor, MSG_TAKE_ITEM, 0, 0);
-            if (p->item->kind == KIND_WEAPON)
-                p->weapon = (Weapon *)p->item;
-        }
-        if (actor_clip_done(&p->actor))
-            player_end_state(p, PLAYER_IDLE);
-        break;
-    case PLAYER_DROP_ITEM: {
-        float zero[4];
-        float forward[3], half[3], grip[3];
-        RwV3d *pos;
-        float *dir;
-
-        zero[0] = 0.0f;
-        zero[1] = 0.0f;
-        zero[2] = 0.0f;
-        if (p->actor.attach == 0) {
-            pos = &p->actor.pos;
-        } else {
-            pos = actor_target_position(p->actor.attach);
-        }
-        if (p->actor.attach == 0) {
-            dir = (float *)&p->actor.forward;
-        } else {
-            dir = (float *)((char *)path_point_position(p->actor.attach) + 0x20);
-        }
-        forward[0] = dir[0];
-        forward[1] = dir[1];
-        forward[2] = dir[2];
-        half[0] = forward[0] * 0.5f;
-        half[1] = forward[1] * 0.5f;
-        half[2] = forward[2] * 0.5f;
-        grip[2] = pos->z + half[2];
-        grip[0] = pos->x + half[0];
-        grip[1] = pos->y + half[1];
-        player_weapon_grip_fallback((Weapon *)p->item, grip, zero);
-        p->item->flags &= ~8;
-        actor_send_message(p->item, &p->actor, MSG_START, 0, 0);
-        p->weapon = 0;
-        p->state = PLAYER_IDLE;
-        break;
-    }
-    case 9:
-        /* what sets this state is open; the port's table calls it "(scripted)" (clip 0x6c) */
-        actor_start_clip(&p->actor, 0x6c, 0x12);
-        p->state_return = PLAYER_IDLE;
-        p->state = PLAYER_ONESHOT_CLIP;
-        break;
-    case PLAYER_QUICK_TURN: {
-        float *s = (float *)p->stats;
-
-        actor_play_and_turn(&p->actor, player_quick_turn_clip(p), s[4]);
-        if (actor_clip_done(&p->actor))
-            player_end_state(p, PLAYER_IDLE);
-        break;
-    }
-    case PLAYER_SCRIPTED:
-        player_run_pending_actions(p);
-        if (p->state != PLAYER_SCRIPT_ACTIONS)
-            break;
-        /* fall through */
-    case PLAYER_SCRIPT_ACTIONS:
-        script_run_actions(&p->actor, p->script, p->script_count, p->script_flags, &p->script_cursor);
-        break;
-    case PLAYER_FINE_LEFT: {
-        float *s = (float *)p->stats;
-
-        actor_play_and_turn_in_place(&p->actor, player_turn_0d_clip(p), s[4]);
-        break;
-    }
-    case PLAYER_FINE_RIGHT: {
-        float *s = (float *)p->stats;
-
-        actor_play_and_turn_in_place_reverse(&p->actor, player_turn_0e_clip(p), s[4]);
-        break;
-    }
-    case PLAYER_TURN_TO_ACTOR: {
-        Actor *t = p->target;
-        RwV3d *pos = t->attach ? actor_target_position(t->attach) : &t->pos;
-
-        if (actor_turn_toward_point(&p->actor, pos, 0))
+    case PLAYER_FOLLOW_PATH:
+        if (path_follow_step(actor, data->saved_8c))
             player_end_state(p, PLAYER_IDLE);
         player_weapon_hold(p);
         break;
-    }
-    case PLAYER_ONESHOT_CLIP:
-        if (p->actor.anim->clip != PLAYER_LADDER_CLIP)
-            break;
-        if (actor_clip_frame(&p->actor) != 0x5c)
-            break;
-        p->ladder_timer = p->ladder_timer - 1.0f;
-        if (p->ladder_timer < 1.0f) {
-            p->actor.anim->playing = 0;
-            player_ladder_step(p);
-        }
+    case PLAYER_PICKUP_ITEM:
+        actor_send_message(data->item, actor, MSG_TAKE_ITEM, 0, 0);
+        if (actor_is_weapon(data->item) || inventory_is_storable(data->item))
+            player_add_inventory_item(p, (Weapon *)data->item);
+        p->state_return = PLAYER_IDLE;
         break;
-    case PLAYER_UPPER_ONCE:
-        if (p->actor.anim->clip == PLAYER_USE_MEDIUM_RIFLE_CLIP) {
-            if (actor_clip_done(&p->actor))
-                player_end_state(p, PLAYER_IDLE);
-        } else if (p->actor.anim->state == UPPER_DRAW) {
-            if (p->upper_request == 3) {
-                p->upper_request = 0;
-                p->weapon = 0;
-            } else if (p->upper_request != 0) {
-                break;
+    case PLAYER_MELEE: {
+        PaddedVec unused;            /* not used: the original leaves 16 bytes here */
+        PaddedVec place;
+
+        if (actor->anim->clip != PLAYER_KICK_CLIP && actor->anim->clip != PLAYER_RIFLE_BUTT_CLIP) {
+            PaddedVec here;
+            ActorQuery query __attribute__((aligned(16)));
+            PaddedVec spot;
+            Actor *best;
+            Actor *other;
+            float nearest;
+            float low;
+            float high;
+            int clip = PLAYER_KICK_CLIP;
+
+            copy_vec3(&place.v, POSITION(actor));
+            copy_vec3(&here.v, POSITION(actor));
+            actor_query_around(&query, actor, 1.75f, 60.0f);
+            nearest = 1.75f;
+            best = 0;
+            actor_query_set_filter(&query, 4);
+            low = here.v.y;
+            high = low + 10.0f;
+            while ((other = actor_query_iterate(&query)) != 0) {
+                copy_vec3(&spot.v, POSITION(other));
+                if (spot.v.y + other->height < low || spot.v.y > high)
+                    continue;
+                {
+                    float distance = point_distance(&here.v, &spot.v);
+
+                    if (distance < nearest) {
+                        nearest = distance;
+                        best = other;
+                    }
+                }
             }
-            player_end_state(p, PLAYER_IDLE);
-        } else {
-            if (actor_upper_done(&p->actor))
-                player_end_state(p, PLAYER_IDLE);
+            if (best) {
+                actor_send_message(best, actor, MSG_AIM_POINT, (int)&spot, 0);
+                clip = spot.v.y - place.v.y > 1.0f ? PLAYER_RIFLE_BUTT_CLIP : PLAYER_KICK_CLIP;
+            }
+            actor_start_clip(actor, clip, 0x12);
         }
-        break;
-    case PLAYER_WAIT: {
-        int done = 0;
-        float t;
+        if (actor_clip_on_event_frame(actor)) {
+            ActorQuery query __attribute__((aligned(16)));
+            PaddedVec spot;
+            Actor *best;
+            Actor *other;
+            float nearest;
+            float low;
+            float high;
 
-        if (p->actor.anim->clip != PLAYER_LOOK_BACK_CLIP)
-            player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
-        if (p->wait_trigger != 0)
-            done = trigger_get(p->wait_trigger) != 0;
-        t = p->ladder_timer;
-        if (t > 0.0f) {
-            t = t - FRAME_STEP;
-            done = t <= 0.0f;
-            p->ladder_timer = t;
-        } else if (t < 0.0f) {
-            t = t + 1.0f;
-            done = t >= 0.0f;
-            p->ladder_timer = t;
-        }
-        if (done) {
-            player_end_state(p, p->state_return);
-            p->ladder_timer = 0.0f;
-        }
-        break;
-    }
-    case PLAYER_VOICE_WAIT:
-        if (p->actor.anim->clip != PLAYER_LOOK_BACK_CLIP) {
-            if (talk_voice == 0) {
-                player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
-            } else {
-                int clip = player_pick_talk_clip(p);
+            copy_vec3(&place.v, POSITION(actor));
+            actor_query_around(&query, actor, 1.75f, 60.0f);
+            nearest = 1.75f;
+            best = 0;
+            actor_query_set_filter(&query, 0x24);
+            low = place.v.y;
+            high = low + 10.0f;
+            while ((other = actor_query_iterate(&query)) != 0) {
+                copy_vec3(&spot.v, POSITION(other));
+                if (other->kind != KIND_CREATURE && other->kind != KIND_WATER)
+                    continue;
+                if (spot.v.y + other->height < low || spot.v.y > high)
+                    continue;
+                {
+                    float distance = point_distance(&place.v, &spot.v);
 
-                if (clip != 0) {
-                    if (clip == 1)
-                        player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
-                    else
-                        actor_start_clip(&p->actor, clip, 0x12);
+                    if (distance < nearest) {
+                        nearest = distance;
+                        best = other;
+                    }
+                }
+            }
+            if (best) {
+                actor_send_message(best, actor, MSG_AIM_POINT, (int)&spot, 0);
+                if (best->kind == KIND_WATER) {
+                    CreatureHit hit __attribute__((aligned(16)));
+
+                    hit.damage = 100;
+                    hit.joint = 0;
+                    hit.type = 5;
+                    actor_send_message(best, actor, MSG_HIT, (int)&hit, 0);
+                    hit.damage = 0;
+                    hit.type = 5;
+                    hit.joint = 1094;
+                    actor_send_message(actor, best, MSG_HIT, (int)&hit, 0);
+                } else {
+                    if ((actor->anim->clip != PLAYER_RIFLE_BUTT_CLIP) != (spot.v.y - place.v.y > 1.0f)) {
+                        CreatureHit hit __attribute__((aligned(16)));
+
+                        hit.damage = 0;
+                        hit.type = 12;
+                        hit.joint = 0;
+                        actor_send_message(best, actor, MSG_HIT, (int)&hit, 0);
+                        if (best->type != 0x19) {
+                            hit.damage = 10;
+                            hit.type = 14;
+                            actor_send_message(best, actor, MSG_HIT, (int)&hit, 0);
+                        }
+                    }
                 }
             }
         }
-        if (voice_over_is_playing(p->voice_over) == 0)
-            player_end_state(p, p->state_return);
+        break;
+    }
+    case PLAYER_PICKUP_WEAPON:
+        if (actor->anim->clip != PLAYER_PICKUP_CLIP)
+            actor_start_clip(actor, PLAYER_PICKUP_CLIP, 0x12);
+        if (actor_clip_on_event_frame(actor)) {
+            actor_detach_stub(data->item);
+            actor_send_message(data->item, actor, MSG_TAKE_ITEM, 0, 0);
+            if (data->item->kind == KIND_WEAPON)
+                data->weapon = (Weapon *)data->item;
+        }
+        if (actor_clip_done(actor))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_DROP_ITEM: {
+        PaddedVec zero;
+        PaddedVec grip;
+        PaddedVec half;
+        PaddedVec forward;
+        RwV3d *place;
+
+        zero.v.x = 0.0f;
+        zero.v.y = 0.0f;
+        zero.v.z = 0.0f;
+        place = POSITION(actor);
+        actor_forward(&forward.v, actor);
+        scale_vec3(&half.v, &forward.v, 0.5f);
+        add_vec3(&grip.v, place, &half.v);
+        player_weapon_grip_fallback((Weapon *)data->item, &grip, &zero);
+        data->item->flags &= 0xfffffff7;
+        actor_send_message(data->item, actor, MSG_START, 0, 0);
+        data->weapon = 0;
+        p->state = PLAYER_IDLE;
+        break;
+    }
+    case PLAYER_WEAPON_POSE:
+        actor->flags &= 0xffbfffff;
+        if (actor->anim->clip != player_pose_clip(p)) {
+            if (actor->anim->clip == 0x95 || actor->anim->clip == 0x9d || actor->anim->clip == 0x96
+                || actor->anim->clip == 0x97 || actor->anim->clip == 0x2a || actor->anim->clip == 0x35
+                || actor->anim->clip == 0x98 || actor->anim->clip == 0x9b || actor->anim->clip == 0xc9
+                || actor->anim->clip == 0xc8 || actor->anim->clip == PLAYER_KICK_CLIP
+                || actor->anim->clip == PLAYER_RIFLE_BUTT_CLIP || actor->anim->clip == 0xe8
+                || actor->anim->clip == 0xe9 || actor->anim->clip == 0xe6 || actor->anim->clip == 0xe7
+                || actor->anim->state == UPPER_RELOAD_PENDING)
+                actor_start_clip(actor, player_pose_clip(p), 0x40);
+            else
+                actor_start_clip(actor, player_pose_clip(p), 1);
+        }
+        break;
+    case PLAYER_WALK:
+        actor_step_walk_clip(actor, STATS(p)->walk, player_walk_clip(p));
+        break;
+    case PLAYER_SIDE_STEP_LEFT:
+        actor_play_and_slide(actor, 0xc9, -STATS(p)->run);
+        break;
+    case PLAYER_SIDE_STEP_RIGHT:
+        actor_play_and_slide(actor, 0xc8, STATS(p)->run);
+        break;
+    case PLAYER_RUN_FORWARD:
+        actor_step_run_clip(actor, STATS(p)->run, player_run_clip(p));
+        break;
+    case PLAYER_STICK_MOVE: {
+        float push = player_stick_magnitude() * actor->anim->rate;
+
+        move_blend(actor, STATS(p)->walk, STATS(p)->run, push, player_walk_clip(p), player_run_clip(p));
+        break;
+    }
+    case PLAYER_SIDESTEP:
+        player_sidestep(p, sidestep_direction, STATS(p)->walk);
+        if (!collision_player_probe(p, 0.0f))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_FINE_LEFT:
+        actor_play_and_turn_in_place(actor, STATS(p)->turn, player_turn_0d_clip(p));
+        break;
+    case PLAYER_FINE_RIGHT:
+        actor_play_and_turn_in_place_reverse(actor, STATS(p)->turn, player_turn_0e_clip(p));
+        break;
+    case PLAYER_TURN_TO_ACTOR:
+        if (actor_turn_toward_point(actor, POSITION(p->target), 0))
+            player_end_state(p, PLAYER_IDLE);
+        player_weapon_hold(p);
+        break;
+    case PLAYER_QUICK_TURN:
+        actor_play_and_turn(actor, STATS(p)->turn, player_quick_turn_clip(p));
+        if (actor_clip_done(actor))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_WALK_BACK:
+        actor_play_and_back_step(actor, STATS(p)->walk, player_walk_back_clip(p));
+        break;
+    case 4:
+        /* what sets this state is open; the clip is the name table's ANIM_IDLE_DAZED */
+        actor_start_clip(actor, 0xb, 0x11);
+        actor->flags |= 0x400000;
+        p->state = PLAYER_ONESHOT_CLIP;
+        break;
+    case 9:
+        /* what sets this state is open; the port's table calls it "(scripted)" (clip 0x6c) */
+        actor_start_clip(actor, 0x6c, 0x12);
+        p->state_return = PLAYER_IDLE;
+        p->state = PLAYER_ONESHOT_CLIP;
+        break;
+    case PLAYER_UPPER_ONCE:
+        if (actor->anim->clip == PLAYER_USE_MEDIUM_RIFLE_CLIP) {
+            if (actor_clip_done(actor))
+                player_end_state(p, PLAYER_IDLE);
+        } else if (actor->anim->state == UPPER_DRAW) {
+            if (data->upper_request != 3 && data->upper_request)
+                break;
+            if (data->upper_request == 3) {
+                data->weapon = 0;
+                data->upper_request = 0;
+            }
+            player_end_state(p, PLAYER_IDLE);
+        } else if (actor_upper_done(actor)) {
+            player_end_state(p, PLAYER_IDLE);
+        }
+        break;
+    case PLAYER_ONESHOT_CLIP:
+        if (actor->anim->clip == PLAYER_LADDER_CLIP && actor_clip_frame(actor) == 0x5c) {
+            data->timer -= 1.0f;
+            if (data->timer < 1.0f) {
+                actor->anim->playing = 0;
+                player_ladder_step(p);
+            }
+        }
         break;
     case PLAYER_DEAD:
         player_aim_flag_730 = 0;
         break;
-    case PLAYER_HELD_POSE:
-        if (p->actor.flags & 0x400000) {
-            if (actor_clip_done(&p->actor) == 0)
-                break;
+    case PLAYER_PATH_RUN:
+        if (path_follow_step(actor, 0))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_PATH_WALK:
+        if (path_follow_step(actor, 1))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_MOVE_RUN:
+        if (path_step_run(actor, (PathNode *)&p->move_target, data->step_radius))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_MOVE_WALK:
+        if (path_step_walk(actor, (RwV3d *)&p->move_target, data->step_radius))
+            player_end_state(p, PLAYER_IDLE);
+        break;
+    case PLAYER_USE_HIGH:
+    case PLAYER_USE_LOW: {
+        int clip = p->state == PLAYER_USE_LOW ? PLAYER_USE_LOW_CLIP : PLAYER_USE_HIGH_CLIP;
+
+        if (actor->anim->clip != clip)
+            actor_start_clip(actor, clip, 0x12);
+    }
+    case PLAYER_USE_MEDIUM:
+    case PLAYER_USE_MEDIUM_ALT:
+        if (data->item && actor_clip_on_event_frame(actor))
+            actor_send_message(data->item, actor, MSG_START, p->state == PLAYER_USE_MEDIUM_ALT, 0);
+        if (actor_clip_done(actor))
+            p->state = PLAYER_IDLE;
+        break;
+    case PLAYER_WAIT: {
+        int done = 0;
+
+        if (actor->anim->clip != PLAYER_LOOK_BACK_CLIP)
+            player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
+        if (data->wait_trigger)
+            done = trigger_get(data->wait_trigger) != 0;
+        if (data->timer > 0.0f) {
+            data->timer -= FRAME_STEP;
+            done = data->timer <= 0.0f;
+        } else if (data->timer < 0.0f) {
+            data->timer += 1.0f;
+            done = data->timer >= 0.0f;
         }
-        if (p->script != 0)
+        if (done) {
+            player_end_state(p, p->state_return);
+            data->timer = 0.0f;
+        }
+        break;
+    }
+    case PLAYER_VOICE_WAIT:
+        if (actor->anim->clip != PLAYER_LOOK_BACK_CLIP) {
+            if (TALK->voice) {
+                int clip = player_pick_talk_clip(p);
+
+                if (clip) {
+                    if (clip == 1)
+                        player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
+                    else
+                        actor_start_clip(actor, clip, 0x12);
+                }
+            } else {
+                player_start_clip_unless_playing(p, player_pose_clip(p), 0x11);
+            }
+        }
+        if (!voice_over_is_playing(data->voice_over))
+            player_end_state(p, p->state_return);
+        break;
+    case PLAYER_HELD_POSE:
+        if ((!(actor->flags & 0x400000) || actor_clip_done(actor)) && data->script)
             player_run_pending_actions(p);
         break;
     case PLAYER_TYPING_WAIT:
-        if ((p->actor.anim->mode & 0x200) == 0)
-            break;
-        p->ladder_timer = p->ladder_timer - 1.0f;
-        if (p->ladder_timer <= 0.0f) {
-            actor_start_clip(&p->actor, PLAYER_TYPING_CLIP, 6);
-            p->state = PLAYER_ONESHOT_CLIP;
+        if (actor->anim->mode & 0x200) {
+            data->timer -= 1.0f;
+            if (data->timer <= 0.0f) {
+                actor_start_clip(actor, PLAYER_TYPING_CLIP, 6);
+                p->state = PLAYER_ONESHOT_CLIP;
+            }
         }
         break;
+    case PLAYER_SCRIPTED:
+        player_run_pending_actions(p);
+        if (p->state != PLAYER_SCRIPT_ACTIONS)
+            break;
+    case PLAYER_SCRIPT_ACTIONS:
+        script_run_actions(actor, data->script, data->script_count, data->script_flags, &data->script_cursor);
+        break;
     case PLAYER_STUNNED:
-        p->armed = 0;
-        if (player_down_flag == 0) {
-            actor_start_clip(&p->actor, PLAYER_STUN_CLIP, 0x11);
+        data->armed = 0;
+        if (!player_down_flag) {
+            actor_start_clip(actor, PLAYER_STUN_CLIP, 0x11);
             player_down_flag = 1;
         } else if (player_down_flag == 1) {
-            player_stun_timer = player_stun_timer - FRAME_STEP;
+            player_stun_timer -= FRAME_STEP;
             if (player_stun_timer <= 0.0f) {
-                actor_start_clip(&p->actor, PLAYER_GETUP_CLIP, 0x12);
-                p->actor.flags |= 0x400000;
+                actor_start_clip(actor, PLAYER_GETUP_CLIP, 0x12);
+                actor->flags |= 0x400000;
                 player_down_flag = 2;
             }
-        } else {
-            if (player_down_flag != 2 || actor_clip_done(&p->actor) == 0)
-                break;
+        } else if (player_down_flag == 2 && actor_clip_done(actor)) {
             p->state = PLAYER_IDLE;
             player_down_flag = 0;
         }
         break;
-    case PLAYER_USE_HIGH:
-    case PLAYER_USE_LOW:
-    case PLAYER_USE_MEDIUM:
-    case PLAYER_USE_MEDIUM_ALT:
-        if (p->state == PLAYER_USE_HIGH || p->state == PLAYER_USE_LOW) {
-            int clip = p->state == PLAYER_USE_LOW ? PLAYER_USE_LOW_CLIP : PLAYER_USE_HIGH_CLIP;
-
-            if (p->actor.anim->clip != clip)
-                actor_start_clip(&p->actor, clip, 0x12);
-        }
-        if (p->item != 0 && actor_clip_on_event_frame(&p->actor))
-            actor_send_message(p->item, &p->actor, MSG_START, p->state == PLAYER_USE_MEDIUM_ALT, 0);
-        if (actor_clip_done(&p->actor))
-            p->state = PLAYER_IDLE;
-        break;
-    case PLAYER_PICKUP_ITEM:
-        actor_send_message(p->item, &p->actor, MSG_TAKE_ITEM, 0, 0);
-        if (actor_is_weapon(p->item)) {
-            player_add_inventory_item(p, (Weapon *)p->item);
-        } else if (inventory_is_storable(p->item)) {
-            player_add_inventory_item(p, (Weapon *)p->item);
-        }
-        p->state_return = PLAYER_IDLE;
-        break;
-    case PLAYER_MELEE: {
-        /* The melee: looks for a creature within reach (PLAYER_KICK_CLIP, or PLAYER_RIFLE_BUTT_CLIP
-         * when it is more than 1.0 above), then at the clip's event frame hits it (messages 0x7e, 10). */
-        ActorQuery q;
-        RwV3d a, b, cand, last, ca, cb;
-        RwV3d *pos;
-        Actor *best, *c;
-        float best_d, top, d;
-        int clip;
-
-        if ((unsigned int)(p->actor.anim->clip - PLAYER_KICK_CLIP) >= 2) {
-            clip = PLAYER_KICK_CLIP;
-            pos = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
-            a.x = pos->x;
-            a.y = pos->y;
-            a.z = pos->z;
-            pos = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
-            b.x = pos->x;
-            b.y = pos->y;
-            b.z = pos->z;
-            actor_query_around(&q, &p->actor, 1.75f, 60.0f);
-            best_d = 1.75f;
-            best = 0;
-            actor_query_set_filter(&q, 4);
-            top = b.y + 10.0f;
-            while ((c = actor_query_iterate(&q)) != 0) {
-                pos = c->attach ? actor_target_position(c->attach) : &c->pos;
-                last.x = pos->x;
-                last.y = pos->y;
-                last.z = pos->z;
-                if (last.y + c->height < b.y)
-                    continue;
-                if (top < last.y)
-                    continue;
-                ca = b;
-                cb = last;
-                d = vu0_distance(&ca, &cb);
-                if (d < best_d) {
-                    best_d = d;
-                    best = c;
-                }
-            }
-            if (best != 0) {
-                actor_send_message(best, &p->actor, MSG_AIM_POINT, (int)&last, 0);
-                if (1.0f < last.y - a.y)
-                    clip = PLAYER_RIFLE_BUTT_CLIP;
-            }
-            actor_start_clip(&p->actor, clip, 0x12);
-        }
-        if (actor_clip_on_event_frame(&p->actor) == 0)
-            break;
-        pos = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
-        a.x = pos->x;
-        a.y = pos->y;
-        a.z = pos->z;
-        actor_query_around(&q, &p->actor, 1.75f, 60.0f);
-        best_d = 1.75f;
-        best = 0;
-        actor_query_set_filter(&q, 0x24);
-        top = a.y + 10.0f;
-        while ((c = actor_query_iterate(&q)) != 0) {
-            pos = c->attach ? actor_target_position(c->attach) : &c->pos;
-            cand.x = pos->x;
-            cand.y = pos->y;
-            cand.z = pos->z;
-            if (c->kind != KIND_CREATURE && c->kind != KIND_WATER)
-                continue;
-            if (cand.y + c->height < a.y)
-                continue;
-            if (top < cand.y)
-                continue;
-            ca = a;
-            cb = cand;
-            d = vu0_distance(&ca, &cb);
-            if (d < best_d) {
-                best_d = d;
-                best = c;
-            }
-        }
-        if (best == 0)
-            break;
-        actor_send_message(best, &p->actor, MSG_AIM_POINT, (int)&cand, 0);
-        {
-            int msg[3];
-
-            if (best->kind == KIND_WATER) {
-                msg[0] = 100;
-                msg[1] = 5;
-                msg[2] = 0;
-                actor_send_message(best, &p->actor, MSG_HIT, (int)msg, 0);
-                msg[1] = 5;
-                msg[2] = 1094;
-                msg[0] = 0;
-                actor_send_message(&p->actor, best, MSG_HIT, (int)msg, 0);
-                break;
-            }
-            if ((p->actor.anim->clip != PLAYER_RIFLE_BUTT_CLIP) == (1.0f < cand.y - a.y))
-                break;
-            msg[1] = 12;
-            msg[0] = 0;
-            msg[2] = 0;
-            actor_send_message(best, &p->actor, MSG_HIT, (int)msg, 0);
-            if (best->type == 0x19)
-                break;
-            msg[0] = 10;
-            msg[1] = 14;
-            actor_send_message(best, &p->actor, MSG_HIT, (int)msg, 0);
-        }
-        break;
-    }
-    case PLAYER_WALK_BACK:
-        actor_play_and_back_step(&p->actor, player_walk_back_clip(p), st[1]);
-        break;
-    case PLAYER_FOLLOW_PATH:
-        if (path_follow_step(&p->actor, p->saved_1f4))
-            player_end_state(p, PLAYER_IDLE);
-        player_weapon_hold(p);
-        break;
-    case PLAYER_WALK:
-        actor_step_walk_clip(&p->actor, player_walk_clip(p), st[1]);
-        break;
-    case PLAYER_PATH_WALK:
-        if (path_follow_step(&p->actor, 1))
-            player_end_state(p, PLAYER_IDLE);
-        break;
-    case PLAYER_SIDE_STEP_LEFT:
-        actor_play_and_slide(&p->actor, 0xc9, -st[2]);
-        break;
-    case PLAYER_SIDESTEP:
-        player_sidestep(p, sidestep_direction, st[1]);
-        if (collision_player_probe(p, 0.0f) == 0)
-            player_end_state(p, PLAYER_IDLE);
-        break;
-    case PLAYER_SIDE_STEP_RIGHT:
-        actor_play_and_slide(&p->actor, 0xc8, st[2]);
-        break;
-    case PLAYER_STICK_MOVE: {
-        float mag = player_stick_magnitude();
-        float rate = p->actor.anim->rate;
-        float *s = (float *)p->stats;
-        int walk = player_walk_clip(p);
-
-        move_blend(&p->actor, s[1], s[2], mag * rate, walk, player_run_clip(p));
-        break;
-    }
-    case PLAYER_MOVE_WALK:
-        if (path_step_walk(&p->actor, (RwV3d *)&p->move_target, p->step_radius))
-            player_end_state(p, PLAYER_IDLE);
-        break;
-    case PLAYER_RUN_FORWARD:
-        actor_step_run_clip(&p->actor, player_run_clip(p), st[2]);
-        break;
-    case PLAYER_PATH_RUN:
-        if (path_follow_step(&p->actor, 0))
-            player_end_state(p, PLAYER_IDLE);
-        break;
-    case PLAYER_MOVE_RUN:
-        if (path_step_run(&p->actor, (PathNode *)&p->move_target, p->step_radius))
-            player_end_state(p, PLAYER_IDLE);
-        break;
     case PLAYER_HIT_REACTION:
-        if (actor_clip_done(&p->actor)) {
-            int clip;
-
+        if (actor_clip_done(actor)) {
             if (p->state_return == PLAYER_STICK_MOVE)
                 p->state_return = PLAYER_IDLE;
-            clip = p->actor.anim->clip;
-            if ((unsigned int)(clip - PLAYER_HIT_CLIP_FIRST) > 3) {
+            if (actor->anim->clip >= PLAYER_HIT_CLIP_FIRST && actor->anim->clip <= PLAYER_HIT_CLIP_FIRST + 3) {
+                if (p->health <= 0)
+                    actor_start_clip(actor, actor->anim->clip + 8, 2);
+                else
+                    actor_start_clip(actor, actor->anim->clip + 4, 2);
+                actor->flags |= 0x400000;
+                p->state = PLAYER_ONESHOT_CLIP;
+            } else {
                 player_ladder_step(p);
-                break;
             }
-            if (p->health > 0)
-                actor_start_clip(&p->actor, clip + 4, 2);
-            else
-                actor_start_clip(&p->actor, clip + 8, 2);
-            p->state = PLAYER_ONESHOT_CLIP;
-            p->actor.flags |= 0x400000;
         }
         break;
     }
 
-    /* The breath effect on its timer. */
-    if (breath_on != 0 && breath_next == (int)update_counter) {
-        RwMatrix m;
-        int n;
+    if (BREATH->on && BREATH->next == (int)update_counter) {
+        AlignedMatrix head;
 
-        if (actor_joint_world_matrix(&p->actor, 3000, &m) != 0 && effect_container != 0)
-            effect_start(&p->actor, effect_container->breath_effect, 0, 1, 0.0f, 3000);
-        n = rand_index(breath_jitter << 1);
-        breath_next = breath_next + (n - breath_jitter + breath_interval);
-        if ((int)update_counter >= breath_next)
-            breath_next = breath_next + 1;
+        if (actor_joint_world_matrix(actor, 3000, &head.m) && effect_container)
+            effect_start(actor, effect_container->breath_effect, 0, 1, 0.0f, 3000);
+        BREATH->next = BREATH->next + (rand_index(BREATH->jitter << 1) - BREATH->jitter + BREATH->interval);
+        if (BREATH->next <= (int)update_counter)
+            BREATH->next++;
     }
-    (void)player;
-    (void)anim;
 }
