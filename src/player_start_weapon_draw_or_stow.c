@@ -2,10 +2,7 @@
  * the upper-body request is an enum).
  * Starts the weapon draw or holster: sets `state`, then (holding a weapon, and not the pistol when `check_pistol`)
  * upper request 2, upper-body mode UPPER_DRAW, PLAYER_UPPER_ONCE with `state` to return to. Returns 1 if armed that
- * way. Matching: the player's own words are read through a base at +0x168 (the original's `addiu s1,s0,360` with `lw
- * a0,116(s1)` / `lw v1,108(s1)` / `sw a2,164(s1)`), both guards go to one shared `return 0`, and the two values the
- * original keeps in fixed registers are pinned (they write no instruction): the upper request in $6 (= a2) and
- * PLAYER_UPPER_ONCE in $2 (= v0). The barrier keeps the upper request's store ahead of the animation record's. */
+ * way. The player's own words are read through a base at +0x168 (verified). */
 #include "player.h"
 
 /* An enum, not an int (verified: the store order depends on it; the header keeps the int its other users read). */
