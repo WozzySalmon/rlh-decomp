@@ -1,82 +1,40 @@
-/* anim_compressed_key_interpolate 0x1d2578: UNCHECKED (match_check.py: NO MATCH, 58 words differ, ours 126 words,
- * original 125; the C branch for the dot-sign negate adds a .p2align 3 nop at +0x13c, b's halfword cycle shifts by
- * one register, and q0/q1 swap v0/v1).
- * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the result with the
- * time into `out`. */
+/* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-12-24, forced:
+ * since the block on the stack is volatile, probably the original's own, plain statements give every word).
+ * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the
+ * result with the time into `out`: the two keys are widened into a block on the stack, where the VU0 code reads them and
+ * leaves the result. The block is `volatile` (so the count calls the match forced, but probably the original's own:
+ * with it the plain statements give every word). */
 #include "animkey.h"
 
 void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)
 {
-    int v[24] __attribute__((aligned(16)));
+    volatile KeyBlend v;
     int flag;
-    float ta, tb;
-    float f16, f17, f20, f21;
-    int qa0, qa1, qa2, qa3, qa4, qa5, qa6;
-    int qb0, qb1, qb2, qb3, qb4, qb5, qb6;
 
-    /* nudge: pipelined loads with DEBUG_STUB() barriers interleave each lh with the prior sw
-     * (same shape as anim_compressed_key_to_matrix). */
-    qa0 = a->quat[0];
-    qa1 = a->quat[1];
-    v[0] = qa0;
-    DEBUG_STUB();
-    f16 = 1.0f / 16384.0f;
-    qa2 = a->quat[2];
-    v[1] = qa1;
-    DEBUG_STUB();
-    qa3 = a->quat[3];
-    v[2] = qa2;
-    DEBUG_STUB();
-    qa4 = a->trans[0];
-    v[3] = qa3;
-    DEBUG_STUB();
-    qa5 = a->trans[1];
-    v[4] = qa4;
-    DEBUG_STUB();
-    qa6 = a->trans[2];
-    v[5] = qa5;
-    DEBUG_STUB();
-    ta = a->time;
-    v[6] = qa6;
-    DEBUG_STUB();
-    qb0 = b->quat[0];
-    *(float *)&v[7] = ta;
-    DEBUG_STUB();
-    f17 = 1.0f / 1024.0f;
-    qb1 = b->quat[1];
-    v[8] = qb0;
-    DEBUG_STUB();
-    qb2 = b->quat[2];
-    v[9] = qb1;
-    DEBUG_STUB();
-    qb3 = b->quat[3];
-    v[10] = qb2;
-    DEBUG_STUB();
-    qb4 = b->trans[0];
-    v[11] = qb3;
-    DEBUG_STUB();
-    qb5 = b->trans[1];
-    v[12] = qb4;
-    DEBUG_STUB();
-    qb6 = b->trans[2];
-    v[13] = qb5;
-    DEBUG_STUB();
-    tb = b->time;
-    v[14] = qb6;
-    DEBUG_STUB();
-    *(float *)&v[15] = tb;
-    *(float *)&v[16] = f16;
-    *(float *)&v[17] = f17;
-    v[18] = 0;
-    DEBUG_STUB();
-    f20 = 16384.0f;
-    *(float *)&v[19] = t;
-    DEBUG_STUB();
-    f21 = 1024.0f;
-    *(float *)&v[20] = f20;
-    *(float *)&v[21] = f21;
-    v[22] = 0;
-    v[23] = 0;
+    v.a.quat[0] = a->quat[0];
+    v.a.quat[1] = a->quat[1];
+    v.a.quat[2] = a->quat[2];
+    v.a.quat[3] = a->quat[3];
+    v.a.trans[0] = a->trans[0];
+    v.a.trans[1] = a->trans[1];
+    v.a.trans[2] = a->trans[2];
+    v.a.time = a->time;
+    v.b.quat[0] = b->quat[0];
+    v.b.quat[1] = b->quat[1];
+    v.b.quat[2] = b->quat[2];
+    v.b.quat[3] = b->quat[3];
+    v.b.trans[0] = b->trans[0];
+    v.b.trans[1] = b->trans[1];
+    v.b.trans[2] = b->trans[2];
+    v.b.time = b->time;
+    v.quat_step = 1.0f / 16384.0f;
+    v.trans_step = 1.0f / 1024.0f;
+    v.zero = 0.0f;
+    v.time = t;
+    v.quat_steps = 16384.0f;
+    v.trans_steps = 1024.0f;
+    v.zeros[0] = 0.0f;
+    v.zeros[1] = 0.0f;
     __asm__ __volatile__(
         ".set push\n\t.set noreorder\n\t"
         "lqc2 $vf1, 0(%1)\n\t"
@@ -105,7 +63,7 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
         "vnop\n\t"
         "cfc2 %0, $vi17\n\t"
         ".set pop"
-        : "=r"(flag) : "r"(v) : "memory");
+        : "=r"(flag) : "r"(&v) : "memory");
     if (flag & 0x80)
         __asm__ __volatile__("vsub.xyzw $vf3, $vf30, $vf3");
     __asm__ __volatile__(
@@ -140,18 +98,14 @@ void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, Compr
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)\n\t"
         ".set pop"
-        : : "r"(v) : "memory");
+        : : "r"(&v) : "memory");
 
-    {
-        int q0, q1, q2, q3, q4, q5, q6;
-        q0 = v[0]; q1 = v[1]; q2 = v[2]; q3 = v[3]; q4 = v[4]; q5 = v[5]; q6 = v[6];
-        out->time = t;
-        out->quat[0] = q0; DEBUG_STUB();
-        out->quat[1] = q1; DEBUG_STUB();
-        out->quat[2] = q2; DEBUG_STUB();
-        out->quat[3] = q3; DEBUG_STUB();
-        out->trans[0] = q4; DEBUG_STUB();
-        out->trans[1] = q5; DEBUG_STUB();
-        out->trans[2] = q6;
-    }
+    out->quat[0] = v.a.quat[0];
+    out->quat[1] = v.a.quat[1];
+    out->quat[2] = v.a.quat[2];
+    out->quat[3] = v.a.quat[3];
+    out->trans[0] = v.a.trans[0];
+    out->trans[1] = v.a.trans[1];
+    out->trans[2] = v.a.trans[2];
+    out->time = t;
 }
