@@ -63,7 +63,8 @@ int actor_sight_line(Actor *a, Actor *b);                            /* 0x196a98
 /* The index (as a float) of the camera spline's point nearest *pos, searched from `start` within `radius`; writes the point to *out (inferred from camera_track's use). */
 float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, RwV3d *last, float radius, float start);   /* 0x193868 */
 float camera_path_end_toward(RwV3d *out, RwV3d *forward, int spline, float start);   /* 0x110a60 (inferred from camera_track's use) */
-void player_empty_hook(void);                            /* does nothing; camera_track passes it the controlled actor */
+struct Player;
+void player_empty_hook(struct Player *p);                /* does nothing; camera_track passes it the controlled actor, player_message the player (verified) */
 int path_spline_walk(RwV3d *out, int spline, int *index, float *time);   /* 0x193c78 */
 
 #endif

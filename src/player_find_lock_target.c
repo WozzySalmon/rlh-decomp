@@ -7,7 +7,7 @@
 #include "player.h"
 #include "path.h"
 
-Actor *player_find_lock_target(Player *p, Actor *prefer, int mode, int flag)
+Actor *player_find_lock_target(Player *p, Actor *prefer, float range, int mode, int flag)
 {
     float range = 200.0f;
     Actor *narrow, *wide;

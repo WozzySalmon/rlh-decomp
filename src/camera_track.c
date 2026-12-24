@@ -257,7 +257,7 @@ void camera_track(CameraActor *camera)
     if (player_aim_flag_730) {
         cls = 'I';
         if (camera_last_class != 'I')
-            player_empty_hook();
+            player_empty_hook((struct Player *)controlled_actor);
     } else if (camera_last_class == 'I') {
         w->word42 = w->blend;
         w->blend_used = 0.0f;
