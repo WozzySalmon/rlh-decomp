@@ -42,7 +42,7 @@ extern RwV3d boss57_melee_goal AT(0x4117f0);    /* the far point the boss leaps 
 extern int boss5e_started AT(0x411160);          /* set by boss5e_update's first update, which also records the two below (verified) */
 extern Actor *boss5e_owner AT(0x411164);         /* the boss's Actor.owner at its first update: told message 114 (phase 0; phase 3 tells the current owner) (verified; role inferred) */
 extern RwV3d boss5e_start_pos AT(0x411810);      /* the boss's position at its first update: phase 2 runs back to it (verified) */
-extern int boss5e_last_state AT(0x411128);       /* the state boss5e_update saw last in phase 1 (verified) */
+extern unsigned int boss5e_last_state AT(0x411128);       /* the state boss5e_update saw last in phase 1 (verified) */
 extern int boss5e_countdown AT(0x40f5a8);        /* attacks phase 1 waits for before phase 2: set to 1 in phase 0, counted down when state 0x8000001 ends (verified) */
 
 extern int boss5c_hits AT(0x411148);             /* attacks (state 0x8000001 endings) seen in phase 6; three end the phase (verified) */

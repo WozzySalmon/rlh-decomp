@@ -23,7 +23,7 @@
 #include "path.h"
 #include "player.h"
 
-OWN(0x411128, int boss5e_last_state);   /* the original reads it gp-relative in this file */
+OWN(0x411128, unsigned int boss5e_last_state);   /* the original reads it gp-relative in this file */
 OWN(0x40f5a8, int boss5e_countdown);
 
 static __inline__ void vec3_copy(RwV3d *dst, const RwV3d *src)
