@@ -1,69 +1,23 @@
-/* weapon_lock_on 0x146ad8: UNCHECKED (match_check.py: NO MATCH, 302 words differ, ours 327 words, original 330;
- * the weapon and its data pointer still swap s0 and s1, the forward row's reloads and the point copy's float
- * registers differ; 3 words shorter).
- * The forced match's notes: 330 words: the point copy keeps x in f1, the attach reloads are
- * read fresh per path (a0), and the damage/hit-kind stores sit in their own arms.
- * A shot hit `hit`. Works out where (the given point, the water's surface for water, else
- * asks the actor by message 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus
- * the actor's body radius and the weapon does damage: records the hit actor, then for water ripples and sparks,
- * otherwise sparks, a hit sound and message 10 (the damage) to the actor. */
+/* weapon_lock_on 0x146ad8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors are
+ * scoped 16-byte locals moved by whole-vector inline helpers, the distance is maths.h's inline VU0 one, and it is
+ * built as C++: its sibling scopes share stack slots).
+ * A shot hit `hit`. Works out where (the given point, the water's surface for water, else asks the actor by message
+ * 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus the actor's body radius and
+ * the weapon does damage: records the hit actor, then for water ripples and sparks, otherwise sparks, a hit sound
+ * and message 10 (the damage) to the actor. */
+#define BUILT_AS_CXX
 #include "weapon.h"
+#include "creature.h"
 #include "actor_kind.h"
 #include "water.h"
 #include "attach.h"
 #include "body.h"
 #include "fx.h"
 #include "system.h"
+#include "maths.h"
 
-/* The VU0 distance as this file inlines it (verified in the words): one aligned float[8] at +0x50,
- * filled through two float pointers into that block, the root back through $2. */
-static __inline__ float lock_distance(RwV3d *a, RwV3d *b, float *pa, float *pb)
-{
-    float r;
-
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pb[0] = b->x; pb[1] = b->y; pb[2] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
-    return r;
-}
-
-/* Scale a forward row through its stack copy, as the original does: the three products read the
- * row back from the stack instead of forwarding the forward components. */
-static __inline__ void scale_row(float *dst, float *out, RwV3d *fwd, float fx, float scale)
-{
-    float *pa = dst;
-
-    pa[0] = fx;
-    pa[1] = fwd->y;
-    pa[2] = fwd->z;
-    {
-        float sx;
-        float sy;
-        float sz;
-
-        sx = pa[0]; sy = pa[1]; sz = pa[2];
-        out[0] = scale * sx;
-        out[1] = scale * sy;
-        out[2] = scale * sz;
-    }
-}
-
-/* Keeps the original's unused stack slot at +0x10 (no word reads it). */
-static __inline__ void reserved_block(RwV3d *b)
-{
-    (void)b;
-}
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } PaddedVec;
 
 /* The weapon data block at actor +0x168, only the words this function reads. */
 typedef struct LockData {
@@ -74,244 +28,198 @@ typedef struct LockData {
     char unknown_38[0x5c - 0x38];
     int alt_damage;              /* +0x5c (+0x1c4) */
     int alt_hit_kind;            /* +0x60 (+0x1c8) */
-    char unknown_64[0xa4 - 0x64];
-    int hit_sound;               /* +0xa4 (+0x214) */
-    int alt_hit_sound;           /* +0xa8 (+0x218) */
-    char unknown_ac[0xb4 - 0xac];
+    char unknown_64[0xac - 0x64];
+    int hit_sound;               /* +0xac (+0x214) */
+    int alt_hit_sound;           /* +0xb0 (+0x218) */
     int field_21c;               /* +0xb4 (+0x21c) */
     int field_220;               /* +0xb8 (+0x220) */
     char unknown_bc[0xf0 - 0xbc];
     Actor *last_hit;             /* +0xf0 (+0x258) */
 } LockData;
 
-/* The hit-sound fields sit eight bytes further on than the earlier data fields (verified). */
-typedef struct SoundFields {
-    int hit_sound;               /* +0xac */
-    int alt_hit_sound;           /* +0xb0 */
-} SoundFields;
-
-/* Member-by-member copies: a struct assignment would use ldl/ldr. */
-static __inline__ void v3copy(RwV3d *d, RwV3d *s)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* The point copy, as the water branch's own copy has it: z's load first, then x and y, in f0/f1/f2. */
-static __inline__ void v3copy_pt(RwV3d *d, RwV3d *s)
+static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
 {
-    float z;
-    float x;
-    float y;
+    float x = src->x;
+    float y = src->y;
+    float z = src->z;
 
-    z = s->z;
-    x = s->x;
-    y = s->y;
-    d->x = x;
-    d->y = y;
-    d->z = z;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* All three loads first, then the negations and the stores, as the original has them. */
-static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
 {
-    float x = s->x;
-    float y = s->y;
-    float z = s->z;
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
 
-    d->x = -x;
-    d->y = -y;
-    d->z = -z;
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+static __inline__ void play_impact_at(RwV3d *p, int alt, LockData *data)
+{
+    int sound;
+
+    if (alt == 0 || (sound = data->alt_hit_sound) == 0)
+        sound = data->hit_sound;
+    weapon_play_impact(p, sound);
+}
+
+static __inline__ int hit_sound_of(LockData *data, int alt)
+{
+    int sound;
+
+    if (alt == 0 || (sound = data->alt_hit_sound) == 0)
+        sound = data->hit_sound;
+    return sound;
 }
 
 void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
 {
     Actor *actor = &weapon->actor;
     LockData *data = (LockData *)ACTOR_DATA(actor);
-    RwV3d p, unused, q, r;
-    union { RwV3d qtmp; RwV3d s50; } u;
-    float vu[8] __attribute__((aligned(16)));
+    PaddedVec p;        /* the point hit */
+    PaddedVec unused;   /* the original leaves this slot empty (verified) */
+    PaddedVec q;        /* the way the shot flies, set when it meets water */
     int water = 0;
-    float lock_range;
-    void *attach_pin;
-    RwV3d *pt = point;
-    RwV3d *pt_arg;
-    float fwd_x;
-    int flags;
-    int four;
 
-    reserved_block(&unused);
-    if (pt == 0 || a4 == 0) {
+    if (point == 0 || a4 == 0) {
         if (hit->kind == KIND_WATER) {
-            if (pt) {
-                float pz, px, py;
+            PaddedVec r;
 
-                pz = pt->z;
-                px = pt->x;
-                py = pt->y;
-                p.x = px;
-                p.y = py;
-                p.z = pz;
-                attach_pin = actor->attach;
+            if (point) {
+                copy_vec3(&p.v, point);
             } else {
-                RwV3d *from;
-                RwV3d *fwd;
+                RwV3d *from = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+                float range = data->lock_range;
+                PaddedVec end;
+                PaddedVec d;
+                PaddedVec f;
 
-                attach_pin = actor->attach;
-                if (attach_pin) {
-                    from = actor_target_position(attach_pin);
-                    attach_pin = actor->attach;
-                } else {
-                    from = &actor->pos;
-                }
-                lock_range = data->lock_range;
-                if (attach_pin) {
-                    fwd = (RwV3d *)((char *)path_point_position(attach_pin) + 0x20);   /* RwMatrix.at */
-                    fwd_x = fwd->x;
-                    attach_pin = actor->attach;
-                } else {
-                    fwd = &actor->forward;
-                    fwd_x = fwd->x;
-                    /* a0 is still zero from the attach test above (verified in the words) */
-                }
-                scale_row(vu + 4, vu, fwd, fwd_x, lock_range);
-                {
-                    float sz;
-                    float sx;
-                    float sy;
-                    float bz;
-                    float by;
-
-                    bz = from->z;
-                    by = from->y;
-                    sz = bz + ((RwV3d *)vu)->z;
-                    sx = from->x + ((RwV3d *)vu)->x;
-                    sy = by + ((RwV3d *)vu)->y;
-                    *(float *)&p.z = sz;
-                    *(float *)&p.x = sx;
-                    *(float *)&p.y = sy;
-                    *(float *)&u.qtmp.x = sx;
-                    *(float *)&u.qtmp.y = sy;
-                    *(float *)&u.qtmp.z = sz;
-                }
+                if (actor->attach)
+                    copy_vec3(&f.v, &((RwMatrix *)path_point_position(actor->attach))->at);
+                else
+                    copy_vec3(&f.v, &actor->forward);
+                scale_vec3(&d.v, &f.v, range);
+                add_vec3(&end.v, from, &d.v);
+                copy_vec3(&p.v, &end.v);
             }
             water = 1;
-            if (water_segment_test(hit, attach_pin ? actor_target_position(attach_pin) : &actor->pos,
-                                   &p, &r)) {
-                RwV3d *fwd;
+            if (water_segment_test(hit, actor->attach ? actor_target_position(actor->attach) : &actor->pos, &p.v, &r.v)) {
+                PaddedVec f;
 
-                if (actor->attach) {
-                    fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);   /* RwMatrix.at */
-                    v3copy(&u.qtmp, fwd);
-                } else {
-                    v3copy(&u.qtmp, &actor->forward);
-                }
-                v3copy(&q, &u.qtmp);
-                v3copy(&p, &r);
+                if (actor->attach)
+                    copy_vec3(&f.v, &((RwMatrix *)path_point_position(actor->attach))->at);
+                else
+                    copy_vec3(&f.v, &actor->forward);
+                copy_vec3(&q.v, &f.v);
+                copy_vec3(&p.v, &r.v);
             }
+        } else if (point == 0 || (hit->class_flags & 0x87) != 0) {
+            actor_send_message(hit, actor, MSG_AIM_POINT, (int)&p, point);
         } else {
-            pt_arg = pt;
-            if (pt == 0 || (hit->class_flags & 0x87) != 0) {
-                actor_send_message(hit, actor, MSG_AIM_POINT, (int)&p, pt_arg);
-            } else {
-                v3copy_pt(&p, pt);
-            }
+            copy_vec3(&p.v, point);
         }
     } else {
-        v3copy_pt(&p, pt);
+        copy_vec3(&p.v, point);
     }
-
-    v3copy(&r, &p);
-    weapon_shot_trail(weapon, &r, 0, 0);
-
     {
-        RwV3d *from;
+        PaddedVec r;
 
-        if (actor->attach)
-            from = actor_target_position(actor->attach);
-        else
-            from = &actor->pos;
-        v3copy(&r, from);
+        copy_vec3(&r.v, &p.v);
+        weapon_shot_trail(weapon, &r.v, 0, 0);
     }
-    v3copy(&u.s50, &p);
     {
-        float dist;
-        float rad;
-        float range;
+        float dist = point_distance(actor->attach ? actor_target_position(actor->attach) : &actor->pos, &p.v);
+        float radius = hit->body ? ((Body *)hit->body)->radius : 0.0f;
 
-        {
-            float *vua = (float *)&vu[0];
-            float *vub = vua + 4;
-
-            dist = lock_distance(&r, &u.s50, vua, vub);
-        }
-        rad = hit->body ? ((Body *)hit->body)->radius : 0.0f;
-        range = *(float *)&data->lock_range;
-        if (range + rad < dist)
+        if (data->lock_range + radius < dist)
             return;
     }
     if (data->damage <= 0)
         return;
-
     data->last_hit = hit;
     if (water) {
-        v3neg_copy(&r, &q);
-        water_shot_ripple(hit, &p, 1.0f);
+        PaddedVec r;
+
+        neg_vec3(&r.v, &q.v);
+        water_shot_ripple(hit, &p.v, 1.0f);
         if (data->hit_kind != 9)
-            impact_sparks(&p, 3, 8, 0, &q, &r, 0, 2.0f, 4.905000209808350f);
+            impact_sparks(&p.v, 3, 8, 0, &q.v, &r.v, 0, 2.0f, 4.905000209808350f);
         return;
     }
     if (hit->kind != KIND_CREATURE && hit->kind != KIND_PLAYER && hit->kind != KIND_NPC && hit->kind != KIND_VERMIN
         && data->hit_kind != 9) {
-        RwV3d *fwd;
+        PaddedVec r;
 
-        if (actor->attach) {
-            fwd = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);   /* RwMatrix.at */
-            fwd_x = fwd->x;
-        } else {
-            fwd = &actor->forward;
-            fwd_x = fwd->x;
-        }
-        r.x = fwd_x;
-        r.y = fwd->y;
-        r.z = fwd->z;
-        impact_sparks(&p, 3, 8, 0, &r, &r, 0, 2.0f, 4.905000209808350f);
+        if (actor->attach)
+            copy_vec3(&r.v, &((RwMatrix *)path_point_position(actor->attach))->at);
+        else
+            copy_vec3(&r.v, &actor->forward);
+        impact_sparks(&p.v, 3, 8, 0, &r.v, &r.v, 0, 2.0f, 4.905000209808350f);
     }
-    if (alt == 0) {
-        *(int *)&r.x = data->damage;
-        *(int *)&r.y = data->hit_kind;
-    } else {
-        *(int *)&r.x = data->alt_damage;
-        *(int *)&r.y = data->alt_hit_kind;
-    }
-    r.z = 0.0f;
-    four = 4;
-    flags = hit->class_flags;
-    if (flags == four) {
-        int sound;
+    {
+        CreatureHit r;
 
         if (alt == 0) {
-            sound = data->field_21c;
+            r.damage = data->damage;
+            r.type = data->hit_kind;
         } else {
-            sound = data->field_220;
-            if (sound == 0)
-                sound = data->field_21c;
+            r.damage = data->alt_damage;
+            r.type = data->alt_hit_kind;
         }
-        weapon_play_impact_variant(hit, sound);
-    } else {
-        int sound;
-        RwV3d *from;
-        RwV3d *call_arg;
-        if (hit->attach)
-            from = actor_target_position(hit->attach);
-        else
-            from = &hit->pos;
-        v3copy(&u.qtmp, from);
-        call_arg = &u.qtmp;
-        if (alt == 0 || (sound = ((SoundFields *)((char *)data + 0xac))->alt_hit_sound) == 0)
-            sound = ((SoundFields *)((char *)data + 0xac))->hit_sound;
-        weapon_play_impact(call_arg, sound);
+        r.joint = 0;
+        if (hit->class_flags == 4) {
+            int sound;
+
+            if (alt == 0 || (sound = data->field_220) == 0)
+                sound = data->field_21c;
+            weapon_play_impact_variant(hit, sound);
+        } else {
+            PaddedVec t;
+
+            copy_vec3(&t.v, hit->attach ? actor_target_position(hit->attach) : &hit->pos);
+            weapon_play_impact(&t.v, alt && data->alt_hit_sound ? data->alt_hit_sound : data->hit_sound);
+        }
+        actor_send_message(hit, actor, MSG_HIT, (int)&r, 0);
     }
-    actor_send_message(hit, actor, MSG_HIT, (int)&r, 0);
 }
