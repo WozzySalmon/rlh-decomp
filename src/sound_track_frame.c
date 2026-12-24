@@ -1,14 +1,11 @@
-/* sound_track_frame 0x1915c8: plays the sounds a clip's event track has for
- * one frame. The track is a list of frame records (u16 frame, u16 count,
- * then count 0x20-byte sound descriptors), ending with frame 0; the record
- * for `frame` is found by walking. Entries with group 0 play at once (when
- * their sound word is set); entries with a group (descriptor byte +0x17)
- * are alternatives: one is picked at random per group (groups 7 and up are
- * not played when any entry has flags bit 10, the footstep case). With a
- * nonzero `volume` each descriptor's byte +0x1a is set to it. Afterwards
- * the OR of the descriptors' footstep codes (+0x1e) goes to the owner as message 0x33
- * (the camera shakes by distance for owner +0x174 == 0x19 and value 3).
- * Written from the disassembly; roles inferred. */
+/* sound_track_frame 0x1915c8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as C++, where
+ * blocks share stack slots, since a descriptor is played by one inline helper that takes it by value, and the pick
+ * starts as the count).
+ * Plays the sounds a clip's track has for one frame (verified). The track is a list of
+ * records (the frame, a count, that many sound descriptors) that ends with frame 0. A descriptor whose number of
+ * alternatives is 0 plays; of those with the same number one is picked at random, except 7 and up in a frame with a
+ * footstep. A volume replaces each one's range. For a footstep it looks up the surface under the owner (the answer
+ * isn't used), and the footstep codes go to the owner as a message, with a camera shake for actor kind 0x19. */
 #include "actor.h"
 #include "attach.h"
 #include "camera.h"
@@ -16,115 +13,158 @@
 #include "rand.h"
 #include "sound.h"
 
-#define DESC_SIZE 0x20
-#define DESC_GROUP(e) (((unsigned char *)&((SoundDescriptor *)(e))->flags)[3])   /* alternative group, 0 plays at once (verified) */
-#define DESC_SOUND(e) (*(unsigned short *)&((SoundDescriptor *)(e))->sound)   /* unsigned: the original loads it with lhu (verified) */
-#define DESC_FLAGS(e) (((SoundDescriptor *)(e))->flags)
-#define DESC_FOOTSTEP(e) (((SoundDescriptor *)(e))->footstep_code)   /* ORed into the owner's message 0x33 (verified use) */
+/* the locals of sibling blocks share stack slots, as only C++ does it */
+#define BUILT_AS_CXX
 
-static void play_entry(char *e, void *owner, RwV3d *pos, int sound, int flag, float volume, int footstep)
+/* a descriptor's word at +0x10 as one of 64 bits, the way the original writes it (verified: ld, sd) */
+typedef struct DescriptorWord {
+    unsigned long pitch_index : 16;
+    unsigned long pitch_random : 16;
+    unsigned long flags_0 : 5;
+    unsigned long own_range : 1;
+    unsigned long flags_6 : 5;
+    unsigned long falloff : 2;
+    unsigned long flags_13 : 2;
+    unsigned long occludes : 1;
+    unsigned long flags_16 : 16;
+} DescriptorWord;
+#define WORD(d) ((DescriptorWord *)&(d)->pitch_index)
+
+/* one frame's record in the track */
+typedef struct TrackFrame {
+    unsigned short frame;
+    unsigned short count;
+    SoundDescriptor sounds[1];      /* count of them */
+} TrackFrame;
+
+/* plays a copy of a track's descriptor, with the clip's own range and occlusion if it has a volume */
+static __inline__ void play_track_sound(SoundDescriptor copy, void *owner, RwV3d *pos, int sound, int occludes, float volume,
+    int always)
 {
-    SoundDescriptor desc;
-
-    desc = *(SoundDescriptor *)e;
     if (volume != 0.0f) {
-        if (footstep)
-            desc.flags = (((desc.flags & ~0x1800) | 0x800 | 0x20) & ~0x8000) | ((flag & 1) << 15);
-        else
-            desc.flags = (desc.flags & ~0x1800 & ~0x8000) | ((flag & 1) << 15);
-        desc.range = (signed char)(int)volume;
+        if (always) {
+            WORD(&copy)->falloff = 1;
+            WORD(&copy)->own_range = 1;
+        } else {
+            WORD(&copy)->falloff = 0;
+        }
+        WORD(&copy)->occludes = occludes;
+        copy.range = (int)volume;
     }
-    sound_play_descriptor(&desc, (int)owner, pos, sound);
+    sound_play_descriptor(&copy, (int)owner, pos, sound);
 }
 
 void sound_track_frame(void *owner, RwV3d *pos, int sound, void *track, int frame, int flag, float volume)
 {
-    unsigned char counts[16];
-    unsigned short *rec;
-    unsigned int found, mask;
-    int off, n, i, footstep;
-    unsigned char ngroups, g;
-    char *entries, *e;
+    Actor *actor = (Actor *)owner;
+    unsigned char counts[10];       /* how many entries each number of alternatives has */
+    TrackFrame *now;
+    SoundDescriptor *one;
+    unsigned int n;
+    unsigned int offset;
+    int codes;
+    SoundDescriptor *sounds;
+    unsigned int footstep;
+    unsigned char group;
 
-    if (track == 0)
+    if (!track || script_skip_switch)
         return;
-    if (script_skip_switch != 0)
-        return;
-    rec = (unsigned short *)track;
-    off = 0;
-    found = rec[0];
-    while (found != 0 && found < (unsigned int)frame) {
-        off += 4 + rec[1] * DESC_SIZE;
-        rec = (unsigned short *)((char *)track + off);
-        found = rec[0];
+    now = (TrackFrame *)track;
+    offset = 0;
+    while (now->frame && now->frame < (unsigned int)frame) {
+        offset += 4 + now->count * sizeof(SoundDescriptor);
+        now = (TrackFrame *)((char *)track + offset);
     }
-    if (found != (unsigned int)frame)
+    if (now->frame != (unsigned int)frame)
         return;
 
-    entries = (char *)(rec + 2);
     footstep = 0;
-    mask = 0;
-    ngroups = 0;
-    n = rec[1];
-    e = entries;
-    for (i = 0; i < n; i++, e += DESC_SIZE) {
-        if (DESC_GROUP(e) != 0) {
-            while (ngroups < 10) {
-                counts[ngroups] = 0;
-                ngroups = ngroups + 1;
-            }
-            counts[DESC_GROUP(e)]++;
-        } else if (DESC_SOUND(e) != 0) {
-            play_entry(e, owner, pos, sound, flag, volume, 1);
-        }
-        mask |= DESC_FOOTSTEP(e);
-        footstep = footstep || ((DESC_FLAGS(e) >> 10) & 1);
-    }
-    if (footstep && owner != 0) {
-        Actor *a = (Actor *)owner;
-        RwV3d *p = a->attach ? actor_target_position(a->attach) : &a->pos;
-        RwV3d from, to;
+    codes = 0;
+    group = 0;
+    sounds = now->sounds;
+    one = sounds;
+    n = now->count;
+    while (n--) {
+        unsigned char alternative = DESCRIPTOR_FLAGS(one)->alternative;
+        int code;
 
-        from.x = p->x; from.y = p->y; from.z = p->z;
-        to.x = p->x; to.y = p->y - 2.0f; to.z = p->z;
+        if (alternative) {
+            while (group < 10)
+                counts[group++] = 0;
+            counts[alternative]++;
+        } else if (*(unsigned short *)&one->sound) {
+            play_track_sound(*one, owner, pos, sound, flag, volume, 1);
+        }
+        code = one->footstep_code;
+        code |= codes;
+        codes = code;
+        footstep = (footstep | DESCRIPTOR_FLAGS(one)->footstep) != 0;
+        one++;
+    }
+
+    if (footstep && actor) {
+        RwV3d *place = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+        RwV3d above;
+        RwV3d below;
+        RwV3d from;
+        RwV3d to;
+
+        above.x = place->x;
+        above.y = place->y;
+        above.z = place->z;
+        below.x = above.x;
+        below.z = above.z;
+        below.y = above.y - 2.0f;
+        from.x = above.x;
+        from.y = above.y;
+        from.z = above.z;
+        to.x = below.x;
+        to.y = below.y;
+        to.z = below.z;
         world_surface_under_segment(&from, &to);
     }
-    g = ngroups - 1;
-    while (g != 0xff) {
+
+    while (group--) {
         int pick;
 
-        if ((footstep && g >= 7) || counts[g] == 0) {
-            g = g - 1;
+        if (footstep && group >= 7)
             continue;
-        }
-        pick = rand_index(counts[g] - 1);
-        n = rec[1];
-        e = entries;
-        for (i = 0; i < n; i++, e += DESC_SIZE) {
-            if (DESC_GROUP(e) == g && --pick == -1) {
-                if (DESC_SOUND(e) != 0)
-                    play_entry(e, owner, pos, sound, flag, volume, 0);
-                break;
+        pick = counts[group];
+        if (pick) {
+            pick = rand_index(pick - 1);
+            one = sounds;
+            n = now->count;
+            while (n--) {
+                if (DESCRIPTOR_FLAGS(one)->alternative == group && pick-- == 0) {
+                    if (*(unsigned short *)&one->sound)
+                        play_track_sound(*one, owner, pos, sound, flag, volume, 0);
+                    break;
+                }
+                one++;
             }
         }
-        g = g - 1;
     }
-    if (mask != 0 && owner != 0) {
-        Actor *a = (Actor *)owner;
 
-        actor_send_message(a, 0, MSG_FOOTSTEP, mask == 2, 0);
-        if (ACTOR_FIELD(a, int, 0x174) == 0x19 && mask == 3) {
-            RwV3d eye, *p;
-            float dx, dz, d2;
+    if (codes && actor) {
+        actor_send_message(actor, 0, MSG_FOOTSTEP, codes == 2, 0);
+        if (ACTOR_FIELD(actor, int, 0x174) == 0x19 && codes == 3) {
+            RwV3d *place = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+            RwV3d way;
+            RwV3d eye;
+            float x, y, z;
+            float distance;         /* squared, across the ground */
 
-            p = a->attach ? actor_target_position(a->attach) : &a->pos;
             camera_eye_position(&eye, &game_camera);
-            dx = p->x - eye.x;
-            dz = p->z - eye.z;
-            d2 = dx * dx + dz * dz;
-            if (d2 < 1.0f)
-                d2 = 1.0f;
-            camera_shake(&game_camera, (1.0f - d2 / 400.0f) * 0.05f, 0.05f, 0.1f, 0.33333334f);
+            x = place->x - eye.x;
+            y = place->y - eye.y;
+            z = place->z - eye.z;
+            way.x = x;
+            way.y = y;
+            way.z = z;
+            distance = way.x * way.x + way.z * way.z;
+            if (distance < 1.0f)
+                distance = 1.0f;
+            camera_shake(&game_camera, (1.0f - distance / 400.0f) * 0.05f, 0.05f, 0.1f, 0.33333334f);
         }
     }
 }
