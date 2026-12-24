@@ -1,16 +1,11 @@
 /* card_build_save_slot_list 0x174220: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the two
- * name copies are loops of their own over pointers of their own, and it is built as C++, and it is built as C++).
+ * name copies are loops of their own over pointers of their own, and it is built as C++).
  * Builds the memory-card screens' list of eight entry texts (card_list_text, 39 bytes each; verified from the words,
  * roles inferred): clears the table, keeps the default text (string table offset 27000: the empty slot's) in a
  * local, asks the card for the number of saves (card_list_count) and a second number (the status word divided by a
  * vtable value, card_list_limit), and when there are saves has the card scan them (card_scan); then copies each
  * save's name (vtable +8 entry: buffer, 39, index) into the table; then fills the entries from the count up to 8
- * (only those below count + limit) with the default text, and adds the count to the limit. Matching notes: - the
- * name copies index the table (`card_list_text[i][j++]`), so GCC knows their stores don't touch card_list_count and
- * keeps it in a register   (a `*dst++` store through a plain pointer makes it reload the count after the loop);
- * loop.c then makes them the original's count-down pointer loops; - the `nameptr` local is a matching aid (it writes
- * no instruction of its own) that puts the name buffer's address in the original's $s4; - `next` is assigned once
- * per pass, after the name's bytes are copied, so the induction step keeps its own register. */
+ * (only those below count + limit) with the default text, and adds the count to the limit. */
 #define BUILT_AS_CXX
 #include "card_menu.h"
 #include "system.h"
