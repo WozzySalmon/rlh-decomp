@@ -1,7 +1,12 @@
-/* creature_on_hit 0x11f6a8: a creature's reaction to a hit (message 10): the
+/* creature_on_hit 0x11f6a8: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 1788 words, original 1788;
+ * the same instructions throughout; only the registers of three loads in the 'nothing taken' sparks differ. With any
+ * assignment after that impact_sparks call it matches whole (tried: joint = 0), so the original sets something there
+ * that is never read; no plain statement that says what was found, and a dead store is not kept).
+ * A creature's reaction to a hit (message 10): the
  * damage and its blood or sparks by hit type, the flee / dodge rolls, the
  * knock-down or light-hit clip, the death (boss bar, gibs, model swap,
  * dead state) and last the turn on a player or NPC that hit it. */
+#define BUILT_AS_CXX
 #include "creature.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -13,498 +18,627 @@
 #include "collision.h"
 #include "rand.h"
 #include "ammo.h"
+#include "attach.h"
+#include "maths.h"
+#include "renderware.h"
 
-/* Creature fields the header keeps as ints, used as floats here. */
-#define FLOAT_FIELD(x) (*(float *)&(x))
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
 
-
-/* The unit vector of *v on VU0 (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq);
- * the original inlines it (verified). */
-static __inline__ void hit_normalize(RwV3d *v)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    float t[4] __attribute__((aligned(16)));
-
-    t[0] = v->x; t[1] = v->y; t[2] = v->z; t[3] = 0.0f;
-    __asm__ __volatile__(
-        "lqc2 $vf5, %0\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, %0\n\t"
-        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
-    v->x = t[0]; v->y = t[1]; v->z = t[2];
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* An actor's position: its attachment's target position, else its own. */
-static RwV3d *position_of(Actor *actor)
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    return actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* An actor's forward axis: the attachment's world matrix row +0x20, else
- * its own at +0x80. */
-static RwV3d *forward_of(Actor *actor)
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    return actor->attach ? (RwV3d *)((char *)path_point_position(actor->attach) + 0x20) : &actor->forward;
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* The turn (a short) that points the creature away from or toward the
- * hitter's facing: the angle of the hitter's flat forward axis in 2048ths
- * of a turn plus 0x600, negated when the two forward axes agree. */
-static short turn_from_hit(Creature *creature, Actor *source)
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
 {
-    RwV3d flat;
-    RwV3d *c, *s;
-    float a, dot;
-    short turn;
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
 
-    flat = *forward_of(source);
-    flat.y = 0.0f;
-    hit_normalize(&flat);
-    a = atan2f(flat.x, flat.z);
-    turn = (short)((int)((a * 2048.0f) / 6.2831855f) + 0x600);
-    c = forward_of((Actor *)creature);
-    s = forward_of(source);
-    dot = c->x * s->x;
-    dot = dot + c->y * s->y;
-    dot = dot + c->z * s->z;
-    if (0.0f <= dot)
-        turn = (short)-turn;
-    return turn;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* A launch for a creature thrown off the ground: the hitter's forward
- * axis, flattened, scaled by `push` over the speed that reaches the floor. */
-static void launch_away(Creature *creature, Actor *source, float push)
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
 {
-    RwV3d v, p;
-    float floor_y, speed, k;
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
 
-    v = *forward_of(source);
-    p = *position_of((Actor *)creature);
-    floor_y = collision_floor_height_below(&p, 0, 10.0f);
-    speed = jump_speed_for_distance(p.y, floor_y, 0.0f);
-    k = push / (speed * 30.0f);
-    v.z = v.z * k;
-    v.x = v.x * k;
-    v.y = k * 0.0f;
-    creature_jump_start(creature, &v);
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
 {
-    RwV3d joint_pos;             /* where the hit landed */
-    RwV3d dir;                   /* unit vector from there to the hitter */
-    RwV3d scratch;
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* The distance from a to a point, which is copied first; both go to VU0 through one 28-byte block. */
+static __inline__ float distance_to(RwV3d *a, RwV3d *point)
+{
+    RwV3d b __attribute__((aligned(16)));
+    float buffer[7] __attribute__((aligned(16)));
+    volatile float *p = buffer;
+    float r;
+
+    copy_vec3(&b, point);
+    p[0] = a->x;
+    p[1] = a->y;
+    p[2] = a->z;
+    p[4] = b.x;
+    p[5] = b.y;
+    p[6] = b.z;
+    VU0_DISTANCE_T8_ASM(r, p, (p + 4));
+    return r;
+}
+
+/* The kind of hit, as the type of its own the original gives it (inferred: the order of its loads). */
+typedef enum { HIT_NONE = 0, HIT_KNOCK_OFF = 7, HIT_LAST = 15 } HitType;
+/* The creature's own data block at actor +0x168, only the words this function reads (creature.h names them). */
+typedef struct CreatureData {
+    int unknown_00;
+    int section;                 /* +0x04 the world section it is in */
+    int unknown_08[4];
+    unsigned int full_health;    /* +0x18 */
+    unsigned int full_armor;     /* +0x1c */
+    int unknown_20[5];
+    unsigned int spray_colour;   /* +0x34 */
+    int unknown_38[3];
+    void *swap_effect;           /* +0x44 */
+    int swap_model;              /* +0x48 */
+    int unknown_4c[5];
+    float field_60;              /* +0x60 */
+    float field_64;              /* +0x64 */
+    int unknown_68[3];
+    Actor *weapon;               /* +0x74 */
+    int unknown_78[6];
+    HitType last_hit_type;       /* +0x90 */
+    int unknown_94[4];
+    float gun_damage_scale;      /* +0xa4 */
+    int unknown_a8[3];
+    int regen_percent;           /* +0xb4 */
+    int unknown_b8;
+    int knock_time_a;            /* +0xbc */
+    int knock_time_b;            /* +0xc0 */
+    int unknown_c4[2];
+    int field_cc;                /* +0xcc */
+    unsigned int ai_flags;       /* +0xd0 */
+    void *knock;                 /* +0xd4 the push's size (8.8) in the top half, its heading in the bottom */
+    int health;                  /* +0xd8 */
+    float knock_a;               /* +0xdc */
+    float knock_b;               /* +0xe0 */
+    AiRecord *ai;                /* +0xe4 */
+    float timer;                 /* +0xe8 */
+} CreatureData;
+
+/* A shot's data block, and a weapon's: the words this function reads. */
+typedef struct ShotData {
+    int unknown_00[11];
+    float blast_far;             /* +0x2c */
+    float blast_near;            /* +0x30 */
+    int unknown_34;
+    float knock_reach;           /* +0x38 */
+} ShotData;
+
+/* The actor's two flag words read as single bits. */
+typedef struct FlagBits {
+    unsigned long unknown_0 : 33;
+    unsigned long bleeds : 1;    /* flags2 0x02 */
+    unsigned long unknown_34 : 2;
+    unsigned long bloodless : 1; /* flags2 0x10 */
+} FlagBits;
+#define FLAG_BITS(a) ((FlagBits *)&(a)->flags)
+
+#define HIT_TYPE(h) (*(HitType *)&(h)->type)
+
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+#define SOFT_STATE(s) ((s) != CREATURE_STATE_KNOCKED && (s) != CREATURE_STATE_SIDE_HIT)
+
+/* o = the way an actor faces: its forward row, or that of what it is attached to. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(o, &a->forward);
+}
+
+/* The actor to blame for a hit: the one that struck, or who it is attached to or belongs to. */
+static __inline__ Actor *hit_source(Actor *attacker)
+{
+    if (attacker->kind == KIND_PLAYER || attacker->kind == KIND_NPC || attacker->kind == KIND_CREATURE)
+        return attacker;
+    if (attacker->attach && ((Attach *)attacker->attach)->parent)
+        return ((Attach *)attacker->attach)->parent;
+    if (attacker->owner)
+        return attacker->owner;
+    return attacker;
+}
+
+/* Starts the light-hit clip, and its state when the clip is not a mere twitch. */
+#define LIGHT_HIT(clip) \
+    { \
+        actor_start_clip(actor, clip, 2); \
+        if (clip < 272 || clip > 300) { \
+            if (c->state != CREATURE_STATE_KNOCKED && c->state != CREATURE_STATE_SIDE_HIT \
+                && c->state != CREATURE_STATE_GET_UP && c->state != CREATURE_STATE_LIGHT_HIT) \
+                c->prev_state = c->state; \
+            c->state = CREATURE_STATE_LIGHT_HIT; \
+        } \
+    }
+
+/* Throws the creature off the ground, away from the one that hit it. */
+#define THROW_AWAY(push) \
+    { \
+        PaddedVec way; \
+        PaddedVec place; \
+        PaddedVec below; \
+        float speed; \
+ \
+        actor_forward(&way.v, source); \
+        copy_vec3(&place.v, POSITION(actor)); \
+        copy_vec3(&below.v, &place.v); \
+        speed = push / (jump_speed_for_distance(place.v.y, collision_floor_height_below(&below.v, 0, 10.0f), 0.0f) * 30.0f); \
+        way.v.x = way.v.x * speed; \
+        way.v.y = 0.0f * speed; \
+        way.v.z = way.v.z * speed; \
+        creature_jump_start(c, &way.v); \
+    }
+
+/* The heading (2048 to a half turn) that knocks the creature the way the other faces. */
+#define KNOCK_HEADING(heading) \
+    { \
+        PaddedVec way; \
+ \
+        actor_forward(&way.v, source); \
+        way.v.y = 0.0f; \
+        vec3_normalize_inline(&way.v); \
+        heading = (int)(atan2f(way.v.x, way.v.z) * 2048.0f / 6.2831855f) + 0x600; \
+        { \
+            PaddedVec a; \
+            PaddedVec b; \
+            PaddedVec a2; \
+            PaddedVec b2; \
+            PaddedVec a3; \
+            PaddedVec b3; \
+            float side; \
+ \
+            actor_forward(&a.v, actor); \
+            actor_forward(&b.v, source); \
+            side = a.v.x * b.v.x; \
+            actor_forward(&a2.v, actor); \
+            actor_forward(&b2.v, source); \
+            side += a2.v.y * b2.v.y; \
+            actor_forward(&a3.v, actor); \
+            actor_forward(&b3.v, source); \
+            if (side + a3.v.z * b3.v.z >= 0.0f) \
+                heading = -heading; \
+        } \
+    }
+
+static __inline__ int knock_word(unsigned short size, short heading)
+{
+    return (size << 16) + heading;
+}
+
+void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
+{
+    Actor *actor = (Actor *)c;
+    CreatureData *data = (CreatureData *)ACTOR_DATA(actor);
+    PaddedVec place;             /* where the hit landed */
+    PaddedVec way;               /* from there to the hitter */
+    AiInfo *info;
     Actor *blame;                /* the actor the hit is blamed on */
-    Actor *behaviour;            /* creature->link->actor: the AI type's record (its flags2 word holds its flags) */
     int joint;
-    int taken;
-    int clip;
-    int rolled;
-    float health_ratio;
-    float f;
-    RwV3d *p;
 
-    creature->last_hit_type = hit->type;
-    if (creature->field_16c == -1 && creature->field_184 > 1000u)
+    data->last_hit_type = HIT_TYPE(hit);
+    if (data->section == -1 && data->full_armor > 1000)
         return;
-    if ((creature->flags2 & 0x10004) == 0x10004)
+    if ((c->flags2 & 0x10004) == 0x10004)
         return;
-    if (creature->state == CREATURE_STATE_LOOK_AROUND && hit->type == 15) {
-        creature_attack_target(creature, source);
-        creature_play_alert_clip(creature, 100);
+    if (c->state == CREATURE_STATE_LOOK_AROUND && HIT_TYPE(hit) == 15) {
+        creature_attack_target(c, source);
+        creature_play_alert_clip(c, 100);
         return;
     }
-    if (creature->health <= 0)
+    if (c->health <= 0)
         return;
-
-    joint = 0x447;
-    if (hit->joint != 0)
+    joint = 1095;
+    if (hit->joint)
         joint = hit->joint;
-    if (!actor_joint_world_position((Actor *)creature, joint, &joint_pos))
-        actor_send_message((Actor *)creature, source, MSG_AIM_POINT, (int)&joint_pos, 0);
+    if (!actor_joint_world_position(actor, joint, &place.v))
+        actor_send_message(actor, source, MSG_AIM_POINT, (int)&place, 0);
+    sub_vec3(&way.v, POSITION(source), &place.v);
+    vec3_normalize_inline(&way.v);
+    info = data->ai->info;
+    blame = hit_source(source);
+    if (HIT_TYPE(hit) == 9) {
+        if (data->full_armor < 60)
+            data->field_60 -= (float)hit->damage * 0.033333335f * 0.01f;
+    } else if (HIT_TYPE(hit) == 10) {
+        if ((source->type == 300 && c->armor->armor >= 52) || (source->type == 301 && c->armor->armor >= 76)) {
+            PaddedVec away;
 
-    p = position_of(source);
-    scratch.x = p->x - joint_pos.x;
-    scratch.y = p->y - joint_pos.y;
-    scratch.z = p->z - joint_pos.z;
-    hit_normalize(&scratch);
-    dir = scratch;
-
-    behaviour = creature->link->actor;
-
-    /* The blame: the source when it is a player or NPC (kinds 5-7), else
-     * the actor it is attached to, else its owner, else the source. */
-    if ((unsigned int)(source->kind - KIND_PLAYER) < 3) {
-        blame = source;
-    } else {
-        blame = 0;
-        if (source->attach)
-            blame = ((Attach *)source->attach)->parent;
-        if (blame == 0) {
-            blame = source;
-            if (source->owner)
-                blame = source->owner;
-        }
-    }
-
-    if (hit->type == 9) {
-        if (creature->field_184 < 60)
-            creature->field_1c8 = creature->field_1c8 - ((float)hit->damage * 0.033333335f) * 0.01f;
-    } else if (hit->type == 10) {
-        if ((source->type == 300 && creature->armor->armor >= 52)
-            || (source->type == 301 && creature->armor->armor >= 76)) {
-            scratch.x = -dir.x;
-            scratch.y = -dir.y;
-            scratch.z = -dir.z;
-            impact_sparks(&joint_pos, 3, 2.0f, 8, 4.905f, 0, &dir, &scratch, 0);
+            neg_vec3(&away.v, &way.v);
+            impact_sparks(&place.v, 3, 2.0f, 8, 4.905f, 0, &way.v, &away.v, 0);
             return;
         }
-        f = FLOAT_FIELD(creature->field_1cc) + (float)hit->damage * 0.01f;
-        FLOAT_FIELD(creature->field_1cc) = f;
-        if (1.0f <= f) {
-            actor_send_message((Actor *)creature, blame, 0x66, 0, 0);
-            creature->field_1cc = 0;
-        } else if (!(creature->state & CREATURE_STATE_COMBAT)) {
-            clip = creature_light_hit_clip(creature);
-            if (clip != 0 && creature->anim->upper_playing == 0) {
-                actor_start_clip((Actor *)creature, clip, 2);
-                if ((unsigned int)(clip - 272) >= 29) {
-                    if (creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT
-                        && creature->state != CREATURE_STATE_GET_UP && creature->state != CREATURE_STATE_LIGHT_HIT)
-                        creature->prev_state = creature->state;
-                    creature->state = CREATURE_STATE_LIGHT_HIT;
-                }
-            }
+        data->field_64 += (float)hit->damage * 0.01f;
+        if (data->field_64 >= 1.0f) {
+            actor_send_message(actor, blame, 0x66, 0, 0);
+            data->field_64 = 0.0f;
+        } else if (!(c->state & CREATURE_STATE_COMBAT) && HIT_TYPE(hit) && HIT_TYPE(hit) != 12) {
+            int clip = creature_light_hit_clip(c);
+
+            if (clip && !c->anim->upper_playing)
+                LIGHT_HIT(clip)
         }
-    } else if (hit->type == 12) {
-        if ((int)behaviour->flags2 < 0)
-            actor_send_message((Actor *)creature, blame, 0x66, 0, 0);
-    } else if (hit->type == 11 || hit->type == 13) {
-        actor_take_damage((Actor *)creature, source, hit->damage, hit->type, 0);
+    } else if (HIT_TYPE(hit) == 12) {
+        if ((int)info->flags < 0)
+            actor_send_message(actor, blame, 0x66, 0, 0);
+    } else if (HIT_TYPE(hit) == 11 || HIT_TYPE(hit) == 13) {
+        actor_take_damage(actor, source, hit->damage, HIT_TYPE(hit), 0);
     } else {
-        taken = actor_take_damage((Actor *)creature, source, hit->damage, hit->type, 0);
-        if (creature->flags2 & 0x200)
-            creature->field_248 = 0.5f;
-        else if (creature->field_240 > 0 && creature->state != CREATURE_STATE_GET_UP)
-            creature->field_240 = creature->field_240 - taken;
-        if (taken == 0) {
-            /* nothing taken: sparks 0.4 along the direction off the hit point */
-            RwV3d spark, away;
+        int taken = actor_take_damage(actor, source, hit->damage, HIT_TYPE(hit), 0);
 
-            away.x = -dir.x;
-            away.y = -dir.y;
-            away.z = -dir.z;
-            spark.x = joint_pos.x + dir.x * 0.4f;
-            spark.y = joint_pos.y + dir.y * 0.4f;
-            spark.z = joint_pos.z + dir.z * 0.4f;
-            impact_sparks(&spark, 6, 2.0f, 8, 4.905f, 0, &dir, &away, 0);
-        } else {
-            creature->flags2 = creature->flags2 | 0x8000;
-            if (hit->type == 1 && (unsigned int)taken < creature->field_180) {
-                if ((creature->flags2 & 0x12) == 0x2) {
-                    union { unsigned char b[4]; unsigned int w; } colour;
-                    float t = creature->field_18 + creature->field_1c;
-                    RwV3d burst;
+        if (c->flags2 & 0x200)
+            data->knock_b = 0.5f;
+        else if (data->health > 0 && c->state != CREATURE_STATE_GET_UP)
+            data->health -= taken;
+        if (taken) {
+            c->flags2 |= 0x8000;
+            if (HIT_TYPE(hit) == 1 && (unsigned int)taken < data->full_health) {
+                RwRGBA colour __attribute__((aligned(16)));
+                float ratio;
 
-                    colour.b[2] = 63;
-                    colour.b[1] = 127;
-                    colour.b[0] = 255;
-                    if (t < 0.0f)
-                        t = 0.0f;
-                    else if (1.0f < t)
-                        t = 1.0f;
-                    colour.b[3] = 255;
-                    colour.b[2] = (int)(t * (float)colour.b[2]);
-                    colour.b[1] = (int)(t * (float)colour.b[1]);
-                    colour.b[0] = (int)(t * (float)colour.b[0]);
-                    impact_set_spray_colour(colour.w);
-                    dir.x = dir.x * 2.5f;
-                    dir.y = dir.y * 2.5f;
-                    dir.z = dir.z * 2.5f;
-                    burst.x = dir.x * 0.2f;
-                    burst.y = dir.y * 0.2f;
-                    burst.z = dir.z * 0.2f;
-                    joint_pos.x = joint_pos.x + burst.x;
-                    joint_pos.y = joint_pos.y + burst.y;
-                    joint_pos.z = joint_pos.z + burst.z;
-                    impact_spray(5.0f, &joint_pos, &dir, 10);
-                    if (creature->health - hit->damage < hit->damage) {
-                        dir.x = dir.x * -2.0f;
-                        dir.y = dir.y * -2.0f;
-                        dir.z = dir.z * -2.0f;
-                        impact_spray(10.0f, &joint_pos, &dir, 10);
+                if (FLAG_BITS(c)->bleeds && !FLAG_BITS(c)->bloodless) {
+                    float tone = c->field_18 + c->field_1c;
+
+                    colour.blue = 63;
+                    colour.green = 127;
+                    colour.red = 255;
+                    if (tone < 0.0f)
+                        tone = 0.0f;
+                    else if (tone > 1.0f)
+                        tone = 1.0f;
+                    colour.blue = (int)(tone * (float)colour.blue);
+                    colour.green = (int)(tone * (float)colour.green);
+                    colour.red = (int)(tone * (float)colour.red);
+                    colour.alpha = 255;
+                    ((void (*)(RwRGBA))impact_set_spray_colour)(colour);
+                    scale_vec3(&way.v, &way.v, 2.5f);
+                    {
+                        PaddedVec step;
+
+                        scale_vec3(&step.v, &way.v, 0.2f);
+                        add_vec3(&place.v, &place.v, &step.v);
                     }
-                } else if (effect_container != 0) {
-                    effect_start((Actor *)creature, effect_container->blood_effect, 0, 1, 0.3f, joint);
+                    impact_spray(5.0f, &place.v, &way.v, 10);
+                    if (c->health - hit->damage < hit->damage) {
+                        scale_vec3(&way.v, &way.v, -2.0f);
+                        impact_spray(10.0f, &place.v, &way.v, 10);
+                    }
+                } else if (effect_container) {
+                    effect_start(actor, effect_container->blood_effect, 0, 1, 0.3f, joint);
+                    colour.blue = data->spray_colour & 0xff;
+                    colour.green = (data->spray_colour & 0xff00) >> 8;
+                    colour.red = (data->spray_colour & 0xff0000) >> 16;
                 }
-                health_ratio = (float)creature->health / (float)creature->armor->max_health;
-                if (!creature_is_down(creature)) {
-                    if (behaviour->flags2 & 0x100) {
-                        if (FLOAT_FIELD(creature->field_250) <= 0.0f
-                            && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE) && !(creature->flags2 & 0x10000)
-                            && health_ratio < 0.6f && 0.2f < health_ratio) {
-                            f = (1.0f - health_ratio) * 0.5f;
-                            if (rand_float_range(0.0f, 1.0f) <= f
-                                && anim_clip_lookup(229, creature->anim->group) != 0) {
-                                creature->flags2 = creature->flags2 | 0x20000000;
-                                creature->state = CREATURE_STATE_FLEE;
-                                creature->field_248 = 0.5f;
-                                creature->target = blame;
-                            }
+                ratio = (float)c->health / (float)c->armor->max_health;
+                if (!creature_is_down(c)) {
+                    if ((info->flags & 0x100) && data->timer <= 0.0f && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE)
+                        && !(c->flags2 & 0x10000) && ratio < 0.6f && ratio > 0.2f) {
+                        float chance = (1.0f - ratio) * 0.5f;
+
+                        if (rand_float_range(0.0f, 1.0f) <= chance && anim_clip_lookup(229, c->anim->group)) {
+                            c->flags2 |= 0x20000000;
+                            c->state = CREATURE_STATE_FLEE;
+                            data->knock_b = 0.5f;
+                            c->target = blame;
                         }
                     }
-                    if (behaviour->flags2 & 0x200) {
-                        if (FLOAT_FIELD(creature->field_250) <= 0.0f
-                            && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE) && !(creature->flags2 & 0x10000)
-                            && health_ratio < 0.75f && 0.2f < health_ratio
-                            && creature->anim->clip != 88) {
-                            f = 1.0f - health_ratio;
-                            if (f < 0.0f || rand_float_range(0.0f, 1.0f) <= f)
-                                creature_dodge(creature, blame);
-                        }
+                    if ((info->flags & 0x200) && data->timer <= 0.0f && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE)
+                        && !(c->flags2 & 0x10000) && ratio < 0.75f && ratio > 0.2f) {
+                        float chance = 1.0f - ratio;
+
+                        if (c->anim->clip != 88 && (chance < 0.0f || rand_float_range(0.0f, 1.0f) <= chance))
+                            creature_dodge(c, blame);
                     }
                 }
             }
+        } else {
+            PaddedVec away;
+            PaddedVec spot;
+            PaddedVec step;
+
+            neg_vec3(&away.v, &way.v);
+            scale_vec3(&step.v, &way.v, 0.4f);
+            add_vec3(&spot.v, &place.v, &step.v);
+            impact_sparks(&spot.v, 6, 2.0f, 8, 4.905f, 0, &way.v, &away.v, 0);
         }
     }
 
-    /* A knock (types 4, 7, 8) out of a state that can take one. */
-    if ((hit->type == 4 || hit->type == 7 || hit->type == 8)
-        && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
-        && creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT
-        && creature->link->word_0c != 3) {
-        float reach, distance;
-        RwV3d hitter, body_point;
+    if ((HIT_TYPE(hit) == 4 || HIT_TYPE(hit) == 7 || HIT_TYPE(hit) == 8) && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE)
+        && c->state != CREATURE_STATE_KNOCKED && c->state != CREATURE_STATE_SIDE_HIT && data->ai->word_0c != 3) {
+        PaddedVec hitter;
+        PaddedVec body;
+        float reach;
+        float distance;
 
-        hitter = *position_of(source);
+        copy_vec3(&hitter.v, POSITION(source));
         if (source->kind == KIND_WEAPON) {
-            reach = ACTOR_FIELD(source, float, 0x1a0);
-            actor_joint_world_position(source, 2, &hitter);
+            reach = ((ShotData *)ACTOR_DATA(source))->knock_reach;
+            actor_joint_world_position(source, 2, &hitter.v);
         } else {
-            reach = 3.0f;
-            if (source->kind == KIND_AMMO)
-                reach = ACTOR_FIELD(source, float, 0x198);
+            reach = source->kind == KIND_AMMO ? ((ShotData *)ACTOR_DATA(source))->blast_near : 3.0f;
         }
-        actor_body_point_at_height(&body_point, (Actor *)creature, &hitter);
-        distance = vu0_distance(&hitter, &body_point);
-        if (distance <= reach) {
-            if (creature->flags & 0x60000) {
-                f = 0.0f;
-                actor_send_message(source, (Actor *)creature, MSG_KNOCKBACK, (int)&f, 0);
-                launch_away(creature, source, f);
-            } else {
-                short turn;
-                int force;
+        actor_body_point_at_height(&body.v, actor, &hitter.v);
+        {
+            PaddedVec from;
 
-                clip = 0;
-                if (hit->type != 7)
-                    clip = creature_side_hit_clip(creature, source);
-                if (clip == 0) {
-                    clip = creature_start_hit_clip(creature);
-                    hit->type = 7;
+            copy_vec3(&from.v, &hitter.v);
+            distance = distance_to(&from.v, &body.v);
+        }
+        if (distance <= reach) {
+            if (c->flags & 0x60000) {
+                float push = 0.0f;
+
+                actor_send_message(source, actor, MSG_KNOCKBACK, (int)&push, 0);
+                THROW_AWAY(push)
+            } else {
+                int clip = 0;
+
+                if (HIT_TYPE(hit) != 7)
+                    clip = creature_side_hit_clip(c, source);
+                if (!clip) {
+                    clip = creature_start_hit_clip(c);
+                    HIT_TYPE(hit) = HIT_KNOCK_OFF;
                 }
-                if (clip != 0) {
-                    actor_start_clip((Actor *)creature, clip, 18);
-                    creature->prev_state = creature->state;
-                    if (hit->type == 7) {
-                        creature->state = CREATURE_STATE_STAGGER;
-                        creature->anim->rate = 1.0f;
+                if (clip) {
+                    float push;
+                    unsigned short size;
+                    short heading;
+
+                    actor_start_clip(actor, clip, 18);
+                    c->prev_state = c->state;
+                    if (HIT_TYPE(hit) != 7) {
+                        data->knock_a = (float)data->knock_time_a;
+                        data->knock_b = (float)data->knock_time_b;
+                        c->anim->rate = c->armor->field_28;
+                        c->state = CREATURE_STATE_KNOCKED;
                     } else {
-                        creature->field_244 = (float)creature->field_224;
-                        creature->field_248 = (float)creature->field_228;
-                        creature->state = CREATURE_STATE_KNOCKED;
-                        creature->anim->rate = creature->armor->field_28;
+                        c->anim->rate = 1.0f;
+                        c->state = CREATURE_STATE_STAGGER;
                     }
-                    f = 0.0f;
-                    actor_send_message(source, (Actor *)creature, MSG_KNOCKBACK, (int)&f, 0);
-                    f = f * creature->armor->field_30 * ((distance * 0.5f) / reach + 0.5f);
-                    if (0.25f < f)
-                        f = 0.25f;
-                    if (hit->type == 7)
-                        f = f * 0.5f;
-                    force = (int)(f * 256.0f);
-                    turn = turn_from_hit(creature, source);
-                    *(int *)&creature->partner = ((force & 0xffff) << 16) + turn;
+                    push = 0.0f;
+                    actor_send_message(source, actor, MSG_KNOCKBACK, (int)&push, 0);
+                    push = push * c->armor->field_30 * (distance * 0.5f / reach + 0.5f);
+                    if (push > 0.25f)
+                        push = 0.25f;
+                    if (HIT_TYPE(hit) == 7)
+                        push = push * 0.5f;
+                    size = (int)(push * 256.0f);
+                    KNOCK_HEADING(heading)
+                    data->knock = (void *)knock_word(size, heading);
                 }
             }
         }
     }
-
-    if (creature->state & CREATURE_STATE_OWN_UPDATE) {
-        if (creature->health > 0)
-            return;
-        creature->flags = creature->flags | 0x1000000;
+    if (c->state & CREATURE_STATE_OWN_UPDATE) {
+        if (c->health <= 0)
+            c->flags |= 0x1000000;
         return;
     }
-
-    if (creature->health <= 0) {
-        AiRecord *ai;
-
-        creature->health = 0;
-        ai = creature_ai_record(creature->type, creature->anim->group);
-        if (ai->word_0c == 3) {
+    if (c->health <= 0) {
+        c->health = 0;
+        if (creature_ai_record(c->type, c->anim->group)->word_0c == 3) {
             boss_health_bar_set(0);
             boss_health_bar_set_max(0);
+            creature_enter_dead_state(c);
         } else {
-            if (creature->type == 0x29 || creature->type == 0x39 || creature->type == 0x38) {
-                if (creature->gun_damage_scale > 0.0f)
-                    creature_death_blast(creature);
+            if (c->type == 0x29 || c->type == 0x39 || c->type == 0x38) {
+                if (data->gun_damage_scale > 0.0f)
+                    creature_death_blast(c);
                 return;
             }
-            if (creature->type == 0x2e && creature->weapon != 0) {
-                actor_send_message(creature->weapon, (Actor *)creature, MSG_START, 0, 0);
+            if (c->type == 0x2e && data->weapon) {
+                actor_send_message(data->weapon, actor, MSG_START, 0, 0);
                 return;
             }
-            if (hit->type == 4) {
-                if (creature->swap_model != 0) {
-                    if (!actor_joint_world_position((Actor *)creature, 0x447, &scratch)) {
-                        p = position_of((Actor *)creature);
-                        scratch.x = p->x;
-                        scratch.y = p->y;
-                        scratch.z = p->z;
-                        scratch.y = p->y + ((Actor *)creature)->height * 0.5f;
+            if (HIT_TYPE(hit) == 4) {
+                if (data->swap_model) {
+                    PaddedVec spot;
+
+                    if (!actor_joint_world_position(actor, 1095, &spot.v)) {
+                        copy_vec3(&spot.v, POSITION(actor));
+                        spot.v.y += actor->height * 0.5f;
                     }
-                    actor_play_sound(187, (Actor *)creature, 0, 0.0f, 0.0f, 0);
-                    actor_change_model((Actor *)creature, creature->swap_model);
-                    anim_set_clip(creature->anim, 223, 2);
-                    creature->state = CREATURE_STATE_DEATH_CLIP;
-                    creature->flags = creature->flags | 0x1000000;
-                    if (creature->field_1ac != 0)
-                        effect_start((Actor *)creature, creature->field_1ac, &scratch, 0, 0.0f, 0);
-                    return;
+                    actor_play_sound(187, actor, 0, 0.0f, 0.0f, 0);
+                    actor_change_model(actor, data->swap_model);
+                    anim_set_clip(c->anim, 223, 2);
+                    c->flags |= 0x1000000;
+                    c->state = CREATURE_STATE_DEATH_CLIP;
+                    if (data->swap_effect)
+                        effect_start(actor, (int)data->swap_effect, &spot.v, 0, 0.0f, 0);
                 } else {
-                    float near_range = 1.0f, far_range = 5.0f, scale, d;
-                    int count = (hit->damage * 5) / creature->armor->max_health + 5;
-                    RwV3d at;
+                    PaddedVec from;
+                    float far_range = 5.0f;
+                    float near_range = 1.0f;
+                    float scale;
+                    float distance;
+                    int count = hit->damage * 5 / c->armor->max_health + 5;
 
                     if (count > 10)
                         count = 10;
-                    p = position_of(source);
-                    scratch = *p;
+                    copy_vec3(&from.v, POSITION(source));
                     if (source->kind == KIND_AMMO) {
-                        if (0.0f < ACTOR_FIELD(source, float, 0x194))
-                            far_range = ACTOR_FIELD(source, float, 0x194);
-                        if (0.0f < ACTOR_FIELD(source, float, 0x198))
-                            near_range = ACTOR_FIELD(source, float, 0x198);
+                        ShotData *shot = (ShotData *)ACTOR_DATA(source);
+
+                        if (shot->blast_far > 0.0f)
+                            far_range = shot->blast_far;
+                        if (shot->blast_near > 0.0f)
+                            near_range = shot->blast_near;
                     }
-                    d = vu0_distance(&joint_pos, &scratch);
-                    scale = far_range;
-                    if (!(d < near_range) && far_range != near_range)
-                        scale = near_range + (d - near_range) / (far_range - near_range);
-                    if (creature->type != 31)
-                        creature->field_234 = 1;
-                    at = joint_pos;
-                    actor_spawn_gib_burst(scale, (Actor *)creature, &at, count);
-                    return;
+                    distance = point_distance(&place.v, &from.v);
+                    if (distance < near_range)
+                        scale = far_range;
+                    else if (far_range == near_range)
+                        scale = far_range;
+                    else
+                        scale = near_range + (distance - near_range) / (far_range - near_range);
+                    if (c->type != 0x1f)
+                        data->field_cc = 1;
+                    {
+                        PaddedVec at;
+
+                        copy_vec3(&at.v, &place.v);
+                        actor_spawn_gib_burst(scale, actor, &at.v, count);
+                    }
                 }
-            }
-            if (creature->flags2 & 2) {
-                scratch = joint_pos;
-                actor_spawn_gib_burst(3.0f, (Actor *)creature, &scratch, 10);
                 return;
             }
-            creature->flags2 = creature->flags2 & ~2u;
-            creature->field_1c8 = 1.0f;
-            creature->anim->rate = 1.0f;
-            if (creature->flags & 0x60000) {
-                scratch.x = ((Actor *)creature)->velocity.x * 0.5f;
-                scratch.y = ((Actor *)creature)->velocity.y * 0.5f;
-                scratch.z = ((Actor *)creature)->velocity.z * 0.5f;
-                if (creature->state == CREATURE_STATE_JUMP)
-                    return;
-                creature_jump_start(creature, &scratch);
+            if (c->flags2 & 2) {
+                PaddedVec at;
+
+                copy_vec3(&at.v, &place.v);
+                actor_spawn_gib_burst(3.0f, actor, &at.v, 10);
                 return;
+            }
+            c->flags2 &= 0xfffffffd;
+            data->field_60 = 1.0f;
+            c->anim->rate = 1.0f;
+            if (!(c->flags & 0x60000)) {
+                creature_enter_dead_state(c);
+            } else {
+                PaddedVec velocity;
+
+                copy_vec3(&velocity.v, &actor->velocity);
+                scale_vec3(&velocity.v, &velocity.v, 0.5f);
+                if (c->state != CREATURE_STATE_JUMP)
+                    creature_jump_start(c, &velocity.v);
             }
         }
-        creature_enter_dead_state(creature);
         return;
     }
 
-    /* Alive: the light reaction or knock-down, then the turn on the hitter. */
-    if (creature->field_21c != 0 && !(creature->field_240 > 0)
-        && !(creature->state & CREATURE_STATE_UNINTERRUPTIBLE) && creature->link->word_0c != 3) {
-        if (creature->flags & 0x40000) {
-            launch_away(creature, source, 5.0f);
-        } else if (creature->state == CREATURE_STATE_KNOCKED || creature->state == CREATURE_STATE_SIDE_HIT) {
-            if (actor_clip_done((Actor *)creature)) {
-                actor_start_clip((Actor *)creature, 0x47, 18);
-                creature->field_248 = (float)creature->field_228;
-            }
-        } else {
-            clip = creature_side_hit_clip(creature, source);
-            actor_start_clip((Actor *)creature, clip, 18);
-            creature->prev_state = creature->state;
-            creature->state = CREATURE_STATE_KNOCKED;
-            creature->field_244 = (float)creature->field_224;
-            creature->field_248 = (float)creature->field_228;
-            *(int *)&creature->partner = (int)turn_from_hit(creature, source);
-        }
-    } else if (creature->flags2 & 0x200) {
-        if ((float)creature->health / (float)creature->armor->max_health < 0.1f)
-            creature->state = CREATURE_STATE_IDLE;
-    } else if (!(creature->state & CREATURE_STATE_COMBAT) && hit->type != 0 && hit->type != 12
-               && !(creature->flags2 & 4)) {
-        rolled = rand_int_range(0, 100);
-        clip = creature_light_hit_clip(creature);
-        if (clip != 0 && creature->anim->upper_playing == 0
-            && ((unsigned int)(rolled - 61) < 19 || creature->type == 0x21 || creature->type == 0x23)) {
-            actor_start_clip((Actor *)creature, clip, 2);
-            if ((unsigned int)(clip - 272) >= 29) {
-                if (creature->state != CREATURE_STATE_KNOCKED && creature->state != CREATURE_STATE_SIDE_HIT
-                    && creature->state != CREATURE_STATE_GET_UP && creature->state != CREATURE_STATE_LIGHT_HIT)
-                    creature->prev_state = creature->state;
-                creature->state = CREATURE_STATE_LIGHT_HIT;
-            }
-        }
-    }
+    if (data->regen_percent && data->health <= 0 && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE) && data->ai->word_0c != 3) {
+        if (c->flags & 0x40000) {
+            float push = 5.0f;
 
-    if (creature->flags2 & 0x10000) {
-        creature->target = 0;
+            THROW_AWAY(push)
+        } else if (c->state != CREATURE_STATE_KNOCKED && c->state != CREATURE_STATE_SIDE_HIT) {
+            short heading;
+            unsigned short size = 0;
+            int clip = creature_side_hit_clip(c, source);
+
+            actor_start_clip(actor, clip, 18);
+            c->prev_state = c->state;
+            c->state = CREATURE_STATE_KNOCKED;
+            data->knock_a = (float)data->knock_time_a;
+            data->knock_b = (float)data->knock_time_b;
+            KNOCK_HEADING(heading)
+            data->knock = (void *)((size << 16) + heading);
+        } else if (actor_clip_done(actor)) {
+            actor_start_clip(actor, 0x47, 18);
+            data->knock_b = (float)data->knock_time_b;
+        }
+    } else if (c->flags2 & 0x200) {
+        if ((float)c->health / (float)c->armor->max_health < 0.1f)
+            c->state = CREATURE_STATE_IDLE;
+    } else if (!(c->state & CREATURE_STATE_COMBAT) && HIT_TYPE(hit) && HIT_TYPE(hit) != 12 && !(c->flags2 & 4)) {
+        int roll = rand_int_range(0, 100);
+        int clip = creature_light_hit_clip(c);
+
+        if (clip && !c->anim->upper_playing && ((roll > 60 && roll < 80) || c->type == 0x21 || c->type == 0x23))
+            LIGHT_HIT(clip)
+    }
+    if (c->flags2 & 0x10000) {
+        c->target = 0;
         return;
     }
-    if (creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
+    if (c->state & CREATURE_STATE_UNINTERRUPTIBLE)
         return;
-    if ((behaviour->flags2 & 0x1f) == 0 && creature->link->word_0c >= 0) {
-        if ((int)behaviour->flags2 >= 0)
-            return;
-        creature_call_for_help(creature, blame);
+    if (!(info->flags & 0x1f) && data->ai->word_0c >= 0) {
+        if ((int)info->flags < 0)
+            creature_call_for_help(c, blame);
         return;
     }
     {
-        int st = creature->state;
-        int not_busy = 0, wanted = 0, keep;
+        int state = c->state;
+        int free;
+        int wanted;
+        int person;
 
-        if (st == CREATURE_STATE_FLEE || st == CREATURE_STATE_DODGE)
+        if (c->state == CREATURE_STATE_FLEE || c->state == CREATURE_STATE_DODGE)
             return;
-        if (st != CREATURE_STATE_MELEE)
-            not_busy = st != CREATURE_STATE_ATTACK;
-        if (hit->type == 15)
-            wanted = creature->type == 0x19;
-        if ((unsigned int)(blame->kind - KIND_PLAYER) < 2 && (not_busy || wanted) && creature->health > 0) {
-            keep = (st & CREATURE_STATE_COMBAT) != 0 || st == CREATURE_STATE_SIDE_HIT;
-            creature_attack_target(creature, blame);
+        person = blame->kind == KIND_PLAYER || blame->kind == KIND_NPC;
+        free = c->state != CREATURE_STATE_FLEE && c->state != CREATURE_STATE_MELEE && c->state != CREATURE_STATE_ATTACK;
+        wanted = HIT_TYPE(hit) == 15 && c->type == 0x19;
+        if (person && (free || wanted) && c->health > 0) {
+            int keep = 0;
+
+            if ((c->state & CREATURE_STATE_COMBAT) || c->state == CREATURE_STATE_SIDE_HIT)
+                keep = 1;
+            creature_attack_target(c, blame);
             if (keep) {
-                creature->state = st;
-                creature->prev_state = CREATURE_STATE_ATTACK;
+                c->state = state;
+                c->prev_state = CREATURE_STATE_ATTACK;
             } else {
-                creature->route_node = 0;
-                creature->ai_flags = creature->ai_flags | 1;
+                c->route_node = 0;
+                data->ai_flags |= 1;
             }
-            if (creature->flags & 0x8000)
-                creature->flags = creature->flags | 0x4000;
-            return;
-        }
-        if (st == CREATURE_STATE_MELEE || st == CREATURE_STATE_ATTACK) {
-            if (creature->target == 0)
-                creature->state = CREATURE_STATE_IDLE;
-            else if (creature->target->kind != KIND_PLAYER)
-                creature->target = blame;
+            if (c->flags & 0x8000)
+                c->flags |= 0x4000;
+        } else if (c->state == CREATURE_STATE_MELEE || c->state == CREATURE_STATE_ATTACK) {
+            if (!c->target)
+                c->state = CREATURE_STATE_IDLE;
+            else if (c->target->kind != KIND_PLAYER)
+                c->target = blame;
         }
     }
 }
