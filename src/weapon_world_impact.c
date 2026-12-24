@@ -55,7 +55,7 @@ void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kin
                 colour[1] = 255;
                 colour[2] = 255;
             }
-            decal_add(position, (d->mode_flags & 0x100) ? 6 : 10, normal, colour, 0, size);
+            decal_add(position, (d->mode_flags & 0x100) ? 6 : 10, normal, colour, size, 0);
             impact_sparks(position, 6, 0.5f, 0x28, 0.9810000658035278f, colour, 0, 0, 1);
         }
         if (actor->attach)
@@ -70,7 +70,7 @@ void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kin
             colour[1] = 255;
             colour[2] = 255;
         }
-        decal_add(position, 6, normal, colour, colour2, 0.10000000149011612f);
+        decal_add(position, 6, normal, colour, 0.10000000149011612f, colour2);
     }
     if ((int)d->mode_flags >= 0 || !(sound = d->alt_hit_sound))
         sound = d->hit_sound;

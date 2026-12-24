@@ -153,7 +153,7 @@ void prop_beam_update(Actor *actor)
                     p->handle_a = actor_play_sound(p->beam_end_sound, 0, (int)&point, 0.0f, 0.0f, 0);
                 else
                     actor_sound_move(p->handle_a, &point.v);
-                decal_add(&point.v, 6, &normal.v, (unsigned char *)&colour_a, (unsigned char *)&colour_b, width * 0.25f);
+                decal_add(&point.v, 6, &normal.v, (unsigned char *)&colour_a, width * 0.25f, (unsigned char *)&colour_b);
                 copy_vec3(&prop_beam_last_decal, &point.v);
             }
         }

@@ -103,7 +103,7 @@ void ammo_move_straight(Actor *a)
                     colour_b.green = 255;
                     colour_b.blue = 255;
                 }
-                decal_add(&point.v, 6, &normal.v, (unsigned char *)&colour_a, (unsigned char *)&colour_b, 0.1f);
+                decal_add(&point.v, 6, &normal.v, (unsigned char *)&colour_a, 0.1f, (unsigned char *)&colour_b);
             }
             if (!(r->flags & 0x40)) {
                 PaddedVec back;

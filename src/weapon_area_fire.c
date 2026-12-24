@@ -306,7 +306,7 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
                             size += size;
                             colour.alpha = 64;
                         }
-                        decal_add(&point.v, data->mode_flags & 0x100 ? 6 : 10, &normal.v, (unsigned char *)&colour, 0, size);
+                        decal_add(&point.v, data->mode_flags & 0x100 ? 6 : 10, &normal.v, (unsigned char *)&colour, size, 0);
                     }
                 }
             }

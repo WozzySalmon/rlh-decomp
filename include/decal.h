@@ -29,7 +29,7 @@ extern Decal decal_slots[256] AT(0x50d740);
 extern DecalVertex decal_vertices[256][6] AT(0x4fff40);
 extern int decal_next AT(0x4107a0);   /* the slot the next decal takes (verified) */
 
-void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, unsigned char *colour_b, float size);   /* 0x1deb98 (args inferred) */
+void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a, float size, unsigned char *colour_b);   /* 0x1deb98 (args inferred) */
 void decal_draw(void);   /* 0x1de6d0: draws the decal pool's quads */
 void decal_update(void);   /* 0x1df058: fades each live decal's colour from colour_a to colour_b over the time second_scale counts down and writes it into the six vertices (verified) */
 void decal_blend_state_set(void);   /* 0x1df250: sets the render states, steps the pool, then draws each run of live decals sharing a texture as triangles (verified) */
