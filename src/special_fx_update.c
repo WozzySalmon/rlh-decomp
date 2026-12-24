@@ -40,13 +40,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void set_vec3(RwV3d *dst, float x, float y, float z)
-{
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
 {
     float x = -v->x;
