@@ -18,7 +18,8 @@
 typedef struct Player {
     Actor actor;
     char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
-    char unknown_168[0x14];
+    int template_model;          /* +0x168 the model group, given to actor_change_model by player_init (verified; the name is creature.h's) */
+    char unknown_16c[0x10];
     int saved_17c;               /* +0x17c saved by player_serialize (open) */
     unsigned int saved_180;      /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
     unsigned int saved_184;      /* +0x184 its low half goes to the stat block's second short (message 0x86; verified use) */
