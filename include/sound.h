@@ -140,6 +140,38 @@ typedef struct SoundVoice {
     float surround_angle;        /* +0xa4 the angle behind the listener last time, -1.0 none yet (verified) */
     char unknown_a8[0x08];
 } SoundVoice;
+/* The voice's words +0x80 to +0x8c as the original declares them: bit-fields of 64-bit words behind plain halfwords
+ * and bytes (verified: sound_descriptor_volume writes them with ld, and, or, sd; the names are inferred from
+ * sound_update). VOICE_FLAG(v, word, bit) reads one bit the way every reader does. */
+typedef struct SoundVoiceFlags {
+    unsigned short word_08;                  /* +0x80 the descriptor's (open) */
+    unsigned short word_0a;                  /* +0x82 likewise */
+    short sound;                             /* +0x84 the sound's id */
+    unsigned char group;                     /* +0x86 the sound group */
+    unsigned long starts_out_of_range : 1;   /* bit 56: not dropped when it is out of range at the start */
+    unsigned long positional : 1;            /* bit 57: it has a place in the world */
+    unsigned long bit_58 : 1;                /* bit 58: (open) sound_voice_start's mode is its opposite */
+    unsigned long streamed : 1;              /* bit 59: the sample is played off the disc */
+    unsigned long falloff : 2;               /* bits 60 and 61: 1 a straight line, 0 by powers of two, else turned round */
+    unsigned long own_range : 1;             /* bit 62: the range at +0x8b counts */
+    unsigned long waits_out_of_range : 1;    /* bit 63: goes back to waiting while nobody can hear it */
+    unsigned long panned : 1;                /* +0x88 bit 0: pan and pan_spread count */
+    unsigned long stereo : 1;                /* bit 1: voice2 is used too */
+    unsigned long reused : 1;                /* bit 2: a playing voice was taken over, so it keeps its serial */
+    unsigned long spread : 1;                /* bit 3: a second pair of pans */
+    unsigned long doppler : 1;               /* bit 4 */
+    unsigned long effects : 1;               /* bit 5: the effects send is on */
+    unsigned long waits_for_voice : 1;       /* bit 6: waits when no stream or SPU voice is free, instead of ending */
+    unsigned long occludes : 1;              /* bit 7: walls dampen it */
+    unsigned long directional : 1;           /* bit 8: panned by the way it lies */
+    unsigned long occluded : 1;              /* bit 9 */
+    unsigned long unknown_10 : 6;
+    unsigned char delay;                     /* +0x8a updates left before it starts */
+    unsigned char range;                     /* +0x8b */
+    float pan;                               /* +0x8c */
+} SoundVoiceFlags;
+#define VOICE_FLAGS(v) ((SoundVoiceFlags *)&(v)->bits_80)
+#define VOICE_FLAG(v, word, bit) ((unsigned int)(*(unsigned long *)&(v)->word >> (bit)) & 1)
 
 /* The sound system's state: bit 0 of flags is set once it is initialised. */
 typedef struct SoundSystem {
@@ -287,12 +319,33 @@ typedef struct SoundDescriptor {
     signed char group;           /* +0x18 the sound group (verified) */
     unsigned char delay_random;  /* +0x19 the voice waits a random 0..this-1 updates before starting (verified) */
     unsigned char range;         /* +0x1a the voice's audible range, when its flag says so (verified) */
-    unsigned char pan;           /* +0x1b the pan, -64..64 in 128ths of the way (verified) */
+    signed char pan;             /* +0x1b the pan, -64..64 in 128ths of the way (verified) */
     signed char pan_spread;      /* +0x1c subtracted from the random pan to give the second pan (verified) */
     signed char pan_random;      /* +0x1d the pan varies by up to this much each way (verified) */
     unsigned char footstep_code; /* +0x1e footstep code: the frame's codes are ORed and sent to the owner as message 0x33 (verified: sound_track_frame) */
     char unknown_1f;
 } SoundDescriptor;
+/* SoundDescriptor.flags bit by bit (verified: what sound_descriptor_volume copies where; names as in SoundVoiceFlags) */
+typedef struct SoundDescriptorFlags {
+    unsigned int starts_out_of_range : 1;
+    unsigned int positional : 1;
+    unsigned int bit_2 : 1;                  /* to bit_58 */
+    unsigned int reuse : 1;                  /* a playing voice of the same key and sound is taken over */
+    unsigned int bit_4 : 1;
+    unsigned int own_range : 1;
+    unsigned int waits_out_of_range : 1;
+    unsigned int panned : 1;
+    unsigned int bit_8 : 1;
+    unsigned int doppler : 1;
+    unsigned int bit_10 : 1;
+    unsigned int falloff : 2;
+    unsigned int effects : 1;
+    unsigned int waits_for_voice : 1;
+    unsigned int occludes : 1;
+    int volume_random : 8;                   /* the volume varies by up to this many tenths of a step */
+    unsigned int unknown_24 : 8;
+} SoundDescriptorFlags;
+#define DESCRIPTOR_FLAGS(d) ((SoundDescriptorFlags *)&(d)->flags)
 int sound_play_descriptor(SoundDescriptor *descriptor, int a1, RwV3d *position, int owner);   /* 0x155858: the handle, 0 if refused; a1 goes to sound_play (open) */
 void sound_slot_link(ActiveSound *s, int group);     /* 0x1557a8 */
 int sound_play(void *descriptor, int a1);   /* 0x15fc50: returns the sound's handle, negative on failure (inferred) */
