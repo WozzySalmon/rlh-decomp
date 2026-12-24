@@ -1,11 +1,14 @@
-/* egg_sack_burst 0x12e840: a landed egg sack bursts. It starts its effect (or an explosion of its radius), stops
- * its sound and plays the burst sound, sets flag 0x80, and sends hit message 10 (burst_damage, type 4) to every
- * actor of filter 0xa7 within its radius that has a clear line (the height clamped into the actor's). The camera
- * shakes by how close it is. If it has a hatchling declaration and fewer than hatch_limit hatchlings exist, it
- * makes up to hatch_count of them in a ring 1.5 round the sack, each only where the player can see it (clear
- * lines), facing the player, told message 0x6d with its spot, destroyed through egg_hatchling_delete. Last it puts
- * the sack back at its start, marks it moved, clears its table slot's dropped word and sets state 1. (verified
- * from the disassembly) */
+/* egg_sack_burst 0x12e840: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
+ * scoped 16-byte vectors with inline helpers, its colours and vectors go to explosion_spawn as copies made at the
+ * call, and it is built as C++).
+ * A landed egg sack bursts. It starts its effect (or an explosion of its radius), stops its sound and plays the
+ * burst sound, sets flag 0x80, and sends hit message 10 (burst_damage, type 4) to every actor of filter 0xa7 within
+ * its radius that has a clear line (the height clamped into the actor's). The camera shakes by how close it is. If
+ * it has a hatchling declaration and fewer than hatch_limit hatchlings exist, it makes up to hatch_count of them in
+ * a ring 1.5 round the sack, each only where the player can see it (clear lines), facing the player, told message
+ * 0x6d with its spot, destroyed through egg_hatchling_delete. Last it puts the sack back at its start, marks it
+ * moved, clears its table slot's dropped word and sets state 1. (verified from the disassembly) */
+#define BUILT_AS_CXX
 #include "egg.h"
 #include "creature.h"
 #include "camera.h"
@@ -16,146 +19,257 @@
 #include "sound.h"
 #include "system.h"
 
-/* a vector in a 16-byte slot, as the original's frame has them (the pad word is read by the callees, zero) */
-typedef struct Slot { RwV3d v; float pad; } Slot;
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* The sack's data block at actor +0x168, only the words this function reads. */
+typedef struct SackData {
+    char unknown_00[0x14];
+    int burst_effect;            /* +0x14 */
+    float burst_radius;          /* +0x18 */
+    int burst_damage;            /* +0x1c */
+    char unknown_20[0x30 - 0x20];
+    int hatch_count;             /* +0x30 */
+    int hatch_decl;              /* +0x34 */
+    int hatch_limit;             /* +0x38 */
+    char unknown_3c[0x44 - 0x3c];
+    int sound;                   /* +0x44 */
+    char unknown_48[0x50 - 0x48];
+    RwV3d start;                 /* +0x50 */
+} SackData;
+
+/* A hatchling's data block, only the word this function sets. */
+typedef struct HatchData {
+    char unknown_00[0x08];
+    unsigned int life_flags;     /* +0x08 */
+} HatchData;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = v->x * k;
+    dst->y = v->y * k;
+    dst->z = v->z * k;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+/* Sets bits in the hatchling's flags. Stored as a pointer: the original keeps this store apart from the word stores
+ * round it (verified order; a plain word store or a bit field gives another order). */
+static __inline__ void hatch_set_flag(Actor *h, unsigned int bits)
+{
+    HatchData *d = (HatchData *)ACTOR_DATA(h);
+
+    *(void **)&d->life_flags = (void *)(d->life_flags | bits);
+}
 
 void egg_sack_burst(Actor *actor)
 {
-    EggSack *sack = (EggSack *)actor;
-    Slot pos, dir, ang, c, centre, player, floor_pt, a, b, cl;
-    RwV3d *p;
-    CreatureHit hit;
-    ActorQuery query;
-    Actor *other;
-    float radius = sack->burst_radius;
-    int hatch;
+    SackData *data = (SackData *)ACTOR_DATA(actor);
+    PaddedVec pos;
+    float radius;
+    int damage;
+    int slot;
 
-    p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-    pos.pad = 0.0f; centre.pad = 0.0f; floor_pt.pad = 0.0f;
-    pos.v.x = p->x; pos.v.y = p->y; pos.v.z = p->z;
-    pos.v.y = pos.v.y + 0.1f;
-    hit.damage = sack->burst_damage;
-    if (sack->burst_effect != 0) {
-        effect_start(actor, sack->burst_effect, &pos.v, 0, 0.0f, 0);
+    copy_vec3(&pos.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+    radius = data->burst_radius;
+    damage = data->burst_damage;
+    pos.v.y += 0.1f;
+    if (data->burst_effect) {
+        effect_start(actor, data->burst_effect, &pos.v, 0, 0.0f, 0);
     } else {
-        Slot v1, v2, v3, p2;
+        PaddedVec v3, v1, v2;
+        RwRGBA colour_a, colour_b;
 
-        v1.v.x = 0.0f; v1.v.y = 0.1f; v1.v.z = 0.0f; v1.pad = 0.0f;
-        v2.v.x = 0.0f; v2.v.y = 0.5f; v2.v.z = 0.0f; v2.pad = 0.0f;
-        v3.v.x = 0.0f; v3.v.y = 0.0f; v3.v.z = 0.0f; v3.pad = 0.0f;
-        p2 = pos;
-        explosion_spawn(&p2.v, 0, radius, 0.333f, 1.0f, &v1.v, &v2.v, egg_burst_colour_a, egg_burst_colour_b, &v3.v, 0, 0);
-    }
-    actor_sound_stop(sack->sound, 0.0f);
-    actor_play_sound(0x120, actor, 0, 0.0f, 0.0f, 0);
-    actor->flags |= 0x80;
-    hit.type = 4;
-    hit.joint = 0;
-    actor_query_set_options(actor_query_init_ret(&query, 0, &pos.v, radius, 360.0f), 1);
-    actor_query_set_filter(&query, 0xa7);
-    while ((other = actor_query_iterate(&query)) != 0) {
-        if (other == actor)
-            continue;
-        p = other->attach ? actor_target_position(other->attach) : &other->pos;
-        c.v.x = p->x; c.v.y = p->y; c.v.z = p->z;
-        if (c.v.y < pos.v.y) {
-            float top = c.v.y + other->height;
+        set_vec3(&v3.v, 0.0f, 0.0f, 0.0f);
+        set_vec3(&v1.v, 0.0f, 0.1f, 0.0f);
+        set_vec3(&v2.v, 0.0f, 0.5f, 0.0f);
+        colour_a = egg_burst_colour_a;
+        colour_b = egg_burst_colour_b;
+        {
+            PaddedVec a0, a1, a2, a3;
 
-            if (top < pos.v.y)
-                c.v.y = top;
-            else
-                c.v.y = pos.v.y;
+            copy_vec3(&a0.v, &pos.v);
+            copy_vec3(&a1.v, &v1.v);
+            copy_vec3(&a2.v, &v2.v);
+            copy_vec3(&a3.v, &v3.v);
+            explosion_spawn(&a0.v, 0, radius, 0.333f, 1.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
         }
-        if (collision_line_clear(&c.v, &pos.v)) {
-            a = pos;
-            b = c;
-            if (vu0_distance(&a.v, &b.v) <= radius)
+    }
+    actor_sound_stop(data->sound, 0.0f);
+    actor_play_sound(288, actor, 0, 0.0f, 0.0f, 0);
+    {
+        CreatureHit hit;
+        ActorQuery query;
+        Actor *other;
+
+        hit.type = 4;
+        hit.damage = damage;
+        hit.joint = 0;
+        actor->flags |= 0x80;
+        actor_query_init_ret(&query, 0, &pos.v, radius, 360.0f);
+        actor_query_set_filter(&query, 167);
+        actor_query_set_options(&query, 1);
+        while ((other = actor_query_iterate(&query)) != 0) {
+            PaddedVec at;
+
+            if (other == actor)
+                continue;
+            copy_vec3(&at.v, other->attach ? actor_target_position(other->attach) : &other->pos);
+            {
+                float h = other->height;
+
+                if (at.v.y < pos.v.y) {
+                    if (at.v.y + h < pos.v.y)
+                        at.v.y += h;
+                    else
+                        at.v.y = pos.v.y;
+                }
+            }
+            if (collision_line_clear(&at.v, &pos.v) && point_distance(&pos.v, &at.v) <= radius)
                 actor_send_message(other, actor, MSG_HIT, (int)&hit, 0);
         }
-    }
+        {
+            PaddedVec d;
+            PaddedVec centre;
+            RwV3d *place = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+            float amp;
+            float far;
 
-    p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-    camera_eye_position(&centre.v, &game_camera);
-    {
-        float dx = p->x - centre.v.x;
-        float dz = p->z - centre.v.z;
-        float d2 = dx * dx + dz * dz;
-        float amp;
+            camera_eye_position(&centre.v, &game_camera);
+            sub_vec3(&d.v, place, &centre.v);
+            far = d.v.x * d.v.x + d.v.z * d.v.z;
+            if (far < 1.0f)
+                far = 1.0f;
+            amp = (1.0f - far / 100.0f) * 0.05f;
+            if (amp > 0.0f)
+                camera_shake(&game_camera, amp, 0.1f, 0.5f, 1.0f);
+            if (data->hatch_decl >= 0 && data->hatch_count > 0 && data->hatch_limit > egg_hatchling_count) {
+                int n = data->hatch_limit - egg_hatchling_count;
+                int angle = 0;
+                int step;
+                int i;
+                Actor *decl;
+                PaddedVec player;
+                PaddedVec ahead;
+                PaddedVec side;
 
-        if (d2 < 1.0f)
-            d2 = 1.0f;
-        amp = (1.0f - d2 / 100.0f) * 0.05f;
-        if (0.0f < amp)
-            camera_shake(&game_camera, amp, 0.1f, 0.5f, 1.0f);   /* the 4th float is a literal 1.0 (verified: lui at,0x3f80; mtc1 at,$f15 at 0x12ec44) */
-    }
+                if (data->hatch_count < n)
+                    n = data->hatch_count;
+                step = 0x7ff / n;
+                decl = actor_by_decl_index(data->hatch_decl);
+                copy_vec3(&centre.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+                copy_vec3(&player.v, controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos);
+                ahead.v.x = player.v.x - centre.v.x;
+                ahead.v.y = 0.0f;
+                ahead.v.z = player.v.z - centre.v.z;
+                vec3_normalize_inline(&ahead.v);
+                scale_vec3(&ahead.v, &ahead.v, 1.5f);
+                side.v.x = -ahead.v.z;
+                side.v.y = 0.0f;
+                side.v.z = ahead.v.x;
+                for (i = 0; i < n; i++) {
+                    float s = sin_table[angle & 0x7ff];
+                    float c = cos_table[angle & 0x7ff];
+                    PaddedVec off;
+                    PaddedVec spot;
+                    PaddedVec a;
+                    PaddedVec b;
+                    PaddedVec e;
 
-    hatch = sack->hatch_decl;
-    if (hatch >= 0 && sack->hatch_count > 0 && egg_hatchling_count < sack->hatch_limit) {
-        int n = sack->hatch_limit - egg_hatchling_count;
-        int step, angle = 0, i;
-        Actor *decl;
-        RwV3d *pp;
-        Slot fwd, right;
+                    {
+                        float sx = s * side.v.x;
+                        float sy = s * side.v.y;
+                        float sz = s * side.v.z;
+                        float ax = c * ahead.v.x;
+                        float ay = c * ahead.v.y;
+                        float az = c * ahead.v.z;
 
-        if (sack->hatch_count < n)
-            n = sack->hatch_count;
-        step = 0x7ff / n;
-        decl = actor_by_decl_index(hatch);
-        p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        centre.v.x = p->x; centre.v.y = p->y; centre.v.z = p->z;
-        pp = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-        player.v.x = pp->x; player.v.y = pp->y; player.v.z = pp->z;
-        dir.v.x = player.v.x - centre.v.x;
-        dir.v.y = 0.0f;
-        dir.v.z = player.v.z - centre.v.z;
-        camera_vu0_normalize(&dir.v);
-        fwd.v.x = dir.v.x * 1.5f; fwd.v.y = dir.v.y * 1.5f; fwd.v.z = dir.v.z * 1.5f;
-        right.v.x = -fwd.v.z; right.v.y = 0.0f; right.v.z = fwd.v.x;
-        for (i = 0; i < n; i++) {
-            float s = sin_table[angle & 0x7ff];
-            float co = cos_table[angle & 0x7ff];
-            RwV3d off;
-            RwMatrix m;
-            Actor *h;
+                        set_vec3(&off.v, sx + ax, sy + ay, sz + az);
+                    }
+                    add_vec3(&spot.v, &centre.v, &off.v);
+                    copy_vec3(&b.v, &player.v);
+                    b.v.y += 0.5f;
+                    copy_vec3(&a.v, &spot.v);
+                    a.v.y += 0.5f;
+                    copy_vec3(&e.v, &centre.v);
+                    e.v.y += 0.5f;
+                    if (collision_line_clear(&b.v, &a.v) && collision_line_clear(&b.v, &e.v)) {
+                        PaddedVec way;
+                        Actor *h;
 
-            off.x = s * right.v.x + co * fwd.v.x;
-            off.y = s * right.v.y + co * fwd.v.y;
-            off.z = s * right.v.z + co * fwd.v.z;
-            floor_pt.v.x = centre.v.x + off.x;
-            floor_pt.v.y = centre.v.y + off.y;
-            floor_pt.v.z = centre.v.z + off.z;
-            a.v.x = floor_pt.v.x; a.v.y = floor_pt.v.y + 0.5f; a.v.z = floor_pt.v.z;
-            b.v.x = player.v.x; b.v.y = player.v.y + 0.5f; b.v.z = player.v.z;
-            cl.v.x = centre.v.x; cl.v.y = centre.v.y + 0.5f; cl.v.z = centre.v.z;
-            if (collision_line_clear(&b.v, &a.v) && collision_line_clear(&b.v, &cl.v)) {
-                ang.v.x = player.v.x - floor_pt.v.x;
-                ang.v.y = player.v.y - floor_pt.v.y;
-                ang.v.z = player.v.z - floor_pt.v.z;
-                camera_vu0_normalize(&ang.v);
-                matrix_from_direction(&m, &ang.v);
-                h = actor_create(decl->kind, 0, &centre.v, &m, ACTOR_DATA(decl), 0, 0);
-                actor_send_message(h, 0, 0x6d, (int)&floor_pt.v, 0);
-                if (egg_hatchling_callback == 0)
-                    egg_hatchling_callback = h->destroy;
-                h->destroy = egg_hatchling_delete;
-                ((Creature *)h)->life_flags |= 0x10000000;
-                egg_last_hatchling = h;
-                egg_hatchling_count = egg_hatchling_count + 1;
-                angle += step;
-                egg_drop_timer = 60.0f;
+                        sub_vec3(&way.v, &player.v, &spot.v);
+                        vec3_normalize_inline(&way.v);
+                        {
+                            RwMatrix m;
+
+                            matrix_from_direction(&m, &way.v);
+                            h = actor_create(decl->kind, 0, &centre.v, &m, ACTOR_DATA(decl), 0, 0);
+                        }
+                        actor_send_message(h, 0, 0x6d, (int)&spot, 0);
+                        if (egg_hatchling_callback == 0)
+                            egg_hatchling_callback = h->destroy;
+                        hatch_set_flag(h, 0x10000000);
+                        h->destroy = egg_hatchling_delete;
+                        egg_last_hatchling = h;
+                        egg_hatchling_count++;
+                        egg_drop_timer = 60.0f;
+                        angle += step;
+                    }
+                }
             }
-        }
-    }
-
-    {
-        int slot = egg_sack_slot(actor);
-
-        if (slot < 0x20) {
-            centre.v = sack->start;
-            actor_set_body_position(actor, &centre.v);
-            actor->flags2 |= 0x40000;
-            egg_sack_table[slot].dropped = 0;
-            sack->state = 1;
+            slot = egg_sack_slot(actor);
+            if (slot < 32) {
+                set_vec3(&centre.v, data->start.x, data->start.y, data->start.z);
+                actor_set_body_position(actor, &centre.v);
+                actor->flags2 |= 0x40000;
+                egg_sack_table[slot].dropped = 0;
+                ((EggSack *)actor)->state = 1;
+            }
         }
     }
 }
