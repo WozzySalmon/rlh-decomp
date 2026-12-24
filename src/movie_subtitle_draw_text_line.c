@@ -1,8 +1,6 @@
-/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 406 words differ, ours 412 words,
- * original 428; the original's frame layout and register assignment: our four volatile locals take the frame's
- * first 16 bytes where the original spills box width, colour, alignment and font there, so every slot offset and
- * most registers differ, and the header block's store schedule follows from that; 2026-11-20: its four register
- * pins and five volatile locals dropped by the owner's rule of 2026-11-19 (301 words off with them)).
+/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 1 words differ, ours 428 words,
+ * original 428; the two operands of one `or` in the scissor word are the other way round; written `x0 | (y1 << 48)`
+ * the operands are right but the result moves to x0's register, 16 words).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),
@@ -13,150 +11,168 @@
  * any other draws a glyph (when `flag` is set: two vertices, UV and XYZ2, at the pen plus the glyph's scaled offsets,
  * y shifted down by the vshift) and advances by the glyph's scaled advance. Then (flag set) aligns the glyphs:
  * 'C' and 'R' shift them by half or all of the box's remaining width, 'J' spreads the remaining width over the gaps
- * between the characters (a gap is also added for each space, which has no vertices), 'L' or anything else leaves
- * them. Finally fills in the giftag (NLOOP = glyph count, REGLIST UV, XYZ2, UV, XYZ2), appends a trailer
+ * between the characters (character i moves by i gaps; a space counts but has no vertices), 'L' or anything else
+ * leaves them. Finally fills in the giftag (NLOOP = glyph count, REGLIST UV, XYZ2, UV, XYZ2), appends a trailer
  * that restores the full scissor and returns the packet's end address. Returns 0 when `flag` is 0. */
 #include "movie_subtitle.h"
 #include "system.h"
 
 OWN(0x40fb5c, int movie_subtitle_vshift);
 
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+/* The font's glyph block seen as half glyphs of 16 bytes: glyph c is halves c * 2 (corners) and c * 2 + 1 (whose x0 is
+ * the advance), as the original indexes it (verified). */
+typedef struct GlyphHalf {
+    unsigned short u0, v0, u1, v1;
+    short x0, y0, x1, y1;
+} GlyphHalf;
+typedef struct GlyphTable {
+    GlyphHalf half[512];
+    signed char *kerning;
+} GlyphTable;
+#define GLYPHS ((GlyphTable *)movie_subtitle_fonts[font].glyphs)->half
+/* A quadword of the packet, written as the two registers, or in parts for a vertex (inferred: the original's reloads
+ * after each store fit a union). */
+typedef union Quad {
+    unsigned long d[2];
+    int w[4];
+    unsigned short u[8];
+    short h[8];
+} Quad;
+#define QUADS ((Quad *)packet)
+#define QUAD_AT(k) ((Quad *)((k) * 16 + packet))
+
+/* the GS registers SCISSOR_1 and TEX0_1 */
+static __inline__ unsigned long scissor(long y1, long x1, long y0, long x0)
+{
+    long a = (y1 << 48) | x0;
+    long b = (y0 << 32) | (x1 << 16);
+
+    return a | b;
+}
+
+static __inline__ unsigned long tex0(long tbp, long tbw, long psm, long tw, long th, long tcc, long cbp, long cld)
+{
+    return tbp | (psm << 20) | (tw << 26) | (tbw << 14) | (th << 30) | (tcc << 34) | (cbp << 37) | (cld << 61);
+}
+
 unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, int box_width, int box_height,
                                            int colour, signed char align, int font, float scale_x, float scale_y,
                                            const char *text, int *out_a, int *out_b, int flag)
 {
-    unsigned long *pk = (unsigned long *)packet;
-    /* nudge (batch r1679): the original keeps the line height, the previous and the current character and the
-     * alignment shift in its frame and re-reads them, where a plain local of ours sits in a register; these four
-     * `volatile`s give that frame traffic (they change no result). The original's slots sit lower in its frame
-     * (its glyph, vertex and cursor values hold every saved register). These `volatile`s and the four register
-     * pins are the closest shape found (392 words differing -> 301; cmp.py). Deleting any one of the `volatile`s
-     * puts a reload spill slot one step lower and loses 12 to 80 words (batch r1867 swept all 32 combinations). */
-    int line_height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
-    int first = 0;
-    int quad;
-    int pen = 0;
-    int prev = 0;
-    int count = 0;
-    int i;
+    Quad *vertex;
     const char *c;
-    SubtitleVertex *vtx;
-    int y_base;
-    int shift;
+    int baseline;
+    int spare;
+    unsigned int i;
+    int first;
+    unsigned int count = 0;
+    unsigned int previous;
+    unsigned int current = 0;
+    int quad = 0;
+    int pen = 0;
+    int height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
 
     if (flag) {
-        int x1 = x + box_width;
-        int y1 = y + box_height;
-        int sw = movie_subtitle_screen_width - 1;
-        int sh = movie_subtitle_screen_height - 1;
+        int left = x >= 0 ? x : 0;
+        int right = MIN(movie_subtitle_screen_width - 1, x + box_width);
+        int top = y >= 0 ? y : 0;
+        int bottom = MIN(movie_subtitle_screen_height - 1, y + box_height);
 
-        if (y1 > sh)
-            y1 = sh;
-        if (x1 > sw)
-            x1 = sw;
-        pk[0] = 0x1000000000000005UL;
-        pk[1] = 14;
-        pk[2] = (x > -1 ? x : 0) | ((long)x1 << 16) | ((long)(y > -1 ? y : 0) << 32) | ((long)y1 << 48);
-        pk[3] = 64;
-        pk[4] = 0x20000;
-        pk[5] = 71;
-        pk[6] = 68;
-        pk[7] = 66;
-        pk[8] = 352;
-        pk[9] = 20;
-        pk[10] = 342;
-        pk[11] = 0;
-        pk[12] = 0x1000000000000001UL;
-        pk[13] = 14;
-        pk[14] = ((long)movie_subtitle_fonts[font].tbp | (1UL << 61) | ((long)movie_subtitle_fonts[font].width_blocks << 14) | (1UL << 34) | ((long)movie_subtitle_fonts[font].log2_width << 26)
-                  | 0x1400000 | ((long)movie_subtitle_fonts[font].log2_height << 30) | ((long)movie_subtitle_display_base << 37));
-        pk[15] = 6;
-        pk[16] = 0x1000000000000001UL;
-        pk[17] = 14;
-        pk[18] = colour;
-        pk[19] = 1;
-        y += 1936;
-        x += 1728;
-        y <<= 4;
-        x <<= 4;
-        first = 10;
+        QUADS[0].d[0] = 0x1000000000000005UL;
+        QUADS[0].d[1] = 14;
+        QUADS[1].d[0] = scissor(bottom, right, top, left);
+        QUADS[1].d[1] = 64;
+        QUADS[2].d[0] = 0x20000;
+        QUADS[2].d[1] = 71;
+        QUADS[3].d[0] = 68;
+        QUADS[3].d[1] = 66;
+        QUADS[4].d[0] = 352;
+        QUADS[4].d[1] = 20;
+        QUADS[5].d[0] = 342;
+        QUADS[5].d[1] = 0;
+        QUADS[6].d[0] = 0x1000000000000001UL;
+        QUADS[6].d[1] = 14;
+        QUADS[7].d[0] = tex0(movie_subtitle_fonts[font].tbp, movie_subtitle_fonts[font].width_blocks, 20, movie_subtitle_fonts[font].log2_width, movie_subtitle_fonts[font].log2_height, 1, movie_subtitle_display_base, 1);
+        QUADS[7].d[1] = 6;
+        QUADS[8].d[0] = 0x1000000000000001UL;
+        QUADS[8].d[1] = 14;
+        QUADS[9].d[0] = colour;
+        QUADS[9].d[1] = 1;
+        x = (x + 1728) << 4;
+        y = (y + 1936) << 4;
+        quad = 10;
     }
-    quad = first + 1;
-    vtx = (SubtitleVertex *)(quad * 16 + packet);
-    y_base = y + line_height;
+    first = quad;
+    quad++;
+    vertex = QUAD_AT(quad);
+    baseline = y + height;
     c = text;
     for (i = 0; i < strlen(text); i++) {
-        int cur = (unsigned char)*c;
-        int prevc = prev;
-        signed char ch = *c;
+        int glyph = *c * 2;
 
-        prev = cur;
-        if (prevc >= 33 && cur >= 33 && movie_subtitle_fonts[font].flat == 0)
-            pen += (int)((float)movie_subtitle_fonts[font].glyphs->kerning[(prevc - 32) * 224 + (cur - 32)] * scale_x);
-        if (cur >= 33) {
+        previous = current;
+        current = *(unsigned char *)c;
+        if (previous > 32 && current > 32 && !movie_subtitle_fonts[font].flat)
+            pen += (int)((float)movie_subtitle_fonts[font].glyphs->kerning[(previous - 32) * 224 + (current - 32)] * scale_x);
+        if (current > 32) {
             if (flag) {
                 quad += 2;
                 count++;
-                /* nudge: the original reloads the glyph block pointer before every glyph field, so these reads
-                 * are volatile (they read the same value) */
-                vtx->u = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].u0;
-                vtx->v = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].v0;
-                vtx->x = x + pen + (int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].x0 * scale_x);
-                vtx->z = 1;
-                vtx->y = y_base + ((int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].y0 * scale_y) >> movie_subtitle_vshift);
-                vtx++;
-                vtx->u = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].u1;
-                vtx->v = (*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].v1;
-                vtx->x = x + pen + (int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].x1 * scale_x);
-                vtx->z = 1;
-                vtx->y = y_base + ((int)((float)(*(SubtitleGlyphTable * volatile *)&movie_subtitle_fonts[font].glyphs)->glyph[ch].y1 * scale_y) >> movie_subtitle_vshift);
-                vtx++;
+                vertex->u[0] = GLYPHS[glyph].u0;
+                vertex->u[1] = GLYPHS[glyph].v0;
+                vertex->h[4] = x + pen + (int)((float)GLYPHS[glyph].x0 * scale_x);
+                vertex->h[5] = baseline + ((int)((float)GLYPHS[glyph].y0 * scale_y) >> movie_subtitle_vshift);
+                vertex->w[3] = 1;
+                vertex++;
+                vertex->u[0] = GLYPHS[glyph].u1;
+                vertex->u[1] = GLYPHS[glyph].v1;
+                vertex->h[4] = x + pen + (int)((float)GLYPHS[glyph].x1 * scale_x);
+                vertex->h[5] = baseline + ((int)((float)GLYPHS[glyph].y1 * scale_y) >> movie_subtitle_vshift);
+                vertex->w[3] = 1;
+                vertex++;
             }
-            pen += (int)((float)movie_subtitle_fonts[font].glyphs->glyph[ch].advance * scale_x);
+            pen += (int)((float)GLYPHS[glyph + 1].x0 * scale_x);
         } else {
             pen += (int)((float)movie_subtitle_fonts[font].space_width * scale_x);
         }
         c++;
     }
     if (flag) {
-        vtx = (SubtitleVertex *)((first + 1) * 16 + packet);
         if (align == 'L') {
         } else if (align == 'C' || align == 'R') {
-            shift = box_width * 16 - pen;
+            spare = box_width * 16 - pen;
             if (align == 'C')
-                shift >>= 1;
+                spare >>= 1;
             for (i = 0; i < count; i++) {
-                vtx[0].x += shift;
-                vtx[1].x += shift;
-                vtx += 2;
+                QUAD_AT(first + 1 + i * 2)->h[4] += spare;
+                QUAD_AT(first + 2 + i * 2)->h[4] += spare;
             }
         } else if (align == 'J') {
             if (strlen(text) >= 2) {
-                unsigned int gap = (unsigned int)(box_width * 16 - pen) / (strlen(text) - 1);
-                int acc = 0;
+                int shift;
+                int k = 0;
 
+                spare = (unsigned int)(box_width * 16 - pen) / (strlen(text) - 1);
                 for (i = 0; i < strlen(text); i++) {
-                    if (text[i] >= 33) {
-                        vtx[0].x += acc;
-                        vtx[1].x += acc;
-                        vtx += 2;
+                    if (text[i] > 32) {
+                        QUAD_AT(first + 1 + k * 2)->h[4] += spare * i;
+                        QUAD_AT(first + 2 + k * 2)->h[4] += spare * i;
+                        k++;
                     }
-                    acc += gap;
                 }
             }
         }
     }
     if (flag) {
-        pk = (unsigned long *)(first * 16 + packet);
-        pk[0] = (unsigned long)(unsigned int)count | 0x8800UL << 47;
-        pk[1] = 21331;
-        pk = (unsigned long *)(quad * 16 + packet);
-        pk[0] = 0x1000000000008001UL;
-        pk[1] = 14;
+        QUAD_AT(first)->d[0] = (unsigned long)count | (0x8800UL << 47);
+        QUAD_AT(first)->d[1] = 21331;
+        QUAD_AT(quad)->d[0] = 0x1000000000008001UL;
+        QUAD_AT(quad)->d[1] = 14;
         quad++;
-        pk = (unsigned long *)(quad * 16 + packet);
-        pk[0] = (((0xdf80UL << 32) | 0xff80) << 9);
-        pk[1] = 64;
+        QUAD_AT(quad)->d[0] = ((0xdf80UL << 32) | 0xff80) << 9;
+        QUAD_AT(quad)->d[1] = 64;
         quad++;
         return packet + quad * 16;
     }
