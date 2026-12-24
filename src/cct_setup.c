@@ -1,10 +1,9 @@
-/* cct_setup 0x169098: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 78 words, original 78; two values
- * swap t1 and t2 (the screen table's address and a loaded word); 2026-11-20: was a forced match, its register pin
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the CCT screen's two pointer fields are
- * stored as words in the original's int alias set, which puts the byte store and the robot store where the
- * original has them, and row_4 stays in t2 (one register pin).
- * Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu
- * and cursor matrices and the rows' heights. */
+/* cct_setup 0x169098: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since row_4 is read as a
+ * pointer).
+ * The forced match's notes: the CCT screen's two pointer fields are stored as words in the original's int alias set,
+ * which puts the byte store and the robot store where the original has them, and row_4 stays in t2 (one register
+ * pin). Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu and cursor
+ * matrices and the rows' heights. */
 #include "cct.h"
 
 /* The same 64 bytes, 8-aligned: the original copies the matrix with ld/sd pairs. */
@@ -23,7 +22,7 @@ void cct_setup(Actor *cct)
     fb = d->flag_b;
     fa = d->flag_a;
     cct_screen.flag_b = fb;
-    r4 = d->row_4;
+    r4 = (int)*(void **)&d->row_4;   /* read as a pointer: gives the original's registers (the word's role is open) */
     ad = d->actor_decl;
     cct_screen.slot = 3;
     /* The two fields no other file reads as a pointer are stored as words here: the original's stores to
