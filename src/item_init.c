@@ -1,10 +1,7 @@
-/* item_init 0x127508: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 60 words, original 60; the box's
- * sup.y and sup.z are loaded in the other order, in the original's registers; 2026-11-20: closer from 15, as a void
- * function and the box locals declared in another order). It returns nothing: the 2 left in v0 is the register of
- * the state store (verified: as void the extra word goes; the callers don't read v0). Was a forced match (three
- * register pins), dropped by the owner's rule of 2026-11-19.
- * An item starts up: its model is put on, its pickup size is the largest of
- * the model group's three extents, and its state is 2. */
+/* item_init 0x127508: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the box's size is one
+ * whole-vector subtraction and the largest side two conditional expressions).
+ * It returns nothing: the 2 left in v0 is the register of the state store (verified: as void the extra word goes;
+ * the callers don't read v0). */
 #include "item.h"
 #include "model.h"
 
@@ -20,6 +17,17 @@ typedef struct ItemModelView {
     RwV3d size;
 } ItemModelView;
 
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
 void item_init(Actor *actor)
 {
     ItemBlock *item = (ItemBlock *)ACTOR_DATA(actor);
@@ -32,42 +40,10 @@ void item_init(Actor *actor)
         ItemModelView *view;
 
         model_helper_box_from_clump(((ModelRecord *)((char *)(actor->model * 192 + (int)model_records)))->clump, &box);
-        {
-            float ix = box.inf.x;
-            float iy = box.inf.y;
-            float iz = box.inf.z;
-            float sz = box.sup.z;
-            float sy = box.sup.y;
-            float sx = box.sup.x;
-
-            sx -= ix;
-            sy -= iy;
-            sz -= iz;
-            box.sup.x = sx;
-            box.sup.y = sy;
-            box.sup.z = sz;
-        }
+        sub_vec3(&box.sup, &box.sup, &box.inf);
         view = (ItemModelView *)&model_records[actor->model];
-        {
-            float x = view->size.x;
-            float y = view->size.y;
-
-            float size = y;
-            if (size < x)
-                size = x;
-            item->pickup_size = size;
-            {
-                float z = view->size.z;
-
-                if (z < size)
-                    goto keep_z;
-                goto store_z;
-              keep_z:
-                z = size;
-              store_z:
-                item->pickup_size = z;
-            }
-        }
+        item->pickup_size = view->size.y < view->size.x ? view->size.x : view->size.y;
+        item->pickup_size = view->size.z < item->pickup_size ? item->pickup_size : view->size.z;
     }
     ACTOR_STATE(actor) = 2;
 }
