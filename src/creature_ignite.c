@@ -14,7 +14,7 @@
 #include "creature.h"
 #include "effect.h"
 
-void creature_ignite(float scale, Creature *creature, int count, int effect)
+void creature_ignite(Creature *creature, int count, int effect, float scale)
 {
     BurnEntry *e;
     int *p;
