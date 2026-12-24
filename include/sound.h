@@ -187,8 +187,7 @@ typedef struct SoundSystem {
     char unknown_24[0x08];
     unsigned int stream_count;   /* +0x2c number of streams in sound_streams (verified: stream_channel_alloc) */
     unsigned int occlusion_interval;   /* +0x30 voice updates between occlusion tests (15; verified: sound_occlusion_update divides by it) */
-    unsigned short occlusion_fade;     /* +0x34 length of an occlusion fade, in ticks (verified) */
-    char unknown_36[0x02];
+    int occlusion_fade;          /* +0x34 length of an occlusion fade, in ticks (verified: sound_update passes it as an int) */
     unsigned int tick;           /* +0x38 ticks taken off every ramp each update (verified: the ramp steps) */
     int output_mode;             /* +0x3c 1 and 2 pan by the listener's direction (1 with the full surround table, 2 by a dot product); other values pan flat (verified: sound_positional_falloff) */
     char unknown_40[0x04];
@@ -427,7 +426,7 @@ int sound_check_iop_error_state(void);                     /* 0x15c038: -1 CD er
 void sndcmd_stream_set_volumes(int channel, int left, int right, int third);   /* 0x15c128: command 58 */
 void sndcmd_set_master(int a, int b);                      /* 0x15c1b0: command 61 */
 int stream_channel_alloc(int prefer_kind2);                /* 0x15c328: a stream index claimed, -1 none, -4 sound off */
-int spu_voice_alloc(void);                                 /* 0x15c418 */
+int spu_voice_alloc(int wanted);                           /* 0x15c418: sound_update passes -1, never read (verified) */
 
 /* The sound-effect sample table (0x20-byte records). */
 typedef struct SfxSample {
