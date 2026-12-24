@@ -1,8 +1,12 @@
-/* prop_beam_update 0x12c6a8: a prop's beam, each update while the prop has one: with the beam off it releases it;
- * otherwise it traces 500 units from the prop's joint 2 (or its position) along its heading (beam_trace_hit),
- * moves or creates the beam to the hit point, and at the end puts a decal and a sound (further than width^2/16
- * from the last decal) and sparks, and hurts and pushes aside a creature or character it hits (message 0xa with
- * beam_damage, sounds, an optional second hit). (verified from the disassembly) */
+/* prop_beam_update 0x12c6a8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
+ * scoped 16-byte vectors, each beam end goes to beam_create with its width, and it is built as C++; the answer to
+ * MSG_IS_DOWN is not cleared first, as the original leaves it).
+ * A prop's beam, each update while the prop has one: with the beam off it releases it; otherwise it traces 500 units
+ * from the prop's joint 2 (or its position) along its heading (beam_trace_hit), moves or creates the beam to the hit
+ * point, and at the end puts a decal and a sound (further than width^2/16 from the last decal) and sparks, and hurts
+ * and pushes aside a creature or character it hits (message 0xa with beam_damage, sounds, an optional second hit).
+ * (verified from the disassembly) */
+#define BUILT_AS_CXX
 #include "gameplay.h"
 #include "actor_kind.h"
 #include "creature.h"
@@ -14,25 +18,87 @@
 #include "body.h"
 #include "player.h"
 #include "system.h"
+#include "maths.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x40f6c0, int prop_beam_ready);
 
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = v->x * k;
+    dst->y = v->y * k;
+    dst->z = v->z * k;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+/* o = v x k + w, worked out in a vector of its own. */
+static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
+{
+    RwV3d r;
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(&r, &p, w);
+    copy_vec3(o, &r);
+}
+
+/* o = a + b, worked out in a vector of its own. */
+static __inline__ void set_add(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    RwV3d r;
+
+    add_vec3(&r, a, b);
+    copy_vec3(o, &r);
+}
+
 void prop_beam_update(Actor *actor)
 {
-    PropData *p = (PropData *)(ACTOR_DATA(actor));
-    RwV3d start, end, dir, point, normal;
+    PropData *p = (PropData *)ACTOR_DATA(actor);
+    PaddedVec start;
+    PaddedVec dir;
+    PaddedVec point;
+    PaddedVec end;
+    PaddedVec normal;
     Actor *hit;
-    int kind, reply;
+    int kind;
+    int reply;
     float width;
     void *frame;
-    RwV3d *q;
 
     if (!prop_beam_ready) {
-        prop_beam_last_decal.x = 0.0f;
-        prop_beam_last_decal.y = 0.0f;
-        prop_beam_last_decal.z = 0.0f;
+        prop_beam_last_decal.y = prop_beam_last_decal.x = 0.0f;
         prop_beam_ready = 1;
+        prop_beam_last_decal.z = 0.0f;
     }
     if (actor == 0)
         return;
@@ -41,68 +107,75 @@ void prop_beam_update(Actor *actor)
         return;
     }
     frame = anim_find_frame_by_id(actor->anim, 2);
-    if (frame) {
-        frame_world_position(frame, &start);
-    } else {
-        q = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        start.x = q->x; start.y = q->y; start.z = q->z;
-    }
-    if (actor->attach) {
-        RwMatrix *m = path_point_position(actor->attach);
+    if (frame)
+        frame_world_position(frame, &start.v);
+    else
+        copy_vec3(&start.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+    {
+        PaddedVec f;
 
-        dir.x = m->at.x; dir.y = m->at.y; dir.z = m->at.z;
-    } else {
-        dir.x = actor->forward.x; dir.y = actor->forward.y; dir.z = actor->forward.z;
+        if (actor->attach)
+            copy_vec3(&f.v, &((RwMatrix *)path_point_position(actor->attach))->at);
+        else
+            copy_vec3(&f.v, &actor->forward);
+        copy_vec3(&dir.v, &f.v);
     }
-    end.x = start.x + dir.x * 500.0f;
-    end.y = start.y + dir.y * 500.0f;
-    end.z = start.z + dir.z * 500.0f;
+    {
+        PaddedVec r;
+        PaddedVec d;
+
+        scale_vec3(&d.v, &dir.v, 500.0f);
+        add_vec3(&r.v, &start.v, &d.v);
+        copy_vec3(&end.v, &r.v);
+    }
     hit = 0;
-    kind = beam_trace_hit(actor, &start, &end, &hit, &point, &normal);
+    kind = beam_trace_hit(actor, &start.v, &end.v, &hit, &point.v, &normal.v);
     if (kind == 0) {
         beam_release(p->beam_handle);
-        beam_trace_hit(actor, &start, &end, &hit, &point, &normal);
+        beam_trace_hit(actor, &start.v, &end.v, &hit, &point.v, &normal.v);
         return;
     }
     width = p->beam_width * 0.5f;
-    if (beam_set_endpoints(p->beam_handle, &start, &point, 1) == 0) {
-        RwV3d s2, e2;
-        unsigned int colour;
+    if (beam_set_endpoints(p->beam_handle, &start.v, &point.v, 1) == 0) {
+        RwRGBA colour;
+        PaddedVec a;
+        PaddedVec b;
 
-        colour = (unsigned int)p->beam_colour[2] | ((unsigned int)p->beam_colour[1] << 8)
-               | ((unsigned int)p->beam_colour[0] << 16) | 0x80000000u;
-        s2 = start;
-        e2 = point;
-        p->beam_handle = beam_create(&s2, width, &e2, width, *(RwRGBA *)&colour, width, 1, 1.0f, 0.0f);
+        colour.blue = *(unsigned int *)p->beam_colour;
+        colour.green = (*(unsigned int *)p->beam_colour & 0xff00) >> 8;
+        colour.red = *(unsigned int *)p->beam_colour >> 16;
+        colour.alpha = 128;
+        copy_vec3(&a.v, &start.v);
+        copy_vec3(&b.v, &point.v);
+        p->beam_handle = beam_create(&a.v, width, &b.v, width, colour, width, 1, 1.0f, 0.0f);
     }
     if (p->beam_sparks != 0) {
         if (hit == 0) {
-            RwV3d d;
+            PaddedVec d;
 
-            d.x = point.x - prop_beam_last_decal.x;
-            d.y = point.y - prop_beam_last_decal.y;
-            d.z = point.z - prop_beam_last_decal.z;
-            if (width * width * 0.0625f < d.x * d.x + d.y * d.y + d.z * d.z) {
-                unsigned char colour_a[4], colour_b[4];
+            sub_vec3(&d.v, &point.v, &prop_beam_last_decal);
+            if (width * width * 0.0625f < d.v.x * d.v.x + d.v.y * d.v.y + d.v.z * d.v.z) {
+                RwRGBA colour_a;
+                RwRGBA colour_b;
 
-                *(int *)colour_a = *(int *)&prop_beam_decal_colour;
-                memset(colour_b, 0, 4);
-                colour_b[3] = 0x80;
+                colour_a = prop_beam_decal_colour;
+                memset(&colour_b, 0, 4);
+                colour_b.alpha = 128;
                 if (kind == 3) {
-                    colour_b[3] = 0x20;
-                    colour_b[2] = 0xff;
-                    colour_b[0] = 0xff;
-                    colour_b[1] = 0xff;
+                    colour_b.alpha = 32;
+                    colour_b.red = 255;
+                    colour_b.green = 255;
+                    colour_b.blue = 255;
                 }
                 if (p->handle_a == 0)
                     p->handle_a = actor_play_sound(p->beam_end_sound, 0, (int)&point, 0.0f, 0.0f, 0);
                 else
-                    actor_sound_move(p->handle_a, &point);
-                decal_add(&point, 6, &normal, colour_a, colour_b, width * 0.25f);
-                prop_beam_last_decal = point;
+                    actor_sound_move(p->handle_a, &point.v);
+                decal_add(&point.v, 6, &normal.v, (unsigned char *)&colour_a, (unsigned char *)&colour_b, width * 0.25f);
+                copy_vec3(&prop_beam_last_decal, &point.v);
             }
         }
-        impact_sparks(&point, 3, 0x14, 0, 0, 0, 0, 2.0f, 4.905f);
+        impact_sparks(&point.v, 3, 20, 0, 0, 0, 0, 2.0f, 4.905f);
     }
     if (hit != 0 && p->beam_damage > 0) {
         CreatureHit damage;
@@ -114,51 +187,31 @@ void prop_beam_update(Actor *actor)
         second.damage = p->beam_second_amount;
         second.type = 0xc;
         second.joint = 0x446;
-        reply = 0;
         actor_send_message(hit, actor, MSG_IS_DOWN, (int)&reply, 0);
-        if (reply == 0 && (hit->kind - KIND_PLAYER < 2U || (hit->kind == KIND_CREATURE && hit->type != 0x29))) {
-            RwV3d *hp, *lp;
-            RwV3d pos, closest, push;
-            float v[4] __attribute__((aligned(16)));
-            float t, radius;
+        if (reply == 0 && (hit->kind == KIND_PLAYER || hit->kind == KIND_NPC || (hit->kind == KIND_CREATURE && hit->type != 0x29))) {
+            PaddedVec pos;
+            PaddedVec closest;
+            PaddedVec push;
+            float t;
 
             actor_send_message(hit, actor, MSG_HIT, (int)&damage, 0);
-            hp = hit->attach ? actor_target_position(hit->attach) : &hit->pos;
-            pos.x = hp->x;
-            pos.y = hp->y;
-            pos.z = hp->z;
-            t = beam_segment_param(&start, &end, &pos);
-            closest.x = start.x + t * (end.x - start.x);
-            closest.y = pos.y;
-            closest.z = start.z + t * (end.z - start.z);
-            v[0] = pos.x - closest.x;
-            v[1] = pos.y - pos.y;
-            v[2] = pos.z - closest.z;
-            v[3] = 0.0f;
-            __asm__ __volatile__(
-                "lqc2 $vf5, 0(%0)\n\t"
-                "vmul.xyz $vf4, $vf5, $vf5\n\t"
-                "vaddy.x $vf4, $vf4, $vf4\n\t"
-                "vaddz.x $vf4, $vf4, $vf4\n\t"
-                "vrsqrt Q, $vf0w, $vf4x\n\t"
-                "vwaitq\n\t"
-                "vmulq.xyz $vf5, $vf5, Q\n\t"
-                "vnop\n\t"
-                "sqc2 $vf5, 0(%0)"
-                : : "r"(v) : "memory");
-            radius = ((Body *)hit->body)->radius + 0.05f;
-            push.x = v[0] * radius;
-            push.y = v[1] * radius;
-            push.z = v[2] * radius;
-            lp = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-            hit->last_pos.x = lp->x;
+            copy_vec3(&pos.v, hit->attach ? actor_target_position(hit->attach) : &hit->pos);
+            t = beam_segment_param(&start.v, &end.v, &pos.v);
+            {
+                PaddedVec line;
+
+                sub_vec3(&line.v, &end.v, &start.v);
+                closest.v.x = start.v.x + t * line.v.x;
+                closest.v.y = pos.v.y;
+                closest.v.z = start.v.z + t * line.v.z;
+            }
+            sub_vec3(&push.v, &pos.v, &closest.v);
+            vec3_normalize_inline(&push.v);
+            scale_vec3(&push.v, &push.v, ((Body *)hit->body)->radius + 0.05f);
+            copy_vec3(&hit->last_pos, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
             hit->flags2 |= 0x40000;
-            hit->last_pos.y = lp->y;
-            hit->last_pos.z = lp->z;
-            pos.x = closest.x + push.x;
-            pos.y = closest.y + push.y;
-            pos.z = closest.z + push.z;
-            actor_set_body_position(hit, &pos);
+            set_add(&pos.v, &closest.v, &push.v);
+            actor_set_body_position(hit, &pos.v);
             actor_play_sound(rand_int_range(p->beam_hit_sound, p->beam_hit_sound + 2), hit, 0, 0.0f, 0.0f, 0);
             if (p->beam_second_hit != 0)
                 actor_send_message(hit, actor, MSG_HIT, (int)&second, 0);
