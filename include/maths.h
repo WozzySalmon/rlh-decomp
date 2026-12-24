@@ -225,7 +225,7 @@ static __inline__ float vu0_vec3_length(RwV3d *v)
 
 float vec3_angle_between(RwV3d *a, RwV3d *b);   /* 0x1b72d8: radians between two unit vectors (acos of the dot; pi below -1, 0 above 1; the port's notes, verified) */
 void random_cross_axes(RwV3d *dir, RwV3d *a, RwV3d *b);   /* 0x1de968: two random unit vectors perpendicular to dir and each other */
-void vec3_lerp(RwV3d *out, RwV3d *a, RwV3d *b, float t);   /* 0x1b7368: out = a + (b - a) t */
+void vec3_lerp(RwV3d *out, float t, RwV3d *a, RwV3d *b);   /* 0x1b7368: out = a + (b - a) t */
 void vec3_normalize_unguarded(RwV3d *v);   /* 0x1e1ef8 */
 float vec3_normalize(RwV3d *v);            /* 0x1e1e70: normalizes in place on VU0 and returns the length; a zero vector becomes (0,1,0), length 0 (the port's notes: verified) */
 void matrix_identity(RwMatrix *m);   /* 0x1b7888 */

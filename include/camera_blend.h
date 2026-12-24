@@ -4,17 +4,16 @@
 #include "rlh.h"
 #include "maths.h"
 
-/* The game camera's eye, look point and view rows as the blend began
- * (verified: camera_apply saves them when the blend timer is 0; the pad
- * words between are never written). */
-typedef struct CameraBlendStart {
-    RwV3d eye;                   /* +0x00 */
-    unsigned int pad_0c;
-    RwV3d look;                  /* +0x10 camera_position's result; its sum of components being 0 means no look point was set (verified) */
-    unsigned int pad_1c;
-    RwMatrix rotation;           /* +0x20 camera_rotation's rows (verified; the first three are blended) */
-} CameraBlendStart;
-extern CameraBlendStart camera_blend_start AT(0x411850);
+/* A vector and a matrix as the original keeps them: 16-byte vectors with the last word unused, and a matrix copied
+ * by 64-bit words (inferred: the frame's slots, the copies). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
+
+/* The game camera's eye, look point and view rows as the blend began (verified: camera_apply saves them when the
+ * blend timer is 0, and builds the three addresses apart). */
+extern PaddedVec camera_blend_eye AT_ABS(0x411850);
+extern PaddedVec camera_blend_look AT_ABS(0x411860);          /* camera_position's result; a sum of 0 means no look point was set (verified) */
+extern AlignedMatrix camera_blend_rotation AT_ABS(0x411870);  /* camera_rotation's rows; the first three are blended (verified) */
 
 /* Nonzero: the next camera_apply ends the blend at once (the timer takes
  * the length) and puts the game camera in the section of word 44, then
