@@ -1,8 +1,5 @@
-/* bfg_make_shot_gun 0x105788: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 132 words, original 132;
- * the shot record's stores and their constants are scheduled in another order and other registers (a0, a2, a3, t0
- * rotated); 2026-11-20: was a forced match, its register pin dropped by the owner's rule of 2026-11-19). The
- * forced match's notes: the model clear moved ahead of the record tail and the type constant and its store moved
- * to just after the damage load, with the shot damage pinned to the original's register.
+/* bfg_make_shot_gun 0x105788: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the record's
+ * model and type are enums and its word 31 a float).
  * Creates the BFG's shot gun, a weapon actor (kind 12, type 0, projectile 131) at the position of model frame 2 with
  * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x20c)
  * and fills the shot projectile record (0x411720) from the BFG's shot settings; its lifetime uses the dart's range
@@ -17,10 +14,6 @@
 void bfg_make_shot_gun(Actor *actor)
 {
     BfgData *d = BFG(actor);
-    int v_dmg;
-    int v_dmg2;
-    int v_type;
-    int v_hit;
     BfgGunCreate data;
     RwV3d pos;
     BfgAlignedMatrix matrix;
@@ -53,27 +46,23 @@ void bfg_make_shot_gun(Actor *actor)
         src = (BfgAlignedMatrix *)&actor->right;
     matrix = *src;
     d->shot_gun = actor_create(KIND_WEAPON, 0, &pos, &matrix.matrix, &data, 0, 0);
-    *(void **)&bfg_shot_record.model = (void *)0;
-    bfg_shot_record.word_31 = 0;
+    bfg_shot_record.model = PROJECTILE_MODEL_NONE;
     bfg_shot_record.blast_radius = d->shot_radius;
     bfg_shot_record.range = 150;
-    v_dmg = d->shot_damage;
-    v_type = 131;
-    bfg_shot_record.type = v_type;
-    bfg_shot_record.damage = v_dmg;
     bfg_shot_record.blast_inner = d->shot_radius;
     bfg_shot_record.speed = d->shot_speed;
-    v_hit = 11;
+    bfg_shot_record.word_31 = 0.0f;
+    bfg_shot_record.type = PROJECTILE_SHOT;
+    bfg_shot_record.damage = d->shot_damage;
     bfg_shot_record.word_01 = -1;
+    bfg_shot_record.hit_type = 11;
+    bfg_shot_record.lifetime = (int)(d->dart_range / d->dart_speed * 30.0f + 0.5f);
     bfg_shot_record.falloff = 0;
-    bfg_shot_record.hit_type = v_hit;
-    v_dmg2 = 1;
-    bfg_shot_record.damage2 = v_dmg2;
+    bfg_shot_record.damage2 = 1;
     bfg_shot_record.hit_type2 = 12;
     bfg_shot_record.word_32 = -1;
-    bfg_shot_record.flags = 0x20008309;
     bfg_shot_record.effect = 389;
-    bfg_shot_record.lifetime = (int)(d->dart_range / d->dart_speed * 30.0f + 0.5f);
+    bfg_shot_record.flags = 0x20008309;
     bfg_shot_record.word_41 = 389;
     bfg_shot_record.word_19 = 45.0f;
 }
