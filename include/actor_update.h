@@ -47,7 +47,7 @@ int send_in_radius(Actor *source, int message, int data, int cone_units, void *r
 int actor_send_in_radius(Actor *source, int message, int data, void *reply, float radius);              /* 0x18ff98 */
 int use_broadcast(Actor *source, int message);                                                          /* 0x18ffb8 */
 int send_to_kind(Actor *source, int message, int data, int kind, void *reply);                          /* 0x1901b8 */
-int send_to_kind_in_radius(Actor *source, int message, int data, int kind, void *reply, float radius); /* 0x190308 */
+int send_to_kind_in_radius(Actor *source, int message, int data, int kind, float radius, void *reply); /* 0x190308 */
 int actor_send_to_nearby(Actor *source, int message, int data, int type, void *reply, float radius);   /* 0x1903b8 */
 
 #endif

@@ -2,7 +2,7 @@
  * Sends a message to every actor of `kind` within `radius` of the source; returns how many got it. */
 #include "actor_update.h"
 
-int send_to_kind_in_radius(Actor *source, int message, int data, int kind, void *reply, float radius)
+int send_to_kind_in_radius(Actor *source, int message, int data, int kind, float radius, void *reply)
 {
     ActorQuery query;
     Actor *actor;

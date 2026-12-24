@@ -26,7 +26,7 @@ static __inline__ void weapon_axis_copy(RwV3d *to, float *from)
     to->z = from[2];
 }
 
-int player_chase_run(Actor *actor)
+int player_chase_run(Actor *actor, int buttons)
 {
     RwMatrix m;
     RwV3d flat, dir, up;

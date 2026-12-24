@@ -36,7 +36,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     if (camera_free_look_state != 0)
         return;
     if (stick_frame_side != 0) {
-        if (player_chase_run(actor)) {
+        if (player_chase_run(actor, bits)) {
             if (npc->state == NPC_STATE_ONE_SHOT)
                 return;
             if (actor->flags & ACTOR_CLIP_ONCE)
