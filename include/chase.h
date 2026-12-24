@@ -11,9 +11,11 @@
  * (flattened by the chase run), 16 bytes. */
 typedef struct StickFrame {
     RwV3d direction;
-    float unknown_0c;            /* +0x0c open: no src file reads or writes it (inferred: padding that makes a frame 16 bytes, as stick_frames[1] at +0x10 shows) */
+    float unknown_0c;            /* +0x0c open: no src file reads or writes it (inferred: padding that makes a frame 16 bytes, as stick_frame_next at 0x33d4c0 shows) */
 } StickFrame;
-extern StickFrame stick_frames[2] AT(0x33d4b0);   /* [0] the one actor_chase_stick_frame returns and the chase run reads; [1] used while a refocus is under way without a hold (inferred) */
+/* Two frames of their own, not an array (verified: actor_turn builds each address apart, 2026-12-23). */
+extern StickFrame stick_frame AT(0x33d4b0);        /* the one actor_chase_stick_frame returns and the chase run reads */
+extern StickFrame stick_frame_next AT(0x33d4c0);   /* used while a refocus is under way without a hold (inferred) */
 
 extern int camera_refocus AT(0x410154);            /* raised by camera_focus_reset, cleared by player_chase_run (role inferred) */
 extern int camera_hold_pending AT(0x410158);       /* camera_focus_reset's argument: nonzero keeps frame 0 (role inferred) */

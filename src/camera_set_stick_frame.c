@@ -14,7 +14,7 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 void camera_set_stick_frame(RwV3d *direction)
 {
     if (camera_refocus && !camera_hold_pending)
-        copy_vec3(&stick_frames[1].direction, direction);
+        copy_vec3(&stick_frame_next.direction, direction);
     else
-        copy_vec3(&stick_frames[0].direction, direction);
+        copy_vec3(&stick_frame.direction, direction);
 }

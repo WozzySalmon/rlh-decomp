@@ -18,7 +18,7 @@ void camera_focus_reset(int hold_pending)
         camera_hold_pending = 1;
     } else {
         camera_hold_pending = 0;
-        dir = &stick_frames[1].direction;
+        dir = &stick_frame_next.direction;
         dir->x = dir->y = dir->z = 0.0f;
     }
     stick_copy[0] = (float)pad_ports[0].analog[2];

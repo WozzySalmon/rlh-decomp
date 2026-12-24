@@ -40,19 +40,19 @@ int player_chase_run(Actor *actor, int buttons)
     /* the original loads the frame direction once per field and stores the nine
      * vector words in this statement order only (verified: another order of the
      * same stores comes out rotated by two words) */
-    flat.x = stick_frames[0].direction.x;
-    stick_frames[0].direction.y = 0.0f;
-    dir.x = stick_frames[0].direction.x;
-    flat.y = stick_frames[0].direction.y;
-    flat.z = stick_frames[0].direction.z;
-    dir.y = stick_frames[0].direction.y;
-    dir.z = stick_frames[0].direction.z;
-    up.x = stick_frames[0].direction.y;
+    flat.x = stick_frame.direction.x;
+    stick_frame.direction.y = 0.0f;
+    dir.x = stick_frame.direction.x;
+    flat.y = stick_frame.direction.y;
+    flat.z = stick_frame.direction.z;
+    dir.y = stick_frame.direction.y;
+    dir.z = stick_frame.direction.z;
+    up.x = stick_frame.direction.y;
     /* up.y goes through a pointer so the original's `addiu v1,sp,96` plus
      * `swc1 $f20,4(v1)` come out, not a store folded to 100(sp) (verified) */
     upp = &up;
     upp->y = 1.0f;
-    up.z = stick_frames[0].direction.y;
+    up.z = stick_frame.direction.y;
 
     actor_face_direction(&m, &dir, &up);
 
@@ -82,9 +82,9 @@ int player_chase_run(Actor *actor, int buttons)
         step = side * 0.05f;
         turn = side * 170.0f;
         dir.y = 0.0f;
-        dir.x = stick_frames[0].direction.z * step;
+        dir.x = stick_frame.direction.z * step;
         dir.y = step * dir.y;
-        dir.z = -stick_frames[0].direction.x * step;
+        dir.z = -stick_frame.direction.x * step;
         /* the first attach test's else arm holds &actor->pos itself, so the
          * original's `addiu s1,s0,144` sits in the jal's delay slot; y and z are
          * then stored through that pointer and x off the actor (verified) */

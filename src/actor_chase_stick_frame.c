@@ -5,5 +5,5 @@
 
 StickFrame *actor_chase_stick_frame(void)
 {
-    return &stick_frames[0];
+    return &stick_frame;
 }
