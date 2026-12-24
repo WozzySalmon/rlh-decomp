@@ -289,8 +289,8 @@ const char *rw_frameanim_get_name(void *frame);                       /* 0x219a4
 const char *rw_frameanim_track_get_name(void *obj);                   /* 0x219e18 */
 int rw_frameanim_start_named(void *clump, const char *name, float time, int loop, int a3);   /* 0x219708: returns success (inferred; anim_bind_clip_hierarchy uses it, anim_clip_end_cb drops it) */
 void rw_frameanim_stop_named(void *obj, const char *name);            /* 0x2198a8 */
-void rw_frameanim_update_clump(void *clump, float dt);                /* 0x219a48 */
-void rw_frameanim_for_each_animation(void *clump, void *callback, void *data);   /* 0x219970 */
+void *rw_frameanim_update_clump(void *clump, float dt);               /* 0x219a48 (returns a value: verified, anim_update keeps v0 free of its next load) */
+void *rw_frameanim_for_each_animation(void *clump, void *callback, void *data);  /* 0x219970 (returns a value: the same) */
 void rw_frameanim_frame_for_each_track(void *frame, void *callback, void *data);   /* 0x219c18 */
 void rw_frameanim_attach_animation(void *target, const char *name, void *callback, void *data);   /* 0x218fc8 */
 void rw_frameanim_detach_animation(void *obj, const char *name);      /* 0x219268 */

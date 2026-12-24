@@ -9,7 +9,7 @@
 #include "renderware.h"
 
 
-void anim_advance(AnimState *anim, int flag, float dt, float dt_upper)
+void anim_advance(AnimState *anim, float dt, int flag, float dt_upper)
 {
     int instance = (int)anim->instance;
     Hierarchy *interp = anim->interp, *layer;

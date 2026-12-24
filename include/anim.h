@@ -189,7 +189,7 @@ void anim_init_record(AnimState *anim, RwV3d *start);     /* 0x19dba0: args infe
 void *model_instance_bounds(AnimState *anim, void *out, void *clump, unsigned int class_flags);   /* 0x1c1b80: builds the model instance of a clump into the record (and measures its box into *out; args from actor_build_model_instance, roles inferred); returns the instance (stored at AnimState.clump) */
 void anim_set_root_matrix(AnimState *anim, RwMatrix *m);  /* 0x19d880 */
 void anim_set_clip(AnimState *anim, int clip, int mode);
-void anim_advance(AnimState *anim, int a1, float dt, float upper_dt);
+void anim_advance(AnimState *anim, float dt, int flag, float upper_dt);   /* 0x19d8d8 (parameter order verified: anim_update sets its registers in this order) */
 void anim_bind_clip_hierarchy(AnimState *anim);   /* 0x19cc70 */
 void anim_clip_start(AnimState *anim, const char *name);                                   /* 0x19ced0 */
 void anim_crossfade_bind(AnimState *anim);
