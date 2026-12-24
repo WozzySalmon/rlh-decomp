@@ -56,17 +56,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
-{
-    float x = src->x;
-    float y = src->y;
-    float z = src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
 {
     dst->x = k * v->x;
@@ -90,15 +79,6 @@ static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
     add_vec3(o, p, &d);
 }
 
-/* o = v x k + w. */
-static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
-{
-    RwV3d p;
-
-    scale_vec3(&p, v, k);
-    add_vec3(o, &p, w);
-}
-
 /* The distance between two points, each copied first. */
 static __inline__ float point_distance(RwV3d *p, RwV3d *q)
 {
@@ -114,7 +94,6 @@ void fire_update(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
     int was_burning = F(FLAGS) & 1;
-    Actor *other;
 
     if (trigger_get(F(TRIGGER_A)) && trigger_get(F(TRIGGER_B)) && !trigger_get(F(TRIGGER_C))) {
         if (F(LIFETIME) > 0.0f) {
