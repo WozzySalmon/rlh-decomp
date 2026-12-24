@@ -60,10 +60,8 @@ typedef struct MenuPageModel {
 } MenuPageModel;
 typedef struct MenuPageText {
     char *text;                  /* +0x00 the line's string (0 ends the list; verified) */
-    short x;                     /* +0x04 the pen's x in frame-buffer units (verified) */
-    short unknown_06;
-    short y;                     /* +0x08 the pen's y (verified) */
-    short unknown_0a;
+    int x;                       /* +0x04 the pen's x in frame-buffer units (verified) */
+    int y;                       /* +0x08 the pen's y (verified) */
 } MenuPageText;
 
 extern MenuPageModel menu_tab_models[] AT(0x2edec0);         /* the tab bar's models */

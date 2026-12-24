@@ -4,8 +4,8 @@
  * it is. */
 #include "text.h"
 
-void text_from_fb_x(int x, int y)
+void text_from_fb_x(short x, short y)
 {
     text_pen_y = y;
-    text_pen_x = (short)((float)(short)x * 0.8f);
+    text_pen_x = (short)((float)x * 0.8f);
 }
