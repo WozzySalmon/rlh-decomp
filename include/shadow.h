@@ -67,7 +67,10 @@ typedef struct ShadowInstance {
 /* The 16 bytes uploaded after the projection: `at` and a strength word. */
 typedef struct ShadowUpload { RwV3d at; unsigned int strength; } ShadowUpload;
 extern ShadowUpload shadow_upload AT(0x413300);
-extern int shadow_strength_fixed AT(0x40f9a0);     /* nonzero: the uploaded strength is 0x200 (inferred) */
+/* A switch of a type of its own, not an int (verified: shadow_receivers_instance reads it before the int stores ahead
+ * of it, which GCC does only for another type; the names are ours). */
+typedef enum ShadowSwitch { SHADOW_OFF, SHADOW_ON } ShadowSwitch;
+extern ShadowSwitch shadow_strength_fixed AT(0x40f9a0);   /* on: the uploaded strength is 0x200 (inferred) */
 extern unsigned long long *dma_cursor AT(0x410e94);   /* where the next 128-bit packet word goes; 0 none (verified use) */
 extern unsigned int shadow_projected_count AT(0x40f988);   /* triangles gathered; its low half is the count drawn (verified: shadow_blend_projected) */
 extern int sector_receiver_plugin_offset AT(0x4110b0);   /* added to a world sector's address, the game's receiver list sits there (verified: shadow_project_onto_world reads it; what sets it is open) */

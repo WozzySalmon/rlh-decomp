@@ -1,6 +1,7 @@
-/* shadow_receivers_instance 0x155080: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 161 words,
- * original 161; loop counter and bound swap t4/t5 and shadow_upload.at.x store lands two words after
- * shadow_strength_fixed load).
+/* shadow_receivers_instance 0x155080: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 161 words, original
+ * 161: only the triangle loop's counter and its limit, count / 3, sit in each other's registers, t5 and t4. GCC hands
+ * those out by uses / length: the counter's 27/49 beats the limit's 12/40, and the original's order would need the
+ * counter's length doubled, which GCC does when the `i = 0` keeps its note as a constant).
  * Instance callback of the projected shadow's pipeline. */
 #include "shadow.h"
 
