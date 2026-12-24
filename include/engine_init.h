@@ -41,7 +41,7 @@ extern int render_arena_size AT(0x411070);    /* set to 0x10000 by render_engine
 extern int render_start_flag AT(0x410e20);    /* set to 1 by render_engine_init (role open) */
 extern char image_format_bmp[] AT(0x410650);  /* "bmp": the extension render_engine_init registers RtBMPImageRead / Write for (verified) */
 extern char image_format_png[] AT(0x410658);  /* "png": the extension registered with RtPNGImageRead and no writer (verified) */
-void rwsky_dma_configure(int a, int b, int c);   /* 0x24d180 (args from render_engine_init's one call; roles open) */
+int rwsky_dma_configure(int a, int b, int c);    /* 0x24d180 (args from render_engine_init's one call; roles open; that it returns a value is inferred: render_engine_init is 5 words closer) */
 int RwEngineInit(void *memory_functions, int flag, int arena_size);   /* 0x242888 (args from render_engine_init's one call) */
 int RwEngineOpen(void *open_params);          /* 0x242740 */
 int RwEngineGetNumSubSystems(void);           /* 0x242a10 */
