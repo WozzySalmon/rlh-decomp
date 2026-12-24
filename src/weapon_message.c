@@ -1,4 +1,5 @@
-/* weapon_message 0x1492e0: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 1182 words, original 1182; alt
+/* weapon_message 0x1492e0: UNCHECKED (match_check.py: NO MATCH, 106 words differ, ours 1182 words, original 1182, built as C.
+ * Built as C++ it is 13 words off (research/lead/nearstart/weapon_message.c): alt
  * and the address of the far point swap s4 and s5, the rest is the original's; the compiler ranks alt 0.118 and the
  * address 0.115, so about seven more instructions while alt lives, or one more use of the address, are missing).
  * The message handler of a weapon actor. The
@@ -20,7 +21,6 @@
  *   ejects shells; 0x63 fires a shot from a record; 0x64 aim trace;
  *   0x7a / 0x7c answers; 0x7d raises a limit; 0x7e the muzzle position.
  * Everything else goes to item_message. */
-#define BUILT_AS_CXX
 #include "weapon.h"
 #include "actor_kind.h"
 #include "ammo.h"
