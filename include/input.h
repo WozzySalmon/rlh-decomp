@@ -85,7 +85,11 @@ typedef struct PadPortWide {
         unsigned long wide;      /* the buttons with the next word, 64 bits */
     } buttons;
     long pressed;                /* +0x108 PadPort's pressed word with the next one, 64 bits (verified: ld) */
-    char unknown_110[0x90];
+    char unknown_110[0x10];
+    int stick_whole[2];          /* +0x120 a stick's x and y as whole numbers (verified: player_lockon_move steers its dodge
+                                    by them; PadPort's analog[2] and analog[3]) */
+    char unknown_128[0x70];
+    float left_stick[2];         /* +0x198 x, +0x19c y */
     float right_stick[2];        /* +0x1a0 x, +0x1a4 y */
 } PadPortWide;
 #define PAD_PORT0_WIDE ((PadPortWide *)pad_ports)
