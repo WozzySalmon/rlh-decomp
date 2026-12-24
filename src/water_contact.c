@@ -61,14 +61,6 @@ static __inline__ void actor_forward(RwV3d *o, Actor *a)
         copy_vec3(o, &a->forward);
 }
 
-/* A double without its sign, as the game's own helper takes it (0 - x below 0). */
-static __inline__ double size_of(double x)
-{
-    if (x < 0.0)
-        x = 0.0 - x;
-    return x;
-}
-
 /* Ripples the water where the actor stands and plays the contact sound. */
 #define SPLASH() \
     { \
