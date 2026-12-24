@@ -144,13 +144,6 @@ static __inline__ RwV3d scale_of(Actor *actor)
     return r;
 }
 
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 /* The kind's data block at actor +0x168, only the word this function reads. */
 typedef struct DrawData {
     int unknown_00[2];
