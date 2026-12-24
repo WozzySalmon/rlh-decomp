@@ -1,27 +1,20 @@
-/* actor_draw_pass 0x18e618: UNCHECKED (match_check.py: NO MATCH, 235 words differ, ours 315 words, original 316;
- * only 2 aligned words differ: sw v0,16(sp) goes into the delay slot of beq to draw instead of before it with lw
- * a2,0(a1) in the slot (1 word shorter)).
- * The forced match's notes: the section-visible block rebuilt with a shared final test and volatile
- * reads at the door-section tests; since v50 in build/pass2/r1383.
- * One pass of the actors' draw over the pool's
- * actor list. It sets the default blend (source alpha / inverse source
- * alpha), prepares the section draw on pass 0 and starts a capture on pass 2,
- * then walks the list. An actor whose kind data word at +8 asks for it has
- * its atomics instanced first. A per-pass gate decides whether the actor is
- * drawn now: pass 0 marks the near-camera actors and draws the others while
- * they do not fade, pass 1 draws the marked ones and any actor with an
- * attached child while they do not fade, pass 2 the fading or
- * special-pipeline ones, pass 3 the cross-faded ones. The draw then needs no
- * attach, a model, flags bit 1 clear, not both bits 0xc, the player outside
- * the scope view and a visible world section (for a door, any of up to three
- * sections). Pass 1's unmarked actors take ONE/ONE blending, cull back and no
- * z-write; pass 3 writes the GS ALPHA register from the fade; a gib's first
- * material takes its stored material's texture; actor_draw draws it; pass 3
- * (and pass 1's ONE/ONE actors) put the states back. Pass 2 ends with the
- * ring waves, the shield flash and the capture. The order, the states and the
- * offsets are the words' (verified); the flag roles are inferred from the
- * two uses here. */
-
+/* actor_draw_pass 0x18e618: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the 4 of pass 2
+ * goes to a volatile local that nothing reads).
+ * One pass of the actors' draw over the pool's actor list. It sets the default blend (source
+ * alpha / inverse source alpha), prepares the section draw on pass 0 and starts a capture on pass 2, then walks the
+ * list. An actor whose kind data word at +8 asks for it has its atomics instanced first. A per-pass gate decides
+ * whether the actor is drawn now: pass 0 marks the near-camera actors and draws the others while they do not fade,
+ * pass 1 draws the marked ones and any actor with an attached child while they do not fade, pass 2 the fading or
+ * special-pipeline ones, pass 3 the cross-faded ones. The draw then needs no attach, a model, flags bit 1 clear, not
+ * both bits 0xc, the player outside the scope view and a visible world section (for a door, any of up to three
+ * sections). Pass 1's unmarked actors take ONE/ONE blending, cull back and no z-write; pass 3 writes the GS ALPHA
+ * register from the fade; a gib's first material takes its stored material's texture; actor_draw draws it; pass 3
+ * (and pass 1's ONE/ONE actors) put the states back. Pass 2 ends with the ring waves, the shield flash and the
+ * capture. The order, the states and the offsets are the words' (verified); the flag roles are inferred from the two
+ * uses here.
+ * Counted as forced for its one volatile local, but that is the original's own (inferred: the 4 it stores is never read,
+ * and it leaves a branch's slot empty beside the store, which GCC does only for a volatile one). Marked so,
+ * 2026-12-24. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "actor_create.h"
@@ -55,18 +48,15 @@
 /* A world section's flags that make it visible: needed or drawn (world.h). */
 #define SECTION_VISIBLE_FLAGS (SECTION_NEEDED | SECTION_DRAWN)
 
-static __inline__ int section_visible(int section)
-{
-    return (world_sections[section].flags & SECTION_VISIBLE_FLAGS) != 0;
-}
+/* the actor the walk is at, read from the list anew each time, as the original does */
+#define NOW ((Actor *)*it.cursor)
 
 void actor_draw_pass(int pass)
 {
     struct { Pool *pool; void **cursor; } it;
-    int drawn[2];   /* nudge: keeps the original's sp+0x10 slot and store without a volatile local */
+    volatile int alpha_level;       /* never read (verified) */
     char *d;
     int camera;
-    int pass3;
 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
@@ -79,54 +69,52 @@ void actor_draw_pass(int pass)
     it.pool = &actor_pool;
     it.cursor = POOL_ITEMS(&actor_pool);
     if (it.cursor < POOL_ITEMS(it.pool) + *actor_list_count) do {
-        pass3 = 3;
-        d = ACTOR_DATA((Actor *)*it.cursor);
-        if ((*(int *)(d + 8) & KIND_DATA_INSTANCE) != 0 && ((Actor *)*it.cursor)->anim != 0) {
+        d = ACTOR_DATA(NOW);
+        if ((*(int *)(d + 8) & KIND_DATA_INSTANCE) != 0 && NOW->anim != 0) {
             mem_layer_push(9, 0);
-            if (((Actor *)*it.cursor)->anim->clump != 0)
-                RpClumpForAllAtomics(((Actor *)*it.cursor)->anim->clump, actor_atomic_preinstance_cb, 0);
+            if (NOW->anim->clump != 0)
+                RpClumpForAllAtomics(NOW->anim->clump, actor_atomic_preinstance_cb, 0);
             *(int *)(d + 8) &= ~KIND_DATA_INSTANCE;
             mem_layer_pop(9);
         }
         if (pass == 2) {
-            if (!(ACTOR_TINT_AMOUNT((Actor *)*it.cursor) <= 0.0f) || ((Actor *)*it.cursor)->fx_mode == 2)
-                drawn[0] = 4;
-            else
+            if (ACTOR_TINT_AMOUNT(NOW) <= 0.0f && NOW->fx_mode != 2)
                 goto next;
-        } else if (pass == pass3) {
-            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) <= 0.0f)
+            alpha_level = 4;
+        } else if (pass == 3) {
+            if (ACTOR_TINT_AMOUNT(NOW) <= 0.0f)
                 goto next;
-            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) >= 1.0f)
+            if (ACTOR_TINT_AMOUNT(NOW) >= 1.0f)
                 goto next;
-            if (((Actor *)*it.cursor)->fx_mode == 2)
+            if (NOW->fx_mode == 2)
                 goto next;
         } else if (pass == 0) {
-            if ((((Actor *)*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) != 0
-                || actor_near_camera((Actor *)*it.cursor) != 0) {
-                ((Actor *)*it.cursor)->flags |= ACTOR_FLAG_NEAR_CAMERA;
+            if ((NOW->class_flags & ACTOR_CLASS_KEEP_BLEND) != 0
+                || actor_near_camera(NOW) != 0) {
+                NOW->flags |= ACTOR_FLAG_NEAR_CAMERA;
                 goto next;
             }
-            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) > 0.0f)
+            if (ACTOR_TINT_AMOUNT(NOW) > 0.0f)
                 goto next;
         } else {
-            if (((Actor *)*it.cursor)->kind == KIND_PLAYER)
+            if (NOW->kind == KIND_PLAYER)
                 goto next;
-            if ((((Actor *)*it.cursor)->flags & ACTOR_FLAG_NEAR_CAMERA) == 0
-                && ((Actor *)*it.cursor)->first_child == 0)
+            if ((NOW->flags & ACTOR_FLAG_NEAR_CAMERA) == 0
+                && NOW->first_child == 0)
                 goto next;
-            if (ACTOR_TINT_AMOUNT((Actor *)*it.cursor) > 0.0f)
+            if (ACTOR_TINT_AMOUNT(NOW) > 0.0f)
                 goto next;
         }
 
-        if (((Actor *)*it.cursor)->attach != 0)
+        if (NOW->attach != 0)
             goto next;
-        if (((Actor *)*it.cursor)->anim == 0 || ((Actor *)*it.cursor)->anim->clump == 0)
+        if (NOW->anim == 0 || NOW->anim->clump == 0)
             goto next;
-        if ((((Actor *)*it.cursor)->flags & ACTOR_FLAG_HIDDEN) != 0)
+        if ((NOW->flags & ACTOR_FLAG_HIDDEN) != 0)
             goto next;
-        if ((((Actor *)*it.cursor)->flags & ACTOR_FLAG_HIDDEN_BOTH) == ACTOR_FLAG_HIDDEN_BOTH)
+        if ((NOW->flags & ACTOR_FLAG_HIDDEN_BOTH) == ACTOR_FLAG_HIDDEN_BOTH)
             goto next;
-        if (((Actor *)*it.cursor)->kind == KIND_PLAYER && scope_view_active != 0)
+        if (NOW->kind == KIND_PLAYER && scope_view_active != 0)
             goto next;
         if (camera != -1) {
             int section = *(int *)(d + 4);
@@ -134,9 +122,9 @@ void actor_draw_pass(int pass)
             if (section != -1) {
                 visible = world_sections[section].flags & SECTION_VISIBLE_FLAGS;
                 if (visible == 0
-                    && (((Actor *)*it.cursor)->kind == KIND_DOOR
-                        || ((Actor *)*it.cursor)->kind == KIND_IRIS_DOOR)) {
-                    char *door = ACTOR_DATA((Actor *)*it.cursor);
+                    && (NOW->kind == KIND_DOOR
+                        || NOW->kind == KIND_IRIS_DOOR)) {
+                    char *door = ACTOR_DATA(NOW);
 
                     visible = world_sections[*(int *)(door + 0x38)].flags & SECTION_VISIBLE_FLAGS;
                     if (visible == 0 && *(int *)(door + 0x54) != -1)
@@ -149,23 +137,20 @@ void actor_draw_pass(int pass)
                 goto next;
         }
 
-        if (pass == 1 && (((Actor *)*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
+        if (pass == 1 && (NOW->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
-            goto fade_done;
-        }
-        if (pass == pass3)
-            gs_reg_set(2, ((unsigned int)(ACTOR_TINT_AMOUNT((Actor *)*it.cursor) * 128.1f) << 24) | 0x21);
-    fade_done:
-        if (((Actor *)*it.cursor)->kind == KIND_SHRAPNEL) {
-            GibData *gib = GIB_DATA((Actor *)*it.cursor);
+        } else if (pass == 3)
+            gs_reg_set(2, ((unsigned int)(ACTOR_TINT_AMOUNT(NOW) * 128.1f) << 24) | 0x21);
+        if (NOW->kind == KIND_SHRAPNEL) {
+            GibData *gib = GIB_DATA(NOW);
             RpMaterialSetTexture(
-                model_first_material(((Actor *)*it.cursor)->anim->clump), *(void **)gib->material);
+                model_first_material(NOW->anim->clump), *(void **)gib->material);
         }
-        actor_draw((Actor *)*it.cursor, pass);
-        if (pass == pass3 || (pass == 1 && (((Actor *)*it.cursor)->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
+        actor_draw(NOW, pass);
+        if (pass == 3 || (pass == 1 && (NOW->class_flags & ACTOR_CLASS_KEEP_BLEND) == 0)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
