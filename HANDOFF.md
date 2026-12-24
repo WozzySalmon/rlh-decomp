@@ -498,8 +498,8 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2578 functions match (52 of them built as C++), 22 more only with a compiler trick (player_lockon_move only by the `volatile` buffer of
-  `maths.h`'s helpers in a helper of its own; four of the packet writers below only by a `volatile` scratch quad); 95 don't match**
+- **2595 functions match (52 of them built as C++), 22 more only with a compiler trick (player_lockon_move only by the `volatile` buffer of
+  `maths.h`'s helpers in a helper of its own; four of the packet writers below only by a `volatile` scratch quad); 78 don't match**
   (`research/status.md`, regenerated 2026-12-24).
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
@@ -531,6 +531,19 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   `research/lead/nearstart/`. The scratch quad is `volatile` in four of them: the original leaves a jump's slot empty before its stores, which
   GCC does only for a volatile one, so it was written so (inferred); they stay counted as forced, each with a note
   saying so in its header (the owner, 2026-12-24: "mark it and move on").
+- **17 more after the packet writers, 2026-12-24**: decal_draw, mem_tracking_add, player_aim_input, journal_list_input, render_engine_init,
+  trigger_test, sound_actor_active, ammo_release, creature_dodge, decal_blend_state_set, sections_draw_portals, screen63_input,
+  scope_offset_gauge, light_phase_intensity, sparks_draw, water_ripple_mesh and sparks_update (44 to 477 instructions). Nearly all by throwing the
+  old text away and writing it plainly, or by a field's true type; the signs to look for are in `brief.md`, from "Plain rewrites, 2026-12-24" on.
+  Closer: shadow_receivers_instance 10 to 7, rumble_large 15 to 13, text_draw_glyph 25 to 21. Tried and stuck, with what is known:
+  - actor_select_lights (21): its 0.0 moves out of the last loop, which is 1 to 3 internal instructions too short (`lc.py`).
+  - shadow_receivers_instance (7): the loop's `i = 0` must keep its note as a constant, which GCC's combine pass drops.
+  - creature_chase_check (5): two branches keep empty slots as if v0 were in use. special_fx_table_find (22): `found` needs a higher priority; two
+    nested do-whiles give it, but add one padding instruction. bolt_spawn (4, or one register, a0 for a1, written plainly).
+  - goal_list_draw (9): the -1 of the division by 16 is alive over more than one block in the original.
+  Not yet rewritten plainly: inv_items_draw, effect_set_matrix (needs its flags as bit-fields), level_data_load, level_world_load, iris_door_build_mesh,
+  weapon_lob_for_creature, weapon_message, the anim_compressed pair and the big ones above. menu_view_init's empty loops look like C++ array
+  constructors (inferred).
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
