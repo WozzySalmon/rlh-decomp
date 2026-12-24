@@ -81,7 +81,6 @@ void water_init(Actor *actor)
     int plane;
     int type;
     int slot;
-    RwV3d *pos;
     WaterGrid *g;
 
     water_grids_init();
