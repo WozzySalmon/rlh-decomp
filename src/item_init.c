@@ -1,7 +1,8 @@
 /* item_init 0x127508: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the box's size is one
  * whole-vector subtraction and the largest side two conditional expressions).
- * It returns nothing: the 2 left in v0 is the register of the state store (verified: as void the extra word goes;
- * the callers don't read v0). */
+ * An item starts up: its model is put on, its pickup size is the largest of the model group's three extents, and its
+ * state is 2. It returns nothing: the 2 left in v0 is the register of the state store (verified: as void the extra
+ * word goes; the callers don't read v0). */
 #include "item.h"
 #include "model.h"
 
