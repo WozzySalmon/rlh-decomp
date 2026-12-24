@@ -1,38 +1,30 @@
-/* light_phase_intensity 0x1277a0: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 42 words, original
- * 44; the case-3 multiply still reorg-merges into case 1's tail, two words short of the original's separate
- * divide and return blocks). The forced match's notes: it is a switch (the compare tree splits at 3) whose case
- * 1 falls
- * through to case 2, and case 3's phase time is pinned to $f0, which keeps its multiply-divide tail apart from
- * case 1's.
- * The light's intensity part-way through its current phase
- * (2 full; 1 rising over `seconds`; 3 falling; else 0) as the original writes it.
- *
- * The original dispatches with a switch: its compare tree is the two-way split at 3 that
- * expand_end_case makes for cases 1, 2 and 3, and case 1 falls through to case 2's
- * `return d->intensity` when no time is left in the phase.
- *
- * The case-3 pin is why it matched: with the phase time in $f0 the case-3 multiply writes
- * $f1, so its multiply/divide/return tail differs from case 1's. Written freely it comes out
- * in $f0, the same instructions as case 1's tail, and the delayed-branch pass (reorg) then
- * merges the two into one block, a `b` to case 1's multiply and three words shorter. The
- * original kept them apart, with the phase time in $f0; the pin itself writes no instruction. */
+/* light_phase_intensity 0x1277a0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since cases 1 and
+ * 3 share one variable).
+ * The light's intensity part-way through its current phase (2 full; 1 rising over `seconds`; 3 falling; else 0).
+ * It is a switch (verified: the compare tree splits at 3); case 1 falls through to case 2's full intensity, and case 3
+ * to the 0, when no time is left in the phase. `level` serves both cases: with a variable in each, GCC joins the ends
+ * of cases 1 and 3, which the original keeps apart. */
 #include "light.h"
 
 float light_phase_intensity(Actor *actor, float seconds)
 {
     LightData *d = (LightData *)(ACTOR_DATA(actor));
+    float level;
 
     switch (d->anim) {
     case 1:
-        if (seconds != 0.0f)
-            return d->intensity * d->phase_time / seconds;
-        /* no time left in the phase: case 2's return, the full intensity */
+        if (seconds != 0.0f) {
+            float full = d->intensity;
+
+            level = d->phase_time;
+            return full * level / seconds;
+        }
+        /* no time left in the phase */
     case 2:
         return d->intensity;
     case 3:
         if (seconds != 0.0f) {
-            float gone = seconds - d->phase_time;
-            float level = gone * d->intensity;
+            level = d->intensity * (seconds - d->phase_time);
             return level / seconds;
         }
     default:
