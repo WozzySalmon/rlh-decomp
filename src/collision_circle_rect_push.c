@@ -18,29 +18,10 @@ static inline float abs_f(float x)
 }
 #define ABS_F(x) ((x) >= 0.0f ? (x) : -(x))
 
-static inline float fabs_i(float x)
-{
-    if (x < 0.0f)
-        x = -x;
-    return x;
-}
-
 static inline void set_xz(XzPoint *p, float x, float z)
 {
     p->x = x;
     p->z = z;
-}
-
-static inline void vec_abs(XzPoint *to, XzPoint *from)
-{
-    to->x = from->x >= 0.0f ? from->x : -from->x;
-    to->z = from->z >= 0.0f ? from->z : -from->z;
-}
-
-static inline void set_zx(XzPoint *p, float x, float z)
-{
-    p->z = z;
-    p->x = x;
 }
 
 int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, float radius, XzPoint *push,
