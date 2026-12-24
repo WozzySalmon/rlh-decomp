@@ -1,16 +1,9 @@
-/* player_choose_idle_clip 0x1375b8: UNCHECKED (match_check.py: NO MATCH, 23 words differ, ours 268 words, original
- * 268; making the eight special clip values a switch shares their mode-setting body and takes 56 words off the
- * gap. What is left: GCC turns those values into a range tree where the original compares each one, and it still
- * uses a movz on the reloaded e->clip where the original branches. 2026-11-20: was a forced match, its two empty
- * asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the
- * walk is a do/while behind one 'if (count != 0)' guard instead of a for loop, so the count test is the block's
- * branch, 'changed = 0' fills its delay slot and 'e = table' follows it.
- * Nick's idle upkeep, run each update in his
- * standing state. Picks the idle table by what he holds (none, a weapon not
- * drawn, a weapon drawn), keeps a clip of the table that is playing, and otherwise
- * loops the table's first clip; the idle variants (a record whose from-clip is
- * the one to return to, whose gap has passed and whose chance is rolled) start
- * their clip over it. With player_idle_frozen set it only loops the first clip. */
+/* player_choose_idle_clip 0x1375b8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is an
+ * ordinary loop over the table with one test of the eight clips).
+ * Nick's idle upkeep, run each update in his standing state. Picks the idle table by what he holds (none, a weapon
+ * not drawn, a weapon drawn), keeps a clip of the table that is playing, and otherwise loops the table's first clip;
+ * the idle variants (a record whose from-clip is the one to return to, whose gap has passed and whose chance is
+ * rolled) start their clip over it. With player_idle_frozen set it only loops the first clip. */
 #include "player.h"
 #include "screen.h"
 #include "system.h"
@@ -21,7 +14,7 @@ void player_choose_idle_clip(Player *p)
 {
     Actor *actor = &p->actor;
     char *record = ACTOR_DATA(actor);
-    PlayerIdleVariant *table, *e;
+    PlayerIdleVariant *table;
     int count, cur, base, changed, mode, last, found, weapon;
     int n;
 
@@ -79,46 +72,27 @@ void player_choose_idle_clip(Player *p)
             }
         }
     }
-    n = 0;
     changed = 0;
-    /* The walk's one count guard, then a do/while: the original has the guard as
-     * the block's branch with `changed = 0` in its delay slot and `e = table`
-     * after it. A `for` loop adds a second, identical count test of its own. */
-    if (count != 0) {
-        e = table;
-        do {
-            if (e->from_a != base && e->from_b != base)
-                goto next;
-            if (!(e->gap < (float)update_counter * FRAME_TIME - e->last_start))
-                goto next;
-            if (!((float)rand() * 4.656613e-10f < e->chance))
-                goto next;
-            if (anim_clip_lookup(e->clip, actor->model) != 0 && e->clip != cur) {
-                int clip = e->clip;
-                changed = 1;
-                switch (cur) {
-                case 0x95: case 0x9d: case 0xc9: case 0xc8:
-                case 0xe8: case 0xe9: case 0xe6: case 0xe7:
-                    if (clip == 0x9b) {
-                        mode = 0x40;
-                    } else {
-                        mode = 0x11;
-                    }
-                    break;
-                default:
-                    mode = 0x11;
-                    break;
-                }
-                if (clip == base && base != 0x9b)
-                    mode |= 0x40;
-                actor_start_clip(actor, e->clip, mode);
-                e->last_start = (float)update_counter * FRAME_TIME;
-            }
-            break;
-        next:
-            n++;
-            e++;
-        } while (n < count);
+    for (n = 0; n < count; n++) {
+        if (table[n].from_a != base && table[n].from_b != base)
+            continue;
+        if (!(table[n].gap < (float)update_counter * FRAME_TIME - table[n].last_start))
+            continue;
+        if (!((float)rand() * 4.656613e-10f < table[n].chance))
+            continue;
+        if (anim_clip_lookup(table[n].clip, actor->model) != 0 && table[n].clip != cur) {
+            changed = 1;
+            if ((cur == 0x95 || cur == 0x9d || cur == 0xc9 || cur == 0xc8 || cur == 0xe8 || cur == 0xe9 ||
+                 cur == 0xe6 || cur == 0xe7) && table[n].clip == 0x9b)
+                mode = 0x40;
+            else
+                mode = 0x11;
+            if (table[n].clip == base && base != 0x9b)
+                mode |= 0x40;
+            actor_start_clip(actor, table[n].clip, mode);
+            table[n].last_start = (float)update_counter * FRAME_TIME;
+        }
+        break;
     }
     if (!changed && cur != base)
         actor_start_clip(actor, base, 0x11);
