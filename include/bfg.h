@@ -117,13 +117,25 @@ typedef struct BfgGunCreate {
     char unknown_bc[0x44];
 } BfgGunCreate;                  /* 0x100 bytes */
 
+/* The two numbers below are enums, each a type of its own (verified: the three gun makers' store orders depend on it;
+ * the names are ours). */
+typedef enum ProjectileModel {
+    PROJECTILE_MODEL_NONE = 0,
+    PROJECTILE_MODEL_MISSILE = 127
+} ProjectileModel;
+typedef enum ProjectileType {
+    PROJECTILE_MISSILE = 129,
+    PROJECTILE_SHOT = 131,
+    PROJECTILE_DART = 133
+} ProjectileType;
+
 /* A projectile record the BFG hands weapon_hitscan, 52 words; the three are filled by the gun makers (the port's
  * weapon-rules-2.md "Projectile records"). Only the words they write are named. */
 typedef struct BfgProjectileRecord {
-    int model;                   /* +0x00 (verified) */
+    ProjectileModel model;       /* +0x00 (verified) */
     int word_01;                 /* +0x04 -1 (verified) */
     char unknown_08[0x04];
-    int type;                    /* +0x0c the projectile type: 133 dart, 129 missile, 131 shot (verified) */
+    ProjectileType type;         /* +0x0c the projectile type: 133 dart, 129 missile, 131 shot (verified) */
     char unknown_10[0x0c];
     int damage;                  /* +0x1c (verified) */
     int hit_type;                /* +0x20 (inferred) */
@@ -146,7 +158,7 @@ typedef struct BfgProjectileRecord {
     int effect;                  /* +0x64 (shot gun: 389; verified, role inferred) */
     int lifetime;                /* +0x68 updates (inferred) */
     char unknown_6c[0x10];
-    int word_31;                 /* +0x7c 0 (verified) */
+    float word_31;               /* +0x7c 0 (verified; a float: the store orders depend on it) */
     int word_32;                 /* +0x80 -1 (verified) */
     char unknown_84[0x20];
     int word_41;                 /* +0xa4 (shot gun: 389; verified, role open) */

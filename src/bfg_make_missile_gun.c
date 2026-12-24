@@ -50,9 +50,8 @@ void bfg_make_missile_gun(Actor *actor)
     bfg_missile_record.blast_radius = d->missile_radius;
     bfg_missile_record.range = 250;
     dmg = d->missile_damage;
-    /* nudge: pointer-typed model store and float-typed zero store match GCC's alias-based schedule */
-    *(void **)&bfg_missile_record.model = (void *)127;
-    bfg_missile_record.type = 129;
+    bfg_missile_record.model = PROJECTILE_MODEL_MISSILE;
+    bfg_missile_record.type = PROJECTILE_MISSILE;
     bfg_missile_record.word_01 = -1;
     bfg_missile_record.damage = dmg;
     bfg_missile_record.blast_inner = d->missile_radius * 0.25f;
@@ -63,7 +62,7 @@ void bfg_make_missile_gun(Actor *actor)
     bfg_missile_record.word_32 = -1;
     bfg_missile_record.speed = d->missile_speed;
     bfg_missile_record.flags = 0x5100;
-    *(float *)&bfg_missile_record.word_31 = 0.0f;
+    bfg_missile_record.word_31 = 0.0f;
     bfg_missile_record.word_21 = d->missile_word_31;
     bfg_missile_record.lifetime = (int)((float)bfg_missile_record.range / bfg_missile_record.speed * 30.0f + 0.5f);
     bfg_missile_record.word_43 = 463;
