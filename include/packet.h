@@ -22,6 +22,23 @@ typedef unsigned int u128 __attribute__((mode(TI)));
     PACKET_ADD(_word); \
 } while (0)
 
+/* 16 zero bytes: padding */
+#define PACKET_ZERO() do { u128 _zero = 0; PACKET_ADD(_zero); } while (0)
+
+/* Puts a material's blend function (2 to 6; anything else is none) into bits 5-8 of a GS ALPHA value whose bits are
+ * clear there. The original has this as one block of hand-written assembly (verified: its constants are loaded into
+ * the assembler's own register, $1, which GCC 2.9 never uses). */
+#define BLEND_FUNCTION(value, function) \
+    __asm__ volatile(".set noreorder\n\t.set noat\n\t" \
+                     "ori $1,$0,6\n\tbeql $1,%1,1f\n\tori %0,%0,0x160\n\t" \
+                     "ori $1,$0,5\n\tbeql $1,%1,1f\n\tori %0,%0,0xc0\n\t" \
+                     "ori $1,$0,4\n\tbeql $1,%1,1f\n\tori %0,%0,0x120\n\t" \
+                     "ori $1,$0,3\n\tbeql $1,%1,1f\n\tori %0,%0,0x80\n\t" \
+                     "ori $1,$0,2\n\tbeql $1,%1,1f\n\tori %0,%0,0x60\n\t" \
+                     "ori %0,%0,0\n1:\n\tnop\n\t" \
+                     ".set at\n\t.set reorder" \
+                     : "=r"(value) : "r"(function), "0"(value))
+
 /* Four floats into one 16-byte word, multiplied on the way (the PS2's multimedia instructions move two at a time):
  * FLOATS_SCALED: x, y and z by `scale` and w by `w_scale`; FLOATS_SCALED_W: w as it is. */
 #define FLOATS_SCALED(quad, x, y, z, w, scale, w_scale) { \
