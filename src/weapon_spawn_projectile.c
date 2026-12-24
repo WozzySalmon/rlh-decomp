@@ -132,7 +132,6 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
     int burst;
     int type;
     HitKind kind;
-    ModeFlags mode;
 
     if (alt == 0) {
         burst = 1;
@@ -205,7 +204,6 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
     if (type == 128) {
         AlignedMatrix rows;
         RwV3d place;
-        PaddedVec gap;
         AlignedMatrix wave;
 
         do {   /* RenderWare's set-to-identity, a do / while macro (inferred: the scheduler stops at it) */
