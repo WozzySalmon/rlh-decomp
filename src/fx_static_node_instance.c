@@ -37,57 +37,10 @@ typedef struct MeshChangeRecord {
     int instance_b;              /* record +0x40 */
 } MeshChangeRecord;
 
-static inline void v3_add_to(RwV3d *to, RwV3d *by)
-{
-    float x = to->x + by->x;
-    float y = to->y + by->y;
-    float z = to->z + by->z;
-
-    to->x = x;
-    to->y = y;
-    to->z = z;
-}
-
-static inline void v3_sum(RwV3d *to, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    to->x = x;
-    to->y = y;
-    to->z = z;
-}
-
-static inline void wrap(float *phase)
-{
-    while (*phase >= 4.0f)
-        *phase -= 4.0f;
-}
-
-static inline void view_transform(RwMatrix *to, RpAtomic *atomic)
-{
-    RwMatrix *view = &((RwCamera *)render_camera)->view_matrix;
-
-    RwMatrixMultiply(to, RwFrameGetLTM(atomic->frame), view);
-}
-
-static inline void view_transform2(RwMatrix **to, RpAtomic *atomic)
-{
-    RwMatrix *view = &((RwCamera *)render_camera)->view_matrix;
-
-    RwMatrixMultiply(*to, RwFrameGetLTM(atomic->frame), view);
-}
-
-static inline RwMatrix *camera_view(RwCamera *camera)
-{
-    return &camera->view_matrix;
-}
-
 int fx_static_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
 {
     FxStaticInstance *growth;
-    float x, y, s, c, nx, ny;
+    float x, y, s, c;
     int step;
     RpGeometry *geometry;
     MeshInstanceData *data;
