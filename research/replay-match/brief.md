@@ -572,6 +572,14 @@ Check these first; each was rediscovered in many batches:
   nothing in 20 other near misses, so it is rare.
 - **Two registers swapped**: `research/lead/variants/pri.py` prints a pseudo register's uses and length; two that tie
   are given out lowest number first.
+- **`(table + i)->field` against `table[i].field`** (sparks_draw, water_ripple_mesh, 2026-12-24): when a loop's pointer starts as a copy
+  of another register (`move s0,v1` before the loop, or `move s2,s0`), the original reached the table by pointer arithmetic at every use.
+  Try both spellings for each table of a loop that is a few words off.
+- **A loop that keeps a constant GCC would move out of it, or moves one it would keep**: `research/lead/variants/lc.py` prints what the loop
+  pass counted and moved (`-dL`). It moves a value while (limit - 3 per value moved) reaches the loop's instruction count, so one to
+  three instructions more or less in the C decide it (actor_select_lights: its 0.0 leaves the loop at 57, and needs 59 to 62).
+- **After any header change, check every file it reaches**: `match_check.py $(python3 research/lead/variants/users.py creature.h)`. Headers include
+  headers: a grep of `src/` for the name misses most files (it missed boss5e_update, 260 words, until the full status run).
 
 ## The differences from pass 2's brief
 
