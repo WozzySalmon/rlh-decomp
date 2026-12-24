@@ -1,5 +1,5 @@
-/* ammo_release 0x14f448: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 243 words, original 243; only
- * the up/forward z and forward x float register names differ (+0x2b8..+0x2dc)).
+/* ammo_release 0x14f448: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the identity matrix
+ * and its copy into the actor's rows are written plainly, the copy in an inline helper).
  * A projectile is released. If it has flag 0x8000 it stops its two effects and, by type (0x6e, 0x71, 0x75, 0x76,
  * 0x7b, 0x7d, 0x7e, 0x83), starts an effect from the effect container's table at its position; with flag 0x20000
  * it spawns a special fx; it clears the controlled-projectile global if it is that one, releases its beam and
@@ -17,16 +17,19 @@
 /* The 64 bytes of a matrix, 8-aligned, so its copy is ld/sd pairs. */
 typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
 
-/* The x goes through the caller's own address, y through the row pointer. */
-static __inline__ void copy_row_xy_x(float *xd, RwV3d *dst, RwV3d *src, float x)
+static __inline__ void vector_copy(RwV3d *to, RwV3d *from)
 {
-    float y = src->y;
-
-    *xd = x; dst->y = y;
+    to->x = from->x;
+    to->y = from->y;
+    to->z = from->z;
 }
-static __inline__ void copy_row_z(RwV3d *dst, RwV3d *src)
+
+/* An actor's three rows from a matrix. */
+static __inline__ void actor_set_rows(Actor *actor, RwMatrix *m)
 {
-    dst->z = src->z;
+    vector_copy(&actor->right, &m->right);
+    vector_copy(&actor->up, &m->up);
+    vector_copy(&actor->forward, &m->at);
 }
 
 void ammo_release(Actor *actor)
@@ -80,30 +83,12 @@ void ammo_release(Actor *actor)
                 AlignedMatrix m;
                 AlignedMatrix *src = actor->attach ? (AlignedMatrix *)path_point_position(actor->attach)
                                                    : (AlignedMatrix *)&actor->right;
-                RwV3d *up_dst = &actor->up;
-                RwV3d *up_src = &m.m.up;
-                RwV3d *fwd_dst = &actor->forward;
-                RwV3d *at_src = &m.m.at;
                 RwV3d *pos;
-                float zero = 0.0f;
-                float one = 1.0f;
-                float t;
 
                 m = *src;
-                /* The identity writes are in the original scheduler order. */
-                m.m.right.z = zero; m.m.up.x = zero; m.m.at.z = one;
-                m.m.up.y = one; m.m.right.x = one; m.m.at.y = zero;
-                m.m.at.x = zero; m.m.up.z = zero; m.m.right.y = zero;
-                copy_row_xy_x(&actor->right.x, &actor->right, &m.m.right, m.m.right.x);
-                copy_row_z(&actor->right, &m.m.right);
-                /* nudge: reusing one float temporary keeps each z load behind the y store
-                 * and keeps the row destination pointers in a0 and a2. */
-                up_dst->x = m.m.up.x;
-                t = up_src->y; up_dst->y = t;
-                t = up_src->z; up_dst->z = t;
-                fwd_dst->x = m.m.at.x;
-                t = at_src->y; fwd_dst->y = t;
-                t = at_src->z; fwd_dst->z = t;
+                m.m.right.x = m.m.up.y = m.m.at.z = 1.0f;
+                m.m.right.y = m.m.right.z = m.m.up.x = m.m.up.z = m.m.at.x = m.m.at.y = 0.0f;
+                actor_set_rows(actor, &m.m);
                 pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                 START_EFFECT(actor, *(int *)(data + 0x6c), 0.5f, pos, 0, 0);
                 break;
