@@ -12,7 +12,9 @@ try:
     def code(root,n,tag):
         os.makedirs(f'{T}/{tag}',exist_ok=True); o=f'{T}/{tag}/{n}.o'; r=subprocess.run(['scripts/build.sh',f'src/{n}.c',o],cwd=root,capture_output=True,text=True)
         if r.returncode or not os.path.exists(o): return b'BROKEN '+(r.stderr or r.stdout).strip()[-120:].encode()
-        return b'\n'.join(l for l in open(o[:-2]+'.s','rb').read().splitlines() if b'.file' not in l and b'.build/' not in l and not l.startswith(b' #'))
+        s=b'\n'.join(l for l in open(o[:-2]+'.s','rb').read().splitlines() if b'.file' not in l and b'.build/' not in l and not l.startswith(b' #'))
+        seen={}   # the labels by order of appearance: a new inline function in a header only shifts their numbers
+        return re.sub(rb'\$L(\w*?)(\d+)',lambda m:b'$L'+m[1]+str(seen.setdefault(m[0],len(seen))).encode(),s)
     def go(n):
         a,b=f'{W}/src/{n}.c',f'{R}/src/{n}.c'
         if not os.path.exists(a) or open(a).read()!=open(b).read(): return n,'own text changed'
