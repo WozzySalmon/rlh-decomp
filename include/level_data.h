@@ -24,6 +24,12 @@
 
 /* The level data file's header, loaded whole into a tracked block (level_data_load; offsets verified from the
  * relocation code). Pointer fields hold file offsets until level_data_load adds the block's address. */
+/* The tables' types: each is a pointer to a type of its own (verified: level_data_load matches only so; it loads the
+ * six before it stores any, which GCC does only when none could be another's). */
+typedef struct ActorDeclaration ActorDeclaration;   /* below */
+typedef struct LevelTable20 LevelTable20;           /* open */
+typedef struct ItemTemplate ItemTemplate;           /* inventory.h: 0x100 bytes */
+
 typedef struct LevelHeader {
     int unknown_00;              /* +0x00 open (part of the first 16 bytes) */
     int unknown_04;              /* +0x04 open */
@@ -31,9 +37,9 @@ typedef struct LevelHeader {
     int size;                    /* +0x0c the whole file's size, bytes (verified) */
     char unknown_10[0x04];
     int largest_chunk;           /* +0x14 the largest chunk, checked against the stream buffer by level_data_check_buffer_size (verified use; role inferred) */
-    char *decl_table;            /* +0x18 -> decl_table (relocated; verified) */
+    ActorDeclaration *decl_table;   /* +0x18 -> decl_table (relocated; verified) */
     int actor_decl_count;        /* +0x1c -> actor_decl_count (verified) */
-    void *table_20;              /* +0x20 -> level_table_20 (relocated; role open) */
+    LevelTable20 *table_20;      /* +0x20 -> level_table_20 (relocated; role open) */
     int table_20_count;          /* +0x24 -> level_table_20_count (verified copy; role open) */
     Region *region_table;          /* +0x28 -> region_table (relocated) */
     char unknown_2c[0x04];
@@ -78,9 +84,9 @@ typedef struct LevelHeader {
     int sound_bank_count;        /* +0xcc (verified) */
     int table_d0_offset;         /* +0xd0 (verified) */
     int table_d0_count;          /* +0xd4 (verified) */
-    unsigned short item_template_count;   /* +0xd8 (verified) */
-    char unknown_da[0x02];
-    char *item_templates;        /* +0xdc offset of the item templates (verified) */
+    unsigned int item_template_count : 16;   /* +0xd8 the low half of a word (verified: loaded as one, level_data_load) */
+    unsigned int unknown_da : 16;
+    ItemTemplate *item_templates;   /* +0xdc offset of the item templates (verified) */
     int matanim_offset;          /* +0xe0 (verified) */
     char unknown_e4[0x04];
     int word_e8;                 /* +0xe8 relocated (verified; role open) */
@@ -124,16 +130,16 @@ extern int sound_bank_count AT(0x4109f0);                /* header +0xcc: record
 extern LevelRecord *level_table_d0 AT(0x4109c0);         /* header +0xd0 (verified; role open) */
 extern int level_table_d0_count AT(0x4109f4);
 extern void *level_table_50 AT(0x4109fc);                /* header +0x50 (verified; role open) */
-extern void *level_table_20 AT(0x410948);                /* header +0x20 (verified; role open) */
+extern LevelTable20 *level_table_20 AT(0x410948);                /* header +0x20 (verified; role open) */
 extern int level_table_20_count AT(0x41094c);            /* header +0x24 (verified; role open) */
 extern int level_font_word AT(0x41040c);                 /* header +0x3c (verified; role open) */
-extern char *decl_table AT(0x41014c);                                 /* header +0x18: the level's actor declarations (the export names it) */
+extern ActorDeclaration *decl_table AT(0x41014c);   /* header +0x18: the level's actor declarations (the export names it) */
 
 /* One actor declaration of decl_table, 0x130 bytes (the fields the spawners read; verified from
  * actor_spawn_from_record and actor_spawn_level_declarations, the rest open). Its bytes from +0x30 to the end are
  * the 0x100-byte kind data template actor_create copies to the actor's data block (+0x168): the spawner passes
  * that address and actor_init copies 0x100 bytes from it (verified use), so the template ends at +0x12f. */
-typedef struct ActorDeclaration {
+struct ActorDeclaration {
     float rotation[4];           /* +0x00 the orientation quaternion (quat_to_matrix's input; verified) */
     RwV3d position;              /* +0x10 (verified: passed as actor_create's position) */
     char unknown_1c[0x04];
@@ -143,7 +149,7 @@ typedef struct ActorDeclaration {
     char data[0x0c];             /* +0x30 the template's first 0x0c bytes; its address is actor_create's data (verified use) */
     int exclusion;               /* +0x3c the template's type word: actor_init reads template +0x0c as the actor's type when actor_create's type is 0, as the declaration spawner passes it (verified); also the second argument actor_declaration_excluded is given, which the callee ignores */
     char kind_data_rest[0xf0];   /* +0x40 the template's remaining 0xf0 bytes (inferred from the verified use: actor_init's 0x100-byte copy ends at +0x12f) */
-} ActorDeclaration;              /* 0x130 bytes (verified: the loop stride) */
+};                               /* 0x130 bytes (verified: the loop stride) */
 
 void triggers_load(int offset, int count, void *base);   /* 0x19ead0: sets up the trigger list from the block at offset (arguments from level_data_load; roles inferred) */
 void paths_load(int paths, int count, void *base);       /* 0x1cb780: the level's paths (arguments from level_data_load; roles inferred) */

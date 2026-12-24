@@ -8,7 +8,7 @@ Actor *item_template_find(int type)
     int i;
 
     for (i = 0; i < item_template_count; i++) {
-        char *t = item_templates + i * 0x100;
+        char *t = (char *)item_templates + i * 0x100;
         if (*(int *)(t + 0xc) == type)
             return (Actor *)t;
     }

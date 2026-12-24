@@ -27,7 +27,7 @@ void spawner_update(Actor *actor)
             /* called as a function that returns something, as actor_spawn_level_declarations calls it: with
              * spawner.h's void prototype the count and the interval load into each other's registers
              * (decomp-permuter, 2026-11-10) */
-            ((Actor *(*)(char *))actor_spawn_from_record)(decl_table + d->decl * DECL_RECORD_SIZE);
+            ((Actor *(*)(char *))actor_spawn_from_record)((char *)decl_table + d->decl * DECL_RECORD_SIZE);
             wait = d->interval;
             d->count--;
             d->cooldown = wait;

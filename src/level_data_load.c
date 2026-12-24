@@ -1,16 +1,11 @@
-/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 495 words, original 495; all
- * of them the load order and registers of the ten header copies).
- * * Loads a level's data file: reads the 16-byte start, allocates the whole header block in memory layer 2,
+/* level_data_load 0x1ea250: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the header's tables
+ * are pointers to types of their own and the item count is the low half of a word, level_data.h).
+ * Loads a level's data file: reads the 16-byte start, allocates the whole header block in memory layer 2,
  * reads the rest into it, then turns every offset in the header into a pointer (adds the block's address), points
  * the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds, movies,
  * lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the
- * code; the role of each table is in level_data.h). The ten copies go through locals so every load precedes the
- * stores (verified from the words); their source order was searched against the emitted order. The movie name
- * table is spelled as a char pointer, which gives the loop the original's a1 base. This replaced a match that
- * depended on four register pins and an empty asm, removed under the owner's rule of 2026-11-19.
- */
-
-
+ * code; the role of each table is in level_data.h). The movie name
+ * table is spelled as a char pointer, which gives the loop the original's a1 base. */
 #include "level_data.h"
 
 OWN(0x410a10, int level_file);
@@ -19,7 +14,7 @@ OWN(0x4109c4, LevelMatanim *level_matanim);
 OWN(0x410990, Region *region_table);
 OWN(0x4109f8, char *path_points);
 OWN(0x4109fc, void *level_table_50);
-OWN(0x410a00, char *item_templates);
+OWN(0x410a00, ItemTemplate *item_templates);
 OWN(0x410998, LevelRecord *level_model_records);
 OWN(0x41099c, LevelRecord *level_section_records);
 OWN(0x410994, LevelRecord *level_bitmap_records);
@@ -93,41 +88,16 @@ void level_data_load(const char *name)
     }
     creature_level_data_hook(level_header->word_f0, level_header->word_f4);
 
-    /* The ten copies go through locals so all ten fields load before any of the globals is stored
-     * (verified from the words). */
-    {
-        int font_word;
-        void *table_50;
-        unsigned int decl_count;
-        int table_20_count;
-        Font *fonts;
-        char *paths;
-        unsigned short item_count;
-        char *decls;
-        char *items;
-        void *table_20;
-        fonts = level_header->font_table;
-        decls = level_header->decl_table;
-        table_20_count = level_header->table_20_count;
-        item_count = level_header->item_template_count;
-        decl_count = level_header->actor_decl_count;
-        font_word = level_header->font_word;
-        table_50 = level_header->table_50;
-        items = level_header->item_templates;
-        paths = level_header->path_points;
-        table_20 = level_header->table_20;
-
-        font_table = fonts;
-        level_font_word = font_word;
-        path_points = paths;
-        level_table_50 = table_50;
-        level_table_20 = table_20;
-        decl_table = decls;
-        level_table_20_count = table_20_count;
-        actor_decl_count = decl_count;
-        item_templates = items;
-        item_template_count = item_count;
-    }
+    font_table = level_header->font_table;
+    level_font_word = level_header->font_word;
+    path_points = level_header->path_points;
+    level_table_50 = level_header->table_50;
+    decl_table = level_header->decl_table;
+    actor_decl_count = level_header->actor_decl_count;
+    level_table_20 = level_header->table_20;
+    level_table_20_count = level_header->table_20_count;
+    item_templates = level_header->item_templates;
+    item_template_count = level_header->item_template_count;
     if (level_header->spline_table) {
         camera_spline_table = (Spline *)(level_header->spline_table + (int)level_header);
         for (i = 0; i < 512; i++) {

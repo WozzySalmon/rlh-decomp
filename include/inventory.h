@@ -26,7 +26,8 @@ struct ItemAndWeaponTables {
 };
 
 /* The item templates: 0x100 bytes each, the id at +0xc (verified: item_template_find). */
-extern char *item_templates AT(0x410a00);
+struct ItemTemplate;
+extern struct ItemTemplate *item_templates AT(0x410a00);
 extern unsigned short item_template_count AT(0x410a04);
 
 /* Weapon-type range inventory_remove / inventory_find treat as weapons:

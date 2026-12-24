@@ -10,12 +10,12 @@
 #include "path.h"
 #include "spawner.h"
 
-OWN(0x41014c, char *decl_table);   /* level_data.h names it */
+OWN(0x41014c, ActorDeclaration *decl_table);   /* level_data.h names it */
 
 int actor_spawn_level_declarations(void)
 {
     int spawned = 0;
-    ActorDeclaration *declaration = (ActorDeclaration *)decl_table;
+    ActorDeclaration *declaration = decl_table;
     unsigned int i;
 
     for (i = 0; i < actor_decl_count; i++, declaration++) {
