@@ -19,7 +19,7 @@
 #include "bolt.h"
 #include "shadow.h"
 #include "system.h"
-#include "movie_queue.h"
+#include "packet.h"
 
 /* overlay.h names them; the original reaches them gp-relative, so they are this file's own for the match build */
 OWN(0x410090, RwV2d static_overlay_a);
@@ -28,43 +28,13 @@ OWN(0x4100a0, int static_overlay_c);
 OWN(0x4100a4, int static_overlay_alpha);
 OWN(0x4100a8, int static_overlay_d);
 
-typedef unsigned long long u64;
-typedef unsigned int u128 __attribute__((mode(TI)));
-
-/* RenderWare's packet macros. MAKE128 joins two 64-bit halves; PACKET_ADD appends 16 bytes. */
-#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
-#define PACKET_ADD(value) *((u128 *)dma_cursor)++ = (value)
-#define PACKET_COPY(from) do { PACKET_ADD(*(u128 *)(from)); } while (0)
-/* a tag in the high half, 0 in the low half */
-#define PACKET_TAG(tag) do { \
-    u128 _word; \
-    u64 _hi = (tag), _lo = 0; \
-    MAKE128(_word, _hi, _lo); \
-    PACKET_ADD(_word); \
-} while (0)
-
-/* A 16-byte packet word. */
-typedef union BridgeQuad {
-    unsigned int w[4];
-    float f[4];
-    u64 d[2];
-} BridgeQuad;
-
-/* The record the instance's pointer at +0x30 points at (offsets verified from the words; roles inferred). */
-typedef struct BridgeDmaBuffer {
-    char unknown_00[0x18];
-    int uses;                    /* +0x18 counted up with interrupts off (verified use) */
-    int count;                   /* +0x1c counted up; at 1 the buffer is registered (verified use) */
-    unsigned int address;        /* +0x20 the packet's address, in the word that names the transfer (verified use) */
-} BridgeDmaBuffer;
-
 /* Each DEBUG_STUB() stands where a macro of RenderWare's ends (inferred: the original's instructions are never
  * moved across those places). */
 int static_bridge(void *arg)
 {
     ModelInstance *instance = arg;
     char *shared;
-    BridgeDmaBuffer *owner;
+    PacketBuffer *owner;
     int *buffer;
     unsigned int flags;
     int texture, old_texture;
@@ -84,7 +54,7 @@ int static_bridge(void *arg)
     }
     DEBUG_STUB();
     {
-        BridgeQuad quad;
+        PacketQuad quad;
         u64 tag = 0x10000003;
 
         quad.w[2] = 0x1000404;
@@ -93,7 +63,7 @@ int static_bridge(void *arg)
         PACKET_COPY(&quad);
     }
     {
-        BridgeQuad quad;
+        PacketQuad quad;
 
         quad.d[1] = 0x41;
         quad.d[0] = 0x2020400000000000ULL;
@@ -105,7 +75,7 @@ int static_bridge(void *arg)
     /* these two are volatile in the original as well (inferred: its four stores keep their order, and the jump
      * before them leaves its delay slot empty, which GCC does only for a volatile store) */
     {
-        volatile BridgeQuad quad;
+        volatile PacketQuad quad;
 
         quad.w[0] = size;
         quad.w[1] = 0;
@@ -114,7 +84,7 @@ int static_bridge(void *arg)
         PACKET_COPY(&quad);
     }
     {
-        volatile BridgeQuad quad;
+        volatile PacketQuad quad;
 
         quad.f[0] = static_overlay_a.x;
         quad.f[1] = static_overlay_a.y;
@@ -158,8 +128,7 @@ int static_bridge(void *arg)
     do {
         float x, y, z, w;
         float scale, alpha_scale;
-        float t1, t2;
-        u128 quad, pair;
+        u128 quad;
 
         scale = 0.0039215689f;
         DEBUG_STUB();
@@ -168,13 +137,8 @@ int static_bridge(void *arg)
         y = ((unsigned char *)instance)[0x45];
         z = ((unsigned char *)instance)[0x46];
         w = ((unsigned char *)instance)[0x47];
-        __asm__("mul.s %2,%7,%9\n\tmul.s %3,%5,%8\n\t"
-                "mfc1 %0,%2\n\tmfc1 %1,%3\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
-                "mul.s %2,%6,%8\n\tmul.s %3,%4,%8\n\t"
-                "mfc1 %0,%2\n\tmfc1 %1,%3\n\tppacw %0,%0,%1"
-                : "=&r"(quad), "=&r"(pair), "=&f"(t1), "=&f"(t2)
-                : "f"(x), "f"(y), "f"(z), "f"(w), "f"(scale), "f"(alpha_scale));
-        PACKET_ADD(quad);
+        FLOATS_SCALED(quad, x, y, z, w, scale, alpha_scale);
+        do { PACKET_ADD(quad); } while (0);
     } while (0);
 
     PACKET_TAG(0x6c0103fc01000404ULL);
@@ -182,20 +146,14 @@ int static_bridge(void *arg)
         float *data = *(float **)((char *)instance + 0x3c);
         float scale = 255.00002f;
         float x, y, z, w;
-        float t1, t2;
-        u128 quad, pair;
+        u128 quad;
 
         x = data[0];
         y = data[1];
         z = data[2];
         w = instance->scale;
-        __asm__("mul.s %3,%5,%8\n\t"
-                "mfc1 %0,%7\n\tmfc1 %1,%3\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
-                "mul.s %2,%6,%8\n\tmul.s %3,%4,%8\n\t"
-                "mfc1 %0,%2\n\tmfc1 %1,%3\n\tppacw %0,%0,%1"
-                : "=&r"(quad), "=&r"(pair), "=&f"(t1), "=&f"(t2)
-                : "f"(x), "f"(y), "f"(z), "f"(w), "f"(scale));
-        PACKET_ADD(quad);
+        FLOATS_SCALED_W(quad, x, y, z, w, scale);
+        do { PACKET_ADD(quad); } while (0);
     } while (0);
 
     mode = instance->draw_flags & 7;
@@ -244,7 +202,7 @@ int static_bridge(void *arg)
         draw_dma_ref = texture;
     }
 
-    owner = **(BridgeDmaBuffer ***)((char *)instance + 0x30);
+    owner = **(PacketBuffer ***)((char *)instance + 0x30);
     buffer = &owner->uses;
     {
         u64 state;

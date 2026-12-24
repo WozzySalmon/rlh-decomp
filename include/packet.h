@@ -1,0 +1,64 @@
+#ifndef PACKET_H
+#define PACKET_H
+/* RenderWare's macros for writing a DMA packet, 16 bytes at a time, as the node renderers use them. The original's
+ * instructions show them (inferred: the same register shapes in every renderer, and in the RenderWare library's own
+ * copy at 0x22df84); the names are ours. */
+#include "movie_queue.h"          /* dma_cursor */
+
+typedef unsigned long long u64;
+typedef unsigned int u128 __attribute__((mode(TI)));
+
+/* joins two 64-bit halves into one 16-byte word */
+#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(lo))
+
+/* appends 16 bytes to the packet: a value, or a copy of what `from` points at */
+#define PACKET_ADD(value) *((u128 *)dma_cursor)++ = (value)
+#define PACKET_COPY(from) do { PACKET_ADD(*(u128 *)(from)); } while (0)
+
+/* a tag in the high half, 0 in the low half */
+#define PACKET_TAG(tag) do { \
+    u128 _word; \
+    MAKE128(_word, (u64)(tag), 0UL); \
+    PACKET_ADD(_word); \
+} while (0)
+
+/* Four floats into one 16-byte word, multiplied on the way (the PS2's multimedia instructions move two at a time):
+ * FLOATS_SCALED: x, y and z by `scale` and w by `w_scale`; FLOATS_SCALED_W: w as it is. */
+#define FLOATS_SCALED(quad, x, y, z, w, scale, w_scale) { \
+    float _a, _b; \
+    u128 _pair; \
+    __asm__("mul.s %2,%7,%9\n\tmul.s %3,%5,%8\n\t" \
+            "mfc1 %0,%2\n\tmfc1 %1,%3\n\tpexew %0,%0\n\tpexew %1,%1\n\t" \
+            "mul.s %2,%6,%8\n\tmul.s %3,%4,%8\n\t" \
+            "mfc1 %0,%2\n\tmfc1 %1,%3\n\tppacw %0,%0,%1" \
+            : "=&r"(quad), "=&r"(_pair), "=&f"(_a), "=&f"(_b) \
+            : "f"(x), "f"(y), "f"(z), "f"(w), "f"(scale), "f"(w_scale)); \
+}
+#define FLOATS_SCALED_W(quad, x, y, z, w, scale) { \
+    float _a, _b; \
+    u128 _pair; \
+    __asm__("mul.s %3,%5,%8\n\t" \
+            "mfc1 %0,%7\n\tmfc1 %1,%3\n\tpexew %0,%0\n\tpexew %1,%1\n\t" \
+            "mul.s %2,%6,%8\n\tmul.s %3,%4,%8\n\t" \
+            "mfc1 %0,%2\n\tmfc1 %1,%3\n\tppacw %0,%0,%1" \
+            : "=&r"(quad), "=&r"(_pair), "=&f"(_a), "=&f"(_b) \
+            : "f"(x), "f"(y), "f"(z), "f"(w), "f"(scale)); \
+}
+
+/* A 16-byte packet word built in memory. */
+typedef union PacketQuad {
+    unsigned int w[4];
+    float f[4];
+    u64 d[2];                     /* d[0] the low half, d[1] the high */
+} PacketQuad;
+
+/* A mesh's own packet and its counts, which an instance's word at +0x30 leads to (offsets verified from the words;
+ * roles inferred). */
+typedef struct PacketBuffer {
+    char unknown_00[0x18];
+    int uses;                     /* +0x18 counted up with interrupts off (verified use) */
+    int count;                    /* +0x1c counted up; the buffer is registered when it turns 1 (verified use) */
+    unsigned int address;         /* +0x20 the packet's address, in the word that refers to it (verified use) */
+} PacketBuffer;
+
+#endif
