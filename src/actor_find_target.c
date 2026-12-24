@@ -1,28 +1,16 @@
-/* actor_find_target 0x196048: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 377 words, original 377;
- * the tail sets the result to 0 again before the `prefer` test, where the original keeps the v0 it set before
- * the best_far test, and the dead-fade test picks with movn where the original has movz; 2026-11-20: the VU0
- * blocks are u_long128 locals filled through a float pointer and the VU0 asm leaves $2 off its clobbers (was 238
- * words off); 2026-11-21: the distance to `prefer` written out where it is used (maths.h's VU0_DISTANCE_T8 on an
- * aligned float[8] among the locals) and the tail as plain returns, 72 -> 4).
- * Picks a target for `self` among the actors of
- * the classes in `cls` (an actor search around it, range = the larger of its
- * armour's near range and twice the sight range, at most `range`; 12 when
- * flag 8). `prefer` (may be 0) is kept while it can still be targeted (and,
- * without flag 1, is inside the view cone). `flag` bits: 1 prefer another
- * actor than `prefer` for the in-cone pick, 2 ignore the "behind" result of
- * the cone test, 8 short range; the rest go to actor_can_target.
- * The result is the farther-but-seen in-cone pick when flag 1 finds one,
- * else the nearest in-cone actor, else the nearest seen outside the cone,
- * else `prefer` (0 when it is already a type 0x4000007 mid-action).
- * Declared with an Actor * first argument (player.h and the creature files
- * declare it with their own record types).
- * Written from the disassembly; the roles are inferred.
- * The original reads $f27 as its caller left it when `prefer` is 0 (its
- * distance to the preferred actor stays unset; verified from the
- * disassembly, trap 13), so `prefer_dist` is declared unset here too.
- * The tail returns best_far when there is one, else `prefer` unless it is in
- * the dead-fade state (a conditional move in the original: movz v0,zero,v1;
- * verified). */
+/* actor_find_target 0x196048: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its last step
+ * is one test: no target found, but one preferred and not fading out dead).
+ * Picks a target for `self` among the actors of the classes in `cls` (an actor search around it, range = the larger
+ * of its armour's near range and twice the sight range, at most `range`; 12 when flag 8). `prefer` (may be 0) is
+ * kept while it can still be targeted (and, without flag 1, is inside the view cone). `flag` bits: 1 prefer another
+ * actor than `prefer` for the in-cone pick, 2 ignore the "behind" result of the cone test, 8 short range; the rest
+ * go to actor_can_target. The result is the farther-but-seen in-cone pick when flag 1 finds one, else the nearest
+ * in-cone actor, else the nearest seen outside the cone, else `prefer` (0 when it is already a type 0x4000007
+ * mid-action). Declared with an Actor * first argument (player.h and the creature files declare it with their own
+ * record types). Written from the disassembly; the roles are inferred. The original reads $f27 as its caller left it
+ * when `prefer` is 0 (its distance to the preferred actor stays unset; verified from the disassembly, trap 13), so
+ * `prefer_dist` is declared unset here too. The tail returns best_far when there is one, else `prefer` unless it is
+ * in the dead-fade state (a conditional move in the original: movz v0,zero,v1; verified). */
 #include "actor.h"
 #include "actor_kind.h"
 #include "actor_update.h"
@@ -42,8 +30,6 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
     float reach, prefer_dist;
     ActorArmor *armor;
     Actor *cand;
-    /* the original keeps this return value in v0 from before the best_far test */
-    Actor *result;
     RwV3d a, b;
     float t[8] __attribute__((aligned(16)));
 
@@ -142,10 +128,7 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
         best_far = best_cone;
     else if (best_alt != 0)
         best_far = best_alt;
-    if (best_far != 0)
-        return best_far;
-    result = best_far;
-    if (prefer != 0)
-        result = ACTOR_FIELD(prefer, int, 0x270) == CREATURE_STATE_DEAD_FADE ? 0 : prefer;
-    return result;
+    if (best_far == 0 && prefer != 0 && ACTOR_FIELD(prefer, int, 0x270) != CREATURE_STATE_DEAD_FADE)
+        return prefer;
+    return best_far;
 }
