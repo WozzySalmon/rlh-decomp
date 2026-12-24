@@ -65,19 +65,6 @@ static __inline__ void point_behind(RwV3d *o, RwV3d *from, Actor *a)
     sub_vec3(o, from, &d);
 }
 
-/* The projectile's tint, and the same doubled (each part up to 255), as the blast's two colours. */
-static __inline__ void tint_colours(RwRGBA *a, RwRGBA *b, AmmoRecord *r)
-{
-    a->blue = r->tint;
-    a->green = (r->tint & 0xff00) >> 8;
-    a->red = r->tint >> 16;
-    a->alpha = 0;
-    b->blue = a->blue < 127 ? a->blue << 1 : 255;
-    b->green = a->green < 127 ? a->green << 1 : 255;
-    b->red = a->red < 127 ? a->red << 1 : 255;
-    b->alpha = 128;
-}
-
 void ammo_detonate(Actor *actor, AmmoRecord *r)
 {
     PaddedVec pos;
