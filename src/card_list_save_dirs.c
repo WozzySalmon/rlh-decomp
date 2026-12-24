@@ -1,4 +1,8 @@
-/* card_list_save_dirs 0x1af178: lists the game's save directories on a card port ("BASLUS-20037*", skipping the
+/* card_list_save_dirs 0x1af178: UNCHECKED (match_check.py: NO MATCH, 122 words differ, ours 416 words, original 418;
+ * two instructions short. Four spots differ: the save path's address is kept in s1 where the original works it out
+ * again, and three orders of stores; the outer loop is not optimised as a loop in the original, so it is a goto
+ * here).
+ * Lists the game's save directories on a card port ("BASLUS-20037*", skipping the
  * "RLHSet" one) into card->saves[port]: for each, reads its contents (sceMcGetDir again) and records its
  * attribute, size, name and save time (converted from JST to local), or marks it "CORRUPT" (status 3) when the
  * contents are not the expected 7 entries. Sets the port's good and corrupt counts; returns the good count, or a
@@ -11,130 +15,148 @@
 OWN(0x410334, char *card_region_prefix);
 OWN(0x410338, char *card_game_code);
 
-/* 0..99 to packed BCD, and back (the card's clock) */
-static unsigned char to_bcd(int v)
+static __inline__ unsigned char to_bcd(int v)
 {
-    return (unsigned char)((v / 10 << 4) + v % 10);
+    return ((v / 10) << 4) + (v % 10);
 }
 
-static int from_bcd(unsigned char b)
+static __inline__ int from_bcd(int b)
 {
-    return b / 16 * 10 + (b - b / 16 * 16);
+    return b / 16 * 10 + b % 16;
 }
 
 int card_list_save_dirs(CardObject *card, int port)
 {
-    char dir_path[1024];
-    char save_path[1024];
-    unsigned char clock[8];
     int result = -1;
-    int status, tries, n, i, j;
 
-    if (!(card_get_status_flags(card, port) & 4))
-        return result;
-    dir_path[0] = '/';
-    dir_path[1] = 0;
-    memset(dir_path + 2, 0, 1021);
-    save_path[0] = '0';
-    save_path[1] = 0;
-    memset(save_path + 2, 0, 1021);
-    card->save_count[port] = 0;
-    card->corrupt_count[port] = 0;
-    status = -1;
-    tries = card->retries;
-    do {
-        status = sceMcChdir(port, 0, "/", 0);
-        if (status >= 0)
-            sceMcSync(0, 0, &status);
-    } while (status < 0 && --tries != 0);
-    result = status;
-    if (result < 0)
-        return result;
-    strcat(dir_path, card_region_prefix);
-    strcat(dir_path, card_game_code);
-    strcat(dir_path, "*");
-    {
-        int slot = card->slot;
-
-        tries = card->retries;
-        status = -1;
-        do {
-            status = sceMcGetDir(port, slot, dir_path, 0, 10, card);
-            if (status >= 0)
-                sceMcSync(0, 0, &status);
-        } while (status < 0 && --tries != 0);
-    }
-    n = status;
-    if (n <= 0)
-        return n;
-    j = 0;
-    for (i = 0; i < n; i++) {
-        int prefix_len;
-        char *name;
-        CardSaveInfo *info;
+    if (card_get_status_flags(card, port) & 4) {
+        char dir_path[1023] = "/";
+        char save_path[1023] = "0";
+        unsigned char clock[8];
+        int chdir_status;
+        int list_status;
+        int save_status;
         int slot;
+        int save_slot;
+        int tries;
+        int j;
+        int i;
+        int count;
+        char *path;
+        char *root;
+        McTable *table;
 
-        prefix_len = strlen(card_region_prefix) + strlen(card_game_code);
-        name = card->dirs[i].name + prefix_len;
-        if (strcmp(name, card_set_name) == 0)
-            continue;
-        info = &card->saves[port][j];
-        strcpy(info->name, name);
-        strcpy(save_path, card_region_prefix);
-        strcat(save_path, card_game_code);
-        strcat(save_path, name);
-        strcat(save_path, "/*");
-        slot = card->slot;
-        status = -1;
+        card->save_count[port] = 0;
+        card->corrupt_count[port] = 0;
+        root = "/";
+        chdir_status = -1;
         tries = card->retries;
         do {
-            status = sceMcGetDir(port, slot, save_path, 0, 8, &card->contents[0]);
-            if (status >= 0)
-                sceMcSync(0, 0, &status);
-        } while (status < 0 && --tries != 0);
-        if (status == 7) {
-            McTable *t = &card->contents[5];
+            chdir_status = sceMcChdir(port, 0, root, 0);
+            if (chdir_status >= 0)
+                sceMcSync(0, 0, &chdir_status);
+            tries--;
+            if (chdir_status >= 0)
+                break;
+        } while (tries != 0);
+        result = chdir_status;
+        if (result < 0)
+            return result;
 
-            if (t->size == 0) {
-                /* the original writes the name at entry i, not j (verified) */
-                memcpy(card->saves[port][i].name, "CORRUPT", 8);
-                info->status = 3;
-                info->attr = t->attr;
-            } else {
-                clock[0] = 0;
-                clock[1] = to_bcd(t->create_sec);
-                clock[2] = to_bcd(t->create_min);
-                clock[3] = to_bcd(t->create_hour);
-                clock[4] = 0;
-                clock[5] = to_bcd(t->create_day);
-                clock[6] = to_bcd(t->create_month);
-                clock[7] = to_bcd(t->create_year - 2000);
-                scf_clock_jst_to_local(clock);
-                t->create_month = from_bcd(clock[6]);
-                t->create_year = from_bcd(clock[7]) + 2000;
-                t->create_day = from_bcd(clock[5]);
-                t->create_hour = from_bcd(clock[3]);
-                t->create_min = from_bcd(clock[2]);
-                t->create_sec = from_bcd(clock[1]);
+        strcat(dir_path, card_region_prefix);
+        strcat(dir_path, card_game_code);
+        strcat(dir_path, "*");
+        slot = card->slot;
+        list_status = -1;
+        tries = card->retries;
+        path = dir_path;
+        table = card->dirs;
+        do {
+            count = sceMcGetDir(port, slot, path, 0, 10, table);
+            list_status = count;
+            if (count >= 0) {
+                sceMcSync(0, 0, &list_status);
+                count = list_status;
             }
-            info->attr = t->attr;
-            info->size = t->size;
-            info->status = 1;
-            info->year = t->create_year;
-            info->month = t->create_month;
-            info->day = t->create_day;
-            info->hour = t->create_hour;
-            info->minute = t->create_min;
-            info->second = t->create_sec;
-        } else {
-            memcpy(card->saves[port][i].name, "CORRUPT", 8);
-            info->status = 3;
-            info->attr = card->contents[4].attr;
-            card->corrupt_count[port]++;
+            tries--;
+            if (count >= 0)
+                break;
+        } while (tries != 0);
+        result = count;
+        if (result <= 0)
+            return result;
+        j = 0;
+        i = 0;
+        if (i < count) {
+            DEBUG_STUB();     /* the original pads the loop's top, as after a loop note */
+next:
+            {
+                int prefix = strlen(card_region_prefix) + strlen(card_game_code);
+
+                if (strcmp((char *)&card->dirs[i] + prefix + 32, card_set_name) != 0) {
+                    strcpy(card->saves[port][j].name, card->dirs[i].name + prefix);
+                    strcpy(save_path, card_region_prefix);
+                    strcat(save_path, card_game_code);
+                    strcat(save_path, card->dirs[i].name + prefix);
+                    strcat(save_path, "/*");
+                    save_status = -1;
+                    tries = card->retries;
+                    save_slot = card->slot;
+                    table = card->contents;
+                    do {
+                        save_status = sceMcGetDir(port, save_slot, save_path, 0, 8, table);
+                        if (save_status >= 0)
+                            sceMcSync(0, 0, &save_status);
+                        tries--;
+                        if (save_status >= 0)
+                            break;
+                    } while (tries != 0);
+                    if (save_status == 7) {
+                        if (card->contents[5].size != 0) {
+                            clock[0] = 0;
+                            clock[1] = to_bcd(card->contents[5].create_sec);
+                            clock[2] = to_bcd(card->contents[5].create_min);
+                            clock[3] = to_bcd(card->contents[5].create_hour);
+                            clock[4] = 0;
+                            clock[5] = to_bcd(card->contents[5].create_day);
+                            clock[6] = to_bcd(card->contents[5].create_month);
+                            clock[7] = to_bcd(card->contents[5].create_year - 2000);
+                            scf_clock_jst_to_local(clock);
+                            card->contents[5].create_year = from_bcd(clock[7]) + 2000;
+                            card->contents[5].create_month = from_bcd(clock[6]);
+                            card->contents[5].create_day = from_bcd(clock[5]);
+                            card->contents[5].create_hour = from_bcd(clock[3]);
+                            card->contents[5].create_min = from_bcd(clock[2]);
+                            card->contents[5].create_sec = from_bcd(clock[1]);
+                        } else {
+                            strcpy(card->saves[port][i].name, "CORRUPT");
+                            card->saves[port][j].attr = card->contents[5].attr;
+                            card->saves[port][j].status = 3;
+                        }
+                        card->saves[port][j].attr = card->contents[5].attr;
+                        card->saves[port][j].size = card->contents[5].size;
+                        card->saves[port][j].status = 1;
+                        card->saves[port][j].year = card->contents[5].create_year;
+                        card->saves[port][j].month = card->contents[5].create_month;
+                        card->saves[port][j].day = card->contents[5].create_day;
+                        card->saves[port][j].hour = card->contents[5].create_hour;
+                        card->saves[port][j].minute = card->contents[5].create_min;
+                        card->saves[port][j].second = card->contents[5].create_sec;
+                    } else {
+                        strcpy(card->saves[port][i].name, "CORRUPT");
+                        card->corrupt_count[port]++;
+                        card->saves[port][j].status = 3;
+                        card->saves[port][j].attr = card->contents[4].attr;
+                    }
+                    j++;
+                }
+            }
+            i++;
+            if (i < count)
+                goto next;
         }
-        j++;
+        card->save_count[port] = j - card->corrupt_count[port];
+        result = card->save_count[port];
     }
-    result = j - card->corrupt_count[port];
-    card->save_count[port] = result;
     return result;
 }
