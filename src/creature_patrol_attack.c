@@ -1,15 +1,14 @@
-/* creature_patrol_attack 0x11b9c8: update of a patrolling creature that has seen the player (the target is the
- * controlled actor). Counts its two timers (+0x250, +0x260) down; outside phases 0, 5 and 6, closer than 5
- * units it attacks at once. By boss_phase (verified from the disassembly, roles inferred): 0 pick the path
- * node field_18c and route to it, 5 follow the route, 6 walk to the node, 7 choose the next node from the
- * graph, 1 wait for a clear line (or turn to the player), 9 run the node's arrival actions, 2 walk to the
- * move target turning and choosing the walk clip by the direction, 4 shoot with the event frame, 8 turn and
- * pick an attack, 3 play the attack and fire on its two frames. Phase 7 / 2 / 4 end by a random 2 to 5 s timer.
- * 2026-11-20: its empty asm (it clobbered the saved registers, to give the original's frame) and the frame pad
- * local only that asm used were dropped by the owner's rule of 2026-11-19; the end label now ends with a return,
- * since cc1 crashed on the bare label; match_check.py: NO MATCH, 816 words differ (815 with the asm);
- * swap_check.py SAME without it.
- */
+/* creature_patrol_attack 0x11b9c8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame
+ * is scoped 16-byte vectors with inline helpers, and the parts of the path along the creature's axes take the axis
+ * three times each, and it is built as C++).
+ * Update of a patrolling creature that has seen the player (the target is the controlled actor). Counts its two
+ * timers (+0x250, +0x260) down; outside phases 0, 5 and 6, closer than 5 units it attacks at once. By boss_phase
+ * (verified from the disassembly, roles inferred): 0 pick the path node field_18c and route to it, 5 follow the
+ * route, 6 walk to the node, 7 choose the next node from the graph, 1 wait for a clear line (or turn to the player),
+ * 9 run the node's arrival actions, 2 walk to the move target turning and choosing the walk clip by the direction, 4
+ * shoot with the event frame, 8 turn and pick an attack, 3 play the attack and fire on its two frames. Phase 7 / 2 /
+ * 4 end by a random 2 to 5 s timer. */
+#define BUILT_AS_CXX
 #include "creature_update.h"
 #include "collision.h"
 #include "path.h"
@@ -19,205 +18,302 @@
 #include "camera_actor.h"
 #include "system.h"
 
-typedef struct Pos4 {
-    RwV3d v;
-    float pad;                   /* the message may write a fourth word */
-} Pos4;
-
 #define TICK 0.033333335f
+
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+/* o = the direction to the actor's left: its right row (or that of what it is attached to) turned round. */
+static __inline__ void actor_left(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        neg_vec3(o, (RwV3d *)path_point_position(a->attach));
+    else
+        neg_vec3(o, &a->right);
+}
+
+/* o = the forward axis of the actor's matrix, or of what it is attached to. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(o, &a->forward);
+}
+
+/* The creature's data block at actor +0x168, only the words this function reads. */
+typedef struct PatrolData {
+    char unknown_00[0x24];
+    int first_node;              /* +0x24 (+0x18c) */
+    char unknown_28[0x34];
+    AttackRecord *attack;        /* +0x5c (+0x1c4) */
+    char unknown_60[0x88];
+    float wait;                  /* +0xe8 (+0x250) */
+    char unknown_ec[0x04];
+    int phase;                   /* +0xf0 (+0x258) */
+    char unknown_f4[0x04];
+    float pause;                 /* +0xf8 (+0x260) */
+} PatrolData;
+
+static __inline__ void div_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x / k;
+    float y = v->y / k;
+    float z = v->z / k;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* How much of d lies along the actor's left, and along its forward. */
+#define ALONG(axis, out, d) \
+    { \
+        PaddedVec a; \
+        PaddedVec b; \
+        PaddedVec c; \
+ \
+        axis(&a.v, self); \
+        out = a.v.x * (d).x; \
+        axis(&b.v, self); \
+        out += b.v.y * (d).y; \
+        axis(&c.v, self); \
+        out += c.v.z * (d).z; \
+    }
+
+/* The same, the running sum apart from the answer (the original's registers differ this way; inferred). */
+#define ALONG_SUM(axis, out, d) \
+    { \
+        PaddedVec a; \
+        PaddedVec b; \
+        PaddedVec c; \
+        float sum; \
+ \
+        axis(&a.v, self); \
+        sum = a.v.x * (d).x; \
+        axis(&b.v, self); \
+        sum += b.v.y * (d).y; \
+        axis(&c.v, self); \
+        out = sum + c.v.z * (d).z; \
+    }
 
 void creature_patrol_attack(Creature *creature)
 {
     Actor *self = (Actor *)creature;
-    Pos4 me, tgt;
-    PathNode *node;
-    RwV3d fwd, *p;
-    float dist, side, fore;
-    int cur, want;
-    float timer;
+    PatrolData *data = (PatrolData *)ACTOR_DATA(creature);
+    PaddedVec me;
+    PaddedVec aim;
+    PaddedVec goal;
 
     actor_send_message(self, self, MSG_AIM_POINT, (int)&me, 0);
-    actor_send_message(controlled_actor, self, MSG_AIM_POINT, (int)&tgt, 0);
-    ACTOR_FIELD(creature, float, 0x260) = ACTOR_FIELD(creature, float, 0x260) - TICK;
-    ACTOR_FIELD(creature, float, 0x250) = ACTOR_FIELD(creature, float, 0x250) - TICK;
-    if (creature->boss_phase != 0 && creature->boss_phase != 5 && creature->boss_phase != 6) {
-        if (vu0_distance(&me.v, &tgt.v) < 5.0f) {
+    actor_send_message(controlled_actor, self, MSG_AIM_POINT, (int)&aim, 0);
+    copy_vec3(&goal.v, &creature->move_target);
+    data->pause -= TICK;
+    data->wait -= TICK;
+    if (data->phase != 0 && data->phase != 5 && data->phase != 6) {
+        PaddedVec d;
+        float distance;
+        float ahead;
+
+        sub_vec3(&d.v, &me.v, &aim.v);
+        distance = vec3_length_inline(&d.v);
+        div_vec3(&d.v, &d.v, distance);
+        ALONG_SUM(actor_forward, ahead, d.v)
+        if (distance < 5.0f) {
             creature_attack_target(creature, controlled_actor);
-            goto done;
+            return;
         }
     }
-    switch (creature->boss_phase) {
-    case 0:
-        if (creature->field_18c >= 0 && (node = path_node_by_index(creature->field_18c)) != 0) {
-            int phase;
+    switch (data->phase) {
+    case 0: {
+        PathNode *node;
 
+        if (data->first_node >= 0 && (node = path_node_by_index(data->first_node)) != 0) {
             creature->route_goal = (RwV3d *)node;
-            creature->move_target.x = node->pos.x;
-            creature->move_target.y = node->pos.y;
-            creature->move_target.z = node->pos.z;
+            copy_vec3(&creature->move_target, &node->pos);
             creature->move_target.y = me.v.y;
-            if (collision_line_clear(&me.v, &creature->move_target))
-                phase = 6;
-            else if (actor_follow_route_to_point(self, &creature->move_target))
-                phase = 5;
-            else
-                goto lost;
-            creature->boss_phase = phase;
+            if (collision_line_clear(&me.v, &creature->move_target)) {
+                data->phase = 6;
+            } else if (actor_follow_route_to_point(self, &creature->move_target)) {
+                data->phase = 5;
+            } else {
+                creature->state = CREATURE_STATE_IDLE;
+                break;
+            }
             creature->target = controlled_actor;
-            goto done;
+        } else {
+            creature->state = CREATURE_STATE_IDLE;
         }
-        goto lost;
+        break;
+    }
     case 5:
         if (!actor_follow_route_to_point(self, &creature->move_target))
-            creature->boss_phase = 6;
+            data->phase = 6;
         break;
     case 6:
         if (actor_turn_toward_point(self, &creature->move_target, 0)
             && path_step_run(self, (PathNode *)&creature->move_target, 1.0f)) {
-            ACTOR_FIELD(creature, float, 0x250) = rand_float_range(2.0f, 5.0f);
-            ACTOR_FIELD(creature, float, 0x260) = rand_float_range(2.0f, 5.0f);
-            creature->boss_phase = 7;
+            data->wait = rand_float_range(2.0f, 5.0f);
+            data->pause = rand_float_range(2.0f, 5.0f);
+            data->phase = 7;
             creature->route_prev = 0;
         }
         break;
     case 7: {
         PathNode *prev = (PathNode *)creature->route_prev;
+        PathNode *node;
 
         creature->route_prev = creature->route_goal;
         node = path_choose_successor(self, (PathNode *)creature->route_goal, prev, creature->route_flags, 0.0f);
-        if (node) {
-            creature->boss_phase = 1;
-            creature->move_target.x = node->pos.x;
+        if (!node) {
+            creature->state = CREATURE_STATE_IDLE;
+        } else {
+            data->phase = 1;
             creature->route_node = node;
-            creature->move_target.y = node->pos.y;
             creature->route_goal = (RwV3d *)node;
-            creature->move_target.z = node->pos.z;
+            copy_vec3(&creature->move_target, &node->pos);
             creature->move_target.y = me.v.y;
-            goto done;
         }
-        goto lost;
+        break;
     }
     case 1:
-        if (collision_line_clear(&me.v, &tgt.v)) {
-            timer = ACTOR_FIELD(creature, float, 0x260);
-            if (timer < 1.0f) {
-                if (timer <= 0.0f)
-                    creature->boss_phase = 8;
+        if (collision_line_clear(&me.v, &aim.v)) {
+            if (data->pause < 1.0f) {
+                if (data->pause <= 0.0f)
+                    data->phase = 8;
                 else
-                    ACTOR_FIELD(creature, float, 0x250) = timer + TICK;
-                break;
+                    data->wait = data->pause + TICK;
+            } else {
+                data->phase = 9;
             }
-            creature->boss_phase = 9;
-        } else {
-            timer = ACTOR_FIELD(creature, float, 0x250);
-            if (timer <= 0.0f) {
-                creature->boss_phase = 9;
-                break;
-            }
-            if (actor_turn_toward_point(self, &tgt.v, 0))
-                actor_start_idle(self);
+        } else if (data->wait <= 0.0f) {
+            data->phase = 9;
+        } else if (actor_turn_toward_point(self, &aim.v, 0)) {
+            actor_start_idle(self);
         }
         break;
     case 9:
-        node = (PathNode *)creature->route_goal;
-        script_run_actions(self, node->actions, node->action_count, 8, 0);
-        creature->boss_phase = 2;
+        script_run_actions(self, ((PathNode *)creature->route_goal)->actions, ((PathNode *)creature->route_goal)->action_count, 8, 0);
+        data->phase = 2;
         /* fall into phase 2 */
-    case 2:
-        dist = vu0_distance(&me.v, &creature->move_target);
-        if (dist < 1.0f) {
-            creature->boss_phase = 7;
-            node = (PathNode *)creature->route_goal;
-            script_run_actions(self, node->actions, node->action_count, 1, 0);
-            goto done;
+    case 2: {
+        float distance = point_distance(&me.v, &creature->move_target);
+
+        if (distance < 1.0f) {
+            data->phase = 7;
+            script_run_actions(self, ((PathNode *)creature->route_goal)->actions, ((PathNode *)creature->route_goal)->action_count, 1, 0);
+        } else if (data->pause <= 0.0f && collision_line_clear(&me.v, &aim.v)
+                   && (unsigned int)(creature->anim->clip - 200) < 2 && 0.8f < distance) {
+            data->phase = 4;
+        } else {
+            PaddedVec d;
+            float side;
+            float ahead;
+            int cur;
+            int want;
+
+            actor_turn_at_rate(self, &aim.v, 0, creature->armor->field_10);
+            sub_vec3(&d.v, &creature->move_target, &me.v);
+            vec3_normalize_inline(&d.v);
+            ALONG(actor_left, side, d.v)
+            ALONG_SUM(actor_forward, ahead, d.v)
+            cur = creature->anim->clip;
+            if (0.707f < side)
+                want = 200;
+            else if (side < -0.707f)
+                want = 201;
+            else
+                want = 0.0f < ahead ? 41 : 43;
+            copy_vec3(&self->velocity, &d.v);
+            creature->flags2 |= 0x400000;
+            if (cur != want
+                && (!((unsigned int)(cur - 200) < 2 || cur == 41 || cur == 43) || (double)side > 0.766
+                    || ((double)side < 0.643 && (double)side > -0.643) || (double)side < -0.766))
+                actor_start_clip(self, want, 0x11);
         }
-        if (ACTOR_FIELD(creature, float, 0x260) <= 0.0f && collision_line_clear(&me.v, &tgt.v)
-            && (unsigned int)(creature->anim->clip - 200) < 2 && 0.8f < dist) {
-            creature->boss_phase = 4;
-            goto done;
-        }
-        actor_turn_at_rate(self, &tgt.v, 0, creature->armor->field_10);
-        fwd.x = creature->move_target.x - me.v.x;
-        fwd.y = creature->move_target.y - me.v.y;
-        fwd.z = creature->move_target.z - me.v.z;
-        camera_vu0_normalize(&fwd);
-        /* side: the direction's component on the negated back axis; fore: on the forward axis (verified) */
-        p = creature->attach ? (RwV3d *)path_point_position(creature->attach) : &creature->back_axis;
-        side = (-p->x * fwd.x + -p->y * fwd.y) + -p->z * fwd.z;
-        p = creature->attach ? (RwV3d *)((char *)path_point_position(creature->attach) + 0x20) : &self->forward;
-        fore = (p->x * fwd.x + p->y * fwd.y) + p->z * fwd.z;
-        cur = creature->anim->clip;
-        if (0.707f < side)
-            want = 200;
-        else if (side < -0.707f)
-            want = 201;
-        else
-            want = 0.0f < fore ? 41 : 43;
-        self->velocity = fwd;
-        creature->flags2 |= 0x400000;
-        if (cur == want)
-            goto done;
-        if (cur - 200U < 2 || cur == 41 || cur == 43) {
-            if (dpcmp(fptodp(side), 0.766) <= 0) {
-                if (dpcmp(fptodp(side), 0.643) < 0 && dpcmp(fptodp(side), -0.643) > 0)
-                    goto start_walk;
-                if (dpcmp(fptodp(side), -0.766) >= 0)
-                    goto done;
-            }
-        }
-    start_walk:
-        actor_start_clip(self, want, 0x11);
-        goto done;
-    case 4:
-        actor_turn_toward_point(self, &tgt.v, 0);
-        cur = creature->anim->clip;
-        if (cur == 201)
+        break;
+    }
+    case 4: {
+        PaddedVec d;
+        float side;
+
+        sub_vec3(&d.v, &creature->move_target, &me.v);
+        ALONG(actor_left, side, d.v)
+        actor_turn_toward_point(self, &aim.v, 0);
+        if (creature->anim->clip == 201)
             actor_start_clip(self, 203, 0x12);
-        else if (cur == 200)
+        else if (creature->anim->clip == 200)
             actor_start_clip(self, 202, 0x12);
         if (actor_clip_on_event_frame(self)) {
             creature_fire(creature, 1, 1);
-            goto done;
-        }
-        if (actor_clip_done(self)) {
-            creature->boss_phase = 2;
-            goto retimer;
+        } else if (actor_clip_done(self)) {
+            data->phase = 2;
+            data->pause = rand_float_range(2.0f, 5.0f);
         }
         break;
+    }
     case 8:
-        if (actor_turn_toward_point(self, &tgt.v, 0)) {
-            AttackRecord *rec = creature_attack_by_index(creature->type, creature_gun_alt_attacks, creature->anim->group, 0);
-
-            creature->attack_cache = (int)rec;
-            actor_start_clip(self, rec->clip, 0x12);
-            creature->boss_phase = 3;
+        if (actor_turn_toward_point(self, &aim.v, 0)) {
+            data->attack = creature_attack_by_index(creature->type, creature_gun_alt_attacks, creature->anim->group, 0);
+            actor_start_clip(self, data->attack->clip, 0x12);
+            data->phase = 3;
         }
         break;
     case 3: {
         unsigned int frame = actor_clip_frame(self);
-        unsigned int w = *(unsigned int *)((char *)creature->attack_cache + 4);
-        unsigned int fa = w & 0xff, fb = (w >> 8) & 0xff;
+        int frames = ((int *)data->attack)[1];
+        unsigned int first = frames & 0xff;
+        unsigned int second = (frames >> 8) & 0xff;
 
-        if (frame == fa || frame == fb) {
-            creature_fire(creature, frame == fa, frame == fb);
-            goto done;
+        if (frame == first || frame == second) {
+            creature_fire(creature, frame == first, frame == second);
+        } else if (actor_clip_done(self)) {
+            data->phase = 7;
+            data->pause = rand_float_range(2.0f, 5.0f);
+        } else {
+            actor_turn_toward_point(self, &aim.v, 0);
         }
-        if (actor_clip_done(self)) {
-            creature->boss_phase = 7;
-            goto retimer;
-        }
-        actor_turn_toward_point(self, &tgt.v, 0);
         break;
     }
-    default:
-        break;
     }
-    goto done;
-retimer:
-    ACTOR_FIELD(creature, float, 0x260) = rand_float_range(2.0f, 5.0f);
-    goto done;
-lost:
-    creature->state = CREATURE_STATE_IDLE;
-done:
-    return;
 }
