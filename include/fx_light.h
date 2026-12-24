@@ -45,49 +45,59 @@ typedef struct LightMeshHeader {
 } LightMeshHeader;
 extern LightMeshHeader light_mesh_header AT_ABS(0x3dcc50);
 
-/* The words the material callback reads after a ModelInstance's (offsets verified from its loads; roles open). */
-typedef struct LightNodeExtra {
-    void **index_record;             /* +0x2c a record whose first word is the mesh's vertex index table */
-    void **mesh_data;                /* +0x30 the mesh's data record (LightMeshData) */
-    unsigned int attributes;         /* +0x34 which vertex attributes this packet carries */
-} LightNodeExtra;
+/* Which vertex attributes a packet carries. An enum of its own (inferred: the original keeps the value over the integer
+ * writes, which a plain int's reads would not survive); RenderWare's RxInstanceFlags has these values. */
+typedef enum LightAttributes {
+    LIGHT_POSITION = 0x10,
+    LIGHT_NORMAL = 0x20,
+    LIGHT_COLOUR = 0x40,
+    LIGHT_UV = 0x80
+} LightAttributes;
 
-/* The mesh data record the callback unpacks into the instance's buffers (verified offsets, roles inferred/open). */
-typedef struct LightMeshData {
+/* The render node's record of the mesh it draws, as the material callback reads it (offsets verified from its loads). */
+typedef struct LightInstance {
     char unknown_00[0x08];
-    void *dest;                      /* +0x08 the unpacked buffers' base */
-    int count;                       /* +0x0c how many vertices the mesh has */
+    RpAtomic *atomic;                /* +0x08 */
+    MeshHeader *mesh;                /* +0x0c */
+    char unknown_10[0x1c];
+    unsigned short **indices;        /* +0x2c a record whose first word is the mesh's vertex index table */
+    char **entry;                    /* +0x30 the mesh's cache entry: 0x18 bytes, then the LightPacketHeader */
+    LightAttributes attributes;      /* +0x34 */
+} LightInstance;
+
+/* Where one attribute goes in the packet (24 bytes; the used fields verified, the rest from RenderWare's
+ * rwPS2AllFieldRec, which has this shape: inferred). */
+typedef struct LightField {
+    int count;                       /* +0x00 vertices in a full batch */
+    int morph_count;                 /* +0x04 */
+    int offset;                      /* +0x08 from the packet's start, in quadwords */
+    int morph_offset;                /* +0x0c */
+    short skip;                      /* +0x10 from one batch to the next, in quadwords */
+    short morph_skip;                /* +0x12 */
+    short reverse;                   /* +0x14 how far back the last, short batch starts, in quadwords */
+    unsigned char vu_offset;         /* +0x16 */
+    unsigned char unknown_17;
+} LightField;
+enum { LIGHT_FIELD_POSITION, LIGHT_FIELD_UV, LIGHT_FIELD_UV2, LIGHT_FIELD_COLOUR, LIGHT_FIELD_NORMAL };
+
+/* The head of the mesh's cached packet (offsets verified; RenderWare's rwPS2AllResEntryHeader, inferred). */
+typedef struct LightPacketHeader {
+    char unknown_00[0x08];
+    char *data;                      /* +0x08 the packet */
+    int count;                       /* +0x0c the mesh's vertices */
     char unknown_10[0x08];
-    int strip_length;                /* +0x18 the longest strip, compared with what is left */
+    int batch_size;                  /* +0x18 the most vertices in one batch */
     char unknown_1c[0x6c];
-    int xyz_end;                     /* +0x88 the xyz cluster's strip length */
-    char unknown_8c[0x04];
-    int xyz_cluster;                 /* +0x90 the xyz cluster, in 16-byte units */
-    char unknown_94[0x04];
-    short xyz_advance;               /* +0x98 the buffer's step after a strip */
-    char unknown_9a[0x02];
-    short xyz_back;                  /* +0x9c the step back to a strip's start */
-    int uv_end;                      /* +0xa0 the uv cluster's strip length */
-    char unknown_a4[0x04];
-    int uv_cluster;                  /* +0xa8 the uv cluster, in 16-byte units */
-    char unknown_ac[0x04];
-    unsigned short uv_advance;       /* +0xb0 */
-    char unknown_b2[0x02];
-    short uv_back;                   /* +0xb4 */
-    char unknown_b6[0x1a];
-    int colour_end;                  /* +0xd0 the colour cluster's strip length */
-    char unknown_d4[0x04];
-    int colour_cluster;              /* +0xd8 the colour cluster, in 16-byte units */
-    char unknown_dc[0x04];
-    short colour_advance;            /* +0xe0 */
-    char unknown_e2[0x02];
-    short colour_back;               /* +0xe4 */
-    int colour_f_end;                /* +0xe8 the float-colour cluster's strip length */
-    char unknown_ec[0x04];
-    int colour_f_cluster;            /* +0xf0 the float-colour cluster, in 16-byte units */
-    char unknown_f4[0x08];
-    short colour_f_back;             /* +0xfc */
-} LightMeshData;
+    LightField field[5];             /* +0x88 by LIGHT_FIELD_... */
+} LightPacketHeader;
+
+/* A vertex as the game hands it over (36 bytes; verified: the stride and the loads; RenderWare's RwIm3DVertex). */
+typedef struct LightVertex {
+    RwV3d position;                  /* +0x00 */
+    RwRGBA colour;                   /* +0x0c */
+    RwV3d normal;                    /* +0x10 */
+    float u, v;                      /* +0x1c */
+} LightVertex;
 
 /* The index and vertex tables the mesh's format selects (0x3f90b0: 16 bytes, this file's own constant). */
 extern const unsigned char light_vertex_table[0x18] AT_ABS(0x3f90b0);
