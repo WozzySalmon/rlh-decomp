@@ -8,7 +8,7 @@
  * runs the test, and turns the push direction back to world axes. Returns 1 on overlap (verified). */
 #include "collision.h"
 
-int collision_circle_oriented_rect_push(XzPoint *circle, XzPoint *rect, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, XzPoint *push, float *depth, float radius)
+int collision_circle_oriented_rect_push(XzPoint *circle, XzPoint *rect, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, float radius, XzPoint *push, float *depth)
 {
     /* The original keeps every one of these points in a 16-byte stack slot (its frame is 160 bytes). */
     XzPoint d __attribute__((aligned(16)));

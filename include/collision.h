@@ -180,7 +180,7 @@ int collision_segment_in_circle(XzPoint *a, XzPoint *b, XzPoint *c, float radius
 int collision_clip_polygon_band(float (*vertices)[4], int count, float (*out)[4], int *out_count, float low, float high);   /* 0x1a98d8: clips the closed polygon (16-byte vertices, height at +4) to low <= y <= high, writing the clipped vertices and their count; returns the count (verified) */
 int collision_clip_polygon_band_alt(float *vertices, int count, float low, float high, float *a, float *b);   /* 0x1a9cd0: the band clip's other form, for a near-vertical triangle: the two points of the clipped edge (inferred from collision_world_triangle_walls) */
 int collision_circle_rect_push(XzPoint *rect_centre, XzPoint *circle_centre, XzPoint *half, float radius, XzPoint *push, float *depth);   /* 0x1aa8f0: circle against an axis-aligned rectangle; the push direction and depth when they overlap (verified) */
-int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_centre, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, XzPoint *push, float *depth, float radius);   /* 0x1aaaf8: as above for a rectangle turned to the axes (verified) */
+int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_centre, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, float radius, XzPoint *push, float *depth);   /* 0x1aaaf8: as above for a rectangle turned to the axes (verified) */
 
 /* A world triangle as the sweep's triangle callback receives it (collision_world_triangle_walls; layout open beyond these fields). */
 typedef struct WorldTriangle {

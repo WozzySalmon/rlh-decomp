@@ -91,8 +91,7 @@ void platform_contact(Actor *platform, Actor *rider)
         half.z = size.z * 0.5f;
         extent.x = size.x;
         extent.z = size.z;
-        if (collision_circle_oriented_rect_push(&circle, &rect, &axis_x, &axis_z, &half, &push,
-                                                depth_p, 0.1f) == 1) {
+        if (collision_circle_oriented_rect_push(&circle, &rect, &axis_x, &axis_z, &half, 0.1f, &push, depth_p) == 1) {
             inside = 1;
             pushed.x = push.x;
             pushed.y = 0.0f;
