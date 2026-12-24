@@ -246,8 +246,8 @@ int npc_idle_clip(Actor *actor);                                   /* 0x134108 *
 int npc_look_for_target(Actor *actor, int a1);                     /* 0x134298 */
 int actor_follow_step(Actor *actor, int a1);                       /* 0x19a2c0 */
 void body_use_cylinder(Actor *actor);                              /* 0x1a78d0 */
-int actor_play_and_turn(Actor *actor, int clip, float rate);       /* 0x198d20 */
-void actor_play_and_back_step(Actor *actor, int clip, float speed); /* 0x198b08 */
+int actor_play_and_turn(Actor *actor, float rate, int clip);       /* 0x198d20 */
+void actor_play_and_back_step(Actor *actor, float speed, int clip); /* 0x198b08 */
 void move_forward_step(Actor *actor, float step);                  /* 0x198748: adds step x the facing axis to the per-update velocity (+0xf0) */
 void actor_slide_step(Actor *actor, float step);                   /* 0x198800: the same along the negated right axis */
 void actor_play_and_slide(Actor *actor, int clip, float step);     /* 0x198920 */

@@ -100,6 +100,6 @@ int actor_back_away_step(Actor *actor, RwV3d *point, float distance)
             return 0;
         }
     }
-    actor_play_and_back_step(actor, 43, ARMOR_WORD_0C(actor));
+    actor_play_and_back_step(actor, ARMOR_WORD_0C(actor), 43);
     return 0;
 }

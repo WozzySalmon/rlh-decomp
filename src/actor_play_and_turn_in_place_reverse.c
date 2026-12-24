@@ -4,7 +4,7 @@
 #include "npc.h"
 #include "player.h"
 
-int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate)
+int actor_play_and_turn_in_place_reverse(Actor *actor, float rate, int clip)
 {
     if (actor->anim->clip != clip)
         actor_start_clip(actor, clip, 1);

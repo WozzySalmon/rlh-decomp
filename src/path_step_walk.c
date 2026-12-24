@@ -39,8 +39,7 @@ int path_step_walk(Actor *actor, RwV3d *point, float radius)
     if ((double)stats->turn_rate > 1e-6) {
         actor_turn_at_rate(actor, &to, 0, stats->turn_rate * ACTOR_SPEED_RAMP(actor));
         actor_speed_scale_add(actor, point, ((Npc *)actor)->stats->run_speed);
-        actor_step_walk_clip(actor, 41,
-                             ((Npc *)actor)->stats->run_speed < dist ? ((Npc *)actor)->stats->run_speed : dist);
+        actor_step_walk_clip(actor, ((Npc *)actor)->stats->run_speed < dist ? ((Npc *)actor)->stats->run_speed : dist, 41);
     } else {
         v = &actor->velocity;
         diff.x = to.x - from.x;

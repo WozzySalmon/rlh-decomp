@@ -114,18 +114,18 @@ void npc_update(Actor *actor)
     case NPC_STATE_WALK:
         if (actor->type == 0xc && data->voice == -1 && actor_not_hidden(actor))
             data->voice = actor_play_sound(0x113, actor, 0, 0.0f, 0.0f, 0);
-        actor_step_walk_clip(actor, 0x29, npc->stats->walk_speed);
+        actor_step_walk_clip(actor, npc->stats->walk_speed, 0x29);
         break;
     case NPC_STATE_RUN:
         if (actor->type == 0xc && data->voice == -1 && actor_not_hidden(actor))
             data->voice = actor_play_sound(0x111, actor, 0, 0.0f, 0.0f, 0);
-        actor_step_run_clip(actor, 0x2a, npc->stats->run_speed);
+        actor_step_run_clip(actor, npc->stats->run_speed, 0x2a);
         break;
     case NPC_STATE_TURN_IN_PLACE:
-        actor_play_and_turn_in_place(actor, 0x12, npc->stats->turn_rate);
+        actor_play_and_turn_in_place(actor, npc->stats->turn_rate, 0x12);
         break;
     case NPC_STATE_TURN_BACK:
-        actor_play_and_turn_in_place_reverse(actor, 0x11, npc->stats->turn_rate);
+        actor_play_and_turn_in_place_reverse(actor, npc->stats->turn_rate, 0x11);
         break;
     case NPC_STATE_TURN_TO_TARGET:
         if (actor_turn_toward_point(actor, POSITION(npc->target), 0)) {
@@ -135,7 +135,7 @@ void npc_update(Actor *actor)
         }
         break;
     case NPC_STATE_BACK_STEP:
-        actor_play_and_back_step(actor, 0x2b, npc->stats->walk_speed);
+        actor_play_and_back_step(actor, npc->stats->walk_speed, 0x2b);
         break;
     case NPC_STATE_STEP_ASIDE:
         if (npc_distance_at_least(actor, controlled_actor, 3.0f)) {
@@ -177,7 +177,7 @@ void npc_update(Actor *actor)
             npc_set_state(actor, NPC_STATE_IDLE);
         break;
     case NPC_STATE_QUICK_TURN:
-        actor_play_and_turn(actor, 0x1b, npc->stats->turn_rate);
+        actor_play_and_turn(actor, npc->stats->turn_rate, 0x1b);
         if (actor_clip_done(actor))
             npc_set_state(actor, NPC_STATE_IDLE);
         break;

@@ -3,7 +3,7 @@
  * speed. */
 #include "npc.h"
 
-void actor_step_run_clip(Actor *actor, int clip, float speed)
+void actor_step_run_clip(Actor *actor, float speed, int clip)
 {
     if (anim_clip_lookup(clip, actor->model) == 0)
         clip = 0x29;

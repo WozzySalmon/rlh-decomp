@@ -224,7 +224,7 @@ int actor_keep_away(Actor *actor, RwV3d *point, float distance);   /* 0x199408 *
 int actor_route_to_node(Actor *actor, int index);   /* 0x194000 */
 void actor_rotate_z(Actor *actor, int angle);   /* 0x125f40: rotates its matrix (+0x60) in place about Z; the angle in table steps, 2048 to a turn (the port's notes) */
 void actor_start_idle(Actor *actor);   /* 0x198f00 */
-void actor_step_run_clip(Actor *actor, int clip, float speed);   /* 0x1989c8 */
+void actor_step_run_clip(Actor *actor, float speed, int clip);   /* 0x1989c8 */
 int actor_turn_toward_point(Actor *actor, RwV3d *point, int a2);   /* 0x198fe8 */
 int actor_upper_done(Actor *actor);   /* 0x192130 */
 int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance);   /* 0x199710 */
@@ -232,9 +232,9 @@ int actor_turn_at_rate(Actor *actor, RwV3d *point, int away, float degrees);   /
 RwV3d *actor_target_position(void *target);   /* 0x1929b8 */
 void actor_delete(Actor *actor);   /* 0x18bdc8 */
 Actor *actor_spawn_item_at(Actor *item);   /* 0x18bb80: a copy of the item (inferred; used by item_use) */
-int actor_play_and_turn_in_place(Actor *actor, int clip, float rate);   /* 0x198c50 */
-int actor_play_and_turn_in_place_reverse(Actor *actor, int clip, float rate);   /* 0x198cb8 */
-void actor_step_walk_clip(Actor *actor, int clip, float speed);   /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
+int actor_play_and_turn_in_place(Actor *actor, float rate, int clip);   /* 0x198c50 */
+int actor_play_and_turn_in_place_reverse(Actor *actor, float rate, int clip);   /* 0x198cb8 */
+void actor_step_walk_clip(Actor *actor, float speed, int clip);   /* 0x1988d8 (void: it ends in a tail call to move_forward_step) */
 void actor_step_toward_point(Actor *actor, RwV3d *point, float speed);   /* 0x198b50: sets the velocity (+0xf0) to speed along the unit direction to the point (inferred) */
 /* The actor messages: the `message` of actor_send_message (the number the kind's
  * handler at Actor.message, +0xc0, receives). A number means the same thing to

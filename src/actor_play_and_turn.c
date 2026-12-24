@@ -4,7 +4,7 @@
 #include "npc.h"
 #include "player.h"
 
-int actor_play_and_turn(Actor *actor, int clip, float rate)
+int actor_play_and_turn(Actor *actor, float rate, int clip)
 {
     if (actor->anim->clip != clip)
         actor_start_clip(actor, clip, 2);

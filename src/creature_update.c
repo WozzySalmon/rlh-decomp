@@ -239,16 +239,16 @@ void creature_update(Actor *actor)
         creature_alert(c);
         break;
     case CREATURE_STATE_WALK_CLIP:
-        actor_step_walk_clip(actor, 0x29, c->armor->field_04);
+        actor_step_walk_clip(actor, c->armor->field_04, 0x29);
         break;
     case CREATURE_STATE_RUN_CLIP:
-        actor_step_run_clip(actor, 0x2a, c->armor->field_08);
+        actor_step_run_clip(actor, c->armor->field_08, 0x2a);
         break;
     case CREATURE_STATE_TURN:
-        actor_play_and_turn_in_place(actor, 0x12, c->armor->field_10);
+        actor_play_and_turn_in_place(actor, c->armor->field_10, 0x12);
         break;
     case CREATURE_STATE_TURN_BACK:
-        actor_play_and_turn_in_place_reverse(actor, 0x11, c->armor->field_10);
+        actor_play_and_turn_in_place_reverse(actor, c->armor->field_10, 0x11);
         break;
     case CREATURE_STATE_TURN_TO_POINT:
         if (actor_turn_toward_point(actor, &c->move_target, 0))

@@ -226,7 +226,7 @@ int creature_sight(Creature *creature)
                 actor_forward(&forward.v, self);
                 vec3_normalize_inline(&way.v);
                 if (0.707f < way.v.x * forward.v.x + way.v.y * forward.v.y + way.v.z * forward.v.z) {
-                    actor_step_run_clip(self, 42, creature->armor->field_08);
+                    actor_step_run_clip(self, creature->armor->field_08, 42);
                     creature->flags2 |= 0x200000;
                     return 0;
                 }

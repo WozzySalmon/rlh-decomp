@@ -23,6 +23,6 @@ int actor_walk_until_distance(Actor *actor, RwV3d *point, float distance)
         return 1;
     actor_turn_at_rate(actor, &there, 0, ACTOR_ARMOR(actor)->field_10 * ACTOR_SPEED_RAMP(actor));
     actor_speed_scale_add(actor, point, ACTOR_ARMOR(actor)->field_04);
-    actor_step_walk_clip(actor, 41, ACTOR_ARMOR(actor)->field_04);
+    actor_step_walk_clip(actor, ACTOR_ARMOR(actor)->field_04, 41);
     return 0;
 }
