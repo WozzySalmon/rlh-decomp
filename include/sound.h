@@ -336,13 +336,13 @@ typedef struct SoundDescriptorFlags {
     unsigned int panned : 1;
     unsigned int bit_8 : 1;
     unsigned int doppler : 1;
-    unsigned int bit_10 : 1;
+    unsigned int footstep : 1;               /* the entry of a clip's track is a footstep (sound_track_frame) */
     unsigned int falloff : 2;
     unsigned int effects : 1;
     unsigned int waits_for_voice : 1;
     unsigned int occludes : 1;
     int volume_random : 8;                   /* the volume varies by up to this many tenths of a step */
-    unsigned int unknown_24 : 8;
+    unsigned int alternative : 8;            /* +0x17: one of the track's entries with this number is picked at random; 0 always plays */
 } SoundDescriptorFlags;
 #define DESCRIPTOR_FLAGS(d) ((SoundDescriptorFlags *)&(d)->flags)
 int sound_play_descriptor(SoundDescriptor *descriptor, int a1, RwV3d *position, int owner);   /* 0x155858: the handle, 0 if refused; a1 goes to sound_play (open) */
