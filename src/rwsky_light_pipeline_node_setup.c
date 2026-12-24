@@ -1,7 +1,7 @@
-/* rwsky_light_pipeline_node_setup 0x1890f0: UNCHECKED (match_check.py: NO MATCH, 63 words differ, ours 160 words,
- * original 160; mesh setup scheduling at +0x30, material/pipeline register order at +0x130, and visible/draw_type
- * branch sense and registers at +0x188).
- * Instance callback (slot 1) of the lit-geometry pipeline. It fills the stand-in mesh header at 0x3dcc50 from the
+/* rwsky_light_pipeline_node_setup 0x1890f0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 160 words,
+ * original 160; the first six stores: the cache's address is built before the mesh header's in the original, and the
+ * count is stored after the cache; written with RenderWare's do-while macros the rest is the original's).
+ * * Instance callback (slot 1) of the lit-geometry pipeline. It fills the stand-in mesh header at 0x3dcc50 from the
  * atomic (format bit from the plugin block, count 1), gives the instance that header and a static cache, builds
  * the default material once (white colour, unit surface properties, its pipeline from the instance's own word),
  * sets the instance's flags, multiplies the view matrix (or hands over the camera's matrix when the atomic has
@@ -22,21 +22,22 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     LightDefaultMaterial *material;
     unsigned int flags;
     int visible;
+    int *visiblep;
     unsigned char *entry;
     void *indices;
     void *pipe;
     RwMatrix *frame;
     RwMatrix *view;
 
-    DEBUG_STUB();   /* nudge: RWFUNCTION boundary keeps globals out of the prologue */
+    DEBUG_STUB();
     atomic = instance->atomic;
-    instance->cache = &light_mesh_cache;
     mesh = &light_mesh_header.mesh;
     *(int *)mesh->unknown_08 = *(int *)((char *)atomic + 0x2c);
     mesh->record_offset = 0;
-    mesh->count = 1;
+    instance->cache = &light_mesh_cache;
     instance->mesh = mesh;
     mesh->word6 = 0;
+    mesh->count = 1;
     /* the format byte of the atomic's mesh, out of the library's plugin block in the engine instance (0x3dd000) */
     entry = (unsigned char *)((char *)&render_camera + rw_mesh_plugin_offset);
     entry += *(unsigned char *)((char *)atomic + 0x24);
@@ -63,21 +64,22 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     pipe = *(void **)((char *)*(void **)instance + 0x18);
     ((LightMeshHeader *)instance->mesh)->material = &light_default_material;
     light_default_material.pipeline = pipe;
+    DEBUG_STUB();
     instance->flags = 0x7fff8;
-    DEBUG_STUB();   /* nudge: keeps render_camera load after instance->flags store */
+    DEBUG_STUB();
     frame = (RwMatrix *)atomic->frame;
     view = &((RwCamera *)render_camera)->view_matrix;
     if (frame != 0) {
         RwMatrixMultiply(*matrix_out, frame, view);
-        DEBUG_STUB();   /* nudge: alignment nop before else arm */
+        DEBUG_STUB();
     } else {
-        *matrix_out = view;
+        *(MeshHeader **)matrix_out = (MeshHeader *)view;
     }
-    visible = *(unsigned int *)atomic & 4;
-    if (visible == 0)
-        visible = 1;
-    else
-        visible = 2;
+    do {
+    visiblep = &visible;
+    *visiblep = 1;
+    if (*(unsigned int *)atomic & 4)
+        *visiblep = 2;
     flags = *(unsigned int *)instance->mesh;
     if (flags & 1) {
         instance->draw_type = 4;
@@ -97,6 +99,7 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     }
     if (visible != 2)
         instance->draw_flags |= 2;
+    } while (0);
     fx_light_slots_apply_identity((char *)fx_im3d_source + 12);
     return 1;
 }
