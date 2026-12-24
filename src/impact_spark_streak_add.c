@@ -1,26 +1,29 @@
-/* impact_spark_streak_add 0x1c4a30: UNCHECKED (match_check.py: NO MATCH, 37 words differ, ours 240 words, original
- * 240; the three arguments take other saved registers (s3, s4, s2 where the original has s2, s4, s3) and the
- * colour pointer leaves s3; 2026-11-20: was a forced match, its register pin and empty asm dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: from r1410's file; the texture is read as bitmap_slots[1], the
- * same word as fx.h's particle_texture at 0x3c1064, in the lui/offset form the game uses, so no header changes;
- * the colour is pinned to s3; a tied empty asm keeps the trail loop's countdown after the second store; an empty
- * do/while gives the tail's alignment nop.
- * Starts the next of the 32 spark bursts with one particle at `position` flying
- * at velocity / 30 an update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from
- * `colour` (alpha rising or falling over the keys, or the default keys when colour is 0); a streak (mote 0) also
- * gets four trail segments at the start point. */
+/* impact_spark_streak_add 0x1c4a30: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since a point
+ * is stored by a do-while macro, as in impact_sparks).
+ * The forced match's notes: from r1410's file; the texture is read as bitmap_slots[1], the same word as fx.h's
+ * particle_texture at 0x3c1064, in the lui/offset form the game uses, so no header changes; the colour is pinned to
+ * s3; a tied empty asm keeps the trail loop's countdown after the second store; an empty do/while gives the tail's
+ * alignment nop. Starts the next of the 32 spark bursts with one particle at `position` flying at velocity / 30 an
+ * update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from `colour` (alpha rising or
+ * falling over the keys, or the default keys when colour is 0); a streak (mote 0) also gets four trail segments at
+ * the start point. */
 #include "rlh.h"
 OWN(0x41057c, int spark_burst_next);
 OWN(0x410580, int spark_particle_next);
 #include "fx.h"
 #include "bitmap.h"
 
+/* Stores a point through the scratch vector t (a macro, as RenderWare's vertex setters are: its do-while shows in the code). */
+#define SET_POINT(o, p, t) \
+    do { \
+        (t).x = (p)->x; \
+        (t).y = (p)->y; \
+        (t).z = (p)->z; \
+        (o) = (t); \
+    } while (0)
 
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity)
 {
-    unsigned char *col = colour;
-    float secs = seconds;
-    float grav = gravity;
     int burst_index;
     SparkBurst *burst;
     SparkBurst *b2;
@@ -32,15 +35,13 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
     SparkSegment *s;
 
     memset(&spark_bursts[spark_burst_next], 0, sizeof(SparkBurst));
-    grav = -grav * (1.0f / 30.0f);
-    grav = grav * (1.0f / 30.0f);
-    life = (int)(secs * 30.0f);
+    life = (int)(seconds * 30.0f);
     burst_index = spark_burst_next;
     burst = &spark_bursts[burst_index];
     burst->active = 1;
     burst->life = life;
     burst->life_total = life;
-    burst->gravity = grav;
+    burst->gravity = -gravity * (1.0f / 30.0f) * (1.0f / 30.0f);
     burst->particle = &spark_particles[spark_particle_next];
     burst->mote = mote;
     if (mote && bitmap_slots[1]) {
@@ -49,17 +50,17 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
         burst->texture = tex;
     }
     keys = &spark_bursts[burst_index].colour[0][0];
-    if (col) {
+    if (colour) {
         for (k = 0; k < 5; k++) {
             float *key = keys + k * 4;
 
-            key[0] = (float)col[2];
-            key[1] = (float)col[1];
-            key[2] = (float)col[0];
+            key[0] = (float)colour[2];
+            key[1] = (float)colour[1];
+            key[2] = (float)colour[0];
             if (!rising)
-                key[3] = (float)col[3] * (float)(4 - k) * 0.25f;
+                key[3] = (float)colour[3] * (float)(4 - k) * 0.25f;
             else
-                key[3] = (float)col[3] * (float)k * 0.25f;
+                key[3] = (float)colour[3] * (float)k * 0.25f;
         }
     } else {
         int i;
@@ -81,18 +82,11 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
     }
     if (!mote) {
         int n;
-        for (n = 3; n >= 0; n--) {
-            v.x = position->x;
-            v.y = position->y;
-            v.z = position->z;
-            s->from = v;
-            v.x = position->x;
-            v.y = position->y;
-            v.z = position->z;
-            s->to = v;
+        for (n = 0; n < 4; n++) {
+            SET_POINT(s->from, position, v);
+            SET_POINT(s->to, position, v);
             s++;
         }
-        DEBUG_STUB();
     }
     {
         SparkBurst *tb = &spark_bursts[burst_index];
