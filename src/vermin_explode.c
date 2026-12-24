@@ -30,26 +30,6 @@ static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
     v->z = z;
 }
 
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
-
-/* A vector by value: a copy of one. */
-static __inline__ PaddedVec vec_of(RwV3d *v)
-{
-    PaddedVec r;
-
-    copy_vec3(&r.v, v);
-    return r;
-}
-
 void vermin_explode(float scale, Actor *vermin, int damage)
 {
     PaddedVec centre;
