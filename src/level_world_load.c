@@ -1,13 +1,6 @@
-/* level_world_load 0x1eaa10: UNCHECKED (match_check.py: NO MATCH, 97 words differ, ours 573 words, original 573;
- * register choice only: the two batch loops keep their gathered-size pointer in a2 and the record pointer in a1
- * where the original has a1/a2, so their call-argument and global reloads follow; the rest is the debug_printf
- * format/next order, the bitmap and section blocks' pointer-before-size stores, the record stride in v0 not a0,
- * level_header at +0x98 in v1, and the prologue's five zero stores; 2026-11-20: its register pin and two empty
- * asms dropped by the owner's rule of 2026-11-19 (78 words off with them)).
- * Behaviour fix verified from the original's words (2026-11-17, r1700): `ok = 0` tests texture_dictionary_load's
- * result, not stream_buffer_alloc_default's (the original's `movn s3,zero,v0` at +0x170 is in the delay slot of
- * `jal stream_buffer_alloc_default`, so v0 there is still texture_dictionary_load's; stream_buffer_alloc_default's
- * result is not used, v0 is reloaded at +0x174).
+/* level_world_load 0x1eaa10: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the two batch
+ * loops are written plainly, each with its own record index, and a record's name and a bitmap's second address have
+ * their own types).
  * Builds the level's world from the records level_data_load relocated, stepping the
  * loading bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
  * loads the texture dictionary, loads the bitmap slots, builds the world sections (then camera_light_setup), loads the
@@ -28,12 +21,24 @@ OWN(0x4109d4, int level_anim_count);
 OWN(0x4109b4, EffectRecord *effect_records);
 OWN(0x4109e8, int effect_record_count);
 
+/* A record's first word is its name, a pointer of its own type (verified: the loads of the names pass the stores of
+ * the chunk's pointer and size). */
+typedef struct NamedRecord {
+    const char *name;
+    int word[14];
+} NamedRecord;
+#define RECORD_NAME(records, i) ((char *)((NamedRecord *)(records))[i].name)
+
+/* A bitmap slot's second chunk, its address kept as a number (verified by the same order of loads and stores). */
+typedef struct SecondChunk {
+    int data;
+    int size;
+} SecondChunk;
+
 void level_world_load(const char *name)
 {
-    int movie;
-    LevelRecord *record;
     LevelChunk chunk;               /* sp+0 */
-    LevelChunk extra;               /* sp+16: a second pointer and word for a bitmap slot */
+    SecondChunk extra;              /* sp+16: a second pointer and word for a bitmap slot */
     int anim_sizes[32];             /* sp+32: bytes of each batch of animation clip records; first the sound bank path buffer */
     int model_sizes[1000];          /* sp+160: bytes of each batch of model records */
     char *read_ptr;                 /* sp+4160 */
@@ -45,15 +50,14 @@ void level_world_load(const char *name)
     int bar_base;
     int ok;
     int i;
-    int j;
     int any;
 
     first_read = 1;
+    buffer_limit = 0;
     bar_base = level_bitmap_count + 1;
     bar_base = bar_base + (level_anim_count + level_model_count);
     total = bar_base + (level_section_count + effect_record_count);
     step = 1;
-    buffer_limit = 0;
     read_ptr = 0;
     chunk.data = 0;
     chunk.size = 0;
@@ -62,15 +66,13 @@ void level_world_load(const char *name)
     loading_screen_draw();
     loading_progress_draw(0, total);
     loading_progress_draw(1, total);
-    movie = movie_playing;
     if (level_header->sound_bank_name) {
         cdrom_path_build((char *)level_header->sound_bank_name, (char *)anim_sizes);
         if (sound_load_level_bank((char *)anim_sizes) != 0)
             debug_printf("[WorldDataFileLoad::SoundSystemLoadSfx]\tERROR : Unable to load %s.\n", level_header->sound_bank_name);
-        movie = movie_playing;
     }
     ok = 1;
-    if (movie || !level_header->texture_file) {
+    if (movie_playing || !level_header->texture_file) {
         bitmap_slots_free_all();
         RwTexDictionarySetCurrent(RwTexDictionaryCreate());
     } else {
@@ -100,16 +102,20 @@ void level_world_load(const char *name)
                 if (level_bitmap_records[i].word[5]) {
                     read_ptr2 = read_ptr + chunk.size;
                     level_data_read_in_place_to_ptr(level_file, &read_ptr2, level_bitmap_records[i].word[4], name);
-                    extra.data = read_ptr2;
                     extra.size = level_bitmap_records[i].word[6];
-                    bitmap_slot_load((char *)level_bitmap_records[i].word[0], &chunk, level_bitmap_records[i].word[1], &extra,
-                                     level_bitmap_records[i].word[2], 7);
+                    {
+                        int first = level_bitmap_records[i].word[1];
+                        int slot = level_bitmap_records[i].word[2];
+
+                        extra.data = (int)read_ptr2;
+                        bitmap_slot_load(RECORD_NAME(level_bitmap_records, i), &chunk, first, (LevelChunk *)&extra, slot, 7);
+                    }
                 } else {
-                    bitmap_slot_load((char *)level_bitmap_records[i].word[0], &chunk, level_bitmap_records[i].word[1], 0,
+                    bitmap_slot_load(RECORD_NAME(level_bitmap_records, i), &chunk, level_bitmap_records[i].word[1], 0,
                                      level_bitmap_records[i].word[2], 7);
                 }
             } else {
-                bitmap_slot_load((char *)level_bitmap_records[i].word[0], 0, level_bitmap_records[i].word[1], 0,
+                bitmap_slot_load(RECORD_NAME(level_bitmap_records, i), 0, level_bitmap_records[i].word[1], 0,
                                  level_bitmap_records[i].word[2], 7);
             }
         }
@@ -125,7 +131,7 @@ void level_world_load(const char *name)
             step++;
             loading_progress_draw(step, total);
             if (level_section_records[i].word[3]) {
-                if (section_slot_init_checked((char *)level_section_records[i].word[0], level_section_records[i].word[2])) {
+                if (section_slot_init_checked(RECORD_NAME(level_section_records, i), level_section_records[i].word[2])) {
                     if (first_read) {
                         first_read = 0;
                         level_set_load_flag_second_arg(level_file, level_section_records[i].word[3]);
@@ -133,7 +139,7 @@ void level_world_load(const char *name)
                     level_data_read_in_place_to_ptr(level_file, &read_ptr, level_section_records[i].word[4], name);
                     chunk.size = level_section_records[i].word[4];
                     chunk.data = read_ptr;
-                    sections_build_initial((char *)level_section_records[i].word[0], level_section_records[i].word[2], &chunk,
+                    sections_build_initial(RECORD_NAME(level_section_records, i), level_section_records[i].word[2], &chunk,
                                            level_section_records[i].word[8]);
                 } else {
                     first_read = 1;
@@ -147,16 +153,13 @@ void level_world_load(const char *name)
     camera_light_setup();
 
     if (level_model_records) {
-        int next;
         int current;
+        int j;
 
         if (!read_ptr)
             buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
         current = 0;
-        i = 0;
-        if (i < level_model_count) {
-            next = 1;
-        model_batch:
+        for (i = 0; i < level_model_count; i++) {
             if (i == 0)
                 model_sizes[current] = 0;
             if (level_model_records[i].word[3]) {
@@ -164,54 +167,39 @@ void level_world_load(const char *name)
                     first_read = 0;
                     level_set_load_flag_second_arg(level_file, level_model_records[i].word[3]);
                 }
-                /* nudge: an empty asm that mentions a2 and emits no code; it changes which
-                 * registers the batch loop's reloaded values get, giving the original's a3
-                 * for the records pointer and t0 for the count (records/count were t0/t1) */
                 model_sizes[current] += level_model_records[i].word[4];
                 if (model_sizes[current] > buffer_limit) {
                     model_sizes[current] -= level_model_records[i].word[4];
-                    current = next;
-                    next = current + 1;
+                    current++;
                     model_sizes[current] = level_model_records[i].word[4];
                 }
             }
-            i++;
-            if (i < level_model_count)
-                goto model_batch;
-        } else {
-            next = 1;
         }
-        debug_printf("model blocks, count=%d, %d\n", next, level_model_count);
+        debug_printf("model blocks, count=%d, %d\n", current + 1, level_model_count);
         j = 0;
         for (i = 0; i <= current; i++) {
             level_data_read_in_place_to_ptr(level_file, &read_ptr, model_sizes[i], name);
             chunk.data = read_ptr;
-            if (model_sizes[i]) {
-                do {
-                    step++;
-                    loading_progress_draw(step, total);
-                    record = &level_model_records[j++];
-                    chunk.size = record->word[4];
-                    model_group_load(record, 0, &chunk);
-                    chunk.data += chunk.size;
-                    model_sizes[i] -= chunk.size;
-                } while (model_sizes[i]);
+            while (model_sizes[i]) {
+                step++;
+                loading_progress_draw(step, total);
+                chunk.size = level_model_records[j].word[4];
+                model_group_load(&level_model_records[j], 0, &chunk);
+                j++;
+                chunk.data += chunk.size;
+                model_sizes[i] -= chunk.size;
             }
         }
     }
 
     if (level_anim_records) {
-        int next;
         int current;
+        int j;
 
         if (!read_ptr)
             buffer_limit = level_data_check_buffer_size(&read_ptr, level_header->largest_chunk);
         current = 0;
-        i = 0;
-        if (i < level_anim_count) {
-            next = 1;
-            DEBUG_STUB();
-        anim_batch:
+        for (i = 0; i < level_anim_count; i++) {
             if (i == 0)
                 anim_sizes[current] = 0;
             if (level_anim_records[i].word[3]) {
@@ -219,38 +207,27 @@ void level_world_load(const char *name)
                     first_read = 0;
                     level_set_load_flag_second_arg(level_file, level_anim_records[i].word[3]);
                 }
-                /* nudge: an empty asm that mentions a2 and emits no code; it changes which
-                 * registers the batch loop's reloaded values get, giving the original's a3
-                 * for the records pointer and t0 for the count (records/count were t0/t1) */
                 anim_sizes[current] += level_anim_records[i].word[4];
                 if (anim_sizes[current] > buffer_limit) {
                     anim_sizes[current] -= level_anim_records[i].word[4];
-                    current = next;
-                    next = current + 1;
+                    current++;
                     anim_sizes[current] = level_anim_records[i].word[4];
                 }
             }
-            i++;
-            if (i < level_anim_count)
-                goto anim_batch;
-        } else {
-            next = 1;
         }
-        debug_printf("anim blocks, count=%d, %d\n", next, level_anim_count);
+        debug_printf("anim blocks, count=%d, %d\n", current + 1, level_anim_count);
         j = 0;
         for (i = 0; i <= current; i++) {
             level_data_read_in_place_to_ptr(level_file, &read_ptr, anim_sizes[i], name);
             chunk.data = read_ptr;
-            if (anim_sizes[i]) {
-                do {
-                    step++;
-                    loading_progress_draw(step, total);
-                    record = &level_anim_records[j++];
-                    chunk.size = record->word[4];
-                    anim_clip_register(record, &chunk);
-                    chunk.data += chunk.size;
-                    anim_sizes[i] -= chunk.size;
-                } while (anim_sizes[i]);
+            while (anim_sizes[i]) {
+                step++;
+                loading_progress_draw(step, total);
+                chunk.size = level_anim_records[j].word[4];
+                anim_clip_register(&level_anim_records[j], &chunk);
+                j++;
+                chunk.data += chunk.size;
+                anim_sizes[i] -= chunk.size;
             }
         }
     }
