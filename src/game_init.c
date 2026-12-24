@@ -1,11 +1,12 @@
-/* game_init 0x1adf98: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 264 words, original 264; the 128
- * and the 64 swap registers (ours v1 and v0, the original v0 and v1); 2026-11-20: was a forced match, its two
- * register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the card object's make-on-
- * first-use is written out with its vtable pointer pinned to $3 (as screen62_input does) and the capture array's
- * 128 is pinned to $2 (a compiler nudge).
- * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from IOPRP241.IMG and loads the
- * IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
- * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads and sound down. */
+/* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since
+ * anim_register_compressed_key_scheme is declared as returning nothing).
+ * The forced match's notes: the card object's make-on- first-use is written out with its vtable pointer pinned to $3
+ * (as screen62_input does) and the capture array's 128 is pinned to $2 (a compiler nudge). The start-up routine the
+ * entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from
+ * IOPRP241.IMG and loads the IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker
+ * script, sets the sound system up (the SoundSetup values are verified; their meanings are in sound.h), makes the
+ * card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads
+ * and sound down. */
 #include "game_init.h"
 #include "card.h"
 #include "cheat.h"
@@ -90,15 +91,9 @@ int game_init(void)
     matanim_game_init_noop();
     strings_load();
     anim_register_compressed_key_scheme();
-    {
-        int c0;
-        int c1;
-        c0 = 128;
-        c1 = 64;
-        capture[0] = c0;
-        capture[1] = c1;
-        capture[2] = 32;
-    }
+    capture[0] = 128;
+    capture[1] = 64;
+    capture[2] = 32;
     render_subsystems_init(capture);
     tweaker_process_script("tweaker.txt");
     cdrom_require_file("Drivers/libsd.irx");
