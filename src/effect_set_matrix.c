@@ -1,75 +1,78 @@
-/* effect_set_matrix 0x17d910: UNCHECKED (match_check.py: NO MATCH, 31 words differ, ours 115 words, original 116;
- * the flag word's load and the 1.0's register, and the position compare's branches; 2026-11-22: an 8-byte aligned
- * bitfield view of EffectInstance's +0x6e flags (a file-local copy of the struct) took it to 8 words, not kept:
- * one definition per struct, and a bitfield in effect.h would change every flags user).
- * Sets a live effect's matrix (w column 0, 0, 0, 1), keeping the position of the update before; when the position
- * moved, asks for the world section it is in. 0, or 2 for a dead handle. */
+/* effect_set_matrix 0x17d910: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as C++, since
+ * the matrix and the kept position are volatile, the flags are bit-fields, and the copy counts from 3 down to -1).
+ * Sets a live effect's matrix (each row's fourth word 0, the last one's 1), after keeping
+ * the position it had (verified). When the position differs from the kept one it asks for the world section it is in,
+ * with the last as a hint. The first time, the position itself is what is kept. Returns 0, or 2 for a dead handle.
+ * Counted as forced for its volatile vectors, but they are probably the original's own (inferred: every word is stored
+ * and loaded again in the order written, as in emitter_spawn and maths.h's helpers). Marked so, 2026-12-24. */
+/* the locals of sibling inline helpers share stack slots, as only C++ does it */
+#define BUILT_AS_CXX
 #include "effect.h"
 #include "path.h"
+
+/* an effect instance's flag word as this function reads it: bits of the 8-byte word at +0x68 (verified: ld and a mask) */
+typedef struct {
+    char unknown_00[0x68];
+    int section;
+    unsigned int generation : 16;
+    unsigned int in_frame : 1;          /* EFFECT_IN_FRAME */
+    unsigned int prev_valid : 1;        /* EFFECT_PREV_VALID */
+    unsigned int rest : 14;
+} __attribute__((aligned(8))) EffectBits;
+#define BITS(e) ((EffectBits *)(e))
+
+/* a word of the matrix or of the kept position */
+#define MATRIX(e) ((volatile float *)(e)->matrix)
+#define KEPT(e) ((volatile float *)(e)->prev_pos)
+
+static __inline__ void copy_vec4(volatile float *to, volatile float *from)
+{
+    volatile float *t = to;
+    int n = 3;
+    volatile float *f = from;
+
+    for (; n != -1; n--)
+        *t++ = *f++;
+}
 
 int effect_set_matrix(int handle, RwMatrix *matrix)
 {
     EffectInstance *e = effect_ptr_from_handle(handle);
-    RwV3d point;
-    int i, section;
-    float *dst, *src;
-    float one;
 
-    if (e == 0)
+    if (!e)
         return 2;
-    /* the flags (+0x6e, bit 1) are tested through a 64-bit load at +0x68 (bit 49), and set with a 64-bit
-     * read-modify-write (verified: ld, dsll32) */
-    if (*(unsigned long *)&e->section & ((unsigned long)EFFECT_PREV_VALID << 48)) {
-        dst = e->prev_pos;
-        i = 3;
-        src = &e->matrix[12];
-        for (; i != -1; i--)
-            *dst++ = *src++;
-    }
-    /* nudge: loading 1.0f after matrix[0] places it in $f2 and leaves matrix[0] in $f1; wrapping each row's w
-     * store in do { ... } while (0) keeps the scheduler from moving it ahead of the row's z store */
-    e->matrix[0] = matrix->right.x;
-    one = 1.0f;
-    e->matrix[1] = matrix->right.y;
-    e->matrix[2] = matrix->right.z;
-    do {
-        e->matrix[3] = 0.0f;
-    } while (0);
-    e->matrix[4] = matrix->up.x;
-    e->matrix[5] = matrix->up.y;
-    e->matrix[6] = matrix->up.z;
-    do {
-        e->matrix[7] = 0.0f;
-    } while (0);
-    e->matrix[8] = matrix->at.x;
-    e->matrix[9] = matrix->at.y;
-    e->matrix[10] = matrix->at.z;
-    do {
-        e->matrix[11] = 0.0f;
-    } while (0);
-    e->matrix[12] = matrix->pos.x;
-    e->matrix[13] = matrix->pos.y;
-    e->matrix[14] = matrix->pos.z;
-    do {
-        e->matrix[15] = one;
-    } while (0);
-    /* nudge: comparing matrix->pos avoids forwarding the matrix[12..14] stores into extra float registers */
-    if (e->prev_pos[0] != matrix->pos.x || e->prev_pos[1] != matrix->pos.y
-        || matrix->pos.z != e->prev_pos[2]) {
-        point.x = e->matrix[12];
-        point.y = e->matrix[13];
-        point.z = e->matrix[14];
+    if (BITS(e)->prev_valid)
+        copy_vec4(e->prev_pos, &e->matrix[12]);
+    MATRIX(e)[0] = matrix->right.x;
+    MATRIX(e)[1] = matrix->right.y;
+    MATRIX(e)[2] = matrix->right.z;
+    MATRIX(e)[3] = 0.0f;
+    MATRIX(e)[4] = matrix->up.x;
+    MATRIX(e)[5] = matrix->up.y;
+    MATRIX(e)[6] = matrix->up.z;
+    MATRIX(e)[7] = 0.0f;
+    MATRIX(e)[8] = matrix->at.x;
+    MATRIX(e)[9] = matrix->at.y;
+    MATRIX(e)[10] = matrix->at.z;
+    MATRIX(e)[11] = 0.0f;
+    MATRIX(e)[12] = matrix->pos.x;
+    MATRIX(e)[13] = matrix->pos.y;
+    MATRIX(e)[14] = matrix->pos.z;
+    MATRIX(e)[15] = 1.0f;
+    if (KEPT(e)[0] != MATRIX(e)[12] || KEPT(e)[1] != MATRIX(e)[13] || KEPT(e)[2] != MATRIX(e)[14]) {
+        RwV3d point;
+        int section;
+
+        point.x = MATRIX(e)[12];
+        point.y = MATRIX(e)[13];
+        point.z = MATRIX(e)[14];
         section = world_section_at_fn(&point, e->section);
         if (section != -1)
             e->section = section;
     }
-    if (!(*(unsigned long *)&e->section & ((unsigned long)EFFECT_PREV_VALID << 48))) {
-        dst = e->prev_pos;
-        i = 3;
-        src = &e->matrix[12];
-        for (; i != -1; i--)
-            *dst++ = *src++;
-        *(unsigned long *)&e->section |= (unsigned long)EFFECT_PREV_VALID << 48;
+    if (!BITS(e)->prev_valid) {
+        copy_vec4(e->prev_pos, &e->matrix[12]);
+        BITS(e)->prev_valid = 1;
     }
     return 0;
 }
