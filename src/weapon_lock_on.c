@@ -44,17 +44,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
-{
-    float x = src->x;
-    float y = src->y;
-    float z = src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
 {
     dst->x = k * v->x;
@@ -93,24 +82,6 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
     copy_vec3(&a, p);
     copy_vec3(&b, q);
     return vec3_distance_inline(&a, &b);
-}
-
-static __inline__ void play_impact_at(RwV3d *p, int alt, LockData *data)
-{
-    int sound;
-
-    if (alt == 0 || (sound = data->alt_hit_sound) == 0)
-        sound = data->hit_sound;
-    weapon_play_impact(p, sound);
-}
-
-static __inline__ int hit_sound_of(LockData *data, int alt)
-{
-    int sound;
-
-    if (alt == 0 || (sound = data->alt_hit_sound) == 0)
-        sound = data->hit_sound;
-    return sound;
 }
 
 void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)

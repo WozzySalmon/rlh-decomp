@@ -32,6 +32,10 @@ for path in sys.argv[1:]:
             break
         text = text[:gone.start()] + text[gone.end():]
     open(path, 'w').write(text)
+    if text != old and not matches(path):
+        text = old
+        open(path, 'w').write(old)
+    helpers = text
     for line, name in sorted(unused(path), reverse=True):
         lines = text.split('\n')
         s = lines[line - 1]
@@ -39,8 +43,8 @@ for path in sys.argv[1:]:
         lines[line - 1:line] = [] if re.fullmatch(r'\s*[\w ]+\*?;?\s*(?:/\*.*\*/)?', t) else [t]
         text = '\n'.join(lines)
     open(path, 'w').write(text)
-    if text != old and not matches(path):
-        open(path, 'w').write(old)
-        print(path, 'put back')
-    elif text != old:
+    if text != helpers and not matches(path):   # a local the frame needs: only the helpers go
+        text = helpers
+        open(path, 'w').write(text)
+    if text != old:
         print(path, len(old) - len(text), 'characters less')
