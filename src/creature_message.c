@@ -601,10 +601,10 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         trigger_set(own->enable_flag, 1);
         own->route_index = -1;
         own->weapon_decl = -1;
-        command.command = 15;
+        command.command = STATE_COMMAND_15;
         *(int *)command.unknown_10 = 0;
         cts_change_actor_state(c, &command);
-        command.command = 17;
+        command.command = STATE_COMMAND_LEAVE_GUARD;
         cts_change_actor_state(c, &command);
         break;
     }

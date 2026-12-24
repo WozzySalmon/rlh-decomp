@@ -319,9 +319,16 @@ typedef struct SquadRecord {
 extern int creature_spawned_count AT(0x40f53c);   /* live spawned creatures (inferred; readers not traced) */
 
 /* The command record cts_change_actor_state takes (a script's change-state step). */
+/* The command is an enum (verified: scout_pod_create's store order depends on it; the name is ours). */
+typedef enum StateCommandKind {
+    STATE_COMMAND_15 = 15,               /* sent before 17 by message 0x87; cts_change_actor_state does nothing for it (verified) */
+    STATE_COMMAND_LEAVE_GUARD = 17,      /* out of the inactive or ready guard (verified: cts_change_actor_state) */
+    STATE_COMMAND_GUARD_INACTIVE = 18    /* into the inactive guard: what scout_pod_create tells its pod (verified) */
+} StateCommandKind;
+
 typedef struct StateCommand {
     char unknown_00[0x0c];
-    int command;                 /* +0x0c which change (2..46; verified) */
+    StateCommandKind command;    /* +0x0c which change (2..46; verified) */
     char unknown_10[0x04];
     int decl_index;              /* +0x14 command 14: the declaration index of the actor to watch, -1 none (verified) */
     float value;                 /* +0x18 command 14: copied to Creature.field_1d0; must be above 0 (verified) */

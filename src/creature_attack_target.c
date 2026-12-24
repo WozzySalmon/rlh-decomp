@@ -25,7 +25,7 @@ int creature_attack_target(Creature *creature, Actor *target)
         int state = creature->state;
         if (state == CREATURE_STATE_GUARD_INACTIVE || state == CREATURE_STATE_GUARD_READY) {
             if (!(D(CreatureLink *, 0xe4)->actor->flags2 & 0x80) && state == CREATURE_STATE_GUARD_READY) {
-                command.command = 17;
+                command.command = STATE_COMMAND_LEAVE_GUARD;
                 cts_change_actor_state(creature, &command);
                 target = 0;
             } else {
