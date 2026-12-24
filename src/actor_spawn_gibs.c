@@ -13,7 +13,7 @@
 #include "rand.h"
 #include "system.h"
 
-Actor *actor_spawn_gibs(float scale, Actor *source, RwV3d *pos, RwV3d *velocity, int a3)
+Actor *actor_spawn_gibs(Actor *source, RwV3d *pos, RwV3d *velocity, float scale, int a3)
 {
     RwMatrix matrix;
     GibData record;

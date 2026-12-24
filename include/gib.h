@@ -15,7 +15,7 @@ typedef struct GibData {
     int field_0c;                /* +0x0c 0 (verified; role open) */
     char unknown_10[0x04];
     float field_14;              /* +0x14 0.5 (verified; role open) */
-    RwV3d velocity;              /* +0x18 the launch velocity: the 3rd argument of actor_spawn_gibs (verified; role inferred) */
+    RwV3d velocity;              /* +0x18 the launch velocity: the velocity argument of actor_spawn_gibs (verified; role inferred) */
     float spin;                  /* +0x24 a random value from -15 to 15 (verified; role inferred) */
     int field_28;                /* +0x28 0 (verified; role open) */
     float speed_scale;           /* +0x2c 1.0 plus a bell-shaped random (verified; role open) */
@@ -35,5 +35,5 @@ typedef struct GibData {
 
 /* Makes a gib at `pos` (oriented as `source`), model scale `scale`, the colour tint of `source`;
  * returns it. Roles of the last two arguments: see GibData. */
-Actor *actor_spawn_gibs(float scale, Actor *source, RwV3d *pos, RwV3d *velocity, int a3);   /* 0x18d650 */
+Actor *actor_spawn_gibs(Actor *source, RwV3d *pos, RwV3d *velocity, float scale, int a3);   /* 0x18d650 */
 #endif
