@@ -11,12 +11,11 @@ static inline float sign_f(float x)
 {
     return x >= 0.0f ? 1.0f : -1.0f;
 }
-#define SIGN_F(x) ((x) >= 0.0f ? 1.0f : -1.0f)
+
 static inline float abs_f(float x)
 {
     return x >= 0.0f ? x : -x;
 }
-#define ABS_F(x) ((x) >= 0.0f ? (x) : -(x))
 
 static inline void set_xz(XzPoint *p, float x, float z)
 {
@@ -58,8 +57,8 @@ int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, fl
                 float x, z;
 
                 distance = vu0_sqrt(distance);
-                x = (sign_f(d.x)) * c.x / distance;
-                z = (sign_f(d.z)) * c.z / distance;
+                x = sign_f(d.x) * c.x / distance;
+                z = sign_f(d.z) * c.z / distance;
                 push->x = x;
                 push->z = z;
                 *depth = radius - distance;
