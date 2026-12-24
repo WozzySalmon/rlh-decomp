@@ -42,17 +42,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 /* A message word that is not an int: some type of its own (inferred: only so do its loads and stores keep the
  * original's order; creature_message has the same). */
 typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
