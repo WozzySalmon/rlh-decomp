@@ -1,15 +1,9 @@
-/* actor_init 0x18b530: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 277 words, original 277; the
- * kind-record store and -1 take other registers, and the record's hook loads and stores are scheduled
- * differently).
- * The kind-record store and the -1 take other registers, and the record's hook loads and stores are scheduled
- * differently; 2026-11-20: was a forced match, its two register pins, six empty asms and a volatile cast dropped by
- * the owner's rule of 2026-11-19. The forced match's notes: a final tied asm on r1 after the serial store raised
- * the kind-record store's priority over the global serial store. Reordering the independent loads and stores of
- * that block (all the same assignments as before) takes it from 39 differing words to 13.
- * Clears a fresh actor and fills it from its kind's record: position and matrix rows when
- * given, 256 bytes of kind data copied to +0x168 (exactly as the original, which may read past the caller's
- * template), kind, type (0 takes data+0x0c), serial, hooks, armour copy, health, animation record, model, child
- * list, the kind's init hook and a body for animated kinds with flags 0xf0000000 (verified). */
+/* actor_init 0x18b530: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the kind record is
+ * copied field by field in the plain order, and its +0x24 is a callback like its neighbours).
+ * Clears a fresh actor and fills it from its kind's record: position and matrix rows when given, 256 bytes of kind
+ * data copied to +0x168 (exactly as the original, which may read past the caller's template), kind, type (0 takes
+ * data+0x0c), serial, hooks, armour copy, health, animation record, model, child list, the kind's init hook and a
+ * body for animated kinds with flags 0xf0000000 (verified). */
 #include "rlh.h"
 OWN(0x410108, int actor_next_serial);
 #include "actor_create.h"
@@ -57,38 +51,22 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
     }
     actor->kind = kind;
     {
-        ActorKindRecord *r1 = actor_kinds[kind];
-        struct ActorArmor *armor;
-        int message;
-        int field24;
-        int serial;
-        int m;
-        void (*destroy)(Actor *);
-        void (*free_hook)(Actor *);
+        ActorKindRecord *r = actor_kinds[kind];
 
-        serial = actor_next_serial;
-        actor->kind_record = r1;
-        destroy = r1->destroy;
-        m = -1;
-        actor->serial = serial;
-        actor->update = r1->update;
-        ACTOR_ATTACHED_CHILD(actor) = 0;
-        serial = serial + 1;
+        actor->kind_record = r;
         actor->type = type;
-        actor_next_serial = serial;
-        actor->field_2c = m;
-        *(void (**)(Actor *))&actor->pre_update = 0;
-        message = r1->message;
-        actor->destroy = destroy;
-        field24 = r1->field_24;
-        free_hook = r1->free_hook;
-        actor->free_hook = free_hook;
-        actor->message = message;
-        armor = r1->armor;
-        actor->field_c4 = field24;
+        actor->serial = actor_next_serial++;
+        actor->field_2c = -1;
+        actor->pre_update = 0;
+        actor->update = r->update;
+        actor->message = r->message;
+        actor->on_contact = r->on_contact;
+        actor->free_hook = r->free_hook;
+        actor->destroy = r->destroy;
+        ACTOR_ATTACHED_CHILD(actor) = 0;
 
-        if (armor != 0) {
-            memcpy(ACTOR_ARMOR(actor), armor, 0x40);
+        if (r->armor != 0) {
+            memcpy(ACTOR_ARMOR(actor), r->armor, 0x40);
             ((ArmorSlot *)ACTOR_ARMOR(actor))->in_use = 1;
         }
     }
