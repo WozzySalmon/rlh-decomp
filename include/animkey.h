@@ -31,6 +31,24 @@ typedef struct StdKeyFrame {
 void RpHAnimStdKeyFrameAdd(StdKeyFrame *out, StdKeyFrame *a, StdKeyFrame *b);
 void RpHAnimStdKeyFrameMulRecip(StdKeyFrame *a, StdKeyFrame *b);   /* 0x214708: arguments from the call (verified) */
 
+/* A key's numbers as whole words, as VU0 converts them. */
+typedef struct KeyWords {
+    int quat[4];                 /* +0x00 */
+    int trans[3];                /* +0x10 */
+    float time;                  /* +0x1c */
+} KeyWords;
+
+/* The block on the stack that the VU0 blends read and leave their result in (anim_compressed_key_interpolate and
+ * anim_compressed_key_blend; verified: the stores and the VU0 loads). */
+typedef struct KeyBlend {
+    KeyWords a, b;               /* +0x00, +0x20 the two keys; the result over a */
+    float quat_step, trans_step; /* +0x40 what one step of the keys' fixed point is worth */
+    float zero;                  /* +0x48 */
+    float time;                  /* +0x4c the blend's time, or its weight */
+    float quat_steps, trans_steps;   /* +0x50 the steps in 1.0 */
+    float zeros[2];              /* +0x58 */
+} __attribute__((aligned(16))) KeyBlend;
+
 void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey *b);   /* 0x1d2048 */
 
 
