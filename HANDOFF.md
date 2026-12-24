@@ -529,7 +529,8 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   `include/packet.h`. fx_mat_bridge (8 words) and fx_pipeline_node_render (38) are left: only the registers of the zero words that pad the blend
   registers, which break the rule the five matched ones follow (brief.md, "16 bytes of zero"); start files that show each half of it are in
   `research/lead/nearstart/`. The scratch quad is `volatile` in four of them: the original leaves a jump's slot empty before its stores, which
-  GCC does only for a volatile one, so it was written so (inferred); they count as forced until the owner says otherwise.
+  GCC does only for a volatile one, so it was written so (inferred); they stay counted as forced, each with a note
+  saying so in its header (the owner, 2026-12-24: "mark it and move on").
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.

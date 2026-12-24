@@ -12,7 +12,9 @@
  *  - the instance's colour scaled to 0..1 (its alpha to 0..0.5) and its scale;
  *  - the clipper's mode and its two draw tables;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * static_node_instance (below) is in the same range of the export. */
+ * static_node_instance (below) is in the same range of the export.
+ * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
+ * leaves an empty slot after a jump, which GCC does only before a volatile store). Marked so, 2026-12-24. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"

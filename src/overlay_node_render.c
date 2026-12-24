@@ -11,7 +11,9 @@
  *  - the alpha blend and draw state words, the instance's colour, scale vector and scale (as bolt_node_render's);
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
- *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet. */
+ *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
+ * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
+ * leaves an empty slot after a jump, which GCC does only before a volatile store). Marked so, 2026-12-24. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
