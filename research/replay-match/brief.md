@@ -325,6 +325,30 @@ Check these first; each was rediscovered in many batches:
   seems to need it (screen22_draw's s2, before the position is looked up) says how early the helper begins, so what
   comes after it is inside the helper. A helper that starts one statement earlier took that function from 37 to MATCH.
 - **`o = v x k + w` has temporaries of its own**: the product in one vector, sometimes the sum in another, then a copy.
+- **Colours and vectors go to some functions by value** (2026-12-23; `explosion_spawn`, `beam_create`). It shows at the
+  call: a 4-byte colour copied to a fresh 16-byte slot (`lwl`/`lwr`/`swl`/`swr`), loaded with `lw` and masked with
+  `and tN,tN,0xffffffff`; a vector copied to a slot whose address is the argument, and sometimes a second copy with
+  `ld`/`sd` (a struct assignment of a `PaddedVec` declared `__attribute__((aligned(16)))`). Declare the colour as
+  `RwRGBA` in the prototype and pass the variable; keep vectors as pointers and write each copy as a local of the block
+  round the call. The colour constants are then globals the game builds the address of: `extern RwRGBA x AT_ABS(...)`.
+- **The order the registers of a call are set in gives the parameters' order.** A pointer, then a float, then a pointer
+  means they alternate (`beam_create(start, start_width, end, end_width, ...)`). Pass 2's rule holds: change the header
+  only when every matched caller and the definition still match, and say which function shows it.
+- **What a freed stack slot can hold** (2026-12-23, read in the compiler with gdb: `research/lead/variants/slots.py`):
+  a slot keeps the size asked for (4 for a colour, 12 for an `RwV3d`) though it takes 16 bytes of frame. Freed
+  neighbours merge and their *asked* sizes add up, so a region with colours in it holds fewer vectors than it looks. A
+  small object put in a bigger freed slot keeps the slot's size. An inline helper's locals are one piece: when the
+  original has two vectors in old slots and the VU0 buffer in a new one, the vectors are the block's own locals with
+  `vec3_distance_inline` after them, not a helper that holds all three. Where the original skips a slot, an unused
+  block-local (12 or 16 bytes) at that point stands for a temporary the compiler dropped: say so beside it.
+- **Read the colour's bytes as the original does:** `c.blue = tint; c.green = (tint & 0xff00) >> 8; c.red = tint >> 16;`
+  gives `lbu`, `lbu` and `lw`/`srl`; other spellings give other loads.
+- **Compare by the aligned count, not the in-place count, while the length is off** (`research/lead/variants/al.py`):
+  one missing instruction makes hundreds of words "differ".
+- **Store a pointer, or read a word, when a load passes a store of the same type in the original** (ammo_message,
+  weapon_projectile_first_update): `*(void **)&a->field = (void *)2;`. See the note on alias sets below.
+- **A clamp whose test loads the height first** (`lwc1 h` in the branch's delay slot) has the height in a variable set
+  before the `if` (fire_update, vermin_explode).
 - **An instruction in a call's delay slot runs before the call** (r1700 level_world_load, a behaviour fix): a `movn s3,zero,v0` in the slot of `jal B` tests the result of the call before B, not B's. When the original's words disagree with src/ on which call a test reads, say so in your results; the lead fixes the C (for a function the replays never reach) and the words then match.
 - **A scheduler priority is the insn's own cost plus the largest of its dependents' priorities** (r1709 weapon_muzzle_fx, 2 words to MATCH): a `div.s` (cost 6) outranks a `mul.s` (cost 3) feeding the same chain, so the division can never be pushed later by lowering it; raise the other insn instead. One plain tied copy after a product (`asm("" : "=f"(x) : "0"(x));`) adds a dependent and raises the product by one, without code. Take tied copies off values whose order is already right, or they move too.
 - **To hold a load back until another value exists, give an empty asm the load's memory as a tied output and that value as an extra input** (r1723 actor_move_to_side_of_target, 5 words to MATCH): `asm("" : "=m"(t.x) : "0"(t.x), "f"(px));` before `tx = t.x;` keeps the load after `px` is computed. Use it only on the function's own locals; it emits nothing and leaves the value as it was. Several identity copies can share one asm (`"=f"(a), "=f"(b) : "0"(a), "1"(b)`), which places them differently from separate asms.

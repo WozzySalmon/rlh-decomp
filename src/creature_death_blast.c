@@ -73,8 +73,8 @@ void creature_death_blast(Creature *creature)
                 RwRGBA colour_a, colour_b;
 
                 set_vec3(&v3.v, 0.0f, 0.0f, 0.0f);
-            set_vec3(&v1.v, 0.0f, 0.1f, 0.0f);
-            set_vec3(&v2.v, 0.0f, 0.5f, 0.0f);
+                set_vec3(&v1.v, 0.0f, 0.1f, 0.0f);
+                set_vec3(&v2.v, 0.0f, 0.5f, 0.0f);
                 colour_a = creature_blast_colour_a;
                 colour_b = creature_blast_colour_b;
                 {

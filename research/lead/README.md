@@ -10,7 +10,7 @@ Never keep a note, or a best attempt you want again, only in `build/`: put it he
 | `cleanup_brief.md`, `collect_clean.sh` | The clean-up pass's brief for helpers, and the script that collects a batch |
 | `remote.sh` | Runs a helper's batch on think or lap-boi |
 | `nearstart/`, `nearstart2/` | The closest attempt at a function, to start from (`NAME.c`) |
-| `variants/` | Tries many versions of a function at once (`tryv.py`'s docstring), and a sweep over every unmatched one (`auto.py`) |
+| `variants/` | Tries many versions of a function at once (`tryv.py`'s docstring; `al.py` ranks by the aligned count), a sweep over every unmatched one (`auto.py`), the original's instructions with names (`dis.py NAME`), and the compiler's stack slots (`slots.py`) |
 | `held/` | Changes held back, waiting for another function or an owner's decision |
 | `keep/` | Best attempts kept from single batches (`rNNNkeep/`) |
 | `failed_r11/` | Partial edits of a round that stopped on a usage limit |
