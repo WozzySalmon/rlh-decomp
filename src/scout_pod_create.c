@@ -9,9 +9,7 @@
  * vector helpers (set, scale, add, negate, copy); - the matrix's three zero words stored as floats (int stores were
  * moved up among the float copies); - offset, rotation, the turn matrix, the command and the host's inverse declared
  * in an inner block after the   first inverse: GCC 2.9 gives block locals freed temporary slots, so they reuse the
- * first inline's stack (the   original's 576-byte frame); offset's fourth word is not written, as in the original.
- * Still different (open): the order of the flag loads and stores after actor_create and where the command word 0x12
- * is set up (the original keeps it in a3). */
+ * first inline's stack (the   original's 576-byte frame); offset's fourth word is not written, as in the original. */
 #include "scout.h"
 #include "npc.h"
 #include "actor_create.h"
