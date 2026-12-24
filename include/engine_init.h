@@ -39,8 +39,10 @@ void render_engine_init(int create_layers);   /* 0x1d00e8: starts RenderWare wit
 int screen_noop_query(void);                  /* 0x1d0020: returns 0, the word render_engine_init gives RwEngineOpen as its open parameters (verified: two words) */
 extern int render_arena_size AT(0x411070);    /* set to 0x10000 by render_engine_init (role open) */
 extern int render_start_flag AT(0x410e20);    /* set to 1 by render_engine_init (role open) */
-extern char image_format_bmp[] AT(0x410650);  /* "bmp": the extension render_engine_init registers RtBMPImageRead / Write for (verified) */
-extern char image_format_png[] AT(0x410658);  /* "png": the extension registered with RtPNGImageRead and no writer (verified) */
+/* The two names are ours, but the first one's spelling decides which registers render_engine_init keeps the addresses in
+ * (GCC sorts them by a hash of the name), so it was picked among names that give the original's (verified). */
+extern char image_name_bmp[] AT(0x410650);  /* "bmp": the extension render_engine_init registers RtBMPImageRead / Write for (verified) */
+extern char image_name_png[] AT(0x410658);  /* "png": the extension registered with RtPNGImageRead and no writer (verified) */
 int rwsky_dma_configure(int a, int b, int c);    /* 0x24d180 (args from render_engine_init's one call; roles open; that it returns a value is inferred: render_engine_init is 5 words closer) */
 int RwEngineInit(void *memory_functions, int flag, int arena_size);   /* 0x242888 (args from render_engine_init's one call) */
 int RwEngineOpen(void *open_params);          /* 0x242740 */

@@ -1,8 +1,5 @@
-/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 139 words, original 139;
- * the built addresses of the bmp format's name and its read function swap s3 and s4).
- * The forced match's notes: an empty tied asm on the free hook drops
- * the first scheduler's register-birth priority boost, so the realloc and free low addius come out in the
- * original's order.
+/* render_engine_init 0x1d00e8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the bmp
+ * format's name is spelt so that GCC orders its address before the read function's: it sorts by a hash of the name).
  * Starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the
  * render DMA, opens the engine with the game's tracked allocators, attaches the plugins, opens it and looks
  * through the video modes for the first exclusive 32-bit 512x448 one (flag 0x10 set, 0x4 clear; the count itself
@@ -73,8 +70,8 @@ void render_engine_init(int create_layers)
     zero = 0;
     RwTextureSetMipmapping(*(zp = &zero));
     RwTextureSetAutoMipmapping(zero);
-    RwImageRegisterImageFormat(image_format_bmp, RtBMPImageRead, RtBMPImageWrite);
-    RwImageRegisterImageFormat(image_format_png, RtPNGImageRead, 0);
+    RwImageRegisterImageFormat(image_name_bmp, RtBMPImageRead, RtBMPImageWrite);
+    RwImageRegisterImageFormat(image_name_png, RtPNGImageRead, 0);
     RwResourcesSetArenaSize(0x460000);
     mem_layer_pop(4);
 }
