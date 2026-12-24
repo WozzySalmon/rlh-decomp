@@ -1,14 +1,9 @@
-/* cts_change_actor_state 0x121298: UNCHECKED (match_check.py: NO MATCH, 17 words differ, ours 207 words, original
- * 207; the state argument and the data block's address swap s1 and s2; 2026-11-20: was a forced match, its
- * register pin dropped by the owner's rule of 2026-11-19). The forced match's notes: the switch cases are in the
- * original's order (11, 17, 18, 2, 14, 12, 21-25, 20, 10, 46, 26, 13), the kind record is one ACTOR_DATA base for
- * watched/field_1d0/field_1e8 (field_1d0 stored as a float), and case 17's arms 2 and 3 share one state/prev_state
- * tail inside the state==CREATURE_STATE_GUARD_INACTIVE block while arm 1's follows the chain.
- * A script's change-state step on a creature (the command id is
- * command->command, 2..46): starts the clip and AI state that command asks for, e.g. 2 clip 0xae
- * CREATURE_STATE_GUARD_ENTER; 10 floats (gravity off); 11 kills it; 12 jumps; 13 CREATURE_STATE_KNOCKED;
- * 14 watches an actor; 17 and 18 lie down / get up; 20 calls its neighbours; 21-25 the five
- * fall-and-die clips; 26 clip 0x13; 46 CREATURE_STATE_LOOK_AROUND (only for type 0x19). Other ids do
+/* cts_change_actor_state 0x121298: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since command 14
+ * clears the watched actor in one shared place).
+ * A script's change-state step on a creature (the command id is command->command, 2..46): starts the clip and AI
+ * state that command asks for, e.g. 2 clip 0xae CREATURE_STATE_GUARD_ENTER; 10 floats (gravity off); 11 kills it; 12
+ * jumps; 13 CREATURE_STATE_KNOCKED; 14 watches an actor; 17 and 18 lie down / get up; 20 calls its neighbours; 21-25
+ * the five fall-and-die clips; 26 clip 0x13; 46 CREATURE_STATE_LOOK_AROUND (only for type 0x19). Other ids do
  * nothing. */
 #include "creature.h"
 #include "actor_update.h"
@@ -63,21 +58,14 @@ void cts_change_actor_state(Creature *creature, StateCommand *command)
         creature->state = CREATURE_STATE_GUARD_ENTER;
         return;
     case 14:
-        if (command->decl_index == -1) {
-            *(Actor **)(d + 0x70) = 0;                    /* Creature.watched, off the kind base */
-        } else if (0.0f < command->value) {
-            Actor *w = actor_by_decl_index(command->decl_index);
-
-            *(Actor **)(d + 0x70) = w;
-            if (!w)
-                *(Actor **)(d + 0x70) = 0;
-            else if (ACTOR_HEALTH(w) <= 0)
-                *(Actor **)(d + 0x70) = 0;
-            else
-                *(float *)(d + 0x68) = command->value;     /* Creature.field_1d0 */
-        } else {
-            *(Actor **)(d + 0x70) = 0;
+        if (command->decl_index != -1 && command->value > 0.0f) {
+            *(Actor **)(d + 0x70) = actor_by_decl_index(command->decl_index);
+            if (*(Actor **)(d + 0x70) != 0 && ACTOR_HEALTH(*(Actor **)(d + 0x70)) > 0) {
+                *(float *)(d + 0x68) = command->value;
+                return;
+            }
         }
+        *(Actor **)(d + 0x70) = 0;
         return;
     case 12:
         if (creature->state != CREATURE_STATE_JUMP) {
