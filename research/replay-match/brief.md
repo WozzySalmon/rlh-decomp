@@ -580,6 +580,29 @@ Check these first; each was rediscovered in many batches:
   three instructions more or less in the C decide it (actor_select_lights: its 0.0 leaves the loop at 57, and needs 59 to 62).
 - **After any header change, check every file it reaches**: `match_check.py $(python3 research/lead/variants/users.py creature.h)`. Headers include
   headers: a grep of `src/` for the name misses most files (it missed boss5e_update, 260 words, until the full status run).
+- **The order loads come out in tells the header's types** (level_data_load, 2026-12-24): six pointers loaded before any is stored are pointers
+  to six different types; an `lhu` that waits for an `int` store is a 16-bit bit-field of a word (`unsigned int x : 16`), not a `short`. A state
+  word loaded past an `int` store is an enum; compared signed (`slti`), one of its values is negative (water_update: `enum WaterState`).
+- **A small struct passed by value**: two extra instructions at the call (`dsll32`/`dsra32`) mean the header says `unsigned long` where the
+  function takes a 4-byte struct (model_create_mesh_clump, 345 to 67 words from that alone).
+- **The order a call's argument registers are set in gives the prototype's order** (water_grid_create: columns and rows come before the four
+  floats), and an argument register set for a value nobody reads is a parameter the header lacks (rumble_small_pulse's third).
+- **`table[n++] = ...` in a run** (water_grid_create's indices) becomes a walking pointer and one `n += 6`: don't write the pointer.
+- **One variable or two**: two uses in one saved register are one variable (water_grid_create: the total, then the running point; its first
+  line's `y` is the point loop's `y`). A loop counter in another register is another variable. When `k + 1` and `total + 1` come out in the wrong
+  order, GCC numbered `k + 1` early: an earlier loop uses `k` too, so give that loop a counter of its own.
+- **A later, even dead, use of a variable** (iris_door_build_mesh ends with `vertex *= 2;`) decides which of two copies GCC keeps.
+- **A struct local copied after a call and passed by value** (`{ MeshColour colour = *p; f(..., colour); }`) in a block of its own shares the stack
+  slot of an inline helper's vector that is done with (water_grid_create). An inline helper's own locals share slots; a C block's don't.
+- **A switch whose test starts one value higher than its four cases explain** has a fifth case that only breaks, for a far value (over 50): a near
+  one would give a jump table (water_update).
+- **Each way out written out, `end_it(); return;`** (scene_mgr_update): GCC merges the copies into the last one, which is where the original has
+  the code. One shared label at the function's end puts it in the wrong place.
+- **`rand()` called after the range is worked out**: an inline helper that takes the range as a `float` (scene_mgr_update).
+- **The scratch vector of an inline normalise may be the caller's own**, still `volatile` (water_surface_rebuild: `volatile float *p = (volatile float *)o;`).
+- **A loop whose constants GCC should have moved out and didn't** (`li 10` fourteen times in one block, card_list_save_dirs) was not a loop to
+  the loop pass: `goto`. An alignment `nop` at its top says a loop note is there all the same.
+- **`rsweep` misleads when the code shifts**: rank with `ars.py` (aligned), look with `lk.py` or `cmpf.py`.
 
 ## The differences from pass 2's brief
 
