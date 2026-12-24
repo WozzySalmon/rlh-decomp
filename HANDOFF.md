@@ -498,8 +498,8 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2560 functions match (51 of them built as C++), 18 more only with a compiler trick (one of those, player_lockon_move, only by the
-  `volatile` buffer of `maths.h`'s helpers in a helper of its own); 117 don't match** (`research/status.md`, regenerated 2026-12-24).
+- **2574 functions match (52 of them built as C++), 18 more only with a compiler trick (one of those, player_lockon_move, only by the
+  `volatile` buffer of `maths.h`'s helpers in a helper of its own); 103 don't match** (`research/status.md`, regenerated 2026-12-24).
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
   before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
@@ -518,10 +518,11 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   sound_descriptor_volume too). Closer versions than `src/` are in `research/lead/nearstart/`: weapon_message (13 words) and creature_on_hit (15) match that
   closely only as C++, so `src/` builds them as C; emitter_spawn (175) and sound_positional_falloff (286) are not replay-checked, so `src/` keeps
   the checked ones.
-- **25 more later on 2026-12-24**, the small near misses (19 to 134 instructions): mostly by writing the plain, obvious C, and by giving fields their true
+- **39 more later on 2026-12-24**, small and mid-sized near misses (19 to 377 instructions): mostly by writing the plain, obvious C, and by giving fields their true
   types (enums, and shorts that are halves of whole words). The rules are at the end of the lessons in `research/replay-match/brief.md`. Still off after
   many tries: goal_list_draw (9 words), automap_paint (7), bfg_make_dart_gun (8, registers only), actor_send_message (4), spawn_copy_dead (6),
-  actors_free_deleted (5, in `research/lead/nearstart/search/`), light_phase_intensity, emitter_run_init and effect_instance_alloc (3 each).
+  actors_free_deleted (5, in `research/lead/nearstart/search/`), light_phase_intensity, emitter_run_init and effect_instance_alloc (3 each),
+  decal_draw (12), inv_quick_slots_draw, ambience_for_actor (33) and fx_bsp_draw_back_to_front (10).
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.

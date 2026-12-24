@@ -513,6 +513,16 @@ Check these first; each was rediscovered in many batches:
 - **Which of two stores of one constant comes first** (bfg_make_shot_gun): the store that is the constant's last use goes earlier. So when both are free
   to move, the one the original has later was written earlier in the C. `research/lead/variants/oc.py` searches statement orders (and field types) by itself.
 
+- **A register held for nothing is an argument passed on** (shield_message): `t0` untouched through a case means the call there gets the function's
+  own fifth argument too, even when Ghidra shows four.
+- **`lh` from a word field:** the field is an `int` and the function called takes a `short` (text_from_fb_x, ingame_menu_tabs_draw).
+- **Two loops that copy bytes each want pointers of their own**, declared in the loop's block (card_build_save_slot_list): a pointer variable set twice
+  loses what it points at, and GCC then reloads globals after every store through it.
+- **One shared `x = 0;` at the end of a case** (cts_change_actor_state): nest the good path in ifs that return, and clear once after them.
+- **A long `a == 1 || a == 2 || ...` stays one compare each** (player_choose_idle_clip); a `switch` on the same values becomes a range tree.
+- **`&&` of three tests with one `return`** gives the `movz` a `?:` gives turned round (actor_find_target). Try each way to write the last test.
+- **Where a loop starts in the middle** (card_pad), the C is a plain `for (;;)` with the tests after the body: GCC moves the first exit to the end.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
