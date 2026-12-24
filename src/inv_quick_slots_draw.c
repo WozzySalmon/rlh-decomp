@@ -1,9 +1,6 @@
-/* inv_quick_slots_draw 0x16b338: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 94 words, original 94;
- * the three table addresses are built in another order and other saved registers (s0, s2, s3 and s6 rotated);
- * 2026-11-20: was a forced match, its two register pins and three empty asms dropped by the owner's rule of
- * 2026-11-19). The forced match's notes: dy is pinned to its own register $20 and a two-step no-op asm that writes
- * $20 is ready one clock after $20's save, so it fills the seventh clock's free slot and pushes the array
- * address's lui into the eighth, beside the save of $16.
+/* inv_quick_slots_draw 0x16b338: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 94 words, original 94;
+ * `lui s6` and the save of s0 before the first call are the other way round; the step of y in a do { } while (0) of
+ * its own gives the registers).
  * The weapons page's quick slots: the label of each empty slot (scale 1.2, at x 200 and y 172, 148, 124), the
  * quick-slot model (414), then the page's labels: the first dim, the rest bright (verified). */
 #include "ui_draw.h"
@@ -29,7 +26,7 @@ void inv_quick_slots_draw(MenuView *view)
     text_set_clip(10, 10, 438, 630);
     y = 0xac0000;                     /* 172.0 in 16.16 */
     base = (unsigned char *)menu_quick_slot_texts;
-    DEBUG_STUB();   /* an empty loop: 12 words differ with it, 18 without */
+    DEBUG_STUB();
     dy = -0x180000;                   /* -24.0 */
     label = quick_slot_empty_labels;
     slots = (int *)item_table;
@@ -39,7 +36,7 @@ void inv_quick_slots_draw(MenuView *view)
             text_layout(*label, 0, 0, 0, 0, 1.2f);
         }
         label++;
-        y += dy;
+        do { y += dy; } while (0);
     }
     ui_model_render(view, MODEL_CLUMP(414), 1);
     i = 0;
