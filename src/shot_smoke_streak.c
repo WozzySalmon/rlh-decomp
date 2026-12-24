@@ -1,107 +1,264 @@
-/* shot_smoke_streak 0x1df3f8: starts a smoke streak, a square of two triangles across `direction` (the corners at
- * position + direction x 0.01 plus or minus two random perpendicular axes times `size`), textured from cell (u, v)
- * of the particle sheet, that the update then grows along its diagonals by growth / life per step. Takes the next
- * of the slots 0x10 to 0x5f. `drift`, when given, is added (over 30 x life) to every corner's velocity (verified).
- */
+/* shot_smoke_streak 0x1df3f8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its corners and
+ * velocities are worked out in 16-byte vectors, each vertex is set by do-while macros through a pointer that moves
+ * on, and drift is a plain pointer, and it is built as C++).
+ * Starts a smoke streak, a square of two triangles across `direction` (the corners at position + direction x 0.01
+ * plus or minus two random perpendicular axes times `size`), textured from cell (u, v) of the particle sheet, that
+ * the update then grows along its diagonals by growth / life per step. Takes the next of the slots 0x10 to 0x5f.
+ * `drift`, when given, is added (over 30 x life) to every corner's velocity (verified). */
+#define BUILT_AS_CXX
 #include "ammo.h"
 #include "fx.h"
 #include "smoke_streak.h"
 #include "system.h"
+#include "bitmap.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x4107a4, int smoke_streak_next);
 
-static void set_vertex(SmokeStreakVertex *vtx, RwV3d *position, unsigned char *colour, float u, float v)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    vtx->position = *position;
-    vtx->colour[0] = colour[2];
-    vtx->colour[1] = colour[1];
-    vtx->colour[2] = colour[0];
-    vtx->colour[3] = colour[3];
-    vtx->u = u;
-    vtx->v = v;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour, float size, float life, float delay,
-                       float growth, float alpha_rate, float u, int drift_address, float v)
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    int slot;
-    SmokeStreak *s;
-    SmokeStreakQuad *q;
-    float step;
-    float k;
-    RwV3d d, a, b, c, bs, as;
-    RwV3d p_mp, p_pm, p_pp, p_mm;
-    float u1, v1;
-    RwV3d *drift = (RwV3d *)drift_address;
-    int i;
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
 
-    if (particle_texture == 0)
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
+{
+    float x = -v->x;
+    float y = -v->y;
+    float z = -v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void grow_vec3(RwV3d *dst, RwV3d *v)
+{
+    dst->x += v->x;
+    dst->y += v->y;
+    dst->z += v->z;
+}
+
+/* A vertex keeps its colour blue first. */
+#define SET_COLOUR(dst, src) \
+    do { \
+        unsigned char *to = (dst); \
+        to[0] = (src)[2]; \
+        to[1] = (src)[1]; \
+        to[2] = (src)[0]; \
+        to[3] = (src)[3]; \
+    } while (0)
+
+/* Stores a point through a copy of it (a macro, as RenderWare's vertex setters are: its do-while shows in the code). */
+#define SET_POINT(o, p, t) \
+    do { \
+        copy_vec3(&(t), p); \
+        (o) = (t); \
+    } while (0)
+
+void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour, float size, float life, float delay,
+                       float growth, float alpha_rate, float u, RwV3d *drift, float v)
+{
+    if (!bitmap_slots[1])
         return;
-    slot = smoke_streak_next;
-    s = &smoke_streaks[slot];
-    step = 0.033333335f / life;
-    s->texture = *particle_texture;
-    *(unsigned int *)s->colour = *(unsigned int *)colour;   /* an unaligned copy in the original */
-    s->alpha_rate = alpha_rate * 0.033333335f;
-    k = growth * step;
-    s->active = 1;
+    /* The declarations further down follow the original's stack slots. */
+    SmokeStreak *s = &smoke_streaks[smoke_streak_next];
+    float step = 0.033333335f / life;
+    growth *= step;
+    PaddedVec a;
+    PaddedVec b;
+    PaddedVec centre;
+    PaddedVec offset;
+
+    s->texture = *(void **)bitmap_slots[1];
+    *(RwRGBA *)s->colour = *(RwRGBA *)colour;
     s->alpha = (float)colour[3];
-    d = *direction;
-    random_cross_axes(direction, &a, &b);
-    c.x = position->x + d.x * 0.01f;
-    c.y = position->y + d.y * 0.01f;
-    c.z = position->z + d.z * 0.01f;
-    as.x = a.x * size; as.y = a.y * size; as.z = a.z * size;
-    bs.x = b.x * size; bs.y = b.y * size; bs.z = b.z * size;
-    q = &smoke_streak_quads[slot];
-    s->quad = q;
+    s->alpha_rate = alpha_rate * 0.033333335f;
+    s->active = 1;
+    copy_vec3(&offset.v, direction);
+    random_cross_axes(direction, &a.v, &b.v);
+    PaddedVec across_a;          /* the two axes before they are scaled by size */
+    PaddedVec across_b;
+    PaddedVec low_low;           /* the four corners: along b (low is centre - b), then along a */
+    PaddedVec low_high;
+    PaddedVec high_high;
+    PaddedVec high_low;
+    PaddedVec work;
+    copy_vec3(&across_a.v, &a.v);
+    copy_vec3(&across_b.v, &b.v);
+    scale_vec3(&a.v, &a.v, size);
+    scale_vec3(&b.v, &b.v, size);
+    scale_vec3(&offset.v, &offset.v, 0.01f);
+    add_vec3(&centre.v, position, &offset.v);
+    {
+        PaddedVec side;
 
-    p_mp.x = (c.x - bs.x) + as.x; p_mp.y = (c.y - bs.y) + as.y; p_mp.z = (c.z - bs.z) + as.z;
-    p_mm.x = (c.x - bs.x) - as.x; p_mm.y = (c.y - bs.y) - as.y; p_mm.z = (c.z - bs.z) - as.z;
-    p_pm.x = (c.x + bs.x) - as.x; p_pm.y = (c.y + bs.y) - as.y; p_pm.z = (c.z + bs.z) - as.z;
-    p_pp.x = (c.x + bs.x) + as.x; p_pp.y = (c.y + bs.y) + as.y; p_pp.z = (c.z + bs.z) + as.z;
-    u1 = u + 0.25f;
-    v1 = v + 0.25f;
+        sub_vec3(&side.v, &centre.v, &b.v);
+        sub_vec3(&low_low.v, &side.v, &a.v);
+    }
+    {
+        PaddedVec side;
 
-    set_vertex(&q->vertices[0], &p_mp, colour, u, v);
-    s->velocity[0].v.x = k * (-b.x + a.x);
-    s->velocity[0].v.y = k * (-b.y + a.y);
-    s->velocity[0].v.z = k * (-b.z + a.z);
-    set_vertex(&q->vertices[1], &p_pp, colour, u1, v);
-    s->velocity[1].v.x = k * (b.x + a.x);
-    s->velocity[1].v.y = k * (b.y + a.y);
-    s->velocity[1].v.z = k * (b.z + a.z);
-    set_vertex(&q->vertices[2], &p_mm, colour, u, v1);
-    s->velocity[2].v.x = k * (-b.x - a.x);
-    s->velocity[2].v.y = k * (-b.y - a.y);
-    s->velocity[2].v.z = k * (-b.z - a.z);
-    set_vertex(&q->vertices[3], &p_pp, colour, u1, v);
-    s->velocity[3].v.x = k * (b.x + a.x);
-    s->velocity[3].v.y = k * (b.y + a.y);
-    s->velocity[3].v.z = k * (b.z + a.z);
-    set_vertex(&q->vertices[4], &p_pm, colour, u1, v1);
-    s->velocity[4].v.x = k * (b.x - a.x);
-    s->velocity[4].v.y = k * (b.y - a.y);
-    s->velocity[4].v.z = k * (b.z - a.z);
-    set_vertex(&q->vertices[5], &p_mm, colour, u, v1);
-    s->velocity[5].v.x = k * (-b.x - a.x);
-    s->velocity[5].v.y = k * (-b.y - a.y);
-    s->velocity[5].v.z = k * (-b.z - a.z);
+        add_vec3(&side.v, &centre.v, &b.v);
+        sub_vec3(&high_low.v, &side.v, &a.v);
+    }
+    {
+        PaddedVec side;
+
+        sub_vec3(&side.v, &centre.v, &b.v);
+        add_vec3(&low_high.v, &side.v, &a.v);
+    }
+    {
+        PaddedVec side;
+
+        add_vec3(&side.v, &centre.v, &b.v);
+        add_vec3(&high_high.v, &side.v, &a.v);
+    }
+    float cell = 0.25f;           /* a cell of the particle sheet is a quarter of it */
+    s->quad = &smoke_streak_quads[smoke_streak_next];
+    SmokeStreakVertex *vertex = s->quad->vertices;
+    SmokeStreakVelocity *velocity = s->velocity;
+    SET_COLOUR(vertex->colour, colour);
+    vertex->u = u;
+    vertex->v = v;
+    SET_POINT(vertex->position, &low_high.v, work.v);
+    vertex++;
+    {
+        PaddedVec way;
+        PaddedVec back;
+
+        neg_vec3(&back.v, &across_b.v);
+        add_vec3(&way.v, &back.v, &across_a.v);
+        times_vec3(&work.v, &way.v, growth);
+        copy_vec3(&velocity->v, &work.v);
+    }
+    velocity++;
+    SET_COLOUR(vertex->colour, colour);
+    vertex->u = u + cell;
+    vertex->v = v;
+    SET_POINT(vertex->position, &high_high.v, work.v);
+    vertex++;
+    {
+        PaddedVec way;
+
+        add_vec3(&way.v, &across_b.v, &across_a.v);
+        times_vec3(&work.v, &way.v, growth);
+        copy_vec3(&velocity->v, &work.v);
+    }
+    velocity++;
+    SET_COLOUR(vertex->colour, colour);
+    vertex->u = u;
+    vertex->v = v + cell;
+    SET_POINT(vertex->position, &low_low.v, work.v);
+    vertex++;
+    {
+        PaddedVec way;
+        PaddedVec back;
+
+        neg_vec3(&back.v, &across_b.v);
+        sub_vec3(&way.v, &back.v, &across_a.v);
+        times_vec3(&work.v, &way.v, growth);
+        copy_vec3(&velocity->v, &work.v);
+    }
+    velocity++;
+    SET_COLOUR(vertex->colour, colour);
+    vertex->u = u + cell;
+    vertex->v = v;
+    SET_POINT(vertex->position, &high_high.v, work.v);
+    vertex++;
+    {
+        PaddedVec way;
+
+        add_vec3(&way.v, &across_b.v, &across_a.v);
+        times_vec3(&work.v, &way.v, growth);
+        copy_vec3(&velocity->v, &work.v);
+    }
+    velocity++;
+    SET_COLOUR(vertex->colour, colour);
+    vertex->u = u + cell;
+    vertex->v = v + cell;
+    SET_POINT(vertex->position, &high_low.v, work.v);
+    vertex++;
+    {
+        PaddedVec way;
+
+        sub_vec3(&way.v, &across_b.v, &across_a.v);
+        times_vec3(&work.v, &way.v, growth);
+        copy_vec3(&velocity->v, &work.v);
+    }
+    velocity++;
+    SET_COLOUR(vertex->colour, colour);
+    vertex->u = u;
+    vertex->v = v + cell;
+    SET_POINT(vertex->position, &low_low.v, work.v);
+    vertex++;
+    {
+        PaddedVec way;
+        PaddedVec back;
+
+        neg_vec3(&back.v, &across_b.v);
+        sub_vec3(&way.v, &back.v, &across_a.v);
+        times_vec3(&work.v, &way.v, growth);
+        copy_vec3(&velocity->v, &work.v);
+    }
+    velocity++;
     s->life = (int)(life * 30.0f + 0.5f);
     s->delay = (int)(delay * 30.0f + 0.5f);
+    if (drift) {
+        int i;
 
-    if (drift != 0) {
-        RwV3d dv;
-
-        dv.x = step * drift->x;
-        dv.y = step * drift->y;
-        dv.z = step * drift->z;
-        for (i = 0; i < 6; i++) {
-            s->velocity[i].v.x = s->velocity[i].v.x + dv.x;
-            s->velocity[i].v.y = s->velocity[i].v.y + dv.y;
-            s->velocity[i].v.z = s->velocity[i].v.z + dv.z;
-        }
+        velocity = s->velocity;
+        times_vec3(&work.v, drift, step);
+        for (i = 0; i < 6; i++)
+            grow_vec3(&velocity[i].v, &work.v);
     }
-    smoke_streak_next = (slot > 0x5e) ? 0x10 : slot + 1;
+    smoke_streak_next = smoke_streak_next > 0x5e ? 0x10 : smoke_streak_next + 1;
 }
