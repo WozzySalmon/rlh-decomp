@@ -603,6 +603,28 @@ Check these first; each was rediscovered in many batches:
 - **A loop whose constants GCC should have moved out and didn't** (`li 10` fourteen times in one block, card_list_save_dirs) was not a loop to
   the loop pass: `goto`. An alignment `nop` at its top says a loop note is there all the same.
 - **`rsweep` misleads when the code shifts**: rank with `ars.py` (aligned), look with `lk.py` or `cmpf.py`.
+- **A vector VU0 code reads is `volatile`, the caller's own too** (emitter_spawn, effect_set_matrix, sound_positional_falloff, 2026-12-24): signs are every
+  word stored in the written order, reloaded at every use, a zero stored word by word with `swc1`, and a plain branch with an empty slot where ours
+  steals the store after the label (`bnel`). With it the natural order of the statements is right and no `DEBUG_STUB()` is needed.
+- **Early exits of a loop written out, `v = v->next; continue;`**, not a jump to one shared line (sound_update): the sign is `beqz past; b next` with
+  the load in the slot, where a `goto` gives one `bnez`. They also count as instructions for the loop pass.
+- **What the loop pass moves out**: it runs twice, and moves a constant when 64 * uses * life >= the loop's instruction count then (`loopn.py` prints
+  the counts). A constant used in two basic blocks is never moved. So a constant that stays put says how long the loop was, or that it had two uses.
+- **An expression worked out again for each result** (decal_add: `centre - up` and `centre + up` for each of four corners) leaves no trace but one:
+  the last temporary's stores come late, just before the result they were for.
+- **RenderWare-style vertex macros**: the colour's four bytes, and the position's copy, each a `do { } while (0)` of its own, u and v plain (decal_add).
+- **`sqrt.s; c.eq.s; bc1t; jal sqrtf`** is GCC's own `sqrtf(x)`, no asm needed (sound_positional_falloff).
+- **A clamp stored to a short with `bltzl ... sh zero`** is one conditional expression with the casts in it, `(short)(int)v < 0 ? 0 : ...`.
+- **`ld; and; or; sd` on a struct's words, `sh`/`sb` for some of them**: `unsigned long x : 1` fields behind plain halfwords and bytes
+  (sound_descriptor_volume, `SoundVoiceFlags` in `sound.h`); a struct with one lies on 8 bytes, so a vector in it is copied with `ld`, not `ldl`.
+- **Two zeros set side by side** (`a = 0.0f; b = 0.0f;`): GCC may swap which one is copied from which, and so their registers; another statement
+  between them stops it (emitter_spawn).
+- **One variable for two things** again: the near distance and the spread (sound_positional_falloff), the pitch's and the volume's random amount
+  (sound_descriptor_volume), a count and then the pick (sound_track_frame). The sign is the same register, across blocks, for both.
+- **A cast parameter kept in a local of its own** (`Actor *thrower = (Actor *)creature;`) can stop GCC merging a load across a branch: cast at each use.
+- **The parameters' order shows in the prologue**: the copies to saved registers come in the prototype's order, floats among the ints (decal_add).
+- **After a header change** run `research/lead/variants/hchk.py -g NAMES HEADER` (the files that use the changed names) and `samecode.py COMMIT` (the code of
+  the unmatched files must stay as it was: a replay check is of that code).
 
 ## The differences from pass 2's brief
 

@@ -498,9 +498,8 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2595 functions match (52 of them built as C++), 22 more only with a compiler trick (player_lockon_move only by the `volatile` buffer of
-  `maths.h`'s helpers in a helper of its own; four of the packet writers below only by a `volatile` scratch quad); 78 don't match**
-  (`research/status.md`, regenerated 2026-12-24).
+- **2611 functions match (56 of them built as C++), 27 more only with a compiler trick (most by a `volatile` vector that is probably the original's
+  own: each has a note in its header); 57 don't match** (`research/status.md`, regenerated 2026-12-24).
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
   before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
@@ -544,6 +543,14 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   Not yet rewritten plainly: inv_items_draw, effect_set_matrix (needs its flags as bit-fields), level_data_load, level_world_load, iris_door_build_mesh,
   weapon_lob_for_creature, weapon_message, the anim_compressed pair and the big ones above. menu_view_init's empty loops look like C++ array
   constructors (inferred).
+- **21 of the big ones, last on 2026-12-24** (102 to 1155 instructions): level_data_load, level_world_load, iris_door_build_mesh, water_init,
+  water_grid_create, water_update, water_surface_rebuild, pad_update_ports, scene_mgr_update, anim_update, collision_triangle_sphere_test, the two
+  collision_clip_polygon_band ones, collision_segment_box_entry, sound_out_of_range, sound_positional_falloff, sound_descriptor_volume,
+  sound_track_frame, emitter_spawn, effect_set_matrix and decal_add. The rules are in `brief.md`, down to "After a header change".
+  Closer texts in `research/lead/nearstart/`: sound_update (5 words; two causes, both written down there), weapon_lob_for_creature (11, as C++),
+  card_list_save_dirs (122), water_ripple_step. Tried again and stuck: actor_send_message (4), effect_instance_alloc and emitter_run_init (3).
+  Next: broken_door_dent and broken_door_make_panel, bsp_build_from_geometry, player_build_input, actor_draw_pass, movie_subtitle_draw_text_line,
+  rwsky_light_pipeline_build_packet, capture_copy_framebuffer (34 in nearstart/), inv_items_draw, then the giants.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
