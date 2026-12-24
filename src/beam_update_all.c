@@ -1,199 +1,324 @@
-/* beam_update_all 0x1c5a28: one update of the 32 beams (800 bytes each at
- * 0x38c4c0). A live beam (life, +0x60) loses one update, moves its texture
- * phase (the phase at +0x58 by the record's scroll (+0x5c) / 30, wrapped into
- * 0 to 1) and adds its fade (+0x88) to its alpha (+0x74): an alpha of 0 or
- * less ends the beam, one above 255 is held at 255. It then writes the 18
- * vertices of its draw (+0x8c, SparkVertex): a camera-facing square at each
- * end of the beam, its corners start_width (or end_width, +0x10 and +0x30)
- * along the view's right and up axes out, only when the record's +0x40 word
- * is set, then the body between them, `repeat` (+0x54) wide, each end's width
- * direction the cross of the beam axis with the vector from the camera eye to
- * that end, its u from the phase on to the phase plus the beam's length and
- * its v from the row (+0x50) to the row + 0.5. A square's texture coordinates
- * run over 0 to 0.25 (the far end's starting at its +0x34 word, with its
- * +0x38 word as the v base); the vertices are 12 for the two caps then 6 for
- * the body (verified from the words: the twelve start at +0x8c, the six at
- * +0x23c, which is what beam_draw_all draws, 12 then 6 as triangle lists). */
+/* beam_update_all 0x1c5a28: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points are
+ * 16-byte vectors, each vertex is set by do-while macros that find the beam again, one width, u and v serve all
+ * three parts, and the square's corners are worked out in the original's order, and it is built as C++).
+ * One update of the 32 beams (800 bytes each at 0x38c4c0). A live beam (life, +0x60) loses one update, moves its
+ * texture phase (the phase at +0x58 by the record's scroll (+0x5c) / 30, wrapped into 0 to 1) and adds its fade
+ * (+0x88) to its alpha (+0x74): an alpha of 0 or less ends the beam, one above 255 is held at 255. It then writes
+ * the 18 vertices of its draw (+0x8c, SparkVertex): a camera-facing square at each end of the beam, its corners
+ * start_width (or end_width, +0x10 and +0x30) along the view's right and up axes out, only when the record's +0x40
+ * word is set, then the body between them, `repeat` (+0x54) wide, each end's width direction the cross of the beam
+ * axis with the vector from the camera eye to that end, its u from the phase on to the phase plus the beam's length
+ * and its v from the row (+0x50) to the row + 0.5. A square's texture coordinates run over 0 to 0.25 (the far end's
+ * starting at its +0x34 word, with its +0x38 word as the v base); the vertices are 12 for the two caps then 6 for
+ * the body (verified from the words: the twelve start at +0x8c, the six at +0x23c, which is what beam_draw_all
+ * draws, 12 then 6 as triangle lists). */
+#define BUILT_AS_CXX
 #include "fx.h"
 #include "camera.h"
 #include "sound.h"
+#include "maths.h"
 
-/* The unit vector *n on VU0, as this function's own code does it (vrsqrt;
- * verified from the words). */
-static void beam_normalize(RwV3d *n)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    float t[4] __attribute__((aligned(16)));
-
-    t[0] = n->x; t[1] = n->y; t[2] = n->z; t[3] = 0.0f;
-    __asm__ __volatile__(
-        "lqc2 $vf5, %0\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, %0"
-        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
-    n->x = t[0]; n->y = t[1]; n->z = t[2];
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* The length of to - from on VU0, the subtraction and the square sum there as
- * the original does them, and its vsqrt read back out of the Q register
- * (verified from the words). */
-static float beam_length(RwV3d *from, RwV3d *to)
+static __inline__ void set_vec3(RwV3d *dst, float x, float y, float z)
 {
-    float r;
-
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $8, $vi22\n\t"
-        "mtc1 $8, %0"
-        : "=f"(r) : "r"(from), "r"(to) : "$8");
-    return r;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* One of the beam's draw vertices: its colour now, its texture coordinates,
- * and `off` (the width direction at that end) added to `base`. */
-static void beam_vertex(SparkVertex *v, Beam *beam, RwV3d *base, RwV3d *off,
-                        float u, float tv)
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    RwV3d p;
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
 
-    v->colour[0] = beam->colour[0];
-    v->colour[1] = beam->colour[1];
-    v->colour[2] = beam->colour[2];
-    v->colour[3] = beam->colour[3];
-    v->u = u;
-    v->v = tv;
-    p.x = off->x + base->x;
-    p.y = off->y + base->y;
-    p.z = off->z + base->z;
-    v->position = p;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
-/* The four corners of a cap `w` wide, along the view's right and up axes:
- * of the square's half diagonals, -right + up, -right - up, right - up and
- * right + up. */
-static void beam_cap_offsets(RwV3d *off, float w, RwV3d *right, RwV3d *up)
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    float nw = -w;
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
 
-    off[0].x = nw * right->x + w * up->x;
-    off[0].y = nw * right->y + w * up->y;
-    off[0].z = nw * right->z + w * up->z;
-    off[1].x = nw * right->x - w * up->x;
-    off[1].y = nw * right->y - w * up->y;
-    off[1].z = nw * right->z - w * up->z;
-    off[2].x = w * right->x - w * up->x;
-    off[2].y = w * right->y - w * up->y;
-    off[2].z = w * right->z - w * up->z;
-    off[3].x = w * right->x + w * up->x;
-    off[3].y = w * right->y + w * up->y;
-    off[3].z = w * right->z + w * up->z;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
+{
+    float x = -v->x;
+    float y = -v->y;
+    float z = -v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void cross_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->y * b->z - a->z * b->y;
+    float y = a->z * b->x - a->x * b->z;
+    float z = a->x * b->y - a->y * b->x;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* A vertex's colour from the beam's four floats. */
+#define SET_COLOUR(dst) \
+    do { \
+        unsigned char *to = (dst); \
+        Beam *b = &beams[i]; \
+        to[0] = (unsigned char)(int)b->colour[0]; \
+        to[1] = (unsigned char)(int)b->colour[1]; \
+        to[2] = (unsigned char)(int)b->colour[2]; \
+        to[3] = (unsigned char)(int)b->colour[3]; \
+    } while (0)
+
+/* Stores the sum of two points through the scratch vector t. */
+#define SET_SUM(o, a, b, t) \
+    do { \
+        add_vec3(&(t), a, b); \
+        (o) = (t); \
+    } while (0)
+
+/* The four corners of a square w to each side of its middle, along the view's right and up axes. */
+#define SET_CORNERS(w) \
+    { \
+        width = (w); \
+        float back = -width; \
+        set_vec3(&corners[1].v, back * RIGHT(0) - width * UP(0), back * RIGHT(1) - width * UP(1), back * RIGHT(2) - width * UP(2)); \
+        set_vec3(&corners[0].v, back * RIGHT(0) + width * UP(0), back * RIGHT(1) + width * UP(1), back * RIGHT(2) + width * UP(2)); \
+        set_vec3(&corners[2].v, width * RIGHT(0) - width * UP(0), width * RIGHT(1) - width * UP(1), width * RIGHT(2) - width * UP(2)); \
+        set_vec3(&corners[3].v, width * RIGHT(0) + width * UP(0), width * RIGHT(1) + width * UP(1), width * RIGHT(2) + width * UP(2)); \
+    }
+#define RIGHT(n) view[(n) * 4 + 0]
+#define UP(n) view[(n) * 4 + 1]
 
 void beam_update_all(void)
 {
     int i;
+    float *view = &game_camera.view[0][0];
 
     for (i = 0; i < 32; i++) {
+        PaddedVec corners[4];
+        PaddedVec unused[2];         /* never used: the original leaves these 32 bytes */
+        PaddedVec base;
+        PaddedVec work;
+        SparkVertex *vertex;
+        float width;                 /* the start's, then the end's, then the body's */
+        float cell;                  /* a cell of the particle sheet is a quarter of it */
+        float u;
+        float v;
         Beam *beam = &beams[i];
-        SparkVertex *v = beam->vertices;
-        RwV3d right, up, off[4], d, from_eye, to_eye, eye, eye2, n, n1, n2;
-        RwV3d side1, side2, neg1, neg2;
-        float *view;
-        float phase, alpha, w, length, u1, row, tv;
-        float *phase_word = (float *)&beam->zero_58;    /* +0x58 holds a float; fx.h names it as an int */
 
         if (beam->life <= 0)
             continue;
         beam->life--;
-        phase = *phase_word + beam->scroll * (1.0f / 30.0f);
-        if (phase > 1.0f)
-            phase = phase - (int)phase;
-        else if (phase < 0.0f)
-            phase = 1.0f - (phase - (int)phase);
-        *phase_word = phase;
-        alpha = beam->colour[3] + beam->fade;
-        beam->colour[3] = alpha;
-        if (alpha <= 0.0f) {
-            beam->life = 0;
+        beam->phase += beam->scroll * (1.0f / 30.0f);
+        if (beam->phase > 1.0f)
+            beam->phase = beam->phase - (int)beam->phase;
+        else if (beam->phase < 0.0f)
+            beam->phase = 1.0f - (beam->phase - (int)beam->phase);
+        Beam *self = &beams[i];
+        self->colour[3] += self->fade;
+        if (self->colour[3] <= 0.0f) {
+            self->life = 0;
             continue;
         }
-        if (alpha > 255.0f)
-            beam->colour[3] = 255.0f;
+        if (self->colour[3] > 255.0f)
+            self->colour[3] = 255.0f;
+        SET_CORNERS(self->start_width)
+        copy_vec3(&base.v, &self->start);
+        if (self->wide) {
+            vertex = &beams[i].vertices[0];
+            cell = 0.25f;
+            SET_COLOUR(vertex->colour);
+            vertex->u = 0.0f;
+            vertex->v = 0.0f;
+            SET_SUM(vertex->position, &corners[1].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = cell;
+            vertex->v = 0.0f;
+            SET_SUM(vertex->position, &corners[2].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = 0.0f;
+            vertex->v = cell;
+            SET_SUM(vertex->position, &corners[0].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = cell;
+            vertex->v = 0.0f;
+            SET_SUM(vertex->position, &corners[2].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = cell;
+            vertex->v = cell;
+            SET_SUM(vertex->position, &corners[3].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = 0.0f;
+            vertex->v = cell;
+            SET_SUM(vertex->position, &corners[0].v, &base.v, work.v);
 
-        /* the caps: a camera-facing square at each end */
-        if (beam->wide) {
-            float z0, z1, q2;
+            {
+                Beam *b = &beams[i];
+                SET_CORNERS(b->end_width)
+            }
+            vertex = &beams[i].vertices[6];
+            Beam *b2 = &beams[i];
+            copy_vec3(&base.v, &beams[i].end);
+            u = b2->quarter_b;
+            v = b2->cap_v;
+            SET_COLOUR(vertex->colour);
+            cell = 0.25f;
+            vertex->u = u;
+            vertex->v = v;
+            SET_SUM(vertex->position, &corners[1].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = u + cell;
+            vertex->v = v;
+            SET_SUM(vertex->position, &corners[2].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = u;
+            vertex->v = v + cell;
+            SET_SUM(vertex->position, &corners[0].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = u + cell;
+            vertex->v = v;
+            SET_SUM(vertex->position, &corners[2].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = u + cell;
+            vertex->v = v + cell;
+            SET_SUM(vertex->position, &corners[3].v, &base.v, work.v);
+            vertex++;
+            SET_COLOUR(vertex->colour);
+            vertex->u = u;
+            vertex->v = v + cell;
+            SET_SUM(vertex->position, &corners[0].v, &base.v, work.v);
 
-            view = &game_camera.view[0][0];
-            right.x = view[0]; right.y = view[4]; right.z = view[8];
-            up.x = view[1]; up.y = view[5]; up.z = view[9];
-            z0 = *(float *)&beam->zero_38;   /* +0x38 holds a float; fx.h names it as an int */
-            z1 = z0 + 0.25f;
-            q2 = beam->quarter_b + 0.25f;
-            beam_cap_offsets(off, beam->start_width, &right, &up);
-            beam_vertex(&v[0], beam, &beam->start, &off[1], 0.0f, 0.0f);
-            beam_vertex(&v[1], beam, &beam->start, &off[2], 0.25f, 0.0f);
-            beam_vertex(&v[2], beam, &beam->start, &off[0], 0.0f, 0.25f);
-            beam_vertex(&v[3], beam, &beam->start, &off[2], 0.25f, 0.0f);
-            beam_vertex(&v[4], beam, &beam->start, &off[3], 0.25f, 0.25f);
-            beam_vertex(&v[5], beam, &beam->start, &off[0], 0.0f, 0.25f);
-            beam_cap_offsets(off, beam->end_width, &right, &up);
-            beam_vertex(&v[6], beam, &beam->end, &off[1], beam->quarter_b, z0);
-            beam_vertex(&v[7], beam, &beam->end, &off[2], q2, z0);
-            beam_vertex(&v[8], beam, &beam->end, &off[0], beam->quarter_b, z1);
-            beam_vertex(&v[9], beam, &beam->end, &off[2], q2, z0);
-            beam_vertex(&v[10], beam, &beam->end, &off[3], q2, z1);
-            beam_vertex(&v[11], beam, &beam->end, &off[0], beam->quarter_b, z1);
         }
-
-        /* the body: a ribbon from the start to the end */
-        d.x = beam->end.x - beam->start.x;
-        d.y = beam->end.y - beam->start.y;
-        d.z = beam->end.z - beam->start.z;
-        camera_eye_position(&eye, &game_camera);
-        from_eye.x = beam->start.x - eye.x;
-        from_eye.y = beam->start.y - eye.y;
-        from_eye.z = beam->start.z - eye.z;
-        camera_eye_position(&eye2, &game_camera);
-        to_eye.x = beam->end.x - eye2.x;
-        to_eye.y = beam->end.y - eye2.y;
-        to_eye.z = beam->end.z - eye2.z;
-        n.x = d.y * from_eye.z - d.z * from_eye.y;
-        n.y = d.z * from_eye.x - d.x * from_eye.z;
-        n.z = d.x * from_eye.y - d.y * from_eye.x;
-        beam_normalize(&n);
-        n1 = n;
-        n.x = d.y * to_eye.z - d.z * to_eye.y;
-        n.y = d.z * to_eye.x - d.x * to_eye.z;
-        n.z = d.x * to_eye.y - d.y * to_eye.x;
-        beam_normalize(&n);
-        n2 = n;
-        length = beam_length(&beam->start, &beam->end);
-        w = beam->repeat;
-        side1.x = w * n1.x; side1.y = w * n1.y; side1.z = w * n1.z;
-        neg1.x = -side1.x; neg1.y = -side1.y; neg1.z = -side1.z;
-        side2.x = w * n2.x; side2.y = w * n2.y; side2.z = w * n2.z;
-        neg2.x = -side2.x; neg2.y = -side2.y; neg2.z = -side2.z;
-        u1 = phase + length;
-        row = beam->row;
-        tv = row + 0.5f;
-        beam_vertex(&v[12], beam, &beam->start, &side1, phase, row);
-        beam_vertex(&v[13], beam, &beam->end, &side2, u1, row);
-        beam_vertex(&v[14], beam, &beam->start, &neg1, phase, tv);
-        beam_vertex(&v[15], beam, &beam->end, &side2, u1, row);
-        beam_vertex(&v[16], beam, &beam->end, &neg2, u1, tv);
-        beam_vertex(&v[17], beam, &beam->start, &neg1, phase, tv);
+        PaddedVec axis;
+        sub_vec3(&axis.v, &beams[i].end, &self->start);
+        PaddedVec middle;
+        {
+            PaddedVec sum;
+            add_vec3(&sum.v, &self->start, &beams[i].end);
+            scale_vec3(&middle.v, &sum.v, 0.5f);
+        }
+        PaddedVec to_start;
+        {
+            PaddedVec eye;
+            camera_eye_position(&eye.v, &game_camera);
+            sub_vec3(&to_start.v, &self->start, &eye.v);
+        }
+        PaddedVec to_end;
+        {
+            PaddedVec eye;
+            camera_eye_position(&eye.v, &game_camera);
+            sub_vec3(&to_end.v, &beams[i].end, &eye.v);
+        }
+        PaddedVec across_start;
+        PaddedVec across_end;
+        cross_vec3(&across_start.v, &axis.v, &to_start.v);
+        vec3_normalize_inline(&across_start.v);
+        cross_vec3(&across_end.v, &axis.v, &to_end.v);
+        vec3_normalize_inline(&across_end.v);
+        PaddedVec side_start;
+        PaddedVec back_start;
+        PaddedVec side_end;
+        PaddedVec back_end;
+        width = self->repeat;
+        times_vec3(&side_start.v, &across_start.v, width);
+        neg_vec3(&back_start.v, &side_start.v);
+        times_vec3(&side_end.v, &across_end.v, width);
+        neg_vec3(&back_end.v, &side_end.v);
+        vertex = &beams[i].vertices[12];
+        u = self->phase;
+        v = self->row;
+        PaddedVec start;
+        PaddedVec end;
+        copy_vec3(&start.v, &self->start);
+        copy_vec3(&end.v, &beams[i].end);
+        float length;
+        {
+            PaddedVec p;
+            PaddedVec q;
+            copy_vec3(&p.v, &start.v);
+            copy_vec3(&q.v, &end.v);
+            length = vec3_distance_inline(&p.v, &q.v);
+        }
+        SET_COLOUR(vertex->colour);
+        vertex->u = u;
+        vertex->v = v;
+        SET_SUM(vertex->position, &side_start.v, &start.v, work.v);
+        vertex++;
+        SET_COLOUR(vertex->colour);
+        vertex->u = u + length;
+        vertex->v = v;
+        SET_SUM(vertex->position, &side_end.v, &end.v, work.v);
+        vertex++;
+        SET_COLOUR(vertex->colour);
+        vertex->u = u;
+        vertex->v = v + 0.5f;
+        SET_SUM(vertex->position, &back_start.v, &start.v, work.v);
+        vertex++;
+        SET_COLOUR(vertex->colour);
+        vertex->u = u + length;
+        vertex->v = v;
+        SET_SUM(vertex->position, &side_end.v, &end.v, work.v);
+        vertex++;
+        SET_COLOUR(vertex->colour);
+        vertex->u = u + length;
+        vertex->v = v + 0.5f;
+        SET_SUM(vertex->position, &back_end.v, &end.v, work.v);
+        vertex++;
+        SET_COLOUR(vertex->colour);
+        vertex->u = u;
+        vertex->v = v + 0.5f;
+        SET_SUM(vertex->position, &back_start.v, &start.v, work.v);
     }
 }
