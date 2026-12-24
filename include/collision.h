@@ -177,8 +177,6 @@ WallList *wall_list_init(WallList *walls);           /* 0x1a2998: returns walls 
 void wall_list_clear(WallList *walls);               /* 0x1a29c8 */
 void wall_list_add(WallList *walls, XzPoint *a, XzPoint *b);   /* 0x1a29d0 (arguments inferred from the call in collision_gather_wall_segments) */
 int collision_segment_in_circle(XzPoint *a, XzPoint *b, XzPoint *c, float radius);   /* 0x1aa2e8 (arguments inferred) */
-int collision_clip_polygon_band(float (*vertices)[4], int count, float (*out)[4], int *out_count, float low, float high);   /* 0x1a98d8: clips the closed polygon (16-byte vertices, height at +4) to low <= y <= high, writing the clipped vertices and their count; returns the count (verified) */
-int collision_clip_polygon_band_alt(float *vertices, int count, float low, float high, float *a, float *b);   /* 0x1a9cd0: the band clip's other form, for a near-vertical triangle: the two points of the clipped edge (inferred from collision_world_triangle_walls) */
 int collision_circle_rect_push(XzPoint *rect_centre, XzPoint *circle_centre, XzPoint *half, float radius, XzPoint *push, float *depth);   /* 0x1aa8f0: circle against an axis-aligned rectangle; the push direction and depth when they overlap (verified) */
 int collision_circle_oriented_rect_push(XzPoint *circle_centre, XzPoint *rect_centre, XzPoint *axis_x, XzPoint *axis_z, XzPoint *half, float radius, XzPoint *push, float *depth);   /* 0x1aaaf8: as above for a rectangle turned to the axes (verified) */
 
@@ -198,6 +196,8 @@ typedef struct SphereTestTriangle {
     PaddedV3 normal;             /* +0x30 the face normal (unit; inferred) */
     PaddedV3 edge_normal[3];     /* +0x40 per edge i (corner i-1 to corner i): the normal pointing out of the triangle in its plane (inferred) */
 } SphereTestTriangle;
+int collision_clip_polygon_band(PaddedV3 *vertices, int count, PaddedV3 *out, int *out_count, float low, float high);   /* 0x1a98d8: clips the closed polygon (16-byte vertices, height at +4) to low <= y <= high, writing the clipped vertices and their count; returns the count (verified) */
+int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, float high, RwV3d *a, RwV3d *b);   /* 0x1a9cd0: the band clip's other form, for a near-vertical triangle: the two points of the clipped edge (inferred from collision_world_triangle_walls) */
 /* Sphere against a triangle: the sphere record has its centre at +0 and radius at +0x10 (a SpherePush). Writes the contact
  * normal (unit, from the nearest point of the triangle to the centre) and the penetration depth; 1 when they touch. */
 int collision_triangle_sphere_test(SphereTestTriangle *tri, SpherePush *sphere, RwV3d *out_normal, float *out_depth);   /* 0x1aa418 (verified) */

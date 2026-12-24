@@ -67,7 +67,7 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
     counted = 0;
     ny = tri->normal.y;
     if (abs_y(ny) < 0.001f) {
-        if (collision_clip_polygon_band_alt(&corners[0][0], 3, q->low, q->high, cp, (float *)&point) > 0) {
+        if (collision_clip_polygon_band_alt((PaddedV3 *)corners, 3, q->low, q->high, (RwV3d *)cp, (RwV3d *)&point) > 0) {
             counted = 1;
             prev.x = last.x; prev.z = last.z;
             next.x = point.x; next.z = point.z;
@@ -80,7 +80,7 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
 
         for (n = 39; n != -1; n--)
             ;
-        if (collision_clip_polygon_band(corners, 3, poly, &count, q->low, q->high) > 0) {
+        if (collision_clip_polygon_band((PaddedV3 *)corners, 3, (PaddedV3 *)poly, &count, q->low, q->high) > 0) {
             point_from_row(&last, &poly[count - 1][0]);
             xz_from_row(&prev, &poly[count - 1][0]);
             for (i = 0; i < count; i++) {
