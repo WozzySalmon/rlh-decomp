@@ -52,3 +52,12 @@ def climb(n,mk,start,ok=lambda f:True,secs=80,seed=1,batch=44,extra=('DEBUG_STUB
             cur=m
             if memo[cur][0]<memo[best][0]: best=cur
     print('BEST',memo[best],'|',' '.join(best)); return best
+def hsweep(V,top=8):
+    """rank by the diff with registers hidden, then words"""
+    with ThreadPoolExecutor(22) as ex:
+        hs=list(ex.map(lambda kv:cc(*kv),V.items())); f={}
+        for k,x in hs: f.setdefault(x,k)
+        rs=sorted(ex.map(lambda k:sh(k,V[k]),[k for x,k in f.items() if not x.startswith('ERR')]),key=lambda r:(r[1],r[2]))
+    print(len(V),'variants',len(f),'distinct',[x for x in f if x.startswith('ERR')][:1])
+    for r in rs[:top]: print(r[0][1],'hidden',r[1],'words',int(r[2]*4),r[3][:40])
+    return rs

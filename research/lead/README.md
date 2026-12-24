@@ -11,6 +11,7 @@ Never keep a note, or a best attempt you want again, only in `build/`: put it he
 | `remote.sh` | Runs a helper's batch on think or lap-boi |
 | `nearstart/`, `nearstart2/` | The closest attempt at a function, to start from (`NAME.c`) |
 | `variants/` | Tries many versions of a function at once (`tryv.py`'s docstring; `al.py` ranks by the aligned count), a sweep over every unmatched one (`auto.py`), the original's instructions with names (`dis.py NAME`), and the compiler's stack slots (`slots.py`) |
+| `variants/` (2026-12-24) | `opt2.py` climbs over option lists for many places at once, `ws.py` sweeps one or two of them, `ta.py` ranks by one range of instructions, `pk.py` has the option lists the packet writers share, `rtl.sh` + `gr.py` + `sp.py` show the compiler's own register order and reloads, `cl2.py` + `fmt.py` tidy a found version, `own.py` lands one with its own description and `near2.py` keeps a closer one |
 | `held/` | Changes held back, waiting for another function or an owner's decision |
 | `keep/` | Best attempts kept from single batches (`rNNNkeep/`) |
 | `failed_r11/` | Partial edits of a round that stopped on a usage limit |

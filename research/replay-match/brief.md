@@ -523,6 +523,30 @@ Check these first; each was rediscovered in many batches:
 - **`&&` of three tests with one `return`** gives the `movz` a `?:` gives turned round (actor_find_target). Try each way to write the last test.
 - **Where a loop starts in the middle** (card_pad), the C is a plain `for (;;)` with the tests after the body: GCC moves the first exit to the end.
 
+- **RenderWare's packet writers** (static_bridge, bolt_node_render, world_material_bridge, overlay_node_render and
+  fx_static_node_render, 2026-12-24; `include/packet.h` has the macros): every 16-byte word is a macro of its own, so
+  each needs its own block with block-local variables (a function-level variable only where the register says so) and
+  a boundary: `DEBUG_STUB()` after it, or `do { } while (0)` around it.
+  - The order of the operands in the asm macro matters: `MAKE128(out, high, low)` is high first.
+  - `mul.s` with `mfc1` / `pexew` / `ppacw` is one asm block that isn't `volatile`, whose products are `"=&f"` outputs,
+    not fixed registers.
+  - An empty slot after an unconditional jump whose target is a plain store, or stores strictly in source order: the
+    stores are to a `volatile` object. A quad of constants is built in an ordinary one.
+  - A block with constants loaded into `at` by `ori at,zero,N` is hand-written assembly (`BLEND_FUNCTION`).
+  - `ori`s with constants held in registers in a 64-bit expression: Sony's `SCE_GS_SET_PRIM` / `SCE_GIF_SET_TAG`
+    written out, field by field.
+- **A macro boundary pins the first instruction after it** (the scheduler makes everything after depend on it). When
+  one instruction sits too early, look for a boundary just before it that the original doesn't have; when it is too
+  late, give it one.
+- **`if (c) { v = a; *p = v; } else { v = b; *p = v; }`** with one `v` for both arms: the store is merged at the end,
+  and `v` gets another register than with `*p |= x` in each arm.
+- **Two saved registers swapped through the whole function**: their order is `floor(log2(uses)) * uses / length`, with
+  a use inside a loop or a `do { } while (0)` counted twice. `-dg`'s "regs to allocate" line gives it
+  (`research/lead/variants/rtl.sh`, `gr.py`): work out how many more uses are needed, then see which blocks are macros.
+- **16 bytes of zero** (`por v0,zero,zero`) stored several times: the register is a reload register. GCC hands reload
+  registers out in turn, starting after the last one used, but takes one only when the next register is free too
+  (GCC 2.95's `allocate_reload_reg`). fx_mat_bridge's and fx_pipeline_node_render's break that rule: open.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and

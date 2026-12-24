@@ -1,0 +1,5 @@
+144 variants, 12 distinct []
+boss5c_attack 0kaa01 MATCH (480 words, 21 addresses right)
+boss5c_attack qkaa01 NO MATCH (3 word(s) differ, ours 480 words, original 480, first at +0x300)
+boss5c_attack 0vaa01 NO MATCH (11 word(s) differ, ours 480 words, original 480, first at +0x2cc)
+boss5c_attack qvaa01 NO MATCH (14 word(s) differ, ours 480 words, original 480, first at +0x2cc)
