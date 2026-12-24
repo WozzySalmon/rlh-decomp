@@ -1,179 +1,230 @@
-/* water_contact 0x1e5f88: an actor touches the water. Works out how far the actor moved this update (VU0 distance
- * from its previous position to its body position) and, when over 0.01, ripples the grid and plays the contact
- * sound. For a cylinder grid it pushes the actor back out to the cylinder's radius; for a plane it pushes it back
- * to the surface along the bounce direction. Both send message 0x39 (read back a float) and, past a limit, message
- * 10 (a hit) to the actor. */
+/* water_contact 0x1e5f88: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points are
+ * 16-byte vectors in blocks of their own, copied and worked with whole-vector helpers, and the actor's facing is
+ * copied in each arm, and it is built as C++).
+ * An actor touches the water. Works out how far the actor moved this update (VU0 distance from its previous position
+ * to its body position) and, when over 0.01, ripples the grid and plays the contact sound. For a cylinder grid it
+ * pushes the actor back out to the cylinder's radius; for a plane it pushes it back to the surface along the bounce
+ * direction. Both send message 0x39 (read back a float) and, past a limit, message 10 (a hit) to the actor. */
+#define BUILT_AS_CXX
 #include "water.h"
 #include "actor_kind.h"
 #include "collision.h"
+#include "maths.h"
 #include "player.h"
 
-static RwV3d *position_of(Actor *a)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* Where an actor is: the point it is attached at, else its own position. */
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    if (a->attach)
-        return actor_target_position(a->attach);
-    return &a->pos;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* The anchor the original reads for a player pushed by a moving plane: the actor's forward row when free, else the attachment matrix's at row (verified). */
-static RwV3d *anchor_of(Actor *a)
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
+{
+    float x = -v->x;
+    float y = -v->y;
+    float z = -v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+/* Copies the way an actor faces: its attachment's `at` row, else its own. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
 {
     if (a->attach)
-        return &path_point_position(a->attach)->at;
-    return &a->forward;
+        copy_vec3(o, &path_point_position(a->attach)->at);
+    else
+        copy_vec3(o, &a->forward);
 }
+
+/* A double without its sign, as the game's own helper takes it (0 - x below 0). */
+static __inline__ double size_of(double x)
+{
+    if (x < 0.0)
+        x = 0.0 - x;
+    return x;
+}
+
+/* Ripples the water where the actor stands and plays the contact sound. */
+#define SPLASH() \
+    { \
+        water_add_ripple(grid, &apart.v, moved_by); \
+        actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0); \
+    }
 
 void water_contact(Actor *water, Actor *other)
 {
     WaterData *w = WATER_DATA(water);
-    WaterGrid *g;
-    RwV3d delta;       /* sp+0: other's position relative to the water, +1 in y */
-    RwV3d body_pos;    /* sp+16 */
-    RwV3d moved;       /* sp+32 */
-    RwV3d dir;         /* sp+48 */
-    RwV3d to;          /* sp+64 */
-    float reply[2];
-    int msg[3];
-    RwV3d *p;
-    RwV3d *q;
-    float dist;
-    int grid;
+    PaddedVec apart;             /* the actor from the water, 1 higher */
+    PaddedVec now;
+    float moved_by;
+    int grid;                    /* 1-based */
 
     if (w->state == 2)
         return;
-    if (w->contact_flag == 0 && other->kind == KIND_CREATURE)
+    if (!w->contact_flag && other->kind == KIND_CREATURE)
         return;
-
-    p = position_of(other);
-    q = position_of(water);
-    delta.x = p->x - q->x;
-    delta.y = (p->y - q->y) + 1.0f;
-    delta.z = p->z - q->z;
-    body_offset_position(&body_pos, other);
+    sub_vec3(&apart.v, POSITION(other), POSITION(water));
+    apart.v.y += 1.0f;
+    body_offset_position(&now.v, other);
     {
-        RwV3d a = body_pos;
-        RwV3d b = other->last_pos;
-        dist = vu0_distance(&a, &b);
+        PaddedVec p;
+        PaddedVec q;
+
+        copy_vec3(&p.v, &now.v);
+        copy_vec3(&q.v, &other->last_pos);
+        moved_by = vec3_distance_inline(&p.v, &q.v);
     }
     grid = w->grid;
-    g = &water_grids[grid - 1];
-
     if (w->type == 0x5f) {
-        if ((double)dist > 0.01) {
-            water_add_ripple(grid, &delta, dist);
-            actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0);
-        }
+        if (moved_by > 0.01)
+            SPLASH()
         return;
     }
+    int slot = grid - 1;
+    if ((water_grids + slot)->shape == 1) {
+        PaddedVec back;
+        PaddedVec out;
+        float offset;
+        float radius;
+        float distance;
 
-    if (g->shape == 1) {
-        RwV3d *last = &other->last_pos;
-        float offset, radius, radial;
-
-        moved.x = last->x - body_pos.x;
-        moved.y = last->y - body_pos.y;
-        moved.z = last->z - body_pos.z;
-        q = position_of(water);
-        dir.x = body_pos.x - q->x;
-        dir.y = body_pos.y - q->y;
-        dir.z = body_pos.z - q->z;
-        offset = g->offset;
+        sub_vec3(&back.v, &other->last_pos, &now.v);
+        sub_vec3(&out.v, &now.v, POSITION(water));
+        offset = (water_grids + slot)->offset;
         radius = ((Body *)other->body)->radius;
-        radial = vu0_sqrt(dir.x * dir.x + dir.z * dir.z);
-        if ((double)dist > 0.01) {
-            water_add_ripple(grid, &delta, dist);
-            actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0);
-        }
-        if ((double)radial > 1e-6 && radial < offset + radius) {
-            float s = (offset + radius) / radial;
-            to.x = last->x + moved.x * s;
-            to.y = body_pos.y;
-            to.z = last->z + moved.z * s;
-            actor_move_body(other, last);   /* the original passes the last position, not `to` (verified: daddu a1,s6 at 0x1e6308, s6 = other+0xe0) */
-            reply[0] = 0.0f;
-            actor_send_message(other, water, MSG_MOVE_SPEED, (int)reply, 0);
-            if (1.5f < reply[0]) {
-                msg[0] = 0; msg[1] = 5; msg[2] = 0x446;
-                actor_send_message(other, water, MSG_HIT, (int)msg, 0);
+        distance = vu0_sqrt(out.v.x * out.v.x + out.v.z * out.v.z);
+        if (moved_by > 0.01)
+            SPLASH()
+        if (distance > 1e-6 && distance < offset + radius) {
+            float scale = (offset + radius) / distance;
+            PaddedVec to;
+            float speed;
+
+            to.v.x = other->last_pos.x + back.v.x * scale;
+            to.v.y = now.v.y;
+            to.v.z = other->last_pos.z + back.v.z * scale;
+            actor_move_body(other, &other->last_pos);   /* the last position, not `to` (verified) */
+            speed = 0.0f;
+            actor_send_message(other, water, MSG_MOVE_SPEED, (int)&speed, 0);
+            if (speed > 1.5f) {
+                int hit[3] __attribute__((aligned(16)));
+
+                hit[0] = 0;
+                hit[1] = 5;
+                hit[2] = 0x446;
+                actor_send_message(other, water, MSG_HIT, (int)hit, 0);
             }
         }
     } else {
-        RwV3d *last = &other->last_pos;
-        RwV3d nrm;     /* sp+32 again: the plane normal */
-        float d_last, d_now, radius, adn, adl;
+        PaddedVec normal;
+        PaddedVec way;
+        float distance_last;
+        float distance_now;
+        float reach;
 
-        nrm = g->normal;
-        q = position_of(water);
-        dir.x = q->x - body_pos.x;
-        dir.y = q->y - body_pos.y;
-        dir.z = q->z - body_pos.z;
-        {
-            float v[4] __attribute__((aligned(16)));
-            v[0] = dir.x; v[1] = dir.y; v[2] = dir.z;
-            __asm__ __volatile__(
-                "lqc2 $vf5, %0\n\t"
-                "vmul.xyz $vf4, $vf5, $vf5\n\t"
-                "vaddy.x $vf4, $vf4, $vf4\n\t"
-                "vaddz.x $vf4, $vf4, $vf4\n\t"
-                "vrsqrt Q, $vf0w, $vf4x\n\t"
-                "vwaitq\n\t"
-                "vmulq.xyz $vf5, $vf5, Q\n\t"
-                "vnop\n\t"
-                "sqc2 $vf5, %0"
-                : "+m"(v));
-            dir.x = v[0]; dir.y = v[1]; dir.z = v[2];
-        }
-        d_last = water_plane_distance(last, &g->normal, g->offset);
-        d_now = water_plane_distance(position_of(other), &g->normal, g->offset);
-        radius = body_radius(other);
-        if (other->kind == KIND_PLAYER && ((Player *)other)->armed != 0) {
-            float proj;
-            if (nrm.x * dir.x + nrm.y * dir.y + nrm.z * dir.z < 0.0f) {
-                nrm.x = -nrm.x; nrm.y = -nrm.y; nrm.z = -nrm.z;
+        copy_vec3(&normal.v, &water_grids[grid - 1].normal);
+        sub_vec3(&way.v, POSITION(water), &now.v);
+        vec3_normalize_inline(&way.v);
+        distance_last = water_plane_distance(&other->last_pos, &water_grids[grid - 1].normal, (water_grids + slot)->offset);
+        distance_now = water_plane_distance(POSITION(other), &water_grids[grid - 1].normal, (water_grids + slot)->offset);
+        reach = body_radius(other);
+        if (other->kind == KIND_PLAYER && ((Player *)other)->armed) {
+            float partly;
+            float ahead;
+
+            if (dot_vec3(&normal.v, &way.v) < 0.0f) {
+                PaddedVec turned;
+
+                neg_vec3(&turned.v, &normal.v);
+                copy_vec3(&normal.v, &turned.v);
             }
-            proj = anchor_of(other)->x * nrm.x;
-            proj = proj + anchor_of(other)->y * nrm.y;
-            proj = proj + anchor_of(other)->z * nrm.z;
-            if (0.0f < proj)
-                radius = radius + proj;
+            {
+                PaddedVec f1;
+                PaddedVec f2;
+                PaddedVec f3;
+
+                actor_forward(&f1.v, other);
+                partly = f1.v.x * normal.v.x;
+                actor_forward(&f2.v, other);
+                partly += f2.v.y * normal.v.y;
+                actor_forward(&f3.v, other);
+                ahead = partly + f3.v.z * normal.v.z;
+            }
+            if (ahead > 0.0f)
+                reach += ahead;
         }
         if (w->type != 0x62) {
-            if ((double)dist > 0.01) {
-                double a = (double)d_now;
-                if (a < 0.0)
-                    a = 0.0 - a;
-                if (a < (double)(radius + 0.1f)) {
-                    water_add_ripple(grid, &delta, dist);
-                    actor_play_sound(w->contact_sound, water, 0, 0.0f, 0.0f, 0);
-                }
+            if (moved_by > 0.01) {
+                double depth = distance_now;
+
+                if (depth < 0.0)
+                    depth = 0.0 - depth;
+                if (depth < reach + 0.1f)
+                    SPLASH()
             }
         }
-        adn = d_now < 0.0f ? -d_now : d_now;
-        if (adn < radius) {
-            float diff = d_last - d_now;
-            if (diff < 0.0f)
-                diff = -diff;
-            if ((double)diff > 1e-6) {
-                RwV3d w_vec, out, nrm2, vv;
-                float t, u;
-                w_vec.x = body_pos.x - last->x;
-                w_vec.y = body_pos.y - last->y;
-                w_vec.z = body_pos.z - last->z;
-                adl = d_last < 0.0f ? -d_last : d_last;
-                nrm2 = g->normal;
-                vv = w_vec;
-                t = (adl - radius) / (adl - adn);
-                vec3_bounce_off_plane(&out, &nrm2, &vv, 1.0f);
-                u = 1.0f - t;
-                to.x = (last->x + w_vec.x * t) + out.x * u;
-                to.y = body_pos.y;
-                to.z = (last->z + w_vec.z * t) + out.z * u;
-                actor_move_body(other, &to);
-                reply[1] = 0.0f;
-                actor_send_message(other, water, MSG_MOVE_SPEED, (int)&reply[1], 0);
+        {
+            float depth_now = __builtin_fabsf(distance_now);
+
+            if (depth_now < reach && __builtin_fabsf(distance_last - distance_now) > 1e-6) {
+                PaddedVec to;
+                PaddedVec step;
+                PaddedVec bounce;
+                float depth_last;
+                float part;
+                float rest;
+                float speed;
+
+                sub_vec3(&step.v, &now.v, &other->last_pos);
+                depth_last = __builtin_fabsf(distance_last);
+                part = (depth_last - reach) / (depth_last - depth_now);
+                {
+                    PaddedVec n;
+                    PaddedVec v;
+
+                    copy_vec3(&n.v, &water_grids[grid - 1].normal);
+                    copy_vec3(&v.v, &step.v);
+                    vec3_bounce_off_plane(&bounce.v, &n.v, &v.v, 1.0f);
+                }
+                rest = 1.0f - part;
+                to.v.x = other->last_pos.x + step.v.x * part + bounce.v.x * rest;
+                to.v.y = now.v.y;
+                to.v.z = other->last_pos.z + step.v.z * part + bounce.v.z * rest;
+                actor_move_body(other, &to.v);
+                speed = 0.0f;
+                actor_send_message(other, water, MSG_MOVE_SPEED, (int)&speed, 0);
                 if (w->type != 0x62) {
-                    msg[0] = 0; msg[1] = 5; msg[2] = 0x446;
-                    actor_send_message(other, water, MSG_HIT, (int)msg, 0);
+                    int hit[3] __attribute__((aligned(16)));
+
+                    hit[0] = 0;
+                    hit[1] = 5;
+                    hit[2] = 0x446;
+                    actor_send_message(other, water, MSG_HIT, (int)hit, 0);
                 }
             }
         }
