@@ -1,16 +1,18 @@
-/* overlay_node_instance 0x183f40: UNCHECKED (match_check.py: NO MATCH, 22 words differ, ours 243 words, original
- * 243; the prologue's save order, the cache store ahead of the mesh count load, and the visible pointer's copy
- * order still differ).
- * The plugin offsets share one local, and the -2 mask is written straight into the flags
- * assignment; both come out in the original's registers without a pin.
- * Instance callback of the overlay pipeline: sets the capture raster and render
- * state 9, finds the mesh's cached data (as model_instance_setup does) and notes what changed since the last draw,
- * builds the draw flags and type from the mesh header and a frustum test of the atomic's sphere, then writes the
- * VU constants; returns 0 for a mesh with no parts, else 1. (Unlike model_instance_setup it does not clear the
- * geometry's lock flags or the atomic's instance flag, and applies no world lights.) */
+/* overlay_node_instance 0x183f40: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since
+ * RenderWare's empty debug macros stand after the render states, after the cache store and before the frustum test).
+ * Instance callback of the overlay pipeline: sets the capture raster and render state 9, finds the mesh's cached
+ * data (as model_instance_setup does) and notes what changed since the last draw, builds the draw flags and type
+ * from the mesh header and a frustum test of the atomic's sphere, then writes the VU constants; returns 0 for a mesh
+ * with no parts, else 1. (Unlike model_instance_setup it does not clear the geometry's lock flags or the atomic's
+ * instance flag, and applies no world lights.) */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"
+
+static inline int mesh_ready(ModelInstance *instance)
+{
+    return instance->mesh->count;
+}
 
 int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
 {
@@ -35,15 +37,21 @@ int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, capture_get_raster());
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    /* The DEBUG_STUB()s here are RenderWare's debug macros, empty in a release build, as in model_instance_setup
+     * (inferred: each one is a boundary the original's order of loads and stores shows). */
+    DEBUG_STUB();
     instance->mesh = *(MeshHeader **)((char *)&atomic->geometry->mesh);
     if (atomic->geometry->morph_count == 1) {
-        off = (char *)geometry_instance_offset; base = (char *)((int)atomic->geometry + (int)off);
+        off = (char *)geometry_instance_offset;
+        base = (char *)((int)atomic->geometry + (int)off);
         count = atomic->geometry->mesh->count;
 cache_call:
         instance->cache = *rwsky_mesh_instance_cache_ensure_size(base, count);
+        DEBUG_STUB();
     } else {
         count = atomic->geometry->mesh->count;
-        off = (char *)atomic_instance_offset; base = (char *)((int)atomic + (int)off);
+        off = (char *)atomic_instance_offset;
+        base = (char *)((int)atomic + (int)off);
         goto cache_call;
     }
     mesh = instance->mesh;
@@ -100,13 +108,10 @@ cache_call:
 
     view = &((RwCamera *)render_camera)->view_matrix;
     RwMatrixMultiply(*matrix_out, RwFrameGetLTM(atomic->frame), view);
-    {
-        RpAtomic *ap;
-        visible_out = &visible;
-        ap = atomic;
-        visible = 2;
-        sphere = rw_bounding_sphere_world(ap);
-    }
+    DEBUG_STUB();
+    visible_out = &visible;
+    visible = 2;
+    sphere = rw_bounding_sphere_world(atomic);
     camera = render_camera + camera_frustum_offset;
     plane = (float *)(camera + 0x60);
     for (i = 6; i--; plane += 5) {
