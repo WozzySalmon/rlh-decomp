@@ -1,7 +1,6 @@
-/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 139 words, original 139;
- * the four allocator hooks' address builds are scheduled in another order and other registers, and two image-
- * format symbols swap s3 and s4; 2026-11-20: was a forced match, its three register pins and two empty asms
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: an empty tied asm on the free hook drops
+/* render_engine_init 0x1d00e8: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 139 words, original 139;
+ * the built addresses of the bmp format's name and its read function swap s3 and s4).
+ * The forced match's notes: an empty tied asm on the free hook drops
  * the first scheduler's register-birth priority boost, so the realloc and free low addius come out in the
  * original's order.
  * Starts the RenderWare engine. Installs the vblank handler, starts the memory system (the argument) and the
@@ -26,9 +25,6 @@ void render_engine_init(int create_layers)
     int open_params;
     int modes;
     int mode = 0;
-    void (*l_rd)(void);
-    void (*l_wr)(void);
-    char *l_bmp;
     int zero;
     int *zp;
 
@@ -38,8 +34,8 @@ void render_engine_init(int create_layers)
     render_start_flag = 1;
     rwsky_dma_configure(0x1c005c, 64, 1);
     hooks.alloc = (void *(*)(unsigned int))mem_alloc_tracked;
-    hooks.alloc_zeroed = (void *(*)(unsigned int, unsigned int))mem_calloc_tracked;
     hooks.resize = (void *(*)(void *, unsigned int))mem_realloc_tracked;
+    hooks.alloc_zeroed = (void *(*)(unsigned int, unsigned int))mem_calloc_tracked;
     hooks.release = mem_free_tracked;
     RwEngineInit(&hooks, create_layers != 0, 0x460000);
     mem_hooks_init();
@@ -77,10 +73,7 @@ void render_engine_init(int create_layers)
     zero = 0;
     RwTextureSetMipmapping(*(zp = &zero));
     RwTextureSetAutoMipmapping(zero);
-    l_bmp = image_format_bmp;
-    l_rd = RtBMPImageRead;
-    l_wr = RtBMPImageWrite;
-    RwImageRegisterImageFormat(l_bmp, l_rd, l_wr);
+    RwImageRegisterImageFormat(image_format_bmp, RtBMPImageRead, RtBMPImageWrite);
     RwImageRegisterImageFormat(image_format_png, RtPNGImageRead, 0);
     RwResourcesSetArenaSize(0x460000);
     mem_layer_pop(4);
