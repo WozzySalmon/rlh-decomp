@@ -1,16 +1,14 @@
-/* npc_update 0x135958: a character's update. Takes a pending item, wakes a
- * kind-0x14 one, gives control back if the controlled actor's own player
- * is down, then, when its update trigger is set, runs the state's step.
- * The original is one function (frame 0x100) whose switch cases the export
- * split into the "functions" npc_state_idle 0x135ac4 (NPC_STATE_IDLE),
- * npc_state_oneshot 0x135d8c (NPC_STATE_ONE_SHOT), npc_advance_script_list
- * 0x136320 (NPC_STATE_SCRIPT), npc_wait_step 0x1363ec (NPC_STATE_WAIT) and
- * npc_state_talk 0x1364c4 (NPC_STATE_TALK);
- * they are jumped to, not called, so they are written here as the cases'
- * bodies, in one frame of the same size (their callees read stack that
- * the nested wait loops leave: a frame of another size changed the sound
- * listener's matrix). Cases the export names nowhere are written here too
- * (verified from the disassembly, jump table 0x3f64a0). */
+/* npc_update 0x135958: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its cases stand in the
+ * original's order, some falling into the next as the original's do, and the character's data block is read through
+ * its own base).
+ * A character's update. Takes a pending item, wakes a kind-0x14 one, gives control back if the controlled actor's
+ * own player is down, then, when its update trigger is set, runs the state's step. The original is one function
+ * (frame 0x100) whose switch cases the export split into the "functions" npc_state_idle 0x135ac4 (NPC_STATE_IDLE),
+ * npc_state_oneshot 0x135d8c (NPC_STATE_ONE_SHOT), npc_advance_script_list 0x136320 (NPC_STATE_SCRIPT),
+ * npc_wait_step 0x1363ec (NPC_STATE_WAIT) and npc_state_talk 0x1364c4 (NPC_STATE_TALK); they are jumped to, not
+ * called, so they are written here as the cases' bodies, in one frame of the same size (their callees read stack
+ * that the nested wait loops leave: a frame of another size changed the sound listener's matrix). Cases the export
+ * names nowhere are written here too (verified from the disassembly, jump table 0x3f64a0). */
 #include "npc.h"
 #include "actor_kind.h"
 #include "trigger.h"
@@ -18,322 +16,269 @@
 #include "collision.h"
 #include "rand.h"
 
-static __inline__ void notify_end(Npc *npc, Actor *actor, int data)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    if (npc->notify != 0)
-        actor_send_message(npc->notify, actor, MSG_START, data, 0);
-    npc->state_return = NPC_STATE_IDLE;
-    npc->state = NPC_STATE_ONE_SHOT;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* States 6 and 9: play `clip`, tell the notify actor at frame 0x14. */
-static __inline__ void notified_clip(Npc *npc, Actor *actor, int clip)
-{
-    if (actor->anim->clip != clip)
-        actor_start_clip(actor, clip, 0x12);
-    if (actor_clip_frame(actor) != 0x14)
-        return;
-    notify_end(npc, actor, 0);
-}
+/* The character's data block at actor +0x168, only the words this function reads (npc.h's Npc has the same fields). */
+typedef struct NpcData {
+    char unknown_00[0x0c];
+    int kind;                    /* +0x0c (+0x174) */
+    char unknown_10[0x14];
+    int route_goal;              /* +0x24 (+0x18c) */
+    int pending_item;            /* +0x28 (+0x190) */
+    char unknown_2c[0x20];
+    void *script;                /* +0x4c (+0x1b4) */
+    int script_count;            /* +0x50 (+0x1b8) */
+    int script_cursor;           /* +0x54 (+0x1bc) */
+    unsigned int script_mask;    /* +0x58 (+0x1c0) */
+    char unknown_5c[0x0c];
+    float step_radius;           /* +0x68 (+0x1d0) */
+    char unknown_6c[0x08];
+    Actor *weapon;               /* +0x74 (+0x1dc) */
+    char unknown_78[0x04];
+    Actor *notify;               /* +0x7c (+0x1e4) */
+    float timer;                 /* +0x80 (+0x1e8) */
+    int wait_trigger;            /* +0x84 (+0x1ec) */
+    char unknown_88[0x04];
+    int goal_node;               /* +0x8c (+0x1f4) */
+    char unknown_90[0x10];
+    int update_trigger;          /* +0xa0 (+0x208) */
+    char unknown_a4[0x0c];
+    int field_218;               /* +0xb0 (+0x218) */
+    int arm_state;               /* +0xb4 (+0x21c) */
+    int hold_idle;               /* +0xb8 (+0x220) */
+    char unknown_bc[0x04];
+    int voice;                   /* +0xc0 (+0x228) */
+} NpcData;
 
-/* The state ends when a step function reports it is done. */
-#define finish_if(actor, done) do { if (done) npc_set_state((actor), NPC_STATE_IDLE); } while (0)
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-static __inline__ RwV3d *target_position(Actor *target)
+static __inline__ int actor_not_hidden(Actor *a)
 {
-    return target->attach ? actor_target_position(target->attach) : &target->pos;
+    return !(a->flags & 1);
 }
 
 void npc_update(Actor *actor)
 {
     Npc *npc = (Npc *)actor;
-    NpcStats *stats;
-    int state;
+    NpcData *data = (NpcData *)ACTOR_DATA(actor);
 
-    if (npc->pending_item != -1)
+    if (data->pending_item != -1)
         npc_take_pending_item(actor);
-    if ((actor->flags & 2) && npc->kind == 0x14) {
+    if ((actor->flags & 2) && data->kind == 0x14) {
         actor->field_110 = 1;
         actor->flags2 |= 0x800000;
     }
-    if (actor == controlled_actor) {
-        Npc *player = (Npc *)actor_of_kind_type(KIND_PLAYER, 1);
-
-        if (player->health <= 0)
-            actor_give_control(actor, 0);
-    }
-    if (!trigger_get(npc->update_trigger))
+    if (actor == controlled_actor && ((Npc *)actor_of_kind_type(KIND_PLAYER, 1))->health <= 0)
+        actor_give_control(actor, 0);
+    if (!trigger_get(data->update_trigger))
         return;
-    if (npc->hold_idle != 0 && npc->state == NPC_STATE_IDLE)
+    if (data->hold_idle && npc->state == NPC_STATE_IDLE)
         npc->state = NPC_STATE_FOLLOW;
-    state = npc->state;
-    if ((unsigned int)state >= NPC_STATE_COUNT)
-        return;
-    stats = npc->stats;
+    switch (npc->state) {
+    case NPC_STATE_NONE:
+        break;
+    case NPC_STATE_FOLLOW:
+        if (actor_follow_step(actor, data->hold_idle)) {
+            float reply;
 
-    switch (state) {
-    case NPC_STATE_WEAPON_POSE:
-        if (actor_clip_done(actor))
-            npc->state = npc->script ? NPC_STATE_SCRIPT : NPC_STATE_IDLE;
-        break;
-    case NPC_STATE_CROUCH:
-        npc_state_crouch(actor);
-        break;
-    case NPC_STATE_KNOCKDOWN:
-        if (!actor_clip_done(actor) && !(actor->flags & 8))
-            break;
-        if (actor == controlled_actor) {
-            actor_sound_stop(npc->voice, 0.4f);
-            npc->voice = -1;
-            actor_give_control(actor, 0);
+            actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&reply, 0);
+            if (!data->weapon || 2.0f <= reply || !npc_look_for_target(actor, 0))
+                break;
         }
-        if (npc->field_218 == 0) {
-            if (actor->flags2 & 0x40) {
-                npc->state = NPC_STATE_NONE;
-            } else {
-                actor->flags &= ~0x1000000;
-            }
-            break;
-        }
-        npc->state = NPC_STATE_DOWNED;
-        npc->timer = rand_float_range(1.0f, 2.0f);
-        npc->route_goal = -1;
-        actor_start_clip(actor, 0x6c, 0x12);
-        break;
+        npc->state = NPC_STATE_IDLE;
+        /* fall into NPC_STATE_IDLE */
     case NPC_STATE_IDLE:
-    idle_state:    /* NPC_STATE_FOLLOW falls into this (verified: 0x135abc sets NPC_STATE_IDLE, then runs 0x135ac4) */
-    {
-        int clip;
-
-        if (npc->script != 0) {
+        if (data->script) {
             npc->state = NPC_STATE_SCRIPT;
-            return;
-        }
-        if (talk_line.handle != 0 && talk_line.active != 0 && talk_line.speaker == actor) {
-            clip = npc_talk_clip(actor);
-            if (clip == 0)
-                return;
-            if (clip != 1) {
-                actor_start_clip(actor, clip, 0x12);
-                return;
-            }
-            npc_start_clip_unless_playing(actor, 1, 0x11);
-            return;
-        }
-        npc_idle(actor);
-    }
-        break;
-    case NPC_STATE_HIT:
-        npc->state_return = NPC_STATE_IDLE;
-        npc->state = NPC_STATE_ONE_SHOT;
-        break;
-    case NPC_STATE_USE_7A:
-        notified_clip(npc, actor, 0x7a);
-        break;
-    case NPC_STATE_USE_7B:
-    case NPC_STATE_USE_7B_ALT:
-        if (actor->anim->clip != 0x7b)
-            actor_start_clip(actor, 0x7b, 0x12);
-        if (actor_clip_frame(actor) != 0x28)
-            break;
-        notify_end(npc, actor, npc->state == NPC_STATE_USE_7B_ALT);
-        break;
-    case NPC_STATE_USE_7D:
-        notified_clip(npc, actor, 0x7d);
-        break;
-    case NPC_STATE_QUICK_TURN:
-        actor_play_and_turn(actor, 0x1b, stats->turn_rate);
-        finish_if(actor, actor_clip_done(actor));
-        break;
-    case NPC_STATE_SCRIPT:
-        goto advance_script_list;
-    case NPC_STATE_SCRIPT_STEP:
-        script_run_actions(actor, npc->script, npc->script_count, npc->script_mask, &npc->script_cursor);
-        break;
-    case NPC_STATE_TURN_IN_PLACE:
-        actor_play_and_turn_in_place(actor, 0x12, stats->turn_rate);
-        break;
-    case NPC_STATE_TURN_BACK:
-        actor_play_and_turn_in_place_reverse(actor, 0x11, stats->turn_rate);
-        break;
-    case NPC_STATE_TURN_TO_TARGET:
-        if (actor_turn_toward_point(actor, target_position(npc->target), 0)) {
-            int clip = actor->anim->clip;
+        } else if (talk_line.handle && talk_line.active && actor == talk_line.speaker) {
+            int clip = npc_talk_clip(actor);
 
-            if ((unsigned int)(clip - 0x11) < 2)
-                npc_start_clip_unless_playing(actor, 1, 0x11);
-            npc_set_state(actor, NPC_STATE_IDLE);
-        }
-        break;
-    case NPC_STATE_ONE_SHOT:
-    {
-        if (!actor_clip_done(actor)) {
-            float frame;
-
-            if (!(actor->anim->mode & 1))
-                return;
-            frame = (float)actor_clip_frame(actor);
-            if (frame != anim_clip_length(actor->anim) * 30.0f)
-                return;
-        }
-        npc_set_state(actor, npc->state_return);
-    }
-        break;
-    case NPC_STATE_WAIT:
-    {
-        int done = 0;
-        float timer;
-
-        if (actor->anim->clip != 0x37 && npc_clip_interruptible(actor))
-            npc_start_clip_unless_playing(actor, 1, 0x11);
-        if (npc->wait_trigger != 0)
-            done = trigger_get(npc->wait_trigger) != 0;
-        timer = npc->timer;
-        if (timer > 0.0f) {
-            timer = timer - FRAME_TIME;
-            done = 1;
-            npc->timer = timer;
-            if (!(timer <= 0.0f))
-                done = 0;
-        } else if (timer < 0.0f) {
-            timer = timer + 1.0f;
-            done = 1;
-            npc->timer = timer;
-            if (!(0.0f <= timer))
-                done = 0;
-        }
-        if (!done)
-            return;
-        npc_set_state(actor, npc->state_return);
-        npc->timer = 0.0f;
-        npc->wait_trigger = 0;
-    }
-        break;
-    case NPC_STATE_TALK:
-    {
-        int clip;
-
-        if (talk_line.active != 0 && talk_line.speaker == actor) {
-            clip = npc_talk_clip(actor);
-            if (clip != 0) {
+            if (clip) {
                 if (clip == 1)
                     npc_start_clip_unless_playing(actor, 1, 0x11);
                 else
                     actor_start_clip(actor, clip, 0x12);
             }
-        } else if (npc_clip_interruptible(actor)) {
-            npc_start_clip_unless_playing(actor, 1, 0x11);
+        } else {
+            npc_idle(actor);
         }
-        if (voice_over_is_playing(npc->voice))
-            return;
-        npc_set_state(actor, npc->state_return);
-        npc->wait_trigger = 0;
-    }
         break;
-    case NPC_STATE_ARM_WEAPON:
-        if (npc->weapon != 0) {
-            if (actor->anim->clip != 0x3a) {
-                if (npc->arm_state == 2)
-                    actor_start_clip(actor, 0x3a, 6);
-                else
-                    actor_start_clip(actor, 0x3a, 2);
-            }
-            if (actor_clip_frame(actor) == 20) {
-                if (npc->arm_state == 2)
-                    npc->weapon->flags |= 8;
-                else
-                    npc->weapon->flags &= ~8;
-            }
+    case NPC_STATE_WALK:
+        if (actor->type == 0xc && data->voice == -1 && actor_not_hidden(actor))
+            data->voice = actor_play_sound(0x113, actor, 0, 0.0f, 0.0f, 0);
+        actor_step_walk_clip(actor, 0x29, npc->stats->walk_speed);
+        break;
+    case NPC_STATE_RUN:
+        if (actor->type == 0xc && data->voice == -1 && actor_not_hidden(actor))
+            data->voice = actor_play_sound(0x111, actor, 0, 0.0f, 0.0f, 0);
+        actor_step_run_clip(actor, 0x2a, npc->stats->run_speed);
+        break;
+    case NPC_STATE_TURN_IN_PLACE:
+        actor_play_and_turn_in_place(actor, 0x12, npc->stats->turn_rate);
+        break;
+    case NPC_STATE_TURN_BACK:
+        actor_play_and_turn_in_place_reverse(actor, 0x11, npc->stats->turn_rate);
+        break;
+    case NPC_STATE_TURN_TO_TARGET:
+        if (actor_turn_toward_point(actor, POSITION(npc->target), 0)) {
+            if ((unsigned int)(actor->anim->clip - 0x11) < 2)
+                npc_start_clip_unless_playing(actor, 1, 0x11);
+            npc_set_state(actor, NPC_STATE_IDLE);
         }
-        if (!actor_clip_done(actor))
+        break;
+    case NPC_STATE_BACK_STEP:
+        actor_play_and_back_step(actor, 0x2b, npc->stats->walk_speed);
+        break;
+    case NPC_STATE_STEP_ASIDE:
+        if (npc_distance_at_least(actor, controlled_actor, 3.0f)) {
+            npc_set_state(actor, NPC_STATE_IDLE);
             break;
-        npc->arm_state = (npc->arm_state == 2) ? 3 : 0;
-        npc->state = NPC_STATE_IDLE;
+        }
+        /* fall into NPC_STATE_PATH_WALK */
+    case NPC_STATE_PATH_WALK:
+        if (path_step_walk(actor, &npc->move_target, data->step_radius))
+            npc_set_state(actor, NPC_STATE_IDLE);
         break;
-    case NPC_STATE_ENGAGE:
-        if (npc->weapon != 0)
-            npc_engage_armed(actor);
-        else
-            npc_engage_unarmed(actor);
+    case NPC_STATE_WALK_TO_POINT:
+        if (actor_walk_until_distance(actor, &npc->move_target, data->step_radius))
+            npc_set_state(actor, NPC_STATE_IDLE);
         break;
-    case NPC_STATE_SHOOT:
-        npc_state_shoot(actor);
+    case NPC_STATE_PATH_RUN:
+        if (path_step_run(actor, (PathNode *)&npc->move_target, data->step_radius))
+            npc_set_state(actor, NPC_STATE_IDLE);
         break;
-    case NPC_STATE_MELEE:
-        npc_state_melee(actor);
+    case NPC_STATE_KEEP_AWAY_POINT:
+        if (actor_keep_away(actor, &npc->move_target, data->step_radius))
+            npc_set_state(actor, NPC_STATE_IDLE);
         break;
-    case NPC_STATE_RELOAD:
-        if (npc_state_reload(actor)) {
-            actor_start_clip(actor, 0x37, 0x41);
-            npc->state = NPC_STATE_ENGAGE;
+    case NPC_STATE_CLOSE_IN:
+        if (actor_close_in_on_target(actor, npc->target, 1.0f, 0.0f, 2))
+            npc_set_state(actor, NPC_STATE_IDLE);
+        break;
+    case NPC_STATE_STRAFE:
+        if (actor_strafe_around(actor, npc->target, 20.0f, 2))
+            npc_set_state(actor, NPC_STATE_IDLE);
+        break;
+    case NPC_STATE_ONE_SHOT:
+        if (actor_clip_done(actor)
+            || ((actor->anim->mode & 1) && (float)actor_clip_frame(actor) == anim_clip_length(actor->anim) * 30.0f))
+            npc_set_state(actor, npc->state_return);
+        break;
+    case NPC_STATE_ROUTE:
+        if (path_follow_step(actor, data->goal_node))
+            npc_set_state(actor, NPC_STATE_IDLE);
+        break;
+    case NPC_STATE_QUICK_TURN:
+        actor_play_and_turn(actor, 0x1b, npc->stats->turn_rate);
+        if (actor_clip_done(actor))
+            npc_set_state(actor, NPC_STATE_IDLE);
+        break;
+    case NPC_STATE_USE_7A:
+        if (actor->anim->clip != 0x7a)
+            actor_start_clip(actor, 0x7a, 0x12);
+        if (actor_clip_frame(actor) == 0x14) {
+            if (data->notify)
+                actor_send_message(data->notify, actor, MSG_START, 0, 0);
+            npc->state = NPC_STATE_ONE_SHOT;
+            npc->state_return = NPC_STATE_IDLE;
         }
         break;
-    case NPC_STATE_HOLD_POSE: {
-        int clip = actor->anim->clip;
-
-        if (clip == 0x26) {
-            actor_start_clip(actor, 0x25, 1);
-        } else if (clip == 0x25) {
-            if (actor_clip_frame(actor) == 1 && rand_int_range(0, 100) >= 0x60) {
-                if (anim_clip_lookup(0x26, actor->anim->group)) {
-                    actor_start_clip(actor, 0x26, 2);
-                    npc->state_return = NPC_STATE_HOLD_POSE;
-                    npc->state = NPC_STATE_ONE_SHOT;
-                }
+    case NPC_STATE_USE_7B:
+    case NPC_STATE_USE_7B_ALT:
+        if (actor->anim->clip != 0x7b)
+            actor_start_clip(actor, 0x7b, 0x12);
+        if (actor_clip_frame(actor) == 0x28) {
+            if (data->notify)
+                actor_send_message(data->notify, actor, MSG_START, npc->state == NPC_STATE_USE_7B_ALT, 0);
+            npc->state = NPC_STATE_ONE_SHOT;
+            npc->state_return = NPC_STATE_IDLE;
+        }
+        break;
+    case NPC_STATE_USE_7D:
+        if (actor->anim->clip != 0x7d)
+            actor_start_clip(actor, 0x7d, 0x12);
+        if (actor_clip_frame(actor) == 0x14) {
+            if (data->notify)
+                actor_send_message(data->notify, actor, MSG_START, 0, 0);
+            npc->state = NPC_STATE_ONE_SHOT;
+            npc->state_return = NPC_STATE_IDLE;
+        }
+        break;
+    case NPC_STATE_HIT:
+        npc->state = NPC_STATE_ONE_SHOT;
+        npc->state_return = NPC_STATE_IDLE;
+        break;
+    case NPC_STATE_KNOCKDOWN:
+        if (actor_clip_done(actor) || (actor->flags & 8)) {
+            if (actor == controlled_actor) {
+                actor_sound_stop(data->voice, 0.4f);
+                data->voice = -1;
+                actor_give_control(actor, 0);
+            }
+            if (!data->field_218) {
+                if (!(actor->flags2 & 0x40))
+                    actor->flags &= 0xfeffffff;
+                else
+                    npc->state = NPC_STATE_NONE;
+            } else {
+                npc->state = NPC_STATE_DOWNED;
+                data->timer = rand_float_range(1.0f, 2.0f);
+                data->route_goal = -1;
+                actor_start_clip(actor, 0x6c, 0x12);
             }
         }
-        if (npc->script != 0)
-            goto advance_script_list;
         break;
-    }
     case NPC_STATE_DOWNED:
         if (actor->anim->clip == 0x6c) {
             if (actor_clip_done(actor))
                 actor_start_clip(actor, 0x13, 1);
-            break;
-        }
-        if (npc->timer > 0.0f) {
-            npc->timer = npc->timer - FRAME_TIME;
-            break;
+        } else if (0.0f < data->timer) {
+            data->timer -= FRAME_TIME;
         } else {
-            RwV3d here, other;
+            PaddedVec here;
+            PaddedVec other;
             ActorQuery query;
             Actor *found;
-            int clear = 0;
+            int clear;
 
-            here = *target_position(actor);
+            copy_vec3(&here.v, POSITION(actor));
             actor_send_message(actor, actor, MSG_AIM_POINT, (int)&here, 0);
-            actor_query_init_ret(&query, 0, &here, (float)stats->near_range, 360.0f);
+            actor_query_init_ret(&query, 0, &here.v, (float)npc->stats->near_range, 360.0f);
+            clear = 0;
             actor_query_set_filter(&query, 4);
-            found = actor_query_iterate(&query);
-            while (found != 0) {
+            for (found = actor_query_iterate(&query); !clear && found; found = actor_query_iterate(&query)) {
                 actor_send_message(found, actor, MSG_AIM_POINT, (int)&other, 0);
-                clear = collision_line_clear(&other, &here);
-                found = actor_query_iterate(&query);
-                if (clear)
-                    break;
+                clear = collision_line_clear(&other.v, &here.v);
             }
             if (!clear) {
+                npc->health = npc->stats->start_health;
                 npc->state = NPC_STATE_GET_UP;
-                npc->health = stats->start_health;
-                npc->timer = rand_float_range(2.0f, 5.0f);
+                data->timer = rand_float_range(2.0f, 5.0f);
             } else {
-                npc->timer = rand_float_range(1.0f, 2.0f);
+                data->timer = rand_float_range(1.0f, 2.0f);
             }
         }
         break;
     case NPC_STATE_GET_UP:
-        if (npc->timer > 0.0f) {
-            npc->timer = npc->timer - FRAME_TIME;
-            break;
-        }
-        if (actor->anim->clip == 0x13) {
-            body_use_cylinder(actor);
-            actor_start_clip(actor, 0x22, 0x12);
-        }
-        if (actor_clip_done(actor)) {
-            actor->flags &= ~0x1000000;
-            npc->state = NPC_STATE_IDLE;
+        if (0.0f < data->timer) {
+            data->timer -= FRAME_TIME;
+        } else {
+            if (actor->anim->clip == 0x13) {
+                body_use_cylinder(actor);
+                actor_start_clip(actor, 0x22, 0x12);
+            }
+            if (actor_clip_done(actor)) {
+                actor->flags &= 0xfeffffff;
+                npc->state = NPC_STATE_IDLE;
+            }
         }
         break;
     case NPC_STATE_DEAD:
@@ -348,95 +293,135 @@ void npc_update(Actor *actor)
             game_over_set(2, 0, -1);
         }
         break;
-    case NPC_STATE_BACK_STEP:
-        actor_play_and_back_step(actor, 0x2b, stats->walk_speed);
-        break;
-    case NPC_STATE_STRAFE:
-        finish_if(actor, actor_strafe_around(actor, npc->target, 20.0f, 2));
-        break;
-    case NPC_STATE_FOLLOW:
-        if (actor_follow_step(actor, npc->hold_idle)) {
-            float reply;
-
-            actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&reply, 0);
-            if (npc->weapon == 0)
-                break;
-            if (2.0f <= reply)
-                break;
-            if (!npc_look_for_target(actor, 0))   /* verified: 0x135ab4 leaves when it returns 0 */
-                break;
+    case NPC_STATE_HOLD_POSE:
+        if (actor->anim->clip == 0x26) {
+            actor_start_clip(actor, 0x25, 1);
+        } else if (actor->anim->clip == 0x25) {
+            if (actor_clip_frame(actor) == 1 && rand_int_range(0, 100) >= 0x60 && anim_clip_lookup(0x26, actor->anim->group)) {
+                actor_start_clip(actor, 0x26, 2);
+                npc->state_return = NPC_STATE_HOLD_POSE;
+                npc->state = NPC_STATE_ONE_SHOT;
+            }
         }
-        npc->state = NPC_STATE_IDLE;
-        goto idle_state;
-    case NPC_STATE_STEP_ASIDE:
-        if (npc_distance_at_least(actor, controlled_actor, 3.0f)) {
-            npc_set_state(actor, NPC_STATE_IDLE);
+        if (!data->script)
             break;
+        /* fall into NPC_STATE_SCRIPT */
+    case NPC_STATE_SCRIPT: {
+        void *script = data->script;
+        Actor *result = (Actor *)script_run_actions(actor, script, data->script_count, data->script_mask, &data->script_cursor);
+
+        if (result != actor && script == data->script) {
+            data->script = 0;
+            if (npc->state == NPC_STATE_SCRIPT) {
+                if (data->route_goal != -1) {
+                    npc->state = NPC_STATE_ROUTE;
+                    if (!result && (data->script_mask & 1))
+                        path_node_run_actions(actor, (PathNode *)npc->patrol_target);
+                } else {
+                    npc->state = NPC_STATE_IDLE;
+                }
+            }
         }
-        finish_if(actor, path_step_walk(actor, &npc->move_target, npc->step_radius));
+        if (npc->state != NPC_STATE_SCRIPT_STEP)
+            break;
+        /* fall into NPC_STATE_SCRIPT_STEP */
+    }
+    case NPC_STATE_SCRIPT_STEP:
+        script_run_actions(actor, data->script, data->script_count, data->script_mask, &data->script_cursor);
         break;
-    case NPC_STATE_ROUTE:
-        finish_if(actor, path_follow_step(actor, npc->goal_node));
+    case NPC_STATE_WAIT: {
+        int done = 0;
+
+        if (actor->anim->clip != 0x37 && npc_clip_interruptible(actor))
+            npc_start_clip_unless_playing(actor, 1, 0x11);
+        if (data->wait_trigger)
+            done = trigger_get(data->wait_trigger) != 0;
+        if (0.0f < data->timer) {
+            data->timer -= FRAME_TIME;
+            done = data->timer <= 0.0f;
+        } else if (data->timer < 0.0f) {
+            data->timer += 1.0f;
+            done = 0.0f <= data->timer;
+        }
+        if (done) {
+            npc_set_state(actor, npc->state_return);
+            data->wait_trigger = 0;
+            data->timer = 0.0f;
+        }
         break;
-    case NPC_STATE_CLOSE_IN:
-        finish_if(actor, actor_close_in_on_target(actor, npc->target, 1.0f, 0.0f, 2));
+    }
+    case NPC_STATE_TALK:
+        if (talk_line.active && actor == talk_line.speaker) {
+            int clip = npc_talk_clip(actor);
+
+            if (clip) {
+                if (clip == 1)
+                    npc_start_clip_unless_playing(actor, 1, 0x11);
+                else
+                    actor_start_clip(actor, clip, 0x12);
+            }
+        } else if (npc_clip_interruptible(actor)) {
+            npc_start_clip_unless_playing(actor, 1, 0x11);
+        }
+        if (!voice_over_is_playing(data->voice)) {
+            npc_set_state(actor, npc->state_return);
+            data->wait_trigger = 0;
+        }
         break;
-    case NPC_STATE_WALK:
-        if (actor->type == 0xc && npc->voice == -1 && !(actor->flags & 1))
-            npc->voice = actor_play_sound(0x113, actor, 0, 0.0f, 0.0f, 0);
-        actor_step_walk_clip(actor, 0x29, npc->stats->walk_speed);
+    case NPC_STATE_ARM_WEAPON:
+        if (data->weapon) {
+            if (actor->anim->clip != 0x3a) {
+                if (data->arm_state == 2)
+                    actor_start_clip(actor, 0x3a, 6);
+                else
+                    actor_start_clip(actor, 0x3a, 2);
+            }
+            if (actor_clip_frame(actor) == 20) {
+                if (data->arm_state == 2)
+                    data->weapon->flags |= 8;
+                else
+                    data->weapon->flags &= 0xfffffff7;
+            }
+        }
+        if (actor_clip_done(actor)) {
+            if (data->arm_state == 2)
+                data->arm_state = 3;
+            else
+                data->arm_state = 0;
+            npc->state = NPC_STATE_IDLE;
+        }
         break;
-    case NPC_STATE_WALK_TO_POINT:
-        finish_if(actor, actor_walk_until_distance(actor, &npc->move_target, npc->step_radius));
+    case NPC_STATE_WEAPON_POSE:
+        if (actor_clip_done(actor)) {
+            if (data->script)
+                npc->state = NPC_STATE_SCRIPT;
+            else
+                npc->state = NPC_STATE_IDLE;
+        }
         break;
-    case NPC_STATE_PATH_WALK:
-        finish_if(actor, path_step_walk(actor, &npc->move_target, npc->step_radius));
+    case NPC_STATE_ENGAGE:
+        if (data->weapon)
+            npc_engage_armed(actor);
+        else
+            npc_engage_unarmed(actor);
         break;
-    case NPC_STATE_RUN:
-        if (actor->type == 0xc && npc->voice == -1 && !(actor->flags & 1))
-            npc->voice = actor_play_sound(0x111, actor, 0, 0.0f, 0.0f, 0);
-        actor_step_run_clip(actor, 0x2a, npc->stats->run_speed);
+    case NPC_STATE_SHOOT:
+        npc_state_shoot(actor);
         break;
-    case NPC_STATE_PATH_RUN:
-        finish_if(actor, path_step_run(actor, (PathNode *)&npc->move_target, npc->step_radius));
-        break;
-    case NPC_STATE_KEEP_AWAY_POINT:
-        finish_if(actor, actor_keep_away(actor, &npc->move_target, npc->step_radius));
+    case NPC_STATE_RELOAD:
+        if (npc_state_reload(actor)) {
+            actor_start_clip(actor, 0x37, 0x41);
+            npc->state = NPC_STATE_ENGAGE;
+        }
         break;
     case NPC_STATE_KEEP_AWAY:
         npc_state_keep_away(actor);
         break;
-    default:
+    case NPC_STATE_CROUCH:
+        npc_state_crouch(actor);
         break;
-    }
-    return;
-
-advance_script_list:
-    {
-        void *script = npc->script;
-        Actor *result;
-        int state;
-
-        result = (Actor *)script_run_actions(actor, script, npc->script_count, npc->script_mask, &npc->script_cursor);
-        state = npc->state;
-        if (result != actor && script == npc->script) {
-            npc->script = 0;
-            if (state == NPC_STATE_SCRIPT) {
-                if (npc->route_goal == -1) {
-                    npc->state = NPC_STATE_IDLE;
-                    state = NPC_STATE_IDLE;
-                } else {
-                    npc->state = NPC_STATE_ROUTE;
-                    if (result != 0) {
-                        state = NPC_STATE_ROUTE;
-                    } else if (npc->script_mask & 1) {
-                        path_node_run_actions(actor, (PathNode *)npc->patrol_target);
-                        state = npc->state;
-                    }
-                }
-            }
-        }
-        if (state == NPC_STATE_SCRIPT_STEP)
-            script_run_actions(actor, npc->script, npc->script_count, npc->script_mask, &npc->script_cursor);
+    case NPC_STATE_MELEE:
+        npc_state_melee(actor);
+        break;
     }
 }
