@@ -125,7 +125,7 @@ extern RwRGBA ammo_blast_colour_b AT_ABS(0x40f8b8);
 extern RwRGBA ammo_blast24_colour_a AT_ABS(0x40f8c0);   /* the same for type 124 */
 extern RwRGBA ammo_blast24_colour_b AT_ABS(0x40f8c8);
 void weapon_detonation_effects(Actor *ammo);            /* 0x14a7b0 */
-extern unsigned char ammo_colour_impact[4] AT(0x40f8d0);   /* the decal colour of a wall hit (verified use: ammo_move_straight) */
+extern RwRGBA ammo_colour_impact AT_ABS(0x40f8d0);   /* the decal colour of a wall hit (verified use: ammo_move_straight) */
 extern unsigned char ammo_colour_default_a[4] AT(0x40f8e8);
 extern unsigned char ammo_colour_default_b[4] AT(0x40f8f0);
 void particle_set_colour_range(unsigned char *a, unsigned char *b);   /* 0x1c36f8: stores the two colours (r, g, b, a bytes) as floats in the particle colour range below, in b, g, r, a order (verified) */
