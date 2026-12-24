@@ -1,8 +1,5 @@
-/* water_ripple_mesh 0x1e2778: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 190 words, original 190;
- * the loop's grid pointer and index still take s1 and s2 in the opposite order from the original, the count load
- * takes v1, and the loop's grid pointer copy is still missing).
- * The forced match's notes: match_check.py: MATCH, 190 words, 7 addresses right, 2026-11-14, with empty-asm nudges:
- * the loop's grid pointer copied into $18, the count read in $2.
+/* water_ripple_mesh 0x1e2778: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
+ * plainly, a for loop that reaches the grid as (water_grids + grid_index)-> throughout).
  * Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the
  * grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
 #include "water.h"
@@ -18,13 +15,11 @@ void water_ripple_mesh(int grid_index, void *model)
     RwV3d view;
     RwV3d point;
     WaterGrid *grid;
-    WaterGrid *g;
     RwV3d *normal;
     WaterMeshAtomic *atomic;
     WaterMeshGeometry *geometry;
     RwV3d *positions;
     float *uvs;
-    float *uv;
     float k;
     float len;
     int i;
@@ -65,48 +60,41 @@ void water_ripple_mesh(int grid_index, void *model)
     uvs = geometry->uvs;
     if (uvs == 0)
         return;
-    g = grid;
     RpGeometryLock(geometry, 0x16);
-    if (grid->vertex_count > 0) {
-        i = 0;
-        uv = uvs;
-        do {
-            WaterLayer *layer = g->layers;
+    for (i = 0; i < (water_grids + grid_index)->vertex_count; i++) {
+        WaterLayer *layer = (water_grids + grid_index)->layers;
 
-            if (layer->uv_mode == 1) {
-                /* The original computes the view ray reflected in the normal here and
-                 * discards it (it only writes dead stack; inferred). */
-                point.x = positions[i].x;
-                point.y = positions[i].y;
-                point.z = positions[i].z;
-                view.x = eye.x - point.x;
-                view.y = eye.y - point.y;
-                view.z = eye.z - point.z;
-                dir.x = view.x;
-                dir.y = view.y;
-                dir.z = view.z;
-                k = (view.x * n.x + view.y * n.y + view.z * n.z) * 2.0f;
-                t[0] = view.x - k * n.x;
-                t[1] = view.y - k * n.y;
-                t[2] = view.z - k * n.z;
-                len = sqrtf(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]);
-                t[0] /= len;
-                t[1] /= len;
-                t[2] /= len;
-                uv[0] = 0.5f;
-                uv[1] = 0.5f;
-            } else if (layer->uv_mode == 2) {
-                float u = (float)(i % g->columns) / (float)g->columns;
-                float v = (float)(i / g->columns) / (float)g->rows;
+        if (layer->uv_mode == 1) {
+            /* The original computes the view ray reflected in the normal here and
+             * discards it (it only writes dead stack; inferred). */
+            point.x = positions[i].x;
+            point.y = positions[i].y;
+            point.z = positions[i].z;
+            view.x = eye.x - point.x;
+            view.y = eye.y - point.y;
+            view.z = eye.z - point.z;
+            dir.x = view.x;
+            dir.y = view.y;
+            dir.z = view.z;
+            k = (view.x * n.x + view.y * n.y + view.z * n.z) * 2.0f;
+            t[0] = view.x - k * n.x;
+            t[1] = view.y - k * n.y;
+            t[2] = view.z - k * n.z;
+            len = sqrtf(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]);
+            t[0] /= len;
+            t[1] /= len;
+            t[2] /= len;
+            uvs[i * 2] = 0.5f;
+            uvs[i * 2 + 1] = 0.5f;
+        } else if (layer->uv_mode == 2) {
+            float u = (float)(i % (water_grids + grid_index)->columns) / (float)(water_grids + grid_index)->columns;
+            float v = (float)(i / (water_grids + grid_index)->columns) / (float)(water_grids + grid_index)->rows;
 
-                if (uvs != 0) {   /* as the original writes it: uvs is never 0 here */
-                    uv[0] = n.x + layer->uv_scale * u;
-                    uv[1] = n.z + layer->uv_scale * v;
-                }
+            if (uvs != 0) {   /* as the original writes it: uvs is never 0 here */
+                uvs[i * 2] = n.x + layer->uv_scale * u;
+                uvs[i * 2 + 1] = n.z + layer->uv_scale * v;
             }
-            i++;
-            uv += 2;
-        } while (i < g->vertex_count);
+        }
     }
     RpGeometryUnlock(geometry);
 }
