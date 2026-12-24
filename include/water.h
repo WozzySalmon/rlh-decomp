@@ -72,6 +72,18 @@ typedef struct WaterGrid {
 
 extern WaterGrid water_grids[WATER_GRID_SLOTS] AT(0x514040);
 
+/* Where the water is. An enum of its own: water_update loads it past a store to an int, and compares it signed, so
+ * one value is negative (verified from its match; that value's name and number inferred). Its switch also has a
+ * fifth case that does nothing, for a value over 50 (inferred: only a far value keeps GCC's compare tree). */
+enum WaterState {
+    WATER_STATE_NONE = -1,
+    WATER_UP = 0,
+    WATER_GOING_DOWN = 1,
+    WATER_DOWN = 2,
+    WATER_COMING_UP = 4,
+    WATER_STATE_UNUSED = 100
+};
+
 /* The Water actor's record (starts at actor +0x168; word N at 4N). */
 typedef struct WaterData {
     char unknown_00[0x0c];
@@ -97,7 +109,7 @@ typedef struct WaterData {
     int trigger_b;               /* +0x58 word 22: and this set (verified) */
     int trigger_c;               /* +0x5c word 23: and this clear (verified) */
     int trigger_out;             /* +0x60 word 24: set while the water is not up (verified) */
-    int state;                   /* +0x64 word 25: 0 up, 1 going down, 2 down, 4 coming up (verified) */
+    enum WaterState state;       /* +0x64 word 25 (verified) */
     char unknown_68[0x04];
     int contact_flag;            /* +0x6c word 27: when 0, kind 7 actors do not touch the water (verified: water_contact) */
     int idle_sound;              /* +0x70 word 28: looped while the water is up (verified) */
