@@ -9,18 +9,6 @@
 OWN(0x40fcc0, unsigned char text_colour_dim[4]);
 OWN(0x40fcc8, unsigned char text_colour_bright[4]);
 
-static inline void text_draw(MenuPageText *text)
-{
-    text_from_fb_x(text->x, text->y);
-    text_layout(text->text, 0, 0, 0, 0, 1.0f);
-}
-
-static inline void text_draw2(int i)
-{
-    text_from_fb_x(menu_tab_texts[i].x, menu_tab_texts[i].y);
-    text_layout(menu_tab_texts[i].text, 0, 0, 0, 0, 1.0f);
-}
-
 void ingame_menu_tabs_draw(MenuView *view)
 {
     int i;
