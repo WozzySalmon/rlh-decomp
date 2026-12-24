@@ -16,8 +16,8 @@ static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-int beam_create(RwV3d *start, RwV3d *end, RwRGBA colour, int row, float start_width, float end_width,
-                float repeat, float seconds, float fade)
+int beam_create(RwV3d *start, RwV3d *end, RwRGBA colour, float start_width, float end_width,
+                int row, float repeat, float seconds, float fade)
 {
     int r;
     int slot;

@@ -108,8 +108,8 @@ void weapon_projectile_first_update(Actor *a)
         }
         S[4].v = S[1].v;
         S[5].v = S[2].v;
-        r->beam = beam_create(&S[4].v, &S[5].v, *(RwRGBA *)&S[3], 1,
-                              r->f5c * 0.25f, r->f5c * 0.25f, r->f5c, 0.20000000298023224f, -255.0f) + 1;
+        r->beam = beam_create(&S[4].v, &S[5].v, *(RwRGBA *)&S[3],
+                              r->f5c * 0.25f, r->f5c * 0.25f, 1, r->f5c, 0.20000000298023224f, -255.0f) + 1;
     }
 
     flags = r->flags;
