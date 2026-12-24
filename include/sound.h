@@ -426,7 +426,7 @@ int sound_check_iop_error_state(void);                     /* 0x15c038: -1 CD er
 void sndcmd_stream_set_volumes(int channel, int left, int right, int third);   /* 0x15c128: command 58 */
 void sndcmd_set_master(int a, int b);                      /* 0x15c1b0: command 61 */
 int stream_channel_alloc(int prefer_kind2);                /* 0x15c328: a stream index claimed, -1 none, -4 sound off */
-int spu_voice_alloc(int wanted);                           /* 0x15c418: sound_update passes -1, never read (verified) */
+int spu_voice_alloc();                                     /* 0x15c418: no parameter list, since sound_update passes a -1 that nothing reads (verified) */
 
 /* The sound-effect sample table (0x20-byte records). */
 typedef struct SfxSample {
