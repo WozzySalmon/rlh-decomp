@@ -139,6 +139,31 @@ static __inline__ void vec3_normalize_inline(RwV3d *v)
     v->z = p[2];
 }
 
+/* The same with the other registers (vf1, vf2) and all four parts multiplied: bsp_build_from_geometry's (verified: its
+ * words; the buffer is volatile there too: its address is kept in a register over the loop, and every store stays). */
+static __inline__ void vec3_normalize_xyzw_inline(RwV3d *v)
+{
+    RwV3d buffer __attribute__((aligned(16)));
+    volatile float *p = (volatile float *)&buffer;
+
+    p[0] = v->x;
+    p[1] = v->y;
+    p[2] = v->z;
+    __asm__ __volatile__(
+        "lqc2 $vf1, 0(%0)\n\t"
+        "vmul.xyzw $vf2, $vf1, $vf1\n\t"
+        "vaddy.x $vf2, $vf2, $vf2\n\t"
+        "vaddz.x $vf2, $vf2, $vf2\n\t"
+        "vrsqrt Q, $vf0w, $vf2x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyzw $vf1, $vf1, Q\n\t"
+        "sqc2 $vf1, 0(%0)"
+        : : "r"(p));
+    v->x = p[0];
+    v->y = p[1];
+    v->z = p[2];
+}
+
 static __inline__ float vec3_length_inline(RwV3d *v)
 {
     RwV3d buffer __attribute__((aligned(16)));
