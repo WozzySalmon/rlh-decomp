@@ -474,6 +474,24 @@ Check these first; each was rediscovered in many batches:
   C++) follow the original's slots. An inline helper's own locals are freed when its statement ends, a block's when the block ends.
 - **A variable that lives over a call may be set after the call in C** and still be scheduled before it (player_state_machine).
 - **`(x > 50 && x < 80)` in its own parentheses inside a longer test** folds into one unsigned range test.
+- **A `do { } while (0)` macro is a wall for the scheduler** (2026-12-24: shot_smoke_streak, impact_sparks, lightning_update, shadow_draw_projected,
+  beam_update_all): no instruction crosses its edges. Where the original finishes one step (a vertex's colour, a point's store, an add, a scale)
+  before it starts the next, make each step such a macro; where it mixes them, use a block or an inline helper. `research/lead/variants/mut2.py`
+  tries the wrap at every statement, `hc.py` / `hcall.py` repeat it with the small edits.
+- **A block that ends in a call hides a placeholder** (impact_sparks): GCC adds a `(use (const_int 0))` after a call that a label follows, and it takes a slot in
+  the first schedule. If the whole block's order or registers are off by one step, a variable is set after the call in the original's C.
+- **Bit-field loads wait for the stores before them** (emitter_spawn, EffectTexture): `p->flags & 0x100` may be loaded before a pointer store,
+  a one-bit field may not. A flag load that stands after a store in the original is a bit-field; so is a `ld` of a pair of words with a mask.
+- **An if/else that copies a vector in each arm** (water_contact) leaves the first load in each arm and shares the rest; one copy through
+  `cond ? a : b` loads after the join.
+- **`&table[i]` in a variable of its own at each step** (beam_update_all) gives the loop pass several pointers to one record; the original keeps
+  the pointer that was worked out anew. Scalars through a pointer read `n(reg)`, `table[i].x` adds the field's offset to the symbol first.
+  `(table + i)->x` adds index + base, `table[i].x` base + index (water_contact).
+- **`T x = {};` in C++ calls memset** (shadow_draw_projected), also for 12 bytes; a non-constant `{ a, b }` is built aside and copied, so fields
+  set one by one in place mean `= {}` and then assignments.
+- **One variable for the same role in several parts** (width, u and v in beam_update_all): the same register in parts that don't touch says so.
+- **A volatile buffer indexed directly** (`buffer[4] = x`) and one written through a pointer to it place the address differently; `vec3_distance_inline`
+  uses the first (all its users match).
 
 ## The differences from pass 2's brief
 

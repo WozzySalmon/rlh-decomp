@@ -498,8 +498,8 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2525 functions match (41 of them built as C++), 18 more only with a compiler trick (one of those, player_lockon_move, only by the
-  `volatile` buffer of `maths.h`'s helpers in a helper of its own); 152 don't match** (`research/status.md`, regenerated 2026-12-24).
+- **2535 functions match (49 of them built as C++), 18 more only with a compiler trick (one of those, player_lockon_move, only by the
+  `volatile` buffer of `maths.h`'s helpers in a helper of its own); 142 don't match** (`research/status.md`, regenerated 2026-12-24).
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
   before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
@@ -508,12 +508,16 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   ammo_message, vermin_explode, weapon_shot_trail, prop_beam_update, weapon_projectile_first_update,
   creature_death_blast, ammo_detonate, egg_sack_burst, creature_death_spawn. Three headers were wrong and held all of
   explosion_spawn's and beam_create's callers back: colours go by value, and the parameters were in another order.
-- **38 more on 2026-12-24**, among them actor_draw, creature_update, creature_message, npc_message, player_message, player_state_machine,
-  boss57_melee_phase, boss5a_update, body_resolve_contact and body_pair_push_vector (700 to 1575 instructions). The recipe: draw up the original's
-  stack slots, write its vectors in blocks and whole-vector inline helpers, take the cases in the original's address order, then try versions.
-  Next by it: beam_update_all, script_run_actions, camera_track, lightning_update, water_contact, shadow_draw_projected, emitter_spawn,
-  impact_sparks. weapon_message (13 words) and creature_on_hit (15) are that close only as C++; since they don't match, `src/` builds them as C and
-  the closer versions are in `research/lead/nearstart/`.
+- **48 more on 2026-12-24**, among them actor_draw, creature_update, creature_message, npc_message, player_message, player_state_machine,
+  boss57_melee_phase, boss5a_update, body_resolve_contact, body_pair_push_vector, beam_update_all, lightning_update, water_contact,
+  shadow_draw_projected, shot_smoke_streak, impact_sparks, special_fx_update and particle_trail_emit (240 to 1575 instructions). The recipe: draw up
+  the original's stack slots, write its vectors in blocks and whole-vector inline helpers, make each step a do-while macro where the original
+  finishes it before the next, take the cases in the original's address order, then try versions.
+  Next by it: script_run_actions, camera_track, water_update, water_ripple_step, water_grid_create, collision_segment_box_entry,
+  bsp_build_from_geometry, and the sound functions (the voice's flags look like bit-fields; that may help sound_update, sound_out_of_range and
+  sound_descriptor_volume too). Closer versions than `src/` are in `research/lead/nearstart/`: weapon_message (13 words) and creature_on_hit (15) match that
+  closely only as C++, so `src/` builds them as C; emitter_spawn (175) and sound_positional_falloff (286) are not replay-checked, so `src/` keeps
+  the checked ones.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
