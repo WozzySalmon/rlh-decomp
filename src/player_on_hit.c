@@ -2,7 +2,7 @@
  * are separate 16-byte locals (not one array), a plain pointer to the second vector, the hit point read through a
  * pointer local, the source-actor choice as an inlined function with returns, the side-clip choice written out in
  * both places (no pointer parameters), a separate clip variable in the death path, and rumble_small_pulse's third
- * argument (1) passed through a cast).
+ * argument (1)).
  * Message 10 (hit) on Nick: drains (type 9), stuns (type 0xc), lets an armour charge absorb the hit, takes the
  * damage, spawns the hit's sparks / blood, then either reacts with a hit clip (PLAYER_HIT_REACTION) and rumble or, at 0 hit
  * points, starts the death (verified from the disassembly; the port's player-rules.md). */
@@ -312,7 +312,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
                 actor_start_clip(actor, clip, flag ? 0x12 : 2);
                 actor->flags |= 0x400000;
                 rumble_large(0, rumble_strength(damage), hit_rumble_seconds, 0.0f);
-                ((void (*)(int, float, int))rumble_small_pulse)(0, hit_rumble_seconds, 1);   /* the original passes a third word (1); the header has two parameters */
+                rumble_small_pulse(0, hit_rumble_seconds, 1);
                 len = anim_clip_length(actor->anim);
                 screen_hit_flash_start(side, len);
                 st = p->state;
