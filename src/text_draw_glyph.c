@@ -1,6 +1,6 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 315 words, original 315; each
- * channel's limit, 31.0 or 255.0, is loaded after the pixel's bytes where the original has it before them; every
- * other register is right).
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 315 words, original 315; in
+ * the 15-bit pixel's green and blue the two loads and the `andi` / `srl` after them come in another order, and
+ * green's two products are added the other way round to get that near).
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances
  * the pen x by 8. Otherwise the glyph (character - 33) of the current font is copied from the font texture
  * (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for
@@ -74,24 +74,30 @@ void text_draw_glyph(char c, void *raster)
                 continue;
             if (bytes == 2) {
                 unsigned short *pixel = (unsigned short *)d;
+                int word;
 
                 v = (s[0] >> 3) * alpha + ((*pixel & 0x7c00) >> 10) * inverse;
                 out[0] = v < 31.0f ? (int)v : 31;
                 max = 31.0f;
-                v = (s[1] >> 3) * alpha + ((*pixel & 0x3e0) >> 5) * inverse;
+                DEBUG_STUB();
+                v = ((*pixel & 0x3e0) >> 5) * inverse + (s[1] >> 3) * alpha;
                 out[1] = v < max ? (int)v : 31;
                 max = 31.0f;
+                DEBUG_STUB();
                 third = (s[2] >> 3) * alpha + (*pixel & 0x1f) * inverse;
                 out[2] = last = third < max ? (int)third : 31;
-                *pixel = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (last & 0x1f);
+                word = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (last & 0x1f);
+                *pixel = word;
             } else {
-                v = s[0] * alpha + d[0] * inverse;
-                out[0] = v < 255.0f ? (int)v : 255;
-                max = 255.0f;
-                DEBUG_STUB();   /* keeps the 255.0 ahead of the pixel's loads, as the original has it */
-                v = s[1] * alpha + d[1] * inverse;
-                out[1] = v < max ? (int)v : 255;
-                max = 255.0f;
+                do {
+                    v = s[0] * alpha + d[0] * inverse;
+                    out[0] = v < 255.0f ? (int)v : 255;
+                    max = 255.0f;
+                    DEBUG_STUB();
+                    v = s[1] * alpha + d[1] * inverse;
+                    out[1] = v < max ? (int)v : 255;
+                    max = 255.0f;
+                } while (0);
                 third = s[2] * alpha + d[2] * inverse;
                 out[2] = last = third < max ? (int)third : 255;
                 d[0] = out[0];
