@@ -33,13 +33,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     dst->x = a->x - b->x;
@@ -59,17 +52,6 @@ static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
     dst->z = a->z + b->z;
-}
-
-/* o = v x k + w, worked out in a vector of its own. */
-static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
-{
-    RwV3d r;
-    RwV3d p;
-
-    scale_vec3(&p, v, k);
-    add_vec3(&r, &p, w);
-    copy_vec3(o, &r);
 }
 
 /* o = a + b, worked out in a vector of its own. */
