@@ -64,7 +64,7 @@ void vermin_explode(float scale, Actor *vermin, int damage)
                 {
                     PaddedVec unused;   /* a 16-byte temporary the original frees before the colours' copies (inferred: the slots) */
                 }
-                explosion_spawn(scale, 0.333f, 1.0f, &pos.v, 0, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
+                explosion_spawn(&pos.v, 0, scale, 0.333f, 1.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
             }
         } else {
             PaddedVec pos;
@@ -87,7 +87,7 @@ void vermin_explode(float scale, Actor *vermin, int damage)
                 a2 = t2;
                 copy_vec3(&t3.v, &v3.v);
                 a3 = t3;
-                explosion_spawn(vermin->bounding_radius, 2.25f, 5.5f, &a0.v, 4, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
+                explosion_spawn(&a0.v, 4, vermin->bounding_radius, 2.25f, 5.5f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
             }
         }
     }

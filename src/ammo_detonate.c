@@ -139,8 +139,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
             V3COPY(VEC(208), VEC(32));
             copy4(BY(224), BY(112));
             copy4(BY(240), BY(128));
-            explosion_spawn(0.75f, 0.5f, 0.5f, VEC(160), 3, VEC(176), VEC(192),
-                            *(RwRGBA *)BY(224), *(RwRGBA *)BY(240), VEC(208), 0, 0);
+            explosion_spawn(VEC(160), 3, 0.75f, 0.5f, 0.5f, VEC(176), VEC(192), *(RwRGBA *)BY(224), *(RwRGBA *)BY(240), VEC(208), 0, 0);
         }
         return;
     }
@@ -168,8 +167,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         }
         copy4(BY(256), BY(112));
         copy4(BY(272), BY(128));
-        explosion_spawn(r->f2c, 1.5f, 2.0f, VEC(160), 3, VEC(176), VEC(192),
-                        *(RwRGBA *)BY(256), *(RwRGBA *)BY(272), VEC(208), 0, 0);
+        explosion_spawn(VEC(160), 3, r->f2c, 1.5f, 2.0f, VEC(176), VEC(192), *(RwRGBA *)BY(256), *(RwRGBA *)BY(272), VEC(208), 0, 0);
     } else if (r->type == 124) {
         float f30;
 
@@ -192,8 +190,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         V3COPY(VEC(352), VEC(160));
         copy4(BY(368), BY(208));
         copy4(BY(384), BY(224));
-        explosion_spawn(f30, 2.25f, 5.5f, VEC(304), 4, VEC(320), VEC(336),
-                        *(RwRGBA *)BY(368), *(RwRGBA *)BY(384), VEC(352), 0, 0);
+        explosion_spawn(VEC(304), 4, f30, 2.25f, 5.5f, VEC(320), VEC(336), *(RwRGBA *)BY(368), *(RwRGBA *)BY(384), VEC(352), 0, 0);
     } else if (!(flags & 0x8000)) {
         p = a->attach ? actor_target_position(a->attach) : &a->pos;
         FL(144) = p->x;
@@ -204,8 +201,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         V3COPY(VEC(192), VEC(32));
         copy4(BY(208), BY(112));
         copy4(BY(224), BY(128));
-        explosion_spawn(r->f30, 0.333f, 1.0f, VEC(144), 0, VEC(160), VEC(176),
-                        *(RwRGBA *)BY(208), *(RwRGBA *)BY(224), VEC(192), 0, 0);
+        explosion_spawn(VEC(144), 0, r->f30, 0.333f, 1.0f, VEC(160), VEC(176), *(RwRGBA *)BY(208), *(RwRGBA *)BY(224), VEC(192), 0, 0);
     }
 
     {

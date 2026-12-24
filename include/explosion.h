@@ -73,7 +73,7 @@ void explosion_update(Actor *actor);   /* 0x1d5f90 */
 /* The blast the creature leaves: explosion_spawn 0x1d6870 (args from the
  * one call here: radius, two floats, the position, 4, three vectors, two
  * packed colours, a zero; the roles are open). */
-Actor *explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
-                     RwRGBA colour_a, RwRGBA colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
+Actor *explosion_spawn(RwV3d *pos, int type, float radius, float f13, float life, RwV3d *v1, RwV3d *v2,
+                     RwRGBA colour_a, RwRGBA colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; pos and type come before the radius (verified: creature_death_blast matches only so); source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
 
 #endif

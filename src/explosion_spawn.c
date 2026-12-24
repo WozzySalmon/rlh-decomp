@@ -14,7 +14,7 @@
 #include "system.h"
 
 
-Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type, RwV3d *v1, RwV3d *v2,
+Actor *explosion_spawn(RwV3d *pos, int type, float radius, float f13, float life, RwV3d *v1, RwV3d *v2,
                        RwRGBA colour_a, RwRGBA colour_b, RwV3d *v3, Actor *source, int joint)
 {
     /* One block, so the frame is the original's: the record, the matrix, a vector and a 16-byte zero colour. */

@@ -486,10 +486,10 @@ typedef struct GunFireData {
 RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
 float creature_clip_travel_length(AnimState *anim, int clip);   /* 0x1c1428: the length of the tracked bone's displacement across the clip (the port's notes: inferred) */
 /* The tints of the blasts creature_death_blast spawns: 4 bytes each (verified: it copies them as words into explosion_spawn's colour arguments). */
-extern unsigned char creature_blast_colour_a[4] AT(0x40f688);   /* the big blast of types 41, 56, 57 */
-extern unsigned char creature_blast_colour_b[4] AT(0x40f690);
-extern unsigned char creature_blast_colour_c[4] AT(0x40f698);   /* the small blast of types 28, 35 */
-extern unsigned char creature_blast_colour_d[4] AT(0x40f6a0);
+extern RwRGBA creature_blast_colour_a AT_ABS(0x40f688);   /* the big blast of types 41, 56, 57 */
+extern RwRGBA creature_blast_colour_b AT_ABS(0x40f690);
+extern RwRGBA creature_blast_colour_c AT_ABS(0x40f698);   /* the small blast of types 28, 35 */
+extern RwRGBA creature_blast_colour_d AT_ABS(0x40f6a0);
 void creature_update(Actor *actor);                 /* 0x123938 */
 float creature_damage_factor(int key);
 int creature_look_around(Creature *creature);       /* 0x11a110 */

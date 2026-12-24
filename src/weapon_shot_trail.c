@@ -188,7 +188,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
 
                     copy_vec3(&t3.v, &dir.v);
                     a3 = t3;
-                    explosion_spawn(0.5f, 1.0f, 1.0f, &a0.v, 3, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
+                    explosion_spawn(&a0.v, 3, 0.5f, 1.0f, 1.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
                 }
             }
         }

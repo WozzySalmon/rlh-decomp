@@ -60,8 +60,8 @@ extern EggSpawnerSlot egg_spawner_table[32] AT(0x4126c0);   /* the registered sp
 #define EGG_MANAGER_RUNNING 1
 #define EGG_MANAGER_DONE 2
 
-extern unsigned char egg_burst_colour_a[4] AT(0x40f6e0);   /* the colours of a sack's burst explosion (verified use: egg_sack_burst) */
-extern unsigned char egg_burst_colour_b[4] AT(0x40f6e8);
+extern RwRGBA egg_burst_colour_a AT_ABS(0x40f6e0);   /* the colours of a sack's burst explosion (verified use: egg_sack_burst) */
+extern RwRGBA egg_burst_colour_b AT_ABS(0x40f6e8);
 extern Actor *egg_last_hatchling AT(0x40f700);        /* the latest hatchling egg_sack_burst made (verified store; use open) */
 
 void egg_state_clear(void);                           /* 0x12f7d8 */

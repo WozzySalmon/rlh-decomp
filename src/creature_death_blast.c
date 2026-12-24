@@ -64,16 +64,15 @@ void creature_death_blast(Creature *creature)
             FL(68) = 0.10000000149011612f;
             FL(84) = 0.5f;
             IN(32) = 0; IN(36) = 0; IN(64) = 0; IN(72) = 0; IN(80) = 0; IN(88) = 0; IN(40) = 0;
-            copy4(BY(96), creature_blast_colour_a);
-            copy4(BY(112), creature_blast_colour_b);
+            copy4(BY(96), &creature_blast_colour_a);
+            copy4(BY(112), &creature_blast_colour_b);
             V3COPY(VEC(128), VEC(16));
             V3COPY(VEC(144), VEC(64));
             V3COPY(VEC(160), VEC(80));
             V3COPY(VEC(176), VEC(32));
             copy4(BY(192), BY(96));
             copy4(BY(208), BY(112));
-            explosion_spawn(inner, 0.333f, 1.0f, VEC(128), 0, VEC(144), VEC(160),
-                            *(RwRGBA *)BY(192), *(RwRGBA *)BY(208), VEC(176), 0, 0);
+            explosion_spawn(VEC(128), 0, inner, 0.333f, 1.0f, VEC(144), VEC(160), *(RwRGBA *)BY(192), *(RwRGBA *)BY(208), VEC(176), 0, 0);
         }
         actor_play_sound(rand_int_range(294, 296), self, 0, 0.0f, 0.0f, 0);
     } else if (type == 35 || type == 28) {
@@ -86,8 +85,8 @@ void creature_death_blast(Creature *creature)
             FL(52) = 0.3333333432674408f;
             FL(68) = 0.10000000149011612f;
             IN(32) = 0; IN(40) = 0; IN(48) = 0; IN(56) = 0; IN(64) = 0; IN(72) = 0;
-            copy4(BY(80), creature_blast_colour_c);
-            copy4(BY(96), creature_blast_colour_d);
+            copy4(BY(80), &creature_blast_colour_c);
+            copy4(BY(96), &creature_blast_colour_d);
             p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
             FL(112) = p->x;
             FL(116) = p->y;
@@ -102,8 +101,7 @@ void creature_death_blast(Creature *creature)
             V3COPY(VEC(176), VEC(224));
             copy4(BY(240), BY(80));
             copy4(BY(256), BY(96));
-            explosion_spawn(1.5f, 2.25f, 5.5f, VEC(128), 4, VEC(144), VEC(160),
-                            *(RwRGBA *)BY(240), *(RwRGBA *)BY(256), VEC(176), 0, 0);
+            explosion_spawn(VEC(128), 4, 1.5f, 2.25f, 5.5f, VEC(144), VEC(160), *(RwRGBA *)BY(240), *(RwRGBA *)BY(256), VEC(176), 0, 0);
         }
         actor_play_sound(rand_int_range(297, 299), self, 0, 0.0f, 0.0f, 0);
     }
