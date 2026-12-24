@@ -47,17 +47,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
-{
-    float x = src->x;
-    float y = src->y;
-    float z = src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
 {
     v->x = x;
@@ -65,29 +54,11 @@ static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
     v->z = z;
 }
 
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
 static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
     dst->z = a->z + b->z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
 }
 
 int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply)
