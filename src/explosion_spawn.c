@@ -99,7 +99,7 @@ Actor *explosion_spawn(RwV3d *pos, int type, float radius, float f13, float life
         v1->y = v1->y * 0.0f;
         v1->z = v1->z * 0.0f;
         colour_a.alpha = 128;
-        shot_smoke_streak(pos, v3, colour, radius / 40.0f, life, 0.0f, radius, -128.0f / life, 0.25f, (int)v1, 0.25f);
+        shot_smoke_streak(pos, v3, colour, radius / 40.0f, life, 0.0f, radius, -128.0f / life, 0.25f, v1, 0.25f);
         explosion_puff_cloud_start(radius * 0.125f, actor, 5);
         break;
     }
