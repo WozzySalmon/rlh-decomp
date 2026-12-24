@@ -16,10 +16,13 @@ typedef struct MemBlock {
 } MemBlock;
 
 /* One record of the tracking hash table (12 bytes, 18000 of them; verified). */
+/* The layer's own type and the pointer's are verified: mem_tracking_add's loads pass the stores to them, which GCC does
+ * only for another type than theirs. The enum's names are ours. */
+typedef enum MemLayer { MEM_LAYER_MAIN = 6, MEM_LAYER_UNTRACKED = 13 } MemLayer;
 typedef struct MemTrackRec {
-    unsigned int pointer;        /* +0x00 the allocation, 0 = empty slot */
+    void *pointer;               /* +0x00 the allocation, 0 = empty slot */
     unsigned int size;           /* +0x04 */
-    int layer;                   /* +0x08 the layer it came from */
+    MemLayer layer;              /* +0x08 the layer it came from */
 } MemTrackRec;
 
 #define MEM_TRACK_SLOTS 18000

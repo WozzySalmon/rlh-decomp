@@ -1,9 +1,6 @@
-/* mem_tracking_add 0x1bb570: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 121 words, original 121;
- * the layer store and the heap-size load sit at +0x70 and +0x7c in the opposite order, with the original's
- * registers).
- * records an allocation in the tracking table and updates the per-layer used, peak and high-water statistics.
- * Reading the layer size after storing the layer's size field gives the original's registers; the remaining two
- * words are that store and the heap-size load, which come out in the opposite order at +0x70 and +0x7c. */
+/* mem_tracking_add 0x1bb570: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the record's layer
+ * and pointer have their own types, mem.h).
+ * Records an allocation in the tracking table and updates the per-layer used, peak and high-water statistics. */
 #include "mem.h"
 
 OWN(0x4104d4, int mem_high_water_layer);   /* mem.h names it */
@@ -21,7 +18,6 @@ void mem_tracking_add(unsigned int pointer, unsigned int size, int layer)
     unsigned int end;
     unsigned int offset;
     unsigned int high;
-    unsigned int used_amt;
     unsigned int next;
     int i;
 
@@ -29,11 +25,10 @@ void mem_tracking_add(unsigned int pointer, unsigned int size, int layer)
     if (mem_state.count_peak < count)
         mem_state.count_peak = count;
     rec->size = size;
-    used_amt = mem_state.used[layer];
-    rec->layer = layer;
+    rec->pointer = (void *)pointer;
     layer_size = heap_state[layer];
-    mem_state.used[layer] = used_amt + size;
-    rec->pointer = pointer;
+    mem_state.used[layer] += size;
+    rec->layer = layer;
     mem_state.total_used += size;
 
     /* Skip the peak updates for a layer with no heap, unless it is the top layer. */

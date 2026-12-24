@@ -18,7 +18,7 @@ MemTrackRec *mem_tracking_find(unsigned int pointer, unsigned int key)
         i = start;
         rec = mem_state.table + start;
         do {
-            if (rec->pointer == key)
+            if ((unsigned int)rec->pointer == key)
                 return rec;
             i++;
             rec++;
