@@ -1,224 +1,177 @@
-/* special_fx_update 0x1d4348: UNCHECKED (match_check.py: NO MATCH, 303 words differ, ours 369 words, original 374;
- * the mode-0 pos store and reload order, the colour-fade byte-load schedule, the spin b-matrix zero/flag schedule
- * and the final row-copy interleaving still differ; 2026-11-20: its eight register pins and four empty asms
- * dropped by the owner's rule of 2026-11-19 (172 words off with them)).
+/* special_fx_update 0x1d4348: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors and
+ * matrices sit in blocks of their own, the colour is packed red, green, blue, alpha, and rows are copied whole, and
+ * it is built as C++).
  * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
  * scale; deletes it once its age passes the duration, and adds 1/30 to the age (verified from the words; roles
- * inferred). The original's frame (verified from the words: its 352-byte frame, the addresses its calls take and
- * the reloads from sp+48): one matrix `a` at sp+0 holds the camera axes in its three rows and the negated
- * temporary in its pos slot, then b at +64, c at +128, axis at +192 and the saved position at +208; this version
- * has that frame, saving s0-s5, ra and f20, and materialises the b-matrix constants after RwMatrixUpdate. */
+ * inferred). */
+#define BUILT_AS_CXX
 #include "special_fx.h"
 #include "camera.h"
 #include "joint_pose.h"
 #include "player.h"
 #include "renderware.h"
 
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* The two effects' settings, as their payload's words hold them (verified use; roles inferred). */
+typedef struct TintFade {
+    float amount;                /* +0x00 the tint's amount, moved by step every update */
+    float step;                  /* +0x04 */
+    unsigned char from[4];       /* +0x08 the colour at the start */
+    unsigned char to[4];         /* +0x0c the colour at the end; all 0 for no fade */
+} TintFade;
+typedef struct SpinGrow {
+    float x;                     /* +0x00 degrees a second about each axis */
+    float y;
+    float z;
+    float grow;                  /* +0x0c added to the scale, a second */
+} SpinGrow;
+
+/* Where an actor is: the point it is attached at, else its own position. */
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void set_vec3(RwV3d *dst, float x, float y, float z)
+{
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
+{
+    float x = -v->x;
+    float y = -v->y;
+    float z = -v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* RenderWare's own way to set a matrix to the identity (a macro there too). */
+#define SET_IDENTITY(m) \
+    do { \
+        (m)->right.x = (m)->up.y = (m)->at.z = 1.0f; \
+        (m)->right.y = (m)->right.z = (m)->up.x = 0.0f; \
+        (m)->up.z = (m)->at.x = (m)->at.y = 0.0f; \
+        (m)->pos.x = (m)->pos.y = (m)->pos.z = 0.0f; \
+        (m)->flags |= 0x20003; \
+    } while (0)
+
+/* A byte of the colour between two, t of the way. */
+#define BETWEEN(n) ((int)(back * (float)fade->from[n] + t * (float)fade->to[n]))
+
 void special_fx_update(Actor *actor)
 {
     SpecialFxData *d = SPECIAL_FX(actor);
-    float *colours = 0;
-    float *spin = 0;
-    SpecialFxEntry *entry_a = d->slot[6];
-    SpecialFxEntry *entry_b = d->slot[7];
-    RwMatrix a, b, c;
-    RwV3d axis;
-    RwV3d pos;
+    TintFade *fade = 0;
+    SpinGrow *spin = 0;
 
-    if (entry_a)
-        colours = (float *)((char *)entry_a + 8);
-    if (entry_b)
-        spin = (float *)((char *)entry_b + 8);
-    if ((actor->flags & 2) && colours) {
-        ACTOR_FIELD(actor, int, 0x2a4) = 1;
-        ACTOR_FIELD(actor, float, 0x2b4) = 1.0f;
-        ACTOR_FIELD(actor, int, 0x2a8) = ((int *)colours)[2];
-        ACTOR_FIELD(actor, float, 0x2ac) = colours[0];
+    if (d->slot[6])
+        fade = (TintFade *)&d->slot[6]->payload;
+    if (d->slot[7])
+        spin = (SpinGrow *)&d->slot[7]->payload;
+    if ((actor->flags & 2) && fade) {
+        ACTOR_TINT_RISING(actor) = 1;
+        ACTOR_TINT_RATE(actor) = 1.0f;
+        ACTOR_FIELD(actor, int, 0x2a8) = *(int *)fade->from;
+        ACTOR_FIELD(actor, float, 0x2ac) = fade->amount;
     }
     switch (d->mode) {
     case 0: {
-        RwV3d *r, *u, *f, *p;
+        PaddedVec forward;
+        PaddedVec up;
+        PaddedVec right;
+        PaddedVec back;
 
-        camera_forward_vector(&a.right, &game_camera);
-        camera_up_vector(&a.up, &game_camera);
-        camera_right_vector(&a.at, &game_camera);
-        r = &actor->right;
-        u = &actor->up;
-        f = &actor->forward;
-        p = &a.pos;
-        {
-            float nx = -a.at.x;
-            float ny = -a.at.y;
-            float nz = -a.at.z;
-            r->y = ny;
-            p->x = nx;
-            p->z = nz;
-            p->y = ny;
-            r->x = nx;
-            r->z = p->z;
-        }
-        u->x = a.up.x;
-        u->y = a.up.y;
-        u->z = a.up.z;
-        {
-            float nx = -a.right.x;
-            float ny = -a.right.y;
-            float nz = -a.right.z;
-            f->x = nx;
-            p->x = nx;
-            p->z = nz;
-            p->y = ny;
-            f->y = ny;
-            f->z = p->z;
-        }
+        camera_forward_vector(&forward.v, &game_camera);
+        camera_up_vector(&up.v, &game_camera);
+        camera_right_vector(&right.v, &game_camera);
+        neg_vec3(&back.v, &right.v);
+        copy_vec3(&actor->right, &back.v);
+        copy_vec3(&actor->up, &up.v);
+        neg_vec3(&back.v, &forward.v);
+        copy_vec3(&actor->forward, &back.v);
         break;
     }
-    case 1: {
-        Actor *source = d->source;
-        RwV3d *p, *q;
-
-        if (source->attach)
-            p = actor_target_position(source->attach);
-        else
-            p = &source->pos;
-        q = &actor->pos;
-        q->x = p->x;
-        q->y = p->y;
-        q->z = p->z;
+    case 1:
+        copy_vec3(&actor->pos, POSITION(d->source));
         break;
     }
-    }
-    if (colours) {
-        float t, s;
-        unsigned char *cc = (unsigned char *)colours;
+    if (fade) {
+        ACTOR_FIELD(actor, float, 0x2ac) = fade->amount;
+        fade->amount += fade->step;
+        if (*(int *)fade->to) {
+            float t = d->age <= d->duration ? d->age / d->duration : 1.0f;
+            float back = 1.0f - t;
 
-        ACTOR_FIELD(actor, float, 0x2ac) = colours[0];
-        colours[0] = colours[0] + colours[1];
-        if (((int *)colours)[3]) {
-            int r, g, b, a;
-            unsigned char c9, c13, c10, c14, c11, c12, c8, c15;
+            int r = BETWEEN(0);
+            int g = BETWEEN(1);
+            int b = BETWEEN(2);
+            int a = BETWEEN(3);
 
-            s = 1.0f;
-            if (d->age <= d->duration)
-                s = d->age / d->duration;
-            t = 1.0f - s;
-            c15 = cc[15];
-            c11 = cc[11];
-            c13 = cc[13];
-            c8 = cc[8];
-            c10 = cc[10];
-            c12 = cc[12];
-            c14 = cc[14];
-            c9 = cc[9];
-            a = (int)(t * (float)c11 + s * (float)c15);
-            r = (int)(t * (float)c8 + s * (float)c12);
-            g = (int)(t * (float)c9 + s * (float)c13);
-            b = (int)(t * (float)c10 + s * (float)c14);
-            ACTOR_FIELD(actor, int, 0x2a8) =
-                (r & 0xff) + (a << 24) + ((b & 0xff) << 16) + ((g & 0xff) << 8);
+            ACTOR_FIELD(actor, int, 0x2a8) = (r & 0xff) + ((g & 0xff) << 8) + ((b & 0xff) << 16) + (a << 24);
         }
     }
     if (spin) {
-        if (spin[0] != 0.0f || spin[1] != 0.0f || spin[2] != 0.0f) {
-            RwV3d *r, *u, *f, *p;
-            float zero;
+        if (spin->x != 0.0f || spin->y != 0.0f || spin->z != 0.0f) {
+            RwMatrix from;
+            RwMatrix turn;
+            RwMatrix to;
+            PaddedVec axis;
+            RwV3d pos;
 
-            r = &actor->right;
-            frame_copy_matrix(&a, r);
-            pos = a.pos;
-            *(int *)&a.pos.x = 0;
-            *(int *)&a.pos.y = 0;
-            *(int *)&a.pos.z = 0;
-            RwMatrixUpdate(&a);
+            frame_copy_matrix(&from, &actor->right);
+            pos = from.pos;
             {
-                float one = 1.0f;
-                float zinit = 0.0f;
+                RwV3d *p = &from.pos;
 
-                b.at.z = one;
-                b.pos.y = zinit;
-                b.up.y = one;
-                b.right.x = one;
-                b.pos.x = zinit;
-                b.up.x = zinit;
-                b.right.z = zinit;
-                b.right.y = zinit;
-                b.at.y = zinit;
-                b.at.x = zinit;
-                b.up.z = zinit;
-                b.pos.z = zinit;
-                b.flags |= 0x20003;
+                p->x = 0.0f;
+                p->y = 0.0f;
+                p->z = 0.0f;
             }
-            zero = 0.0f;
-            if (spin[0] != zero) {
-                axis.x = 1.0f; axis.y = 0.0f; axis.z = 0.0f;
-                RwMatrixRotate(&b, &axis, spin[0] * (1.0f / 30.0f), 2);
+            RwMatrixUpdate(&from);
+            SET_IDENTITY(&turn);
+            if (spin->x != 0.0f) {
+                axis.v.x = 1.0f;
+                axis.v.y = 0.0f;
+                axis.v.z = 0.0f;
+                RwMatrixRotate(&turn, &axis.v, spin->x * (1.0f / 30.0f), 2);
             }
-            if (spin[1] != zero) {
-                axis.x = 0.0f; axis.y = 1.0f; axis.z = 0.0f;
-                RwMatrixRotate(&b, &axis, spin[1] * (1.0f / 30.0f), 2);
+            if (spin->y != 0.0f) {
+                axis.v.x = 0.0f;
+                axis.v.y = 1.0f;
+                axis.v.z = 0.0f;
+                RwMatrixRotate(&turn, &axis.v, spin->y * (1.0f / 30.0f), 2);
             }
-            if (spin[2] != zero) {
-                axis.x = 0.0f; axis.y = 0.0f; axis.z = 1.0f;
-                RwMatrixRotate(&b, &axis, spin[2] * (1.0f / 30.0f), 2);
+            if (spin->z != 0.0f) {
+                axis.v.x = 0.0f;
+                axis.v.y = 0.0f;
+                axis.v.z = 1.0f;
+                RwMatrixRotate(&turn, &axis.v, spin->z * (1.0f / 30.0f), 2);
             }
-            RwMatrixMultiply(&c, &a, &b);
-            c.pos = pos;
-            RwMatrixUpdate(&c);
-            /* the original copies actor->right in this register-free shape */
-            {
-                float rx;
-                float ry;
-                float rz;
-                rx = c.right.x;
-                ry = c.right.y;
-                rz = c.right.z;
-                r->x = rx;
-                r->y = ry;
-                r->z = rz;
-            }
-            u = &actor->up;
-            {
-                float ux;
-                float uy;
-                float uz;
-                ux = c.up.x;
-                uy = c.up.y;
-                uz = c.up.z;
-                u->x = ux;
-                u->y = uy;
-                u->z = uz;
-            }
-            f = &actor->forward;
-            {
-                float fx;
-                float fy;
-                float fz;
-                fx = c.at.x;
-                fy = c.at.y;
-                fz = c.at.z;
-                f->x = fx;
-                f->z = fz;
-                f->y = fy;
-            }
-            p = &actor->pos;
-            {
-                float px;
-                float py;
-                float pz;
-                px = c.pos.x;
-                py = c.pos.y;
-                pz = c.pos.z;
-                p->y = py;
-                p->x = px;
-                p->z = pz;
-            }
+            RwMatrixMultiply(&to, &from, &turn);
+            to.pos = pos;
+            RwMatrixUpdate(&to);
+            copy_vec3(&actor->right, &to.right);
+            copy_vec3(&actor->up, &to.up);
+            copy_vec3(&actor->forward, &to.at);
+            copy_vec3(&actor->pos, &to.pos);
         }
-        if (spin[3] != 0.0f)
-            actor->model_scale = actor->model_scale + spin[3] * (1.0f / 30.0f);
+        if (spin->grow != 0.0f)
+            actor->model_scale += spin->grow * (1.0f / 30.0f);
     }
     if (d->age > d->duration)
         actor_delete(actor);
-    d->age = d->age + 1.0f / 30.0f;
+    d->age += 1.0f / 30.0f;
 }
