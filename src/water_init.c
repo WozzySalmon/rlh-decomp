@@ -1,10 +1,5 @@
-/* water_init 0x1e5260: UNCHECKED (match_check.py: NO MATCH, 275 words differ, ours 341 words, original 350;
- * without them the registers and the order of the loads and stores differ from +0x68 on (not looked into further:
- * a large difference, left for the matching pass); 2026-11-20: was a forced match, its two register pins and nine
- * empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: the b corner's copy is its own
- * inline helper with the volatile x store before the scratch stores, and the else level arm keeps the element
- * stride in a local with an empty asm after it, which issues the index product and the address's low half before
- * the array's high half and the float one.
+/* water_init 0x1e5260: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its vectors go through
+ * whole-vector inline helpers, and the header's parameter order was wrong).
  * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
  * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
  * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
@@ -17,25 +12,52 @@
 #include "water.h"
 #include "path.h"
 
-static __inline__ void corner_from_centre(RwV3d *out, RwV3d *corner, RwV3d *centre, RwV3d *scratch)
+static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
 {
-    scratch->x = corner->x - centre->x;
-    scratch->y = corner->y - centre->y;
-    scratch->z = corner->z - centre->z;
-    *(volatile float *)&out->x = scratch->x;
-    out->y = scratch->y;
-    out->z = scratch->z;
+    o->x = v->x;
+    o->y = v->y;
+    o->z = v->z;
 }
 
-/* The b corner's copy issues the volatile x store before the scratch stores, as the original does for that copy. */
-static __inline__ void corner_from_centre_b(RwV3d *out, RwV3d *corner, RwV3d *centre, RwV3d *scratch)
+static __inline__ void vector_add(RwV3d *o, RwV3d *a, RwV3d *b)
 {
-    *(volatile float *)&out->x = corner->x - centre->x;
-    scratch->x = corner->x - centre->x;
-    scratch->y = corner->y - centre->y;
-    scratch->z = corner->z - centre->z;
-    out->y = scratch->y;
-    out->z = scratch->z;
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+
+static __inline__ void vector_scale(RwV3d *o, RwV3d *v, float s)
+{
+    o->x = v->x * s;
+    o->y = v->y * s;
+    o->z = v->z * s;
+}
+
+/* reads all three before it writes any, as the original's does here */
+static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+/* where the actor is: its attachment's point, or its own position */
+static __inline__ void actor_point(Actor *actor, RwV3d *o)
+{
+    RwV3d *p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+
+    o->x = p->x;
+    o->y = p->y;
+    o->z = p->z;
+}
+
+static __inline__ WaterGrid *water_grid_at(int index)
+{
+    return &water_grids[index];
 }
 
 void water_init(Actor *actor)
@@ -49,9 +71,6 @@ void water_init(Actor *actor)
     RwV3d p1;
     RwV3d p2;
     RwV3d centre;
-    RwV3d origin;
-    RwV3d sum;
-    RwV3d tmp;
     int uv_mode;
     int word_4;
     int texture;
@@ -59,83 +78,51 @@ void water_init(Actor *actor)
     int percent;
     int mode;
     int cylinder;
-    int diff;
+    int plane;
     int type;
     int slot;
-    int t2;
     RwV3d *pos;
-    int gi;
-    int mask;
     WaterGrid *g;
 
     water_grids_init();
     uv_scale = w->uv_scale;
-    type = w->type;
-    diff = type ^ 0x61;
-    cylinder = diff == 0;
-    if (diff == 0) {
+    plane = w->type ^ 0x61;   /* 0 for a cylinder */
+    cylinder = plane == 0;
+    if (plane == 0) {
         a.x = a.y = a.z = 0.0f;
         b.x = w->cylinder_radius;
         b.y = w->cylinder_height;
         mode = w->mode;
     } else {
-        RwV3d *ap = &actor->pos;
+        RwV3d result, sum, first;
 
         if (w->corner_node == -1) {
-            pos = actor->attach ? actor_target_position(actor->attach) : ap;
-            centre.x = pos->x;
-            centre.y = pos->y;
-            centre.z = pos->z;
+            actor_point(actor, &centre);
             debug_printf("No nodes specified for the water actor at %4.2f, %4.2f, %4.2f.\n", centre.x, centre.y, centre.z);
-        } else {
         }
         water_corner_points(w->corner_node, &p0, &p1, &p2);
         mode = w->mode;
         if (mode == 3) {
-            sum.x = p0.x + p2.x;
-            sum.y = p0.y + p2.y;
-            sum.z = p0.z + p2.z;
-            origin.x = sum.x * 0.5f;
-            origin.y = sum.y * 0.5f;
-            origin.z = sum.z * 0.5f;
-            centre.x = origin.x;
-            centre.y = origin.y;
-            centre.z = origin.z;
+            vector_add(&sum, &p0, &p2);
+            vector_scale(&result, &sum, 0.5f);
+            vector_copy(&centre, &result);
         } else {
-            tmp.x = p0.x + p1.x;
-            tmp.y = p0.y + p1.y;
-            tmp.z = p0.z + p1.z;
-            sum.x = tmp.x + p2.x;
-            sum.y = tmp.y + p2.y;
-            sum.z = tmp.z + p2.z;
-            origin.x = sum.x * (1.0f / 3.0f);
-            origin.y = sum.y * (1.0f / 3.0f);
-            origin.z = sum.z * (1.0f / 3.0f);
-            centre.x = origin.x;
-            centre.y = origin.y;
-            centre.z = origin.z;
+            vector_add(&first, &p0, &p1);
+            vector_add(&sum, &first, &p2);
+            vector_scale(&result, &sum, 1.0f / 3.0f);
+            vector_copy(&centre, &result);
         }
-        mask = 0x2000000;
-        actor->pos.x = centre.x;
-        ap->y = centre.y;
-        actor->flags |= mask;
-        ap->z = centre.z;
-        c.x = p0.x - centre.x;
-        c.y = p0.y - centre.y;
-        c.z = p0.z - centre.z;
-        corner_from_centre(&a, &p1, &centre, &origin);
-        corner_from_centre_b(&b, &p2, &centre, &origin);
+        vector_copy(&actor->pos, &centre);
+        actor->flags |= 0x2000000;
+        vector_subtract(&c, &p0, &centre);
+        vector_subtract(&result, &p1, &centre);
+        vector_copy(&a, &result);
+        vector_subtract(&result, &p2, &centre);
+        vector_copy(&b, &result);
     }
-    /* The word is read through a volatile pointer so GCC keeps the original's lw + srl for the red byte (a plain
-     * read whose only use is a byte store is narrowed to a 16-bit lhu), and the three bytes go to the array in the
-     * original's order: the blue byte, the green byte, then the red one from the shift. */
-    {
-        int cw = *(volatile int *)&w->colour;
-
-        colour[2] = *(unsigned char *)&w->colour;
-        colour[1] = *((unsigned char *)&w->colour + 1);
-        colour[0] = (unsigned int)cw >> 16;
-    }
+    colour[2] = w->colour & 0xff;
+    colour[1] = (w->colour & 0xff00) >> 8;
+    colour[0] = (w->colour & 0xff0000) >> 16;
     percent = w->opacity;
     if (percent < 0) {
         w->opacity = 0;
@@ -173,33 +160,27 @@ void water_init(Actor *actor)
         w->rows = 2;
         w->columns = 2;
     }
-    { int cols = w->columns;
-      int rows = w->rows;
-      slot = water_grid_create(w->amplitude_limit, w->coupling, w->damping, w->velocity_gain,
-                             cylinder, &a, &b, &c, cols, rows, 1,
-                             &uv_mode, &word_4, &texture, colour, &uv_scale, actor); }
+    slot = water_grid_create(cylinder, &a, &b, &c, w->columns, w->rows, w->amplitude_limit, w->coupling, w->damping,
+                             w->velocity_gain, 1, &uv_mode, &word_4, &texture, colour, &uv_scale, actor);
     if (cylinder == 1)
         actor->field_110 = 2;
     else
         actor->field_110 = 1;
-    t2 = w->type;
-    if (t2 == 0x62)
+    type = w->type;
+    if (type == 0x62)
         actor->flags |= 8;
-    gi = slot - 1;
-    if (w->state == 2) {
-        ((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->level = 0.0f;
-    } else {
-        int strd = (int)sizeof(WaterGrid);
-        ((WaterGrid *)((char *)water_grids + gi * strd))->level = 1.0f;
-    }
+    if (w->state == 2)
+        water_grid_at(slot - 1)->level = 0.0f;
+    else
+        water_grid_at(slot - 1)->level = 1.0f;
     w->grid = slot;
-    g = &water_grids[gi];
+    g = water_grid_at(slot - 1);
     g->step = 1.0f / (w->fade_seconds * 30.0f);
-    if (t2 == 0x5f) {
+    if (type == 0x5f) {
         actor->class_flags &= ~0x40;
         if (g->shape != 2)
             actor->class_flags |= 0x800;
     }
-    if (((WaterGrid *)((char *)water_grids + gi * sizeof(WaterGrid)))->shape == 2)
+    if (water_grid_at(slot - 1)->shape == 2)
         actor->class_flags |= 0x400;
 }
