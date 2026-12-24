@@ -3,8 +3,8 @@
  * The shield's messages (verified: disassembly; roles inferred from the port's note and the data offsets). Data
  * block (+0x168): +0x18 maximum strength, +0x2c current strength, +0x28 a float copied to +0x34 while the strength
  * is above 0 (else +0x34 is 0), +0x38 the owner actor, found by shield_update. Message 10 (damage; data[1] is the
- * damage type): with no strength left it passes the message on to the owner (called with four arguments: the
- * original sets no fifth, a cast here); otherwise, when the type counts (shield_type_counts) and an owner exists, it
+ * damage type): with no strength left it passes the message on to the owner;
+ * otherwise, when the type counts (shield_type_counts) and an owner exists, it
  * takes 1 strength and flashes the shield at the hit: the direction from the owner to the sender, 2.0 long, raised
  * by half the owner's height (actor +0x144), taken into the owner's local space through the inverse of its matrix,
  * handed to shield_flash. Message 33 (a recharge of data points) adds to the strength up to the maximum and answers
