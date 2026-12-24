@@ -105,18 +105,6 @@ static __inline__ void set_add(RwV3d *o, RwV3d *a, RwV3d *b)
     copy_vec3(o, &r);
 }
 
-/* The actor's facing (its own row, or its attachment's), by value. */
-static __inline__ PaddedVec facing_of(Actor *a)
-{
-    PaddedVec f;
-
-    if (a->attach)
-        copy_vec3(&f.v, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(&f.v, &a->forward);
-    return f;
-}
-
 /* The distance between two points, each copied first. */
 static __inline__ float point_distance(RwV3d *p, RwV3d *q)
 {
