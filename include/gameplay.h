@@ -5,6 +5,7 @@
 #ifndef GAMEPLAY_H
 #define GAMEPLAY_H
 #include "rlh.h"
+#include "renderware.h"
 #include "actor.h"
 #include "trigger.h"
 
@@ -154,7 +155,7 @@ void prop_start_turn(Actor *actor, float a, float b);   /* 0x12d2b8 */
 void prop_beam_update(Actor *actor);   /* 0x12c6a8 */
 float beam_segment_param(RwV3d *a, RwV3d *b, RwV3d *p);   /* 0x12c5e0: where p falls along a -> b in x and z, 0 when it is shorter than 1e-3 */
 extern int prop_beam_ready AT(0x40f6c0);                  /* gp-0x78b0: set once prop_beam_update has cleared the last decal spot (verified) */
-extern unsigned char prop_beam_decal_colour[4] AT(0x40f6c8);   /* the first colour of the beam's decals (verified use) */
+extern RwRGBA prop_beam_decal_colour AT_ABS(0x40f6c8);   /* the first colour of the beam's decals (verified use) */
 extern RwV3d prop_beam_last_decal AT(0x412600);           /* where the last beam decal went (verified use) */
 void prop_release(Actor *actor);   /* 0x12d270: empty */
 void prop_init(Actor *actor);   /* 0x12c518 */

@@ -166,7 +166,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
                 {
                     PaddedVec unused;   /* a 16-byte temporary the original frees before the colour's copy (inferred: the slots) */
                 }
-                data->beam = beam_create(&a.v, &b.v, colour, 0.025f, 0.025f, 1, 0.05f, 0.2f, -255.0f) + 1;
+                data->beam = beam_create(&a.v, 0.025f, &b.v, 0.025f, colour, 0.05f, 1, 0.2f, -255.0f) + 1;
             } else {
                 beam_set_endpoints(data->beam - 1, &muzzle.v, end, 1);
             }

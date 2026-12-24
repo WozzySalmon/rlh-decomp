@@ -73,7 +73,7 @@ void prop_beam_update(Actor *actor)
                | ((unsigned int)p->beam_colour[0] << 16) | 0x80000000u;
         s2 = start;
         e2 = point;
-        p->beam_handle = beam_create(&s2, &e2, *(RwRGBA *)&colour, width, width, 1, width, 1.0f, 0.0f);
+        p->beam_handle = beam_create(&s2, width, &e2, width, *(RwRGBA *)&colour, width, 1, 1.0f, 0.0f);
     }
     if (p->beam_sparks != 0) {
         if (hit == 0) {
@@ -85,7 +85,7 @@ void prop_beam_update(Actor *actor)
             if (width * width * 0.0625f < d.x * d.x + d.y * d.y + d.z * d.z) {
                 unsigned char colour_a[4], colour_b[4];
 
-                *(int *)colour_a = *(int *)prop_beam_decal_colour;
+                *(int *)colour_a = *(int *)&prop_beam_decal_colour;
                 memset(colour_b, 0, 4);
                 colour_b[3] = 0x80;
                 if (kind == 3) {
