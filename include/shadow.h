@@ -42,7 +42,7 @@ typedef struct ShadowState {
     RwMatrix projection;         /* +0x20 the projection matrix the camera passes set (verified: shadow_render_actor_silhouette builds it) */
     RwV3d caster_position;       /* +0x60 the caster's position (verified) */
     RwV3d look_at;               /* +0x6c `at` of the shadow camera's frame (verified: shadow_camera_look_along) */
-    int strength;                /* +0x78 the shadow's strength word, uploaded with `at` (verified: shadow_receivers_instance) */
+    float strength;              /* +0x78 the shadow's strength, 0 to 135, uploaded with `at` (verified: shadow_receivers_instance) */
 } ShadowState;
 extern ShadowState shadow_state AT(0x2dadc0);
 
