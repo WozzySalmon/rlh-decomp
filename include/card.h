@@ -49,12 +49,16 @@ typedef struct McTable {
     char name[32];               /* +0x20 entry name */
 } McTable;
 
+/* What a save's record says about it. An enum (verified: card_list_save_dirs' code comes out only when the word's type is not
+ * int); the names are inferred: the scan sets 1 and 3, card_delete_save_dir 3 then 2. */
+typedef enum CardSaveState { CARD_SAVE_NONE, CARD_SAVE_GOOD, CARD_SAVE_DELETED, CARD_SAVE_CORRUPT } CardSaveState;
+
 /* One save the scan found (0x28 bytes, 8 per port at card +0x8f4 + port * 0x140; verified from card_list_save_dirs). */
 typedef struct CardSaveInfo {
     unsigned short attr;         /* +0x00 the save's attribute word (verified) */
     short pad_02;
     int size;                    /* +0x04 size of the save's data file; not set for a corrupt one (verified) */
-    int status;                  /* +0x08 1 good, 3 corrupt (inferred) */
+    CardSaveState status;        /* +0x08 1 good, 2 deleted, 3 corrupt (inferred) */
     char name[0x14];             /* +0x0c the directory name after the game code; "CORRUPT" for a corrupt one (verified) */
     unsigned short year;         /* +0x20 when it was saved, local time (verified) */
     unsigned char month, day, hour, minute, second;   /* +0x22..+0x26 */
@@ -197,7 +201,7 @@ int card_write_save_header_files(CardObject *card, char *dir_name, int port);   
 
 /* card_list_save_dirs's strings and library calls (verified). */
 extern char *card_region_prefix AT(0x410334);   /* points at "BA" */
-extern char card_set_name[7] AT(0x350740);      /* "RLHSet": the save directory the listing skips (read as a global, so inferred to be changeable) */
+extern char card_set_name[20] AT_ABS(0x350740);  /* "RLHSet": the save directory the listing skips (more than 8 bytes: verified, the code builds its address; the next data is at +0x18) */
 extern char *card_game_code AT(0x410338);       /* points at "SLUS-20037" */
 int card_list_save_dirs(CardObject *card, int port);   /* 0x1af178 */
 int sceMcChdir(int port, int slot, const char *path, void *table);   /* Sony's */
@@ -211,5 +215,51 @@ CxxTypeInfo *cmemcard_type_info(void) AT_FN(0x1a2958);        /* written in card
 CxxSiTypeInfo *crlhmemcard_type_info(void) AT_FN(0x1b0168);   /* written in card_latest_save.c */
 extern CxxTypeInfo cmemcard_type_info_record AT(0x411468);        /* CMemCard's record (verified: CRLHMemCard's names it as its base); card_create_and_write_file.c owns it gp-relative */
 extern CxxSiTypeInfo crlhmemcard_type_info_record AT(0x5236a8);   /* CRLHMemCard's record (verified) */
+
+/* The card library's calls as the card class makes them: tried card->retries times, each finished with sceMcSync, whose
+ * answer is the result. Inline functions of the original's (inferred: card_list_save_dirs' words come out only with the
+ * arguments worked out the way this compiler does for an inline call; the same loops are in card_save_dir_used_clusters). */
+static __inline__ int card_change_dir(CardObject *card, int port, int slot, char *path)
+{
+    int result = -1;
+    int tries = card->retries;
+
+    do {
+        result = sceMcChdir(port, slot, path, 0);
+        if (result >= 0)
+            sceMcSync(0, 0, &result);
+        tries--;
+    } while (result < 0 && tries != 0);
+    return result;
+}
+
+/* How many entries went into table, or a negative error. */
+static __inline__ int card_list_dir(CardObject *card, int port, int slot, char *path, int max, McTable *table)
+{
+    int result = -1;
+    int tries = card->retries;
+
+    do {
+        result = sceMcGetDir(port, slot, path, 0, max, table);
+        if (result >= 0)
+            sceMcSync(0, 0, &result);
+        tries--;
+    } while (result < 0 && tries != 0);
+    return result;
+}
+
+static __inline__ int card_delete_file(CardObject *card, int port, int slot, char *path)
+{
+    int result = -1;
+    int tries = card->retries;
+
+    do {
+        result = sceMcDelete(port, slot, path);
+        if (result >= 0)
+            sceMcSync(0, 0, &result);
+        tries--;
+    } while (result < 0 && tries != 0);
+    return result;
+}
 
 #endif
