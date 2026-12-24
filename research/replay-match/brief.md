@@ -546,6 +546,10 @@ Check these first; each was rediscovered in many batches:
 - **16 bytes of zero** (`por v0,zero,zero`) stored several times: the register is a reload register. GCC hands reload
   registers out in turn, starting after the last one used, but takes one only when the next register is free too
   (GCC 2.95's `allocate_reload_reg`). fx_mat_bridge's and fx_pipeline_node_render's break that rule: open.
+- **A 64-bit word taken apart with `dsll32` / `dsra32` round one field** (capture_copy_framebuffer, 294 to 34): Sony's
+  register structs (`sceGsFrame`, `sceGsXyoffset`: `u_long` bit-fields). A field under 32 bits promotes to `int`, which
+  is where the odd conversion comes from. Expressions of a struct whose address is taken aren't moved up past a loop.
+- **What was tried and isn't so**: the name of a global doesn't change the order GCC moves loads out of a loop in.
 
 ## The differences from pass 2's brief
 

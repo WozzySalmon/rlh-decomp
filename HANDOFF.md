@@ -517,7 +517,7 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   Next by it: script_run_actions, camera_track, water_update, water_ripple_step, water_grid_create, collision_segment_box_entry,
   bsp_build_from_geometry, and the sound functions (the voice's flags look like bit-fields; that may help sound_update, sound_out_of_range and
   sound_descriptor_volume too). Closer versions than `src/` are in `research/lead/nearstart/`: weapon_message (13 words) and creature_on_hit (15) match that
-  closely only as C++, so `src/` builds them as C; emitter_spawn (175) and sound_positional_falloff (286) are not replay-checked, so `src/` keeps
+  closely only as C++, so `src/` builds them as C; emitter_spawn (175), sound_positional_falloff (286) and capture_copy_framebuffer (34; 294 in `src/`) are not replay-checked, so `src/` keeps
   the checked ones.
 - **39 more later on 2026-12-24**, small and mid-sized near misses (19 to 377 instructions): mostly by writing the plain, obvious C, and by giving fields their true
   types (enums, and shorts that are halves of whole words). The rules are at the end of the lessons in `research/replay-match/brief.md`. Still off after
