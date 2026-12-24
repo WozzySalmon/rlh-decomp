@@ -1,190 +1,201 @@
-/* water_update 0x1e57d8: per-update step of the water actor (kind 0x18). State 0 up, 1 going down, 2 down, 4
- * coming up: the three triggers start a drop (trigger_out set, ripples at the corners and the actor for mode 3) or
- * a rise; the grid's level (+0x98) moves by its step. Then it shows or hides the actor (mode 3 fades vertex alpha
- * by distance to the level; other modes hide at random in proportion to the level), steps the ripple grid and
- * keeps the looping sounds. */
+/* water_update 0x1e57d8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is one switch
+ * whose cases fall into each other, over an enum state, and the vectors go through inline helpers).
+ * Per-update step of the water actor (kind 0x18). State 0 up, 1 going down, 2 down, 4
+ * coming up: the three triggers start a drop (trigger_out set, a ripple at the actor for mode 3) or a rise (ripples
+ * at two corners and the actor); the grid's level (+0x98) moves by its step. Then it shows or hides the actor (mode 3
+ * fades the vertices' alpha by their distance; other modes hide at random in proportion to the level), steps the
+ * ripple grid and keeps the looping sounds. */
 #include "water.h"
 #include "collision.h"
 #include "model.h"
 #include "rand.h"
 #include "trigger.h"
 
-/* The position the original reads: actor +0x80 when free, else the attach target's +0x20 (verified). */
-static RwV3d *water_anchor(Actor *actor)
+/* this water's ripple grid */
+#define GRID (water_grids + grid)
+
+static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
+{
+    o->x = v->x;
+    o->y = v->y;
+    o->z = v->z;
+}
+
+static __inline__ void vector_scale(RwV3d *o, RwV3d *v, float s)
+{
+    o->x = v->x * s;
+    o->y = v->y * s;
+    o->z = v->z * s;
+}
+
+static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ float vector_length(RwV3d *v)
+{
+    return vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+}
+
+/* the actor's third matrix row (verified: its attachment's when it has one); the original ripples the water there */
+static __inline__ void actor_forward(Actor *actor, RwV3d *o)
 {
     if (actor->attach)
-        return (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-    return &actor->forward;
+        vector_copy(o, &path_point_position(actor->attach)->at);
+    else
+        vector_copy(o, &actor->forward);
 }
 
 void water_update(Actor *actor)
 {
-    WaterData *w = WATER_DATA(actor);
-    Body *body = (Body *)actor->body;
-    WaterGrid *g = &water_grids[w->grid - 1];
-    int state = w->state;
-    int started_down = 0;   /* the original's s8 */
-    int came_up = 0;        /* the original's stack word */
-    int lvl_step = 0;
+    WaterData *water = WATER_DATA(actor);
+    Body *body = actor->body;
+    int grid = water->grid - 1;
+    int came_up = 0;
+    int went_down = 0;
+    RwV3d v;
 
     body->sweep_enabled = 0;
-    if (state == 2) {
+    if (water->state != WATER_DOWN) {
+        if (water->type == 0x60 && __builtin_fabsf(GRID->normal.y) < 0.1f) {
+            v.x = -GRID->normal.z;
+            v.y = 0.0f;
+            v.z = GRID->normal.x;
+            body->pre_cb = collision_sheet_walls;
+            vec3_normalize_inline(&v);
+            vector_scale(&v, &v, body->box_half_x);
+            vector_copy(&body->half_size, &v);
+        }
+    } else {
         body->pre_cb = body_place_from_matrix;
-    } else if (w->type == 0x60 && (g->normal.y < 0 ? -g->normal.y : g->normal.y) < 0.1f) {
-        float v[4] __attribute__((aligned(16)));
-        float s;
-
-        v[0] = -g->normal.z;
-        v[1] = 0.0f;
-        v[2] = g->normal.x;
-        body->pre_cb = collision_sheet_walls;
-        __asm__ __volatile__(
-            "lqc2 $vf5, %0\n\t"
-            "vmul.xyz $vf4, $vf5, $vf5\n\t"
-            "vaddy.x $vf4, $vf4, $vf4\n\t"
-            "vaddz.x $vf4, $vf4, $vf4\n\t"
-            "vrsqrt Q, $vf0w, $vf4x\n\t"
-            "vwaitq\n\t"
-            "vmulq.xyz $vf5, $vf5, Q\n\t"
-            "vnop\n\t"
-            "sqc2 $vf5, %0"
-            : "=m"(v[0]), "=m"(v[1]), "=m"(v[2]), "=m"(v[3]) : "0"(v[0]), "1"(v[1]), "2"(v[2]), "3"(v[3]));
-        s = body->box_half_x;
-        body->half_size.x = v[0] * s;
-        body->half_size.y = v[1] * s;
-        body->half_size.z = v[2] * s;
     }
 
-    if (state == 2) {
-        if (!trigger_get(w->trigger_a) || !trigger_get(w->trigger_b) || trigger_get(w->trigger_c)) {
-            w->state = 4;
-            came_up = 1;
-            if (w->mode == 3) {
-                water_add_ripple(w->grid, &g->corner_a, 1.0f);
-                water_add_ripple(w->grid, &g->corner_c, 1.0f);
-                water_add_ripple(w->grid, water_anchor(actor), 4.0f);
-            }
-            lvl_step = 1;
+    switch (water->state) {
+    case WATER_UP:
+        if (!trigger_get(water->trigger_a) || !trigger_get(water->trigger_b) || trigger_get(water->trigger_c))
+            break;
+        water->state = WATER_GOING_DOWN;
+        trigger_set(water->trigger_out, 1);
+        went_down = 1;
+        if (water->mode == 3) {
+            RwV3d at;
+
+            actor_forward(actor, &v);
+            actor_forward(actor, &at);
+            water_add_ripple(water->grid, &at, 4.0f);
         }
-    } else if (state == 4) {
-        lvl_step = 1;
-    } else if (state == 0) {
-        if (trigger_get(w->trigger_a) && trigger_get(w->trigger_b) && !trigger_get(w->trigger_c)) {
-            RwV3d first, second;
-            RwV3d *p;
-            w->state = 1;
-            trigger_set(w->trigger_out, 1);
-            started_down = 1;
-            if (w->mode == 3) {
-                p = water_anchor(actor);
-                first = *p;
-                p = water_anchor(actor);
-                second = *p;
-                water_add_ripple(w->grid, &second, 4.0f);
-            }
-            lvl_step = -1;
+        /* falls into the next case */
+    case WATER_GOING_DOWN:
+        GRID->level = GRID->level - GRID->step;
+        if (GRID->level <= 0.0f) {
+            GRID->level = 0.0f;
+            water->state = WATER_DOWN;
         }
-    } else if (state == 1) {
-        lvl_step = -1;
+        break;
+    case WATER_DOWN:
+        if (trigger_get(water->trigger_a) && trigger_get(water->trigger_b) && !trigger_get(water->trigger_c))
+            break;
+        water->state = WATER_COMING_UP;
+        came_up = 1;
+        if (water->mode == 3) {
+            water_add_ripple(water->grid, &GRID->corner_a, 1.0f);
+            water_add_ripple(water->grid, &GRID->corner_c, 1.0f);
+            actor_forward(actor, &v);
+            water_add_ripple(water->grid, &v, 4.0f);
+        }
+        /* falls into the next case */
+    case WATER_COMING_UP:
+        GRID->level = GRID->level + GRID->step;
+        if (GRID->level >= 1.0f) {
+            water->state = WATER_UP;
+            GRID->level = 1.0f;
+            trigger_set(water->trigger_out, 0);
+        }
+        break;
+    case WATER_STATE_UNUSED:
+        break;
     }
 
-    if (lvl_step > 0) {
-        float lv = g->level + g->step;
-        g->level = lv;
-        if (1.0f <= lv) {
-            w->state = 0;
-            g->level = 1.0f;
-            trigger_set(w->trigger_out, 0);
-        }
-    } else if (lvl_step < 0) {
-        float lv = g->level - g->step;
-        g->level = lv;
-        if (lv <= 0.0f) {
-            g->level = 0.0f;
-            w->state = 2;
-        }
-    }
-
-    state = w->state;
-    if (state == 2) {
+    if (water->state == WATER_DOWN) {
         actor->flags |= 8;
         return;
     }
-    if (state == 0) {
-        if (w->type != 0x62)
+    if (water->state != WATER_UP) {
+        if (water->mode == 3) {
+            RpGeometry *geometry;
+            RwRGBA *colours;
+            RwV3d *points;
+            float far;
+            float near;
+            int count;
+            int i;
+
             actor->flags &= ~8;
-    } else if (w->mode == 3) {
-        char *atomic;
-        char *geom;
-        int count;
-        char *colors;
-        char *verts;
-        RwV3d d;
-        float level_len, fade_start, dist;
+            actor->class_flags |= 0x40;
+            geometry = *(RpGeometry **)((char *)model_first_atomic(actor->anim->clump) + 0x18);
+            colours = geometry->preLitLum;
+            count = geometry->numVertices;
+            points = geometry->morphTarget->verts;
+            vector_subtract(&v, &GRID->corner_b, &GRID->corner_a);
+            far = vector_length(&v) * (1.0f - GRID->level);
+            near = far - water->fade_width > 0.0f ? far - water->fade_width : 0.0f;
+            RpGeometryLock(geometry, 8);
+            for (i = 0; i < count; i++) {
+                float distance = RwV3dLength(&points[i]);
 
-        actor->flags &= ~8;
-        actor->class_flags |= 0x40;
-        atomic = (char *)model_first_atomic(*(void **)((char *)actor->anim + 4));
-        geom = *(char **)(atomic + 0x18);
-        colors = (char *)((RpGeometry *)geom)->preLitLum;
-        count = ((RpGeometry *)geom)->numVertices;
-        verts = (char *)((RpGeometry *)geom)->morphTarget->verts;
-        d.x = g->corner_b.x - g->corner_a.x;
-        d.y = g->corner_b.y - g->corner_a.y;
-        d.z = g->corner_b.z - g->corner_a.z;
-        level_len = vu0_sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * (1.0f - g->level);
-        fade_start = level_len - w->fade_width;
-        if (!(0.0f < fade_start))
-            fade_start = 0.0f;
-        RpGeometryLock(geom, 8);
-        colors += 3;
-        for (; count > 0; count--) {
-            dist = RwV3dLength((RwV3d *)verts);
-            if (dist < level_len) {
-                if (fade_start < dist)
-                    *colors = (int)(((dist - fade_start) / (level_len - fade_start)) * 255.0f);
-                else
-                    *colors = 0;
-            } else {
-                *colors = 255;
+                if (distance < far) {
+                    if (near < distance)
+                        colours[i].alpha = (distance - near) / (far - near) * 255.0f;
+                    else
+                        colours[i].alpha = 0;
+                } else {
+                    colours[i].alpha = 255;
+                }
             }
-            colors += 4;
-            verts += 12;
-        }
-        RpGeometryUnlock(geom);
-    } else {
-        if (rand_float_range(0.0f, 1.0f) < g->level && w->type != 0x62)
-            actor->flags &= ~8;
-        else
-            actor->flags |= 8;
-    }
-
-    if (actor->flags & 8) {
-        if (g->sound_a) {
-            actor_sound_stop(g->sound_a, 0.0f);
-            g->sound_a = 0;
-        }
-        if (g->sound_b) {
-            actor_sound_stop(g->sound_b, 0.0f);
-            g->sound_b = 0;
-        }
-        return;
-    }
-
-    water_ripple_step(w->grid, *(void **)((char *)actor->anim + 4), actor->flags & 0x400, w->mode);
-    if ((unsigned)(w->type - 0x60) < 2) {
-        if (w->state == 1) {
-            if (started_down && g->sound_a) {
-                actor_sound_stop(g->sound_a, 0.0f);
-                g->sound_c = actor_play_sound(w->down_sound, actor, 0, 0.0f, 0.0f, 0);
-            }
+            RpGeometryUnlock(geometry);
         } else {
-            if (came_up && g->sound_a) {
-                actor_sound_stop(g->sound_a, 0.0f);
-                g->sound_a = 0;
+            if (rand_float_range(0.0f, 1.0f) < GRID->level && water->type != 0x62)
+                actor->flags &= ~8;
+            else
+                actor->flags |= 8;
+        }
+    } else {
+        if (water->type != 0x62)
+            actor->flags &= ~8;
+    }
+
+    if (!(actor->flags & 8)) {
+        water_ripple_step(water->grid, actor->anim->clump, actor->flags & 0x400, water->mode);
+        if (water->type == 0x60 || water->type == 0x61) {
+            if (water->state != WATER_GOING_DOWN) {
+                if (came_up && GRID->sound_a) {
+                    actor_sound_stop(GRID->sound_a, 0.0f);
+                    GRID->sound_a = 0;
+                }
+                if (GRID->sound_a == 0)
+                    GRID->sound_a = actor_play_sound(water->idle_sound, actor, 0, 0.0f, 0.0f, 0);
+            } else {
+                if (went_down && GRID->sound_a) {
+                    actor_sound_stop(GRID->sound_a, 0.0f);
+                    GRID->sound_c = actor_play_sound(water->down_sound, actor, 0, 0.0f, 0.0f, 0);
+                }
             }
-            if (g->sound_a == 0)
-                g->sound_a = actor_play_sound(w->idle_sound, actor, 0, 0.0f, 0.0f, 0);
+        }
+    } else {
+        if (GRID->sound_a) {
+            actor_sound_stop(GRID->sound_a, 0.0f);
+            GRID->sound_a = 0;
+        }
+        if (GRID->sound_b) {
+            actor_sound_stop(GRID->sound_b, 0.0f);
+            GRID->sound_b = 0;
         }
     }
 }
