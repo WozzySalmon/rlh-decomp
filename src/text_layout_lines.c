@@ -1,18 +1,14 @@
-/* text_layout_lines 0x1b1668: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 274 words, original 274;
- * in the clip blocks the distance, the denominator and the span sit in other float registers; 2026-11-20: was a
- * forced match, its three register pins dropped by the owner's rule of 2026-11-19). The forced match's notes: the
- * font is built as offset + font_table, glyph_codes is indexed by a plain int, and the clip record's edges are
- * read through text_clip_saved, r1644.
- * Lays out and draws one character of a text run at the pen. It maps the
- * character to a glyph in the current font (a '\\' starts a two-character pad-code sequence; the digit of
- * a '\\_N' form comes from the control scheme's table), scales the glyph's size by the scale, takes its
- * texture rectangle, and draws the quad at the pen with screen_rect_draw: the texture rectangle is first
- * clipped against the clip rectangle text_set_clip keeps (its four edges are moved in by the part of the
- * quad outside), then the quad's geometry is clamped to the clip (top and left to the maximum, bottom and
- * right to the minimum) and the quad is only drawn when what is left has a width and a height. A glyph
- * after a pad code is drawn with the held colour instead of the plain one (and clears it). The pen then
- * advances by the glyph's advance scaled, or by scale * 5 + 8 for the icon glyphs 136 to 143, unless
- * advance is 0. A space only moves the pen by 8, and a '\\' only arms the pad-code sequence. */
+/* text_layout_lines 0x1b1668: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each clip step
+ * works out its overshoot and its texture units per pixel in two locals).
+ * Lays out and draws one character of a text run at the pen. It maps the character to a glyph in the current font (a
+ * '\\' starts a two-character pad-code sequence; the digit of a '\\_N' form comes from the control scheme's table),
+ * scales the glyph's size by the scale, takes its texture rectangle, and draws the quad at the pen with
+ * screen_rect_draw: the texture rectangle is first clipped against the clip rectangle text_set_clip keeps (its four
+ * edges are moved in by the part of the quad outside), then the quad's geometry is clamped to the clip (top and left
+ * to the maximum, bottom and right to the minimum) and the quad is only drawn when what is left has a width and a
+ * height. A glyph after a pad code is drawn with the held colour instead of the plain one (and clears it). The pen
+ * then advances by the glyph's advance scaled, or by scale * 5 + 8 for the icon glyphs 136 to 143, unless advance is
+ * 0. A space only moves the pen by 8, and a '\\' only arms the pad-code sequence. */
 #include "text.h"
 #include "pad_input.h"
 #include "ui_draw.h"
@@ -32,9 +28,8 @@ void text_layout_lines(char c, int advance, float scale)
     int offset;
     int x, y, x2, y2;
     float u0, v0, u1, v1;
-    float dd;
-    float dy;
-    float sp;
+    short over;
+    float step;
     int ch;
     int adv;
     signed char digit;
@@ -86,28 +81,24 @@ void text_layout_lines(char c, int advance, float scale)
             text_pen_x = (unsigned short)text_pen_x + (int)(text_code_advance(code) * scale);
     }
     if (y < text_clip_saved_top) {
-        dd = (float)(short)(text_clip_saved_top - y);
-        dy = (float)(y2 - y);
-        sp = (v1 - v0) / dy;
-        v0 += dd * sp;
+        over = text_clip_saved_top - y;
+        step = (v1 - v0) / (y2 - y);
+        v0 += over * step;
     }
-    if (x < (&text_clip_saved)->left) {
-        dd = (float)(short)((&text_clip_saved)->left - x);
-        dy = (float)(x2 - x);
-        sp = (u1 - u0) / dy;
-        u0 += dd * sp;
+    if (x < text_clip_saved.left) {
+        over = text_clip_saved.left - x;
+        step = (u1 - u0) / (x2 - x);
+        u0 += over * step;
     }
-    if ((&text_clip_saved)->bottom < y2) {
-        dd = (float)(short)(y2 - (&text_clip_saved)->bottom);
-        dy = (float)(y2 - y);
-        sp = (v1 - v0) / dy;
-        v1 -= dd * sp;
+    if (text_clip_saved.bottom < y2) {
+        over = y2 - text_clip_saved.bottom;
+        step = (v1 - v0) / (y2 - y);
+        v1 -= over * step;
     }
-    if ((&text_clip_saved)->right < x2) {
-        dd = (float)(short)(x2 - (&text_clip_saved)->right);
-        dy = (float)(x2 - x);
-        sp = (u1 - u0) / dy;
-        u1 -= dd * sp;
+    if (text_clip_saved.right < x2) {
+        over = x2 - text_clip_saved.right;
+        step = (u1 - u0) / (x2 - x);
+        u1 -= over * step;
     }
     if (y <= text_clip_saved_top)
         y = text_clip_saved_top;
