@@ -348,6 +348,14 @@ Check these first; each was rediscovered in many batches:
   parameter is set before its own `if (a->attach)`, so the read after the branch goes through it. Put the attach test
   and the maths in one helper (`point_behind(&to, &from, actor, k)`) in place of a pointer variable.
 - **`x = c < 127 ? c * 2 : 255` with `* 2`, not `<< 1`**: the byte is then read again in the arm, as the original does.
+- **A pointer the original keeps canonical is used again later** (creature_death_spawn, 6 words to MATCH): a struct
+  copy tested and counted from `s2` where ours used the fresh copy of it. cse keeps the older register only when its
+  last use comes later, so look for a natural later use of the same variable (`own = ACTOR_DATA(copy);
+  own->link = ...;`, the same pointer turned to the new actor). A dead store that gives the same words is a trick.
+- **A constant loaded before the field it is or-ed into is an inline helper's parameter** (egg_sack_burst):
+  `set_flag(h, 0x10000000)` sets the parameter first, then reads the flags.
+- **Lead with statement order in a sweep.** Hashing the compiler's output first (`tryv.py`'s `cc`) makes 700 orders
+  of six statements a few seconds' work, since most give the same code.
 - **Compare by the aligned count, not the in-place count, while the length is off** (`research/lead/variants/al.py`):
   one missing instruction makes hundreds of words "differ".
 - **Store a pointer, or read a word, when a load passes a store of the same type in the original** (ammo_message,

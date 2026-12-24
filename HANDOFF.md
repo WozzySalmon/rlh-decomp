@@ -498,14 +498,21 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2476 functions match in plain C (3 of them built as C++), 17 more only with a compiler trick; 202 don't match**
+- **2488 functions match (14 of them built as C++), 17 more only with a compiler trick; 190 don't match**
   (`research/status.md`, regenerated). Section 10's 2566 counted matches made with tricks, most since put back to plain C
-  (the owner, 2026-11-19). Of the 202: 15 are 1 to 3 words off, 74 are 4 to 20, 25 are 21 to 200, 88 are over 200
-  (76% of the unmatched bytes).
+  (the owner, 2026-11-19). Most of the 190
+  are either 1 to 20 words off or over 200 off.
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
   before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
   C++ as it stands, and with 16-byte vectors: none matched, so each needs rewriting by hand.
+- **12 more after those, all big ones (330 to 688 instructions):** weapon_lock_on, player_scope_camera, fire_update,
+  ammo_message, vermin_explode, weapon_shot_trail, prop_beam_update, weapon_projectile_first_update,
+  creature_death_blast, ammo_detonate, egg_sack_burst, creature_death_spawn. Three headers were wrong and held all of
+  explosion_spawn's and beam_create's callers back: colours go by value, and the parameters were in another order.
+  Next by the same recipe: impact_sparks (a closer start in `research/lead/nearstart/`), ammo_move_straight,
+  creature_ambush_wait, weapon_area_fire, weapon_spawn_projectile, player_lockon_move, boss57_melee_phase,
+  boss5a_update.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
