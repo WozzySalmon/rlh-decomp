@@ -1,14 +1,11 @@
-/* lock_marker_set 0x1dfbf8: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 134 words, original 134;
- * five words in the new-marker block: bitmap_slots[67] uses a3/a2 instead of a2/a3 and its dereference schedules
- * one word ahead of the remainder shift).
- * Gives `actor` the lock marker (a square of two triangles in one of the first 16 smoke streak slots, textured
- * with bitmap slot 67), or finds the one it has. Does nothing for a null actor, and when the actor has none and
- * `add` is zero. A new marker takes the next slot (the counter runs 0 to 15), its angle starts at 0. Whether new
- * or found, every call then sets the slot's active flag to `add`, its radius and turn rate, the quad's six
- * vertices (colour bytes from `colour` in the vertex's blue, green, red, alpha order, the uvs of a unit square)
- * and a life of 30 (verified from the words; the marker's meaning is the port's note).
- */
-
+/* lock_marker_set 0x1dfbf8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the new marker's
+ * actor is stored as another pointer type).
+ * Gives `actor` the lock marker (a square of two triangles in one of the first 16 smoke streak slots, textured with
+ * bitmap slot 67), or finds the one it has. Does nothing for a null actor, and when the actor has none and `add` is
+ * zero. A new marker takes the next slot (the counter runs 0 to 15), its angle starts at 0. Whether new or found,
+ * every call then sets the slot's active flag to `add`, its radius and turn rate, the quad's six vertices (colour
+ * bytes from `colour` in the vertex's blue, green, red, alpha order, the uvs of a unit square) and a life of 30
+ * (verified from the words; the marker's meaning is the port's note). */
 #include "bitmap.h"
 #include "smoke_streak.h"
 #include "weapon.h"
@@ -50,7 +47,7 @@ void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius,
         init = &smoke_streaks[slot];
         init->texture = *(void **)bitmap_slots[67];
         lock_marker_next = next;
-        init->target = actor;
+        *(char **)&init->target = (char *)actor;   /* stored as another pointer type: the original puts this store after the texture's (verified order) */
         init->angle = 0.0f;
     }
     zero = 0.0f;
