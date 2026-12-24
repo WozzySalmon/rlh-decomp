@@ -100,7 +100,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
         if (weapon->beam == 0 || scope_view_active != 0) {
             beam_start = muzzle;
             beam_end = hit_copy;
-            weapon->beam = beam_create(&beam_start, &beam_end, *(unsigned int *)col_a, 1,
+            weapon->beam = beam_create(&beam_start, &beam_end, *(RwRGBA *)col_a, 1,
                                        0.025f, 0.025f, 0.05f, 0.2f, -255.0f) + 1;
         } else {
             beam_set_endpoints(weapon->beam - 1, &muzzle, end, 1);
@@ -112,7 +112,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
         a = step;
         b = dir;
         explosion_spawn(0.5f, 1.0f, 1.0f, &mid, 3, &tail, &a,
-                        *(unsigned int *)col_a, *(unsigned int *)col_b, &b, 0, 0);
+                        *(RwRGBA *)col_a, *(RwRGBA *)col_b, &b, 0, 0);
         return;
     }
     if (flags & 0x400) {

@@ -15,15 +15,10 @@
 
 
 Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type, RwV3d *v1, RwV3d *v2,
-                       unsigned int colour_a, unsigned int colour_b, RwV3d *v3, Actor *source, int joint)
+                       RwRGBA colour_a, RwRGBA colour_b, RwV3d *v3, Actor *source, int joint)
 {
-    /* One block, so the frame is the original's: the two colours in 16-byte slots, the record,
-     * the matrix, a vector and a 16-byte zero colour (sp+0 .. sp+240). */
+    /* One block, so the frame is the original's: the record, the matrix, a vector and a 16-byte zero colour. */
     struct {
-        unsigned int colour_a;
-        char pad_a[12];
-        unsigned int colour_b;
-        char pad_b[12];
         ExplosionData data;
         RwMatrix matrix;
         RwV3d p;
@@ -37,8 +32,6 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
     Actor *actor;
     Actor *flash;
 
-    F.colour_a = colour_a;
-    F.colour_b = colour_b;
     memset(&F.data, 0, sizeof(F.data));
     matrix_identity(&F.matrix);
     /* the record's first sixteen bytes, in the original's order: +12, the +4 word, +8, +0 */
@@ -54,10 +47,10 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
     } else {
         F.data.lead = 0.0f;
     }
-    ca_word = ((unsigned char *)&F.colour_a)[2] + (((unsigned char *)&F.colour_a)[3] << 24);
-    ca_word += (((unsigned char *)&F.colour_a)[0] << 16) + (((unsigned char *)&F.colour_a)[1] << 8);
-    cb_word = ((unsigned char *)&F.colour_b)[2] + (((unsigned char *)&F.colour_b)[3] << 24);
-    cb_word += (((unsigned char *)&F.colour_b)[0] << 16) + (((unsigned char *)&F.colour_b)[1] << 8);
+    ca_word = colour_a.blue + (colour_a.alpha << 24);
+    ca_word += (colour_a.red << 16) + (colour_a.green << 8);
+    cb_word = colour_b.blue + (colour_b.alpha << 24);
+    cb_word += (colour_b.red << 16) + (colour_b.green << 8);
     F.data.kind = type;
     F.data.drift.x = v1->x;
     F.data.drift.y = v1->y;
@@ -100,12 +93,12 @@ Actor *explosion_spawn(float radius, float f13, float life, RwV3d *pos, int type
         explosion_debris_particles(actor, 20, &F.p, radius, radius * 0.25f);
         break;
     case 3: {
-        unsigned char *colour = (unsigned char *)&F.colour_a;
+        unsigned char *colour = (unsigned char *)&colour_a;
 
         v1->x = v1->x * 0.0f;
         v1->y = v1->y * 0.0f;
         v1->z = v1->z * 0.0f;
-        ((unsigned char *)&F.colour_a)[3] = 128;
+        colour_a.alpha = 128;
         shot_smoke_streak(pos, v3, colour, radius / 40.0f, life, 0.0f, radius, -128.0f / life, 0.25f, (int)v1, 0.25f);
         explosion_puff_cloud_start(radius * 0.125f, actor, 5);
         break;

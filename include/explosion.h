@@ -6,6 +6,7 @@
 #include "rlh.h"
 #include "actor.h"
 #include "burst.h"
+#include "renderware.h"
 
 typedef struct ExplosionData {
     int word_00;                 /* +0x00 0 (verified: explosion_spawn) */
@@ -73,6 +74,6 @@ void explosion_update(Actor *actor);   /* 0x1d5f90 */
  * one call here: radius, two floats, the position, 4, three vectors, two
  * packed colours, a zero; the roles are open). */
 Actor *explosion_spawn(float radius, float f13, float f14, RwV3d *pos, int a1, RwV3d *v1, RwV3d *v2,
-                     unsigned int colour_a, unsigned int colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
+                     RwRGBA colour_a, RwRGBA colour_b, RwV3d *v3, Actor *source, int joint);   /* 0x1d6870; source: the actor the blast follows (0 none), at the joint (verified: explosion_spawn) */
 
 #endif

@@ -5,6 +5,7 @@
 #include "rlh.h"
 #include "actor.h"
 #include "gameplay.h"
+#include "renderware.h"
 
 /* A vermin: an Actor, then its data block from +0x168. Other fields are
  * open until a function names them. */
@@ -57,10 +58,10 @@ int vermin_message(Actor *vermin, Actor *sender, int message, void *data, void *
 void vermin_update(Actor *vermin);                               /* 0x1425a0 */
 void vermin_group_start_dive(Actor *creature);                   /* 0x143a70: puts the swarm group into the dive state; reads the calling creature's +0x234 and armour record (called by creature_release_vermin) */
 
-extern unsigned char vermin_blast_colour_a[4] AT(0x40f840);       /* the colours of vermin_explode's blast (verified use) */
-extern unsigned char vermin_blast_colour_b[4] AT(0x40f848);
-extern unsigned char vermin_big_blast_colour_a[4] AT(0x40f830);   /* the colours of a type 0x3d actor's blast (verified use) */
-extern unsigned char vermin_big_blast_colour_b[4] AT(0x40f838);
+extern RwRGBA vermin_blast_colour_a AT_ABS(0x40f840);       /* the colours of vermin_explode's blast (verified use) */
+extern RwRGBA vermin_blast_colour_b AT_ABS(0x40f848);
+extern RwRGBA vermin_big_blast_colour_a AT_ABS(0x40f830);   /* the colours of a type 0x3d actor's blast (verified use) */
+extern RwRGBA vermin_big_blast_colour_b AT_ABS(0x40f838);
 
 extern int vermin_texture_shared AT(0x40f84c);   /* gp-0x7724: set once the first vermin has shared its creature's texture (verified: vermin_state_orbit) */
 

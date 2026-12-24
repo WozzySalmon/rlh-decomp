@@ -16,7 +16,7 @@ static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width,
+int beam_create(RwV3d *start, RwV3d *end, RwRGBA colour, int row, float start_width, float end_width,
                 float repeat, float seconds, float fade)
 {
     int r;
@@ -47,10 +47,10 @@ int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float st
     beam->wide = wide;
     beam->life = life;
     beam->life_total = life;
-    beam->colour[0] = ((unsigned char *)&colour)[2];
-    beam->colour[1] = ((unsigned char *)&colour)[1];
-    beam->colour[2] = ((unsigned char *)&colour)[0];
-    beam->colour[3] = ((unsigned char *)&colour)[3];
+    beam->colour[0] = colour.blue;
+    beam->colour[1] = colour.green;
+    beam->colour[2] = colour.red;
+    beam->colour[3] = colour.alpha;
     memcpy(beams[slot].colour_start, beams[slot].colour, 16);
     beam->fade = fade * (1.0f / 30.0f);
     if (bitmap_slots[66]) {

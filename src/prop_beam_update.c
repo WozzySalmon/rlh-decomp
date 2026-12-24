@@ -73,7 +73,7 @@ void prop_beam_update(Actor *actor)
                | ((unsigned int)p->beam_colour[0] << 16) | 0x80000000u;
         s2 = start;
         e2 = point;
-        p->beam_handle = beam_create(&s2, &e2, colour, 1, width, width, width, 1.0f, 0.0f);
+        p->beam_handle = beam_create(&s2, &e2, *(RwRGBA *)&colour, 1, width, width, width, 1.0f, 0.0f);
     }
     if (p->beam_sparks != 0) {
         if (hit == 0) {

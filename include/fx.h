@@ -7,6 +7,7 @@
 #define FX_H
 #include "rlh.h"
 #include "maths.h"
+#include "renderware.h"
 
 /* The burst emitters are the particle bursts (burst.h, particle_bursts at 0x462f80). */
 void fx_emitter_disable(unsigned int index);               /* 0x1bdad8 */
@@ -118,7 +119,7 @@ typedef struct Beam {
 extern Beam beams[32] AT(0x38c4c0);
 extern int beam_next AT(0x410584);                     /* the next beam slot (gp-0x69ec; verified) */
 
-int beam_create(RwV3d *start, RwV3d *end, unsigned int colour, int row, float start_width, float end_width, float repeat, float seconds, float fade);   /* 0x1c56d0: the slot index */
+int beam_create(RwV3d *start, RwV3d *end, RwRGBA colour, int row, float start_width, float end_width, float repeat, float seconds, float fade);   /* 0x1c56d0: the slot index */
 int beam_set_endpoints(int handle, RwV3d *start, RwV3d *end, int refresh);   /* 0x1c5978 */
 void beam_update_all(void);   /* 0x1c5a28: one update of every beam slot: the strip points, colour and life (inferred from its words) */
 int beam_active(int handle);   /* 0x1c6d70 */
